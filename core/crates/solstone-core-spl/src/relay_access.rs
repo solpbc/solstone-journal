@@ -409,8 +409,15 @@ pub fn resolve_journal_relay_state(journal_root: &Path) -> ResolvedServiceState 
 
 // One ordering boundary per journal, shared by service writers, capability
 // publication and protected pairing commitment. Network I/O never holds it.
-fn configuration_boundary(root: &Path) -> Arc<Mutex<u64>> {
-    static BOUNDARIES: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<u64>>>>> = OnceLock::new();
+#[derive(Default)]
+struct ConfigurationGenerations {
+    token_generation: u64,
+    posture_generation: u64,
+}
+
+fn configuration_boundary(root: &Path) -> Arc<Mutex<ConfigurationGenerations>> {
+    static BOUNDARIES: OnceLock<Mutex<HashMap<PathBuf, Arc<Mutex<ConfigurationGenerations>>>>> =
+        OnceLock::new();
     let key = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     BOUNDARIES
         .get_or_init(Default::default)
@@ -423,9 +430,20 @@ fn configuration_boundary(root: &Path) -> Arc<Mutex<u64>> {
 
 pub(crate) fn mutate_service_configuration<T>(root: &Path, operation: impl FnOnce() -> T) -> T {
     let boundary = configuration_boundary(root);
-    let mut generation = boundary.lock().expect("service configuration");
+    let mut gens = boundary.lock().expect("service configuration");
     // Invalidate even a partially failed write, and distinguish disable/re-enable.
-    *generation = generation.wrapping_add(1);
+    gens.token_generation = gens.token_generation.wrapping_add(1);
+    gens.posture_generation = gens.posture_generation.wrapping_add(1);
+    operation()
+}
+
+/// Serialize a background service-token rotation against `disable_spl` and other
+/// configuration mutations while preserving `posture_generation` so open pairing
+/// windows survive silent token rotation.
+pub(crate) fn mutate_service_token_renewal<T>(root: &Path, operation: impl FnOnce() -> T) -> T {
+    let boundary = configuration_boundary(root);
+    let mut gens = boundary.lock().expect("service configuration");
+    gens.token_generation = gens.token_generation.wrapping_add(1);
     operation()
 }
 
@@ -435,15 +453,34 @@ pub struct ServiceConfigurationVersion {
     identity: CacheIdentity,
 }
 
+#[derive(Clone, PartialEq, Eq)]
+pub struct ServicePostureVersion {
+    posture_generation: u64,
+    instance_id: String,
+    relay_origin: String,
+}
+
 fn version_unlocked(
     root: &Path,
-    generation: u64,
-) -> Result<ServiceConfigurationVersion, RelayAccessError> {
+    gens: &ConfigurationGenerations,
+) -> Result<(ServiceConfigurationVersion, ServicePostureVersion), RelayAccessError> {
     match resolve_journal_relay_state(root) {
-        ResolvedServiceState::Configured { identity, .. } => Ok(ServiceConfigurationVersion {
-            generation,
+        ResolvedServiceState::Configured {
+            instance_id,
+            relay_origin,
             identity,
-        }),
+            ..
+        } => Ok((
+            ServiceConfigurationVersion {
+                generation: gens.token_generation,
+                identity,
+            },
+            ServicePostureVersion {
+                posture_generation: gens.posture_generation,
+                instance_id,
+                relay_origin,
+            },
+        )),
         ResolvedServiceState::NotConfigured => Err(RelayAccessError::NotConfigured),
         ResolvedServiceState::Invalid(message) => Err(RelayAccessError::Unavailable(message)),
     }
@@ -453,8 +490,8 @@ pub fn current_service_configuration(
     root: &Path,
 ) -> Result<ServiceConfigurationVersion, RelayAccessError> {
     let boundary = configuration_boundary(root);
-    let generation = boundary.lock().expect("service configuration");
-    version_unlocked(root, *generation)
+    let gens = boundary.lock().expect("service configuration");
+    version_unlocked(root, &gens).map(|(config, _)| config)
 }
 
 pub fn while_service_configuration_current<T>(
@@ -463,14 +500,41 @@ pub fn while_service_configuration_current<T>(
     operation: impl FnOnce() -> T,
 ) -> Option<T> {
     let boundary = configuration_boundary(root);
-    let generation = boundary.lock().expect("service configuration");
-    (version_unlocked(root, *generation).as_ref().ok() == Some(expected)).then(operation)
+    let gens = boundary.lock().expect("service configuration");
+    (version_unlocked(root, &gens)
+        .map(|(config, _)| config)
+        .ok()
+        .as_ref()
+        == Some(expected))
+    .then(operation)
+}
+
+pub fn current_service_posture(root: &Path) -> Result<ServicePostureVersion, RelayAccessError> {
+    let boundary = configuration_boundary(root);
+    let gens = boundary.lock().expect("service configuration");
+    version_unlocked(root, &gens).map(|(_, posture)| posture)
+}
+
+pub fn while_service_posture_current<T>(
+    root: &Path,
+    expected: &ServicePostureVersion,
+    operation: impl FnOnce() -> T,
+) -> Option<T> {
+    let boundary = configuration_boundary(root);
+    let gens = boundary.lock().expect("service configuration");
+    (version_unlocked(root, &gens)
+        .map(|(_, posture)| posture)
+        .ok()
+        .as_ref()
+        == Some(expected))
+    .then(operation)
 }
 
 #[derive(Clone)]
 pub struct CurrentRelayAccess {
     pub snapshot: RelayAccessSnapshot,
     pub configuration: ServiceConfigurationVersion,
+    pub posture: ServicePostureVersion,
 }
 
 struct CacheEntry {
@@ -557,8 +621,8 @@ impl RelayAccessCache {
 
     pub fn try_current(&self, root: &Path, now: i64) -> Option<RelayAccessSnapshot> {
         let boundary = configuration_boundary(root);
-        let generation = boundary.lock().expect("service configuration");
-        let configuration = version_unlocked(root, *generation).ok()?;
+        let gens = boundary.lock().expect("service configuration");
+        let (configuration, _) = version_unlocked(root, &gens).ok()?;
         let mut state = self.inner.state.lock().expect("cache state");
         if let Some(entry) = &state.entry {
             if entry.exp_unix > now && entry.access.configuration == configuration {
@@ -588,7 +652,7 @@ impl RelayAccessCache {
         let mut stale = None;
         let (mut rx, attempt_id, epoch, configuration) = {
             let boundary = configuration_boundary(root);
-            let generation = boundary.lock().expect("service configuration");
+            let gens = boundary.lock().expect("service configuration");
             let (instance_id, relay_origin, service_token, identity) =
                 match resolve_journal_relay_state(root) {
                     ResolvedServiceState::NotConfigured => {
@@ -605,8 +669,13 @@ impl RelayAccessCache {
                     } => (instance_id, relay_origin, service_token, identity),
                 };
             let configuration = ServiceConfigurationVersion {
-                generation: *generation,
+                generation: gens.token_generation,
                 identity,
+            };
+            let posture = ServicePostureVersion {
+                posture_generation: gens.posture_generation,
+                instance_id: instance_id.clone(),
+                relay_origin: relay_origin.clone(),
             };
             let mut state = self.inner.state.lock().expect("cache state");
             if let Some(entry) = &state.entry {
@@ -643,6 +712,7 @@ impl RelayAccessCache {
                 let expected_issuer = self.inner.expected_issuer.clone();
                 let timeout = self.inner.request_timeout;
                 let version = configuration.clone();
+                let posture_version = posture.clone();
                 let root = root.to_path_buf();
                 tokio::spawn(async move {
                     let result = tokio::task::spawn_blocking(move || {
@@ -660,6 +730,7 @@ impl RelayAccessCache {
                         Ok(result) => result.map(|snapshot| CurrentRelayAccess {
                             snapshot,
                             configuration: version.clone(),
+                            posture: posture_version.clone(),
                         }),
                         Err(_) => Err(RelayAccessError::Unavailable(
                             "relay access worker failed".into(),
@@ -667,8 +738,8 @@ impl RelayAccessCache {
                     };
                     {
                         let boundary = configuration_boundary(&root);
-                        let generation = boundary.lock().expect("service configuration");
-                        let current = version_unlocked(&root, *generation);
+                        let gens = boundary.lock().expect("service configuration");
+                        let current = version_unlocked(&root, &gens).map(|(config, _)| config);
                         let mut state = inner.state.lock().expect("cache state");
                         let owns_slot = state
                             .in_flight
@@ -726,8 +797,8 @@ impl RelayAccessCache {
             }
         };
         let boundary = configuration_boundary(root);
-        let generation = boundary.lock().expect("service configuration");
-        let current = version_unlocked(root, *generation)?;
+        let gens = boundary.lock().expect("service configuration");
+        let (current, _) = version_unlocked(root, &gens)?;
         if current != configuration || self.epoch() != epoch {
             return Err(unavailable_change());
         }

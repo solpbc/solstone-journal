@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use crate::{
     REASON_HOME_MISSING_MOBILE, REASON_LOCAL_PRIVATE_LISTENER_UNREACHABLE,
-    REASON_RELAY_ADMISSION_SATURATED, REASON_RELAY_TUNNEL_REJECTED,
+    REASON_RELAY_ADMISSION_SATURATED, REASON_RELAY_SUSPENDED, REASON_RELAY_TUNNEL_REJECTED,
     REASON_RELAY_TUNNEL_UNREACHABLE, REASON_SERVICE_TOKEN_REJECTED,
 };
 
@@ -33,6 +33,7 @@ impl RelayHealthState {
 pub enum RelayTunnelFailure {
     HomeMissingMobile,
     ServiceTokenRejected,
+    RelaySuspended,
     RelayTunnelRejected { status: u16 },
     RelayTunnelUnreachable,
     LocalPrivateListenerUnreachable,
@@ -45,6 +46,7 @@ impl RelayTunnelFailure {
         match self {
             Self::HomeMissingMobile => REASON_HOME_MISSING_MOBILE,
             Self::ServiceTokenRejected => REASON_SERVICE_TOKEN_REJECTED,
+            Self::RelaySuspended => REASON_RELAY_SUSPENDED,
             Self::RelayTunnelRejected { .. } => REASON_RELAY_TUNNEL_REJECTED,
             Self::RelayTunnelUnreachable => REASON_RELAY_TUNNEL_UNREACHABLE,
             Self::LocalPrivateListenerUnreachable => REASON_LOCAL_PRIVATE_LISTENER_UNREACHABLE,
@@ -56,6 +58,7 @@ impl RelayTunnelFailure {
     pub fn status(self) -> Option<u16> {
         match self {
             Self::RelayTunnelRejected { status } => Some(status),
+            Self::RelaySuspended => Some(403),
             Self::HomeMissingMobile
             | Self::ServiceTokenRejected
             | Self::RelayTunnelUnreachable
@@ -162,8 +165,11 @@ impl RelayHealth {
     pub fn clear_on_first_acknowledgement(&mut self) {
         self.listen_failure = None;
         if let Some(tunnel_failure) = self.tunnel_failure
-            && tunnel_failure.failure.reason == crate::REASON_SERVICE_TOKEN_REJECTED
             && tunnel_failure.recorded_before_upgrade
+            && (tunnel_failure.failure.reason == crate::REASON_SERVICE_TOKEN_REJECTED
+                || tunnel_failure.failure.reason == crate::REASON_RELAY_SUSPENDED
+                || (tunnel_failure.failure.reason == crate::REASON_RELAY_TUNNEL_REJECTED
+                    && tunnel_failure.failure.status == Some(402)))
         {
             self.tunnel_failure = None;
         }

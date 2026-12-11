@@ -827,6 +827,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "spl",
+        "services_credential",
+        include_str!("../../../solstone-core-spl/src/services_credential.rs"),
+    ),
+    (
+        "spl",
         "tunnel_route",
         include_str!("../../../solstone-core-spl/src/tunnel_route.rs"),
     ),

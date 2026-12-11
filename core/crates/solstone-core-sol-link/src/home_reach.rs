@@ -6,7 +6,7 @@
 use std::fmt;
 
 use base64::Engine as _;
-use ring::rand::SystemRandom;
+use ring::rand::{SecureRandom, SystemRandom};
 use ring::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair};
 use std::sync::OnceLock;
 
@@ -41,11 +41,22 @@ pub fn service_enable_proof() -> &'static ServiceEnableProof {
 }
 
 /// A signed home-reach assertion and its public verification material.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HomeReachAssertion {
     pub compact: String,
     pub signature: [u8; 64],
     pub ca_pubkey_pem: String,
+}
+
+impl fmt::Debug for HomeReachAssertion {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("HomeReachAssertion")
+            .field("compact", &"<redacted>")
+            .field("signature", &"<redacted>")
+            .field("ca_pubkey_pem_len", &self.ca_pubkey_pem.len())
+            .finish()
+    }
 }
 
 /// Failure while signing a home-reach assertion.
@@ -58,6 +69,7 @@ pub enum HomeReachAssertionError {
     EcdsaSign,
     AssertionLengthCap,
     UnlistedService,
+    InvalidJti,
 }
 
 impl fmt::Display for HomeReachAssertionError {
@@ -74,6 +86,7 @@ impl fmt::Display for HomeReachAssertionError {
             Self::EcdsaSign => "home-reach assertion could not be signed",
             Self::AssertionLengthCap => "home-reach assertion exceeds its size limit",
             Self::UnlistedService => "home-reach assertion service is not listed",
+            Self::InvalidJti => "home-reach assertion jti is invalid",
         })
     }
 }
@@ -100,6 +113,8 @@ struct AssertionClaims<'a> {
     acme_account_replace: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     cnf_jkt: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    jti: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -124,13 +139,61 @@ pub fn ed25519_jwk_thumbprint(public_key: &[u8; 32]) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hash.as_ref())
 }
 
+/// Fill a fixed-size buffer with cryptographically secure random bytes.
+pub fn random_bytes<const N: usize>() -> Result<[u8; N], HomeReachAssertionError> {
+    let mut bytes = [0u8; N];
+    SystemRandom::new()
+        .fill(&mut bytes)
+        .map_err(|_| HomeReachAssertionError::EcdsaSign)?;
+    Ok(bytes)
+}
+
 /// Sign a compact home-reach assertion with the committed CA private key.
 pub fn sign_home_reach_assertion(
     scope: &str,
     committed: &CommittedIdentity,
     wall_unix_seconds: i64,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
-    sign_home_reach_assertion_inner(scope, committed, wall_unix_seconds, None, None, None)
+    sign_home_reach_assertion_inner(scope, committed, wall_unix_seconds, None, None, None, None)
+}
+
+/// Sign a compact `spl.credential` home-reach assertion with a fresh per-call random `jti`.
+pub fn sign_spl_credential_assertion(
+    committed: &CommittedIdentity,
+    wall_unix_seconds: i64,
+) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    let raw = random_bytes::<16>()?;
+    let mut jti = String::with_capacity(32);
+    for byte in raw {
+        use std::fmt::Write as _;
+        let _ = write!(&mut jti, "{byte:02x}");
+    }
+    sign_spl_credential_assertion_with_jti(committed, wall_unix_seconds, &jti)
+}
+
+/// Sign a compact `spl.credential` home-reach assertion with a caller-supplied `jti`.
+pub fn sign_spl_credential_assertion_with_jti(
+    committed: &CommittedIdentity,
+    wall_unix_seconds: i64,
+    jti: &str,
+) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    if jti.is_empty()
+        || jti.len() > 128
+        || jti
+            .bytes()
+            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+    {
+        return Err(HomeReachAssertionError::InvalidJti);
+    }
+    sign_home_reach_assertion_inner(
+        "spl.credential",
+        committed,
+        wall_unix_seconds,
+        None,
+        None,
+        None,
+        Some(jti),
+    )
 }
 
 /// Sign a compact `mcp.bridge.register` home-reach assertion binding the
@@ -161,6 +224,7 @@ pub fn sign_mcp_bridge_assertion(
         acme_account_uri,
         replace,
         Some(cnf_jkt.as_str()),
+        None,
     )
 }
 
@@ -171,6 +235,7 @@ fn sign_home_reach_assertion_inner(
     acme_account_uri: Option<&str>,
     acme_account_replace: Option<bool>,
     cnf_jkt: Option<&str>,
+    jti: Option<&str>,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
     let exp = wall_unix_seconds
         .checked_add(ASSERTION_LIFETIME_SECONDS)
@@ -196,6 +261,7 @@ fn sign_home_reach_assertion_inner(
         acme_account_uri,
         acme_account_replace,
         cnf_jkt,
+        jti,
     })
     .map_err(|_| HomeReachAssertionError::ClaimsJsonSerialization)?;
     let claims = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&claims_bytes);
@@ -948,6 +1014,7 @@ mod tests {
             HomeReachAssertionError::EcdsaSign,
             HomeReachAssertionError::AssertionLengthCap,
             HomeReachAssertionError::UnlistedService,
+            HomeReachAssertionError::InvalidJti,
         ] {
             let display = format!("{error}");
             let debug = format!("{error:?}");
@@ -1153,5 +1220,71 @@ mod tests {
         let compact = fixture["compact"].as_str().expect("compact");
         assert!(!pem.contains("PRIVATE KEY"));
         assert!(verify_service_enable_compact(pem, compact));
+    }
+
+    #[test]
+    fn spl_credential_assertion_signs_fresh_jti_verifies_and_redacts_debug() {
+        let temp = TempDir::new();
+        let (committed, _) = write_committed_fixture(temp.path());
+        let wall = 1_796_900_000_i64;
+        let first = sign_spl_credential_assertion(&committed, wall).expect("signs first");
+        let second = sign_spl_credential_assertion(&committed, wall).expect("signs second");
+        assert!(verify_service_enable_compact(
+            &first.ca_pubkey_pem,
+            &first.compact
+        ));
+        assert!(verify_service_enable_compact(
+            &second.ca_pubkey_pem,
+            &second.compact
+        ));
+
+        let parse_claims = |compact: &str| -> serde_json::Value {
+            let mut parts = compact.split('.');
+            let _h = parts.next().unwrap();
+            let p = parts.next().unwrap();
+            let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(p)
+                .expect("base64url claims");
+            serde_json::from_slice(&bytes).expect("claims json")
+        };
+        let c1 = parse_claims(&first.compact);
+        let c2 = parse_claims(&second.compact);
+        assert_eq!(c1["scope"], "spl.credential");
+        assert_eq!(c1["aud"], "solstone-reach");
+        assert_eq!(c1["iss"], format!("home:{}", committed.instance_id()));
+        assert_eq!(c1["instance_id"], committed.instance_id());
+        assert_eq!(c1["iat"], wall);
+        assert_eq!(c1["exp"], wall + 240);
+        let jti1 = c1["jti"].as_str().expect("jti1");
+        let jti2 = c2["jti"].as_str().expect("jti2");
+        assert_eq!(jti1.len(), 32);
+        assert_ne!(jti1, jti2);
+
+        // Debug must never reveal compact token or signature bytes.
+        let debug = format!("{first:?}");
+        assert!(!debug.contains(&first.compact));
+        assert!(debug.contains("<redacted>"));
+
+        // Invalid jti inputs are rejected cleanly.
+        assert_eq!(
+            sign_spl_credential_assertion_with_jti(&committed, wall, "").unwrap_err(),
+            HomeReachAssertionError::InvalidJti
+        );
+        assert_eq!(
+            sign_spl_credential_assertion_with_jti(&committed, wall, "bad jti").unwrap_err(),
+            HomeReachAssertionError::InvalidJti
+        );
+        assert_eq!(
+            sign_spl_credential_assertion_with_jti(&committed, wall, &"a".repeat(129)).unwrap_err(),
+            HomeReachAssertionError::InvalidJti
+        );
+
+        // Verify synthetic ES256 assertion vector emitted by the services issuer fixture.
+        let vector_pubkey = "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEC1hNdV96rxWJ+3J/9Tss6dLGJeID\nejkC2cnHafMqtIL/QuEdoqsIsFFXfxZW/RIZxDYWsTzBpmKIyiiFkLshvw==\n-----END PUBLIC KEY-----";
+        let vector_assertion = "eyJhbGciOiJFUzI1NiIsInR5cCI6ImhvbWUtcmVhY2gifQ.eyJpc3MiOiJob21lOmQwZTZjMWE0LWI4ZmQtOGM2My1hYTFjLTBmZDU4NDZiYzQ1NCIsImF1ZCI6InNvbHN0b25lLXJlYWNoIiwic2NvcGUiOiJzcGwuY3JlZGVudGlhbCIsImluc3RhbmNlX2lkIjoiZDBlNmMxYTQtYjhmZC04YzYzLWFhMWMtMGZkNTg0NmJjNDU0IiwiaWF0IjoxNzk2OTQ3MDA0LCJleHAiOjE3OTY5NDcyNDQsImp0aSI6IjAxOWIwYTEwLTAwMDAtNzAwMC04MDAwLTAwMDAwMDAwMDAwMSJ9.E4kdDSIhKKm0YNjOxGJPckkyFNDvGoUaGiXP8yFRfk26ZQ1iCRcgNWaM9rwxLRiqoQYGWcwW288wNnMadxn0TA";
+        assert!(verify_service_enable_compact(
+            vector_pubkey,
+            vector_assertion
+        ));
     }
 }

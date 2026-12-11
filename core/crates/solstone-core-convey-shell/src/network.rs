@@ -125,16 +125,22 @@ async fn script() -> Response {
 
 async fn state(
     Extension(journal): Extension<Arc<JournalRoot>>,
+    free_override: Option<Extension<network_writes::FreePrivateNetworkOverride>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = crate::window_catalog::response_locale(locale);
     let link_copy = serde_json::from_str::<Value>(assets::copy_tables(locale).network)
         .expect("generated network copy JSON parses");
-    Json(json!({
-        "link_copy": link_copy,
-        "posture": read_posture(&journal.0),
-    }))
-    .into_response()
+    let mut body = Map::new();
+    body.insert("link_copy".to_owned(), link_copy);
+    body.insert(
+        "posture".to_owned(),
+        Value::String(read_posture(&journal.0).to_owned()),
+    );
+    if network_writes::resolve_free_private_network(free_override.map(|Extension(value)| value)) {
+        body.insert("free_private_network".to_owned(), Value::Bool(true));
+    }
+    Json(Value::Object(body)).into_response()
 }
 
 pub(crate) fn read_posture(journal_root: &std::path::Path) -> &'static str {
@@ -791,9 +797,9 @@ pub(crate) async fn pair(
         #[cfg(test)]
         pw.run_pair_commit_hook(false);
         let ceremony_now = now();
-        let pair_outcome = solstone_core_spl::relay_access::while_service_configuration_current(
+        let pair_outcome = solstone_core_spl::relay_access::while_service_posture_current(
             &root.0,
-            &relay_entry.configuration,
+            &relay_entry.posture,
             || {
                 pw.relay_admissions().while_current(
                     relay_entry.door,

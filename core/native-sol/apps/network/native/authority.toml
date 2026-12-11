@@ -99,6 +99,18 @@ params = [
 ]
 
 [[entries]]
+path = ["link", "private-link", "cancel"]
+kind = "command"
+help = ""
+operation_id = "link.private-link.cancel"
+entry_type = "http"
+method = "POST"
+route = "/app/network/private-link/cancel"
+contract_operation_id = "link.private-link.cancel"
+handler = "private_link_cancel"
+params = []
+
+[[entries]]
 path = ["link", "private-link", "disable"]
 kind = "command"
 help = "Turn off private network."

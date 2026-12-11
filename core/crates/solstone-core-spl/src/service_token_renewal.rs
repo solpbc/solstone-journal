@@ -4,7 +4,7 @@
 //! Private-link service-token renewal.
 
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
@@ -15,17 +15,37 @@ use solstone_core_journal_io::whole_journal_restore::{
     begin_target_use_bound, whole_journal_restore_blocks, whole_journal_restore_generation,
 };
 use solstone_core_sol_link::ca::jid_from_spki;
+use solstone_core_sol_link::committed::{CommittedIdentity, load_committed_identity};
+use solstone_core_sol_link::home_reach::random_bytes;
 use solstone_core_sol_link::service_identity::{ServiceIdentityError, load_service_identity_ca};
 
-use crate::health::{ServiceTokenHealth, service_token_health_is_refused};
+use crate::health::{
+    ServiceTokenHealth, service_token_health_is_admitted, service_token_health_is_legacy_lapsed,
+    service_token_health_is_refused, service_token_health_is_suspended,
+};
 use crate::link_state_files::{
     LinkServiceTokenRead, LinkStateRead, load_link_service_token, load_link_state,
 };
-use crate::private_link::{EnrollError, EnrollMode, enroll_home, enrollment_ca, relay_url};
-use crate::relay_access::{decode_base64url, mutate_service_configuration};
+use crate::private_link::{
+    CommitFreeEnableOutcome, EnrollError, EnrollMode, PendingEnableIntent,
+    clear_pending_enable_if_matches, commit_free_enable_at_root, enroll_home, enrollment_ca,
+    read_link_intent, relay_url, update_pending_enable_at_root,
+};
+use crate::relay_access::{decode_base64url, mutate_service_token_renewal};
 use crate::service_token_write::save_service_token_at_root_unlocked;
+use crate::services_credential::{
+    FREE_CREDENTIAL_BACKGROUND_TIMEOUT, FreeCredentialClaims, FreeCredentialError,
+    IssuedFreeCredential, RELAY_ADMISSION_BACKGROUND_TIMEOUT, RelayAdmissionProbeResult,
+    SERVICES_CREDENTIAL_ISSUER, TokenKind, ca_spki_fingerprint, classify_service_token,
+    expected_relay_audience, free_migration_relay_url, free_private_network_enabled,
+    is_sol_pbc_default_relay, probe_relay_admission, request_free_credential, services_portal_url,
+    validate_free_credential,
+};
 
 pub const SERVICE_TOKEN_RENEWAL_TICK: Duration = Duration::from_secs(5 * 60);
+const WALL_CLOCK_WATCH_INTERVAL: Duration = Duration::from_secs(30);
+const RELAY_401_MIN_INTERVAL_SECS: i64 = 3_600;
+const ABUSE_PAUSE_BACKOFF_SECS: u64 = 6 * 3_600;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SkipClass {
@@ -154,6 +174,185 @@ impl RenewalClock {
 pub type EnrollFn =
     Arc<dyn Fn(&str, &str, &str, EnrollMode) -> Result<String, EnrollError> + Send + Sync>;
 
+pub type FreeCredentialFn = Arc<
+    dyn Fn(
+            &CommittedIdentity,
+            &str,
+            Option<&str>,
+            i64,
+        ) -> Result<IssuedFreeCredential, FreeCredentialError>
+        + Send
+        + Sync,
+>;
+
+pub type RelayAdmissionProbeFn = Arc<dyn Fn(&str, &str) -> RelayAdmissionProbeResult + Send + Sync>;
+
+pub type FreeShareSamplerFn = Arc<dyn Fn() -> u16 + Send + Sync>;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum RenewalHealthStatus {
+    #[default]
+    Idle,
+    Ok,
+    Pending,
+    Retrying,
+    Outage,
+    EnrollmentsPaused,
+    Paused,
+}
+
+impl RenewalHealthStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Idle => "idle",
+            Self::Ok => "ok",
+            Self::Pending => "pending",
+            Self::Retrying => "retrying",
+            Self::Outage => "outage",
+            Self::EnrollmentsPaused => "enrollments_paused",
+            Self::Paused => "paused",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct RenewalStatusSnapshot {
+    pub status: RenewalHealthStatus,
+    pub expires_at_unix: Option<i64>,
+    pub last_error_code: Option<String>,
+    pub retry_after_unix: Option<i64>,
+    pub legacy_lapsed: bool,
+    pub relay_suspended: bool,
+    pub pause_backoff_until_unix: Option<i64>,
+}
+
+#[derive(Clone, Default)]
+pub struct RenewalStatusStore {
+    inner: Arc<Mutex<RenewalStatusSnapshot>>,
+}
+
+impl RenewalStatusStore {
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    #[must_use]
+    pub fn snapshot(&self) -> RenewalStatusSnapshot {
+        self.inner.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+
+    pub fn update(&self, f: impl FnOnce(&mut RenewalStatusSnapshot)) {
+        let mut guard = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        f(&mut guard);
+    }
+
+    pub fn clear_on_disable(&self) {
+        self.update(|s| {
+            s.status = RenewalHealthStatus::Idle;
+            s.expires_at_unix = None;
+            s.last_error_code = None;
+            s.retry_after_unix = None;
+            s.legacy_lapsed = false;
+            s.relay_suspended = false;
+            s.pause_backoff_until_unix = None;
+        });
+    }
+
+    pub fn clear_on_cancel(&self) {
+        self.update(|s| {
+            s.status = RenewalHealthStatus::Idle;
+            s.last_error_code = None;
+            s.retry_after_unix = None;
+            s.pause_backoff_until_unix = None;
+        });
+    }
+
+    pub fn clear_on_enable(&self, expires_at_unix: Option<i64>) {
+        self.update(|s| {
+            s.status = RenewalHealthStatus::Ok;
+            s.expires_at_unix = expires_at_unix;
+            s.last_error_code = None;
+            s.retry_after_unix = None;
+            s.legacy_lapsed = false;
+            s.relay_suspended = false;
+            s.pause_backoff_until_unix = None;
+        });
+    }
+}
+
+/// Uniform CSPRNG sample in `4000..=6000` (40%..=60% lifetime share) with
+/// rejection sampling to avoid modulo bias.
+fn sample_free_share_bp_uniform() -> u16 {
+    const SPAN: u16 = 2001;
+    const LIMIT: u16 = (u16::MAX / SPAN) * SPAN;
+    for _ in 0..16 {
+        if let Ok(bytes) = random_bytes::<2>() {
+            let value = u16::from_be_bytes(bytes);
+            if value < LIMIT {
+                return 4000 + (value % SPAN);
+            }
+        }
+    }
+    5000
+}
+
+#[derive(Clone)]
+pub struct FreeRenewalOptions {
+    pub enabled: bool,
+    pub issuer: String,
+    pub migration_relay_url: String,
+    pub request_credential: FreeCredentialFn,
+    pub probe_relay: RelayAdmissionProbeFn,
+    pub sample_share_bp: FreeShareSamplerFn,
+    pub status_store: RenewalStatusStore,
+    pub wake: Option<Arc<tokio::sync::Notify>>,
+}
+
+impl FreeRenewalOptions {
+    #[must_use]
+    pub fn production() -> Self {
+        let issuer = SERVICES_CREDENTIAL_ISSUER.to_owned();
+        let req_issuer = issuer.clone();
+        Self {
+            enabled: free_private_network_enabled(),
+            issuer,
+            migration_relay_url: free_migration_relay_url(),
+            request_credential: Arc::new(move |committed, relay_base, prior, now_unix| {
+                request_free_credential(
+                    &services_portal_url(),
+                    committed,
+                    relay_base,
+                    &req_issuer,
+                    prior,
+                    now_unix,
+                    FREE_CREDENTIAL_BACKGROUND_TIMEOUT,
+                )
+            }),
+            probe_relay: Arc::new(|relay_base, token| {
+                probe_relay_admission(relay_base, token, RELAY_ADMISSION_BACKGROUND_TIMEOUT)
+            }),
+            sample_share_bp: Arc::new(sample_free_share_bp_uniform),
+            status_store: RenewalStatusStore::new(),
+            wake: None,
+        }
+    }
+
+    #[must_use]
+    pub fn disabled() -> Self {
+        Self {
+            enabled: false,
+            issuer: SERVICES_CREDENTIAL_ISSUER.to_owned(),
+            migration_relay_url: crate::private_link::DEFAULT_RELAY_URL.to_owned(),
+            request_credential: Arc::new(|_, _, _, _| Err(FreeCredentialError::Unreachable)),
+            probe_relay: Arc::new(|_, _| RelayAdmissionProbeResult::Unreachable),
+            sample_share_bp: Arc::new(|| 5000),
+            status_store: RenewalStatusStore::new(),
+            wake: None,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct RenewalConfig {
     pub journal_root: PathBuf,
@@ -164,6 +363,7 @@ pub struct RenewalConfig {
     pub tick: Duration,
     pub jitter: Arc<dyn Fn(Duration) -> Duration + Send + Sync>,
     pub before_commit: Arc<dyn Fn() + Send + Sync>,
+    pub free: FreeRenewalOptions,
 }
 
 impl RenewalConfig {
@@ -191,7 +391,20 @@ impl RenewalConfig {
                 base + Duration::from_nanos(extra_nanos as u64)
             }),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::production(),
         }
+    }
+
+    #[must_use]
+    pub fn with_status_store(mut self, status_store: RenewalStatusStore) -> Self {
+        self.free.status_store = status_store;
+        self
+    }
+
+    #[must_use]
+    pub fn with_wake(mut self, wake: Arc<tokio::sync::Notify>) -> Self {
+        self.free.wake = Some(wake);
+        self
     }
 }
 
@@ -202,6 +415,17 @@ pub struct RenewalState {
     pub floor_end: Duration,
     pub last_log_class: Option<SkipClass>,
     pub last_log_outcome_str: Option<String>,
+    pub backoff_wall_deadline_unix: Option<i64>,
+    pub retry_after_wall_deadline_unix: Option<i64>,
+    pub abuse_pause_wall_deadline_unix: Option<i64>,
+    pub last_free_attempt_wall_unix: Option<i64>,
+    pub last_relay_401_success_wall_unix: Option<i64>,
+    pub sampled_free_share: Option<(String, i64, i64, u16)>,
+    pub migration_backoff_deadline: Duration,
+    pub migration_backoff_wall_deadline_unix: Option<i64>,
+    pub consecutive_migration_failures: u32,
+    pub legacy_lapsed: bool,
+    pub last_observed_intent_generation: Option<u64>,
 }
 
 pub fn share_bp(instance_id: &str) -> u16 {
@@ -389,6 +613,1024 @@ pub fn evaluate_once(config: &RenewalConfig, state: &mut RenewalState) -> Renewa
     evaluate_once_unless_cancelled(&root, config, state, &|| false)
 }
 
+fn backoff_is_active(
+    now_mono: Duration,
+    now_unix: i64,
+    mono_deadline: Duration,
+    wall_deadline_unix: Option<i64>,
+) -> bool {
+    if now_mono >= mono_deadline {
+        return false;
+    }
+    if let Some(wall) = wall_deadline_unix
+        && now_unix >= wall
+    {
+        return false;
+    }
+    true
+}
+
+fn exponential_backoff_duration(consecutive_failures: u32) -> Duration {
+    let base_mins = if consecutive_failures <= 1 {
+        1u64
+    } else if consecutive_failures >= 10 {
+        360u64
+    } else {
+        (1u64 << (consecutive_failures - 1)).min(360)
+    };
+    Duration::from_secs(base_mins * 60)
+}
+
+fn set_dual_backoff(
+    state: &mut RenewalState,
+    config: &RenewalConfig,
+    now_mono: Duration,
+    now_unix: i64,
+    base: Duration,
+) -> i64 {
+    let wait = (config.jitter)(base);
+    let wall_until = now_unix.saturating_add(i64::try_from(wait.as_secs()).unwrap_or(i64::MAX));
+    state.backoff_deadline = now_mono + wait;
+    state.backoff_wall_deadline_unix = Some(wall_until);
+    wall_until
+}
+
+fn set_migration_backoff(
+    state: &mut RenewalState,
+    config: &RenewalConfig,
+    now_mono: Duration,
+    now_unix: i64,
+    base: Duration,
+) -> i64 {
+    let wait = (config.jitter)(base);
+    let wall_until = now_unix.saturating_add(i64::try_from(wait.as_secs()).unwrap_or(i64::MAX));
+    state.migration_backoff_deadline = now_mono + wait;
+    state.migration_backoff_wall_deadline_unix = Some(wall_until);
+    wall_until
+}
+
+fn reset_free_backoff(state: &mut RenewalState) {
+    state.consecutive_ordinary_failures = 0;
+    state.backoff_deadline = Duration::ZERO;
+    state.backoff_wall_deadline_unix = None;
+    state.retry_after_wall_deadline_unix = None;
+    state.abuse_pause_wall_deadline_unix = None;
+}
+
+fn free_share_for_claims(
+    state: &mut RenewalState,
+    config: &RenewalConfig,
+    claims: &FreeCredentialClaims,
+) -> u16 {
+    if let Some((ref jti, iat, exp, share)) = state.sampled_free_share
+        && jti == &claims.jti
+        && iat == claims.iat
+        && exp == claims.exp
+    {
+        return share;
+    }
+    let sampled = (config.free.sample_share_bp)().clamp(4000, 6000);
+    state.sampled_free_share = Some((claims.jti.clone(), claims.iat, claims.exp, sampled));
+    sampled
+}
+
+fn validate_issued_free_credential(
+    issued: &IssuedFreeCredential,
+    committed: &CommittedIdentity,
+    relay_base: &str,
+    expected_issuer: &str,
+    now_unix: i64,
+) -> Result<FreeCredentialClaims, FreeCredentialError> {
+    let ca_fp = ca_spki_fingerprint(committed.ca());
+    let expected_aud = expected_relay_audience(relay_base);
+    validate_free_credential(
+        &issued.credential,
+        committed.instance_id(),
+        &ca_fp,
+        expected_issuer,
+        &expected_aud,
+        Some(&issued.expires_at),
+        now_unix,
+    )
+}
+
+fn evaluate_pending_enable(
+    root: &Arc<JournalRoot>,
+    config: &RenewalConfig,
+    state: &mut RenewalState,
+    cancelled: &dyn Fn() -> bool,
+    pending: PendingEnableIntent,
+    now_mono: Duration,
+    now_unix: i64,
+) -> RenewalStep {
+    if !config.free.enabled {
+        return record_skip(state, SkipClass::Posture);
+    }
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.abuse_pause_wall_deadline_unix = None;
+    }
+    if state
+        .retry_after_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.retry_after_wall_deadline_unix = None;
+    }
+    if state
+        .backoff_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.backoff_wall_deadline_unix = None;
+    }
+    if pending
+        .retry_after_unix
+        .is_some_and(|until| now_unix < until)
+        || state
+            .abuse_pause_wall_deadline_unix
+            .is_some_and(|until| now_unix < until)
+        || state
+            .retry_after_wall_deadline_unix
+            .is_some_and(|until| now_unix < until)
+        || backoff_is_active(
+            now_mono,
+            now_unix,
+            state.backoff_deadline,
+            state.backoff_wall_deadline_unix,
+        )
+    {
+        return RenewalStep::Blocked;
+    }
+
+    if cancelled() {
+        return RenewalStep::Current;
+    }
+    let Ok(committed) = load_committed_identity(&config.journal_root) else {
+        state.consecutive_ordinary_failures += 1;
+        let until = set_dual_backoff(
+            state,
+            config,
+            now_mono,
+            now_unix,
+            exponential_backoff_duration(state.consecutive_ordinary_failures),
+        );
+        let _ = update_pending_enable_at_root(
+            root,
+            pending.generation,
+            Some("services_unreachable"),
+            Some(until),
+        );
+        config.free.status_store.update(|s| {
+            s.status = RenewalHealthStatus::Pending;
+            s.last_error_code = Some("services_unreachable".to_owned());
+            s.retry_after_unix = Some(until);
+        });
+        return RenewalStep::Attempted {
+            trigger: Trigger::Age,
+            outcome: Outcome::ProofUnavailable,
+        };
+    };
+
+    let relay_base = relay_url(&config.journal_root);
+    let result = (config.free.request_credential)(&committed, &relay_base, None, now_unix);
+    if cancelled() {
+        return RenewalStep::Attempted {
+            trigger: Trigger::Age,
+            outcome: Outcome::Superseded,
+        };
+    }
+
+    match result {
+        Ok(issued) => {
+            let validation_now = (config.clock.now_unix)();
+            let Ok(claims) = validate_issued_free_credential(
+                &issued,
+                &committed,
+                &relay_base,
+                &config.free.issuer,
+                validation_now,
+            ) else {
+                let until = set_dual_backoff(
+                    state,
+                    config,
+                    now_mono,
+                    now_unix,
+                    Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+                );
+                let _ = update_pending_enable_at_root(
+                    root,
+                    pending.generation,
+                    Some("services_unreachable"),
+                    Some(until),
+                );
+                config.free.status_store.update(|s| {
+                    s.status = RenewalHealthStatus::Pending;
+                    s.last_error_code = Some("services_unreachable".to_owned());
+                    s.retry_after_unix = Some(until);
+                });
+                return RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::InvalidResponse,
+                };
+            };
+
+            match (config.free.probe_relay)(&relay_base, &issued.credential) {
+                RelayAdmissionProbeResult::Admitted => {
+                    (config.before_commit)();
+                    match commit_free_enable_at_root(
+                        root,
+                        Some(pending.generation),
+                        &issued.credential,
+                        || !cancelled(),
+                    ) {
+                        Ok(CommitFreeEnableOutcome::Committed(publication)) => {
+                            reset_free_backoff(state);
+                            state.legacy_lapsed = false;
+                            state.last_observed_intent_generation =
+                                Some(read_link_intent(&config.journal_root).intent_generation);
+                            config.free.status_store.clear_on_enable(Some(claims.exp));
+                            RenewalStep::Attempted {
+                                trigger: Trigger::Age,
+                                outcome: if publication.confirmed() {
+                                    Outcome::Renewed
+                                } else {
+                                    Outcome::PublishedUnconfirmed
+                                },
+                            }
+                        }
+                        Ok(CommitFreeEnableOutcome::Cancelled) => RenewalStep::Attempted {
+                            trigger: Trigger::Age,
+                            outcome: Outcome::Superseded,
+                        },
+                        Err(_) => {
+                            state.consecutive_ordinary_failures += 1;
+                            let until = set_dual_backoff(
+                                state,
+                                config,
+                                now_mono,
+                                now_unix,
+                                exponential_backoff_duration(state.consecutive_ordinary_failures),
+                            );
+                            let _ = update_pending_enable_at_root(
+                                root,
+                                pending.generation,
+                                Some("services_unreachable"),
+                                Some(until),
+                            );
+                            RenewalStep::Attempted {
+                                trigger: Trigger::Age,
+                                outcome: Outcome::WriteFailed,
+                            }
+                        }
+                    }
+                }
+                RelayAdmissionProbeResult::Suspended => {
+                    let _ = clear_pending_enable_if_matches(root, pending.generation);
+                    state.last_observed_intent_generation =
+                        Some(read_link_intent(&config.journal_root).intent_generation);
+                    let until = set_dual_backoff(
+                        state,
+                        config,
+                        now_mono,
+                        now_unix,
+                        Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+                    );
+                    state.abuse_pause_wall_deadline_unix = Some(until);
+                    config.free.status_store.update(|s| {
+                        s.status = RenewalHealthStatus::Paused;
+                        s.last_error_code = Some("relay_suspended".to_owned());
+                        s.relay_suspended = true;
+                        s.retry_after_unix = Some(until);
+                        s.pause_backoff_until_unix = Some(until);
+                    });
+                    RenewalStep::Attempted {
+                        trigger: Trigger::Age,
+                        outcome: Outcome::Rejected { status: 403 },
+                    }
+                }
+                RelayAdmissionProbeResult::Transient { status } => {
+                    state.consecutive_ordinary_failures += 1;
+                    let until = set_dual_backoff(
+                        state,
+                        config,
+                        now_mono,
+                        now_unix,
+                        exponential_backoff_duration(state.consecutive_ordinary_failures),
+                    );
+                    let _ = update_pending_enable_at_root(
+                        root,
+                        pending.generation,
+                        Some("relay_unreachable"),
+                        Some(until),
+                    );
+                    config.free.status_store.update(|s| {
+                        s.status = RenewalHealthStatus::Pending;
+                        s.last_error_code = Some("relay_unreachable".to_owned());
+                        s.retry_after_unix = Some(until);
+                    });
+                    RenewalStep::Attempted {
+                        trigger: Trigger::Age,
+                        outcome: Outcome::Rejected { status },
+                    }
+                }
+                RelayAdmissionProbeResult::Unreachable => {
+                    state.consecutive_ordinary_failures += 1;
+                    let until = set_dual_backoff(
+                        state,
+                        config,
+                        now_mono,
+                        now_unix,
+                        exponential_backoff_duration(state.consecutive_ordinary_failures),
+                    );
+                    let _ = update_pending_enable_at_root(
+                        root,
+                        pending.generation,
+                        Some("relay_unreachable"),
+                        Some(until),
+                    );
+                    config.free.status_store.update(|s| {
+                        s.status = RenewalHealthStatus::Pending;
+                        s.last_error_code = Some("relay_unreachable".to_owned());
+                        s.retry_after_unix = Some(until);
+                    });
+                    RenewalStep::Attempted {
+                        trigger: Trigger::Age,
+                        outcome: Outcome::Unreachable,
+                    }
+                }
+            }
+        }
+        Err(FreeCredentialError::AbusePaused) => {
+            let _ = clear_pending_enable_if_matches(root, pending.generation);
+            state.last_observed_intent_generation =
+                Some(read_link_intent(&config.journal_root).intent_generation);
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+            );
+            state.abuse_pause_wall_deadline_unix = Some(until);
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::Paused;
+                s.last_error_code = Some("reach_paused".to_owned());
+                s.retry_after_unix = Some(until);
+                s.pause_backoff_until_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Rejected { status: 403 },
+            }
+        }
+        Err(FreeCredentialError::NewHomesPaused { retry_after_secs }) => {
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(retry_after_secs),
+            );
+            state.retry_after_wall_deadline_unix = Some(until);
+            let _ = update_pending_enable_at_root(
+                root,
+                pending.generation,
+                Some("enrollments_paused"),
+                Some(until),
+            );
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::EnrollmentsPaused;
+                s.last_error_code = Some("enrollments_paused".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Rejected { status: 503 },
+            }
+        }
+        Err(
+            err @ (FreeCredentialError::RateLimited { retry_after_secs }
+            | FreeCredentialError::ServiceUnavailable { retry_after_secs }),
+        ) => {
+            let status = if matches!(err, FreeCredentialError::RateLimited { .. }) {
+                429
+            } else {
+                503
+            };
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(retry_after_secs),
+            );
+            state.retry_after_wall_deadline_unix = Some(until);
+            let _ = update_pending_enable_at_root(
+                root,
+                pending.generation,
+                Some("services_unreachable"),
+                Some(until),
+            );
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::Pending;
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Rejected { status },
+            }
+        }
+        Err(
+            err @ (FreeCredentialError::MalformedRequest | FreeCredentialError::InvalidResponse(_)),
+        ) => {
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+            );
+            let _ = update_pending_enable_at_root(
+                root,
+                pending.generation,
+                Some("services_unreachable"),
+                Some(until),
+            );
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::Pending;
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: if matches!(err, FreeCredentialError::MalformedRequest) {
+                    Outcome::Rejected { status: 400 }
+                } else {
+                    Outcome::InvalidResponse
+                },
+            }
+        }
+        Err(
+            err @ (FreeCredentialError::AssertionRejected
+            | FreeCredentialError::Unreachable
+            | FreeCredentialError::Proof),
+        ) => {
+            state.consecutive_ordinary_failures += 1;
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                exponential_backoff_duration(state.consecutive_ordinary_failures),
+            );
+            let _ = update_pending_enable_at_root(
+                root,
+                pending.generation,
+                Some("services_unreachable"),
+                Some(until),
+            );
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::Pending;
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: match err {
+                    FreeCredentialError::AssertionRejected => Outcome::Rejected { status: 401 },
+                    FreeCredentialError::Unreachable => Outcome::Unreachable,
+                    FreeCredentialError::Proof => Outcome::ProofUnavailable,
+                    _ => Outcome::Unreachable,
+                },
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn evaluate_free_token(
+    root: &Arc<JournalRoot>,
+    config: &RenewalConfig,
+    state: &mut RenewalState,
+    cancelled: &dyn Fn() -> bool,
+    current_token: &str,
+    claims: &FreeCredentialClaims,
+    health: &ServiceTokenHealth,
+    now_mono: Duration,
+    now_unix: i64,
+) -> RenewalStep {
+    let expired = now_unix >= claims.exp;
+    config.free.status_store.update(|s| {
+        s.expires_at_unix = Some(claims.exp);
+        if expired && s.status != RenewalHealthStatus::Paused {
+            s.status = RenewalHealthStatus::Outage;
+        }
+    });
+
+    // Wall-clock abuse pause and Retry-After deadlines are always honored,
+    // including across wake-after-expiry.
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.abuse_pause_wall_deadline_unix = None;
+    }
+    if state
+        .retry_after_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.retry_after_wall_deadline_unix = None;
+    }
+    if state
+        .backoff_wall_deadline_unix
+        .is_some_and(|until| now_unix >= until)
+    {
+        state.backoff_wall_deadline_unix = None;
+    }
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|until| now_unix < until)
+        || state
+            .retry_after_wall_deadline_unix
+            .is_some_and(|until| now_unix < until)
+    {
+        return RenewalStep::Blocked;
+    }
+
+    // OS-agnostic wake-after-expiry bypass: crossing claims.exp bypasses a
+    // pre-expiry backoff once, whether the OS froze or advanced Instant during sleep.
+    let crossed_expiry_once = expired
+        && state
+            .last_free_attempt_wall_unix
+            .is_none_or(|last| last < claims.exp);
+    if !crossed_expiry_once
+        && backoff_is_active(
+            now_mono,
+            now_unix,
+            state.backoff_deadline,
+            state.backoff_wall_deadline_unix,
+        )
+    {
+        return RenewalStep::Blocked;
+    }
+
+    let trigger = if expired {
+        Some(Trigger::Expired)
+    } else if service_token_health_is_refused(health)
+        && state
+            .last_relay_401_success_wall_unix
+            .is_none_or(|last| now_unix.saturating_sub(last) >= RELAY_401_MIN_INTERVAL_SECS)
+    {
+        Some(Trigger::Refused)
+    } else {
+        let share = free_share_for_claims(state, config, claims);
+        if age_reached(claims.iat, claims.exp, share, now_unix) {
+            Some(Trigger::Age)
+        } else {
+            None
+        }
+    };
+
+    let Some(trigger) = trigger else {
+        config.free.status_store.update(|s| {
+            if s.status != RenewalHealthStatus::Paused && !expired {
+                s.status = RenewalHealthStatus::Ok;
+                s.last_error_code = None;
+                s.retry_after_unix = None;
+            }
+        });
+        return RenewalStep::Current;
+    };
+
+    if cancelled() {
+        return RenewalStep::Current;
+    }
+
+    state.last_free_attempt_wall_unix = Some(now_unix);
+    let Ok(committed) = load_committed_identity(&config.journal_root) else {
+        state.consecutive_ordinary_failures += 1;
+        let until = set_dual_backoff(
+            state,
+            config,
+            now_mono,
+            now_unix,
+            exponential_backoff_duration(state.consecutive_ordinary_failures),
+        );
+        config.free.status_store.update(|s| {
+            s.status = if expired {
+                RenewalHealthStatus::Outage
+            } else {
+                RenewalHealthStatus::Retrying
+            };
+            s.last_error_code = Some("proof_unavailable".to_owned());
+            s.retry_after_unix = Some(until);
+        });
+        return RenewalStep::Attempted {
+            trigger,
+            outcome: Outcome::ProofUnavailable,
+        };
+    };
+
+    let relay_base = relay_url(&config.journal_root);
+    let result =
+        (config.free.request_credential)(&committed, &relay_base, Some(current_token), now_unix);
+    if cancelled() {
+        return RenewalStep::Attempted {
+            trigger,
+            outcome: Outcome::Superseded,
+        };
+    }
+
+    match result {
+        Ok(issued) => {
+            let validation_now = (config.clock.now_unix)();
+            let Ok(new_claims) = validate_issued_free_credential(
+                &issued,
+                &committed,
+                &relay_base,
+                &config.free.issuer,
+                validation_now,
+            ) else {
+                let until = set_dual_backoff(
+                    state,
+                    config,
+                    now_mono,
+                    now_unix,
+                    Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+                );
+                config.free.status_store.update(|s| {
+                    s.status = if expired {
+                        RenewalHealthStatus::Outage
+                    } else {
+                        RenewalHealthStatus::Retrying
+                    };
+                    s.last_error_code = Some("invalid_response".to_owned());
+                    s.retry_after_unix = Some(until);
+                });
+                return RenewalStep::Attempted {
+                    trigger,
+                    outcome: Outcome::InvalidResponse,
+                };
+            };
+
+            (config.before_commit)();
+            let outcome = mutate_service_token_renewal(&config.journal_root, || {
+                if cancelled() {
+                    return Outcome::Superseded;
+                }
+                let current_on_disk = match load_link_service_token(&config.journal_root) {
+                    LinkServiceTokenRead::Present(t) => t,
+                    _ => return Outcome::Superseded,
+                };
+                if current_on_disk.as_str() != current_token {
+                    return Outcome::Superseded;
+                }
+                if !read_link_intent(&config.journal_root).posture_spl {
+                    return Outcome::Superseded;
+                }
+                if relay_url(&config.journal_root) != relay_base {
+                    return Outcome::Superseded;
+                }
+                match save_service_token_at_root_unlocked(root, &issued.credential, &|| {
+                    if cancelled() {
+                        Err("renewal interrupted".to_owned())
+                    } else {
+                        Ok(())
+                    }
+                }) {
+                    Ok(publication) if publication.confirmed() => Outcome::Renewed,
+                    Ok(_) => Outcome::PublishedUnconfirmed,
+                    Err(_) => Outcome::WriteFailed,
+                }
+            });
+
+            match outcome {
+                Outcome::Renewed | Outcome::PublishedUnconfirmed => {
+                    reset_free_backoff(state);
+                    state.sampled_free_share = None;
+                    if trigger == Trigger::Refused {
+                        state.last_relay_401_success_wall_unix = Some(now_unix);
+                    }
+                    config
+                        .free
+                        .status_store
+                        .clear_on_enable(Some(new_claims.exp));
+                    log::info!(
+                        "private-link free credential renewal trigger={} outcome={}",
+                        trigger.as_str(),
+                        outcome.as_str()
+                    );
+                }
+                Outcome::WriteFailed => {
+                    state.consecutive_ordinary_failures += 1;
+                    let until = set_dual_backoff(
+                        state,
+                        config,
+                        now_mono,
+                        now_unix,
+                        exponential_backoff_duration(state.consecutive_ordinary_failures),
+                    );
+                    config.free.status_store.update(|s| {
+                        s.status = if expired {
+                            RenewalHealthStatus::Outage
+                        } else {
+                            RenewalHealthStatus::Retrying
+                        };
+                        s.last_error_code = Some("write_failed".to_owned());
+                        s.retry_after_unix = Some(until);
+                    });
+                }
+                _ => {}
+            }
+            RenewalStep::Attempted { trigger, outcome }
+        }
+        Err(FreeCredentialError::AbusePaused) => {
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+            );
+            state.abuse_pause_wall_deadline_unix = Some(until);
+            config.free.status_store.update(|s| {
+                s.status = RenewalHealthStatus::Paused;
+                s.last_error_code = Some("reach_paused".to_owned());
+                s.retry_after_unix = Some(until);
+                s.pause_backoff_until_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger,
+                outcome: Outcome::Rejected { status: 403 },
+            }
+        }
+        Err(FreeCredentialError::MalformedRequest) => {
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+            );
+            config.free.status_store.update(|s| {
+                s.status = if expired {
+                    RenewalHealthStatus::Outage
+                } else {
+                    RenewalHealthStatus::Retrying
+                };
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger,
+                outcome: Outcome::Rejected { status: 400 },
+            }
+        }
+        Err(
+            err @ (FreeCredentialError::RateLimited { retry_after_secs }
+            | FreeCredentialError::NewHomesPaused { retry_after_secs }
+            | FreeCredentialError::ServiceUnavailable { retry_after_secs }),
+        ) => {
+            let status = if matches!(err, FreeCredentialError::RateLimited { .. }) {
+                429
+            } else {
+                503
+            };
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(retry_after_secs),
+            );
+            state.retry_after_wall_deadline_unix = Some(until);
+            config.free.status_store.update(|s| {
+                s.status = if expired {
+                    RenewalHealthStatus::Outage
+                } else {
+                    RenewalHealthStatus::Retrying
+                };
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger,
+                outcome: Outcome::Rejected { status },
+            }
+        }
+        Err(
+            err @ (FreeCredentialError::AssertionRejected
+            | FreeCredentialError::Unreachable
+            | FreeCredentialError::InvalidResponse(_)
+            | FreeCredentialError::Proof),
+        ) => {
+            state.consecutive_ordinary_failures += 1;
+            let until = set_dual_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                exponential_backoff_duration(state.consecutive_ordinary_failures),
+            );
+            config.free.status_store.update(|s| {
+                s.status = if expired {
+                    RenewalHealthStatus::Outage
+                } else {
+                    RenewalHealthStatus::Retrying
+                };
+                s.last_error_code = Some("services_unreachable".to_owned());
+                s.retry_after_unix = Some(until);
+            });
+            RenewalStep::Attempted {
+                trigger,
+                outcome: match err {
+                    FreeCredentialError::AssertionRejected => Outcome::Rejected { status: 401 },
+                    FreeCredentialError::Unreachable => Outcome::Unreachable,
+                    FreeCredentialError::InvalidResponse(_) => Outcome::InvalidResponse,
+                    FreeCredentialError::Proof => Outcome::ProofUnavailable,
+                    _ => Outcome::Unreachable,
+                },
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn try_zero_gap_legacy_migration(
+    root: &Arc<JournalRoot>,
+    config: &RenewalConfig,
+    state: &mut RenewalState,
+    cancelled: &dyn Fn() -> bool,
+    current_token: &str,
+    relay_base: &str,
+    now_mono: Duration,
+    now_unix: i64,
+) -> Option<RenewalStep> {
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|until| now_unix < until)
+        || state
+            .retry_after_wall_deadline_unix
+            .is_some_and(|until| now_unix < until)
+        || backoff_is_active(
+            now_mono,
+            now_unix,
+            state.migration_backoff_deadline,
+            state.migration_backoff_wall_deadline_unix,
+        )
+    {
+        return None;
+    }
+    if cancelled() {
+        return None;
+    }
+    let Ok(committed) = load_committed_identity(&config.journal_root) else {
+        return None;
+    };
+    // Never send a legacy relay token as `prior`.
+    match (config.free.request_credential)(&committed, relay_base, None, now_unix) {
+        Ok(issued) => {
+            if cancelled() {
+                return Some(RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::Superseded,
+                });
+            }
+            let validation_now = (config.clock.now_unix)();
+            let Ok(new_claims) = validate_issued_free_credential(
+                &issued,
+                &committed,
+                relay_base,
+                &config.free.issuer,
+                validation_now,
+            ) else {
+                state.consecutive_migration_failures += 1;
+                set_migration_backoff(
+                    state,
+                    config,
+                    now_mono,
+                    now_unix,
+                    exponential_backoff_duration(state.consecutive_migration_failures),
+                );
+                return None;
+            };
+            if (config.free.probe_relay)(relay_base, &issued.credential)
+                != RelayAdmissionProbeResult::Admitted
+            {
+                state.consecutive_migration_failures += 1;
+                set_migration_backoff(
+                    state,
+                    config,
+                    now_mono,
+                    now_unix,
+                    exponential_backoff_duration(state.consecutive_migration_failures),
+                );
+                return None;
+            }
+            (config.before_commit)();
+            let outcome = mutate_service_token_renewal(&config.journal_root, || {
+                if cancelled() {
+                    return Outcome::Superseded;
+                }
+                let current_on_disk = match load_link_service_token(&config.journal_root) {
+                    LinkServiceTokenRead::Present(t) => t,
+                    _ => return Outcome::Superseded,
+                };
+                if current_on_disk.as_str() != current_token {
+                    return Outcome::Superseded;
+                }
+                if !read_link_intent(&config.journal_root).posture_spl {
+                    return Outcome::Superseded;
+                }
+                if relay_url(&config.journal_root) != relay_base {
+                    return Outcome::Superseded;
+                }
+                match save_service_token_at_root_unlocked(root, &issued.credential, &|| {
+                    if cancelled() {
+                        Err("migration interrupted".to_owned())
+                    } else {
+                        Ok(())
+                    }
+                }) {
+                    Ok(publication) if publication.confirmed() => Outcome::Renewed,
+                    Ok(_) => Outcome::PublishedUnconfirmed,
+                    Err(_) => Outcome::WriteFailed,
+                }
+            });
+            match outcome {
+                Outcome::Renewed | Outcome::PublishedUnconfirmed => {
+                    reset_free_backoff(state);
+                    state.consecutive_migration_failures = 0;
+                    state.migration_backoff_deadline = Duration::ZERO;
+                    state.migration_backoff_wall_deadline_unix = None;
+                    state.sampled_free_share = None;
+                    config
+                        .free
+                        .status_store
+                        .clear_on_enable(Some(new_claims.exp));
+                    Some(RenewalStep::Attempted {
+                        trigger: Trigger::Age,
+                        outcome,
+                    })
+                }
+                Outcome::Superseded => Some(RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::Superseded,
+                }),
+                _ => {
+                    state.consecutive_migration_failures += 1;
+                    set_migration_backoff(
+                        state,
+                        config,
+                        now_mono,
+                        now_unix,
+                        exponential_backoff_duration(state.consecutive_migration_failures),
+                    );
+                    None
+                }
+            }
+        }
+        Err(FreeCredentialError::AbusePaused) => {
+            let until = set_migration_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(ABUSE_PAUSE_BACKOFF_SECS),
+            );
+            state.abuse_pause_wall_deadline_unix = Some(until);
+            None
+        }
+        Err(
+            FreeCredentialError::RateLimited { retry_after_secs }
+            | FreeCredentialError::NewHomesPaused { retry_after_secs }
+            | FreeCredentialError::ServiceUnavailable { retry_after_secs },
+        ) => {
+            set_migration_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                Duration::from_secs(retry_after_secs),
+            );
+            None
+        }
+        Err(_) => {
+            state.consecutive_migration_failures += 1;
+            set_migration_backoff(
+                state,
+                config,
+                now_mono,
+                now_unix,
+                exponential_backoff_duration(state.consecutive_migration_failures),
+            );
+            None
+        }
+    }
+}
+
 fn evaluate_once_unless_cancelled(
     root: &Arc<JournalRoot>,
     config: &RenewalConfig,
@@ -398,15 +1640,45 @@ fn evaluate_once_unless_cancelled(
     if cancelled() || root.revalidate_canonical_binding().is_err() {
         return RenewalStep::Current;
     }
-    // 1. Skips (no HTTP)
-    let is_spl = read_journal_config(&config.journal_root)
-        .ok()
-        .and_then(|r| r.config)
-        .and_then(|c| c.get("link").cloned())
-        .and_then(|l| l.get("posture").and_then(Value::as_str).map(str::to_owned))
-        .as_deref()
-        == Some("spl");
-    if !is_spl {
+    let now_mono = (config.clock.now_mono)();
+    let now_unix = (config.clock.now_unix)();
+
+    // 1. Posture & persisted pending intent check
+    let intent = read_link_intent(&config.journal_root);
+    if state
+        .last_observed_intent_generation
+        .is_some_and(|prev| prev != intent.intent_generation)
+    {
+        reset_free_backoff(state);
+        state.legacy_lapsed = false;
+        state.last_free_attempt_wall_unix = None;
+        state.consecutive_migration_failures = 0;
+        state.migration_backoff_deadline = Duration::ZERO;
+        state.migration_backoff_wall_deadline_unix = None;
+    }
+    state.last_observed_intent_generation = Some(intent.intent_generation);
+    if !intent.posture_spl {
+        if let Some(pending) = intent.pending_enable {
+            return evaluate_pending_enable(
+                root, config, state, cancelled, pending, now_mono, now_unix,
+            );
+        }
+        // Branch A: off with no pending enable — preserve an active operator pause
+        // across ticks until its refusal backoff expires or the owner clears it.
+        config.free.status_store.update(|s| {
+            let keep_pause = s.status == RenewalHealthStatus::Paused
+                && s.pause_backoff_until_unix
+                    .is_some_and(|until| now_unix < until);
+            if !keep_pause {
+                s.status = RenewalHealthStatus::Idle;
+                s.expires_at_unix = None;
+                s.last_error_code = None;
+                s.retry_after_unix = None;
+                s.legacy_lapsed = false;
+                s.relay_suspended = false;
+                s.pause_backoff_until_unix = None;
+            }
+        });
         return record_skip(state, SkipClass::Posture);
     }
 
@@ -442,14 +1714,82 @@ fn evaluate_once_unless_cancelled(
 
     state.last_log_class = None;
 
-    // 2. Block check (now_mono)
-    let now_mono = (config.clock.now_mono)();
+    let health = (config.health_read)();
+    if service_token_health_is_suspended(&health) {
+        config.free.status_store.update(|s| {
+            s.relay_suspended = true;
+            s.status = RenewalHealthStatus::Paused;
+            s.last_error_code = Some("relay_suspended".to_owned());
+        });
+        return RenewalStep::Blocked;
+    }
+    config.free.status_store.update(|s| {
+        if s.relay_suspended {
+            s.relay_suspended = false;
+            if s.last_error_code.as_deref() == Some("relay_suspended") {
+                s.status = RenewalHealthStatus::Idle;
+                s.last_error_code = None;
+            }
+        }
+    });
+
+    match classify_service_token(token.as_str(), &config.free.issuer) {
+        Some(TokenKind::Free(claims)) => {
+            return evaluate_free_token(
+                root,
+                config,
+                state,
+                cancelled,
+                token.as_str(),
+                &claims,
+                &health,
+                now_mono,
+                now_unix,
+            );
+        }
+        Some(TokenKind::Legacy) => {
+            if service_token_health_is_legacy_lapsed(&health) {
+                state.legacy_lapsed = true;
+                config.free.status_store.update(|s| {
+                    s.legacy_lapsed = true;
+                    s.status = RenewalHealthStatus::Idle;
+                });
+                return RenewalStep::Blocked;
+            }
+            if service_token_health_is_admitted(&health) && state.legacy_lapsed {
+                state.legacy_lapsed = false;
+                config.free.status_store.update(|s| {
+                    s.legacy_lapsed = false;
+                });
+            }
+            let relay_base = relay_url(&config.journal_root);
+            if config.free.enabled
+                && !state.legacy_lapsed
+                && is_sol_pbc_default_relay(&relay_base, &config.free.migration_relay_url)
+                && service_token_health_is_admitted(&health)
+                && let Some(step) = try_zero_gap_legacy_migration(
+                    root,
+                    config,
+                    state,
+                    cancelled,
+                    token.as_str(),
+                    &relay_base,
+                    now_mono,
+                    now_unix,
+                )
+            {
+                return step;
+            }
+        }
+        None => {}
+    }
+
+    // 2. Legacy block check (now_mono)
     if now_mono < state.backoff_deadline || now_mono < state.floor_end {
         return RenewalStep::Blocked;
     }
 
-    // 3. Triggers check (now_unix)
-    let now_unix = (config.clock.now_unix)();
+    // 3. Legacy triggers check (now_unix)
     let claims_opt = spl_core::jwt::decode_unverified_claims(token.as_str())
         .filter(|_| parse_token_metadata(token.as_str()).kid.is_some());
     let trigger = match claims_opt {
@@ -463,7 +1803,6 @@ fn evaluate_once_unless_cancelled(
                 if age_reached(claims.iat, claims.exp, share, now_unix) {
                     Some(Trigger::Age)
                 } else {
-                    let health = (config.health_read)();
                     let refused = if service_token_health_is_refused(&health) {
                         if let Some(token_kid) = meta.kid.as_deref() {
                             let relay_base = relay_url(&config.journal_root);
@@ -502,7 +1841,7 @@ fn evaluate_once_unless_cancelled(
         return RenewalStep::Current;
     };
 
-    // 4. Trigger fired: perform enrollment
+    // 4. Trigger fired: perform legacy enrollment
     if cancelled() {
         return RenewalStep::Current;
     }
@@ -535,7 +1874,7 @@ fn evaluate_once_unless_cancelled(
                 Outcome::InvalidResponse
             } else {
                 (config.before_commit)();
-                mutate_service_configuration(&config.journal_root, || {
+                mutate_service_token_renewal(&config.journal_root, || {
                     if cancelled() {
                         return Outcome::Superseded;
                     }
@@ -584,6 +1923,13 @@ fn evaluate_once_unless_cancelled(
             }
         }
     };
+
+    if matches!(outcome, Outcome::NotEnrolled) {
+        state.legacy_lapsed = true;
+        config.free.status_store.update(|s| {
+            s.legacy_lapsed = true;
+        });
+    }
 
     record_attempt(state, config, now_mono, trigger, outcome)
 }
@@ -673,6 +2019,112 @@ fn record_attempt(
     RenewalStep::Attempted { trigger, outcome }
 }
 
+fn should_evaluate_immediately_on_start(config: &RenewalConfig) -> bool {
+    let now_unix = (config.clock.now_unix)();
+    let intent = read_link_intent(&config.journal_root);
+    if let Some(pending) = intent.pending_enable {
+        return pending
+            .retry_after_unix
+            .is_none_or(|until| now_unix >= until);
+    }
+    if !intent.posture_spl {
+        return false;
+    }
+    let LinkServiceTokenRead::Present(token) = load_link_service_token(&config.journal_root) else {
+        return false;
+    };
+    let Some(TokenKind::Free(claims)) = classify_service_token(token.as_str(), &config.free.issuer)
+    else {
+        return false;
+    };
+    now_unix >= claims.exp
+}
+
+fn should_wake_on_wall_tick(config: &RenewalConfig, state: &RenewalState, now_unix: i64) -> bool {
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|w| now_unix < w)
+        || state
+            .retry_after_wall_deadline_unix
+            .is_some_and(|w| now_unix < w)
+    {
+        return false;
+    }
+    if state
+        .abuse_pause_wall_deadline_unix
+        .is_some_and(|w| now_unix >= w)
+        || state
+            .retry_after_wall_deadline_unix
+            .is_some_and(|w| now_unix >= w)
+        || state
+            .backoff_wall_deadline_unix
+            .is_some_and(|w| now_unix >= w)
+    {
+        return true;
+    }
+    let backoff_blocked = state
+        .backoff_wall_deadline_unix
+        .is_some_and(|w| now_unix < w);
+    let intent = read_link_intent(&config.journal_root);
+    if let Some(pending) = intent.pending_enable {
+        return !backoff_blocked && pending.retry_after_unix.is_none_or(|u| now_unix >= u);
+    }
+    if !intent.posture_spl {
+        return false;
+    }
+    let LinkServiceTokenRead::Present(token) = load_link_service_token(&config.journal_root) else {
+        return false;
+    };
+    let Some(TokenKind::Free(claims)) = classify_service_token(token.as_str(), &config.free.issuer)
+    else {
+        return false;
+    };
+    if now_unix < claims.exp {
+        return false;
+    }
+    !backoff_blocked
+        || state
+            .last_free_attempt_wall_unix
+            .is_none_or(|last| last < claims.exp)
+}
+
+async fn wait_for_next_renewal_wakeup(
+    config: &RenewalConfig,
+    state: &RenewalState,
+    next_full_tick: &mut tokio::time::Instant,
+) {
+    let Some(wake) = config.free.wake.as_ref() else {
+        tokio::time::sleep(config.tick).await;
+        return;
+    };
+    let watch = config.tick.min(WALL_CLOCK_WATCH_INTERVAL);
+    loop {
+        let now_inst = tokio::time::Instant::now();
+        let sleep_dur = (*next_full_tick)
+            .saturating_duration_since(now_inst)
+            .min(watch);
+        tokio::select! {
+            _ = wake.notified() => {
+                *next_full_tick = tokio::time::Instant::now() + config.tick;
+                return;
+            }
+            _ = tokio::time::sleep(sleep_dur) => {
+                let now_inst = tokio::time::Instant::now();
+                if now_inst >= *next_full_tick {
+                    *next_full_tick = now_inst + config.tick;
+                    return;
+                }
+                // Check whether wall clock crossed a free credential expiry or retry deadline.
+                let now_unix = (config.clock.now_unix)();
+                if should_wake_on_wall_tick(config, state, now_unix) {
+                    *next_full_tick = now_inst + config.tick;
+                    return;
+                }
+            }
+        }
+    }
+}
+
 pub fn spawn_service_token_renewal(config: RenewalConfig) -> tokio::task::JoinHandle<()> {
     let root = JournalRoot::open(&config.journal_root).map(Arc::new);
     tokio::spawn(async move {
@@ -681,8 +2133,15 @@ pub fn spawn_service_token_renewal(config: RenewalConfig) -> tokio::task::JoinHa
             return;
         };
         let mut state = RenewalState::default();
+        let mut next_full_tick = tokio::time::Instant::now() + config.tick;
+        let mut run_immediately =
+            config.free.wake.is_some() && should_evaluate_immediately_on_start(&config);
         loop {
-            tokio::time::sleep(config.tick).await;
+            if run_immediately {
+                run_immediately = false;
+            } else {
+                wait_for_next_renewal_wakeup(&config, &state, &mut next_full_tick).await;
+            }
             let config_clone = config.clone();
             let state_clone = state.clone();
             let evaluation_root = Arc::clone(&root);
@@ -721,13 +2180,20 @@ pub async fn run_embedded_service_token_renewal(
     config.journal_root = root.canonical_path().to_owned();
     let mut state = RenewalState::default();
     let mut observed_generation = None;
+    let mut next_full_tick = tokio::time::Instant::now() + config.tick;
+    let mut run_immediately =
+        config.free.wake.is_some() && should_evaluate_immediately_on_start(&config);
     loop {
         if *shutdown.borrow() || shutdown.has_changed().is_err() {
             return;
         }
-        tokio::select! {
-            _ = tokio::time::sleep(config.tick) => {},
-            _ = shutdown.changed() => return,
+        if run_immediately {
+            run_immediately = false;
+        } else {
+            tokio::select! {
+                _ = wait_for_next_renewal_wakeup(&config, &state, &mut next_full_tick) => {},
+                _ = shutdown.changed() => return,
+            }
         }
         // Admission performs filesystem checks off the runtime thread. Keep
         // its guard outside the evaluation so even a panic joins before drain.
@@ -954,6 +2420,7 @@ mod tests {
                 reason: None,
                 tunnel_error_at_ms: None,
                 tunnel_success_at_ms: None,
+                ..ServiceTokenHealth::default()
             }),
             clock: RenewalClock {
                 now_unix: Arc::new(|| 1_000_100),
@@ -962,6 +2429,7 @@ mod tests {
             tick: Duration::from_secs(1),
             jitter: Arc::new(|duration| duration),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
         let mut state = RenewalState::default();
         let (step, consumed) =
@@ -1012,6 +2480,7 @@ mod tests {
                 reason: None,
                 tunnel_error_at_ms: None,
                 tunnel_success_at_ms: None,
+                ..ServiceTokenHealth::default()
             }),
             clock: RenewalClock {
                 now_unix: Arc::new(|| 1_000_100),
@@ -1022,6 +2491,7 @@ mod tests {
             before_commit: Arc::new(move || {
                 arm.store(true, Ordering::SeqCst);
             }),
+            free: FreeRenewalOptions::disabled(),
         };
         let checks = std::cell::Cell::new(0);
         let retained = journal.path().with_extension("retained");
@@ -1189,6 +2659,7 @@ mod tests {
                     reason: Some("service_token_rejected".into()),
                     tunnel_error_at_ms: Some(100),
                     tunnel_success_at_ms: Some(50),
+                    ..ServiceTokenHealth::default()
                 }),
                 clock: RenewalClock {
                     now_unix: Arc::new(move || iat + 100),
@@ -1197,6 +2668,7 @@ mod tests {
                 tick: Duration::from_secs(60),
                 jitter: Arc::new(|d| d),
                 before_commit: Arc::new(|| {}),
+                free: FreeRenewalOptions::disabled(),
             };
             evaluate_once(&cfg, &mut state)
         };
@@ -1282,6 +2754,7 @@ mod tests {
                 tick: Duration::from_secs(60),
                 jitter: Arc::new(|d| d),
                 before_commit: Arc::new(|| {}),
+                free: FreeRenewalOptions::disabled(),
             };
             let step = evaluate_once(&cfg, &mut state);
             (
@@ -1298,6 +2771,7 @@ mod tests {
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         });
         assert_eq!(step, RenewalStep::Current);
         assert_eq!(f, 0);
@@ -1310,6 +2784,7 @@ mod tests {
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         });
         assert_eq!(step, RenewalStep::Current);
         assert_eq!(f, 0);
@@ -1322,6 +2797,7 @@ mod tests {
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(50),
             tunnel_success_at_ms: Some(100),
+            ..ServiceTokenHealth::default()
         });
         assert_eq!(step, RenewalStep::Current);
         assert_eq!(f, 0);
@@ -1334,6 +2810,7 @@ mod tests {
             reason: Some("relay_tunnel_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         });
         assert_eq!(step, RenewalStep::Current);
         assert_eq!(f, 0);
@@ -1347,6 +2824,7 @@ mod tests {
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         });
         assert!(matches!(
             step,
@@ -1365,6 +2843,7 @@ mod tests {
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         });
         assert!(matches!(
             step,
@@ -1417,6 +2896,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
         let mut state = RenewalState::default();
         assert_eq!(
@@ -1487,6 +2967,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         // 1. Expired token: renews, zero decision-time fetches, validation fetch happens (1 total)
@@ -1635,6 +3116,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         // Young token (before threshold): does not renew and does not fetch
@@ -1682,6 +3164,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         // 1. Posture not spl
@@ -1795,6 +3278,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state = RenewalState::default();
@@ -1863,6 +3347,7 @@ mod tests {
                 tick: Duration::from_secs(60),
                 jitter: Arc::new(|d| d),
                 before_commit: Arc::new(|| {}),
+                free: FreeRenewalOptions::disabled(),
             };
 
             let step = evaluate_once(&cfg, &mut state);
@@ -2031,6 +3516,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state = RenewalState::default();
@@ -2070,6 +3556,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d * 5 / 4),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state_j = RenewalState::default();
@@ -2116,6 +3603,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state_409 = RenewalState::default();
@@ -2168,6 +3656,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state_restart = RenewalState::default();
@@ -2296,6 +3785,7 @@ mod tests {
                 reason: Some("service_token_rejected".into()),
                 tunnel_error_at_ms: Some(100),
                 tunnel_success_at_ms: Some(50),
+                ..ServiceTokenHealth::default()
             }),
             clock: RenewalClock {
                 now_unix: Arc::new(move || iat + 100),
@@ -2307,6 +3797,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state = RenewalState::default();
@@ -2419,6 +3910,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: hook,
+            free: FreeRenewalOptions::disabled(),
         };
 
         // 1. Hook changes token string to different still-expired token
@@ -2614,6 +4106,7 @@ mod tests {
             tick: SERVICE_TOKEN_RENEWAL_TICK,
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let handle = spawn_service_token_renewal(cfg);
@@ -2698,6 +4191,7 @@ mod tests {
             tick: Duration::from_secs(60),
             jitter: Arc::new(|d| d),
             before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions::disabled(),
         };
 
         let mut state = RenewalState::default();
@@ -2792,5 +4286,1108 @@ mod tests {
         };
         test_404_other(Some("other"));
         test_404_other(None);
+    }
+
+    fn make_free_jwt_for_home(
+        committed: &CommittedIdentity,
+        kid: &str,
+        iat: i64,
+        exp: i64,
+        jti: &str,
+        aud: &str,
+    ) -> IssuedFreeCredential {
+        let ca_fp = ca_spki_fingerprint(committed.ca());
+        let header = serde_json::json!({
+            "alg": "EdDSA",
+            "typ": "spl-reach+jwt",
+            "kid": kid,
+        });
+        let payload = serde_json::json!({
+            "iss": SERVICES_CREDENTIAL_ISSUER,
+            "sub": format!("home:{}", committed.instance_id()),
+            "aud": aud,
+            "scope": "session.listen",
+            "instance_id": committed.instance_id(),
+            "ca_fp": ca_fp,
+            "iat": iat,
+            "exp": exp,
+            "jti": jti,
+            "allow": {
+                "v": 1,
+                "conns": 16,
+                "bytes": 10_737_418_240_u64,
+            }
+        });
+        let h_b64 = base64_url_encode(serde_json::to_string(&header).unwrap().as_bytes());
+        let p_b64 = base64_url_encode(serde_json::to_string(&payload).unwrap().as_bytes());
+        let token = format!("{h_b64}.{p_b64}.sig-{jti}");
+        let expires_at = time::OffsetDateTime::from_unix_timestamp(exp)
+            .unwrap()
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap();
+        let claims = validate_free_credential(
+            &token,
+            committed.instance_id(),
+            &ca_fp,
+            SERVICES_CREDENTIAL_ISSUER,
+            aud,
+            Some(&expires_at),
+            iat.saturating_add(1),
+        )
+        .expect("synthetic free credential validates");
+        IssuedFreeCredential {
+            credential: token,
+            expires_at,
+            claims,
+        }
+    }
+
+    fn setup_free_journal(
+        posture: &str,
+        relay_url: Option<&str>,
+    ) -> (TempJournal, CommittedIdentity) {
+        let journal = TempJournal::new();
+        write_test_journal_config(journal.path(), posture, relay_url);
+        let _ = load_or_create_service_identity(journal.path()).unwrap();
+        let committed = load_committed_identity(journal.path()).unwrap();
+        (journal, committed)
+    }
+
+    fn base_free_config(
+        journal_path: &Path,
+        now_unix: Arc<std::sync::atomic::AtomicI64>,
+        now_mono_secs: Arc<AtomicU64>,
+        health: Arc<Mutex<ServiceTokenHealth>>,
+        request_credential: FreeCredentialFn,
+        probe_relay: RelayAdmissionProbeFn,
+        share_bp_val: u16,
+    ) -> RenewalConfig {
+        RenewalConfig {
+            journal_root: journal_path.to_path_buf(),
+            enroll: Arc::new(|_, _, _, _| {
+                Err(EnrollError::Rejected {
+                    status: 500,
+                    reason: Some("unexpected_legacy_enroll".into()),
+                })
+            }),
+            jwks_fetch: Arc::new(|_| JwksSet::Healthy {
+                kids: vec!["legacy-k1".into()],
+            }),
+            health_read: Arc::new(move || health.lock().unwrap().clone()),
+            clock: RenewalClock {
+                now_unix: Arc::new(move || now_unix.load(Ordering::SeqCst)),
+                now_mono: Arc::new(move || {
+                    Duration::from_secs(now_mono_secs.load(Ordering::SeqCst))
+                }),
+            },
+            tick: Duration::from_secs(60),
+            jitter: Arc::new(|d| d),
+            before_commit: Arc::new(|| {}),
+            free: FreeRenewalOptions {
+                enabled: true,
+                issuer: SERVICES_CREDENTIAL_ISSUER.to_owned(),
+                migration_relay_url: crate::DEFAULT_RELAY_URL.to_owned(),
+                request_credential,
+                probe_relay,
+                sample_share_bp: Arc::new(move || share_bp_val),
+                status_store: RenewalStatusStore::new(),
+                wake: None,
+            },
+        }
+    }
+
+    #[test]
+    fn free_uniform_share_sampling_and_consecutive_12h_renewals_without_24h_floor() {
+        // Confirm production CSPRNG sampler stays strictly within 4000..=6000 and varies.
+        let samples: std::collections::HashSet<u16> =
+            (0..64).map(|_| sample_free_share_bp_uniform()).collect();
+        assert!(samples.iter().all(|&bp| (4000..=6000).contains(&bp)));
+        assert!(samples.len() > 1, "sampler should vary uniformly");
+
+        let (journal, committed) = setup_free_journal("spl", None);
+        let t0 = 1_796_900_000_i64;
+        let cred1 = make_free_jwt_for_home(
+            &committed,
+            "k-a",
+            t0,
+            t0 + 86_400,
+            "jti-1",
+            "link.solstone.app",
+        );
+        save_service_token(journal.path(), &cred1.credential).unwrap();
+
+        let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 43_199));
+        let now_mono = Arc::new(AtomicU64::new(100));
+        let health = Arc::new(Mutex::new(ServiceTokenHealth::default()));
+        let calls = Arc::new(Mutex::new(Vec::<Option<String>>::new()));
+        let counter = Arc::new(AtomicUsize::new(1));
+
+        let req_calls = Arc::clone(&calls);
+        let req_counter = Arc::clone(&counter);
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::clone(&now_unix),
+            Arc::clone(&now_mono),
+            Arc::clone(&health),
+            Arc::new(move |id, _relay, prior, now| {
+                req_calls.lock().unwrap().push(prior.map(str::to_owned));
+                let n = req_counter.fetch_add(1, Ordering::SeqCst) + 1;
+                Ok(make_free_jwt_for_home(
+                    id,
+                    "k-a",
+                    now,
+                    now + 86_400,
+                    &format!("jti-{n}"),
+                    "link.solstone.app",
+                ))
+            }),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000, // 50% = 43_200s
+        );
+
+        let mut state = RenewalState::default();
+        // Just before 50%: no renewal.
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Current);
+        assert!(calls.lock().unwrap().is_empty());
+
+        // At 50% (T+12h): renews cleanly with cred1 as prior.
+        now_unix.store(t0 + 43_200, Ordering::SeqCst);
+        now_mono.store(100 + 43_200, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert_eq!(calls.lock().unwrap().len(), 1);
+        assert_eq!(
+            calls.lock().unwrap()[0].as_deref(),
+            Some(cred1.credential.as_str())
+        );
+
+        // Another 12h later (T+24h, only 12h since previous renewal!): must renew again with NO 24h floor!
+        now_unix.store(t0 + 86_400, Ordering::SeqCst);
+        now_mono.store(100 + 86_400, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert_eq!(calls.lock().unwrap().len(), 2);
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Ok
+        );
+    }
+
+    #[test]
+    fn free_30h_outage_through_expiry_and_unattended_recovery() {
+        let (journal, committed) = setup_free_journal("spl", None);
+        let t0 = 1_796_900_000_i64;
+        let cred1 = make_free_jwt_for_home(
+            &committed,
+            "k-a",
+            t0,
+            t0 + 86_400,
+            "jti-1",
+            "link.solstone.app",
+        );
+        save_service_token(journal.path(), &cred1.credential).unwrap();
+
+        let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 43_200));
+        let now_mono = Arc::new(AtomicU64::new(100));
+        let health = Arc::new(Mutex::new(ServiceTokenHealth::default()));
+        let outage_active = Arc::new(AtomicBool::new(true));
+        let seen_priors = Arc::new(Mutex::new(Vec::<Option<String>>::new()));
+
+        let outage_flag = Arc::clone(&outage_active);
+        let priors = Arc::clone(&seen_priors);
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::clone(&now_unix),
+            Arc::clone(&now_mono),
+            Arc::clone(&health),
+            Arc::new(move |id, _relay, prior, now| {
+                priors.lock().unwrap().push(prior.map(str::to_owned));
+                if outage_flag.load(Ordering::SeqCst) {
+                    Err(FreeCredentialError::Unreachable)
+                } else {
+                    Ok(make_free_jwt_for_home(
+                        id,
+                        "k-a",
+                        now,
+                        now + 86_400,
+                        "jti-recovered",
+                        "link.solstone.app",
+                    ))
+                }
+            }),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000,
+        );
+
+        let mut state = RenewalState::default();
+        // Pre-expiry failure at T+12h -> Retrying (not Outage yet).
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Unreachable
+            }
+        );
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Retrying
+        );
+
+        // Advance past 24h expiry into T+30h while outage persists -> Outage, posture stays spl.
+        now_unix.store(t0 + 30 * 3_600, Ordering::SeqCst);
+        now_mono.store(100 + 30 * 3_600, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Expired,
+                outcome: Outcome::Unreachable
+            }
+        );
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Outage
+        );
+        assert!(read_link_intent(journal.path()).posture_spl);
+
+        // Services returns; next backoff window recovers unattended with prior.
+        outage_active.store(false, Ordering::SeqCst);
+        now_unix.store(t0 + 30 * 3_600 + 180, Ordering::SeqCst);
+        now_mono.store(100 + 30 * 3_600 + 180, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Expired,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert_eq!(
+            seen_priors
+                .lock()
+                .unwrap()
+                .last()
+                .and_then(|p| p.as_deref()),
+            Some(cred1.credential.as_str())
+        );
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Ok
+        );
+    }
+
+    #[test]
+    fn free_wake_after_3day_sleep_handles_both_frozen_and_advancing_mono_and_honors_pause_deadlines()
+     {
+        for mono_advances_during_sleep in [false, true] {
+            let (journal, committed) = setup_free_journal("spl", None);
+            let t0 = 1_796_900_000_i64;
+            let cred1 = make_free_jwt_for_home(
+                &committed,
+                "k-a",
+                t0,
+                t0 + 86_400,
+                "jti-sleep-1",
+                "link.solstone.app",
+            );
+            save_service_token(journal.path(), &cred1.credential).unwrap();
+
+            let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 43_200));
+            let now_mono = Arc::new(AtomicU64::new(1_000));
+            let health = Arc::new(Mutex::new(ServiceTokenHealth::default()));
+            let mode = Arc::new(Mutex::new("fail_429"));
+            let seen_priors = Arc::new(Mutex::new(Vec::<Option<String>>::new()));
+
+            let m = Arc::clone(&mode);
+            let priors = Arc::clone(&seen_priors);
+            let cfg = base_free_config(
+                journal.path(),
+                Arc::clone(&now_unix),
+                Arc::clone(&now_mono),
+                Arc::clone(&health),
+                Arc::new(move |id, _relay, prior, now| {
+                    priors.lock().unwrap().push(prior.map(str::to_owned));
+                    match *m.lock().unwrap() {
+                        "fail_429" => Err(FreeCredentialError::RateLimited {
+                            retry_after_secs: 7_200, // 2h Retry-After
+                        }),
+                        "fail_unreachable" => Err(FreeCredentialError::Unreachable),
+                        "ok" => Ok(make_free_jwt_for_home(
+                            id,
+                            "k-b",
+                            now,
+                            now + 86_400,
+                            "jti-wake-2",
+                            "link.solstone.app",
+                        )),
+                        _ => unreachable!(),
+                    }
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+
+            let mut state = RenewalState::default();
+            // Failure sets a 2h wall-clock Retry-After (and monotonic backoff).
+            assert!(matches!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Attempted {
+                    outcome: Outcome::Rejected { status: 429 },
+                    ..
+                }
+            ));
+
+            // Negative twin: even if token expires BEFORE the wall-clock Retry-After ends,
+            // unexpired Retry-After must still be honored!
+            let short_exp = make_free_jwt_for_home(
+                &committed,
+                "k-a",
+                t0,
+                t0 + 43_200 + 3_600,
+                "jti-short",
+                "link.solstone.app",
+            );
+            save_service_token(journal.path(), &short_exp.credential).unwrap();
+            now_unix.store(t0 + 43_200 + 3_700, Ordering::SeqCst);
+            if mono_advances_during_sleep {
+                now_mono.store(1_000 + 3_700, Ordering::SeqCst);
+            }
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Blocked,
+                "unexpired Retry-After must remain enforced across expiry (mono_advances={mono_advances_during_sleep})"
+            );
+
+            // Now simulate sleeping 3 full days past expiry (259_200s):
+            // - on Linux/macOS now_mono stays frozen at 1_000 (below backoff_deadline 8_200!)
+            // - on Windows now_mono advances with wall time.
+            // Either way, wall-clock wake-after-expiry triggers immediate renewal with `prior`!
+            save_service_token(journal.path(), &cred1.credential).unwrap();
+            *mode.lock().unwrap() = "ok";
+            now_unix.store(t0 + 4 * 86_400, Ordering::SeqCst);
+            if mono_advances_during_sleep {
+                now_mono.store(1_000 + 4 * 86_400, Ordering::SeqCst);
+            }
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Attempted {
+                    trigger: Trigger::Expired,
+                    outcome: Outcome::Renewed
+                },
+                "3-day sleep wake must renew immediately (mono_advances={mono_advances_during_sleep})"
+            );
+            assert_eq!(
+                seen_priors
+                    .lock()
+                    .unwrap()
+                    .last()
+                    .and_then(|p| p.as_deref()),
+                Some(cred1.credential.as_str())
+            );
+        }
+    }
+
+    #[test]
+    fn free_relay_401_triggers_immediate_renewal_capped_once_per_hour_without_storm_or_lockout() {
+        let (journal, committed) = setup_free_journal("spl", None);
+        let t0 = 1_796_900_000_i64;
+        let cred1 = make_free_jwt_for_home(
+            &committed,
+            "k-a",
+            t0,
+            t0 + 86_400,
+            "jti-1",
+            "link.solstone.app",
+        );
+        save_service_token(journal.path(), &cred1.credential).unwrap();
+
+        let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 1_000));
+        let now_mono = Arc::new(AtomicU64::new(100));
+        let health = Arc::new(Mutex::new(ServiceTokenHealth {
+            event_at_ms: Some(100_000),
+            now_ms: 100_000,
+            reason: Some(crate::REASON_SERVICE_TOKEN_REJECTED.to_owned()),
+            tunnel_error_at_ms: Some(100),
+            tunnel_success_at_ms: Some(50),
+            error_status: Some(401),
+            ..ServiceTokenHealth::default()
+        }));
+        let fail_first = Arc::new(AtomicBool::new(true));
+        let counter = Arc::new(AtomicUsize::new(1));
+
+        let ff = Arc::clone(&fail_first);
+        let ctr = Arc::clone(&counter);
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::clone(&now_unix),
+            Arc::clone(&now_mono),
+            Arc::clone(&health),
+            Arc::new(move |id, _relay, _prior, now| {
+                if ff.swap(false, Ordering::SeqCst) {
+                    return Err(FreeCredentialError::ServiceUnavailable {
+                        retry_after_secs: 60,
+                    });
+                }
+                let n = ctr.fetch_add(1, Ordering::SeqCst) + 1;
+                Ok(make_free_jwt_for_home(
+                    id,
+                    "k-b",
+                    now,
+                    now + 86_400,
+                    &format!("jti-rot-{n}"),
+                    "link.solstone.app",
+                ))
+            }),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000,
+        );
+
+        let mut state = RenewalState::default();
+        // 1. First relay 401 while services returns 503 -> backs off for 60s (no storm), does NOT consume 1h cap!
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Refused,
+                outcome: Outcome::Rejected { status: 503 }
+            }
+        );
+        // Immediate repeated tick during 60s backoff is blocked (no storm).
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Blocked);
+
+        // 2. After 60s services recovers -> succeeds WITHOUT 1h lockout!
+        now_unix.store(t0 + 1_061, Ordering::SeqCst);
+        now_mono.store(161, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Refused,
+                outcome: Outcome::Renewed
+            }
+        );
+
+        // 3. A second relay 401 within 3600s of the successful 401 renewal is capped (0 calls)!
+        now_unix.store(t0 + 1_500, Ordering::SeqCst);
+        now_mono.store(600, Ordering::SeqCst);
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Current);
+        assert_eq!(counter.load(Ordering::SeqCst), 2);
+
+        // 4. Once 3600s passes, a fresh relay 401 is permitted again.
+        now_unix.store(t0 + 1_061 + 3_600, Ordering::SeqCst);
+        now_mono.store(161 + 3_600, Ordering::SeqCst);
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Refused,
+                outcome: Outcome::Renewed
+            }
+        );
+    }
+
+    #[test]
+    fn free_relay_403_suspension_blocks_spin_and_recovers_after_unsuspension() {
+        let (journal, committed) = setup_free_journal("spl", None);
+        let t0 = 1_796_900_000_i64;
+        let cred1 = make_free_jwt_for_home(
+            &committed,
+            "k-a",
+            t0,
+            t0 + 86_400,
+            "jti-1",
+            "link.solstone.app",
+        );
+        save_service_token(journal.path(), &cred1.credential).unwrap();
+
+        let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 50_000));
+        let now_mono = Arc::new(AtomicU64::new(50_000));
+        let health = Arc::new(Mutex::new(ServiceTokenHealth {
+            event_at_ms: Some(100_000),
+            now_ms: 100_000,
+            reason: Some(crate::REASON_RELAY_SUSPENDED.to_owned()),
+            tunnel_error_at_ms: Some(100),
+            tunnel_success_at_ms: Some(50),
+            error_status: Some(403),
+            ..ServiceTokenHealth::default()
+        }));
+        let calls = Arc::new(AtomicUsize::new(0));
+        let req_calls = Arc::clone(&calls);
+
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::clone(&now_unix),
+            Arc::clone(&now_mono),
+            Arc::clone(&health),
+            Arc::new(move |id, _relay, _prior, now| {
+                req_calls.fetch_add(1, Ordering::SeqCst);
+                Ok(make_free_jwt_for_home(
+                    id,
+                    "k-a",
+                    now,
+                    now + 86_400,
+                    "jti-unsuspended",
+                    "link.solstone.app",
+                ))
+            }),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000,
+        );
+
+        let mut state = RenewalState::default();
+        // While suspended, renewal is blocked with 0 issuance calls and relay_suspended surfaced.
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Blocked);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        let snap = cfg.free.status_store.snapshot();
+        assert!(snap.relay_suspended);
+        assert_eq!(snap.status, RenewalHealthStatus::Paused);
+        assert_eq!(snap.last_error_code.as_deref(), Some("relay_suspended"));
+
+        // After >24h suspension lifts, listener sees 401 (expired cred) -> clears relay_suspended & renews immediately.
+        now_unix.store(t0 + 90_000, Ordering::SeqCst);
+        now_mono.store(90_000, Ordering::SeqCst);
+        *health.lock().unwrap() = ServiceTokenHealth {
+            event_at_ms: Some(200_000),
+            now_ms: 200_000,
+            reason: Some(crate::REASON_SERVICE_TOKEN_REJECTED.to_owned()),
+            tunnel_error_at_ms: Some(200),
+            tunnel_success_at_ms: Some(50),
+            error_status: Some(401),
+            ..ServiceTokenHealth::default()
+        };
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Expired,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert!(!cfg.free.status_store.snapshot().relay_suspended);
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Ok
+        );
+    }
+
+    #[test]
+    fn free_migration_zero_gap_for_admitted_legacy_skips_self_hosted_stale_ack_disabled_and_lapsed()
+    {
+        let t0 = 1_796_900_000_i64;
+
+        // 1. Disabled home makes 0 issuance calls.
+        {
+            let (journal, _) = setup_free_journal("direct", None);
+            let calls = Arc::new(AtomicUsize::new(0));
+            let c = Arc::clone(&calls);
+            let cfg = base_free_config(
+                journal.path(),
+                Arc::new(std::sync::atomic::AtomicI64::new(t0)),
+                Arc::new(AtomicU64::new(10)),
+                Arc::new(Mutex::new(ServiceTokenHealth::default())),
+                Arc::new(move |_, _, _, _| {
+                    c.fetch_add(1, Ordering::SeqCst);
+                    Err(FreeCredentialError::Unreachable)
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+            let mut state = RenewalState::default();
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Skipped {
+                    class: SkipClass::Posture
+                }
+            );
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+        }
+
+        // 2. Self-hosted relay (`relay_url != DEFAULT_RELAY_URL`) makes 0 migration calls.
+        {
+            let (journal, committed) =
+                setup_free_journal("spl", Some("https://relay.selfhosted.example"));
+            let legacy = make_test_jwt(
+                Some("legacy-k1"),
+                committed.instance_id(),
+                t0,
+                t0 + 86_400 * 30,
+                "session.listen",
+                None,
+            );
+            save_service_token(journal.path(), &legacy).unwrap();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let c = Arc::clone(&calls);
+            let health = Arc::new(Mutex::new(ServiceTokenHealth {
+                event_at_ms: Some(100_000),
+                now_ms: 100_000,
+                state: Some("connected".to_owned()),
+                listen_generation: Some(2),
+                last_ack_generation: Some(2),
+                ..ServiceTokenHealth::default()
+            }));
+            let cfg = base_free_config(
+                journal.path(),
+                Arc::new(std::sync::atomic::AtomicI64::new(t0 + 100)),
+                Arc::new(AtomicU64::new(100)),
+                health,
+                Arc::new(move |_, _, _, _| {
+                    c.fetch_add(1, Ordering::SeqCst);
+                    Err(FreeCredentialError::Unreachable)
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+            let mut state = RenewalState::default();
+            assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Current);
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+        }
+
+        // 3. Stale ack (`reconnecting` or ack_gen != listen_gen) makes 0 migration calls;
+        //    confirmed 402 lapse makes 0 migration calls and marks `legacy_lapsed = true`.
+        {
+            let (journal, committed) = setup_free_journal("spl", None);
+            let legacy = make_test_jwt(
+                Some("legacy-k1"),
+                committed.instance_id(),
+                t0,
+                t0 + 86_400 * 30,
+                "session.listen",
+                None,
+            );
+            save_service_token(journal.path(), &legacy).unwrap();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let c = Arc::clone(&calls);
+            let health = Arc::new(Mutex::new(ServiceTokenHealth {
+                event_at_ms: Some(100_000),
+                now_ms: 100_000,
+                state: Some("reconnecting".to_owned()),
+                listen_generation: Some(3),
+                last_ack_generation: Some(2),
+                ..ServiceTokenHealth::default()
+            }));
+            let cfg = base_free_config(
+                journal.path(),
+                Arc::new(std::sync::atomic::AtomicI64::new(t0 + 100)),
+                Arc::new(AtomicU64::new(100)),
+                Arc::clone(&health),
+                Arc::new(move |_, _, _, _| {
+                    c.fetch_add(1, Ordering::SeqCst);
+                    Err(FreeCredentialError::Unreachable)
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+            let mut state = RenewalState::default();
+            assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Current);
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+            assert!(!cfg.free.status_store.snapshot().legacy_lapsed);
+
+            // Confirmed 402 lapse -> 0 issuance calls, blocks renewal, sets legacy_lapsed = true.
+            *health.lock().unwrap() = ServiceTokenHealth {
+                event_at_ms: Some(100_000),
+                now_ms: 100_000,
+                reason: Some(crate::REASON_RELAY_TUNNEL_REJECTED.to_owned()),
+                tunnel_error_at_ms: Some(100),
+                tunnel_success_at_ms: Some(50),
+                error_status: Some(402),
+                state: Some("reconnecting".to_owned()),
+                listen_generation: Some(4),
+                last_ack_generation: Some(2),
+            };
+            assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Blocked);
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+            assert!(cfg.free.status_store.snapshot().legacy_lapsed);
+        }
+
+        // 4. Admitted working legacy home on default relay:
+        //    (a) if relay probe fails transiently, legacy token stays untouched;
+        //    (b) once relay probe admits, migrates with zero gap and NEVER sends legacy token as prior!
+        {
+            let (journal, committed) = setup_free_journal("spl", None);
+            let legacy = make_test_jwt(
+                Some("legacy-k1"),
+                committed.instance_id(),
+                t0,
+                t0 + 86_400 * 30,
+                "session.listen",
+                None,
+            );
+            save_service_token(journal.path(), &legacy).unwrap();
+            let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 100));
+            let now_mono = Arc::new(AtomicU64::new(100));
+            let health = Arc::new(Mutex::new(ServiceTokenHealth {
+                event_at_ms: Some(100_000),
+                now_ms: 100_000,
+                state: Some("connected".to_owned()),
+                listen_generation: Some(1),
+                last_ack_generation: Some(1),
+                ..ServiceTokenHealth::default()
+            }));
+            let probe_admit = Arc::new(AtomicBool::new(false));
+            let seen_priors = Arc::new(Mutex::new(Vec::<Option<String>>::new()));
+
+            let pa = Arc::clone(&probe_admit);
+            let priors = Arc::clone(&seen_priors);
+            let cfg = base_free_config(
+                journal.path(),
+                Arc::clone(&now_unix),
+                Arc::clone(&now_mono),
+                Arc::clone(&health),
+                Arc::new(move |id, _relay, prior, now| {
+                    priors.lock().unwrap().push(prior.map(str::to_owned));
+                    Ok(make_free_jwt_for_home(
+                        id,
+                        "k-mig",
+                        now,
+                        now + 86_400,
+                        "jti-migrated",
+                        "link.solstone.app",
+                    ))
+                }),
+                Arc::new(move |_, _| {
+                    if pa.load(Ordering::SeqCst) {
+                        RelayAdmissionProbeResult::Admitted
+                    } else {
+                        RelayAdmissionProbeResult::Transient { status: 503 }
+                    }
+                }),
+                5000,
+            );
+
+            let mut state = RenewalState::default();
+            // Probe fails -> legacy token remains intact.
+            assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Current);
+            assert!(matches!(
+                load_link_service_token(journal.path()),
+                LinkServiceTokenRead::Present(tok) if tok.as_str() == legacy
+            ));
+            assert_eq!(seen_priors.lock().unwrap()[0], None);
+
+            // Probe succeeds after backoff -> migrates cleanly to free credential.
+            probe_admit.store(true, Ordering::SeqCst);
+            now_unix.store(t0 + 500, Ordering::SeqCst);
+            now_mono.store(500, Ordering::SeqCst);
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::Renewed
+                }
+            );
+            let LinkServiceTokenRead::Present(stored) = load_link_service_token(journal.path())
+            else {
+                panic!("migrated token must be present");
+            };
+            assert!(matches!(
+                classify_service_token(stored.as_str(), SERVICES_CREDENTIAL_ISSUER),
+                Some(TokenKind::Free(_))
+            ));
+            assert!(seen_priors.lock().unwrap().iter().all(Option::is_none));
+        }
+    }
+
+    #[test]
+    fn free_pending_enable_cancel_race_disable_race_and_disk_secrecy() {
+        let t0 = 1_796_900_000_i64;
+
+        // 1. Branch B pending enable cancelled during before_commit cannot reopen reach.
+        {
+            let (journal, _committed) = setup_free_journal("direct", None);
+            let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+            let _gen = crate::begin_pending_enable_at_root(
+                &root,
+                t0,
+                Some("services_unreachable"),
+                Some(t0 + 60),
+                false,
+                || true,
+            )
+            .unwrap();
+            let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0 + 60));
+            let now_mono = Arc::new(AtomicU64::new(100));
+            let mut cfg = base_free_config(
+                journal.path(),
+                now_unix,
+                now_mono,
+                Arc::new(Mutex::new(ServiceTokenHealth::default())),
+                Arc::new(|id, _relay, _prior, now| {
+                    Ok(make_free_jwt_for_home(
+                        id,
+                        "k-a",
+                        now,
+                        now + 86_400,
+                        "jti-late-secret-token",
+                        "link.solstone.app",
+                    ))
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+            let cancel_root = journal.path().to_path_buf();
+            cfg.before_commit = Arc::new(move || {
+                let _ = crate::cancel_pending_enable(&cancel_root);
+            });
+            let mut state = RenewalState::default();
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::Superseded
+                }
+            );
+            assert!(!read_link_intent(journal.path()).posture_spl);
+            assert!(!journal.path().join("link/tokens/account.json").exists());
+        }
+
+        // 2. disable_spl racing free renewal via before_commit leaves posture direct and token absent,
+        //    and no file on disk outside link/tokens/account.json contains any credential string.
+        {
+            let (journal, committed) = setup_free_journal("spl", None);
+            let cred1 = make_free_jwt_for_home(
+                &committed,
+                "k-a",
+                t0,
+                t0 + 86_400,
+                "jti-secret-alpha",
+                "link.solstone.app",
+            );
+            save_service_token(journal.path(), &cred1.credential).unwrap();
+            let mut cfg = base_free_config(
+                journal.path(),
+                Arc::new(std::sync::atomic::AtomicI64::new(t0 + 50_000)),
+                Arc::new(AtomicU64::new(50_000)),
+                Arc::new(Mutex::new(ServiceTokenHealth::default())),
+                Arc::new(|id, _relay, _prior, now| {
+                    Ok(make_free_jwt_for_home(
+                        id,
+                        "k-b",
+                        now,
+                        now + 86_400,
+                        "jti-secret-beta",
+                        "link.solstone.app",
+                    ))
+                }),
+                Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                5000,
+            );
+            let disable_root = journal.path().to_path_buf();
+            cfg.before_commit = Arc::new(move || {
+                crate::disable_spl(&disable_root).unwrap();
+            });
+            let mut state = RenewalState::default();
+            assert_eq!(
+                evaluate_once(&cfg, &mut state),
+                RenewalStep::Attempted {
+                    trigger: Trigger::Age,
+                    outcome: Outcome::Superseded
+                }
+            );
+            assert!(!read_link_intent(journal.path()).posture_spl);
+            assert!(!journal.path().join("link/tokens/account.json").exists());
+
+            // Walk every file on disk and confirm zero credentials leaked anywhere.
+            fn walk_check(dir: &Path, forbidden: &[&str]) {
+                for entry in std::fs::read_dir(dir).unwrap() {
+                    let path = entry.unwrap().path();
+                    if path.is_dir() {
+                        walk_check(&path, forbidden);
+                    } else if let Ok(bytes) = std::fs::read(&path) {
+                        let text = String::from_utf8_lossy(&bytes);
+                        for secret in forbidden {
+                            assert!(
+                                !text.contains(secret),
+                                "secret leaked in {}",
+                                path.display()
+                            );
+                        }
+                    }
+                }
+            }
+            walk_check(
+                journal.path(),
+                &[&cred1.credential, "jti-secret-alpha", "jti-secret-beta"],
+            );
+        }
+    }
+
+    #[test]
+    fn free_pending_enrollments_paused_reason_intent_generation_reset_and_post_http_clock() {
+        let t0 = 1_796_900_000_i64;
+        let (journal, _committed) = setup_free_journal("direct", None);
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let now_unix = Arc::new(std::sync::atomic::AtomicI64::new(t0));
+        let now_mono = Arc::new(AtomicU64::new(100));
+        let mode = Arc::new(Mutex::new("new_homes_paused"));
+        let mode_cb = Arc::clone(&mode);
+        let clock_cb = Arc::clone(&now_unix);
+
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::clone(&now_unix),
+            Arc::clone(&now_mono),
+            Arc::new(Mutex::new(ServiceTokenHealth::default())),
+            Arc::new(
+                move |id, _relay, _prior, req_now| match *mode_cb.lock().unwrap() {
+                    "new_homes_paused" => Err(FreeCredentialError::NewHomesPaused {
+                        retry_after_secs: 3600,
+                    }),
+                    "abuse_paused" => Err(FreeCredentialError::AbusePaused),
+                    "slow_http_clock_ahead" => {
+                        // Simulate a 20s HTTP call where the issuer's clock is +45s ahead of
+                        // the pre-HTTP timestamp (+25s ahead of post-HTTP timestamp, well within
+                        // the 60s future-iat tolerance).
+                        let post_now = req_now + 20;
+                        clock_cb.store(post_now, Ordering::SeqCst);
+                        Ok(make_free_jwt_for_home(
+                            id,
+                            "k-a",
+                            req_now + 65,
+                            req_now + 65 + 86_400,
+                            "jti-post-http",
+                            "link.solstone.app",
+                        ))
+                    }
+                    _ => unreachable!(),
+                },
+            ),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000,
+        );
+
+        let mut state = RenewalState::default();
+
+        // 1. Background 503 new_homes_paused persists canonical reason_code "enrollments_paused".
+        let _g1 =
+            crate::begin_pending_enable_at_root(&root, t0, None, None, false, || true).unwrap();
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Rejected { status: 503 }
+            }
+        );
+        let pending = read_link_intent(journal.path()).pending_enable.unwrap();
+        assert_eq!(pending.reason_code.as_deref(), Some("enrollments_paused"));
+        assert_eq!(
+            cfg.free.status_store.snapshot().last_error_code.as_deref(),
+            Some("enrollments_paused")
+        );
+        assert!(state.retry_after_wall_deadline_unix.is_some());
+
+        // 2. Owner cancels and re-enables -> external intent_generation change resets stale
+        //    3600s retry_after_wall_deadline_unix immediately!
+        crate::cancel_pending_enable(journal.path()).unwrap();
+        *mode.lock().unwrap() = "abuse_paused";
+        let _g2 =
+            crate::begin_pending_enable_at_root(&root, t0, None, None, false, || true).unwrap();
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Rejected { status: 403 }
+            }
+        );
+        // Self-generated 403 clear preserved the 6h abuse pause on the next off-posture tick.
+        assert!(state.abuse_pause_wall_deadline_unix.is_some());
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Skipped {
+                class: SkipClass::Posture
+            }
+        );
+        assert!(state.abuse_pause_wall_deadline_unix.is_some());
+        assert_eq!(
+            cfg.free.status_store.snapshot().status,
+            RenewalHealthStatus::Paused
+        );
+
+        // 3. Operator lifts pause and owner starts a fresh enable -> external intent_generation
+        //    change resets stale 6h abuse pause AND post-HTTP clock validation succeeds!
+        *mode.lock().unwrap() = "slow_http_clock_ahead";
+        let _g3 =
+            crate::begin_pending_enable_at_root(&root, t0, None, None, false, || true).unwrap();
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert!(read_link_intent(journal.path()).posture_spl);
+    }
+
+    #[test]
+    fn legacy_restored_admission_clears_legacy_lapsed_and_allows_migration() {
+        let t0 = 1_796_900_000_i64;
+        let (journal, committed) = setup_free_journal("spl", None);
+        let legacy_tok = make_test_jwt(
+            Some("kid-legacy"),
+            committed.instance_id(),
+            t0 - 10_000,
+            t0 + 200 * 86_400,
+            "session.listen",
+            None,
+        );
+        save_service_token(journal.path(), &legacy_tok).unwrap();
+
+        let health = Arc::new(Mutex::new(ServiceTokenHealth {
+            event_at_ms: Some(100_000),
+            now_ms: 100_000,
+            reason: Some(crate::REASON_RELAY_TUNNEL_REJECTED.to_owned()),
+            tunnel_error_at_ms: Some(100),
+            tunnel_success_at_ms: Some(50),
+            error_status: Some(402),
+            state: Some("reconnecting".to_owned()),
+            listen_generation: Some(4),
+            last_ack_generation: Some(2),
+        }));
+        let cfg = base_free_config(
+            journal.path(),
+            Arc::new(std::sync::atomic::AtomicI64::new(t0)),
+            Arc::new(AtomicU64::new(100)),
+            Arc::clone(&health),
+            Arc::new(|id, _relay, _prior, now| {
+                Ok(make_free_jwt_for_home(
+                    id,
+                    "k-a",
+                    now,
+                    now + 86_400,
+                    "jti-migrated-after-restore",
+                    "link.solstone.app",
+                ))
+            }),
+            Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+            5000,
+        );
+        let mut state = RenewalState::default();
+
+        // Confirmed 402 blocks migration and sets legacy_lapsed.
+        assert_eq!(evaluate_once(&cfg, &mut state), RenewalStep::Blocked);
+        assert!(state.legacy_lapsed);
+        assert!(cfg.free.status_store.snapshot().legacy_lapsed);
+
+        // Entitlement restored -> listener acks cleanly -> legacy_lapsed clears and migration runs!
+        *health.lock().unwrap() = ServiceTokenHealth {
+            event_at_ms: Some(101_000),
+            now_ms: 101_000,
+            state: Some("connected".to_owned()),
+            listen_generation: Some(5),
+            last_ack_generation: Some(5),
+            ..ServiceTokenHealth::default()
+        };
+        assert_eq!(
+            evaluate_once(&cfg, &mut state),
+            RenewalStep::Attempted {
+                trigger: Trigger::Age,
+                outcome: Outcome::Renewed
+            }
+        );
+        assert!(!state.legacy_lapsed);
+        assert!(!cfg.free.status_store.snapshot().legacy_lapsed);
     }
 }

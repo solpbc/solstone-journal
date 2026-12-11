@@ -27,8 +27,10 @@ use solstone_core_sol_link::pairing::addresses::{
     is_allowed_direct_ipv4, is_usable_ipv4, resolve_pair_link_candidates, snapshot_from_sources,
 };
 use solstone_core_spl::{
-    LinkServiceTokenRead, LinkStateRead, OFFLINE_TUNNEL_REASONS, load_link_service_token,
-    load_link_state,
+    LinkServiceTokenRead, LinkStateRead, OFFLINE_TUNNEL_REASONS, RenewalHealthStatus,
+    RenewalStatusSnapshot, RenewalStatusStore, SERVICES_CREDENTIAL_ISSUER, TokenKind,
+    classify_service_token, load_link_service_token, load_link_state, read_link_intent,
+    service_token_health_is_legacy_lapsed, service_token_health_is_suspended,
 };
 use solstone_core_thinking::confidential::OperationRegistry;
 use solstone_core_time::{Precision, utc_z};
@@ -36,9 +38,14 @@ use solstone_core_time::{Precision, utc_z};
 use solstone_core_journal_config::read_direct_door_port;
 
 use crate::JournalRoot;
-use crate::link_health_cache::{LINK_HEALTH_FRESHNESS_MS, RelayHealthCache, RelayHealthCacheStore};
+use crate::link_health_cache::{
+    LINK_HEALTH_FRESHNESS_MS, RelayHealthCache, RelayHealthCacheStore,
+    service_token_health_from_cache,
+};
 use crate::network::read_posture;
-use crate::network_writes::NetworkOperationsOverride;
+use crate::network_writes::{
+    FreePrivateNetworkOverride, NetworkOperationsOverride, resolve_free_private_network,
+};
 use crate::window_catalog::{self, response_locale};
 
 const DEFAULT_RELAY_URL: &str = "https://link.solstone.app";
@@ -233,6 +240,8 @@ struct IdentityBody {
 struct PrivateLinkActions {
     enable: bool,
     disable: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cancel: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -240,11 +249,19 @@ pub(crate) struct PrivateLinkBody {
     success: bool,
     service: &'static str,
     pub(crate) state: &'static str,
-    posture: &'static str,
+    pub(crate) posture: &'static str,
     enrolled: bool,
     relay_url: String,
     actions: PrivateLinkActions,
     operation: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    credential_mode: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) reach_condition: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pending: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    renewal: Option<Value>,
 }
 
 #[derive(Serialize)]
@@ -319,18 +336,35 @@ pub(crate) async fn private_link(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
     override_operations: Option<Extension<NetworkOperationsOverride>>,
+    health_cache: Option<Extension<RelayHealthCacheStore>>,
+    renewal_status: Option<Extension<RenewalStatusStore>>,
+    free_override: Option<Extension<FreePrivateNetworkOverride>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let operations = override_operations
         .map(|Extension(value)| value.0)
         .unwrap_or(operations);
-    Json(private_link_body(
+    let free_mode = resolve_free_private_network(free_override.map(|Extension(value)| value));
+    let cache_snapshot = health_cache.and_then(|Extension(cache)| {
+        cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
+    });
+    let renewal_snapshot = renewal_status.map(|Extension(store)| store.snapshot());
+    let now = Timestamp::now();
+    Json(private_link_body_with_context(
         &root.0,
         Some(window_catalog::localize_handoff(
             operations.operation_raw("spl"),
             response_locale(locale),
             solstone_core_journal_config::read_configured_language(&root.0),
         )),
+        free_mode,
+        cache_snapshot.as_ref(),
+        renewal_snapshot.as_ref(),
+        now.as_second(),
+        now.as_millisecond(),
     ))
     .into_response()
 }
@@ -353,6 +387,194 @@ pub(crate) fn private_link_body(
         ),
         operation,
     )
+}
+
+pub(crate) fn private_link_body_with_context(
+    journal_root: &std::path::Path,
+    operation: Option<Value>,
+    free_mode: bool,
+    health_cache: Option<&RelayHealthCache>,
+    renewal_snapshot: Option<&RenewalStatusSnapshot>,
+    now_unix: i64,
+    now_ms: i64,
+) -> PrivateLinkBody {
+    if !free_mode {
+        return private_link_body(journal_root, operation);
+    }
+    let posture = LinkPosture::from_read(read_posture(journal_root));
+    let token_read = load_link_service_token(journal_root);
+    let intent = read_link_intent(journal_root);
+    let resolved_relay_url = relay_url(
+        std::env::var("SOL_LINK_RELAY_URL").ok().as_deref(),
+        read_config(journal_root).as_ref(),
+    );
+    let (token_present, credential_mode, free_claims) = match &token_read {
+        LinkServiceTokenRead::Present(token) => {
+            match classify_service_token(token.as_str(), SERVICES_CREDENTIAL_ISSUER) {
+                Some(TokenKind::Free(claims)) => (true, "free", Some(claims)),
+                _ => (true, "legacy", None),
+            }
+        }
+        LinkServiceTokenRead::Missing
+        | LinkServiceTokenRead::Unreadable
+        | LinkServiceTokenRead::Malformed => (false, "none", None),
+    };
+    let token_corrupt = matches!(
+        token_read,
+        LinkServiceTokenRead::Unreadable | LinkServiceTokenRead::Malformed
+    );
+    let token_health = service_token_health_from_cache(health_cache, now_ms);
+    let renewal = renewal_snapshot.cloned().unwrap_or_default();
+    let health_projection = health_cache.map(project_relay_health);
+
+    let is_suspended = (posture == LinkPosture::Spl
+        && service_token_health_is_suspended(&token_health))
+        || renewal.relay_suspended;
+    let is_abuse_paused = renewal.status == RenewalHealthStatus::Paused && !is_suspended;
+    let is_confirmed_lapsed = posture == LinkPosture::Spl
+        && !is_suspended
+        && !is_abuse_paused
+        && (matches!(token_read, LinkServiceTokenRead::Missing)
+            || (free_claims.is_none()
+                && (service_token_health_is_legacy_lapsed(&token_health)
+                    || renewal.legacy_lapsed)));
+
+    let (state, reach_condition, enable, disable, cancel) =
+        if let Some(pending) = intent.pending_enable.as_ref() {
+            let condition = if matches!(
+                pending.reason_code.as_deref(),
+                Some("enrollments_paused" | "new_homes_paused")
+            ) || renewal.status == RenewalHealthStatus::EnrollmentsPaused
+            {
+                "enrollments_paused"
+            } else {
+                "pending"
+            };
+            ("pending", condition, false, false, true)
+        } else if posture == LinkPosture::Direct {
+            let condition = if is_suspended {
+                "suspended"
+            } else if is_abuse_paused {
+                "paused"
+            } else {
+                "off"
+            };
+            (
+                "not_enabled",
+                condition,
+                !(is_suspended || is_abuse_paused),
+                false,
+                false,
+            )
+        } else if token_corrupt {
+            ("inconsistent", "off", true, true, false)
+        } else if is_suspended {
+            if token_present {
+                ("enabled", "suspended", false, true, false)
+            } else {
+                ("not_enabled", "suspended", false, false, false)
+            }
+        } else if is_abuse_paused {
+            if token_present {
+                ("enabled", "paused", false, true, false)
+            } else {
+                ("not_enabled", "paused", false, false, false)
+            }
+        } else if is_confirmed_lapsed {
+            ("not_enabled", "lapsed", true, false, false)
+        } else {
+            let expired_free = free_claims
+                .as_ref()
+                .is_some_and(|claims| claims.exp <= now_unix);
+            let condition = if expired_free || renewal.status == RenewalHealthStatus::Outage {
+                "renewal_outage"
+            } else if renewal.status == RenewalHealthStatus::Retrying {
+                "renewal_retrying"
+            } else if derive_spl_relay_state(token_present, health_projection.as_ref(), now_ms)
+                == RelayState::Parked
+            {
+                "ready"
+            } else {
+                "connecting"
+            };
+            ("enabled", condition, false, true, false)
+        };
+
+    let pending_json = match intent.pending_enable.as_ref() {
+        Some(pending) => serde_json::json!({
+            "generation": pending.generation,
+            "started_at": format_unix_rfc3339(pending.started_at),
+            "reason_code": pending.reason_code,
+            "retry_after_at": pending.retry_after_unix.and_then(format_unix_rfc3339),
+        }),
+        None => Value::Null,
+    };
+
+    let renewal_status_str = match reach_condition {
+        "renewal_outage" => "outage",
+        "paused" | "suspended" => "paused",
+        "enrollments_paused" => "enrollments_paused",
+        _ => match renewal.status {
+            RenewalHealthStatus::Pending => "retrying",
+            other => other.as_str(),
+        },
+    };
+    let expires_at = free_claims
+        .as_ref()
+        .map(|claims| claims.exp)
+        .or(renewal.expires_at_unix)
+        .and_then(format_unix_rfc3339);
+    let last_error_code = match reach_condition {
+        "suspended" => Some("relay_suspended".to_owned()),
+        "paused" => Some("reach_paused".to_owned()),
+        "lapsed" => Some("legacy_lapsed".to_owned()),
+        "renewal_outage" => renewal
+            .last_error_code
+            .clone()
+            .or_else(|| Some("renewal_outage".to_owned())),
+        _ => renewal.last_error_code.clone(),
+    };
+    let retry_after_at = renewal
+        .retry_after_unix
+        .or_else(|| {
+            intent
+                .pending_enable
+                .as_ref()
+                .and_then(|pending| pending.retry_after_unix)
+        })
+        .and_then(format_unix_rfc3339);
+
+    let renewal_json = serde_json::json!({
+        "status": renewal_status_str,
+        "expires_at": expires_at,
+        "last_error_code": last_error_code,
+        "retry_after_at": retry_after_at,
+    });
+
+    PrivateLinkBody {
+        success: true,
+        service: "spl",
+        state,
+        posture: posture.as_str(),
+        enrolled: token_present,
+        relay_url: resolved_relay_url,
+        actions: PrivateLinkActions {
+            enable,
+            disable,
+            cancel: Some(cancel),
+        },
+        operation: operation.filter(|value| !value.is_null()),
+        credential_mode: Some(credential_mode),
+        reach_condition: Some(reach_condition),
+        pending: Some(pending_json),
+        renewal: Some(renewal_json),
+    }
+}
+
+pub(crate) fn format_unix_rfc3339(seconds: i64) -> Option<String> {
+    Timestamp::from_second(seconds)
+        .ok()
+        .map(|ts| utc_z(ts, Precision::Secs))
 }
 
 pub(crate) async fn local_endpoints(
@@ -745,8 +967,13 @@ fn build_private_link_body(
                 state,
                 SplServiceState::Enabled | SplServiceState::Inconsistent
             ),
+            cancel: None,
         },
         operation: operation.filter(|value| !value.is_null()),
+        credential_mode: None,
+        reach_condition: None,
+        pending: None,
+        renewal: None,
     }
 }
 
@@ -848,7 +1075,11 @@ mod tests {
 
     impl TempDir {
         fn new() -> Self {
-            Self(tempfile::TempDir::new_in("/var/tmp").expect("temporary root"))
+            #[cfg(unix)]
+            let root = tempfile::TempDir::new_in("/var/tmp");
+            #[cfg(not(unix))]
+            let root = tempfile::TempDir::new();
+            Self(root.expect("temporary root"))
         }
 
         fn path(&self) -> &Path {
@@ -1934,5 +2165,217 @@ mod tests {
                 "{prefix}"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn free_lapsed_reenable_and_suspended_disable_ignore_stale_health_cache() {
+        use solstone_core_spl::{
+            IssuedFreeCredential, RelayAdmissionProbeResult, RenewalStatusStore,
+            SERVICES_CREDENTIAL_ISSUER, ca_spki_fingerprint, save_service_token,
+            validate_free_credential,
+        };
+
+        fn b64url(bytes: &[u8]) -> String {
+            const CHARS: &[u8] =
+                b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+            let mut out = String::new();
+            for chunk in bytes.chunks(3) {
+                let b0 = u32::from(chunk[0]);
+                let b1 = u32::from(*chunk.get(1).unwrap_or(&0));
+                let b2 = u32::from(*chunk.get(2).unwrap_or(&0));
+                let n = (b0 << 16) | (b1 << 8) | b2;
+                out.push(CHARS[((n >> 18) & 63) as usize] as char);
+                out.push(CHARS[((n >> 12) & 63) as usize] as char);
+                if chunk.len() > 1 {
+                    out.push(CHARS[((n >> 6) & 63) as usize] as char);
+                }
+                if chunk.len() > 2 {
+                    out.push(CHARS[(n & 63) as usize] as char);
+                }
+            }
+            out
+        }
+
+        let temporary = TempDir::new();
+        std::fs::create_dir_all(temporary.path().join("config")).unwrap();
+        std::fs::write(
+            temporary.path().join("config/journal.json"),
+            b"{\"setup\":{\"completed_at\":1},\"link\":{\"posture\":\"spl\"}}\n",
+        )
+        .unwrap();
+        let now_s = 1_796_900_000_i64;
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let legacy_token = format!(
+            "{}.{}.sig",
+            b64url(br#"{"alg":"EdDSA","kid":"k1"}"#),
+            b64url(
+                format!(
+                    r#"{{"iss":"link.solstone.app","sub":"home:legacy-id","instance_id":"legacy-id","scope":"session.listen","iat":{},"exp":{}}}"#,
+                    now_s - 3600,
+                    now_s + 86_400 * 30
+                )
+                .as_bytes()
+            ),
+        );
+        save_service_token(temporary.path(), &legacy_token).unwrap();
+
+        let now_u64 = u64::try_from(now_ms).unwrap_or(0);
+        let health_cache: RelayHealthCacheStore =
+            Arc::new(std::sync::Mutex::new(Some(RelayHealthCache {
+                state: "reconnecting".to_owned(),
+                listen_generation: Some(2),
+                last_successful_relay_tunnel_at: None,
+                last_relay_tunnel_error: Some(
+                    solstone_core_spl::REASON_RELAY_TUNNEL_REJECTED.to_owned(),
+                ),
+                last_relay_tunnel_error_at: Some(now_u64),
+                relay_tunnel_error_status: Some(402),
+                relay_admission_saturated_count: 0,
+                last_relay_listener_ack_at: None,
+                last_relay_listener_ack_generation: None,
+                ts: now_ms,
+            })));
+        let status_store = RenewalStatusStore::new();
+        status_store.update(|s| s.legacy_lapsed = true);
+
+        let app = crate::router(temporary.path().to_path_buf())
+            .layer(Extension(FreePrivateNetworkOverride(true)))
+            .layer(Extension(Arc::clone(&health_cache)))
+            .layer(Extension(status_store))
+            .layer(Extension(crate::FreeSplRuntimeOverride {
+                issuer: SERVICES_CREDENTIAL_ISSUER.to_owned(),
+                request_credential: Arc::new(|committed, _, _, now| {
+                    let ca_fp = ca_spki_fingerprint(committed.ca());
+                    let header = serde_json::json!({
+                        "alg": "EdDSA",
+                        "typ": "spl-reach+jwt",
+                        "kid": "k-1",
+                    });
+                    let payload = serde_json::json!({
+                        "iss": SERVICES_CREDENTIAL_ISSUER,
+                        "sub": format!("home:{}", committed.instance_id()),
+                        "aud": "link.solstone.app",
+                        "scope": "session.listen",
+                        "instance_id": committed.instance_id(),
+                        "ca_fp": ca_fp,
+                        "iat": now,
+                        "exp": now + 86_400,
+                        "jti": "jti-reenable-after-lapse",
+                        "allow": { "v": 1, "conns": 16, "bytes": 10_737_418_240_u64 },
+                    });
+                    let token = format!(
+                        "{}.{}.sig",
+                        b64url(&serde_json::to_vec(&header).unwrap()),
+                        b64url(&serde_json::to_vec(&payload).unwrap()),
+                    );
+                    let expires_at = time::OffsetDateTime::from_unix_timestamp(now + 86_400)
+                        .unwrap()
+                        .format(&time::format_description::well_known::Rfc3339)
+                        .unwrap();
+                    let claims = validate_free_credential(
+                        &token,
+                        committed.instance_id(),
+                        &ca_fp,
+                        SERVICES_CREDENTIAL_ISSUER,
+                        "link.solstone.app",
+                        Some(&expires_at),
+                        now,
+                    )
+                    .unwrap();
+                    Ok(IssuedFreeCredential {
+                        credential: token,
+                        expires_at,
+                        claims,
+                    })
+                }),
+                probe_relay: Arc::new(|_, _| RelayAdmissionProbeResult::Admitted),
+                now_unix: Arc::new(move || now_s),
+            }));
+
+        async fn send(app: Router, method: axum::http::Method, uri: &str) -> (StatusCode, Value) {
+            let resp = app
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri(uri)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            let code = resp.status();
+            let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+            (code, serde_json::from_slice(&bytes).unwrap())
+        }
+
+        // Before enable: stale legacy home reports lapsed + actions.enable=true.
+        let (code, before) = send(
+            app.clone(),
+            axum::http::Method::GET,
+            "/app/network/api/private-link",
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(before["state"], "not_enabled");
+        assert_eq!(before["reach_condition"], "lapsed");
+        assert_eq!(before["actions"]["enable"], true);
+
+        // Turn on free reach while <90s legacy 402 is STILL in RelayHealthCache -> enabled!
+        let (code, enabled) = send(
+            app.clone(),
+            axum::http::Method::POST,
+            "/app/network/private-link/enable",
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "lapsed re-enable failed: {enabled:?}");
+        assert_eq!(enabled["state"], "enabled");
+        assert_eq!(enabled["status"]["state"], "enabled");
+        assert_eq!(enabled["status"]["credential_mode"], "free");
+        assert_ne!(enabled["status"]["reach_condition"], "lapsed");
+
+        // Now simulate fresh relay 403 suspension in RelayHealthCache -> enabled home shows suspended.
+        *health_cache.lock().unwrap() = Some(RelayHealthCache {
+            state: "reconnecting".to_owned(),
+            listen_generation: Some(3),
+            last_successful_relay_tunnel_at: None,
+            last_relay_tunnel_error: Some(solstone_core_spl::REASON_RELAY_SUSPENDED.to_owned()),
+            last_relay_tunnel_error_at: Some(now_u64),
+            relay_tunnel_error_status: Some(403),
+            relay_admission_saturated_count: 0,
+            last_relay_listener_ack_at: None,
+            last_relay_listener_ack_generation: None,
+            ts: now_ms,
+        });
+        let (code, susp) = send(
+            app.clone(),
+            axum::http::Method::GET,
+            "/app/network/api/private-link",
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(susp["reach_condition"], "suspended");
+        assert_eq!(susp["actions"]["disable"], true);
+
+        // Owner disables reach -> immediately reports off (not stuck on suspended for 90s)!
+        let (code, disabled) = send(
+            app.clone(),
+            axum::http::Method::POST,
+            "/app/network/private-link/disable",
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(disabled["status"]["state"], "not_enabled");
+        assert_eq!(disabled["status"]["reach_condition"], "off");
+        assert_eq!(disabled["status"]["actions"]["enable"], true);
+
+        let (code, after_disable) = send(
+            app,
+            axum::http::Method::GET,
+            "/app/network/api/private-link",
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(after_disable["state"], "not_enabled");
+        assert_eq!(after_disable["reach_condition"], "off");
     }
 }

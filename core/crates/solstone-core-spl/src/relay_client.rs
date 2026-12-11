@@ -10,7 +10,7 @@ use std::{
     pin::Pin,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -30,6 +30,8 @@ pub(crate) const LISTEN_PING_ACK_TIMEOUT: Duration = Duration::from_secs(10);
 pub(crate) const LISTEN_ACK_STABILITY_WINDOW: Duration = Duration::from_secs(60);
 /// The longest a finished tunnel reads on while the relay answers its close.
 pub(crate) const TUNNEL_CLOSE_DRAIN: Duration = Duration::from_secs(2);
+/// Default interval for polling `token_source` for rotated credentials during listen and backoff.
+pub(crate) const DEFAULT_TOKEN_CHECK_INTERVAL: Duration = Duration::from_secs(2);
 
 use crate::relay_websocket::ListenEvent;
 use crate::{
@@ -180,6 +182,14 @@ pub enum AttemptToken {
 pub trait AttemptTokenSource: Send + Sync {
     /// Reads the service token for a single listen or tunnel attempt.
     fn read_for_attempt(&self) -> AttemptToken;
+
+    /// Non-consuming observation used for background rotation checks while parked
+    /// or waiting on reconnect backoff. Returns `None` by default so one-shot
+    /// scripted test sources are not drained by background watch ticks;
+    /// [`JournalAttemptTokenSource`] overrides this to read the live disk token.
+    fn peek_for_rotation(&self) -> Option<AttemptToken> {
+        None
+    }
 }
 
 /// Token source backed by the journal's on-disk link credentials.
@@ -205,6 +215,10 @@ impl AttemptTokenSource for JournalAttemptTokenSource {
             crate::LinkServiceTokenRead::Unreadable => AttemptToken::Unreadable,
             crate::LinkServiceTokenRead::Malformed => AttemptToken::Malformed,
         }
+    }
+
+    fn peek_for_rotation(&self) -> Option<AttemptToken> {
+        Some(self.read_for_attempt())
     }
 }
 
@@ -276,11 +290,13 @@ struct RelayClientInner {
     disconnect_announced: AtomicBool,
     tunnels: tokio::sync::Mutex<JoinSet<()>>,
     in_flight_tunnel_ids: Arc<Mutex<HashSet<String>>>,
+    token_check_interval_ms: AtomicU64,
 }
 
 /// The result of one listen attempt after it has ended and must reconnect.
 struct ListenAttemptEnd {
     reset_backoff: bool,
+    last_attempted_token: Option<ServiceToken>,
 }
 
 impl RelayClient {
@@ -323,8 +339,33 @@ impl RelayClient {
                 disconnect_announced: AtomicBool::new(false),
                 tunnels: tokio::sync::Mutex::new(JoinSet::new()),
                 in_flight_tunnel_ids: Arc::new(Mutex::new(HashSet::new())),
+                token_check_interval_ms: AtomicU64::new(
+                    u64::try_from(DEFAULT_TOKEN_CHECK_INTERVAL.as_millis()).unwrap_or(2_000),
+                ),
             }),
         }
+    }
+
+    /// Overrides how often `RelayClient` polls `token_source` for rotated
+    /// credentials during an active listen session or reconnect sleep.
+    #[must_use]
+    pub fn with_token_check_interval(self, interval: Duration) -> Self {
+        let millis = u64::try_from(interval.as_millis())
+            .unwrap_or(u64::MAX)
+            .max(1);
+        self.inner
+            .token_check_interval_ms
+            .store(millis, Ordering::Relaxed);
+        self
+    }
+
+    fn token_check_interval(&self) -> Duration {
+        Duration::from_millis(
+            self.inner
+                .token_check_interval_ms
+                .load(Ordering::Relaxed)
+                .max(1),
+        )
     }
 
     /// Runs the listen WebSocket and reconnects after every disconnected attempt.
@@ -343,7 +384,41 @@ impl RelayClient {
             let schedule = schedule_reconnect(reconnect_base, jitter_sample())
                 .map_err(|_| RelayError::ListenConnection)?;
             reconnect_base = schedule.next_base;
-            sleep(schedule.delay).await;
+            if self
+                .sleep_until_reconnect_or_token_change(
+                    schedule.delay,
+                    attempt.last_attempted_token.as_ref(),
+                )
+                .await
+            {
+                reconnect_base = Duration::ZERO;
+            }
+        }
+    }
+
+    async fn sleep_until_reconnect_or_token_change(
+        &self,
+        delay: Duration,
+        last_attempted_token: Option<&ServiceToken>,
+    ) -> bool {
+        let deadline = Instant::now() + delay;
+        let poll = self.token_check_interval();
+        loop {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return false;
+            }
+            if remaining <= poll {
+                sleep(remaining).await;
+                return false;
+            }
+            sleep(poll).await;
+            if let Some(AttemptToken::Present(next)) =
+                self.inner.config.token_source.peek_for_rotation()
+                && last_attempted_token != Some(&next)
+            {
+                return true;
+            }
         }
     }
 
@@ -359,12 +434,13 @@ impl RelayClient {
     async fn run_once(&self) -> ListenAttemptEnd {
         let mut reset_backoff_earned = false;
         self.begin_listen_attempt();
-        let service_token = match self.inner.config.token_source.read_for_attempt() {
+        let mut service_token = match self.inner.config.token_source.read_for_attempt() {
             AttemptToken::Present(token) => token,
             AttemptToken::Missing | AttemptToken::Unreadable | AttemptToken::Malformed => {
                 self.record_listen_failure(RelayTunnelFailure::ServiceTokenRejected);
                 return ListenAttemptEnd {
                     reset_backoff: false,
+                    last_attempted_token: None,
                 };
             }
         };
@@ -398,6 +474,7 @@ impl RelayClient {
                 self.record_listen_failure(failure);
                 return ListenAttemptEnd {
                     reset_backoff: false,
+                    last_attempted_token: Some(service_token),
                 };
             }
         };
@@ -408,25 +485,114 @@ impl RelayClient {
         let mut next_ping_at = Instant::now() + self.inner.config.ping_interval;
         let mut first_ack_at = None;
         let mut generation_acknowledged = false;
+        let mut pending_rotation: Option<(ServiceToken, RelayConnect)> = None;
+        let mut token_check_at = Instant::now() + self.token_check_interval();
+        let mut next_rotation_retry_at = Instant::now();
+        let mut rotation_backoff_base = Duration::ZERO;
+        let mut last_failed_rotation_token: Option<ServiceToken> = None;
 
         if !send_ping_before_deadline(&mut writer, initial_nonce, ack_deadline).await {
             return ListenAttemptEnd {
                 reset_backoff: false,
+                last_attempted_token: Some(service_token),
             };
         }
 
         loop {
+            let mut old_socket_failed = false;
             tokio::select! {
                 _ = sleep_until(next_ping_at), if outstanding_nonce.is_none() => {
                     let nonce = next_ping_nonce(&mut nonce_sequence);
                     ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
                     outstanding_nonce = Some(nonce.clone());
                     if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
-                        return ListenAttemptEnd { reset_backoff: reset_backoff_earned };
+                        old_socket_failed = true;
                     }
                 }
                 _ = sleep_until(ack_deadline), if outstanding_nonce.is_some() => {
-                    return ListenAttemptEnd { reset_backoff: reset_backoff_earned };
+                    old_socket_failed = true;
+                }
+                _ = sleep_until(token_check_at), if pending_rotation.is_none() => {
+                    let now = Instant::now();
+                    token_check_at = now + self.token_check_interval();
+                    if let Some(AttemptToken::Present(next)) =
+                        self.inner.config.token_source.peek_for_rotation()
+                        && next != service_token
+                    {
+                        if last_failed_rotation_token.as_ref() != Some(&next) {
+                            // A newer credential landed on disk; clear prior rotation backoff.
+                            rotation_backoff_base = Duration::ZERO;
+                            last_failed_rotation_token = None;
+                            next_rotation_retry_at = now;
+                        }
+                        if now >= next_rotation_retry_at {
+                            let connect = self.inner.connector.connect(&listen_url, &next);
+                            pending_rotation = Some((next, connect));
+                        }
+                    }
+                }
+                rotation = async {
+                    pending_rotation
+                        .as_mut()
+                        .expect("guarded by pending_rotation.is_some()")
+                        .1
+                        .as_mut()
+                        .await
+                }, if pending_rotation.is_some() => {
+                    let (next_token, _) = pending_rotation
+                        .take()
+                        .expect("guarded by pending_rotation.is_some()");
+                    match rotation {
+                        Ok((new_reader, new_writer)) => {
+                            // Make-before-break: the replacement socket is already
+                            // upgraded on the relay before releasing the old socket,
+                            // preserving live tunnels and avoiding a 503 gap.
+                            reader = new_reader;
+                            writer = new_writer;
+                            service_token = next_token;
+                            rotation_backoff_base = Duration::ZERO;
+                            last_failed_rotation_token = None;
+                            {
+                                let mut health = lock_unpoisoned(&self.inner.health);
+                                health.begin_listen_attempt();
+                                health.mark_listen_upgraded();
+                            }
+                            let nonce = next_ping_nonce(&mut nonce_sequence);
+                            outstanding_nonce = Some(nonce.clone());
+                            ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
+                            next_ping_at = Instant::now() + self.inner.config.ping_interval;
+                            first_ack_at = None;
+                            generation_acknowledged = false;
+                            next_rotation_retry_at = Instant::now();
+                            token_check_at = Instant::now() + self.token_check_interval();
+                            if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
+                                return ListenAttemptEnd {
+                                    reset_backoff: reset_backoff_earned,
+                                    last_attempted_token: Some(service_token),
+                                };
+                            }
+                        }
+                        Err(error) => {
+                            // Surface 401/403 so immediate credential renewal or suspension state
+                            // is not masked, while keeping the still-valid active socket open.
+                            if let RelayWebSocketError::Status(status @ (401 | 403)) = error {
+                                let failure = classify_relay_tunnel_failure(
+                                    RelayTunnelFailureSignal::HttpStatus(status),
+                                );
+                                self.record_listen_failure(failure);
+                            }
+                            last_failed_rotation_token = Some(next_token);
+                            if let Ok(schedule) =
+                                schedule_reconnect(rotation_backoff_base, jitter_sample())
+                            {
+                                rotation_backoff_base = schedule.next_base;
+                                next_rotation_retry_at = Instant::now() + schedule.delay;
+                            } else {
+                                next_rotation_retry_at = Instant::now() + Duration::from_secs(60);
+                            }
+                            token_check_at = Instant::now() + self.token_check_interval();
+                        }
+                    }
                 }
                 event = reader.next_listen_event() => match event {
                     Ok(ListenEvent::Message(message)) => {
@@ -455,8 +621,72 @@ impl RelayClient {
                             next_ping_at = Instant::now() + self.inner.config.ping_interval;
                         }
                     }
-                    Err(_) => return ListenAttemptEnd { reset_backoff: reset_backoff_earned },
+                    Err(_) => {
+                        old_socket_failed = true;
+                    }
                 }
+            }
+            if old_socket_failed {
+                // When the relay closes the old socket ("replaced") while the replacement
+                // upgrade is already in flight, finish awaiting the replacement and promote it
+                // seamlessly instead of dropping the new socket and reconnecting.
+                if let Some((next_token, connect)) = pending_rotation.take() {
+                    match connect.await {
+                        Ok((new_reader, new_writer)) => {
+                            reader = new_reader;
+                            writer = new_writer;
+                            service_token = next_token;
+                            rotation_backoff_base = Duration::ZERO;
+                            last_failed_rotation_token = None;
+                            {
+                                let mut health = lock_unpoisoned(&self.inner.health);
+                                health.begin_listen_attempt();
+                                health.mark_listen_upgraded();
+                            }
+                            let nonce = next_ping_nonce(&mut nonce_sequence);
+                            outstanding_nonce = Some(nonce.clone());
+                            ack_deadline = Instant::now() + self.inner.config.ping_ack_timeout;
+                            next_ping_at = Instant::now() + self.inner.config.ping_interval;
+                            first_ack_at = None;
+                            generation_acknowledged = false;
+                            next_rotation_retry_at = Instant::now();
+                            token_check_at = Instant::now() + self.token_check_interval();
+                            if !send_ping_before_deadline(&mut writer, nonce, ack_deadline).await {
+                                return ListenAttemptEnd {
+                                    reset_backoff: reset_backoff_earned,
+                                    last_attempted_token: Some(service_token),
+                                };
+                            }
+                            continue;
+                        }
+                        Err(error) => {
+                            let failure = match error {
+                                RelayWebSocketError::Status(404) => {
+                                    RelayTunnelFailure::RelayTunnelRejected { status: 404 }
+                                }
+                                RelayWebSocketError::Status(status) => {
+                                    classify_relay_tunnel_failure(
+                                        RelayTunnelFailureSignal::HttpStatus(status),
+                                    )
+                                }
+                                RelayWebSocketError::Request | RelayWebSocketError::Connection => {
+                                    classify_relay_tunnel_failure(
+                                        RelayTunnelFailureSignal::TransportFailure,
+                                    )
+                                }
+                            };
+                            self.record_listen_failure(failure);
+                            return ListenAttemptEnd {
+                                reset_backoff: reset_backoff_earned,
+                                last_attempted_token: Some(next_token),
+                            };
+                        }
+                    }
+                }
+                return ListenAttemptEnd {
+                    reset_backoff: reset_backoff_earned,
+                    last_attempted_token: Some(service_token),
+                };
             }
         }
     }
@@ -838,6 +1068,11 @@ impl FakeSocketHandle {
 #[cfg(test)]
 enum FakeConnectorItem {
     Socket(FakeListenReader, FakeListenWriter),
+    GatedSocket(
+        tokio::sync::oneshot::Receiver<()>,
+        FakeListenReader,
+        FakeListenWriter,
+    ),
     Status(u16),
     Transport,
 }
@@ -873,6 +1108,29 @@ impl FakeConnector {
             pings: ping_rx,
             closed,
         }
+    }
+
+    fn push_gated_socket(self: &Arc<Self>) -> (tokio::sync::oneshot::Sender<()>, FakeSocketHandle) {
+        let (gate_tx, gate_rx) = tokio::sync::oneshot::channel();
+        let (event_tx, event_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (ping_tx, ping_rx) = tokio::sync::mpsc::unbounded_channel();
+        let closed = Arc::new(AtomicBool::new(false));
+        lock_unpoisoned(&self.items).push_back(FakeConnectorItem::GatedSocket(
+            gate_rx,
+            FakeListenReader { events: event_rx },
+            FakeListenWriter {
+                pings: ping_tx,
+                closed: Arc::clone(&closed),
+            },
+        ));
+        (
+            gate_tx,
+            FakeSocketHandle {
+                events: event_tx,
+                pings: ping_rx,
+                closed,
+            },
+        )
     }
 
     fn push_status(self: &Arc<Self>, status: u16) {
@@ -945,6 +1203,13 @@ impl RelayConnector for FakeConnector {
                     Box::new(reader) as Box<dyn ListenReader>,
                     Box::new(writer) as Box<dyn ListenWriter>,
                 )),
+                Some(FakeConnectorItem::GatedSocket(gate_rx, reader, writer)) => {
+                    let _ = gate_rx.await;
+                    Ok((
+                        Box::new(reader) as Box<dyn ListenReader>,
+                        Box::new(writer) as Box<dyn ListenWriter>,
+                    ))
+                }
                 Some(FakeConnectorItem::Status(status)) => Err(RelayWebSocketError::Status(status)),
                 Some(FakeConnectorItem::Transport) | None => Err(RelayWebSocketError::Connection),
             }
@@ -2549,6 +2814,315 @@ mod tests {
             connected["last_relay_tunnel_error_at"],
             serde_json::Value::Null
         );
+        Ok(())
+    }
+
+    struct LiveCellTokenSource {
+        token: Mutex<AttemptToken>,
+    }
+
+    impl LiveCellTokenSource {
+        fn new(initial: &str) -> Arc<Self> {
+            Arc::new(Self {
+                token: Mutex::new(AttemptToken::Present(ServiceToken::new(initial.to_owned()))),
+            })
+        }
+
+        fn set(&self, next: &str) {
+            *self.token.lock().expect("token lock") =
+                AttemptToken::Present(ServiceToken::new(next.to_owned()));
+        }
+    }
+
+    impl AttemptTokenSource for LiveCellTokenSource {
+        fn read_for_attempt(&self) -> AttemptToken {
+            match &*self.token.lock().expect("token lock") {
+                AttemptToken::Present(t) => AttemptToken::Present(t.clone()),
+                AttemptToken::Missing => AttemptToken::Missing,
+                AttemptToken::Unreadable => AttemptToken::Unreadable,
+                AttemptToken::Malformed => AttemptToken::Malformed,
+            }
+        }
+
+        fn peek_for_rotation(&self) -> Option<AttemptToken> {
+            Some(self.read_for_attempt())
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn background_token_rotation_rolls_listener_make_before_break_preserving_live_tunnel()
+    -> Result<(), String> {
+        let source = LiveCellTokenSource::new("cred-v1");
+        let connector = FakeConnector::new();
+        let mut listen_v1 = connector.push_socket();
+        let tunnel = connector.push_socket();
+        // Transient 503 failure on first rotation attempt keeps listen_v1 alive.
+        connector.push_status(503);
+        // 403 surfaces relay_suspended on health while keeping listen_v1 open.
+        connector.push_status(403);
+        // Next rotation succeeds cleanly with cred-v2.
+        let mut listen_v2 = connector.push_socket();
+
+        let (peer_sender, mut peer_receiver) = oneshot::channel();
+        let emitter = Arc::new(Emitter::default());
+        let mut config = client_config(dummy_addr(), "cred-v1");
+        config.token_source = Arc::clone(&source) as Arc<dyn AttemptTokenSource>;
+        let client = RelayClient::new_with_connector(
+            config,
+            Arc::clone(&emitter) as Arc<dyn CallosumEmit>,
+            Arc::new(Dialer::new(peer_sender)),
+            Arc::clone(&connector) as Arc<dyn RelayConnector>,
+        )
+        .with_token_check_interval(Duration::from_millis(200));
+
+        let run = {
+            let client = client.clone();
+            tokio::spawn(async move { client.run().await })
+        };
+
+        // Gen 1 connects & acknowledges ping.
+        let n1 = timeout(Duration::from_secs(1), listen_v1.recv_ping())
+            .await
+            .map_err(|_| "ping1 timeout")?
+            .map_err(|_| "ping1 dropped")?;
+        listen_v1.push_pong(n1);
+        emitter
+            .wait_for_health_predicate(|f| f["state"] == "connected" && f["listen_generation"] == 1)
+            .await;
+
+        // Open a live tunnel on gen 1 and verify bytes flow before rotation.
+        listen_v1.push_message(&b"{\"type\":\"incoming\",\"tunnel_id\":\"live-t1\"}"[..]);
+        tunnel.push_message(Bytes::from_static(&[0x16, 0x03, 0x01, 0x00]));
+        let mut peer = timeout(Duration::from_secs(2), &mut peer_receiver)
+            .await
+            .map_err(|_| "loopback dial timeout")?
+            .map_err(|_| "loopback dial dropped")?;
+        let mut prefix = [0_u8; 4];
+        peer.read_exact(&mut prefix)
+            .await
+            .map_err(|_| "prefix read failed")?;
+        assert_eq!(prefix, [0x16, 0x03, 0x01, 0x00]);
+
+        // Rotate on-disk token to cred-v2: first attempt gets 503 (keeps listen_v1 open).
+        source.set("cred-v2");
+        tokio::time::advance(Duration::from_millis(250)).await;
+        tokio::task::yield_now().await;
+        assert!(
+            !tunnel.is_closed(),
+            "live tunnel must survive transient rotation 503"
+        );
+        let after_first_503 = connector.observations().len();
+        // Backoff prevents 400ms tight spin on the same failed token.
+        tokio::time::advance(Duration::from_millis(450)).await;
+        tokio::task::yield_now().await;
+        assert_eq!(
+            connector.observations().len(),
+            after_first_503,
+            "failed rotation must back off instead of spinning every 400ms"
+        );
+
+        // Second attempt gets 403 after ~1s backoff -> surfaces relay_suspended on health while keeping live tunnel.
+        tokio::time::advance(Duration::from_secs(2)).await;
+        emitter
+            .wait_for_health_predicate(|f| f["last_relay_tunnel_error"] == "relay_suspended")
+            .await;
+        assert!(
+            !tunnel.is_closed(),
+            "live tunnel stays open until explicitly dropped"
+        );
+
+        // Third attempt upgrades listen_v2 seamlessly after ~2s backoff (gen 2) and ack clears relay_suspended.
+        tokio::time::advance(Duration::from_secs(4)).await;
+        let n2 = timeout(Duration::from_secs(2), listen_v2.recv_ping())
+            .await
+            .map_err(|_| "ping2 timeout")?
+            .map_err(|_| "ping2 dropped")?;
+        listen_v2.push_pong(n2);
+        let gen2 = emitter
+            .wait_for_health_predicate(|f| f["state"] == "connected" && f["listen_generation"] == 2)
+            .await;
+        assert_eq!(gen2["last_relay_tunnel_error"], serde_json::Value::Null);
+        assert_eq!(gen2["last_relay_listener_ack_generation"], 2);
+
+        // Live tunnel still carries bytes after listener rollover and zero disconnect events fired!
+        tunnel.push_message(Bytes::from_static(b"after-rollover"));
+        let mut after = [0_u8; 14];
+        peer.read_exact(&mut after)
+            .await
+            .map_err(|_| "post-rollover read failed")?;
+        assert_eq!(&after, b"after-rollover");
+        assert!(
+            !emitter
+                .snapshot()
+                .iter()
+                .any(|(event, _)| event == "disconnect"),
+            "seamless rollover must not emit false disconnect"
+        );
+
+        let obs = connector.observations();
+        assert_eq!(obs.last().map(|(_, tok)| tok.as_str()), Some("cred-v2"));
+
+        client.stop().await;
+        run.abort();
+        let _ = run.await;
+        Ok(())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn reconnect_sleep_wakes_immediately_only_when_token_changes() -> Result<(), String> {
+        let source = LiveCellTokenSource::new("expired-cred");
+        let connector = FakeConnector::new();
+        // Repeated 401 failures build up backoff.
+        connector.push_status(401);
+        connector.push_status(401);
+        connector.push_status(401);
+        let mut recovered = connector.push_socket();
+
+        let emitter = Arc::new(Emitter::default());
+        let mut config = client_config(dummy_addr(), "expired-cred");
+        config.token_source = Arc::clone(&source) as Arc<dyn AttemptTokenSource>;
+        let client = RelayClient::new_with_connector(
+            config,
+            Arc::clone(&emitter) as Arc<dyn CallosumEmit>,
+            Arc::new(Dialer::new(oneshot::channel().0)),
+            Arc::clone(&connector) as Arc<dyn RelayConnector>,
+        )
+        .with_token_check_interval(Duration::from_millis(200));
+
+        let run = {
+            let client = client.clone();
+            tokio::spawn(async move { client.run().await })
+        };
+
+        // Let 3 failed attempts occur with the SAME token (normal backoff grows past 2s).
+        for _ in 0..20 {
+            tokio::time::advance(Duration::from_millis(500)).await;
+            tokio::task::yield_now().await;
+            if connector.observations().len() >= 3 {
+                break;
+            }
+        }
+        assert_eq!(
+            connector.observations().len(),
+            3,
+            "same token must not spin every 200ms"
+        );
+
+        // Now write a brand-new credential -> must wake on the next 200ms poll tick!
+        source.set("fresh-cred");
+        tokio::time::advance(Duration::from_millis(250)).await;
+        let nonce = timeout(Duration::from_secs(1), recovered.recv_ping())
+            .await
+            .map_err(|_| "recovered ping timeout")?
+            .map_err(|_| "recovered ping dropped")?;
+        recovered.push_pong(nonce);
+        emitter
+            .wait_for_health_predicate(|f| f["state"] == "connected")
+            .await;
+        assert_eq!(
+            connector.observations().last().map(|(_, t)| t.as_str()),
+            Some("fresh-cred")
+        );
+
+        client.stop().await;
+        run.abort();
+        let _ = run.await;
+        Ok(())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn make_before_break_promotes_inflight_replacement_when_old_socket_closes_first()
+    -> Result<(), String> {
+        let source = LiveCellTokenSource::new("cred-v1");
+        let connector = FakeConnector::new();
+        let mut listen_v1 = connector.push_socket();
+        let tunnel = connector.push_socket();
+        // Replacement listener is gated so old socket Close(1000 "replaced") arrives while
+        // the replacement upgrade is still in flight.
+        let (release_v2, mut listen_v2) = connector.push_gated_socket();
+
+        let (peer_sender, mut peer_receiver) = oneshot::channel();
+        let emitter = Arc::new(Emitter::default());
+        let mut config = client_config(dummy_addr(), "cred-v1");
+        config.token_source = Arc::clone(&source) as Arc<dyn AttemptTokenSource>;
+        let client = RelayClient::new_with_connector(
+            config,
+            Arc::clone(&emitter) as Arc<dyn CallosumEmit>,
+            Arc::new(Dialer::new(peer_sender)),
+            Arc::clone(&connector) as Arc<dyn RelayConnector>,
+        )
+        .with_token_check_interval(Duration::from_millis(200));
+
+        let run = {
+            let client = client.clone();
+            tokio::spawn(async move { client.run().await })
+        };
+
+        let n1 = timeout(Duration::from_secs(2), listen_v1.recv_ping())
+            .await
+            .map_err(|_| "ping1 timeout")?
+            .map_err(|_| "ping1 dropped")?;
+        listen_v1.push_pong(n1);
+        emitter
+            .wait_for_health_predicate(|f| f["state"] == "connected" && f["listen_generation"] == 1)
+            .await;
+
+        // Open a live tunnel on listen_v1.
+        listen_v1.push_message(&b"{\"type\":\"incoming\",\"tunnel_id\":\"live-race\"}"[..]);
+        tunnel.push_message(Bytes::from_static(&[0x16, 0x03, 0x01, 0x00]));
+        let mut peer = timeout(Duration::from_secs(2), &mut peer_receiver)
+            .await
+            .map_err(|_| "loopback dial timeout")?
+            .map_err(|_| "loopback dial dropped")?;
+        let mut prefix = [0_u8; 4];
+        peer.read_exact(&mut prefix)
+            .await
+            .map_err(|_| "prefix read failed")?;
+        assert_eq!(prefix, [0x16, 0x03, 0x01, 0x00]);
+
+        // Rotate token -> pending_rotation starts dialing listen_v2 and blocks on gate.
+        source.set("cred-v2");
+        tokio::time::advance(Duration::from_millis(250)).await;
+        tokio::task::yield_now().await;
+        assert_eq!(connector.observations().len(), 3);
+
+        // Relay closes listen_v1 BEFORE listen_v2 completes!
+        listen_v1.close_read();
+        tokio::task::yield_now().await;
+
+        // Now listen_v2 upgrade resolves -> must be promoted without dropping or emitting disconnect.
+        let _ = release_v2.send(());
+        let n2 = timeout(Duration::from_secs(2), listen_v2.recv_ping())
+            .await
+            .map_err(|_| "ping2 timeout")?
+            .map_err(|_| "ping2 dropped")?;
+        listen_v2.push_pong(n2);
+        emitter
+            .wait_for_health_predicate(|f| f["state"] == "connected" && f["listen_generation"] == 2)
+            .await;
+
+        assert_eq!(
+            connector.observations().len(),
+            3,
+            "must promote the in-flight listen_v2 socket instead of dialing a third socket"
+        );
+        assert!(
+            !emitter
+                .snapshot()
+                .iter()
+                .any(|(event, _)| event == "disconnect"),
+            "replacement close race must not emit false disconnect"
+        );
+        tunnel.push_message(Bytes::from_static(b"still-alive"));
+        let mut after = [0_u8; 11];
+        peer.read_exact(&mut after)
+            .await
+            .map_err(|_| "tunnel read after race failed")?;
+        assert_eq!(&after, b"still-alive");
+
+        client.stop().await;
+        run.abort();
+        let _ = run.await;
         Ok(())
     }
 }

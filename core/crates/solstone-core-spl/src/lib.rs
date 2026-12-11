@@ -28,6 +28,7 @@ mod service_shutdown;
 pub mod service_token_renewal;
 mod service_token_write;
 mod service_transition;
+pub mod services_credential;
 mod tunnel_route;
 mod ws_buffer;
 mod ws_sink;
@@ -37,9 +38,10 @@ pub use callosum::{CallosumEmit, LoggingEmit, Verbosity};
 pub use health::{
     LINK_HEALTH_EVENT, LINK_HEALTH_FRESHNESS_MS, OFFLINE_TUNNEL_REASONS,
     REASON_HOME_MISSING_MOBILE, REASON_LOCAL_PRIVATE_LISTENER_UNREACHABLE,
-    REASON_RELAY_ADMISSION_SATURATED, REASON_RELAY_TUNNEL_REJECTED,
+    REASON_RELAY_ADMISSION_SATURATED, REASON_RELAY_SUSPENDED, REASON_RELAY_TUNNEL_REJECTED,
     REASON_RELAY_TUNNEL_UNREACHABLE, REASON_SERVICE_TOKEN_REJECTED, ServiceTokenHealth,
-    service_token_health_is_refused,
+    service_token_health_is_admitted, service_token_health_is_legacy_lapsed,
+    service_token_health_is_refused, service_token_health_is_suspended,
 };
 pub use link_state_files::{
     LinkServiceToken, LinkServiceTokenRead, LinkState, LinkStateRead, load_link_service_token,
@@ -58,9 +60,13 @@ pub use posture_gate::{
     PostureGate, PostureInput, RelayBlocked, RelayDecision, RelayPermit, ServiceToken, TokenInput,
 };
 pub use private_link::{
-    DEFAULT_RELAY_URL, EnableSplError, EnrollError, EnrollMode, SplDisableOutcome,
-    SplEnablePublication, SplTokenFailure, disable_spl, enable_spl, enable_spl_at_root_with,
-    enable_spl_with, enroll_home, enrollment_ca, relay_url, save_service_token,
+    CancelPendingError, CancelPendingOutcome, CommitFreeEnableOutcome, DEFAULT_RELAY_URL,
+    DisableSplError, EnableSplError, EnrollError, EnrollMode, LinkIntentState, PendingEnableError,
+    PendingEnableIntent, SplDisableOutcome, SplEnablePublication, SplTokenFailure,
+    begin_pending_enable_at_root, cancel_pending_enable, clear_pending_enable_if_matches,
+    commit_free_enable_at_root, disable_spl, enable_spl, enable_spl_at_root_with, enable_spl_with,
+    enroll_home, enrollment_ca, read_link_intent, relay_url, save_service_token,
+    update_pending_enable_at_root,
 };
 pub use reconnect_backoff::{
     INITIAL_RECONNECT_BASE, MAX_RECONNECT_BASE, ReconnectBackoffError, ReconnectSchedule,
@@ -83,11 +89,24 @@ pub use relay_websocket::{
     RelayWebSocket, RelayWebSocketError, RelayWebSocketReader, RelayWebSocketWriter,
 };
 pub use service_token_renewal::{
-    JwksSet, Outcome, RenewalClock, RenewalConfig, RenewalState, RenewalStep,
-    SERVICE_TOKEN_RENEWAL_TICK, SkipClass, Trigger, age_reached, classify_jwks, evaluate_once,
-    run_embedded_service_token_renewal, share_bp, spawn_service_token_renewal,
+    FreeCredentialFn, FreeRenewalOptions, FreeShareSamplerFn, JwksSet, Outcome,
+    RelayAdmissionProbeFn, RenewalClock, RenewalConfig, RenewalHealthStatus, RenewalState,
+    RenewalStatusSnapshot, RenewalStatusStore, RenewalStep, SERVICE_TOKEN_RENEWAL_TICK, SkipClass,
+    Trigger, age_reached, classify_jwks, evaluate_once, run_embedded_service_token_renewal,
+    share_bp, spawn_service_token_renewal,
 };
 pub use service_token_write::{ServiceTokenPublication, ServiceTokenWriteRefusal};
+pub use services_credential::{
+    DEFAULT_SERVICES_PORTAL_URL, FREE_CREDENTIAL_BACKGROUND_TIMEOUT,
+    FREE_CREDENTIAL_INTERACTIVE_TIMEOUT, FREE_PRIVATE_NETWORK_DEFAULT, FreeCredentialClaims,
+    FreeCredentialError, IssuedFreeCredential, MAX_FREE_CREDENTIAL_TTL_SECONDS,
+    MIN_FREE_CREDENTIAL_TTL_SECONDS, RELAY_ADMISSION_BACKGROUND_TIMEOUT,
+    RELAY_ADMISSION_INTERACTIVE_TIMEOUT, RelayAdmissionProbeResult, SERVICES_CREDENTIAL_ISSUER,
+    TokenKind, ca_spki_fingerprint, classify_service_token, expected_relay_audience,
+    free_migration_relay_url, free_private_network_enabled, is_sol_pbc_default_relay,
+    normalize_relay_url, probe_relay_admission, request_free_credential, services_portal_url,
+    validate_free_credential,
+};
 
 #[cfg(feature = "test-hooks")]
 #[doc(hidden)]

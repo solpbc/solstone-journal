@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: 7149cb04aec993dbe8928c2adcf59bdca9682eb8658bbf5deb27159ec675b11d
+// authority-source-sha256: 9c827c1144523b66b551e37ac53e94f0d1258eb89e456cc15668817dd549c95e
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -774,6 +774,21 @@ pub const ENTRIES: &[InventoryEntry] = &[
         route: Some("/app/network/api/local-network"),
         contract_operation_id: Some("link.local-network.status"),
         handler: "local_network_status",
+        resident: false,
+    },
+    InventoryEntry {
+        surface: "sol-call",
+        path: &["link", "private-link", "cancel"],
+        kind: "command",
+        help: "",
+        authority_path: "core/native-sol/apps/network/native/authority.toml",
+        params_json: "[]",
+        entry_type: "http",
+        operation_id: "link.private-link.cancel",
+        method: Some("POST"),
+        route: Some("/app/network/private-link/cancel"),
+        contract_operation_id: Some("link.private-link.cancel"),
+        handler: "private_link_cancel",
         resident: false,
     },
     InventoryEntry {
@@ -2478,6 +2493,7 @@ pub const HANDLERS: &[Handler] = &[
     apps_network_native_command_rs::local_network_close,
     apps_network_native_command_rs::local_network_open,
     apps_network_native_command_rs::local_network_status,
+    apps_network_native_command_rs::private_link_cancel,
     apps_network_native_command_rs::private_link_disable,
     apps_network_native_command_rs::private_link_setup,
     apps_network_native_command_rs::private_link_status,

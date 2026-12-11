@@ -18,7 +18,7 @@ use solstone_core_sol_link::pairing::{
     mint_relay_pairing_draft,
 };
 use solstone_core_spl::relay_access::{
-    RelayAccessCache, ServiceConfigurationVersion, while_service_configuration_current,
+    RelayAccessCache, ServicePostureVersion, while_service_posture_current,
 };
 use solstone_core_spl::{
     LinkServiceTokenRead, PairWindowClientError, PairWindowRegistration, PairWindowSecret,
@@ -34,7 +34,7 @@ pub(crate) struct RelayWindowEntry {
     pub(crate) snapshot: RelayAccessSnapshot,
     pub(crate) door: DoorAvailability,
     pub(crate) service_epoch: u64,
-    pub(crate) configuration: ServiceConfigurationVersion,
+    pub(crate) posture: ServicePostureVersion,
 }
 
 #[cfg(test)]
@@ -53,7 +53,6 @@ pub(crate) struct PairWindowManager {
 struct PairWindowTask {
     journal_root: PathBuf,
     relay_origin: String,
-    service_token: ServiceToken,
     relay_key: RelayPairKey,
     relay_admissions: Arc<RelayAdmissionRegistry>,
     door: DoorAvailability,
@@ -207,7 +206,7 @@ impl PairWindowManager {
         }
 
         let (relay_origin, service_token, draft) =
-            while_service_configuration_current(journal_root, &access.configuration, || {
+            while_service_posture_current(journal_root, &access.posture, || {
                 let relay_origin = relay_url(journal_root);
                 let service_token = service_token(journal_root)?;
                 let draft = mint_relay_pairing_draft(journal_root, request, &relay_origin)?;
@@ -232,56 +231,54 @@ impl PairWindowManager {
             .await?;
 
         let mut registration = Some(registration);
-        let outcome =
-            while_service_configuration_current(journal_root, &access.configuration, || {
-                self.relay_admissions
-                    .while_current(door, service_epoch, || {
-                        let commit_now = now.saturating_add(started.elapsed().as_secs() as i64);
-                        if exp
-                            <= commit_now
-                                + solstone_core_sol_link::pairing::nonces::NONCE_TTL_SECONDS
-                                + 60
-                        {
-                            return Err(PairingError::RelayPairingUnavailable);
-                        }
-                        let nonce = commit_relay_pairing(
-                            journal_root,
-                            draft.secret_hex(),
-                            draft.device_label(),
-                            draft.role(),
-                            commit_now,
-                        )
-                        .map_err(|_| PairingError::RelayPairingNonceCommit)?;
-                        let nonce_value = draft.secret_hex().to_owned();
-                        self.entries
-                            .lock()
-                            .unwrap_or_else(|p| p.into_inner())
-                            .insert(
-                                nonce_value.clone(),
-                                RelayWindowEntry {
-                                    snapshot: relay_access_snapshot,
-                                    door,
-                                    service_epoch,
-                                    configuration: access.configuration.clone(),
-                                },
-                            );
-                        self.spawn_window(PairWindowTask {
-                            journal_root: journal_root.to_path_buf(),
-                            relay_origin,
-                            service_token,
-                            relay_key,
-                            relay_admissions: Arc::clone(&self.relay_admissions),
-                            door,
-                            nonce_value,
-                            expires_at: nonce.expires_at,
-                            registration: registration
-                                .take()
-                                .expect("registration owned until publication"),
-                        });
-                        Ok(draft.response())
-                    })
-            })
-            .flatten();
+        let outcome = while_service_posture_current(journal_root, &access.posture, || {
+            self.relay_admissions
+                .while_current(door, service_epoch, || {
+                    let commit_now = now.saturating_add(started.elapsed().as_secs() as i64);
+                    if exp
+                        <= commit_now
+                            + solstone_core_sol_link::pairing::nonces::NONCE_TTL_SECONDS
+                            + 60
+                    {
+                        return Err(PairingError::RelayPairingUnavailable);
+                    }
+                    let nonce = commit_relay_pairing(
+                        journal_root,
+                        draft.secret_hex(),
+                        draft.device_label(),
+                        draft.role(),
+                        commit_now,
+                    )
+                    .map_err(|_| PairingError::RelayPairingNonceCommit)?;
+                    let nonce_value = draft.secret_hex().to_owned();
+                    self.entries
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .insert(
+                            nonce_value.clone(),
+                            RelayWindowEntry {
+                                snapshot: relay_access_snapshot,
+                                door,
+                                service_epoch,
+                                posture: access.posture.clone(),
+                            },
+                        );
+                    self.spawn_window(PairWindowTask {
+                        journal_root: journal_root.to_path_buf(),
+                        relay_origin,
+                        relay_key,
+                        relay_admissions: Arc::clone(&self.relay_admissions),
+                        door,
+                        nonce_value,
+                        expires_at: nonce.expires_at,
+                        registration: registration
+                            .take()
+                            .expect("registration owned until publication"),
+                    });
+                    Ok(draft.response())
+                })
+        })
+        .flatten();
         if let Some(registration) = registration {
             let _ = registration.close().await;
         }
@@ -382,10 +379,17 @@ async fn serve_window(mut task: PairWindowTask) {
             return;
         }
     };
+    // Re-read the live credential right before attaching so a silent
+    // background rotation during an open pairing window uses the newest token.
+    let Ok(live_token) = service_token(&task.journal_root) else {
+        let _ = task.registration.close().await;
+        let _ = NonceStore::new(&task.journal_root).cancel(&task.nonce_value, unix_seconds());
+        return;
+    };
     let tunnel = match attach_pair_window_tunnel(
         &task.relay_origin,
         &tunnel_id,
-        &task.service_token,
+        &live_token,
         &task.relay_key,
     )
     .await

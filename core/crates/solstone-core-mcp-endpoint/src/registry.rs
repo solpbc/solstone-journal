@@ -2627,4 +2627,22 @@ mod tests {
         assert_eq!(wire["properties"]["maxLength"]["minItems"], 1);
         assert_eq!(wire["properties"]["maxLength"]["maxItems"], 5);
     }
+
+    #[test]
+    fn closed_tool_inventory_exposes_no_private_network_enable_capability() {
+        for tool in TOOLS {
+            let name = tool.wire_name.to_ascii_lowercase();
+            let title = tool.title.to_ascii_lowercase();
+            assert!(
+                !name.contains("private_link")
+                    && !name.contains("private_network")
+                    && !name.contains("spl")
+                    && !name.contains("relay")
+                    && !title.contains("private network")
+                    && !title.contains("private link"),
+                "MCP tool {} must not expose private-network enable capability",
+                tool.wire_name,
+            );
+        }
+    }
 }

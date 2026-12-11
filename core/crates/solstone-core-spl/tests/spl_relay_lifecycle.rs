@@ -1847,6 +1847,15 @@ impl CallosumEmit for HarnessEmitter {
             *self.0.lock().unwrap() = Some(ServiceTokenHealth {
                 event_at_ms: Some(now),
                 reason,
+                error_status: obj
+                    .get("relay_tunnel_error_status")
+                    .and_then(|v| v.as_u64())
+                    .and_then(|v| u16::try_from(v).ok()),
+                state: obj.get("state").and_then(|v| v.as_str()).map(str::to_owned),
+                listen_generation: obj.get("listen_generation").and_then(|v| v.as_i64()),
+                last_ack_generation: obj
+                    .get("last_relay_listener_ack_generation")
+                    .and_then(|v| v.as_i64()),
                 tunnel_error_at_ms: error_at,
                 tunnel_success_at_ms: success_at,
                 now_ms: now,
@@ -2244,6 +2253,7 @@ async fn service_token_renewal_unhealthy_jwks_skips_enrollment() -> Result<(), S
             reason: Some("service_token_rejected".into()),
             tunnel_error_at_ms: Some(100),
             tunnel_success_at_ms: Some(50),
+            ..ServiceTokenHealth::default()
         };
 
         let mut renewal_cfg =

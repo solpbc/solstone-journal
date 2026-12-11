@@ -18,7 +18,8 @@ pub enum RelayTunnelFailureSignal {
 pub fn classify_relay_tunnel_failure(signal: RelayTunnelFailureSignal) -> RelayTunnelFailure {
     match signal {
         RelayTunnelFailureSignal::HttpStatus(404) => RelayTunnelFailure::HomeMissingMobile,
-        RelayTunnelFailureSignal::HttpStatus(401 | 403) => RelayTunnelFailure::ServiceTokenRejected,
+        RelayTunnelFailureSignal::HttpStatus(401) => RelayTunnelFailure::ServiceTokenRejected,
+        RelayTunnelFailureSignal::HttpStatus(403) => RelayTunnelFailure::RelaySuspended,
         RelayTunnelFailureSignal::HttpStatus(status) => {
             RelayTunnelFailure::RelayTunnelRejected { status }
         }
@@ -40,13 +41,15 @@ mod tests {
     }
 
     #[test]
-    fn maps_authentication_and_authorization_rejections_to_token_rejected() {
-        for status in [401, 403] {
-            assert_eq!(
-                classify_relay_tunnel_failure(RelayTunnelFailureSignal::HttpStatus(status)),
-                RelayTunnelFailure::ServiceTokenRejected,
-            );
-        }
+    fn maps_401_to_token_rejected_and_403_to_relay_suspended() {
+        assert_eq!(
+            classify_relay_tunnel_failure(RelayTunnelFailureSignal::HttpStatus(401)),
+            RelayTunnelFailure::ServiceTokenRejected,
+        );
+        assert_eq!(
+            classify_relay_tunnel_failure(RelayTunnelFailureSignal::HttpStatus(403)),
+            RelayTunnelFailure::RelaySuspended,
+        );
     }
 
     #[test]

@@ -404,6 +404,31 @@ impl HandoffRun {
         .await?
     }
 
+    pub(crate) async fn prepare_committed_identity(
+        self: &Arc<Self>,
+    ) -> Result<solstone_core_sol_link::committed::CommittedIdentity, ()> {
+        let effect = Arc::clone(self);
+        self.blocking(move || {
+            let prepared =
+                solstone_core_sol_link::service_identity::prepare_service_identity_at_root_checked(
+                    &effect.root,
+                    &|| {
+                        if effect.cancelled() {
+                            Err("service turn-on interrupted".to_owned())
+                        } else {
+                            Ok(())
+                        }
+                    },
+                )
+                .map_err(|_| ())?;
+            if effect.cancelled() {
+                return Err(());
+            }
+            Ok(prepared.identity)
+        })
+        .await?
+    }
+
     pub(crate) async fn sleep(&self, duration: Duration) -> bool {
         let mut changes = self.recovery.subscribe();
         let mut stop = self.stop.clone();

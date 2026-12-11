@@ -251,8 +251,9 @@ mod windows_firewall;
 pub use agents_enable::{SmeOperationsOverride, SmePoll, SmePollOutcome, SmeRuntimeOverride};
 #[cfg(feature = "host")]
 pub use network_writes::{
-    HostLabelOverride, NetworkOperationsOverride, SplDisableFailureOverride, SplEnrollment,
-    SplPoll, SplPollOutcome, SplRuntimeOverride,
+    FreePrivateNetworkOverride, FreeSplRuntimeOverride, HostLabelOverride,
+    NetworkOperationsOverride, RenewalWake, SplDisableFailureOverride, SplEnrollment, SplPoll,
+    SplPollOutcome, SplRuntimeOverride,
 };
 #[cfg(feature = "host")]
 pub use thinking::{
@@ -770,6 +771,8 @@ async fn bind_embedded_router(
         AuthorizedClientsRead::Missing,
     ));
     let cache: link_health_cache::RelayHealthCacheStore = Arc::new(std::sync::Mutex::new(None));
+    let renewal_status = solstone_core_spl::RenewalStatusStore::new();
+    let renewal_wake = Arc::new(tokio::sync::Notify::new());
     let (renewal_shutdown, renewal_stop) = tokio::sync::watch::channel(false);
     let service_handoffs = Arc::new(service_handoffs::ServiceHandoffs::new(
         Arc::clone(&binding),
@@ -793,6 +796,10 @@ async fn bind_embedded_router(
     let router = app
         .layer(Extension(Arc::clone(&service_handoffs)))
         .layer(Extension(cache.clone()))
+        .layer(Extension(renewal_status.clone()))
+        .layer(Extension(network_writes::RenewalWake(Arc::clone(
+            &renewal_wake,
+        ))))
         .layer(axum::middleware::from_fn_with_state(
             admission.clone(),
             embedded_admission_gate,
@@ -874,6 +881,8 @@ async fn bind_embedded_router(
     let (link_health_task, service_token_renewal_task) = start_relay_health_tasks(
         service_root.clone(),
         cache,
+        renewal_status,
+        renewal_wake,
         Some((Arc::clone(&binding), renewal_stop.clone())),
     );
     let producer_root = Arc::clone(&binding);
@@ -997,6 +1006,8 @@ async fn embedded_root_gate(
 fn start_relay_health_tasks(
     journal_root: PathBuf,
     cache: link_health_cache::RelayHealthCacheStore,
+    renewal_status: solstone_core_spl::RenewalStatusStore,
+    renewal_wake: Arc<tokio::sync::Notify>,
     embedded: Option<(
         Arc<solstone_core_journal_io::JournalRoot>,
         tokio::sync::watch::Receiver<bool>,
@@ -1005,6 +1016,7 @@ fn start_relay_health_tasks(
     let link_health_task = tokio::spawn(link_health_cache::subscribe_relay_health(
         journal_root.clone(),
         cache.clone(),
+        Some(Arc::clone(&renewal_wake)),
     ));
     let renewal_health_cache = cache.clone();
     let renewal_config = solstone_core_spl::RenewalConfig::production(
@@ -1019,7 +1031,9 @@ fn start_relay_health_tasks(
                 .unwrap_or(0);
             link_health_cache::service_token_health_from_cache(cache.as_ref(), now_ms)
         }),
-    );
+    )
+    .with_status_store(renewal_status)
+    .with_wake(renewal_wake);
     let service_token_renewal_task = match embedded {
         Some((root, shutdown)) => tokio::spawn(
             solstone_core_spl::run_embedded_service_token_renewal(root, renewal_config, shutdown),
@@ -1081,9 +1095,13 @@ pub async fn bind_with_authorization(
             source,
         })?;
     let link_health_cache = std::sync::Arc::new(std::sync::Mutex::new(None));
+    let renewal_status = solstone_core_spl::RenewalStatusStore::new();
+    let renewal_wake = Arc::new(tokio::sync::Notify::new());
     let (link_health_task, service_token_renewal_task) = start_relay_health_tasks(
         options.journal_root.clone(),
         link_health_cache.clone(),
+        renewal_status.clone(),
+        Arc::clone(&renewal_wake),
         None,
     );
     let push_portal = std::env::var("SERVICES_PORTAL_URL")
@@ -1106,7 +1124,11 @@ pub async fn bind_with_authorization(
         stream_stall_timeout: options.stream_stall_timeout,
         router: door_router
             .into_inner()
-            .layer(Extension(link_health_cache.clone())),
+            .layer(Extension(link_health_cache.clone()))
+            .layer(Extension(renewal_status.clone()))
+            .layer(Extension(network_writes::RenewalWake(Arc::clone(
+                &renewal_wake,
+            )))),
         carrier_loop_iterations: options.carrier_loop_iterations,
         handshake_authorization_read_ticks: options.handshake_authorization_read_ticks,
         authorization_sender,
@@ -1117,6 +1139,8 @@ pub async fn bind_with_authorization(
         .clone()
         .merge(local_network::routes(door.clone()))
         .layer(Extension(link_health_cache))
+        .layer(Extension(renewal_status))
+        .layer(Extension(network_writes::RenewalWake(renewal_wake)))
         .layer(axum::middleware::from_fn_with_state(
             door.clone(),
             door::open_after_finalize,
@@ -5177,5 +5201,97 @@ sha256 = "{}"
             assert_eq!(t.incremental_bytes, None, "{err_state:?}");
             assert!(!t.total_bytes_complete, "{err_state:?}");
         }
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn embedded_and_standalone_routers_mount_renewal_status_and_wake_extensions() {
+        use axum::Extension;
+        use axum::body::Body;
+        use axum::http::{Request, StatusCode};
+        use axum::routing::get;
+
+        async fn check_extensions(
+            status: Option<Extension<solstone_core_spl::RenewalStatusStore>>,
+            wake: Option<Extension<crate::network_writes::RenewalWake>>,
+        ) -> StatusCode {
+            if status.is_some() && wake.is_some() {
+                StatusCode::OK
+            } else {
+                StatusCode::INTERNAL_SERVER_ERROR
+            }
+        }
+
+        // 1. Embedded startup path (`bind_embedded_router`): probe owner router directly.
+        let embedded_dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir_all(embedded_dir.path().join("config")).unwrap();
+        std::fs::write(
+            embedded_dir.path().join("config/journal.json"),
+            b"{\"setup\":{\"completed_at\":1},\"link\":{\"posture\":\"direct\"}}\n",
+        )
+        .unwrap();
+        let backup =
+            solstone_core_backup_web::BackupWebDeps::new(embedded_dir.path().to_path_buf());
+        let app = Router::new().route("/probe-extensions", get(check_extensions));
+        let handle = super::bind_embedded_router(
+            embedded_dir.path().to_path_buf(),
+            std::net::SocketAddrV4::new(std::net::Ipv4Addr::LOCALHOST, 0),
+            app,
+            backup,
+            None,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            None,
+        )
+        .await
+        .expect("embedded bind");
+        let resp = handle
+            .request_owner(
+                Request::builder()
+                    .uri("/probe-extensions")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        handle.shutdown();
+
+        // 2. Standalone startup path (`serve` / `bind_with_authorization`): probe via loopback.
+        let standalone_dir = tempfile::tempdir().expect("temp dir");
+        std::fs::create_dir_all(standalone_dir.path().join("config")).unwrap();
+        std::fs::write(
+            standalone_dir.path().join("config/journal.json"),
+            b"{\"setup\":{\"completed_at\":1},\"link\":{\"posture\":\"direct\"}}\n",
+        )
+        .unwrap();
+        let standalone_app = Router::new().route("/probe-extensions", get(check_extensions));
+        let served = super::serve(super::ConveyServeOptions {
+            journal_root: standalone_dir.path().to_path_buf(),
+            loopback_port: 0,
+            door_port: 0,
+            handshake_timeout: Duration::from_secs(5),
+            stream_stall_timeout: Duration::from_secs(5),
+            router: standalone_app,
+            carrier_loop_iterations: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            handshake_authorization_read_ticks: Arc::new(std::sync::atomic::AtomicU64::new(0)),
+        })
+        .await
+        .expect("standalone serve");
+        let addr = served.loopback_ipv4_addr();
+        let response = tokio::task::spawn_blocking(move || {
+            let agent = solstone_core_https::agent_config()
+                .http_status_as_error(false)
+                .build()
+                .new_agent();
+            agent
+                .get(&format!("http://{addr}/probe-extensions"))
+                .call()
+                .expect("loopback request")
+                .status()
+                .as_u16()
+        })
+        .await
+        .expect("blocking join");
+        assert_eq!(response, 200);
+        served.shutdown();
     }
 }

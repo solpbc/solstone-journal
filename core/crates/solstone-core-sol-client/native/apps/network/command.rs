@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::io::{BufRead, IsTerminal, Write};
 use std::time::{Duration, SystemTime};
 
 use jiff::Timestamp;
@@ -372,6 +373,20 @@ pub fn private_link_setup(ctx: CommandContext<'_>) -> CommandOutput {
         Ok(value) => value,
         Err(error) => return stderr(error, 1),
     };
+    let state = match request_json(
+        locale,
+        ctx,
+        HttpMethod::Get,
+        "/app/network/api/state",
+        vec![],
+        None,
+    ) {
+        Ok(state) => state,
+        Err(error) => return link_error(locale, error),
+    };
+    if state.get("free_private_network").and_then(Value::as_bool) == Some(true) {
+        return private_link_setup_free(locale, ctx);
+    }
     let mut out = String::new();
     push_line(
         &mut out,
@@ -402,6 +417,138 @@ pub fn private_link_setup(ctx: CommandContext<'_>) -> CommandOutput {
             private_link_terminal_output(locale, out, &status, phase, guidance)
         }
         Err(error) => link_error_preserving_stdout(locale, out, error, 1),
+    }
+}
+
+enum InteractiveConfirmOutcome {
+    NotInteractive,
+    Confirmed,
+    Declined,
+}
+
+#[cfg(test)]
+trait InteractiveConfirmSeam {
+    fn stdin_is_tty(&self) -> bool;
+    fn write_prompt(&self, text: &str);
+    fn flush_prompt(&self);
+    fn read_line(&self) -> std::io::Result<Option<String>>;
+}
+
+#[cfg(test)]
+thread_local! {
+    static INTERACTIVE_CONFIRM_SEAM: std::cell::RefCell<Option<std::rc::Rc<dyn InteractiveConfirmSeam>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn with_interactive_confirm_seam<R>(
+    seam: std::rc::Rc<dyn InteractiveConfirmSeam>,
+    f: impl FnOnce() -> R,
+) -> R {
+    struct ResetGuard(Option<std::rc::Rc<dyn InteractiveConfirmSeam>>);
+    impl Drop for ResetGuard {
+        fn drop(&mut self) {
+            INTERACTIVE_CONFIRM_SEAM.with(|slot| {
+                *slot.borrow_mut() = self.0.take();
+            });
+        }
+    }
+    let previous = INTERACTIVE_CONFIRM_SEAM.with(|slot| slot.borrow_mut().replace(seam));
+    let _guard = ResetGuard(previous);
+    f()
+}
+
+fn confirm_free_private_network_enable() -> InteractiveConfirmOutcome {
+    const PROMPT: &str = "sol pbc runs this relay and is responsible for it.\nthe connection is end-to-end encrypted; the relay passes along encrypted bytes it can't read.\nsol pbc and Cloudflare can see network addresses, timing, and how much encrypted data moved, and nothing inside.\nturn on private network? [y/N]: ";
+
+    #[cfg(test)]
+    if let Some(seam) = INTERACTIVE_CONFIRM_SEAM.with(|slot| slot.borrow().clone()) {
+        if !seam.stdin_is_tty() {
+            return InteractiveConfirmOutcome::NotInteractive;
+        }
+        seam.write_prompt(PROMPT);
+        seam.flush_prompt();
+        return match seam.read_line() {
+            Ok(Some(line)) if matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes") => {
+                InteractiveConfirmOutcome::Confirmed
+            }
+            _ => InteractiveConfirmOutcome::Declined,
+        };
+    }
+
+    let stdin = std::io::stdin();
+    if !stdin.is_terminal() {
+        return InteractiveConfirmOutcome::NotInteractive;
+    }
+    let mut stderr_handle = std::io::stderr();
+    if stderr_handle.write_all(PROMPT.as_bytes()).is_err() || stderr_handle.flush().is_err() {
+        return InteractiveConfirmOutcome::Declined;
+    }
+    let mut line = String::new();
+    match stdin.lock().read_line(&mut line) {
+        Ok(0) | Err(_) => InteractiveConfirmOutcome::Declined,
+        Ok(_) if matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes") => {
+            InteractiveConfirmOutcome::Confirmed
+        }
+        Ok(_) => InteractiveConfirmOutcome::Declined,
+    }
+}
+
+fn private_link_setup_free(locale: &str, ctx: CommandContext<'_>) -> CommandOutput {
+    match confirm_free_private_network_enable() {
+        InteractiveConfirmOutcome::NotInteractive => {
+            return stderr(
+                "turning on private network requires an interactive terminal confirmation. open Network in the app or run this command in an interactive terminal; private-link status and private-link disable work without a terminal.",
+                1,
+            );
+        }
+        InteractiveConfirmOutcome::Declined => {
+            return stdout_line("cancelled.");
+        }
+        InteractiveConfirmOutcome::Confirmed => {}
+    }
+    let response = match post_private_link(locale, ctx, "/app/network/private-link/enable") {
+        Ok(response) => response,
+        Err(error) => return link_error(locale, error),
+    };
+    match response.get("state").and_then(Value::as_str) {
+        Some("enabled") => stdout(vec![
+            "private network is on. your journal is reachable from anywhere.".to_owned(),
+            "already paired a phone at home? the next time it connects on your wifi or VPN, it gets reach from anywhere automatically.".to_owned(),
+        ]),
+        Some("pending") => {
+            let mut lines = vec![
+                "private network is waiting to finish turning on and will retry automatically."
+                    .to_owned(),
+            ];
+            if let Some(reason) = response.get("reason_code").and_then(Value::as_str) {
+                lines.push(format!("reason: {reason}"));
+            }
+            lines.push("run `solstone call link private-link cancel` to cancel.".to_owned());
+            stdout(lines)
+        }
+        Some("not_enabled") => stdout_line("cancelled."),
+        _ => {
+            let status = response.get("status").unwrap_or(&response);
+            stdout(render_private_link_status(locale, status))
+        }
+    }
+}
+
+#[must_use]
+pub fn private_link_cancel(ctx: CommandContext<'_>) -> CommandOutput {
+    let locale = ctx.human_locale();
+    if let Err(error) = parse_args_for(locale, ctx.args, &[], &[]) {
+        return stderr(error, 1);
+    }
+    let response = match post_private_link(locale, ctx, "/app/network/private-link/cancel") {
+        Ok(response) => response,
+        Err(error) => return link_error(locale, error),
+    };
+    if truthy(response.get("cancelled")) {
+        stdout_line("pending private network setup cancelled.")
+    } else {
+        stdout_line("no pending private network setup to cancel.")
     }
 }
 
@@ -1881,5 +2028,232 @@ mod pair_and_status_tests {
             assert_eq!(out_generic.stderr, format!("{generic_msg}\n"));
             t_generic.assert_done();
         }
+    }
+
+    #[derive(Debug, PartialEq, Eq)]
+    enum ConfirmEvent {
+        PromptWritten,
+        PromptFlushed,
+        ReadLine,
+    }
+
+    struct ScriptedConfirm {
+        is_tty: bool,
+        reply: Option<String>,
+        events: Rc<RefCell<Vec<ConfirmEvent>>>,
+    }
+
+    impl InteractiveConfirmSeam for ScriptedConfirm {
+        fn stdin_is_tty(&self) -> bool {
+            self.is_tty
+        }
+
+        fn write_prompt(&self, text: &str) {
+            assert!(!text.is_empty());
+            self.events.borrow_mut().push(ConfirmEvent::PromptWritten);
+        }
+
+        fn flush_prompt(&self) {
+            self.events.borrow_mut().push(ConfirmEvent::PromptFlushed);
+        }
+
+        fn read_line(&self) -> std::io::Result<Option<String>> {
+            self.events.borrow_mut().push(ConfirmEvent::ReadLine);
+            Ok(self.reply.clone())
+        }
+    }
+
+    fn network_state_call(body: Value) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/state".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(body)),
+        }
+    }
+
+    #[test]
+    fn free_private_link_setup_rejects_non_tty_without_calling_enable() {
+        let env = BTreeMap::new();
+        let empty_args: Vec<String> = vec![];
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let seam = Rc::new(ScriptedConfirm {
+            is_tty: false,
+            reply: Some("y\n".to_owned()),
+            events: Rc::clone(&events),
+        });
+        let transport = ScriptedHttpTransport::new(vec![network_state_call(json!({
+            "posture": "direct",
+            "free_private_network": true,
+        }))]);
+        let out = with_interactive_confirm_seam(seam, || {
+            private_link_setup(ctx(&empty_args, &env, &transport, None))
+        });
+        assert_eq!(out.exit, 1);
+        assert!(!out.stderr.is_empty());
+        assert!(events.borrow().is_empty());
+        transport.assert_done();
+
+        // State fetch failure must fail immediately and never fall through to enable.
+        let fail_transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/state".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Err(ClientError::unreachable(None)),
+        }]);
+        let out_err = private_link_setup(ctx(&empty_args, &env, &fail_transport, None));
+        assert_eq!(out_err.exit, 1);
+        fail_transport.assert_done();
+    }
+
+    #[test]
+    fn free_private_link_setup_flushes_prompt_before_reading_and_honors_decline_or_confirm() {
+        let env = BTreeMap::new();
+        let empty_args: Vec<String> = vec![];
+
+        // Decline on TTY: flush precedes read, 0 enable calls, exit 0.
+        for reply in [Some("n\n".to_owned()), None] {
+            let events = Rc::new(RefCell::new(Vec::new()));
+            let seam = Rc::new(ScriptedConfirm {
+                is_tty: true,
+                reply,
+                events: Rc::clone(&events),
+            });
+            let transport = ScriptedHttpTransport::new(vec![network_state_call(json!({
+                "posture": "direct",
+                "free_private_network": true,
+            }))]);
+            let out = with_interactive_confirm_seam(seam, || {
+                private_link_setup(ctx(&empty_args, &env, &transport, None))
+            });
+            assert_eq!(out.exit, 0);
+            assert_eq!(
+                *events.borrow(),
+                vec![
+                    ConfirmEvent::PromptWritten,
+                    ConfirmEvent::PromptFlushed,
+                    ConfirmEvent::ReadLine,
+                ]
+            );
+            transport.assert_done();
+        }
+
+        // Confirm on TTY: flush precedes read, POST enable succeeds with 200 enabled.
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let seam = Rc::new(ScriptedConfirm {
+            is_tty: true,
+            reply: Some("y\n".to_owned()),
+            events: Rc::clone(&events),
+        });
+        let transport = ScriptedHttpTransport::new(vec![
+            network_state_call(json!({
+                "posture": "direct",
+                "free_private_network": true,
+            })),
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Post,
+                    path: "/app/network/private-link/enable".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(ok_json(json!({
+                    "success": true,
+                    "service": "spl",
+                    "state": "enabled",
+                }))),
+            },
+        ]);
+        let out = with_interactive_confirm_seam(seam, || {
+            private_link_setup(ctx(&empty_args, &env, &transport, None))
+        });
+        assert_eq!(out.exit, 0);
+        assert_eq!(
+            *events.borrow(),
+            vec![
+                ConfirmEvent::PromptWritten,
+                ConfirmEvent::PromptFlushed,
+                ConfirmEvent::ReadLine,
+            ]
+        );
+        transport.assert_done();
+
+        // Confirm on TTY with 202 pending response succeeds cleanly.
+        let events_pending = Rc::new(RefCell::new(Vec::new()));
+        let seam_pending = Rc::new(ScriptedConfirm {
+            is_tty: true,
+            reply: Some("yes\n".to_owned()),
+            events: Rc::clone(&events_pending),
+        });
+        let transport_pending = ScriptedHttpTransport::new(vec![
+            network_state_call(json!({
+                "posture": "direct",
+                "free_private_network": true,
+            })),
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Post,
+                    path: "/app/network/private-link/enable".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(HttpResponse {
+                    status: 202,
+                    headers: vec![],
+                    body: json!({
+                        "success": true,
+                        "service": "spl",
+                        "state": "pending",
+                        "reason_code": "enrollments_paused",
+                    })
+                    .to_string()
+                    .into_bytes(),
+                    policy: TimeoutPolicy::Api,
+                }),
+            },
+        ]);
+        let out_pending = with_interactive_confirm_seam(seam_pending, || {
+            private_link_setup(ctx(&empty_args, &env, &transport_pending, None))
+        });
+        assert_eq!(out_pending.exit, 0);
+        transport_pending.assert_done();
+    }
+
+    #[test]
+    fn private_link_cancel_calls_cancel_route_non_interactively() {
+        let env = BTreeMap::new();
+        let empty_args: Vec<String> = vec![];
+        let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/app/network/private-link/cancel".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(json!({
+                "success": true,
+                "service": "spl",
+                "cancelled": true,
+            }))),
+        }]);
+        let out = private_link_cancel(ctx(&empty_args, &env, &transport, None));
+        assert_eq!(out.exit, 0);
+        transport.assert_done();
     }
 }

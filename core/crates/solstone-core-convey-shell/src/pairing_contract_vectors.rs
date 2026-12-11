@@ -194,10 +194,8 @@ async fn drive_pair_with_hook(
                     },
                     door,
                     service_epoch: admissions.service_epoch(),
-                    configuration: solstone_core_spl::relay_access::current_service_configuration(
-                        root,
-                    )
-                    .expect("configured fixture"),
+                    posture: solstone_core_spl::relay_access::current_service_posture(root)
+                        .expect("configured fixture"),
                 },
             );
         }

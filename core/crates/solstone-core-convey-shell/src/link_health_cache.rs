@@ -92,7 +92,11 @@ pub(crate) fn replace_if_not_stale(
     true
 }
 
-pub(crate) async fn subscribe_relay_health(journal_root: PathBuf, store: RelayHealthCacheStore) {
+pub(crate) async fn subscribe_relay_health(
+    journal_root: PathBuf,
+    store: RelayHealthCacheStore,
+    wake: Option<Arc<tokio::sync::Notify>>,
+) {
     let mut connection =
         CallosumSocketConnection::new(journal_root.join("health/callosum.sock"), Map::new());
     connection.start();
@@ -102,11 +106,45 @@ pub(crate) async fn subscribe_relay_health(journal_root: PathBuf, store: RelayHe
         }
         match parse_relay_health_event(&envelope, now_ms()) {
             Ok(candidate) => {
-                replace_if_not_stale(&store, candidate);
+                let previous = store
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .clone();
+                if replace_if_not_stale(&store, candidate.clone())
+                    && let Some(notify) = wake.as_ref()
+                    && should_wake_renewal(previous.as_ref(), &candidate)
+                {
+                    notify.notify_one();
+                }
             }
             Err(error) => log::debug!("ignored malformed relay health event: {error}"),
         }
     }
+}
+
+fn should_wake_renewal(previous: Option<&RelayHealthCache>, candidate: &RelayHealthCache) -> bool {
+    let is_actionable_error = matches!(
+        candidate.last_relay_tunnel_error.as_deref(),
+        Some(
+            solstone_core_spl::REASON_SERVICE_TOKEN_REJECTED
+                | solstone_core_spl::REASON_RELAY_SUSPENDED
+        )
+    ) || (candidate.last_relay_tunnel_error.as_deref()
+        == Some(solstone_core_spl::REASON_RELAY_TUNNEL_REJECTED)
+        && candidate.relay_tunnel_error_status == Some(402));
+    let error_changed = is_actionable_error
+        && previous.is_none_or(|prev| {
+            prev.last_relay_tunnel_error != candidate.last_relay_tunnel_error
+                || prev.last_relay_tunnel_error_at != candidate.last_relay_tunnel_error_at
+                || prev.relay_tunnel_error_status != candidate.relay_tunnel_error_status
+        });
+    let connected_transition =
+        candidate.state == "connected" && previous.is_none_or(|prev| prev.state != "connected");
+    let ack_advanced = candidate.last_relay_listener_ack_generation.is_some()
+        && previous.is_none_or(|prev| {
+            prev.last_relay_listener_ack_generation != candidate.last_relay_listener_ack_generation
+        });
+    error_changed || connected_transition || ack_advanced
 }
 
 fn now_ms() -> i64 {
@@ -120,25 +158,35 @@ pub(crate) fn service_token_health_from_cache(
     cache: Option<&RelayHealthCache>,
     now_ms: i64,
 ) -> solstone_core_spl::ServiceTokenHealth {
-    let (event_at_ms, reason, tunnel_error_at_ms, tunnel_success_at_ms) = match cache {
-        Some(entry) => (
-            Some(entry.ts),
-            entry.last_relay_tunnel_error.clone(),
-            entry
+    match cache {
+        Some(entry) => solstone_core_spl::ServiceTokenHealth {
+            event_at_ms: Some(entry.ts),
+            reason: entry.last_relay_tunnel_error.clone(),
+            tunnel_error_at_ms: entry
                 .last_relay_tunnel_error_at
                 .and_then(|t| i64::try_from(t).ok()),
-            entry
+            tunnel_success_at_ms: entry
                 .last_successful_relay_tunnel_at
                 .and_then(|t| i64::try_from(t).ok()),
-        ),
-        None => (None, None, None, None),
-    };
-    solstone_core_spl::ServiceTokenHealth {
-        event_at_ms,
-        reason,
-        tunnel_error_at_ms,
-        tunnel_success_at_ms,
-        now_ms,
+            now_ms,
+            error_status: entry.relay_tunnel_error_status,
+            state: Some(entry.state.clone()),
+            listen_generation: entry.listen_generation.and_then(|g| i64::try_from(g).ok()),
+            last_ack_generation: entry
+                .last_relay_listener_ack_generation
+                .and_then(|g| i64::try_from(g).ok()),
+        },
+        None => solstone_core_spl::ServiceTokenHealth {
+            event_at_ms: None,
+            reason: None,
+            tunnel_error_at_ms: None,
+            tunnel_success_at_ms: None,
+            now_ms,
+            error_status: None,
+            state: None,
+            listen_generation: None,
+            last_ack_generation: None,
+        },
     }
 }
 

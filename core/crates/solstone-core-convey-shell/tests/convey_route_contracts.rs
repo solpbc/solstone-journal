@@ -15,6 +15,8 @@ mod corpus;
 mod devices_ingest_mount;
 #[path = "discovery_routes.rs"]
 mod discovery_routes;
+#[path = "free_private_network_routes.rs"]
+mod free_private_network_routes;
 #[path = "media_routes.rs"]
 mod media_routes;
 #[path = "network_corpus.rs"]

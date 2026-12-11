@@ -19,6 +19,7 @@ use axum::body::Bytes;
 use axum::extract::{Extension, Path};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
+use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_journal_config::read_direct_door_port;
@@ -30,14 +31,25 @@ use solstone_core_sol_link::ledger::{
 use solstone_core_sol_link::pairing::addresses::{is_allowed_direct_ipv4, is_usable_ipv4};
 use solstone_core_sol_link::service_identity::ServiceIdentity;
 use solstone_core_spl::{
-    EnrollError, EnrollMode, disable_spl, enable_spl_at_root_with, enroll_home,
+    CancelPendingError, CommitFreeEnableOutcome, EnrollError, EnrollMode,
+    FREE_CREDENTIAL_INTERACTIVE_TIMEOUT, FreeCredentialError, FreeCredentialFn, PendingEnableError,
+    RELAY_ADMISSION_INTERACTIVE_TIMEOUT, RelayAdmissionProbeFn, RelayAdmissionProbeResult,
+    RenewalHealthStatus, RenewalStatusStore, SERVICES_CREDENTIAL_ISSUER,
+    begin_pending_enable_at_root, ca_spki_fingerprint, cancel_pending_enable,
+    clear_pending_enable_if_matches, commit_free_enable_at_root, disable_spl,
+    enable_spl_at_root_with, enroll_home, expected_relay_audience, free_private_network_enabled,
+    probe_relay_admission, relay_url, request_free_credential, services_portal_url,
+    update_pending_enable_at_root, validate_free_credential,
 };
 use solstone_core_thinking::confidential::{HandoffResult, OperationRegistry, Phase};
 
 use crate::JournalRoot;
 use crate::assets;
+use crate::link_health_cache::RelayHealthCacheStore;
 use crate::network::{refusal, unpair_mutation_refusal};
-use crate::network_status::private_link_body;
+use crate::network_status::{
+    format_unix_rfc3339, private_link_body, private_link_body_with_context,
+};
 use crate::pair_window_manager::{PairWindowManager, unix_seconds};
 use crate::service_handoffs::{HandoffRun, ServiceHandoffs, interrupted};
 use crate::window_catalog::{self, response_locale};
@@ -82,6 +94,25 @@ pub struct SplRuntimeOverride {
 pub struct NetworkOperationsOverride(pub Arc<OperationRegistry>);
 #[derive(Clone)]
 pub struct SplDisableFailureOverride;
+#[derive(Clone, Copy, Debug)]
+pub struct FreePrivateNetworkOverride(pub bool);
+#[derive(Clone)]
+pub struct RenewalWake(pub Arc<tokio::sync::Notify>);
+#[derive(Clone)]
+pub struct FreeSplRuntimeOverride {
+    pub issuer: String,
+    pub request_credential: FreeCredentialFn,
+    pub probe_relay: RelayAdmissionProbeFn,
+    pub now_unix: Arc<dyn Fn() -> i64 + Send + Sync>,
+}
+
+pub(crate) fn resolve_free_private_network(
+    override_flag: Option<FreePrivateNetworkOverride>,
+) -> bool {
+    override_flag
+        .map(|flag| flag.0)
+        .unwrap_or_else(free_private_network_enabled)
+}
 #[derive(Clone)]
 struct SplRuntime {
     portal_base_url: String,
@@ -182,6 +213,10 @@ pub fn router(prefix: &str) -> axum::Router {
             axum::routing::post(private_link_enable),
         )
         .route(
+            &format!("{prefix}/private-link/cancel"),
+            axum::routing::post(private_link_cancel),
+        )
+        .route(
             &format!("{prefix}/private-link/disable"),
             axum::routing::post(private_link_disable),
         )
@@ -263,16 +298,49 @@ async fn set_home_address(
     Json(json!({"ok": true, "home_address": value})).into_response()
 }
 
+#[derive(Debug)]
+enum FreeEnableReply {
+    Enabled,
+    Pending {
+        reason_code: &'static str,
+        retry_after_unix: Option<i64>,
+    },
+    Cancelled,
+    AbusePaused,
+    Suspended,
+    AlreadyEnabled,
+    Internal,
+}
+
+type EnableOverrideExts = (
+    Option<Extension<SplRuntimeOverride>>,
+    Option<Extension<NetworkOperationsOverride>>,
+    Option<Extension<FreePrivateNetworkOverride>>,
+    Option<Extension<FreeSplRuntimeOverride>>,
+);
+
+type FreeHealthExts = (
+    Option<Extension<RelayHealthCacheStore>>,
+    Option<Extension<RenewalStatusStore>>,
+    Option<Extension<RenewalWake>>,
+);
+
+type DisableFreeExts = (
+    Option<Extension<RelayHealthCacheStore>>,
+    Option<Extension<RenewalStatusStore>>,
+    Option<Extension<RenewalWake>>,
+    Option<Extension<FreePrivateNetworkOverride>>,
+);
+
+#[allow(clippy::too_many_arguments)]
 async fn private_link_enable(
     Extension(admitted_root): Extension<Arc<solstone_core_journal_io::JournalRoot>>,
     handoffs: Option<Extension<Arc<ServiceHandoffs>>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
     Extension(runtime): Extension<SplRuntime>,
     pair_windows: Option<Extension<Arc<PairWindowManager>>>,
-    (override_runtime, override_operations): (
-        Option<Extension<SplRuntimeOverride>>,
-        Option<Extension<NetworkOperationsOverride>>,
-    ),
+    (override_runtime, override_operations, free_override, free_runtime): EnableOverrideExts,
+    (health_cache, renewal_status, renewal_wake): FreeHealthExts,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = response_locale(locale);
@@ -288,6 +356,21 @@ async fn private_link_enable(
             "",
             StatusCode::INTERNAL_SERVER_ERROR,
         );
+    }
+    let free_mode = resolve_free_private_network(free_override.map(|Extension(value)| value));
+    if free_mode {
+        return private_link_enable_free(
+            handoffs,
+            journal,
+            operations,
+            pair_windows.map(|Extension(pw)| pw),
+            free_runtime.map(|Extension(rt)| rt),
+            health_cache.map(|Extension(c)| c),
+            renewal_status.map(|Extension(s)| s),
+            renewal_wake.map(|Extension(w)| w.0),
+            locale,
+        )
+        .await;
     }
     let enabled =
         private_link_body(&journal.0, Some(operations.operation_raw(SERVICE))).state == "enabled";
@@ -378,18 +461,702 @@ async fn private_link_enable(
     }
 }
 
-async fn private_link_disable(
+#[allow(clippy::too_many_arguments)]
+async fn private_link_enable_free(
+    handoffs: Arc<ServiceHandoffs>,
+    journal: JournalRoot,
+    operations: Arc<OperationRegistry>,
+    pair_windows: Option<Arc<PairWindowManager>>,
+    free_runtime: Option<FreeSplRuntimeOverride>,
+    health_cache: Option<RelayHealthCacheStore>,
+    renewal_status: Option<RenewalStatusStore>,
+    renewal_wake: Option<Arc<tokio::sync::Notify>>,
+    locale: &str,
+) -> Response {
+    let now_unix_fn: Arc<dyn Fn() -> i64 + Send + Sync> = free_runtime
+        .as_ref()
+        .map(|rt| Arc::clone(&rt.now_unix))
+        .unwrap_or_else(|| Arc::new(unix_seconds));
+    let now_unix = (now_unix_fn)();
+    let now_ms = Timestamp::now().as_millisecond();
+    let cache_snapshot = health_cache.as_ref().and_then(|cache| {
+        cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
+    });
+    let renewal_snapshot = renewal_status.as_ref().map(RenewalStatusStore::snapshot);
+    let current = private_link_body_with_context(
+        &journal.0,
+        Some(operations.operation_raw(SERVICE)),
+        true,
+        cache_snapshot.as_ref(),
+        renewal_snapshot.as_ref(),
+        now_unix,
+        now_ms,
+    );
+    if handoffs.root().revalidate_canonical_binding().is_err() {
+        return refusal(
+            "service_operation_failed",
+            "",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        );
+    }
+    if current.posture == "spl" && current.reach_condition == Some("suspended") {
+        return paused_refusal(
+            "relay_suspended",
+            "Private network is suspended for this journal. Contact support at https://support.solstone.app/.",
+        );
+    }
+    if current.posture == "spl" && current.reach_condition == Some("paused") {
+        return paused_refusal(
+            "reach_paused",
+            "Private network is paused for this journal. Contact support at https://support.solstone.app/.",
+        );
+    }
+    let allow_from_lapsed_spl = current.posture == "spl"
+        && (current.reach_condition == Some("lapsed") || current.state == "inconsistent");
+    if current.state == "enabled" {
+        return refusal(
+            "invalid_operation_for_state",
+            &copy(locale, "SPL_PRIVATE_LINK_ALREADY_ENABLED_DETAIL"),
+            StatusCode::BAD_REQUEST,
+        );
+    }
+
+    let issuer = free_runtime
+        .as_ref()
+        .map(|rt| rt.issuer.clone())
+        .unwrap_or_else(|| SERVICES_CREDENTIAL_ISSUER.to_owned());
+    let request_fn: FreeCredentialFn = free_runtime
+        .as_ref()
+        .map(|rt| Arc::clone(&rt.request_credential))
+        .unwrap_or_else(|| {
+            let expected_issuer = issuer.clone();
+            Arc::new(move |committed, relay_base, prior, now| {
+                request_free_credential(
+                    &services_portal_url(),
+                    committed,
+                    relay_base,
+                    &expected_issuer,
+                    prior,
+                    now,
+                    FREE_CREDENTIAL_INTERACTIVE_TIMEOUT,
+                )
+            })
+        });
+    let probe_fn: RelayAdmissionProbeFn = free_runtime
+        .as_ref()
+        .map(|rt| Arc::clone(&rt.probe_relay))
+        .unwrap_or_else(|| {
+            Arc::new(|relay_base, credential| {
+                probe_relay_admission(relay_base, credential, RELAY_ADMISSION_INTERACTIVE_TIMEOUT)
+            })
+        });
+
+    let (reply_tx, reply_rx) = tokio::sync::oneshot::channel();
+    let reply_operations = Arc::clone(&operations);
+    let task_status = renewal_status.clone();
+    let task_wake = renewal_wake.clone();
+    let task_now = Arc::clone(&now_unix_fn);
+    let start = handoffs
+        .start(SERVICE, "spl_enable", operations, move |run| async move {
+            let (reply, handoff_result) = execute_free_enable(
+                run,
+                pair_windows,
+                task_status,
+                task_wake,
+                issuer,
+                request_fn,
+                probe_fn,
+                task_now,
+                allow_from_lapsed_spl,
+            )
+            .await;
+            let _ = reply_tx.send(reply);
+            handoff_result
+        })
+        .await;
+    let handle = match start {
+        Err(crate::service_handoffs::StartRefused::Busy) => return busy_refusal(locale),
+        Err(crate::service_handoffs::StartRefused::Stopped) => {
+            return refusal(
+                "service_operation_failed",
+                "",
+                StatusCode::INTERNAL_SERVER_ERROR,
+            );
+        }
+        Ok(handle) => handle,
+    };
+    let reply = reply_rx.await.unwrap_or(FreeEnableReply::Internal);
+    reply_operations.wait_until_closed(SERVICE, handle).await;
+
+    let build_status = || {
+        let cache_snap = health_cache.as_ref().and_then(|cache| {
+            cache
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .clone()
+        });
+        let renewal_snap = renewal_status.as_ref().map(RenewalStatusStore::snapshot);
+        let now_s = (now_unix_fn)();
+        let now_m = Timestamp::now().as_millisecond();
+        let op = window_catalog::localize_handoff(
+            reply_operations.operation_raw(SERVICE),
+            locale,
+            solstone_core_journal_config::read_configured_language(&journal.0),
+        );
+        let mut status = serde_json::to_value(private_link_body_with_context(
+            &journal.0,
+            Some(op.clone()),
+            true,
+            cache_snap.as_ref(),
+            renewal_snap.as_ref(),
+            now_s,
+            now_m,
+        ))
+        .expect("status serializes");
+        status
+            .as_object_mut()
+            .expect("status object")
+            .remove("success");
+        (status, op)
+    };
+
+    match reply {
+        FreeEnableReply::Enabled => {
+            let (status, operation) = build_status();
+            (
+                StatusCode::OK,
+                Json(json!({
+                    "success": true,
+                    "service": SERVICE,
+                    "state": "enabled",
+                    "status": status,
+                    "operation": operation,
+                })),
+            )
+                .into_response()
+        }
+        FreeEnableReply::Pending {
+            reason_code,
+            retry_after_unix,
+        } => {
+            let (status, operation) = build_status();
+            (
+                StatusCode::ACCEPTED,
+                Json(json!({
+                    "success": true,
+                    "service": SERVICE,
+                    "state": "pending",
+                    "reason_code": reason_code,
+                    "retry_after_at": retry_after_unix.and_then(format_unix_rfc3339),
+                    "status": status,
+                    "operation": operation,
+                })),
+            )
+                .into_response()
+        }
+        FreeEnableReply::Cancelled => {
+            let (status, operation) = build_status();
+            (
+                StatusCode::OK,
+                Json(json!({
+                    "success": true,
+                    "service": SERVICE,
+                    "state": "not_enabled",
+                    "cancelled": true,
+                    "status": status,
+                    "operation": operation,
+                })),
+            )
+                .into_response()
+        }
+        FreeEnableReply::AbusePaused => paused_refusal(
+            "reach_paused",
+            "Private network is paused for this journal. Contact support at https://support.solstone.app/.",
+        ),
+        FreeEnableReply::Suspended => paused_refusal(
+            "relay_suspended",
+            "Private network is suspended for this journal. Contact support at https://support.solstone.app/.",
+        ),
+        FreeEnableReply::AlreadyEnabled => refusal(
+            "invalid_operation_for_state",
+            &copy(locale, "SPL_PRIVATE_LINK_ALREADY_ENABLED_DETAIL"),
+            StatusCode::BAD_REQUEST,
+        ),
+        FreeEnableReply::Internal => refusal(
+            "service_operation_failed",
+            "",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn execute_free_enable(
+    run: Arc<HandoffRun>,
+    pair_windows: Option<Arc<PairWindowManager>>,
+    renewal_status: Option<RenewalStatusStore>,
+    renewal_wake: Option<Arc<tokio::sync::Notify>>,
+    issuer: String,
+    request_fn: FreeCredentialFn,
+    probe_fn: RelayAdmissionProbeFn,
+    now_unix_fn: Arc<dyn Fn() -> i64 + Send + Sync>,
+    allow_from_lapsed_spl: bool,
+) -> (FreeEnableReply, HandoffResult) {
+    let Ok(committed) = run.prepare_committed_identity().await else {
+        return (
+            FreeEnableReply::Internal,
+            outcome(Phase::Error, "local_error", None),
+        );
+    };
+    if run.cancelled() {
+        return (FreeEnableReply::Cancelled, interrupted());
+    }
+
+    let started_at = (now_unix_fn)();
+    let effect = Arc::clone(&run);
+    let generation = match run
+        .blocking(move || {
+            let root = effect.root();
+            begin_pending_enable_at_root(
+                &root,
+                started_at,
+                None,
+                None,
+                allow_from_lapsed_spl,
+                || !effect.cancelled(),
+            )
+        })
+        .await
+    {
+        Ok(Ok(generation)) => generation,
+        Ok(Err(PendingEnableError::AlreadyEnabled)) => {
+            return (
+                FreeEnableReply::AlreadyEnabled,
+                outcome(Phase::Error, "local_error", None),
+            );
+        }
+        Ok(Err(PendingEnableError::Interrupted)) => {
+            return (FreeEnableReply::Cancelled, interrupted());
+        }
+        _ => {
+            return (
+                FreeEnableReply::Internal,
+                outcome(Phase::Error, "local_error", None),
+            );
+        }
+    };
+    let relay_base = relay_url(run.journal());
+    let expected_instance_id = committed.instance_id().to_owned();
+    let ca_fp = ca_spki_fingerprint(committed.ca());
+    let expected_aud = expected_relay_audience(&relay_base);
+
+    let req_relay = relay_base.clone();
+    let req_now = (now_unix_fn)();
+    let issued_result = run
+        .blocking(move || (request_fn)(&committed, &req_relay, None, req_now))
+        .await;
+    if run.cancelled() {
+        return (FreeEnableReply::Cancelled, interrupted());
+    }
+
+    let issued = match issued_result {
+        Ok(Ok(issued)) => {
+            let validation_now = (now_unix_fn)();
+            match validate_free_credential(
+                &issued.credential,
+                &expected_instance_id,
+                &ca_fp,
+                &issuer,
+                &expected_aud,
+                Some(&issued.expires_at),
+                validation_now,
+            ) {
+                Ok(claims) => solstone_core_spl::IssuedFreeCredential {
+                    credential: issued.credential,
+                    expires_at: issued.expires_at,
+                    claims,
+                },
+                Err(_) => {
+                    return persist_pending_after_transient(
+                        &run,
+                        generation,
+                        "services_unreachable",
+                        Some(validation_now.saturating_add(60)),
+                        RenewalHealthStatus::Pending,
+                        renewal_status.as_ref(),
+                        renewal_wake.as_ref(),
+                    )
+                    .await;
+                }
+            }
+        }
+        Ok(Err(FreeCredentialError::AbusePaused)) => {
+            let pause_until = (now_unix_fn)().saturating_add(6 * 3_600);
+            let clear_run = Arc::clone(&run);
+            let _ = run
+                .blocking(move || clear_pending_enable_if_matches(&clear_run.root(), generation))
+                .await;
+            if let Some(store) = renewal_status.as_ref() {
+                store.update(|s| {
+                    s.status = RenewalHealthStatus::Paused;
+                    s.relay_suspended = false;
+                    s.last_error_code = Some("reach_paused".to_owned());
+                    s.retry_after_unix = Some(pause_until);
+                    s.pause_backoff_until_unix = Some(pause_until);
+                });
+            }
+            return (
+                FreeEnableReply::AbusePaused,
+                outcome(Phase::Error, "reach_paused", None),
+            );
+        }
+        Ok(Err(FreeCredentialError::Proof)) => {
+            let clear_run = Arc::clone(&run);
+            let _ = run
+                .blocking(move || clear_pending_enable_if_matches(&clear_run.root(), generation))
+                .await;
+            return (
+                FreeEnableReply::Internal,
+                outcome(Phase::Error, "local_error", None),
+            );
+        }
+        Ok(Err(FreeCredentialError::NewHomesPaused { retry_after_secs })) => {
+            let retry_at = (now_unix_fn)().saturating_add(retry_after_secs as i64);
+            return persist_pending_after_transient(
+                &run,
+                generation,
+                "enrollments_paused",
+                Some(retry_at),
+                RenewalHealthStatus::EnrollmentsPaused,
+                renewal_status.as_ref(),
+                renewal_wake.as_ref(),
+            )
+            .await;
+        }
+        Ok(Err(FreeCredentialError::RateLimited { retry_after_secs })) => {
+            let retry_at = (now_unix_fn)().saturating_add(retry_after_secs as i64);
+            return persist_pending_after_transient(
+                &run,
+                generation,
+                "rate_limited",
+                Some(retry_at),
+                RenewalHealthStatus::Pending,
+                renewal_status.as_ref(),
+                renewal_wake.as_ref(),
+            )
+            .await;
+        }
+        Ok(Err(FreeCredentialError::ServiceUnavailable { retry_after_secs })) => {
+            let retry_at = (now_unix_fn)().saturating_add(retry_after_secs as i64);
+            return persist_pending_after_transient(
+                &run,
+                generation,
+                "services_unreachable",
+                Some(retry_at),
+                RenewalHealthStatus::Pending,
+                renewal_status.as_ref(),
+                renewal_wake.as_ref(),
+            )
+            .await;
+        }
+        Ok(Err(
+            FreeCredentialError::Unreachable
+            | FreeCredentialError::AssertionRejected
+            | FreeCredentialError::MalformedRequest
+            | FreeCredentialError::InvalidResponse(_),
+        )) => {
+            let retry_at = (now_unix_fn)().saturating_add(60);
+            return persist_pending_after_transient(
+                &run,
+                generation,
+                "services_unreachable",
+                Some(retry_at),
+                RenewalHealthStatus::Pending,
+                renewal_status.as_ref(),
+                renewal_wake.as_ref(),
+            )
+            .await;
+        }
+        Err(_) => {
+            return (
+                FreeEnableReply::Internal,
+                outcome(Phase::Error, "local_error", None),
+            );
+        }
+    };
+
+    let probe_relay = relay_base.clone();
+    let probe_cred = issued.credential.clone();
+    let probe_outcome = run
+        .blocking(move || (probe_fn)(&probe_relay, &probe_cred))
+        .await;
+    if run.cancelled() {
+        return (FreeEnableReply::Cancelled, interrupted());
+    }
+
+    match probe_outcome {
+        Ok(RelayAdmissionProbeResult::Admitted) => {
+            let commit_run = Arc::clone(&run);
+            let commit_cred = issued.credential.clone();
+            let windows = pair_windows.clone();
+            let committed_outcome = run
+                .blocking(move || {
+                    let result = commit_free_enable_at_root(
+                        &commit_run.root(),
+                        Some(generation),
+                        &commit_cred,
+                        || !commit_run.cancelled(),
+                    );
+                    if matches!(
+                        result,
+                        Ok(CommitFreeEnableOutcome::Committed(ref publication))
+                            if publication.confirmed()
+                    ) {
+                        if let Some(windows) = windows {
+                            windows.relay_access().bump_epoch();
+                            windows.relay_admissions().bump_service_epoch();
+                        } else {
+                            crate::relay_admission::admission_registry_for(commit_run.journal())
+                                .bump_service_epoch();
+                        }
+                    }
+                    result
+                })
+                .await;
+            match committed_outcome {
+                Ok(Ok(CommitFreeEnableOutcome::Committed(publication)))
+                    if publication.confirmed() =>
+                {
+                    if let Some(store) = renewal_status.as_ref() {
+                        store.clear_on_enable(Some(issued.claims.exp));
+                    }
+                    if let Some(wake) = renewal_wake.as_ref() {
+                        wake.notify_one();
+                    }
+                    (
+                        FreeEnableReply::Enabled,
+                        outcome(Phase::Enabled, "approved", None),
+                    )
+                }
+                Ok(Ok(CommitFreeEnableOutcome::Cancelled)) => (
+                    FreeEnableReply::Cancelled,
+                    outcome(Phase::Revoked, "revoked", None),
+                ),
+                _ if run.cancelled() => (FreeEnableReply::Cancelled, interrupted()),
+                _ => (
+                    FreeEnableReply::Internal,
+                    outcome(Phase::Error, "local_error", None),
+                ),
+            }
+        }
+        Ok(RelayAdmissionProbeResult::Suspended) => {
+            let pause_until = (now_unix_fn)().saturating_add(6 * 3_600);
+            let clear_run = Arc::clone(&run);
+            let _ = run
+                .blocking(move || clear_pending_enable_if_matches(&clear_run.root(), generation))
+                .await;
+            if let Some(store) = renewal_status.as_ref() {
+                store.update(|s| {
+                    s.status = RenewalHealthStatus::Paused;
+                    s.relay_suspended = true;
+                    s.last_error_code = Some("relay_suspended".to_owned());
+                    s.retry_after_unix = Some(pause_until);
+                    s.pause_backoff_until_unix = Some(pause_until);
+                });
+            }
+            (
+                FreeEnableReply::Suspended,
+                outcome(Phase::Error, "relay_suspended", None),
+            )
+        }
+        Ok(
+            RelayAdmissionProbeResult::Transient { .. } | RelayAdmissionProbeResult::Unreachable,
+        ) => {
+            let retry_at = (now_unix_fn)().saturating_add(60);
+            persist_pending_after_transient(
+                &run,
+                generation,
+                "relay_unreachable",
+                Some(retry_at),
+                RenewalHealthStatus::Pending,
+                renewal_status.as_ref(),
+                renewal_wake.as_ref(),
+            )
+            .await
+        }
+        Err(_) => (
+            FreeEnableReply::Internal,
+            outcome(Phase::Error, "local_error", None),
+        ),
+    }
+}
+
+async fn persist_pending_after_transient(
+    run: &Arc<HandoffRun>,
+    generation: u64,
+    reason_code: &'static str,
+    retry_after_unix: Option<i64>,
+    health_status: RenewalHealthStatus,
+    renewal_status: Option<&RenewalStatusStore>,
+    renewal_wake: Option<&Arc<tokio::sync::Notify>>,
+) -> (FreeEnableReply, HandoffResult) {
+    let update_run = Arc::clone(run);
+    let updated = run
+        .blocking(move || {
+            update_pending_enable_at_root(
+                &update_run.root(),
+                generation,
+                Some(reason_code),
+                retry_after_unix,
+            )
+        })
+        .await;
+    match updated {
+        Ok(Ok(true)) => {
+            if let Some(store) = renewal_status {
+                store.update(|s| {
+                    s.status = health_status;
+                    s.last_error_code = Some(reason_code.to_owned());
+                    s.retry_after_unix = retry_after_unix;
+                });
+            }
+            if let Some(wake) = renewal_wake {
+                wake.notify_one();
+            }
+            (
+                FreeEnableReply::Pending {
+                    reason_code,
+                    retry_after_unix,
+                },
+                HandoffResult {
+                    phase: Phase::Pending,
+                    guidance: None,
+                    retryable: true,
+                    subscribe_url: None,
+                },
+            )
+        }
+        Ok(Ok(false)) => (
+            FreeEnableReply::Cancelled,
+            outcome(Phase::Revoked, "revoked", None),
+        ),
+        _ if run.cancelled() => (FreeEnableReply::Cancelled, interrupted()),
+        _ => (
+            FreeEnableReply::Internal,
+            outcome(Phase::Error, "local_error", None),
+        ),
+    }
+}
+
+fn paused_refusal(reason_code: &'static str, error: &'static str) -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        Json(json!({
+            "reason_code": reason_code,
+            "reason": reason_code,
+            "retryable": false,
+            "error": error,
+            "detail": "",
+        })),
+    )
+        .into_response()
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn private_link_cancel(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
-    pair_windows: Option<Extension<Arc<PairWindowManager>>>,
     override_operations: Option<Extension<NetworkOperationsOverride>>,
-    forced_failure: Option<Extension<SplDisableFailureOverride>>,
+    health_cache: Option<Extension<RelayHealthCacheStore>>,
+    renewal_status: Option<Extension<RenewalStatusStore>>,
+    renewal_wake: Option<Extension<RenewalWake>>,
+    free_override: Option<Extension<FreePrivateNetworkOverride>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = response_locale(locale);
     let operations = override_operations
         .map(|Extension(value)| value.0)
         .unwrap_or(operations);
+    let free_mode = resolve_free_private_network(free_override.map(|Extension(value)| value));
+    operations.cancel(SERVICE, outcome(Phase::Revoked, "revoked", None));
+    match cancel_pending_enable(&journal.0) {
+        Ok(result) => {
+            if let Some(Extension(store)) = renewal_status.as_ref() {
+                store.clear_on_cancel();
+            }
+            if let Some(Extension(wake)) = renewal_wake.as_ref() {
+                wake.0.notify_one();
+            }
+            let cache_snap = health_cache.as_ref().and_then(|Extension(cache)| {
+                cache
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .clone()
+            });
+            let renewal_snap = renewal_status
+                .as_ref()
+                .map(|Extension(store)| store.snapshot());
+            let now = Timestamp::now();
+            let mut status = serde_json::to_value(private_link_body_with_context(
+                &journal.0,
+                Some(window_catalog::localize_handoff(
+                    operations.operation_raw(SERVICE),
+                    locale,
+                    solstone_core_journal_config::read_configured_language(&journal.0),
+                )),
+                free_mode,
+                cache_snap.as_ref(),
+                renewal_snap.as_ref(),
+                now.as_second(),
+                now.as_millisecond(),
+            ))
+            .expect("status serializes");
+            status
+                .as_object_mut()
+                .expect("status object")
+                .remove("success");
+            Json(json!({
+                "success": true,
+                "service": SERVICE,
+                "cancelled": result.cancelled,
+                "status": status,
+            }))
+            .into_response()
+        }
+        Err(CancelPendingError::AlreadyEnabled) => refusal(
+            "invalid_operation_for_state",
+            &copy(locale, "SPL_PRIVATE_LINK_ALREADY_ENABLED_DETAIL"),
+            StatusCode::BAD_REQUEST,
+        ),
+        Err(error) => {
+            log::warn!("private-link cancel failed: {error}");
+            refusal(
+                "service_operation_failed",
+                "",
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn private_link_disable(
+    Extension(journal): Extension<Arc<JournalRoot>>,
+    Extension(operations): Extension<Arc<OperationRegistry>>,
+    pair_windows: Option<Extension<Arc<PairWindowManager>>>,
+    override_operations: Option<Extension<NetworkOperationsOverride>>,
+    forced_failure: Option<Extension<SplDisableFailureOverride>>,
+    (health_cache, renewal_status, renewal_wake, free_override): DisableFreeExts,
+    locale: Option<Extension<ResponseLocale>>,
+) -> Response {
+    let locale = response_locale(locale);
+    let operations = override_operations
+        .map(|Extension(value)| value.0)
+        .unwrap_or(operations);
+    let free_mode = resolve_free_private_network(free_override.map(|Extension(value)| value));
     if forced_failure.is_some() {
         return refusal(
             "service_operation_failed",
@@ -400,6 +1167,12 @@ async fn private_link_disable(
     operations.cancel(SERVICE, outcome(Phase::Revoked, "revoked", None));
     match disable_spl(&journal.0) {
         Ok(result) => {
+            if let Some(Extension(store)) = renewal_status.as_ref() {
+                store.clear_on_disable();
+            }
+            if let Some(Extension(wake)) = renewal_wake.as_ref() {
+                wake.0.notify_one();
+            }
             if let Some(Extension(pair_windows)) = pair_windows.as_ref() {
                 pair_windows.relay_access().bump_epoch();
                 pair_windows.relay_admissions().bump_service_epoch();
@@ -417,13 +1190,28 @@ async fn private_link_disable(
             } else {
                 crate::relay_admission::admission_registry_for(&journal.0).bump_service_epoch();
             }
-            let mut status = serde_json::to_value(private_link_body(
+            let cache_snap = health_cache.as_ref().and_then(|Extension(cache)| {
+                cache
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .clone()
+            });
+            let renewal_snap = renewal_status
+                .as_ref()
+                .map(|Extension(store)| store.snapshot());
+            let now = Timestamp::now();
+            let mut status = serde_json::to_value(private_link_body_with_context(
                 &journal.0,
                 Some(window_catalog::localize_handoff(
                     operations.operation_raw(SERVICE),
                     locale,
                     solstone_core_journal_config::read_configured_language(&journal.0),
                 )),
+                free_mode,
+                cache_snap.as_ref(),
+                renewal_snap.as_ref(),
+                now.as_second(),
+                now.as_millisecond(),
             ))
             .expect("status serializes");
             status

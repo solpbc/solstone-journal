@@ -61,11 +61,106 @@ pub enum DisableSplError {
     JournalNotInitialized,
     #[error(transparent)]
     Mutation(#[from] ConfigMutationError),
+    #[error("could not remove private-link service credential: {0}")]
+    TokenRemoval(String),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SplDisableOutcome {
     pub was_enabled: bool,
+}
+
+/// Persisted pending private-link turn-on intent stored under `config/journal.json`
+/// (`link.pending_enable`), paired with the monotonic `link.intent_generation`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PendingEnableIntent {
+    pub generation: u64,
+    pub started_at: i64,
+    pub reason_code: Option<String>,
+    pub retry_after_unix: Option<i64>,
+}
+
+/// Snapshot of `link` posture and pending intent from `config/journal.json`.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct LinkIntentState {
+    pub posture_spl: bool,
+    pub intent_generation: u64,
+    pub pending_enable: Option<PendingEnableIntent>,
+}
+
+#[derive(Debug, Error)]
+pub enum PendingEnableError {
+    #[error("private-link is already enabled")]
+    AlreadyEnabled,
+    #[error("journal config is not initialized")]
+    JournalNotInitialized,
+    #[error("private-link enable was interrupted")]
+    Interrupted,
+    #[error(transparent)]
+    Mutation(#[from] BoundConfigRefusal),
+    #[error("could not clear stale service credential: {0}")]
+    TokenRemoval(String),
+}
+
+#[derive(Debug, Error)]
+pub enum CancelPendingError {
+    #[error("private-link is already enabled")]
+    AlreadyEnabled,
+    #[error("journal config is not initialized")]
+    JournalNotInitialized,
+    #[error(transparent)]
+    Mutation(#[from] ConfigMutationError),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct CancelPendingOutcome {
+    pub cancelled: bool,
+}
+
+#[derive(Debug)]
+pub enum CommitFreeEnableOutcome {
+    Committed(Box<SplEnablePublication>),
+    Cancelled,
+}
+
+pub fn read_link_intent(journal_root: &Path) -> LinkIntentState {
+    let Ok(read) = read_journal_config(journal_root) else {
+        return LinkIntentState::default();
+    };
+    let Some(config) = read.config else {
+        return LinkIntentState::default();
+    };
+    let Some(link) = config.get("link").and_then(Value::as_object) else {
+        return LinkIntentState::default();
+    };
+    let posture_spl = link.get("posture").and_then(Value::as_str) == Some("spl");
+    let intent_generation = link
+        .get("intent_generation")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let pending_enable = link
+        .get("pending_enable")
+        .and_then(Value::as_object)
+        .and_then(|pending| {
+            let generation = pending.get("generation").and_then(Value::as_u64)?;
+            let started_at = pending.get("started_at").and_then(Value::as_i64)?;
+            let reason_code = pending
+                .get("reason_code")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            let retry_after_unix = pending.get("retry_after_unix").and_then(Value::as_i64);
+            Some(PendingEnableIntent {
+                generation,
+                started_at,
+                reason_code,
+                retry_after_unix,
+            })
+        });
+    LinkIntentState {
+        posture_spl,
+        intent_generation,
+        pending_enable,
+    }
 }
 
 pub fn relay_url(journal_root: &Path) -> String {
@@ -144,7 +239,7 @@ pub fn enroll_home(
 
 /// The relay's host as it sees itself in a request URL: the authority without
 /// credentials, lowercased, with the scheme's default port omitted.
-fn relay_audience(relay_base_url: &str) -> String {
+pub(crate) fn relay_audience(relay_base_url: &str) -> String {
     let (scheme, rest) = relay_base_url
         .split_once("://")
         .unwrap_or(("", relay_base_url));
@@ -333,27 +428,388 @@ pub fn save_service_token(
     })
 }
 
-pub fn disable_spl(journal_root: &Path) -> Result<SplDisableOutcome, DisableSplError> {
-    require_journal_config(journal_root).map_err(|_| DisableSplError::JournalNotInitialized)?;
+fn remove_service_token_file_unlocked(journal_root: &Path) -> Result<(), String> {
+    let tokens_dir = match solstone_core_journal_io::contained_path(journal_root, "link/tokens") {
+        Ok(path) => path,
+        Err(solstone_core_journal_io::PathError::Io { source, .. })
+            if matches!(
+                source.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+            ) =>
+        {
+            return Ok(());
+        }
+        Err(error) => return Err(error.to_string()),
+    };
+    if !tokens_dir.is_dir() {
+        return Ok(());
+    }
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "system internal: removing service credential on private-link disable or lapsed reset"
+    )]
+    match solstone_core_journal_io::remove_file_immediate(&tokens_dir.join("account.json")) {
+        Ok(_) => Ok(()),
+        Err(error)
+            if matches!(
+                error.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+            ) =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+fn current_intent_generation(link: &Map<String, Value>) -> u64 {
+    link.get("intent_generation")
+        .and_then(Value::as_u64)
+        .unwrap_or(0)
+}
+
+fn pending_generation_matches(link: &Map<String, Value>, expected: u64) -> bool {
+    current_intent_generation(link) == expected
+        && link
+            .get("pending_enable")
+            .and_then(Value::as_object)
+            .and_then(|pending| pending.get("generation"))
+            .and_then(Value::as_u64)
+            == Some(expected)
+}
+
+fn pending_enable_json(
+    generation: u64,
+    started_at: i64,
+    reason_code: Option<&str>,
+    retry_after_unix: Option<i64>,
+) -> Value {
+    let mut map = Map::new();
+    map.insert("generation".to_owned(), Value::from(generation));
+    map.insert("started_at".to_owned(), Value::from(started_at));
+    if let Some(reason) = reason_code {
+        map.insert("reason_code".to_owned(), Value::String(reason.to_owned()));
+    }
+    if let Some(retry_after) = retry_after_unix {
+        map.insert("retry_after_unix".to_owned(), Value::from(retry_after));
+    }
+    Value::Object(map)
+}
+
+/// Persist durable pending private-link turn-on intent and return its generation.
+///
+/// When `allow_from_lapsed_spl` is true and `link.posture` is stale `"spl"` (for
+/// a confirmed lapsed or missing-token home), atomically resets `posture` to
+/// `"direct"` and deletes any stale legacy `account.json` so pending/cancel/retry
+/// share one canonical state.
+pub fn begin_pending_enable_at_root(
+    root: &Arc<JournalRoot>,
+    started_at: i64,
+    reason_code: Option<&str>,
+    retry_after_unix: Option<i64>,
+    allow_from_lapsed_spl: bool,
+    active: impl Fn() -> bool,
+) -> Result<u64, PendingEnableError> {
+    require_journal_config(root.canonical_path())
+        .map_err(|_| PendingEnableError::JournalNotInitialized)?;
+    let check = || {
+        if !active() {
+            return Err("private-link enable was interrupted".to_owned());
+        }
+        root.revalidate_canonical_binding()
+            .map_err(|e| e.to_string())
+    };
+    check().map_err(|_| PendingEnableError::Interrupted)?;
+    crate::relay_access::mutate_service_configuration(root.canonical_path(), || {
+        check().map_err(|_| PendingEnableError::Interrupted)?;
+        let mut already_enabled = false;
+        let mut cleared_lapsed_spl = false;
+        let result =
+            mutate_journal_config_at_root_checked(root, Default::default(), &check, |config| {
+                let is_spl = config
+                    .get("link")
+                    .and_then(Value::as_object)
+                    .and_then(|link| link.get("posture"))
+                    .and_then(Value::as_str)
+                    == Some("spl");
+                if is_spl && !allow_from_lapsed_spl {
+                    already_enabled = true;
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: 0,
+                    };
+                }
+                let link = object_at(config, "link");
+                if is_spl {
+                    link.insert("posture".to_owned(), Value::String("direct".to_owned()));
+                    cleared_lapsed_spl = true;
+                }
+                let next_gen = current_intent_generation(link).saturating_add(1);
+                link.insert("intent_generation".to_owned(), Value::from(next_gen));
+                link.insert(
+                    "pending_enable".to_owned(),
+                    pending_enable_json(next_gen, started_at, reason_code, retry_after_unix),
+                );
+                JournalConfigMutation {
+                    changed: true,
+                    value: next_gen,
+                }
+            })
+            .map_err(|err| {
+                if !active() {
+                    PendingEnableError::Interrupted
+                } else {
+                    PendingEnableError::Mutation(err)
+                }
+            })?;
+        if already_enabled {
+            return Err(PendingEnableError::AlreadyEnabled);
+        }
+        if cleared_lapsed_spl {
+            remove_service_token_file_unlocked(root.canonical_path())
+                .map_err(PendingEnableError::TokenRemoval)?;
+        }
+        Ok(result.value)
+    })
+}
+
+/// Update `reason_code` and `retry_after_unix` on an active pending enable if
+/// its generation still matches.
+pub fn update_pending_enable_at_root(
+    root: &Arc<JournalRoot>,
+    expected_generation: u64,
+    reason_code: Option<&str>,
+    retry_after_unix: Option<i64>,
+) -> Result<bool, BoundConfigRefusal> {
+    let check = || {
+        root.revalidate_canonical_binding()
+            .map_err(|e| e.to_string())
+    };
+    crate::relay_access::mutate_service_configuration(root.canonical_path(), || {
+        let result =
+            mutate_journal_config_at_root_checked(root, Default::default(), &check, |config| {
+                let Some(link) = config.get_mut("link").and_then(Value::as_object_mut) else {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: false,
+                    };
+                };
+                if !pending_generation_matches(link, expected_generation) {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: false,
+                    };
+                }
+                let started_at = link
+                    .get("pending_enable")
+                    .and_then(Value::as_object)
+                    .and_then(|p| p.get("started_at"))
+                    .and_then(Value::as_i64)
+                    .unwrap_or(0);
+                let next = pending_enable_json(
+                    expected_generation,
+                    started_at,
+                    reason_code,
+                    retry_after_unix,
+                );
+                let changed = link.get("pending_enable") != Some(&next);
+                if changed {
+                    link.insert("pending_enable".to_owned(), next);
+                }
+                JournalConfigMutation {
+                    changed,
+                    value: true,
+                }
+            })?;
+        Ok(result.value)
+    })
+}
+
+/// Clear `pending_enable` and bump `intent_generation` only if `expected_generation`
+/// is still active (e.g. when services or relay refuses with `403`).
+pub fn clear_pending_enable_if_matches(
+    root: &Arc<JournalRoot>,
+    expected_generation: u64,
+) -> Result<bool, BoundConfigRefusal> {
+    let check = || {
+        root.revalidate_canonical_binding()
+            .map_err(|e| e.to_string())
+    };
+    crate::relay_access::mutate_service_configuration(root.canonical_path(), || {
+        let result =
+            mutate_journal_config_at_root_checked(root, Default::default(), &check, |config| {
+                let Some(link) = config.get_mut("link").and_then(Value::as_object_mut) else {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: false,
+                    };
+                };
+                if !pending_generation_matches(link, expected_generation) {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: false,
+                    };
+                }
+                link.remove("pending_enable");
+                let next_gen = current_intent_generation(link).saturating_add(1);
+                link.insert("intent_generation".to_owned(), Value::from(next_gen));
+                JournalConfigMutation {
+                    changed: true,
+                    value: true,
+                }
+            })?;
+        Ok(result.value)
+    })
+}
+
+/// Commit a validated free credential, fencing against cancel/disable via
+/// `expected_generation`.
+pub fn commit_free_enable_at_root(
+    root: &Arc<JournalRoot>,
+    expected_generation: Option<u64>,
+    token: &str,
+    active: impl Fn() -> bool,
+) -> Result<CommitFreeEnableOutcome, EnableSplError> {
+    let check = || {
+        if !active() {
+            return Err("private-link enable was interrupted".to_owned());
+        }
+        root.revalidate_canonical_binding()
+            .map_err(|e| e.to_string())
+    };
+    check().map_err(|_| EnableSplError::Interrupted)?;
+    crate::relay_access::mutate_service_configuration(root.canonical_path(), || {
+        check().map_err(|_| EnableSplError::Interrupted)?;
+        let mut cancelled = false;
+        let posture =
+            mutate_journal_config_at_root_checked(root, Default::default(), &check, |config| {
+                if let Some(expected_gen) = expected_generation {
+                    let matches = config
+                        .get("link")
+                        .and_then(Value::as_object)
+                        .is_some_and(|link| pending_generation_matches(link, expected_gen));
+                    if !matches {
+                        cancelled = true;
+                        return JournalConfigMutation {
+                            changed: false,
+                            value: (),
+                        };
+                    }
+                }
+                let link = object_at(config, "link");
+                link.insert("posture".to_owned(), Value::String("spl".to_owned()));
+                link.remove("pending_enable");
+                let next_gen = current_intent_generation(link).saturating_add(1);
+                link.insert("intent_generation".to_owned(), Value::from(next_gen));
+                JournalConfigMutation {
+                    changed: true,
+                    value: (),
+                }
+            })?
+            .outcome;
+        if cancelled {
+            return Ok(CommitFreeEnableOutcome::Cancelled);
+        }
+        if !config_confirmed(&posture) {
+            return Ok(CommitFreeEnableOutcome::Committed(Box::new(
+                SplEnablePublication {
+                    posture,
+                    token: None,
+                },
+            )));
+        }
+        match save_service_token_at_root_unlocked(root, token, &check) {
+            Ok(token) => Ok(CommitFreeEnableOutcome::Committed(Box::new(
+                SplEnablePublication {
+                    posture,
+                    token: Some(token),
+                },
+            ))),
+            Err(refusal) => Err(EnableSplError::Token(Box::new(SplTokenFailure {
+                posture,
+                refusal,
+            }))),
+        }
+    })
+}
+
+/// Cancel a persisted pending private-link turn-on without touching an already
+/// enabled posture.
+pub fn cancel_pending_enable(
+    journal_root: &Path,
+) -> Result<CancelPendingOutcome, CancelPendingError> {
+    require_journal_config(journal_root).map_err(|_| CancelPendingError::JournalNotInitialized)?;
     crate::relay_access::mutate_service_configuration(journal_root, || {
+        let mut already_enabled = false;
         let result = mutate_journal_config(journal_root, Default::default(), |config| {
-            let enabled = config
+            let is_spl = config
                 .get("link")
                 .and_then(Value::as_object)
                 .and_then(|link| link.get("posture"))
                 .and_then(Value::as_str)
                 == Some("spl");
-            if enabled {
-                object_at(config, "link")
-                    .insert("posture".to_owned(), Value::String("direct".to_owned()));
+            if is_spl {
+                already_enabled = true;
+                return JournalConfigMutation {
+                    changed: false,
+                    value: CancelPendingOutcome { cancelled: false },
+                };
+            }
+            let has_pending = config
+                .get("link")
+                .and_then(Value::as_object)
+                .and_then(|link| link.get("pending_enable"))
+                .is_some();
+            if !has_pending {
+                return JournalConfigMutation {
+                    changed: false,
+                    value: CancelPendingOutcome { cancelled: false },
+                };
+            }
+            let link = object_at(config, "link");
+            link.remove("pending_enable");
+            let next_gen = current_intent_generation(link).saturating_add(1);
+            link.insert("intent_generation".to_owned(), Value::from(next_gen));
+            JournalConfigMutation {
+                changed: true,
+                value: CancelPendingOutcome { cancelled: true },
+            }
+        })?;
+        if already_enabled {
+            return Err(CancelPendingError::AlreadyEnabled);
+        }
+        Ok(result.value)
+    })
+}
+
+pub fn disable_spl(journal_root: &Path) -> Result<SplDisableOutcome, DisableSplError> {
+    require_journal_config(journal_root).map_err(|_| DisableSplError::JournalNotInitialized)?;
+    crate::relay_access::mutate_service_configuration(journal_root, || {
+        let result = mutate_journal_config(journal_root, Default::default(), |config| {
+            let link_obj = config.get("link").and_then(Value::as_object);
+            let enabled = link_obj
+                .and_then(|link| link.get("posture"))
+                .and_then(Value::as_str)
+                == Some("spl");
+            let has_pending = link_obj
+                .and_then(|link| link.get("pending_enable"))
+                .is_some();
+            let changed = enabled || has_pending;
+            if changed {
+                let link = object_at(config, "link");
+                link.insert("posture".to_owned(), Value::String("direct".to_owned()));
+                link.remove("pending_enable");
+                let next_gen = current_intent_generation(link).saturating_add(1);
+                link.insert("intent_generation".to_owned(), Value::from(next_gen));
             }
             JournalConfigMutation {
-                changed: enabled,
+                changed,
                 value: SplDisableOutcome {
                     was_enabled: enabled,
                 },
             }
         })?;
+        remove_service_token_file_unlocked(journal_root).map_err(DisableSplError::TokenRemoval)?;
         Ok(result.value)
     })
 }
@@ -745,5 +1201,157 @@ mod tests {
             before
         );
         assert_eq!(enrollments.get(), 3);
+    }
+
+    #[test]
+    fn disable_spl_deletes_token_clears_pending_handles_corrupt_tokens_and_preserves_ca() {
+        let journal = TempJournal::new();
+        let identity = load_or_create_service_identity(&journal.0).unwrap();
+        let root = Arc::new(JournalRoot::open(&journal.0).unwrap());
+
+        // Seed authorized_clients.json + devices.json + local_network setting alongside SPL.
+        fs::write(
+            journal.0.join("link/authorized_clients.json"),
+            b"[{\"fingerprint\":\"sha256:abc\"}]",
+        )
+        .unwrap();
+        fs::write(journal.0.join("link/devices.json"), b"{}").unwrap();
+        let ca_before = fs::read(journal.0.join("link/ca/cert.pem")).unwrap();
+
+        let generation =
+            begin_pending_enable_at_root(&root, 1_700_000_000, None, None, false, || true).unwrap();
+        assert_eq!(generation, 1);
+        let outcome =
+            commit_free_enable_at_root(&root, Some(generation), "free-cred-token", || true)
+                .unwrap();
+        assert!(matches!(outcome, CommitFreeEnableOutcome::Committed(p) if p.confirmed()));
+        assert!(journal.0.join("link/tokens/account.json").exists());
+
+        // Turn off: deletes account.json, clears posture, bumps intent_generation, preserves CA & clients.
+        let disabled = disable_spl(&journal.0).unwrap();
+        assert!(disabled.was_enabled);
+        assert!(!journal.0.join("link/tokens/account.json").exists());
+        let intent = read_link_intent(&journal.0);
+        assert!(!intent.posture_spl);
+        assert!(intent.pending_enable.is_none());
+        assert_eq!(intent.intent_generation, 3);
+        assert_eq!(
+            fs::read(journal.0.join("link/ca/cert.pem")).unwrap(),
+            ca_before
+        );
+        assert!(journal.0.join("link/authorized_clients.json").exists());
+        assert!(journal.0.join("link/devices.json").exists());
+        assert!(!identity.instance_id.is_empty());
+
+        // No-op disable preserves config/journal.json bytes/inode on unix.
+        #[cfg(unix)]
+        let inode_before = {
+            use std::os::unix::fs::MetadataExt;
+            fs::metadata(journal.0.join("config/journal.json"))
+                .unwrap()
+                .ino()
+        };
+        let second = disable_spl(&journal.0).unwrap();
+        assert!(!second.was_enabled);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            let inode_after = fs::metadata(journal.0.join("config/journal.json"))
+                .unwrap()
+                .ino();
+            assert_eq!(inode_before, inode_after);
+        }
+
+        // Corrupt non-directory link/tokens file must not block disable_spl escape.
+        let _ = fs::remove_dir_all(journal.0.join("link/tokens"));
+        fs::write(journal.0.join("link/tokens"), b"not-a-directory").unwrap();
+        let escaped = disable_spl(&journal.0).unwrap();
+        assert!(!escaped.was_enabled);
+    }
+
+    #[test]
+    fn pending_enable_generation_fencing_cancel_and_lapsed_reenable() {
+        let journal = TempJournal::new();
+        let root = Arc::new(JournalRoot::open(&journal.0).unwrap());
+
+        // Cancelled operation cannot persist pending_enable even if it races cancel.
+        assert!(matches!(
+            begin_pending_enable_at_root(&root, 1_700_000_000, None, None, false, || false),
+            Err(PendingEnableError::Interrupted)
+        ));
+        assert!(read_link_intent(&journal.0).pending_enable.is_none());
+
+        // Start pending enable -> generation 1.
+        let gen1 = begin_pending_enable_at_root(
+            &root,
+            1_700_000_000,
+            Some("services_unreachable"),
+            Some(1_700_000_060),
+            false,
+            || true,
+        )
+        .unwrap();
+        assert_eq!(gen1, 1);
+        assert!(
+            update_pending_enable_at_root(
+                &root,
+                gen1,
+                Some("enrollments_paused"),
+                Some(1_700_000_300),
+            )
+            .unwrap()
+        );
+        let intent = read_link_intent(&journal.0);
+        assert_eq!(
+            intent
+                .pending_enable
+                .as_ref()
+                .and_then(|p| p.reason_code.as_deref()),
+            Some("enrollments_paused")
+        );
+
+        // Cancel bumps generation -> 2 and clears pending_enable.
+        let cancel = cancel_pending_enable(&journal.0).unwrap();
+        assert!(cancel.cancelled);
+        let intent_after = read_link_intent(&journal.0);
+        assert!(intent_after.pending_enable.is_none());
+        assert_eq!(intent_after.intent_generation, 2);
+
+        // Late-arriving update or commit with stale gen1 is fenced out.
+        assert!(
+            !update_pending_enable_at_root(&root, gen1, Some("services_unreachable"), None)
+                .unwrap()
+        );
+        let late =
+            commit_free_enable_at_root(&root, Some(gen1), "late-token-must-not-land", || true)
+                .unwrap();
+        assert!(matches!(late, CommitFreeEnableOutcome::Cancelled));
+        assert!(!journal.0.join("link/tokens/account.json").exists());
+        assert!(!read_link_intent(&journal.0).posture_spl);
+
+        // Lapsed legacy home (`posture: "spl"` with stale token) re-enables cleanly when allowed.
+        fs::write(
+            journal.0.join("config/journal.json"),
+            b"{\"setup\":{\"completed_at\":1},\"link\":{\"posture\":\"spl\"}}\n",
+        )
+        .unwrap();
+        save_service_token(&journal.0, "stale-lapsed-token").unwrap();
+        assert!(matches!(
+            begin_pending_enable_at_root(&root, 1_700_000_100, None, None, false, || true),
+            Err(PendingEnableError::AlreadyEnabled)
+        ));
+        let lapsed_gen =
+            begin_pending_enable_at_root(&root, 1_700_000_100, None, None, true, || true).unwrap();
+        assert!(!read_link_intent(&journal.0).posture_spl);
+        assert!(!journal.0.join("link/tokens/account.json").exists());
+        let committed =
+            commit_free_enable_at_root(&root, Some(lapsed_gen), "fresh-free-cred", || true)
+                .unwrap();
+        assert!(matches!(committed, CommitFreeEnableOutcome::Committed(p) if p.confirmed()));
+        assert!(read_link_intent(&journal.0).posture_spl);
+        assert!(matches!(
+            cancel_pending_enable(&journal.0),
+            Err(CancelPendingError::AlreadyEnabled)
+        ));
     }
 }
