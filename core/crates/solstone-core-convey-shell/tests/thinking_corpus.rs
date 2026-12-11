@@ -2190,6 +2190,98 @@ async fn confidential_enable_refuses_corrupt_identity_and_settles_preparation_wi
 }
 
 #[tokio::test]
+async fn clearing_a_key_only_forgets_that_providers_confidential_restore_choice() {
+    let prior = json!({"provider": "google", "model": "gemini-pro-latest"});
+    let endpoint = json!({"endpoint_url": "https://prior.example", "served_model_id": "prior"});
+    let active = json!({"provider": "local", "model": "local/qwen3.5-4b"});
+    for (case, clear, has_key, has_prior, has_model) in [
+        ("clear", "GOOGLE_API_KEY", true, true, true),
+        ("prior-only", "GOOGLE_API_KEY", false, true, false),
+        ("model-only", "GOOGLE_API_KEY", false, false, true),
+        ("other", "OPENAI_API_KEY", true, true, true),
+    ] {
+        let journal = TempDir::new(case);
+        let mut service = confidential();
+        service["prior_active"] = if has_prior {
+            prior.clone()
+        } else {
+            Value::Null
+        };
+        service["prior_local_endpoint"] = endpoint.clone();
+        let mut config = established(json!({
+            "env": {"OPENAI_API_KEY": "other-key"},
+            "providers": {
+                "active": active,
+                "local": {
+                    "endpoint_url": service["endpoint_url"],
+                    "served_model_id": service["served_model_id"],
+                    "credential": "corpus-confidential-credential"
+                },
+                "byo_models": {"openai": "gpt-5"}
+            },
+            "services": {"confidential": service}
+        }));
+        if has_key {
+            config["env"]["GOOGLE_API_KEY"] = json!("test-key");
+        }
+        if has_model {
+            config["providers"]["byo_models"]["google"] = prior["model"].clone();
+        }
+        journal.config(config);
+        let app = router(journal.0.clone());
+        let cleared = request_with_body(
+            app.clone(),
+            "PUT",
+            "/app/thinking/api/keys",
+            Some(&json!({"env_var": clear, "value": ""})),
+        )
+        .await;
+        assert_eq!(cleared.0, StatusCode::OK, "{case}");
+        let saved = solstone_core_thinking::read_config(&journal.0).unwrap();
+        assert!(saved["env"].get(clear).is_none());
+        assert_eq!(saved["providers"]["active"], active);
+        let keeps_google = clear == "OPENAI_API_KEY";
+        let expected = keeps_google.then_some(&prior);
+        assert_eq!(
+            saved["services"]["confidential"]
+                .get("prior_active")
+                .filter(|p| !p.is_null()),
+            expected,
+            "{case}"
+        );
+        assert_eq!(
+            saved["providers"]["byo_models"].get("google"),
+            expected.map(|p| &p["model"])
+        );
+        let preview = request(app.clone(), "GET", "/app/thinking/api/providers").await;
+        assert_eq!(preview.0, StatusCode::OK);
+        let body: Value = serde_json::from_slice(&preview.3).unwrap();
+        assert_eq!(
+            body["confidential_fallback"]["prior_provider"],
+            json!(expected.map(|p| &p["provider"]))
+        );
+        assert_eq!(body["configuration_guidance"].is_object(), keeps_google);
+
+        let disabled = request(
+            app.clone(),
+            "POST",
+            "/app/thinking/api/confidential/disable",
+        )
+        .await;
+        assert_eq!(disabled.0, StatusCode::OK);
+        let restored = solstone_core_thinking::read_config(&journal.0).unwrap();
+        assert_eq!(restored["providers"].get("active"), expected, "{case}");
+        assert_eq!(restored["providers"]["local"], endpoint);
+        if !keeps_google {
+            assert_eq!(
+                solstone_core_thinking::providers::ui_lane(&restored),
+                "none"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn confidential_handoff_provisions_and_disable_restores_the_prior_provider() {
     let journal = TempDir::new("confidential-provision");
     let prior_local = json!({

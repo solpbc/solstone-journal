@@ -2626,6 +2626,44 @@ module.exports = async function thinkingContractCases(crateDir) {
     return p;
   }
 
+  await test('Gemini guidance belongs only to the model panel being edited', async () => {
+    const fx = googleFixture({
+      activeProvider: 'anthropic',
+      activeModel: 'claude-sonnet-4-5',
+      apiKeys: { anthropic: true, google: true },
+      keyValidation: { anthropic: { valid: true }, google: { valid: true } },
+      byoModels: { google: 'gemini-pro-latest' },
+    });
+    fx.providers.configuration_guidance = {
+      id: 'choose_exact_gemini_model',
+      google_model_resolution_targets: ['remembered'],
+      action: { label: 'choose model', href: '/app/thinking/#byo-setup' },
+    };
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-model': { valid: true },
+      'PUT /app/thinking/api/providers': fx.providers,
+    });
+    const notice = p.byId('byoConfigurationGuidance');
+    for (let round = 0; round < 2; round++) {
+      assert.strictEqual(p.byId('byoModelPanel').hidden, false);
+      assert.strictEqual(p.byId('byoModelInput').value, fx.providers.active.model);
+      assert.ok(notice.hidden && !notice.querySelector('a'));
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+      assert.ok(!notice.hidden && notice.querySelector('a'));
+      p.press(notice.querySelector('a'));
+      await settle();
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 200);
+    }
+    assert.ok(notice.hidden && !notice.querySelector('a'));
+    await pressFrom(p, 'byoModelSave', 500);
+    const saves = p.calls.filter(c => c.method === 'PUT' && c.url === '/app/thinking/api/providers');
+    assert.deepStrictEqual(saves.map(c => JSON.parse(c.body)), [{ lane: 'byo', ...fx.providers.active }]);
+  });
+
   await test('BYO key strip and paste status show quota exhaustion from probe_reason_code with negative twin', async () => {
     const quota = googleFixture({
       keyValidation: {
@@ -3259,6 +3297,11 @@ module.exports = async function thinkingContractCases(crateDir) {
     pConf.byId('byoModelInput').value = 'gemini-2.5-flash';
     pConf.doc.dispatch(pConf.byId('byoModelInput'), { type: 'input' });
     await pressFrom(pConf, 'byoModelSave', 500);
+    const restore = pConf.calls.find(c => c.method === 'PUT' && c.url === '/app/thinking/api/providers');
+    assert.deepStrictEqual(JSON.parse(restore.body), {
+      lane: 'byo', provider: 'google', model: 'gemini-2.5-flash',
+      google_model_resolution_targets: ['confidential_prior', 'remembered'],
+    });
     const tConf = (id, args) => pConf.context.window.JournalI18n.render(id, args);
     const restoredText = tConf('journal.window.thinking.keys.model.restored', [['model_name', 'gemini-2.5-flash']]);
     assert.notStrictEqual(

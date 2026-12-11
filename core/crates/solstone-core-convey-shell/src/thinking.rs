@@ -1918,11 +1918,13 @@ async fn save_key(
             }
         }
     };
-    let validator = match one_shot_validator(locale, &journal.0) {
-        Ok(validator) => validator,
-        Err(response) => return *response,
-    };
-    let validation = (!value.is_empty()).then(|| {
+    let validation = if value.is_empty() {
+        None
+    } else {
+        let validator = match one_shot_validator(locale, &journal.0) {
+            Ok(validator) => validator,
+            Err(response) => return *response,
+        };
         let result = validator.validate(provider, value).unwrap_or_else(
             |error| json!({"valid":false,"reason_code":"validation_unavailable","error":error}),
         );
@@ -1931,8 +1933,8 @@ async fn save_key(
             "timestamp".to_owned(),
             Value::String(solstone_core_time::utc_rfc3339(jiff::Timestamp::now())),
         );
-        Value::Object(result)
-    });
+        Some(Value::Object(result))
+    };
     match solstone_core_thinking::providers::save_key(
         &journal.0,
         &admitted,
