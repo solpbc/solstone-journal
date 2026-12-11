@@ -1,0 +1,16 @@
+{
+  "description": "Network view detail when new private network turn-ons are temporarily paused.",
+  "context": "Journal window. Network view detail when new private network turn-ons are temporarily paused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7466bb5b16f0c6f50cb1c8f7dffd7a00b4549df594275fdf10885c1b8d07e331",
+  "max_length": 440,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

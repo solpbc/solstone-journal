@@ -1,0 +1,16 @@
+{
+  "description": "Network view headline when new private network turn-ons are temporarily paused.",
+  "context": "Journal window. Network view headline when new private network turn-ons are temporarily paused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a54b32a2319acd2190efaf1b2da46fb7a2c774e9ef3700f0ae8c7e8b27eae047",
+  "max_length": 184,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

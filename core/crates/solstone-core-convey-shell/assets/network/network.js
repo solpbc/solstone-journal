@@ -260,7 +260,10 @@
       const body = ceremony.material;
       if (ceremony.sameMachine) return 'journal.window.network.pair.this.computer.expiry';
       if (body?.relay === true) return 'journal.window.network.pair.relay.expiry';
-      return body?.home_address_is_public ? 'journal.window.network.pair.public.address.expiry' : 'journal.window.network.pair.network.expiry';
+      if (body?.home_address_is_public) return 'journal.window.network.pair.public.address.expiry';
+      return options.freePrivateNetwork?.() === true
+        ? 'journal.window.network.free.pair.network.expiry'
+        : 'journal.window.network.pair.network.expiry';
     }
 
     function renderNetworkLine(seconds) {
@@ -401,12 +404,16 @@
         regenCopyKey = 'CHECK_AGAIN_LABEL';
       }
 
+      const freeMode = options.freePrivateNetwork?.() === true;
       if (p) {
         p.setAttribute('data-copy', bodyCopyKey);
         // Say what opening involves before the owner chooses it: on Windows
         // the system may ask too, and an administrator may have to allow it.
         const windowsNote = showLocalNetwork && options.windowsAsks?.() ? copy('LOCAL_NETWORK_WINDOWS_ASKS_NOTE') : '';
-        p.textContent = [copy(bodyCopyKey), windowsNote].filter(Boolean).join(' ');
+        const baseBody = isLocalNetworkClosed && freeMode && global.JournalI18n?.render
+          ? global.JournalI18n.render('journal.window.network.free.pair.local.closed.body')
+          : copy(bodyCopyKey);
+        p.textContent = [baseBody, windowsNote].filter(Boolean).join(' ');
       }
       if (regenBtn) {
         regenBtn.hidden = !showRegen;
@@ -416,7 +423,9 @@
       if (repairBtn) {
         repairBtn.hidden = !showRepair;
         repairBtn.setAttribute('data-copy', repairCopyKey);
-        repairBtn.textContent = copy(repairCopyKey);
+        repairBtn.textContent = isLocalNetworkClosed && freeMode && global.JournalI18n?.render
+          ? global.JournalI18n.render('journal.window.network.free.turnon.cta')
+          : copy(repairCopyKey);
       }
       if (localNetworkBtn) {
         localNetworkBtn.hidden = !showLocalNetwork;

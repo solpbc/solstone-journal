@@ -1,0 +1,16 @@
+{
+  "description": "Network view error detail when browser could not reach the journal to turn on private network.",
+  "context": "Journal window. Network view error detail when browser could not reach the journal to turn on private network.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b48aa7362995dc9abb08f0a1d3c78221b1a8d066353cad594b4301944f0f4ca1",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

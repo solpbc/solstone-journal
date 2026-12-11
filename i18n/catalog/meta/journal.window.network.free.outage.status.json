@@ -1,0 +1,23 @@
+{
+  "description": "Network view status sentence when credential expired during a services outage.",
+  "context": "Journal window. Network view status sentence when credential expired during a services outage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "16f481e079051a8d3b94fbd128e9e715abd2774db8a2dddbf2d9aa7b7f28f8ee",
+  "max_length": 616,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

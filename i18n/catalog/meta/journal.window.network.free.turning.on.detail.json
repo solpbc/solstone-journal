@@ -1,0 +1,23 @@
+{
+  "description": "Network view detail text while turning on free private network.",
+  "context": "Journal window. Network view detail text while turning on free private network.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9daa3b0cb3f9447af78b0a83c9ba79f6edf73db2903d24c5f9a4893ead76b94f",
+  "max_length": 208,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

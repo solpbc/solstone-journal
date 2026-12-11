@@ -16147,6 +16147,66 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e657870697265642e627574746f6e = th
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6669656c642e6c6162656c2e796f75722e6e616d652e666f722e746869732e646576696365 = your name for this device
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = your devices reach your journal from anywhere. { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted, and { "sol pbc" } sees that there was an encrypted connection.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = already paired a phone at home? the next time it connects on your wifi or VPN, it gets reach from anywhere automatically. no need to pair again.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = cancel
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686561646c696e65 = private network wasn't turned on.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = contact support
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } operates this relay on { "Cloudflare" }. { "sol pbc" } and { "Cloudflare" } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = the computer running your journal still needs to be awake for devices to reach it when you're away.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7033 = if { "sol pbc" }'s services are unreachable for a while, remote reach may pause until they return. local network and VPN access aren't affected.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7034 = turning private network off stops remote reach and stops your journal from renewing relay access.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e73756d6d617279 = how this is protected
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d = turn off private network? your journal stays safe, your devices stay paired, and they can still reach your journal on your own wifi or VPN. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = turn off private network? your journal stays safe and your devices stay paired, though other devices won't reach your journal while local network access is closed. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime or open local network access.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = your journal will keep trying, or you can cancel to keep it off. local network and VPN access aren't affected.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = turning on private network is paused right now
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e64657461696c = couldn't reach your journal to turn on private network. try again in a bit.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = couldn't reach your journal
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = reach your journal from anywhere, through a relay { "sol pbc" } runs for you. free, with no sign-in.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = remote reach starts working again on its own once { "sol pbc" }'s services return. nothing to set up again.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e737461747573 = your private network is paused while { "sol pbc" }'s services are unreachable. your journal retries on its own. local network and VPN access aren't affected.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6c6f63616c2e636c6f7365642e626f6479 = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or turn on private network to pair from anywhere.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6e6574776f726b2e657870697279 = the device needs to be on your network (or your VPN) to pair. expires in { $remaining_time }.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 = { "sol pbc" } has paused relay access for this journal. turning private network back on won't lift the pause. local network and VPN access aren't affected. contact support if you think this is a mistake.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = private network is paused for this journal.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = your journal couldn't reach { "sol pbc" } yet and will keep trying. local network and VPN access aren't affected. you can cancel to keep it off.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = waiting to turn on private network...
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = your choice, switch anytime. either way, the connection between your devices and your journal is end-to-end encrypted; nothing in between can read it.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = connecting to { "sol pbc" }'s relay. no sign-in needed.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = turning on your private network...
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e637461 = turn on private network
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e73757266616365 = { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted; the relay passes along encrypted bytes it can't read. { "sol pbc" } sees that there was an encrypted connection.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e68656164696e672e63616e2e742e72656163682e70616972696e672e73657276696365 = Can't reach pairing service
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e68656164696e672e636f756c646e2e742e6c6f61642e6e6574776f726b = Couldn't load network

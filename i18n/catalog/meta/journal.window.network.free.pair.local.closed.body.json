@@ -1,0 +1,16 @@
+{
+  "description": "Network pairing modal recovery body when local network is closed and free private network is available.",
+  "context": "Journal window. Network pairing modal recovery body when local network is closed and free private network is available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b170468a85f60640a4e9dbcb78e4ddd708b3aa078c3df8b03fc54f98abc36ccd",
+  "max_length": 596,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

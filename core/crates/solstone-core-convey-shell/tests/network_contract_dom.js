@@ -1823,5 +1823,192 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.strictEqual(p.writes().length, 0, 'paired view never writes on click');
   });
 
+  await test('omitting free_private_network keeps the legacy hosted setup and active portal handoff intact', async () => {
+    const offPage = await boot(env, '/app/network/');
+    offPage.press(offPage.byId('link-seg-hosted'));
+    await settle();
+    assert.strictEqual(offPage.byId('link-hosted-setup-legacy-note').hidden, false, 'legacy setup note shown when flag is absent');
+    assert.strictEqual(offPage.byId('link-hosted-setup-free').hidden, true, 'free setup disclosure hidden when flag is absent');
+    assert.strictEqual(offPage.byId('link-mode-hosted-paused').hidden, true, 'paused panel hidden when flag is absent');
+
+    const activeAnswers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'spl', link_copy: copy },
+      'GET /app/network/api/status': { posture: 'spl', reachability: 'online', device_addresses: [], vpn: null, home_address: '', home_candidates: [] },
+      'GET /app/network/api/private-link': { state: 'enabled' },
+    });
+    const activePage = await boot(env, '/app/network/', { answers: activeAnswers });
+    assert.strictEqual(activePage.byId('link-hosted-active-portal-handoff').hidden, false, 'legacy portal link shown when flag is absent');
+    assert.strictEqual(activePage.byId('link-hosted-active-free').hidden, true, 'free active disclosure hidden when flag is absent');
+  });
+
+  await test('free private network shows relay disclosure before enabling, keeps preview side-effect-free, and turns on without portal handoff', async () => {
+    let posture = 'direct';
+    let plState = { state: 'not_enabled', reach_condition: 'off', actions: { enable: true, disable: false, cancel: false } };
+    const answers = journal(copy, {
+      'GET /app/network/api/state': () => ({ posture, link_copy: copy, free_private_network: true }),
+      'GET /app/network/api/status': () => ({ posture, reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [] }),
+      'GET /app/network/api/private-link': () => plState,
+      'GET /app/network/api/clients': { clients: [DELIVERED] },
+      'POST /app/network/private-link/enable': () => {
+        posture = 'spl';
+        plState = { state: 'enabled', reach_condition: 'ready', actions: { enable: false, disable: true, cancel: false } };
+        return { state: 'enabled', status: plState };
+      },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    assert.strictEqual(p.byId('link-seg-byo').getAttribute('aria-checked'), 'true', 'starts on own network');
+    assert.strictEqual(p.writes().length, 0, 'opening network issues no writes');
+
+    p.press(p.byId('link-seg-hosted'));
+    await settle();
+    assert.strictEqual(p.writes().length, 0, 'previewing private network issues no writes');
+    assert.strictEqual(p.byId('link-mode-hosted-setup').hidden, false, 'turn-on body shown');
+    assert.strictEqual(p.byId('link-hosted-setup-legacy-note').hidden, true, 'legacy note hidden in free mode');
+    assert.strictEqual(p.byId('link-hosted-setup-free').hidden, false, 'free disclosure container shown');
+    assert.ok(p.byId('link-hosted-setup-free-surface').getAttribute('data-disclosure') === 'relay', 'surface relay disclosure present');
+    assert.ok(p.byId('link-hosted-setup-free-details').getAttribute('data-disclosure') === 'relay-detail', 'expandable relay detail present');
+    assert.strictEqual(p.byId('link-hosted-setup-free-details').hasAttribute('open'), false, 'detail disclosure starts collapsed');
+    assert.strictEqual(p.byId('link-hosted-setup-away-note').hidden, false, 'paired-device away note shown when devices exist');
+
+    p.press(p.byId('link-private-link-setup'));
+    await settle();
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/network/private-link/enable').length, 1, 'one POST /private-link/enable sent');
+    assert.strictEqual(p.opened.length, 0, 'no external browser portal opened');
+    assert.strictEqual(p.byId('link-mode-hosted-active').hidden, false, 'active body shown after turn-on');
+    assert.strictEqual(p.byId('link-hosted-active-free').hidden, false, 'free active disclosure shown');
+    assert.strictEqual(p.byId('link-hosted-active-portal-handoff').hidden, true, 'portal manage link hidden in free mode');
+    assert.strictEqual(p.byId('link-hosted-active-away-note').hidden, false, 'active away note shown when devices exist');
+
+    const emptyAnswers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'direct', link_copy: copy, free_private_network: true },
+      'GET /app/network/api/private-link': { state: 'not_enabled', reach_condition: 'off' },
+      'GET /app/network/api/clients': { clients: [] },
+    });
+    const emptyPage = await boot(env, '/app/network/', { answers: emptyAnswers });
+    emptyPage.press(emptyPage.byId('link-seg-hosted'));
+    await settle();
+    assert.strictEqual(emptyPage.byId('link-hosted-setup-away-note').hidden, true, 'away note hidden when no devices are paired');
+  });
+
+  await test('free private network pending and enrollments_paused states are cancellable via POST /private-link/cancel', async () => {
+    let plState = { state: 'not_enabled', reach_condition: 'off', actions: { enable: true, disable: false, cancel: false } };
+    const answers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'direct', link_copy: copy, free_private_network: true },
+      'GET /app/network/api/private-link': () => plState,
+      'POST /app/network/private-link/enable': () => {
+        plState = {
+          state: 'pending',
+          reach_condition: 'enrollments_paused',
+          actions: { enable: false, disable: false, cancel: true },
+          pending: { generation: 1, reason_code: 'enrollments_paused' },
+        };
+        return { state: 'pending', reason_code: 'enrollments_paused', status: plState };
+      },
+      'POST /app/network/private-link/cancel': () => {
+        plState = { state: 'not_enabled', reach_condition: 'off', actions: { enable: true, disable: false, cancel: false } };
+        return { success: true, service: 'spl', cancelled: true, status: plState };
+      },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    p.press(p.byId('link-seg-hosted'));
+    await settle();
+    p.press(p.byId('link-private-link-setup'));
+    await settle();
+    assert.strictEqual(p.byId('link-private-link-setup').hidden, true, 'turn-on button hidden while pending');
+    assert.strictEqual(p.byId('link-private-link-operation').hidden, false, 'pending operation status visible');
+    assert.strictEqual(p.byId('link-private-link-operation-cancel').hidden, false, 'cancel button visible while pending');
+    assert.strictEqual(p.byId('link-private-link-operation-link').hidden, true, 'no portal link while pending');
+
+    p.press(p.byId('link-private-link-operation-cancel'));
+    await settle();
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/network/private-link/cancel').length, 1, 'POST /private-link/cancel sent');
+    assert.strictEqual(p.byId('link-private-link-operation-cancel').hidden, true, 'cancel button hidden after cancellation');
+    assert.strictEqual(p.byId('link-seg-byo').getAttribute('aria-checked'), 'true', 'returns to own network after cancel');
+    assert.strictEqual(p.byId('link-private-link-setup').hidden, false, 'turn-on choice available again after cancel');
+  });
+
+  await test('free private network surfaces renewal_outage, paused/suspended support, and lapsed legacy homes cleanly', async () => {
+    const outageAnswers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'spl', link_copy: copy, free_private_network: true },
+      'GET /app/network/api/status': { posture: 'spl', reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [] },
+      'GET /app/network/api/private-link': { state: 'enabled', reach_condition: 'renewal_outage', actions: { enable: false, disable: true, cancel: false } },
+      'GET /app/network/api/clients': { clients: [DELIVERED] },
+    });
+    const outagePage = await boot(env, '/app/network/', { answers: outageAnswers });
+    assert.strictEqual(outagePage.byId('link-mode-hosted-active').hidden, false, 'outage keeps active controls mounted');
+    assert.strictEqual(outagePage.byId('link-spl-check-again').hidden, false, 'outage shows check again button');
+    assert.strictEqual(outagePage.byId('link-hosted-active-away-note').hidden, true, 'away note hidden during outage');
+    assert.strictEqual(outagePage.byId('link-hosted-active-portal-handoff').hidden, true, 'no portal link during outage');
+    assert.strictEqual(outagePage.byId('link-status-dot').classList.contains('is-amber'), true, 'outage shows amber status dot');
+
+    for (const cond of ['paused', 'suspended']) {
+      const pausedAnswers = journal(copy, {
+        'GET /app/network/api/state': { posture: 'direct', link_copy: copy, free_private_network: true },
+        'GET /app/network/api/private-link': { state: 'not_enabled', reach_condition: cond, actions: { enable: false, disable: false, cancel: false } },
+      });
+      const pausedPage = await boot(env, '/app/network/', { answers: pausedAnswers });
+      assert.strictEqual(pausedPage.byId('link-mode-hosted-paused').hidden, false, `${cond} shows paused panel`);
+      assert.strictEqual(pausedPage.byId('link-mode-hosted-setup').hidden, true, `${cond} hides turn-on button`);
+      assert.strictEqual(pausedPage.byId('link-mode-hosted-active').hidden, true, `${cond} hides active body`);
+      assert.strictEqual(pausedPage.byId('link-hosted-paused-support').getAttribute('href'), 'https://support.solstone.app/', `${cond} links to support`);
+      assert.strictEqual(pausedPage.byId('link-status-dot').classList.contains('is-red'), true, `${cond} shows red status dot`);
+    }
+
+    const lapsedAnswers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'spl', link_copy: copy, free_private_network: true },
+      'GET /app/network/api/status': { posture: 'spl', reachability: 'not-enrolled', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [] },
+      'GET /app/network/api/private-link': { state: 'not_enabled', reach_condition: 'lapsed', actions: { enable: true, disable: false, cancel: false } },
+    });
+    const lapsedPage = await boot(env, '/app/network/', { answers: lapsedAnswers });
+    assert.strictEqual(lapsedPage.byId('link-seg-byo').getAttribute('aria-checked'), 'true', 'lapsed home presents as off');
+    assert.strictEqual(lapsedPage.byId('link-mode-hosted-active').hidden, true, 'lapsed home hides active body');
+    lapsedPage.press(lapsedPage.byId('link-seg-hosted'));
+    await settle();
+    assert.strictEqual(lapsedPage.byId('link-mode-hosted-setup').hidden, false, 'lapsed home offers turn-on choice');
+    assert.strictEqual(lapsedPage.byId('link-mode-hosted-not-enrolled').hidden, true, 'lapsed home does not show legacy not-enrolled handoff');
+  });
+
+  await test('free private network turn-off skips portal links and pairing recovery routes through relay disclosure first', async () => {
+    let posture = 'spl';
+    let plState = { state: 'enabled', reach_condition: 'ready', actions: { enable: false, disable: true, cancel: false } };
+    const disableAnswers = journal(copy, {
+      'GET /app/network/api/state': () => ({ posture, link_copy: copy, free_private_network: true }),
+      'GET /app/network/api/status': () => ({ posture, reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [] }),
+      'GET /app/network/api/private-link': () => plState,
+      'POST /app/network/private-link/disable': () => {
+        posture = 'direct';
+        plState = { state: 'not_enabled', reach_condition: 'off', actions: { enable: true, disable: false, cancel: false } };
+        return { success: true, service: 'spl', result: { was_enabled: true }, status: plState };
+      },
+    });
+    const p = await boot(env, '/app/network/', { answers: disableAnswers });
+    p.press(p.byId('link-private-link-disable'));
+    await settle();
+    assert.ok(p.q('.convey-question'), 'turn-off asks confirmation first');
+    answerQuestion(p, true);
+    await settle();
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/network/private-link/disable').length, 1, 'POST /private-link/disable sent');
+    assert.strictEqual(p.byId('link-private-link-operation-link').hidden, true, 'post-turn-off keeps portal link hidden');
+
+    const pairAnswers = journal(copy, {
+      'GET /app/network/api/state': { posture: 'direct', link_copy: copy, free_private_network: true },
+      'GET /app/network/api/private-link': { state: 'not_enabled', reach_condition: 'off' },
+      'GET /app/network/api/local-network': { open: false, can_change: true, windows_asks: false, listening_on: 'this_pc', bind_failed: false },
+      'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
+    });
+    const pm = await boot(env, '/app/network/', { answers: pairAnswers });
+    pm.statuses.push([(call) => call.url === '/app/network/pair-start', 409]);
+    pm.press(pm.q('[data-pairing-action="open"]'));
+    await settle();
+    const repairBtn = pm.q('[data-pairing-action="private-link-repair"]');
+    assert.strictEqual(repairBtn.hidden, false, 'pairing recovery offers private network option');
+    pm.press(repairBtn);
+    await settle();
+    assert.strictEqual(pm.byId('link-pairing-dialog').hidden, true, 'pairing dialog closes to reveal network disclosure');
+    assert.strictEqual(pm.byId('link-mode-hosted-setup').hidden, false, 'navigates to hosted turn-on disclosure');
+    assert.strictEqual(pm.byId('link-hosted-setup-free').hidden, false, 'relay disclosure is visible before enabling');
+    assert.strictEqual(pm.writes().filter((c) => c.url === '/app/network/private-link/enable').length, 0, 'pairing recovery does not enable before owner sees disclosure');
+  });
+
   return cases;
 };

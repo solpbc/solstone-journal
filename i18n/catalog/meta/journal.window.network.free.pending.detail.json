@@ -1,0 +1,23 @@
+{
+  "description": "Network view detail while private network turn-on is pending retry.",
+  "context": "Journal window. Network view detail while private network turn-on is pending retry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "888a14cedfc10a30bb7801a8618278ca1ba0583be242db88431cc82247cf3cf6",
+  "max_length": 564,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

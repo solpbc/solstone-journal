@@ -1,0 +1,23 @@
+{
+  "description": "Network view copy, private network mode card description when free private network is enabled.",
+  "context": "Journal window. Network view copy, private network mode card description when free private network is enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4030af67d864396f648ad936d7397b63aeb2ece8f7d397d2961e8befd348ef05",
+  "max_length": 388,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

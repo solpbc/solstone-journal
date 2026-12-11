@@ -2091,6 +2091,7 @@ async function main() {
       refreshStatus: async () => {},
       PRIVATE_LINK_POLL_TIMEOUT_MS: 1000,
       PRIVATE_LINK_TERMINAL_PHASES: new Set(['enabled']),
+      freePrivateNetwork: false,
     });
 
     vm.runInContext(hostJs, context, { filename: 'journal-web-host.js' });

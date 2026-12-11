@@ -1,0 +1,28 @@
+{
+  "description": "Network view copy, surface disclosure when free private network is on.",
+  "context": "Journal window. Network view copy, surface disclosure when free private network is on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9bf375919ffb875787e8dee9687101d6f9a29432b7eae73abd05f23e977e3d07",
+  "max_length": 800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    },
+    {
+      "name": "slot2",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

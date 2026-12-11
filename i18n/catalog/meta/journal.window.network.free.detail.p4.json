@@ -1,0 +1,16 @@
+{
+  "description": "Network view disclosure paragraph 4: what turning private network off stops.",
+  "context": "Journal window. Network view disclosure paragraph 4: what turning private network off stops.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7c0d30d619ae6bba2b43b5ed57f3d23df64805b85c06db229434fdf781a41fc",
+  "max_length": 388,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

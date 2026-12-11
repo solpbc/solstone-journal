@@ -1,0 +1,16 @@
+{
+  "description": "Network view disclosure paragraph 2: sleeping computer honesty.",
+  "context": "Journal window. Network view disclosure paragraph 2: sleeping computer honesty.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0576e41734b6dafc1f539fe3b9774b576a6909c7ba002e602c32a2f20f5fa9d7",
+  "max_length": 396,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

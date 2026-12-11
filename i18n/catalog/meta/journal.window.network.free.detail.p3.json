@@ -1,0 +1,23 @@
+{
+  "description": "Network view disclosure paragraph 3: services outage behavior.",
+  "context": "Journal window. Network view disclosure paragraph 3: services outage behavior.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "384c4302046830f5127a4ee3ba24e0babe86bba47e1b60ee8b412daa5ef32753",
+  "max_length": 564,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

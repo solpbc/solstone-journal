@@ -1,0 +1,16 @@
+{
+  "description": "Network view status text while turning on free private network.",
+  "context": "Journal window. Network view status text while turning on free private network.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82a69cb4683267b36a0ef63e0acabe8d78622a4c695e693d614c170ae9c88812",
+  "max_length": 136,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

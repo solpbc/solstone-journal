@@ -1,0 +1,16 @@
+{
+  "description": "Network view link label to contact support when relay access is paused.",
+  "context": "Journal window. Network view link label to contact support when relay access is paused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa6b5fd35b0e91116063d67bbca9301ef8300f4ee3e9ff896a5c40d4274f61d4",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

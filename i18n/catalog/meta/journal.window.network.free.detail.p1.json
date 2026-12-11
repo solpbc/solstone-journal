@@ -1,0 +1,38 @@
+{
+  "description": "Network view disclosure paragraph 1: operator, infrastructure, connection metadata, no sign-in.",
+  "context": "Journal window. Network view disclosure paragraph 1: operator, infrastructure, connection metadata, no sign-in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "850083a52aa9ae796af81862f49f1865e369699c0826c0cbb2076e0216fdac3d",
+  "max_length": 816,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    },
+    {
+      "name": "slot2",
+      "kind": "mark-word",
+      "value": "Cloudflare"
+    },
+    {
+      "name": "slot3",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    },
+    {
+      "name": "slot4",
+      "kind": "mark-word",
+      "value": "Cloudflare"
+    }
+  ]
+}

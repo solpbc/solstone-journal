@@ -1,0 +1,16 @@
+{
+  "description": "Network view headline while private network turn-on is pending retry.",
+  "context": "Journal window. Network view headline while private network turn-on is pending retry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "166160c16adc4697f4d817b2a652a480e56cbde48e9bd8e16daf1bcbfdb2815e",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Network view confirmation dialog when turning off free private network with local network closed.",
+  "context": "Journal window. Network view confirmation dialog when turning off free private network with local network closed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e1e3880df98cdd4ec5e8a0d8e6ae7e0b2febe3af486827c1eec0decc2492e9bd",
+  "max_length": 1404,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

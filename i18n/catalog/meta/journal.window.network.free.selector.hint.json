@@ -1,0 +1,16 @@
+{
+  "description": "Network view copy, reach selector hint when free private network is enabled.",
+  "context": "Journal window. Network view copy, reach selector hint when free private network is enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb7c1e64fcbc9f74f542d1ae40f00f11c4f4b3df6f067c90332c6460dacc7b88",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

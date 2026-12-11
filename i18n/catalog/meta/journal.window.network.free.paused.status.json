@@ -1,0 +1,16 @@
+{
+  "description": "Network view status sentence when relay access is paused or suspended for this journal.",
+  "context": "Journal window. Network view status sentence when relay access is paused or suspended for this journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "411954b16eb04a6f6828713e30377dad8835645d5e6766107b55de0cf81dedb6",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

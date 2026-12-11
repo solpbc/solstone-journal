@@ -151,7 +151,20 @@
     </div>
 
     <div id="link-mode-hosted-setup" class="link-modebody" hidden>
-      <p class="link-mode-note" data-copy="MODE_HOSTED_SETUP_NOTE"></p>
+      <p id="link-hosted-setup-legacy-note" class="link-mode-note" data-copy="MODE_HOSTED_SETUP_NOTE"></p>
+      <div id="link-hosted-setup-free" hidden>
+        <p id="link-hosted-setup-free-surface" class="link-reach-detail" data-disclosure="relay"></p>
+        <details id="link-hosted-setup-free-details" class="link-relay-disclosure" data-disclosure="relay-detail">
+          <summary id="link-hosted-setup-free-summary"></summary>
+          <div class="link-relay-disclosure-body">
+            <p id="link-hosted-setup-free-p1"></p>
+            <p id="link-hosted-setup-free-p2"></p>
+            <p id="link-hosted-setup-free-p3"></p>
+            <p id="link-hosted-setup-free-p4"></p>
+          </div>
+        </details>
+        <p id="link-hosted-setup-away-note" class="link-away-note" hidden></p>
+      </div>
       <div class="link-handoff">
         <button type="button" id="link-private-link-setup" class="link-btn-primary" data-copy="MODE_HOSTED_SETUP_CTA"></button>
       </div>
@@ -165,15 +178,35 @@
     </div>
 
     <div id="link-mode-hosted-active" class="link-modebody" hidden>
-      <p class="link-reach-detail" data-copy="REACH_SPL_ACTIVE_BODY"></p>
-      <p class="link-reach-detail link-spl-trust-line" data-copy="REACH_SPL_TRUST_LINE"></p>
-      <div class="link-handoff">
+      <p id="link-hosted-active-legacy-body" class="link-reach-detail" data-copy="REACH_SPL_ACTIVE_BODY"></p>
+      <p id="link-hosted-active-legacy-trust" class="link-reach-detail link-spl-trust-line" data-copy="REACH_SPL_TRUST_LINE"></p>
+      <div id="link-hosted-active-portal-handoff" class="link-handoff">
         <a href="https://services.solstone.app/" target="_blank" rel="noopener noreferrer" data-copy="REACH_SPL_MANAGE_LABEL"></a>
+      </div>
+      <div id="link-hosted-active-free" hidden>
+        <p id="link-hosted-active-free-surface" class="link-reach-detail" data-disclosure="relay"></p>
+        <details id="link-hosted-active-free-details" class="link-relay-disclosure" data-disclosure="relay-detail">
+          <summary id="link-hosted-active-free-summary"></summary>
+          <div class="link-relay-disclosure-body">
+            <p id="link-hosted-active-free-p1"></p>
+            <p id="link-hosted-active-free-p2"></p>
+            <p id="link-hosted-active-free-p3"></p>
+            <p id="link-hosted-active-free-p4"></p>
+          </div>
+        </details>
+        <p id="link-hosted-active-away-note" class="link-away-note" hidden></p>
       </div>
       <p id="link-spl-connecting-note" class="link-spl-connecting-note" hidden data-copy="REACH_SPL_CONNECTING_NOTE"></p>
       <button type="button" id="link-spl-check-again" class="link-spl-check-again" hidden><span aria-hidden="true">[ </span><span data-copy="CHECK_AGAIN_LABEL"></span><span aria-hidden="true"> ]</span></button>
       <div class="link-disable-row">
         <button type="button" id="link-private-link-disable" class="link-private-link-disable" data-copy="PRIVATE_LINK_DISABLE_CTA"></button>
+      </div>
+    </div>
+
+    <div id="link-mode-hosted-paused" class="link-modebody" hidden>
+      <p id="link-hosted-paused-body" class="link-reach-detail"></p>
+      <div class="link-handoff">
+        <a id="link-hosted-paused-support" class="link-btn-secondary" data-solstone-outside href="https://support.solstone.app/" target="_blank" rel="noopener noreferrer"></a>
       </div>
     </div>
   </section>
@@ -183,6 +216,7 @@
     <p id="link-private-link-operation-detail"></p>
     <a id="link-private-link-operation-link" data-solstone-outside href="" target="_blank" rel="noopener noreferrer" hidden></a>
     <button type="button" id="link-private-link-operation-retry" hidden data-copy="PRIVATE_LINK_RETRY_CTA"></button>
+    <button type="button" id="link-private-link-operation-cancel" class="link-btn-secondary" hidden></button>
   </div>
 
 
@@ -363,9 +397,25 @@ systemctl --user start solstone-linux</code></div>
   .link-handoff { margin-top: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .link-handoff[hidden] { display: none; }
   .link-handoff a { color: var(--orange-text-aa); font-weight: 600; text-decoration: none; font-size: 0.88rem; display: inline-flex; align-items: center; min-height: 44px; }
-  .link-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--orange); border-radius: 8px; background: var(--orange); color: var(--ink-on-brand); padding: 10px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .link-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--orange); border-radius: 8px; background: var(--orange); color: var(--ink-on-brand); padding: 10px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-decoration: none; }
   .link-btn-primary[hidden] { display: none; }
   .link-btn-primary:hover { filter: brightness(1.02); }
+  .link-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--paper); color: var(--orange-text-aa); padding: 9px 15px; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .link-btn-secondary[hidden] { display: none; }
+  .link-btn-secondary:hover { background: var(--orange-wash); }
+  .link-btn-secondary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .link-relay-disclosure { margin-top: 10px; }
+  .link-relay-disclosure > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; color: var(--orange-text-aa); font-size: 0.9rem; font-weight: 600; list-style: none; }
+  .link-relay-disclosure > summary::-webkit-details-marker { display: none; }
+  .link-relay-disclosure > summary::before { content: '\25B8'; font-size: 0.9em; line-height: 1; }
+  .link-relay-disclosure[open] > summary::before { content: '\25BE'; }
+  .link-relay-disclosure > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .link-relay-disclosure-body { margin: 4px 0 4px; padding: 10px 12px; border-radius: 6px; background: var(--paper); border: 1px solid var(--hairline); }
+  .link-relay-disclosure-body p { margin: 0 0 8px; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.48; }
+  .link-relay-disclosure-body p:last-child { margin-bottom: 0; }
+  .link-away-note { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--orange); background: var(--paper); border-radius: 0 6px 6px 0; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.48; }
+  .link-away-note[hidden] { display: none; }
+  #link-hosted-setup-free[hidden], #link-hosted-active-free[hidden], #link-mode-hosted-paused[hidden], #link-hosted-setup-legacy-note[hidden], #link-hosted-active-legacy-body[hidden], #link-hosted-active-legacy-trust[hidden], #link-hosted-active-portal-handoff[hidden], #link-private-link-operation-retry[hidden], #link-private-link-operation-cancel[hidden], #link-private-link-operation-link[hidden] { display: none; }
   .link-reach-detail { margin: 0.25em 0 0; color: var(--ink-soft); }
   .link-reach-details { margin: 1em 0 0; }
   .link-reach-detail-row { display: grid; grid-template-columns: minmax(7.5em, auto) 1fr; gap: 0.75em; align-items: start; margin-top: 0.65em; }
@@ -1009,6 +1059,16 @@ systemctl --user start solstone-linux</code></div>
     const modeHostedSetup = document.getElementById('link-mode-hosted-setup');
     const modeHostedNotEnrolled = document.getElementById('link-mode-hosted-not-enrolled');
     const modeHostedActive = document.getElementById('link-mode-hosted-active');
+    const modeHostedPaused = document.getElementById('link-mode-hosted-paused');
+    const hostedSetupLegacyNote = document.getElementById('link-hosted-setup-legacy-note');
+    const hostedSetupFree = document.getElementById('link-hosted-setup-free');
+    const hostedSetupAwayNote = document.getElementById('link-hosted-setup-away-note');
+    const hostedActiveLegacyBody = document.getElementById('link-hosted-active-legacy-body');
+    const hostedActiveLegacyTrust = document.getElementById('link-hosted-active-legacy-trust');
+    const hostedActivePortalHandoff = document.getElementById('link-hosted-active-portal-handoff');
+    const hostedActiveFree = document.getElementById('link-hosted-active-free');
+    const hostedActiveFreeSurface = document.getElementById('link-hosted-active-free-surface');
+    const hostedActiveAwayNote = document.getElementById('link-hosted-active-away-note');
     const splConnectingNote = document.getElementById('link-spl-connecting-note');
     const splCheckAgain = document.getElementById('link-spl-check-again');
     const homeAddressRow = document.getElementById('link-home-address-row');
@@ -1035,10 +1095,14 @@ systemctl --user start solstone-linux</code></div>
     const privateLinkOperationDetail = document.getElementById('link-private-link-operation-detail');
     const privateLinkOperationLink = document.getElementById('link-private-link-operation-link');
     const privateLinkOperationRetry = document.getElementById('link-private-link-operation-retry');
+    const privateLinkOperationCancel = document.getElementById('link-private-link-operation-cancel');
     let latestStatus = null;
     let latestPrivateLink = null;
+    let freePrivateNetwork = false;
+    let hasPairedDevices = false;
     let isFirstRun = false;
     let viewedMode = null;
+    let userSelectedMode = false;
     let lastPosture = null;
     let reachRevealed = false;
     let linkInitialized = false;
@@ -1047,6 +1111,7 @@ systemctl --user start solstone-linux</code></div>
     // Covers the consent wait and the hour the journal waits on a subscription.
     const PRIVATE_LINK_POLL_TIMEOUT_MS = 4500000;
     let privateLinkRetryAction = null;
+    let privateLinkCancelAction = null;
 
 
     const toast = document.getElementById('link-toast');
@@ -1223,7 +1288,30 @@ systemctl --user start solstone-linux</code></div>
       hostAddressError.hidden = !message;
     }
 
+    function freeReachCondition() {
+      return freePrivateNetwork && typeof latestPrivateLink?.reach_condition === 'string'
+        ? latestPrivateLink.reach_condition
+        : '';
+    }
+
     function selectStatusSentenceKey(data) {
+      if (freePrivateNetwork) {
+        const cond = freeReachCondition();
+        if (cond === 'paused' || cond === 'suspended') return 'free_paused';
+        if (cond === 'renewal_outage') return 'free_outage';
+        if (latestPrivateLink?.state === 'pending') {
+          return cond === 'enrollments_paused' ? 'free_enrollments_paused' : 'free_pending';
+        }
+        if (cond === 'lapsed' || (latestPrivateLink?.state === 'not_enabled' && data?.posture === 'spl')) {
+          if (data?.reachability === 'reconnecting') return 'reconnecting';
+          if (data?.reachability === 'lan-unreachable') return 'lan_unreachable';
+          if (data?.reachability === 'offline') return 'offline';
+          if (data?.reachability === 'online') {
+            if (localNetworkClosed) return 'direct_closed';
+            return data?.vpn?.active != null ? 'direct_online_vpn' : 'direct_online';
+          }
+        }
+      }
       const reachability = data?.reachability;
       const posture = data?.posture;
       if (reachability === 'reconnecting') return 'reconnecting';
@@ -1244,9 +1332,14 @@ systemctl --user start solstone-linux</code></div>
 
     function setStatusSentence(key) {
       const sentences = linkCopy.STATUS_SENTENCES || {};
-      setText(statusText, sentences[key] || sentences.checking || window.JournalI18n.render('journal.window.network.status.text.checking.your.journal'));
+      let text = sentences[key] || sentences.checking || window.JournalI18n.render('journal.window.network.status.text.checking.your.journal');
+      if (key === 'free_paused') text = window.JournalI18n.render('journal.window.network.free.paused.status');
+      else if (key === 'free_outage') text = window.JournalI18n.render('journal.window.network.free.outage.status');
+      else if (key === 'free_pending') text = window.JournalI18n.render('journal.window.network.free.pending.headline');
+      else if (key === 'free_enrollments_paused') text = window.JournalI18n.render('journal.window.network.free.enrollments.paused.headline');
+      setText(statusText, text);
       const colour = ['direct_online', 'direct_online_vpn', 'direct_closed', 'spl_online'].includes(key) ? 'is-green'
-        : ['offline', 'lan_unreachable'].includes(key) ? 'is-red' : 'is-amber';
+        : ['offline', 'lan_unreachable', 'free_paused'].includes(key) ? 'is-red' : 'is-amber';
       ['is-green', 'is-amber', 'is-red'].forEach((name) => setClass(statusDot, name, name === colour));
     }
 
@@ -1431,12 +1524,62 @@ systemctl --user start solstone-linux</code></div>
       }
     }
 
-    function renderSplState(data) {
+    function renderFreeAwayNotes() {
+      if (!freePrivateNetwork) {
+        setHidden(hostedSetupAwayNote, true);
+        setHidden(hostedActiveAwayNote, true);
+        return;
+      }
+      const cond = freeReachCondition();
+      setHidden(hostedSetupAwayNote, !hasPairedDevices);
+      setHidden(hostedActiveAwayNote, !(hasPairedDevices && cond !== 'renewal_outage' && cond !== 'paused' && cond !== 'suspended'));
+    }
+
+    function applyFreePrivateNetworkCopy() {
+      setHidden(hostedSetupLegacyNote, freePrivateNetwork);
+      setHidden(hostedSetupFree, !freePrivateNetwork);
+      setHidden(hostedActiveLegacyBody, freePrivateNetwork);
+      setHidden(hostedActiveLegacyTrust, freePrivateNetwork);
+      setHidden(hostedActivePortalHandoff, freePrivateNetwork);
+      setHidden(hostedActiveFree, !freePrivateNetwork);
+      if (!freePrivateNetwork) {
+        setHidden(modeHostedPaused, true);
+        setHidden(hostedSetupAwayNote, true);
+        setHidden(hostedActiveAwayNote, true);
+        return;
+      }
+      const t = (id) => window.JournalI18n.render(id);
+      setText(document.querySelector('#link-reach-selector .link-secthint'), t('journal.window.network.free.selector.hint'));
+      setText(document.querySelector('#link-seg-hosted .link-segdesc'), t('journal.window.network.free.mode.hosted.desc'));
+      setText(privateLinkSetup, t('journal.window.network.free.turnon.cta'));
+      setText(document.getElementById('link-hosted-setup-free-surface'), t('journal.window.network.free.turnon.surface'));
+      setText(document.getElementById('link-hosted-setup-free-summary'), t('journal.window.network.free.detail.summary'));
+      setText(document.getElementById('link-hosted-setup-free-p1'), t('journal.window.network.free.detail.p1'));
+      setText(document.getElementById('link-hosted-setup-free-p2'), t('journal.window.network.free.detail.p2'));
+      setText(document.getElementById('link-hosted-setup-free-p3'), t('journal.window.network.free.detail.p3'));
+      setText(document.getElementById('link-hosted-setup-free-p4'), t('journal.window.network.free.detail.p4'));
+      setText(hostedSetupAwayNote, t('journal.window.network.free.already.away.note'));
+      setText(hostedActiveFreeSurface, t('journal.window.network.free.active.surface'));
+      setText(document.getElementById('link-hosted-active-free-summary'), t('journal.window.network.free.detail.summary'));
+      setText(document.getElementById('link-hosted-active-free-p1'), t('journal.window.network.free.detail.p1'));
+      setText(document.getElementById('link-hosted-active-free-p2'), t('journal.window.network.free.detail.p2'));
+      setText(document.getElementById('link-hosted-active-free-p3'), t('journal.window.network.free.detail.p3'));
+      setText(document.getElementById('link-hosted-active-free-p4'), t('journal.window.network.free.detail.p4'));
+      setText(hostedActiveAwayNote, t('journal.window.network.free.already.away.note'));
+      setText(document.getElementById('link-hosted-paused-body'), t('journal.window.network.free.paused.body'));
+      setText(document.getElementById('link-hosted-paused-support'), t('journal.window.network.free.contact.support'));
+      setText(privateLinkOperationCancel, t('journal.window.network.free.cancel.cta'));
+      renderFreeAwayNotes();
+    }
+
+    function renderSplState(data, activeMode) {
       const isSpl = data?.posture === 'spl';
       const reachability = data?.reachability;
-      const viewingHosted = viewedMode === 'hosted';
-      setHidden(splConnectingNote, !(isSpl && viewingHosted && reachability === 'finishing-setup'));
-      setHidden(splCheckAgain, !(isSpl && viewingHosted && reachability === 'offline'));
+      const viewingHosted = (activeMode || viewedMode) === 'hosted';
+      const cond = freeReachCondition();
+      const outagePaused = freePrivateNetwork && cond === 'renewal_outage';
+      setHidden(splConnectingNote, !(isSpl && viewingHosted && reachability === 'finishing-setup' && !outagePaused));
+      setHidden(splCheckAgain, !(viewingHosted && (outagePaused || (isSpl && reachability === 'offline'))));
     }
 
     function updateReachSelectorVisibility() {
@@ -1453,21 +1596,37 @@ systemctl --user start solstone-linux</code></div>
     function renderSelector(data) {
       const posture = data?.posture;
       const reachability = data?.reachability;
-      const mode = viewedMode || (posture === 'spl' ? 'hosted' : 'byo');
-      const notEnrolled = posture === 'spl' && reachability === 'not-enrolled';
+      const cond = freeReachCondition();
+      const isFreePaused = freePrivateNetwork && (cond === 'paused' || cond === 'suspended');
+      const isFreeLapsed = freePrivateNetwork && (cond === 'lapsed' || latestPrivateLink?.state === 'not_enabled');
+      const isFreePending = freePrivateNetwork && latestPrivateLink?.state === 'pending';
+      const isFreeEnabled = freePrivateNetwork
+        ? (!isFreePaused && !isFreeLapsed && !isFreePending && (latestPrivateLink?.state === 'enabled' || posture === 'spl'))
+        : posture === 'spl';
+      const defaultMode = (isFreeEnabled || isFreePaused || isFreePending) ? 'hosted' : 'byo';
+      const mode = (userSelectedMode && viewedMode) ? viewedMode : defaultMode;
+      viewedMode = mode;
+      const notEnrolled = !freePrivateNetwork && posture === 'spl' && reachability === 'not-enrolled';
       setSegmentSelected(segByo, mode === 'byo');
       setSegmentSelected(segHosted, mode === 'hosted');
       setHidden(modeByoBody, mode !== 'byo');
-      setHidden(modeHostedSetup, !(mode === 'hosted' && posture !== 'spl'));
+      setHidden(modeHostedPaused, !(mode === 'hosted' && isFreePaused));
+      setHidden(modeHostedSetup, !(mode === 'hosted' && !isFreePaused && !isFreeEnabled && !notEnrolled));
       setHidden(modeHostedNotEnrolled, !(mode === 'hosted' && notEnrolled));
-      setHidden(modeHostedActive, !(mode === 'hosted' && posture === 'spl' && !notEnrolled));
+      setHidden(modeHostedActive, !(mode === 'hosted' && !isFreePaused && isFreeEnabled && !notEnrolled));
+      if (freePrivateNetwork && hostedActiveFreeSurface) {
+        setText(hostedActiveFreeSurface, cond === 'renewal_outage'
+          ? window.JournalI18n.render('journal.window.network.free.outage.body')
+          : window.JournalI18n.render('journal.window.network.free.active.surface'));
+      }
+      renderFreeAwayNotes();
       setHidden(appOnOff, reachability !== 'online');
       if (appOnOffSub && appOnOff) {
-        setText(appOnOffSub, posture === 'spl'
+        setText(appOnOffSub, isFreeEnabled
           ? appOnOff.dataset.hostedSub || ''
           : (localNetworkClosed ? linkCopy?.APP_ONOFF_SUB_BYO_CLOSED : appOnOff.dataset.byoSub) || '');
       }
-      renderSplState(data);
+      renderSplState(data, mode);
     }
 
     function renderHomeAddress(data) {
@@ -1500,6 +1659,7 @@ systemctl --user start solstone-linux</code></div>
     function renderReach(data) {
       const posture = data?.posture;
       if (posture !== lastPosture || viewedMode === null) {
+        userSelectedMode = false;
         viewedMode = posture === 'spl' ? 'hosted' : 'byo';
       }
       lastPosture = posture;
@@ -1584,7 +1744,7 @@ systemctl --user start solstone-linux</code></div>
     }
 
     function setPrivateLinkButtonsBusy(busy) {
-      [privateLinkSetup, privateLinkEnroll, ...document.querySelectorAll('.link-private-link-disable'), privateLinkOperationRetry]
+      [privateLinkSetup, privateLinkEnroll, ...document.querySelectorAll('.link-private-link-disable'), privateLinkOperationRetry, privateLinkOperationCancel]
         .filter(Boolean)
         .forEach((button) => setBusy(button, busy));
     }
@@ -1592,6 +1752,7 @@ systemctl --user start solstone-linux</code></div>
     function setPrivateLinkOperation(headline, detail = '', options = {}) {
       if (!privateLinkOperation || !privateLinkOperationHeadline || !privateLinkOperationDetail) return;
       privateLinkRetryAction = typeof options.retryAction === 'function' ? options.retryAction : null;
+      privateLinkCancelAction = typeof options.cancelAction === 'function' ? options.cancelAction : null;
       setHidden(privateLinkOperation, !headline);
       setText(privateLinkOperationHeadline, headline || '');
       setText(privateLinkOperationDetail, detail || '');
@@ -1614,10 +1775,48 @@ systemctl --user start solstone-linux</code></div>
         setHidden(privateLinkOperationRetry, !privateLinkRetryAction);
         setText(privateLinkOperationRetry, linkCopy.PRIVATE_LINK_RETRY_CTA || window.JournalI18n.render('journal.window.network.status.text.try.again'));
       }
+      if (privateLinkOperationCancel) {
+        setHidden(privateLinkOperationCancel, !privateLinkCancelAction);
+        if (privateLinkCancelAction) {
+          setText(privateLinkOperationCancel, window.JournalI18n.render('journal.window.network.free.cancel.cta'));
+        }
+      }
     }
 
     function renderPrivateLinkStatus(data) {
       latestPrivateLink = data || {};
+      if (freePrivateNetwork) {
+        const cond = freeReachCondition();
+        const isPending = latestPrivateLink.state === 'pending';
+        if (privateLinkSetup) {
+          setHidden(privateLinkSetup, isPending);
+        }
+        if (isPending) {
+          const pausedNew = cond === 'enrollments_paused'
+            || latestPrivateLink.pending?.reason_code === 'enrollments_paused'
+            || latestPrivateLink.reason_code === 'enrollments_paused';
+          setPrivateLinkOperation(
+            window.JournalI18n.render(pausedNew ? 'journal.window.network.free.enrollments.paused.headline' : 'journal.window.network.free.pending.headline'),
+            window.JournalI18n.render(pausedNew ? 'journal.window.network.free.enrollments.paused.detail' : 'journal.window.network.free.pending.detail'),
+            latestPrivateLink.actions?.cancel === false ? {} : { cancelAction: cancelPrivateLinkPending },
+          );
+        } else if (cond === 'paused' || cond === 'suspended') {
+          setPrivateLinkOperation('');
+        } else if (latestPrivateLink.state === 'inconsistent') {
+          setPrivateLinkOperation(
+            linkCopy.PRIVATE_LINK_NEEDS_REPAIR || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.needs.setting.up'),
+            '',
+            { retryAction: startPrivateLinkSetup },
+          );
+        } else if (privateLinkCancelAction) {
+          setPrivateLinkOperation('');
+        }
+        if (latestStatus) {
+          setStatusSentence(selectStatusSentenceKey(latestStatus));
+          renderSelector(latestStatus);
+        }
+        return;
+      }
       const operation = latestPrivateLink.operation;
       if (privateLinkSetup) {
         setHidden(privateLinkSetup, !!operation && !PRIVATE_LINK_TERMINAL_PHASES.has(operation.phase));
@@ -1699,9 +1898,84 @@ systemctl --user start solstone-linux</code></div>
       return () => { if (!ctx.disposed) refocus(!!from, from, privateLinkOperation, segHosted); };
     }
 
+    async function cancelPrivateLinkPending() {
+      const keep = keepPrivateLinkFocus(pressed());
+      setPrivateLinkButtonsBusy(true);
+      try {
+        const result = await window.apiJson('/app/network/private-link/cancel', { method: 'POST' });
+        if (ctx.disposed) return;
+        if (result?.status) renderPrivateLinkStatus(result.status);
+        else await refreshPrivateLinkStatus();
+        setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
+        userSelectedMode = false;
+        viewedMode = 'byo';
+        await refreshStatus();
+      } catch (err) {
+        setPrivateLinkOperation(
+          window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
+          err?.rawDetail || window.SurfaceState.serverMessageFrom(err),
+          { retryAction: cancelPrivateLinkPending },
+        );
+        window.logError?.(err, { context: 'link: private link cancel failed' });
+      } finally {
+        setPrivateLinkButtonsBusy(false);
+        keep();
+      }
+    }
+
     async function startPrivateLinkSetup() {
       const keep = keepPrivateLinkFocus(pressed());
       setPrivateLinkButtonsBusy(true);
+      if (typeof freePrivateNetwork !== 'undefined' && freePrivateNetwork) {
+        setPrivateLinkOperation(
+          window.JournalI18n.render('journal.window.network.free.turning.on.status'),
+          window.JournalI18n.render('journal.window.network.free.turning.on.detail'),
+        );
+        try {
+          const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST' });
+          if (ctx.disposed) return;
+          if (start?.cancelled === true) {
+            if (start?.status) renderPrivateLinkStatus(start.status);
+            setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
+            viewedMode = 'byo';
+            await refreshStatus();
+            return;
+          }
+          const nextStatus = start?.status || start;
+          if (nextStatus?.state === 'pending' || start?.state === 'pending') {
+            userSelectedMode = false;
+            renderPrivateLinkStatus(nextStatus);
+            await refreshStatus();
+            return;
+          }
+          renderPrivateLinkStatus(nextStatus || { state: 'enabled' });
+          setPrivateLinkOperation(
+            linkCopy.PRIVATE_LINK_SETUP_SUCCESS || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.on'),
+          );
+          await refreshStatus();
+        } catch (err) {
+          const reason = err?.body?.reason_code || '';
+          if (err?.status === 403 || reason === 'reach_paused' || reason === 'relay_suspended') {
+            await refreshPrivateLinkStatus();
+            await refreshStatus();
+            if (!['paused', 'suspended'].includes(freeReachCondition())) {
+              latestPrivateLink = { ...(latestPrivateLink || {}), reach_condition: reason === 'relay_suspended' ? 'suspended' : 'paused' };
+              renderPrivateLinkStatus(latestPrivateLink);
+            }
+          } else {
+            setPrivateLinkOperation(
+              window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
+              window.JournalI18n.render('journal.window.network.free.local.fail.detail'),
+              { retryAction: startPrivateLinkSetup },
+            );
+          }
+          window.logError?.(err, { context: 'link: private link free setup failed' });
+        } finally {
+          setPrivateLinkButtonsBusy(false);
+          keep();
+        }
+        return;
+      }
       setPrivateLinkOperation(linkCopy.PRIVATE_LINK_SETTING_UP || window.JournalI18n.render('journal.window.network.window.state.text.setting.up.your.private.network'));
       try {
         const start = await window.apiJson('/app/network/private-link/enable', { method: 'POST' });
@@ -1740,7 +2014,7 @@ systemctl --user start solstone-linux</code></div>
           setPrivateLinkOperation(
             (localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_SUCCESS_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_SUCCESS) || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.off'),
             '',
-            {
+            freePrivateNetwork ? {} : {
               portalUrl: 'https://services.solstone.app/',
               portalLabel: linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal'),
             },
@@ -1770,6 +2044,7 @@ systemctl --user start solstone-linux</code></div>
 
 
     function selectReachMode(mode) {
+      userSelectedMode = true;
       viewedMode = mode;
       renderSelector(latestStatus || {});
     }
@@ -1798,11 +2073,20 @@ systemctl --user start solstone-linux</code></div>
     segHosted?.addEventListener('click', () => selectReachMode('hosted'));
     privateLinkSetup?.addEventListener('click', () => { if (!isBusy(privateLinkSetup)) startPrivateLinkSetup(); });
     privateLinkEnroll?.addEventListener('click', () => { if (!isBusy(privateLinkEnroll)) startPrivateLinkSetup(); });
+    function disableConfirmMessage() {
+      if (freePrivateNetwork) {
+        return window.JournalI18n.render(localNetworkClosed
+          ? 'journal.window.network.free.disable.confirm.closed'
+          : 'journal.window.network.free.disable.confirm');
+      }
+      return localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM;
+    }
+
     document.querySelectorAll('.link-private-link-disable').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (isBusy(btn)) return;
         if (!(await window.SolQuestion.ask({
-          message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM,
+          message: disableConfirmMessage(),
           action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
           cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
           signal: ctx.signal,
@@ -1814,6 +2098,10 @@ systemctl --user start solstone-linux</code></div>
     privateLinkOperationRetry?.addEventListener('click', () => {
       if (isBusy(privateLinkOperationRetry)) return;
       if (privateLinkRetryAction) privateLinkRetryAction();
+    });
+    privateLinkOperationCancel?.addEventListener('click', () => {
+      if (isBusy(privateLinkOperationCancel)) return;
+      if (privateLinkCancelAction) privateLinkCancelAction();
     });
 
 
@@ -1979,7 +2267,9 @@ systemctl --user start solstone-linux</code></div>
         throw new Error('network renderer unavailable');
       }
       linkCopy = data.link_copy;
+      freePrivateNetwork = data.free_private_network === true;
       window.NetworkRender.applyCopy(workspaceRoot, linkCopy);
+      applyFreePrivateNetworkCopy();
       latestStatus = { posture: data.posture };
       renderReach(latestStatus);
       return data;
@@ -2015,16 +2305,27 @@ systemctl --user start solstone-linux</code></div>
         fetch: ctx.fetch,
         clipboardWriteText,
         showToast,
-        onPrivateLinkRepair: startPrivateLinkSetup,
+        onPrivateLinkRepair: () => {
+          if (freePrivateNetwork) {
+            reachRevealed = true;
+            updateReachSelectorVisibility();
+            selectReachMode('hosted');
+            if (privateLinkSetup && !privateLinkSetup.hidden) privateLinkSetup.focus();
+            else segHosted?.focus();
+            return;
+          }
+          startPrivateLinkSetup();
+        },
         onLocalNetworkOpen: () => setLocalNetwork(true),
         onLocalNetworkClosed: () => refreshLocalNetwork(),
         windowsAsks: () => localNetworkWindowsAsks,
         canChangeLocalNetwork: () => localNetworkCanChange,
         canPairThisComputer: () => sameComputerPairing,
+        freePrivateNetwork: () => freePrivateNetwork,
         onDeviceRemoved: () => loadClients(),
         onPrivateLinkDisable: async () => {
           if (!(await window.SolQuestion.ask({
-            message: localNetworkClosed ? linkCopy.PRIVATE_LINK_DISABLE_CONFIRM_CLOSED : linkCopy.PRIVATE_LINK_DISABLE_CONFIRM,
+            message: disableConfirmMessage(),
             action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
             cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
             signal: ctx.signal,
@@ -2354,6 +2655,8 @@ systemctl --user start solstone-linux</code></div>
         }
         if (epoch !== clientsEpoch) return;
         const clients = clientLabels.receive(payload.clients);
+        hasPairedDevices = clients.length > 0;
+        renderFreeAwayNotes();
         // A list that would draw what it shows is left alone: its cards and their controls stay
         // the same nodes, with their open details and asks as the owner left them.
         const shape = clientsShape(clients);

@@ -1,0 +1,23 @@
+{
+  "description": "Network view explanation when relay access is paused or suspended for this journal.",
+  "context": "Journal window. Network view explanation when relay access is paused or suspended for this journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f022f6349a1f022f6c649f28dbb1e6c9ae2061bd86112cf876b2c20f7d9174a4",
+  "max_length": 800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

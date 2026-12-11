@@ -1,0 +1,16 @@
+{
+  "description": "Network view calm inline note for phones already paired on direct-only before private network turned on.",
+  "context": "Journal window. Network view calm inline note for phones already paired on direct-only before private network turned on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cdb462814dbd19fc561441d7eb98f27864fbef646b7cacc30ea88a58287a816f",
+  "max_length": 576,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

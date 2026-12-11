@@ -1,0 +1,21 @@
+{
+  "description": "Network pairing modal expiry line when pairing over local network or VPN.",
+  "context": "Journal window. Network pairing modal expiry line when pairing over local network or VPN.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "remaining_time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7631b79378d036bbfb0ca57c11064841f62ee157e40c8b1eaa1dcd3da5d0839b",
+  "max_length": 372,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

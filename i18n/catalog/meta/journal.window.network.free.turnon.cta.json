@@ -1,0 +1,16 @@
+{
+  "description": "Network view primary button label to turn on free private network locally.",
+  "context": "Journal window. Network view primary button label to turn on free private network locally.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39ec742834315c432189fe5bcd9d7c0ea67490f743aec283d69e432d185ddbcb",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
