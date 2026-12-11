@@ -324,10 +324,20 @@ test('pure helpers validate hex colors, filenames, at URIs, tile IDs, and Mac de
   assert.strictEqual(h.isMacDesktopBrowser({ platform: 'Win32', maxTouchPoints: 0 }), false);
 });
 
+test('viewer alone keeps manual imports without agent prompts', async () => {
+  const env = makeEnv({
+    fetchImpl: () => jsonResp(200, { pins_rev: 'r0', suggested: [], installed: [] }),
+  });
+  await env.mount();
+  assert(env.root.querySelector('[data-action="open-add-file"]'));
+  assert(env.root.querySelector('[data-action="open-add-address"]'));
+  assert(!env.root.querySelector('[data-copy-prompt]'));
+});
+
 test('empty state renders copyable starter prompts and add CTAs', async () => {
   const copied = [];
   const env = makeEnv({
-    fetchImpl: () => jsonResp(200, { pins_rev: 'r0', suggested: [], installed: [] }),
+    fetchImpl: () => jsonResp(200, { authoring: true, pins_rev: 'r0', suggested: [], installed: [] }),
     navigatorImpl: { platform: 'Linux', maxTouchPoints: 0, clipboard: { writeText: (s) => { copied.push(s); return Promise.resolve(); } } },
   });
   await env.mount();

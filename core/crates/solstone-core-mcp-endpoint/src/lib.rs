@@ -496,3 +496,6 @@ impl fmt::Display for McpEndpointBootstrapError {
 }
 
 impl std::error::Error for McpEndpointBootstrapError {}
+
+#[cfg(feature = "tile-reads")]
+pub mod tile_reads;

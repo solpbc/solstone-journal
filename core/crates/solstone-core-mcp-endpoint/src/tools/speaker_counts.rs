@@ -22,7 +22,7 @@ use crate::segment_span::day_segments;
 
 const MAX_SPEAKERS: usize = 200;
 
-fn visible_people(
+pub(crate) fn visible_people(
     root: &Path,
     snapshot: &ConnectionReadSnapshot,
     facet: Option<&str>,

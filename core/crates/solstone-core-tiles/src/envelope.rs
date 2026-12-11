@@ -162,12 +162,23 @@ pub struct TileOpContext<'a> {
     pub session: &'a TileSession,
     pub codec: &'a TileHandleCodec,
     pub now: Timestamp,
+    pub cancelled: &'a dyn Fn() -> bool,
 }
 
 /// Extension seam implemented by read-only journal vocabulary readers.
 pub trait TileOpHandler: Send + Sync {
     /// Operation names owned by this handler (must not collide with [`BUILTIN_OPS`]).
     fn ops(&self) -> &[&'static str];
+
+    /// Recheck the issuing source before resolving the destination.
+    fn record(&self, ctx: &TileOpContext<'_>, token: &str) -> Option<TileRecordTarget> {
+        ctx.codec.open_handle(
+            &ctx.session.tile_id,
+            &ctx.session.session_id,
+            &ctx.session.manifest_cid,
+            token,
+        )
+    }
 
     /// Execute one read-only vocabulary operation.
     fn handle(
@@ -250,6 +261,7 @@ pub fn ready_payload(journal_root: &Path, now: Timestamp, extra_ops: &[&str]) ->
         "proto": TILE_PROTO,
         "v": TILE_PROTO_VERSION,
         "capabilities": {
+            "features": extra_ops.iter().map(|op| ((*op).to_owned(),json!("available"))).collect::<Map<String,Value>>(),
             "ops": ops,
             "max_message_bytes": MAX_MESSAGE_BYTES,
             "max_page_bytes": DEFAULT_PAGE_BYTES,
@@ -263,7 +275,7 @@ pub fn ready_payload(journal_root: &Path, now: Timestamp, extra_ops: &[&str]) ->
         },
         "context": {
             "timezone": tz_name,
-            "today": today,
+            "today": today, "params": {},
         }
     })
 }
@@ -403,10 +415,7 @@ pub fn dispatch_request(
         },
         "host.openRecord" => match exact_str_param(&req.params, "handle", &["handle"]) {
             Ok(token) => {
-                let Some(target) =
-                    ctx.codec
-                        .open_handle(&ctx.session.tile_id, &ctx.session.manifest_cid, token)
-                else {
+                let Some(target) = handler.record(ctx, token) else {
                     return DispatchResult {
                         tile_reply: reply_err(
                             &req.id,
@@ -640,12 +649,22 @@ mod tests {
             .record;
         let mut sessions = TileSessionTable::new();
         let sess = sessions.open(tmp.path(), &rec.tile_id, 10).unwrap();
+        let other = sessions.open(tmp.path(), &rec.tile_id, 11).unwrap();
+        let mut permits: Vec<_> = (0..4).map(|_| sess.begin_read().unwrap()).collect();
+        assert!(sess.clone().begin_read().is_none());
+        assert!(other.begin_read().is_some());
+        permits.pop();
+        assert!(sess.begin_read().is_some());
         let codec = TileHandleCodec::ephemeral().unwrap();
+        let reference = codec.seal_reference(&sess, &42_u32).unwrap();
+        assert_eq!(codec.open_reference::<u32>(&sess, &reference), Some(42));
+        assert_eq!(codec.open_reference::<u32>(&other, &reference), None);
         let now: Timestamp = "2026-12-06T12:00:00Z".parse().unwrap();
         let ctx = TileOpContext {
             journal_root: tmp.path(),
             session: &sess,
             codec: &codec,
+            cancelled: &|| false,
             now,
         };
 
@@ -664,6 +683,7 @@ mod tests {
         let handle = codec
             .seal_handle(
                 &rec.tile_id,
+                &sess.session_id,
                 &rec.active.manifest_cid,
                 &TileRecordTarget::Day {
                     day: "20261206".into(),

@@ -314,7 +314,41 @@ pub(crate) fn photo_picture(
     }
 }
 
-fn read_photo(journal_root: &Path, description_path: &str) -> Option<Vec<u8>> {
+/// Check presence without loading all originals for every page or thumbnail.
+/// The version is part of the source proof, never returned to the tile.
+#[cfg(feature = "tile-reads")]
+pub(crate) fn photo_version(
+    root: &Path,
+    path: &str,
+) -> Option<solstone_core_journal_io::media::FileReadVersion> {
+    use solstone_core_journal_io::media::MediaDirectory;
+    let folder = photo_folder(path)?
+        .trim_start_matches("chronicle/")
+        .trim_end_matches('/');
+    let dir = MediaDirectory::open(
+        std::sync::Arc::new(JournalRoot::open(root).ok()?),
+        Path::new("chronicle").join(folder).as_path(),
+    )
+    .ok()?;
+    let check = |name: &str| {
+        dir.read_versioned(std::ffi::OsStr::new(name), |file, version| {
+            file.metadata()
+                .ok()
+                .filter(|m| m.len() <= MAX_PHOTO_SOURCE_BYTES as u64)
+                .map(|_| version)
+        })
+        .ok()
+        .flatten()
+    };
+    if solstone_core_format::content::segment_items::coordinate(path).is_some() {
+        return check("preview.jpg");
+    }
+    PHOTO_EXTENSIONS
+        .into_iter()
+        .find_map(|ext| check(&format!("original.{ext}")))
+}
+
+pub(crate) fn read_photo(journal_root: &Path, description_path: &str) -> Option<Vec<u8>> {
     let folder = photo_folder(description_path)?;
     if solstone_core_format::content::segment_items::coordinate(description_path).is_some() {
         let name = format!(

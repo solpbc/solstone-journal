@@ -114,7 +114,7 @@ fn approx_cell_json(cell: &ApproxCell) -> Value {
     })
 }
 
-fn build_entry_item(
+pub(crate) fn build_entry_item(
     store: &PlaceStore,
     day: &DayLocation,
     entry: &Entry,

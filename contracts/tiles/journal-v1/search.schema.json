@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "op": {
+      "const": "journal.v1.search"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "to": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "facet": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "q"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "open_handle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "kind": {
+                "enum": [
+                  "calendar",
+                  "notes",
+                  "documents",
+                  "transcripts",
+                  "messages",
+                  "experiences"
+                ]
+              },
+              "snippet": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "day",
+              "snippet",
+              "ref",
+              "open_handle"
+            ]
+          }
+        },
+        "returned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "coverage": {
+          "enum": [
+            "exact",
+            "no_data",
+            "partial",
+            "lower_bound"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "returned",
+        "has_more",
+        "coverage"
+      ],
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "next_cursor"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "op",
+    "params",
+    "result"
+  ]
+}

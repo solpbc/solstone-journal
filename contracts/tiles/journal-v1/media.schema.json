@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "op": {
+      "const": "journal.v1.media"
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "variant": {
+          "enum": [
+            "thumb",
+            "full"
+          ]
+        },
+        "offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "byte_offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "display": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "ok"
+            },
+            "eof": {
+              "const": true
+            },
+            "mime": {
+              "const": "image/jpeg"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "served": {
+              "const": "thumb"
+            },
+            "bytes_b64": {
+              "type": "string",
+              "contentEncoding": "base64",
+              "maxLength": 60076
+            },
+            "total_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 45056
+            }
+          },
+          "required": [
+            "state",
+            "eof",
+            "mime",
+            "width",
+            "height",
+            "served",
+            "bytes_b64",
+            "total_bytes"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "unsupported",
+                "unavailable"
+              ]
+            },
+            "eof": {
+              "const": true
+            }
+          },
+          "required": [
+            "state",
+            "eof"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "params",
+    "result"
+  ]
+}

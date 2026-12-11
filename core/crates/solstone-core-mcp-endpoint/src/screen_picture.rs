@@ -124,12 +124,66 @@ fn description(bytes: &[u8], offset: u32) -> (Option<(f64, String)>, Option<Stri
     (best, raw)
 }
 
+#[cfg(feature = "tile-reads")]
+pub(crate) fn frame_source(
+    root: &Path,
+    segment: &Path,
+    stream: &str,
+) -> Option<(String, solstone_core_journal_io::media::FileReadVersion)> {
+    let dir = open(root, segment.strip_prefix(root).ok()?)?;
+    let origin = solstone_core_journal_io::paths::segment_origin(segment);
+    let still = solstone_core_segment::is_screenshots_stream(root, stream);
+    let entries = dir.entries(4096).ok()??;
+    let mut files = entries
+        .iter()
+        .filter(|e| e.kind == JournalEntryKind::RegularFile)
+        .filter_map(|e| e.name.to_str())
+        .filter_map(|name| {
+            let stem = screen_media_stem(&origin, name)?;
+            let ext = name.rsplit_once('.')?.1;
+            let allowed = if still && stem == SCREENSHOT_STEM {
+                solstone_core_format::screenshots::SCREENSHOT_EXTENSIONS.contains(&ext)
+            } else {
+                matches!(ext, "webm" | "mp4" | "mov")
+            };
+            allowed.then_some((stem, name))
+        })
+        .collect::<Vec<_>>();
+    files.sort_by_key(|(stem, name)| {
+        (
+            *stem,
+            match name.rsplit_once('.').unwrap().1 {
+                "webm" => 0,
+                "mp4" => 1,
+                "mov" => 2,
+                _ => 3,
+            },
+        )
+    });
+    let (stem, name) = files.first()?;
+    Some((
+        (*stem).into(),
+        dir.read_versioned(OsStr::new(name), |_, v| v).ok()?,
+    ))
+}
+
 pub(crate) fn moment(
     root: &Path,
     segment: &Path,
     address: &SegmentAddress,
     offset: u32,
     display: Option<&str>,
+) -> Result<Reply, DispatchError> {
+    moment_picture(root, segment, address, offset, display, PictureSize::Full)
+}
+
+pub(crate) fn moment_picture(
+    root: &Path,
+    segment: &Path,
+    address: &SegmentAddress,
+    offset: u32,
+    display: Option<&str>,
+    size: PictureSize,
 ) -> Result<Reply, DispatchError> {
     let not_found = DispatchError::Tool(ToolError::ReferenceNotFound);
     let length = address
@@ -195,7 +249,7 @@ pub(crate) fn moment(
             &dir,
             solstone_core_format::screenshots::SCREENSHOT_EXTENSIONS
                 .map(|ext| format!("{selected}.{ext}")),
-            PictureSize::Full,
+            size,
         )
     } else {
         // Some screen headers name a WebM whose basename differs from the
@@ -217,7 +271,7 @@ pub(crate) fn moment(
             });
         name.map_or_else(
             || missing("the original recording is no longer kept in this journal"),
-            |name| recording(&dir, &name, offset),
+            |name| recording(&dir, &name, offset, size),
         )
     };
     reply["display"] = json!(selected);
@@ -233,15 +287,14 @@ pub(crate) fn moment(
     Ok((reply, jpeg))
 }
 
-fn recording(dir: &MediaDirectory, name: &str, offset: u32) -> Reply {
+fn recording(dir: &MediaDirectory, name: &str, offset: u32, size: PictureSize) -> Reply {
     match dir.with_read_file(OsStr::new(name), |file| {
         solstone_core_grab::frame_at(file, offset)
     }) {
         Ok(Some(Ok(Some((at, rgb))))) => {
-            let (mut info, image) =
-                encode_picture(image::DynamicImage::ImageRgb8(rgb), PictureSize::Full)
-                    .map(|picture| attached(picture, PictureSize::Full))
-                    .unwrap_or_else(unreadable);
+            let (mut info, image) = encode_picture(image::DynamicImage::ImageRgb8(rgb), size)
+                .map(|picture| attached(picture, size))
+                .unwrap_or_else(unreadable);
             info["frame_offset_ms"] = json!(at);
             (info, image)
         }

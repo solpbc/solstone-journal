@@ -13,7 +13,8 @@ publish = false
 default = []
 social-memory-dev = ["solstone-core-format/social-memory-dev", "dep:solstone-core-social-memory"]
 tiles-dev = ["dep:solstone-core-tiles"]
-full-tests = ["test-hooks", "solstone-core-callosum/test-fixtures", "solstone-core-dns/full-tests"]
+tile-reads = ["dep:solstone-core-tiles"]
+full-tests = ["tile-reads", "test-hooks", "solstone-core-callosum/test-fixtures", "solstone-core-dns/full-tests"]
 test-hooks = [
     "solstone-core-journal-io/test-hooks",
     "solstone-core-sol-link/test-hooks",
@@ -98,6 +99,7 @@ nix = { workspace = true, features = ["dir", "fs", "user", "resource"] }
 
 
 [dev-dependencies]
+jsonschema.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 pulldown-cmark.workspace = true

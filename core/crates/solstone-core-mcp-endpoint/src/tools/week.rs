@@ -2265,7 +2265,7 @@ fn week_compact_places_summaries(
 }
 
 /// Apply the map's live hide rules rather than serving a stale indexed place.
-fn admitted_locations(
+pub(crate) fn admitted_locations(
     journal: &Path,
     dates: &[String],
 ) -> Option<(

@@ -174,8 +174,7 @@ fn status_body(
     integrity: solstone_core_system_health::IntegritySummary,
     photos_library_enabled: bool,
     folder_photos_enabled: bool,
-    #[cfg(feature = "tiles-dev")] tiles_pins_rev: Option<String>,
-    #[cfg(feature = "tiles-dev")] dashboard_lock_revision: Option<String>,
+    #[cfg(feature = "tiles-dev")] tile_revisions: (Option<String>, Option<String>),
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
@@ -200,10 +199,10 @@ fn status_body(
     });
     #[cfg(feature = "tiles-dev")]
     {
-        body["tiles_pins_rev"] = json!(tiles_pins_rev);
+        body["tiles_pins_rev"] = json!(tile_revisions.0);
         // Native apps close an open tile when this changes. `"off"` with no
         // lock, `null` when the policy can't be read.
-        body["dashboard_lock_revision"] = json!(dashboard_lock_revision);
+        body["dashboard_lock_revision"] = json!(tile_revisions.1);
     }
     // What the security advisory check last found, on a desktop journal.
     #[cfg(feature = "host")]
@@ -307,9 +306,7 @@ pub async fn status(
             photos_library,
             folder_photos,
             #[cfg(feature = "tiles-dev")]
-            tiles_pins_rev,
-            #[cfg(feature = "tiles-dev")]
-            dashboard_lock_revision,
+            (tiles_pins_rev, dashboard_lock_revision),
         ))
         .into_response();
     }
@@ -328,9 +325,7 @@ pub async fn status(
             photos_library,
             folder_photos,
             #[cfg(feature = "tiles-dev")]
-            tiles_pins_rev,
-            #[cfg(feature = "tiles-dev")]
-            dashboard_lock_revision,
+            (tiles_pins_rev, dashboard_lock_revision),
         ))
         .into_response();
     }
@@ -981,9 +976,7 @@ mod tests {
                 false,
                 false,
                 #[cfg(feature = "tiles-dev")]
-                Some("0".repeat(64)),
-                #[cfg(feature = "tiles-dev")]
-                Some("off".into()),
+                (Some("0".repeat(64)), Some("off".into())),
             );
             let capabilities = body["capabilities"].as_array().unwrap();
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
@@ -1001,9 +994,7 @@ mod tests {
                 true,
                 true,
                 #[cfg(feature = "tiles-dev")]
-                Some("0".repeat(64)),
-                #[cfg(feature = "tiles-dev")]
-                Some("off".into()),
+                (Some("0".repeat(64)), Some("off".into())),
             );
             assert!(
                 enabled_body["capabilities"]

@@ -1,0 +1,480 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use solstone_core_tiles::{
+    RegistryStore, TileHandleCodec, TileOrigin, TileSessionTable,
+    envelope::{DenyAllRecordResolver, dispatch_raw_message},
+    manifest::*,
+};
+
+fn with_journal(f: impl FnOnce(&Context<'_>)) {
+    let journal = crate::may_see_tests::journal();
+    let root = journal.path();
+    let bytes = include_bytes!("../../../../../contracts/tiles/journal-v1/v1.tile");
+    let pkg = validate_car_package(bytes, 1024 * 1024).unwrap();
+    let tile = RegistryStore::new(root)
+        .import_owner_package(
+            pkg,
+            TileOrigin::OwnerFile {
+                filename_hint: None,
+            },
+            false,
+            false,
+            1,
+        )
+        .unwrap()
+        .record;
+    let sess = TileSessionTable::new()
+        .open(root, &tile.tile_id, 1)
+        .unwrap();
+    let codec = TileHandleCodec::ephemeral().unwrap();
+    f(&Context {
+        journal_root: root,
+        session: &sess,
+        codec: &codec,
+        cancelled: &|| false,
+        now: "2026-12-11T12:00:00Z".parse().unwrap(),
+    });
+}
+fn call(ctx: &Context<'_>, op: &str, params: Value) -> Value {
+    let request = json!({"id":"\u{1}".repeat(128),"proto":"solstone.journal.tile","v":1,"op":op,"params":params});
+    let reply = dispatch_raw_message(
+        &serde_json::to_vec(&request).unwrap(),
+        ctx,
+        &Journal,
+        &DenyAllRecordResolver,
+    )
+    .unwrap()
+    .tile_reply;
+    if op != "journal.v1.media" {
+        assert!(size(&reply).unwrap() <= DEFAULT_PAGE_BYTES)
+    }
+    reply
+}
+fn get(ctx: &Context<'_>, op: &str, p: Value) -> Value {
+    let v = call(ctx, &format!("journal.v1.{op}"), p);
+    assert_eq!(v["ok"], true, "{op}: {v}");
+    v["result"].clone()
+}
+
+#[test]
+fn live_vectors() {
+    with_journal(|ctx| {
+        let golden: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../../../contracts/tiles/journal-v1/vectors.json"
+        ))
+        .unwrap();
+        assert_eq!(golden.len(), OPS.len());
+        let d = json!({"from":"2026-10-10","to":"2026-10-10"});
+        for (op, expected) in OPS.iter().zip(golden) {
+            let name = op.strip_prefix("journal.v1.").unwrap();
+            let mut p = match name {
+                "facets" | "entities" => json!({}),
+                "entity" | "media" => {
+                    json!({"ref":get(ctx,"entities",json!({}))["items"][0]["ref"]})
+                }
+                _ => d.clone(),
+            };
+            if name == "activityRollup" {
+                p["group_by"] = json!("day")
+            }
+            if name == "search" {
+                p["q"] = json!("standup")
+            }
+            let result = get(ctx, name, p.clone());
+            let mut actual = json!({"op":op,"params":p,"result":result});
+            let contract = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../contracts/tiles/journal-v1")
+                .join(format!("{name}.schema.json"));
+            let schema: Value = serde_json::from_slice(&std::fs::read(contract).unwrap()).unwrap();
+            let validator = jsonschema::validator_for(&schema).unwrap();
+            validator.validate(&actual).unwrap();
+            let mut invalid = actual.clone();
+            invalid["params"]["raw"] = json!(true);
+            assert!(!validator.is_valid(&invalid));
+            replace_tokens(&mut actual);
+            assert_eq!(actual, expected);
+        }
+    });
+}
+
+#[test]
+fn continuations_and_handles() {
+    with_journal(|ctx| {
+        let mut p = json!({"from":"2026-10-10","to":"2026-10-10","limit":1});
+        let first = get(ctx, "transcriptLines", p.clone());
+        assert_eq!(first["has_more"], true, "{first}");
+        let h = first["items"][0]["open_handle"].as_str().unwrap();
+        assert!(Journal.record(ctx, h).is_some());
+        let cursor = &first["next_cursor"];
+        assert!(Journal.record(ctx, cursor.as_str().unwrap()).is_none());
+        assert!(reference(ctx, h).is_err());
+        p["cursor"] = cursor.clone();
+        assert_ne!(
+            first["items"][0]["text"],
+            get(ctx, "transcriptLines", p.clone())["items"][0]["text"]
+        );
+        let mut other = ctx.session.clone();
+        other.session_id.push('x');
+        let ctx2 = Context {
+            session: &other,
+            ..*ctx
+        };
+        assert!(Journal.record(&ctx2, h).is_none());
+        assert_eq!(
+            call(&ctx2, "journal.v1.transcriptLines", p.clone())["error"]["code"],
+            "expired_continuation"
+        );
+        let target = Journal.record(ctx, h).unwrap();
+        let Target::Recording {
+            day,
+            stream,
+            segment,
+            ..
+        } = target
+        else {
+            panic!()
+        };
+        std::fs::remove_file(
+            ctx.journal_root
+                .join(crate::source_release::segment_rel_dir(
+                    &day, &stream, &segment,
+                ))
+                .join("audio.jsonl"),
+        )
+        .unwrap();
+        assert!(Journal.record(ctx, h).is_none());
+        assert_eq!(
+            call(ctx, "journal.v1.transcriptLines", p)["error"]["code"],
+            "expired_continuation"
+        );
+    });
+}
+#[test]
+fn escaped_byte_limit_and_admission() {
+    with_journal(|ctx| {
+        let path = ctx.journal_root.join("facets/health/facet.json");
+        let mut v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        v["description"] = json!("漢🪨\"\\\n".repeat(10000));
+        std::fs::write(path, v.to_string()).unwrap();
+        let result = get(ctx, "facets", json!({}));
+        assert_eq!(result["items"][0]["truncated"], true);
+        assert_eq!(result["coverage"], "partial");
+        for params in [
+            json!({"from":"2026-10-11","to":"2026-10-10"}),
+            json!({"from":"2026-10-10","to":"2026-12-12"}),
+            json!({"from":"2026-10-10","to":"2026-10-10","raw":true}),
+        ] {
+            assert_eq!(
+                call(ctx, "journal.v1.activities", params)["error"]["code"],
+                "invalid"
+            );
+        }
+    });
+}
+
+fn replace_tokens(v: &mut Value) {
+    match v {
+        Value::Array(items) => items.iter_mut().for_each(replace_tokens),
+        Value::Object(map) => {
+            for (key, value) in map {
+                if matches!(
+                    key.as_str(),
+                    "ref" | "open_handle" | "latest_open_handle" | "screen_ref" | "next_cursor"
+                ) {
+                    assert!(value.as_str().unwrap().len() > 32);
+                    *value = json!(format!("@{key}"));
+                } else {
+                    replace_tokens(value)
+                }
+            }
+        }
+        _ => {}
+    }
+}
+#[test]
+fn live_photo_and_surviving_day() {
+    with_journal(|ctx| {
+        let d = ctx
+            .journal_root
+            .join("chronicle/20261010/import.image/130000_300");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("stream.json"), "{}").unwrap();
+        std::fs::write(d.join("image_transcript.md"), "A blue square").unwrap();
+        let img = image::RgbImage::from_fn(512, 512, |x, y| {
+            image::Rgb([(x * y) as u8, (x * 57 + y * 21) as u8, (x ^ y) as u8])
+        });
+        img.save(d.join("original.jpg")).unwrap();
+        let report =
+            solstone_core_indexer_store::scan::scan_journal(ctx.journal_root, true).unwrap();
+        assert_eq!(report.failed, 0);
+        let params = json!({"from":"2026-10-10","to":"2026-10-10"});
+        let photos = get(ctx, "photos", params.clone());
+        assert_eq!(photos["returned"], 1, "{photos}");
+        let item = &photos["items"][0];
+        let h = item["open_handle"].as_str().unwrap();
+        assert!(matches!(Journal.record(ctx, h), Some(Target::Day { .. })));
+        let reference = &item["ref"];
+        assert!(Journal.record(ctx, reference.as_str().unwrap()).is_none());
+        let media = get(ctx, "media", json!({"ref":reference,"max_bytes":16000}));
+        let bytes = STANDARD
+            .decode(media["bytes_b64"].as_str().unwrap())
+            .unwrap();
+        assert!(bytes.len() <= 16000 && media["eof"] == true);
+        let decoded = image::load_from_memory(&bytes).unwrap();
+        assert!(decoded.width() <= 320 && decoded.height() <= 320);
+        for variant in ["full", "audio"] {
+            assert_eq!(
+                get(ctx, "media", json!({"ref":reference,"variant":variant}))["state"],
+                "unsupported"
+            )
+        }
+        std::fs::remove_file(d.join("image_transcript.md")).unwrap();
+        assert!(Journal.record(ctx, h).is_none());
+        assert_eq!(
+            call(ctx, "journal.v1.media", json!({"ref":reference}))["error"]["code"],
+            "not_available"
+        );
+        assert_eq!(get(ctx, "photos", params.clone())["returned"], 0);
+        assert_ne!(get(ctx, "transcriptLines", params)["returned"], 0);
+    });
+}
+
+#[test]
+fn independent_read_permits_and_closed_session() {
+    with_journal(|ctx| {
+        let permits: Vec<_> = (0..4).map(|_| ctx.session.begin_read().unwrap()).collect();
+        assert!(ctx.session.begin_read().is_none());
+        let mut sessions = TileSessionTable::new();
+        let other = sessions
+            .open(ctx.journal_root, &ctx.session.tile_id, 1000)
+            .unwrap();
+        let permit = other.begin_read().unwrap();
+        sessions.close(&other.session_id);
+        assert!(
+            sessions
+                .verify_live(ctx.journal_root, &other.session_id, 1001)
+                .is_err()
+        );
+        drop(permit);
+        drop(permits);
+        assert!(ctx.session.begin_read().is_some());
+    });
+}
+#[test]
+fn equal_search_hits_do_not_share_authority() {
+    with_journal(|ctx| {
+        let base = ctx.journal_root.join("chronicle/20261010/desk");
+        let text = "sameword";
+        for name in ["130000_300", "140000_300"] {
+            let dir = base.join(name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(
+                dir.join("audio.jsonl"),
+                format!(
+                    "{}\n{}\n",
+                    json!({"source":"recording"}),
+                    json!({"start":"00:00:01","text":text})
+                ),
+            )
+            .unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(ctx.journal_root, true).unwrap();
+        let r = get(
+            ctx,
+            "search",
+            json!({"q":text,"from":"2026-10-10","to":"2026-10-10"}),
+        );
+        assert_eq!(r["returned"], 2);
+        let live = || {
+            r["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|v| {
+                    Journal
+                        .record(ctx, v["open_handle"].as_str().unwrap())
+                        .is_some()
+                })
+                .count()
+        };
+        assert_eq!(live(), 2);
+        std::fs::remove_file(base.join("140000_300/audio.jsonl")).unwrap();
+        assert_eq!(live(), 1);
+    });
+}
+#[test]
+fn participants_and_identity_filters_use_the_same_admission() {
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        for id in ["friend", "retired"] {
+            let path = root.join("entities").join(id);
+            std::fs::create_dir_all(&path).unwrap();
+            std::fs::write(
+                path.join("entity.json"),
+                json!({"id":id,"name":"Alice Example","type":"Person","blocked":id=="retired"})
+                    .to_string(),
+            )
+            .unwrap();
+            let link = root.join("facets/work/entities").join(id);
+            std::fs::create_dir_all(&link).unwrap();
+            std::fs::write(
+                link.join("entity.json"),
+                json!({"entity_id":id}).to_string(),
+            )
+            .unwrap();
+        }
+        let record = json!({"title":"Gathering","id":"gathering","activity":"meeting","stream":"desk","segments":["110000_300"],"created_at":2,"participation":[{"name":"Alice Example","entity_id":"alice","role":"attendee"},{"name":"Alice Example","entity_id":"friend","role":"heard"},{"name":"Private","entity_id":"retired","role":"attendee"},{"name":"Missing","entity_id":"missing","role":"heard"}]});
+        std::fs::write(
+            root.join("facets/work/activities/20261010.jsonl"),
+            format!("{record}\n"),
+        )
+        .unwrap();
+        let mut p = json!({"from":"2026-10-10","to":"2026-10-10","entity":"friend"});
+        let r = get(ctx, "activities", p.clone());
+        assert_eq!(r["returned"], 1);
+        assert_eq!(r["items"][0]["participant_ids"], json!(["alice", "friend"]));
+        assert_eq!(
+            r["items"][0]["participants"],
+            json!(["Alice Example", "Alice Example"])
+        );
+        p["entity"] = json!("retired");
+        assert_eq!(get(ctx, "activities", p)["returned"], 0);
+        let co = get(
+            ctx,
+            "coPresence",
+            json!({"from":"2026-10-10","to":"2026-10-10"}),
+        );
+        assert_eq!(co["people"].as_array().unwrap().len(), 2, "{co}");
+        assert_eq!(co["edges"][0]["activities"], 1);
+    });
+}
+
+#[test]
+fn live_notes_survive_only_while_the_same_content_exists() {
+    use std::fs;
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        let notes = root.join("facets/work/entities/alice/observations.jsonl");
+        fs::write(
+            &notes,
+            "{\"content\":\"current\"}\n{\"content\":\"obsolete\"}\n",
+        )
+        .unwrap();
+        let base = root.join("chronicle/20261010/import.text");
+        for name in ["130000_300", "140000_300"] {
+            let d = base.join(name);
+            fs::create_dir_all(&d).unwrap();
+            fs::write(d.join("note_transcript.md"), "cobalt tide").unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        let person = get(ctx, "entities", json!({"q":"alice"}));
+        let detail = || get(ctx, "entity", json!({"ref":person["items"][0]["ref"]}));
+        let find = || {
+            get(
+                ctx,
+                "search",
+                json!({"from":"2026-10-10","to":"2026-10-10","q":"cobalt"}),
+            )
+        };
+        assert_eq!(detail()["notes_page"]["returned"], 2);
+        assert_eq!(find()["returned"], 2);
+        fs::write(&notes, "{\"content\":\"current\"}\n").unwrap();
+        fs::write(base.join("130000_300/note_transcript.md"), "replacement").unwrap();
+        let r = detail();
+        assert_eq!(r["notes_page"]["returned"], 1);
+        assert!(!r.to_string().contains("obsolete"));
+        assert_eq!(find()["returned"], 1);
+        fs::remove_file(&notes).unwrap();
+        assert_eq!(detail()["notes_page"]["returned"], 0);
+    });
+}
+
+#[test]
+fn wake_day_keeps_source_sleep_stages_and_visit() {
+    use solstone_core_format::content::body_records::{BodyRow, RowKind, encode_rows};
+    use std::fs;
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        let window = root.join("chronicle/20261009/import.apple_health/230000_3600");
+        fs::create_dir_all(&window).unwrap();
+        let start = "2026-10-09 23:40:00 -0600";
+        let mid = "2026-10-10 00:10:00 -0600";
+        let end = "2026-10-10 00:15:00 -0600";
+        let mut rows = vec![];
+        for (id, label, a, z) in [
+            ("night", "sleep", start, end),
+            ("stage1", "asleep core", start, mid),
+            ("stage2", "asleep unspecified", mid, end),
+        ] {
+            let mut r = BodyRow::new(
+                if id == "night" {
+                    RowKind::Experience
+                } else {
+                    RowKind::Stage
+                },
+                id.into(),
+                "apple_health",
+                "HKCategoryTypeIdentifierSleepAnalysis",
+                label.into(),
+            );
+            if id == "night" {
+                r.experience = Some("sleep".into())
+            } else {
+                r.of = Some("night".into())
+            }
+            r.start = Some(a.into());
+            r.end = Some(z.into());
+            r.by = Some("Second Watch".into());
+            rows.push(r);
+        }
+        fs::write(window.join("body.jsonl"), encode_rows(&rows)).unwrap();
+        fs::write(window.join("stream.json"), "{}").unwrap();
+        let range = json!({"from":"2026-10-10","to":"2026-10-10"});
+        let day = get(ctx, "bodyDays", range.clone());
+        let night = &day["items"][0]["nights"][0];
+        assert_eq!(night["recorded_by"], "Second Watch", "{day}");
+        assert_eq!(
+            night["stages_seconds"],
+            json!({"core":1800,"unspecified":300})
+        );
+        let d = root.join("chronicle/20261010/phone_mobile-segment/070000_300");
+        fs::create_dir_all(&d).unwrap();
+        fs::write(d.join("location.jsonl"),concat!(
+            r#"{"accuracy":"full","fix_count":0,"gap":false,"kind":"location","platform":"ios","schema":"solstone.location.segment/1","source":"location","tier":"full"}"#,"\n",
+            r#"{"arrival":"2026-10-10T13:00:00Z","departure":"2026-10-10T14:00:00Z","h_acc":40,"lat":39.7527,"lon":-105.0001,"schema":"solstone.location.visit/1"}"#,"\n"
+        )).unwrap();
+        solstone_core_location::reconcile_journal(
+            root,
+            &mut solstone_core_location::Reconciler::default(),
+        )
+        .unwrap();
+        assert_eq!(get(ctx, "places", range)["returned"], 1);
+    });
+}
+
+#[test]
+fn reader_cancellation_and_paired_truncation() {
+    with_journal(|ctx| {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let calls = AtomicUsize::new(0);
+        let cancel = || calls.fetch_add(1, Ordering::Relaxed) >= 3;
+        let stopped = Context {
+            cancelled: &cancel,
+            ..*ctx
+        };
+        let r = call(
+            &stopped,
+            "journal.v1.coPresence",
+            json!({"from":"2026-10-01","to":"2026-10-10"}),
+        );
+        assert_eq!(r["error"]["code"], "temporary_failure");
+        assert!(calls.load(Ordering::Relaxed) >= 4);
+        let mut item = json!({"participants":["Alice","Bob"],"participant_ids":["a","b"]});
+        assert!(shorten(&mut item));
+        assert_eq!(item["participants"], json!(["Alice"]));
+        assert_eq!(item["participant_ids"], json!(["a"]));
+    });
+}

@@ -281,6 +281,40 @@ pub(crate) fn build_people_range_summary(
     owner: &OwnerIdentity,
     photo_cache: &mut BTreeMap<(String, String), ImageSegmentKind>,
 ) -> Result<PeopleRangeSummary, ToolError> {
+    people_range(
+        journal_root,
+        Some(principal),
+        snapshot,
+        facets,
+        day_from,
+        day_to,
+        owner,
+        photo_cache,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn people_range(
+    journal_root: &Path,
+    principal: Option<DispatchPrincipal<'_>>,
+    snapshot: &ConnectionReadSnapshot,
+    facets: &[(String, String)],
+    day_from: &str,
+    day_to: &str,
+    owner: &OwnerIdentity,
+    photo_cache: &mut BTreeMap<(String, String), ImageSegmentKind>,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<PeopleRangeSummary, ToolError> {
+    let check = || {
+        if cancelled.is_some_and(|stop| stop()) {
+            Err(ToolError::FileUnreadable)
+        } else {
+            Ok(())
+        }
+    };
+    let bounded = cancelled.is_some();
+    let mut partial = false;
     if !snapshot.categories.contains(&AdmittedCategory::Entities)
         || !snapshot.categories.contains(&AdmittedCategory::Facets)
         || day_from > day_to
@@ -304,6 +338,7 @@ pub(crate) fn build_people_range_summary(
     sorted_facets.sort_by(|a, b| a.0.cmp(&b.0));
 
     for (facet_id, facet_dir) in &sorted_facets {
+        check()?;
         let mut scoped = solstone_core_facets::list_scoped_facet_entities_with_resolved_ids(
             journal_root,
             facet_dir,
@@ -376,10 +411,14 @@ pub(crate) fn build_people_range_summary(
     }
 
     let mut by_day: BTreeMap<String, Vec<ScannedActivity>> = BTreeMap::new();
-    for (facet_id, facet_dir) in &sorted_facets {
+    let mut remaining = 32 * 1024 * 1024;
+    let mut scanned = 0;
+    'files: for (facet_id, facet_dir) in &sorted_facets {
+        check()?;
         let stems = solstone_core_facets::list_activity_day_stems(journal_root, facet_dir)
             .map_err(|_| ToolError::FileUnreadable)?;
         for day in stems {
+            check()?;
             if day.as_str() < day_from || day.as_str() > day_to {
                 continue;
             }
@@ -387,6 +426,13 @@ pub(crate) fn build_people_range_summary(
             let day_file_bytes =
                 crate::activity_admit::read_contained_source(journal_root, &rel_path)
                     .unwrap_or_default();
+            if bounded {
+                if day_file_bytes.len() > remaining {
+                    partial = true;
+                    break 'files;
+                }
+                remaining -= day_file_bytes.len();
+            }
             if day_file_bytes.is_empty() {
                 let rows = solstone_core_facets::read_activity_records_strict(
                     journal_root,
@@ -399,12 +445,22 @@ pub(crate) fn build_people_range_summary(
                 }
                 continue;
             }
-            let rows =
+            let rows = if bounded {
+                solstone_core_facets::parse_activity_records_strict(&day_file_bytes)
+                    .map_err(|_| ToolError::FileUnreadable)?
+            } else {
                 solstone_core_facets::read_activity_records_strict(journal_root, facet_dir, &day)
-                    .map_err(|_| ToolError::FileUnreadable)?;
+                    .map_err(|_| ToolError::FileUnreadable)?
+            };
             let judged =
                 crate::may_see::ActivityDay::new(journal_root, snapshot, facet_dir, &day, &rows);
             for row in rows {
+                check()?;
+                scanned += 1;
+                if bounded && scanned > 10_000 {
+                    partial = true;
+                    break 'files;
+                }
                 if judged.shows(&row) != crate::may_see::Shown::Yes
                     || solstone_core_facets::is_body_record(&row)
                 {
@@ -423,12 +479,13 @@ pub(crate) fn build_people_range_summary(
             }
         }
     }
-
     let mut stats: BTreeMap<PersonKey, PersonStats> = BTreeMap::new();
     let mut co_acts: BTreeMap<(PersonKey, PersonKey), usize> = BTreeMap::new();
     let mut co_days: BTreeMap<(PersonKey, PersonKey), BTreeSet<String>> = BTreeMap::new();
 
-    for (day, mut day_items) in by_day {
+    let mut pairs = 0usize;
+    'days: for (day, mut day_items) in by_day {
+        check()?;
         day_items.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
         let merged = solstone_core_facets::merge_moment_copies(
             day_items,
@@ -436,6 +493,7 @@ pub(crate) fn build_people_range_summary(
             |item| &item.record,
         );
         for moment in merged {
+            check()?;
             let mut best_rank: BTreeMap<PersonKey, u8> = BTreeMap::new();
             let mut moment_facets: BTreeMap<PersonKey, BTreeSet<String>> = BTreeMap::new();
             let mut display_names: BTreeMap<PersonKey, String> = BTreeMap::new();
@@ -541,8 +599,17 @@ pub(crate) fn build_people_range_summary(
                 }
             }
 
+            if bounded {
+                let n = present_keys.len();
+                pairs = pairs.saturating_add(n.saturating_mul(n.saturating_sub(1)) / 2);
+                if pairs > 50_000 {
+                    partial = true;
+                    break 'days;
+                }
+            }
             present_keys.sort();
             for i in 0..present_keys.len() {
+                check()?;
                 for j in (i + 1)..present_keys.len() {
                     let pair = (present_keys[i].clone(), present_keys[j].clone());
                     *co_acts.entry(pair.clone()).or_default() += 1;
@@ -577,7 +644,7 @@ pub(crate) fn build_people_range_summary(
             .then_with(|| a_key.cmp(b_key))
     });
 
-    let people_truncated = ranked.len() > MAX_ROSTER_PEOPLE;
+    let people_truncated = partial || ranked.len() > MAX_ROSTER_PEOPLE;
     let retained: Vec<(PersonKey, PersonStats)> =
         ranked.into_iter().take(MAX_ROSTER_PEOPLE).collect();
     let retained_keys: BTreeSet<PersonKey> = retained.iter().map(|(key, _)| key.clone()).collect();
@@ -632,17 +699,19 @@ pub(crate) fn build_people_range_summary(
                             .then_with(|| b_fid.cmp(a_fid))
                     })
             {
-                let reference = entity_reference(
-                    principal,
-                    snapshot,
-                    Some(primary_fdir.as_str()),
-                    EntityReference {
-                        facet_id: primary_fid.clone(),
-                        entity_id: eid.clone(),
-                    },
-                )
-                .map_err(|_| ToolError::ReferenceNotFound)?;
-                reference_value = Some(reference);
+                if let Some(principal) = principal {
+                    let reference = entity_reference(
+                        principal,
+                        snapshot,
+                        Some(primary_fdir.as_str()),
+                        EntityReference {
+                            facet_id: primary_fid.clone(),
+                            entity_id: eid.clone(),
+                        },
+                    )
+                    .map_err(|_| ToolError::ReferenceNotFound)?;
+                    reference_value = Some(reference);
+                }
                 let mut audited_facets = BTreeSet::new();
                 audited_facets.insert(primary_fid.clone());
                 for (fid, _) in &active_facets {

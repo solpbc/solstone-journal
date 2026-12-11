@@ -7,7 +7,7 @@
 //! An ephemeral 32-byte CSPRNG master key is domain-separated via HKDF-SHA256
 //! into two distinct `AES-256-GCM` keys — one for `host.openRecord` handles and
 //! one for paging cursors — so a cursor token can never verify as a handle.
-//! Every token binds `(version, domain_tag, tile_id, manifest_cid)` in AEAD AAD.
+//! Every token binds `(version, domain_tag, tile_id, session_id, manifest_cid)` in AEAD AAD.
 
 use base64::Engine as _;
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
@@ -19,6 +19,7 @@ const TOKEN_VERSION: u8 = 1;
 const NONCE_LEN: usize = 12;
 const MAX_TOKEN_LEN: usize = 4_096;
 const HANDLE_INFO: &[u8] = b"solstone tile handle v1";
+const REF_INFO: &[u8] = b"solstone tile ref v1";
 const CURSOR_INFO: &[u8] = b"solstone tile cursor v1";
 
 struct Aes256KeyLen;
@@ -69,6 +70,7 @@ impl TileRecordTarget {
 /// Ephemeral HKDF-separated AEAD codec for one journal process lifetime.
 pub struct TileHandleCodec {
     handle_key: LessSafeKey,
+    ref_key: LessSafeKey,
     cursor_key: LessSafeKey,
     rng: SystemRandom,
 }
@@ -95,64 +97,125 @@ impl TileHandleCodec {
         let handle_key = derive_key(&prk, HANDLE_INFO);
         let cursor_key = derive_key(&prk, CURSOR_INFO);
         Self {
+            ref_key: derive_key(&prk, REF_INFO),
             handle_key,
             cursor_key,
             rng,
         }
     }
 
-    /// Seal a [`TileRecordTarget`] strictly to `(tile_id, manifest_cid)`.
+    /// Seal a [`TileRecordTarget`] strictly to `(tile_id, session_id, manifest_cid)`.
     pub fn seal_handle(
         &self,
         tile_id: &str,
+        session_id: &str,
         manifest_cid: &str,
         target: &TileRecordTarget,
     ) -> Result<String, String> {
         let plaintext = serde_json::to_vec(target).map_err(|e| e.to_string())?;
-        let aad = build_aad(b"handle", tile_id, manifest_cid, None);
+        let aad = build_aad(b"handle", tile_id, session_id, manifest_cid, None);
         self.seal_raw(&self.handle_key, &aad, &plaintext)
     }
 
-    /// Unseal and authenticate a handle against `(tile_id, manifest_cid)`.
+    /// Unseal and authenticate a handle against `(tile_id, session_id, manifest_cid)`.
     /// Returns `None` on tampering, wrong tile, stale post-update manifest CID,
     /// wrong key domain (such as a cursor token), or process restart.
     #[must_use]
     pub fn open_handle(
         &self,
         tile_id: &str,
+        session_id: &str,
         manifest_cid: &str,
         token: &str,
     ) -> Option<TileRecordTarget> {
-        let aad = build_aad(b"handle", tile_id, manifest_cid, None);
+        let aad = build_aad(b"handle", tile_id, session_id, manifest_cid, None);
         let plaintext = self.open_raw(&self.handle_key, &aad, token)?;
         serde_json::from_slice(&plaintext).ok()
     }
 
-    /// Seal an opaque paging cursor bound to `(tile_id, manifest_cid, query_hash)`.
+    /// A read handler seals its own source proof in a separate handle format.
+    pub fn seal_proof(
+        &self,
+        s: &crate::TileSession,
+        proof: &impl Serialize,
+    ) -> Result<String, String> {
+        let aad = build_aad(b"proof", &s.tile_id, &s.session_id, &s.manifest_cid, None);
+        self.seal_raw(
+            &self.handle_key,
+            &aad,
+            &serde_json::to_vec(proof).map_err(|e| e.to_string())?,
+        )
+    }
+    pub fn open_proof<T: for<'de> Deserialize<'de>>(
+        &self,
+        s: &crate::TileSession,
+        token: &str,
+    ) -> Option<T> {
+        let aad = build_aad(b"proof", &s.tile_id, &s.session_id, &s.manifest_cid, None);
+        serde_json::from_slice(&self.open_raw(&self.handle_key, &aad, token)?).ok()
+    }
+
+    /// Seal an opaque paging cursor bound to `(tile_id, session_id, manifest_cid, query_hash)`.
     pub fn seal_cursor<T: Serialize>(
         &self,
         tile_id: &str,
+        session_id: &str,
         manifest_cid: &str,
         query_hash: &[u8; 32],
         cursor: &T,
     ) -> Result<String, String> {
         let plaintext = serde_json::to_vec(cursor).map_err(|e| e.to_string())?;
-        let aad = build_aad(b"cursor", tile_id, manifest_cid, Some(query_hash));
+        let aad = build_aad(
+            b"cursor",
+            tile_id,
+            session_id,
+            manifest_cid,
+            Some(query_hash),
+        );
         self.seal_raw(&self.cursor_key, &aad, &plaintext)
     }
 
-    /// Unseal and authenticate a paging cursor against `(tile_id, manifest_cid, query_hash)`.
+    /// Unseal and authenticate a paging cursor against `(tile_id, session_id, manifest_cid, query_hash)`.
     #[must_use]
     pub fn open_cursor<T: for<'de> Deserialize<'de>>(
         &self,
         tile_id: &str,
+        session_id: &str,
         manifest_cid: &str,
         query_hash: &[u8; 32],
         token: &str,
     ) -> Option<T> {
-        let aad = build_aad(b"cursor", tile_id, manifest_cid, Some(query_hash));
+        let aad = build_aad(
+            b"cursor",
+            tile_id,
+            session_id,
+            manifest_cid,
+            Some(query_hash),
+        );
         let plaintext = self.open_raw(&self.cursor_key, &aad, token)?;
         serde_json::from_slice(&plaintext).ok()
+    }
+
+    pub fn seal_reference<T: Serialize>(
+        &self,
+        s: &crate::TileSession,
+        value: &T,
+    ) -> Result<String, String> {
+        let aad = build_aad(b"ref", &s.tile_id, &s.session_id, &s.manifest_cid, None);
+        self.seal_raw(
+            &self.ref_key,
+            &aad,
+            &serde_json::to_vec(value).map_err(|e| e.to_string())?,
+        )
+    }
+
+    pub fn open_reference<T: serde::de::DeserializeOwned>(
+        &self,
+        s: &crate::TileSession,
+        token: &str,
+    ) -> Option<T> {
+        let aad = build_aad(b"ref", &s.tile_id, &s.session_id, &s.manifest_cid, None);
+        serde_json::from_slice(&self.open_raw(&self.ref_key, &aad, token)?).ok()
     }
 
     fn seal_raw(&self, key: &LessSafeKey, aad: &[u8], plaintext: &[u8]) -> Result<String, String> {
@@ -168,7 +231,11 @@ impl TileHandleCodec {
         packet.push(TOKEN_VERSION);
         packet.extend_from_slice(&nonce_bytes);
         packet.extend_from_slice(&in_out);
-        Ok(base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(packet))
+        let token = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(packet);
+        if token.len() > MAX_TOKEN_LEN {
+            return Err("oversize token".into());
+        }
+        Ok(token)
     }
 
     fn open_raw(&self, key: &LessSafeKey, aad: &[u8], token: &str) -> Option<Vec<u8>> {
@@ -204,6 +271,7 @@ fn derive_key(prk: &ring::hkdf::Prk, info: &[u8]) -> LessSafeKey {
 fn build_aad(
     tag: &[u8],
     tile_id: &str,
+    session_id: &str,
     manifest_cid: &str,
     query_hash: Option<&[u8; 32]>,
 ) -> Vec<u8> {
@@ -212,6 +280,7 @@ fn build_aad(
     out.push(TOKEN_VERSION);
     push_lp(&mut out, tag);
     push_lp(&mut out, tile_id.as_bytes());
+    push_lp(&mut out, session_id.as_bytes());
     push_lp(&mut out, manifest_cid.as_bytes());
     if let Some(qh) = query_hash {
         out.push(1);
@@ -244,28 +313,38 @@ mod tests {
         let tile_a = "tl_000000000000000000000001";
         let tile_b = "tl_000000000000000000000002";
 
-        let h = codec.seal_handle(tile_a, cid_v1, &target).unwrap();
-        assert_eq!(codec.open_handle(tile_a, cid_v1, &h), Some(target.clone()));
-        assert_eq!(codec.open_handle(tile_b, cid_v1, &h), None);
-        assert_eq!(codec.open_handle(tile_a, cid_v2, &h), None);
-        assert_eq!(other_codec.open_handle(tile_a, cid_v1, &h), None);
+        let h = codec.seal_handle(tile_a, "one", cid_v1, &target).unwrap();
+        assert_eq!(
+            codec.open_handle(tile_a, "one", cid_v1, &h),
+            Some(target.clone())
+        );
+        assert_eq!(codec.open_handle(tile_b, "one", cid_v1, &h), None);
+        assert_eq!(codec.open_handle(tile_a, "one", cid_v2, &h), None);
+        assert_eq!(other_codec.open_handle(tile_a, "one", cid_v1, &h), None);
 
+        assert_eq!(codec.open_handle(tile_a, "two", cid_v1, &h), None);
         // Tamper 1 char
         let mut tampered = h.clone().into_bytes();
         tampered[10] = if tampered[10] == b'A' { b'B' } else { b'A' };
         let tampered = String::from_utf8(tampered).unwrap();
-        assert_eq!(codec.open_handle(tile_a, cid_v1, &tampered), None);
+        assert_eq!(codec.open_handle(tile_a, "one", cid_v1, &tampered), None);
 
         // Cursor token sealed over identical JSON cannot open as a handle (HKDF + AAD separation).
         let qh = [7u8; 32];
-        let cursor = codec.seal_cursor(tile_a, cid_v1, &qh, &target).unwrap();
-        assert_eq!(codec.open_handle(tile_a, cid_v1, &cursor), None);
+        let cursor = codec
+            .seal_cursor(tile_a, "one", cid_v1, &qh, &target)
+            .unwrap();
+        assert_eq!(codec.open_handle(tile_a, "one", cid_v1, &cursor), None);
         assert_eq!(
-            codec.open_cursor::<TileRecordTarget>(tile_a, cid_v1, &qh, &cursor),
+            codec.open_cursor::<TileRecordTarget>(tile_a, "two", cid_v1, &qh, &cursor),
+            None
+        );
+        assert_eq!(
+            codec.open_cursor::<TileRecordTarget>(tile_a, "one", cid_v1, &qh, &cursor),
             Some(target)
         );
         assert_eq!(
-            codec.open_cursor::<TileRecordTarget>(tile_a, cid_v1, &[8u8; 32], &cursor),
+            codec.open_cursor::<TileRecordTarget>(tile_a, "one", cid_v1, &[8u8; 32], &cursor),
             None
         );
     }

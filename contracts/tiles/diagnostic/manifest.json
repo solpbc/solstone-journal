@@ -1,0 +1,25 @@
+{
+  "name": "tile diagnostics",
+  "short_name": "diagnostics",
+  "description": "check how tiles connect to your journal, read each section, save settings, load thumbnails, and open records.",
+  "theme_color": "#E8913A",
+  "background_color": "#FCF3E4",
+  "sizing": {
+    "width": 720,
+    "height": 680,
+    "minWidth": 320,
+    "minHeight": 360
+  },
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "128x128",
+      "purpose": "any"
+    }
+  ],
+  "protocols": {
+    "solstone.journal": {
+      "version": 1
+    }
+  }
+}

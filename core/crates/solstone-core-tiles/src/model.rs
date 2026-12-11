@@ -25,6 +25,8 @@ pub struct TilesRegistry {
     pub schema: u32,
     pub tiles: Vec<TileRecord>,
     #[serde(default)]
+    pub diagnostic_initialized: bool,
+    #[serde(default)]
     pub idempotency: Vec<AgentOpReceipt>,
     #[serde(default)]
     pub daily_saves: Vec<DailySaveCount>,
@@ -35,16 +37,26 @@ impl Default for TilesRegistry {
         Self {
             schema: REGISTRY_SCHEMA_VERSION,
             tiles: Vec::new(),
+            diagnostic_initialized: false,
             idempotency: Vec::new(),
             daily_saves: Vec::new(),
         }
     }
 }
 
+/// Host approval of the active package, independent of Home pinning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ReadPolicy {
+    #[serde(rename = "personal-v1")]
+    PersonalV1,
+}
+
 /// One durable tile entry in the journal.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TileRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_policy: Option<ReadPolicy>,
     pub tile_id: String,
     pub state: TileState,
     pub origin: TileOrigin,
@@ -109,6 +121,9 @@ pub enum TileOrigin {
         authority_id: String,
         source_key: String,
         label: String,
+    },
+    Bundled {
+        filename_hint: String,
     },
     OwnerFile {
         #[serde(default, skip_serializing_if = "Option::is_none")]

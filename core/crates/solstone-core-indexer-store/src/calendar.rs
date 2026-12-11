@@ -108,7 +108,7 @@ pub const LISTING_IDX_BASE: i64 = 1_000_000_000;
 pub(crate) const LISTING_IDX_STRIDE: i64 = 1_000;
 
 /// New indexes identify the typed source used to write their English excerpts.
-pub(crate) fn display_stamp(bytes: &[u8]) -> String {
+pub fn display_stamp(bytes: &[u8]) -> String {
     let digest = Sha256::new()
         .chain_update(b"solstone-calendar-display-v1\0")
         .chain_update(bytes)

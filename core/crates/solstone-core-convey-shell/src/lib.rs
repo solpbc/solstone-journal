@@ -2777,7 +2777,7 @@ fn router_with_roots_and_options(
         .merge({
             #[cfg(feature = "tiles-dev")]
             {
-                tiles_routes::router(journal_root.clone(), tiles_pins.clone())
+                tiles_routes::router(journal_root.clone(), tiles_pins.clone(), read_only)
             }
             #[cfg(not(feature = "tiles-dev"))]
             {

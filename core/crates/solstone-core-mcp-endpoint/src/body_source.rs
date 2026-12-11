@@ -1317,6 +1317,15 @@ pub(crate) fn week_totals(
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
+    week_totals_checked(journal, snapshot, days, &|| false)
+}
+
+pub(crate) fn week_totals_checked(
+    journal: &Path,
+    snapshot: &ConnectionReadSnapshot,
+    days: &[String],
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
     let mut summaries = BTreeMap::new();
     let mut targets = Vec::new();
     let hides = BodyHides::read(journal);
@@ -1329,6 +1338,9 @@ pub(crate) fn week_totals(
         let mut stages = BTreeMap::<String, NightStages>::new();
         let mut seen = BTreeSet::new();
         for day in days {
+            if cancelled() {
+                return Err(DispatchError::Tool(ToolError::FileUnreadable));
+            }
             let mut movement = BTreeMap::<Option<String>, Movement>::new();
             let mut readings = BTreeMap::<Option<String>, DayReadings>::new();
             let mut windows = if holds_body(snapshot) {
@@ -1350,6 +1362,9 @@ pub(crate) fn week_totals(
                 )
             });
             for window in windows {
+                if cancelled() {
+                    return Err(DispatchError::Tool(ToolError::FileUnreadable));
+                }
                 let segment_path = format!("{day}/{stream}/{}", window.name);
                 let path = format!("chronicle/{segment_path}/{BODY_RECORDS_FILE}");
                 let Some(bytes) = crate::activity_admit::read_contained_source(journal, &path)

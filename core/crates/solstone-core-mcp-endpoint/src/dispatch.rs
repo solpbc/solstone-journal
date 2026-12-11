@@ -2107,7 +2107,7 @@ pub(crate) fn fold_literal(text: &str) -> String {
     result
 }
 
-fn clean_note_entry(raw: &str) -> Option<String> {
+pub(crate) fn clean_note_entry(raw: &str) -> Option<String> {
     let cleaned = raw.trim().trim_start_matches("- ").trim();
     if cleaned.is_empty() {
         None
@@ -4276,7 +4276,7 @@ fn resolve_search_cursor(
     ))
 }
 
-fn speech_segment_dir(journal_root: &Path, path: &str) -> Option<std::path::PathBuf> {
+pub(crate) fn speech_segment_dir(journal_root: &Path, path: &str) -> Option<std::path::PathBuf> {
     let rel = path.strip_prefix("chronicle/").unwrap_or(path);
     let parts: Vec<&str> = rel.split('/').collect();
     let [day, stream, seg_key, _] = parts.as_slice() else {

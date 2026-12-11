@@ -46,6 +46,7 @@ const WASM_API_MEMBERS: &[&[u8]] = &[
 /// Metadata supplied when assembling an inline or staged MASL tile package.
 #[derive(Debug, Clone, Default)]
 pub struct InlineManifestInput {
+    pub protocols: Option<serde_json::Map<String, serde_json::Value>>,
     pub name: String,
     pub short_name: Option<String>,
     pub description: Option<String>,
@@ -309,6 +310,16 @@ pub fn build_inline_masl_package(
 
     let mut top = BTreeMap::new();
     top.insert("name".to_owned(), Ipld::String(manifest.name));
+    if let Some(protocols) = manifest.protocols {
+        let value = crate::dasl::atproto_json_to_ipld(&serde_json::Value::Object(protocols))?;
+        if !matches!(value, Ipld::Map(_)) {
+            return Err(TileError::new(
+                TileReasonCode::InvalidDrisl,
+                "protocols must be a map",
+            ));
+        }
+        top.insert("protocols".to_owned(), value);
+    }
     if let Some(short) = manifest.short_name {
         top.insert("short_name".to_owned(), Ipld::String(short));
     }
@@ -988,6 +999,32 @@ mod tests {
             headers: BTreeMap::new(),
             bytes: body.to_vec(),
         }
+    }
+
+    #[test]
+    fn protocol_declarations_survive_package_assembly() {
+        let declarations =
+            serde_json::json!({"solstone.journal":{"version":1,"features":{"photos":true}}});
+        let (bytes, pkg) = encode_car_v1_from_inline(
+            InlineManifestInput {
+                name: "demo".into(),
+                protocols: declarations.as_object().cloned(),
+                ..Default::default()
+            },
+            vec![minimal_resource("/", "text/html", b"hello")],
+        )
+        .unwrap();
+        let decoded = validate_car_package(&bytes, crate::MAX_TOTAL_BYTES).unwrap();
+        assert_eq!(decoded.meta.manifest_cid, pkg.meta.manifest_cid);
+        let Ipld::Map(map) =
+            crate::dasl::validate_and_decode_drisl(&decoded.manifest_bytes).unwrap()
+        else {
+            panic!()
+        };
+        assert_eq!(
+            map["protocols"],
+            crate::dasl::atproto_json_to_ipld(&declarations).unwrap()
+        );
     }
 
     #[test]

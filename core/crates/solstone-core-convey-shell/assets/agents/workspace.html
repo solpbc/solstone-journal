@@ -867,7 +867,7 @@
     }
     const AGENT_NAMES = {tiles: 'Tiles', chatgpt: 'ChatGPT', claude: 'Claude', 'claude-code': 'Claude Code', codex: 'Codex', 'gemini-cli': 'Gemini CLI', 'grok-build': 'Grok Build', other: window.JournalI18n.render('journal.window.agents.window.state.text.another.agent')};
     function tilesFeatureEnabled() {
-      if (typeof state?.tiles_enabled === 'boolean') return state.tiles_enabled;
+      if (state?.tiles_enabled === true) return true;
       return Boolean(Array.isArray(window.SOL_SHELL_REGISTRY?.apps) && window.SOL_SHELL_REGISTRY.apps.some(app => app && app.name === 'tiles'));
     }
     function agentDisplayName(id) {
@@ -1360,15 +1360,15 @@
       ]);
     }
     function tileWaitingLink(connection, cls) {
-      if (!tilesFeatureEnabled()) return '';
+      if (state?.tiles_enabled !== true) return '';
       return (Number(connection.pending_tile_suggestions) || 0) > 0
         ? `<a class="${cls}" href="/app/tiles/" data-tile-suggestions-link="${esc(connection.kind)}:${esc(connection.id)}">${tileWaitingLine(connection)}</a>`
         : '';
     }
     function tileSuggestionsCard(connection) {
-      if (!tilesFeatureEnabled()) return '';
-      const unreadable = connection.tile_suggestions_enabled === null;
-      const on = !unreadable && connection.tile_suggestions_enabled !== false;
+      if (state?.tiles_enabled !== true) return '';
+      const unreadable = typeof connection.tile_suggestions_enabled !== 'boolean';
+      const on = connection.tile_suggestions_enabled === true;
       const sub = on
         ? window.JournalI18n.renderHtml('journal.window.agents.tiles.enabled', [['agent_name', connection.name]])
         : window.JournalI18n.renderHtml('journal.window.agents.tiles.disabled', [['agent_name', connection.name]]);

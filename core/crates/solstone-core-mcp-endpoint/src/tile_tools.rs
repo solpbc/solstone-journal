@@ -115,6 +115,7 @@ fn manifest_schema_prop() -> Value {
             "description": { "type": "string", "maxLength": 300 },
             "theme_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
             "background_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "protocols": { "type": "object" },
             "prev_cid": { "type": "string", "minLength": 59, "maxLength": 59 },
             "sizing": {
                 "type": "object",
@@ -1331,6 +1332,7 @@ fn parse_manifest_input(val: &Value) -> Result<InlineManifestInput, String> {
                 | "background_color"
                 | "sizing"
                 | "icons"
+                | "protocols"
                 | "prev_cid"
         ) {
             return Err(format!("unknown field '{k}' in manifest"));
@@ -1389,6 +1391,15 @@ fn parse_manifest_input(val: &Value) -> Result<InlineManifestInput, String> {
         }
     }
     Ok(InlineManifestInput {
+        protocols: obj
+            .get("protocols")
+            .map(|value| {
+                value
+                    .as_object()
+                    .cloned()
+                    .ok_or("manifest.protocols must be an object")
+            })
+            .transpose()?,
         name,
         short_name,
         description,

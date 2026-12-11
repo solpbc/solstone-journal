@@ -6688,6 +6688,7 @@ dependencies = [
  "image",
  "instant-acme",
  "jiff 1.0.0",
+ "jsonschema",
  "log",
  "nix 0.30.1",
  "pem 3.0.6",

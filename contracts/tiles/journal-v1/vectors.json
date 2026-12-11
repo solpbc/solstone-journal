@@ -1,0 +1,327 @@
+[
+  {
+    "op": "journal.v1.facets",
+    "params": {},
+    "result": {
+      "items": [
+        {
+          "id": "123e4567-e89b-42d3-a456-426614174000",
+          "name": "health",
+          "description": "health"
+        },
+        {
+          "id": "223e4567-e89b-42d3-a456-426614174000",
+          "name": "work",
+          "description": "work"
+        }
+      ],
+      "returned": 2,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.speakers",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [
+        {
+          "id": "unknown",
+          "name": "Unknown",
+          "lines": 4,
+          "latest_open_handle": "@latest_open_handle"
+        }
+      ],
+      "returned": 1,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.bodyDays",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [
+        {
+          "day": "2026-10-10",
+          "movement": [],
+          "readings": [
+            {
+              "source": "Apple Health · imported",
+              "recorded_by": "Synthetic Watch",
+              "heart_rate_bpm": {
+                "min": 61.0,
+                "max": 61.0,
+                "count": 2,
+                "min_at": "2026-10-10 06:31:00 -0600",
+                "max_at": "2026-10-10 06:31:00 -0600"
+              }
+            }
+          ],
+          "nights": [],
+          "open_handle": "@open_handle"
+        }
+      ],
+      "returned": 1,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.places",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [],
+      "returned": 0,
+      "has_more": false,
+      "coverage": "no_data",
+      "places": []
+    }
+  },
+  {
+    "op": "journal.v1.photos",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [],
+      "returned": 0,
+      "has_more": false,
+      "coverage": "no_data"
+    }
+  },
+  {
+    "op": "journal.v1.entities",
+    "params": {},
+    "result": {
+      "items": [
+        {
+          "id": "alice",
+          "name": "Alice Example",
+          "type": "Person",
+          "facets": [
+            "223e4567-e89b-42d3-a456-426614174000"
+          ],
+          "has_photo": false,
+          "open_handle": "@open_handle",
+          "ref": "@ref"
+        },
+        {
+          "id": "bob",
+          "name": "Bob Example",
+          "type": "Person",
+          "facets": [
+            "123e4567-e89b-42d3-a456-426614174000"
+          ],
+          "has_photo": false,
+          "open_handle": "@open_handle",
+          "ref": "@ref"
+        }
+      ],
+      "returned": 2,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.entity",
+    "params": {
+      "ref": "@ref"
+    },
+    "result": {
+      "id": "alice",
+      "name": "Alice Example",
+      "type": "Person",
+      "facets": [
+        "223e4567-e89b-42d3-a456-426614174000"
+      ],
+      "has_photo": false,
+      "notes_page": {
+        "items": [],
+        "returned": 0,
+        "has_more": false,
+        "coverage": "no_data"
+      },
+      "open_handle": "@open_handle",
+      "ref": "@ref"
+    }
+  },
+  {
+    "op": "journal.v1.media",
+    "params": {
+      "ref": "@ref"
+    },
+    "result": {
+      "state": "unavailable",
+      "eof": true
+    }
+  },
+  {
+    "op": "journal.v1.activities",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [
+        {
+          "id": "exercise_1",
+          "facet": "123e4567-e89b-42d3-a456-426614174000",
+          "day": "2026-10-10",
+          "start": "07:00:00",
+          "end": "07:05:00",
+          "duration_sec": 300,
+          "kind": "exercise",
+          "title": "Morning Run",
+          "participants": [],
+          "open_handle": "@open_handle",
+          "ref": "@ref",
+          "participant_ids": []
+        },
+        {
+          "id": "meeting_1",
+          "facet": "223e4567-e89b-42d3-a456-426614174000",
+          "day": "2026-10-10",
+          "start": "09:00:00",
+          "end": "09:05:00",
+          "duration_sec": 300,
+          "kind": "meeting",
+          "title": "Standup",
+          "participants": [],
+          "open_handle": "@open_handle",
+          "ref": "@ref",
+          "participant_ids": []
+        },
+        {
+          "id": "walk_1",
+          "facet": "123e4567-e89b-42d3-a456-426614174000",
+          "day": "2026-10-10",
+          "start": "10:00:00",
+          "end": "10:05:00",
+          "duration_sec": 300,
+          "kind": "walking",
+          "title": "Walk",
+          "participants": [],
+          "open_handle": "@open_handle",
+          "ref": "@ref",
+          "participant_ids": []
+        }
+      ],
+      "returned": 3,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.activityRollup",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10",
+      "group_by": "day"
+    },
+    "result": {
+      "groups": [
+        {
+          "key": "2026-10-10",
+          "count": 3
+        }
+      ],
+      "returned": 1,
+      "has_more": false,
+      "coverage": "exact",
+      "total": 3
+    }
+  },
+  {
+    "op": "journal.v1.coPresence",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "edges": [],
+      "returned": 0,
+      "has_more": false,
+      "coverage": "no_data",
+      "people": []
+    }
+  },
+  {
+    "op": "journal.v1.search",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10",
+      "q": "standup"
+    },
+    "result": {
+      "items": [
+        {
+          "day": "2026-10-10",
+          "snippet": "[00:00:02] standup words",
+          "kind": "transcripts",
+          "open_handle": "@open_handle",
+          "ref": "@ref"
+        }
+      ],
+      "returned": 1,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  },
+  {
+    "op": "journal.v1.transcriptLines",
+    "params": {
+      "from": "2026-10-10",
+      "to": "2026-10-10"
+    },
+    "result": {
+      "items": [
+        {
+          "day": "2026-10-10",
+          "time": "00:00:02",
+          "speaker_id": "unknown",
+          "untimed": false,
+          "text": "standup words",
+          "open_handle": "@open_handle"
+        },
+        {
+          "day": "2026-10-10",
+          "time": "00:00:02",
+          "speaker_id": "unknown",
+          "untimed": false,
+          "text": "walk words",
+          "open_handle": "@open_handle"
+        },
+        {
+          "day": "2026-10-10",
+          "time": "00:00:02",
+          "speaker_id": "unknown",
+          "untimed": false,
+          "text": "unfiled words",
+          "open_handle": "@open_handle"
+        },
+        {
+          "day": "2026-10-10",
+          "time": "00:00:02",
+          "speaker_id": "unknown",
+          "untimed": false,
+          "text": "mixed words",
+          "open_handle": "@open_handle"
+        }
+      ],
+      "returned": 4,
+      "has_more": false,
+      "coverage": "exact"
+    }
+  }
+]

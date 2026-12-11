@@ -23,11 +23,69 @@ use solstone_core_journal_config::dashboard_lock;
 use crate::error::{TileError, TileReasonCode};
 use crate::model::{is_valid_session_id, is_valid_tile_id, mint_session_id};
 use crate::store::RegistryStore;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+#[derive(Debug, Default)]
+struct Activity {
+    in_flight: usize,
+    window: Option<Instant>,
+    started: usize,
+    counts: BTreeMap<&'static str, u64>,
+    last_errors: std::collections::VecDeque<String>,
+    bytes: u64,
+}
+
+#[derive(Debug)]
+pub struct ReadPermit(Arc<Mutex<Activity>>);
+
+impl ReadPermit {
+    pub fn record(&self, op: &'static str, bytes: usize, error: Option<&str>) {
+        if let Ok(mut usage) = self.0.lock() {
+            *usage.counts.entry(op).or_default() += 1;
+            usage.bytes = usage.bytes.saturating_add(bytes as u64);
+            if let Some(code) = error {
+                if usage.last_errors.len() == 8 {
+                    usage.last_errors.pop_front();
+                }
+                usage.last_errors.push_back(code.to_owned());
+            }
+        }
+    }
+}
+
+impl Drop for ReadPermit {
+    fn drop(&mut self) {
+        if let Ok(mut usage) = self.0.lock() {
+            usage.in_flight -= 1;
+        }
+    }
+}
+
+impl TileSession {
+    pub fn begin_read(&self) -> Option<ReadPermit> {
+        let mut usage = self.activity.lock().ok()?;
+        if usage
+            .window
+            .is_none_or(|start| start.elapsed() >= Duration::from_secs(1))
+        {
+            usage.window = Some(Instant::now());
+            usage.started = 0;
+        }
+        if usage.in_flight >= 4 || usage.started >= 64 {
+            return None;
+        }
+        usage.started += 1;
+        usage.in_flight += 1;
+        Some(ReadPermit(Arc::clone(&self.activity)))
+    }
+}
 use crate::{MAX_SESSIONS, SESSION_IDLE_TTL_MS};
 
 /// One live read-only tile session bound to an exact installed `(tile_id, manifest_cid)`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct TileSession {
+    activity: Arc<Mutex<Activity>>,
     pub session_id: String,
     pub tile_id: String,
     pub manifest_cid: String,
@@ -73,10 +131,10 @@ impl TileSessionTable {
         }
         let store = RegistryStore::new(journal_root);
         let tile = store.get_tile(tile_id)?;
-        if !tile.is_installed() {
+        if !tile.is_installed() || tile.read_policy != Some(crate::model::ReadPolicy::PersonalV1) {
             return Err(TileError::new(
                 TileReasonCode::InvalidState,
-                "suggested tiles cannot be opened until added",
+                "this tile requires owner approval",
             ));
         }
         if self.sessions.len() >= MAX_SESSIONS {
@@ -89,6 +147,7 @@ impl TileSessionTable {
         let session_id =
             mint_session_id().map_err(|e| TileError::new(TileReasonCode::StoreUnavailable, e))?;
         let session = TileSession {
+            activity: Arc::default(),
             session_id: session_id.clone(),
             tile_id: tile.tile_id,
             manifest_cid: tile.active.manifest_cid,
@@ -146,6 +205,7 @@ impl TileSessionTable {
         let still_matches = reg.tiles.iter().any(|t| {
             t.tile_id == snapshot.tile_id
                 && t.is_installed()
+                && t.read_policy == Some(crate::model::ReadPolicy::PersonalV1)
                 && t.active.manifest_cid == snapshot.manifest_cid
         });
         if !still_matches {

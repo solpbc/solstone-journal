@@ -136,7 +136,7 @@ fn activities(root: &Path, facet: &str, records: &[Value]) {
 }
 
 /// A journal holding one of everything a list leaves out, beside what it shows.
-fn journal() -> tempfile::TempDir {
+pub(crate) fn journal() -> tempfile::TempDir {
     let journal = tempfile::Builder::new()
         .prefix("solstone-mcp-may-see-")
         .tempdir_in(crate::test_scratch())

@@ -61,7 +61,7 @@ impl From<&TileOrigin> for PinOriginSummary {
             TileOrigin::Agent { label, .. } => Self::Agent {
                 label: label.clone(),
             },
-            TileOrigin::OwnerFile { .. } => Self::OwnerFile,
+            TileOrigin::OwnerFile { .. } | TileOrigin::Bundled { .. } => Self::OwnerFile,
             TileOrigin::AtprotoRecord {
                 uri, handle_hint, ..
             } => Self::AtprotoRecord {

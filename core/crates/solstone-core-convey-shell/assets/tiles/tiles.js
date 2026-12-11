@@ -227,7 +227,7 @@
         text: t('journal.window.tiles.origin.agent', [['agent', label]]),
       };
     }
-    if (origin.kind === 'owner_file') {
+    if (origin.kind === 'owner_file' || origin.kind === 'bundled') {
       if (origin.filename_hint) {
         return {
           key: 'journal.window.tiles.origin.file.named',
@@ -406,6 +406,7 @@
           state.loadError = null;
           state.suggested = res.body.suggested;
           state.installed = res.body.installed;
+          state.authoring = res.body.authoring === true;
           if (state.expandedId && !findInstalled(state.expandedId)) {
             state.expandedId = null;
           }
@@ -1187,9 +1188,11 @@
       const h2 = el(doc, 'h2', null, t('journal.window.tiles.empty.heading'));
       h2.setAttribute('data-i18n-key', 'journal.window.tiles.empty.heading');
       block.appendChild(h2);
-      const p = el(doc, 'p', null, t('journal.window.tiles.empty.body'));
-      p.setAttribute('data-i18n-key', 'journal.window.tiles.empty.body');
-      block.appendChild(p);
+      if (state.authoring) {
+        const p = el(doc, 'p', null, t('journal.window.tiles.empty.body'));
+        p.setAttribute('data-i18n-key', 'journal.window.tiles.empty.body');
+        block.appendChild(p);
+      }
       const cta = el(doc, 'div', 'tiles-empty-cta');
       cta.appendChild(renderButton({
         variant: 'is-primary',
@@ -1211,6 +1214,7 @@
       block.appendChild(cta);
       frag.push(block);
 
+      if (!state.authoring) return frag;
       const starter = el(doc, 'section', 'tiles-starter');
       const sh = el(doc, 'h3', null, t('journal.window.tiles.starter.heading'));
       sh.setAttribute('data-i18n-key', 'journal.window.tiles.starter.heading');

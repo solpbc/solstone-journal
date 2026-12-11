@@ -300,6 +300,50 @@ impl RegistryStore {
         let _lock = self.acquire_lock()?;
         let committed = self.read_registry_strict()?;
 
+        self.import_locked(committed, package, origin, stage_only, pin, now_ms)
+    }
+
+    /// Seed the bundled archive once on the first writable visit to the library.
+    /// The marker and installation commit together. Removal leaves the marker intact.
+    pub fn ensure_diagnostic(&self, now_ms: i64) -> Result<(), TileError> {
+        let _lock = self.acquire_lock()?;
+        let mut reg = self.read_registry_strict()?;
+        if reg.diagnostic_initialized {
+            return Ok(());
+        }
+        let package = crate::manifest::validate_car_package(
+            include_bytes!("../../../../contracts/tiles/journal-diagnostics.tile"),
+            crate::MAX_TOTAL_BYTES,
+        )?;
+        reg.diagnostic_initialized = true;
+        let cid = &package.meta.manifest_cid;
+        if reg.tiles.iter().any(|t| {
+            &t.active.manifest_cid == cid
+                || t.pending
+                    .as_ref()
+                    .is_some_and(|p| &p.package.manifest_cid == cid)
+        }) {
+            return self.commit_registry(&reg);
+        }
+        let origin = TileOrigin::Bundled {
+            filename_hint: "journal-diagnostics.tile".into(),
+        };
+        match self.import_locked(reg.clone(), package, origin, false, false, now_ms) {
+            Ok(_) => Ok(()),
+            Err(e) if e.code == TileReasonCode::LibraryQuotaExceeded => self.commit_registry(&reg),
+            Err(e) => Err(e),
+        }
+    }
+
+    fn import_locked(
+        &self,
+        committed: TilesRegistry,
+        package: ValidatedPackage,
+        origin: TileOrigin,
+        stage_only: bool,
+        pin: bool,
+        now_ms: i64,
+    ) -> Result<ImportResult, TileError> {
         check_new_tile_uniqueness(&committed, &package.meta.manifest_cid, &origin)?;
         if committed.tiles.len() >= MAX_LIBRARY_TILES {
             return Err(TileError::new(
@@ -319,6 +363,7 @@ impl RegistryStore {
             }
         };
         let record = TileRecord {
+            read_policy: (!stage_only).then_some(crate::model::ReadPolicy::PersonalV1),
             tile_id,
             state,
             origin,
@@ -364,6 +409,7 @@ impl RegistryStore {
                 "tile is already added",
             ));
         }
+        record.read_policy = Some(crate::model::ReadPolicy::PersonalV1);
         record.state = TileState::Installed {
             pinned: pin,
             pinned_at_ms: pin.then_some(now_ms),
@@ -570,6 +616,7 @@ impl RegistryStore {
         let mut next = committed.clone();
         let target = &mut next.tiles[pos];
         target.active = pending.package;
+        target.read_policy = Some(crate::model::ReadPolicy::PersonalV1);
         target.pending = None;
         if let (TileOrigin::AtprotoRecord { record_cid, .. }, Some(new_rc)) =
             (&mut target.origin, pending.record_cid)
@@ -748,6 +795,7 @@ impl RegistryStore {
         let now_ms = now.as_millisecond();
         let tile_id = mint_unique_tile_id(&committed)?;
         let record = TileRecord {
+            read_policy: None,
             tile_id: tile_id.clone(),
             state: TileState::Suggested,
             origin,
@@ -1324,6 +1372,74 @@ fn bump_daily_saves(
 mod tests {
     use super::*;
     use crate::manifest::{InlineManifestInput, InlineResourceInput, build_inline_masl_package};
+
+    #[test]
+    fn bundled_archive_is_unpinned_once_and_survives_as_a_removal() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = RegistryStore::new(tmp.path());
+        let existing = store
+            .import_owner_package(
+                make_pkg("existing", b"old", None),
+                TileOrigin::OwnerFile {
+                    filename_hint: None,
+                },
+                false,
+                true,
+                1,
+            )
+            .unwrap()
+            .record;
+        let kv = crate::kv::TileKvStore::new(tmp.path());
+        kv.put(&existing.tile_id, None, "theme", "dark").unwrap();
+        let initial = crate::pins::snapshot_from_registry(&store.read_registry_strict().unwrap());
+        store.ensure_diagnostic(2).unwrap();
+        store.ensure_diagnostic(3).unwrap();
+        let reg = store.read_registry_strict().unwrap();
+        assert_eq!(reg.tiles.len(), 2);
+        assert_eq!(crate::pins::snapshot_from_registry(&reg), initial);
+        let row = reg
+            .tiles
+            .iter()
+            .find(|r| matches!(r.origin, TileOrigin::Bundled { .. }))
+            .unwrap();
+        assert!(row.is_installed() && !row.is_pinned());
+        assert_eq!(row.read_policy, Some(crate::model::ReadPolicy::PersonalV1));
+        store.remove_tile(&row.tile_id).unwrap();
+        let restarted = RegistryStore::new(tmp.path());
+        restarted.ensure_diagnostic(4).unwrap();
+        assert_eq!(
+            restarted.read_registry_strict().unwrap().tiles,
+            vec![existing.clone()]
+        );
+        assert_eq!(
+            kv.get(&existing.tile_id, None, "theme").unwrap().as_deref(),
+            Some("dark")
+        );
+    }
+
+    #[test]
+    fn bundled_resources_match_sources() {
+        let pkg = crate::manifest::validate_car_package(
+            include_bytes!("../../../../contracts/tiles/journal-diagnostics.tile"),
+            crate::MAX_TOTAL_BYTES,
+        )
+        .unwrap();
+        let sources: &[&[u8]] = &[
+            include_bytes!("../../../../contracts/tiles/client/solstone-tile.js"),
+            include_bytes!("../../../../contracts/tiles/diagnostic/index.html"),
+            include_bytes!("../../../../contracts/tiles/diagnostic/icon.png"),
+            include_bytes!("../../../../contracts/tiles/diagnostic/style.css"),
+            include_bytes!("../../../../contracts/tiles/diagnostic/app.js"),
+            include_bytes!("../../../../contracts/tiles/diagnostic/lib/diagnostics.js"),
+        ];
+        assert_eq!(pkg.blobs.len(), sources.len());
+        for source in sources {
+            assert!(
+                pkg.blobs.values().any(|v| v.as_slice() == *source),
+                "repack with contracts/tiles/pack-diagnostic.py"
+            );
+        }
+    }
 
     fn make_pkg(name: &str, html: &[u8], shared: Option<&[u8]>) -> ValidatedPackage {
         let mut resources = vec![InlineResourceInput {

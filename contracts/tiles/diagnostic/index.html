@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 sol pbc -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tile diagnostics</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">skip to content</a>
+
+  <div class="page">
+    <header class="panel header-panel">
+      <div class="header-top">
+        <div class="title-block">
+          <h1>tile diagnostics</h1>
+          <p class="subtitle">check how tiles connect to your journal, read each section, save settings, load thumbnails, and open records.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btn-run-all" class="btn btn-primary" data-control="run-all">run all checks</button>
+          <button type="button" id="btn-discover" class="btn btn-quiet" data-control="discover">refresh discovery</button>
+          <button type="button" id="btn-reconnect" class="btn btn-quiet" data-control="reconnect">retry connection</button>
+          <button type="button" id="btn-clear" class="btn btn-quiet" data-control="clear">clear results</button>
+        </div>
+      </div>
+
+      <section id="connection-banner" class="verdict-card verdict-neutral" role="status" aria-live="polite" data-connection-state="connecting">
+        <div class="verdict-head">
+          <span class="state-mark mark-idle" id="connection-mark" aria-hidden="true"></span>
+          <span class="verdict-label" id="connection-title">checking journal connection...</span>
+        </div>
+        <p class="verdict-detail" id="connection-detail">asking this view whether a journal connection is available.</p>
+        <p class="verdict-meta" id="connection-meta"></p>
+      </section>
+
+      <div id="suite-summary" class="rollup-strip" role="status" aria-live="polite" data-suite-state="idle">
+        <span class="rollup-badge state-neutral" id="suite-badge">not run yet</span>
+        <span class="rollup-text" id="suite-text">choose run all checks or any single check below. nothing reads your journal until you ask.</span>
+      </div>
+
+      <div id="session-notice" class="notice-banner hidden" role="status" aria-live="polite">
+        <span id="session-notice-text"></span>
+        <button type="button" id="btn-notice-refresh" class="btn btn-quiet btn-compact">refresh discovery</button>
+      </div>
+    </header>
+
+    <section class="panel controls-panel" aria-labelledby="controls-heading">
+      <div class="panel-head">
+        <h2 id="controls-heading">check inputs</h2>
+        <div class="quick-ranges" role="group" aria-label="quick date ranges">
+          <button type="button" id="btn-range-today" class="btn btn-quiet btn-compact" data-control="range-today">today</button>
+          <button type="button" id="btn-range-7d" class="btn btn-quiet btn-compact" data-control="range-7d">last 7 days</button>
+          <button type="button" id="btn-range-30d" class="btn btn-quiet btn-compact" data-control="range-30d">last 30 days</button>
+        </div>
+      </div>
+
+      <form id="controls-form" class="controls-grid" novalidate>
+        <div class="field">
+          <label for="date-from">from date</label>
+          <input id="date-from" name="from" type="date" required aria-describedby="controls-error">
+        </div>
+
+        <div class="field">
+          <label for="date-to">to date</label>
+          <input id="date-to" name="to" type="date" required aria-describedby="controls-error">
+        </div>
+
+        <div class="field">
+          <label for="facet-select">facet</label>
+          <select id="facet-select" name="facet">
+            <option value="">all facets</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limit-select">page size</label>
+          <select id="limit-select" name="limit">
+            <option value="50">50 (default)</option>
+            <option value="10">10</option>
+            <option value="5">5</option>
+            <option value="2">2 (test paging)</option>
+            <option value="1">1 (test paging)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="groupby-select">rollup grouping</label>
+          <select id="groupby-select" name="group_by">
+            <option value="day">day</option>
+            <option value="month">month</option>
+            <option value="hour">hour</option>
+            <option value="facet">facet</option>
+            <option value="activity">activity</option>
+            <option value="person">person</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="search-query">search text</label>
+          <input id="search-query" name="q" type="text" value="standup" maxlength="256" placeholder="word to search">
+        </div>
+      </form>
+
+      <p id="controls-error" class="field-error hidden" role="alert"></p>
+      <p id="action-feedback" class="inline-feedback hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <nav class="tabs-bar" aria-label="diagnostic sections" role="tablist">
+      <button type="button" role="tab" id="tab-overview" class="tab-btn" aria-selected="true" aria-controls="panel-overview" data-tab="overview">overview</button>
+      <button type="button" role="tab" id="tab-reads" class="tab-btn" aria-selected="false" aria-controls="panel-reads" data-tab="reads">journal reads <span class="tab-count" id="tab-count-reads">0/13</span></button>
+      <button type="button" role="tab" id="tab-store" class="tab-btn" aria-selected="false" aria-controls="panel-store" data-tab="store">settings store</button>
+      <button type="button" role="tab" id="tab-thumbnails" class="tab-btn" aria-selected="false" aria-controls="panel-thumbnails" data-tab="thumbnails">thumbnails <span class="tab-count" id="tab-count-thumbs">0/24</span></button>
+      <button type="button" role="tab" id="tab-probes" class="tab-btn" aria-selected="false" aria-controls="panel-probes" data-tab="probes">error checks</button>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <!-- OVERVIEW TAB -->
+      <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>discovery and limits</h2>
+            <span class="state-chip state-neutral" id="discover-chip">waiting</span>
+          </div>
+          <p class="section-note" id="discover-summary">discovery reports which operations and limits this session supports.</p>
+          <dl class="facts-grid" id="discover-facts"></dl>
+
+          <details class="fold" id="ops-fold">
+            <summary id="ops-fold-summary">available operations</summary>
+            <ul class="ops-list" id="ops-list"></ul>
+          </details>
+        </div>
+
+        <div class="panel" id="open-record-panel">
+          <div class="panel-head">
+            <h2>open a record in your journal</h2>
+            <span class="state-chip state-neutral" id="open-record-chip" data-open-record-state="idle">not tried</span>
+          </div>
+          <p class="section-note">opening a record only runs when you click a button below. run a read first to collect live record handles for this session.</p>
+          <div class="inline-actions" id="open-record-actions">
+            <button type="button" id="btn-open-sample" class="btn btn-primary" data-control="open-sample-record">open first live record</button>
+            <button type="button" id="btn-open-stale" class="btn btn-quiet" data-control="open-stale-record">test stale handle</button>
+          </div>
+          <p class="result-line" id="open-record-result" role="status" aria-live="polite">no live handles loaded yet. run journal reads to gather handles.</p>
+          <ul class="handle-list" id="handle-list"></ul>
+        </div>
+
+        <div class="panel hidden" id="standalone-panel">
+          <h2>running outside the solstone app</h2>
+          <p class="section-note">this view is not connected to a journal. tiles are built on Web Tiles, an open standard, and read your journal only inside the locked view in the solstone app.</p>
+          <p class="section-note">when connected, this tile can check discovery, all 13 journal read operations, temporary tile settings, a 24-thumbnail queue, error handling, and opening a record back in your journal.</p>
+        </div>
+      </section>
+
+      <!-- JOURNAL READS TAB -->
+      <section id="panel-reads" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-reads" data-panel="reads">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>journal read operations</h2>
+            <div class="inline-actions">
+              <button type="button" id="btn-reads-all" class="btn btn-primary btn-compact" data-control="run-all-reads">run all 13 reads</button>
+            </div>
+          </div>
+          <p class="section-note">each read uses the inputs above that apply to it. nothing is saved outside memory while this tile is open.</p>
+          <div id="reads-list" class="reads-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS STORE TAB -->
+      <section id="panel-store" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-store" data-panel="store">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>tile settings store</h2>
+            <span class="state-chip state-neutral" id="store-chip" data-store-state="idle">not run</span>
+          </div>
+          <p class="section-note">checks save, read, list, and delete using one temporary preference key (<code>diag.pref.probe</code>), then cleans it up. no journal memories are written here.</p>
+
+          <div class="inline-actions">
+            <button type="button" id="btn-store-roundtrip" class="btn btn-primary" data-control="store-roundtrip">run full settings check</button>
+            <button type="button" id="btn-store-put" class="btn btn-quiet" data-control="store-put">put</button>
+            <button type="button" id="btn-store-get" class="btn btn-quiet" data-control="store-get">get</button>
+            <button type="button" id="btn-store-list" class="btn btn-quiet" data-control="store-list">list</button>
+            <button type="button" id="btn-store-delete" class="btn btn-quiet" data-control="store-delete">delete</button>
+          </div>
+
+          <dl class="facts-grid" id="store-facts"></dl>
+          <ul class="step-list" id="store-steps" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <!-- THUMBNAILS TAB -->
+      <section id="panel-thumbnails" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-thumbnails" data-panel="thumbnails">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>24-thumbnail queue check</h2>
+            <span class="state-chip state-neutral" id="thumbs-chip" data-thumbs-state="idle">not run</span>
+          </div>
+          <p class="section-note">requests 24 JPEG thumbnails in memory with at most 3 in flight at once, leaving room for navigation and controls while the grid loads.</p>
+
+          <div class="inline-actions">
+            <button type="button" id="btn-thumbs-24" class="btn btn-primary" data-control="thumbs-24">load 24 thumbnails</button>
+            <button type="button" id="btn-thumbs-nav-ping" class="btn btn-quiet" data-control="thumbs-nav-ping">check responsiveness</button>
+            <button type="button" id="btn-thumbs-clear" class="btn btn-quiet" data-control="thumbs-clear">clear thumbnails</button>
+          </div>
+
+          <dl class="facts-grid" id="thumbs-facts"></dl>
+          <p class="result-line" id="thumbs-status" role="status" aria-live="polite">ready. run load 24 thumbnails to test concurrency and responsiveness.</p>
+          <div class="thumbs-grid" id="thumbs-grid" aria-label="24 thumbnail slots"></div>
+        </div>
+      </section>
+
+      <!-- ERROR CHECKS TAB -->
+      <section id="panel-probes" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-probes" data-panel="probes">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>error and unavailable checks</h2>
+            <div class="inline-actions">
+              <button type="button" id="btn-probes-all" class="btn btn-primary btn-compact" data-control="probes-all">run all error checks</button>
+            </div>
+          </div>
+          <p class="section-note">these checks intentionally send invalid, stale, or unsupported requests when you click them, confirming your journal and the solstone app refuse cleanly and report the right error code.</p>
+          <div id="probes-list" class="reads-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <p>read-only against your journal. images and results stay in memory while this tile is open. tiles are built on Web Tiles, an open standard.</p>
+    </footer>
+  </div>
+</body>
+</html>

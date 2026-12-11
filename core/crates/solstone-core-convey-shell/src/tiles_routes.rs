@@ -35,8 +35,7 @@ use solstone_core_convey_http::owner_read::join_failed;
 use solstone_core_journal_link::Place;
 use solstone_core_tiles::atproto::fetch_public_tile;
 use solstone_core_tiles::envelope::{
-    EmptyOpHandler, EnvelopeErrorCode, RecordOpenResolver, TileOpContext, dispatch_raw_message,
-    ready_payload,
+    EnvelopeErrorCode, RecordOpenResolver, TileOpContext, dispatch_raw_message, ready_payload,
 };
 use solstone_core_tiles::handles::{TileHandleCodec, TileRecordTarget};
 use solstone_core_tiles::kv::{KvError, TileKvStore};
@@ -59,6 +58,7 @@ pub(crate) struct TilesAppState {
     pins_cache: Arc<Mutex<PinRevisionCache>>,
     sessions: Arc<Mutex<TileSessionTable>>,
     codec: Arc<TileHandleCodec>,
+    read_only: bool,
 }
 
 impl TilesAppState {
@@ -69,6 +69,7 @@ impl TilesAppState {
             pins_cache,
             sessions: Arc::new(Mutex::new(TileSessionTable::new())),
             codec: Arc::new(codec),
+            read_only: false,
         }
     }
 
@@ -125,8 +126,13 @@ impl RecordOpenResolver for ConveyRecordOpenResolver {
 }
 
 /// Mount all `/app/tiles/api/*` endpoints.
-pub(crate) fn router(journal_root: PathBuf, pins_cache: Arc<Mutex<PinRevisionCache>>) -> Router {
-    let state = TilesAppState::new(journal_root, pins_cache);
+pub(crate) fn router(
+    journal_root: PathBuf,
+    pins_cache: Arc<Mutex<PinRevisionCache>>,
+    read_only: bool,
+) -> Router {
+    let mut state = TilesAppState::new(journal_root, pins_cache);
+    state.read_only = read_only;
     let upload_routes = Router::new()
         .route("/app/tiles/api/import/file", post(import_file))
         .route("/app/tiles/api/tiles/{id}/update/file", post(update_file))
@@ -277,10 +283,19 @@ async fn list_tiles(
     let locale = response_locale(locale).to_owned();
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        let reg = match store.read_registry_strict() {
+        let mut reg = match store.read_registry_strict() {
             Ok(r) => r,
             Err(err) => return tile_error_response(&locale, err),
         };
+        if !state.read_only && !reg.diagnostic_initialized {
+            reg = match store
+                .ensure_diagnostic(Timestamp::now().as_millisecond())
+                .and_then(|()| store.read_registry_strict())
+            {
+                Ok(r) => r,
+                Err(err) => return tile_error_response(&locale, err),
+            };
+        }
         let snap = solstone_core_tiles::pins::snapshot_from_registry(&reg);
         let mut suggested = Vec::new();
         let mut installed = Vec::new();
@@ -293,6 +308,7 @@ async fn list_tiles(
         }
         axum::Json(json!({
             "pins_rev": snap.pins_rev,
+            "authoring": cfg!(feature = "tiles-mcp-dev"),
             "suggested": suggested,
             "installed": installed,
         }))
@@ -984,7 +1000,11 @@ async fn session_open(
                 Err(err) => return tile_error_response(&locale, err),
             }
         };
-        let ready = ready_payload(&state.journal_root, now, &[]);
+        let ready = ready_payload(
+            &state.journal_root,
+            now,
+            solstone_core_mcp_endpoint::tile_reads::OPS,
+        );
         axum::Json(json!({
             "session_id": sess.session_id,
             "tile_id": sess.tile_id,
@@ -1012,6 +1032,13 @@ async fn session_close(
     axum::Json(json!({ "ok": true, "closed": closed })).into_response()
 }
 
+fn release(state: &TilesAppState, sid: &str, locale: &str, response: Response) -> Response {
+    match verify_session_live(state, sid, Timestamp::now().as_millisecond()) {
+        Ok(_) => response,
+        Err(err) => tile_error_response(locale, err),
+    }
+}
+
 async fn session_data(
     State(state): State<TilesAppState>,
     basis: Option<Extension<AccessBasis>>,
@@ -1032,20 +1059,78 @@ async fn session_data(
             ),
         );
     }
-    run_blocking(move || {
+    data_job(
+        state,
+        sid,
+        locale,
+        body,
+        solstone_core_mcp_endpoint::tile_reads::Journal,
+        tokio::time::Instant::now() + std::time::Duration::from_secs(12),
+    )
+    .await
+}
+
+async fn data_job(
+    state: TilesAppState,
+    sid: String,
+    locale: String,
+    body: Bytes,
+    handler: impl solstone_core_tiles::envelope::TileOpHandler + 'static,
+    deadline: tokio::time::Instant,
+) -> Response {
+    // Dropping the request future (including timeout) closes the receiver.
+    // A queued job then does no work. Running readers yield between batches.
+    let (cancel, _guard) = tokio::sync::oneshot::channel::<()>();
+
+    let job = run_blocking(move || {
+        let cancelled = || cancel.is_closed() || tokio::time::Instant::now() >= deadline;
+        if cancelled() {
+            return StatusCode::GATEWAY_TIMEOUT.into_response();
+        }
         let now = Timestamp::now();
         let sess = match verify_session_live(&state, &sid, now.as_millisecond()) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
         };
+        let Some(permit) = sess.begin_read() else {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
+            );
+        };
         let ctx = TileOpContext {
             journal_root: &state.journal_root,
             session: &sess,
             codec: &state.codec,
+            cancelled: &cancelled,
             now,
         };
-        match dispatch_raw_message(&body, &ctx, &EmptyOpHandler, &ConveyRecordOpenResolver) {
-            Ok(result) => axum::Json(result).into_response(),
+        if cancelled() {
+            return StatusCode::GATEWAY_TIMEOUT.into_response();
+        }
+        match dispatch_raw_message(&body, &ctx, &handler, &ConveyRecordOpenResolver) {
+            Ok(result) => {
+                let name =
+                    serde_json::from_slice::<solstone_core_tiles::envelope::TileRequest>(&body)
+                        .ok()
+                        .and_then(|r| {
+                            solstone_core_tiles::envelope::BUILTIN_OPS
+                                .iter()
+                                .chain(solstone_core_mcp_endpoint::tile_reads::OPS)
+                                .copied()
+                                .find(|n| *n == r.op)
+                        })
+                        .unwrap_or("other");
+                let bytes = serde_json::to_vec(&result.tile_reply).map_or(0, |v| v.len());
+                let error = result.tile_reply["error"]["code"]
+                    .as_str()
+                    .map(str::to_owned);
+                let response = release(&state, &sid, &locale, axum::Json(result).into_response());
+                if response.status().is_success() {
+                    permit.record(name, bytes, error.as_deref());
+                }
+                response
+            }
             Err(err) => {
                 let code = if err.code == EnvelopeErrorCode::Invalid {
                     StatusCode::BAD_REQUEST
@@ -1055,8 +1140,10 @@ async fn session_data(
                 error_json(code, err.code.as_wire(), &err.message, "", None)
             }
         }
-    })
-    .await
+    });
+    tokio::time::timeout_at(deadline, job)
+        .await
+        .unwrap_or_else(|_| StatusCode::GATEWAY_TIMEOUT.into_response())
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -1090,26 +1177,35 @@ async fn store_get_or_list(
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
         };
-        let kv = TileKvStore::new(&state.journal_root);
-        if let Some(key) = query.key {
-            return match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
-                Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
+        let Some(_permit) = sess.begin_read() else {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
+            );
+        };
+        let response = (|| {
+            let kv = TileKvStore::new(&state.journal_root);
+            if let Some(key) = query.key {
+                return match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+                    Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
+                    Err(err) => kv_http_error(&state, &sid, &locale, err),
+                };
+            }
+            match kv.list(
+                &sess.tile_id,
+                Some(&sess.manifest_cid),
+                query.prefix.as_deref(),
+            ) {
+                Ok((keys, stats)) => axum::Json(json!({
+                    "keys": keys,
+                    "used_keys": stats.used_keys,
+                    "used_bytes": stats.used_bytes,
+                }))
+                .into_response(),
                 Err(err) => kv_http_error(&state, &sid, &locale, err),
-            };
-        }
-        match kv.list(
-            &sess.tile_id,
-            Some(&sess.manifest_cid),
-            query.prefix.as_deref(),
-        ) {
-            Ok((keys, stats)) => axum::Json(json!({
-                "keys": keys,
-                "used_keys": stats.used_keys,
-                "used_bytes": stats.used_bytes,
-            }))
-            .into_response(),
-            Err(err) => kv_http_error(&state, &sid, &locale, err),
-        }
+            }
+        })();
+        release(&state, &sid, &locale, response)
     })
     .await
 }
@@ -1129,11 +1225,20 @@ async fn store_get_path(
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
         };
-        let kv = TileKvStore::new(&state.journal_root);
-        match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
-            Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
-            Err(err) => kv_http_error(&state, &sid, &locale, err),
-        }
+        let Some(_permit) = sess.begin_read() else {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
+            );
+        };
+        let response = {
+            let kv = TileKvStore::new(&state.journal_root);
+            match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+                Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
+                Err(err) => kv_http_error(&state, &sid, &locale, err),
+            }
+        };
+        release(&state, &sid, &locale, response)
     })
     .await
 }
@@ -1197,16 +1302,25 @@ async fn store_put_inner(
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
         };
-        let kv = TileKvStore::new(&state.journal_root);
-        match kv.put(&sess.tile_id, Some(&sess.manifest_cid), &key, &parsed.value) {
-            Ok(stats) => axum::Json(json!({
-                "ok": true,
-                "used_keys": stats.used_keys,
-                "used_bytes": stats.used_bytes,
-            }))
-            .into_response(),
-            Err(err) => kv_http_error(&state, &sid, &locale, err),
-        }
+        let Some(_permit) = sess.begin_read() else {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
+            );
+        };
+        let response = {
+            let kv = TileKvStore::new(&state.journal_root);
+            match kv.put(&sess.tile_id, Some(&sess.manifest_cid), &key, &parsed.value) {
+                Ok(stats) => axum::Json(json!({
+                    "ok": true,
+                    "used_keys": stats.used_keys,
+                    "used_bytes": stats.used_bytes,
+                }))
+                .into_response(),
+                Err(err) => kv_http_error(&state, &sid, &locale, err),
+            }
+        };
+        release(&state, &sid, &locale, response)
     })
     .await
 }
@@ -1255,16 +1369,25 @@ async fn store_delete_inner(
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
         };
-        let kv = TileKvStore::new(&state.journal_root);
-        match kv.delete(&sess.tile_id, Some(&sess.manifest_cid), &key) {
-            Ok((deleted, stats)) => axum::Json(json!({
-                "deleted": deleted,
-                "used_keys": stats.used_keys,
-                "used_bytes": stats.used_bytes,
-            }))
-            .into_response(),
-            Err(err) => kv_http_error(&state, &sid, &locale, err),
-        }
+        let Some(_permit) = sess.begin_read() else {
+            return tile_error_response(
+                &locale,
+                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
+            );
+        };
+        let response = {
+            let kv = TileKvStore::new(&state.journal_root);
+            match kv.delete(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+                Ok((deleted, stats)) => axum::Json(json!({
+                    "deleted": deleted,
+                    "used_keys": stats.used_keys,
+                    "used_bytes": stats.used_bytes,
+                }))
+                .into_response(),
+                Err(err) => kv_http_error(&state, &sid, &locale, err),
+            }
+        };
+        release(&state, &sid, &locale, response)
     })
     .await
 }
@@ -1311,6 +1434,203 @@ mod tests {
     };
     use solstone_core_tiles::pins::PinRevisionCache;
     use tower::ServiceExt;
+
+    fn test_state() -> (tempfile::TempDir, super::TilesAppState, String) {
+        let tmp = setup_journal();
+        let (bytes, _) = make_car("Control", b"<div></div>");
+        let pkg = solstone_core_tiles::manifest::validate_car_package(&bytes, 1024 * 1024).unwrap();
+        let id = solstone_core_tiles::RegistryStore::new(tmp.path())
+            .import_owner_package(
+                pkg,
+                solstone_core_tiles::TileOrigin::OwnerFile {
+                    filename_hint: None,
+                },
+                false,
+                false,
+                1,
+            )
+            .unwrap()
+            .record
+            .tile_id;
+        let state = super::TilesAppState::new(
+            tmp.path().to_owned(),
+            Arc::new(Mutex::new(PinRevisionCache::new())),
+        );
+        (tmp, state, id)
+    }
+
+    fn data(op: &str, params: Value) -> axum::body::Bytes {
+        serde_json::to_vec(
+            &json!({"proto":"solstone.journal.tile","v":1,"id":"a","op":op,"params":params}),
+        )
+        .unwrap()
+        .into()
+    }
+
+    #[tokio::test]
+    async fn real_activity_handle_opens_and_expires_on_hide() {
+        let (tmp, state, id) = test_state();
+        let dir = tmp.path().join("facets/work");
+        std::fs::create_dir_all(dir.join("activities")).unwrap();
+        let fid = "223e4567-e89b-42d3-a456-426614174000";
+        std::fs::write(
+            dir.join("facet.json"),
+            json!({"id":fid,"title":"Work"}).to_string(),
+        )
+        .unwrap();
+        let write = |hidden| {
+            std::fs::write(dir.join("activities/20261010.jsonl"),format!("{}\n",json!({"id":"meeting_1","activity":"meeting","title":"Standup","created_at":1,"hidden":hidden}))).unwrap()
+        };
+        write(false);
+        let sid = state
+            .sessions
+            .lock()
+            .unwrap()
+            .open(tmp.path(), &id, jiff::Timestamp::now().as_millisecond())
+            .unwrap()
+            .session_id;
+        let read = |body| {
+            super::session_data(
+                axum::extract::State(state.clone()),
+                Some(axum::Extension(AccessBasis::Localhost)),
+                None,
+                axum::extract::Path(sid.clone()),
+                body,
+            )
+        };
+        async fn body(r: axum::response::Response) -> Value {
+            assert_eq!(r.status(), StatusCode::OK);
+            serde_json::from_slice(&to_bytes(r.into_body(), 65536).await.unwrap()).unwrap()
+        }
+        let reply = body(
+            read(data(
+                "journal.v1.activities",
+                json!({"from":"2026-10-10","to":"2026-10-10"}),
+            ))
+            .await,
+        )
+        .await;
+        let row = &reply["tile_reply"]["result"]["items"][0];
+        assert_eq!(row["facet"], fid, "{reply}");
+        let request = data("host.openRecord", json!({"handle":row["open_handle"]}));
+        let opened = body(read(request.clone()).await).await;
+        assert_eq!(
+            opened["tile_reply"]["result"],
+            json!({"opened":true}),
+            "{opened}"
+        );
+        assert!(!opened["tile_reply"].to_string().contains("/app/"));
+        assert!(
+            opened["host_action"]["dashboard_path"]
+                .as_str()
+                .unwrap()
+                .contains("facet=work")
+        );
+        write(true);
+        let gone = body(read(request).await).await;
+        assert_eq!(gone["tile_reply"]["error"]["code"], "not_available");
+        assert!(gone["host_action"].is_null());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[tokio::test]
+    async fn blocked_session_release_and_cancellation() {
+        use solstone_core_tiles::envelope::{EnvelopeError, TileOpContext, TileOpHandler};
+        use std::time::Duration;
+        struct Pause {
+            entered: tokio::sync::mpsc::UnboundedSender<()>,
+            resume: Mutex<std::sync::mpsc::Receiver<()>>,
+            done: tokio::sync::mpsc::UnboundedSender<bool>,
+        }
+        impl TileOpHandler for Pause {
+            fn ops(&self) -> &[&'static str] {
+                &["test.pause"]
+            }
+            fn handle(
+                &self,
+                ctx: &TileOpContext<'_>,
+                _: &str,
+                _: &serde_json::Map<String, Value>,
+            ) -> Result<Value, EnvelopeError> {
+                self.entered.send(()).unwrap();
+                self.resume
+                    .lock()
+                    .unwrap()
+                    .recv_timeout(Duration::from_secs(10))
+                    .unwrap();
+                self.done.send((ctx.cancelled)()).unwrap();
+                Ok(json!({"hidden":"do not release"}))
+            }
+        }
+        let (tmp, state, id) = test_state();
+        let open = || {
+            state
+                .sessions
+                .lock()
+                .unwrap()
+                .open(tmp.path(), &id, jiff::Timestamp::now().as_millisecond())
+                .unwrap()
+        };
+        for expire in [false, true] {
+            let session = open();
+            let (entered, mut ready) = tokio::sync::mpsc::unbounded_channel();
+            let (done, mut cancelled) = tokio::sync::mpsc::unbounded_channel();
+            let (tx, rx) = std::sync::mpsc::channel();
+            let handler = Pause {
+                entered,
+                done,
+                resume: Mutex::new(rx),
+            };
+            let held: Vec<_> = (0..3).map(|_| session.begin_read().unwrap()).collect();
+            let deadline = tokio::time::Instant::now()
+                + if expire {
+                    Duration::from_secs(1)
+                } else {
+                    Duration::from_secs(15)
+                };
+            let mut task = tokio::spawn(super::data_job(
+                state.clone(),
+                session.session_id.clone(),
+                "en-US".into(),
+                data("test.pause", json!({})),
+                handler,
+                deadline,
+            ));
+            ready.recv().await.unwrap();
+            assert!(session.begin_read().is_none());
+            let other = open();
+            let control = super::session_data(
+                axum::extract::State(state.clone()),
+                Some(axum::Extension(AccessBasis::Localhost)),
+                None,
+                axum::extract::Path(other.session_id),
+                data("sys.discover", json!({})),
+            )
+            .await;
+            assert_eq!(control.status(), StatusCode::OK);
+            if expire {
+                assert_eq!(
+                    (&mut task).await.unwrap().status(),
+                    StatusCode::GATEWAY_TIMEOUT
+                );
+                assert!(session.begin_read().is_none());
+            } else {
+                state.sessions.lock().unwrap().close(&session.session_id);
+            }
+            tx.send(()).unwrap();
+            assert_eq!(cancelled.recv().await, Some(expire));
+            if !expire {
+                let response = task.await.unwrap();
+                assert_eq!(response.status(), StatusCode::NOT_FOUND);
+                assert!(
+                    !String::from_utf8_lossy(&to_bytes(response.into_body(), 65536).await.unwrap())
+                        .contains("do not release")
+                );
+            }
+            drop(held);
+            assert!(session.begin_read().is_some());
+        }
+    }
 
     fn make_car(name: &str, html: &[u8]) -> (Vec<u8>, String) {
         let (car, pkg) = encode_car_v1_from_inline(

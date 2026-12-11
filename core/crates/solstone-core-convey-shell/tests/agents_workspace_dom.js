@@ -70,7 +70,7 @@ function connection(kind, id, name, doorName) {
 
 // `journal` is what the watch endpoint answers: the open code and the agents paired in the browser.
 // A test changes it between ticks to play out what happens at the journal while the dialog is open.
-async function boot(state, {enable = null, pairingResponse, pairingPostError = null, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
+async function boot(state, {apps = [], enable = null, pairingResponse, pairingPostError = null, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
   const calls = [];
   const opened = [];
   const popups = [];
@@ -141,7 +141,7 @@ async function boot(state, {enable = null, pairingResponse, pairingPostError = n
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
     clipboard: { writeText: async text => { copied.push(text); } },
   };
-  const window = { createViewReady: () => () => {},
+  const window = { SOL_SHELL_REGISTRY: { apps }, createViewReady: () => () => {},
     location,
     top: null,
     AppServices: {
@@ -1932,6 +1932,18 @@ async function test(name, body) {
     await offBoot.click({connection: 'oauth:g-tiles-1'});
     lacks(offBoot.view, 'data-tile-suggestions-card');
 
+    for (const flag of [{}, {tiles_enabled: false}]) {
+      const viewer = await boot(baseState({...door({listening: true}), ...flag,
+        connections: [{...conn, pending_tile_suggestions: 2}]}), {apps: [{name: 'tiles'}]});
+      lacks(viewer.view, 'data-tile-suggestions-link');
+      await viewer.click({action: 'connect'});
+      has(viewer.view, 'data-agent="tiles">Tiles (tiles.run)<');
+      await viewer.click({closeModal: ''});
+      await viewer.click({connection: 'oauth:g-tiles-1'});
+      lacks(viewer.view, 'data-tile-suggestions-card');
+      lacks(viewer.view, 'data-tile-suggestions-switch');
+      assert(!viewer.calls.some(c => c.url.endsWith('/tile-suggestions')));
+    }
     const onBoot = await boot(baseState({
       ...door({listening: true}),
       tiles_enabled: true,
