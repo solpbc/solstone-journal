@@ -629,7 +629,9 @@ fn permission_for_spec(
     let IndexDisposition::Admitted { .. } = spec.disposition else {
         return None;
     };
-    if super::segment_items::social_path(path) && !path.contains("/talents/") {
+    if super::segment_items::social_path(path)
+        && (!path.contains("/talents/") || super::screen_text::is_screen_text_path(path))
+    {
         return Some(AdmittedCategory::Social);
     }
     if super::conversation::unresolved_markdown(path) {

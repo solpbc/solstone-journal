@@ -69,15 +69,14 @@ pub(super) fn land(
     let when = solstone_core_time::parse_rfc3339(&record.time)
         .map_err(|_| Error::Response)?
         .timestamp();
-    if existing.is_none() {
-        if let Some(since) = &selection.since
-            && when
-                < solstone_core_time::parse_rfc3339(since)
-                    .map_err(|_| Error::Invalid)?
-                    .timestamp()
-        {
-            return Ok(());
-        }
+    if existing.is_none()
+        && let Some(since) = &selection.since
+        && when
+            < solstone_core_time::parse_rfc3339(since)
+                .map_err(|_| Error::Invalid)?
+                .timestamp()
+    {
+        return Ok(());
     }
     let local = when.to_zoned_datetime(solstone_core_journal_config::owner_zone(root));
     let day = solstone_core_time::day_key(local.date());
@@ -153,26 +152,53 @@ pub(super) fn land(
             AtomicWriteOptions { mode: Some(0o600) },
         )
         .map_err(|_| Error::Storage)?;
+        super::media::register(root, &dest.path, db, &id, record)?;
     }
     publish(root, &id, &day, &segment, &stream, &[passage])?;
-    super::media::register(db, &id, record)?;
     db.execute("INSERT INTO items(id,did,kind,cid,day,segment,epoch,thread) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET cid=excluded.cid,day=excluded.day,segment=excluded.segment,epoch=excluded.epoch,thread=excluded.thread,removed=0",
         params![id,record.did,record.kind.collection(),record.cid,day,segment,epoch,record.value.pointer("/reply/root/uri").and_then(serde_json::Value::as_str)])?;
+    Ok(())
+}
+
+pub fn trash_changed(root: &Path, stream: &str, held: bool) -> Result<()> {
+    let Some(id) = stream
+        .strip_prefix(PREFIX)
+        .filter(|id| solstone_core_format::content::segment_items::valid_id(id))
+    else {
+        return Ok(());
+    };
+    let mut db = super::store::open(root)?;
+    let tx = db.transaction()?;
+    tx.execute("UPDATE items SET held=? WHERE id=?", params![held, id])?;
+    if !held {
+        // The record may have changed while it was detached. Rescan its
+        // collection even if the repository has been quiet since restoration.
+        tx.execute(
+            "UPDATE pages SET cursor=NULL, head=NULL, finished=0, epoch=epoch+1
+                    WHERE (did,kind)=(SELECT did,kind FROM items WHERE id=?)",
+            [id],
+        )?;
+    }
+    tx.commit()?;
     Ok(())
 }
 
 /// Called while the shared Trash engine still holds the detached item.
 /// Keep only the digest of its stable identity once recovery expires.
 pub fn expire(root: &Path, stream: &str) -> Result<()> {
-    let Some(id) = stream.strip_prefix(PREFIX) else {
+    let Some(id) = stream
+        .strip_prefix(PREFIX)
+        .filter(|id| solstone_core_format::content::segment_items::valid_id(id))
+    else {
         return Ok(());
     };
-    if !solstone_core_format::content::segment_items::valid_id(id) {
-        return Err(Error::Invalid);
-    }
     let mut db = super::store::open(root)?;
     let tx = db.transaction()?;
     tx.execute("INSERT OR IGNORE INTO suppressed VALUES (?)", [id])?;
+    tx.execute(
+        "UPDATE accounts SET erased=erased+1 WHERE did=(SELECT did FROM items WHERE id=?)",
+        [id],
+    )?;
     tx.execute("DELETE FROM media WHERE item=?", [id])?;
     tx.execute("DELETE FROM items WHERE id=?", [id])?;
     tx.commit()?;

@@ -17,6 +17,8 @@ pub enum Error {
     Invalid,
     Changed,
     Network,
+    Account,
+    Migration,
     Limited,
     Response,
     Busy,
@@ -27,6 +29,8 @@ impl Error {
             Self::Storage => "storage",
             Self::Invalid => "invalid",
             Self::Changed => "changed",
+            Self::Account => "account_unavailable",
+            Self::Migration => "host_migration_failed",
             Self::Network => "pds_unreachable",
             Self::Limited => "rate_limited",
             Self::Response => "unreadable_records",
@@ -46,7 +50,6 @@ impl From<std::io::Error> for Error {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
 pub struct Selection {
     pub kinds: BTreeSet<Kind>,
     pub since: Option<String>,
@@ -82,9 +85,10 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
       CREATE TABLE IF NOT EXISTS accounts(
         did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
         generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
-        phase TEXT NOT NULL DEFAULT 'partial', last_success TEXT, error TEXT,
-        pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+        phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT,last_success TEXT, error TEXT,
+        pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0, unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
       CREATE INDEX IF NOT EXISTS account_state ON accounts(connected,phase);
+      CREATE INDEX IF NOT EXISTS account_pause ON accounts(connected,paused);
       CREATE TABLE IF NOT EXISTS publications(uri TEXT PRIMARY KEY, url TEXT NOT NULL,name TEXT);
       CREATE TABLE IF NOT EXISTS pages(
         did TEXT NOT NULL REFERENCES accounts(did), kind TEXT NOT NULL, cursor TEXT,
@@ -92,7 +96,7 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
         PRIMARY KEY(did,kind));
       CREATE TABLE IF NOT EXISTS items(
         id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
-        day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT, removed INTEGER NOT NULL DEFAULT 0);
+        day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT, held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS items_thread ON items(thread);
       CREATE INDEX IF NOT EXISTS items_account ON items(did,kind,epoch);
       CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,item TEXT NOT NULL,cid TEXT NOT NULL,mime TEXT NOT NULL,bytes INTEGER NOT NULL,state TEXT NOT NULL,last_try INTEGER NOT NULL DEFAULT 0);
@@ -101,6 +105,16 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
       CREATE TABLE IF NOT EXISTS unreadable(did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL,
         epoch INTEGER NOT NULL, PRIMARY KEY(did,kind,id));")?;
     Ok(db)
+}
+
+pub(crate) fn reader(root: &Path) -> Result<Option<Connection>> {
+    let path = root.join(DIRECTORY).join("state.sqlite3");
+    if !path.try_exists()? {
+        return Ok(None);
+    }
+    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    db.busy_timeout(Duration::from_secs(5))?;
+    Ok(Some(db))
 }
 
 fn read_selection(db: &Connection, did: &str) -> Result<Selection> {
@@ -161,7 +175,18 @@ fn schedule(root: &Path, db: &Connection) -> Result<()> {
 pub fn confirm(root: &Path, identity: &ResolvedIdentity, selection: Selection) -> Result<()> {
     let mut db = open(root)?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    let selection = selection.checked(None)?;
+    let previous: Option<String> = tx
+        .query_row(
+            "SELECT selection FROM accounts WHERE did=?",
+            [&identity.did],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let previous = previous
+        .map(|raw| serde_json::from_str::<Selection>(&raw))
+        .transpose()
+        .map_err(|_| Error::Storage)?;
+    let selection = selection.checked(previous.as_ref())?;
     let raw = serde_json::to_string(&selection).map_err(|_| Error::Invalid)?;
     tx.execute("INSERT INTO accounts(did,handle,selection,pds) VALUES (?,?,?,?) ON CONFLICT(did) DO UPDATE SET handle=excluded.handle,pds=excluded.pds,paused=0,selection=excluded.selection,connected=1,generation=generation+1,phase='partial',error=NULL,retry_at=NULL",params![identity.did,identity.handle,raw,identity.pds])?;
     prepare_pages(&tx, &identity.did, &selection)?;
@@ -190,11 +215,21 @@ pub fn disconnect(root: &Path, did: &str) -> Result<()> {
     tx.commit()?;
     Ok(())
 }
+pub fn connected(root: &Path, did: &str) -> Result<bool> {
+    let Some(db) = reader(root)? else {
+        return Ok(false);
+    };
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM accounts WHERE did=? AND connected=1)",
+        [did],
+        |r| r.get(0),
+    )?)
+}
+
 pub fn accounts(root: &Path) -> Result<Vec<String>> {
-    if !root.join(DIRECTORY).exists() {
+    let Some(db) = reader(root)? else {
         return Ok(vec![]);
-    }
-    let db = open(root)?;
+    };
     Ok(db
         .prepare("SELECT did FROM accounts WHERE connected=1 ORDER BY did")?
         .query_map([], |r| r.get(0))?
@@ -202,11 +237,10 @@ pub fn accounts(root: &Path) -> Result<Vec<String>> {
 }
 
 pub fn status(root: &Path) -> Result<Value> {
-    if !root.join(DIRECTORY).exists() {
+    let Some(db) = reader(root)? else {
         return Ok(json!({"accounts":[]}));
-    }
-    let db = open(root)?;
-    let mut statement=db.prepare("SELECT did,handle,connected,phase,selection,last_success,error,unsupported,retry_at,pds,last_checked,paused FROM accounts ORDER BY did")?;
+    };
+    let mut statement=db.prepare("SELECT did,handle,connected,phase,selection,last_success,error,unsupported,retry_at,pds,last_checked,paused,erased,active_kind FROM accounts ORDER BY did")?;
     let mut rows = statement.query([])?;
     let mut result = Vec::new();
     while let Some(row) = rows.next()? {
@@ -218,14 +252,11 @@ pub fn status(root: &Path) -> Result<Value> {
         let mut counts = serde_json::Map::new();
         for kind in Kind::ALL {
             let n: i64 = db.query_row(
-                "SELECT COUNT(*) FROM items WHERE did=? AND kind=?",
+                "SELECT COUNT(*) FROM items WHERE did=? AND kind=? AND held=0",
                 params![did, kind.collection()],
                 |r| r.get(0),
             )?;
-            counts.insert(
-                serde_json::to_value(kind).unwrap().as_str().unwrap().into(),
-                json!(n),
-            );
+            counts.insert(kind.word().into(), json!(n));
         }
         let unreadable: i64 =
             db.query_row("SELECT COUNT(*) FROM unreadable WHERE did=?", [&did], |r| {
@@ -237,6 +268,7 @@ pub fn status(root: &Path) -> Result<Value> {
             let n: i64 = db.query_row("SELECT COUNT(*) FROM media JOIN items ON items.id=media.item WHERE items.did=? AND media.state=?", params![did, condition], |r| r.get(0))?;
             counts.insert(field.into(), json!(n));
         }
+        counts.insert("removed_by_owner".into(), json!(row.get::<_, i64>(12)?));
         let connected: bool = row.get(2)?;
         let phase: String = row.get(3)?;
         let paused: bool = row.get(11)?;
@@ -258,7 +290,34 @@ pub fn status(root: &Path) -> Result<Value> {
         };
         let error: Option<String> = row.get(6)?;
         let retry: Option<i64> = row.get(8)?;
-        result.push(json!({"did":did,"handle":row.get::<_,Option<String>>(1)?,"pds":row.get::<_,Option<String>>(9)?,"connected":connected,"paused":paused,"state":state,"phase":phase,"selection":selection,"counts":counts,"progress":{"active":active,"fetched":count,"target":null,"collection":null},"last_success":row.get::<_,Option<String>>(5)?,"last_checked":row.get::<_,Option<String>>(10)?,"error":error.map(|code|json!({"code":code})),"unsupported_collections":unsupported.into_iter().map(|collection|json!({"collection":collection,"count":null})).collect::<Vec<_>>(),"retry_after":retry.and_then(|t| jiff::Timestamp::from_second(t).ok()).map(|t|t.to_string())}));
+        let unsupported = unsupported
+            .into_iter()
+            .map(|collection| json!({"collection":collection,"count":null}))
+            .collect::<Vec<_>>();
+        let retry_after = retry
+            .and_then(|t| jiff::Timestamp::from_second(t).ok())
+            .map(|t| t.to_string());
+        let code = error.or_else(|| (unreadable > 0).then(|| "unreadable_records".into()));
+        let active_collection = if active {
+            row.get::<_, Option<String>>(13)?
+        } else {
+            None
+        };
+        let target = matches!(phase, "empty" | "current").then_some(count);
+        let mut selected = serde_json::to_value(&selection).map_err(|_| Error::Storage)?;
+        selected["cutoff_at"] = json!(if selection.future_only {
+            selection.since.as_deref()
+        } else {
+            None
+        });
+        result.push(json!({
+            "did":did, "handle":row.get::<_,Option<String>>(1)?, "pds":row.get::<_,Option<String>>(9)?,
+            "connected":connected, "paused":paused, "state":state, "phase":phase,
+            "selection":selected, "counts":counts,
+            "progress":{"active":active, "fetched":count, "target":target, "collection":active_collection},
+            "last_success":row.get::<_,Option<String>>(5)?, "last_checked":row.get::<_,Option<String>>(10)?,
+            "error":code.map(|code|json!({"code":code})), "unsupported_collections":unsupported, "retry_after":retry_after
+        }));
     }
     Ok(json!({"accounts":result}))
 }
@@ -269,11 +328,33 @@ pub fn pause(root: &Path, did: &str, paused: bool) -> Result<()> {
     Ok(())
 }
 
-pub fn catalog(root: &Path) -> Result<(bool, bool)> {
-    let path = root.join(DIRECTORY).join("state.sqlite3");
-    if !path.try_exists()? {
-        return Ok((false, false));
-    }
-    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-    Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM accounts WHERE connected=1),EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND phase='needs_attention')",[],|r| Ok((r.get(0)?,r.get(1)?)))?)
+pub enum CatalogState {
+    Available,
+    Connected,
+    Paused,
+    Disconnected,
+    Attention,
+}
+pub fn catalog(root: &Path) -> Result<CatalogState> {
+    let Some(db) = reader(root)? else {
+        return Ok(CatalogState::Available);
+    };
+    // Every query stops at its first indexed match, independently of history size.
+    Ok(db.query_row(
+        "SELECT CASE
+      WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND phase='needs_attention') THEN 1
+      WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND paused=0) THEN 2
+      WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1) THEN 3
+      WHEN EXISTS(SELECT 1 FROM accounts) THEN 4 ELSE 0 END",
+        [],
+        |r| {
+            Ok(match r.get::<_, i32>(0)? {
+                1 => CatalogState::Attention,
+                2 => CatalogState::Connected,
+                3 => CatalogState::Paused,
+                4 => CatalogState::Disconnected,
+                _ => CatalogState::Available,
+            })
+        },
+    )?)
 }

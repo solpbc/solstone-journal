@@ -90,13 +90,33 @@ impl Proof {
             | at::AtprotoClientError::SubjectServerMismatch => "identity_mismatch",
             _ => "account_unavailable",
         })?;
-        if session.tokens.scopes.as_slice() != [ATPROTO_SCOPE] {
-            return Err("scope_mismatch");
-        }
+        verify_scope(&session.tokens.scopes)?;
         Ok(ResolvedIdentity {
             did: session.did,
             pds: session.pds,
             handle: self.handle,
         })
+    }
+}
+
+fn verify_scope(granted: &[String]) -> Result<(), &'static str> {
+    if granted == [ATPROTO_SCOPE] {
+        Ok(())
+    } else {
+        Err("scope_mismatch")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn identity_proof_requires_the_exact_base_grant() {
+        assert!(verify_scope(&["atproto".into()]).is_ok());
+        assert_eq!(verify_scope(&[]), Err("scope_mismatch"));
+        assert_eq!(
+            verify_scope(&["atproto".into(), "transition:generic".into()]),
+            Err("scope_mismatch")
+        );
     }
 }

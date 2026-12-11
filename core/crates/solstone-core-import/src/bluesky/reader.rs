@@ -124,6 +124,14 @@ fn reference(root: &Path, db: &Connection, reference: &Value) -> Option<Value> {
     let uri = reference["uri"].as_str()?;
     let cid = reference["cid"].as_str()?;
     let mut value = json!({"uri":uri,"cid":cid,"state":"unavailable","author":{"did":uri.strip_prefix("at://").and_then(|s|s.split('/').next())}});
+    if let Some((did, key)) = uri
+        .strip_prefix("at://")
+        .and_then(|s| s.split_once("/app.bsky.feed.post/"))
+        && solstone_core_oauth::atproto_client::is_atproto_did(did)
+        && super::repository::valid_key(key)
+    {
+        value["source_url"] = json!(format!("https://bsky.app/profile/{did}/post/{key}"));
+    }
     if let Some(target) = load(root, db, &identity_key(uri)) {
         value["local_ref"] = target.coord();
         value["author"] = target.account();
@@ -171,13 +179,13 @@ pub fn search_summary(root: &Path, rel: &str) -> Option<Value> {
         return None;
     }
     let id = stream.strip_prefix(PREFIX)?;
-    let db = store::open(root).ok()?;
+    let db = store::reader(root).ok()??;
     let local = load(root, &db, id)?;
     (local.day == day && local.segment == key).then(|| summary(&local, &db))
 }
 pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value> {
     let id = stream.strip_prefix(PREFIX)?;
-    let db = store::open(root).ok()?;
+    let db = store::reader(root).ok()??;
     let local = load(root, &db, id)?;
     if local.segment != key || local.day != day {
         return None;
@@ -206,16 +214,38 @@ pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value>
         "metadata_only"
     };
     let contributors=v["contributors"].as_array().into_iter().flatten().map(|c|json!({"name":c.get("displayName").or_else(||c.get("did")),"did":c["did"],"role":c["role"]})).collect::<Vec<_>>();
-    let author = if matches!(r.kind, Kind::Like | Kind::Repost) {
-        target.as_ref().and_then(|t| t.get("author")).cloned()
-    } else {
-        None
+    let author = match r.kind {
+        Kind::Like | Kind::Repost => target.as_ref().and_then(|t| t.get("author")).cloned(),
+        Kind::Post => Some(local.account()),
+        Kind::Article => contributors
+            .iter()
+            .find(|credit| matches!(credit["role"].as_str(), Some("author" | "writer")))
+            .cloned(),
     };
+    let mut links = Vec::new();
+    let mut mentions = Vec::new();
+    let mut tags = v["tags"].as_array().cloned().unwrap_or_default();
+    for facet in v["facets"].as_array().into_iter().flatten() {
+        for feature in facet["features"].as_array().into_iter().flatten() {
+            match feature["$type"].as_str() {
+                Some("app.bsky.richtext.facet#link") => {
+                    links.push(json!({"uri":feature["uri"],"index":facet["index"]}))
+                }
+                Some("app.bsky.richtext.facet#mention") => {
+                    mentions.push(json!({"did":feature["did"],"index":facet["index"]}))
+                }
+                Some("app.bsky.richtext.facet#tag") if !tags.contains(&feature["tag"]) => {
+                    tags.push(feature["tag"].clone())
+                }
+                _ => {}
+            }
+        }
+    }
     let dir = solstone_core_segment::SegmentDir::resolve(root, day, key, stream).ok()?;
     let mut item = summary(&local, &db);
     let fields = json!({"cid":r.cid,"account":local.account(),"author":author,"contributors":contributors,
         "published_at":r.time,"edited_at":v["updatedAt"],"upstream_state":if !local.removed{"live"}else if matches!(r.kind,Kind::Like|Kind::Repost){"undone_upstream"}else{"removed_upstream"},
-        "text":v["text"],"facets":v["facets"],"tags":v["tags"],"langs":v["langs"],"content_warnings":v["labels"]["values"],
+        "text":v["text"],"facets":v["facets"],"document_links":v["links"],"discussion":v.get("bskyPostRef").and_then(|r|reference(root,&db,r)),"links":links,"mentions":mentions,"tags":tags,"langs":v["langs"],"content_warnings":v["labels"]["values"],
         "publication_name":publication_name,"description":v["description"],"body_state":body_state,"body_text":body,"canonical_url":article_url(&db,v),
         "parent":v.pointer("/reply/parent").and_then(|r|reference(root,&db,r)),"root":v.pointer("/reply/root").and_then(|r|reference(root,&db,r)),
         "target":target,"thread_turns":if r.kind==Kind::Post{thread(root,&db,&local)}else{vec![]},

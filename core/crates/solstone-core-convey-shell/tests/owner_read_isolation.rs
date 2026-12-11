@@ -324,6 +324,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/settings/api/bluesky/signin/{id}",
             RouteClassification::AlreadyIsolated,
         ),
+        (
+            "/app/settings/api/bluesky/media/{id}",
+            RouteClassification::AlreadyIsolated,
+        ),
         // Health routes and its journal-data reports.
         ("/app/health/", RouteClassification::NoQualifyingWork),
         (
@@ -521,7 +525,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 121, "Must classify all 121 live GET routes");
+    assert_eq!(table.len(), 122, "Must classify all 122 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -578,6 +582,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/home/api/removals",
             "/api/health/full",
             "/app/settings/api/bluesky",
+            "/app/settings/api/bluesky/media/{id}",
             "/app/settings/api/bluesky/signin/{id}"
         ]),
         "AlreadyIsolated routes must run their journal reads off the async executor"

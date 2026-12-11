@@ -114,6 +114,13 @@ impl TopicDocument {
                 parse_kinds(record.kinds?.iter().map(String::as_str))
                     .filter(|kinds| !kinds.is_empty())
             });
+        // Each social stream holds one record and its media. All topic inputs
+        // on that stream belong to the same source permission.
+        let kinds = if super::segment_items::social_path(path) {
+            Some([AdmittedCategory::Social].into())
+        } else {
+            kinds
+        };
         Some(Self {
             text: String::from_utf8(text.bytes).ok()?,
             kinds,

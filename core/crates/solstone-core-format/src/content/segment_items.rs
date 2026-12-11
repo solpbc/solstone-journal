@@ -766,9 +766,18 @@ pub fn live_parent(segment: &Path) -> bool {
     };
     let staged = segment.with_file_name(format!("{}{name}", crate::segment::STAGED_REMOVAL_PREFIX));
     let missing = |p| fs::symlink_metadata(p).is_err_and(|e| e.kind() == io::ErrorKind::NotFound);
+    let parent_record = if segment
+        .parent()
+        .and_then(Path::file_name)
+        .and_then(|n| n.to_str())
+        .is_some_and(social_stream)
+    {
+        "social.json"
+    } else {
+        "conversation_transcript.jsonl"
+    };
     fs::symlink_metadata(segment).is_ok_and(|m| m.is_dir())
-        && fs::symlink_metadata(segment.join("conversation_transcript.jsonl"))
-            .is_ok_and(|m| m.is_file())
+        && fs::symlink_metadata(segment.join(parent_record)).is_ok_and(|m| m.is_file())
         && missing(segment.join("tombstone.json"))
         && missing(staged)
 }

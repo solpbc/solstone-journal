@@ -553,7 +553,7 @@ pub fn scan_unprocessed(
                 segment: identity.key.to_owned(),
             });
         }
-        if solstone_core_format::content::segment_items::attachment_stream(&identity.stream)
+        if solstone_core_format::content::segment_items::attachment_stream(identity.stream)
             && matches!(
                 modality_filter,
                 None | Some(ReprocessKind::All | ReprocessKind::Image)

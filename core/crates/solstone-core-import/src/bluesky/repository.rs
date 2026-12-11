@@ -19,6 +19,14 @@ pub enum Kind {
 impl Kind {
     pub const ALL: [Self; 4] = [Self::Post, Self::Article, Self::Like, Self::Repost];
 
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Post => "post",
+            Self::Article => "article",
+            Self::Like => "like",
+            Self::Repost => "repost",
+        }
+    }
     pub const fn collection(self) -> &'static str {
         match self {
             Self::Post => "app.bsky.feed.post",
@@ -247,6 +255,15 @@ impl Record {
                 if let Some(text) = record["text"].as_str() {
                     lines.push(text.to_owned());
                 }
+                for facet in record["facets"].as_array().into_iter().flatten() {
+                    for feature in facet["features"].as_array().into_iter().flatten() {
+                        for field in ["uri", "did", "tag"] {
+                            if let Some(value) = feature[field].as_str() {
+                                lines.push(value.to_owned());
+                            }
+                        }
+                    }
+                }
                 for role in ["parent", "root"] {
                     if let Some(target) = record["reply"][role]["uri"].as_str() {
                         lines.push(format!("{role}: {target}"));
@@ -280,7 +297,7 @@ impl Record {
     }
 }
 
-fn valid_key(key: &str) -> bool {
+pub(super) fn valid_key(key: &str) -> bool {
     !key.is_empty()
         && key.len() <= 512
         && key != "."

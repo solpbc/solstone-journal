@@ -32,6 +32,82 @@ const SEGMENT: &str = "090000_300";
 const PATH: &str = "20260914/default/090000_300/talents/audio.md";
 
 #[test]
+fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    setup_facets(journal.path());
+    let quote = format!("import.bluesky.{}", "a".repeat(64));
+    let target = format!("import.bluesky.{}", "b".repeat(64));
+    for (stream, facet, phrase) in [
+        (&quote, "alpha", "heldquote"),
+        (&target, "beta", "heldtarget"),
+    ] {
+        write_segment_file(
+            journal.path(),
+            DAY,
+            stream,
+            SEGMENT,
+            facet,
+            "social_transcript.md",
+            phrase,
+        );
+    }
+    let target_dir = journal
+        .path()
+        .join("chronicle")
+        .join(DAY)
+        .join(&target)
+        .join(SEGMENT);
+    fs::write(target_dir.join("social.json"), "{}").unwrap();
+    let image = target_dir.join("items").join("c".repeat(64));
+    fs::create_dir_all(&image).unwrap();
+    fs::write(
+        image.join("image_transcript.md"),
+        "Eclipsephoto from the target",
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    let grant = |kinds: &[&str], scope: ReadScope| {
+        PermissionStore::open(journal.path())
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: kinds.iter().map(|s| s.to_string()).collect(),
+                    scope,
+                },
+            )
+            .unwrap();
+    };
+    let hits =
+        |phrase| probe(&journal, "search", json!({"query":phrase})).unwrap()["results"].clone();
+    grant(
+        &["documents", "photos", "transcripts"],
+        ReadScope::WholeJournal,
+    );
+    assert_eq!(hits("heldquote"), json!([]));
+    assert_eq!(hits("Eclipsephoto"), json!([]));
+    grant(&["social"], ReadScope::WholeJournal);
+    assert_eq!(hits("Eclipsephoto").as_array().unwrap().len(), 1);
+    let result = hits("heldtarget");
+    assert_eq!(result.as_array().unwrap().len(), 1);
+    let fetch = probe(
+        &journal,
+        "fetch",
+        json!({"reference":result[0]["reference"]}),
+    )
+    .unwrap();
+    assert!(fetch["text"].as_str().unwrap().contains("heldtarget"));
+    grant(
+        &["social"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.into()],
+        },
+    );
+    assert_eq!(hits("heldquote").as_array().unwrap().len(), 1);
+    assert_eq!(hits("Eclipsephoto"), json!([]));
+    assert_eq!(hits("heldtarget"), json!([]));
+}
+
+#[test]
 fn topic_provenance_gates_search_and_fetch_of_existing_index_rows() {
     use solstone_core_format::content::AdmittedCategory as Kind;
     use solstone_core_format::content::kinds::permission_words;

@@ -453,7 +453,12 @@ impl Kind for ImportSegments<'_> {
         change: Change,
         files: &[String],
     ) -> Result<(), String> {
-        self.recordings.references(journal, item, change, files)
+        self.recordings.references(journal, item, change, files)?;
+        if let Unit::Segment { stream, .. } = &item.unit {
+            crate::bluesky::landing::trash_changed(journal, stream, change == Change::Detached)
+                .map_err(|e| e.code().to_owned())?;
+        }
+        Ok(())
     }
 
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {

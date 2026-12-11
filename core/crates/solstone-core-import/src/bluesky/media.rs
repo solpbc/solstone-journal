@@ -36,11 +36,17 @@ fn blobs(r: &Record) -> Vec<(&'static str, &Value, &Value)> {
     }
     blobs
 }
+pub fn estimated_attachment_work(record: &Record) -> usize {
+    blobs(record)
+        .iter()
+        .filter(|(_, blob, _)| blob.pointer("/ref/$link").is_some())
+        .count()
+}
 pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Value> {
     let mut entries=blobs(record).into_iter().map(|(kind,blob,context)|json!({
         "kind":kind,"cid":blob.pointer("/ref/$link"),"alt":context["alt"],"caption":context["lang"],
         "url":context["uri"],"title":context["title"],"description":context["description"],
-        "state":if blob.is_object(){"pending"}else if kind=="link_card"{"ready"}else{"unsupported"}
+        "state":if blob.pointer("/ref/$link").is_some(){"pending"}else if kind=="link_card"{"ready"}else{"unsupported"}
     })).collect::<Vec<_>>();
     for entry in &mut entries {
         let Some(cid) = entry["cid"].as_str() else {
@@ -79,6 +85,14 @@ pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Valu
         if let Some(path) = segment_items::published_item(segment, &id)
             && let Some(name) = path.file_name().and_then(|n| n.to_str())
         {
+            if segment
+                .join("items")
+                .join(&id)
+                .join("preview.jpg")
+                .is_file()
+            {
+                entry["serve_url"] = json!(format!("/app/settings/api/bluesky/media/{id}"));
+            }
             entry["item_ref"] = json!(id);
             entry["transcript"] = json!(name);
         }
@@ -90,7 +104,47 @@ pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Valu
     }
     entries
 }
-pub(super) fn register(db: &Connection, id: &str, record: &Record) -> Result<()> {
+/// Read only a settled, locally published thumbnail of a live item.
+pub fn owner_preview(root: &Path, id: &str) -> Option<Vec<u8>> {
+    if !segment_items::valid_id(id) {
+        return None;
+    }
+    let db = store::reader(root).ok()??;
+    let (item, day, key): (String, String, String) = db
+        .query_row(
+            "SELECT items.id,day,segment FROM media JOIN items ON media.item=items.id
+         WHERE media.id=? AND media.state='received' AND items.held=0",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .ok()?;
+    let dir =
+        solstone_core_segment::SegmentDir::resolve(root, &day, &key, &format!("{PREFIX}{item}"))
+            .ok()?;
+    if solstone_core_segment::owner_deleted(dir.path()).ok()? {
+        return None;
+    }
+    let transcript = segment_items::published_item(dir.path(), id)?;
+    let rel = transcript.with_file_name("preview.jpg");
+    let journal = solstone_core_journal_io::JournalRoot::open(root).ok()?;
+    let file = solstone_core_journal_io::read_relative_file_bounded(
+        &journal,
+        rel.strip_prefix(root).ok()?,
+        4 * 1024 * 1024,
+    )
+    .ok()??;
+    file.bytes
+        .starts_with(&[0xff, 0xd8, 0xff])
+        .then_some(file.bytes)
+}
+
+pub(super) fn register(
+    root: &Path,
+    segment: &Path,
+    db: &Connection,
+    id: &str,
+    record: &Record,
+) -> Result<()> {
     let mut keep = std::collections::BTreeSet::new();
     for (kind, blob, _) in blobs(record) {
         let (Some(cid), Some(mime), Some(size)) = (
@@ -120,7 +174,7 @@ pub(super) fn register(db: &Connection, id: &str, record: &Record) -> Result<()>
             "unsupported"
         };
         db.execute(
-            "INSERT INTO media(id,item,cid,mime,bytes,state) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state WHERE media.state='superseded'",
+            "INSERT INTO media(id,item,cid,mime,bytes,state) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
             params![key, id, cid, mime, size as i64, state],
         )?;
     }
@@ -129,10 +183,64 @@ pub(super) fn register(db: &Connection, id: &str, record: &Record) -> Result<()>
         .query_map([id], |r| r.get::<_, String>(0))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for key in old.into_iter().filter(|key| !keep.contains(key)) {
-        db.execute("UPDATE media SET state='superseded' WHERE id=?", [key])?;
+        forget(root, segment, &key)?;
+        db.execute("DELETE FROM media WHERE id=?", [key])?;
     }
     Ok(())
 }
+/// Called under the enclosing segment's commit lock. Clear only files named
+/// for this occurrence, including its search entries after an interrupted edit.
+fn forget(root: &Path, segment: &Path, id: &str) -> Result<()> {
+    use solstone_core_indexer_store::RetentionIndex;
+    use solstone_core_retention::{notify::IndexNotify, receipt::RemovedPath};
+    if !segment_items::valid_id(id) {
+        return Err(Error::Storage);
+    }
+    let item = segment.join("items").join(id);
+    let mut paths = Vec::new();
+    for name in [
+        "image_transcript.md",
+        "screenshot_transcript.md",
+        "document_transcript.md",
+        "note_transcript.md",
+        "preview.jpg",
+        segment_items::INPUT_FILE,
+        segment_items::STATE_FILE,
+    ] {
+        paths.push(item.join(name));
+    }
+    let prefix = format!("social_{id}_screen.");
+    for entry in std::fs::read_dir(segment)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if name.to_str().is_some_and(|n| {
+            n.starts_with(&prefix)
+                || segment_items::parse_raw_attachment_name(n).is_some_and(|(key, _)| key == id)
+        }) {
+            paths.push(entry.path());
+        }
+    }
+    let mut removed = Vec::new();
+    for path in paths {
+        let rel = path
+            .strip_prefix(root)
+            .map_err(|_| Error::Storage)?
+            .to_str()
+            .ok_or(Error::Storage)?
+            .replace('\\', "/");
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "Replace representations of a superseded public record under its segment lock"
+        )]
+        solstone_core_journal_io::entry::remove_file(root, &rel).map_err(|_| Error::Storage)?;
+        removed.push(RemovedPath::confirmed(rel));
+    }
+    RetentionIndex::new(root)
+        .paths_removed(&removed)
+        .map_err(|_| Error::Storage)?;
+    Ok(())
+}
+
 pub(super) fn fetch(
     root: &Path,
     db: &mut Connection,
@@ -140,8 +248,26 @@ pub(super) fn fetch(
     generation: i64,
 ) -> Result<()> {
     let did = &repo.identity.did;
-    let rows=db.prepare("SELECT media.id,item,media.cid,mime,bytes,day,segment FROM media JOIN items ON items.id=media.item WHERE did=? AND state IN ('pending','missing') ORDER BY last_try,media.id LIMIT 64")?
-        .query_map([did],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,u32>(4)? as usize,r.get::<_,String>(5)?,r.get::<_,String>(6)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut stmt = db.prepare(
+        "SELECT media.id, item, media.cid, mime, bytes, day, segment
+         FROM media JOIN items ON items.id=media.item
+         WHERE did=? AND held=0 AND state IN ('pending','missing')
+         ORDER BY last_try,media.id LIMIT 64",
+    )?;
+    let rows = stmt
+        .query_map([did], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, u32>(4)? as usize,
+                r.get::<_, String>(5)?,
+                r.get::<_, String>(6)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    drop(stmt);
     for (id, item, cid, mime, size, day, segment) in rows {
         store::fence(db, did, generation)?;
         let stream = format!("{PREFIX}{item}");

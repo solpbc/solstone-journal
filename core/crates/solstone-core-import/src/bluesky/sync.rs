@@ -36,6 +36,12 @@ pub fn all(root: &Path) -> Result<()> {
 pub fn account(root: &Path, did: &str) -> Result<()> {
     let mut db = store::open(root)?;
     let (generation, selection) = store::current(&db, did)?;
+    let paused: bool = db.query_row("SELECT paused FROM accounts WHERE did=?", [did], |r| {
+        r.get(0)
+    })?;
+    if paused {
+        return Ok(());
+    }
     let lock = root
         .join("imports/bluesky-source")
         .join(store::identity_key(did));
@@ -57,17 +63,37 @@ pub fn account(root: &Path, did: &str) -> Result<()> {
     let read = (|| {
         let http = SsrfHttpsClient::new();
         let identity = resolve_identity(&http, &SystemHandleDns, did, DEFAULT_PLC_DIRECTORY)
-            .map_err(|_| Error::Network)?;
+            .map_err(|e| match e {
+                solstone_core_oauth::atproto_client::AtprotoClientError::NoPds
+                | solstone_core_oauth::atproto_client::AtprotoClientError::DidDocumentInvalid => {
+                    Error::Account
+                }
+                _ => Error::Network,
+            })?;
+        store::fence(&db, did, generation)?;
+        let previous: String =
+            db.query_row("SELECT pds FROM accounts WHERE did=?", [did], |r| r.get(0))?;
+        let moved = identity.pds != previous;
         let repo = Repository {
             http: &http,
             identity: &identity,
         };
-        reconcile(root, &mut db, &repo, generation, &selection)
+        reconcile(root, &mut db, &repo, generation, &selection).map_err(|err| {
+            if moved && err == Error::Network {
+                Error::Migration
+            } else {
+                err
+            }
+        })
     })();
     if let Err(error) = read {
         let phase = match error {
             Error::Changed | Error::Busy => return read,
-            Error::Response | Error::Storage | Error::Invalid => "needs_attention",
+            Error::Response
+            | Error::Storage
+            | Error::Invalid
+            | Error::Account
+            | Error::Migration => "needs_attention",
             _ => "retrying",
         };
         let retry = (error == Error::Limited).then(|| jiff::Timestamp::now().as_second() + 300);
@@ -124,6 +150,10 @@ impl Pass<'_> {
         }
         let initial = start.as_deref().unwrap_or(head);
         let requested = if front { None } else { cursor.as_deref() };
+        db.execute(
+            "UPDATE accounts SET active_kind=? WHERE did=? AND generation=?",
+            params![kind.collection(), did, self.generation],
+        )?;
         let page = match self.repo.list(kind, requested) {
             Err(ReadError::Throttled {
                 retry_after_seconds,
@@ -240,9 +270,7 @@ fn reconcile(
     let unsupported = supported.difference(&known).collect::<Vec<_>>();
     let head = repo.head()?;
     db.execute("UPDATE accounts SET handle=?,pds=?,last_checked=?,unsupported=?,phase='syncing',error=NULL,retry_at=NULL WHERE did=? AND generation=?",params![repo.identity.handle,repo.identity.pds,jiff::Timestamp::now().to_string(),serde_json::to_string(&unsupported).map_err(|_|Error::Storage)?,did,generation])?;
-    let paused: bool = db.query_row("SELECT paused FROM accounts WHERE did=?", [did], |r| {
-        r.get(0)
-    })?;
+
     let pass = Pass {
         root,
         repo,
@@ -250,7 +278,7 @@ fn reconcile(
         selection,
     };
     let mut todo = selection.kinds.clone();
-    for slice in 0..if paused { 1 } else { 256 } {
+    for slice in 0..256 {
         if !crate::work_continues() {
             break;
         }
@@ -288,159 +316,10 @@ fn reconcile(
     } else {
         "partial"
     };
-    db.execute("UPDATE accounts SET phase=?,last_success=CASE WHEN ? THEN ? ELSE last_success END WHERE did=? AND generation=?",params![phase,current,jiff::Timestamp::now().to_string(),did,generation])?;
+    db.execute("UPDATE accounts SET active_kind=NULL,phase=?,last_success=CASE WHEN ? THEN ? ELSE last_success END WHERE did=? AND generation=?",params![phase,current,jiff::Timestamp::now().to_string(),did,generation])?;
     Ok(())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::bluesky::{reader, repository::Kind, store::identity_key};
-    use serde_json::{Value, json};
-    use solstone_core_oauth::atproto_client::ResolvedIdentity;
-    use solstone_core_oauth::ssrf::{HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError};
-    use std::sync::Mutex;
-
-    struct Pds {
-        identity: ResolvedIdentity,
-        pages: Mutex<Vec<Value>>,
-        head: Mutex<String>,
-    }
-
-    impl Pds {
-        fn new(did: &str) -> Self {
-            Self {
-                identity: ResolvedIdentity {
-                    did: did.into(),
-                    handle: Some("fixture.example".into()),
-                    pds: "https://fixture.example".into(),
-                },
-                pages: Mutex::new(Vec::new()),
-                head: Mutex::new("first".into()),
-            }
-        }
-        fn post(&self, key: &str, cid: &str, text: &str, date: &str) -> Value {
-            json!({"uri":format!("at://{}/app.bsky.feed.post/{key}",self.identity.did),"cid":cid,
-                "value":{"$type":"app.bsky.feed.post","createdAt":date,"text":text}})
-        }
-        fn run(&self, root: &Path) -> Result<()> {
-            let mut db = store::open(root)?;
-            let (generation, selection) = store::current(&db, &self.identity.did)?;
-            reconcile(
-                root,
-                &mut db,
-                &Repository {
-                    http: self,
-                    identity: &self.identity,
-                },
-                generation,
-                &selection,
-            )
-        }
-    }
-
-    impl OAuthHttpClient for Pds {
-        fn send(&self, request: &HttpRequest) -> std::result::Result<HttpResponse, SsrfFetchError> {
-            assert!(
-                request
-                    .headers
-                    .iter()
-                    .all(|(k, _)| !k.eq_ignore_ascii_case("authorization"))
-            );
-            let body = if request.url.contains("getLatestCommit") {
-                json!({"cid":self.head.lock().unwrap().clone()})
-            } else if request.url.contains("describeRepo") {
-                json!({"did":self.identity.did,"collections":["app.bsky.feed.post","app.bsky.graph.follow"]})
-            } else {
-                assert!(request.url.contains("listRecords"));
-                let rows = self.pages.lock().unwrap();
-                if request.url.contains("cursor=older") {
-                    json!({"records":&rows[1..]})
-                } else if rows.len() > 1 {
-                    json!({"records":&rows[..1],"cursor":"older"})
-                } else {
-                    json!({"records":&*rows})
-                }
-            };
-            Ok(HttpResponse {
-                status: 200,
-                headers: Vec::new(),
-                body: serde_json::to_vec(&body).unwrap(),
-            })
-        }
-    }
-
-    #[test]
-    fn paged_history_replay_identity_disconnect_and_removal() {
-        let tmp = tempfile::tempdir().unwrap();
-        let root = tmp.path();
-        let pds = Pds::new("did:plc:alice");
-        let other = Pds::new("did:plc:bob");
-        let selection = Selection {
-            kinds: [Kind::Post].into_iter().collect(),
-            since: None,
-            future_only: false,
-        };
-        let original = pds.post(
-            "first",
-            "v1",
-            "first fixture phrase",
-            "2026-05-01T12:00:00Z",
-        );
-        let mut reply = pds.post(
-            "next",
-            "v2",
-            "second fixture phrase",
-            "2026-05-02T12:00:00Z",
-        );
-        reply["value"]["reply"] = json!({"parent":{"uri":original["uri"],"cid":"v1"},"root":{"uri":original["uri"],"cid":"v1"}});
-        *pds.pages.lock().unwrap() = vec![reply.clone(), original.clone()];
-        *other.pages.lock().unwrap() = vec![other.post(
-            "first",
-            "other",
-            "independent account",
-            "2026-05-01T12:00:00Z",
-        )];
-        for server in [&pds, &other] {
-            store::confirm(root, &server.identity, selection.clone()).unwrap();
-            server.run(root).unwrap();
-            server.run(root).unwrap();
-        }
-        let db = store::open(root).unwrap();
-        let count = || {
-            db.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0))
-                .unwrap()
-        };
-        let read = |row: &Value| {
-            let id = identity_key(row["uri"].as_str().unwrap());
-            let (day, key): (String, String) = db
-                .query_row("SELECT day,segment FROM items WHERE id=?", [&id], |r| {
-                    Ok((r.get(0)?, r.get(1)?))
-                })
-                .unwrap();
-            reader::segment(root, &day, &format!("{}{id}", landing::PREFIX), &key).unwrap()
-        };
-        assert_eq!(count(), 3);
-        let turn = read(&reply);
-        assert_eq!(turn["parent"]["state"], "local_exact");
-        assert_eq!(turn["thread_turns"].as_array().unwrap().len(), 2);
-        let mut edited = original.clone();
-        edited["cid"] = json!("v3");
-        edited["value"]["text"] = json!("revised passage");
-        edited["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
-        *pds.head.lock().unwrap() = "second".into();
-        *pds.pages.lock().unwrap() = vec![reply.clone(), edited.clone()];
-        pds.run(root).unwrap();
-        assert_eq!(read(&edited)["text"], "revised passage");
-        assert_eq!(read(&reply)["parent"]["state"], "local_newer");
-        assert!(read(&reply)["parent"]["text_preview"].is_null());
-        *pds.head.lock().unwrap() = "third".into();
-        *pds.pages.lock().unwrap() = vec![reply.clone()];
-        pds.run(root).unwrap();
-        assert_eq!(read(&original)["upstream_state"], "removed_upstream");
-        store::disconnect(root, &pds.identity.did).unwrap();
-        assert_eq!(pds.run(root), Err(Error::Changed));
-        assert_eq!(store::accounts(root).unwrap(), [other.identity.did]);
-        assert_eq!(count(), 3);
-    }
-}
+#[path = "sync_tests.rs"]
+mod tests;

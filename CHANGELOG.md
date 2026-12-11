@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- you can connect your Bluesky account in sources and choose how far back your journal goes for posts, replies and Standard.site articles. you can include your likes and reposts too.
+
 ### Changed
 
 - connected agents are now nudged to read your photos, imported screenshots, and profile pics in batches instead of one image at a time, to help cut repeated per-image approval prompts when building photo-heavy pages.
