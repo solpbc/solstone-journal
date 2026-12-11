@@ -301,7 +301,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListActivities,
         wire_name: "list_activities",
         title: "list activities",
-        description: "list individual activities on a day or range (deduplicated with also_in), project columns (fields), or aggregate counts and durations (group_by). use get_week for day overviews or experiences. participants (attendee) and heard count as spoken or attended; corresponded is messages or email; in_photo is separate from on_screen; mentioned, on_screen, and scheduled alone do not prove attendance. pass reference to get_activity_sources unless sources_unreadable is true. when present, link opens the item in the owner's solstone app. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. page with next_cursor as cursor.",
+        description: "list individual activities on a day or range (deduplicated with also_in), project columns (fields), or aggregate counts and durations (group_by). use get_week for day overviews or experiences. participants (attendee) and heard count as spoken or attended; corresponded is messages or email; in_photo is separate from on_screen; mentioned, on_screen, and scheduled alone do not prove attendance. pass reference to get_activity_sources unless sources_unreadable is true. when present, link opens the item in the owner's solstone app. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. when has_more or truncated is true on a list page, page with next_cursor as cursor.",
         input_schema: list_activities_input_schema,
         requires: FACETS,
         audit_name: solstone_core_mcp_audit::ToolName::ListActivities,

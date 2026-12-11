@@ -1446,7 +1446,45 @@ fn effective_rollup_roles(request: &ValidatedListActivities) -> Option<&[Activit
 
 const NO_ACTIVITIES_NOTE: &str = "no activities. this connection can see none that match. this is a complete answer, not an error.";
 
-fn empty_activities_response(request: &ValidatedListActivities) -> Prepared {
+fn count_distinct_activity_days<'a>(days: impl IntoIterator<Item = &'a str>) -> usize {
+    let mut distinct = BTreeSet::new();
+    for day in days {
+        if solstone_core_journal_io::is_day_key(day) {
+            distinct.insert(day);
+        }
+    }
+    distinct.len()
+}
+
+fn activities_list_response_value(
+    activities: Vec<Value>,
+    days_returned: usize,
+    next_cursor: Option<String>,
+    body_withheld: bool,
+) -> Value {
+    let returned = activities.len();
+    let has_more = next_cursor.is_some();
+    let mut response = Map::new();
+    response.insert("returned".to_owned(), json!(returned));
+    response.insert("days_returned".to_owned(), json!(days_returned));
+    response.insert("has_more".to_owned(), Value::Bool(has_more));
+    if has_more {
+        response.insert("truncated".to_owned(), Value::Bool(true));
+    }
+    if let Some(next_cursor) = next_cursor {
+        response.insert("next_cursor".to_owned(), json!(next_cursor));
+    }
+    response.insert("activities".to_owned(), Value::Array(activities));
+    if body_withheld {
+        response.insert(
+            "body_note".to_owned(),
+            json!(crate::body_source::BODY_NOT_GRANTED),
+        );
+    }
+    Value::Object(response)
+}
+
+fn empty_activities_response_value(request: &ValidatedListActivities) -> Value {
     if let Some(ref dims) = request.group_by {
         let mut response = json!({
             "group_by": dims.iter().map(|d| d.as_str()).collect::<Vec<_>>(),
@@ -1462,10 +1500,15 @@ fn empty_activities_response(request: &ValidatedListActivities) -> Prepared {
         if let Some(roles) = effective_rollup_roles(request) {
             response["roles"] = json!(roles.iter().map(|r| r.as_str()).collect::<Vec<_>>());
         }
-        Prepared::new(response, 0, Vec::new()).when_empty(NO_ACTIVITIES_NOTE)
+        response
     } else {
-        Prepared::new(json!({ "activities": [] }), 0, Vec::new()).when_empty(NO_ACTIVITIES_NOTE)
+        activities_list_response_value(Vec::new(), 0, None, false)
     }
+}
+
+fn empty_activities_response(request: &ValidatedListActivities) -> Prepared {
+    Prepared::new(empty_activities_response_value(request), 0, Vec::new())
+        .when_empty(NO_ACTIVITIES_NOTE)
 }
 
 /// Local start hour (`0..=23`) for `group_by: ["hour"]`, sorting timed hours
@@ -2700,12 +2743,15 @@ pub(crate) fn execute_list(
     };
 
     let count = activities.len();
-    let mut response_val = json!({ "activities": activities });
-    if let Some(next_cursor) = next_cursor {
-        response_val["next_cursor"] = json!(next_cursor);
-    }
+    let days_returned = count_distinct_activity_days(
+        page.get(..count)
+            .into_iter()
+            .flatten()
+            .map(|item| item.day.as_str()),
+    );
+    let response_val =
+        activities_list_response_value(activities, days_returned, next_cursor, body_withheld);
     let empty_note = if body_withheld {
-        response_val["body_note"] = json!(crate::body_source::BODY_NOT_GRANTED);
         crate::body_source::BODY_NOT_GRANTED
     } else {
         NO_ACTIVITIES_NOTE
@@ -3798,6 +3844,9 @@ mod tests {
         .unwrap();
         assert_eq!(empty["groups"], json!([]));
         assert_eq!(empty["groups_count"], json!(0));
+        assert!(empty.get("returned").is_none());
+        assert!(empty.get("days_returned").is_none());
+        assert!(empty.get("has_more").is_none());
         assert!(empty.get("truncated").is_none());
         assert!(empty.get("groups_total").is_none());
 
@@ -3847,6 +3896,9 @@ mod tests {
         assert_eq!(small["groups"].as_array().unwrap().len(), 3);
         assert_eq!(small["groups_count"], json!(3));
         assert_eq!(small["total"]["count"], json!(2));
+        assert!(small.get("returned").is_none());
+        assert!(small.get("days_returned").is_none());
+        assert!(small.get("has_more").is_none());
         assert!(small.get("truncated").is_none());
         assert!(small.get("groups_total").is_none());
 
@@ -3883,6 +3935,9 @@ mod tests {
         .unwrap();
         assert_eq!(truncated["groups"].as_array().unwrap().len(), 500);
         assert_eq!(truncated["groups_count"], json!(500));
+        assert!(truncated.get("returned").is_none());
+        assert!(truncated.get("days_returned").is_none());
+        assert!(truncated.get("has_more").is_none());
         assert_eq!(truncated["truncated"], json!(true));
         assert_eq!(truncated["groups_total"], json!(508));
         assert_eq!(truncated["total"]["count"], json!(507));
@@ -4355,5 +4410,243 @@ mod tests {
             scoped.resolve_record("alpha", day, &missing_rec),
             vec!["North Bridge", "Sam", "South Span"]
         );
+    }
+
+    #[test]
+    fn count_distinct_activity_days_deduplicates_valid_day_keys_only() {
+        assert_eq!(count_distinct_activity_days(std::iter::empty()), 0);
+        assert_eq!(
+            count_distinct_activity_days(["20260308", "20260308", "20260309", "bad", "2026-03-10"]),
+            2
+        );
+    }
+
+    #[test]
+    fn activities_list_response_emits_header_first_pagination_metadata() {
+        let partial = activities_list_response_value(
+            vec![json!({"title": "A"}), json!({"title": "B"})],
+            2,
+            Some("tok_next".to_owned()),
+            false,
+        );
+        assert_eq!(partial["returned"], 2);
+        assert_eq!(partial["days_returned"], 2);
+        assert_eq!(partial["has_more"], true);
+        assert_eq!(partial["truncated"], true);
+        assert_eq!(partial["next_cursor"], "tok_next");
+        assert!(partial.get("body_note").is_none());
+
+        let wire = serde_json::to_string(&partial).unwrap();
+        let pos_returned = wire.find("\"returned\":").unwrap();
+        let pos_days = wire.find("\"days_returned\":").unwrap();
+        let pos_has_more = wire.find("\"has_more\":").unwrap();
+        let pos_truncated = wire.find("\"truncated\":").unwrap();
+        let pos_cursor = wire.find("\"next_cursor\":").unwrap();
+        let pos_activities = wire.find("\"activities\":").unwrap();
+        assert!(pos_returned < pos_days);
+        assert!(pos_days < pos_has_more);
+        assert!(pos_has_more < pos_truncated);
+        assert!(pos_truncated < pos_cursor);
+        assert!(pos_cursor < pos_activities);
+
+        let final_page = activities_list_response_value(vec![json!({"title": "C"})], 1, None, true);
+        assert_eq!(final_page["returned"], 1);
+        assert_eq!(final_page["days_returned"], 1);
+        assert_eq!(final_page["has_more"], false);
+        assert!(final_page.get("truncated").is_none());
+        assert!(final_page.get("next_cursor").is_none());
+        assert_eq!(
+            final_page["body_note"],
+            crate::body_source::BODY_NOT_GRANTED
+        );
+
+        let zone = solstone_core_time::zone("UTC").expect("UTC parses");
+        let list_req = validate_list(Some(&json!({"day": "20260308"})), &zone).unwrap();
+        let empty_list = empty_activities_response_value(&list_req);
+        assert_eq!(empty_list["returned"], 0);
+        assert_eq!(empty_list["days_returned"], 0);
+        assert_eq!(empty_list["has_more"], false);
+        assert!(empty_list.get("truncated").is_none());
+        assert!(empty_list.get("next_cursor").is_none());
+        assert_eq!(empty_list["activities"], json!([]));
+
+        let group_req = validate_list(
+            Some(&json!({"day": "20260308", "group_by": ["month"]})),
+            &zone,
+        )
+        .unwrap();
+        let empty_group = empty_activities_response_value(&group_req);
+        assert!(empty_group.get("returned").is_none());
+        assert!(empty_group.get("days_returned").is_none());
+        assert!(empty_group.get("has_more").is_none());
+        assert!(empty_group.get("truncated").is_none());
+    }
+
+    #[test]
+    fn list_activities_execute_list_emits_header_first_pagination_metadata() {
+        use crate::dispatch::run_mcp_probe;
+        use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
+        use std::fs;
+
+        let dir = tempfile::Builder::new()
+            .prefix("solstone-mcp-list-pagination-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let root = dir.path();
+        let facet_id = "123e4567-e89b-42d3-a456-426614174000";
+        let facet_dir = root.join("facets/work");
+        fs::create_dir_all(facet_dir.join("activities")).unwrap();
+        fs::write(
+            facet_dir.join("facet.json"),
+            json!({"id": facet_id, "title": "Work", "description": "work"}).to_string(),
+        )
+        .unwrap();
+        let conn = "bearer:list-pagination-unit";
+        PermissionStore::open(root)
+            .set_permission(
+                conn,
+                ReadPermission {
+                    categories: vec!["facets".to_owned()],
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+
+        // Empty range and unmatched facet early return.
+        for args in [
+            json!({"from": "20260301", "to": "20260302"}),
+            json!({"from": "20260301", "to": "20260302", "facet": "missing"}),
+        ] {
+            let empty = run_mcp_probe(root, conn, "list_activities", &args).unwrap();
+            assert_eq!(empty["returned"], 0);
+            assert_eq!(empty["days_returned"], 0);
+            assert_eq!(empty["has_more"], false);
+            assert!(empty.get("truncated").is_none());
+            assert!(empty.get("next_cursor").is_none());
+            assert_eq!(empty["activities"], json!([]));
+        }
+
+        // Same-day multiplicity across 2 days (2 rows on 20260308 + 1 on 20260309).
+        fs::write(
+            facet_dir.join("activities/20260308.jsonl"),
+            format!(
+                "{}\n{}\n",
+                json!({"id": "a1", "title": "One", "created_at": 10}),
+                json!({"id": "a2", "title": "Two", "created_at": 20}),
+            ),
+        )
+        .unwrap();
+        fs::write(
+            facet_dir.join("activities/20260309.jsonl"),
+            format!(
+                "{}\n",
+                json!({"id": "b1", "title": "Three", "created_at": 10})
+            ),
+        )
+        .unwrap();
+
+        for compact in [false, true] {
+            let exact = run_mcp_probe(
+                root,
+                conn,
+                "list_activities",
+                &json!({"from": "20260308", "to": "20260309", "limit": 3, "compact": compact}),
+            )
+            .unwrap();
+            assert_eq!(exact["returned"], 3);
+            assert_eq!(exact["days_returned"], 2);
+            assert_eq!(exact["has_more"], false);
+            assert!(exact.get("truncated").is_none());
+            assert!(exact.get("next_cursor").is_none());
+
+            let p1 = run_mcp_probe(
+                root,
+                conn,
+                "list_activities",
+                &json!({"from": "20260308", "to": "20260309", "limit": 2, "compact": compact}),
+            )
+            .unwrap();
+            assert_eq!(p1["returned"], 2);
+            assert_eq!(p1["days_returned"], 1);
+            assert_eq!(p1["has_more"], true);
+            assert_eq!(p1["truncated"], true);
+            let wire = serde_json::to_string(&p1).unwrap();
+            assert!(wire.find("\"returned\":").unwrap() < wire.find("\"activities\":").unwrap());
+            assert!(wire.find("\"truncated\":").unwrap() < wire.find("\"activities\":").unwrap());
+            assert!(wire.find("\"next_cursor\":").unwrap() < wire.find("\"activities\":").unwrap());
+
+            let p2 = run_mcp_probe(
+                root,
+                conn,
+                "list_activities",
+                &json!({
+                    "from": "20260308",
+                    "to": "20260309",
+                    "limit": 2,
+                    "compact": compact,
+                    "cursor": p1["next_cursor"],
+                }),
+            )
+            .unwrap();
+            assert_eq!(p2["returned"], 1);
+            assert_eq!(p2["days_returned"], 1);
+            assert_eq!(p2["has_more"], false);
+            assert!(p2.get("truncated").is_none());
+            assert!(p2.get("next_cursor").is_none());
+        }
+
+        // Fields byte-cap slice isolation across 3 distinct days with "day" omitted:
+        // 5 + 5 + 3 = 13 rows (<= limit 1000), ~22 KiB escaped "<" each, so page 1 cuts
+        // inside 20260312 (days_returned: 2 < 3) and leaves 20260313 strictly on page 2.
+        for (day, count) in [("20260311", 5), ("20260312", 5), ("20260313", 3)] {
+            let mut lines = String::new();
+            for i in 0..count {
+                let title = format!("{day}-{i} {}", "<".repeat(5_500));
+                let row = json!({"id": format!("u_{day}_{i}"), "title": title, "created_at": (i + 1) * 10});
+                lines.push_str(&row.to_string());
+                lines.push('\n');
+            }
+            fs::write(facet_dir.join(format!("activities/{day}.jsonl")), lines).unwrap();
+        }
+        let byte_p1 = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({"from": "20260311", "to": "20260313", "fields": ["title"], "limit": 1000}),
+        )
+        .unwrap();
+        let p1_len = byte_p1["activities"].as_array().unwrap().len();
+        assert!(p1_len > 5 && p1_len < 10, "unexpected page 1 len {p1_len}");
+        assert_eq!(byte_p1["returned"], p1_len);
+        assert_eq!(byte_p1["days_returned"], 2);
+        assert_eq!(byte_p1["has_more"], true);
+        assert_eq!(byte_p1["truncated"], true);
+        assert!(byte_p1["activities"][0].get("day").is_none());
+        let byte_wire = serde_json::to_string(&byte_p1).unwrap();
+        assert!(
+            byte_wire.find("\"next_cursor\":").unwrap()
+                < byte_wire.find("\"activities\":").unwrap()
+        );
+
+        let byte_p2 = run_mcp_probe(
+            root,
+            conn,
+            "list_activities",
+            &json!({
+                "from": "20260311",
+                "to": "20260313",
+                "fields": ["title"],
+                "limit": 1000,
+                "cursor": byte_p1["next_cursor"],
+            }),
+        )
+        .unwrap();
+        let p2_len = byte_p2["activities"].as_array().unwrap().len();
+        assert_eq!(p1_len + p2_len, 13);
+        assert_eq!(byte_p2["returned"], p2_len);
+        assert_eq!(byte_p2["days_returned"], 2);
+        assert_eq!(byte_p2["has_more"], false);
+        assert!(byte_p2.get("truncated").is_none());
+        assert!(byte_p2.get("next_cursor").is_none());
     }
 }

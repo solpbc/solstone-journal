@@ -30517,3 +30517,439 @@ fn topic_losing_provenance_mid_search_drops_and_marks_lower_bound() {
     assert_eq!(sum["coverage"]["live_examination_complete"], false, "{sum}");
     assert_eq!(sum["count_is_lower_bound"], true, "{sum}");
 }
+
+#[test]
+fn list_activities_pagination_metadata_modes_byte_cap_and_privacy() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+
+    // Multi-day fixture: 2 rows on 20260308 and 1 row on 20260309 (3 rows across 2 days).
+    write_activity_line(
+        root,
+        "alpha",
+        "20260308",
+        "a1",
+        "Morning Note",
+        100,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    write_activity_line(
+        root,
+        "alpha",
+        "20260308",
+        "a2",
+        "Afternoon Walk",
+        200,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    write_activity_line(
+        root,
+        "alpha",
+        "20260309",
+        "b1",
+        "Next Day Reading",
+        100,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+
+    // 1. Full mode: same-day multiplicity at exact-limit boundary (returned: 3, days_returned: 2).
+    let exact_full = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "limit": 3}),
+    )
+    .unwrap();
+    assert_eq!(exact_full["returned"], 3, "{exact_full}");
+    assert_eq!(exact_full["days_returned"], 2, "{exact_full}");
+    assert_eq!(exact_full["has_more"], false, "{exact_full}");
+    assert!(exact_full.get("truncated").is_none(), "{exact_full}");
+    assert!(exact_full.get("next_cursor").is_none(), "{exact_full}");
+
+    // Full mode pagination with limit: 1 across all 3 pages + header-first wire order.
+    let p1 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "limit": 1}),
+    )
+    .unwrap();
+    assert_eq!(p1["returned"], 1, "{p1}");
+    assert_eq!(p1["days_returned"], 1, "{p1}");
+    assert_eq!(p1["has_more"], true, "{p1}");
+    assert_eq!(p1["truncated"], true, "{p1}");
+    let c1 = p1["next_cursor"].as_str().unwrap().to_owned();
+    let p1_wire = serde_json::to_string(&p1).unwrap();
+    assert!(
+        p1_wire.find("\"has_more\":").unwrap() < p1_wire.find("\"activities\":").unwrap(),
+        "expected header-first metadata on wire: {p1_wire}"
+    );
+    assert!(
+        p1_wire.find("\"truncated\":").unwrap() < p1_wire.find("\"activities\":").unwrap(),
+        "expected truncated before activities on wire: {p1_wire}"
+    );
+    assert!(
+        p1_wire.find("\"next_cursor\":").unwrap() < p1_wire.find("\"activities\":").unwrap(),
+        "expected next_cursor before activities on wire: {p1_wire}"
+    );
+
+    let p2 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "limit": 1, "cursor": c1}),
+    )
+    .unwrap();
+    assert_eq!(p2["returned"], 1, "{p2}");
+    assert_eq!(p2["days_returned"], 1, "{p2}");
+    assert_eq!(p2["has_more"], true, "{p2}");
+    assert_eq!(p2["truncated"], true, "{p2}");
+    let c2 = p2["next_cursor"].as_str().unwrap().to_owned();
+
+    let p3 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "limit": 1, "cursor": c2}),
+    )
+    .unwrap();
+    assert_eq!(p3["returned"], 1, "{p3}");
+    assert_eq!(p3["days_returned"], 1, "{p3}");
+    assert_eq!(p3["has_more"], false, "{p3}");
+    assert!(p3.get("truncated").is_none(), "{p3}");
+    assert!(p3.get("next_cursor").is_none(), "{p3}");
+
+    // 2. Compact mode: partial page + exact-limit same-day multiplicity.
+    let compact_exact = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "compact": true, "limit": 3}),
+    )
+    .unwrap();
+    assert_eq!(compact_exact["returned"], 3, "{compact_exact}");
+    assert_eq!(compact_exact["days_returned"], 2, "{compact_exact}");
+    assert_eq!(compact_exact["has_more"], false, "{compact_exact}");
+    assert!(compact_exact.get("truncated").is_none(), "{compact_exact}");
+    assert!(
+        compact_exact.get("next_cursor").is_none(),
+        "{compact_exact}"
+    );
+
+    let compact_p1 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "compact": true, "limit": 2}),
+    )
+    .unwrap();
+    assert_eq!(compact_p1["returned"], 2, "{compact_p1}");
+    assert_eq!(compact_p1["days_returned"], 1, "{compact_p1}");
+    assert_eq!(compact_p1["has_more"], true, "{compact_p1}");
+    assert_eq!(compact_p1["truncated"], true, "{compact_p1}");
+    let compact_c1 = compact_p1["next_cursor"].as_str().unwrap().to_owned();
+    let compact_p2 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "compact": true, "limit": 2, "cursor": compact_c1}),
+    )
+    .unwrap();
+    assert_eq!(compact_p2["returned"], 1, "{compact_p2}");
+    assert_eq!(compact_p2["days_returned"], 1, "{compact_p2}");
+    assert_eq!(compact_p2["has_more"], false, "{compact_p2}");
+    assert!(compact_p2.get("truncated").is_none(), "{compact_p2}");
+    assert!(compact_p2.get("next_cursor").is_none(), "{compact_p2}");
+
+    // 3. Fields mode row-limit trigger with omitted "day" column.
+    let fields_row_p1 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "fields": ["title"], "limit": 2}),
+    )
+    .unwrap();
+    assert_eq!(fields_row_p1["returned"], 2, "{fields_row_p1}");
+    assert_eq!(fields_row_p1["days_returned"], 1, "{fields_row_p1}");
+    assert_eq!(fields_row_p1["has_more"], true, "{fields_row_p1}");
+    assert_eq!(fields_row_p1["truncated"], true, "{fields_row_p1}");
+    assert!(fields_row_p1["activities"][0].get("day").is_none());
+    let fields_row_c1 = fields_row_p1["next_cursor"].as_str().unwrap().to_owned();
+    let fields_row_p2 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "fields": ["title"], "limit": 2, "cursor": fields_row_c1}),
+    )
+    .unwrap();
+    assert_eq!(fields_row_p2["returned"], 1, "{fields_row_p2}");
+    assert_eq!(fields_row_p2["days_returned"], 1, "{fields_row_p2}");
+    assert_eq!(fields_row_p2["has_more"], false, "{fields_row_p2}");
+    assert!(fields_row_p2.get("truncated").is_none(), "{fields_row_p2}");
+    assert!(
+        fields_row_p2.get("next_cursor").is_none(),
+        "{fields_row_p2}"
+    );
+
+    // 4. Fields mode 192 KiB byte-cap trigger with omitted "day" across 3 distinct days:
+    // total_admitted (5 + 5 + 3 = 13) <= limit (1000), so PROJECTED_PAGE_BYTES is the sole cap.
+    let dir = root.join("facets/alpha/activities");
+    fs::create_dir_all(&dir).unwrap();
+    for (day, count) in [("20260311", 5), ("20260312", 5), ("20260313", 3)] {
+        let mut lines = String::new();
+        for i in 0..count {
+            // Each "<" escapes to "&lt;" (4 bytes); 5,500 "<" => ~22 KiB literal JSON per row.
+            // 5 rows on 20260311 (~110 KiB) + 3 rows on 20260312 (~66 KiB) = 8 rows (~176 KiB) on page 1
+            // => 2 distinct days on page 1, leaving 20260312 tail + all of 20260313 on page 2.
+            let title = format!("{day}-{i} {}", "<".repeat(5_500));
+            let row =
+                json!({"id": format!("bc_{day}_{i}"), "title": title, "created_at": (i + 1) * 10});
+            lines.push_str(&row.to_string());
+            lines.push('\n');
+        }
+        fs::write(dir.join(format!("{day}.jsonl")), lines).unwrap();
+    }
+    let byte_p1 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260311", "to": "20260313", "fields": ["title"], "limit": 1000}),
+    )
+    .unwrap();
+    let p1_rows = byte_p1["activities"].as_array().unwrap();
+    assert!(
+        p1_rows.len() > 5 && p1_rows.len() < 10,
+        "expected byte cap to cut inside 20260312 (6..=9 rows), got {}",
+        p1_rows.len()
+    );
+    assert_eq!(byte_p1["returned"], p1_rows.len());
+    // Must count only page 1's 2 distinct days (20260311, 20260312), not 20260313 from the truncated tail.
+    assert_eq!(byte_p1["days_returned"], 2);
+    assert_eq!(byte_p1["has_more"], true);
+    assert_eq!(byte_p1["truncated"], true);
+    assert!(p1_rows[0].get("day").is_none());
+    let byte_c1 = byte_p1["next_cursor"].as_str().unwrap().to_owned();
+
+    let byte_p2 = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260311", "to": "20260313", "fields": ["title"], "limit": 1000, "cursor": byte_c1}),
+    )
+    .unwrap();
+    let p2_rows = byte_p2["activities"].as_array().unwrap();
+    assert_eq!(p1_rows.len() + p2_rows.len(), 13);
+    assert_eq!(byte_p2["returned"], p2_rows.len());
+    assert_eq!(byte_p2["days_returned"], 2); // remaining 20260312 rows + 20260313 rows
+    assert_eq!(byte_p2["has_more"], false);
+    assert!(byte_p2.get("truncated").is_none());
+    assert!(byte_p2.get("next_cursor").is_none());
+
+    // 5. Empty range, hidden-only range, and unmatched facet early return.
+    let empty_range = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260322", "to": "20260325"}),
+    )
+    .unwrap();
+    assert_eq!(empty_range["activities"], json!([]));
+    assert_eq!(empty_range["returned"], 0);
+    assert_eq!(empty_range["days_returned"], 0);
+    assert_eq!(empty_range["has_more"], false);
+    assert!(empty_range.get("truncated").is_none());
+    assert!(empty_range.get("next_cursor").is_none());
+
+    write_activity_line(
+        root,
+        "alpha",
+        "20260323",
+        "hidden_only",
+        "Hidden Only",
+        100,
+        None,
+        None,
+        None,
+        None,
+        None,
+        Some(true),
+        None,
+    );
+    let hidden_only = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260322", "to": "20260325"}),
+    )
+    .unwrap();
+    assert_eq!(hidden_only["activities"], json!([]));
+    assert_eq!(hidden_only["returned"], 0);
+    assert_eq!(hidden_only["days_returned"], 0);
+    assert_eq!(hidden_only["has_more"], false);
+    assert!(hidden_only.get("truncated").is_none());
+    assert!(hidden_only.get("next_cursor").is_none());
+
+    let unmatched_facet = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "facet": "does-not-exist"}),
+    )
+    .unwrap();
+    assert_eq!(unmatched_facet["activities"], json!([]));
+    assert_eq!(unmatched_facet["returned"], 0);
+    assert_eq!(unmatched_facet["days_returned"], 0);
+    assert_eq!(unmatched_facet["has_more"], false);
+    assert!(unmatched_facet.get("truncated").is_none());
+    assert!(unmatched_facet.get("next_cursor").is_none());
+
+    // 6. group_by mode (non-empty and unmatched facet) omits list pagination metadata.
+    let grouped = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "group_by": ["month"]}),
+    )
+    .unwrap();
+    assert!(grouped.get("returned").is_none(), "{grouped}");
+    assert!(grouped.get("days_returned").is_none(), "{grouped}");
+    assert!(grouped.get("has_more").is_none(), "{grouped}");
+    assert_eq!(grouped["total"]["count"], 3, "{grouped}");
+
+    let grouped_empty = probe(
+        &journal,
+        "list_activities",
+        json!({"from": "20260308", "to": "20260309", "facet": "does-not-exist", "group_by": ["month"]}),
+    )
+    .unwrap();
+    assert!(grouped_empty.get("returned").is_none(), "{grouped_empty}");
+    assert!(
+        grouped_empty.get("days_returned").is_none(),
+        "{grouped_empty}"
+    );
+    assert!(grouped_empty.get("has_more").is_none(), "{grouped_empty}");
+    assert_eq!(grouped_empty["groups_count"], 0, "{grouped_empty}");
+
+    // 7. ChosenFacets empty ungranted-only range + non-empty exact-limit privacy & body_withheld twin.
+    // Day 20260327 has only an ungranted beta row; day 20260328 has:
+    // - 1 admitted alpha row,
+    // - 1 hidden alpha row,
+    // - 1 ungranted beta row, and
+    // - 1 Strava body-withheld alpha row (without body permission).
+    write_activity_line(
+        root,
+        "beta",
+        "20260327",
+        "beta_only",
+        "Beta Secret",
+        100,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    write_activity_line(
+        root,
+        "alpha",
+        "20260328",
+        "alpha_ok",
+        "Alpha Visible",
+        100,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    write_activity_line(
+        root,
+        "alpha",
+        "20260328",
+        "alpha_hidden",
+        "Alpha Hidden",
+        200,
+        None,
+        None,
+        None,
+        None,
+        None,
+        Some(true),
+        None,
+    );
+    write_activity_line(
+        root,
+        "beta",
+        "20260328",
+        "beta_hidden_scope",
+        "Beta Ungranted",
+        300,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    let strava_row = json!({
+        "id": "strava_run",
+        "activity": "exercise",
+        "title": "Morning Run",
+        "stream": "import.strava",
+        "segments": ["070000_300"],
+        "created_at": 400
+    });
+    let alpha_day_path = root.join("facets/alpha/activities/20260328.jsonl");
+    let mut existing = fs::read_to_string(&alpha_day_path).unwrap();
+    existing.push_str(&strava_row.to_string());
+    existing.push('\n');
+    fs::write(&alpha_day_path, existing).unwrap();
+
+    // Grant facets only (no body) scoped strictly to alpha (FACET_A).
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".to_owned()],
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+
+    let scoped_empty = probe(&journal, "list_activities", json!({"day": "20260327"})).unwrap();
+    assert_eq!(scoped_empty["activities"], json!([]));
+    assert_eq!(scoped_empty["returned"], 0);
+    assert_eq!(scoped_empty["days_returned"], 0);
+    assert_eq!(scoped_empty["has_more"], false);
+    assert!(scoped_empty.get("truncated").is_none());
+    assert!(scoped_empty.get("next_cursor").is_none());
+
+    let scoped_exact = probe(
+        &journal,
+        "list_activities",
+        json!({"day": "20260328", "limit": 1}),
+    )
+    .unwrap();
+    assert_eq!(scoped_exact["activities"].as_array().unwrap().len(), 1);
+    assert_eq!(scoped_exact["activities"][0]["title"], "Alpha Visible");
+    assert_eq!(scoped_exact["returned"], 1, "{scoped_exact}");
+    assert_eq!(scoped_exact["days_returned"], 1, "{scoped_exact}");
+    assert_eq!(scoped_exact["has_more"], false, "{scoped_exact}");
+    assert!(scoped_exact.get("truncated").is_none(), "{scoped_exact}");
+    assert!(scoped_exact.get("next_cursor").is_none(), "{scoped_exact}");
+    assert_eq!(
+        scoped_exact["body_note"],
+        crate::body_source::BODY_NOT_GRANTED,
+        "{scoped_exact}"
+    );
+}
