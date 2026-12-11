@@ -756,7 +756,7 @@ async fn enable_needs_subscription_keeps_waiting_and_turns_on_when_the_purchase_
         outcome: std::sync::Mutex::new(SplPollOutcome::Success(needs)),
         calls: AtomicUsize::new(0),
     });
-    let app = legacy_router(root)
+    let app = legacy_router(&root)
         .layer(Extension(NetworkOperationsOverride(Arc::new(
             OperationRegistry::default(),
         ))))
@@ -814,7 +814,7 @@ async fn enable_busy_keeps_original_signed_portal_url_until_terminal() {
         outcome: std::sync::Mutex::new(SplPollOutcome::Success(pending)),
         calls: AtomicUsize::new(0),
     });
-    let app = legacy_router(root)
+    let app = legacy_router(&root)
         .layer(Extension(NetworkOperationsOverride(Arc::new(
             OperationRegistry::default(),
         ))))
