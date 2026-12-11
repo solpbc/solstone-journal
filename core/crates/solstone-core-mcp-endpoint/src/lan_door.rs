@@ -104,9 +104,12 @@ fn lan_publish_stop(journal_root: &Path) -> LanPublishStep {
         .unwrap_or(LanPublishStep::None)
 }
 
+// Bind attempts per canonical journal root. Keyed like the publish stops so a
+// test counts only its own door's binds, not those of doors other tests run
+// concurrently in the same process.
 #[cfg(test)]
-pub static LAN_BIND_ATTEMPTS: std::sync::atomic::AtomicUsize =
-    std::sync::atomic::AtomicUsize::new(0);
+static LAN_BIND_ATTEMPTS: std::sync::LazyLock<Mutex<HashMap<PathBuf, usize>>> =
+    std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
 
 const DEFAULT_CONNECTION_PERMITS: usize = 64;
 const DEFAULT_PER_SOURCE_LIMIT: usize = 16;
@@ -1351,7 +1354,13 @@ async fn run_lan_door_loop_at_root(
                 }
 
                 #[cfg(test)]
-                LAN_BIND_ATTEMPTS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                {
+                    *LAN_BIND_ATTEMPTS
+                        .lock()
+                        .unwrap()
+                        .entry(journal_root.to_path_buf())
+                        .or_default() += 1;
+                }
 
                 match bind_admitted_address(bound_ip, run.port) {
                     Ok(listener) => {
@@ -2726,8 +2735,6 @@ mod tests {
             p
         };
 
-        let attempts_before = LAN_BIND_ATTEMPTS.load(std::sync::atomic::Ordering::SeqCst);
-
         let mut run = crate::local_door::LocalDoorRun::production();
         run.port = test_port;
         run.connection_permits = 256;
@@ -2759,8 +2766,20 @@ mod tests {
             }
         }
 
-        let attempts_after = LAN_BIND_ATTEMPTS.load(std::sync::atomic::Ordering::SeqCst);
-        assert_eq!(attempts_after - attempts_before, 0);
+        let canonical_root = solstone_core_journal_io::JournalRoot::open(journal_root)
+            .unwrap()
+            .canonical_path()
+            .to_owned();
+        let binds = LAN_BIND_ATTEMPTS
+            .lock()
+            .unwrap()
+            .get(&canonical_root)
+            .copied()
+            .unwrap_or(0);
+        assert_eq!(
+            binds, 0,
+            "the network door bound an address while its TLS identity was unavailable"
+        );
 
         drop(guard);
         crate::local_door::TEST_FORCE_LOCAL_SHUTDOWN
