@@ -1474,6 +1474,28 @@ check-journal-device-sim:
 check-talent-fault-sim:
 	python3 -m unittest discover -s tools/talent_fault_sim/tests -p 'test_*.py' -v
 
+# Standing installed-candidate E2E suite (offline unit tests + explicit artifact gate).
+# Reachable by name outside Rust-only ci-under-poison.
+INSTALLED_E2E_PLATFORM ?= linux
+INSTALLED_E2E_SUITE ?= smoke
+INSTALLED_E2E_TARGET ?=
+INSTALLED_E2E_ARGS ?=
+
+.PHONY: check-installed-e2e-unit check-installed-e2e
+check-installed-e2e-unit:
+	python3 -B -m unittest discover -s e2e/installed -p 'test_*.py' -v
+
+check-installed-e2e:
+	@test -n "$$SOLSTONE_DIST_DIR" || { echo "check-installed-e2e requires SOLSTONE_DIST_DIR (built distribution artifacts)" >&2; exit 2; }
+	@test -n "$$INSTALLED_E2E_RECEIPT_DIR" || { echo "check-installed-e2e requires INSTALLED_E2E_RECEIPT_DIR (new receipt directory)" >&2; exit 2; }
+	python3 -B e2e/installed/run_installed_e2e.py \
+		--platform "$(INSTALLED_E2E_PLATFORM)" \
+		--suite "$(INSTALLED_E2E_SUITE)" \
+		$(if $(INSTALLED_E2E_TARGET),--target "$(INSTALLED_E2E_TARGET)") \
+		--dist-dir "$$SOLSTONE_DIST_DIR" \
+		--out "$$INSTALLED_E2E_RECEIPT_DIR" \
+		$(INSTALLED_E2E_ARGS)
+
 # Focused installer-facing proof for the shell record parser and route-lock handoff.
 # It is deliberately reachable by name but is not part of the routine CI/test gates.
 check-distribution-route-protocol:

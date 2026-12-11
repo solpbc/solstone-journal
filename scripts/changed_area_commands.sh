@@ -65,28 +65,55 @@ case "$gates" in
 *) windows_gate="" ;;
 esac
 
-if [ -z "$packages$consumers" ]; then
-	say "Changed-area commands: no workspace package changed against origin/main."
+# Installed-candidate E2E triggers cover packaging, distribution, locales,
+# launchers, update contracts, systemd tests, and the e2e/installed suite itself.
+# Computed before the crate-only early exit so non-crate diffs still surface it.
+installed_e2e_changed=$( { git diff --no-renames --name-only "$base" -- \
+	packaging core/distribution core/crates/solstone-core-distribution Makefile \
+	i18n tools/i18n core/crates/solstone-core-cli-copy core/crates/solstone-core-window-catalog \
+	core/crates/solstone-core-convey-shell core/crates/solstone-core-convey-http \
+	core/crates/solstone-core-journal-app core/build-support/convey_journal_catalog.rs \
+	core/crates/solstone-core-update contracts core/crates/solstone-core-cli \
+	core/crates/solstone-core-journal-cli scripts/root-launchers core/crates/solstone-core \
+	tests/systemd-test e2e/installed; \
+	git ls-files --others --exclude-standard -- \
+	packaging core/distribution core/crates/solstone-core-distribution Makefile \
+	i18n tools/i18n core/crates/solstone-core-cli-copy core/crates/solstone-core-window-catalog \
+	core/crates/solstone-core-convey-shell core/crates/solstone-core-convey-http \
+	core/crates/solstone-core-journal-app core/build-support/convey_journal_catalog.rs \
+	core/crates/solstone-core-update contracts core/crates/solstone-core-cli \
+	core/crates/solstone-core-journal-cli scripts/root-launchers core/crates/solstone-core \
+	tests/systemd-test e2e/installed; } 2>/dev/null | head -n 1)
+
+if [ -z "$packages$consumers" ] && [ -z "$installed_e2e_changed" ]; then
+	say "Changed-area commands: no workspace package or installed-E2E area changed against origin/main."
 	exit 0
 fi
 
-say "Changed-area commands for the packages this tree changes against origin/main (make ci ran none of these):"
-[ -n "$payload_consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$payload_consumers)"
-[ -n "$sense_consumers" ] && say "  (solstone-core-processing-record changed, so its Sense dispatch/reentry consumer is included:$sense_consumers)"
-[ -n "$packages" ] && say "  cargo clippy --manifest-path core/Cargo.toml$(for p in $packages; do printf ' -p %s' "$p"; done)${features:+ --features $features} --all-targets --locked -- -D warnings"
-case " $packages " in
-*" solstone-core-repository-contracts "*) suites="$packages$consumers" ;;
-*) suites="$packages$consumers solstone-core-repository-contracts" ;;
-esac
-if [ -n "$gates" ]; then
-	say "  (this tree moves a platform cfg gate in a shared crate, so other targets owe their own compile:)"
-	say "  make check-rust-ios   # on a Mac, before landing"
-	[ -n "$windows_gate" ] && say "  make win-host-ci      # on sol-winbuild, before landing"
+if [ -n "$packages$consumers" ]; then
+	say "Changed-area commands for the packages this tree changes against origin/main (make ci ran none of these):"
+	[ -n "$payload_consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$payload_consumers)"
+	[ -n "$sense_consumers" ] && say "  (solstone-core-processing-record changed, so its Sense dispatch/reentry consumer is included:$sense_consumers)"
+	[ -n "$packages" ] && say "  cargo clippy --manifest-path core/Cargo.toml$(for p in $packages; do printf ' -p %s' "$p"; done)${features:+ --features $features} --all-targets --locked -- -D warnings"
+	case " $packages " in
+	*" solstone-core-repository-contracts "*) suites="$packages$consumers" ;;
+	*) suites="$packages$consumers solstone-core-repository-contracts" ;;
+	esac
+	if [ -n "$gates" ]; then
+		say "  (this tree moves a platform cfg gate in a shared crate, so other targets owe their own compile:)"
+		say "  make check-rust-ios   # on a Mac, before landing"
+		[ -n "$windows_gate" ] && say "  make win-host-ci      # on Windows, before landing"
+	fi
+	if [ -n "${HOPPER_LID:-}" ]; then
+		say "  (ci-full is not supported inside this automated build; run the scoped ci-full after landing)"
+	else
+		say "  make ci-full PACKAGES=\"$(printf '%s' "$suites" | sed 's/^ //; s/ /,/g')\""
+		say "  (keep solstone-core-repository-contracts in that list: its full-tests scan every crate's sources, so a change elsewhere can red it)"
+	fi
 fi
-if [ -n "${HOPPER_LID:-}" ]; then
-	say "  (ci-full is not supported inside this automated build; run the scoped ci-full after landing)"
-else
-	say "  make ci-full PACKAGES=\"$(printf '%s' "$suites" | sed 's/^ //; s/ /,/g')\""
-	say "  (keep solstone-core-repository-contracts in that list: its full-tests scan every crate's sources, so a change elsewhere can red it)"
+if [ -n "$installed_e2e_changed" ]; then
+	say "Installed-candidate E2E checks for packaging/locale/launcher/daemon changes against origin/main:"
+	say "  make check-installed-e2e-unit"
+	say "  python3 -B e2e/installed/run_installed_e2e.py --platform linux --suite diff --changed-since origin/main --plan"
 fi
 exit 0
