@@ -465,7 +465,7 @@ index 903c90d3..d1e2c01a 100644
          // `set_handle` dispatches per backend.
          manager.set_handle(did, new_handle).await.map_err(|e| {
 diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
-index fb665afc..6a67db6b 100644
+index fb665afc..25907f65 100644
 --- a/crates/atproto-pds/src/http/portal_migrate.rs
 +++ b/crates/atproto-pds/src/http/portal_migrate.rs
 @@ -785,6 +785,10 @@ fn banner(q: &MigrateQuery, peer_host: &str) -> String {
@@ -479,18 +479,23 @@ index fb665afc..6a67db6b 100644
          "err-plc-only" => (
              "err",
              format!(
-@@ -1463,7 +1467,9 @@ pub async fn identify_post(
+@@ -1463,8 +1467,13 @@ pub async fn identify_post(
      // Behind an entryway only a `did:plc` can arrive: the entryway moves an
      // identity through the PLC directory and refuses any other method at
      // step 4, after the holder has spent a token on it.
 -    if entryway(&state).is_some() && !source.did.starts_with("did:plc:") {
-+    if (entryway(&state).is_some() || std::env::var_os("PDS_OWNER_ORIGIN").is_some())
-+        && !source.did.starts_with("did:plc:")
-+    {
-         return Ok(again("err-plc-only", &source.did));
+-        return Ok(again("err-plc-only", &source.did));
++    if !source.did.starts_with("did:plc:") {
++        if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++            return Ok(again("err-owner-plc", &source.did));
++        }
++        if entryway(&state).is_some() {
++            return Ok(again("err-plc-only", &source.did));
++        }
      }
  
-@@ -2972,7 +2978,12 @@ host, your old account is live, and nothing has changed for anyone reading your
+     // An identity this server already hosts is not a migration. Which of the
+@@ -2972,7 +2981,12 @@ host, your old account is live, and nothing has changed for anyone reading your
          .first()
          .map(|d| d.trim_start_matches('.').to_string())
          .unwrap_or_default();
@@ -504,7 +509,7 @@ index fb665afc..6a67db6b 100644
          r#"<p class="muted">Enter your full handle, such as <code>alice.example.com</code>. It
  has to be a domain you control.</p>"#
              .to_string()
-@@ -3208,6 +3219,25 @@ pub async fn create_post(
+@@ -3208,6 +3222,25 @@ pub async fn create_post(
          }
      };
  
@@ -522,7 +527,7 @@ index fb665afc..6a67db6b 100644
 +            return Ok(refuse(
 +                here,
 +                "err-create-refused",
-+                "use the assigned address or verify your domain first",
++                "use your temporary handle or verify your domain through DNS first",
 +            ));
 +        }
 +    }
