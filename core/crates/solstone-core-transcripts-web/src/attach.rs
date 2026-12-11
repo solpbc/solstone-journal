@@ -57,6 +57,8 @@ pub(crate) struct TranscriptSegment {
     pub(crate) processing_reason_code: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) folder: Option<FolderSegmentSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) social_item: Option<serde_json::Value>,
 }
 
 #[derive(Serialize)]

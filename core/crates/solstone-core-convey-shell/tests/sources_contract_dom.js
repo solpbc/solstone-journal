@@ -20,6 +20,7 @@ const CLIENTS = '/app/network/api/clients';
 const PLAUD = '/app/settings/api/plaud';
 const GRANOLA = '/app/settings/api/granola';
 const GARMIN = '/app/settings/api/garmin';
+const BLUESKY = '/app/settings/api/bluesky';
 const EMAIL = '/app/sources/api/email';
 const PHOTOS = '/app/sources/photos/api/state';
 const FOLDERS = '/app/sources/api/folders';
@@ -27,7 +28,7 @@ const IMPORTS = '/app/import/api/list?needs_review=1&per_page=100';
 const CATALOG = '/app/sources/api/catalog';
 const PLAUD_SYNC = '/app/settings/api/sync';
 const PLAUD_KEEP = '/app/import/api/keep-originals';
-const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, EMAIL, PHOTOS, FOLDERS, IMPORTS, CATALOG];
+const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, BLUESKY, EMAIL, PHOTOS, FOLDERS, IMPORTS, CATALOG];
 
 let cases = 0;
 async function test(name, fn) {
@@ -359,6 +360,9 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
     loadGarminScript() {
       vm.runInContext(env.garminScript, context, { filename: 'garmin_source.js' });
     },
+    loadBlueskyScript() {
+      vm.runInContext(env.blueskyScript, context, { filename: 'bluesky_source.js' });
+    },
     async mount() {
       page.ready = [];
       page.view = await window.SolViews.mount('sources', { reportReady: (s) => page.ready.push(s) });
@@ -372,6 +376,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
       plaud = [200, { connected: false, syncing: false }],
       granola = [200, { connected: false, syncing: false }],
       garmin = [200, { available: true, connected: false, syncing: false }],
+      bluesky = [200, { accounts: [] }],
       email = [200, { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }],
       photos = [200, { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, choice: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }],
       folders = [200, { folders: [] }],
@@ -395,6 +400,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
       calls.filter((c) => c.url === PLAUD && !c.settled).forEach((c) => c.answer(plaud[0], plaud[1]));
       calls.filter((c) => c.url === GRANOLA && !c.settled).forEach((c) => c.answer(granola[0], granola[1]));
       calls.filter((c) => c.url === GARMIN && !c.settled).forEach((c) => c.answer(garmin[0], garmin[1]));
+      calls.filter((c) => c.url === BLUESKY && !c.settled).forEach((c) => c.answer(bluesky[0], bluesky[1]));
       calls.filter((c) => c.url === EMAIL && !c.settled).forEach((c) => c.answer(email[0], email[1]));
       calls.filter((c) => c.url === PHOTOS && !c.settled).forEach((c) => c.answer(photos[0], photos[1]));
       calls.filter((c) => c.url === FOLDERS && !c.settled).forEach((c) => c.answer(folders[0], folders[1]));
@@ -454,8 +460,9 @@ module.exports = async function sourcesContractCases(manifestDir) {
   const granolaScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/granola_source.js'), 'utf8');
   const plaudScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/plaud_source.js'), 'utf8');
   const garminScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/garmin_source.js'), 'utf8');
+  const blueskyScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/bluesky_source.js'), 'utf8');
   const script = fs.readFileSync(path.join(manifestDir, 'assets/sources/sources.js'), 'utf8');
-  const env = { manifestDir, frameScript, emailScript, photosScript, folderPhotosScript, granolaScript, plaudScript, garminScript, script, workspace };
+  const env = { manifestDir, frameScript, emailScript, photosScript, folderPhotosScript, granolaScript, plaudScript, garminScript, blueskyScript, script, workspace };
 
   await test('the fragment declares the contract and its first reads', async () => {
     assert.ok(workspace.includes('<!-- view-contract -->'), 'the view-contract marker');
@@ -465,6 +472,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/granola -> ${GRANOLA} -->`), 'the granola detail first read');
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/plaud -> ${PLAUD} ${PLAUD_SYNC} ${PLAUD_KEEP} -->`), 'the plaud detail first reads');
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/garmin -> ${GARMIN} -->`), 'the garmin detail first read');
+    assert.ok(workspace.includes(`<!-- first-read: /app/sources/bluesky -> ${BLUESKY} -->`), 'the bluesky detail first read');
   });
 
   await test('the script only registers: nothing reads, draws, listens or times at load', async () => {
@@ -487,6 +495,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.readsOf(PLAUD).length, 1, 'one plaud read');
     assert.strictEqual(p.readsOf(GRANOLA).length, 1, 'one granola read');
     assert.strictEqual(p.readsOf(GARMIN).length, 1, 'one garmin read');
+    assert.strictEqual(p.readsOf(BLUESKY).length, 1, 'one bluesky read');
     assert.strictEqual(p.readsOf(EMAIL).length, 1, 'one email read');
     assert.strictEqual(p.readsOf(PHOTOS).length, 1, 'one photos read');
     assert.strictEqual(p.readsOf(FOLDERS).length, 1, 'one folders read');
@@ -629,6 +638,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
         [ORIGIN + PLAUD]: mkEarly({ connected: false, syncing: false }),
         [ORIGIN + GRANOLA]: mkEarly({ connected: false, syncing: false }),
         [ORIGIN + GARMIN]: mkEarly({ available: true, connected: false, syncing: false }),
+        [ORIGIN + BLUESKY]: mkEarly({ accounts: [] }),
         [ORIGIN + EMAIL]: mkEarly({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }),
         [ORIGIN + PHOTOS]: mkEarly({ source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }),
         [ORIGIN + FOLDERS]: mkEarly({ folders: [] }),

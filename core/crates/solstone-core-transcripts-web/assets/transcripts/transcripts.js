@@ -184,6 +184,7 @@
       },
       photoLibraryStays: window.JournalI18n.render('journal.window.transcripts.consent.trash.photo.library.stays'),
       folderStays: window.JournalI18n.render('journal.window.transcripts.folder.delete.reassurance'),
+      socialStays: window.JournalI18n.render('journal.window.transcripts.social.trash.note'),
       buttons: {
         eraseNow: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.erasenow.erase.now'),
         cancel: window.JournalI18n.render('journal.window.transcripts.trash.copy.cancel.cancel'),
@@ -670,6 +671,19 @@
       return Boolean(seg) && (isFolderStream(seg.stream) || Boolean(seg.folder) || (seg.types || []).includes('folder_activity'));
     }
 
+    function isBlueskyStream(stream) {
+      return typeof stream === 'string' && stream.startsWith('import.bluesky.');
+    }
+
+    function isSocialSegment(seg) {
+      return Boolean(seg) && (Boolean(seg.social_item) || isBlueskyStream(seg.stream));
+    }
+
+    function isSocialReactionSegment(seg) {
+      const k = seg && seg.social_item && seg.social_item.item_kind;
+      return k === 'repost' || k === 'like';
+    }
+
     function isPhotosLibraryStream(stream) {
       if (!stream) return false;
       if (stream === photosStreamKind) return true;
@@ -1067,6 +1081,7 @@
     let range = { start: 9 * 60, end: 10 * 60 };
     let drag = null;
     let allSegments = [];
+    let socialDayFilter = 'all';
     let locationSegments = [];
     let locationSectionExpanded = false;
     let locationLoad = 'pending';
@@ -2439,8 +2454,16 @@
       }
     }
 
+    function matchesSocialDayFilter(seg) {
+      if (socialDayFilter === 'all') return true;
+      if (socialDayFilter === 'reactions') return isSocialSegment(seg) && isSocialReactionSegment(seg);
+      if (socialDayFilter === 'writing') return !(isSocialSegment(seg) && isSocialReactionSegment(seg));
+      return true;
+    }
+
     function filterSegmentsInRange() {
       return allSegments.filter(seg => {
+        if (!matchesSocialDayFilter(seg)) return false;
         const segStart = parseTime(seg.start);
         const segEnd = parseTime(seg.end);
         // Zero-duration moments (e.g. a shared photo at 14:30) still belong to
@@ -3490,6 +3513,12 @@
               pane.removeAttribute('aria-labelledby');
             }
             renderFolderSegment(segmentData, pane);
+          } else if (Array.isArray(segmentData.social_items) && segmentData.social_items.length > 0) {
+            if (!tabsContainer.classList.contains('visible')) {
+              pane.removeAttribute('role');
+              pane.removeAttribute('aria-labelledby');
+            }
+            renderSocialSegment(segmentData, pane);
           } else if (isDateOnlyImport(selectedSegment) && !isWrittenOrUnplaced(selectedSegment)) {
             renderFiledText(segmentData, pane);
           } else {
@@ -3992,6 +4021,567 @@
       target.appendChild(wrap);
     }
 
+    function safeSocialHttpsUrl(raw) {
+      if (typeof raw !== 'string') return null;
+      const s = raw.trim();
+      if (!/^https:\/\/[^\s"'<>\\]+$/i.test(s)) return null;
+      if (typeof URL === 'function') {
+        try {
+          const parsed = new URL(s);
+          return parsed.protocol === 'https:' ? parsed.href : null;
+        } catch (_) {
+          return null;
+        }
+      }
+      return s;
+    }
+
+    function safeSocialMediaUrl(raw) {
+      if (typeof raw !== 'string') return null;
+      const s = raw.trim();
+      return /^\/app\/settings\/api\/bluesky\/media\/[a-f0-9]+$/i.test(s) ? s : null;
+    }
+
+    function socialActorLabel(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') {
+        const s = obj.trim();
+        if (!s) return '';
+        if (s.startsWith('@') || s.startsWith('did:')) return s;
+        return s.includes('.') && !s.includes(' ') ? '@' + s : s;
+      }
+      if (typeof obj === 'object') {
+        const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+        if (name) return name;
+        const handle = typeof obj.handle === 'string' ? obj.handle.trim() : '';
+        if (handle) return handle.startsWith('@') ? handle : '@' + handle;
+        const did = typeof obj.did === 'string' ? obj.did.trim() : '';
+        if (did) return did;
+      }
+      return '';
+    }
+
+    function socialKindLabelKey(kind) {
+      switch (String(kind || '')) {
+        case 'reply': return 'journal.window.transcripts.social.kind.reply';
+        case 'quote': return 'journal.window.transcripts.social.kind.quote';
+        case 'repost': return 'journal.window.transcripts.social.kind.repost';
+        case 'like': return 'journal.window.transcripts.social.kind.like';
+        case 'article': return 'journal.window.transcripts.social.kind.article';
+        default: return 'journal.window.transcripts.social.kind.post';
+      }
+    }
+
+    function socialLocalHref(ref) {
+      if (!ref || !ref.day || !ref.stream || !ref.key) return null;
+      return `/app/transcripts/${encodeURIComponent(String(ref.day))}?stream=${encodeURIComponent(String(ref.stream))}#${encodeURIComponent(String(ref.key))}/transcript`;
+    }
+
+    function makeSocialLink(label, href, external) {
+      const a = document.createElement('a');
+      a.className = 'tr-social-link';
+      a.href = href;
+      a.textContent = label;
+      if (external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      return a;
+    }
+
+    function renderSocialRefBlock(ref, roleKind) {
+      const i18n = window.JournalI18n;
+      const box = document.createElement('div');
+      box.className = 'tr-social-ref';
+      box.dataset.refState = String(ref.state || 'unavailable');
+      const authorLabel = socialActorLabel(ref.author);
+      const localHref = socialLocalHref(ref.local_ref);
+      const extHref = safeSocialHttpsUrl(ref.source_url);
+
+      if (ref.state === 'local_exact') {
+        if (authorLabel) {
+          const who = document.createElement('span');
+          who.className = 'tr-social-actor';
+          who.textContent = authorLabel;
+          box.appendChild(who);
+        }
+        if (typeof ref.text_preview === 'string' && ref.text_preview.trim()) {
+          const p = document.createElement('p');
+          p.className = 'tr-social-text';
+          p.textContent = ref.text_preview;
+          box.appendChild(p);
+        }
+        const acts = document.createElement('div');
+        acts.className = 'tr-social-actions';
+        if (localHref) acts.appendChild(makeSocialLink(i18n.render('journal.window.transcripts.social.open.local'), localHref, false));
+        if (extHref) acts.appendChild(makeSocialLink(i18n.render('journal.window.transcripts.social.open.original'), extHref, true));
+        if (acts.children.length) box.appendChild(acts);
+      } else if (ref.state === 'local_newer') {
+        const note = document.createElement('p');
+        note.className = 'tr-social-notice';
+        note.textContent = i18n.render('journal.window.transcripts.social.target.newer');
+        box.appendChild(note);
+        const acts = document.createElement('div');
+        acts.className = 'tr-social-actions';
+        if (localHref) acts.appendChild(makeSocialLink(i18n.render('journal.window.transcripts.social.open.current'), localHref, false));
+        if (extHref) acts.appendChild(makeSocialLink(i18n.render('journal.window.transcripts.social.open.original'), extHref, true));
+        if (acts.children.length) box.appendChild(acts);
+      } else if (ref.state === 'redacted') {
+        const note = document.createElement('p');
+        note.className = 'tr-social-notice';
+        note.textContent = i18n.render('journal.window.transcripts.social.target.redacted');
+        box.appendChild(note);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'tr-social-notice';
+        note.textContent = i18n.render(
+          roleKind === 'parent'
+            ? 'journal.window.transcripts.social.parent.missing'
+            : 'journal.window.transcripts.social.target.unavailable'
+        );
+        box.appendChild(note);
+        if (extHref) {
+          const acts = document.createElement('div');
+          acts.className = 'tr-social-actions';
+          acts.appendChild(makeSocialLink(
+            i18n.render(roleKind === 'parent' ? 'journal.window.transcripts.social.open.parent' : 'journal.window.transcripts.social.open.original'),
+            extHref,
+            true
+          ));
+          box.appendChild(acts);
+        }
+      }
+      return box;
+    }
+
+    function renderSocialSegment(data, target) {
+      const i18n = window.JournalI18n;
+      target.textContent = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'tr-social-view';
+      const items = Array.isArray(data.social_items) ? data.social_items : [];
+
+      items.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const kind = String(item.item_kind || 'post');
+        const card = document.createElement('article');
+        card.className = 'tr-social-card';
+        card.dataset.socialKind = kind;
+
+        // Header: kind badge + actor/author + timestamp + edited note
+        const head = document.createElement('div');
+        head.className = 'tr-social-head';
+        const headL = document.createElement('div');
+        headL.className = 'tr-social-head-l';
+        const badge = document.createElement('span');
+        badge.className = 'tr-social-badge';
+        badge.textContent = i18n.render(socialKindLabelKey(kind));
+        headL.appendChild(badge);
+
+        const acctLabel = socialActorLabel(item.account) || socialActorLabel(item.account_handle);
+        const authorLabel = socialActorLabel(item.author) || socialActorLabel(item.author_label);
+        if (kind === 'repost') {
+          if (acctLabel) {
+            const s = document.createElement('span');
+            s.className = 'tr-social-actor';
+            s.textContent = i18n.render('journal.window.transcripts.social.reposted.by', [['account', acctLabel]]);
+            headL.appendChild(s);
+          }
+          const orig = document.createElement('span');
+          orig.className = 'tr-social-meta';
+          orig.textContent = authorLabel
+            ? i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]])
+            : i18n.render('journal.window.transcripts.social.author.unavailable');
+          headL.appendChild(orig);
+        } else if (kind === 'like') {
+          if (acctLabel) {
+            const s = document.createElement('span');
+            s.className = 'tr-social-actor';
+            s.textContent = i18n.render('journal.window.transcripts.social.liked.by', [['account', acctLabel]]);
+            headL.appendChild(s);
+          }
+          const orig = document.createElement('span');
+          orig.className = 'tr-social-meta';
+          orig.textContent = authorLabel
+            ? i18n.render('journal.window.transcripts.social.originally.by', [['author', authorLabel]])
+            : i18n.render('journal.window.transcripts.social.author.unavailable');
+          headL.appendChild(orig);
+        } else if (kind === 'article') {
+          const pubName = typeof item.publication_name === 'string' ? item.publication_name.trim() : '';
+          const pubText = pubName && acctLabel ? `${pubName} (${acctLabel})` : (pubName || acctLabel);
+          if (pubText) {
+            const s = document.createElement('span');
+            s.className = 'tr-social-actor';
+            s.textContent = i18n.render('journal.window.transcripts.social.published.by', [['account', pubText]]);
+            headL.appendChild(s);
+          }
+          if (authorLabel && authorLabel !== acctLabel) {
+            const w = document.createElement('span');
+            w.className = 'tr-social-meta';
+            w.textContent = i18n.render('journal.window.transcripts.social.written.by', [['byline', authorLabel]]);
+            headL.appendChild(w);
+          }
+        } else if (acctLabel) {
+          const s = document.createElement('span');
+          s.className = 'tr-social-actor';
+          s.textContent = acctLabel;
+          headL.appendChild(s);
+        }
+        head.appendChild(headL);
+
+        const headR = document.createElement('div');
+        headR.className = 'tr-social-meta';
+        const timeParts = [];
+        if (item.published_at) timeParts.push(signalTimestampLabel(item.published_at));
+        if (item.edited_at) {
+          timeParts.push(i18n.render('journal.window.transcripts.social.edited', [['when', signalTimestampLabel(item.edited_at)]]));
+        }
+        if (timeParts.length) {
+          headR.textContent = timeParts.join(' · ');
+          head.appendChild(headR);
+        }
+        card.appendChild(head);
+
+        // Upstream removed / undone note
+        if (item.upstream_state === 'removed_upstream') {
+          const n = document.createElement('p');
+          n.className = 'tr-social-notice';
+          n.textContent = i18n.render('journal.window.transcripts.social.removed.upstream');
+          card.appendChild(n);
+        } else if (item.upstream_state === 'undone_upstream') {
+          const n = document.createElement('p');
+          n.className = 'tr-social-notice';
+          n.textContent = i18n.render(
+            kind === 'like'
+              ? 'journal.window.transcripts.social.unliked.upstream'
+              : 'journal.window.transcripts.social.unreposted.upstream'
+          );
+          card.appendChild(n);
+        }
+
+        // Parent context on replies
+        if (item.parent && typeof item.parent === 'object') {
+          card.appendChild(renderSocialRefBlock(item.parent, 'parent'));
+        }
+
+        // Content warnings fold (unpacks { val } objects or strings)
+        const cwList = Array.isArray(item.content_warnings)
+          ? item.content_warnings
+            .map(cw => (typeof cw === 'string' ? cw.trim() : (cw && typeof cw.val === 'string' ? cw.val.trim() : '')))
+            .filter(Boolean)
+          : [];
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'tr-social-body';
+
+        if (cwList.length > 0) {
+          const cwBar = document.createElement('div');
+          cwBar.className = 'tr-social-cw';
+          cwBar.dataset.cw = 'true';
+          const cwLabel = document.createElement('span');
+          cwLabel.className = 'tr-social-cw-label';
+          cwLabel.textContent = i18n.render('journal.window.transcripts.social.cw.note', [['labels', cwList.join(', ')]]);
+          const cwBtn = document.createElement('button');
+          cwBtn.type = 'button';
+          cwBtn.className = 'tr-social-cw-toggle';
+          cwBtn.textContent = i18n.render('journal.window.transcripts.social.cw.show');
+          cwBtn.setAttribute('aria-expanded', 'false');
+          bodyWrap.hidden = true;
+          cwBtn.addEventListener('click', () => {
+            const nextHidden = !bodyWrap.hidden;
+            bodyWrap.hidden = nextHidden;
+            cwBtn.setAttribute('aria-expanded', String(!nextHidden));
+            cwBtn.textContent = i18n.render(nextHidden ? 'journal.window.transcripts.social.cw.show' : 'journal.window.transcripts.social.cw.hide');
+          });
+          cwBar.append(cwLabel, cwBtn);
+          card.appendChild(cwBar);
+        }
+
+        // Main body: article vs post/reply/quote
+        if (kind === 'article') {
+          if (typeof item.title === 'string' && item.title.trim()) {
+            const h3 = document.createElement('h3');
+            h3.className = 'tr-social-article-title';
+            h3.textContent = item.title.trim();
+            bodyWrap.appendChild(h3);
+          }
+          if (typeof item.description === 'string' && item.description.trim()) {
+            const desc = document.createElement('p');
+            desc.className = 'tr-social-article-desc';
+            desc.textContent = item.description.trim();
+            bodyWrap.appendChild(desc);
+          }
+          if (item.body_state === 'full' && typeof item.body_text === 'string' && item.body_text.trim()) {
+            item.body_text.split(/\n{2,}/).forEach(para => {
+              const trimmed = para.trim();
+              if (!trimmed) return;
+              const p = document.createElement('p');
+              p.className = 'tr-social-text';
+              p.textContent = trimmed;
+              bodyWrap.appendChild(p);
+            });
+          } else if (item.body_state === 'unsupported_rich_format') {
+            const n = document.createElement('p');
+            n.className = 'tr-social-notice';
+            n.textContent = i18n.render('journal.window.transcripts.social.article.rich.unsupported');
+            bodyWrap.appendChild(n);
+          } else {
+            const n = document.createElement('p');
+            n.className = 'tr-social-notice';
+            n.textContent = i18n.render('journal.window.transcripts.social.article.meta.only');
+            bodyWrap.appendChild(n);
+          }
+          if (item.discussion && typeof item.discussion === 'object') {
+            bodyWrap.appendChild(renderSocialRefBlock(item.discussion, 'target'));
+          }
+        } else if (kind !== 'repost' && kind !== 'like') {
+          const textStr = typeof item.text === 'string' ? item.text.trim() : '';
+          if (textStr) {
+            const p = document.createElement('p');
+            p.className = 'tr-social-text';
+            p.textContent = item.text;
+            bodyWrap.appendChild(p);
+          } else if (!item.target && (!Array.isArray(item.attachments) || item.attachments.length === 0)) {
+            const p = document.createElement('p');
+            p.className = 'tr-social-meta';
+            p.textContent = i18n.render('journal.window.transcripts.social.no.text');
+            bodyWrap.appendChild(p);
+          }
+        }
+
+        // Referenced post target (quote / repost / like)
+        if (item.target && typeof item.target === 'object') {
+          bodyWrap.appendChild(renderSocialRefBlock(item.target, 'target'));
+        }
+
+        // Attachments (images, video, captions, link_card, unsupported)
+        const atts = Array.isArray(item.attachments) ? item.attachments : [];
+        if (atts.length > 0) {
+          const attWrap = document.createElement('div');
+          attWrap.className = 'tr-social-attachments';
+          atts.forEach(att => {
+            if (!att || typeof att !== 'object') return;
+            const aKind = String(att.kind || 'unsupported');
+            const aState = String(att.state || 'unsupported');
+            const altStr = typeof att.alt === 'string' ? att.alt.trim() : '';
+
+            if (aKind === 'image') {
+              const fig = document.createElement('figure');
+              fig.className = 'tr-social-fig';
+              const previewUrl = safeSocialMediaUrl(att.serve_url);
+              if (aState === 'ready' && previewUrl) {
+                const img = document.createElement('img');
+                img.className = 'tr-social-img';
+                img.src = previewUrl;
+                img.alt = altStr;
+                img.loading = 'lazy';
+                fig.appendChild(img);
+              } else if (aState === 'pending') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.pending');
+                fig.appendChild(n);
+              } else if (aState === 'missing' || aState === 'failed') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.missing');
+                fig.appendChild(n);
+              }
+              const cap = document.createElement('figcaption');
+              cap.className = 'tr-social-alt';
+              cap.textContent = altStr
+                ? i18n.render('journal.window.transcripts.social.alt.prefix', [['alt', altStr]])
+                : i18n.render('journal.window.transcripts.social.alt.none');
+              fig.appendChild(cap);
+              attWrap.appendChild(fig);
+            } else if (aKind === 'video') {
+              const fig = document.createElement('figure');
+              fig.className = 'tr-social-fig';
+              const previewUrl = safeSocialMediaUrl(att.serve_url);
+              if (previewUrl) {
+                const img = document.createElement('img');
+                img.className = 'tr-social-img';
+                img.src = previewUrl;
+                img.alt = altStr;
+                img.loading = 'lazy';
+                fig.appendChild(img);
+              }
+              if (aState === 'pending') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.pending');
+                fig.appendChild(n);
+              } else if (aState === 'missing' || aState === 'failed') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.missing');
+                fig.appendChild(n);
+              }
+              if (altStr) {
+                const cap = document.createElement('figcaption');
+                cap.className = 'tr-social-alt';
+                cap.textContent = i18n.render('journal.window.transcripts.social.alt.prefix', [['alt', altStr]]);
+                fig.appendChild(cap);
+              }
+              attWrap.appendChild(fig);
+            } else if (aKind === 'caption') {
+              if (typeof att.lang === 'string' && att.lang.trim() && typeof att.caption === 'string' && att.caption.trim()) {
+                const det = document.createElement('details');
+                det.className = 'tr-social-caption';
+                const sum = document.createElement('summary');
+                sum.textContent = `${i18n.render('journal.window.transcripts.tab.transcript')} (${att.lang.trim()})`;
+                const pre = document.createElement('pre');
+                pre.textContent = att.caption;
+                det.append(sum, pre);
+                attWrap.appendChild(det);
+              } else if (aState === 'pending') {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.pending');
+                attWrap.appendChild(n);
+              } else {
+                const n = document.createElement('p');
+                n.className = 'tr-social-notice';
+                n.textContent = i18n.render('journal.window.transcripts.social.att.missing');
+                attWrap.appendChild(n);
+              }
+            } else if (aKind === 'link_card') {
+              const lc = document.createElement('div');
+              lc.className = 'tr-social-linkcard';
+              const previewUrl = safeSocialMediaUrl(att.serve_url);
+              if (previewUrl) {
+                const img = document.createElement('img');
+                img.className = 'tr-social-img';
+                img.src = previewUrl;
+                img.alt = typeof att.title === 'string' ? att.title : '';
+                img.loading = 'lazy';
+                lc.appendChild(img);
+              }
+              if (typeof att.title === 'string' && att.title.trim()) {
+                const title = document.createElement('strong');
+                title.textContent = att.title.trim();
+                lc.appendChild(title);
+              }
+              if (typeof att.description === 'string' && att.description.trim()) {
+                const d = document.createElement('p');
+                d.className = 'tr-social-meta';
+                d.textContent = att.description.trim();
+                lc.appendChild(d);
+              }
+              const cardHref = safeSocialHttpsUrl(att.url);
+              if (cardHref) {
+                lc.appendChild(makeSocialLink(cardHref, cardHref, true));
+              }
+              attWrap.appendChild(lc);
+            } else {
+              const n = document.createElement('p');
+              n.className = 'tr-social-notice';
+              n.textContent = i18n.render('journal.window.transcripts.social.att.unsupported');
+              attWrap.appendChild(n);
+            }
+          });
+          bodyWrap.appendChild(attWrap);
+        }
+
+        // Validated outbound facet/document links & tags
+        const extraLinks = [];
+        const seenLinks = new Set();
+        const collectLink = (raw) => {
+          const valid = safeSocialHttpsUrl(raw);
+          if (valid && !seenLinks.has(valid)) {
+            seenLinks.add(valid);
+            extraLinks.push(valid);
+          }
+        };
+        if (Array.isArray(item.links)) item.links.forEach(l => collectLink(l && l.uri));
+        if (Array.isArray(item.document_links)) item.document_links.forEach(l => collectLink(typeof l === 'string' ? l : (l && (l.uri || l.url))));
+        if (extraLinks.length > 0) {
+          const linkRow = document.createElement('div');
+          linkRow.className = 'tr-social-actions';
+          extraLinks.forEach(href => linkRow.appendChild(makeSocialLink(href, href, true)));
+          bodyWrap.appendChild(linkRow);
+        }
+
+        const tags = Array.isArray(item.tags) ? item.tags.filter(tag => typeof tag === 'string' && tag.trim()) : [];
+        if (tags.length > 0) {
+          const tagRow = document.createElement('div');
+          tagRow.className = 'tr-social-tags';
+          tags.forEach(tag => {
+            const chip = document.createElement('span');
+            chip.className = 'tr-social-tag';
+            chip.textContent = '#' + tag.trim().replace(/^#/, '');
+            tagRow.appendChild(chip);
+          });
+          bodyWrap.appendChild(tagRow);
+        }
+
+        card.appendChild(bodyWrap);
+
+        // Local thread turns disclosure (handles threads spanning midnight)
+        const turns = Array.isArray(item.thread_turns) ? item.thread_turns : [];
+        if (turns.length > 1) {
+          const det = document.createElement('details');
+          det.className = 'tr-social-thread';
+          const sum = document.createElement('summary');
+          sum.textContent = i18n.render('journal.window.transcripts.social.thread.heading', [['count', String(turns.length)]]);
+          det.appendChild(sum);
+          const ul = document.createElement('ul');
+          ul.className = 'tr-social-thread-list';
+          turns.forEach(turn => {
+            const li = document.createElement('li');
+            li.className = turn.is_current ? 'tr-social-thread-turn is-current' : 'tr-social-thread-turn';
+            const meta = document.createElement('span');
+            meta.className = 'tr-social-meta';
+            const parts = [socialActorLabel(turn.author || turn.account)];
+            if (turn.day) parts.push(window.JournalFormat ? window.JournalFormat.day(turn.day) : String(turn.day));
+            if (turn.published_at) parts.push(signalTimestampLabel(turn.published_at));
+            meta.textContent = parts.filter(Boolean).join(' · ');
+            li.appendChild(meta);
+            if (typeof turn.text === 'string' && turn.text.trim()) {
+              const p = document.createElement('p');
+              p.className = 'tr-social-text';
+              p.textContent = turn.text;
+              li.appendChild(p);
+            }
+            if (!turn.is_current) {
+              const href = socialLocalHref(turn.local_ref);
+              if (href) li.appendChild(makeSocialLink(i18n.render('journal.window.transcripts.social.open.local'), href, false));
+            }
+            ul.appendChild(li);
+          });
+          det.appendChild(ul);
+          card.appendChild(det);
+        }
+
+        // Durable external link footer
+        const extHref = safeSocialHttpsUrl(item.canonical_url || item.source_url);
+        if (extHref) {
+          const footer = document.createElement('div');
+          footer.className = 'tr-social-actions';
+          const extKey = kind === 'article'
+            ? 'journal.window.transcripts.social.open.article'
+            : (kind === 'repost' || kind === 'like')
+              ? 'journal.window.transcripts.social.open.original'
+              : 'journal.window.transcripts.social.open.bluesky';
+          footer.appendChild(makeSocialLink(i18n.render(extKey), extHref, true));
+          card.appendChild(footer);
+        }
+
+        wrap.appendChild(card);
+      });
+
+      target.appendChild(wrap);
+
+      // Keep any non-markdown audio/speech chunks (e.g. attached video speech transcripts)
+      // while suppressing the duplicate raw `social_transcript.md` markdown chunk.
+      const nonMarkdownChunks = (data.chunks || []).filter(chunk => chunk && chunk.type !== 'markdown');
+      if (nonMarkdownChunks.length > 0) {
+        const extraHost = document.createElement('div');
+        extraHost.className = 'tr-social-audio-transcript';
+        target.appendChild(extraHost);
+        renderSegmentTimeline({ ...data, chunks: nonMarkdownChunks }, true, false, extraHost, false, false);
+      }
+    }
+
     function renderLoadedSegmentData(data, requestedTabId = null) {
       segmentData = data;
       // Still images need no decoding, so any tab can show them at once.
@@ -4016,6 +4606,14 @@
       }
       if (data.granola?.title) {
         titleEl.textContent = data.granola.title;
+      }
+      if (Array.isArray(data.social_items) && data.social_items.length > 0) {
+        const firstSocial = data.social_items[0];
+        if (firstSocial.item_kind === 'article' && typeof firstSocial.title === 'string' && firstSocial.title.trim()) {
+          titleEl.textContent = firstSocial.title.trim();
+        } else {
+          titleEl.textContent = window.JournalI18n.render(socialKindLabelKey(firstSocial.item_kind));
+        }
       }
       buildTabBar(data);
       const nextTab = requestedTabId && tabExists(requestedTabId) ? requestedTabId : 'transcript';
@@ -7911,6 +8509,34 @@
       legend.querySelectorAll('[data-legend-kind]').forEach(item => {
         item.hidden = !drawn.has(item.dataset.legendKind);
       });
+      renderSocialFilter();
+    }
+
+    function renderSocialFilter() {
+      const bar = document.getElementById('trSocialFilter');
+      if (!bar) return;
+      const hasSocial = allSegments.some(isSocialSegment);
+      bar.hidden = !hasSocial;
+      if (!hasSocial) {
+        socialDayFilter = 'all';
+      }
+      if (!bar.dataset.wired) {
+        bar.dataset.wired = 'true';
+        bar.querySelectorAll('[data-social-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const next = btn.dataset.socialFilter || 'all';
+            if (next === socialDayFilter) return;
+            socialDayFilter = next;
+            bar.querySelectorAll('[data-social-filter]').forEach(b => {
+              b.setAttribute('aria-pressed', String((b.dataset.socialFilter || 'all') === socialDayFilter));
+            });
+            buildZoomSegments();
+          });
+        });
+      }
+      bar.querySelectorAll('[data-social-filter]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String((btn.dataset.socialFilter || 'all') === socialDayFilter));
+      });
     }
 
     // The newest thing a device captured today. Imports, written messages and
@@ -8668,6 +9294,7 @@
       drawnDayShape = '';
       day = next;
       allSegments = [];
+      socialDayFilter = 'all';
       locationSegments = [];
       locationLoad = 'pending';
       locationSectionExpanded = false;
@@ -8892,7 +9519,7 @@
     // when it opens: null until the journal answers, or if it doesn't.
     let dialogImports = null;
     const BODY_IMPORT_STREAMS = new Set(['import.strava', 'import.apple_health', 'import.oura', 'import.garmin', 'import.email']);
-    const isImportStream = (stream) => typeof stream === 'string' && stream.startsWith('import.') && !BODY_IMPORT_STREAMS.has(stream);
+    const isImportStream = (stream) => typeof stream === 'string' && stream.startsWith('import.') && !BODY_IMPORT_STREAMS.has(stream) && !isBlueskyStream(stream);
 
     function readDialogImports(segs) {
       dialogImports = null;
@@ -9029,6 +9656,9 @@
           : []),
         ...(isFolderSegment(seg)
           ? [deleteDialogElement('p', 'tr-delete-folder-stays', TRASH_COPY.folderStays)]
+          : []),
+        ...(isBlueskyStream(seg.stream)
+          ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
       const totalBytes = (ownData?.media_sizes?.audio || 0) + (ownData?.media_sizes?.screen || 0);
@@ -10037,6 +10667,9 @@
           : []),
         ...(segs.some((seg) => isFolderSegment(seg))
           ? [deleteDialogElement('p', 'tr-delete-folder-stays', TRASH_COPY.folderStays)]
+          : []),
+        ...(segs.some((seg) => isBlueskyStream(seg.stream))
+          ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
       const sizes = segs.map(knownSegmentBytes);

@@ -48,6 +48,7 @@
     plaud: t('journal.window.sources.syncs.provider.plaud'),
     granola: t('journal.window.sources.syncs.provider.granola'),
     garmin: t('journal.window.sources.syncs.provider.garmin'),
+    bluesky: t('journal.window.sources.bluesky.name'),
     email: t('journal.window.sources.email.title'),
     photos: t('journal.window.sources.photos.title'),
     syncSyncing: t('journal.window.sources.syncs.state.syncing'),
@@ -70,6 +71,7 @@
   const GRANOLA_HREF = '/app/sources/granola';
   const PLAUD_HREF = '/app/sources/plaud';
   const GARMIN_HREF = '/app/sources/garmin';
+  const BLUESKY_HREF = '/app/sources/bluesky';
   const HEALTH_HREF = '/app/health/';
   const NETWORK = '/app/network/';
   const IMPORT = '/app/import/';
@@ -78,6 +80,7 @@
   const PLAUD = '/app/settings/api/plaud';
   const GRANOLA = '/app/settings/api/granola';
   const GARMIN = '/app/settings/api/garmin';
+  const BLUESKY = '/app/settings/api/bluesky';
   const EMAIL = '/app/sources/api/email';
   const PHOTOS = '/app/sources/photos/api/state';
   const FOLDERS = '/app/sources/api/folders';
@@ -86,6 +89,7 @@
 
   const DEFAULT_SYNC = { status: 200, body: { connected: false, syncing: false } };
   const DEFAULT_GARMIN_SYNC = { status: 200, body: { available: false, connected: false, syncing: false } };
+  const DEFAULT_BLUESKY_SYNC = { status: 200, body: { accounts: [] } };
   const DEFAULT_PHOTOS_SYNC = {
     status: 200,
     body: {
@@ -307,6 +311,38 @@
     return typeof entry.body.phase !== 'string';
   }
 
+  function blueskyFailed(entry) {
+    if (!entry || entry.status !== 200) return true;
+    if (!entry.body || typeof entry.body !== 'object') return true;
+    return !Array.isArray(entry.body.accounts);
+  }
+
+  function blueskyAccountLabel(acct) {
+    if (!acct || typeof acct !== 'object') return '';
+    const handle = typeof acct.handle === 'string' ? acct.handle.trim() : '';
+    if (handle) return handle.startsWith('@') ? handle : '@' + handle;
+    return typeof acct.did === 'string' ? acct.did.trim() : '';
+  }
+
+  function blueskyItemTotal(counts) {
+    if (!counts || typeof counts !== 'object') return 0;
+    return (
+      Number(counts.post || 0)
+      + Number(counts.article || 0)
+      + Number(counts.repost || 0)
+      + Number(counts.like || 0)
+    );
+  }
+
+  function blueskyShortAttentionReason(acct) {
+    const label = blueskyAccountLabel(acct);
+    const code = acct && acct.error && typeof acct.error.code === 'string' ? acct.error.code.trim() : '';
+    if (code === 'pds_unreachable' || code === 'offline') {
+      return t('journal.window.sources.bluesky.state.attn.host.short', [['pds', (acct && acct.pds) || label]]);
+    }
+    return t('journal.window.sources.bluesky.state.attn.account.short', [['account', label]]);
+  }
+
   function photosDisabled(entry) {
     if (!entry || entry.status !== 404 || !entry.body || typeof entry.body !== 'object') return false;
     return entry.body.reason_code === 'photos_library_disabled';
@@ -375,6 +411,7 @@
         plaud: payload.plaud || DEFAULT_SYNC,
         granola: payload.granola || DEFAULT_SYNC,
         garmin: payload.garmin || DEFAULT_GARMIN_SYNC,
+        bluesky: payload.bluesky || DEFAULT_BLUESKY_SYNC,
         email: payload.email || DEFAULT_EMAIL_SYNC,
         photos: payload.photos || DEFAULT_PHOTOS_SYNC,
         folders: payload.folders || DEFAULT_FOLDERS,
@@ -387,6 +424,7 @@
       plaud: (payload && payload.plaud) || DEFAULT_SYNC,
       granola: (payload && payload.granola) || DEFAULT_SYNC,
       garmin: (payload && payload.garmin) || DEFAULT_GARMIN_SYNC,
+      bluesky: (payload && payload.bluesky) || DEFAULT_BLUESKY_SYNC,
       email: (payload && payload.email) || DEFAULT_EMAIL_SYNC,
       photos: (payload && payload.photos) || DEFAULT_PHOTOS_SYNC,
       folders: (payload && payload.folders) || DEFAULT_FOLDERS,
@@ -631,6 +669,23 @@
           actionHref: GARMIN_HREF,
         });
       }
+    }
+    if (!isPending(unpacked.bluesky) && !blueskyFailed(unpacked.bluesky)) {
+      const accounts = unpacked.bluesky.body.accounts;
+      accounts.forEach((acct) => {
+        if (!acct || !acct.connected) return;
+        if (acct.state !== 'needs_attention' && acct.phase !== 'needs_attention') return;
+        const label = blueskyAccountLabel(acct);
+        items.push({
+          kind: 'repair',
+          id: 'bluesky',
+          focusKey: 'waiting-bluesky|' + String(acct.did || ''),
+          title: t('journal.window.sources.bluesky.waiting.title', [['account', label || COPY.bluesky]]),
+          meta: t('journal.window.sources.bluesky.waiting.meta', [['reason', blueskyShortAttentionReason(acct)]]),
+          actionLabel: t('journal.window.sources.bluesky.row.action.open'),
+          actionHref: BLUESKY_HREF,
+        });
+      });
     }
     folderRowsFrom(unpacked.folders).forEach((folder) => {
       const ps = folder && folder.photo_status;
@@ -1630,7 +1685,154 @@
     });
   }
 
-  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, opts, catalog) {
+  function paintBlueskyRow(doc, blueskyEntry, opts) {
+    if (isPending(blueskyEntry)) {
+      return paintLoadingSyncRow(doc, 'bluesky', COPY.bluesky, t('journal.window.sources.bluesky.row.action.open'), BLUESKY_HREF);
+    }
+    const f = frame || global.SolSelectiveSync;
+    if (blueskyFailed(blueskyEntry)) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'unavailable',
+        unavailable: true,
+        statusText: COPY.syncUnavailable,
+        actionLabel: t('journal.window.sources.bluesky.row.action.open'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    const accounts = blueskyEntry.body.accounts;
+    if (accounts.length === 0) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'ready_to_set_up',
+        statusText: t('journal.window.sources.bluesky.row.ready'),
+        actionLabel: t('journal.window.sources.bluesky.row.action.connect'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    const connected = accounts.filter((a) => a && a.connected);
+    if (connected.length === 0) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        state: 'off',
+        statusText: t('journal.window.sources.bluesky.row.off'),
+        actionLabel: t('journal.window.sources.bluesky.action.reconnect'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    const subtitle = connected.length === 1 ? blueskyAccountLabel(connected[0]) : '';
+    const attnAccts = connected.filter((a) => a.state === 'needs_attention' || a.phase === 'needs_attention');
+    if (attnAccts.length > 0) {
+      const statusText = connected.length === 1
+        ? t('journal.window.sources.bluesky.row.attention.one', [['account', blueskyAccountLabel(attnAccts[0])]])
+        : t('journal.window.sources.bluesky.row.attention.many', [
+          ['attention', f.formatCount(attnAccts.length)],
+          ['total', f.formatCount(connected.length)],
+        ]);
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        subtitle,
+        state: 'needs_attention',
+        statusText,
+        actionLabel: t('journal.window.sources.bluesky.row.action.open'),
+        actionHref: BLUESKY_HREF,
+        actionTone: 'attn',
+      });
+    }
+    const syncingAcct = connected.find((a) => a.phase === 'syncing' || (a.progress && a.progress.active));
+    if (syncingAcct) {
+      const prog = syncingAcct.progress || {};
+      const done = Number(prog.fetched || blueskyItemTotal(syncingAcct.counts));
+      const total = typeof prog.target === 'number' && prog.target > 0 ? prog.target : null;
+      const acctLabel = blueskyAccountLabel(syncingAcct);
+      const statusText = total !== null
+        ? t('journal.window.sources.bluesky.row.syncing.known', [
+          ['account', acctLabel],
+          ['done', f.formatCount(done)],
+          ['total', f.formatCount(total)],
+        ])
+        : t('journal.window.sources.bluesky.row.syncing.open', [
+          ['account', acctLabel],
+          ['done', f.formatCount(done)],
+        ]);
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        subtitle,
+        state: 'on',
+        statusText,
+        statusLink: { label: t('journal.window.sources.bluesky.row.syncing.link'), href: HEALTH_HREF },
+        actionLabel: t('journal.window.sources.bluesky.row.action.manage'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    if (connected.every((a) => a.paused || a.phase === 'paused')) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        subtitle,
+        state: 'paused',
+        statusText: t('journal.window.sources.bluesky.row.paused', [['account', blueskyAccountLabel(connected[0])]]),
+        actionLabel: t('journal.window.sources.bluesky.row.action.manage'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    const retryingAcct = connected.find((a) => a.phase === 'retrying');
+    if (retryingAcct) {
+      return f.renderSyncRow(doc, {
+        id: 'bluesky',
+        name: COPY.bluesky,
+        subtitle,
+        state: 'on',
+        statusText: t('journal.window.sources.bluesky.row.retrying', [['account', blueskyAccountLabel(retryingAcct)]]),
+        actionLabel: t('journal.window.sources.bluesky.row.action.manage'),
+        actionHref: BLUESKY_HREF,
+      });
+    }
+    const total = connected.reduce((sum, a) => sum + blueskyItemTotal(a.counts), 0);
+    let newestMs = null;
+    connected.forEach((a) => {
+      const ms = parseTime(a.last_success);
+      if (ms !== null && (newestMs === null || ms > newestMs)) newestMs = ms;
+    });
+    const when = newestMs !== null
+      ? relative(newestMs, opts.now, opts.timeZone)
+      : t('journal.window.sources.bluesky.fact.last.check.none');
+    let statusText;
+    if (connected.length > 1) {
+      statusText = t('journal.window.sources.bluesky.row.steady.many', [
+        ['accounts', f.formatCount(connected.length)],
+        ['count', f.formatCount(total)],
+        ['when', when],
+      ]);
+    } else if (connected[0].phase === 'empty' && total === 0) {
+      statusText = t('journal.window.sources.bluesky.row.empty', [
+        ['account', blueskyAccountLabel(connected[0])],
+        ['when', when],
+      ]);
+    } else {
+      statusText = t('journal.window.sources.bluesky.row.steady.one', [
+        ['account', blueskyAccountLabel(connected[0])],
+        ['count', f.formatCount(total)],
+        ['when', when],
+      ]);
+    }
+    return f.renderSyncRow(doc, {
+      id: 'bluesky',
+      name: COPY.bluesky,
+      subtitle,
+      state: 'on',
+      statusText,
+      actionLabel: t('journal.window.sources.bluesky.row.action.manage'),
+      actionHref: BLUESKY_HREF,
+    });
+  }
+
+  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, blueskyEntry, emailEntry, photosEntry, opts, catalog) {
     const section = el(doc, 'section', 'sources-syncs');
     section.setAttribute('aria-labelledby', 'sources-syncs-title');
 
@@ -1657,6 +1859,7 @@
     }
     const garminRow = paintGarminRow(doc, garminEntry, opts);
     if (garminRow) list.appendChild(garminRow);
+    list.appendChild(paintBlueskyRow(doc, blueskyEntry, opts));
 
     section.appendChild(list);
     return section;
@@ -2391,6 +2594,8 @@
     'sources-sync-unavailable-plaud',
     'sources-sync-action-garmin',
     'sources-sync-unavailable-garmin',
+    'sources-sync-action-bluesky',
+    'sources-sync-unavailable-bluesky',
   ];
 
   function focusedControl(doc, root) {
@@ -2441,7 +2646,7 @@
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
-    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, opts, unpacked.catalog));
+    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.bluesky, unpacked.email, unpacked.photos, opts, unpacked.catalog));
     const discoveryBand = paintDiscovery(doc, root, unpacked.catalog, opts);
     if (discoveryBand) root.appendChild(discoveryBand);
   }
@@ -2474,6 +2679,7 @@
     const needPlaud = !prev || !prev.plaud || syncFailed(prev.plaud);
     const needGranola = !prev || !prev.granola || syncFailed(prev.granola);
     const needGarmin = !prev || !prev.garmin || (!garminHidden(prev.garmin) && syncFailed(prev.garmin));
+    const needBluesky = !prev || !prev.bluesky || blueskyFailed(prev.bluesky);
     const needEmail = !prev || !prev.email || emailFailed(prev.email);
     const needPhotos = !prev || !prev.photos || photosFailed(prev.photos);
     const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
@@ -2485,6 +2691,7 @@
       plaud: needPlaud ? PENDING : prev.plaud,
       granola: needGranola ? PENDING : prev.granola,
       garmin: needGarmin ? PENDING : prev.garmin,
+      bluesky: needBluesky ? PENDING : prev.bluesky,
       email: needEmail ? PENDING : prev.email,
       photos: needPhotos ? PENDING : prev.photos,
       folders: needFolders ? PENDING : prev.folders,
@@ -2527,6 +2734,7 @@
       fetchSlot('plaud', needPlaud, PLAUD, prev && prev.plaud),
       fetchSlot('granola', needGranola, GRANOLA, prev && prev.granola),
       fetchSlot('garmin', needGarmin, GARMIN, prev && prev.garmin),
+      fetchSlot('bluesky', needBluesky, BLUESKY, prev && prev.bluesky),
       fetchSlot('email', needEmail, EMAIL, prev && prev.email),
       fetchSlot('photos', needPhotos, PHOTOS, prev && prev.photos),
       fetchSlot('folders', needFolders, FOLDERS, prev && prev.folders),
@@ -2542,11 +2750,12 @@
       plaud: results[1],
       granola: results[2],
       garmin: results[3],
-      email: results[4],
-      photos: results[5],
-      folders: results[6],
-      imports: results[7],
-      catalog: results[8],
+      bluesky: results[4],
+      email: results[5],
+      photos: results[6],
+      folders: results[7],
+      imports: results[8],
+      catalog: results[9],
     };
     opts.last = payload;
     render(doc, root, payload, opts);

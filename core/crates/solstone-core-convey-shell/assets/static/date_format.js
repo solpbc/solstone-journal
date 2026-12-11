@@ -146,6 +146,9 @@
     apple_notes: 'Apple Notes',
     old_blogs: 'old blogs',
     apple_journal: 'Apple Journal',
+    bluesky: 'Bluesky',
+    granola: 'Granola',
+    email: 'Email',
   };
 
   // The journal's provenance table (`/api/streams/labels`). A name the table
@@ -174,6 +177,14 @@
 
   function dottedFallback(raw, render) {
     if (!raw || raw === '_default') return render('journal.window.shared.date.format.source.unknown');
+    // Three-part per-item source streams (`import.bluesky.<hash>`, `import.granola.<id>`)
+    // share one source label in provenance.rs.
+    if (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length) {
+      return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.bluesky]]);
+    }
+    if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
+      return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.granola]]);
+    }
     // Exactly one dot with a name on each side, the shape the journal's own
     // table reads; anything else is unknown there too.
     const parts = raw.split('.');
@@ -236,6 +247,10 @@
       return says ? { what: says.what || null, imported: Boolean(says.imported) } : none;
     }
     if (!streamLabelsTable || fallbackStreams.has(raw)) {
+      if ((raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length)
+        || (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length)) {
+        return { what: null, imported: true };
+      }
       const parts = raw.split('.');
       return { what: null, imported: parts.length === 2 && parts[0] === 'import' && parts[1] !== '' };
     }

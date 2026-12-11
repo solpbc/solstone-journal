@@ -594,6 +594,19 @@ function createTranscriptsDOM(options = {}) {
   }
   doc.body.appendChild(legend);
 
+  const socialFilter = doc.createElement('div');
+  socialFilter.id = 'trSocialFilter';
+  socialFilter.hidden = true;
+  for (const mode of ['all', 'writing', 'reactions']) {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tr-social-chip';
+    btn.setAttribute('data-social-filter', mode);
+    btn.setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false');
+    socialFilter.appendChild(btn);
+  }
+  doc.body.appendChild(socialFilter);
+
   const latest = doc.createElement('p');
   latest.id = 'trDayLatest';
   latest.hidden = true;
@@ -1061,6 +1074,7 @@ async function createEnvironment(
                 image_files: payloadOverride?.image_files,
                 md_files: payloadOverride?.md_files,
                 folder_activity: payloadOverride?.folder_activity,
+                social_items: payloadOverride?.social_items,
                 data_state: dataState,
                 item: payloadOverride?.item,
                 holds_location: payloadOverride?.holds_location,
@@ -6836,4 +6850,133 @@ test('moment stack: workspace.html places #trMomentBar between .tr-header and #t
   assert.ok(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.tr-zoom-pill-stack\.tr-zoom-pill-analyzing/.test(html), 'analyzing stack pulse respects prefers-reduced-motion');
   assert.ok(/@container\s*\(max-width:/.test(html), 'narrow multi-stream stack pills compact via container queries');
   assert.ok(/\.tr-moment-nav-btn\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/.test(html), 'stepper buttons enforce 44x44 minimum targets');
+});
+
+test('Bluesky social cards render safely outside renderMarkdown, enforce exact-CID and https rules, and suppress duplicate raw markdown', async () => {
+  const bskyStream = 'import.bluesky.' + 'a'.repeat(64);
+  const segs = [
+    {
+      key: '120000_0',
+      stream: bskyStream,
+      start: '12:00',
+      end: '12:00',
+      types: ['markdown'],
+      data_state: { markdown: 'analyzed' },
+      social_item: { item_kind: 'quote', account_handle: 'alice.bsky.social' },
+    },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
+    journalFormat: seededJournalFormat({ [bskyStream]: 'Bluesky · imported' }, { [bskyStream]: { what: null, imported: true } }),
+  });
+  const i18n = env.window.JournalI18n;
+
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { markdown: 'analyzed' },
+    chunks: [
+      { type: 'markdown', time: '12:00:00', markdown: 'DUPLICATE_RAW_MARKDOWN_SHOULD_NOT_SHOW' },
+    ],
+    social_items: [
+      {
+        item_kind: 'quote',
+        uri: 'at://did:plc:alice/app.bsky.feed.post/1',
+        cid: 'bafy1',
+        source_url: 'https://bsky.app/profile/did:plc:alice/post/1',
+        account: { did: 'did:plc:alice', handle: null },
+        author: { did: 'did:plc:alice', handle: null },
+        published_at: '2026-12-09T12:00:00Z',
+        upstream_state: 'removed_upstream',
+        text: '<img src=x onerror=alert(1)> hello quote',
+        content_warnings: [{ val: 'spoiler' }],
+        target: {
+          uri: 'at://did:plc:bob/app.bsky.feed.post/2',
+          cid: 'bafy-old',
+          state: 'local_newer',
+          text_preview: 'NEWER_TEXT_MUST_NOT_SPOOF_OLD_VERSION',
+          local_ref: { day: '20261208', stream: 'import.bluesky.' + 'b'.repeat(64), key: '090000_0' },
+          source_url: 'https://bsky.app/profile/did:plc:bob/post/2',
+        },
+        attachments: [
+          { kind: 'image', state: 'ready', serve_url: '/app/settings/api/bluesky/media/deadbeef', alt: 'sunset over ridge' },
+          { kind: 'caption', state: 'ready', lang: 'en', caption: 'WEBVTT\n00:00.000 --> 00:02.000\nhello world' },
+          { kind: 'link_card', state: 'ready', title: 'Bad link', url: 'javascript:alert(1)' },
+          { kind: 'link_card', state: 'ready', title: 'Good link', url: 'https://example.org/post' },
+        ],
+        thread_turns: [
+          { uri: 'at://did:plc:alice/app.bsky.feed.post/0', day: '20261208', published_at: '2026-12-08T23:55:00Z', author: { did: 'did:plc:alice', handle: 'alice.bsky.social' }, text: 'yesterday root', local_ref: { day: '20261208', stream: 'import.bluesky.' + 'c'.repeat(64), key: '235500_0' }, is_current: false },
+          { uri: 'at://did:plc:alice/app.bsky.feed.post/1', day: '20261209', published_at: '2026-12-09T12:00:00Z', author: { did: 'did:plc:alice', handle: null }, text: 'today follow-up', local_ref: { day: '20261209', stream: bskyStream, key: '120000_0' }, is_current: true },
+        ],
+      },
+    ],
+  });
+
+  const panel = env.doc.getElementById('trPanel');
+  const card = panel.querySelector('.tr-social-card');
+  assert.ok(card, 'social card rendered');
+  assert.strictEqual(panel.textContent.includes('DUPLICATE_RAW_MARKDOWN_SHOULD_NOT_SHOW'), false, 'raw social_transcript.md suppressed');
+  // DID fallback never prints @null
+  assert.ok(card.textContent.includes('did:plc:alice'));
+  assert.strictEqual(card.textContent.includes('@null'), false);
+  // Content warning starts hidden and toggles open
+  const body = card.querySelector('.tr-social-body');
+  assert.strictEqual(body.hidden, true, 'CW body starts folded');
+  assert.ok(card.querySelector('.tr-social-cw-label').textContent.includes('spoiler'));
+  card.querySelector('.tr-social-cw-toggle').dispatchEvent({ type: 'click' });
+  assert.strictEqual(body.hidden, false, 'CW body unfolds on click');
+  // Exact-CID: local_newer shows open current post and never spoofs newer preview text
+  assert.ok(card.textContent.includes(i18n.render('journal.window.transcripts.social.target.newer')));
+  assert.ok(card.textContent.includes(i18n.render('journal.window.transcripts.social.open.current')));
+  assert.strictEqual(card.textContent.includes('NEWER_TEXT_MUST_NOT_SPOOF_OLD_VERSION'), false);
+  // Attachments: image preview + alt text + caption VTT + https-only link cards
+  const img = card.querySelector('.tr-social-img');
+  assert.ok(img && img.src === '/app/settings/api/bluesky/media/deadbeef');
+  assert.ok(card.textContent.includes('sunset over ridge'));
+  assert.ok(card.querySelector('.tr-social-caption').textContent.includes('WEBVTT'));
+  const hrefs = card.querySelectorAll('a').map(a => a.href);
+  assert.ok(hrefs.includes('https://example.org/post'));
+  assert.ok(!hrefs.some(h => String(h).startsWith('javascript:')), 'javascript: links rejected');
+  // Thread across midnight rendered
+  assert.ok(card.querySelector('.tr-social-thread').textContent.includes('yesterday root'));
+  // Upstream removed note rendered
+  assert.ok(card.textContent.includes(i18n.render('journal.window.transcripts.social.removed.upstream')));
+});
+
+test('Bluesky day-view filter separates writing vs reactions and Trash modals show social-stays note without file-import copy', async () => {
+  const postStream = 'import.bluesky.' + '1'.repeat(64);
+  const likeStream = 'import.bluesky.' + '2'.repeat(64);
+  const segs = [
+    { key: '120000_0', stream: postStream, start: '12:00', end: '12:00', types: ['markdown'], data_state: { markdown: 'analyzed' }, social_item: { item_kind: 'post' } },
+    { key: '120500_0', stream: likeStream, start: '12:05', end: '12:05', types: ['markdown'], data_state: { markdown: 'analyzed' }, social_item: { item_kind: 'like' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
+    journalFormat: seededJournalFormat(
+      { [postStream]: 'Bluesky · imported', [likeStream]: 'Bluesky · imported' },
+      { [postStream]: { what: null, imported: true }, [likeStream]: { what: null, imported: true } },
+    ),
+  });
+  const i18n = env.window.JournalI18n;
+  const bar = env.doc.getElementById('trSocialFilter');
+  assert.strictEqual(bar.hidden, false, 'social filter bar shows when day has Bluesky segments');
+  assert.strictEqual(getZoomPills(env.doc).length, 2, 'all mode shows both writing and reaction');
+
+  // Switch to writing only -> hides the like
+  bar.querySelector('[data-social-filter="writing"]').dispatchEvent({ type: 'click' });
+  assert.deepStrictEqual(getZoomPills(env.doc).map(p => p.dataset.key), ['120000_0']);
+
+  // Switch to reactions -> shows only the like
+  bar.querySelector('[data-social-filter="reactions"]').dispatchEvent({ type: 'click' });
+  assert.deepStrictEqual(getZoomPills(env.doc).map(p => p.dataset.key), ['120500_0']);
+
+  // Back to all -> open single Trash modal and check both move and erase steps
+  bar.querySelector('[data-social-filter="all"]').dispatchEvent({ type: 'click' });
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { markdown: 'analyzed' }, social_items: [{ item_kind: 'post', account: { did: 'did:plc:1', handle: 'a.bsky.social' }, text: 'hi' }] });
+  env.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
+  const modalBody = env.doc.getElementById('trDeleteSegmentModalBody');
+  const expectedNote = i18n.render('journal.window.transcripts.social.trash.note');
+  assert.ok(modalBody.textContent.includes(expectedNote), 'single move modal shows social trash note');
+  assert.strictEqual(modalBody.querySelector('.tr-delete-import'), null, 'Bluesky segment does not show file-upload import line');
+  env.doc.getElementById('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+  assert.ok(modalBody.textContent.includes(expectedNote), 'single erase modal shows social trash note');
+  env.doc.getElementById('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 });

@@ -140,6 +140,7 @@ pub(crate) fn prepare_day(
     attach_think_to_segments(journal_root, day, &mut segments)?;
     attach_processing_reason_codes(journal_root, day, &mut segments);
     attach_folder_summaries(journal_root, day, &mut segments);
+    attach_social_summaries(journal_root, day, &mut segments);
     Ok(PreparedDay {
         audio,
         display_audio,
@@ -208,6 +209,20 @@ pub(crate) fn from_native(segment: DaySegment) -> TranscriptSegment {
         conversation_items: Vec::new(),
         processing_reason_code: std::collections::BTreeMap::new(),
         folder: None,
+        social_item: None,
+    }
+}
+
+fn attach_social_summaries(root: &Path, day: &str, segments: &mut [TranscriptSegment]) {
+    for segment in segments {
+        if !segment.stream.starts_with("import.bluesky.") {
+            continue;
+        }
+        let rel = format!(
+            "chronicle/{day}/{}/{}/social_transcript.md",
+            segment.stream, segment.key
+        );
+        segment.social_item = solstone_core_import::bluesky::reader::search_summary(root, &rel);
     }
 }
 #[allow(clippy::result_large_err)]

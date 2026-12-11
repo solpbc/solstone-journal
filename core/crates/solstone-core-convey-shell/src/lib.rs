@@ -3031,6 +3031,8 @@ fn router_with_roots_and_options(
         .route("/app/sources/", get(sources_shell))
         .route("/app/sources/email", get(sources_shell))
         .route("/app/sources/email/", get(sources_shell))
+        .route("/app/sources/bluesky", get(sources_shell))
+        .route("/app/sources/bluesky/", get(sources_shell))
         .route("/app/sources/photos", get(sources_shell))
         .route("/app/sources/photos/", get(sources_shell))
         .route("/app/sources/folders/{folder_id}", get(sources_shell))
@@ -3609,6 +3611,8 @@ mod tests {
             "/app/sources/",
             "/app/sources/email",
             "/app/sources/email/",
+            "/app/sources/bluesky",
+            "/app/sources/bluesky/",
             "/app/sources/folders/f-1",
             "/app/sources/folders/f-1/",
             "/app/sources/granola",
@@ -3618,6 +3622,7 @@ mod tests {
             "/app/sources/workspace",
             "/app/sources/static/selective_sync_frame.js",
             "/app/sources/static/email_source.js",
+            "/app/sources/static/bluesky_source.js",
             "/app/sources/static/photos_source.js",
             "/app/sources/static/folder_photos_source.js",
             "/app/sources/static/granola_source.js",

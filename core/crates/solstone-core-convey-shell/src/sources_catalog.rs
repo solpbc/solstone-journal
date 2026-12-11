@@ -25,8 +25,8 @@ use solstone_core_photos_library::{
     PhotosCatalogState, folder_photos_needs_attention, photos_catalog_status,
 };
 use solstone_core_settings_web::{
-    CatalogSyncState, CatalogSyncStatus, GARMIN_AVAILABLE, email_catalog_status,
-    garmin_catalog_status_for, granola_catalog_status, plaud_catalog_status,
+    CatalogSyncState, CatalogSyncStatus, GARMIN_AVAILABLE, bluesky_catalog_summary,
+    email_catalog_status, garmin_catalog_status_for, granola_catalog_status, plaud_catalog_status,
 };
 use solstone_core_sol_link::client_description::{StoredClientDescription, current_display_label};
 use solstone_core_sol_link::client_description_store::read_descriptions;
@@ -387,7 +387,7 @@ fn build_syncs(
     now: jiff::Timestamp,
     garmin_available: bool,
 ) -> Vec<Value> {
-    let mut syncs = Vec::with_capacity(5);
+    let mut syncs = Vec::with_capacity(6);
 
     let email = email_catalog_status(root);
     syncs.push(sync_entry(
@@ -398,6 +398,34 @@ fn build_syncs(
         "mail",
         &["gmail", "imap", "mail", "inbox", "messages"],
         &email,
+    ));
+
+    let (bluesky_state, bluesky_attention_code, _bluesky_needs_attention) =
+        bluesky_catalog_summary(root);
+    let bluesky = CatalogSyncStatus {
+        state: bluesky_state,
+        attention_code: bluesky_attention_code,
+    };
+    syncs.push(sync_entry(
+        locale,
+        "bluesky",
+        "journal.window.sources.bluesky.name",
+        "journal.window.sources.bluesky.catalog.desc",
+        "message-circle",
+        &[
+            "atmosphere",
+            "atproto",
+            "at protocol",
+            "bsky",
+            "standard.site",
+            "articles",
+            "posts",
+            "replies",
+            "likes",
+            "reposts",
+            "social",
+        ],
+        &bluesky,
     ));
 
     let photos = photos_catalog_status(root);
@@ -827,8 +855,24 @@ mod tests {
             .filter_map(|row| row["slug"].as_str())
             .collect();
         assert!(sync_slugs.contains(&"email"));
+        assert!(sync_slugs.contains(&"bluesky"));
         assert!(sync_slugs.contains(&"granola"));
         assert!(sync_slugs.contains(&"plaud"));
+        let bluesky_row = syncs.iter().find(|r| r["slug"] == "bluesky").unwrap();
+        assert_eq!(bluesky_row["status"], "available");
+        assert_eq!(bluesky_row["icon"], "message-circle");
+        assert_eq!(bluesky_row["href"], "/app/sources/bluesky");
+        assert!(!bluesky_row["status_label"].as_str().unwrap_or("").is_empty());
+        assert!(!bluesky_row["name"].as_str().unwrap_or("").is_empty());
+        assert!(!bluesky_row["description"].as_str().unwrap_or("").is_empty());
+        let bsky_syns: Vec<&str> = bluesky_row["synonyms"]
+            .as_array()
+            .expect("bluesky synonyms")
+            .iter()
+            .filter_map(|v| v.as_str())
+            .collect();
+        assert!(bsky_syns.contains(&"atmosphere"));
+        assert!(bsky_syns.contains(&"standard.site"));
         assert_eq!(sync_slugs.iter().filter(|&&s| s == "photos").count(), 1);
         let photos_row = syncs.iter().find(|r| r["slug"] == "photos").unwrap();
         assert_eq!(photos_row["status"], "available");

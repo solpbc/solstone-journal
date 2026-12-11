@@ -1920,6 +1920,9 @@ asyncCase('stream labels: a failed table decides only dotted names, never a devi
     assert.notStrictEqual(label, name.replace(/[._-]+/g, ' '));
   }
   assert.strictEqual(format.streamSays('import.oura').imported, true);
+  assert.strictEqual(format.streamSays('import.bluesky.abc123def456').imported, true);
+  assert.strictEqual(format.stream('import.bluesky.abc123def456'), format.stream('import.bluesky.999888777666'));
+  assert.notStrictEqual(format.stream('import.bluesky.abc123def456'), unknown);
   assert.strictEqual(format.streamSays('fedora.tmux').imported, false);
 });
 
