@@ -815,6 +815,7 @@
       }
       const fallbackDevice = window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
       const chips = [];
+      const awaitingChips = [];
       clients.forEach(function (client) {
         const label = String(client.name || '').trim() || fallbackDevice;
         if (client.failing === true || clientHasSourceAttention(client)) {
@@ -834,7 +835,7 @@
           return;
         }
         if (elapsed === null) {
-          chips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
+          awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
             + window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]])
             + '</span>');
           return;
@@ -857,13 +858,25 @@
       });
       awaitingUnassessed.forEach(function (entry) {
         const label = String(entry.name || '').trim() || fallbackDevice;
-        chips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
+        awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
           + window.JournalI18n.renderHtml('journal.window.home.status.device.awaiting', [['device', label]])
           + '</span>');
       });
+      const awaitingHtml = awaitingChips.length > 0
+        ? '<details class="pulse-device-awaiting" data-home-devices-awaiting>'
+          + '<summary class="pulse-device-awaiting-summary">'
+          + window.JournalI18n.renderHtml('journal.window.home.status.devices.awaiting.count', [
+            ['quantity', window.JournalI18n.cardinalQuantity(awaitingChips.length)],
+            ['count', String(awaitingChips.length)],
+          ])
+          + '</summary>'
+          + '<div class="pulse-device-list">' + awaitingChips.join('') + '</div>'
+          + '</details>'
+        : '';
       return '<div class="pulse-device-strip" data-home-device-strip="paired">'
-        + '<div class="pulse-device-list">' + chips.join('') + '</div>'
+        + (chips.length > 0 ? '<div class="pulse-device-list">' + chips.join('') + '</div>' : '')
         + deviceUtilityLinksHtml(pulse)
+        + awaitingHtml
         + '</div>';
     }
 

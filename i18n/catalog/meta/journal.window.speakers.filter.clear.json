@@ -1,0 +1,16 @@
+{
+  "description": "Button to clear the active speaker filter on the Speakers day view.",
+  "context": "Journal window, Speakers day view. Shown beside the active speaker filter banner to return to all speakers for the day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14e56116e195c53ccc5a4686327709d3bb679a6167b68b688f721e28a55c0f33",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

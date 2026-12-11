@@ -543,20 +543,12 @@ systemctl --user start solstone-linux</code></div>
   border-radius: 50%;
   transition: background-color 0.6s ease;
 }
-.client-status::after {
-  font-size: 0.95em;
-  font-weight: 700;
-  line-height: 1;
-}
 .client-status.connected {
   background: color-mix(in srgb, var(--status-active) 12%, transparent);
   color: var(--status-active);
 }
 .client-status.connected::before {
   background: var(--status-active);
-}
-.client-status.connected::after {
-  content: '✓';
 }
 .client-status.stale {
   background: color-mix(in srgb, var(--status-stale) 12%, transparent);
@@ -565,9 +557,6 @@ systemctl --user start solstone-linux</code></div>
 .client-status.stale::before {
   background: var(--status-stale);
 }
-.client-status.stale::after {
-  content: '⚠';
-}
 .client-status.disconnected {
   background: color-mix(in srgb, var(--status-error) 12%, transparent);
   color: var(--status-error);
@@ -575,18 +564,12 @@ systemctl --user start solstone-linux</code></div>
 .client-status.disconnected::before {
   background: var(--status-error);
 }
-.client-status.disconnected::after {
-  content: '✗';
-}
 .client-status.revoked {
   background: color-mix(in srgb, var(--status-inactive) 12%, transparent);
   color: var(--status-inactive);
 }
 .client-status.revoked::before {
   background: var(--status-inactive);
-}
-.client-status.revoked::after {
-  content: '—';
 }
 .client-live-pip {
   display: inline-flex;
@@ -606,6 +589,106 @@ systemctl --user start solstone-linux</code></div>
   height: 8px;
   border-radius: 50%;
   background: var(--status-active);
+}
+.client-label-section {
+  margin: 0.75em 0 1em;
+}
+.client-label-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+.client-label-section label {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.client-label-section input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.55em 0.75em;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.client-label-section input[type="text"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.client-label-section form > p {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.client-label-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.25em;
+}
+.client-label-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 500;
+  cursor: pointer;
+}
+.client-label-actions button[data-label-action="save"] {
+  border-color: var(--orange);
+  background: var(--orange-wash);
+  font-weight: 600;
+}
+.client-label-actions button:hover:not([aria-disabled="true"]) {
+  background: var(--cream-bright);
+}
+.client-label-actions button[data-label-action="save"]:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--orange) 18%, var(--paper));
+}
+.client-label-actions button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+.client-label-actions button[hidden] {
+  display: none;
+}
+.client-label-status {
+  margin: 0.45em 0 0;
+  font-size: 0.88em;
+  color: var(--ink-soft);
+}
+.client-label-status:empty {
+  display: none;
+}
+.client-label-section dl {
+  margin: 0.75em 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 1.5em;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}
+.client-label-section dl > div {
+  display: flex;
+  gap: 0.3em;
+}
+.client-label-section dt {
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+.client-label-section dt::after {
+  content: ':';
+}
+.client-label-section dd {
+  margin: 0;
 }
 .client-stats {
   font-size: 0.9em;
@@ -2510,6 +2593,8 @@ systemctl --user start solstone-linux</code></div>
       const reported = facts.length ? `<dl>${facts.map(([label, value]) =>
         `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`
         : `<p>${window.JournalI18n.renderHtml('journal.window.network.visible.text.device.details.haven.t.been.shared')}</p>`;
+      const hasCustomName = Boolean(client.owner_label);
+      const showCancel = Boolean(state.dirty);
       const editor = `
         <form data-label-cid="${cid}" aria-busy="${state.pending}">
           <label for="client-label-${cid}">${window.JournalI18n.renderHtml('journal.window.network.field.label.your.name.for.this.device')}</label>
@@ -2518,8 +2603,8 @@ systemctl --user start solstone-linux</code></div>
           <p id="client-label-help-${cid}">${window.JournalI18n.renderHtml('journal.window.network.visible.text.leave.blank.to.use.the.device')}</p>
           <div class="client-label-actions">
             <button type="submit" data-label-action="save" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.save.name')}</button>
-            <button type="button" data-label-action="clear" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
-            <button type="button" data-label-action="cancel" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
+            <button type="button" data-label-action="clear" aria-disabled="${state.pending}"${hasCustomName ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
+            <button type="button" data-label-action="cancel" aria-disabled="${state.pending}"${showCancel ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
           </div>
         </form>`;
       return `<div class="client-label-section">${editor}
@@ -2530,8 +2615,11 @@ systemctl --user start solstone-linux</code></div>
       const form = event.target.closest('form[data-label-cid]');
       if (form && event.target.matches('[data-label-action="input"]')) {
         clientLabels.input(form.dataset.labelCid, event.target.value);
+        const editorState = clientLabels.editor(form.dataset.labelCid);
         const status = form.closest('.client-label-section')?.querySelector('.client-label-status');
-        if (status) status.textContent = clientLabels.editor(form.dataset.labelCid)?.message || '';
+        if (status) status.textContent = editorState?.message || '';
+        const cancelBtn = form.querySelector('[data-label-action="cancel"]');
+        if (cancelBtn) cancelBtn.hidden = !editorState?.dirty;
         // The list now shows what it would draw with this draft, so a poll that brings nothing new
         // leaves the field being typed in alone.
         if (drawnClients && lastClients) drawnClients.shape = clientsShape(lastClients);

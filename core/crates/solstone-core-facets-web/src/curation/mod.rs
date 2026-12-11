@@ -125,10 +125,23 @@ async fn state(
         }
     };
     match (&query.group, query.limit) {
-        (None, None) => Json(value).into_response(),
-        (None, Some(limit)) => Json(first_pages(value, Some(limit))).into_response(),
+        (None, None) => {
+            let mut value = value;
+            strip_missing_pair_audio_in_state(&root, &mut value);
+            Json(value).into_response()
+        }
+        (None, Some(limit)) => {
+            let mut value = first_pages(value, Some(limit));
+            strip_missing_pair_audio_in_state(&root, &mut value);
+            Json(value).into_response()
+        }
         (Some(group), limit) => match group_page(value, group, query.offset.unwrap_or(0), limit) {
-            Some(page) => Json(page).into_response(),
+            Some(mut page) => {
+                if group == "pair" {
+                    strip_missing_pair_audio_in_page(&root, &mut page);
+                }
+                Json(page).into_response()
+            }
             None => http::error(
                 "unknown_group",
                 "journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation",
@@ -854,6 +867,113 @@ fn pair_item(
         Value::Object(evidence),
         (similarity * 100.0).round() as i64,
     )
+}
+
+fn strip_missing_pair_audio_in_state(root: &Path, state: &mut Value) {
+    if let Some(items) = state
+        .get_mut("speaker_candidate_pair_items")
+        .and_then(Value::as_array_mut)
+    {
+        strip_missing_pair_audio_in_items(root, items);
+    }
+}
+
+fn strip_missing_pair_audio_in_page(root: &Path, page: &mut Value) {
+    if let Some(items) = page.get_mut("items").and_then(Value::as_array_mut) {
+        strip_missing_pair_audio_in_items(root, items);
+    }
+}
+
+fn strip_missing_pair_audio_in_items(root: &Path, items: &mut [Value]) {
+    let mut exists_cache = std::collections::HashMap::new();
+    for item in items {
+        let Some(evidence) = item.get_mut("evidence").and_then(Value::as_object_mut) else {
+            continue;
+        };
+        for side in ["source_samples", "target_samples"] {
+            let Some(samples) = evidence.get_mut(side).and_then(Value::as_array_mut) else {
+                continue;
+            };
+            for sample in samples {
+                let Some(obj) = sample.as_object_mut() else {
+                    continue;
+                };
+                let missing = obj
+                    .get("audio_url")
+                    .and_then(Value::as_str)
+                    .is_some_and(|url| !serve_audio_file_exists(root, url, &mut exists_cache));
+                if missing {
+                    obj.remove("audio_url");
+                }
+            }
+        }
+    }
+}
+
+fn serve_audio_file_exists(
+    root: &Path,
+    audio_url: &str,
+    cache: &mut std::collections::HashMap<String, bool>,
+) -> bool {
+    if let Some(&exists) = cache.get(audio_url) {
+        return exists;
+    }
+    let exists = resolve_serve_audio_path(root, audio_url).is_some_and(|path| path.is_file());
+    cache.insert(audio_url.to_owned(), exists);
+    exists
+}
+
+fn resolve_serve_audio_path(root: &Path, audio_url: &str) -> Option<PathBuf> {
+    const PREFIX: &str = "/app/speakers/api/serve_audio/";
+    let rest = audio_url.strip_prefix(PREFIX)?;
+    let rest = rest.split('?').next().unwrap_or(rest);
+    let (day, rel_encoded) = rest.split_once('/')?;
+    if day.len() != 8 || !day.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let rel = percent_decode_utf8(rel_encoded)?;
+    let mut path = root.join("chronicle").join(day);
+    let mut has_component = false;
+    for component in Path::new(&rel).components() {
+        match component {
+            std::path::Component::Normal(part) => {
+                path.push(part);
+                has_component = true;
+            }
+            _ => return None,
+        }
+    }
+    has_component.then_some(path)
+}
+
+fn percent_decode_utf8(input: &str) -> Option<String> {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            if i + 2 >= bytes.len() {
+                return None;
+            }
+            let hi = hex_nibble(bytes[i + 1])?;
+            let lo = hex_nibble(bytes[i + 2])?;
+            out.push((hi << 4) | lo);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+fn hex_nibble(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
 }
 
 fn string(row: &Value, key: &str) -> String {
@@ -2794,5 +2914,40 @@ mod tests {
         assert_eq!(items.len(), 1);
         assert_eq!(items[0]["source_slug"], "live-a");
         assert_eq!(items[0]["target_slug"], "live-b");
+    }
+
+    #[test]
+    fn strip_missing_pair_audio_keeps_present_files_and_drops_missing() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let root = temp.path();
+        let present = root.join("chronicle/20260510/mic/100000_300/audio.flac");
+        fs::create_dir_all(present.parent().unwrap()).expect("seg dir");
+        fs::write(&present, b"flac").expect("audio");
+        let mut payload = json!({
+            "speaker_candidate_pair_items": [{
+                "evidence": {
+                    "source_samples": [
+                        { "day": "20260510", "audio_url": "/app/speakers/api/serve_audio/20260510/mic/100000_300/audio.flac" },
+                        { "day": "20250820", "audio_url": "/app/speakers/api/serve_audio/20250820/091016_59/raw.flac" }
+                    ],
+                    "target_samples": [
+                        { "day": "20260510", "audio_url": "/app/speakers/api/serve_audio/20260510/../escape.flac" }
+                    ]
+                }
+            }]
+        });
+        strip_missing_pair_audio_in_state(root, &mut payload);
+        let src = payload["speaker_candidate_pair_items"][0]["evidence"]["source_samples"]
+            .as_array()
+            .unwrap();
+        assert_eq!(
+            src[0]["audio_url"],
+            "/app/speakers/api/serve_audio/20260510/mic/100000_300/audio.flac"
+        );
+        assert!(src[1].get("audio_url").is_none());
+        let tgt = payload["speaker_candidate_pair_items"][0]["evidence"]["target_samples"]
+            .as_array()
+            .unwrap();
+        assert!(tgt[0].get("audio_url").is_none());
     }
 }

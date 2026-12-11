@@ -228,10 +228,16 @@
     }
     if (!item.model) {
       label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single.unnamed');
-    } else if (namedProvider(item.provider)) {
-      label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single.with.provider', [['model', String(readableModelLabel(item.model))], ['provider', String(providerLabel(item.provider))]]);
     } else {
-      label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single', [['model', String(readableModelLabel(item.model))]]);
+      const modelDisplay = String(readableModelLabel(item.model));
+      const providerDisplay = namedProvider(item.provider) ? String(providerLabel(item.provider)) : '';
+      const alreadyNamesProvider = providerDisplay
+        && modelDisplay.toLowerCase().includes(`(${providerDisplay.toLowerCase()})`);
+      if (providerDisplay && !alreadyNamesProvider) {
+        label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single.with.provider', [['model', modelDisplay], ['provider', providerDisplay]]);
+      } else {
+        label.textContent = window.JournalI18n.render('journal.window.stats.tokens.model.single', [['model', modelDisplay]]);
+      }
     }
     host.append(label, detail);
     // The exact wire ids stay behind a disclosure, exactly as the model
@@ -290,7 +296,10 @@
 
   function renderComparison(byType) {
     comparison.replaceChildren();
-    ['generate', 'cogitate'].forEach(kind => {
+    const legacy = byType.cogitate || {};
+    const hasLegacy = Number(legacy.requests || 0) > 0 || Number(legacy.tokens || 0) > 0;
+    const kinds = hasLegacy ? ['generate', 'cogitate'] : ['generate'];
+    kinds.forEach(kind => {
       const data = byType[kind] || {};
       const section = document.createElement('section');
       section.className = 'token-comparison-card';

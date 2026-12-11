@@ -164,8 +164,11 @@
   }
 
   function when(instant) {
+    if (global.JournalFormat?.timestamp) {
+      return global.JournalFormat.timestamp(instant);
+    }
     return global.JournalClock?.formatInstant
-      ? global.JournalClock.formatInstant(instant)
+      ? global.JournalClock.formatInstant(instant, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
       : new Date(instant).toLocaleString();
   }
 

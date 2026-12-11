@@ -1,0 +1,16 @@
+{
+  "description": "Guidance above a multi-name ambiguity batch card in Suggestions.",
+  "context": "Journal window, Curation view. Shown when a names-to-clarify card lists more than one distinct name so the owner checks only the rows matching one entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "05724cca4598d14076079462b4ffd52be0dc790d69edb1cf897bb0f98811e68c",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

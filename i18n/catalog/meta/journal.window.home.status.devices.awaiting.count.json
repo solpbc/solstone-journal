@@ -1,0 +1,30 @@
+{
+  "description": "Collapsible summary on the Today page for paired devices that have not uploaded yet.",
+  "context": "Journal window, Home view. Disclosure summary grouping paired devices awaiting their first upload.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c82e88c6f751f6d47ebb9914cc2a0ae3b6a328a6205664bf8c58824654bb5e82",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

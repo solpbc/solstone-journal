@@ -252,7 +252,7 @@
     width: 100%;
   }
 }
-.curation-group{border:1px solid var(--hairline);border-radius:12px;background:var(--paper)}.curation-group>summary{padding:18px;cursor:pointer;font-weight:600;min-height:48px}.curation-group-items{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.curation-group-items .curation-item{min-width:0;overflow-wrap:anywhere}.curation-group-items .curation-item{content-visibility:auto;contain-intrinsic-block-size:auto 240px}.curation-group:focus-within{outline-color:var(--focus)}.curation-group>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.curation-group{border:1px solid var(--hairline);border-radius:12px;background:var(--paper)}.curation-group[data-review-group="set_aside"]{margin-top:.75em;border-style:dashed;background:var(--cream)}.curation-group-hint{margin:0 0 .65em;color:var(--ink-soft);font-size:.9em;line-height:1.4}.curation-group>summary{padding:18px;cursor:pointer;font-weight:600;min-height:48px}.curation-group-items{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.curation-group-items .curation-item{min-width:0;overflow-wrap:anywhere}.curation-group-items .curation-item{content-visibility:auto;contain-intrinsic-block-size:auto 240px}.curation-group:focus-within{outline-color:var(--focus)}.curation-group>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* Every disclosure inside a curation item is a tap target. The existing
    min-height only ever reached a group's own summary, so the per-interval
    and source-evidence disclosures measured 29-33px on phone (G2-B07). The
@@ -349,9 +349,24 @@ window.CUR_COPY = CUR_COPY;
     return Number.isFinite(number) ? number.toFixed(2) : '0.00';
   }
 
+  function formatGroupCount(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toLocaleString(window.JournalI18n.formatLocale) : String(value ?? '');
+  }
+
   function sampleAudioHtml(sample) {
     if (!sample?.audio_url) return '';
-    return `<audio controls preload="metadata" src="${escapeHtml(sample.audio_url)}"></audio>`;
+    return `<audio controls preload="none" data-audio-src="${escapeHtml(sample.audio_url)}"></audio>`;
+  }
+
+  function hydratePairAudio(scope) {
+    if (!scope) return;
+    scope.querySelectorAll('audio[data-audio-src]').forEach((audio) => {
+      const url = audio.getAttribute('data-audio-src');
+      if (!url) return;
+      audio.setAttribute('src', url);
+      audio.removeAttribute('data-audio-src');
+    });
   }
 
   // G2-25: lead with a readable date/source/time; the raw stream, segment
@@ -541,6 +556,7 @@ window.CUR_COPY = CUR_COPY;
       families.get(q).push(m);
     });
 
+    const preChecked = families.size <= 1;
     const familiesHtml = Array.from(families.entries()).map(([normQuery, fMembers]) => {
       const memberIds = fMembers.map((m) => m.ambiguity_id);
       const displayQuery = fMembers[0]?.query || normQuery;
@@ -548,14 +564,18 @@ window.CUR_COPY = CUR_COPY;
       const count = fMembers.reduce((n, m) => n + m.occurrence_count, 0);
       return `
         <label class="curation-select">
-          <span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" data-member-ids='${escapeHtml(JSON.stringify(memberIds))}' checked></span>
+          <span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" data-member-ids='${escapeHtml(JSON.stringify(memberIds))}'${preChecked ? ' checked' : ''}></span>
           <span class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.question', [['ambiguous_name', String(displayQuery)]])}<span class="curation-item-facets"> · ${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.occurrences', curationCount(count))} · ${escapeHtml(facets.length ? formatFacetList(facets) : window.JournalI18n.render('journal.window.facets.curation.status.text.journal'))}</span></span>
         </label>
       `;
     }).join('');
+    const batchHint = families.size > 1
+      ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.batch.hint')}</p>`
+      : '';
 
     return `
       <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-revision="${escapeHtml(group.revision)}">
+        ${batchHint}
         <div class="curation-group-families">
           ${familiesHtml}
         </div>
@@ -578,8 +598,16 @@ window.CUR_COPY = CUR_COPY;
 
   function formatCurationTime(at) {
     if (!at) return '';
+    if (window.JournalFormat?.timestamp) {
+      return escapeHtml(window.JournalFormat.timestamp(at));
+    }
     if (window.JournalClock?.formatInstant) {
-      return escapeHtml(window.JournalClock.formatInstant(at));
+      return escapeHtml(window.JournalClock.formatInstant(at, {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }));
     }
     return escapeHtml(new Date(at).toLocaleString(window.JournalI18n.formatLocale));
   }
@@ -686,7 +714,7 @@ window.CUR_COPY = CUR_COPY;
   function reviewGroup(key, label, items, renderItem) {
     if (!items.length) return '';
     const unloaded = unloadedCount(key, items.length);
-    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary>${escapeHtml(label)} <span data-group-count>(${items.length + unloaded})</span></summary><div class="curation-group-items">${items.map(renderItem).join('')}${loadMoreHtml(key, items.length)}</div></details>`;
+    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary>${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span></summary><div class="curation-group-items">${items.map(renderItem).join('')}${loadMoreHtml(key, items.length)}</div></details>`;
   }
 
   function refreshGroupCounts() {
@@ -694,7 +722,7 @@ window.CUR_COPY = CUR_COPY;
       if (group.dataset.reviewGroup === 'agents') return;
       const remaining = group.querySelectorAll('[data-curation-item], [data-review-history]').length
         + Number(group.dataset.groupUnloaded || 0);
-      group.querySelector('[data-group-count]').textContent = `(${remaining})`;
+      group.querySelector('[data-group-count]').textContent = `(${formatGroupCount(remaining)})`;
     });
     const count = root.querySelector('[data-review-total]');
     const unloaded = Array.from(root.querySelectorAll('[data-review-group]'))
@@ -702,7 +730,7 @@ window.CUR_COPY = CUR_COPY;
       .reduce((sum, group) => sum + Number(group.dataset.groupUnloaded || 0), 0);
     const agentWaiting = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.pendingCount() : 0;
     const agentCount = root.querySelector('[data-agent-count]');
-    if (agentCount) agentCount.textContent = agentWaiting == null ? '' : `(${agentWaiting})`;
+    if (agentCount) agentCount.textContent = agentWaiting == null ? '' : `(${formatGroupCount(agentWaiting)})`;
     const total = agentWaiting == null ? null : root.querySelectorAll('[data-curation-item]').length + unloaded + agentWaiting;
     if (count) count.textContent = total ? window.JournalI18n.render('journal.window.facets.curation.review.total', curationCount(total, total.toLocaleString(window.JournalI18n.formatLocale))) : '';
   }
@@ -739,9 +767,17 @@ window.CUR_COPY = CUR_COPY;
       `;
       const outcomes = root.querySelector('[data-curation-outcomes]');
       savedOutcomes.forEach((outcome) => outcomes?.appendChild(outcome));
-      root.querySelectorAll('[data-review-group]').forEach(group => group.addEventListener('toggle', () => {
-        if (group.open) openReviewGroups.add(group.dataset.reviewGroup); else openReviewGroups.delete(group.dataset.reviewGroup);
-      }));
+      root.querySelectorAll('[data-review-group]').forEach(group => {
+        if (group.open && group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
+        group.addEventListener('toggle', () => {
+          if (group.open) {
+            openReviewGroups.add(group.dataset.reviewGroup);
+            if (group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
+          } else {
+            openReviewGroups.delete(group.dataset.reviewGroup);
+          }
+        });
+      });
       const setAsideSummary = root.querySelector('details[data-review-group="set_aside"] > summary');
       if (setAsideSummary && window.JournalClock?.placeNote) {
         window.JournalClock.placeNote(setAsideSummary, { inside: true });
@@ -801,6 +837,7 @@ window.CUR_COPY = CUR_COPY;
     const items = Array.isArray(page?.items) ? page.items : [];
     const render = {ambiguity: ambiguityGroupHtml, set_aside: setAsideItemHtml, pair: speakerCandidatePairItemHtml}[reviewGroupKey];
     button.insertAdjacentHTML('beforebegin', items.map(render).join(''));
+    if (reviewGroupKey === 'pair' && group.open) hydratePairAudio(group);
     const loaded = items.length;
     const unloaded = Math.max(0, Number(page?.total || 0) - shown - loaded);
     group.dataset.groupUnloaded = String(unloaded);

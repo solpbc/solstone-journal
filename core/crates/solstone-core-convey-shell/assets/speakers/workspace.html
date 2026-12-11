@@ -130,12 +130,34 @@
 
 .spk-filter-indicator {
   margin: 0 0 12px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   background: var(--cream-bright);
   border: 1px solid var(--hairline);
   border-radius: 6px;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spk-filter-clear {
+  appearance: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.spk-filter-clear:hover {
+  background: var(--orange-wash);
 }
 
 .spk-filter-indicator:empty {
@@ -165,6 +187,10 @@
   display: flex;
   flex-direction: column;
   padding: 20px;
+}
+
+.spk-detail[hidden] {
+  display: none;
 }
 
 .spk-detail-header {
@@ -3910,6 +3936,20 @@ function runDay(ctx, page) {
     return `/app/speakers/api/segments/${day}?${params.toString()}`;
   }
 
+  function clearSpeakerFilter() {
+    if (!speakerFilter) return;
+    speakerFilter = '';
+    speakerFilterName = '';
+    const nextPath = `/app/speakers/${day}`;
+    if (ctx.history && typeof ctx.history.push === 'function') {
+      ctx.history.push(nextPath);
+    } else if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(window.history.state, '', nextPath);
+    }
+    updateSpeakerFilterIndicator();
+    loadSegments();
+  }
+
   function updateSpeakerFilterIndicator() {
     if (!filterIndicator) return;
     if (!speakerFilter) {
@@ -3917,7 +3957,9 @@ function runDay(ctx, page) {
       return;
     }
     const label = speakerFilterName || speakerFilter;
-    filterIndicator.innerHTML = `${escapeHtml(SPK_COPY.SPK_FILTER_BY_PREFIX || '')} ${escapeHtml(label)}`;
+    const clearLabel = window.JournalI18n.render('journal.window.speakers.filter.clear');
+    filterIndicator.innerHTML = `<span>${escapeHtml(SPK_COPY.SPK_FILTER_BY_PREFIX || '')} ${escapeHtml(label)}</span><button type="button" class="spk-filter-clear" data-spk-clear-filter>${escapeHtml(clearLabel)}</button>`;
+    filterIndicator.querySelector('[data-spk-clear-filter]')?.addEventListener('click', clearSpeakerFilter);
   }
 
   function segmentHeaderLabel() {
@@ -4076,6 +4118,7 @@ function runDay(ctx, page) {
 
   function renderSegmentList() {
     if (segments.length === 0) {
+      if (detailPanel) detailPanel.hidden = true;
       const emptyHeading = speakerFilter
         ? (SPK_COPY.SPK_FILTER_NO_SEGMENTS_TODAY || '')
         : window.JournalI18n.render('journal.window.speakers.window.explanation.no.speakers.discovered.today');
@@ -4093,6 +4136,7 @@ function runDay(ctx, page) {
       }
       return;
     }
+    if (detailPanel) detailPanel.hidden = false;
 
     // Sort segments: by null proportion when needs_review, otherwise by key (chronological)
     const sorted = [...segments].sort((a, b) => {
@@ -6070,8 +6114,18 @@ function runOverview(ctx, page) {
     sortSelect.hidden = false;
     knownFilter.hidden = false;
     const query = knownFilter.value.trim().toLowerCase();
+    const speakerDayKey = (ts) => {
+      if (!ts) return TODAY;
+      const ms = typeof ts === 'number' ? ts : Date.parse(ts);
+      if (!Number.isFinite(ms)) return TODAY;
+      const key = window.JournalClock?.dayKey
+        ? window.JournalClock.dayKey(new Date(ms))
+        : new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
+      return /^\d{8}$/.test(key) ? key : TODAY;
+    };
     const renderCard = (speaker) => {
-      const href = `/app/speakers/${TODAY}?speaker=${encodeURIComponent(speaker.entity_id)}`;
+      const targetDay = speakerDayKey(speaker.last_seen_ts);
+      const href = `/app/speakers/${targetDay}?speaker=${encodeURIComponent(speaker.entity_id)}`;
       const expanded = knownListenState.expandedId === speaker.entity_id;
       const count = Number(speaker.embedding_count || 0);
       const allSamplesLabel = count > 0

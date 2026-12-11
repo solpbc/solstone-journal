@@ -196,6 +196,46 @@
   color: var(--ink-soft);
 }
 
+.pulse-device-awaiting {
+  flex-basis: 100%;
+  margin-top: 0.1rem;
+}
+
+.pulse-device-awaiting-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.pulse-device-awaiting-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pulse-device-awaiting-summary::before {
+  content: '▸';
+  font-size: 0.75em;
+  color: var(--ink-faint);
+  transition: transform 0.15s ease;
+}
+
+.pulse-device-awaiting[open] > .pulse-device-awaiting-summary::before {
+  transform: rotate(90deg);
+}
+
+.pulse-device-awaiting .pulse-device-list {
+  margin-top: 0.4rem;
+}
+
 a.pulse-device-chip--failing {
   border-color: color-mix(in srgb, var(--danger) 42%, var(--hairline-2));
   background: var(--danger-wash);

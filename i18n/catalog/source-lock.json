@@ -137085,7 +137085,7 @@
     },
     {
       "id": "journal.window.entities.detail.last.mentioned.date",
-      "source": "0f621ea79ef75b883d9237dafe112a36f1a561b32b6f77afc7acdfbea1e93b9f",
+      "source": "d3d92c8d845006de74da9b409b7ff787ad7d7f7247cc984a9cf66e833a14f618",
       "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -137147,7 +137147,7 @@
     },
     {
       "id": "journal.window.entities.detail.last.mentioned.full.day",
-      "source": "0f621ea79ef75b883d9237dafe112a36f1a561b32b6f77afc7acdfbea1e93b9f",
+      "source": "d3d92c8d845006de74da9b409b7ff787ad7d7f7247cc984a9cf66e833a14f618",
       "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -137209,7 +137209,7 @@
     },
     {
       "id": "journal.window.entities.detail.last.message.date",
-      "source": "ce716636e730b2bfb072c8b0501d462a51f045b260492082c112adbd1703efea",
+      "source": "7ac9ce708bc6298e7754835589b26b06c0139a5ec43085d67679579109b2f922",
       "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -137271,7 +137271,7 @@
     },
     {
       "id": "journal.window.entities.detail.last.spoke.or.met.date",
-      "source": "cf658f2ab434000acb921b032bd4874b45397f6ed96bffe7083ce89a9497c939",
+      "source": "4644516b785a43ea2e89da442ddae6801e78a2409d9f7ca60ea872631cffa4d8",
       "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -160955,7 +160955,7 @@
     },
     {
       "id": "journal.window.entities.tooltip.last.mentioned.full.day",
-      "source": "0f621ea79ef75b883d9237dafe112a36f1a561b32b6f77afc7acdfbea1e93b9f",
+      "source": "d3d92c8d845006de74da9b409b7ff787ad7d7f7247cc984a9cf66e833a14f618",
       "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -196106,6 +196106,13 @@
           "protected": "2e03a0e5491533333308fcf38c3c91932aeba1170883036ebb23bca4a011e08b"
         }
       ]
+    },
+    {
+      "id": "journal.window.facets.curation.ambiguity.batch.hint",
+      "source": "05724cca4598d14076079462b4ffd52be0dc790d69edb1cf897bb0f98811e68c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.facets.curation.ambiguity.choose.name",
@@ -296801,6 +296808,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.home.status.devices.awaiting.count",
+      "source": "c82e88c6f751f6d47ebb9914cc2a0ae3b6a328a6205664bf8c58824654bb5e82",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.home.status.devices.none",
@@ -408590,7 +408604,7 @@
     },
     {
       "id": "journal.window.network.delivery.failing",
-      "source": "59232c5004fe50c00a40cdb125cf14957fdfe6ddf18c6ffdcc0a8824f545b625",
+      "source": "9e0b7a1b177bea8ffa7f549f71d028b56470001311eae17e03b053b791b3afdb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -640841,6 +640855,13 @@
       ]
     },
     {
+      "id": "journal.window.speakers.filter.clear",
+      "source": "14e56116e195c53ccc5a4686327709d3bb679a6167b68b688f721e28a55c0f33",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.grid.all.named.count",
       "source": "9882f848529c3246bee0b474804c158f9e4a07f4d8363a6a0cdcf2d1e09e5289",
       "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
@@ -646794,7 +646815,7 @@
     },
     {
       "id": "journal.window.speakers.quality.buckets.empty",
-      "source": "e378dc384204d5fd5d5adb8f4b74cdb67b6c2817b34968eddfd5c2053e8aa391",
+      "source": "84945a0d21702b8d94adfb4e03d621d4283ee67f1a7fcb69c579c8cae526ae5a",
       "contract": "b4de7282b38a834356dafeb7a2a2739d2033e1091f82a7140c6cf38aaa5976bb",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -652622,7 +652643,7 @@
     },
     {
       "id": "journal.window.stats.accessible.name.generate.and.cogitate.comparison",
-      "source": "a21fb0ce42898fbee00a7b45165dd230a2b69718e0bffa405803b86703177ec5",
+      "source": "3b6a0a63adea3cdf4adbf6405b16ce46369f16126a4c54f3a88fa9d41a271205",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -659070,7 +659091,7 @@
     },
     {
       "id": "journal.window.stats.tokens.kind.cogitate",
-      "source": "229137067525f9cf90ab1a87b69401335503a035e6fad772379812de70862156",
+      "source": "ed904d60a147e740a874f684c8ae8019bec8171947a40cf029e4383b9384ede7",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -659132,7 +659153,7 @@
     },
     {
       "id": "journal.window.stats.tokens.kind.generate",
-      "source": "c71b93a4e397218f79b50d79a10e495230e4c9b145b65f7488580e67dabe3acb",
+      "source": "aac3a683b2e8eb40b3ae8c9e6a6f13808ab0651d5eb0a481c49a9ad31bd77bf4",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [

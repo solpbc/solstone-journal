@@ -1221,9 +1221,9 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
 
 journal.window.entities.detail.id.description = this name looks like an ID.
 
-journal.window.entities.detail.last.mentioned.date = Last mentioned: { $day }
+journal.window.entities.detail.last.mentioned.date = last mentioned: { $day }
 
-journal.window.entities.detail.last.mentioned.full.day = Last mentioned: { $day }
+journal.window.entities.detail.last.mentioned.full.day = last mentioned: { $day }
 
 journal.window.entities.detected.hidden.heading = hidden in { $facet_name }
 
@@ -1679,7 +1679,7 @@ journal.window.entities.tooltip.entity.type = type: { $entity_type }
 
 journal.window.entities.tooltip.facet.name = facet: { $facet_name }
 
-journal.window.entities.tooltip.last.mentioned.full.day = Last mentioned: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = last mentioned: { $day }
 
 journal.window.entities.tooltip.last.mentioned.short.day = last mentioned { $day }
 
@@ -12112,7 +12112,7 @@ journal.window.network.delivery.connection.unavailable = connection unavailable
 
 journal.window.network.delivery.earlier = added earlier
 
-journal.window.network.delivery.failing = delivery problem
+journal.window.network.delivery.failing = uploads turned away
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = adding to your journal now
 
@@ -13669,7 +13669,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = there's no saved voice to undo.
 
-journal.window.speakers.quality.buckets.empty = none right now: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: none right now
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } longer statement
@@ -16550,7 +16550,7 @@ journal.window.year.year.invalid.detail = Invalid year, expected YYYY
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30-day token activity rollup
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = generate and cogitate comparison
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = thinking activity breakdown
 
 journal.window.stats.accessible.name.model.token.activity.table = model token activity table
 
@@ -16702,9 +16702,9 @@ journal.window.stats.tokens.exact.ids = exact model ids
 
 journal.window.stats.tokens.index.error = 30-day history isn't available. the selected day is still available.
 
-journal.window.stats.tokens.kind.cogitate = cogitate
+journal.window.stats.tokens.kind.cogitate = thinking runs (older format)
 
-journal.window.stats.tokens.kind.generate = generate
+journal.window.stats.tokens.kind.generate = thinking runs
 
 journal.window.stats.tokens.model.single = one model this day:{ $slot1 }{ $model }.
 
@@ -24574,9 +24574,9 @@ journal.window.agents.permission.kind.transactions.label = transactions
 
 journal.window.agents.permission.kind.transactions.description = receipts, orders, bookings, payments and transfers.
 
-journal.window.entities.detail.last.spoke.or.met.date = Last spoke or met: { $day }
+journal.window.entities.detail.last.spoke.or.met.date = last spoke or met: { $day }
 
-journal.window.entities.detail.last.message.date = Last message: { $day }
+journal.window.entities.detail.last.message.date = last message: { $day }
 
 journal.window.facets.activities.calendar.standalone.title = on your calendar: { $meeting_title }
 
@@ -30606,3 +30606,12 @@ journal.window.transcripts.social.filter.all = all
 journal.window.transcripts.social.filter.writing = writing only
 journal.window.transcripts.social.filter.reactions = reactions
 journal.window.transcripts.social.trash.note = nothing on Bluesky or your account is changed. removed items won't come back on a later sync, even after they're erased.
+
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+    [one] 1 device awaiting first upload
+   *[other] { $count } devices awaiting first upload
+}
+
+journal.window.facets.curation.ambiguity.batch.hint = check only the names that refer to the same entry before choosing.
+
+journal.window.speakers.filter.clear = show all speakers
