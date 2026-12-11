@@ -6391,6 +6391,8 @@ dependencies = [
 name = "solstone-core-journal-cli"
 version = "2.0.107"
 dependencies = [
+ "getrandom 0.3.4",
+ "idna",
  "jiff 1.0.0",
  "serde_json",
  "sha2 0.10.9",
@@ -6399,6 +6401,7 @@ dependencies = [
  "solstone-core-cli-boundary",
  "solstone-core-cli-copy",
  "solstone-core-facets",
+ "solstone-core-https",
  "solstone-core-import-sources",
  "solstone-core-indexer-query",
  "solstone-core-indexer-store",
@@ -6409,6 +6412,7 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
+ "solstone-core-mcp-endpoint",
  "solstone-core-removals",
  "solstone-core-service-unit",
  "solstone-core-sol-client",
@@ -6419,6 +6423,12 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-trash",
  "solstone-core-window-catalog",
+ "tempfile",
+ "tokio",
+ "unicode-general-category",
+ "unicode-security",
+ "unicode-segmentation",
+ "ureq",
  "windows-sys 0.61.2",
 ]
 
@@ -9021,6 +9031,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
 dependencies = [
  "tinyvec",
+]
+
+[[package]]
+name = "unicode-script"
+version = "0.5.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
+
+[[package]]
+name = "unicode-security"
+version = "0.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a23f3d0a5f302dbfdc8c5303c943c325e67cb478611bf1f44fb4c1520c64eb7"
+dependencies = [
+ "unicode-normalization",
+ "unicode-script",
 ]
 
 [[package]]

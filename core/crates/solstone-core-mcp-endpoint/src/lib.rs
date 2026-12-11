@@ -72,6 +72,7 @@ mod owner_diagnostics;
 mod owner_memories;
 mod owner_state;
 mod owner_web;
+pub mod pds;
 mod people_view;
 mod permissions;
 mod permits;
@@ -330,6 +331,7 @@ pub fn bootstrap_mcp_endpoint_owner_identity(
 /// }
 /// ```
 pub struct McpEndpointOwnerContext {
+    pds_hostname: Option<String>,
     _private: (),
     committed: Arc<solstone_core_sol_link::committed::CommittedIdentity>,
     keypair: Arc<ring::signature::Ed25519KeyPair>,
@@ -399,6 +401,7 @@ impl McpEndpointOwnerContext {
     pub(crate) fn renewal_owner(&self) -> Self {
         Self {
             _private: (),
+            pds_hostname: self.pds_hostname.clone(),
             committed: Arc::clone(&self.committed),
             keypair: Arc::clone(&self.keypair),
             journal_root: Arc::clone(&self.journal_root),

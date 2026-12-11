@@ -1505,14 +1505,14 @@ fn http_error_response(error: Http1Error) -> HttpResponse {
 }
 
 /// An async stream that serves already-read bytes before its underlying stream.
-struct PrefixedStream<S> {
+pub(crate) struct PrefixedStream<S> {
     inner: S,
     prefix: Vec<u8>,
     prefix_offset: usize,
 }
 
 impl<S> PrefixedStream<S> {
-    fn new(inner: S, prefix: Vec<u8>) -> Self {
+    pub(crate) fn new(inner: S, prefix: Vec<u8>) -> Self {
         Self {
             inner,
             prefix,

@@ -281,8 +281,8 @@ pub struct SavedPublicationAttempt {
 
 /// Publication eligibility without opening SQLite or reading the source.
 pub fn publication_path_is_indexable(journal: &Path, path: &Path) -> bool {
-    let rel = if path.is_absolute() {
-        relative_to_journal(journal, path)
+    let rel = if path.is_absolute() || path.starts_with(journal) {
+        relative_to_journal(journal, path).or_else(|| resolved_relative_to_journal(journal, path))
     } else {
         path.to_str().map(str::to_owned)
     };
@@ -290,6 +290,16 @@ pub fn publication_path_is_indexable(journal: &Path, path: &Path) -> bool {
         solstone_core_format::content::resolve_spec(&rel).is_some()
             || edge_source_for_rel(&rel).is_ok_and(|source| source.is_some())
     })
+}
+
+/// Writers that resolve their target through `contained_path` hold its
+/// realpath. On Windows that is the verbatim `\\?\C:\...` form while the
+/// configured journal root is not, so the lexical comparison misses; compare
+/// both resolved before declining.
+fn resolved_relative_to_journal(journal: &Path, path: &Path) -> Option<String> {
+    let journal = solstone_core_journal_io::realpath_non_strict(journal).ok()?;
+    let path = solstone_core_journal_io::realpath_non_strict(path).ok()?;
+    relative_to_journal(&journal, &path)
 }
 
 pub fn attempt_saved_publication(
@@ -10853,5 +10863,43 @@ not json
         drop(conn);
 
         fs::remove_dir_all(root).expect("cleanup principal lifecycle root");
+    }
+
+    #[test]
+    fn publication_path_is_indexable_accepts_resolved_and_alias_spellings() {
+        let root = temp_root("publication-indexable-inside");
+        let outside = temp_root("publication-indexable-outside");
+        fs::create_dir_all(&root).expect("create inside root");
+        fs::create_dir_all(&outside).expect("create outside root");
+        let rel = "chronicle/20260501/import.bluesky.abc/120000_1/social_transcript.md";
+        let resolved = solstone_core_journal_io::contained_path(&root, rel).expect("contained");
+
+        assert!(publication_path_is_indexable(&root, &resolved));
+        assert!(!publication_path_is_indexable(&root, &outside.join(rel)));
+
+        #[cfg(unix)]
+        {
+            let alias = root.with_file_name(format!(
+                "{}-alias",
+                root.file_name().expect("root name").to_str().expect("utf8")
+            ));
+            std::os::unix::fs::symlink(&root, &alias).expect("symlink alias");
+            let via_alias =
+                solstone_core_journal_io::contained_path(&alias, rel).expect("contained via alias");
+            assert!(!via_alias.starts_with(&alias));
+            assert!(publication_path_is_indexable(&alias, &via_alias));
+            fs::remove_file(&alias).expect("remove symlink alias");
+        }
+
+        #[cfg(windows)]
+        {
+            let verbatim = PathBuf::from(format!(r"\\?\{}", root.display()));
+            let suffix = r"chronicle\20260501\import.bluesky.abc\120000_1\social_transcript.md";
+            assert!(publication_path_is_indexable(&root, &verbatim.join(suffix)));
+            assert!(publication_path_is_indexable(&verbatim, &root.join(suffix)));
+        }
+
+        fs::remove_dir_all(&outside).expect("cleanup outside root");
+        fs::remove_dir_all(&root).expect("cleanup inside root");
     }
 }

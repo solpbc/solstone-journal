@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use toml_edit::{DocumentMut, Item, Table};
 
 const ENDPOINT_DEPENDENCY: &str = "dep:solstone-core-mcp-endpoint";
+const PDS_FEATURE: &str = "journal-pds";
 const ENDPOINT_FEATURE: &str = "journal-mcp-endpoint";
 
 fn repository_root() -> PathBuf {
@@ -94,20 +95,32 @@ fn feature_reference_violations(
     let Some(features) = feature_table(document) else {
         return Vec::new();
     };
+    let is_cli = root_manifest
+        .parent()
+        .and_then(Path::parent)
+        .is_some_and(|dir| manifest == dir.join("solstone-core-journal-cli/Cargo.toml"));
     let mut violations = Vec::new();
     for (feature, value) in features.iter() {
         let Some(members) = value.as_array() else {
             continue;
         };
         for member in members.iter().filter_map(toml_edit::Value::as_str) {
-            if member == ENDPOINT_FEATURE {
+            let activated = member.rsplit('/').next().unwrap_or(member);
+            if matches!(activated, ENDPOINT_FEATURE | PDS_FEATURE) {
                 violations.push(format!(
-                    "{} feature {feature:?} aggregates {ENDPOINT_FEATURE}",
+                    "{} feature {feature:?} aggregates {activated}",
+                    manifest.display()
+                ));
+            }
+            if member.starts_with("solstone-core-mcp-endpoint/") {
+                violations.push(format!(
+                    "{} feature {feature:?} activates the endpoint by forwarding {member}",
                     manifest.display()
                 ));
             }
             if member == ENDPOINT_DEPENDENCY
                 && !(manifest == root_manifest && feature == ENDPOINT_FEATURE)
+                && !(is_cli && feature == PDS_FEATURE)
             {
                 violations.push(format!(
                     "{} feature {feature:?} activates {ENDPOINT_DEPENDENCY}",
@@ -140,11 +153,21 @@ fn mcp_endpoint_gate_is_single_pure_default_off_config_surface() {
         "an omitted default feature remains the pure default-off shape"
     );
 
+    let cli = root.join("core/crates/solstone-core-journal-cli/Cargo.toml");
     for manifest in &manifests {
         let text = fs::read_to_string(manifest).expect("crate manifest reads");
         let document = text
             .parse::<DocumentMut>()
             .unwrap_or_else(|error| panic!("parse {}: {error}", manifest.display()));
+        if manifest == &cli {
+            let features = feature_table(&document).expect("CLI features");
+            assert!(
+                feature_members(features, PDS_FEATURE)
+                    .is_some_and(|deps| deps.iter().any(|dep| dep == ENDPOINT_DEPENDENCY))
+            );
+            let dep = &document["target"][r#"cfg(not(target_os = "ios"))"#]["dependencies"]["solstone-core-mcp-endpoint"];
+            assert_eq!(dep["optional"].as_bool(), Some(true));
+        }
         assert!(
             feature_reference_violations(manifest, &document, &expected_manifest).is_empty(),
             "MCP endpoint must not be aggregated by another feature: {manifest:?}"
@@ -185,6 +208,39 @@ fn feature_scan_rejects_non_default_aggregates_and_handles_real_feature_tables()
         feature_reference_violations(Path::new("synthetic/Cargo.toml"), &document, &root_manifest);
     assert_eq!(violations.len(), 1);
     assert!(violations[0].contains("full"));
+
+    for member in [
+        "solstone-core-mcp-endpoint/tiles-dev",
+        "journal-pds",
+        "solstone-core-journal-cli/journal-pds",
+        "solstone-core-journal-cli?/journal-pds",
+        "dep:solstone-core-mcp-endpoint",
+    ] {
+        let synthetic = format!(
+            r#"[features]
+full = ["{member}"]"#
+        )
+        .parse::<DocumentMut>()
+        .unwrap();
+        assert_eq!(
+            feature_reference_violations(
+                Path::new("synthetic/Cargo.toml"),
+                &synthetic,
+                &root_manifest
+            )
+            .len(),
+            1
+        );
+    }
+
+    let weak = r#"[features]
+full = ["solstone-core-mcp-endpoint?/tiles-dev"]"#
+        .parse::<DocumentMut>()
+        .unwrap();
+    assert!(
+        feature_reference_violations(Path::new("synthetic/Cargo.toml"), &weak, &root_manifest)
+            .is_empty()
+    );
 
     let sol_link_manifest = root.join("core/crates/solstone-core-sol-link/Cargo.toml");
     let sol_link_text = fs::read_to_string(&sol_link_manifest).expect("sol-link manifest reads");

@@ -32,3 +32,7 @@ i18n/generated/windows-app/rust/journal-windows-app/*.ftl whitespace=-blank-at-e
 
 # A staged page is hashed by its index, so its bytes stay as written.
 tests/fixtures/importers/health/oura_pages/** -text
+
+# The journal embeds these files unchanged for its Linux PDS container.
+packaging/pds/* text eol=lf
+packaging/pds/*.patch whitespace=-blank-at-eol

@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 use solstone_core_journal_io::{
     AtomicWriteOptions, JsonWriteOptions, LockOptions, atomic_replace, ensure_directory,
-    find_available_segment, read_text, rename_within, write_json,
+    find_available_segment, hold_path_gate, read_text, rename_within, write_json,
 };
 
 use crate::cooperation::Cooperation;
@@ -185,7 +185,7 @@ pub fn relocate_segment_for(
     let events = guard
         .before_phase(&[&destination.path])
         .map_err(RelocationError)
-        .and_then(|()| rewrite_events(destination, &guard));
+        .and_then(|()| rewrite_events(destination, &guard, None));
     let successor = relocation.successor.map(|end| {
         guard
             .before_phase(&[&end.path])
@@ -217,6 +217,39 @@ pub fn relocate_segment_for(
         tail,
         mutated_days,
     })
+}
+
+/// Re-stamp `day` and `segment` in `destination/events.jsonl` when completing
+/// an interrupted relocation whose directory move already landed.
+pub fn restamp_relocated_events(
+    journal: &Path,
+    destination: &RelocationEnd,
+) -> Result<u64, RelocationError> {
+    let guard = Cooperation::admit_for(journal, solstone_core_cli_copy::ENGLISH)
+        .map_err(RelocationError)?;
+    validate_end(&guard, destination)?;
+    guard
+        .before_phase(&[&destination.path])
+        .map_err(RelocationError)?;
+    let _live_lock = claim_pivots([destination.path.clone()], solstone_core_cli_copy::ENGLISH)?;
+    let admitted = solstone_core_journal_io::JournalRoot::open(&destination.path)
+        .map_err(|error| RelocationError(error.to_string()))?;
+    admitted
+        .revalidate_canonical_binding()
+        .map_err(|error| RelocationError(error.to_string()))?;
+    if crate::owner_deleted(&destination.path)
+        .map_err(|error| RelocationError(error.to_string()))?
+    {
+        return Err(RelocationError::new(solstone_core_cli_copy::render_for(
+            guard.locale,
+            "journal.cli.segment.relocation.deleted",
+            &[],
+        )));
+    }
+    guard
+        .before_phase(&[&destination.path])
+        .map_err(RelocationError)?;
+    rewrite_events(destination, &guard, Some(&admitted))
 }
 
 fn validate_end(guard: &Cooperation, end: &RelocationEnd) -> Result<(), RelocationError> {
@@ -291,8 +324,10 @@ fn move_directory(
 fn rewrite_events(
     destination: &RelocationEnd,
     guard: &Cooperation,
+    admitted: Option<&solstone_core_journal_io::JournalRoot>,
 ) -> Result<u64, RelocationError> {
     let path = destination.path.join("events.jsonl");
+    let _gate = hold_path_gate(&path);
     let text =
         read_text(&path, String::new()).map_err(|error| RelocationError(error.to_string()))?;
     if text.is_empty() {
@@ -313,25 +348,37 @@ fn rewrite_events(
         match serde_json::from_str::<Value>(trimmed) {
             Ok(mut value) if value.is_object() => {
                 let object = value.as_object_mut().expect("object checked");
-                object.insert("day".to_owned(), Value::String(destination.day.clone()));
-                object.insert(
-                    "segment".to_owned(),
-                    Value::String(destination.segment.clone()),
-                );
-                rewritten.push(serde_json::to_string(&value).expect("value serializes"));
-                count += 1;
+                let already_stamped = object.get("day").and_then(Value::as_str)
+                    == Some(destination.day.as_str())
+                    && object.get("segment").and_then(Value::as_str)
+                        == Some(destination.segment.as_str());
+                if already_stamped {
+                    rewritten.push(line.to_owned());
+                } else {
+                    object.insert("day".to_owned(), Value::String(destination.day.clone()));
+                    object.insert(
+                        "segment".to_owned(),
+                        Value::String(destination.segment.clone()),
+                    );
+                    rewritten.push(serde_json::to_string(&value).expect("value serializes"));
+                    count += 1;
+                }
             }
             Ok(_) | Err(_) => rewritten.push(line.to_owned()),
         }
     }
-    let replacement = if rewritten.is_empty() {
-        String::new()
-    } else {
-        format!("{}\n", rewritten.join("\n"))
-    };
+    if count == 0 {
+        return Ok(0);
+    }
+    let replacement = format!("{}\n", rewritten.join("\n"));
     guard
         .before_phase(&[&destination.path])
         .map_err(RelocationError)?;
+    if let Some(admitted) = admitted {
+        admitted
+            .revalidate_canonical_binding()
+            .map_err(|error| RelocationError(error.to_string()))?;
+    }
     atomic_replace(path, replacement.as_bytes(), AtomicWriteOptions::default())
         .map_err(|error| RelocationError(error.to_string()))?;
     Ok(count)
@@ -682,5 +729,118 @@ mod tests {
         assert!(!parent.join(&chosen).exists(), "nothing was claimed");
 
         assert!(available_segment_key(&parent, "not-a-key", 100).is_err());
+    }
+
+    #[test]
+    fn restamp_relocated_events_restamps_stale_skips_current_and_absent_and_refuses_deleted() {
+        let fixture = Fixture::new();
+        let destination = fixture.end("20260305", "work", "090000_60");
+        fixture.create(&destination, json!({"stream": "work", "seq": 1}));
+
+        // Absent events.jsonl is a zero-write no-op.
+        assert_eq!(
+            restamp_relocated_events(fixture.path(), &destination),
+            Ok(0)
+        );
+        assert!(!destination.path.join("events.jsonl").exists());
+
+        // Stale-day, stale-segment, missing-field, and non-string-field JSON objects
+        // are stamped while non-JSON lines survive untouched.
+        fs::write(
+            destination.path.join("events.jsonl"),
+            "{\"day\":\"20260304\",\"segment\":\"090000_60\"}\n{\"day\":\"20260305\",\"segment\":\"080000_60\"}\n{\"event\":\"bare\"}\n{\"day\":123,\"segment\":\"090000_60\"}\nnot json\n",
+        )
+        .expect("events written");
+        assert_eq!(
+            restamp_relocated_events(fixture.path(), &destination),
+            Ok(4)
+        );
+        let stamped =
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read");
+        let lines: Vec<&str> = stamped.lines().collect();
+        assert_eq!(lines.len(), 5);
+        for line in &lines[..4] {
+            let value: Value = serde_json::from_str(line).expect("json line");
+            assert_eq!(value["day"], "20260305");
+            assert_eq!(value["segment"], "090000_60");
+        }
+        assert_eq!(lines[4], "not json");
+
+        // Already-current events.jsonl returns Ok(0) without rewriting bytes.
+        // Non-canonical whitespace and no trailing newline distinguish a true
+        // zero-write no-op from re-serializing identical fields.
+        let exact_current = "{ \"segment\": \"090000_60\", \"day\": \"20260305\", \"keep\": 1 }";
+        fs::write(destination.path.join("events.jsonl"), exact_current).expect("events written");
+        assert_eq!(
+            restamp_relocated_events(fixture.path(), &destination),
+            Ok(0)
+        );
+        assert_eq!(
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read"),
+            exact_current
+        );
+
+        // Owner-deleted destination refuses without modifying events.jsonl.
+        let stale = "{\"day\":\"20260304\",\"segment\":\"090000_60\"}\n";
+        fs::write(destination.path.join("events.jsonl"), stale).expect("events written");
+        fs::write(
+            destination.path.join("tombstone.json"),
+            b"{\"deleted\":true}",
+        )
+        .expect("tombstone written");
+        assert!(restamp_relocated_events(fixture.path(), &destination).is_err());
+        assert_eq!(
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read"),
+            stale
+        );
+    }
+
+    #[test]
+    fn restamp_relocated_events_enforces_segment_lock_and_activity_cooperation() {
+        let fixture = Fixture::new();
+        let destination = fixture.end("20260305", "work", "090000_60");
+        fixture.create(&destination, json!({"stream": "work", "seq": 1}));
+        let stale = "{\"day\":\"20260304\",\"segment\":\"090000_60\"}\n";
+        fs::write(destination.path.join("events.jsonl"), stale).expect("events written");
+
+        // Held SegmentMutation lock refuses without modifying events.jsonl.
+        let held_pivot = crate::output_attempt::SegmentMutation::acquire_for(
+            &destination.path,
+            LockOptions {
+                timeout: std::time::Duration::ZERO,
+                ..LockOptions::default()
+            },
+            solstone_core_cli_copy::ENGLISH,
+        )
+        .expect("segment mutation lock acquired");
+        assert!(restamp_relocated_events(fixture.path(), &destination).is_err());
+        assert_eq!(
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read"),
+            stale
+        );
+        drop(held_pivot);
+
+        // Held ActivityLease refuses without modifying events.jsonl.
+        let root_handle = std::sync::Arc::new(
+            solstone_core_journal_io::JournalRoot::open(fixture.path()).unwrap(),
+        );
+        let held_activity =
+            solstone_core_journal_io::activity::ActivityLease::try_acquire(root_handle)
+                .expect("activity lease acquired");
+        assert!(restamp_relocated_events(fixture.path(), &destination).is_err());
+        assert_eq!(
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read"),
+            stale
+        );
+        drop(held_activity);
+
+        // Once both locks are released, restamping succeeds.
+        assert_eq!(
+            restamp_relocated_events(fixture.path(), &destination),
+            Ok(1)
+        );
+        let stamped =
+            fs::read_to_string(destination.path.join("events.jsonl")).expect("events read");
+        assert!(stamped.contains("\"day\":\"20260305\""));
     }
 }

@@ -7,6 +7,15 @@ license.workspace = true
 publish = false
 
 [dependencies]
+idna = { workspace = true, optional = true }
+unicode-security = { workspace = true, optional = true }
+unicode-general-category = { workspace = true, optional = true }
+unicode-segmentation = { workspace = true, optional = true }
+solstone-core-https = { workspace = true, optional = true }
+getrandom = { workspace = true, optional = true }
+ureq = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+tempfile = { version = "3.24.0", optional = true }
 solstone-core-cli-copy.workspace = true
 solstone-core-window-catalog.workspace = true
 solstone-core-removals.workspace = true
@@ -28,6 +37,8 @@ solstone-core-thinking-copy = { workspace = true }
 solstone-core-time = { workspace = true }
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
+solstone-core-mcp-endpoint = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["rt-multi-thread", "signal", "sync"] }
 solstone-core-indexer-query = { workspace = true }
 solstone-core-indexer-store = { workspace = true }
 solstone-core-sol-link = { workspace = true, features = ["host"] }
@@ -43,10 +54,23 @@ windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_
 solstone-core-installation-identity = { workspace = true }
 
 [dev-dependencies]
+sha2.workspace = true
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 
 [features]
+journal-pds = [
+    "dep:idna",
+    "dep:unicode-security",
+    "dep:unicode-general-category",
+    "dep:unicode-segmentation",
+    "dep:solstone-core-https",
+    "dep:getrandom",
+    "dep:ureq",
+    "dep:sha2",
+    "dep:solstone-core-mcp-endpoint",
+    "dep:tempfile",
+    "dep:tokio",
+]
 full-tests = ["solstone-core-indexer-store/test-hooks"]
 
 [lints]

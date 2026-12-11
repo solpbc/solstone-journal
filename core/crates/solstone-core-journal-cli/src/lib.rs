@@ -15,6 +15,10 @@ mod local_ops;
 pub mod manifest;
 mod notify;
 mod notify_handler;
+#[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+mod pds;
+#[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+mod pds_policy;
 mod processes;
 mod recovery;
 mod runner;
@@ -529,6 +533,8 @@ pub fn dispatch(command: JournalCommand, spawner: &dyn ProcessSpawner) -> Outcom
                     }
                 }
             }
+            #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+            Some(manifest::Primitive::Pds) => pds::dispatch(&rest),
             Some(manifest::Primitive::SetupCopy) => run_setup_copy(&rest),
             None => dispatch_process(token, &rest, verbose, spawner),
         },
@@ -905,7 +911,9 @@ mod tests {
             .iter()
             .map(|path| path.join("\u{0}"))
             .collect::<BTreeSet<_>>();
-        assert_eq!(JOURNAL_COMMAND_COUNT, 61);
+        let hosted = cfg!(all(feature = "journal-pds", not(target_os = "ios")));
+        assert_eq!(JOURNAL_COMMAND_COUNT, 61 + usize::from(hosted));
+        assert_eq!(unique.contains("pds"), hosted);
         assert_eq!(paths.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(unique.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(JOURNAL_HOST_COMMAND_COUNT, 41);

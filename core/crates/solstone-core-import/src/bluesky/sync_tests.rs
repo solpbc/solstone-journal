@@ -602,3 +602,533 @@ fn future_selection_widens_across_collections_and_follows_the_proved_did() {
     assert_eq!(a["phase"], "disconnected");
     assert_eq!(a["counts"]["post"], 1);
 }
+
+fn utc_journal() -> tempfile::TempDir {
+    let journal = tempfile::tempdir().unwrap();
+    solstone_core_journal_config_write::mutate_journal_config(
+        journal.path(),
+        Default::default(),
+        |config| {
+            config.insert("identity".to_string(), json!({"timezone": "UTC"}));
+            solstone_core_journal_config_write::JournalConfigMutation {
+                changed: true,
+                value: (),
+            }
+        },
+    )
+    .unwrap();
+    journal
+}
+
+fn stream_health_generation(root: &Path, day: &str) -> u64 {
+    match solstone_core_journal_io::read_health_marker(
+        root,
+        day,
+        solstone_core_journal_io::HealthMarkerKind::Stream,
+    )
+    .unwrap()
+    {
+        solstone_core_journal_io::HealthMarkerState::Versioned { marker, .. } => marker.generation,
+        _ => 0,
+    }
+}
+
+fn seed_single_post(root: &Path, did: &str, key: &str, date: &str) -> (Pds, Value, String, String) {
+    let pds = Pds::new(did);
+    let selection = Selection {
+        kinds: [Kind::Post].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &pds.identity, selection).unwrap();
+    let row = pds.post(key, "v1", "initial text", date);
+    *pds.pages.lock().unwrap() = vec![row.clone()];
+    pds.run(root).unwrap();
+    let id = identity_key(row["uri"].as_str().unwrap());
+    let stream = format!("{}{id}", landing::PREFIX);
+    (pds, row, id, stream)
+}
+
+fn item_coord(root: &Path, id: &str) -> (String, String) {
+    let db = store::open(root).unwrap();
+    db.query_row("SELECT day, segment FROM items WHERE id=?", [id], |r| {
+        Ok((r.get(0)?, r.get(1)?))
+    })
+    .unwrap()
+}
+
+#[test]
+fn relocation_recovery_repairs_stale_tail_and_restamps_events() {
+    let journal = utc_journal();
+    let root = journal.path();
+    let (pds, mut row, id, stream) =
+        seed_single_post(root, "did:plc:alice", "post1", "2026-05-01T12:00:00Z");
+    let (old_day, old_segment) = item_coord(root, &id);
+    let old_dir =
+        solstone_core_segment::SegmentDir::resolve(root, &old_day, &old_segment, &stream).unwrap();
+    let dest_day = "20260503";
+    let dest_segment = "120000_1";
+    let dest_dir =
+        solstone_core_segment::SegmentDir::resolve(root, dest_day, dest_segment, &stream).unwrap();
+
+    // Simulate a crash immediately after directory move: old moved to dest with
+    // stale events.jsonl while streams/<stream>.json and SQLite items still point
+    // at (old_day, old_segment, seq = 1).
+    std::fs::write(
+        old_dir.path().join("events.jsonl"),
+        format!("{{\"day\":\"{old_day}\",\"segment\":\"{old_segment}\",\"event\":\"sense\"}}\n"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(dest_dir.path().parent().unwrap()).unwrap();
+    std::fs::rename(old_dir.path(), dest_dir.path()).unwrap();
+
+    row["cid"] = json!("v2");
+    row["value"]["text"] = json!("edited after move");
+    row["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds.head.lock().unwrap() = "second".into();
+    *pds.pages.lock().unwrap() = vec![row];
+
+    pds.run(root).unwrap();
+
+    assert_eq!(
+        item_coord(root, &id),
+        (dest_day.to_string(), dest_segment.to_string())
+    );
+    let state: Value = serde_json::from_slice(
+        &std::fs::read(root.join("streams").join(format!("{stream}.json"))).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(state["last_day"], dest_day);
+    assert_eq!(state["last_segment"], dest_segment);
+    assert_eq!(state["seq"], 1);
+    let events = std::fs::read_to_string(dest_dir.path().join("events.jsonl")).unwrap();
+    assert!(events.contains(&format!("\"day\":\"{dest_day}\"")));
+    assert!(events.contains(&format!("\"segment\":\"{dest_segment}\"")));
+}
+
+#[test]
+fn relocation_events_failure_rolls_back_enqueues_move_and_recovers_on_retry() {
+    use solstone_core_indexer_store::todo::{DrainOptions, drain, inspect};
+
+    // Part 1: move-branch events.jsonl failure rolls back items, still enqueues
+    // search and bumps mutated day health markers, keeps failing while the
+    // obstacle persists, and converges once cleared.
+    let journal = utc_journal();
+    let root = journal.path();
+    let (pds, mut row, id, stream) =
+        seed_single_post(root, "did:plc:alice", "events1", "2026-05-01T12:00:00Z");
+    let (old_day, old_segment) = item_coord(root, &id);
+    let old_dir =
+        solstone_core_segment::SegmentDir::resolve(root, &old_day, &old_segment, &stream).unwrap();
+    let dest_day = "20260503";
+    let dest_segment = "120000_1";
+    let dest_dir =
+        solstone_core_segment::SegmentDir::resolve(root, dest_day, dest_segment, &stream).unwrap();
+    let old_key = format!("{old_day}/{stream}/{old_segment}");
+    let dest_key = format!("{dest_day}/{stream}/{dest_segment}");
+
+    drain(
+        root,
+        DrainOptions {
+            force: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let old_gen_before = stream_health_generation(root, &old_day);
+    let dest_gen_before = stream_health_generation(root, dest_day);
+
+    // A directory at events.jsonl causes read/rewrite failure on both Unix and Windows.
+    std::fs::create_dir(old_dir.path().join("events.jsonl")).unwrap();
+
+    row["cid"] = json!("v2");
+    row["value"]["text"] = json!("moved with blocked events");
+    row["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds.head.lock().unwrap() = "second".into();
+    *pds.pages.lock().unwrap() = vec![row];
+
+    // Attempt 1: directory moves, events rewrite fails -> Error::Storage, items stays on old_day.
+    assert_eq!(pds.run(root), Err(Error::Storage));
+    assert!(!old_dir.path().exists());
+    assert!(dest_dir.path().is_dir());
+    assert_eq!(
+        item_coord(root, &id),
+        (old_day.clone(), old_segment.clone())
+    );
+    let pending = inspect(root).unwrap();
+    assert!(
+        pending.keys.contains(&old_key),
+        "old path queued: {:?}",
+        pending.keys
+    );
+    assert!(
+        pending.keys.contains(&dest_key),
+        "dest path queued: {:?}",
+        pending.keys
+    );
+    assert!(stream_health_generation(root, &old_day) > old_gen_before);
+    assert!(stream_health_generation(root, dest_day) > dest_gen_before);
+
+    // Attempt 2: obstacle still present at dest/events.jsonl -> still fails closed.
+    assert_eq!(pds.run(root), Err(Error::Storage));
+    assert_eq!(
+        item_coord(root, &id),
+        (old_day.clone(), old_segment.clone())
+    );
+
+    // Clear obstacle and leave a valid stale events.jsonl for Attempt 3 to restamp.
+    std::fs::remove_dir(dest_dir.path().join("events.jsonl")).unwrap();
+    std::fs::write(
+        dest_dir.path().join("events.jsonl"),
+        format!("{{\"day\":\"{old_day}\",\"segment\":\"{old_segment}\",\"event\":\"sense\"}}\n"),
+    )
+    .unwrap();
+
+    // Attempt 3: succeeds, restamps events.jsonl, commits items.
+    pds.run(root).unwrap();
+    assert_eq!(
+        item_coord(root, &id),
+        (dest_day.to_string(), dest_segment.to_string())
+    );
+    let events = std::fs::read_to_string(dest_dir.path().join("events.jsonl")).unwrap();
+    assert!(events.contains(&format!("\"day\":\"{dest_day}\"")));
+    assert!(events.contains(&format!("\"segment\":\"{dest_segment}\"")));
+
+    // Part 2: simulated crash right after move_directory (no prior enqueue or
+    // health bump, stale stream record) where recovery hits an events obstacle
+    // must STILL repair the stale stream tail, enqueue [old, dest], and bump
+    // both days' stream health markers before returning Err(Error::Storage).
+    let journal2 = utc_journal();
+    let root2 = journal2.path();
+    let (pds2, mut row2, id2, stream2) =
+        seed_single_post(root2, "did:plc:bob", "events2", "2026-05-01T12:00:00Z");
+    let (old_day2, old_segment2) = item_coord(root2, &id2);
+    let old_dir2 =
+        solstone_core_segment::SegmentDir::resolve(root2, &old_day2, &old_segment2, &stream2)
+            .unwrap();
+    let dest_dir2 =
+        solstone_core_segment::SegmentDir::resolve(root2, dest_day, dest_segment, &stream2)
+            .unwrap();
+    let old_key2 = format!("{old_day2}/{stream2}/{old_segment2}");
+    let dest_key2 = format!("{dest_day}/{stream2}/{dest_segment}");
+
+    drain(
+        root2,
+        DrainOptions {
+            force: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let old_gen2_before = stream_health_generation(root2, &old_day2);
+    let dest_gen2_before = stream_health_generation(root2, dest_day);
+
+    std::fs::create_dir(old_dir2.path().join("events.jsonl")).unwrap();
+    std::fs::create_dir_all(dest_dir2.path().parent().unwrap()).unwrap();
+    std::fs::rename(old_dir2.path(), dest_dir2.path()).unwrap();
+
+    row2["cid"] = json!("v2");
+    row2["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds2.head.lock().unwrap() = "second".into();
+    *pds2.pages.lock().unwrap() = vec![row2];
+
+    assert_eq!(pds2.run(root2), Err(Error::Storage));
+    assert_eq!(
+        item_coord(root2, &id2),
+        (old_day2.clone(), old_segment2.clone())
+    );
+    let state2: Value = serde_json::from_slice(
+        &std::fs::read(root2.join("streams").join(format!("{stream2}.json"))).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(state2["last_day"], dest_day);
+    assert_eq!(state2["last_segment"], dest_segment);
+    let pending2 = inspect(root2).unwrap();
+    assert!(
+        pending2.keys.contains(&old_key2),
+        "old path queued: {:?}",
+        pending2.keys
+    );
+    assert!(
+        pending2.keys.contains(&dest_key2),
+        "dest path queued: {:?}",
+        pending2.keys
+    );
+    assert!(stream_health_generation(root2, &old_day2) > old_gen2_before);
+    assert!(stream_health_generation(root2, dest_day) > dest_gen2_before);
+}
+
+#[test]
+fn relocation_rejects_ahead_or_malformed_stream_record_on_move_and_recovery() {
+    use solstone_core_indexer_store::todo::{DrainOptions, drain, inspect};
+
+    let journal = utc_journal();
+    let root = journal.path();
+    let (pds, mut row, id, stream) =
+        seed_single_post(root, "did:plc:alice", "ahead", "2026-05-01T12:00:00Z");
+    let (old_day, old_segment) = item_coord(root, &id);
+    let dest_day = "20260503";
+    let dest_segment = "120000_1";
+    let old_key = format!("{old_day}/{stream}/{old_segment}");
+    let dest_key = format!("{dest_day}/{stream}/{dest_segment}");
+    let record_path = root.join("streams").join(format!("{stream}.json"));
+
+    // Bump streams/<stream>.json to seq = 2 while segment stream.json has seq = 1.
+    let mut record: Value = serde_json::from_slice(&std::fs::read(&record_path).unwrap()).unwrap();
+    record["seq"] = json!(2);
+    std::fs::write(&record_path, serde_json::to_vec(&record).unwrap()).unwrap();
+
+    row["cid"] = json!("v2");
+    row["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds.head.lock().unwrap() = "second".into();
+    *pds.pages.lock().unwrap() = vec![row];
+
+    // Attempt 1 (move branch): RecordAhead must fail instead of being masked by publish().
+    assert_eq!(pds.run(root), Err(Error::Storage));
+    assert_eq!(
+        item_coord(root, &id),
+        (old_day.clone(), old_segment.clone())
+    );
+
+    // Clear queue & sample health markers before Attempt 2 (recovery branch).
+    drain(
+        root,
+        DrainOptions {
+            force: true,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let old_gen_before = stream_health_generation(root, &old_day);
+    let dest_gen_before = stream_health_generation(root, dest_day);
+
+    // Attempt 2 (recovery branch, still RecordAhead): must fail, enqueue [old, dest],
+    // bump both health markers, and keep items uncommitted.
+    assert_eq!(pds.run(root), Err(Error::Storage));
+    assert_eq!(
+        item_coord(root, &id),
+        (old_day.clone(), old_segment.clone())
+    );
+    let pending = inspect(root).unwrap();
+    assert!(
+        pending.keys.contains(&old_key),
+        "old path queued: {:?}",
+        pending.keys
+    );
+    assert!(
+        pending.keys.contains(&dest_key),
+        "dest path queued: {:?}",
+        pending.keys
+    );
+    assert!(stream_health_generation(root, &old_day) > old_gen_before);
+    assert!(stream_health_generation(root, dest_day) > dest_gen_before);
+
+    // Attempt 3 (recovery branch, malformed stream record): must also fail closed.
+    std::fs::write(&record_path, b"{not json").unwrap();
+    assert_eq!(pds.run(root), Err(Error::Storage));
+    assert_eq!(item_coord(root, &id), (old_day, old_segment));
+}
+
+#[test]
+fn relocation_validates_marker_before_mutating_and_respects_owner_deleted_dest() {
+    // Subcase A: invalid old/stream.json (seq = 0 and mismatched stream) fails
+    // without moving old.
+    let journal = utc_journal();
+    let root = journal.path();
+    let (pds, mut row, id, stream) =
+        seed_single_post(root, "did:plc:alice", "marker1", "2026-05-01T12:00:00Z");
+    let (old_day, old_segment) = item_coord(root, &id);
+    let old_dir =
+        solstone_core_segment::SegmentDir::resolve(root, &old_day, &old_segment, &stream).unwrap();
+    let dest_day = "20260503";
+    let dest_segment = "120000_1";
+    let dest_dir =
+        solstone_core_segment::SegmentDir::resolve(root, dest_day, dest_segment, &stream).unwrap();
+
+    row["cid"] = json!("v2");
+    row["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds.head.lock().unwrap() = "second".into();
+    *pds.pages.lock().unwrap() = vec![row.clone()];
+
+    for bad_marker in [
+        json!({"stream": &stream, "seq": 0}),
+        json!({"stream": "import.bluesky.other", "seq": 1}),
+    ] {
+        std::fs::write(
+            old_dir.path().join("stream.json"),
+            serde_json::to_vec(&bad_marker).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(pds.run(root), Err(Error::Storage));
+        assert!(old_dir.path().is_dir(), "old directory must remain unmoved");
+        assert!(!dest_dir.path().exists());
+    }
+
+    // Subcase B: invalid dest/stream.json on post-move recovery fails WITHOUT
+    // modifying stale dest/events.jsonl and leaves items uncommitted.
+    let stale_events =
+        format!("{{\"day\":\"{old_day}\",\"segment\":\"{old_segment}\",\"event\":\"sense\"}}\n");
+    std::fs::write(old_dir.path().join("events.jsonl"), &stale_events).unwrap();
+    std::fs::create_dir_all(dest_dir.path().parent().unwrap()).unwrap();
+    std::fs::rename(old_dir.path(), dest_dir.path()).unwrap();
+
+    for bad_marker in [
+        json!({"stream": &stream, "seq": 0}),
+        json!({"stream": "import.bluesky.other", "seq": 1}),
+    ] {
+        std::fs::write(
+            dest_dir.path().join("stream.json"),
+            serde_json::to_vec(&bad_marker).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(pds.run(root), Err(Error::Storage));
+        assert_eq!(
+            std::fs::read_to_string(dest_dir.path().join("events.jsonl")).unwrap(),
+            stale_events,
+            "invalid marker must fail before mutating events.jsonl"
+        );
+        assert_eq!(
+            item_coord(root, &id),
+            (old_day.clone(), old_segment.clone())
+        );
+    }
+
+    // Subcase C: owner-deleted destination while old is live returns Ok(()),
+    // leaves old unmoved, keeps account phase "current", and keeps upstream_state "live".
+    let journal2 = utc_journal();
+    let root2 = journal2.path();
+    let (pds2, mut row2, id2, stream2) =
+        seed_single_post(root2, "did:plc:carol", "del1", "2026-05-01T12:00:00Z");
+    let (old_day2, old_segment2) = item_coord(root2, &id2);
+    let old_dir2 =
+        solstone_core_segment::SegmentDir::resolve(root2, &old_day2, &old_segment2, &stream2)
+            .unwrap();
+    let dest_dir2 =
+        solstone_core_segment::SegmentDir::resolve(root2, dest_day, dest_segment, &stream2)
+            .unwrap();
+    std::fs::create_dir_all(dest_dir2.path()).unwrap();
+    std::fs::write(
+        dest_dir2.path().join("tombstone.json"),
+        b"{\"deleted\":true}",
+    )
+    .unwrap();
+
+    row2["cid"] = json!("v2");
+    row2["value"]["createdAt"] = json!("2026-05-03T12:00:00Z");
+    *pds2.head.lock().unwrap() = "second".into();
+    *pds2.pages.lock().unwrap() = vec![row2.clone()];
+
+    pds2.run(root2).unwrap();
+    assert!(old_dir2.path().is_dir());
+    assert_eq!(
+        item_coord(root2, &id2),
+        (old_day2.clone(), old_segment2.clone())
+    );
+    assert_eq!(
+        store::status(root2).unwrap()["accounts"][0]["phase"],
+        "current"
+    );
+    assert_eq!(
+        reader::segment(root2, &old_day2, &stream2, &old_segment2).unwrap()["upstream_state"],
+        "live"
+    );
+
+    // Subcase D: owner-deleted destination on post-move recovery returns Ok(())
+    // without modifying dest/events.jsonl.
+    let stale_events2 =
+        format!("{{\"day\":\"{old_day2}\",\"segment\":\"{old_segment2}\",\"event\":\"sense\"}}\n");
+    std::fs::remove_dir_all(dest_dir2.path()).unwrap();
+    std::fs::write(old_dir2.path().join("events.jsonl"), &stale_events2).unwrap();
+    std::fs::create_dir_all(dest_dir2.path().parent().unwrap()).unwrap();
+    std::fs::rename(old_dir2.path(), dest_dir2.path()).unwrap();
+    std::fs::write(
+        dest_dir2.path().join("tombstone.json"),
+        b"{\"deleted\":true}",
+    )
+    .unwrap();
+
+    *pds2.head.lock().unwrap() = "third".into();
+    *pds2.pages.lock().unwrap() = vec![row2];
+
+    pds2.run(root2).unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dest_dir2.path().join("events.jsonl")).unwrap(),
+        stale_events2
+    );
+}
+
+#[test]
+fn owner_preview_reads_settled_thumbnail_from_resolved_segment() {
+    use std::sync::atomic::Ordering;
+
+    let journal = utc_journal();
+    let root = journal.path();
+    let pds = Pds::new("did:plc:preview");
+    pds.blob_available.store(true, Ordering::Relaxed);
+    let mut post = pds.post("img1", "v1", "Photo post", "2026-05-01T12:00:00Z");
+    post["value"]["embed"] = json!({
+        "$type": "app.bsky.embed.images",
+        "images": [{"alt": "Sample", "image": blob(PHOTO, "image/png")}]
+    });
+    *pds.pages.lock().unwrap() = vec![post.clone()];
+    store::confirm(
+        root,
+        &pds.identity,
+        Selection {
+            kinds: [Kind::Post].into_iter().collect(),
+            since: None,
+            future_only: false,
+        },
+    )
+    .unwrap();
+    pds.run(root).unwrap();
+
+    let id = identity_key(post["uri"].as_str().unwrap());
+    let media_id = identity_key(&format!(
+        "{}#{}",
+        post["uri"].as_str().unwrap(),
+        blob_cid(PHOTO)
+    ));
+    let (day, segment) = item_coord(root, &id);
+    let stream = format!("{}{id}", landing::PREFIX);
+    let dir = solstone_core_segment::SegmentDir::resolve(root, &day, &segment, &stream).unwrap();
+    let item_dir = dir.path().join("items").join(&media_id);
+    std::fs::create_dir_all(&item_dir).unwrap();
+    std::fs::write(item_dir.join("image_transcript.md"), "A sample image").unwrap();
+    let preview_bytes = vec![0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10];
+    std::fs::write(item_dir.join("preview.jpg"), &preview_bytes).unwrap();
+
+    assert_eq!(
+        super::super::media::owner_preview(root, &media_id),
+        Some(preview_bytes.clone())
+    );
+    let pending = solstone_core_indexer_store::todo::inspect(root).unwrap();
+    assert!(
+        pending
+            .keys
+            .contains(&format!("{day}/{stream}/{segment}/{}", landing::PASSAGE)),
+        "non-relocating publish must enqueue search hint across root spellings: {:?}",
+        pending.keys
+    );
+
+    #[cfg(unix)]
+    {
+        let alias_holder = tempfile::tempdir().unwrap();
+        let alias = alias_holder.path().join("journal-alias");
+        std::os::unix::fs::symlink(root, &alias).unwrap();
+        let resolved_via_alias =
+            solstone_core_segment::SegmentDir::resolve(&alias, &day, &segment, &stream).unwrap();
+        assert!(!resolved_via_alias.path().starts_with(&alias));
+        assert_eq!(
+            super::super::media::owner_preview(&alias, &media_id),
+            Some(preview_bytes)
+        );
+        assert!(reader::segment(&alias, &day, &stream, &segment).is_some());
+        assert!(
+            solstone_core_indexer_store::scan::publication_path_is_indexable(
+                &alias,
+                &resolved_via_alias.path().join(landing::PASSAGE),
+            )
+        );
+    }
+}
