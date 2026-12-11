@@ -17237,7 +17237,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6669656c642e6c6162656c2e796f75722
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = tes appareils joignent ton journal de n’importe où. { "sol pbc" } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout, et { "sol pbc" } voit qu’une connexion chiffrée a eu lieu.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = tu as déjà associé un téléphone à la maison ? la prochaine fois qu’il se connectera sur ton Wi-Fi ou ton VPN, il sera joignable de n’importe où automatiquement. inutile de l’associer de nouveau.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = tu as déjà associé un téléphone à la maison ? la prochaine fois qu’il se connectera sur ton Wi-Fi ou ton VPN, il pourra joindre ton journal de n’importe où automatiquement. inutile de l’associer de nouveau.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = annuler
 
@@ -17245,7 +17245,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = contacter l’assistance
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } exploite ce relais sur { "Cloudflare" }. { "sol pbc" } et { "Cloudflare" } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de connexion à un compte.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } exploite ce relais sur { "Cloudflare" }. { "sol pbc" } et { "Cloudflare" } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de te connecter.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = l’ordinateur où tourne ton journal doit quand même rester éveillé pour que les appareils puissent le joindre en ton absence.
 
@@ -17267,7 +17267,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = impossible de joindre ton journal
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = joins ton journal de n’importe où, via un relais qu’exploite { "sol pbc" } pour toi. gratuit, sans connexion à un compte.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = joins ton journal de n’importe où, via un relais qu’exploite { "sol pbc" } pour toi. gratuit, sans avoir à te connecter.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = l’accès à distance recommence à fonctionner tout seul dès le retour des services de { "sol pbc" }. il n’y a rien à reconfigurer.
 
@@ -17287,7 +17287,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e6865616
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = c’est ton choix, change à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = connexion au relais de { "sol pbc" }. aucune connexion à un compte requise.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = connexion réseau au relais de { "sol pbc" }. tu n’as pas à te connecter.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = activation de ton réseau privé…
 

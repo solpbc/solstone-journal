@@ -4602,7 +4602,7 @@ journal.window.oauth.step.two.reconnect = étape 2 sur 2 · reconnexion
 
 journal.window.network.free.selector.hint = c’est ton choix, change à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
 
-journal.window.network.free.mode.hosted.desc = joins ton journal de n’importe où, via un relais qu’exploite { $slot1 } pour toi. gratuit, sans connexion à un compte.
+journal.window.network.free.mode.hosted.desc = joins ton journal de n’importe où, via un relais qu’exploite { $slot1 } pour toi. gratuit, sans avoir à te connecter.
 
 journal.window.network.free.turnon.surface = { $slot1 } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout ; le relais transmet des octets chiffrés qu’il ne peut pas lire. { $slot2 } voit qu’une connexion chiffrée a eu lieu.
 
@@ -4610,7 +4610,7 @@ journal.window.network.free.active.surface = tes appareils joignent ton journal 
 
 journal.window.network.free.detail.summary = comment cette connexion est protégée
 
-journal.window.network.free.detail.p1 = { $slot1 } exploite ce relais sur { $slot2 }. { $slot3 } et { $slot4 } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de connexion à un compte.
+journal.window.network.free.detail.p1 = { $slot1 } exploite ce relais sur { $slot2 }. { $slot3 } et { $slot4 } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de te connecter.
 
 journal.window.network.free.detail.p2 = l’ordinateur où tourne ton journal doit quand même rester éveillé pour que les appareils puissent le joindre en ton absence.
 
@@ -4618,13 +4618,13 @@ journal.window.network.free.detail.p3 = si les services de { $slot1 } sont injoi
 
 journal.window.network.free.detail.p4 = désactiver le réseau privé arrête l’accès à distance et ton journal cesse de renouveler l’accès au relais.
 
-journal.window.network.free.already.away.note = tu as déjà associé un téléphone à la maison ? la prochaine fois qu’il se connectera sur ton Wi-Fi ou ton VPN, il sera joignable de n’importe où automatiquement. inutile de l’associer de nouveau.
+journal.window.network.free.already.away.note = tu as déjà associé un téléphone à la maison ? la prochaine fois qu’il se connectera sur ton Wi-Fi ou ton VPN, il pourra joindre ton journal de n’importe où automatiquement. inutile de l’associer de nouveau.
 
 journal.window.network.free.turnon.cta = activer le réseau privé
 
 journal.window.network.free.turning.on.status = activation de ton réseau privé…
 
-journal.window.network.free.turning.on.detail = connexion au relais de { $slot1 }. aucune connexion à un compte requise.
+journal.window.network.free.turning.on.detail = connexion réseau au relais de { $slot1 }. tu n’as pas à te connecter.
 
 journal.window.network.free.pending.headline = en attente d’activation du réseau privé…
 
