@@ -144,6 +144,9 @@ pub(crate) fn fence(db: &Connection, did: &str, generation: i64) -> Result<()> {
 }
 
 fn prepare_pages(db: &Connection, did: &str, selection: &Selection) -> Result<()> {
+    // A new selection starts a new traversal. Only errors observed in that
+    // selection contribute to its coverage.
+    db.execute("DELETE FROM unreadable WHERE did=?", [did])?;
     db.execute(
         "UPDATE pages SET cursor=NULL,finished=0,head=NULL,epoch=epoch+1 WHERE did=?",
         [did],

@@ -112,7 +112,10 @@ impl Pass<'_> {
     fn apply(&self, db: &Connection, kind: Kind, epoch: i64, page: Page) -> Result<()> {
         let did = &self.repo.identity.did;
         for row in page.records {
-            let key = store::identity_key(row["uri"].as_str().unwrap_or(&row.to_string()));
+            let key = row["uri"]
+                .as_str()
+                .map(store::identity_key)
+                .unwrap_or_else(|| store::identity_key(&row.to_string()));
             match Record::read(did, kind, row) {
                 Ok(mut record) => {
                     record.handle.clone_from(&self.repo.identity.handle);

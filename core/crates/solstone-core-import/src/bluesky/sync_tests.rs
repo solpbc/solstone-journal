@@ -570,6 +570,29 @@ fn future_selection_widens_across_collections_and_follows_the_proved_did() {
     pds.run(root).unwrap();
     assert_eq!(account()["phase"], "partial");
     assert_eq!(account()["counts"]["unreadable"], 1);
+    store::select(
+        root,
+        &did,
+        Selection {
+            kinds: [Kind::Article].into_iter().collect(),
+            since: None,
+            future_only: false,
+        },
+    )
+    .unwrap();
+    pds.run(root).unwrap();
+    assert_eq!(account()["counts"]["unreadable"], 0);
+    assert_eq!(account()["phase"], "current");
+    store::select(
+        root,
+        &did,
+        Selection {
+            kinds: Kind::ALL.into_iter().collect(),
+            since: None,
+            future_only: false,
+        },
+    )
+    .unwrap();
     let new = pds.post("after", "v1", "Arrived after disconnect", &date);
     pds.pages.lock().unwrap().insert(0, new);
     *pds.head.lock().unwrap() = "disconnect".into();
