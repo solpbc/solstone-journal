@@ -1317,7 +1317,7 @@ pub(crate) fn week_totals(
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
-    week_totals_checked(journal, snapshot, days, &|| false, &mut false)
+    week_totals_checked(journal, snapshot, days, &|| false, None)
 }
 
 pub(crate) fn week_totals_checked(
@@ -1325,7 +1325,7 @@ pub(crate) fn week_totals_checked(
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
     cancelled: &dyn Fn() -> bool,
-    damaged: &mut bool,
+    mut damage: Option<&mut bool>,
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
     let mut summaries = BTreeMap::new();
     let mut targets = Vec::new();
@@ -1370,21 +1370,29 @@ pub(crate) fn week_totals_checked(
                 let path = format!("chronicle/{segment_path}/{BODY_RECORDS_FILE}");
                 let Some(bytes) = crate::activity_admit::read_contained_source(journal, &path)
                 else {
-                    *damaged = true;
+                    if let Some(flag) = damage.as_deref_mut() {
+                        *flag = true;
+                    }
                     continue;
                 };
-                let text = std::str::from_utf8(&bytes)
-                    .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+                // Keep the agent reader's whole-file UTF-8 contract.
+                if damage.is_none() && std::str::from_utf8(&bytes).is_err() {
+                    return Err(DispatchError::Tool(ToolError::FileUnreadable));
+                }
                 if !crate::source_release::check_indexed_source_release(journal, &path) {
                     continue;
                 }
                 let mut used = false;
-                for row in text
-                    .lines()
-                    .filter(|line| !line.trim().is_empty())
+                for row in bytes
+                    .split(|b| *b == b'\n')
+                    .filter(|line| !line.trim_ascii().is_empty())
                     .filter_map(|line| {
-                        serde_json::from_str::<BodyRow>(line)
-                            .inspect_err(|_| *damaged = true)
+                        serde_json::from_slice::<BodyRow>(line)
+                            .inspect_err(|_| {
+                                if let Some(flag) = damage.as_deref_mut() {
+                                    *flag = true;
+                                }
+                            })
                             .ok()
                     })
                 {

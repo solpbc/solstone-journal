@@ -1089,7 +1089,8 @@ async fn data_job(
     let (cancel, _guard) = tokio::sync::oneshot::channel::<()>();
 
     let job = run_blocking(move || {
-        let cancelled = || cancel.is_closed() || tokio::time::Instant::now() >= deadline;
+        let cancelled =
+            Arc::new(move || cancel.is_closed() || tokio::time::Instant::now() >= deadline);
         if cancelled() {
             return StatusCode::GATEWAY_TIMEOUT.into_response();
         }
@@ -1102,7 +1103,7 @@ async fn data_job(
             journal_root: &state.journal_root,
             session: &sess,
             codec: &state.codec,
-            cancelled: &cancelled,
+            cancelled: cancelled.clone(),
             now,
         };
         if cancelled() {
@@ -1519,6 +1520,48 @@ mod tests {
         let gone = body(read(request).await).await;
         assert_eq!(gone["tile_reply"]["error"]["code"], "not_available");
         assert!(gone["host_action"].is_null());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn busy_tile_never_queues_behind_an_occupied_worker() {
+        use std::time::Duration;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (tmp, state, id) = test_state();
+            let session = state
+                .sessions
+                .lock()
+                .await
+                .open(tmp.path(), &id, jiff::Timestamp::now().as_millisecond())
+                .unwrap();
+            let _held: Vec<_> = (0..4).map(|_| session.begin_read().unwrap()).collect();
+            let (tx, rx) = std::sync::mpsc::channel();
+            let (entered, ready) = tokio::sync::oneshot::channel();
+            let worker = tokio::task::spawn_blocking(move || {
+                entered.send(()).unwrap();
+                let _ = rx.recv_timeout(Duration::from_secs(5));
+            });
+            ready.await.unwrap();
+            let response = tokio::time::timeout(
+                Duration::from_secs(1),
+                super::session_data(
+                    axum::extract::State(state),
+                    Some(axum::Extension(AccessBasis::Localhost)),
+                    None,
+                    axum::extract::Path(session.session_id),
+                    data("sys.discover", json!({})),
+                ),
+            )
+            .await;
+            tx.send(()).unwrap();
+            worker.await.unwrap();
+            assert_eq!(response.unwrap().status(), StatusCode::TOO_MANY_REQUESTS);
+        });
     }
 
     #[cfg(feature = "full-tests")]

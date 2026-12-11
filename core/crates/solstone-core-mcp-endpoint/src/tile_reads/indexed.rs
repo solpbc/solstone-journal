@@ -292,7 +292,7 @@ pub(super) fn media(ctx: &Context<'_>, params: &Map<String, Value>) -> Read<Valu
                 let (_, frame) = solstone_core_grab::frame_at_bounded(
                     file.try_clone().ok()?,
                     offset,
-                    ctx.cancelled,
+                    ctx.cancelled.clone(),
                 )
                 .ok()??;
                 let mut encoded = vec![];

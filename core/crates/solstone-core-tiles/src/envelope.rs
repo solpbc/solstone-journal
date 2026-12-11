@@ -162,7 +162,7 @@ pub struct TileOpContext<'a> {
     pub session: &'a TileSession,
     pub codec: &'a TileHandleCodec,
     pub now: Timestamp,
-    pub cancelled: &'a dyn Fn() -> bool,
+    pub cancelled: std::sync::Arc<dyn Fn() -> bool + Send + Sync>,
 }
 
 /// Extension seam implemented by read-only journal vocabulary readers.
@@ -664,7 +664,7 @@ mod tests {
             journal_root: tmp.path(),
             session: &sess,
             codec: &codec,
-            cancelled: &|| false,
+            cancelled: std::sync::Arc::new(|| false),
             now,
         };
 

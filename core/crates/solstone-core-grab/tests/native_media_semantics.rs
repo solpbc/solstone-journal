@@ -115,3 +115,26 @@ fn a_timestamp_returns_the_frame_on_screen_until_the_next_pts() {
         );
     }
 }
+
+#[test]
+fn bounded_frame_reads_can_stop_during_input() {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let open = || fs::File::open(corpus_path("distinct.mkv")).unwrap();
+    let (at, image) = solstone_core_grab::frame_at_bounded(open(), 2499, Arc::new(|| false))
+        .unwrap()
+        .unwrap();
+    assert_eq!(at, 2000);
+    assert_eq!(sha256_hex(image.as_raw()), DISTINCT_ID3_RGB24_SHA256);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let count = calls.clone();
+    let interrupted = solstone_core_grab::frame_at_bounded(
+        open(),
+        2499,
+        Arc::new(move || count.fetch_add(1, Ordering::Relaxed) > 0),
+    );
+    assert!(calls.load(Ordering::Relaxed) > 1);
+    assert!(!matches!(interrupted, Ok(Some(_))));
+}

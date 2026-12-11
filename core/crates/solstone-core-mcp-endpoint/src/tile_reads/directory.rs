@@ -49,7 +49,7 @@ fn presence(
         &q.to,
         &OwnerIdentity::load(root),
         &mut BTreeMap::new(),
-        Some(ctx.cancelled),
+        Some(ctx.cancelled.as_ref()),
     )
     .map_err(failed)?;
     b.partial = summary.people_truncated || summary.co_occurrence_truncated;
@@ -92,6 +92,25 @@ pub(super) fn chosen(root: &Path, folder: &str, facet: &str) -> Option<([u8; 32]
         .faces
         .into_iter()
         .find(|f| f.metadata.key == photo.face.metadata.key && !f.metadata.rejected)?;
+    let key = &face.metadata.key;
+    let (day, stream, name) = (&key.day, &key.stream, &key.segment_key);
+    if day > &dispatch::owner_today_day_key(root)
+        || !crate::source_release::check_segment_transcript_release(root, day, stream, name)
+    {
+        return None;
+    }
+    let segment =
+        solstone_core_journal_io::paths::Segment::resolve_exact(root, day, stream, name).ok()??;
+    crate::may_see::segment_shown(
+        root,
+        &policy(),
+        &crate::body_source::BodyHides::read(root),
+        None,
+        day,
+        stream,
+        name,
+        &segment,
+    )?;
     let mut hash = Sha256::new();
     hash.update(serde_json::to_vec(&face.metadata.key).ok()?);
     hash.update(&photo.jpeg);

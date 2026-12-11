@@ -84,8 +84,8 @@ fn body(ctx: &Context<'_>, q: &Query, p: &Policy, b: &mut Batch) -> Read<()> {
         ctx.journal_root,
         p,
         &days,
-        ctx.cancelled,
-        &mut b.partial,
+        ctx.cancelled.as_ref(),
+        Some(&mut b.partial),
     )
     .map_err(failed)?;
     for (day, v) in summaries {

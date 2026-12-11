@@ -38,7 +38,7 @@ fn with_journal(f: impl FnOnce(&Context<'_>)) {
         journal_root: root,
         session: &sess,
         codec: &codec,
-        cancelled: &|| false,
+        cancelled: std::sync::Arc::new(|| false),
         now: "2026-12-11T12:00:00Z".parse().unwrap(),
     });
 }
@@ -446,7 +446,7 @@ fn wake_day_keeps_source_sleep_stages_and_visit() {
         );
         let body = window.join("body.jsonl");
         let mut damaged = fs::read(&body).unwrap();
-        damaged.extend_from_slice(b"\n{bad\n");
+        damaged.extend_from_slice(b"\n{bad\n\xff\n");
         fs::write(body, damaged).unwrap();
         let mixed = get(ctx, "bodyDays", range.clone());
         assert_eq!(mixed["coverage"], "partial", "{mixed}");
@@ -470,10 +470,11 @@ fn wake_day_keeps_source_sleep_stages_and_visit() {
 fn reader_cancellation_and_paired_truncation() {
     with_journal(|ctx| {
         use std::sync::atomic::{AtomicUsize, Ordering};
-        let calls = AtomicUsize::new(0);
-        let cancel = || calls.fetch_add(1, Ordering::Relaxed) >= 3;
+        let calls = std::sync::Arc::new(AtomicUsize::new(0));
+        let count = calls.clone();
+        let cancel = move || count.fetch_add(1, Ordering::Relaxed) >= 3;
         let stopped = Context {
-            cancelled: &cancel,
+            cancelled: std::sync::Arc::new(cancel),
             ..*ctx
         };
         let r = call(
@@ -586,6 +587,24 @@ fn thumbnail_sources_have_live_authority() {
             call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
             "ok"
         );
+        fs::write(&config, r#"{"faces":{"enabled":true}}"#).unwrap();
+        assert_eq!(get(ctx, "media", json!({"ref":person}))["state"], "ok");
+        let removed = root.join(fp::segment_relative(&faces[3].metadata.key).unwrap());
+        fs::write(removed.join("tombstone.json"), "{}").unwrap();
+        assert_ne!(
+            call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
+            "ok"
+        );
+        assert_eq!(
+            get(ctx, "entities", json!({"q":"alice"}))["items"][0]["has_photo"],
+            false
+        );
+        fp::choose(root, "alice", &faces[4].metadata.key).unwrap();
+        let sibling = get(ctx, "entities", json!({"q":"alice"}));
+        assert_eq!(
+            get(ctx, "media", json!({"ref":sibling["items"][0]["ref"]}))["state"],
+            "ok"
+        );
         let mut stream: Value =
             serde_json::from_slice(&fs::read(root.join("streams/phone_calendar.json")).unwrap())
                 .unwrap();
@@ -609,9 +628,13 @@ fn thumbnail_sources_have_live_authority() {
         jpeg[sof + 5..sof + 9].copy_from_slice(&[0x4e, 0x20, 0x4e, 0x20]);
         assert!(indexed::encode_jpeg_within(&jpeg, 45056).is_none());
         assert!(
-            solstone_core_grab::frame_at_bounded(tempfile::tempfile().unwrap(), 0, &|| true)
-                .unwrap()
-                .is_none()
+            solstone_core_grab::frame_at_bounded(
+                tempfile::tempfile().unwrap(),
+                0,
+                std::sync::Arc::new(|| true)
+            )
+            .unwrap()
+            .is_none()
         );
         let r = get(
             ctx,
