@@ -295,7 +295,7 @@
       page('reckey.step.title');
       text('verify.key');
       link('recovery.key.cta.backup_settings','/app/backup/');
-      button('refresh',async()=>{await status();return draft.purpose==='restore'?restore():select(draft.kind,draft.label);});
+      button('refresh',async()=>{await status();if(state.host)return home();return draft.purpose==='restore'?restore():select(draft.kind,draft.label);});
       button('confirm.cta.back',home);
     }
     async function preview(){
@@ -362,11 +362,27 @@
         el('code',value,c);
       }
     }
+    function transfer(key,direction,parent=view) {
+      button(key,async()=>{
+        const {host,identity}=state;
+        const {ticket}=await request('transfer',{host,direction,did:identity?.did});
+        if(ctx.disposed)return;
+        const form=el('form',undefined,parent);
+        form.action='https://'+host+'/.well-known/solstone-move';
+        form.method='post';form.target='_blank';form.rel='noopener noreferrer';
+        const field=el('input',undefined,form);
+        field.type='hidden';field.name='ticket';field.value=ticket;
+        const submit=el('button',t('move.open'),form);
+        submit.type='submit';
+        form.addEventListener('submit',()=>setTimeout(()=>form.remove(),0),{once:true});
+        submit.focus();
+      },parent);
+    }
     function arrival(invite){
       page('existing.move.title');
       text('migration.note');
       if(invite)el('code',invite);
-      link('migration.open','https://'+state.host+'/account/migrate');
+      transfer('migration.open','in');
       button('refresh',refresh);
     }
     function destructive(purpose,approval){
@@ -435,7 +451,12 @@
         }
         return;
       }
-      if (!state.managed || running==null) return;
+      if (!state.managed) return;
+      if(running==null){
+        if(!state.paused)button('stop.button',()=>destructive('stop'),server);
+        if(!state.confirmed)button('reckey.step.title',keyGate);
+        return;
+      }
       if(running){
         button('verify',async()=>{await request('verify',{host});await refresh();},server);
         button('stop.button',()=>destructive('stop'),server);
@@ -453,7 +474,7 @@
           if(phase==='repo_importing')text('migrate_in.leg.repo');
           if(phase!=='failed' && phase!=='abandoned')text('migrate_in.safe');
         }
-        if(running && identity)link(phase==='identity_submitted'?'migrate_in.cta.activate':'migrate_in.cta.resume','https://'+host+'/account/migrate');
+        if(running && identity)transfer(phase==='identity_submitted'?'migrate_in.cta.activate':'migrate_in.cta.resume','in');
         if(running && !identity)button('migration.open',preview,view,'primary');
       }else if(!identity){
         if(running)button('entry.new.cta',choose,view,'primary');
@@ -497,7 +518,17 @@
         text('move_out.safe_note',{},move);
         text('move_out.host_note',{},move);
         text('move.guide',{},move);
-        if(running)link('move_out.cta','https://'+host+'/account/migrate/out',move);
+        if(running){
+          transfer('move_out.cta','out',move);
+          text('transfer.warning',{},move);
+          button('transfer.code',async()=>{
+            const {code}=await request('transfer_code',{host,did:identity.did,confirm:true});
+            move.querySelector('[data-transfer]')?.remove();
+            const shown=el(code?'code':'p',code||t('transfer.empty'),move);
+            shown.dataset.transfer='';
+            ctx.setTimeout(()=>shown.remove(),60000);
+          },move);
+        }
       }else text('inactive');
       const backup=section('backup.snapshot.title');
       text('backup.snapshot.desc',{},backup);

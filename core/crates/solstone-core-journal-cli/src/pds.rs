@@ -251,9 +251,20 @@ fn execute(
         fs::remove_file(root.join("unused"))?;
         return Ok("restored\n".into());
     }
-    if args == ["status"] && !live.try_exists()? {
-        fresh(&root)?;
-        return Ok("configured\n".into());
+    if args == ["status"] {
+        if !live.try_exists()? {
+            fresh(&root)?;
+            return Ok("configured\n".into());
+        }
+        for dir in [&live, &live.join("store"), &live.join("store/data")] {
+            directory(dir)?;
+        }
+        if offline(&root).is_ok() {
+            database(&live)?;
+            return Ok("stopped\n".into());
+        }
+        Local::new(&root, port)?.health(host)?;
+        return Ok("running\n".into());
     }
     let key = recovery::confirmed(journal)?;
     let public = recovery::public(&key)?;
@@ -345,10 +356,6 @@ fn execute(
         snapshot::backup(&live, Path::new(file), &key, &settings)?;
         return Ok("saved\n".into());
     }
-    if args == ["status"] && offline(&root).is_ok() {
-        database(&live)?;
-        return Ok("stopped\n".into());
-    }
     let client = Local::new(&root, port)?;
     match args {
         ["check-reach"] => {
@@ -358,10 +365,6 @@ fn execute(
             }
             tunnel::active(&client, host)?;
             Ok("outside_ok\n".into())
-        }
-        ["status"] => {
-            client.health(host)?;
-            Ok("running\n".into())
         }
         ["invite"] => {
             let basic = format!(
@@ -586,12 +589,13 @@ impl Worker {
             cmd.spawn()
                 .map_err(|e| error(format!("could not launch bundled PDS: {e}")))?,
         );
-        let secrets = json!({"admin":field(control,"admin")?,"jwt":field(control,"jwt")?,"smtp":settings["smtp"],"from":settings["from"],
+        let handoff = random()?;
+        let secrets = json!({"handoff":handoff,"admin":field(control,"admin")?,"jwt":field(control,"jwt")?,"smtp":settings["smtp"],"from":settings["from"],
             "server":server,"server_key":STANDARD.encode(server_key.serialize_der()),"client":client});
         writeln!(worker.0.stdin.as_mut().unwrap(), "{secrets}")?;
         save(
             &live.parent().unwrap().join("local.json"),
-            &json!({"server":server,"client":client,"private":client_key.serialize_pem()}),
+            &json!({"handoff":handoff,"server":server,"client":client,"private":client_key.serialize_pem()}),
         )?;
         Ok(worker)
     }

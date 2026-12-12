@@ -82,7 +82,7 @@ pub(super) fn require_address(root: &Path, host: &str, published: bool) -> io::R
 
 // The lifecycle lock serializes starts and stops. A second lock spans the
 // entire serving future, including initial issuance and reconnections.
-fn listener_file(root: &Path) -> io::Result<File> {
+pub(super) fn listener_file(root: &Path) -> io::Result<File> {
     File::options()
         .read(true)
         .write(true)

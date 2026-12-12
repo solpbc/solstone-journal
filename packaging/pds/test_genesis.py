@@ -4,6 +4,10 @@
 """Run against a patched binary, with an intentionally unreliable local PLC."""
 import base64
 import http.server
+import http.client
+import hashlib
+import hmac
+import time
 import sqlite3
 import json
 import os
@@ -111,7 +115,7 @@ def test(binary):
         ctx.load_cert_chain(root/"client.pem", root/"client.key")
         def encoded(raw):
             return base64.b64encode(raw).decode()
-        config = dict(admin=admin, jwt=secrets.token_hex(32),
+        config = dict(admin=admin, jwt=secrets.token_hex(32), handoff=secrets.token_hex(32),
                       client=encoded(client.public_bytes(Encoding.DER)),
                       server=encoded(certificate_server.public_bytes(Encoding.DER)),
                       server_key=encoded(private.private_bytes(Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())))
@@ -169,6 +173,27 @@ def test(binary):
             # of the bootstrap took its detached worker with it.
         server = start()
         try:
+            def portal(path, ticket=None, cookie=None):
+                conn = http.client.HTTPSConnection("localhost", port, context=ctx, timeout=10)
+                try:
+                    headers = {"Host": host, "Content-Type":"application/x-www-form-urlencoded"}
+                    if cookie:
+                        headers["Cookie"] = cookie
+                    conn.request("POST" if ticket else "GET", path, "ticket="+ticket if ticket else None, headers)
+                    response = conn.getresponse()
+                    return response.status, response.getheader("Set-Cookie","").split(";")[0]
+                finally:
+                    conn.close()
+            assert portal("/account/migrate")[0] == 403
+            assert portal("/account/migrate/out")[0] == 403
+            body = str(int(time.time()*1000))+".in"
+            ticket = body+"."+hmac.new(config["handoff"].encode(),body.encode(),hashlib.sha256).hexdigest()
+            route = "/.well-known/solstone-move"
+            assert portal(route, ticket+"0")[0] == 403
+            status, session = portal(route, ticket)
+            assert status == 303 and session.startswith("__Host-journal-move="), status
+            assert portal(route, ticket)[0] == 403
+            assert portal("/account/migrate", cookie=session)[0] in (200,303)
             code = rpc("createInviteCode", {"useCount":1}, "Basic " + base64.b64encode(("admin:"+admin).encode()).decode())
             assert "code" in code, code
             info = dict(handle=host, email="test@example.org", inviteCode=code["code"], password=secrets.token_urlsafe(30))

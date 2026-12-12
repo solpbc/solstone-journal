@@ -54349,6 +54349,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.atmosphere.move.open",
+      "source": "33789a8cff1d1fa4421d07d05347508665269cbf42ddfb0dd542951a8d267817",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.atmosphere.move.out.cta",
       "source": "f2086c7be6abc8dcb1053111019d0eb3887bb1e6e93287dfceb38d0a532370cd",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -54827,6 +54834,27 @@
     {
       "id": "journal.window.atmosphere.stopped",
       "source": "95bddab10249e5fff35bd813da705ef76c96e96f0abdd479ba2b8e889bf41c88",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.code",
+      "source": "b4b01d7da2ac25bfe712ad4eccf0c670636b7370efde7d454ec6ddf4a9cdb064",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.empty",
+      "source": "732c4989281b3105180c9e23ec32a226318f51f156e73c3626c230f0bdce7b90",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.warning",
+      "source": "31f1a34c7e07ee67783ce7786c93482175e3dad9133b255d10f5edd6dcfacabf",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

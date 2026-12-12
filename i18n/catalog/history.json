@@ -16730,6 +16730,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.atmosphere.move.open",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f70656e",
+      "namespace": "journal.window.atmosphere.move",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.atmosphere.move.out.cta",
       "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461",
       "namespace": "journal.window.atmosphere.move.out",
@@ -17627,6 +17639,42 @@
       "id": "journal.window.atmosphere.stopped",
       "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e73746f70706564",
       "namespace": "journal.window.atmosphere",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.code",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e636f6465",
+      "namespace": "journal.window.atmosphere.transfer",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e656d707479",
+      "namespace": "journal.window.atmosphere.transfer",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.transfer.warning",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e7472616e736665722e7761726e696e67",
+      "namespace": "journal.window.atmosphere.transfer",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

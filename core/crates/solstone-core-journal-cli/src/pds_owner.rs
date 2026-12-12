@@ -133,12 +133,24 @@ fn selection(root: &Path, host: &str, label: &str, reserve: bool) -> io::Result<
 
 fn update(root: &Path, cfg: &Value) -> io::Result<()> {
     let _lock = super::lock_instance(root)?;
+    let _listener;
+    let _writer;
+    if cfg["retired"] == true {
+        // Same order as start. Neither a competing CLI nor a previous
+        // helper can acquire the store while retirement is committed.
+        _listener = hosted::listener_file(root)?;
+        _listener.try_lock().map_err(|_| error("pause_first"))?;
+        _writer = super::offline(&root.join("pds"))?;
+    }
     let mut current = config(root)?;
     if current["host"] != cfg["host"]
         || current["port"] != cfg["port"]
         || current["retired"] == true
     {
         return Err(error("stale"));
+    }
+    if cfg["retired"] == true && current["desktop"]["enabled"] != false {
+        return Err(error("pause_first"));
     }
     current["desktop"] = cfg["desktop"].clone();
     current["retired"] = cfg["retired"].clone();
@@ -272,7 +284,16 @@ impl Atmosphere {
             }
         }
         if host_view {
-            result["confirmed"] = recovery::confirmed(path).is_ok().into();
+            result["confirmed"] = recovery::confirmed(path)
+                .is_ok_and(|key| {
+                    let live = path.join("pds/live");
+                    if !live.exists() {
+                        return true;
+                    }
+                    load(&live.join("control.json"))
+                        .is_ok_and(|c| recovery::public(&key).is_ok_and(|id| c["recovery"] == id))
+                })
+                .into();
         }
         Ok(result)
     }
@@ -344,6 +365,49 @@ impl Atmosphere {
             return Err(error("unmanaged"));
         }
         match action {
+            "transfer" | "transfer_code" => {
+                let host = field(&cfg, "host")?;
+                if req["host"] != host
+                    || cfg["desktop"]["enabled"] != true
+                    || call(path, &["status"], "")? != "running"
+                {
+                    return Err(error("stale"));
+                }
+                let id = account(path)?;
+                if action == "transfer_code" {
+                    let did = field(&id, "did")?;
+                    if req["did"] != did || req["confirm"] != true {
+                        return Err(error("stale"));
+                    }
+                    use rusqlite::{Connection, OpenFlags, OptionalExtension};
+                    let db = Connection::open_with_flags(
+                        path.join("pds/live/store/data/accounts.sqlite"),
+                        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+                    )
+                    .map_err(io::Error::other)?;
+                    let code:Option<String>=db.query_row("SELECT token FROM email_token WHERE did=?1 AND purpose='plc_operation' AND julianday(expires_at)>julianday('now') ORDER BY expires_at DESC LIMIT 1",[did],|r|r.get(0)).optional().map_err(io::Error::other)?;
+                    return Ok(json!({"code":code}));
+                }
+                let direction = field(req, "direction")?;
+                match direction {
+                    "out" if id["state"] == "active" && req["did"] == id["did"] => {}
+                    "in" if cfg["migrations"] == true && req["did"] == id["did"] => {}
+                    _ => return Err(error("stale")),
+                }
+                let creds = load(&path.join("pds/local.json"))?;
+                let key = ring::hmac::Key::new(
+                    ring::hmac::HMAC_SHA256,
+                    field(&creds, "handoff")?.as_bytes(),
+                );
+                let message = format!("{}.{direction}", jiff::Timestamp::now().as_millisecond());
+                let sig = ring::hmac::sign(&key, message.as_bytes());
+                use std::fmt::Write;
+                let mut ticket = format!("{message}.");
+                for b in sig.as_ref() {
+                    write!(ticket, "{b:02x}").unwrap();
+                }
+                Ok(json!({"ticket":ticket}))
+            }
             "address" => {
                 let address = hosted::action(path, json!({"action":"address"}))?;
                 let host = field(&address, "hostname")?;

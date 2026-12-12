@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. transfer code.",
+  "context": "Journal window, Atmosphere setup and server management. transfer code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b4b01d7da2ac25bfe712ad4eccf0c670636b7370efde7d454ec6ddf4a9cdb064",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

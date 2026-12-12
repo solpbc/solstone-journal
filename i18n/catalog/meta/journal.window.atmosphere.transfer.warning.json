@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. transfer warning.",
+  "context": "Journal window, Atmosphere setup and server management. transfer warning.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31f1a34c7e07ee67783ce7786c93482175e3dad9133b255d10f5edd6dcfacabf",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

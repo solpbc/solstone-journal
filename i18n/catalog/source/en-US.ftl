@@ -592,6 +592,8 @@ journal.window.atmosphere.mismatch = enter the exact name shown.
 
 journal.window.atmosphere.move.guide = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
 
+journal.window.atmosphere.move.open = open transfer page
+
 journal.window.atmosphere.move.out.cta = start moving away
 
 journal.window.atmosphere.move.out.host.note = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
@@ -729,6 +731,12 @@ journal.window.atmosphere.stop.confirm.title = stop Atmosphere serving?
 journal.window.atmosphere.stop.receipt = Atmosphere serving stopped. your journal is untouched. you can start it again anytime.
 
 journal.window.atmosphere.stopped = your server is offline.
+
+journal.window.atmosphere.transfer.code = show transfer code
+
+journal.window.atmosphere.transfer.empty = no transfer code is waiting. request one from the new host or the transfer page, then check again.
+
+journal.window.atmosphere.transfer.warning = only enter this code if you asked to move your permanent ID and checked the new host. anyone with the code and access to your Atmosphere account can move your identity.
 
 journal.window.atmosphere.type.handle = type the name below to confirm
 

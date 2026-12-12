@@ -21,6 +21,9 @@ pub fn configure(args: &mut super::Args) -> anyhow::Result<TlsAcceptor> {
             .as_str()
             .ok_or_else(|| io::Error::other("missing PDS credential"))
     };
+    if let Some(key)=cfg["handoff"].as_str() {
+        atproto_pds::http::portal_migrate::set_journal_key(key.to_owned());
+    }
     args.admin_password = field("admin")?.into();
     args.jwt_secret = field("jwt")?.into();
     args.smtp_url = cfg["smtp"].as_str().map(String::from);

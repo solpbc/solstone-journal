@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. transfer empty.",
+  "context": "Journal window, Atmosphere setup and server management. transfer empty.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "732c4989281b3105180c9e23ec32a226318f51f156e73c3626c230f0bdce7b90",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
