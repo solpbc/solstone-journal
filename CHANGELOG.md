@@ -6,6 +6,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.108] - 2026-12-12
+
 ### Added
 
 - your journal now tells the solstone app on mac, windows and linux which exports to look for when you choose a folder in import.
