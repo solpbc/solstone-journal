@@ -107,8 +107,13 @@ target = "x86_64-pc-windows-msvc"
 # adds one member and one library (158/151 -> 159/152). On desktop targets it depends
 # on solstone-core-artifact-download (which reaches aws-lc-sys through ureq/rustls),
 # so native Windows CI covers it alongside aws-lc-sys's other dependents.
-workspace_packages = 159
-library_packages = 152
+# Re-derived on 2026-12-11 with the same metadata join:
+# solstone-core-structured-exports adds one member and one library
+# (159/152 -> 160/153). It is pure cross-platform Rust over jiff and serde_json
+# with no cfg(target_os) gate and no ring, libsqlite3-sys, ffmpeg-sys-next, or
+# aws-lc-sys dependency, so it compiles under the Linux cross-check.
+workspace_packages = 160
+library_packages = 153
 
 [[exclusions]]
 package = "ring"
