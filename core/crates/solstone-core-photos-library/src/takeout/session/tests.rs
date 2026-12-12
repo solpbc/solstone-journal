@@ -181,3 +181,39 @@ fn dashboard_cutoff_stale_tabs_and_resumed_scope() {
         true
     );
 }
+
+#[test]
+fn only_the_reviewed_ordinals_survive_each_preset_and_expiry_revokes_approval() {
+    let anchor = "2024-02-01T00:00:00Z"
+        .parse::<Timestamp>()
+        .unwrap()
+        .as_second();
+    for (range, expected) in [
+        ("all", vec![0, 1, 2, 3, 4]),
+        ("1y", vec![0, 1, 2, 3]),
+        ("6m", vec![0, 1, 2]),
+        ("30d", vec![0, 2]),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let j = dir.path();
+        let (mut session, initial) = seal(j, false, anchor);
+        let choice = decide(&mut session, j, &initial, Some(range)).unwrap();
+        assert_eq!(choice["selected_count"], expected.len());
+        assert_eq!(choice["days_count"], expected.len());
+        assert_eq!(choice["left_out"]["total"], 9 - expected.len());
+        decide(&mut session, j, &choice, None).unwrap();
+        let result = send(&mut session, j, json!({"op":"status"})).unwrap();
+        assert_eq!(result["pending"], json!(expected));
+        assert_eq!(result["days"], choice["days_count"]);
+        // A newly booted machine may have less than IDLE on its monotonic clock.
+        let Some(past) = Instant::now().checked_sub(IDLE) else {
+            continue;
+        };
+        session.0.as_mut().unwrap().updated = past;
+        assert_eq!(
+            send(&mut session, j, json!({"op":"claim"})),
+            Err(Failure::Expired)
+        );
+        assert!(!j.join("imports").exists());
+    }
+}
