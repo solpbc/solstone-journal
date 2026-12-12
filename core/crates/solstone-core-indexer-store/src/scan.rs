@@ -3754,6 +3754,26 @@ fn original_read_label(read: &OriginalRead) -> solstone_core_cli_copy::MessageDe
     }
 }
 
+/// Validate before ranking or counting. A stale row cannot stand in for
+/// a missing, changed, or removed recording.
+pub fn current_glow_chunk(root: &Path, rel: &str, idx: i64, content: &str) -> bool {
+    let mut dir = root.join("chronicle");
+    let parts = rel.split('/').collect::<Vec<_>>();
+    let [day, stream, key, "glow.json"] = parts.as_slice() else {
+        return false;
+    };
+    for s in [*day, *stream, *key] {
+        if s.contains(['\\', ':']) || Path::new(s).file_name().and_then(|v| v.to_str()) != Some(s) {
+            return false;
+        }
+        dir.push(s);
+    }
+    solstone_core_segment::glow::chunks(&dir).is_some_and(|rows| {
+        rows.get(idx as usize)
+            .is_some_and(|r| r.content.trim() == content)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -10910,24 +10930,4 @@ not json
         fs::remove_dir_all(&outside).expect("cleanup outside root");
         fs::remove_dir_all(&root).expect("cleanup inside root");
     }
-}
-
-/// Validate before ranking or counting. A stale row cannot stand in for
-/// a missing, changed, or removed recording.
-pub fn current_glow_chunk(root: &Path, rel: &str, idx: i64, content: &str) -> bool {
-    let mut dir = root.join("chronicle");
-    let parts = rel.split('/').collect::<Vec<_>>();
-    let [day, stream, key, "glow.json"] = parts.as_slice() else {
-        return false;
-    };
-    for s in [*day, *stream, *key] {
-        if s.contains(['\\', ':']) || Path::new(s).file_name().and_then(|v| v.to_str()) != Some(s) {
-            return false;
-        }
-        dir.push(s);
-    }
-    solstone_core_segment::glow::chunks(&dir).is_some_and(|rows| {
-        rows.get(idx as usize)
-            .is_some_and(|r| r.content.trim() == content)
-    })
 }
