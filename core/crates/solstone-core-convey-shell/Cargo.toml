@@ -349,8 +349,9 @@ tokio-rustls = { version = "0.26.4", default-features = false, features = ["aws_
 tokio-tungstenite = { version = "0.26.2", default-features = false, features = ["connect", "handshake"] }
 x509-parser = "0.16.0"
 
-[target.'cfg(unix)'.dev-dependencies]
 solstone-core-mcp-endpoint = { workspace = true, features = ["tile-reads"] }
+
+[target.'cfg(unix)'.dev-dependencies]
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 
 [target.'cfg(windows)'.dev-dependencies]

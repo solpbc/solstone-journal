@@ -62,16 +62,11 @@ pub fn register_tile_reader(reader: impl TileOpHandler + 'static, authoring: boo
 
 fn reader() -> Arc<dyn TileOpHandler> {
     #[cfg(test)]
-    {
-        Arc::new(solstone_core_mcp_endpoint::tile_reads::Journal)
-    }
-    #[cfg(not(test))]
-    {
-        READER.get().map_or_else(
-            || Arc::new(solstone_core_tiles::envelope::EmptyOpHandler) as Arc<dyn TileOpHandler>,
-            |r| r.0.clone(),
-        )
-    }
+    register_tile_reader(solstone_core_mcp_endpoint::tile_reads::Journal, false);
+    READER.get().map_or_else(
+        || Arc::new(solstone_core_tiles::envelope::EmptyOpHandler) as Arc<dyn TileOpHandler>,
+        |r| r.0.clone(),
+    )
 }
 
 const JSON_BODY_LIMIT: usize = 64 * 1024;
