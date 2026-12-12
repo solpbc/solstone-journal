@@ -146,16 +146,32 @@ def production_pcr_pins() -> list[str]:
     text = (
         ROOT / "core/crates/solstone-core-spp-attest/src/pins.rs"
     ).read_text()
-    match = re.search(
-        r"pub const PRODUCTION_PCR_SHA256_PINS:\s*&\[&str\]\s*=\s*&\[(.*?)\];",
-        text,
-        re.DOTALL,
+    return parse_production_pcr_pins(text)
+
+
+def parse_production_pcr_pins(text: str) -> list[str]:
+    # The verifier compares the whole ordered slice. Never skip an unknown item.
+    text = re.sub(r"//[^\n]*|/\*.*?\*/", " ", text, flags=re.DOTALL)
+    arrays = re.findall(
+        r"^[ \t]*pub const PRODUCTION_PCR_SHA256_PINS:\s*&\[&str\]\s*=\s*&\[([^;]*)\];",
+        text, re.MULTILINE,
     )
-    if not match:
-        raise ValueError("production PCR pins are unavailable")
-    pins = re.findall(r'"([0-9a-fA-F]{64})"', match.group(1))
-    if not pins:
-        raise ValueError("production PCR pin set is empty")
+    if len(arrays) != 1:
+        raise ValueError("expected one production PCR pin array")
+    pins = []
+    for item in arrays[0].strip().removesuffix(",").split(","):
+        value = item.strip()
+        if re.fullmatch(r"IMAGE_[0-9]+_PCR", value):
+            definitions = re.findall(
+                rf"^[ \t]*(?:pub\(crate\) )?const {value}:\s*&str\s*=\s*([^;]*);",
+                text, re.MULTILINE,
+            )
+            if len(definitions) != 1:
+                raise ValueError(f"expected one definition for {value}")
+            value = definitions[0].strip()
+        if not re.fullmatch(r'"[0-9a-f]{64}"', value) or value[1:-1] in pins:
+            raise ValueError("invalid or duplicate production PCR pin")
+        pins.append(value[1:-1])
     return pins
 
 

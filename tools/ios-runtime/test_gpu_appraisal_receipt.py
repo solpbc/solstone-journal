@@ -26,6 +26,7 @@ from finalize import (
     macho_content_sha256,
     main as finalize_main,
     package_members,
+    parse_production_pcr_pins,
     prepare_rim_directory,
     sha256,
     validate_build_inputs,
@@ -34,6 +35,34 @@ from finalize import (
 
 
 class AppraisalBuildTests(unittest.TestCase):
+    def test_production_pins_follow_the_slice_instead_of_definition_order(self):
+        a, b, unused = "ab" * 32, "cd" * 32, "ef" * 32
+        start = "pub const PRODUCTION_PCR_SHA256_PINS: &[&str] =\n    &["
+        definitions = (
+            f'pub(crate) const IMAGE_1_PCR: &str =\n    "{a}";\n'
+            f'pub(crate) const IMAGE_2_PCR: &str = "{b}";\n'
+            f'pub(crate) const IMAGE_3_PCR: &str = "{unused}";\n'
+        )
+        self.assertEqual(parse_production_pcr_pins(start + f'"{a}"];'), [a])
+        source = start + "IMAGE_2_PCR, IMAGE_1_PCR,];\n" + definitions
+        self.assertEqual(parse_production_pcr_pins(source), [b, a])
+
+    def test_production_pins_refuse_partial_ambiguous_or_duplicate_lists(self):
+        literal = '"' + "ab" * 32 + '"'
+        start = "pub const PRODUCTION_PCR_SHA256_PINS: &[&str] = &["
+        one = f"pub(crate) const IMAGE_1_PCR: &str = {literal};\n"
+        two = one.replace("IMAGE_1", "IMAGE_2")
+        array = start + "IMAGE_1_PCR];\n"
+        for source in (
+            one, start + "];", start + literal + ",,];",
+            start + literal + ", IMAGE_1_PCR];", start + literal + ', "abc"];',
+            array + one + one, array + array + one, array + "// " + one,
+            array + "/*\n" + one + "*/",
+            start + "IMAGE_1_PCR, IMAGE_2_PCR];\n" + one + two,
+        ):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                parse_production_pcr_pins(source)
+
     def test_an_isolated_owner_still_requires_the_qwen_closure_before_signing(self):
         for identifier in ["app.solstone.journal.owner.dev", "app.solstone.journal.owner.eva261108-iz4fjkhb"]:
             argv = ["finalize.py", "/unused/build", "--bundle-identifier", identifier]
