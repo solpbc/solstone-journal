@@ -38,8 +38,21 @@ def exercise(cli, temp):
         p = subprocess.Popen([cli, "journal", "pds", "start"], cwd=temp,
                              env=dict(os.environ, SOLSTONE_JOURNAL=str(journal)))
         try:
-            time.sleep(2)
-            assert run("status") == "running"
+            # The bootstrap owns .pds.lock until the helper and database
+            # are ready. Give a cold package the same window as desktop.
+            deadline = time.monotonic() + 25
+            while True:
+                assert p.poll() is None, "server exited before readiness"
+                try:
+                    status = run("status")
+                except AssertionError as exc:
+                    if "could not lock this journal's PDS" not in str(exc):
+                        raise
+                    status = "starting"
+                if status == "running":
+                    break
+                assert time.monotonic() < deadline, status
+                time.sleep(.25)
             assert run("invite")
             run("backup", archive, fail=True)
             run("start", fail=True)

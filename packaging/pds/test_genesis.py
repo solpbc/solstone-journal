@@ -216,6 +216,10 @@ def test(binary):
                     raise AssertionError("stale writer started")
             Directory.mode="active"
             server=start()
+            fresh = rpc("createSession", {"identifier": host, "password": info["password"]})
+            assert fresh.get("did") == result["did"], fresh.get("error")
+            bearer = "Bearer " + fresh["accessJwt"]
+            assert rpc("getSession", None, bearer)["handle"] == host
             write=rpc("com.atproto.repo.createRecord",dict(repo=result["did"],collection="app.bsky.feed.post",record=record),bearer)
             assert "uri" in write,write.get("message")
             if len(sys.argv) > 2:
