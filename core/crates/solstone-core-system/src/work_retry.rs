@@ -2227,6 +2227,7 @@ mod tests {
         assert!(!claims_directory(broken.path()).exists());
     }
 
+    #[cfg(feature = "full-tests")]
     #[test]
     fn execution_claim_acquire_blocks_while_coordinator_lock_is_held() {
         use std::sync::mpsc;
@@ -2268,58 +2269,45 @@ mod tests {
 
     #[test]
     fn execution_claim_multithreaded_contention_never_overlaps_and_leaves_no_sidecars() {
-        use std::sync::atomic::{AtomicUsize, Ordering};
-        use std::sync::{Arc, Barrier};
-        use std::time::Duration;
+        use std::sync::Barrier;
 
         let root = tempfile::tempdir().unwrap();
         let unit = unit();
         let thread_count = 6;
         let iterations = 8;
-        let barrier = Arc::new(Barrier::new(thread_count));
-        let active = Arc::new(AtomicUsize::new(0));
-        let max_active = Arc::new(AtomicUsize::new(0));
-        let contended = Arc::new(AtomicUsize::new(0));
-        let acquired = Arc::new(AtomicUsize::new(0));
-
-        let handles: Vec<_> = (0..thread_count)
-            .map(|_| {
-                let journal = root.path().to_path_buf();
-                let unit = unit.clone();
-                let barrier = barrier.clone();
-                let active = active.clone();
-                let max_active = max_active.clone();
-                let contended = contended.clone();
-                let acquired = acquired.clone();
-                std::thread::spawn(move || {
-                    for _ in 0..iterations {
-                        barrier.wait();
-                        match execution_claim(&journal, &unit) {
-                            Ok(claim) => {
-                                acquired.fetch_add(1, Ordering::SeqCst);
-                                let now = active.fetch_add(1, Ordering::SeqCst) + 1;
-                                max_active.fetch_max(now, Ordering::SeqCst);
-                                std::thread::sleep(Duration::from_millis(5));
-                                active.fetch_sub(1, Ordering::SeqCst);
-                                drop(claim);
-                            }
-                            Err(_) => {
-                                contended.fetch_add(1, Ordering::SeqCst);
-                            }
+        let barrier = Barrier::new(thread_count);
+        let results = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..thread_count)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut results = Vec::with_capacity(iterations);
+                        for _ in 0..iterations {
+                            barrier.wait();
+                            let claim = execution_claim_typed(root.path(), &unit);
+                            // Hold the winning claim until every contender has tried.
+                            barrier.wait();
+                            results.push(claim.map(drop));
                         }
-                    }
+                        results
+                    })
                 })
-            })
-            .collect();
-        for handle in handles {
-            handle.join().unwrap();
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| h.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        for round in 0..iterations {
+            let mut winners = 0;
+            for worker in &results {
+                match &worker[round] {
+                    Ok(()) => winners += 1,
+                    Err(ExecutionClaimError::Busy(_)) => {}
+                    Err(error) => panic!("round {round}: {error}"),
+                }
+            }
+            assert_eq!(winners, 1, "round {round}");
         }
-        assert_eq!(max_active.load(Ordering::SeqCst), 1);
-        assert!(acquired.load(Ordering::SeqCst) >= iterations);
-        assert!(
-            contended.load(Ordering::SeqCst) > 0,
-            "threads must actually contend under the barrier"
-        );
         let leftovers: Vec<_> = std::fs::read_dir(claims_directory(root.path()))
             .unwrap()
             .map(|e| e.unwrap().file_name())
@@ -2327,6 +2315,7 @@ mod tests {
         assert!(leftovers.is_empty(), "leftover claim files: {leftovers:?}");
     }
 
+    #[cfg(feature = "full-tests")]
     #[test]
     fn execution_claim_drop_times_out_promptly_under_held_coordinator_and_handles_deleted_dir() {
         use std::time::{Duration, Instant};

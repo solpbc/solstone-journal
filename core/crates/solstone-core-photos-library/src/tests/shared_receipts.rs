@@ -2051,7 +2051,6 @@ fn unified_trash_recover_fail_closed_erase_and_explicit_reimport_across_all_sour
     let tmp = tempfile::tempdir().unwrap();
     let journal = tmp.path();
     let store = default_photo_receipt_store(journal);
-    let raw_store = JournalPhotoReceiptStore::new(journal);
     let col_a = folder_collection("cid-a", "folder-trash-a");
     let col_b = folder_collection("cid-b", "folder-trash-b");
     let col_c = folder_collection("cid-c", "folder-trash-c");
@@ -2415,8 +2414,17 @@ fn unified_trash_recover_fail_closed_erase_and_explicit_reimport_across_all_sour
         after_pre_erase,
         CollectionPhotoReceiptOutcome::SuppressedByOwner { .. }
     ));
+}
 
-    // 4. Refused trash_chosen_photos must NOT suppress a still-live photo segment!
+#[cfg(feature = "full-tests")]
+#[test]
+fn refused_trash_under_a_held_mutation_keeps_the_photo_live_and_unsuppressed() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let store = default_photo_receipt_store(journal);
+    let raw_store = JournalPhotoReceiptStore::new(journal);
+    let col_c = folder_collection("cid-c", "folder-trash-c");
+    let wire = CountingWire::kept();
     let live_img = distinct_jpeg(94);
     let out_live = receive_collection_photo(
         journal,

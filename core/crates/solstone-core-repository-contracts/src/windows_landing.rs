@@ -367,8 +367,10 @@ fn detect_needs_ffmpeg(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "full-tests")]
     use crate::ci::load_registry;
 
+    #[cfg(feature = "full-tests")]
     fn repo_root() -> std::path::PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()
@@ -442,6 +444,7 @@ mod tests {
         assert!(plan_ab.needs_ffmpeg);
     }
 
+    #[cfg(feature = "full-tests")]
     #[test]
     fn real_suites_landing_plan_handles_bin_only_prebuild_receipts_and_full_tests() {
         let root = repo_root();
