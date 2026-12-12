@@ -907,6 +907,7 @@ mod tests {
         let path = root.canonical_path();
         std::fs::create_dir_all(path.join("config")).unwrap();
         std::fs::create_dir(path.join("pds")).unwrap();
+        std::fs::File::create_new(path.join("pds/unused")).unwrap();
         let hostname = "abcdefgh.solstone.me";
         save(
             &path.join("pds/instance.json"),
