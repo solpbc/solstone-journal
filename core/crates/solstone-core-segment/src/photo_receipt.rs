@@ -2160,7 +2160,13 @@ impl JournalPhotoReceiptStore {
             && let Some(check) = check
             && let Some(orig) = &request.digests.original
             && orig.trust == OriginalDigestTrust::SenderReportedOriginal
-            && request.rendition.rendition_kind == RenditionKind::Preview
+            && (request.rendition.rendition_kind == RenditionKind::Preview
+                || (request.rendition.rendition_kind == RenditionKind::Edited
+                    && matches!(
+                        request.source_ref.alias,
+                        ReceiptAliasKey::ImportRecord { .. }
+                    )
+                    && request.source_ref.collection.is_some()))
         {
             first_live = self.corroborated_preview_unlocked(orig, pending_suppresses, check)?;
         }

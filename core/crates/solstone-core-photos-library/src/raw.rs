@@ -2932,6 +2932,13 @@ pub(crate) fn receive_scoped_photo(
             image::load_from_memory_with_format(req.bytes, ImageFormat::Jpeg)
                 .map_err(|e| PhotoCopyError::Invalid(format!("invalid photo JPEG: {e}")))?;
 
+            let sender_digest = || {
+                req.sender_original_sha256.map(|sha| OriginalDigest {
+                    sha256: sha.to_owned(),
+                    bytes: None,
+                    trust: OriginalDigestTrust::SenderReportedOriginal,
+                })
+            };
             let digests = match req.rendition.rendition_kind {
                 RenditionKind::ProviderTransformed => DigestEvidence {
                     original: None,
@@ -2944,7 +2951,13 @@ pub(crate) fn receive_scoped_photo(
                     resolution_state: IdentityResolutionState::UnresolvedTransformedPayload,
                 },
                 RenditionKind::Edited => DigestEvidence {
-                    original: None,
+                    // An exported edit is itself a file. Its digest only narrows
+                    // repeat searches for that edit, never the parent original.
+                    original: if matches!(primary_alias, ReceiptAliasKey::ImportRecord { .. }) {
+                        sender_digest()
+                    } else {
+                        None
+                    },
                     rendition: Some(TypedDigest {
                         sha256: payload_sha256.clone(),
                         bytes: Some(payload_bytes),
@@ -2958,11 +2971,7 @@ pub(crate) fn receive_scoped_photo(
                     resolution_state: IdentityResolutionState::ResolvedBySourceAlias,
                 },
                 RenditionKind::Preview | RenditionKind::Original => DigestEvidence {
-                    original: req.sender_original_sha256.map(|sha| OriginalDigest {
-                        sha256: sha.to_owned(),
-                        bytes: None,
-                        trust: OriginalDigestTrust::SenderReportedOriginal,
-                    }),
+                    original: sender_digest(),
                     rendition: None,
                     preview: Some(TypedDigest {
                         sha256: payload_sha256.clone(),
