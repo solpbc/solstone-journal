@@ -326,12 +326,17 @@ class Element extends Target {
   // Walked in a loop, not a closure: while the engine compiles a closure in
   // the background it keeps the closure's matches, and through `parentNode`
   // the tree they came from, past a collection case's `gc()` rounds.
-  querySelectorAll(selector) {
+  querySelectorAll(selector, firstOnly = false) {
+    // Resolve simple IDs directly while walking the live tree in document order.
+    const id = /^#([\w-]+)$/.exec(selector)?.[1];
     const out = [];
     const pending = [this];
     while (pending.length) {
       const el = pending.pop();
-      if (el !== this && matches(el, selector)) out.push(el);
+      if (el !== this && (id ? el.getAttribute('id') === id : matches(el, selector))) {
+        out.push(el);
+        if (firstOnly) break;
+      }
       const kids = el.children;
       for (let i = kids.length - 1; i >= 0; i -= 1) pending.push(kids[i]);
     }
@@ -340,7 +345,7 @@ class Element extends Target {
   // `:last-of-type` is modelled as the last match, which is how the view uses it.
   querySelector(selector) {
     if (selector.includes(':last-of-type')) { const all = this.querySelectorAll(selector.replace(/:last-of-type/g, '')); return all[all.length - 1] || null; }
-    return this.querySelectorAll(selector)[0] || null;
+    return this.querySelectorAll(selector, true)[0] || null;
   }
   insertAdjacentHTML(position, html) {
     const holder = new Element(this.ownerDocument, 'div');
