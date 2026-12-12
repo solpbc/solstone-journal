@@ -22397,7 +22397,7 @@ fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_lis
         );
     }
 
-    // 5. tools/list invariance: 13 tools in TOOLS, identical advertised list across all 3 tiers,
+    // 5. tools/list invariance: identical advertised list across all 3 tiers,
     // unchanged annotations, 0 root combinators.
     let expected_tools = if cfg!(feature = "tiles-dev") { 15 } else { 13 };
     assert_eq!(crate::registry::TOOLS.len(), expected_tools);
@@ -22425,7 +22425,10 @@ fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_lis
         let (tools, _) =
             crate::registry::advertised_tools_list_for_connection(root, CONNECTION, &decision);
         let tools_arr = tools["tools"].as_array().unwrap();
-        assert!(tools_arr.len() == 12 || tools_arr.len() == 13);
+        assert_eq!(
+            tools_arr.len(),
+            expected_tools - usize::from(!crate::suggestions::suggestions_ready())
+        );
         for tool in tools_arr {
             let schema = tool["inputSchema"].as_object().unwrap();
             for combinator in ["oneOf", "anyOf", "allOf"] {

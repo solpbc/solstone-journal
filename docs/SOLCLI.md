@@ -330,8 +330,8 @@ Local pairing and OAuth client registration are documented in
 [MCP OAuth](MCP_OAUTH.md) (`solstone journal mcp pairing` and `solstone journal mcp oauth`).
 `solstone journal mcp permission {show,set,clear}` manages connection read permissions
 for bearer tokens (`--token LABEL`) and OAuth clients (`--oauth CLIENT_ID`).
-A new token has no read access until you grant it: an agent using it sees only
-`save_memory` and `recall_memory`. Grant before the agent connects, for example
+A new token starts without a journal read grant. It can still use `save_memory` and `recall_memory` for its own notes. In builds with [tile access](MCP_OAUTH.md#tile-access), it can also read the files in any tile and suggest tiles and updates by default. You can turn off both tile tools for that connection in the agents view.
+Grant before the agent connects, for example
 `solstone journal mcp permission set --token LABEL --category transcripts --category entities --category facets --category screen_text --category body`
 (no `--facet` means the whole journal). An agent that connected first keeps its
 old tool list until it reconnects.

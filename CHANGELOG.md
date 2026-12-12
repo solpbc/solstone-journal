@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- you can now upload a .tile file in the tiles view or ask a connected agent to make a tile for you. by default, each connected agent can read the files in any tile and suggest tiles and updates. you choose which suggestions to add. you can turn off tile suggestions for each connection in the agents view.
+
 ### Fixed
 
 - when you connected ChatGPT to your journal through your own domain, you could get a 403 error before you could enter your pairing code.

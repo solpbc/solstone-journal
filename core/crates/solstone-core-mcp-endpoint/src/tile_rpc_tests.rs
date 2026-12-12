@@ -12,9 +12,7 @@ use std::path::Path;
 const ALICE: &str = "bearer:alice";
 const BOB: &str = "bearer:bob";
 fn journal() -> tempfile::TempDir {
-    let tmp = tempfile::tempdir().unwrap();
-    set_tile_suggestions_enabled(tmp.path(), ALICE, true).unwrap();
-    tmp
+    tempfile::tempdir().unwrap()
 }
 fn dispatch(dir: &Path, conn: &str, request: HttpRequest) -> Value {
     let verified = VerifiedToken {
@@ -86,7 +84,10 @@ fn discovery_and_authority_are_connection_bound() {
         assert_eq!(hints["openWorldHint"], false);
         assert_eq!(tool["inputSchema"]["additionalProperties"], false);
     }
+    assert_eq!(names(BOB), tools);
+    set_tile_suggestions_enabled(dir, BOB, false).unwrap();
     assert!(names(BOB).is_empty());
+    assert_eq!(names(ALICE), tools);
     for verb in crate::tile_tools::DENIED_TILE_VERBS {
         let error = call(dir, ALICE, verb, json!({}));
         assert_eq!(error["error"]["code"], -32001);
@@ -124,9 +125,15 @@ fn discovery_and_authority_are_connection_bound() {
             );
         }
     }
-    std::fs::write(crate::agent_state::agent_state_path(dir), b"{").unwrap();
+    let path = crate::agent_state::agent_state_path(dir);
+    std::fs::write(&path, b"{").unwrap();
+    assert!(!crate::registry::include_tiles(dir, ALICE));
     assert!(rpc(dir, ALICE, "tools/list", json!({}))["error"].is_object());
     assert!(call(dir, ALICE, "read_tiles", json!({}))["error"].is_object());
+    assert!(call(dir, ALICE, "edit_tile", create("blocked", "x"))["error"].is_object());
+    std::fs::remove_file(&path).unwrap();
+    std::fs::create_dir(&path).unwrap();
+    assert!(!crate::registry::include_tiles(dir, ALICE));
     assert!(!dir.join("tiles").exists());
 }
 
@@ -169,9 +176,18 @@ fn versions_conflict_replay_and_owner_approval() {
         TileReasonCode::InvalidState
     );
     assert!(store.get_tile(id).unwrap().is_suggested());
+    let mut sessions = solstone_core_tiles::TileSessionTable::new();
+    assert_eq!(
+        sessions.open(dir, id, 1).unwrap_err().code,
+        TileReasonCode::InvalidState
+    );
     store
         .approve_suggested(id, true, second["manifest_cid"].as_str().unwrap(), 2)
         .unwrap();
+    assert_eq!(
+        sessions.open(dir, id, 2).unwrap().manifest_cid,
+        second["manifest_cid"]
+    );
     let pending = edit(dir, update("third", &second, "second", "third"));
     assert_eq!(pending["status"], "pending_update");
     let fourth = edit(dir, update("fourth", &pending, "third", "fourth"));
@@ -410,7 +426,6 @@ fn all_sources_are_readable_but_only_the_maker_can_edit() {
             .import_owner_package(pkg, origin, false, false, 1)
             .unwrap();
     }
-    set_tile_suggestions_enabled(dir, BOB, true).unwrap();
     success(call(dir, BOB, "edit_tile", create("bob", "bob")));
     let all = read(dir, json!({}));
     assert_eq!(all["tiles"].as_array().unwrap().len(), 4);
@@ -638,7 +653,7 @@ fn live_switch_changes_invalidate_the_advertised_list() {
     };
     let recall = || send("tools/call", json!({"name":"recall_memory","arguments":{}}));
     assert!(list());
-    set_tile_suggestions_enabled(dir, BOB, true).unwrap();
+    set_tile_suggestions_enabled(dir, BOB, false).unwrap();
     assert!(!recall().to_string().contains("tools_list_changed"));
     set_tile_suggestions_enabled(dir, ALICE, false).unwrap();
     let rejected = send(
@@ -651,6 +666,11 @@ fn live_switch_changes_invalidate_the_advertised_list() {
     );
     assert_eq!(rejected["error"]["data"]["tools_list_changed"], true);
     assert!(!dir.join("tiles").exists());
+    let denied = send("tools/call", json!({"name":"read_tiles","arguments":{}}));
+    assert_eq!(
+        denied["error"]["data"]["reason"],
+        "tile_suggestions_disabled"
+    );
     assert!(!list());
     set_tile_suggestions_enabled(dir, ALICE, true).unwrap();
     assert_eq!(recall()["result"]["_meta"]["tools_list_changed"], true);

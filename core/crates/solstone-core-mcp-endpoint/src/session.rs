@@ -45,7 +45,7 @@ struct SessionRecord {
     /// advertising a notification we cannot send would be worse than silence.
     ///
     /// None until the client lists tools. A list without a read grant still
-    /// has a connection-specific tile opt-in independent of that grant.
+    /// has a connection-specific tile setting independent of that grant.
     advertised_generation: Option<(Option<u64>, bool)>,
     generation: Option<u64>,
     admission_ordinal: u64,

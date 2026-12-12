@@ -52,6 +52,12 @@ only for a whole-journal grant that also has transcripts and facets. chosen
 facets do not see it. an absent or narrower read grant exposes fewer tools.
 own-memory access is described below.
 
+### Tile access
+
+In builds with `tiles-mcp-dev`, each active connection can use two more tools by default, even without a journal read grant. `read_tiles` reads the files in any tile, including tiles you upload. It does not read the tile's saved preferences or journal entries. `edit_tile` can suggest a new tile, propose an update to one the same connection made, or copy another tile into a new suggestion. You decide which suggestions to add or apply in the tiles view.
+
+Turn off tile suggestions for a connection in the agents view to disable both tools. Calls stop working immediately, even if the agent still shows the old tool list.
+
 ### Resources
 
 `resources/list` returns `{"resources": []}`. `resources/templates/list` returns

@@ -3,7 +3,7 @@
 
 //! MCP agent suggestion tools for DASL Web Tiles (`#[cfg(feature = "tiles-dev")]`).
 //!
-//! Package reads and copy-on-write suggestions share a connection opt-in.
+//! Package reads and copy-on-write suggestions share a per-connection setting.
 //!
 //! Agents can NEVER add, approve, pin, or remove a tile: both forbidden
 //! top-level fields and unadvertised owner-action verbs fail with `-32001`

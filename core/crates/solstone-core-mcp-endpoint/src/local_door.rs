@@ -1178,7 +1178,7 @@ mod full_tests {
                     == Some(&Value::Bool(true));
             assert_eq!(
                 read_only,
-                tool["name"] != "save_memory",
+                !matches!(tool["name"].as_str(), Some("save_memory" | "edit_tile")),
                 "tool {} must declare its actual mutation behavior",
                 tool["name"]
             );

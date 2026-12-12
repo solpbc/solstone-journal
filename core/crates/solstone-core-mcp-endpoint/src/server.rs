@@ -2466,6 +2466,26 @@ mod tests {
         (alpha.to_owned(), beta.to_owned())
     }
 
+    fn assert_tools_without_read_grant(list: &Value) {
+        let names = list["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|tool| tool["name"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names,
+            [
+                "save_memory",
+                "recall_memory",
+                #[cfg(feature = "tiles-dev")]
+                "read_tiles",
+                #[cfg(feature = "tiles-dev")]
+                "edit_tile",
+            ]
+        );
+    }
+
     fn advertised_facets(list: &Value, tool: &str) -> Vec<String> {
         list["result"]["tools"]
             .as_array()
@@ -2544,7 +2564,11 @@ mod tests {
                 "search",
                 "fetch",
                 "list_transcripts",
-                "get_transcript"
+                "get_transcript",
+                #[cfg(feature = "tiles-dev")]
+                "read_tiles",
+                #[cfg(feature = "tiles-dev")]
+                "edit_tile",
             ]
         );
         assert_eq!(
@@ -2593,7 +2617,10 @@ mod tests {
         )
         .await
         .0;
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
+        assert_eq!(
+            list["result"]["tools"].as_array().unwrap().len(),
+            if cfg!(feature = "tiles-dev") { 14 } else { 12 }
+        );
 
         // Control: while the grant has not moved, nothing is flagged.
         let fresh = post_json_with_headers(
@@ -2684,7 +2711,7 @@ mod tests {
         assert!(after["result"]["_meta"].is_null());
 
         // ⚠ The mirror case, which a single `Option` would silently miss: a
-        // session served an EMPTY list while it had no permission is holding a
+        // session served a list without a read grant is holding a
         // stale schema the moment one is granted.
         let unpermissioned = server.create_unpermissioned_token("late-grant-agent");
         let (_, unpermissioned_headers) = post_json_with_headers(
@@ -2695,7 +2722,7 @@ mod tests {
         )
         .await;
         let late_session = session_id(&unpermissioned_headers);
-        let empty = post_json_with_headers(
+        let before_grant = post_json_with_headers(
             &mut client,
             &unpermissioned.token,
             json!({"jsonrpc": "2.0", "id": 10, "method": "tools/list"}),
@@ -2703,7 +2730,7 @@ mod tests {
         )
         .await
         .0;
-        assert_eq!(empty["result"]["tools"].as_array().unwrap().len(), 2);
+        assert_tools_without_read_grant(&before_grant);
         let late_verified = TokenStore::open(server.journal.path())
             .verify(&unpermissioned.token)
             .expect("verifies token");
@@ -2774,7 +2801,10 @@ mod tests {
         )
         .await
         .0;
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 12);
+        assert_eq!(
+            list["result"]["tools"].as_array().unwrap().len(),
+            if cfg!(feature = "tiles-dev") { 14 } else { 12 }
+        );
         let search = post_json_with_headers(
             &mut client,
             &token.token,
@@ -4968,11 +4998,7 @@ mod tests {
             }),
         )
         .await;
-        let tools = list_resp["result"]["tools"].as_array().unwrap();
-        let expected_zero_read = 2;
-        assert_eq!(tools.len(), expected_zero_read);
-        assert_eq!(tools[0]["name"], "save_memory");
-        assert_eq!(tools[1]["name"], "recall_memory");
+        assert_tools_without_read_grant(&list_resp);
 
         let call_resp = post_json(
             &mut client,
