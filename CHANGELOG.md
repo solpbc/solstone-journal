@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on windows, setup could ask you to try again even after your journal had started. if windows is slow to respond, setup now checks again automatically.
 - when you connect an agent, your journal now provides solstone's icon, name, short description, and solstone.app link so apps like Claude can show them instead of a placeholder.
 - your journal now keeps its recovery key when you turn off backups or another copy of your journal takes over backups.
 - when reporting an error from the journal dashboard without specific error details, the report now uses "dashboard error" instead of an internal name.

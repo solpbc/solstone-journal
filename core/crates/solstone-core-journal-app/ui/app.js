@@ -338,6 +338,7 @@ const state = {
 
 function clearJournalCaches() {
   state.journalEpoch += 1;
+  setupHomeCheck = null;
   state.mark = null;
   state.markUnavailable = false;
   state.diskBytes = null;
@@ -355,6 +356,7 @@ function clearJournalCaches() {
 }
 
 function resetForJournalTransition() {
+  setupRunningArmed = false;
   homeLanded = false;
   state.folderError = null;
   clearJournalCaches();
@@ -412,6 +414,7 @@ async function startNewJournalAction() {
 
 async function switchJournalAction(targetPath, fromSetup = false) {
   if (!canChangeJournal() || !targetPath) return;
+  if (setupHomeCheck && !setupHomeCheck.error) return;
   state.folderBusy = true;
   state.folderError = null;
   state.switchConfirmPath = null;
@@ -1094,54 +1097,85 @@ function renderFooterDownloads(view) {
 
 let setupRunningArmed = false;
 
-async function finishSetupToHome(view) {
-  let status = null;
-  try {
-    status = await refreshStatus(true);
-  } catch (error) {
-    const root = $('firstrun');
-    root.setAttribute('data-phase', 'home');
-    root.replaceChildren();
+// Home can repaint while a scheduler query is pending. Keep one check per
+// transition, including its final error until the owner explicitly retries.
+let setupHomeCheck = null;
 
-    const band = el('header', { class: 'setup-band' },
-      el('img', { class: 'setup-lockup', src: '/lockup-solstone-horizontal.svg', alt: t('brand') }),
-      el('span', { class: 'setup-band-label' }, document.createTextNode(COPY.setup.band))
-    );
-    const lead = el('div', { class: 'setup-lead' });
-    const card = el('div', { class: 'setup-card' },
-      el('p', { class: 'error' }, document.createTextNode(error.message || String(error))),
-      el('button', {
-        type: 'button',
-        class: 'primary',
-        on: { click: () => finishSetupToHome(view) },
-      }, document.createTextNode(COPY.tryAgain))
-    );
-    const columns = el('div', { class: 'setup-columns' }, lead, card);
-    const sheet = el('div', { class: 'setup-sheet' }, columns);
-    const ret = state.folders?.return_journal ?? null;
-    if (state.folderError) {
-      sheet.append(el('p', { class: 'error setup-folder-error', role: 'alert' }, document.createTextNode(state.folderError)));
+async function finishSetupToHome() {
+  const check = {};
+  setupHomeCheck = check;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1) await new Promise(resolve => setTimeout(resolve, 1000));
+    if (setupHomeCheck !== check) return;
+    let status;
+    try {
+      status = await call('status');
+    } catch (error) {
+      if (setupHomeCheck !== check) return;
+      if (attempt < 3) continue;
+      check.error = error;
+      renderSetupStatusError(check);
+      return;
     }
-    const retConfirm = renderSetupReturnConfirm(ret);
-    if (retConfirm) sheet.append(retConfirm);
-    const errFooterBtn = renderSetupReturnButton(ret);
-    sheet.append(el('footer', { class: 'setup-footer' }, ...(errFooterBtn ? [errFooterBtn] : [])));
-    root.append(band, sheet);
-    show('firstrun');
+    if (setupHomeCheck !== check) return;
+    setupRunningArmed = false;
+    setupHomeCheck = null;
+    applyStatus(status);
+    syncDownloadWatch(state.flow.watch_downloads);
+    landHome(state.flow);
+    if (status?.service?.installed === true && typeof status.service.starts_at_sign_in === 'boolean') {
+      await syncAppRunEntry(status.service.starts_at_sign_in);
+    }
     return;
   }
-  setupRunningArmed = false;
-  landHome(view);
-  if (status?.service?.installed === true && typeof status.service.starts_at_sign_in === 'boolean') {
-    await syncAppRunEntry(status.service.starts_at_sign_in);
+}
+
+function renderSetupStatusError(check) {
+  const error = check.error;
+  const root = $('firstrun');
+  root.setAttribute('data-phase', 'home');
+  root.replaceChildren();
+
+  const band = el('header', { class: 'setup-band' },
+    el('img', { class: 'setup-lockup', src: '/lockup-solstone-horizontal.svg', alt: t('brand') }),
+    el('span', { class: 'setup-band-label' }, document.createTextNode(COPY.setup.band))
+  );
+  const lead = el('div', { class: 'setup-lead' });
+  const card = el('div', { class: 'setup-card' },
+    el('p', { class: 'error' }, document.createTextNode(error.message || String(error))),
+    el('button', {
+      type: 'button',
+      class: 'primary',
+      disabled: state.folderBusy,
+      on: { click: event => {
+        if (setupHomeCheck !== check || state.folderBusy) return;
+        event.target.disabled = true;
+        finishSetupToHome();
+      } },
+    }, document.createTextNode(COPY.tryAgain))
+  );
+  const columns = el('div', { class: 'setup-columns' }, lead, card);
+  const sheet = el('div', { class: 'setup-sheet' }, columns);
+  const ret = state.folders?.return_journal ?? null;
+  if (state.folderError) {
+    sheet.append(el('p', { class: 'error setup-folder-error', role: 'alert' }, document.createTextNode(state.folderError)));
   }
+  const retConfirm = renderSetupReturnConfirm(ret);
+  if (retConfirm) sheet.append(retConfirm);
+  const errFooterBtn = renderSetupReturnButton(ret);
+  sheet.append(el('footer', { class: 'setup-footer' }, ...(errFooterBtn ? [errFooterBtn] : [])));
+  root.append(band, sheet);
+  show('firstrun');
 }
 
 function renderFlow(view) {
   if (!view) return;
   const previousPhase = state.flow?.phase ?? null;
   state.flow = view;
-  syncDownloadWatch(view.watch_downloads);
+  const resting = view.resting && view.creating_new_journal !== true;
+  const finishing = setupRunningArmed && view.phase === 'home' && !resting;
+  if (!finishing) setupHomeCheck = null;
+  syncDownloadWatch(!finishing && view.watch_downloads);
 
   if (view.phase !== 'welcome' && view.phase !== 'sign-in') {
     signInTouched = false;
@@ -1159,7 +1193,7 @@ function renderFlow(view) {
     state.switchingJournal = false;
   }
 
-  if (view.resting && view.creating_new_journal !== true) {
+  if (resting) {
     clearSetupFrame();
     show('main');
     render();
@@ -1169,8 +1203,9 @@ function renderFlow(view) {
     if (previousPhase !== null && previousPhase !== 'home') {
       homeLanded = false;
     }
-    if (setupRunningArmed) {
-      finishSetupToHome(view);
+    if (finishing) {
+      if (!setupHomeCheck) finishSetupToHome();
+      else if (setupHomeCheck.error) renderSetupStatusError(setupHomeCheck);
       return;
     }
     const enteredFromSetup = previousPhase !== null && previousPhase !== 'home';

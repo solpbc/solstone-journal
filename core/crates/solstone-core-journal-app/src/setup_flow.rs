@@ -324,12 +324,12 @@ fn is_remote(effect: &Effect) -> bool {
 pub fn withhold_remote(
     session: &mut Session,
     effects: &mut Vec<Effect>,
-    port: Option<u16>,
+    resolve_port: impl FnOnce() -> Option<u16>,
 ) -> Result<u16, ()> {
     if !effects.iter().any(is_remote) {
         return Ok(0);
     }
-    let Some(port) = port else {
+    let Some(port) = resolve_port() else {
         effects.retain(|effect| !is_remote(effect));
         if session.error.is_none() {
             session.error = Some(crate::i18n::text("error.journal.offline"));
@@ -3232,7 +3232,7 @@ mod tests {
         let mut session = Session::default();
         let mut effects = vec![Effect::FetchState, Effect::Browser(BrowserEffect::OpenHome)];
         let kept = effects.clone();
-        let port = withhold_remote(&mut session, &mut effects, Some(5016)).unwrap();
+        let port = withhold_remote(&mut session, &mut effects, || Some(5016)).unwrap();
         assert_eq!(port, 5016);
         assert_eq!(effects, kept);
         assert_eq!(home_url(5016), "http://127.0.0.1:5016/app/home");
@@ -3249,7 +3249,7 @@ mod tests {
             Effect::Browser(BrowserEffect::OpenHome),
             Effect::CheckModels { generation: 3 },
         ];
-        assert!(withhold_remote(&mut session, &mut effects, None).is_err());
+        assert!(withhold_remote(&mut session, &mut effects, || None).is_err());
         assert_eq!(effects, vec![Effect::CheckModels { generation: 3 }]);
         assert!(session.error.is_some());
         assert!(session.resting);
@@ -3265,7 +3265,13 @@ mod tests {
 
         let mut local = vec![Effect::CheckModels { generation: 1 }];
         let mut idle = Session::default();
-        assert_eq!(withhold_remote(&mut idle, &mut local, None).unwrap(), 0);
+        assert_eq!(
+            withhold_remote(&mut idle, &mut local, || panic!(
+                "local turn queried the scheduler"
+            ))
+            .unwrap(),
+            0
+        );
         assert_eq!(local, vec![Effect::CheckModels { generation: 1 }]);
         assert!(idle.error.is_none());
     }
@@ -3801,7 +3807,7 @@ mod tests {
         state["mark"]["state"] = json!("locked");
         apply_snapshot(&mut session, &mut effects, &state);
         let mut pending = reduce(&session, &Event::RetryState);
-        assert!(withhold_remote(&mut pending.session, &mut pending.effects, None).is_err());
+        assert!(withhold_remote(&mut pending.session, &mut pending.effects, || None).is_err());
         assert!(!pending.session.authoritative);
         assert!(pending.effects.is_empty());
         assert!(
@@ -4336,7 +4342,10 @@ mod tests {
         // withhold_remote drops both OpenRestore and WatchRestore and clears waiting_for_restore.
         let mut offline_step = first.clone();
         assert!(
-            withhold_remote(&mut offline_step.session, &mut offline_step.effects, None).is_err()
+            withhold_remote(&mut offline_step.session, &mut offline_step.effects, || {
+                None
+            })
+            .is_err()
         );
         assert!(offline_step.effects.is_empty());
         assert!(!offline_step.session.waiting_for_restore);
