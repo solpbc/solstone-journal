@@ -238,6 +238,7 @@ fn search_response_with_index_in(
         counts: false,
         order: Default::default(),
         body_owner_words: true,
+        glow_owner_text: true,
     };
     let reference = today(journal_root);
     // Possible names are found by the canonical name they label, and only

@@ -336,6 +336,7 @@ fn owner_request_for_connection(request: &ConnectionSearchRequest) -> SearchRequ
         counts: false,
         order: Order::Recency,
         body_owner_words: false,
+        glow_owner_text: false,
     }
 }
 
@@ -858,7 +859,11 @@ pub(crate) fn plan_from_outcome_with_boundary(
     plan.where_clause = visible_rows(&plan.where_clause);
     // Both admissions read a row's words, so the keys can't apply them: a
     // candidate the keys pick is admitted or not with its row.
-    plan.where_clause.push_str(" AND (chunks.path NOT GLOB '*/glow.json' OR solstone_current_glow_chunk(chunks.path,chunks.idx,chunks.content))");
+    if boundary.is_none() && !request.glow_owner_text {
+        push_keyed(&mut plan, " AND chunks.path NOT GLOB '*/glow.json'", &[]);
+    } else {
+        plan.where_clause.push_str(" AND (chunks.path NOT GLOB '*/glow.json' OR solstone_current_glow_chunk(chunks.path,chunks.idx,chunks.content))");
+    }
     plan.where_clause.push_str(POSSIBLE_NAME_ROWS_ADMITTED);
     plan.where_clause.push_str(BODY_ENTRY_ROWS_ADMITTED);
     if speech_lines_only {

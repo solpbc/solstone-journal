@@ -188,13 +188,15 @@ mod enabled {
             search_connection,
         };
         let day = jiff::civil::date(2026, 12, 12);
-        let hits = search(
-            root,
-            OwnerBoundary,
-            &SearchRequest::new(text, Order::Relevance),
-            day,
-        )
-        .unwrap();
+        let mut request = SearchRequest::new(text, Order::Relevance);
+        request.counts = true;
+        let evidence = search(root, OwnerBoundary, &request, day).unwrap();
+        assert!(
+            evidence.results.is_empty() && evidence.total == Some(0),
+            "{evidence:?}"
+        );
+        request.glow_owner_text = true;
+        let hits = search(root, OwnerBoundary, &request, day).unwrap();
         assert_eq!(!hits.results.is_empty(), visible, "owner {text} {hits:?}");
         let req = serde_json::from_value(json!({"query":text,"limit":10})).unwrap();
         for (categories, ok) in [

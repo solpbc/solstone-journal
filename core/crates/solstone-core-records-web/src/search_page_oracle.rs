@@ -87,6 +87,7 @@ mod tests {
             counts: false,
             order: Default::default(),
             body_owner_words: true,
+            glow_owner_text: true,
         };
         let reference = today();
         let filtered = match search_counts(journal_root, OwnerBoundary, &request, reference) {

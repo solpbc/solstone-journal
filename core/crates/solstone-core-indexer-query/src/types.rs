@@ -251,6 +251,10 @@ pub struct SearchRequest {
     /// does, so a new caller gets none unless it opts in.
     #[serde(default)]
     pub body_owner_words: bool,
+    /// Private dashboard opt-in. Evidence searches for shared model outputs
+    /// must not inherit the owner's access by using an owner index handle.
+    #[serde(skip)]
+    pub glow_owner_text: bool,
 }
 
 impl Default for SearchRequest {
@@ -270,6 +274,7 @@ impl Default for SearchRequest {
             counts: false,
             order: Order::Relevance,
             body_owner_words: false,
+            glow_owner_text: false,
         }
     }
 }

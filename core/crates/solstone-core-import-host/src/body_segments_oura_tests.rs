@@ -2308,6 +2308,7 @@ fn found(root: &Path, word: &str) -> Vec<String> {
         query: word.to_owned(),
         limit: 50,
         body_owner_words: true,
+        glow_owner_text: false,
         ..Default::default()
     };
     solstone_core_indexer_query::search(
