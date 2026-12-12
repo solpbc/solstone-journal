@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use solstone_core_format::content::kinds::permission_words;
+
+const WORDS: [&str; 3] = ["saffronbell", "lunarfjord", "ivorymill"];
+const ID: &str = "12345678-abcd-4abc-8def-113456789012";
+const DEVICE: &str = "device_glow";
+
+fn seeded() -> tempfile::TempDir {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    setup_facets(root);
+    let dir = root.join("chronicle").join(DAY).join(DEVICE).join(SEGMENT);
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let private = root.join("config/glow");
+    fs::create_dir_all(private.join("received")).unwrap();
+    fs::write(private.join("words.json"), r#"["privatedictionary"]"#).unwrap();
+    fs::write(
+        private.join("received").join(ID),
+        json!({"day":DAY,"key":SEGMENT,"stream":DEVICE,"done":true,"cid":"cid"}).to_string(),
+    )
+    .unwrap();
+    let bytes=json!({"id":ID,"source":"glow","owner":true,"opened_at":"2026-09-14T09:00:00Z","duration_ms":4000,"text":WORDS[1],"text_at_ms":3000,"typing_ms":[[2000,3000]],"media":[{"kind":"voice","file":"glow-0.gwav","at_ms":0},{"kind":"front","file":"glow-1.gframe","at_ms":1200}]}).to_string();
+    fs::write(dir.join("glow.json"), &bytes).unwrap();
+    let mut files = vec![];
+    for (name, content) in [
+        ("glow.json", bytes.as_str()),
+        ("glow-0.gwav", "rawglowvoice"),
+        ("glow-1.gframe", "rawglowphoto"),
+    ] {
+        fs::write(dir.join(name), content).unwrap();
+        files.push(json!({"written":name,"size":content.len(),"sha256":format!("{:x}",Sha256::digest(content.as_bytes()))}));
+    }
+    fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","day":DAY,"segment":SEGMENT,"stream":DEVICE,"source":"glow","cid":"cid","files":files}).to_string()).unwrap();
+    for (input, handler, text) in [
+        ("glow-0.gwav", "transcribe", WORDS[0]),
+        ("glow-1.gframe", "depict", WORDS[2]),
+    ] {
+        let h = json!({"raw":input,"_solstone_processing":{"state":"analyzed","handler":handler}});
+        fs::write(
+            dir.join(input).with_extension("gtext"),
+            format!("{h}\n{}\n", json!({"text":text})),
+        )
+        .unwrap();
+    }
+    assert_eq!(solstone_core_segment::glow::chunks(&dir).unwrap().len(), 3);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    journal
+}
+
+fn grant(root: &Path, kinds: Vec<&str>) {
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: kinds.into_iter().map(str::to_owned).collect(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+}
+
+#[test]
+fn glow_tools_only_return_the_three_text_projections() {
+    let journal = seeded();
+    let root = journal.path();
+    let mut hit = json!(null);
+    let mut page = json!(null);
+    for (kinds, allowed) in [
+        (
+            permission_words().filter(|s| *s != "glows").collect(),
+            false,
+        ),
+        (vec!["glows"], true),
+        (permission_words().collect(), true),
+        (
+            permission_words().filter(|s| *s != "glows").collect(),
+            false,
+        ),
+    ] {
+        grant(root, kinds);
+        for word in WORDS {
+            let search = probe(&journal, "search", json!({"query":word})).unwrap();
+            assert_eq!(
+                search["results"].as_array().unwrap().len(),
+                usize::from(allowed),
+                "{word} {search}"
+            );
+            if allowed {
+                hit = search["results"][0]["reference"].clone();
+                let fetched = probe(&journal, "fetch", json!({"reference":hit})).unwrap();
+                assert!(
+                    fetched.to_string().contains(word) && fetched.to_string().contains("glow"),
+                    "{fetched}"
+                );
+            }
+        }
+        let list = probe(&journal, "list_transcripts", json!({})).unwrap();
+        assert_eq!(
+            list["transcripts"].as_array().unwrap().len(),
+            usize::from(allowed),
+            "{list}"
+        );
+        if allowed {
+            page = list["transcripts"][0]["reference"].clone();
+        }
+        for tool in crate::registry::TOOLS {
+            let args = match tool.wire_name {
+                "search" | "recall_memory" => json!({"query":WORDS[0]}),
+                "get_transcript" => json!({"reference":page}),
+                "fetch" | "get_activity_sources" | "get_entity" => json!({"reference":hit}),
+                "get_week" => json!({"week":DAY}),
+                "list_activities" => json!({"day":DAY}),
+                "save_memory" => json!({"content":"independent","operation_id":"glow-test"}),
+                "list_entities" | "list_facets" | "list_transcripts" | "read_tiles" => json!({}),
+                "edit_tile" => json!({"tile_id":"glow","path":"../config/glow/words.json"}),
+                "suggest_correction" => {
+                    json!({"kind":"recording","target":{"reference":hit},"value":{}})
+                }
+                name => panic!("uncovered tool {name}"),
+            };
+            let output = crate::dispatch::dispatch_authenticated_tool_call(
+                root,
+                DispatchPrincipal {
+                    connection: CONNECTION,
+                    agent_identity: CONNECTION,
+                },
+                tool.tool_name,
+                Some(&args),
+                jiff::Timestamp::now(),
+            );
+            let wire = output
+                .map(|out| {
+                    assert!(out.images.is_empty());
+                    out.value.to_string()
+                })
+                .unwrap_or_else(|e| format!("{e:?}"));
+            for secret in [
+                "rawglowvoice",
+                "rawglowphoto",
+                "privatedictionary",
+                ".gwav",
+                ".gframe",
+            ] {
+                assert!(!wire.contains(secret), "{} {wire}", tool.wire_name);
+            }
+            for word in WORDS {
+                if !allowed {
+                    assert!(!wire.contains(word), "{} {wire}", tool.wire_name);
+                }
+                if allowed && tool.wire_name == "get_transcript" {
+                    assert!(wire.contains(word) && wire.contains("glow"), "{wire}");
+                }
+            }
+        }
+    }
+}
