@@ -18,9 +18,18 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "16.0.0",
+  "bundle_semver": "16.1.0",
   "client_protocol_version": 3,
   "component_closure": [
+    "GlowBundle",
+    "GlowPart",
+    "GlowMedia",
+    "GlowWritingChunk",
+    "GlowWriting",
+    "GlowFinish",
+    "GlowPartReceipt",
+    "GlowFinishReceipt",
+    "GlowError",
     "Error",
     "FileDescriptor",
     "SegmentFile",
@@ -86,12 +95,16 @@
       "sha256": "554e5592d822740eb120b328b16571a2f29885826287a1fdc402f4841fa9ac66"
     },
     {
+      "path": "fixtures/glow.json",
+      "sha256": "5a1c76f44dc6fc95f5caa9b4a9130777538cf0c2a6560640593445f15f47cfbf"
+    },
+    {
       "path": "fixtures/wire-behavior.json",
       "sha256": "db5c07d3de02b0004e81075005a0f0b0d6e8a57cc6d9a0b8e89d698abb631438"
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "b62f5b77a76ccbafb0a2d1d660c24934565ce49f313faf5176ed9dcb9aa5a8e5"
+      "sha256": "995177050302551aa71f32558bce7cd86bc47b884ded314b4b79611a75966a53"
     },
     {
       "path": "vectors.json",
@@ -104,12 +117,15 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "257e22ef5400825933bfbb05fb01f57242839968897a528f7e4c265ca78f2ef7"
+      "sha256": "b322e4b3000acb4ba9a31fbf083ea1efa982e18e086871ee4237d8ac7206de61"
     }
   ],
   "openapi_document_version": "1.0.0",
   "openapi_spec_version": "3.1.0",
   "operation_ids": [
+    "client.glowBundle",
+    "client.glowPart",
+    "client.glowFinish",
     "client.ingestUpload",
     "client.ingestSegments",
     "client.ingestObsidianVaults",
@@ -127,7 +143,7 @@
   ],
   "projection_path": "projection.openapi.json",
   "schema_dialect_uri": "https://json-schema.org/draft/2020-12/schema",
-  "scope_rationale": "This bundle projects only the two Rust-served linked-device devices/ingest operations: upload and segment listing. Pairing and root SSE are live but out of scope; retired legacy operations are not projected.",
+  "scope_rationale": "Linked-device ingest operations, including capability-gated declarations.",
   "supported_response_variants": [
     3
   ],
