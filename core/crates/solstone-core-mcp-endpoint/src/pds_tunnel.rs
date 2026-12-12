@@ -179,10 +179,10 @@ impl Route {
     }
 }
 
-#[cfg(test)]
-mod tests {
+#[cfg(all(test, feature = "full-tests"))]
+mod network_tests {
     use super::*;
-    #[cfg(feature = "full-tests")]
+
     #[tokio::test]
     async fn preflight_proves_the_selected_listener_and_nothing_else() {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -239,6 +239,11 @@ mod tests {
         drop(listener);
         assert!(tokio::net::TcpStream::connect(address).await.is_err());
     }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
 
     #[test]
     fn rejects_internal_and_mapped_routes() {
