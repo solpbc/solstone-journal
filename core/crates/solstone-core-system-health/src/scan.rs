@@ -305,15 +305,40 @@ pub(crate) fn detect_data_state_in(
     now: Timestamp,
 ) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
     if let Some(glow) = solstone_core_segment::glow::load(segment_path) {
-        let pending = glow
-            .media
-            .iter()
-            .any(|m| !solstone_core_segment::glow::output(segment_path.join(&m.file)).is_file());
-        let state = if pending {
-            DataState::Pending
-        } else {
-            DataState::Analyzed
-        };
+        let mut state = DataState::Analyzed;
+        for item in glow.media {
+            let raw = segment_path.join(item.file);
+            let Ok(metadata) = fs::metadata(&raw) else {
+                // Retention may legitimately have removed this original.
+                continue;
+            };
+            let output = solstone_core_segment::glow::output(&raw);
+            let record = read_processing_record_header(&output);
+            let handler = if item.kind == "voice" {
+                vocab::HANDLER_TRANSCRIBE
+            } else {
+                vocab::HANDLER_DEPICT
+            };
+            if evaluate_terminal_proof(record.as_ref(), handler, metadata.len())
+                == TerminalProofOutcome::Held
+            {
+                continue;
+            }
+            state = derive_modality_state(
+                segment_path,
+                "glow",
+                false,
+                output.is_file(),
+                true,
+                record.as_ref().filter(|row| {
+                    row["state"] == vocab::STATE_FAILED && row["input_size"] == metadata.len()
+                }),
+                now,
+            );
+            if state != DataState::FailedFinal {
+                break;
+            }
+        }
         return Ok((
             DataStateMap(BTreeMap::from([(
                 "glow".to_owned(),

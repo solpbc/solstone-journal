@@ -563,6 +563,52 @@ mod tests {
         assert!(agent_speakers(journal.path()).is_none());
     }
 
+    #[test]
+    fn glow_absent_from_shared_day_and_segment_inputs() {
+        let journal = TempDir::new().unwrap();
+        let day = journal.path().join("chronicle/20260903");
+        for (stream, word) in [
+            ("device_glow", "shadowfjord"),
+            ("default", "garden planning"),
+        ] {
+            let dir = day.join(stream).join("090000_300");
+            fs::create_dir_all(&dir).unwrap();
+            let row = json!({"start":"00:00:01","text":word}).to_string();
+            fs::write(dir.join("audio.jsonl"), &row).unwrap();
+            if stream == "device_glow" {
+                fs::write(
+                    dir.join("glow.json"),
+                    json!({"text":"moonroad"}).to_string(),
+                )
+                .unwrap();
+                fs::write(dir.join("glow-0.gtext"), row).unwrap();
+            }
+        }
+        let sources = json!({"transcripts":true,"percepts":true,"talents":true});
+        let loaded = load_transcript(
+            journal.path(),
+            json!({"day":"20260903","sources":sources})
+                .as_object()
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(loaded.text.contains("garden planning"), "{}", loaded.text);
+        let (segment, _, _) = load_segment_transcript(
+            journal.path(),
+            "20260903",
+            "090000_300",
+            Some("device_glow"),
+            sources.as_object().unwrap(),
+        )
+        .unwrap();
+        for text in [&loaded.text, &segment] {
+            assert!(
+                !text.contains("moonroad") && !text.contains("shadowfjord"),
+                "{text}"
+            );
+        }
+    }
+
     /// A day talent's load, and a segment load such as the entity suggestion's,
     /// hold no Strava workout: it is body data. A capture beside it still reads.
     #[test]

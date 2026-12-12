@@ -1154,6 +1154,11 @@ fn process_segment(
     let Some((start, end)) = segment_times(day, &segment.key) else {
         return Vec::new();
     };
+    // Shared stories, observations and daily work cannot inherit the
+    // dashboard's access to a device's private recording.
+    if segment.path.join("glow.json").try_exists().unwrap_or(true) {
+        return Vec::new();
+    }
     if !sources.strava_tiles && segment.is_strava_tile() {
         return Vec::new();
     }
