@@ -6,7 +6,7 @@
 use super::{Encoder, WIDTH, photo_match::*, valid_embedding};
 use serde::{Deserialize, Serialize};
 use solstone_core_segment::glow::{Glow, live};
-use std::{fs, path::Path};
+use std::path::Path;
 
 #[derive(Serialize, Deserialize)]
 struct Reading {
@@ -42,7 +42,7 @@ pub fn record(
     })
     .map_err(|e| e.to_string())?;
     solstone_core_journal_io::atomic_replace(
-        &image.with_extension("gfaces"),
+        image.with_extension("gfaces"),
         &bytes,
         Default::default(),
     )
@@ -64,11 +64,10 @@ fn samples<'a>(dir: &'a Path, glow: &'a Glow) -> impl Iterator<Item = (Encoder, 
         .iter()
         .filter(|m| m.kind == "front")
         .filter_map(move |m| {
-            let p = dir.join(&m.file).with_extension("gfaces");
-            if !fs::symlink_metadata(&p).ok()?.is_file() {
-                return None;
-            }
-            let r: Reading = serde_json::from_slice(&fs::read(p).ok()?).ok()?;
+            let p = solstone_core_segment::glow::private_file(&dir.join(&m.file), "gfaces")?;
+            let r: Reading =
+                serde_json::from_str(&solstone_core_journal_io::read_optional_text(p).ok()??)
+                    .ok()?;
             let v = r.owner?;
             (r.encoder.width == WIDTH && valid_embedding(&v)).then_some((r.encoder, v))
         })

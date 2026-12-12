@@ -180,7 +180,7 @@ pub fn inspect_output_typed(
             "journal.cli.think.retry.raw.parent.missing",
         ))?
         .join(raw);
-    if input_path.with_extension("jsonl") != output {
+    if solstone_core_segment::glow::output(&input_path) != output {
         return Err(ReadFailure::Message(
             "journal.cli.think.retry.raw.source.mismatch",
         ));

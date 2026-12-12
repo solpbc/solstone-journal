@@ -5,9 +5,9 @@
 //! manual enrollment or permit a partial recording to qualify.
 use crate::owner_centroid::OwnerCentroid;
 use solstone_core_entity::normalize_embedding;
-use solstone_core_segment::glow::{Glow, live, output};
+use solstone_core_segment::glow::{Glow, live, private_file};
 use solstone_core_speaker_id::{calibration::OWNER_THRESHOLD, embeddings::load_embeddings_file};
-use std::{fs, path::Path};
+use std::path::Path;
 
 fn cosine(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
@@ -49,14 +49,9 @@ fn contribution(dir: &Path, g: &Glow) -> Option<Vec<f32>> {
     let mut clips = Vec::new();
     for media in g.media.iter().filter(|m| m.kind == "voice") {
         let raw = dir.join(&media.file);
-        let sidecar = output(&raw);
-        let archive = raw.with_extension("gnpz");
-        if !fs::symlink_metadata(&sidecar).ok()?.is_file()
-            || !fs::symlink_metadata(&archive).ok()?.is_file()
-        {
-            return None;
-        }
-        let text = fs::read_to_string(sidecar).ok()?;
+        let sidecar = private_file(&raw, "gtext")?;
+        let archive = private_file(&raw, "gnpz")?;
+        let text = solstone_core_journal_io::read_optional_text(sidecar).ok()??;
         let mut lines = text.lines();
         if !single(&serde_json::from_str(lines.next()?).ok()?, &media.file) {
             return None;

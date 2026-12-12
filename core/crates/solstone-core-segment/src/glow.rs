@@ -189,3 +189,12 @@ pub fn seek_ms(row: &Value) -> u64 {
         .as_f64()
         .map_or(0, |s| (s * 1000.).round() as u64)
 }
+
+/// Only regular, segment-local private derivatives can be evidence.
+pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
+    if !is_input(raw) || !matches!(ext, "gfaces" | "gnpz" | "gtext") {
+        return None;
+    }
+    let p = raw.with_extension(ext);
+    fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
+}
