@@ -681,9 +681,14 @@
             input.disabled = true;
             input.setAttribute('disabled', 'disabled');
           }
-          input.addEventListener('change', () => {
-            if (!state.busy && optId !== selectedRange) {
-              postAction('select_range', { range: optId });
+          input.addEventListener('change', async () => {
+            if (state.busy || optId === selectedRange) return;
+            // Repainting replaces the radio group. Follow the journal's checked
+            // choice unless focus moved elsewhere while the request was pending.
+            const hadFocus = doc.activeElement === input;
+            await postAction('select_range', { range: optId });
+            if (hadFocus && !isDead() && doc.activeElement === doc.body) {
+              root.querySelector('input[name="takeout-photos-range"]:checked')?.focus({ preventScroll: true });
             }
           });
           rowLabel.appendChild(input);

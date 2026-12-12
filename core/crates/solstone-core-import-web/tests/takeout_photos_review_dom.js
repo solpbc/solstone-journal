@@ -75,6 +75,9 @@ function createElement(tagName, ownerDocument) {
       return child;
     },
     replaceChildren(...items) {
+      if (walk(this, (node) => node === ownerDocument.activeElement).length) {
+        ownerDocument.activeElement = ownerDocument.body;
+      }
       this.children = [];
       this._text = '';
       for (const item of items) this.appendChild(item);
@@ -93,6 +96,9 @@ function createElement(tagName, ownerDocument) {
       const list = listeners.get(event.type) || [];
       for (const fn of list) fn(event);
       return !event.defaultPrevented;
+    },
+    focus() {
+      if (!this.disabled) ownerDocument.activeElement = this;
     },
     click() {
       if (this.disabled) return;
@@ -138,7 +144,13 @@ function makeHarness(fetchImpl) {
       return createElement(tag, doc);
     },
   };
+  doc.body = createElement('body', doc);
+  doc.activeElement = doc.body;
   const root = createElement('section', doc);
+  root.querySelector = (selector) => {
+    assert.strictEqual(selector, 'input[name="takeout-photos-range"]:checked');
+    return byTag(root, 'input').find((el) => el.checked) || null;
+  };
   const ctx = {
     disposed: false,
     _disposeFns: [],
@@ -366,7 +378,9 @@ function sampleSelectionReady(overrides = {}) {
     await h.flush();
 
     const row6m = byAttr(h.root, 'data-tp-range', '6m')[0];
-    byTag(row6m, 'input')[0].dispatchEvent({ type: 'change' });
+    const radio6m = byTag(row6m, 'input')[0];
+    radio6m.focus();
+    radio6m.dispatchEvent({ type: 'change' });
     // Immediately after dispatching POST: busy must disable all radios, confirm, cancel.
     assert.strictEqual(byAttr(h.root, 'data-tp-action', 'confirm')[0].disabled, true);
     assert.strictEqual(byAttr(h.root, 'data-tp-action', 'cancel')[0].disabled, true);
@@ -380,6 +394,16 @@ function sampleSelectionReady(overrides = {}) {
     resolvePost(jsonResponse(200, sampleSelectionReady({ run_id: 'run-2', selected_range: '6m', selected_count: 18 })));
     await h.flush();
     assert.strictEqual(byAttr(h.root, 'data-tp-action', 'confirm')[0].disabled, false);
+    assert.strictEqual(h.doc.activeElement, byTag(byAttr(h.root, 'data-tp-range', '6m')[0], 'input')[0]);
+
+    const radio1y = byTag(byAttr(h.root, 'data-tp-range', '1y')[0], 'input')[0];
+    radio1y.focus();
+    radio1y.dispatchEvent({ type: 'change' });
+    const elsewhere = h.doc.createElement('button');
+    elsewhere.focus();
+    resolvePost(jsonResponse(200, sampleSelectionReady({ run_id: 'run-3', selected_range: '1y' })));
+    await h.flush();
+    assert.strictEqual(h.doc.activeElement, elsewhere, 'leave focus where the owner moved it');
     cases += 1;
   }
 
