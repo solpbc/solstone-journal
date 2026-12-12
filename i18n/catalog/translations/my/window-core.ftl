@@ -1024,7 +1024,7 @@ journal.window.chrome.report.app.label = အက်ပ်
 
 journal.window.chrome.report.button.label = ဤပြဿနာကို တင်ပြ
 
-journal.window.chrome.report.default.subject = မျက်နှာပြင်အမှား
+journal.window.chrome.report.default.subject = ဒက်ရှ်ဘုတ်အမှား
 
 journal.window.chrome.report.error.code.label = အမှားကုဒ်
 

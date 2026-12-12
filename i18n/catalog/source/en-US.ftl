@@ -1337,7 +1337,7 @@ journal.window.chrome.report.app.label = app
 
 journal.window.chrome.report.button.label = report this
 
-journal.window.chrome.report.default.subject = convey error
+journal.window.chrome.report.default.subject = dashboard error
 
 journal.window.chrome.report.error.code.label = error code
 

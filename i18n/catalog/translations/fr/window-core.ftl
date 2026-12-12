@@ -1170,7 +1170,7 @@ journal.window.chrome.report.app.label = app
 
 journal.window.chrome.report.button.label = signaler le problème
 
-journal.window.chrome.report.default.subject = erreur convey
+journal.window.chrome.report.default.subject = erreur du tableau de bord
 
 journal.window.chrome.report.error.code.label = code d’erreur
 

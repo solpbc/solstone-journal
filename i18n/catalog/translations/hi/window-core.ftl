@@ -1095,7 +1095,7 @@ journal.window.chrome.report.app.label = ऐप
 
 journal.window.chrome.report.button.label = इसकी रिपोर्ट करें
 
-journal.window.chrome.report.default.subject = convey की त्रुटि
+journal.window.chrome.report.default.subject = डैशबोर्ड त्रुटि
 
 journal.window.chrome.report.error.code.label = त्रुटि कोड
 

@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- when reporting an error from the journal dashboard without specific error details, the report now uses "dashboard error" instead of an internal name.
+
 ## [2.0.108] - 2026-12-12
 
 ### Added

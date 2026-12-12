@@ -7,7 +7,7 @@
   "arguments": [],
   "format_intent": "text",
   "max_length": 120,
-  "source_revision": "c61ab872a271722911eaedbd77d0b146c2a752dff5169cdfab7a78ddf3ce3d8b",
+  "source_revision": "787cc74b3042cd7cc76871a516d1d7b54d1db6eca65629c1bffccd71cb653437",
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

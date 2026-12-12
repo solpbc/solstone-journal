@@ -1113,7 +1113,7 @@ journal.window.chrome.report.app.label = App
 
 journal.window.chrome.report.button.label = dies melden
 
-journal.window.chrome.report.default.subject = Fehler in convey
+journal.window.chrome.report.default.subject = Dashboard-Fehler
 
 journal.window.chrome.report.error.code.label = Fehlercode
 

@@ -1024,7 +1024,7 @@ journal.window.chrome.report.app.label = แอป
 
 journal.window.chrome.report.button.label = รายงานเรื่องนี้
 
-journal.window.chrome.report.default.subject = ข้อผิดพลาดของ convey
+journal.window.chrome.report.default.subject = ข้อผิดพลาดของแดชบอร์ด
 
 journal.window.chrome.report.error.code.label = รหัสข้อผิดพลาด
 

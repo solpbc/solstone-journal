@@ -1115,7 +1115,7 @@ journal.window.chrome.report.app.label = యాప్
 
 journal.window.chrome.report.button.label = దీన్ని నివేదించండి
 
-journal.window.chrome.report.default.subject = convey లోపం
+journal.window.chrome.report.default.subject = డాష్‌బోర్డ్ లోపం
 
 journal.window.chrome.report.error.code.label = లోపం కోడ్
 

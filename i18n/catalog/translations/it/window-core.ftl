@@ -1060,7 +1060,7 @@ journal.window.chrome.report.app.label = app
 
 journal.window.chrome.report.button.label = segnala il problema
 
-journal.window.chrome.report.default.subject = errore di convey
+journal.window.chrome.report.default.subject = errore del pannello
 
 journal.window.chrome.report.error.code.label = codice errore
 
