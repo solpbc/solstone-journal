@@ -130,6 +130,9 @@ pub(super) fn backup(
         Frames::new(&mut tmp, secret, &salt)?,
     ));
     archive.follow_symlinks(false);
+    // Restore accepts regular files only. Encode holes as authenticated
+    // zeroes instead of producing a GNU sparse member it would reject.
+    archive.sparse(false);
     if !fs::symlink_metadata(live.join("control.json"))?.is_file() {
         return Err(invalid());
     }
@@ -278,6 +281,12 @@ mod tests {
         fs::write(&signing, &public).unwrap();
         let data = vec![17; FRAME + 42];
         fs::write(input.join("store/data/blob"), &data).unwrap();
+        // A database or shared-memory file can have unallocated extents.
+        let sparse = input.join("store/data/sparse");
+        let mut file = File::create_new(&sparse).unwrap();
+        file.write_all(b"head").unwrap();
+        file.set_len(1024 * 1024).unwrap();
+        drop(file);
         let archive = dir.join("snapshot");
         let settings = serde_json::json!({"desktop":{"enabled":true,"plan":{"purpose":"move"}},"migrations":true});
         backup(&input, &archive, &key, &settings).unwrap();
@@ -319,6 +328,10 @@ mod tests {
         assert_eq!(restored["migrations"], true);
         fs::rename(staged.path(), dir.join("live")).unwrap();
         assert_eq!(fs::read(dir.join("live/store/data/blob")).unwrap(), data);
+        assert_eq!(
+            fs::read(dir.join("live/store/data/sparse")).unwrap(),
+            fs::read(sparse).unwrap()
+        );
         assert!(stage(dir, &archive, "a.example", &key).is_err());
     }
 }
