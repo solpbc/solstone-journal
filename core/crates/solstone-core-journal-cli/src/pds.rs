@@ -18,6 +18,8 @@ mod hosted;
 mod recovery;
 #[path = "pds_snapshot.rs"]
 mod snapshot;
+#[path = "pds_tunnel.rs"]
+mod tunnel;
 
 const USAGE: &str = "\
 solstone journal pds address | bindings
@@ -25,6 +27,8 @@ solstone journal pds check-name LABEL | availability LABEL
 solstone journal pds reserve LABEL --confirm
 solstone journal pds review LABEL --confirm  (explanation on stdin)
 solstone journal pds serve --confirm HOST [--replace-account]
+solstone journal pds check-tunnel HOST PORT | check-reach
+solstone journal pds serve --confirm HOST --tunnel-port PORT
 solstone journal pds signup --confirm HOST | session  (JSON on stdin)
 solstone journal pds publish ATTEMPT --confirm | reclaim ATTEMPT --confirm  (access token on stdin)
 solstone journal pds domain DOMAIN [--confirm]  (access token on stdin)
@@ -106,6 +110,18 @@ fn run(args: &[OsString]) -> io::Result<String> {
         return result;
     }
 
+    if let ["check-tunnel", host, port] = args.as_slice() {
+        return tunnel::preflight(host, port);
+    }
+    // Do not keep stop or backup waiting for interactive credentials.
+    let input = match args.as_slice() {
+        ["signup", "--confirm", _]
+        | ["session"]
+        | ["publish" | "reclaim", _, "--confirm"]
+        | ["domain", _]
+        | ["domain", _, "--confirm"] => hosted::read_input()?,
+        _ => String::new(),
+    };
     let _lock = lock_instance(&journal)?;
     let root = journal.join("pds");
     let config = root.join("instance.json");
@@ -213,7 +229,25 @@ fn run(args: &[OsString]) -> io::Result<String> {
                 && hosted::managed(host)
                 && matches!(extra, [] | ["--replace-account"]) =>
         {
-            Some(!extra.is_empty())
+            Some(hosted::Route::Managed {
+                replace: !extra.is_empty(),
+            })
+        }
+        ["serve", "--confirm", expected, "--tunnel-port", ingress] if *expected == host => {
+            let ingress = tunnel::validate(host, ingress)?;
+            if port == ingress {
+                return Err(error("tunnel_port_conflict"));
+            }
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            let secret = random()?;
+            let listener = runtime.block_on(tunnel::checked(host, ingress, secret.clone()))?;
+            Some(hosted::Route::Tunnel(Box::new(hosted::Tunnel {
+                runtime,
+                listener,
+                secret,
+            })))
         }
         _ => None,
     };
@@ -246,11 +280,15 @@ fn run(args: &[OsString]) -> io::Result<String> {
             database(&live)?;
         }
         let mut process = Worker::spawn(&live, &settings, &control, host, port, serving.is_some())?;
-        let client = Local::new(&root, port)?;
+        let mut client = Local::new(&root, port)?;
         process.ready(&client, host)?;
         if live.join("new").try_exists()? {
             database(&live)?;
             fs::remove_file(live.join("new"))?;
+        }
+        if let Some(hosted::Route::Tunnel(route)) = &serving {
+            client.credentials["tunnel"] = route.secret.clone().into();
+            save(&root.join("local.json"), &client.credentials)?;
         }
         drop(_lock);
         let result = hosted::serve(&client, &journal, host, serving, &mut process.0);
@@ -271,6 +309,15 @@ fn run(args: &[OsString]) -> io::Result<String> {
     }
     let client = Local::new(&root, port)?;
     match args.as_slice() {
+        ["check-reach"] => {
+            client.health(host)?;
+            if hosted::managed(host) {
+                hosted::require_address(&journal, host, true)?;
+            } else {
+                tunnel::active(&client, host)?;
+            }
+            Ok("outside_ok\n".into())
+        }
         ["status"] => {
             client.health(host)?;
             Ok("running\n".into())
@@ -288,20 +335,21 @@ fn run(args: &[OsString]) -> io::Result<String> {
             Ok(format!("{}\n", field(&invite, "code")?))
         }
         ["signup", "--confirm", expected] if *expected == host => {
-            if hosted::managed(host) {
-                hosted::require_address(&journal, host, true)?;
-            }
-            hosted::session(&client, host, Some(&public))
+            hosted::session(&client, &journal, host, Some(&public), &input)
         }
-        ["session"] => hosted::session(&client, host, None),
+        ["session"] => hosted::session(&client, &journal, host, None, &input),
         [verb @ ("publish" | "reclaim"), attempt, "--confirm"] if hosted::managed(host) => {
-            hosted::assign(&client, &journal, host, attempt, verb, true)
+            hosted::assign(&client, &journal, host, attempt, verb, true, &input)
         }
-        ["domain", domain, extra @ ..]
-            if hosted::managed(host) && matches!(extra, [] | ["--confirm"]) =>
-        {
-            hosted::assign(&client, &journal, host, domain, "domain", !extra.is_empty())
-        }
+        ["domain", domain, extra @ ..] if matches!(extra, [] | ["--confirm"]) => hosted::assign(
+            &client,
+            &journal,
+            host,
+            domain,
+            "domain",
+            !extra.is_empty(),
+            &input,
+        ),
         _ => Err(error(USAGE)),
     }
 }
