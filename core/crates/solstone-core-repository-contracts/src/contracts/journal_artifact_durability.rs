@@ -222,10 +222,18 @@ fn every_artifact_has_owning_production_mention_outside_durability() {
         }
     }
 
+    // Keep substring matching (including prefixes) without rescanning the
+    // entire workspace for each registry entry.
+    let mentions: Vec<_> = combined_source
+        .match_indices("ArtifactId::")
+        .map(|(offset, _)| &combined_source[offset..])
+        .collect();
     for entry in artifacts() {
         let variant_str = format!("{:?}", entry.id);
         let pattern = format!("ArtifactId::{variant_str}");
-        let has_variant = combined_source.contains(&pattern);
+        if mentions.iter().any(|text| text.starts_with(&pattern)) {
+            continue;
+        }
         let has_special_reader = match entry.id {
             ArtifactId::JournalConfig => combined_source.contains("read_journal_config"),
             ArtifactId::ParentLossCensusStarted => {
@@ -279,7 +287,7 @@ fn every_artifact_has_owning_production_mention_outside_durability() {
             _ => false,
         };
         assert!(
-            has_variant || has_special_reader,
+            has_special_reader,
             "ArtifactId::{variant_str} at path {} has no owning production mention outside durability.rs",
             entry.path
         );

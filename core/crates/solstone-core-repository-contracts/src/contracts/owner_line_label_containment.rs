@@ -142,6 +142,9 @@ fn reaching_sources(crates: &Path, tokens: &[&str]) -> BTreeSet<String> {
                 return None;
             }
             let source = fs::read_to_string(&path).ok()?;
+            if !tokens.iter().any(|token| source.contains(token)) {
+                return None;
+            }
             let production = production_part(&source);
             let production = production.as_str();
             tokens
