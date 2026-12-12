@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = solstone ပလပ
 
 journal.window.agents.pair.tiles.helper = tiles.run ရှိ စက်တွင်း AI အထောက်အကူဖြစ်ပြီး ဂျာနယ်ထဲရှိ tiles နှင့် သီးခြားဖြစ်သည်။
 
-journal.window.agents.tiles.disabled = { $agent_name } အား tile အကြံပြုချက် ပိတ်ထားကြောင်း ပြောထားသည်။ စောင့်နေပြီးသားများသည် tiles ထဲတွင် ဆက်ရှိနေသည်။
+journal.window.agents.tiles.disabled = ဤချိတ်ဆက်မှုမှတစ်ဆင့် { $agent_name } သည် tile ဖိုင်များကို မဖတ်နိုင်သလို tiles ကိုလည်း အကြံမပြုနိုင်ပါ။ ယခင်အကြံပြုချက်များသည် tiles မြင်ကွင်းတွင် ဆက်ရှိနေသည်။
 
-journal.window.agents.tiles.enabled = { $agent_name } သည် ဂျာနယ်အတွက် tiles အကြံပြုနိုင်သည်။ ထည့်ပြီး ဖွင့်မှသာ လည်ပတ်သည်။
+journal.window.agents.tiles.enabled = ဤရွေးချယ်မှုကို မပိတ်မချင်း { $agent_name } သည် မည်သည့် tile ၏ ဖိုင်များကိုမဆို ဖတ်နိုင်သော်လည်း ထို tile က သိမ်းထားသည့် အချက်အလက်ကို မဖတ်နိုင်ပါ။ tile အသစ်များ၊ ကိုယ်တိုင်ပြုလုပ်ထားသော tiles အတွက် အပြောင်းအလဲများနှင့် အခြား tiles ၏ မိတ္တူများကို အကြံပြုနိုင်သည်။ ပိုင်ရှင်သာလျှင် tiles ထည့်ခြင်း၊ အပ်ဒိတ်လုပ်ခြင်း သို့မဟုတ် ဖွင့်ခြင်းတို့ကို လုပ်နိုင်သည်။
 
 journal.window.agents.tiles.heading = အကြံပြုထားသော tiles
 

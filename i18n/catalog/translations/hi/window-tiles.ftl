@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = solstone प्ल
 
 journal.window.agents.pair.tiles.helper = tiles.run पर स्थानीय AI सहायक, आपके जर्नल की टाइलों से अलग।
 
-journal.window.agents.tiles.disabled = { $agent_name } को बता दिया गया है कि टाइल सुझाव बंद हैं। जो पहले से इंतज़ार में हैं, वे आपके लिए टाइलों में रहती हैं।
+journal.window.agents.tiles.disabled = इस कनेक्शन से { $agent_name } न तो टाइलों की फ़ाइलें पढ़ सकता है और न ही टाइलें सुझा सकता है। पहले के सुझाव "टाइलें" के व्यू में बने रहते हैं।
 
-journal.window.agents.tiles.enabled = { $agent_name } आपके जर्नल के लिए टाइलें सुझा सकता है। जब तक आप इसे जोड़कर न खोलें, कुछ नहीं चलता।
+journal.window.agents.tiles.enabled = जब तक आप यह विकल्प बंद नहीं करते, { $agent_name } किसी भी टाइल की फ़ाइलें पढ़ सकता है, लेकिन उस टाइल का सहेजा हुआ डेटा नहीं पढ़ सकता। यह एजेंट नई टाइलें, अपनी टाइलों में बदलाव और दूसरी टाइलों की कॉपियाँ सुझा सकता है। सिर्फ़ आप ही टाइलें जोड़ सकते हैं, अपडेट कर सकते हैं या खोल सकते हैं।
 
 journal.window.agents.tiles.heading = सुझाई गई टाइलें
 

@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = เมื่อต
 
 journal.window.agents.pair.tiles.helper = ผู้ช่วย AI บนเครื่องที่ tiles.run แยกจากไทล์ใน journal ของคุณ
 
-journal.window.agents.tiles.disabled = แจ้ง { $agent_name } แล้วว่าคำแนะนำไทล์ปิดอยู่ คำแนะนำที่รออยู่ยังอยู่ในไทล์ให้คุณ
+journal.window.agents.tiles.disabled = { $agent_name } อ่านไฟล์ของไทล์หรือแนะนำไทล์ผ่านการเชื่อมต่อนี้ไม่ได้ คำแนะนำก่อนหน้านี้ยังอยู่ในมุมมอง "ไทล์"
 
-journal.window.agents.tiles.enabled = { $agent_name } แนะนำไทล์ให้ journal ของคุณได้ ไม่มีอะไรทำงานจนกว่าคุณจะเพิ่มและเปิด
+journal.window.agents.tiles.enabled = จนกว่าคุณจะปิดตัวเลือกนี้ { $agent_name } อ่านไฟล์ของไทล์ใดก็ได้ แต่อ่านข้อมูลที่ไทล์นั้นบันทึกไว้ไม่ได้ เอเจนต์นี้แนะนำไทล์ใหม่ การเปลี่ยนแปลงไทล์ที่สร้างเอง และสำเนาของไทล์อื่นได้ มีเพียงคุณเท่านั้นที่เพิ่ม อัปเดต หรือเปิดไทล์ได้
 
 journal.window.agents.tiles.heading = ไทล์ที่แนะนำ
 

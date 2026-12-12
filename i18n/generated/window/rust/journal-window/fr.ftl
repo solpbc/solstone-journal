@@ -1398,9 +1398,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696
    *[other] { $count } suggestions de { $agent_name } en attente
 }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = on indique à { $agent_name } que les suggestions de tuiles sont désactivées. celles déjà en attente restent dans les tuiles, pour toi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = { $agent_name } ne peut ni lire les fichiers des tuiles ni proposer de tuiles via cette connexion. les suggestions précédentes restent dans la vue des tuiles.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = { $agent_name } peut suggérer des tuiles pour ton journal. rien ne s’exécute tant que tu ne l’ajoutes pas et que tu ne l’ouvres pas.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = tant que tu ne désactives pas cette option, { $agent_name } peut lire les fichiers de chaque tuile, mais pas les données qu’elle enregistre. cet agent peut proposer de nouvelles tuiles, des modifications de ses propres tuiles et des copies d’autres tuiles. il n’y a que toi qui peux ajouter, mettre à jour ou ouvrir des tuiles.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e68656164696e67 = tuiles suggérées
 

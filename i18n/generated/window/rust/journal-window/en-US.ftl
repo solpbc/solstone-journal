@@ -1373,9 +1373,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696
    *[other] { $count } suggestions from { $agent_name } are waiting
 }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = { $agent_name } is told tile suggestions are off. any already waiting stay in tiles for you.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = { $agent_name } can't read tile files or suggest tiles through this connection. earlier suggestions stay in the tiles view.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = { $agent_name } can suggest tiles for your journal. nothing runs until you add and open it.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = until you turn this off, { $agent_name } can read the files in any tile, but can't read what the tile saves. it can suggest new tiles, changes to its own tiles and copies of others. only you can add, update or open tiles.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e68656164696e67 = suggested tiles
 

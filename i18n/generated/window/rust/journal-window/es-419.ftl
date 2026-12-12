@@ -1398,9 +1398,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696
    *[other] { $count } sugerencias de { $agent_name } están en espera
 }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = se le dice a { $agent_name } que las sugerencias de mosaicos están desactivadas. las que ya esperan siguen en mosaicos para ti.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = { $agent_name } no puede leer archivos de mosaicos ni sugerir mosaicos a través de esta conexión. las sugerencias anteriores siguen en la vista de mosaicos.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = { $agent_name } puede sugerir mosaicos para tu diario. no se ejecuta nada hasta que lo agregues y lo abras.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = hasta que desactives esta opción, { $agent_name } puede leer los archivos de cualquier mosaico, pero no los datos que guarda el mosaico. puede sugerir mosaicos nuevos, cambios en sus propios mosaicos y copias de otros. solo tú puedes agregar, actualizar o abrir mosaicos.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e68656164696e67 = mosaicos sugeridos
 

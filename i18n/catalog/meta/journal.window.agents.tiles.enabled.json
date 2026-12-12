@@ -1,6 +1,6 @@
 {
   "description": "Status sub-line when tile suggestions are enabled for an agent connection.",
-  "context": "Journal window. Status sub-line when tile suggestions are enabled for an agent connection.",
+  "context": "Agents view, wrapping text under the switch. Suggestions start on. The agent can read package files but cannot read data saved by a tile. Changes and copies are suggestions only.",
   "bundles": [
     "journal-window"
   ],
@@ -11,8 +11,8 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "b8cd16df96a51cd6121adf1a841fc1794d5eee428b9edcf7320394f6ffbc0699",
-  "max_length": 200,
+  "source_revision": "7013a510f892055457d0d0ef6210bad756bc6a9bd4df2d406f14f13b3fb7ebd4",
+  "max_length": 400,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

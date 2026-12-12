@@ -3718,9 +3718,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = con il plugin di s
 
 journal.window.agents.pair.tiles.helper = assistente IA locale su tiles.run, distinto dai riquadri nel tuo diario.
 
-journal.window.agents.tiles.disabled = a { $agent_name } viene detto che i suggerimenti di riquadri sono disattivati. quelli già in attesa restano nei riquadri per te.
+journal.window.agents.tiles.disabled = tramite questa connessione, { $agent_name } non può leggere i file dei riquadri né suggerire riquadri. i suggerimenti precedenti restano nella vista dei riquadri.
 
-journal.window.agents.tiles.enabled = { $agent_name } può suggerire riquadri per il tuo diario. non parte nulla finché non lo aggiungi e lo apri.
+journal.window.agents.tiles.enabled = finché non disattivi questa opzione, { $agent_name } può leggere i file di qualsiasi riquadro, ma non i dati che il riquadro salva. può suggerire nuovi riquadri, modifiche ai propri riquadri e copie di altri riquadri. solo tu puoi aggiungere, aggiornare o aprire i riquadri.
 
 journal.window.agents.tiles.heading = riquadri suggeriti
 
