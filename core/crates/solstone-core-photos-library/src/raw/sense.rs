@@ -5,9 +5,10 @@
 use super::{
     CustodyMode, Disposition, Input, RebuildError, RebuildOutcome, SavedRead,
     cancel_collection_revision, cancel_revision, eligible_directory, finished_keep_matches,
-    matching_ingest_cid, read_image_meta_optional, read_json, rebuild_kept_result_if_absent,
-    record_kept_receipt_atomic, retire_missing_result_keep, rollback_publication, segment_dir,
-    sync_directory, unlink, unlink_pending_originals, write_json, write_result,
+    has_explicit_import_attachment, matching_ingest_cid, read_image_meta_optional, read_json,
+    rebuild_kept_result_if_absent, record_kept_receipt_atomic, retire_missing_result_keep,
+    rollback_publication, segment_dir, sync_directory, unlink, unlink_pending_originals,
+    write_json, write_result,
 };
 use crate::holding::{
     WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding,
@@ -500,24 +501,6 @@ impl PhotoFaceDetector for Detection<'_> {
             })
             .clone()
     }
-}
-
-fn has_explicit_import_attachment(journal: &Path, receipt: &PhotoReceipt) -> Result<bool, String> {
-    let coord = PhotoSegmentCoordinate {
-        day: receipt.day.clone(),
-        stream: receipt.stream.clone(),
-        segment: receipt.segment.clone(),
-    };
-    let receipts = JournalPhotoReceiptStore::new(journal)
-        .lookup_segment_receipts(&coord)
-        .map_err(|e| e.to_string())?;
-    Ok(receipts.iter().any(|rec| {
-        !rec.owner_suppressed
-            && rec
-                .source_refs
-                .iter()
-                .any(|sr| sr.alias_namespace == "import")
-    }))
 }
 
 fn input_authorized(journal: &Path, dir: &Path, input: &Input) -> Result<bool, String> {

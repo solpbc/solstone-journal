@@ -1845,25 +1845,38 @@ pub fn verify_original_matches_preview(
     let (preview_img, _, _, preview_orientation, _, _) = read_image(preview_path, false)?;
     let mut preview_upright = preview_img;
     preview_upright.apply_orientation(preview_orientation);
-    let (pw, ph) = (preview_upright.width(), preview_upright.height());
     let mut upright = original_img.clone();
     upright.apply_orientation(orientation);
+    Ok(upright_matches_preview(&upright, &preview_upright))
+}
+
+/// Compare two already upright copies at the smaller copy's resolution.
+pub fn previews_match(a: &DynamicImage, b: &DynamicImage) -> bool {
+    if a.width().max(a.height()) >= b.width().max(b.height()) {
+        upright_matches_preview(a, b)
+    } else {
+        upright_matches_preview(b, a)
+    }
+}
+
+fn upright_matches_preview(upright: &DynamicImage, preview_upright: &DynamicImage) -> bool {
+    let (pw, ph) = (preview_upright.width(), preview_upright.height());
     let (ow, oh) = (upright.width(), upright.height());
     if ow == 0 || oh == 0 || pw == 0 || ph == 0 {
-        return Ok(false);
+        return false;
     }
     if ow.max(oh) <= 512 && (pw > ow || ph > oh) {
-        return Ok(false);
+        return false;
     }
     let max_edge = pw.max(ph);
     let expected = upright.resize(max_edge, max_edge, image::imageops::FilterType::Triangle);
     if pw.abs_diff(expected.width()) > 2 || ph.abs_diff(expected.height()) > 2 {
-        return Ok(false);
+        return false;
     }
     let resized = upright.resize_exact(pw, ph, image::imageops::FilterType::Triangle);
     let preview_rgb = preview_upright.to_rgb8();
     if mean_abs_rgb_diff(&resized.to_rgb8(), &preview_rgb) <= PREVIEW_MATCH_MAX_MEAN_ABS_DIFF {
-        return Ok(true);
+        return true;
     }
     if upright.color().has_alpha() {
         let rgba = resized.to_rgba8();
@@ -1872,10 +1885,10 @@ pub fn verify_original_matches_preview(
             || mean_abs_rgb_diff(&composite_rgba_on(&rgba, 0), &preview_rgb)
                 <= PREVIEW_MATCH_MAX_MEAN_ABS_DIFF
         {
-            return Ok(true);
+            return true;
         }
     }
-    Ok(false)
+    false
 }
 
 fn photo_receipt_segment_live_or_pending(

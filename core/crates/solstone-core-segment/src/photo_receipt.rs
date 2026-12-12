@@ -374,6 +374,9 @@ pub enum ReceiptMatchKind {
     /// Same hex digest appeared, but at least one side is `sender_reported_original`.
     /// Advisory only; may NEVER extend owner trash suppression across sources.
     SenderReportedOriginalAdvisory,
+    /// Equal original claims and independently checked live picture content.
+    /// Does not establish verified original identity or suppression.
+    CorroboratedPreview,
 }
 
 /// Result of checking whether a receipt may suppress a queried candidate across sources.
@@ -518,6 +521,10 @@ impl PhotoReceiptRecord {
     }
 }
 
+/// Additional live-content evidence for an advisory original overlap.
+/// Called under the ledger lock. Never lock a segment or repair files here.
+pub type PreviewCheck<'a> = dyn Fn(&PhotoReceiptRecord) -> Result<bool, PhotoReceiptError> + 'a;
+
 /// Inputs for querying the shared photo receipt store.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PhotoReceiptLookup {
@@ -635,6 +642,17 @@ pub trait PhotoReceiptStore {
         request: &PhotoReceiptRequest,
         pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
     ) -> Result<PhotoReceiptOutcome, PhotoReceiptError>;
+
+    /// As for record_photo_receipt, with an optional evidence check before
+    /// creating a separate receipt. Stores without this capability keep copies separate.
+    fn record_with_preview_check(
+        &self,
+        request: &PhotoReceiptRequest,
+        pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
+        _check: &PreviewCheck<'_>,
+    ) -> Result<PhotoReceiptOutcome, PhotoReceiptError> {
+        self.record_photo_receipt(request, pending_suppresses)
+    }
 
     /// Atomically link `request`'s aliases and source refs onto an existing live
     /// or owner-suppressed receipt without creating a fresh receipt when no live
@@ -1401,11 +1419,10 @@ impl JournalPhotoReceiptStore {
         fallback
     }
 
-    fn lookup_advisory_original_unlocked(
+    fn advisory_candidates_unlocked(
         &self,
         query: &OriginalDigest,
-        pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
-    ) -> Result<Option<PhotoReceiptRecord>, PhotoReceiptError> {
+    ) -> Result<Vec<(String, PhotoReceiptRecord)>, PhotoReceiptError> {
         let query_key = ReceiptQueryKey::OriginalDigest(query.clone());
         let mut candidates = Vec::new();
         let mut seen = HashSet::new();
@@ -1426,7 +1443,7 @@ impl JournalPhotoReceiptStore {
                     SuppressionDecision::AdvisoryOnly(_)
                 )
             {
-                candidates.push(rec);
+                candidates.push((vh, rec));
             }
         }
 
@@ -1442,14 +1459,44 @@ impl JournalPhotoReceiptStore {
                         SuppressionDecision::AdvisoryOnly(_)
                     )
                 {
-                    candidates.push(rec);
+                    candidates.push((hash, rec));
                 }
             }
         }
-        Ok(Self::pick_preferred_candidate(
-            candidates,
-            pending_suppresses,
-        ))
+        Ok(candidates)
+    }
+
+    fn corroborated_preview_unlocked(
+        &self,
+        query: &OriginalDigest,
+        pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
+        check: &PreviewCheck<'_>,
+    ) -> Result<Option<(ReceiptMatchKind, PhotoReceiptRecord, String)>, PhotoReceiptError> {
+        let mut candidate = None;
+        let mut seen = BTreeSet::new();
+        for (hash, rec) in self.advisory_candidates_unlocked(query)? {
+            if rec.owner_suppressed
+                || !pending_suppresses(&rec)
+                || !seen.insert(segment_coord_hash(&rec.coordinate()))
+                || !check(&rec)?
+            {
+                continue;
+            }
+            if candidate.is_some() {
+                return Ok(None);
+            }
+            // A stale sibling must never convert an advisory overlap to a deletion.
+            if self
+                .resolve_segment_shards_unlocked(&rec.coordinate(), false)?
+                .0
+                .values()
+                .any(|r| r.owner_suppressed)
+            {
+                continue;
+            }
+            candidate = Some((ReceiptMatchKind::CorroboratedPreview, rec, hash));
+        }
+        Ok(candidate)
     }
 
     /// Fail-closed read-only lookup of one exact proven alias shard without
@@ -2032,6 +2079,7 @@ impl JournalPhotoReceiptStore {
         request: &PhotoReceiptRequest,
         pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
         create_if_absent: bool,
+        check: Option<&PreviewCheck<'_>>,
     ) -> Result<Option<PhotoReceiptOutcome>, PhotoReceiptError> {
         validate_coordinate(&request.source_ref.coordinate)?;
         validate_alias_key(&request.source_ref.alias)?;
@@ -2106,6 +2154,15 @@ impl JournalPhotoReceiptStore {
             if first_live.is_none() && pending_suppresses(&rec) {
                 first_live = Some((ReceiptMatchKind::JournalVerifiedOriginal, rec, vh.clone()));
             }
+        }
+
+        if first_live.is_none()
+            && let Some(check) = check
+            && let Some(orig) = &request.digests.original
+            && orig.trust == OriginalDigestTrust::SenderReportedOriginal
+            && request.rendition.rendition_kind == RenditionKind::Preview
+        {
+            first_live = self.corroborated_preview_unlocked(orig, pending_suppresses, check)?;
         }
 
         // Build opaque source refs for this request.
@@ -2330,9 +2387,13 @@ impl PhotoReceiptStore for JournalPhotoReceiptStore {
                     }
                 }
             }
-            if let Some(advisory) =
-                self.lookup_advisory_original_unlocked(orig, pending_suppresses)?
-            {
+            if let Some(advisory) = Self::pick_preferred_candidate(
+                self.advisory_candidates_unlocked(orig)?
+                    .into_iter()
+                    .map(|(_, r)| r)
+                    .collect(),
+                pending_suppresses,
+            ) {
                 return Ok(PhotoReceiptMatch::AdvisoryOriginalOverlap { record: advisory });
             }
         }
@@ -2367,7 +2428,7 @@ impl PhotoReceiptStore for JournalPhotoReceiptStore {
         request: &PhotoReceiptRequest,
         pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
     ) -> Result<PhotoReceiptOutcome, PhotoReceiptError> {
-        self.record_or_link_photo_receipt(request, pending_suppresses, true)?
+        self.record_or_link_photo_receipt(request, pending_suppresses, true, None)?
             .ok_or_else(|| {
                 PhotoReceiptError::WriteFailed("fresh photo receipt creation returned none".into())
             })
@@ -2378,7 +2439,17 @@ impl PhotoReceiptStore for JournalPhotoReceiptStore {
         request: &PhotoReceiptRequest,
         pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
     ) -> Result<Option<PhotoReceiptOutcome>, PhotoReceiptError> {
-        self.record_or_link_photo_receipt(request, pending_suppresses, false)
+        self.record_or_link_photo_receipt(request, pending_suppresses, false, None)
+    }
+
+    fn record_with_preview_check(
+        &self,
+        request: &PhotoReceiptRequest,
+        pending_suppresses: &dyn Fn(&PhotoReceiptRecord) -> bool,
+        check: &PreviewCheck<'_>,
+    ) -> Result<PhotoReceiptOutcome, PhotoReceiptError> {
+        self.record_or_link_photo_receipt(request, pending_suppresses, true, Some(check))?
+            .ok_or_else(|| PhotoReceiptError::WriteFailed("missing recorded photo".into()))
     }
 
     fn attach_photo_alias(

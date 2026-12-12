@@ -48,6 +48,7 @@ use solstone_core_segment::photo_receipt::{
 };
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 
+mod corroboration;
 mod sense;
 #[cfg(test)]
 pub(crate) use sense::process_with;
@@ -1210,6 +1211,29 @@ fn rollback_publication(journal: &Path, dir: &Path, receipt: &PhotoReceipt) -> R
     Ok(())
 }
 
+pub(crate) fn has_explicit_import_attachment(
+    journal: &Path,
+    receipt: &PhotoReceipt,
+) -> Result<bool, String> {
+    let coord = PhotoSegmentCoordinate {
+        day: receipt.day.clone(),
+        stream: receipt.stream.clone(),
+        segment: receipt.segment.clone(),
+    };
+    let receipts = JournalPhotoReceiptStore::new(journal)
+        .lookup_segment_receipts(&coord)
+        .map_err(|e| e.to_string())?;
+    Ok(receipts.iter().any(|rec| {
+        !rec.owner_suppressed
+            && rec
+                .source_refs
+                .iter()
+                // Automatic selections carry a scoped import reference. Only
+                // a direct attachment expresses a choice about this picture.
+                .any(|sr| sr.alias_namespace == "import" && sr.collection_hash.is_none())
+    }))
+}
+
 fn record_kept_receipt_atomic(
     journal: &Path,
     input: &Input,
@@ -1323,9 +1347,13 @@ fn record_kept_receipt_atomic(
             },
         }
     };
-    store
-        .record_photo_receipt(&req, &|rec| ledger_suppresses_record(journal, rec))
-        .map_err(|e| e.to_string())
+    corroboration::record(
+        journal,
+        &store,
+        &req,
+        input.metadata.decision == Some(crate::types::DecisionKind::StageOthersFaceCheck),
+    )
+    .map_err(|e| e.to_string())
 }
 
 /// Cancel a pending collection-scoped raw photo revision (for example on folder
@@ -2832,6 +2860,16 @@ pub fn receive_collection_photo(
     metadata: &CollectionPhotoMetadata,
     store: &dyn PhotoReceiptStore,
 ) -> Result<CollectionPhotoReceiptOutcome, PhotoCopyError> {
+    receive_scoped_photo(journal, req, metadata, store, None)
+}
+
+pub(crate) fn receive_scoped_photo(
+    journal: &Path,
+    req: &CollectionCopyRequest<'_>,
+    metadata: &CollectionPhotoMetadata,
+    store: &dyn PhotoReceiptStore,
+    import: Option<ReceiptAliasKey>,
+) -> Result<CollectionPhotoReceiptOutcome, PhotoCopyError> {
     req.collection
         .validate()
         .map_err(|e| PhotoCopyError::Invalid(e.to_string()))?;
@@ -2857,7 +2895,17 @@ pub fn receive_collection_photo(
 
     let payload_sha256 = format!("{:x}", Sha256::digest(req.bytes));
     let payload_bytes = req.bytes.len() as u64;
-    let identity = derive_collection_receipt_identity(req, Some(&payload_sha256))?;
+    let identity = if let Some(alias) = import {
+        CollectionReceiptIdentity {
+            base_alias: alias.clone(),
+            primary_alias: alias,
+            additional_aliases: Vec::new(),
+            suppression_parent_aliases: Vec::new(),
+            is_default_apple_library: false,
+        }
+    } else {
+        derive_collection_receipt_identity(req, Some(&payload_sha256))?
+    };
     let CollectionReceiptIdentity {
         primary_alias,
         additional_aliases,
@@ -3359,7 +3407,8 @@ pub fn receive_collection_photo(
             rendition: req.rendition.clone(),
             digests: digests.clone(),
         };
-        let recorded = store.record_photo_receipt(&receipt_req, &pending_suppresses);
+        let recorded =
+            corroboration::record(journal, store, &receipt_req, req.conditional_face_check);
         match recorded {
             Ok(PhotoReceiptOutcome::Recorded(_)) => {
                 drop(coordinate_lock);

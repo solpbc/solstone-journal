@@ -3010,3 +3010,405 @@ fn walkdir(root: &Path) -> Vec<PathBuf> {
     }
     out
 }
+
+#[cfg(feature = "full-tests")]
+mod takeout_delivery {
+    use super::*;
+    use crate::takeout::{TakeoutInventory, TakeoutPlan, TakeoutStill};
+    use solstone_core_format::photo_collection::{
+        CaptureTimeEvidence, CaptureTimePrecision, CaptureTimeProvenance, PhotoSegmentCoordinate,
+    };
+
+    fn plan(id: &str, edited: bool) -> TakeoutPlan {
+        let dated = |instant: &str| TakeoutStill {
+            capture_time: CaptureTimeEvidence::ExactInstant {
+                instant: instant.into(),
+                recorded_offset_seconds: Some(-3600),
+                precision: CaptureTimePrecision::Second,
+                provenance: CaptureTimeProvenance::Sidecar,
+            },
+            edited,
+            ..Default::default()
+        };
+        let rows = [
+            dated("2020-02-01T00:01:00Z"),
+            TakeoutStill::default(),
+            dated("2020-01-01T00:01:00Z"),
+        ];
+        let mut run = TakeoutInventory::new(rows.len());
+        run.append(0, &rows).unwrap();
+        run.seal(
+            id.into(),
+            "desktop".into(),
+            &SelectionConfig::default(),
+            GeoResolver::shared(),
+        )
+        .unwrap()
+    }
+
+    fn copies(seed: u8) -> (String, Vec<u8>, Vec<u8>) {
+        let original = distinct_png(80, 60, seed);
+        let pixels = image::load_from_memory(&original).unwrap();
+        let encode = |quality| {
+            let mut jpeg = Vec::new();
+            JpegEncoder::new_with_quality(&mut jpeg, quality)
+                .encode_image(&pixels)
+                .unwrap();
+            jpeg
+        };
+        (sha256_hex(&original), encode(90), encode(91))
+    }
+
+    fn coordinate(out: &CollectionPhotoReceiptOutcome) -> PhotoSegmentCoordinate {
+        match out {
+            CollectionPhotoReceiptOutcome::Received { coordinate, .. }
+            | CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } => {
+                coordinate.clone()
+            }
+            other => panic!("unexpected receipt {other:?}"),
+        }
+    }
+
+    fn segment(journal: &Path, coord: &PhotoSegmentCoordinate) -> PathBuf {
+        journal
+            .join("chronicle")
+            .join(&coord.day)
+            .join(PHOTOS_SOURCE)
+            .join(&coord.segment)
+    }
+
+    fn settle(dir: &Path, journal: &Path, wire: &CountingWire) {
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir.join(LIBRARY_PHOTO_RAW),
+                wire,
+                &empty_detector(),
+                &|| false
+            )
+            .unwrap()
+        );
+        assert!(!dir.join(LIBRARY_PHOTO_RAW).exists());
+    }
+
+    fn folder(
+        journal: &Path,
+        id: &str,
+        sha: Option<&str>,
+        jpeg: &[u8],
+    ) -> CollectionPhotoReceiptOutcome {
+        receive_collection_photo(
+            journal,
+            &CollectionCopyRequest {
+                collection: &folder_collection("cid", "test-folder"),
+                submitter_cid: "cid",
+                device_name: None,
+                candidate_id: id,
+                submitter_local_id: None,
+                cloud_id: None,
+                wanted_revision: None,
+                delivery_mode: DeliveryMode::Preview512,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Preview,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                sender_original_sha256: sha,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes: jpeg,
+                submitted_filename: LIBRARY_PHOTO_RAW,
+            },
+            &sample_metadata("2020-01-31T23:01:00Z"),
+            &JournalPhotoReceiptStore::new(journal),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn only_sealed_choices_reach_sense_on_their_capture_day() {
+        for noise in [true, false] {
+            let tmp = tempfile::tempdir().unwrap();
+            let j = tmp.path();
+            let mut run = plan("20261211_000001", false);
+            let (sha, jpeg, other) = copies(5);
+            for ordinal in [1, 3] {
+                assert!(matches!(
+                    run.receive(j, ordinal, &sha, &jpeg),
+                    Err(PhotoCopyError::NotWanted(_))
+                ));
+            }
+            assert!(run.receive(j, 0, "bad", &jpeg).is_err());
+            assert!(run.receive(j, 0, &sha, b"invalid").is_err());
+            assert!(
+                run.receive(j, 0, &sha, &vec![0; 2 * 1024 * 1024 + 1])
+                    .is_err()
+            );
+            assert_eq!(count_live_photo_segments(j), 0);
+            let out = run.receive(j, 0, &sha, &jpeg).unwrap();
+            assert_eq!(run.pending().collect::<Vec<_>>(), [2]);
+            assert!(run.receive(j, 0, &sha, &other).is_err());
+            assert!(run.receive(j, 0, &sha256_hex(&other), &jpeg).is_err());
+            let coord = coordinate(&out);
+            assert_eq!(coord.day, "20200131");
+            let dir = segment(j, &coord);
+            assert!(dir.join(LIBRARY_PHOTO_RAW).is_file());
+            assert!(!j.join(COLLECTIONS_DIR_REL).exists());
+            assert!(read_photo_observation(&dir).is_none());
+            let wire = if noise {
+                CountingWire::noise()
+            } else {
+                CountingWire::kept()
+            };
+            settle(&dir, j, &wire);
+            assert_eq!(wire.count(), 1);
+            assert_eq!(read_photo_observation(&dir).is_some(), !noise);
+            assert_eq!(run.receive(j, 0, &sha, &jpeg).unwrap(), out);
+            assert!(!dir.join(LIBRARY_PHOTO_RAW).exists());
+            if noise {
+                assert!(matches!(
+                    folder(j, "copy", Some(&sha), &other),
+                    CollectionPhotoReceiptOutcome::Received { .. }
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn corroborates_across_encoders_in_either_order_without_upgrading_trust() {
+        for folder_first in [true, false] {
+            let tmp = tempfile::tempdir().unwrap();
+            let j = tmp.path();
+            let (sha, a, b) = copies(10);
+            assert_ne!(a, b);
+            let mut run = plan("20261211_000002", false);
+            let first = if folder_first {
+                folder(j, "first", Some(&sha), &a)
+            } else {
+                run.receive(j, 0, &sha, &b).unwrap()
+            };
+            let coord = coordinate(&first);
+            if folder_first {
+                assert!(matches!(
+                    run.receive(j, 0, &sha, &b),
+                    Err(PhotoCopyError::Retry(_))
+                ));
+            }
+            let wire = CountingWire::kept();
+            settle(&segment(j, &coord), j, &wire);
+            let second = if folder_first {
+                run.receive(j, 0, &sha, &b).unwrap()
+            } else {
+                folder(j, "first", Some(&sha), &a)
+            };
+            assert_eq!(coordinate(&second), coord);
+            assert_eq!(count_live_photo_segments(j), 1);
+            let store = JournalPhotoReceiptStore::new(j);
+            let rec = store
+                .lookup_raw_alias(&folder_item_alias("cid", "test-folder", "first"))
+                .unwrap()
+                .unwrap();
+            assert!(rec.verified_original_sha256().is_none());
+            assert_eq!(rec.source_refs.len(), 2);
+            let mut repeat = plan("20261211_000003", false);
+            assert_eq!(coordinate(&repeat.receive(j, 0, &sha, &b).unwrap()), coord);
+            assert_eq!(count_live_photo_segments(j), 1);
+        }
+    }
+
+    #[test]
+    fn folder_withdrawal_before_settlement_releases_an_independent_import() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, a, b) = copies(10);
+        let mut run = plan("20261211_000002", false);
+        let CollectionPhotoReceiptOutcome::Received {
+            coordinate: target,
+            receipt_id,
+            ..
+        } = folder(j, "first", Some(&sha), &a)
+        else {
+            panic!()
+        };
+        assert!(matches!(
+            run.receive(j, 0, &sha, &b),
+            Err(PhotoCopyError::Retry(_))
+        ));
+        cancel_collection_revision(
+            j,
+            &target,
+            &receipt_id,
+            &folder_item_alias("cid", "test-folder", "first"),
+            "turned_off",
+        )
+        .unwrap();
+        let out = run.receive(j, 0, &sha, &b).unwrap();
+        let dir = segment(j, &coordinate(&out));
+        settle(&dir, j, &CountingWire::kept());
+        assert_eq!(count_live_photo_segments(j), 1);
+    }
+
+    #[test]
+    fn neither_advisory_hash_nor_picture_alone_can_join() {
+        let (sha, a, b) = copies(10);
+        let (other, wrong, _) = copies(160);
+        for (digest, pixels, edit) in [
+            (Some(&sha), &wrong, false),
+            (Some(&other), &b, false),
+            (None, &b, false),
+            (Some(&sha), &b, true),
+        ] {
+            let tmp = tempfile::tempdir().unwrap();
+            let j = tmp.path();
+            let first = folder(j, "first", digest.map(String::as_str), pixels);
+            settle(&segment(j, &coordinate(&first)), j, &CountingWire::kept());
+            let mut run = plan("20261211_000002", edit);
+            assert_ne!(
+                coordinate(&run.receive(j, 0, &sha, &a).unwrap()),
+                coordinate(&first)
+            );
+            assert_eq!(count_live_photo_segments(j), 2);
+        }
+    }
+
+    #[test]
+    fn two_distinct_live_matches_are_ambiguous() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, a, b) = copies(10);
+        for name in ["first", "second"] {
+            let out = folder(j, name, Some(&sha), &a);
+            settle(&segment(j, &coordinate(&out)), j, &CountingWire::kept());
+        }
+        assert_eq!(count_live_photo_segments(j), 2);
+        let out = plan("20261211_000002", false)
+            .receive(j, 0, &sha, &b)
+            .unwrap();
+        assert!(matches!(
+            out,
+            CollectionPhotoReceiptOutcome::Received { .. }
+        ));
+        assert_eq!(count_live_photo_segments(j), 3);
+    }
+
+    #[test]
+    fn apple_alias_resolves_in_both_orders_and_during_delayed_settlement() {
+        for order in 0..3 {
+            let tmp = tempfile::tempdir().unwrap();
+            let j = tmp.path();
+            let (sha, a, b) = copies(10);
+            let mut run = plan("20261211_000002", false);
+            let wire = CountingWire::kept();
+            let takeout = |plan: &mut TakeoutPlan| {
+                let out = plan.receive(j, 0, &sha, &b).unwrap();
+                if matches!(out, CollectionPhotoReceiptOutcome::Received { .. }) {
+                    settle(&segment(j, &coordinate(&out)), j, &wire);
+                }
+                coordinate(&out)
+            };
+            let asset = sha256_hex(&a);
+            receipt::set_up(
+                j,
+                vec![receipt::kept(&asset, "2020-01-31T23:01:00Z")],
+                RangeSpec::Preset("all".into()),
+            );
+            let apple = || {
+                receive_photo_copy_with_advisory_original(
+                    j,
+                    "phone",
+                    &asset,
+                    None,
+                    &a,
+                    None,
+                    Some(&sha),
+                )
+                .unwrap()
+            };
+            let mut winner = None;
+            if order == 0 {
+                winner = Some(takeout(&mut run));
+            }
+            let CopyIngestOutcome::Received {
+                day, segment: slot, ..
+            } = apple()
+            else {
+                panic!()
+            };
+            if order == 1 {
+                winner = Some(takeout(&mut run));
+            }
+            let dir = j.join("chronicle").join(day).join(PHOTOS_SOURCE).join(slot);
+            settle(&dir, j, &wire);
+            let coord = winner.unwrap_or_else(|| takeout(&mut run));
+            assert_eq!(count_live_photo_segments(j), 1);
+            let linked = JournalPhotoReceiptStore::new(j)
+                .lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
+                    local_id: asset.clone(),
+                })
+                .unwrap()
+                .unwrap();
+            assert_eq!(linked.coordinate(), coord);
+            assert!(linked.verified_original_sha256().is_none());
+            assert!(matches!(
+                apple(),
+                CopyIngestOutcome::AlreadyReceived { .. }
+                    | CopyIngestOutcome::Received {
+                        duplicate: true,
+                        ..
+                    }
+            ));
+            assert_eq!(count_live_photo_segments(j), 1);
+        }
+    }
+
+    #[test]
+    fn manual_attachment_still_means_an_individual_choice() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, jpeg, _) = copies(10);
+        let out = plan("20261211_000002", false)
+            .receive(j, 0, &sha, &jpeg)
+            .unwrap();
+        let coord = coordinate(&out);
+        let dir = segment(j, &coord);
+        settle(&dir, j, &CountingWire::kept());
+        let store = JournalPhotoReceiptStore::new(j);
+        let receipt = PhotoReceipt::from(store.lookup_segment_receipts(&coord).unwrap().remove(0));
+        assert!(!crate::raw::has_explicit_import_attachment(j, &receipt).unwrap());
+        let path = j.join("individual.png");
+        fs::write(&path, distinct_png(80, 60, 10)).unwrap();
+        let result = import_image(
+            &path,
+            j,
+            "20261211_000003",
+            None,
+            &NativePublicationOperations,
+            &NoWire,
+        )
+        .unwrap();
+        assert_eq!(result.created_segment.segment, coord.segment);
+        assert!(crate::raw::has_explicit_import_attachment(j, &receipt).unwrap());
+        assert_eq!(count_live_photo_segments(j), 1);
+    }
+
+    #[test]
+    fn concurrent_runs_share_one_live_copy() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, a, b) = copies(10);
+        let barrier = Barrier::new(2);
+        let send = |id, bytes: &[u8]| {
+            let mut run = plan(id, false);
+            barrier.wait();
+            coordinate(&run.receive(j, 0, &sha, bytes).unwrap())
+        };
+        std::thread::scope(|scope| {
+            let other = scope.spawn(|| send("20261211_000002", &a));
+            assert_eq!(send("20261211_000003", &b), other.join().unwrap());
+        });
+        assert_eq!(count_live_photo_segments(j), 1);
+    }
+}

@@ -3299,14 +3299,14 @@ pub fn folder_pending_pixels_remaining(
 // Scoped photo copy receipt (delegating raw storage & receipts to crate::raw)
 // ---------------------------------------------------------------------------
 
-fn folder_time_provenance(
+pub(crate) fn photo_time_provenance(
     decision: &PhotoDecision,
-    cand: &FolderPhotoCandidate,
+    evidence: &CaptureTimeEvidence,
 ) -> Option<PhotoTimeProvenance> {
     if decision.time_qualification == CaptureTimeQualification::Missing {
         return Some(PhotoTimeProvenance::UploadFallback);
     }
-    match &cand.capture_time {
+    match evidence {
         CaptureTimeEvidence::ExactInstant { provenance, .. }
         | CaptureTimeEvidence::LocalWallTime { provenance, .. } => match provenance {
             CaptureTimeProvenance::EmbeddedExif => Some(PhotoTimeProvenance::Exif),
@@ -3373,7 +3373,7 @@ fn build_photo_metadata_for_folder(
         captured_at,
         local_iso,
         timezone,
-        time_provenance: folder_time_provenance(decision, cand),
+        time_provenance: photo_time_provenance(decision, &cand.capture_time),
         caption: cand.caption.as_ref().map(|c| c.value.clone()),
         original_filename,
         camera,
