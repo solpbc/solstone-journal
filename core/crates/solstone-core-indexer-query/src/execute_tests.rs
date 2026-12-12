@@ -3900,6 +3900,28 @@ fn possible_name_rows_return_only_through_an_admission_that_runs_inside_the_quer
                 .push((path.to_owned(), idx, content.to_owned()));
             idx == 0
         });
+    // Browsing checks only rows inside the requested dates, once per candidate.
+    for (day, expected) in [("20260102", 0), ("20260101", 2)] {
+        seen.lock().unwrap().clear();
+        let page = crate::search_connection_with_possible_names(
+            &root,
+            &boundary,
+            &ConnectionSearchRequest {
+                day_from: Some(day.into()),
+                day_to: Some(day.into()),
+                limit: 50,
+                relax: true,
+                ..ConnectionSearchRequest::default()
+            },
+            reference_date(),
+            std::sync::Arc::clone(&admission),
+            std::sync::Arc::new(|_: &str, _: i64| false),
+        )
+        .unwrap();
+        assert!(!page.relaxed);
+        assert_eq!(seen.lock().unwrap().len(), expected);
+    }
+    seen.lock().unwrap().clear();
     let admitted = crate::search_connection_with_possible_names(
         &root,
         &boundary,
@@ -3951,6 +3973,29 @@ fn possible_name_rows_return_only_through_an_admission_that_runs_inside_the_quer
         [(brief, 1)]
     );
     assert!(refused.relaxed);
+
+    // An older writer left the exact hit out of the lookup. Relaxation
+    // must still prefer that row over a partial match.
+    Connection::open(db_path(&root))
+        .unwrap()
+        .execute("DELETE FROM chunk_sources WHERE path = ?1", [brief])
+        .unwrap();
+    let exact = crate::search_connection(
+        &root,
+        &boundary,
+        &ConnectionSearchRequest {
+            query: "Lima beans".into(),
+            day: Some("20260101".into()),
+            limit: 5,
+            relax: true,
+            ..ConnectionSearchRequest::default()
+        },
+        reference_date(),
+    )
+    .unwrap();
+    assert!(!exact.relaxed);
+    assert_eq!(exact.results.len(), 1);
+    assert_eq!(exact.results[0].metadata.path, brief);
 
     // Owner sessions count only what they admit.
     let mut owner_index = open_owner_index(&root, OwnerBoundary).unwrap();

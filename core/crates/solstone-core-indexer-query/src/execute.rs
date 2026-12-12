@@ -773,8 +773,11 @@ fn resolve_plan_with_boundary(
         None => plan_from_outcome(compilation.outcome.clone(), &compilation.temporal, request),
     };
     let mut relaxed = false;
+    // A date browse has no words to relax. Probing it would run the same
+    // scan again, including every live admission, before fetching the page.
     if request.relax
-        && !connection.has_rows(&plan)?
+        && !compilation.temporal.remaining_text.trim().is_empty()
+        && !connection.any_row(&plan)?
         && let Some(candidate) = relaxed_plan(
             connection,
             &compilation,
@@ -839,9 +842,18 @@ pub(crate) fn plan_from_outcome_with_boundary(
                 CompileOutcome::Compiled { expression } => Some(expression.clone()),
                 _ => None,
             },
-            clause: visible_rows("1=1"),
+            clause: "1=1".to_string(),
             params: Vec::new(),
         });
+    }
+    // Reject unrelated days before opening source files for live checks.
+    // MATCH stays first so the keyed plans can split off its binding.
+    append_filters(&mut plan, &predicate);
+    if let Some(filter) = calendar_filter {
+        append_calendar_filter(&mut plan, filter);
+    }
+    if let Some(key) = &mut plan.key {
+        key.clause = visible_rows(&key.clause);
     }
     plan.where_clause = visible_rows(&plan.where_clause);
     // Both admissions read a row's words, so the keys can't apply them: a
@@ -860,10 +872,6 @@ pub(crate) fn plan_from_outcome_with_boundary(
         let originals_only = boundary.has_kind_filter() && !plan.has_live_match_expression;
         append_connection_prefilter(&mut plan, boundary, originals_only);
     }
-    if let Some(filter) = calendar_filter {
-        append_calendar_filter(&mut plan, filter);
-    }
-    append_filters(&mut plan, &predicate);
     plan
 }
 
