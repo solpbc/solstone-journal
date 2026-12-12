@@ -13,7 +13,7 @@ autotests = false
 unsafe_code = "deny"
 
 [features]
-glow-dev = ["solstone-core-convey-shell/glow-dev", "solstone-core-format/glow-dev", "solstone-core-mcp-endpoint?/glow-dev"]
+glow-dev = ["solstone-core-think-cli/glow-dev", "solstone-core-convey-shell/glow-dev", "solstone-core-format/glow-dev", "solstone-core-mcp-endpoint?/glow-dev"]
 full-tests = ["solstone-core-journal-io/test-hooks", "solstone-core-local/test-hooks", "solstone-core-chatgpt-auth/test-hooks", "solstone-core-indexer-store/test-hooks", "solstone-core-user-skill/test-hooks"]
 test-hooks = ["solstone-core-system/test-hooks", "solstone-core-local/test-hooks"]
 journal-mcp-endpoint = ["dep:solstone-core-mcp-endpoint"]

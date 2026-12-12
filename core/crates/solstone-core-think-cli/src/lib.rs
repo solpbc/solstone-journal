@@ -18,6 +18,8 @@ mod context;
 pub use context::{CortexBoundary, DispatchFailure, IndexBoundary, ThinkContext, WaitFailure};
 mod daily;
 mod daily_lifecycle;
+#[cfg(feature = "glow-dev")]
+mod glow_words;
 pub use daily_lifecycle::{INDEXER_ARGS, INDEXER_INPUTS_ARGS};
 mod daily_rebuild;
 mod day;

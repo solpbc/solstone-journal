@@ -2700,6 +2700,12 @@ fn reconcile_pass_with_roots(
     };
     checkpoint()?;
     let pass_started = Instant::now();
+    // A quiet journal still needs today's list. Historical work has its own clock.
+    #[cfg(feature = "glow-dev")]
+    if automatic && crate::glow_words::refresh(journal, jiff::Timestamp::now(), checkpoint).is_err()
+    {
+        log::warn!("daily glow words deferred");
+    }
     // One small reporting snapshot, before this pass publishes its progress.
     // No day or segment is read again to obtain the rate baseline.
     let (last_history, last_current, last_holds) =
