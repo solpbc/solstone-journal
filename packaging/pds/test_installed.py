@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+"""Exercise the installed pair without publishing an identity."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def exercise(cli, temp):
+    journal = temp / "first"
+    journal.mkdir()
+    archive = temp / "snapshot"
+    host = "personal.example.org"
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = str(sock.getsockname()[1])
+
+    def run(*args, fail=False, data=None):
+        p = subprocess.run([cli, "journal", "pds", *args], cwd=temp, text=True,
+                           env=dict(os.environ, SOLSTONE_JOURNAL=str(journal)),
+                           input=data, capture_output=True, timeout=65)
+        if (p.returncode != 0) != fail:
+            raise AssertionError((args, p.returncode, p.stderr))
+        return p.stdout.strip()
+
+    def key(value):
+        config = journal / "config"
+        config.mkdir(exist_ok=True)
+        (config / "journal.json").write_text(json.dumps({"backup": {
+            "enabled": False, "confirmed_recovery_key": True, "recovery_key": value*64}}))
+
+    def serve():
+        p = subprocess.Popen([cli, "journal", "pds", "start"], cwd=temp,
+                             env=dict(os.environ, SOLSTONE_JOURNAL=str(journal)))
+        try:
+            time.sleep(2)
+            assert run("status") == "running"
+            assert run("invite")
+            run("backup", archive, fail=True)
+            run("start", fail=True)
+            run("stop")
+            assert p.wait(timeout=10) == 0
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+        assert run("status") == "stopped"
+
+    key("A")
+    run("init", host, port)
+    run("migrations", "off")
+    serve()
+    metadata = journal / "pds/live/control.json"
+    public = json.loads(metadata.read_text())["recovery"]
+    assert public == "did:key:zDnaeTMYWiHkDYpy33X9Sx4NWiPMyQ72nHbw89qxKAtsC9XQv"
+    key("B")
+    run("backup", archive, fail=True)
+    key("A")
+    run("backup", archive)
+    journal = temp / "restored"
+    journal.mkdir()
+    key("B")
+    run("init", host, port)
+    run("restore", archive, fail=True)
+    run("restore", archive, "--key-stdin", data="A"*64, fail=True)
+    journal = temp / "fresh"
+    (journal / "config").mkdir(parents=True)
+    run("init", host, port)
+    config = journal / "config/journal.json"
+    run("restore", archive, "--key-stdin", data="B"*64, fail=True)
+    assert not config.exists() or not json.loads(config.read_text()).get("backup", {}).get("recovery_key")
+    run("restore", archive, "--key-stdin", data=" ".join(["AAAA"]*16))
+    backup = json.loads(config.read_text())["backup"]
+    assert backup["recovery_key"] == "A"*64 and backup["confirmed_recovery_key"]
+    run("restore", archive, fail=True)
+    assert (journal / "pds/live/control.json").read_bytes() == metadata.read_bytes()
+    serve()
+    print("native helper, invite, single writer, journal key binding, cold restore and restart passed")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        exercise(Path(sys.argv[1]).resolve(), Path(tmp))

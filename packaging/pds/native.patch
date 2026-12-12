@@ -1,0 +1,162 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 6b42432..c5d361d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -557,6 +557,7 @@ dependencies = [
+  "hmac",
+  "http",
+  "http-body-util",
++ "journal-pds-sandbox",
+  "k256",
+  "lettre",
+  "lru",
+@@ -571,6 +572,7 @@ dependencies = [
+  "redis",
+  "reqwest",
+  "ring",
++ "rustls",
+  "rustls-native-certs",
+  "serde",
+  "serde_bytes",
+@@ -580,6 +582,7 @@ dependencies = [
+  "tempfile",
+  "thiserror",
+  "tokio",
++ "tokio-rustls",
+  "tokio-stream",
+  "tokio-util",
+  "tokio-websockets",
+@@ -2666,6 +2669,14 @@ dependencies = [
+  "libc",
+ ]
+ 
++[[package]]
++name = "journal-pds-sandbox"
++version = "0.1.0"
++dependencies = [
++ "libc",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "js-sys"
+ version = "0.3.104"
+diff --git a/crates/atproto-pds/Cargo.toml b/crates/atproto-pds/Cargo.toml
+index 9e1c7f7..074fbaa 100644
+--- a/crates/atproto-pds/Cargo.toml
++++ b/crates/atproto-pds/Cargo.toml
+@@ -48,6 +48,9 @@ doc = true
+ required-features = ["clap"]
+ 
+ [dependencies]
++journal-pds-sandbox = { path = "../sandbox" }
++tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
++rustls.workspace = true
+ atproto-dasl.workspace = true
+ atproto-firehose.workspace = true
+ atproto-identity.workspace = true
+diff --git a/crates/atproto-pds/build.rs b/crates/atproto-pds/build.rs
+index 6aec20f..8d9359e 100644
+--- a/crates/atproto-pds/build.rs
++++ b/crates/atproto-pds/build.rs
+@@ -26,6 +26,9 @@ use std::path::{Path, PathBuf};
+ use std::process::Command;
+ 
+ fn main() {
++    if std::env::var("TARGET").is_ok_and(|s|s.ends_with("windows-msvc")) {
++        println!("cargo:rustc-link-arg-bin=pds=/STACK:16777216");
++    }
+     println!("cargo:rerun-if-changed=build.rs");
+     println!("cargo:rerun-if-env-changed=BUILD_REV");
+ 
+diff --git a/crates/atproto-pds/src/bin/pds.rs b/crates/atproto-pds/src/bin/pds.rs
+index 1d8a5bf..246877c 100644
+--- a/crates/atproto-pds/src/bin/pds.rs
++++ b/crates/atproto-pds/src/bin/pds.rs
+@@ -1075,9 +1075,20 @@ struct Args {
+     postgres_url: Option<String>,
+ }
+ 
+-#[tokio::main]
+-async fn main() -> anyhow::Result<()> {
++#[path = "../journal.rs"]
++mod journal;
++
++fn main() -> anyhow::Result<()> {
++    journal_pds_sandbox::enter()?;
++    let lock = std::fs::File::options().read(true).write(true).open(".writer")?;
++    lock.try_lock()?;
++    run()
++}
++
++#[tokio::main(worker_threads = 2)]
++async fn run() -> anyhow::Result<()> {
+     let mut args = Args::parse();
++    let tls = journal::configure(&mut args)?;
+ 
+     // Platform-assigned port. Railway, Fly, Heroku and the rest hand the
+     // container a port in `PORT` and route to it; a service that ignores it
+@@ -2422,13 +2433,16 @@ async fn main() -> anyhow::Result<()> {
+     let announce_hostname =
+         atproto_pds::crawl::public_hostname(args.hostname.as_deref(), &args.service_did);
+     let announce_delay = Duration::from_secs(args.crawler_announce_delay_secs);
++    let stop_announce = token.clone();
+     tracker.spawn(async move {
+-        atproto_pds::crawl::announce_with_retry(
+-            &announce_crawlers,
+-            &announce_hostname,
+-            announce_delay,
+-        )
+-        .await;
++        tokio::select! {
++            _ = stop_announce.cancelled() => {},
++            _ = atproto_pds::crawl::announce_with_retry(
++                &announce_crawlers,
++                &announce_hostname,
++                announce_delay,
++            ) => {},
++        }
+     });
+ 
+     // Spaces notifier worker — drains the `notify_attempt` DLQ on a fixed
+@@ -2539,8 +2553,9 @@ async fn main() -> anyhow::Result<()> {
+     // `into_make_service_with_connect_info` is what puts the peer address in
+     // request extensions. Without it the rate limiter has no address to key on
+     // and silently limits nothing.
++    use axum::serve::ListenerExt;
+     let server = axum::serve(
+-        listener,
++        journal::Local::new(listener, tls).tap_io(|_| {}),
+         app.into_make_service_with_connect_info::<SocketAddr>(),
+     )
+     .with_graceful_shutdown(async move {
+diff --git a/crates/atproto-pds/src/shutdown.rs b/crates/atproto-pds/src/shutdown.rs
+index 5fad89a..78546f6 100644
+--- a/crates/atproto-pds/src/shutdown.rs
++++ b/crates/atproto-pds/src/shutdown.rs
+@@ -11,7 +11,7 @@
+ //! controller cancels the token and joins all tracked tasks with a deadline.
+ 
+ use std::time::Duration;
+-use tokio::signal::unix::{SignalKind, signal};
++
+ use tokio_util::sync::CancellationToken;
+ use tokio_util::task::TaskTracker;
+ 
+@@ -211,12 +211,10 @@ impl ShutdownController {
+ ///
+ /// Returns the error from registering either signal handler.
+ async fn watch_for_signal(token: &CancellationToken) -> std::io::Result<()> {
+-    let mut sigterm = signal(SignalKind::terminate())?;
+-    let mut sigint = signal(SignalKind::interrupt())?;
+-    tokio::select! {
+-        _ = sigterm.recv() => tracing::info!("received SIGTERM"),
+-        _ = sigint.recv() => tracing::info!("received SIGINT"),
+-    }
++    // The journal owns our stdin. EOF also covers parent death.
++    let _ = tokio::task::spawn_blocking(|| {
++        std::io::Read::read(&mut std::io::stdin(), &mut [0u8])
++    }).await;
+     token.cancel();
+     Ok(())
+ }

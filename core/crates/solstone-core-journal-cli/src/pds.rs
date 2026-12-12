@@ -2,24 +2,24 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::{Outcome, layout::resolve_current_journal};
-use sha2::{Digest, Sha256};
-use solstone_core_journal_config_write::{
-    JournalConfigMutation, LockOptions, mutate_journal_config,
+use base64::{Engine, engine::general_purpose::STANDARD};
+use serde_json::{Value, json};
+use std::{
+    ffi::OsString,
+    fs::{self, File},
+    io::{self, Read, Write},
+    path::Path,
+    process::{Command, Stdio},
+    time::{Duration, Instant},
 };
-use std::ffi::OsString;
-use std::fs::File;
-use std::io::{self, Read, Seek, Write};
-use std::path::Path;
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
-
-#[cfg(not(target_os = "ios"))]
 #[path = "pds_hosted.rs"]
 mod hosted;
+#[path = "pds_recovery.rs"]
+mod recovery;
+#[path = "pds_snapshot.rs"]
+mod snapshot;
 
-const REVISION: &str = include_str!("../../../../packaging/pds/REVISION");
 const USAGE: &str = "\
-solstone journal pds install
 solstone journal pds address | bindings
 solstone journal pds check-name LABEL | availability LABEL
 solstone journal pds reserve LABEL --confirm
@@ -30,12 +30,12 @@ solstone journal pds publish ATTEMPT --confirm | reclaim ATTEMPT --confirm  (acc
 solstone journal pds domain DOMAIN [--confirm]  (access token on stdin)
 solstone journal pds withdraw ATTEMPT --confirm
 solstone journal pds init HOST PORT [--accept-migrations]
-solstone journal pds start | stop | status | invite | detach
+solstone journal pds start (foreground) | stop | status | invite
 solstone journal pds migrations on|off
 solstone journal pds mail FROM  (smtps:// URL on stdin)
 solstone journal pds mail off
-solstone journal pds backup AGE-RECIPIENT OUTPUT
-solstone journal pds restore AGE-IDENTITY BACKUP
+solstone journal pds backup OUTPUT
+solstone journal pds restore BACKUP [--key-stdin]
 ";
 
 fn error(message: impl Into<String>) -> io::Error {
@@ -55,124 +55,6 @@ pub(crate) fn dispatch(args: &[OsString]) -> Outcome {
         },
     }
 }
-
-struct Engine {
-    endpoint: String,
-    deadline: Instant,
-    client_config: tempfile::TempDir,
-}
-
-impl Engine {
-    fn local() -> io::Result<Self> {
-        let deadline = Instant::now() + Duration::from_secs(60);
-        let context = std::env::var("DOCKER_CONTEXT").unwrap_or_default();
-        let explicit = std::env::var("DOCKER_HOST").unwrap_or_default();
-        let endpoint = if context.is_empty() && !explicit.is_empty() {
-            explicit
-        } else {
-            let mut command = Command::new("docker");
-            command.args([
-                "context",
-                "inspect",
-                "--format",
-                "{{.Endpoints.docker.Host}}",
-            ]);
-            if !context.is_empty() {
-                command.arg(context);
-            }
-            output(&mut command, deadline)?.trim().to_owned()
-        };
-        if !local_endpoint(&endpoint) {
-            return Err(error("select a Docker engine on this computer"));
-        }
-        let client_config = tempfile::tempdir()?;
-        // With no auth configuration Docker auto-detects the OS credential
-        // helper. Both base images are public and need only anonymous pulls.
-        std::fs::write(
-            client_config.path().join("config.json"),
-            br#"{"auths":{"https://index.docker.io/v1/":{}}}"#,
-        )?;
-        Ok(Self {
-            endpoint,
-            deadline,
-            client_config,
-        })
-    }
-
-    fn command(&self) -> Command {
-        let mut command = Command::new("docker");
-        command
-            .arg("--config")
-            .arg(self.client_config.path())
-            .env("DOCKER_CONFIG", self.client_config.path());
-        for name in [
-            "DOCKER_AUTH_CONFIG",
-            "BUILDKIT_HOST",
-            "BUILDX_BUILDER",
-            "BUILDX_CONFIG",
-            "HTTP_PROXY",
-            "HTTPS_PROXY",
-            "ALL_PROXY",
-            "http_proxy",
-            "https_proxy",
-            "all_proxy",
-        ] {
-            command.env_remove(name);
-        }
-        command
-            .env_remove("DOCKER_CONTEXT")
-            .args(["--host", &self.endpoint]);
-        command
-    }
-
-    fn run(&self, args: &[&str]) -> io::Result<String> {
-        output(self.command().args(args), self.deadline)
-    }
-}
-
-fn local_endpoint(value: &str) -> bool {
-    value
-        .strip_prefix("unix://")
-        .is_some_and(|p| p.starts_with('/') && !p.starts_with("//"))
-        || value
-            .strip_prefix("npipe:////./pipe/")
-            .is_some_and(|p| !p.is_empty() && !p.contains(['/', '\\']))
-}
-
-// Files keep engine output bounded by disk rather than pipe capacity while we
-// wait for the subprocess. Killing a stuck client must not hang on its pipes.
-fn output(command: &mut Command, deadline: Instant) -> io::Result<String> {
-    let mut stdout = tempfile::tempfile()?;
-    let mut stderr = tempfile::tempfile()?;
-    let mut child = command
-        .stdout(stdout.try_clone()?)
-        .stderr(stderr.try_clone()?)
-        .spawn()?;
-    let status = loop {
-        if let Some(status) = child.try_wait()? {
-            break status;
-        }
-        if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(error("timed out waiting for the local Docker engine"));
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    };
-    let result = if status.success() {
-        &mut stdout
-    } else {
-        &mut stderr
-    };
-    result.rewind()?;
-    let mut message = String::new();
-    result.read_to_string(&mut message)?;
-    if !status.success() {
-        return Err(error(message.trim()));
-    }
-    Ok(message)
-}
-
 fn lock_instance(journal: &Path) -> io::Result<File> {
     let lock = File::options()
         .read(true)
@@ -183,73 +65,6 @@ fn lock_instance(journal: &Path) -> io::Result<File> {
     lock.try_lock()
         .map_err(|e| error(format!("could not lock this journal's PDS: {e}")))?;
     Ok(lock)
-}
-
-fn private_network(engine: &Engine, name: &str) -> io::Result<String> {
-    let network = format!("{name}-net");
-    let format = r#"{{.Driver}} {{index .Labels "org.solstone.pds.instance"}} {{.Internal}}"#;
-    // A detached container can retain this network. Use it again only when
-    // it has the isolation properties this instance installed.
-    let inspect = || engine.run(&["network", "inspect", "--format", format, &network]);
-    if inspect().is_err() {
-        engine.run(&[
-            "network",
-            "create",
-            "--driver",
-            "bridge",
-            "--label",
-            &format!("org.solstone.pds.instance={name}"),
-            &network,
-        ])?;
-    }
-    if inspect()?.trim() != format!("bridge {name} false") {
-        return Err(error(
-            "the PDS network has unexpected ownership or settings",
-        ));
-    }
-    Ok(network)
-}
-
-const BUILD_CONTEXT: [(&str, &str); 5] = [
-    (
-        "Dockerfile",
-        include_str!("../../../../packaging/pds/Dockerfile"),
-    ),
-    ("REVISION", REVISION),
-    (
-        "migrated-member.patch",
-        include_str!("../../../../packaging/pds/migrated-member.patch"),
-    ),
-    ("manage", include_str!("../../../../packaging/pds/manage")),
-    ("network", include_str!("../../../../packaging/pds/network")),
-];
-
-fn image_tag() -> String {
-    let mut digest = Sha256::new();
-    for (name, content) in BUILD_CONTEXT {
-        digest.update(name.as_bytes());
-        digest.update([0]);
-        digest.update(content.as_bytes());
-        digest.update([0]);
-    }
-    format!("solstone-journal-pds:{:x}", digest.finalize())
-}
-
-fn install(engine: &Engine) -> io::Result<String> {
-    let context = tempfile::tempdir()?;
-    for (name, content) in BUILD_CONTEXT {
-        std::fs::write(context.path().join(name), content)?;
-    }
-    let image = image_tag();
-    let status = engine
-        .command()
-        .args(["build", "--tag", &image])
-        .arg(context.path())
-        .status()?;
-    if !status.success() {
-        return Err(error("PDS image build failed"));
-    }
-    Ok(format!("installed {image}\n"))
 }
 
 fn public_hostname(host: &str) -> bool {
@@ -271,40 +86,6 @@ fn public_hostname(host: &str) -> bool {
             .is_some_and(|tld| tld.bytes().all(|c| c.is_ascii_lowercase()))
 }
 
-fn instance_name(journal: &Path, initialize: bool) -> io::Result<Option<String>> {
-    const FIELD: &str = "pds_instance";
-    let validate = |value: &serde_json::Value| -> io::Result<String> {
-        let id = value
-            .as_str()
-            .filter(|id| id.len() == 32 && id.bytes().all(|c| c.is_ascii_hexdigit()))
-            .ok_or_else(|| error("invalid PDS association in journal configuration"))?;
-        Ok(format!("solstone-pds-{id}"))
-    };
-    if !initialize {
-        let data =
-            solstone_core_journal_config::read_journal_config(journal).map_err(io::Error::other)?;
-        return data
-            .config
-            .as_ref()
-            .and_then(|c| c.get(FIELD))
-            .map(validate)
-            .transpose();
-    }
-    let mut bytes = [0u8; 16];
-    getrandom::fill(&mut bytes).map_err(io::Error::other)?;
-    let value = serde_json::Value::String(format!("{:032x}", u128::from_be_bytes(bytes)));
-    let tx = mutate_journal_config(journal, LockOptions::default(), |config| {
-        let changed = !config.contains_key(FIELD);
-        let association = config.entry(FIELD).or_insert(value);
-        JournalConfigMutation {
-            changed,
-            value: validate(association),
-        }
-    })
-    .map_err(io::Error::other)?;
-    tx.value.map(Some)
-}
-
 fn run(args: &[OsString]) -> io::Result<String> {
     let args = args
         .iter()
@@ -316,372 +97,541 @@ fn run(args: &[OsString]) -> io::Result<String> {
     if let ["check-name", label] = args.as_slice() {
         return Ok(format!("{}\n", crate::pds_policy::classify(label)));
     }
-    if args.as_slice() == ["install"] {
-        return install(&Engine::local()?);
-    }
     let journal = resolve_current_journal()
         .map_err(|_| error("could not resolve journal"))?
         .path
         .canonicalize()?;
 
-    #[cfg(not(target_os = "ios"))]
     if let Some(result) = hosted::preview(&journal, &args) {
         return result;
     }
 
+    let _lock = lock_instance(&journal)?;
+    let root = journal.join("pds");
+    let config = root.join("instance.json");
     if let ["init", host, port, flags @ ..] = args.as_slice() {
-        if !public_hostname(host)
-            || port.parse::<u16>().ok().filter(|p| *p > 0).is_none()
-            || !matches!(flags, [] | ["--accept-migrations"])
-        {
+        let port = port
+            .parse::<u16>()
+            .ok()
+            .filter(|n| *n > 0)
+            .ok_or_else(|| error(USAGE))?;
+        if !public_hostname(host) || !matches!(flags, [] | ["--accept-migrations"]) {
             return Err(error(USAGE));
         }
-        #[cfg(not(target_os = "ios"))]
         if *host == "solstone.me" || host.ends_with(".solstone.me") {
             hosted::require_address(&journal, host, false)?;
         }
-        let engine = Engine::local()?;
-        let name =
-            instance_name(&journal, true)?.ok_or_else(|| error("missing PDS association"))?;
-        let _lock = lock_instance(&journal)?;
-        let network = private_network(&engine, &name)?;
-        let platform = engine.run(&["info", "--format", "{{.OperatingSystem}}"])?;
-        let wsl_gateway = platform
-            .trim()
-            .starts_with("Rancher Desktop WSL Distribution");
-        let image = image_tag();
-        // No host paths or journal credentials cross the engine boundary. An anonymous
-        // volume belongs to this instance for its lifetime, including engine restarts.
-        engine.run(&[
-            "create",
-            "--pull=never",
-            "--name",
-            &name,
-            "--label",
-            &format!("org.solstone.pds.instance={name}"),
-            "--user",
-            "0:0",
-            "--read-only",
-            "--cap-drop=ALL",
-            "--cap-add=NET_ADMIN",
-            "--cap-add=SETUID",
-            "--cap-add=SETGID",
-            "--cap-add=SETPCAP",
-            "--entrypoint",
-            "/opt/pds/network",
-            "--security-opt",
-            "no-new-privileges",
-            "--network",
-            &network,
-            "--pids-limit",
-            "256",
-            "--tmpfs",
-            "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=128m",
-            "--mount",
-            "type=volume,destination=/data",
-            "--publish",
-            &format!("127.0.0.1:{port}:4800/tcp"),
-            "--restart",
-            "unless-stopped",
-            "--stop-timeout",
-            "45",
-            "-e",
-            &format!("PDS_HOSTNAME={host}"),
-            "-e",
-            &format!("PDS_WSL_GATEWAY={wsl_gateway}"),
-            "-e",
-            &format!("PDS_SERVICE_DID=did:web:{host}"),
-            "-e",
-            &format!("PDS_PASSKEY_RP_ID={host}"),
-            "-e",
-            &format!("PDS_SERVICE_HANDLE_DOMAINS={host}"),
-            "-e",
-            &format!("PDS_ACCEPTING_MIGRATIONS={}", !flags.is_empty()),
-            &image,
-        ])?;
-        return Ok(format!("configured https://{host} on 127.0.0.1:{port}\n"));
-    }
-    let Some(name) = instance_name(&journal, false)? else {
-        return if args.as_slice() == ["status"] {
-            Ok("unconfigured\n".into())
-        } else {
-            Err(error("initialize the PDS first"))
-        };
-    };
-    let _lock = lock_instance(&journal)?;
-    #[cfg(not(target_os = "ios"))]
-    if matches!(args.as_slice(), ["stop" | "detach"]) {
-        hosted::halt_listener(&journal)?;
-    }
-    let engine = Engine::local()?;
-    // Address all mutations by the immutable ID returned by the ownership check.
-    let desc = engine.run(&[
-        "container",
-        "inspect",
-        "--format",
-        "{{.Id}} {{index .Config.Labels \"org.solstone.pds.instance\"}} {{.Image}} {{range .Config.Env}}{{println .}}{{end}}",
-        &name,
-    ])?;
-    let mut fields = desc.splitn(4, ' ');
-    let id = fields.next().unwrap_or_default();
-    if fields.next() != Some(name.as_str()) {
-        return Err(error("container belongs to a different journal"));
-    }
-    let image = fields.next().ok_or_else(|| error("missing engine image"))?;
-    let host = fields
-        .next()
-        .and_then(|env| {
-            env.lines()
-                .find_map(|line| line.strip_prefix("PDS_HOSTNAME="))
-        })
-        .filter(|value| public_hostname(value))
-        .ok_or_else(|| error("missing PDS hostname"))?;
-    #[cfg(not(target_os = "ios"))]
-    if hosted::managed(host) {
-        match args.as_slice() {
-            ["serve", "--confirm", expected, extra @ ..]
-                if *expected == host && matches!(extra, [] | ["--replace-account"]) =>
-            {
-                let _listener = hosted::reserve_listener(&journal)?;
-                drop(_lock);
-                return hosted::serve(&engine, id, &journal, host, !extra.is_empty());
-            }
-            ["signup", "--confirm", expected] if *expected == host => {
-                hosted::require_address(&journal, host, true)?;
-                return hosted::session(&engine, id, host, "signup");
-            }
-            ["session"] => return hosted::session(&engine, id, host, "session"),
-            [verb @ ("publish" | "reclaim"), attempt, "--confirm"] => {
-                return hosted::assign(&engine, id, &journal, host, attempt, verb, true);
-            }
-            ["domain", domain, extra @ ..] if matches!(extra, [] | ["--confirm"]) => {
-                return hosted::assign(
-                    &engine,
-                    id,
-                    &journal,
-                    host,
-                    domain,
-                    "domain",
-                    !extra.is_empty(),
-                );
-            }
-            _ => {}
+        if root.try_exists()? {
+            return Err(error("already_configured"));
         }
-    }
-    match args.as_slice() {
-        ["start"] => {
-            engine.run(&["start", id])?;
-            let binding = engine.run(&["port", id, "4800/tcp"])?;
-            let address: std::net::SocketAddrV4 = binding
-                .trim()
-                .parse()
-                .map_err(|_| error("missing loopback PDS port"))?;
-            if *address.ip() != std::net::Ipv4Addr::LOCALHOST {
-                return Err(error("PDS needs a port on 127.0.0.1"));
-            }
-            let url = format!("http://{address}/xrpc/com.atproto.server.describeServer");
-            let expected_did = format!("did:web:{host}");
-            loop {
-                let state = status(&engine, id)?;
-                match state.trim() {
-                    "running healthy" => {
-                        #[cfg(not(target_os = "ios"))]
-                        if hosted::managed(host) {
-                            hosted::certificate(&engine, id)?;
-                            return Ok(format!("local PDS ready for https://{host}\n"));
-                        }
-                        let remaining = engine.deadline.saturating_duration_since(Instant::now());
-                        let client: ureq::Agent = ureq::Agent::config_builder()
-                            .proxy(None)
-                            .max_redirects(0)
-                            .timeout_global(Some(remaining.min(Duration::from_secs(2))))
-                            .build()
-                            .into();
-                        if !remaining.is_zero()
-                            && let Ok(mut response) = client.get(&url).call()
-                            && response.status().is_success()
-                            && let Ok(body) = response
-                                .body_mut()
-                                .with_config()
-                                .limit(65_536)
-                                .read_to_string()
-                            && let Ok(info) = serde_json::from_str::<serde_json::Value>(&body)
-                            && info["did"].as_str() == Some(expected_did.as_str())
-                            && Instant::now() < engine.deadline
-                        {
-                            return Ok(format!("local PDS ready for https://{host}\n"));
-                        }
-                    }
-                    "running starting" | "running unhealthy" => {}
-                    _ => return Err(error(format!("PDS startup returned {}", state.trim()))),
-                }
-                if Instant::now() >= engine.deadline {
-                    return Err(error(format!(
-                        "could not verify the PDS identity at {address} before startup timed out"
-                    )));
-                }
-                std::thread::sleep(
-                    Duration::from_millis(500)
-                        .min(engine.deadline.saturating_duration_since(Instant::now())),
-                );
-            }
-        }
-        ["status"] => status(&engine, id),
-        ["detach"] => {
-            let state = status(&engine, id)?;
-            if !matches!(state.split_whitespace().next(), Some("created" | "exited")) {
-                return Err(error("stop the PDS before detaching it"));
-            }
-            let saved = format!("{name}-saved-{id}");
-            engine.run(&["update", "--restart=no", id])?;
-            engine.run(&["stop", id])?;
-            let retired = offline_helper(&engine, id, image, host)
-                .arg("retire")
-                .stdin(Stdio::null())
-                .status()?;
-            if !retired.success() {
-                return Err(error("could not retire the old writer"));
-            }
-            engine.run(&["rename", id, &saved])?;
-            Ok(format!(
-                "retained stopped container {saved} and its data volume\n"
-            ))
-        }
-        ["stop"] => {
-            engine.run(&["stop", id])?;
-            Ok("stopped\n".to_owned())
-        }
-        ["invite"] => engine.run(&[
-            "exec",
-            "--user",
-            "65532:65532",
-            id,
-            "/opt/pds/manage",
-            "invite",
-        ]),
-        ["migrations", mode @ ("on" | "off")] => {
-            configure(&engine, id, image, host, "migrations", mode)
-        }
-        ["mail", from]
-            if *from == "off" || (from.contains('@') && !from.contains(char::is_whitespace)) =>
+        let mut builder = tempfile::Builder::new();
+        #[cfg(unix)]
         {
-            configure(&engine, id, image, host, "mail", from)
+            use std::os::unix::fs::PermissionsExt;
+            builder.permissions(fs::Permissions::from_mode(0o700));
         }
-        ["backup", recipient, dest] => {
-            if !recipient.starts_with("age1") {
-                return Err(error("expected an age X25519 public recipient"));
+        builder.prefix(".pds-init-");
+        let tmp = builder.tempdir_in(&journal)?;
+        save(
+            &tmp.path().join("instance.json"),
+            &json!({"host":host,"port":port,"migrations":!flags.is_empty()}),
+        )?;
+        File::create_new(tmp.path().join("unused"))?;
+        fs::rename(tmp.path(), &root)?;
+        return Ok("configured\n".into());
+    }
+    if args.as_slice() == ["status"] && !root.try_exists()? {
+        return Ok("unconfigured\n".into());
+    }
+    directory(&root)?;
+    if args.as_slice() == ["stop"] {
+        hosted::halt_listener(&journal)?;
+        offline(&root)?;
+        return Ok("stopped\n".into());
+    }
+    let mut settings = load(&config)?;
+    let host = field(&settings, "host")?.to_owned();
+    let host = host.as_str();
+    if !public_hostname(host) {
+        return Err(error("invalid_origin"));
+    }
+    let port = settings["port"]
+        .as_u64()
+        .and_then(|p| u16::try_from(p).ok())
+        .filter(|p| *p > 0)
+        .ok_or_else(|| error("invalid_port"))?;
+    let live = root.join("live");
+    if matches!(args.as_slice(), ["mail" | "migrations", _]) {
+        let _guard = offline(&root)?;
+        match args.as_slice() {
+            ["migrations", mode @ ("on" | "off")] => {
+                settings["migrations"] = (*mode == "on").into()
             }
-            let path = Path::new(dest);
-            let parent = path
-                .parent()
-                .filter(|p| !p.as_os_str().is_empty())
-                .unwrap_or(Path::new("."));
-            let temp = tempfile::NamedTempFile::new_in(parent)?;
-            let outcome = offline_helper(&engine, id, image, host)
-                .args(["backup", recipient])
-                .stdin(Stdio::null())
-                .stdout(temp.reopen()?)
-                .status()?;
-            if !outcome.success() {
-                return Err(error(
-                    "backup failed; stop the PDS before taking a snapshot",
-                ));
+            ["mail", "off"] => {
+                settings["smtp"] = Value::Null;
+                settings["from"] = Value::Null;
             }
-            temp.as_file().sync_all()?;
-            temp.persist_noclobber(path).map_err(|e| e.error)?;
-            Ok(format!("saved {}\n", path.display()))
+            ["mail", from] if from.contains('@') && !from.contains(char::is_whitespace) => {
+                let input = hosted::read_input()?;
+                let url = input.trim();
+                if !url.starts_with("smtps://") || url.contains(char::is_whitespace) {
+                    return Err(error("invalid_smtp"));
+                }
+                settings["smtp"] = url.into();
+                settings["from"] = (*from).into();
+            }
+            _ => return Err(error(USAGE)),
         }
-        ["restore", identity, archive] => {
-            let keyfile = std::fs::read_to_string(identity)?;
-            let key = keyfile
-                .lines()
-                .map(str::trim)
-                .find(|s| s.starts_with("AGE-SECRET-KEY-1"))
-                .ok_or_else(|| error("expected an age X25519 identity file"))?;
-            let mut archive = File::open(archive)?;
-            let mut child = offline_helper(&engine, id, image, host)
-                .arg("restore")
-                .stdin(Stdio::piped())
-                .stdout(Stdio::null())
-                .spawn()?;
-            let mut input = child.stdin.take().expect("requested piped stdin");
-            let written =
-                writeln!(input, "{key}").and_then(|()| io::copy(&mut archive, &mut input));
-            drop(input);
-            let outcome = child.wait()?;
-            if !outcome.success() {
-                return Err(error(
-                    "restore failed; use a newly initialized, never-started destination with the original hostname",
-                ));
+        save(&config, &settings)?;
+        return Ok("configured\n".into());
+    }
+    if let ["restore", file, flags @ ..] = args.as_slice() {
+        fresh(&root)?;
+        let key = match flags {
+            [] => recovery::confirmed(&journal)?,
+            ["--key-stdin"] => recovery::read_key()?,
+            _ => return Err(error(USAGE)),
+        };
+        let staged = snapshot::stage(&root, Path::new(file), host, &key)?;
+        if !flags.is_empty() {
+            recovery::adopt(&journal, &key)?;
+        }
+        fs::rename(staged.path(), &live)?;
+        fs::remove_file(root.join("unused"))?;
+        return Ok("restored\n".into());
+    }
+    if args.as_slice() == ["status"] && !live.try_exists()? {
+        fresh(&root)?;
+        return Ok("configured\n".into());
+    }
+    let key = recovery::confirmed(&journal)?;
+    let public = recovery::public(&key)?;
+    let start = matches!(args.as_slice(), ["start"]);
+    let serving = match args.as_slice() {
+        ["serve", "--confirm", expected, extra @ ..]
+            if *expected == host
+                && hosted::managed(host)
+                && matches!(extra, [] | ["--replace-account"]) =>
+        {
+            Some(!extra.is_empty())
+        }
+        _ => None,
+    };
+    if start || serving.is_some() {
+        if !live.try_exists()? {
+            fresh(&root)?;
+            let tmp = tempfile::tempdir_in(&root)?;
+            fs::create_dir_all(tmp.path().join("store/data"))?;
+            File::create_new(tmp.path().join("store/.writer"))?;
+            File::create_new(tmp.path().join("new"))?;
+            save(
+                &tmp.path().join("control.json"),
+                &json!({"host":host,"recovery":public,"admin":random()?,"jwt":random()?}),
+            )?;
+            fs::rename(tmp.path(), &live)?;
+        }
+        if root.join("unused").try_exists()? {
+            fs::remove_file(root.join("unused"))?;
+        }
+    }
+    directory(&live)?;
+    directory(&live.join("store"))?;
+    directory(&live.join("store/data"))?;
+    let control = load(&live.join("control.json"))?;
+    binding(&control, host, &public)?;
+    if start || serving.is_some() {
+        let _listener = hosted::reserve_listener(&journal)?;
+        offline(&root)?;
+        if !live.join("new").try_exists()? {
+            database(&live)?;
+        }
+        let mut process = Worker::spawn(&live, &settings, &control, host, port, serving.is_some())?;
+        let client = Local::new(&root, port)?;
+        process.ready(&client, host)?;
+        if live.join("new").try_exists()? {
+            database(&live)?;
+            fs::remove_file(live.join("new"))?;
+        }
+        drop(_lock);
+        let result = hosted::serve(&client, &journal, host, serving, &mut process.0);
+        let stopped = process.shutdown();
+        result?;
+        stopped?;
+        return Ok(String::new());
+    }
+    if let ["backup", file] = args.as_slice() {
+        let _guard = offline(&root)?;
+        database(&live)?;
+        snapshot::backup(&live, Path::new(file), &key)?;
+        return Ok("saved\n".into());
+    }
+    if args.as_slice() == ["status"] && offline(&root).is_ok() {
+        database(&live)?;
+        return Ok("stopped\n".into());
+    }
+    let client = Local::new(&root, port)?;
+    match args.as_slice() {
+        ["status"] => {
+            client.health(host)?;
+            Ok("running\n".into())
+        }
+        ["invite"] => {
+            let basic = format!(
+                "Basic {}",
+                STANDARD.encode(format!("admin:{}", field(&control, "admin")?))
+            );
+            let invite = client.request(
+                "createInviteCode",
+                Some(json!({"useCount":1})),
+                Some(&basic),
+            )?;
+            Ok(format!("{}\n", field(&invite, "code")?))
+        }
+        ["signup", "--confirm", expected] if *expected == host => {
+            if hosted::managed(host) {
+                hosted::require_address(&journal, host, true)?;
             }
-            written?;
-            Ok("restored\n".to_owned())
+            hosted::session(&client, host, Some(&public))
+        }
+        ["session"] => hosted::session(&client, host, None),
+        [verb @ ("publish" | "reclaim"), attempt, "--confirm"] if hosted::managed(host) => {
+            hosted::assign(&client, &journal, host, attempt, verb, true)
+        }
+        ["domain", domain, extra @ ..]
+            if hosted::managed(host) && matches!(extra, [] | ["--confirm"]) =>
+        {
+            hosted::assign(&client, &journal, host, domain, "domain", !extra.is_empty())
         }
         _ => Err(error(USAGE)),
     }
 }
 
-// A mistaken SMTP setting must be repairable even if it prevents startup.
-fn configure(
-    engine: &Engine,
-    id: &str,
-    image: &str,
-    host: &str,
-    setting: &str,
-    value: &str,
-) -> io::Result<String> {
-    let state = status(engine, id)?;
-    let mut command = if state.starts_with("running ") {
-        let mut cmd = engine.command();
-        cmd.args(["exec", "-i", "--user", "65532:65532", id, "/opt/pds/manage"]);
-        cmd
-    } else {
-        let mut cmd = offline_helper(engine, id, image, host);
-        cmd.arg("configure-stopped");
-        cmd
+// The engine opens actors with create-if-missing. Inspect the pinned schema
+// first, without ever creating an empty replacement for a public repository.
+fn database(live: &Path) -> io::Result<()> {
+    use rusqlite::{Connection, OpenFlags};
+    use sha2::{Digest, Sha256};
+    let invalid = |_| error("invalid_repository_database");
+    let open = |path: &Path| {
+        let meta = fs::symlink_metadata(path)?;
+        if !meta.is_file() || meta.len() == 0 {
+            return Err(error("missing_repository_database"));
+        }
+        Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        )
+        .map_err(invalid)
     };
-    if setting != "mail" || value == "off" {
-        command.stdin(Stdio::null());
+    let data = live.join("store/data");
+    let db = open(&data.join("accounts.sqlite"))?;
+    // Incoming migrations can legitimately have no head before import.
+    let mut stmt = db
+        .prepare("SELECT did, signing_key_ref FROM account WHERE state = 'active'")
+        .map_err(invalid)?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
+        .map_err(invalid)?;
+    for row in rows {
+        let (did, signing) = row.map_err(invalid)?;
+        // FileKeyStore names a signing key with the first 16 bytes of the
+        // public key digest. Do not interpret a database value as a path.
+        let name = signing
+            .strip_prefix("file:")
+            .filter(|s| s.len() == 32 && s.bytes().all(|b| b.is_ascii_hexdigit()))
+            .ok_or_else(|| error("invalid_signing_key_ref"))?;
+        let keys = data.join("keys");
+        directory(&keys)?;
+        let path = keys.join(format!("{name}.key"));
+        let meta = fs::symlink_metadata(&path)?;
+        if !meta.is_file() || !(40..=256).contains(&meta.len()) {
+            return Err(error("missing_signing_key"));
+        }
+        let mut prefix = [0; 9];
+        File::open(path)?.read_exact(&mut prefix)?;
+        if &prefix != b"did:key:z" {
+            return Err(error("invalid_signing_key"));
+        }
+
+        let actors = data.join("actors");
+        directory(&actors)?;
+        let actor = open(&actors.join(format!("{:x}.sqlite", Sha256::digest(did.as_bytes()))))?;
+        let present: bool = actor.query_row(
+            "SELECT length(cid)>0 AND length(signature_blob)>0 FROM commit_obj ORDER BY rev DESC LIMIT 1",
+            [], |row| row.get(0)).map_err(invalid)?;
+        if !present {
+            return Err(error("missing_repository_head"));
+        }
     }
-    if !command.args([setting, value]).status()?.success() {
-        return Err(error("could not save PDS settings"));
+    Ok(())
+}
+
+fn binding(control: &Value, host: &str, public: &str) -> io::Result<()> {
+    if control["host"] != host {
+        return Err(error("origin_mismatch"));
     }
-    Ok("saved. settings apply on the next PDS start.\n".to_owned())
+    if control["recovery"] != public {
+        return Err(error("journal_recovery_key_changed"));
+    }
+    Ok(())
+}
+fn fresh(root: &Path) -> io::Result<()> {
+    if !root.join("unused").is_file() || root.join("live").try_exists()? {
+        return Err(error("empty_destination_required"));
+    }
+    Ok(())
+}
+fn directory(path: &Path) -> io::Result<()> {
+    let meta = fs::symlink_metadata(path)?;
+    #[cfg(windows)]
+    if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+        return Err(error("invalid_state_directory"));
+    }
+    if !meta.is_dir() {
+        return Err(error("invalid_state_directory"));
+    }
+    Ok(())
+}
+fn offline(root: &Path) -> io::Result<Option<File>> {
+    if !root.join("live").try_exists()? {
+        return Ok(None);
+    }
+    let lock = File::options()
+        .read(true)
+        .write(true)
+        .open(root.join("live/store/.writer"))?;
+    lock.try_lock().map_err(|_| error("stop_pds_first"))?;
+    Ok(Some(lock))
+}
+fn random() -> io::Result<String> {
+    let mut b = [0u8; 32];
+    getrandom::fill(&mut b).map_err(io::Error::other)?;
+    Ok(b.iter().map(|b| format!("{b:02x}")).collect())
+}
+fn save(path: &Path, value: &Value) -> io::Result<()> {
+    let mut tmp = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
+    serde_json::to_writer(&mut tmp, value)?;
+    tmp.as_file().sync_all()?;
+    tmp.persist(path).map_err(|e| e.error)?;
+    Ok(())
+}
+fn load(path: &Path) -> io::Result<Value> {
+    Ok(serde_json::from_reader(File::open(path)?.take(65537))?)
+}
+fn field<'a>(obj: &'a Value, key: &str) -> io::Result<&'a str> {
+    obj[key]
+        .as_str()
+        .ok_or_else(|| error("invalid_pds_configuration"))
 }
 
-fn status(engine: &Engine, id: &str) -> io::Result<String> {
-    engine.run(&[
-        "container",
-        "inspect",
-        "--format",
-        "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}",
-        id,
-    ])
+struct Worker(std::process::Child);
+impl Worker {
+    fn spawn(
+        live: &Path,
+        settings: &Value,
+        control: &Value,
+        host: &str,
+        port: u16,
+        announce: bool,
+    ) -> io::Result<Self> {
+        let binary = std::env::current_exe()?
+            .with_file_name(format!("solstone-pds{}", std::env::consts::EXE_SUFFIX));
+        let pair = || -> io::Result<_> {
+            let key = rcgen::KeyPair::generate().map_err(io::Error::other)?;
+            let cert = rcgen::CertificateParams::new(vec!["localhost".into(), "127.0.0.1".into()])
+                .map_err(io::Error::other)?
+                .self_signed(&key)
+                .map_err(io::Error::other)?;
+            Ok((STANDARD.encode(cert.der()), key))
+        };
+        let (server, server_key) = pair()?;
+        let (client, client_key) = pair()?;
+        let mut cmd = Command::new(binary);
+        cmd.env_clear()
+            .current_dir(live.join("store"))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .env("PDS_PORT", port.to_string())
+            .env("PDS_BIND", "127.0.0.1")
+            .env("PDS_HOSTNAME", host)
+            .env("PDS_SERVICE_DID", format!("did:web:{host}"))
+            .env("PDS_DATA_DIRECTORY", "data")
+            .env("PDS_PASSKEY_RP_ID", host)
+            .env("PDS_SERVICE_HANDLE_DOMAINS", host)
+            .env("PDS_PRODUCTION", "true")
+            .env("PDS_INVITE_REQUIRED", "true")
+            .env("PDS_TRUSTED_PROXY_HOPS", "1")
+            .env("PDS_DURABILITY_PROFILE", "sql")
+            .env("PDS_RECOVERY_KEY_RESET", "true")
+            .env("PDS_DID_PLC_URL", "https://plc.directory")
+            .env("PDS_DPOP_NONCE_REQUIRED", "true")
+            .env("PDS_OWNER_ORIGIN", host)
+            .env("PDS_BSKY_APP_VIEW_DID", "did:web:api.bsky.app")
+            .env("PDS_BSKY_APP_VIEW_URL", "https://api.bsky.app")
+            .env("RUST_LOG", "error")
+            .env(
+                "PDS_ACCEPTING_MIGRATIONS",
+                (settings["migrations"] == true).to_string(),
+            );
+        if announce {
+            cmd.env(
+                "PDS_CRAWLERS",
+                "https://relay1.us-east.bsky.network,https://relay1.us-west.bsky.network",
+            );
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x08000000);
+            cmd.env(
+                "SystemRoot",
+                std::env::var_os("SystemRoot").ok_or_else(|| error("missing_system_root"))?,
+            );
+        }
+        let mut worker = Self(
+            cmd.spawn()
+                .map_err(|e| error(format!("could not launch bundled PDS: {e}")))?,
+        );
+        let secrets = json!({"admin":field(control,"admin")?,"jwt":field(control,"jwt")?,"smtp":settings["smtp"],"from":settings["from"],
+            "server":server,"server_key":STANDARD.encode(server_key.serialize_der()),"client":client});
+        writeln!(worker.0.stdin.as_mut().unwrap(), "{secrets}")?;
+        save(
+            &live.parent().unwrap().join("local.json"),
+            &json!({"server":server,"client":client,"private":client_key.serialize_pem()}),
+        )?;
+        Ok(worker)
+    }
+    fn ready(&mut self, client: &Local, host: &str) -> io::Result<()> {
+        let end = Instant::now() + Duration::from_secs(60);
+        loop {
+            if let Some(status) = self.0.try_wait()? {
+                return Err(error(format!("PDS exited during startup: {status}")));
+            }
+            if client.health(host).is_ok() {
+                return Ok(());
+            }
+            if Instant::now() >= end {
+                return Err(error("pds_start_timeout"));
+            }
+            std::thread::sleep(Duration::from_millis(150));
+        }
+    }
+    fn shutdown(&mut self) -> io::Result<()> {
+        drop(self.0.stdin.take());
+        let end = Instant::now() + Duration::from_secs(45);
+        loop {
+            if let Some(status) = self.0.try_wait()? {
+                return if status.success() {
+                    Ok(())
+                } else {
+                    Err(error(format!("PDS exited: {status}")))
+                };
+            }
+            if Instant::now() >= end {
+                return Err(error("pds_drain_timeout"));
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+}
+impl Drop for Worker {
+    fn drop(&mut self) {
+        if self.0.try_wait().ok().flatten().is_none() {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
 }
 
-fn offline_helper(engine: &Engine, id: &str, image: &str, host: &str) -> Command {
-    let mut command = engine.command();
-    command.args([
-        "run",
-        "--rm",
-        "-i",
-        "--network=none",
-        "--read-only",
-        "--cap-drop=ALL",
-        "--security-opt",
-        "no-new-privileges",
-        "--tmpfs",
-        "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=128m",
-        "--volumes-from",
-        id,
-        "--no-healthcheck",
-        "-e",
-        &format!("PDS_HOSTNAME={host}"),
-        image,
-    ]);
-    command
+struct Local {
+    credentials: Value,
+    port: u16,
+    agent: ureq::Agent,
 }
-
+impl Local {
+    fn new(root: &Path, port: u16) -> io::Result<Self> {
+        use ureq::tls::{Certificate, ClientCert, PrivateKey, RootCerts, TlsConfig};
+        let credentials = load(&root.join("local.json"))?;
+        let cert = |name: &str| -> io::Result<_> {
+            let der = STANDARD
+                .decode(field(&credentials, name)?)
+                .map_err(io::Error::other)?;
+            Ok(Certificate::from_der(&der).to_owned())
+        };
+        let key = PrivateKey::from_pem(field(&credentials, "private")?.as_bytes())
+            .map_err(io::Error::other)?;
+        let tls = TlsConfig::builder()
+            .unversioned_rustls_crypto_provider(std::sync::Arc::new(
+                rustls::crypto::aws_lc_rs::default_provider(),
+            ))
+            .root_certs(RootCerts::new_with_certs(&[cert("server")?]))
+            .client_cert(Some(ClientCert::new_with_certs(&[cert("client")?], key)))
+            .build();
+        let agent = ureq::Agent::config_builder()
+            .proxy(None)
+            .tls_config(tls)
+            .max_redirects(0)
+            .timeout_global(Some(Duration::from_secs(60)))
+            .timeout_connect(Some(Duration::from_secs(2)))
+            .build()
+            .new_agent();
+        Ok(Self {
+            credentials,
+            port,
+            agent,
+        })
+    }
+    fn health(&self, host: &str) -> io::Result<()> {
+        let result = self.request("describeServer", None, None)?;
+        if result["did"] != format!("did:web:{host}") || result["inviteCodeRequired"] != true {
+            return Err(error("unexpected_pds"));
+        }
+        Ok(())
+    }
+    fn request(&self, method: &str, body: Option<Value>, auth: Option<&str>) -> io::Result<Value> {
+        let ns = if method == "updateHandle" {
+            "identity"
+        } else {
+            "server"
+        };
+        let url = format!(
+            "https://127.0.0.1:{}/xrpc/com.atproto.{ns}.{method}",
+            self.port
+        );
+        let mut response = if let Some(body) = body {
+            let mut req = self.agent.post(&url).content_type("application/json");
+            if let Some(token) = auth {
+                req = req.header("Authorization", token);
+            }
+            req.send(body.to_string())
+        } else {
+            let mut req = self.agent.get(&url);
+            if let Some(token) = auth {
+                req = req.header("Authorization", token);
+            }
+            req.call()
+        }
+        .map_err(|e| match e {
+            ureq::Error::StatusCode(code) => error(format!("PDS request refused ({code})")),
+            _ => error("local_pds_unavailable"),
+        })?;
+        if !response.status().is_success() {
+            return Err(error("invalid_response"));
+        }
+        let body = response
+            .body_mut()
+            .with_config()
+            .limit(65536)
+            .read_to_string()
+            .map_err(io::Error::other)?;
+        if body.is_empty() {
+            return Ok(Value::Null);
+        }
+        Ok(serde_json::from_str(&body)?)
+    }
+}
 #[cfg(test)]
 mod tests {
     #[test]
@@ -692,33 +642,6 @@ mod tests {
         assert!(super::lock_instance(journal.path()).is_err());
         drop(writer);
         assert!(super::lock_instance(journal.path()).is_ok());
-    }
-
-    #[test]
-    fn local_engine_transports() {
-        for local in ["unix:///run/docker.sock", "npipe:////./pipe/docker_engine"] {
-            assert!(super::local_endpoint(local));
-        }
-        for remote in [
-            "ssh://operator@elsewhere",
-            "tcp://localhost:2375",
-            "npipe:////example/pipe/docker_engine",
-            "unix://example/socket",
-        ] {
-            assert!(!super::local_endpoint(remote));
-        }
-    }
-
-    #[test]
-    fn journal_move_preserves_instance_without_waking_an_engine() {
-        let folder = tempfile::tempdir().unwrap();
-        let journal = folder.path().join("source");
-        std::fs::create_dir(&journal).unwrap();
-        assert_eq!(super::instance_name(&journal, false).unwrap(), None);
-        let id = super::instance_name(&journal, true).unwrap().unwrap();
-        let moved = folder.path().join("moved");
-        std::fs::rename(journal, &moved).unwrap();
-        assert_eq!(super::instance_name(&moved, false).unwrap(), Some(id));
     }
 
     #[test]
@@ -736,21 +659,6 @@ mod tests {
         ] {
             assert!(!super::public_hostname(invalid));
         }
-    }
-}
-
-#[cfg(all(test, feature = "full-tests"))]
-#[cfg(unix)]
-mod process_tests {
-    #[test]
-    fn a_stalled_engine_client_obeys_the_deadline() {
-        let start = std::time::Instant::now();
-        let result = super::output(
-            std::process::Command::new("sleep").arg("10"),
-            start + std::time::Duration::from_millis(100),
-        );
-        assert!(result.unwrap_err().to_string().contains("timed out"));
-        assert!(start.elapsed() < std::time::Duration::from_secs(5));
     }
 }
 
