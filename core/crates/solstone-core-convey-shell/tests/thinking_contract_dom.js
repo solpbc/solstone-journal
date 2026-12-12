@@ -2626,6 +2626,27 @@ module.exports = async function thinkingContractCases(crateDir) {
     return p;
   }
 
+  await test('leaving key settings dismisses the clear request for that provider', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
+    await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500);
+    await pressFrom(p, 'byoDifferentKey', 500);
+    await pressFrom(p, 'byoClearKey', 200);
+    const confirm = p.byId('byoClearKeyConfirm');
+    assert.ok(!confirm.hidden);
+    await pressFrom(p, 'thinkingRunsTab', 200);
+    p.window.history.back();
+    await settle();
+    assert.ok(confirm.hidden);
+    await pressFrom(p, 'byoClearKey', 200);
+    assert.ok(!confirm.hidden);
+    await pressFrom(p, 'byoBackLink', 200);
+    assert.ok(confirm.hidden);
+    await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    assert.strictEqual(p.byId('byoPastePanel').hidden, false);
+    assert.ok(confirm.hidden);
+    assert.ok(!p.calls.some(c => c.method === 'PUT' && c.url === '/app/thinking/api/keys'));
+  });
+
   await test('Gemini guidance belongs only to the model panel being edited', async () => {
     const fx = googleFixture({
       activeProvider: 'anthropic',

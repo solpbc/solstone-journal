@@ -1441,6 +1441,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       refreshSchedule().catch(() => {});
     }
     if (target !== 'byo-setup') {
+      setHidden('byoClearKeyConfirm', true);
       stopChatGptPoll();
     } else if (
       state.chatgpt.screen === 'pending' &&
@@ -1699,6 +1700,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function showThinkingSection(section, route, origin) {
+    setHidden('byoClearKeyConfirm', true);
     setThinkingRoute(route);
     markup().querySelectorAll('#providers [data-view]').forEach((view) => {
       view.hidden = true;
@@ -3669,7 +3671,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function setSelectedByoProvider(provider) {
-    state.selectedByoProvider = provider || defaultByoProvider();
+    const next = provider || defaultByoProvider();
+    if (next !== state.selectedByoProvider) setHidden('byoClearKeyConfirm', true);
+    state.selectedByoProvider = next;
     const select = $('byoProvider');
     if (select) select.value = state.selectedByoProvider;
   }
@@ -4007,6 +4011,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setHidden('byoPickSub', !pickMode);
     setHidden('byoEndpointPanel', !endpointMode);
     setHidden('byoPastePanel', !pasteMode);
+    if (!pasteMode) setHidden('byoClearKeyConfirm', true);
     setHidden('byoModelPanel', !modelMode);
     renderConfigurationGuidance(modelMode && provider === 'google' ? state.providers.configuration_guidance : null);
     setHidden('chatgptPending', !showChatGptPending);
