@@ -556,6 +556,7 @@ pub(crate) fn kind_reason(kind: AdmittedCategory) -> Reason {
         AdmittedCategory::Transcripts => Reason::ReadTranscripts,
         AdmittedCategory::AudioMedia => Reason::ReadAudioMedia,
         AdmittedCategory::Messages => Reason::ReadMessages,
+        AdmittedCategory::Glows => Reason::OutsidePermission,
         AdmittedCategory::Social => Reason::ReadSocial,
         AdmittedCategory::Transactions => Reason::ReadTransactions,
         AdmittedCategory::Entities => Reason::ReadEntities,
@@ -1041,7 +1042,7 @@ pub(crate) fn permission_generation_is_current(
 ) -> bool {
     matches!(
         evaluate_connection_read(journal_root, connection),
-        PermissionDecision::Snapshot(current) if current.generation == snapshot.generation
+        PermissionDecision::Snapshot(current) if &current == snapshot
     )
 }
 

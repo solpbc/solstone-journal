@@ -75,6 +75,8 @@ pub(crate) const SEGMENT_KINDS: &[AdmittedCategory] = &[
     AdmittedCategory::Transcripts,
     AdmittedCategory::Social,
     AdmittedCategory::Messages,
+    #[cfg(feature = "glow-dev")]
+    AdmittedCategory::Glows,
     AdmittedCategory::Transactions,
     AdmittedCategory::Body,
     AdmittedCategory::Notes,
@@ -111,6 +113,8 @@ pub(crate) const ACTIVITY_SOURCE_KINDS: &[AdmittedCategory] = &[
     AdmittedCategory::Transcripts,
     AdmittedCategory::Social,
     AdmittedCategory::Messages,
+    #[cfg(feature = "glow-dev")]
+    AdmittedCategory::Glows,
     AdmittedCategory::ScreenText,
     AdmittedCategory::Body,
     AdmittedCategory::Notes,
@@ -140,6 +144,8 @@ const SEARCH: ToolRequirement = ToolRequirement {
         AdmittedCategory::Transcripts,
         AdmittedCategory::Social,
         AdmittedCategory::Messages,
+        #[cfg(feature = "glow-dev")]
+        AdmittedCategory::Glows,
         AdmittedCategory::Transactions,
         AdmittedCategory::ScreenText,
         AdmittedCategory::Body,
@@ -2386,6 +2392,8 @@ mod tests {
             AdmittedCategory::AudioMedia,
             AdmittedCategory::Social,
             AdmittedCategory::Messages,
+            #[cfg(feature = "glow-dev")]
+            AdmittedCategory::Glows,
             AdmittedCategory::Transactions,
             AdmittedCategory::Entities,
             AdmittedCategory::Facets,

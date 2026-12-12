@@ -402,6 +402,8 @@ struct StoredPending {
     #[serde(default)]
     permission: Option<ReadPermission>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    confirmed_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     generation: Option<u64>,
     /// Set while a transaction's pairing code has been checked and its
     /// requester is choosing facets. An older binary rejects the whole oauth
@@ -443,6 +445,7 @@ enum TakeoverFirstEditResult {
         grant_id: String,
         is_paused: bool,
         pending_permission: Option<ReadPermission>,
+        confirmed_revision: Option<String>,
     },
     EarlierSource {
         grant_id: String,
@@ -870,6 +873,7 @@ impl OAuthStore {
                 authorization_code_verifier: None,
                 code_expires_at: None,
                 permission: None,
+                confirmed_revision: None,
                 generation,
                 pairing_verified: false,
                 pairing_window: Some(pairing_window),
@@ -1052,6 +1056,15 @@ impl OAuthStore {
                     return (EditPersistence::Drop, Ok(None));
                 };
 
+                if reconnect_target.starts_with("oauth:") {
+                    let Ok(previous) = crate::permissions::PermissionStore::open(&self.root)
+                        .get_permission(&reconnect_target)
+                    else {
+                        return (EditPersistence::Drop, Err(OAuthStoreError::Permission));
+                    };
+                    store.pending[index].confirmed_revision =
+                        Some(crate::permissions::read_revision(previous.as_ref()));
+                }
                 let issued = issue_authorization(
                     &mut store.pending[index],
                     Some(permission),
@@ -1365,6 +1378,17 @@ impl OAuthStore {
 
                     // Existing grant Step 1:
                     let conn_key = format!("oauth:{target_grant_id}");
+                    let Ok(current) = crate::permissions::PermissionStore::open(&self.root)
+                        .get_permission(&conn_key)
+                    else {
+                        return (EditPersistence::Drop, Err(OAuthStoreError::Permission));
+                    };
+                    if pending.confirmed_revision.as_ref()
+                        != Some(&crate::permissions::read_revision(current.as_ref()))
+                    {
+                        store.pending.remove(index);
+                        return (EditPersistence::Persist, Err(OAuthStoreError::InvalidGrant));
+                    }
                     let current_source =
                         match crate::agent_state::memory_source(&self.root, &conn_key) {
                             Ok(src) => src,
@@ -1420,6 +1444,7 @@ impl OAuthStore {
                         c.last_used_at = Some(now);
                     }
                     let pending_permission = pending.permission.clone();
+                    let confirmed_revision = pending.confirmed_revision.clone();
 
                     (
                         EditPersistence::Persist,
@@ -1427,6 +1452,7 @@ impl OAuthStore {
                             grant_id: target_grant_id,
                             is_paused,
                             pending_permission,
+                            confirmed_revision,
                         }),
                     )
                 } else if let Some(hex) = target.strip_prefix("source:") {
@@ -1505,6 +1531,7 @@ impl OAuthStore {
                 grant_id,
                 is_paused,
                 pending_permission,
+                confirmed_revision,
             } => {
                 let conn_key = format!("oauth:{grant_id}");
                 // Step 3: Permission row, same oauth:<id> key.
@@ -1518,7 +1545,14 @@ impl OAuthStore {
                     return Err(OAuthStoreError::InvalidGrant);
                 };
                 crate::permissions::PermissionStore::open(&self.root)
-                    .update_permission_preserving_generation(&conn_key, perm, eval)
+                    .update_permission_preserving_generation(
+                        &conn_key,
+                        perm,
+                        eval,
+                        confirmed_revision
+                            .as_deref()
+                            .ok_or(OAuthStoreError::InvalidGrant)?,
+                    )
                     .map_err(|_| OAuthStoreError::Permission)?;
                 check_takeover_stop(3)?;
 

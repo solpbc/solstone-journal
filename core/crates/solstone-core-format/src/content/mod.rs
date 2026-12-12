@@ -343,6 +343,7 @@ pub enum AdmittedCategory {
     /// sub-option of `transcripts`, never standalone content.
     AudioMedia,
     Messages,
+    Glows,
     Social,
     Transactions,
     Entities,

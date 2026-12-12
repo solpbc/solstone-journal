@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [features]
+glow-dev = ["solstone-core-format/glow-dev"]
 default = []
 social-memory-dev = ["solstone-core-format/social-memory-dev", "dep:solstone-core-social-memory"]
 tiles-dev = ["dep:solstone-core-tiles"]

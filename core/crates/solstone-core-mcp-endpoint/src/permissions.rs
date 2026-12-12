@@ -51,6 +51,16 @@ pub struct ConnectionPermissionRecord {
     pub read: Option<ReadPermission>,
 }
 
+/// Ignore pause state. Takeover preserves the current pause independently.
+pub(crate) fn read_revision(record: Option<&ConnectionPermissionRecord>) -> String {
+    use sha2::{Digest, Sha256};
+    let state = record.map(|r| (r.generation, &r.read));
+    format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&state).expect("permission fields serialize"))
+    )
+}
+
 /// The read permission block.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -515,6 +525,7 @@ impl PermissionStore {
         connection_key: &str,
         read: ReadPermission,
         evaluation: &str,
+        confirmed_revision: &str,
     ) -> Result<ConnectionPermissionRecord, PermissionStoreError> {
         self.ensure_directory()?;
         let path = self.permissions_path();
@@ -531,6 +542,11 @@ impl PermissionStore {
             .permissions
             .iter()
             .find(|p| p.connection == connection_key);
+        if read_revision(existing) != confirmed_revision {
+            return Err(PermissionStoreError::ConnectionNotFound {
+                key: connection_key.to_owned(),
+            });
+        }
         let generation = match existing {
             Some(existing) => existing.generation,
             None => 1,
@@ -690,6 +706,60 @@ mod tests {
     use super::*;
     use std::fs;
     use tempfile::TempDir;
+
+    #[test]
+    fn glows_only_by_new_choice_and_recheck_on_reconnect() {
+        let temp = TempDir::new().unwrap();
+        let store = PermissionStore::open(temp.path());
+        let key = "bearer:one";
+        let read = |words: &[&str]| ReadPermission {
+            categories: words.iter().map(|s| s.to_string()).collect(),
+            scope: ReadScope::WholeJournal,
+        };
+        let snapshot = || {
+            let PermissionDecision::Snapshot(s) = evaluate_connection_read(temp.path(), key) else {
+                panic!("snapshot")
+            };
+            s
+        };
+        store
+            .set_permission(
+                key,
+                read(&["notes", "messages", "transcripts", "audio_media", "photos"]),
+            )
+            .unwrap();
+        assert!(!snapshot().categories.contains(&AdmittedCategory::Glows));
+        let before = store
+            .set_permission(key, read(&["glows", "notes"]))
+            .unwrap();
+        let broad = snapshot();
+        assert_eq!(
+            broad.categories.contains(&AdmittedCategory::Glows),
+            cfg!(feature = "glow-dev")
+        );
+        assert!(broad.categories.contains(&AdmittedCategory::Notes));
+        let confirm = read_revision(Some(&before));
+        store
+            .update_permission_preserving_generation(key, read(&["notes"]), "enforce", &confirm)
+            .unwrap();
+        let after = snapshot();
+        assert_eq!(after.generation, broad.generation);
+        assert!(crate::dispatch::permission_generation_is_current(
+            temp.path(),
+            key,
+            &after
+        ));
+        assert_eq!(
+            crate::dispatch::permission_generation_is_current(temp.path(), key, &broad),
+            !cfg!(feature = "glow-dev")
+        );
+        assert!(
+            store
+                .update_permission_preserving_generation(key, read(&["glows"]), "enforce", &confirm)
+                .is_err()
+        );
+        assert_eq!(snapshot(), after);
+    }
 
     #[test]
     fn screenshots_require_both_stored_words() {

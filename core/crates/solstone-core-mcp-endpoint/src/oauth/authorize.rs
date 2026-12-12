@@ -483,6 +483,14 @@ fn post_verified_choice(
     transaction_id: &str,
     oauth: &OAuthRuntime,
 ) -> HttpResponse {
+    // A consent page rendered by another version may still be open.
+    if !cfg!(feature = "glow-dev")
+        && pairs
+            .iter()
+            .any(|(key, value)| (key == "category" || key == "grant_version") && value == "glows")
+    {
+        return local_error(locale, "journal.window.oauth.error.agent.code");
+    }
     let reconnect_to = oauth
         .store
         .pending_reconnect_to(transaction_id, &oauth.binding())
@@ -571,7 +579,12 @@ fn post_verified_choice(
         let permission = match preset {
             ConsentPreset::Everyday => ReadPermission::default_whole_journal(),
             ConsentPreset::Everything => ReadPermission {
-                categories: solstone_core_format::content::kinds::everything_permission_words(),
+                categories: solstone_core_format::content::kinds::everything_permission_words()
+                    .into_iter()
+                    .filter(|word| {
+                        word != "glows" || field(pairs, "grant_version") == Some("glows")
+                    })
+                    .collect(),
                 scope: ReadScope::WholeJournal,
             },
             ConsentPreset::Custom => {
@@ -1428,6 +1441,72 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn glows_in_fresh_everything_only() {
+        let journal = journal_root();
+        let oauth = runtime(&journal);
+        let pairing = oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let get = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
+        let tx = hidden_transaction_id(&body_text(&get));
+        let page = body_text(&post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&tx),
+                query_value_encode(&pairing.code)
+            )),
+            SOURCE,
+            &oauth,
+        ));
+        let tx = hidden_transaction_id(&page);
+        let version = if page.contains(r#"name="grant_version" value="glows""#) {
+            "&grant_version=glows"
+        } else {
+            ""
+        };
+        let response = post_authorize(
+            &post_request(&format!("transaction_id={tx}&preset=everything{version}")),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(response.status, 302);
+        let location = header(&response, "Location").unwrap();
+        let code = location
+            .split(['?', '&'])
+            .find_map(|s| s.strip_prefix("code="))
+            .unwrap();
+        oauth
+            .store
+            .redeem_authorization_code(
+                code,
+                CIMD_URL,
+                REDIRECT,
+                "https://mcp.test/mcp",
+                "pkce-verifier",
+                &oauth.binding(),
+            )
+            .unwrap();
+        let grant = oauth.store.list_grants().unwrap().pop().unwrap();
+        let read = crate::permissions::PermissionStore::open(journal.path())
+            .get_permission(&format!("oauth:{}", grant.id))
+            .unwrap()
+            .unwrap()
+            .read
+            .unwrap();
+        assert_eq!(
+            read.categories.iter().any(|s| s == "glows"),
+            cfg!(feature = "glow-dev")
+        );
+        assert!(
+            !read
+                .categories
+                .iter()
+                .any(|s| s == "social" || s == "shared")
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn consent_page_shows_no_mark_and_claims_no_identity() {
         let journal = journal_root();
         let oauth = runtime(&journal);
@@ -1465,6 +1544,11 @@ mod tests {
         assert!(body.contains(r#"name="preset" value="everyday" checked"#));
         assert!(body.contains(r#"name="preset" value="everything""#));
         assert!(body.contains(r#"name="preset" value="custom""#));
+        assert_eq!(
+            body.contains(r#"name="grant_version" value="glows""#),
+            cfg!(feature = "glow-dev")
+        );
+        assert!(!body.contains(r#"value="glows" checked"#));
         assert!(body.contains(r#"name="all_facets" value="1" checked"#));
         assert_eq!(
             body.contains(r#"name="category" value="shared">"#),
@@ -1857,6 +1941,9 @@ mod tests {
         assert_eq!(
             read.categories,
             solstone_core_format::content::kinds::everything_permission_words()
+                .into_iter()
+                .filter(|word| word != "glows")
+                .collect::<Vec<_>>()
         );
     }
 

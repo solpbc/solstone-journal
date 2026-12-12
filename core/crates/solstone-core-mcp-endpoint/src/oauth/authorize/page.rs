@@ -505,7 +505,7 @@ pub(super) fn consent_page(
             let receipt_everyday = render_preset_receipt(locale, false);
             let receipt_everything = render_preset_receipt(locale, true);
             format!(
-                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_two}</span></div><h1>{choose_heading}</h1><p class="sub">{return_to} {choose_detail}</p>{notice}<form method="post" action="/authorize" class="mode-wrap"><input type="hidden" name="transaction_id" value="{transaction}"><div class="tabs-3" role="radiogroup" aria-label="{preset_label}"><label class="tab-radio"><input type="radio" name="preset" value="everyday"{ev_chk}><span>{preset_everyday}</span></label><label class="tab-radio"><input type="radio" name="preset" value="everything"{all_chk}><span>{preset_everything}</span></label><label class="tab-radio"><input type="radio" name="preset" value="custom"{cust_chk}><span>{preset_custom}</span></label></div><div class="panel-everyday">{receipt_everyday}</div><div class="panel-everything">{receipt_everything}</div><div class="panel-custom">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}</div><div class="cta-row"><button type="submit" class="btn primary"><span class="cta-everyday">{connect_ev}</span><span class="cta-everything">{connect_all}</span><span class="cta-custom">{connect_cust}</span></button></div><p class="muted foot-note">{cancel}</p></form>"#,
+                r#"<div class="step-row"><span class="matched">{CHECK_ICON} {matched}</span><span class="step-label">{step_two}</span></div><h1>{choose_heading}</h1><p class="sub">{return_to} {choose_detail}</p>{notice}<form method="post" action="/authorize" class="mode-wrap">{grant_version}<input type="hidden" name="transaction_id" value="{transaction}"><div class="tabs-3" role="radiogroup" aria-label="{preset_label}"><label class="tab-radio"><input type="radio" name="preset" value="everyday"{ev_chk}><span>{preset_everyday}</span></label><label class="tab-radio"><input type="radio" name="preset" value="everything"{all_chk}><span>{preset_everything}</span></label><label class="tab-radio"><input type="radio" name="preset" value="custom"{cust_chk}><span>{preset_custom}</span></label></div><div class="panel-everyday">{receipt_everyday}</div><div class="panel-everything">{receipt_everything}</div><div class="panel-custom">{facets_block}<h2>{kinds_heading}</h2>{kinds_block}</div><div class="cta-row"><button type="submit" class="btn primary"><span class="cta-everyday">{connect_ev}</span><span class="cta-everything">{connect_all}</span><span class="cta-custom">{connect_cust}</span></button></div><p class="muted foot-note">{cancel}</p></form>"#,
                 matched = html(locale, "journal.window.oauth.code.matched"),
                 step_two = html(locale, "journal.window.oauth.step.two"),
                 choose_heading = inline_html(
@@ -531,6 +531,11 @@ pub(super) fn consent_page(
                 all_chk = checked(selection.preset == ConsentPreset::Everything),
                 cust_chk = checked(selection.preset == ConsentPreset::Custom),
                 preset_everyday = html(locale, "journal.window.oauth.preset.everyday"),
+                grant_version = if cfg!(feature = "glow-dev") {
+                    r#"<input type="hidden" name="grant_version" value="glows">"#
+                } else {
+                    ""
+                },
                 preset_everything = html(locale, "journal.window.oauth.preset.everything"),
                 preset_custom = html(locale, "journal.window.oauth.preset.custom"),
                 kinds_heading = html(locale, "journal.window.oauth.scope.kinds"),

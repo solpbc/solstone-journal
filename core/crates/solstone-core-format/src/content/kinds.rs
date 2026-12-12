@@ -17,6 +17,7 @@ pub enum Kind {
     Transcripts,
     AudioMedia,
     Messages,
+    Glows,
     Social,
     Transactions,
     Notes,
@@ -109,6 +110,20 @@ impl PermissionCopy {
     }
 }
 
+const GLOWS_KIND: KindSpec = KindSpec {
+    kind: Kind::Glows,
+    stored_word: "glows",
+    permission: Some(AdmittedCategory::Glows),
+    query_alias: Some("Glows"),
+    permission_copy: Some(PermissionCopy::with_fallback(
+        "journal.permissions.glows.label",
+        "journal.permissions.glows.desc",
+        "glows",
+        "spoken words, typed thoughts and descriptions of camera frames from your glows, plus summaries and details your journal made from them when those other permissions are also on. original audio and camera frames aren't included.",
+    )),
+    checked_by_default: false,
+};
+
 const SHARED_KIND: KindSpec = KindSpec {
     kind: Kind::Shared,
     stored_word: "shared",
@@ -156,6 +171,8 @@ pub const KINDS: &[KindSpec] = &[
         )),
         checked_by_default: false,
     },
+    #[cfg(feature = "glow-dev")]
+    GLOWS_KIND,
     KindSpec {
         kind: Kind::Social,
         stored_word: "social",
@@ -509,6 +526,9 @@ impl AdmittedCategory {
     }
 
     pub fn kind_spec(self) -> &'static KindSpec {
+        if self == Self::Glows {
+            return &GLOWS_KIND;
+        }
         if self == Self::Shared {
             return &SHARED_KIND;
         }
@@ -995,6 +1015,8 @@ mod tests {
                 (Kind::Transcripts, Some("transcripts")),
                 (Kind::AudioMedia, Some("audio_media")),
                 (Kind::Messages, Some("messages")),
+                #[cfg(feature = "glow-dev")]
+                (Kind::Glows, Some("glows")),
                 (Kind::Social, Some("social")),
                 (Kind::Transactions, Some("transactions")),
                 (Kind::Entities, Some("entities")),
@@ -1027,6 +1049,15 @@ mod tests {
             ]
         );
         let everything = everything_permission_words();
+        assert_eq!(
+            everything.iter().any(|w| w == "glows"),
+            cfg!(feature = "glow-dev")
+        );
+        assert!(!default_permission_words().any(|w| w == "glows"));
+        assert_eq!(
+            AdmittedCategory::from_stored_word("glows").is_some(),
+            cfg!(feature = "glow-dev")
+        );
         for expected in [
             "transcripts",
             "audio_media",
