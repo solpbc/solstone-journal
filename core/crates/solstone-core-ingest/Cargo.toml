@@ -10,7 +10,7 @@ license.workspace = true
 publish = false
 
 [features]
-glow-dev = ["dep:base64"]
+glow-dev = ["dep:base64","solstone-core-format/glow-dev"]
 full-tests = []
 
 [dependencies]

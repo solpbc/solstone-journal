@@ -24,6 +24,7 @@ mod capture_zone;
 mod counts_flight;
 mod day;
 mod delete;
+mod glow;
 mod inventory;
 mod line_label;
 mod location;

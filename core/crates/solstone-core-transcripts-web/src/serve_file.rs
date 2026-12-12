@@ -163,7 +163,13 @@ pub(crate) async fn serve_file(
                     StatusCode::NOT_FOUND,
                 );
             };
-            let Some(mime) = mime_type(&path) else {
+            let original=if solstone_core_segment::glow::is_input(&path) {
+                let Some((item,bytes))=solstone_core_segment::glow::original(&path) else{
+                    return StatusCode::NOT_FOUND.into_response()
+                };
+                Some((if item.kind=="voice"{"audio/wav"}else{"image/jpeg"},bytes))
+            }else{None};
+            let Some(mime) = original.as_ref().map(|(mime,_)|*mime).or_else(||mime_type(&path)) else {
                 return error(
                     "invalid_request_value",
                     text(locale, "journal.window.transcripts.response.error.one.of.those.values.couldn.t"),
@@ -172,8 +178,10 @@ pub(crate) async fn serve_file(
                 );
             };
             // Every track of a multi-track recording, mixed, so every browser hears the voice.
-            let mixed = solstone_core_observe_audio::playback_mix_wav(&path).ok().flatten();
+            let mixed = if original.is_none(){solstone_core_observe_audio::playback_mix_wav(&path).ok().flatten()}else{None};
             let mime = if mixed.is_some() { "audio/wav" } else { mime };
+            // Range the exact verified bytes, without reopening a changed original.
+            let mixed=mixed.or_else(||original.map(|(_,bytes)|bytes));
             let total = match mixed.as_ref().map_or_else(
                 || path.metadata().map(|metadata| metadata.len()),
                 |bytes| Ok(bytes.len() as u64),

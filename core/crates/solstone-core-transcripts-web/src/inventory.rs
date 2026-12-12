@@ -1082,7 +1082,11 @@ fn compute_day_count(
         + screen.len() as u64
         + segments
             .iter()
-            .filter(|s| s.types.iter().any(|kind| kind == "browser"))
+            .filter(|s| {
+                s.types
+                    .iter()
+                    .any(|kind| kind == "browser" || kind == "glow")
+            })
             .count() as u64;
     Ok(count)
 }

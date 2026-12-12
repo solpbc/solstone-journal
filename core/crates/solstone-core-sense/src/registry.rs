@@ -146,6 +146,10 @@ pub fn match_handler(journal: &Path, path: &Path, registry: &[HandlerSpec]) -> O
             .find(|spec| spec.name == "describe")
             .cloned();
     }
+    if solstone_core_segment::glow::is_input(path) {
+        let name = solstone_core_segment::glow::handler(path)?;
+        return registry.iter().find(|spec| spec.name == name).cloned();
+    }
     let suffix = path.extension()?.to_str()?.to_ascii_lowercase();
     registry
         .iter()

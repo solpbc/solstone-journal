@@ -223,10 +223,58 @@ mod enabled {
                     } else {
                         "235958_5"
                     };
+                    let owner = solstone_core_transcripts_web::router(
+                        dir.path().into(),
+                        solstone_core_transcripts_web::Clock::system(),
+                        || axum::response::Response::new(Body::empty()),
+                    );
+                    for (url, field) in [
+                        ("day/20261212".to_string(), "segments"),
+                        (format!("segment/20261212/{stream}/{key}"), "glow"),
+                    ] {
+                        let req = Request::builder()
+                            .uri(format!("/app/transcripts/api/{url}"))
+                            .body(Body::empty())
+                            .unwrap();
+                        let resp = owner.clone().oneshot(req).await.unwrap();
+                        assert_eq!(resp.status(), StatusCode::OK);
+                        let view: Value = serde_json::from_slice(
+                            &to_bytes(resp.into_body(), 524288).await.unwrap(),
+                        )
+                        .unwrap();
+                        if field == "segments" {
+                            assert_eq!(view["segments"][0]["types"], json!(["glow"]), "{view}");
+                        } else {
+                            assert!(view["glow"]["items"].as_array().unwrap().iter().any(
+                                |row| row["text"] == "café"
+                                    && row["at_ms"] == 20
+                                    && row["owner"] == true
+                            ));
+                        }
+                    }
                     let path = day.join(stream).join(key);
                     let saved: Value =
                         serde_json::from_slice(&std::fs::read(path.join("glow.json")).unwrap())
                             .unwrap();
+                    let manifest = solstone_core_segment::glow::load(&path).unwrap();
+                    assert_eq!(manifest.text, "café");
+                    if let Some(media) = manifest.media.first() {
+                        let audio = path.join(&media.file);
+                        assert_eq!(
+                            solstone_core_segment::glow::handler(&audio),
+                            Some("transcribe")
+                        );
+                        let mut bad = std::fs::read(&audio).unwrap();
+                        bad[44] ^= 1;
+                        std::fs::write(&audio, bad).unwrap();
+                        assert!(solstone_core_segment::glow::handler(&audio).is_none());
+                    }
+                    std::fs::write(
+                        path.join("glow.json"),
+                        saved.to_string().replace("café", "cafè"),
+                    )
+                    .unwrap();
+                    assert!(solstone_core_segment::glow::load(&path).is_none());
                     assert_eq!(saved["text"], "café");
                     assert_eq!(saved["text_at_ms"], 20);
                     assert_eq!(saved["owner"], true);

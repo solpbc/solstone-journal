@@ -86,6 +86,7 @@ fn segment_start_and_end(
 
 fn timeline_types(data_state: &DataStateMap) -> Vec<String> {
     [
+        "glow",
         "audio",
         "screen",
         "image",
@@ -303,6 +304,24 @@ pub(crate) fn detect_data_state_in(
     stream_parent_name: &str,
     now: Timestamp,
 ) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
+    if let Some(glow) = solstone_core_segment::glow::load(segment_path) {
+        let pending = glow
+            .media
+            .iter()
+            .any(|m| !solstone_core_segment::glow::output(segment_path.join(&m.file)).is_file());
+        let state = if pending {
+            DataState::Pending
+        } else {
+            DataState::Analyzed
+        };
+        return Ok((
+            DataStateMap(BTreeMap::from([(
+                "glow".to_owned(),
+                state.as_str().to_owned(),
+            )])),
+            BTreeMap::new(),
+        ));
+    }
     let files = segment_files(segment_path)?;
     if solstone_core_segment::is_transactions_dir(segment_path) {
         return Ok((

@@ -216,7 +216,7 @@ pub(crate) fn process_embedded_units(
 }
 
 fn prior_publication_held(audio: &Path, input_size: u64) -> bool {
-    let header = read_processing_record_header(&audio.with_extension("jsonl"));
+    let header = read_processing_record_header(&solstone_core_segment::glow::output(audio));
     evaluate_terminal_proof(header.as_ref(), vocab::HANDLER_TRANSCRIBE, input_size)
         == TerminalProofOutcome::Held
 }
@@ -1459,7 +1459,7 @@ fn record_helper_outdated(job: &EmbeddedJob<'_>) -> Result<(), TranscribeError> 
     drop(commit);
     finish_context_output(
         job.journal_path,
-        &job.facts.path.with_extension("jsonl"),
+        &solstone_core_segment::glow::output(&job.facts.path),
         job.context_attempt.as_ref(),
         job.audio_path,
         &checkpoint,
@@ -1509,7 +1509,7 @@ fn record_decode(
         return Err(error);
     }
     let terminal = decode_failure(&job.facts, job.redo, error, job.context_attempt.as_ref())?;
-    let jsonl_path = job.facts.path.with_extension("jsonl");
+    let jsonl_path = solstone_core_segment::glow::output(&job.facts.path);
     if terminal == TerminalOutcome::Preserved {
         finish_context_output_admitted(
             job.journal_path,
@@ -1613,7 +1613,7 @@ fn settle_inference(
     drop(commit);
     finish_context_output(
         job.journal_path,
-        &job.facts.path.with_extension("jsonl"),
+        &solstone_core_segment::glow::output(&job.facts.path),
         job.context_attempt.as_ref(),
         job.audio_path,
         &checkpoint,
@@ -1723,7 +1723,7 @@ fn publish_empty(
         )?,
     };
     drop(observation);
-    let jsonl_path = facts.path.with_extension("jsonl");
+    let jsonl_path = solstone_core_segment::glow::output(&facts.path);
     finish_context_output_admitted(
         journal_path,
         &jsonl_path,

@@ -56,6 +56,9 @@ pub(crate) fn partition_empty_audio(
 }
 
 pub(crate) fn is_handler_empty_audio(item: &FoundContent, registry: &dyn HandlerRegistry) -> bool {
+    if solstone_core_segment::glow::is_input(std::path::Path::new(item.name.as_str())) {
+        return false;
+    }
     let Some(record) = item
         .sidecar
         .record

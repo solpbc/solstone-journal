@@ -64,6 +64,9 @@ pub fn sidecar_name(content: &ContentName) -> Option<String> {
     if stem.is_empty() {
         return None;
     }
+    if solstone_core_segment::glow::is_input(Path::new(content.as_str())) {
+        return Some(format!("{stem}.gtext"));
+    }
     Some(format!("{stem}.{SIDECAR_EXTENSION}"))
 }
 

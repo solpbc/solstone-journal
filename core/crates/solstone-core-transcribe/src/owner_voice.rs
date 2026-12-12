@@ -48,7 +48,7 @@ pub(crate) enum Eligibility {
 
 /// Decide eligibility from what is on disk under the output claim.
 pub(crate) fn eligibility(audio_path: &Path, output: &Path, setting_on: bool) -> Eligibility {
-    if is_import_stream(audio_path) {
+    if is_import_stream(audio_path) || solstone_core_segment::glow::is_input(audio_path) {
         return Eligibility::Today;
     }
     match read_processing_record_header(output) {
