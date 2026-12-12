@@ -40,6 +40,7 @@ async fn glow_refuses_unlinked_and_generic_uploads() {
 }
 
 #[cfg(feature = "glow-dev")]
+#[cfg(test)]
 mod enabled {
     use super::*;
     use base64::{Engine, engine::general_purpose::STANDARD};
