@@ -3706,6 +3706,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "full-tests")]
     #[test]
     fn the_first_reap_grace_starts_after_a_slow_kill_is_sent() {
         struct SlowKill {

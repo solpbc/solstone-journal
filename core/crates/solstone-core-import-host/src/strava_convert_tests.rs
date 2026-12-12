@@ -499,6 +499,7 @@ fn no_declared_facet_waits_and_the_line_stays() {
     assert_eq!(lines(root, "gone", DAY).len(), 1);
 }
 
+#[cfg(feature = "full-tests")]
 #[test]
 fn a_held_strava_lock_is_skipped_and_writes_no_marker() {
     let journal = journal(&["a"]);

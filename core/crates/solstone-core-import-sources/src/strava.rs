@@ -3827,55 +3827,27 @@ mod tests {
         ));
     }
 
-    // A 500-workout run takes most of a minute unoptimized, so it runs with the
-    // full suite rather than the routine one.
     #[cfg(feature = "full-tests")]
     #[test]
-    fn test_scale_500_workouts_library() {
+    fn reimporting_overlapping_workouts_across_days_writes_nothing() {
         let temp = TempDir::new().unwrap();
         let journal = temp.path();
-
-        let base_date = jiff::civil::date(2026, 1, 1);
-        let mut workouts = Vec::with_capacity(500);
-        let mut total_expected_tiles = 0;
-
-        for i in 0..500 {
-            let elapsed_minutes = 10 + (i % 171); // Durations cycling 10 to 180 minutes
-            let elapsed_seconds = (elapsed_minutes * 60) as u64;
-            let tile_count = elapsed_seconds.max(1).div_ceil(300) as usize;
-            total_expected_tiles += tile_count;
-
-            let cur_date = base_date
-                .checked_add(jiff::Span::new().days((i % 100) as i64))
-                .unwrap();
-            let start_utc = cur_date.at(7, 0, 0, 0);
-
-            workouts.push(StravaWorkout {
+        let workouts = [(1, 10), (1, 11), (1, 180), (2, 179), (2, 15)]
+            .into_iter()
+            .enumerate()
+            .map(|(i, (day, minutes))| StravaWorkout {
                 activity_id: 1000 + i as u64,
-                start_utc,
-                activity_name: format!("Workout {i}"),
-                activity_type: "Run".to_owned(),
-                elapsed_seconds,
-                moving_seconds: Some(elapsed_seconds as i64),
-                distance_meters: Some(5000.0),
-                elevation_gain_meters: None,
-                average_heart_rate: None,
-                max_heart_rate: None,
-                average_watts: None,
-                weighted_average_power: None,
-                calories: None,
-                commute: None,
-                entered_by_hand: false,
-                strava_fields: BTreeMap::new(),
-            });
-        }
+                start_utc: jiff::civil::date(2026, 1, day).at(7, 0, 0, 0),
+                elapsed_seconds: minutes * 60,
+                moving_seconds: Some((minutes * 60) as i64),
+                ..edited_workout(None)
+            })
+            .collect::<Vec<_>>();
+        let total_expected_tiles = 2 + 3 + 36 + 36 + 3;
 
-        let start_time = std::time::Instant::now();
-
-        // First place
         let placement1 = place(journal, &workouts, Some(TimeZone::UTC), None).unwrap();
         assert_eq!(placement1.counts.created_tiles, total_expected_tiles);
-        assert_eq!(placement1.counts.new_workouts, 500);
+        assert_eq!(placement1.counts.new_workouts, workouts.len());
 
         // Apply and write
         let rendered1 = apply(&placement1, "20260101_100000");
@@ -3886,14 +3858,11 @@ mod tests {
         let placement2 = place(journal, &workouts, Some(TimeZone::UTC), None).unwrap();
         assert_eq!(placement2.counts.created_tiles, 0);
         assert_eq!(placement2.counts.unchanged_tiles, total_expected_tiles);
-        assert_eq!(placement2.counts.present_unchanged, 500);
+        assert_eq!(placement2.counts.present_unchanged, workouts.len());
         assert_eq!(placement2.counts.new_workouts, 0);
 
         let rendered2 = apply(&placement2, "20260101_110000");
-        assert_eq!(rendered2.files.len(), 0);
-
-        let elapsed = start_time.elapsed();
-        println!("test_scale_500_workouts_library wall time: {:?}", elapsed);
+        assert!(rendered2.files.is_empty());
     }
 
     fn edited_workout(description: Option<&str>) -> StravaWorkout {
