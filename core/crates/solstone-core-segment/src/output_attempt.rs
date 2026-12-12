@@ -256,13 +256,21 @@ pub fn discover_output_claims(segment: &Path) -> Result<OutputDiscovery> {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or_default();
-        if extension != "jsonl" && !is_media_extension(extension) {
+        if extension != "jsonl"
+            && extension != "gtext"
+            && !is_media_extension(extension)
+            && !crate::glow::is_input(&path)
+        {
             continue;
         }
         // Keep even occupied/non-plain candidates in the name set: removing or
         // replacing them must not silently shrink the discovered denominator.
         discovery.names.insert(entry.file_name());
-        discovery.outputs.insert(path.with_extension("jsonl"));
+        discovery.outputs.insert(if extension == "gtext" {
+            path
+        } else {
+            crate::glow::output(path)
+        });
     }
     Ok(discovery)
 }
@@ -556,7 +564,7 @@ impl InputObservation {
         path: &Path,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self> {
-        if !claims.outputs.contains(&path.with_extension("jsonl")) {
+        if !claims.outputs.contains(&crate::glow::output(path)) {
             return Err(fixed_refusal(
                 "journal.cli.transcribe.claim.input.no.attempt",
             ));
@@ -593,7 +601,7 @@ impl InputObservation {
         claims: &'a OutputClaims,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<SegmentCommit<'a>> {
-        if !claims.outputs.contains(&self.path.with_extension("jsonl")) {
+        if !claims.outputs.contains(&crate::glow::output(&self.path)) {
             return Err(fixed_refusal(
                 "journal.cli.transcribe.claim.input.no.attempt",
             ));
@@ -632,6 +640,25 @@ pub fn prepare_segment(segment: &Path) -> Result<()> {
 mod tests {
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn glow_claims_cover_processing_and_segment_mutation() {
+        let (_root, segment, _) = fixture();
+        for name in ["glow-0.gwav", "glow-1.gframe"] {
+            let raw = segment.join(name);
+            fs::write(&raw, b"before").unwrap();
+            let output = raw.with_extension("gtext");
+            let claims = OutputClaims::acquire([output.clone()], no_wait()).unwrap();
+            let obs = InputObservation::capture(&claims, &raw).unwrap();
+            assert!(OutputClaims::discover(&segment, no_wait()).is_err());
+            drop(obs.commit(&claims).unwrap());
+            fs::write(&raw, b"after").unwrap();
+            assert!(obs.commit(&claims).is_err());
+            drop(claims);
+            let claims = OutputClaims::discover(&segment, no_wait()).unwrap();
+            assert!(claims.outputs.contains(&output));
+        }
+    }
 
     fn no_wait() -> LockOptions {
         LockOptions {

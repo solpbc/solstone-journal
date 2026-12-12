@@ -895,7 +895,7 @@ impl RestoreIntent {
                 mark.proposal
                     .names
                     .iter()
-                    .map(|name| segment.join(name).with_extension("jsonl")),
+                    .map(|name| solstone_core_segment::glow::output(segment.join(name))),
             );
         }
         paths.sort();

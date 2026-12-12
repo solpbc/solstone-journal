@@ -226,7 +226,7 @@ pub(crate) mod unix {
                 self.expected
                     .iter()
                     .flat_map(|mark| &mark.proposal.names)
-                    .map(|name| absolute.join(name).with_extension("jsonl")),
+                    .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
             )?;
             let current = super::super::scan(self.directory)?;
             if current.files().len() != self.scan.files().len()
@@ -451,7 +451,7 @@ pub(crate) mod unix {
             marks
                 .iter()
                 .flat_map(|mark| &mark.proposal.names)
-                .map(|name| absolute.join(name).with_extension("jsonl")),
+                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
         )?;
         let policy = ReviewedPolicy::capture(operation.journal_root())
             .map_err(|error| OffloadOfferRefusal::Policy(Box::new(error)))?;
