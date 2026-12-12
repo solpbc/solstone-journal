@@ -324,6 +324,10 @@ pub(crate) fn build_catalog_payload(
     });
     if !on_phone {
         payload["import_discovery"] = import_discovery(&importers);
+        #[cfg(feature = "host")]
+        {
+            payload["takeout_photos"] = json!({"version":2,"mode":"in_place","review":"dashboard"});
+        }
     }
     payload
 }
@@ -867,7 +871,11 @@ mod tests {
         for body in [&english, &german] {
             assert_eq!(body["version"], 1);
             assert_eq!(body["import_discovery"], discovery_vectors()["desktop"]);
-            assert!(body.get("takeout_photos").is_none());
+            #[cfg(feature = "host")]
+            assert_eq!(
+                body["takeout_photos"],
+                json!({"version":2,"mode":"in_place","review":"dashboard"})
+            );
         }
         let embedded = catalog_app(journal.path(), Some(Arc::new(ImportRouteSlot::new())));
         let (status, mobile) = get_catalog(embedded, linked(), None).await;
