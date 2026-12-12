@@ -30,7 +30,7 @@ pub enum ResultKind {
     Suppressed,
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, PartialEq, Eq)]
 struct Entry {
     ordinal: usize,
     proof: String,
@@ -80,19 +80,43 @@ fn load_entries(dir: &Path) -> Result<BTreeMap<usize, Entry>, String> {
     Ok(entries)
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReviewedSelection {
+    pub range: String,
+    pub anchor: i64,
+    pub digest: String,
+    pub total: usize,
+}
+
+#[derive(PartialEq, Eq)]
+pub struct Previous {
+    pub id: String,
+    pub selection: ReviewedSelection,
+    pub complete: bool,
+    entries: BTreeMap<usize, Entry>,
+}
+
+impl Previous {
+    pub fn receipts(&self) -> impl Iterator<Item = (usize, &ResultKind)> {
+        self.entries
+            .values()
+            .filter_map(|row| Some((row.ordinal, row.result.as_ref()?)))
+    }
+}
+
 impl PhotoImport {
-    /// The key is a digest of the server nonce and the authenticated sender.
-    pub fn open(
-        root: &Path,
-        key: &str,
-        selection: &str,
-        total: usize,
-        resume: bool,
-    ) -> Result<Self, String> {
+    /// Read prior choices and receipts without starting a new attempt.
+    pub fn inspect(root: &Path, key: &str) -> Result<Option<Previous>, String> {
         let mut found = None;
         let imports = root.join("imports");
-        if resume {
-            for entry in fs::read_dir(&imports).map_err(|e| e.to_string())? {
+        {
+            let entries = match fs::read_dir(&imports) {
+                Ok(entries) => entries,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                Err(e) => return Err(e.to_string()),
+            };
+            let mut unreadable = false;
+            for entry in entries {
                 let entry = entry.map_err(|e| e.to_string())?;
                 let Some(id) = entry.file_name().to_str().map(str::to_owned) else {
                     continue;
@@ -103,28 +127,68 @@ impl PhotoImport {
                     continue;
                 }
                 let Ok(meta) = read_import_metadata(root, &id) else {
+                    unreadable = true;
                     continue;
                 };
                 if meta.get("photo_run").and_then(|v| v.as_str()) != Some(key) {
                     continue;
                 }
                 if found.is_some()
-                    || meta.get("photo_selection").and_then(|v| v.as_str()) != Some(selection)
-                    || meta.get("selected") != Some(&json!(total))
+                    || meta.get("source_type").and_then(|v| v.as_str()) != Some("google_takeout")
                 {
-                    return Err("changed photo selection".into());
+                    return Ok(None);
                 }
                 found = Some((id, meta));
             }
+            if found.is_none() && unreadable {
+                return Err("unreadable import history".into());
+            }
         }
-        let (id, meta) = if resume {
-            found.ok_or("missing photo import")?
+
+        let Some((id, meta)) = found else {
+            return Ok(None);
+        };
+        let selection: ReviewedSelection =
+            serde_json::from_value(meta.get("photo_selection").cloned().unwrap_or_default())
+                .map_err(|e| e.to_string())?;
+        let entries = load_entries(&imports.join(&id))?;
+        let complete =
+            metadata::get_attempt_facts(&meta).is_some_and(|a| a.state == AttemptState::Completed);
+        if complete
+            && (entries.len() != selection.total || entries.values().any(|e| e.result.is_none()))
+        {
+            return Err("incomplete photo receipts".into());
+        }
+        Ok(Some(Previous {
+            id,
+            selection,
+            complete,
+            entries,
+        }))
+    }
+
+    /// Recheck the exact reviewed history before opening it for delivery.
+    pub fn open(
+        root: &Path,
+        key: &str,
+        selection: &ReviewedSelection,
+        previous: Option<&Previous>,
+    ) -> Result<Option<Self>, String> {
+        let total = selection.total;
+        let (id, entries, complete) = if let Some(old) = previous {
+            let Some(current) = Self::inspect(root, key)? else {
+                return Ok(None);
+            };
+            if &current != old || &old.selection != selection {
+                return Ok(None);
+            }
+            (current.id, current.entries, current.complete)
         } else {
             let timestamp =
                 validate_timestamp(&jiff::Timestamp::now().strftime("%Y%m%d_%H%M%S").to_string())
                     .map_err(|e| e.to_string())?;
             let mut staged = begin_staged_import(root).map_err(|e| e.to_string())?;
-            let (allocated, meta) = staged
+            let (allocated, _) = staged
                 .publish(root, &timestamp, |actual| {
                     Ok(serde_json::Map::from_iter([
                         ("import_id".into(), json!(actual.as_str())),
@@ -136,15 +200,13 @@ impl PhotoImport {
                     ]))
                 })
                 .map_err(|e| e.to_string())?;
-            (allocated.import_id.as_str().to_owned(), meta)
+            (
+                allocated.import_id.as_str().to_owned(),
+                BTreeMap::new(),
+                false,
+            )
         };
-        let entries = load_entries(&imports.join(&id))?;
-        let generation = if metadata::get_attempt_facts(&meta)
-            .is_some_and(|a| a.state == AttemptState::Completed)
-        {
-            if entries.len() != total || entries.values().any(|e| e.result.is_none()) {
-                return Err("incomplete photo receipts".into());
-            }
+        let generation = if complete {
             None
         } else {
             Some(
@@ -153,13 +215,13 @@ impl PhotoImport {
                     .generation,
             )
         };
-        Ok(Self {
+        Ok(Some(Self {
             root: root.to_owned(),
             id,
             generation,
             entries,
             total,
-        })
+        }))
     }
 
     pub fn id(&self) -> &str {

@@ -3,10 +3,16 @@
 
 //! One bounded inventory per journal router. Only confirmation creates an import.
 use super::*;
+use crate::{
+    geo::parse_utc_ts,
+    holding::{decision_in_window_ts, resolve_range_bounds},
+    types::RangeSpec,
+};
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_format::photo_collection::CaptureTimeProvenance;
-use solstone_core_import::takeout_photos::{PhotoImport, ResultKind};
+use solstone_core_import::takeout_photos::{PhotoImport, Previous, ResultKind, ReviewedSelection};
 use std::{
     collections::BTreeSet,
     path::PathBuf,
@@ -22,6 +28,7 @@ pub struct Request {
     version: u8,
     #[serde(default)]
     run: Option<String>,
+    review_id: Option<String>,
     action: Action,
 }
 
@@ -31,13 +38,14 @@ enum Action {
     Start {
         total: usize,
         fingerprint: String,
+        local: LocalCounts,
     },
     Batch {
         offset: usize,
         rows: Vec<TakeoutStill>,
     },
     Seal,
-    Confirm,
+    Claim,
     Copy {
         ordinal: usize,
         original_sha256: String,
@@ -56,15 +64,42 @@ pub enum Failure {
     Retry,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LocalCounts {
+    duplicates: u32,
+    unsupported: u32,
+    unreadable: u32,
+    metadata_errors: u32,
+    trashed: u32,
+    ambiguous: u32,
+    input_kind: String,
+    has_tgz: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewAction {
+    pub run_id: String,
+    pub action: String,
+    pub range: Option<String>,
+}
+
 struct Active {
     root: PathBuf,
     sender: String,
     token: String,
-    resume: bool,
+    pairing: String,
+    review_id: String,
+    previous: Option<Previous>,
+    local: LocalCounts,
+    review: Option<Review>,
     updated: Instant,
     fingerprint: String,
     inventory: Option<TakeoutInventory>,
     plan: Option<TakeoutPlan>,
+    anchor: i64,
+
     history: Option<PhotoImport>,
 }
 
@@ -103,40 +138,82 @@ impl Session {
         }
     }
 
+    pub fn origin(&self) -> Option<(&str, &str)> {
+        self.0
+            .as_ref()
+            .map(|a| (a.sender.as_str(), a.pairing.as_str()))
+    }
     pub fn apply(
         &mut self,
         root: &Path,
         sender: &str,
+        pairing: &str,
         request: Request,
-        new_token: impl FnOnce() -> Option<String>,
+        mut new_token: impl FnMut() -> Option<String>,
     ) -> Result<Value, Failure> {
-        if request.version != 1 || sender.is_empty() {
+        if request.version != 2 || sender.is_empty() || pairing.is_empty() {
             return Err(Failure::Invalid);
         }
         self.expire();
-        if let Action::Start { total, fingerprint } = request.action {
+        if let Action::Start {
+            total,
+            fingerprint,
+            local,
+        } = request.action
+        {
             if self.0.is_some() {
                 return Err(Failure::Conflict);
             }
-            if total > MAX_STILLS || !is_sha256_hex(&fingerprint) {
+            if total > MAX_STILLS
+                || !is_sha256_hex(&fingerprint)
+                || request.review_id.is_some()
+                || !matches!(local.input_kind.as_str(), "archives" | "folder")
+                || [
+                    local.duplicates,
+                    local.unsupported,
+                    local.unreadable,
+                    local.metadata_errors,
+                    local.trashed,
+                    local.ambiguous,
+                ]
+                .into_iter()
+                .any(|n| n > 1_000_000)
+            {
                 return Err(Failure::Invalid);
             }
             let resume = request.run.is_some();
             let token = request
                 .run
-                .or_else(new_token)
+                .or_else(&mut new_token)
                 .filter(|s| is_sha256_hex(s))
                 .ok_or(Failure::Invalid)?;
-            let reply = json!({"run":token});
+            let review_id = new_token()
+                .filter(|s| is_sha256_hex(s))
+                .ok_or(Failure::Retry)?;
+            let previous = if resume {
+                Some(
+                    PhotoImport::inspect(root, &history_key(&token, pairing))
+                        .map_err(|_| Failure::Retry)?
+                        .ok_or(Failure::Expired)?,
+                )
+            } else {
+                None
+            };
+            let reply = json!({"run":token,"review_id":review_id});
             self.0 = Some(Active {
+                pairing: pairing.into(),
+                review_id,
+                local,
+                previous,
+                review: None,
                 root: root.to_owned(),
                 sender: sender.into(),
                 token,
-                resume,
                 updated: Instant::now(),
                 fingerprint,
                 inventory: Some(TakeoutInventory::new(total)),
                 plan: None,
+                anchor: 0,
                 history: None,
             });
             return Ok(reply);
@@ -145,10 +222,16 @@ impl Session {
             .0
             .as_mut()
             .filter(|a| {
-                a.root == root && a.sender == sender && Some(&a.token) == request.run.as_ref()
+                a.root == root
+                    && a.sender == sender
+                    && a.pairing == pairing
+                    && Some(&a.token) == request.run.as_ref()
+                    && Some(&a.review_id) == request.review_id.as_ref()
             })
             .ok_or(Failure::Expired)?;
-        active.updated = Instant::now();
+        if active.review.is_none() || active.history.is_some() {
+            active.updated = Instant::now();
+        }
         let reply = match request.action {
             Action::Start { .. } => unreachable!(),
             Action::Batch { offset, rows } => {
@@ -164,34 +247,47 @@ impl Session {
                 json!({"next":offset+rows.len()})
             }
             Action::Seal => {
-                if let Some(inventory) = &active.inventory {
-                    if inventory.rows.len() != inventory.total {
-                        return Err(Failure::Conflict);
-                    }
-                    let inventory = active.inventory.take().unwrap();
-                    active.plan = Some(
-                        inventory
-                            .seal(
-                                String::new(),
-                                sender.into(),
-                                &SelectionConfig::default(),
-                                GeoResolver::shared(),
-                            )
-                            .map_err(|_| Failure::Invalid)?,
-                    );
+                let inventory = active.inventory.as_ref().ok_or(Failure::Conflict)?;
+                if inventory.rows.len() != inventory.total {
+                    return Err(Failure::Conflict);
                 }
+                let plan = active
+                    .inventory
+                    .take()
+                    .unwrap()
+                    .seal(
+                        String::new(),
+                        sender.into(),
+                        &SelectionConfig::default(),
+                        GeoResolver::shared(),
+                    )
+                    .map_err(|_| Failure::Invalid)?;
+                let empty = plan.wanted.is_empty();
+                active.seal(
+                    plan,
+                    Timestamp::now().as_second(),
+                    new_token().ok_or(Failure::Retry)?,
+                )?;
                 let summary = active.summary()?;
-                if active
-                    .plan
-                    .as_ref()
-                    .is_some_and(|plan| plan.wanted.is_empty())
-                {
+                if empty {
                     self.0 = None;
                 }
                 summary
             }
-            Action::Status => active.summary()?,
-            Action::Confirm => active.confirm()?,
+            Action::Status => {
+                let review = active.review.as_ref().ok_or(Failure::Conflict)?;
+                if review.cancelled {
+                    self.0 = None;
+                    json!({"review":"cancelled"})
+                } else if review.confirmed {
+                    let mut value = active.summary()?;
+                    value["review"] = json!("approved");
+                    value
+                } else {
+                    json!({"review":"waiting"})
+                }
+            }
+            Action::Claim => active.claim()?,
             Action::Copy {
                 ordinal,
                 original_sha256,
@@ -218,6 +314,12 @@ impl Session {
     }
 }
 
+mod review;
+use review::Review;
+fn history_key(token: &str, pairing: &str) -> String {
+    format!("{:x}", Sha256::digest(format!("{token}:{pairing}")))
+}
+
 impl Active {
     fn summary(&self) -> Result<Value, Failure> {
         let plan = self.plan.as_ref().ok_or(Failure::Conflict)?;
@@ -228,52 +330,57 @@ impl Active {
             .collect();
         let mut pending: BTreeSet<_> = plan.wanted.keys().copied().collect();
         let (mut received, mut linked, mut left_out, mut suppressed) = (0, 0, 0, 0);
+        let mut count = |i: usize, result: &ResultKind| -> Result<(), Failure> {
+            if !pending.remove(&i) {
+                return Err(Failure::Conflict);
+            }
+            match result {
+                ResultKind::Received => received += 1,
+                ResultKind::Linked => linked += 1,
+                ResultKind::LeftOut => left_out += 1,
+                ResultKind::Suppressed => suppressed += 1,
+            }
+            Ok(())
+        };
         if let Some(history) = &self.history {
-            for (i, result) in history.receipts() {
-                if !pending.remove(&i) {
-                    return Err(Failure::Conflict);
-                }
-                match result {
-                    ResultKind::Received => received += 1,
-                    ResultKind::Linked => linked += 1,
-                    ResultKind::LeftOut => left_out += 1,
-                    ResultKind::Suppressed => suppressed += 1,
-                }
+            for (i, r) in history.receipts() {
+                count(i, r)?;
+            }
+        } else if let Some(old) = &self.previous {
+            for (i, r) in old.receipts() {
+                count(i, r)?;
             }
         }
         Ok(
             json!({"selected":plan.wanted.len(),"days":days.len(),"pending":pending,
-            "import_id":self.history.as_ref().map(PhotoImport::id),
-            "complete": plan.wanted.is_empty() || self.history.as_ref().is_some_and(PhotoImport::complete),
+            "import_id":self.history.as_ref().map(PhotoImport::id).or_else(||self.previous.as_ref().map(|p|p.id.as_str())),
+            "complete":plan.wanted.is_empty()||self.history.as_ref().is_some_and(PhotoImport::complete)||self.previous.as_ref().is_some_and(|p|p.complete),
             "received":received,"linked":linked,"left_out":left_out,"suppressed":suppressed}),
         )
     }
 
-    fn confirm(&mut self) -> Result<Value, Failure> {
+    fn claim(&mut self) -> Result<Value, Failure> {
+        let review = self
+            .review
+            .as_ref()
+            .filter(|r| r.confirmed && !r.cancelled)
+            .ok_or(Failure::Conflict)?;
         let plan = self.plan.as_mut().ok_or(Failure::Conflict)?;
-        if self.history.is_none() && !plan.wanted.is_empty() {
-            let mut hash = Sha256::new();
-            hash.update(self.fingerprint.as_bytes());
-            for (&i, chosen) in &plan.wanted {
-                hash.update((i as u64).to_be_bytes());
-                hash.update([u8::from(chosen.edited)]);
-                hash.update(serde_json::to_vec(&chosen.metadata).map_err(|_| Failure::Invalid)?);
-            }
-            let selection = format!("{:x}", hash.finalize());
-            let key = format!(
-                "{:x}",
-                Sha256::digest(format!("{}:{}", self.token, self.sender))
-            );
-            let result =
-                PhotoImport::open(&self.root, &key, &selection, plan.wanted.len(), self.resume);
-            self.resume = true;
-            let history = result.map_err(|_| Failure::Retry)?;
+        if self.history.is_none() {
+            let selection = review::selection(plan, &self.fingerprint, &review.range, self.anchor)?;
+            let history = PhotoImport::open(
+                &self.root,
+                &history_key(&self.token, &self.pairing),
+                &selection,
+                self.previous.as_ref(),
+            )
+            .map_err(|_| Failure::Retry)?
+            .ok_or(Failure::Expired)?;
             plan.import_id = history.id().into();
             self.history = Some(history);
         }
         self.summary()
     }
-
     fn copy(&mut self, ordinal: usize, original: &str, encoded: &str) -> Result<Value, Failure> {
         let history = self.history.as_mut().ok_or(Failure::Conflict)?;
         let plan = self.plan.as_mut().ok_or(Failure::Conflict)?;
@@ -317,3 +424,6 @@ impl Active {
         Ok(json!({"ordinal":ordinal,"result":result}))
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -145,6 +145,13 @@ impl TakeoutInventory {
     ) -> Result<TakeoutPlan, InventoryError> {
         let output = self.finish(config, resolver)?;
         let mut wanted = BTreeMap::new();
+        let exclusions = crate::selection::aggregate_left_out_buckets(
+            output
+                .decisions
+                .iter()
+                .filter(|d| d.decision != crate::types::DecisionKind::Keep)
+                .map(|d| &d.reason),
+        );
         for decision in output.decisions {
             if decision.decision != crate::types::DecisionKind::Keep {
                 continue;
@@ -169,12 +176,14 @@ impl TakeoutInventory {
                 ordinal,
                 ChosenStill {
                     metadata,
+                    captured_ts: decision.captured_ts,
                     edited: still.edited,
                     receipt: None,
                 },
             );
         }
         Ok(TakeoutPlan {
+            exclusions,
             import_id,
             submitter,
             wanted,
@@ -183,6 +192,7 @@ impl TakeoutInventory {
 }
 
 struct ChosenStill {
+    captured_ts: f64,
     metadata: CollectionPhotoMetadata,
     edited: bool,
     receipt: Option<(String, String, CollectionPhotoReceiptOutcome)>,
@@ -190,6 +200,7 @@ struct ChosenStill {
 
 /// Retain only the selected subset while the client supplies reduced copies.
 pub struct TakeoutPlan {
+    exclusions: crate::types::LeftOutBreakdown,
     import_id: String,
     submitter: String,
     wanted: BTreeMap<usize, ChosenStill>,

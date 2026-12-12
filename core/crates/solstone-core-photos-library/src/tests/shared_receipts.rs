@@ -3068,15 +3068,31 @@ mod takeout_delivery {
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path();
         let token = "b".repeat(64);
-        let start = |fingerprint: &str| json!({"op":"start","total":3,"fingerprint":fingerprint.repeat(64)});
+        let start = |fingerprint: &str| {
+            json!({"op":"start","total":3,"fingerprint":fingerprint.repeat(64),
+            "local":{"input_kind":"archives","has_tgz":false,"duplicates":0,"unsupported":0,
+            "unreadable":0,"metadata_errors":0,"trashed":0,"ambiguous":0}})
+        };
         let apply = |session: &mut Session, sender: &str, resume: bool, action: Value| {
-            let req = json!({"version":1, "run":resume.then_some(&token),"action":action});
+            let req = json!({"version":2, "run":resume.then_some(&token),"action":action,
+                "review_id":(action["op"]!="start").then_some(&token)});
             session.apply(
                 journal,
+                sender,
                 sender,
                 serde_json::from_value(req).unwrap(),
                 || Some(token.clone()),
             )
+        };
+        let approve = |s: &mut Session| {
+            let view = s.dashboard(journal, &token).unwrap();
+            let action = json!({"action":"confirm_import","run_id":view["run_id"]});
+            s.decide(
+                journal,
+                serde_json::from_value(action).unwrap(),
+                String::new(),
+            )
+            .unwrap();
         };
         let send = |s: &mut Session, action: Value| apply(s, "first", true, action);
         let dated = |instant: &str| TakeoutStill {
@@ -3090,7 +3106,7 @@ mod takeout_delivery {
         };
         let batch = json!({"op":"batch","offset":0,"rows":[dated("2020-01-01T00:01:02Z"),TakeoutStill::default(),dated("2020-02-01T00:01:00Z")]});
         let seal = json!({"op":"seal"});
-        let confirm = json!({"op":"confirm"});
+        let confirm = json!({"op":"claim"});
         let finish = json!({"op":"finish"});
         let deliver = |i: usize, seed: u8| {
             let (digest, jpeg, _) = copies(seed);
@@ -3110,6 +3126,8 @@ mod takeout_delivery {
         assert_eq!(offer["days"], 2);
         assert_eq!(send(&mut s, deliver(0, 1)), Err(Failure::Conflict));
         assert!(!journal.join("imports").exists());
+        assert_eq!(send(&mut s, confirm.clone()), Err(Failure::Conflict));
+        approve(&mut s);
         let initial = send(&mut s, confirm.clone()).unwrap();
         assert_eq!(send(&mut s, confirm.clone()).unwrap(), initial);
         let id = initial["import_id"].as_str().unwrap();
@@ -3128,10 +3146,14 @@ mod takeout_delivery {
         assert!(summary.shared[0].contains("20191231"));
         let resume = |sender: &str, fingerprint: &str| {
             let mut s = Session::default();
-            apply(&mut s, sender, true, start(fingerprint)).unwrap();
-            apply(&mut s, sender, true, batch.clone()).unwrap();
-            apply(&mut s, sender, true, seal.clone()).unwrap();
-            let summary = apply(&mut s, sender, true, confirm.clone());
+            let summary = (|| {
+                apply(&mut s, sender, true, start(fingerprint))?;
+                apply(&mut s, sender, true, batch.clone())?;
+                apply(&mut s, sender, true, seal.clone())?;
+                assert_eq!(send(&mut s, confirm.clone()), Err(Failure::Conflict));
+                approve(&mut s);
+                apply(&mut s, sender, true, confirm.clone())
+            })();
             (s, summary)
         };
         assert!(resume("other", "a").1.is_err());
