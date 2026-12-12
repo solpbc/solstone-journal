@@ -214,12 +214,20 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
         if at > g.duration_ms || text.trim().is_empty() {
             return;
         }
+        let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
+            solstone_core_format::content::screen_text::screen_text_clock(
+                key,
+                start.rem_euclid(1000) + at as i64,
+            )
+        }) else {
+            return;
+        };
         while !text.is_empty() {
             let split = text.floor_char_boundary(8192);
             let (part, rest) = text.split_at(split);
             text = rest;
             result.push(IndexChunk {
-                content: format!("[glow +{at}ms {channel}] {part}"),
+                content: format!("[glow {clock} +{at}ms {channel}] {part}"),
                 occurrence_time_ms: Some(OccurrenceTimeMs(start.saturating_add(at as i64))),
                 group_offset_ms: Some(at as i64),
                 source: None,
