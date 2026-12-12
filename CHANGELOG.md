@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a malformed time zone in a Telegram export could interrupt an import. your journal now keeps the message without guessing when it was sent.
 - in a large journal, your agent could wait over a minute to find places or calendar events for just a few days.
 - on thinking, leaving a provider's key settings now closes the "clear key" confirmation so you can't accidentally clear another provider's key.
 - on thinking, the prompt to choose a Gemini model now appears only in Gemini settings. if you clear a provider's key while confidential processing is on, turning it off no longer switches you back to that provider.

@@ -2,8 +2,10 @@
 // Copyright (c) 2026 sol pbc
 
 use super::{ExportTime, Reading, Turn};
-use crate::structured_exports::{self, StructuredTiming, StructuredTurn};
 use regex::Regex;
+use solstone_core_structured_exports::{
+    self as structured_exports, StructuredTiming, StructuredTurn,
+};
 use std::sync::LazyLock;
 
 fn turn(speaker: Option<&str>, text: &str) -> Turn {

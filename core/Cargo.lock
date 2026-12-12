@@ -5996,6 +5996,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-sign-in-custody",
  "solstone-core-speaker-resolve",
+ "solstone-core-structured-exports",
  "solstone-core-system",
  "solstone-core-system-health",
  "solstone-core-time",
@@ -7777,6 +7778,14 @@ dependencies = [
  "solstone-core-cli-copy",
  "solstone-core-segment",
  "tempfile",
+]
+
+[[package]]
+name = "solstone-core-structured-exports"
+version = "2.0.107"
+dependencies = [
+ "jiff 1.0.0",
+ "serde_json",
 ]
 
 [[package]]

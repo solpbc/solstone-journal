@@ -1730,7 +1730,7 @@ fn recognised_structured_exports_import_as_conversations_and_unrecognised_ones_f
     // Oversize structured export exceeds the byte cap and is refused cleanly.
     let (_tmp, oversize, day) = setup("oversize.json", "{}");
     let file = fs::OpenOptions::new().write(true).open(&oversize).unwrap();
-    file.set_len(solstone_core_import::structured_exports::MAX_STRUCTURED_EXPORT_BYTES as u64 + 1)
+    file.set_len(solstone_core_structured_exports::MAX_STRUCTURED_EXPORT_BYTES as u64 + 1)
         .unwrap();
     drop(file);
     let outcome = run(
