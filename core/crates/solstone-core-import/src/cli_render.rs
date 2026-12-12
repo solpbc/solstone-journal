@@ -348,7 +348,10 @@ pub fn importers(json: bool) -> String {
     if json {
         return serde_json::to_string(IMPORTERS).expect("static importer rows serialize") + "\n";
     }
-    let locale = solstone_core_cli_copy::cli_locale();
+    importers_human_for(solstone_core_cli_copy::cli_locale())
+}
+
+fn importers_human_for(locale: &str) -> String {
     let mut output = format!(
         "{}\n",
         solstone_core_cli_copy::render_for(locale, "journal.cli.importer.list.header", &[])
@@ -373,9 +376,13 @@ pub fn sync_backends() -> impl Iterator<Item = &'static str> {
 }
 
 pub fn backends() -> String {
+    backends_for(solstone_core_cli_copy::cli_locale())
+}
+
+fn backends_for(locale: &str) -> String {
     let mut output = format!(
         "{}\n",
-        solstone_core_cli_copy::text("journal.cli.importer.backends.header")
+        solstone_core_cli_copy::render_for(locale, "journal.cli.importer.backends.header", &[])
     );
     for backend in sync_backends() {
         output.push_str(&format!("  {backend}\n"));
@@ -611,11 +618,130 @@ pub fn source_archive_incomplete(source: RegistrySource, detail: &str) -> String
 
 #[cfg(test)]
 mod tests {
-    use super::{HELP, body_zones_differ, help_for};
+    use std::fmt::{self, Write as _};
+
+    use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+    use serde_json::{Map, Value};
+    use sha2::{Digest, Sha256};
+
+    use super::{HELP, backends_for, body_zones_differ, help_for, importers, importers_human_for};
+
+    const ORACLE: &str = include_str!("../../../fixtures/import_cli_help_oracle.json");
+    const GRAMMAR: &str = include_str!("../../../fixtures/import_reference_grammar.json");
+
+    struct UniqueJson(Value);
+
+    impl<'de> Deserialize<'de> for UniqueJson {
+        fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+            struct UniqueVisitor;
+
+            impl<'de> Visitor<'de> for UniqueVisitor {
+                type Value = UniqueJson;
+
+                fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                    formatter.write_str("any valid JSON value with unique object keys")
+                }
+
+                fn visit_bool<E>(self, value: bool) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::Bool(value)))
+                }
+
+                fn visit_i64<E>(self, value: i64) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::from(value)))
+                }
+
+                fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::from(value)))
+                }
+
+                fn visit_f64<E>(self, value: f64) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::from(value)))
+                }
+
+                fn visit_str<E: de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::String(value.to_owned())))
+                }
+
+                fn visit_string<E>(self, value: String) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::String(value)))
+                }
+
+                fn visit_unit<E>(self) -> Result<Self::Value, E> {
+                    Ok(UniqueJson(Value::Null))
+                }
+
+                fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                    let mut values = Vec::new();
+                    while let Some(UniqueJson(value)) = seq.next_element()? {
+                        values.push(value);
+                    }
+                    Ok(UniqueJson(Value::Array(values)))
+                }
+
+                fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                    let mut object = Map::new();
+                    while let Some((key, UniqueJson(value))) =
+                        map.next_entry::<String, UniqueJson>()?
+                    {
+                        if object.insert(key.clone(), value).is_some() {
+                            return Err(de::Error::custom(format!("duplicate JSON key: {key}")));
+                        }
+                    }
+                    Ok(UniqueJson(Value::Object(object)))
+                }
+            }
+
+            deserializer.deserialize_any(UniqueVisitor)
+        }
+    }
+
+    fn sha256_hex(text: &str) -> String {
+        let mut hex = String::with_capacity(64);
+        for byte in Sha256::digest(text.as_bytes()) {
+            let _ = write!(hex, "{byte:02x}");
+        }
+        hex
+    }
 
     #[test]
     fn help_matches_english_const() {
         assert_eq!(help_for(solstone_core_cli_copy::ENGLISH), HELP);
+    }
+
+    #[test]
+    fn human_listings_match_help_oracle_and_digests() {
+        let UniqueJson(oracle) =
+            serde_json::from_str(ORACLE).expect("help oracle must be valid unique-key JSON");
+        for (case, rendered) in [
+            (
+                "gate_passed/backends",
+                backends_for(solstone_core_cli_copy::ENGLISH),
+            ),
+            (
+                "gate_passed/list_importers",
+                importers_human_for(solstone_core_cli_copy::ENGLISH),
+            ),
+        ] {
+            let expected_stdout = oracle["cases"][case]["stdout"]
+                .as_str()
+                .expect("oracle stdout");
+            let expected_sha256 = oracle["cases"][case]["stdout_sha256"]
+                .as_str()
+                .expect("oracle stdout_sha256");
+            assert_eq!(rendered, expected_stdout, "{case} stdout");
+            assert_eq!(
+                sha256_hex(&rendered),
+                expected_sha256,
+                "{case} stdout_sha256"
+            );
+        }
+    }
+
+    #[test]
+    fn json_importer_listing_matches_grammar_fixture() {
+        let actual: Value = serde_json::from_str(&importers(true)).expect("importer JSON");
+        let grammar: Value = serde_json::from_str(GRAMMAR).expect("grammar fixture");
+        assert_eq!(actual, grammar["importers"]);
     }
 
     #[test]
