@@ -1110,8 +1110,21 @@ async fn server_identity_for_admission(
 }
 
 async fn pairing_reaper(journal_root: PathBuf, registry: Arc<PairingCarrierRegistry>) {
+    #[cfg(feature = "glow-dev")]
+    let mut next_cleanup = std::time::Instant::now();
     loop {
         sleep(PAIRING_REAPER_INTERVAL).await;
+        #[cfg(feature = "glow-dev")]
+        if std::time::Instant::now() >= next_cleanup {
+            next_cleanup = std::time::Instant::now() + Duration::from_secs(60);
+            let root = journal_root.clone();
+            let _ = tokio::task::spawn_blocking(move || {
+                if solstone_core_ingest::reap_staging(&root).is_err() {
+                    log::warn!("glow staging cleanup deferred");
+                }
+            })
+            .await;
+        }
         registry.reap_closed_windows(&journal_root, unix_seconds());
     }
 }

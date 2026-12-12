@@ -307,6 +307,9 @@ pub(crate) fn api_router_with_pdf_and_receipts(
         .merge(folder_photo_small_routes);
     Router::new()
         .route("/app/devices/ingest", post(ingest_upload))
+        .route("/app/devices/ingest/glow/bundle", get(glow_request))
+        .route("/app/devices/ingest/glow/part", post(glow_request))
+        .route("/app/devices/ingest/glow/finish", post(glow_request))
         .route("/app/devices/ingest/segments/{day}", get(ingest_segments))
         .route(
             "/app/devices/ingest/obsidian/vaults",
@@ -352,6 +355,35 @@ pub(crate) fn router(journal_root: impl AsRef<Path>) -> Router {
 
 pub(crate) fn refusal(code: ReasonCode, status: StatusCode, detail: impl Into<String>) -> Response {
     error_envelope(code.as_str(), "Ingest request refused", detail, status).into_response()
+}
+
+async fn glow_request(
+    Extension(basis): Extension<AccessBasis>,
+    State(state): State<IngestState>,
+    request: Request,
+) -> Response {
+    let cid = match validate_access(&basis) {
+        Ok(cid) => cid,
+        Err((code, status, detail)) => return refusal(code, status, detail),
+    };
+    #[cfg(not(feature = "glow-dev"))]
+    {
+        let _ = (cid, state, request);
+        (
+            StatusCode::NOT_FOUND,
+            Json(
+                json!({"status":"failed","error":"Not found","reason_code":"feature_unavailable"}),
+            ),
+        )
+            .into_response()
+    }
+    #[cfg(feature = "glow-dev")]
+    {
+        if let Err((code, status, detail)) = validate_protocol(request.headers()) {
+            return refusal(code, status, detail);
+        }
+        crate::glow::handle(state, cid, request).await
+    }
 }
 
 async fn ingest_upload(
@@ -627,6 +659,22 @@ fn parse_envelope_body(
     source: String,
     raw_files: Vec<RawFile>,
 ) -> Result<Envelope, (ReasonCode, String)> {
+    // A generic sender cannot create or amend an owner-marked recording.
+    if source.eq_ignore_ascii_case("glow")
+        || raw_files.iter().any(|raw| {
+            let name = raw.filename.to_ascii_lowercase();
+            name.starts_with("glow.")
+                || name.starts_with("glow-")
+                || name.ends_with(".gwav")
+                || name.ends_with(".gframe")
+        })
+        || root
+            .get("meta")
+            .and_then(Value::as_object)
+            .is_some_and(|meta| meta.keys().any(|key| key.eq_ignore_ascii_case("glow")))
+    {
+        return Err((ReasonCode::EnvelopeInvalid, "reserved source".to_owned()));
+    }
     if root.contains_key("observer") {
         return Err((
             ReasonCode::LegacyObserverField,
@@ -2149,6 +2197,10 @@ mod tests {
             log::set_max_level(log::LevelFilter::Warn);
         });
         ACTIVITY_LOGGER.messages.lock().unwrap().clear();
+    }
+
+    mod glow_tests {
+        include!("glow_tests.rs");
     }
 
     fn basis(cid: &str) -> AccessBasis {

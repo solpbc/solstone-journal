@@ -10,9 +10,11 @@ license.workspace = true
 publish = false
 
 [features]
+glow-dev = ["dep:base64"]
 full-tests = []
 
 [dependencies]
+base64 = { version = "0.22.1", optional = true }
 solstone-core-format.workspace = true
 solstone-core-indexer-todo.workspace = true
 axum = { workspace = true }

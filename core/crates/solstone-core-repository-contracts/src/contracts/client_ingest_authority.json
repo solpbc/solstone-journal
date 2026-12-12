@@ -9929,7 +9929,7 @@
       }
     },
     "admission": "Require glow in capabilities for the current confirmed pairing before sending. Never use generic ingest. Ignore stale responses after a pairing change. On 404 or 405 suspend requests and refresh status. Confirmed absence hides glow and holds the queue. Keep verified offline display on transient failure.",
-    "cache": "Fetch once on pairing or first availability, then at most once per interval across restarts. Verify both original CARs by length and SHA-256 before replacing the cache and at every open. Purge on unlink. Keep undelivered glows for the next confirmed pairing.",
+    "cache": "Fetch on pairing or first availability. Wait one interval after a successful check, including across restarts. On failure retry with backoff on reconnect or owner retry. Verify both original CARs by length and SHA-256 before replacing the cache and at every open. Purge on unlink. Keep undelivered glows for the next confirmed pairing.",
     "words": "Trimmed lowercase fragments without controls. An empty array resets a fresh scene to built-in words. Before the first generation send an empty list. Keep the verified cache on failure.",
     "encoding": "UTF-8 JSON with padded standard base64. Use literal slashes. Freeze exact request bytes after close or recovery. Mint one UUIDv4 at open. Send only final text. Never truncate.",
     "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",

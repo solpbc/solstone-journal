@@ -6224,6 +6224,7 @@ name = "solstone-core-ingest"
 version = "2.0.108"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "image",
  "jiff 1.0.0",
  "log",

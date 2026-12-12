@@ -187,6 +187,8 @@ fn status_body(
     if folder_photos_enabled {
         capabilities.push(solstone_core_format::photo_collection::FOLDER_PHOTOS_CAPABILITY);
     }
+    #[cfg(feature = "glow-dev")]
+    capabilities.push("glow");
     #[cfg(feature = "tiles-dev")]
     capabilities.push("tiles");
     let mut body = json!({
@@ -979,6 +981,10 @@ mod tests {
                 (Some("0".repeat(64)), Some("off".into())),
             );
             let capabilities = body["capabilities"].as_array().unwrap();
+            assert_eq!(
+                capabilities.iter().any(|v| v == "glow"),
+                cfg!(feature = "glow-dev")
+            );
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
             assert!(!capabilities.iter().any(|value| value == "folder_photos_v2"));
             assert!(

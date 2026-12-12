@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+
+async fn send(app: &axum::Router, access: AccessBasis, op: &str, body: &str) -> (u16, Value) {
+    let mut request = Request::builder()
+        .uri(format!("/app/devices/ingest/glow/{op}"))
+        .method(if op == "bundle" { "GET" } else { "POST" })
+        .header("X-Solstone-Protocol-Version", "3")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_owned()))
+        .unwrap();
+    request.extensions_mut().insert(access);
+    let response = app.clone().oneshot(request).await.unwrap();
+    let status = response.status().as_u16();
+    if status == 200 && op == "bundle" {
+        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store")
+    }
+    let bytes = to_bytes(response.into_body(), 524288).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+#[tokio::test]
+async fn glow_refuses_unlinked_and_generic_uploads() {
+    let dir = root();
+    let app = router(dir.path());
+    for op in ["bundle", "part", "finish"] {
+        assert_eq!(send(&app, AccessBasis::Localhost, op, "").await.0, 403);
+        #[cfg(not(feature = "glow-dev"))]
+        assert_eq!(
+            send(&app, basis(CID_A), op, "").await.1["reason_code"],
+            "feature_unavailable"
+        );
+    }
+    let error = super::super::parse_envelope_body(Map::new(), "glow".to_owned(), vec![])
+        .err()
+        .unwrap();
+    assert_eq!(error.0, crate::model::ReasonCode::EnvelopeInvalid);
+}
+
+#[cfg(feature = "glow-dev")]
+mod enabled {
+    use super::*;
+    use base64::{Engine, engine::general_purpose::STANDARD};
+
+    #[tokio::test]
+    async fn glow_two_openings_in_one_second_and_expiry() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let case = &cases()["cases"][0];
+        let part = case["parts"][0]["body"].as_str().unwrap();
+        let finish = case["finish"]["body"].as_str().unwrap();
+        let mut second: Value = serde_json::from_str(part).unwrap();
+        second["id"] = json!("db54e2b0-708d-4074-bab8-fd5578e77182");
+        let mut close: Value = serde_json::from_str(finish).unwrap();
+        close["id"] = second["id"].clone();
+        let other = second.to_string();
+        close["parts_sha256"] = json!(format!(
+            "{:x}",
+            sha2::Sha256::digest(sha2::Sha256::digest(&other))
+        ));
+        let other_finish = close.to_string();
+        assert_eq!(send(&app, basis(CID_A), "part", part).await.0, 201);
+        let active = dir
+            .path()
+            .join("config/glow/incoming")
+            .join(format!("{:x}", sha2::Sha256::digest(CID_A)))
+            .join("db54e2b0-708d-4074-bab8-fd5578e77180/active");
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&active)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH)
+            .unwrap();
+        crate::reap_staging(dir.path()).unwrap();
+        assert!(!active.exists());
+        assert_eq!(send(&app, basis(CID_A), "part", part).await.0, 201);
+        assert_eq!(send(&app, basis(CID_A), "part", &other).await.0, 201);
+        assert_eq!(
+            send(
+                &app,
+                basis(CID_A),
+                "finish",
+                &finish.replace("2026-", "2099-")
+            )
+            .await
+            .1["reason_code"],
+            "glow_ahead"
+        );
+        let (a, b) = tokio::join!(
+            send(&app, basis(CID_A), "finish", finish),
+            send(&app, basis(CID_A), "finish", &other_finish)
+        );
+        assert_eq!((a.0, b.0), (201, 201));
+        let records = std::fs::read_dir(dir.path().join("config/glow/received"))
+            .unwrap()
+            .map(|p| {
+                let r: Value =
+                    serde_json::from_slice(&std::fs::read(p.unwrap().path()).unwrap()).unwrap();
+                r["key"].as_str().unwrap().to_string()
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            records,
+            ["235958_1".to_owned(), "235958_2".to_owned()].into()
+        );
+    }
+    #[tokio::test]
+    async fn glow_invalid_parts_and_lengths() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let case = &cases()["cases"][1];
+        let part = case["parts"][0]["body"].as_str().unwrap();
+        let later = case["parts"][1]["body"].as_str().unwrap();
+        assert_eq!(
+            send(&app, basis(CID_A), "part", later).await.1["reason_code"],
+            "glow_incomplete"
+        );
+        for body in [
+            part.replace("voice", "selfie"),
+            part.replace("UklG", "AAAA"),
+            part.replace("voice", "rear"),
+            part.replace("at_ms", "other"),
+            part.replace("4074", "0074"),
+        ] {
+            assert_eq!(send(&app, basis(CID_A), "part", &body).await.0, 400);
+        }
+        assert_eq!(
+            send(&app, basis(CID_A), "part", &" ".repeat(4194305))
+                .await
+                .0,
+            413
+        );
+    }
+    fn cases() -> Value {
+        serde_json::from_str(include_str!(
+            "../../../../docs/openapi/client-ingest-contract/fixtures/glow.json"
+        ))
+        .unwrap()
+    }
+    fn app(dir: &Path, spy: Arc<SpyNotifier>) -> axum::Router {
+        api_router_with(dir, spy, Arc::new(|| 1800000000000))
+    }
+    #[tokio::test]
+    async fn glow_bundle_pins_and_bad_refresh() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        let (status, b) = send(&app, basis(CID_A), "bundle", "").await;
+        assert_eq!(status, 200);
+        assert_eq!(b["words"], json!([]));
+        let wire: Value = serde_json::from_str(include_str!(
+            "../../../../docs/openapi/client-ingest-contract/projection.openapi.json"
+        ))
+        .unwrap();
+        for key in ["stars", "garden"] {
+            let bytes = STANDARD.decode(b[key].as_str().unwrap()).unwrap();
+            assert_eq!(
+                wire["x-glow"]["scenes"][key]["sha256"],
+                format!("{:x}", sha2::Sha256::digest(bytes))
+            );
+        }
+        let words = dir.path().join("config/glow/words");
+        std::fs::create_dir_all(&words).unwrap();
+        assert_eq!(send(&app, basis(CID_A), "bundle", "").await.0, 503);
+        for bad in [
+            json!([" A"]),
+            json!(["maya", "maya"]),
+            json!(["a\nb"]),
+            json!(["🌙".repeat(25)]),
+            json!({}),
+        ] {
+            std::fs::write(words.join("current.json"), bad.to_string()).unwrap();
+            assert_eq!(send(&app, basis(CID_A), "bundle", "").await.0, 503);
+        }
+        let list = json!(["café", "maya"]);
+        std::fs::write(words.join("current.json"), list.to_string()).unwrap();
+        assert_eq!(
+            send(&app, basis(CID_A), "bundle", "").await.1["words"],
+            list
+        );
+    }
+    #[tokio::test]
+    async fn glow_wire_replays_after_repair_and_removal() {
+        for case in cases()["cases"].as_array().unwrap() {
+            let dir = root();
+            let spy = SpyNotifier::succeeding();
+            let app = app(dir.path(), spy.clone());
+            let finish = case["finish"]["body"].as_str().unwrap();
+            assert_eq!(
+                send(&app, basis(CID_A), "finish", finish).await.1["reason_code"],
+                "glow_incomplete"
+            );
+            for (pass, cid) in [CID_A, CID_B].into_iter().enumerate() {
+                for part in case["parts"].as_array().unwrap() {
+                    let body = part["body"].as_str().unwrap();
+                    let receipt: Value =
+                        serde_json::from_str(part["receipt"].as_str().unwrap()).unwrap();
+                    assert_eq!(
+                        send(&app, basis(cid), "part", body).await,
+                        (201 - pass as u16, receipt.clone())
+                    );
+                    assert_eq!(send(&app, basis(cid), "part", body).await, (200, receipt));
+                    assert_eq!(
+                        send(&app, basis(cid), "part", &format!("{body} ")).await.0,
+                        409
+                    );
+                }
+                let receipt: Value =
+                    serde_json::from_str(case["finish"]["receipt"].as_str().unwrap()).unwrap();
+                assert_eq!(
+                    send(&app, basis(cid), "finish", finish).await,
+                    (201 - pass as u16, receipt)
+                );
+                if pass == 0 {
+                    let day = dir.path().join("chronicle/20261212");
+                    let stream = std::fs::read_dir(day)
+                        .unwrap()
+                        .find_map(|e| e.ok().filter(|e| e.path().is_dir()))
+                        .unwrap();
+                    let key = if case["name"] == "typed" {
+                        "235958_1"
+                    } else {
+                        "235958_5"
+                    };
+                    let path = stream.path().join(key);
+                    let saved: Value =
+                        serde_json::from_slice(&std::fs::read(path.join("glow.json")).unwrap())
+                            .unwrap();
+                    assert_eq!(saved["text"], "café");
+                    assert_eq!(saved["text_at_ms"], 20);
+                    assert_eq!(saved["owner"], true);
+                    std::fs::remove_dir_all(path).unwrap();
+                }
+            }
+            assert_eq!(spy.calls.load(Ordering::SeqCst), 1);
+        }
+    }
+    #[tokio::test]
+    async fn glow_revocation_and_lost_notification() {
+        let dir = root();
+        let spy = SpyNotifier::fail_next();
+        let app = app(dir.path(), spy.clone());
+        let case = &cases()["cases"][0];
+        let part = case["parts"][0]["body"].as_str().unwrap();
+        let finish = case["finish"]["body"].as_str().unwrap();
+        assert_eq!(send(&app, basis(CID_A), "part", part).await.0, 201);
+        AuthorizationLedger::new(dir.path()).remove(CID_A).unwrap();
+        crate::reap_staging(dir.path()).unwrap();
+        assert_eq!(send(&app, basis(CID_A), "finish", finish).await.0, 403);
+        seed_authorized_client(dir.path(), CID_A);
+        assert_eq!(
+            send(&app, basis(CID_A), "finish", finish).await.1["reason_code"],
+            "glow_incomplete"
+        );
+        assert_eq!(send(&app, basis(CID_A), "part", part).await.0, 201);
+        assert_eq!(send(&app, basis(CID_A), "finish", finish).await.0, 503);
+        assert_eq!(send(&app, basis(CID_B), "finish", finish).await.0, 200);
+        assert_eq!(send(&app, basis(CID_B), "finish", finish).await.0, 200);
+        assert_eq!(spy.calls.load(Ordering::SeqCst), 2);
+    }
+}
