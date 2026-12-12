@@ -56,6 +56,7 @@ mod door_state_writer;
 mod downgrade_tests;
 mod experiences;
 mod http1;
+mod icons;
 mod journal_links;
 mod jsonrpc;
 pub mod lan_door;

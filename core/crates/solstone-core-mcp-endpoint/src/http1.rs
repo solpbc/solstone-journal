@@ -69,6 +69,7 @@ impl HttpRequest {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum HttpMethod {
     Get,
+    Head,
     Post,
     Delete,
     Options,
@@ -233,7 +234,17 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Http1Connection<S> {
 
     /// Serialize one complete response before the next request is read.
     pub(crate) async fn write_response(&mut self, response: &HttpResponse) -> io::Result<()> {
-        write_response(&mut self.stream, response).await
+        write_response(&mut self.stream, response, false).await
+    }
+
+    /// Serialize one complete response for `method`, omitting wire body bytes
+    /// on `HEAD` while preserving `Content-Length` per RFC 9110 § 9.3.2.
+    pub(crate) async fn write_response_for(
+        &mut self,
+        method: HttpMethod,
+        response: &HttpResponse,
+    ) -> io::Result<()> {
+        write_response(&mut self.stream, response, method == HttpMethod::Head).await
     }
 
     async fn read_headers(&mut self, first: Option<u8>) -> Result<Option<Vec<u8>>, Http1Error> {
@@ -369,6 +380,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Http1Connection<S> {
 async fn write_response<S: AsyncWrite + Unpin>(
     writer: &mut S,
     response: &HttpResponse,
+    omit_body: bool,
 ) -> io::Result<()> {
     let mut head = format!(
         "HTTP/1.1 {} {}\r\nContent-Length: {}\r\nConnection: {}\r\n",
@@ -406,7 +418,9 @@ async fn write_response<S: AsyncWrite + Unpin>(
     }
     head.push_str("\r\n");
     writer.write_all(head.as_bytes()).await?;
-    writer.write_all(&response.body).await?;
+    if !omit_body {
+        writer.write_all(&response.body).await?;
+    }
     writer.flush().await
 }
 
@@ -439,6 +453,7 @@ fn parse_headers(bytes: &[u8]) -> Result<ParsedHeaders, Http1Error> {
     let mut parts = request_line.split(' ');
     let method = match (parts.next(), parts.next(), parts.next(), parts.next()) {
         (Some("GET"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Get, target),
+        (Some("HEAD"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Head, target),
         (Some("POST"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Post, target),
         (Some("DELETE"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Delete, target),
         (Some("OPTIONS"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Options, target),
@@ -486,8 +501,10 @@ fn parse_headers(bytes: &[u8]) -> Result<ParsedHeaders, Http1Error> {
             .split(',')
             .any(|item| item.trim().eq_ignore_ascii_case("close"))
     });
-    if matches!(method.0, HttpMethod::Get | HttpMethod::Options)
-        && !matches!(framing, BodyFraming::Empty | BodyFraming::ContentLength(0))
+    if matches!(
+        method.0,
+        HttpMethod::Get | HttpMethod::Head | HttpMethod::Options
+    ) && !matches!(framing, BodyFraming::Empty | BodyFraming::ContentLength(0))
     {
         return Err(Http1Error::BadRequest);
     }
@@ -877,6 +894,147 @@ mod tests {
         assert_eq!(
             rendered,
             "HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: keep-alive\r\n\r\n"
+        );
+    }
+
+    fn head_request(target: &str, headers: &str, body: &[u8]) -> Vec<u8> {
+        let mut bytes =
+            format!("HEAD {target} HTTP/1.1\r\nHost: mcp.test\r\n{headers}\r\n").into_bytes();
+        bytes.extend_from_slice(body);
+        bytes
+    }
+
+    #[tokio::test]
+    async fn head_parses_without_a_body_and_rejects_a_body() {
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&head_request("/favicon.ico", "", b""))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        let parsed = connection.read_request(false).await.unwrap().unwrap();
+        assert_eq!(parsed.method, HttpMethod::Head);
+        assert_eq!(parsed.target, "/favicon.ico");
+        assert!(parsed.body.is_empty());
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&head_request("/favicon.ico", "Content-Length: 0\r\n", b""))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        let parsed = connection.read_request(false).await.unwrap().unwrap();
+        assert_eq!(parsed.method, HttpMethod::Head);
+        assert!(parsed.body.is_empty());
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&head_request("/favicon.ico", "Content-Length: 1\r\n", b"x"))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        assert_eq!(
+            connection.read_request(false).await,
+            Err(Http1Error::BadRequest)
+        );
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&head_request(
+                "/favicon.ico",
+                "Transfer-Encoding: chunked\r\n",
+                b"0\r\n\r\n",
+            ))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        assert_eq!(
+            connection.read_request(false).await,
+            Err(Http1Error::BadRequest)
+        );
+    }
+
+    #[tokio::test]
+    async fn write_response_for_omits_body_only_on_head_and_preserves_keep_alive() {
+        let payload = b"solstone-icon-bytes".to_vec();
+        let response = HttpResponse::bytes(200, "OK", "image/png", payload.clone());
+
+        let (client, server) = tokio::io::duplex(512);
+        let mut connection = Http1Connection::new(server);
+        let write = async move {
+            connection
+                .write_response_for(HttpMethod::Head, &response)
+                .await
+                .unwrap();
+            connection
+                .write_response_for(HttpMethod::Get, &response)
+                .await
+                .unwrap();
+        };
+        let read = async move {
+            let mut client = client;
+            let mut bytes = Vec::new();
+            client.read_to_end(&mut bytes).await.unwrap();
+            bytes
+        };
+        let (_, bytes) = tokio::join!(write, read);
+
+        let expected_head = format!(
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: keep-alive\r\nContent-Type: image/png\r\n\r\n",
+            payload.len()
+        );
+        let mut expected = Vec::new();
+        expected.extend_from_slice(expected_head.as_bytes());
+        expected.extend_from_slice(expected_head.as_bytes());
+        expected.extend_from_slice(&payload);
+        assert_eq!(bytes, expected);
+
+        // Full two-request keep-alive round-trip (HEAD then GET) through read_request + write_response_for.
+        let (mut client, server) = tokio::io::duplex(1024);
+        let mut connection = Http1Connection::new(server);
+        let server_task = async move {
+            let first = connection.read_request(false).await.unwrap().unwrap();
+            assert_eq!(first.method, HttpMethod::Head);
+            assert_eq!(first.target, "/favicon.ico");
+            assert!(!first.connection_close);
+            connection
+                .write_response_for(
+                    first.method,
+                    &HttpResponse::bytes(200, "OK", "image/x-icon", b"ico-1".to_vec()),
+                )
+                .await
+                .unwrap();
+
+            let second = connection.read_request(true).await.unwrap().unwrap();
+            assert_eq!(second.method, HttpMethod::Get);
+            assert_eq!(second.target, "/icon-128.png");
+            assert!(second.connection_close);
+            connection
+                .write_response_for(
+                    second.method,
+                    &HttpResponse::bytes(200, "OK", "image/png", b"png-2".to_vec()),
+                )
+                .await
+                .unwrap();
+        };
+        let client_task = async move {
+            client
+                .write_all(
+                    b"HEAD /favicon.ico HTTP/1.1\r\nHost: mcp.test\r\n\r\n\
+                      GET /icon-128.png HTTP/1.1\r\nHost: mcp.test\r\nConnection: close\r\n\r\n",
+                )
+                .await
+                .unwrap();
+            client.shutdown().await.unwrap();
+            let mut raw = Vec::new();
+            client.read_to_end(&mut raw).await.unwrap();
+            raw
+        };
+        let (_, raw) = tokio::join!(server_task, client_task);
+        assert_eq!(
+            String::from_utf8(raw).unwrap(),
+            "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: keep-alive\r\nContent-Type: image/x-icon\r\n\r\n\
+             HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: keep-alive\r\nContent-Type: image/png\r\n\r\npng-2"
         );
     }
 }
