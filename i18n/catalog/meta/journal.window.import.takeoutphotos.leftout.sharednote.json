@@ -1,0 +1,16 @@
+{
+  "description": "Short clarifying note for left-out shared photos.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "4c24cb120f354fea68c66566dc0aa3859ab2905b4c5ab59f44f7fc7d62d58776",
+  "risk": "routine",
+  "auto_merge": true
+}

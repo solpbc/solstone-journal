@@ -1,0 +1,16 @@
+{
+  "description": "Summary when resuming a run with zero remaining photos to send.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> lost-ack resume summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 248,
+  "source_revision": "73e458f38459dbc5979947dfdc7aeb46a307308cd09d9d3828a65c35714645d3",
+  "risk": "routine",
+  "auto_merge": true
+}

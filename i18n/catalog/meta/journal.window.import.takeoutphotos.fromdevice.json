@@ -1,0 +1,21 @@
+{
+  "description": "Subtitle naming which computer originated this Google Takeout scan.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> review header.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "632ef89cd8a0fb582692822d3c65aa962072b6edbaa9b03859b32953f6143a83",
+  "risk": "routine",
+  "auto_merge": true
+}

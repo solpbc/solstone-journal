@@ -1,0 +1,16 @@
+{
+  "description": "Confirmed handoff body when originating computer name is unavailable.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> confirmed handoff.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 354,
+  "source_revision": "81f3b691098f7a53f8ba5ac1ec8af3c4a5447342cd07b22e873706abcabd6a7f",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Body when older journal returns 404 or 501 for Takeout photo review.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> older journal notice.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 300,
+  "source_revision": "f97c2fb85ac7e507e8a61c0bcb3badc20511e97c4ff91a9b9a2e3c2e256947b6",
+  "risk": "routine",
+  "auto_merge": true
+}

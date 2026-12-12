@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for videos.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "fe6a8abb7b1ba7fa7cda94d0d8ddd0c8fbf61a44d2980abf36c47e9bccee6bd6",
+  "risk": "routine",
+  "auto_merge": true
+}

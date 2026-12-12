@@ -31049,3 +31049,134 @@ journal.window.home.status.devices.awaiting.count = { $quantity ->
 journal.window.facets.curation.ambiguity.batch.hint = check only the names that refer to the same entry before choosing.
 
 journal.window.speakers.filter.clear = show all speakers
+
+journal.window.import.takeoutphotos.action.cancel = cancel import
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+    [one] bring in 1 photo
+   *[other] bring in { $display } photos
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+    [one] bring in 1 remaining photo
+   *[other] bring in { $display } remaining photos
+}
+journal.window.import.takeoutphotos.action.finish = finish import
+journal.window.import.takeoutphotos.action.tryagain = try again
+journal.window.import.takeoutphotos.action.viewimport = view this import
+journal.window.import.takeoutphotos.back = back to imports
+journal.window.import.takeoutphotos.cancelled.heading = import cancelled
+journal.window.import.takeoutphotos.cancelled.nomore = no more photos will come in. your export stays where it is.
+journal.window.import.takeoutphotos.cancelled.none = nothing was added to your journal. your export stays where it is.
+journal.window.import.takeoutphotos.checked = { $quantity ->
+    [one] checked 1 photo in place.
+   *[other] checked { $display } photos in place.
+}
+journal.window.import.takeoutphotos.confirmed.body = confirmed. the solstone app on your computer can now bring in your chosen photos. return to the solstone app to follow progress. your export stays where it is as your main copy.
+journal.window.import.takeoutphotos.confirmed.bodydevice = confirmed. the solstone app on { $device } can now bring in your chosen photos. return to the solstone app to follow progress. your export stays where it is as your main copy.
+journal.window.import.takeoutphotos.confirmed.heading = bringing in your Google Takeout photos
+journal.window.import.takeoutphotos.confirmed.waitingclaim = waiting for the solstone app to start bringing them in.
+journal.window.import.takeoutphotos.fromdevice = from { $device }
+journal.window.import.takeoutphotos.heading = review Google Takeout photos
+journal.window.import.takeoutphotos.heading.finish = finish Google Takeout photos import
+journal.window.import.takeoutphotos.heading.resuming = confirm remaining Google Takeout photos
+journal.window.import.takeoutphotos.idle.body = start a scan from import in the solstone app on your computer, then open the review link from there.
+journal.window.import.takeoutphotos.idle.heading = no Google Takeout photos waiting for review
+journal.window.import.takeoutphotos.leftout.ambiguous = unclear date or match
+journal.window.import.takeoutphotos.leftout.busymoments = extra shots in busy moments
+journal.window.import.takeoutphotos.leftout.footer = no photo content is kept for anything left out. your export stays untouched.
+journal.window.import.takeoutphotos.leftout.localdups = duplicate copies in this export
+journal.window.import.takeoutphotos.leftout.localdupsnote = extra copies inside the export collapsed locally
+journal.window.import.takeoutphotos.leftout.neardups = near-duplicates
+journal.window.import.takeoutphotos.leftout.noise = other photos left out
+journal.window.import.takeoutphotos.leftout.other = other items left out
+journal.window.import.takeoutphotos.leftout.outsiderange = outside chosen date range
+journal.window.import.takeoutphotos.leftout.rejected = in trash or excluded
+journal.window.import.takeoutphotos.leftout.screenshots = screenshots
+journal.window.import.takeoutphotos.leftout.shared = shared photos
+journal.window.import.takeoutphotos.leftout.sharednote = shared or partner photos you didn't favorite
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+    [one] 1 item left out
+   *[other] { $display } items left out
+}
+journal.window.import.takeoutphotos.leftout.uncertain = uncertain origin or details
+journal.window.import.takeoutphotos.leftout.undated = no date taken
+journal.window.import.takeoutphotos.leftout.undatednote = items without a reliable date taken stay out
+journal.window.import.takeoutphotos.leftout.unreadable = unreadable items
+journal.window.import.takeoutphotos.leftout.unsupportedformat = photos in unsupported formats
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = formats other than JPEG and PNG, such as HEIC
+journal.window.import.takeoutphotos.leftout.videos = videos
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+    [one] 1 duplicate copy inside this export was collapsed locally.
+   *[other] { $display } duplicate copies inside this export were collapsed locally.
+}
+journal.window.import.takeoutphotos.pinnedrange = date range kept from your earlier choice: { $range }.
+journal.window.import.takeoutphotos.range.all = all of it
+journal.window.import.takeoutphotos.range.allsince = all of it (since { $earliest })
+journal.window.import.takeoutphotos.range.empty = no chosen photos in this date range. choose a wider range to bring photos in.
+journal.window.import.takeoutphotos.range.heading = which dates to bring in
+journal.window.import.takeoutphotos.range.oneyear = the last year
+journal.window.import.takeoutphotos.range.sixmonths = the last 6 months
+journal.window.import.takeoutphotos.range.thirtydays = the last 30 days
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+    [one] 1 chosen photo was previously left out in your journal and stayed out.
+   *[other] { $display } chosen photos were previously left out in your journal and stayed out.
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+    [one] 1 chosen photo matched a photo already in your journal and stays linked.
+   *[other] { $display } chosen photos matched photos already in your journal and stay linked.
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+    [one] 1 photo already arrived in your journal and stays there.
+   *[other] { $display } photos already arrived in your journal and stay there.
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+    [one] 1 chosen photo was previously removed from your journal and stayed out.
+   *[other] { $display } chosen photos were previously removed from your journal and stayed out.
+}
+journal.window.import.takeoutphotos.resuming.lostack = all chosen photos were already accounted for in your journal. confirm to finish this import without sending any more photos.
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+    [one] 1 photo is left to bring in.
+   *[other] { $display } photos are left to bring in.
+}
+journal.window.import.takeoutphotos.stale.body = this review may have finished, been cancelled, or expired. start a scan or rescan from import in the solstone app on your computer.
+journal.window.import.takeoutphotos.stale.heading = this review link is no longer active
+journal.window.import.takeoutphotos.stalenotice = this review changed, so the latest counts are shown below.
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+    [one] your journal chose 1 memorable photo.
+   *[other] your journal chose { $display } memorable photos.
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+    [one] your journal chose 1 memorable photo ({ $date }).
+   *[other] your journal chose { $display } memorable photos ({ $date }).
+}
+journal.window.import.takeoutphotos.summary.span = your journal chose { $display } memorable photos ({ $earliest } to { $latest }).
+journal.window.import.takeoutphotos.tgznote = TGZ archives need a second local read pass on your computer after you confirm.
+journal.window.import.takeoutphotos.thinkingnotsetup = thinking isn't set up yet. these photos can still come in now and wait to be described.
+journal.window.import.takeoutphotos.unavailable.body = your journal doesn't support Google Takeout photo review yet. update your journal, then start a scan from import in the solstone app on your computer.
+journal.window.import.takeoutphotos.unavailable.heading = update your journal to review Google Takeout photos
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+    [one] 1 day
+   *[other] { $display } days
+}
+journal.window.import.takeoutphotos.units.gloss = each new photo is described once so you can search it. when your journal matches an exact copy already there, it links it on arrival without adding another copy. older days run newest first, behind recent days. your export stays where it is as your main copy.
+journal.window.import.takeoutphotos.units.heading = what this import will process
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+    [one] 1 photo
+   *[other] { $display } photos
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+    [one] ~1 segment
+   *[other] ~{ $display } segments
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+    [one] ~1 thought
+   *[other] ~{ $display } thoughts
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+    [one] 1 item couldn't be read during the scan and was skipped.
+   *[other] { $display } items couldn't be read during the scan and were skipped.
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+    [one] 1 photo in an unsupported format was skipped during the scan.
+   *[other] { $display } photos in unsupported formats were skipped during the scan.
+}
+journal.window.import.takeoutphotos.updateerror = couldn't reach your journal to update this review. try again.

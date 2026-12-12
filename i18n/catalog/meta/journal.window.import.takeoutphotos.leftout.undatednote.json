@@ -1,0 +1,16 @@
+{
+  "description": "Short clarifying note for undated items.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "f17b83945e3c3a9844bf369b8aedd60722c6281df639f77e775e5d05efad0f89",
+  "risk": "routine",
+  "auto_merge": true
+}

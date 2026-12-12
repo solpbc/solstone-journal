@@ -1,0 +1,21 @@
+{
+  "description": "Date-range option covering the entire export with earliest capture month/year.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> date-range chooser.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "earliest",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "3c14b50e9866a8f7f85b1dd1961127abf11b86c1610fd8ede140ccca5416cbb1",
+  "risk": "routine",
+  "auto_merge": true
+}

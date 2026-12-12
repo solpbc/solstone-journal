@@ -1,0 +1,16 @@
+{
+  "description": "Plain explanation of processing units and main-copy guarantee.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units block.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 518,
+  "source_revision": "4d8481ff629a529b142ffc57093fec067cb3800ba59912ed11ba5e96e7c8db34",
+  "risk": "routine",
+  "auto_merge": true
+}

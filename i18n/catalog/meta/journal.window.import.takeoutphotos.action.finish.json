@@ -1,0 +1,16 @@
+{
+  "description": "Primary confirm button when resuming after all chosen photos were already accounted for.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> lost-ack resume action.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "26a8f07a768e76f2ce407d818b3ad41110bda0e21000c77efb59f79c8cc45bf1",
+  "risk": "routine",
+  "auto_merge": true
+}

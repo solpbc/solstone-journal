@@ -1,0 +1,16 @@
+{
+  "description": "Fallback catch-all left-out bucket label.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "80b4c2964b0a5e7c9f36a6de5e1f366a764c03021510ddbc3f53f3a873f240eb",
+  "risk": "routine",
+  "auto_merge": true
+}

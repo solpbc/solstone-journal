@@ -1,0 +1,16 @@
+{
+  "description": "Date-range option for the last year.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> date-range chooser.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "456ba3c9118a767bb78bae6d9a3f271d2063012ea2c1f590ffe5db4fd1c925f0",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Note showing the date range kept when resuming a previously narrowed import.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> resuming summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "range",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "1c4f710c85159e505d437803128062686d47f6d4756eeb4e4dd8714b051a5825",
+  "risk": "routine",
+  "auto_merge": true
+}

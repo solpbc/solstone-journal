@@ -1,0 +1,16 @@
+{
+  "description": "Heading for fresh Google Takeout photos review.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> selection_ready header.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "ef16e2d32cf71cd1b940afc8e34757da652092d9dcdd8829f5b5c27c4f614334",
+  "risk": "routine",
+  "auto_merge": true
+}

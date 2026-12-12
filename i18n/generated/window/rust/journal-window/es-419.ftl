@@ -15640,6 +15640,230 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e73776974636865722e6c656465 = archiv
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e73776974636865722e7265766965772e7372 = ({ $count } listos para revisar)
 
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e63616e63656c = cancelar importación
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e636f6e6669726d = { $i18nCategory ->
+    [one] traer 1 foto
+    [many] traer { $display } de fotos
+   *[other] traer { $display } fotos
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e636f6e6669726d72656d61696e696e67 = { $i18nCategory ->
+    [one] traer 1 foto restante
+    [many] traer { $display } de fotos restantes
+   *[other] traer { $display } fotos restantes
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e66696e697368 = terminar importación
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e747279616761696e = reintentar
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e616374696f6e2e76696577696d706f7274 = ver esta importación
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6261636b = volver a importaciones
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e63616e63656c6c65642e68656164696e67 = importación cancelada
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e63616e63656c6c65642e6e6f6d6f7265 = no entrarán más fotos. tu exportación se queda donde está.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e63616e63656c6c65642e6e6f6e65 = no se agregó nada a tu diario. tu exportación se queda donde está.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e636865636b6564 = { $i18nCategory ->
+    [one] se revisó 1 foto en su ubicación.
+    [many] se revisaron { $display } de fotos en su ubicación.
+   *[other] se revisaron { $display } fotos en su ubicación.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e636f6e6669726d65642e626f6479 = confirmado. la app de solstone en tu computadora ya puede traer las fotos elegidas. vuelve a la app de solstone para seguir el progreso. tu exportación se queda donde está como tu copia principal.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e636f6e6669726d65642e626f6479646576696365 = confirmado. la app de solstone en { $device } ya puede traer las fotos elegidas. vuelve a la app de solstone para seguir el progreso. tu exportación se queda donde está como tu copia principal.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e636f6e6669726d65642e68656164696e67 = trayendo tus fotos de Google Takeout
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e636f6e6669726d65642e77616974696e67636c61696d = en espera de que la app de solstone empiece a traerlas.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e66726f6d646576696365 = desde { $device }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e68656164696e67 = revisar fotos de Google Takeout
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e68656164696e672e66696e697368 = terminar importación de fotos de Google Takeout
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e68656164696e672e726573756d696e67 = confirmar fotos restantes de Google Takeout
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e69646c652e626f6479 = inicia un escaneo desde importación en la app de solstone en tu computadora y luego abre el enlace de revisión desde ahí.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e69646c652e68656164696e67 = no hay fotos de Google Takeout en espera de revisión
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e616d626967756f7573 = fecha o coincidencia poco clara
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e627573796d6f6d656e7473 = tomas adicionales en momentos con muchas fotos
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e666f6f746572 = no se conserva contenido fotográfico de ningún elemento que quede fuera. tu exportación queda intacta.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6c6f63616c64757073 = copias duplicadas en esta exportación
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6c6f63616c647570736e6f7465 = copias adicionales dentro de la exportación unificadas de forma local
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6e65617264757073 = fotos casi duplicadas
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6e6f697365 = otras fotos que quedaron fuera
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6f74686572 = otros elementos que quedaron fuera
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6f75747369646572616e6765 = fuera del rango de fechas elegido
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e72656a6563746564 = en la papelera o excluidos
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e73637265656e73686f7473 = capturas de pantalla
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e736861726564 = fotos compartidas
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e7368617265646e6f7465 = fotos compartidas o de un colaborador que no marcaste como favoritas
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e74726967676572 = { $i18nCategory ->
+    [one] 1 elemento quedó fuera
+    [many] { $display } de elementos quedaron fuera
+   *[other] { $display } elementos quedaron fuera
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e6365727461696e = origen o detalles inciertos
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e6461746564 = sin fecha de toma
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e64617465646e6f7465 = los elementos sin una fecha de toma confiable quedan fuera
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e7265616461626c65 = elementos ilegibles
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e737570706f72746564666f726d6174 = fotos en formatos no compatibles
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e737570706f72746564666f726d61746e6f7465 = formatos distintos de JPEG y PNG, como HEIC
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e766964656f73 = videos
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6f63616c64757073 = { $i18nCategory ->
+    [one] se unificó de forma local 1 copia duplicada dentro de esta exportación.
+    [many] se unificaron de forma local { $display } de copias duplicadas dentro de esta exportación.
+   *[other] se unificaron de forma local { $display } copias duplicadas dentro de esta exportación.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e70696e6e656472616e6765 = se conserva el rango de fechas que elegiste antes: { $range }.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e616c6c = todo
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e616c6c73696e6365 = todo (desde { $earliest })
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e656d707479 = no hay fotos elegidas en este rango de fechas. elige un rango más amplio para traer fotos.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e68656164696e67 = qué fechas incluir
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e6f6e6579656172 = el último año
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e7369786d6f6e746873 = los últimos 6 meses
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e74686972747964617973 = los últimos 30 días
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e6c6566746f7574 = { $i18nCategory ->
+    [one] 1 foto elegida ya había quedado fuera de tu diario y tampoco se incluyó esta vez.
+    [many] { $display } de fotos elegidas ya habían quedado fuera de tu diario y tampoco se incluyeron esta vez.
+   *[other] { $display } fotos elegidas ya habían quedado fuera de tu diario y tampoco se incluyeron esta vez.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e6d617463686564 = { $i18nCategory ->
+    [one] 1 foto elegida coincidió con una foto que ya está en tu diario y sigue enlazada.
+    [many] { $display } de fotos elegidas coincidieron con fotos que ya están en tu diario y siguen enlazadas.
+   *[other] { $display } fotos elegidas coincidieron con fotos que ya están en tu diario y siguen enlazadas.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e7265636569766564 = { $i18nCategory ->
+    [one] 1 foto ya llegó a tu diario y se queda ahí.
+    [many] { $display } de fotos ya llegaron a tu diario y se quedan ahí.
+   *[other] { $display } fotos ya llegaron a tu diario y se quedan ahí.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e73757070726573736564 = { $i18nCategory ->
+    [one] 1 foto elegida ya se había quitado de tu diario y siguió fuera.
+    [many] { $display } de fotos elegidas ya se habían quitado de tu diario y siguieron fuera.
+   *[other] { $display } fotos elegidas ya se habían quitado de tu diario y siguieron fuera.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e726573756d696e672e6c6f737461636b = en tu diario ya consta qué pasó con cada una de las fotos elegidas. confirma para terminar esta importación sin enviar más fotos.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e726573756d696e672e72656d61696e696e67 = { $i18nCategory ->
+    [one] queda 1 foto por traer.
+    [many] quedan { $display } de fotos por traer.
+   *[other] quedan { $display } fotos por traer.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c652e626f6479 = es posible que esta revisión haya terminado, se haya cancelado o haya vencido. inicia un escaneo o vuelve a escanear desde importación en la app de solstone en tu computadora.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c652e68656164696e67 = este enlace de revisión ya no está activo
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7374616c656e6f74696365 = esta revisión cambió, así que abajo se muestran las cantidades más recientes.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e73756d6d6172792e706c61696e = { $i18nCategory ->
+    [one] tu diario eligió 1 foto memorable.
+    [many] tu diario eligió { $display } de fotos memorables.
+   *[other] tu diario eligió { $display } fotos memorables.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e73756d6d6172792e73696e676c65 = { $i18nCategory ->
+    [one] tu diario eligió 1 foto memorable ({ $date }).
+    [many] tu diario eligió { $display } de fotos memorables ({ $date }).
+   *[other] tu diario eligió { $display } fotos memorables ({ $date }).
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e73756d6d6172792e7370616e = tu diario eligió { $display } fotos memorables (de { $earliest } a { $latest }).
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e74677a6e6f7465 = los archivos comprimidos TGZ necesitan una segunda lectura local en tu computadora después de que confirmes.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7468696e6b696e676e6f747365747570 = todavía no se configuró el razonamiento. estas fotos igual pueden entrar ahora y quedar en espera de una descripción.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e617661696c61626c652e626f6479 = tu diario todavía no admite la revisión de fotos de Google Takeout. actualiza tu diario y luego inicia un escaneo desde importación en la app de solstone en tu computadora.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e617661696c61626c652e68656164696e67 = actualiza tu diario para revisar fotos de Google Takeout
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e64617973 = { $i18nCategory ->
+    [one] 1 día
+    [many] { $display } de días
+   *[other] { $display } días
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e676c6f7373 = cada foto nueva se describe una vez para que puedas buscarla. cuando llega una foto y tu diario encuentra una copia exacta que ya está ahí, enlaza la foto sin agregar otra copia. los días anteriores se procesan del más reciente al más antiguo, después de los días recientes. tu exportación se queda donde está como tu copia principal.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e68656164696e67 = qué procesará esta importación
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e70686f746f73 = { $i18nCategory ->
+    [one] 1 foto
+    [many] { $display } de fotos
+   *[other] { $display } fotos
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e7365676d656e7473 = { $i18nCategory ->
+    [one] ~1 segmento
+    [many] ~{ $display } de segmentos
+   *[other] ~{ $display } segmentos
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e6974732e74686f7567687473 = { $i18nCategory ->
+    [one] ~1 pensamiento
+    [many] ~{ $display } de pensamientos
+   *[other] ~{ $display } pensamientos
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e7265616461626c65736b6970706564 = { $i18nCategory ->
+    [one] no se pudo leer 1 elemento durante el escaneo y se omitió.
+    [many] no se pudieron leer { $display } de elementos durante el escaneo y se omitieron.
+   *[other] no se pudieron leer { $display } elementos durante el escaneo y se omitieron.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e756e737570706f72746564736b6970706564 = { $i18nCategory ->
+    [one] se omitió 1 foto en un formato no compatible durante el escaneo.
+    [many] se omitieron { $display } de fotos en formatos no compatibles durante el escaneo.
+   *[other] se omitieron { $display } fotos en formatos no compatibles durante el escaneo.
+}
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e7570646174656572726f72 = no se pudo conectar con tu diario para actualizar esta revisión. vuelve a intentarlo.
+
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e616374696f6e2e63616e63656c = cancelar
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e7472616e736665722e62726f777365722e6e6f7465 = mantén abierta esta página hasta que termine. si se detiene, vuelve a elegir el mismo archivo en este navegador para continuar desde donde quedó.

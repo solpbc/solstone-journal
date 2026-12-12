@@ -4640,3 +4640,134 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **फ़ॉर्मैट:** { $format }
 
 journal.window.stored.image.type = **प्रकार:** इमेज
+
+journal.window.import.takeoutphotos.action.cancel = इंपोर्ट रद्द करें
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+    [one] { $display } फ़ोटो लाएँ
+   *[other] { $display } फ़ोटो लाएँ
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+    [one] बाकी { $display } फ़ोटो लाएँ
+   *[other] बाकी { $display } फ़ोटो लाएँ
+}
+journal.window.import.takeoutphotos.action.finish = इंपोर्ट पूरा करें
+journal.window.import.takeoutphotos.action.tryagain = फिर कोशिश करें
+journal.window.import.takeoutphotos.action.viewimport = यह इंपोर्ट देखें
+journal.window.import.takeoutphotos.back = इंपोर्ट पर वापस
+journal.window.import.takeoutphotos.cancelled.heading = इंपोर्ट रद्द किया गया
+journal.window.import.takeoutphotos.cancelled.nomore = अब और फ़ोटो नहीं आएँगी। आपका एक्सपोर्ट जहाँ है वहीं रहता है।
+journal.window.import.takeoutphotos.cancelled.none = आपके जर्नल में कुछ नहीं जोड़ा गया। आपका एक्सपोर्ट जहाँ है वहीं रहता है।
+journal.window.import.takeoutphotos.checked = { $quantity ->
+    [one] { $display } फ़ोटो अपनी जगह पर ही जाँची गई।
+   *[other] { $display } फ़ोटो अपनी जगह पर ही जाँची गईं।
+}
+journal.window.import.takeoutphotos.confirmed.body = पुष्टि हो गई। आपके कंप्यूटर पर मौजूद solstone ऐप अब आपकी चुनी गई फ़ोटो ला सकता है। प्रगति देखने के लिए solstone ऐप पर लौटें। आपका एक्सपोर्ट आपकी मुख्य कॉपी के रूप में जहाँ है वहीं रहता है।
+journal.window.import.takeoutphotos.confirmed.bodydevice = पुष्टि हो गई। डिवाइस ({ $device }) पर मौजूद solstone ऐप अब आपकी चुनी गई फ़ोटो ला सकता है। प्रगति देखने के लिए solstone ऐप पर लौटें। आपका एक्सपोर्ट आपकी मुख्य कॉपी के रूप में जहाँ है वहीं रहता है।
+journal.window.import.takeoutphotos.confirmed.heading = आपकी Google Takeout फ़ोटो लाई जा रही हैं
+journal.window.import.takeoutphotos.confirmed.waitingclaim = solstone ऐप के उन्हें लाना शुरू करने की प्रतीक्षा है।
+journal.window.import.takeoutphotos.fromdevice = डिवाइस ({ $device }) से
+journal.window.import.takeoutphotos.heading = Google Takeout फ़ोटो की समीक्षा करें
+journal.window.import.takeoutphotos.heading.finish = Google Takeout फ़ोटो का इंपोर्ट पूरा करें
+journal.window.import.takeoutphotos.heading.resuming = बाकी Google Takeout फ़ोटो की पुष्टि करें
+journal.window.import.takeoutphotos.idle.body = अपने कंप्यूटर पर solstone ऐप में इंपोर्ट से स्कैन शुरू करें, फिर वहाँ से समीक्षा का लिंक खोलें।
+journal.window.import.takeoutphotos.idle.heading = समीक्षा की प्रतीक्षा में कोई Google Takeout फ़ोटो नहीं
+journal.window.import.takeoutphotos.leftout.ambiguous = अस्पष्ट तारीख या मेल
+journal.window.import.takeoutphotos.leftout.busymoments = व्यस्त पलों में अतिरिक्त शॉट
+journal.window.import.takeoutphotos.leftout.footer = शामिल न किए गए किसी भी आइटम की फ़ोटो सामग्री नहीं रखी जाती। आपके एक्सपोर्ट में कोई बदलाव नहीं होता।
+journal.window.import.takeoutphotos.leftout.localdups = इस एक्सपोर्ट में डुप्लिकेट कॉपियाँ
+journal.window.import.takeoutphotos.leftout.localdupsnote = एक्सपोर्ट के अंदर की अतिरिक्त कॉपियाँ स्थानीय रूप से समेट दी गईं
+journal.window.import.takeoutphotos.leftout.neardups = लगभग एक जैसी फ़ोटो
+journal.window.import.takeoutphotos.leftout.noise = शामिल न की गई अन्य फ़ोटो
+journal.window.import.takeoutphotos.leftout.other = शामिल न किए गए अन्य आइटम
+journal.window.import.takeoutphotos.leftout.outsiderange = तारीखों की चुनी गई सीमा से बाहर
+journal.window.import.takeoutphotos.leftout.rejected = ट्रैश में या बाहर रखे गए
+journal.window.import.takeoutphotos.leftout.screenshots = स्क्रीनशॉट
+journal.window.import.takeoutphotos.leftout.shared = साझा फ़ोटो
+journal.window.import.takeoutphotos.leftout.sharednote = साझा या पार्टनर की फ़ोटो जिन्हें आपने पसंदीदा नहीं बनाया
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+    [one] { $display } आइटम शामिल नहीं
+   *[other] { $display } आइटम शामिल नहीं
+}
+journal.window.import.takeoutphotos.leftout.uncertain = अनिश्चित स्रोत या विवरण
+journal.window.import.takeoutphotos.leftout.undated = खींचने की तारीख नहीं
+journal.window.import.takeoutphotos.leftout.undatednote = जिन आइटमों के खींचे जाने की भरोसेमंद तारीख नहीं है, वे बाहर रहते हैं
+journal.window.import.takeoutphotos.leftout.unreadable = न पढ़े जा सकने वाले आइटम
+journal.window.import.takeoutphotos.leftout.unsupportedformat = असमर्थित फ़ॉर्मैट वाली फ़ोटो
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = JPEG और PNG के अलावा अन्य फ़ॉर्मैट, जैसे HEIC
+journal.window.import.takeoutphotos.leftout.videos = वीडियो
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+    [one] इस एक्सपोर्ट के अंदर की { $display } डुप्लिकेट कॉपी स्थानीय रूप से समेट दी गई।
+   *[other] इस एक्सपोर्ट के अंदर की { $display } डुप्लिकेट कॉपियाँ स्थानीय रूप से समेट दी गईं।
+}
+journal.window.import.takeoutphotos.pinnedrange = आपके पिछले चुनाव से तारीखों की सीमा यही रखी गई है: { $range }।
+journal.window.import.takeoutphotos.range.all = सब कुछ
+journal.window.import.takeoutphotos.range.allsince = सब कुछ ({ $earliest } से)
+journal.window.import.takeoutphotos.range.empty = तारीखों की इस सीमा में कोई चुनी गई फ़ोटो नहीं है। फ़ोटो लाने के लिए बड़ी सीमा चुनें।
+journal.window.import.takeoutphotos.range.heading = किन तारीखों की फ़ोटो लानी हैं
+journal.window.import.takeoutphotos.range.oneyear = बीते 12 महीने
+journal.window.import.takeoutphotos.range.sixmonths = पिछले 6 महीने
+journal.window.import.takeoutphotos.range.thirtydays = पिछले 30 दिन
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+    [one] चुनी गई { $display } फ़ोटो पहले आपके जर्नल में शामिल नहीं की गई थी और बाहर ही रही।
+   *[other] चुनी गई { $display } फ़ोटो पहले आपके जर्नल में शामिल नहीं की गई थीं और बाहर ही रहीं।
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+    [one] चुनी गई { $display } फ़ोटो आपके जर्नल में पहले से मौजूद फ़ोटो से मेल खाई और लिंक रहती है।
+   *[other] चुनी गई { $display } फ़ोटो आपके जर्नल में पहले से मौजूद फ़ोटो से मेल खाईं और लिंक रहती हैं।
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+    [one] { $display } फ़ोटो आपके जर्नल में पहले ही आ गई है और वहीं रहती है।
+   *[other] { $display } फ़ोटो आपके जर्नल में पहले ही आ गई हैं और वहीं रहती हैं।
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+    [one] चुनी गई { $display } फ़ोटो पहले आपके जर्नल से हटाई गई थी और बाहर ही रही।
+   *[other] चुनी गई { $display } फ़ोटो पहले आपके जर्नल से हटाई गई थीं और बाहर ही रहीं।
+}
+journal.window.import.takeoutphotos.resuming.lostack = चुनी गई सभी फ़ोटो का हिसाब आपके जर्नल में पहले ही हो चुका है। और फ़ोटो भेजे बिना यह इंपोर्ट पूरा करने के लिए पुष्टि करें।
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+    [one] { $display } फ़ोटो लाना बाकी है।
+   *[other] { $display } फ़ोटो लानी बाकी हैं।
+}
+journal.window.import.takeoutphotos.stale.body = हो सकता है यह समीक्षा पूरी हो गई हो, रद्द कर दी गई हो या इसकी समय सीमा पूरी हो गई हो। अपने कंप्यूटर पर solstone ऐप में इंपोर्ट से स्कैन शुरू करें या फिर से स्कैन करें।
+journal.window.import.takeoutphotos.stale.heading = समीक्षा का यह लिंक अब सक्रिय नहीं है
+journal.window.import.takeoutphotos.stalenotice = यह समीक्षा बदल गई है, इसलिए सबसे ताज़ा गिनती नीचे दिखाई गई है।
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+    [one] आपके जर्नल ने { $display } यादगार फ़ोटो चुनी।
+   *[other] आपके जर्नल ने { $display } यादगार फ़ोटो चुनीं।
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+    [one] आपके जर्नल ने { $display } यादगार फ़ोटो चुनी ({ $date })।
+   *[other] आपके जर्नल ने { $display } यादगार फ़ोटो चुनीं ({ $date })।
+}
+journal.window.import.takeoutphotos.summary.span = आपके जर्नल ने { $display } यादगार फ़ोटो चुनीं ({ $earliest } से { $latest } तक)।
+journal.window.import.takeoutphotos.tgznote = पुष्टि करने के बाद आपके कंप्यूटर पर TGZ आर्काइव को स्थानीय रूप से दूसरी बार पढ़ना पड़ता है।
+journal.window.import.takeoutphotos.thinkingnotsetup = विश्लेषण अभी सेट अप नहीं है। ये फ़ोटो अभी भी आ सकती हैं और विवरण तैयार होने की प्रतीक्षा में रह सकती हैं।
+journal.window.import.takeoutphotos.unavailable.body = आपके जर्नल में अभी Google Takeout फ़ोटो की समीक्षा की सुविधा उपलब्ध नहीं है। अपना जर्नल अपडेट करें, फिर अपने कंप्यूटर पर solstone ऐप में इंपोर्ट से स्कैन शुरू करें।
+journal.window.import.takeoutphotos.unavailable.heading = Google Takeout फ़ोटो की समीक्षा करने के लिए अपना जर्नल अपडेट करें
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+    [one] { $display } दिन
+   *[other] { $display } दिन
+}
+journal.window.import.takeoutphotos.units.gloss = हर नई फ़ोटो का विवरण एक बार तैयार होता है, ताकि उसे खोज सकें। जब आपके जर्नल में पहले से मौजूद बिल्कुल एक जैसी कॉपी से मेल मिलता है, तो फ़ोटो के आने पर जर्नल उसे बिना दूसरी कॉपी जोड़े लिंक कर देता है। हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। आपका एक्सपोर्ट आपकी मुख्य कॉपी के रूप में जहाँ है वहीं रहता है।
+journal.window.import.takeoutphotos.units.heading = इस इंपोर्ट से किसकी प्रोसेसिंग होगी
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+    [one] { $display } फ़ोटो
+   *[other] { $display } फ़ोटो
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+    [one] ~{ $display } खंड
+   *[other] ~{ $display } खंड
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+    [one] ~{ $display } विश्लेषण चरण
+   *[other] ~{ $display } विश्लेषण चरण
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+    [one] स्कैन के दौरान { $display } आइटम पढ़ा नहीं जा सका और छोड़ दिया गया।
+   *[other] स्कैन के दौरान { $display } आइटम पढ़े नहीं जा सके और छोड़ दिए गए।
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+    [one] स्कैन के दौरान असमर्थित फ़ॉर्मैट वाली { $display } फ़ोटो छोड़ दी गई।
+   *[other] स्कैन के दौरान असमर्थित फ़ॉर्मैट वाली { $display } फ़ोटो छोड़ दी गईं।
+}
+journal.window.import.takeoutphotos.updateerror = इस समीक्षा को अपडेट करने के लिए आपके जर्नल से कनेक्शन नहीं बन सका। फिर कोशिश करें।

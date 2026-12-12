@@ -1,0 +1,16 @@
+{
+  "description": "Body when an explicit review_id link is no longer active.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> stale-link state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 262,
+  "source_revision": "ad50250f745e4795481f13cb59290fd9f0eeab8b8cc301306871fde11a537163",
+  "risk": "routine",
+  "auto_merge": true
+}

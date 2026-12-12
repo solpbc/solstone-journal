@@ -1,0 +1,16 @@
+{
+  "description": "Heading when re-confirming remaining photos after an interrupted import.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> resuming header.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "3199013e3546f4034ebbfee069a85171b790afc4af47e0dc603f5d06aa658f63",
+  "risk": "routine",
+  "auto_merge": true
+}

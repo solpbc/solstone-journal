@@ -1,0 +1,30 @@
+{
+  "description": "Primary confirm button when resuming a paused Google Takeout photos import.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> resuming confirm action.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 208,
+  "source_revision": "4417315398e8a3096646381cf2877d53f7ca5ea2aede8ddda87b7f46c92348d8",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

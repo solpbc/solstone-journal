@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button on Google Takeout photos dashboard review.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> review actions.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "843b1e9f47e8dc1a4b7502828a9a1b0e79f7bc332bbc2df47a3d7f620af12a98",
+  "risk": "routine",
+  "auto_merge": true
+}

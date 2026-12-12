@@ -130,6 +130,225 @@
   color: var(--ink);
 }
 
+.tp-review-root[hidden] {
+  display: none !important;
+}
+
+.tp-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 680px;
+}
+
+.tp-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tp-review-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tp-review-device {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.tp-review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tp-review-lede {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.tp-review-line,
+.tp-review-meta {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.tp-review-notice {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.tp-review-notice--info {
+  background: var(--orange-wash);
+  border: 1px solid var(--hairline-2);
+  color: var(--ink);
+}
+
+.tp-review-notice--warn {
+  background: var(--warn-wash);
+  border: 1px solid var(--hairline-2);
+  color: var(--warn-ink);
+}
+
+.tp-review-notice--error {
+  background: var(--danger-wash);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.tp-section-heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.tp-range-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tp-range-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.tp-range-row.is-selected {
+  border-color: var(--orange);
+  background: var(--orange-wash);
+}
+
+.tp-range-row:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tp-range-name {
+  flex: 1;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.tp-range-count {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.tp-units-section {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.tp-units-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.tp-unit-cell {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tp-units-gloss,
+.tp-units-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.tp-leftout-fold {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  background: var(--panel);
+}
+
+.tp-leftout-summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tp-leftout-body {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tp-leftout-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tp-leftout-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.tp-leftout-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tp-leftout-note,
+.tp-leftout-footer {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.tp-leftout-count {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tp-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
 .intake-switcher {
   background: var(--panel);
   border: 1px solid var(--hairline);
@@ -1597,6 +1816,8 @@
     <div id="guideSteps"></div>
   </div>
 
+  <section id="takeoutPhotosReview" class="import-guided-flow tp-review-root" hidden aria-live="polite"></section>
+
   <div class="import-list">
     <h2>{{journal.window.import.section.heading.import.history}}</h2>
     <div id="importListContent">
@@ -2267,10 +2488,13 @@ async function navigateTo(view, options = {}) {
   const waitingStrip = document.getElementById('importWaitingStrip');
   const modeSwitcher = document.getElementById('importModeSwitcher');
   const guide = document.getElementById('importGuide');
+  const takeoutReview = document.getElementById('takeoutPhotosReview');
   const cleanView = view ? String(view).replace(/^#/, '') : '';
+  const isTakeoutPhotosView = cleanView === 'takeout-photos' || cleanView.startsWith('takeout-photos/');
   const isGridView = cleanView === 'grid' || !cleanView;
   const nextHash = isGridView ? '' : `#${cleanView}`;
   if (!cleanView.startsWith('guide/') && window.JournalOwnerFolders) window.JournalOwnerFolders.cancel();
+  if (!isTakeoutPhotosView && window.TakeoutPhotosReview) window.TakeoutPhotosReview.unmount();
   // Where the owner was when this navigation started. The hash is written after
   // the awaits below, and in that window the owner can navigate somewhere else.
   const hashAtEntry = window.location.hash;
@@ -2292,10 +2516,24 @@ async function navigateTo(view, options = {}) {
     modeSwitcher.style.display = isGridView ? '' : 'none';
   }
   if (guide) {
-    guide.style.display = isGridView ? 'none' : '';
+    guide.style.display = isGridView || isTakeoutPhotosView ? 'none' : '';
+  }
+  if (takeoutReview) {
+    takeoutReview.hidden = !isTakeoutPhotosView;
   }
 
-  if (cleanView.startsWith('guide/')) {
+  if (isTakeoutPhotosView) {
+    currentGuideSource = null;
+    if (takeoutReview && window.TakeoutPhotosReview) {
+      window.TakeoutPhotosReview.mount(takeoutReview, {
+        hash: cleanView,
+        ctx,
+        onBack: () => showGrid(),
+        onOpenImport: (importId) => importMove(`/app/import/${importId}`),
+      });
+    }
+    if (hashAtEntry === window.location.hash) landShownPart(cleanView, held, leftSource);
+  } else if (cleanView.startsWith('guide/')) {
     const source = cleanView.split('/')[1];
     await loadGuidedFlow(source);
     const waiting = cleanView.split('/')[2];
@@ -2380,6 +2618,7 @@ function landShownPart(view, held, leftSource) {
 
 function showGrid() {
   if (window.JournalOwnerFolders) window.JournalOwnerFolders.cancel();
+  if (window.TakeoutPhotosReview) window.TakeoutPhotosReview.unmount();
   const leftSource = currentGuideSource;
   currentGuideSource = null;
   currentGuidedFile = null;
@@ -2399,7 +2638,7 @@ async function handleHashChange(options = {}) {
   const hash = (window.location.hash || '').replace(/^#/, '');
   const leftSource = currentGuideSource;
   if (options.traversal) closeImportDialogs();
-  const view = hash.startsWith('guide/') || hash.startsWith('progress/') ? hash : 'grid';
+  const view = hash.startsWith('guide/') || hash.startsWith('progress/') || hash === 'takeout-photos' || hash.startsWith('takeout-photos/') ? hash : 'grid';
   await navigateTo(view, { updateHash: false, leftSource });
   if (options.traversal && !ctx.disposed && window.location.hash.replace(/^#/, '') === hash) focusShownPart(view, leftSource);
 }
@@ -2421,7 +2660,9 @@ function importFocusGone() {
 function focusShownPart(view, leftSource = null) {
   if (!importFocusGone()) return;
   const cards = () => Array.from(document.querySelectorAll('#importGrid .import-source-card'));
-  const target = view.startsWith('guide/')
+  const target = view === 'takeout-photos' || view.startsWith('takeout-photos/')
+    ? (document.querySelector('#takeoutPhotosReview .tp-review-title') || document.getElementById('takeoutPhotosReview'))
+    : view.startsWith('guide/')
     ? document.querySelector('#guideSteps .import-guide-title')
     : view.startsWith('progress/')
       ? document.querySelector('.import-progress-panel')
@@ -8679,6 +8920,7 @@ function disposeImport() {
   if (applePreviewAbort) applePreviewAbort.abort();
   window.JournalOwnerFolders?.cancel?.();
   window.ImportDetail?.forgetSavedStarts?.();
+  window.TakeoutPhotosReview?.unmount?.();
   window.ConveyModalLayer?.reconcile?.({ restore: false });
   if (pendingFileUploads > 0) {
     importNotice({}, { title: window.JournalI18n.render('journal.window.import.owner.title.upload.interrupted'), message: window.JournalI18n.render('journal.window.import.owner.message.check.your.import.history.before.trying') });
@@ -8971,3 +9213,4 @@ else initImportWorkspace();
 </div>
 
 <script src="/app/import/static/import_detail.js"></script>
+<script src="/app/import/static/takeout_photos_review.js"></script>

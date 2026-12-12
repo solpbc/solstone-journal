@@ -4388,3 +4388,116 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **ဖိုင်ပုံစံ:** { $format }
 
 journal.window.stored.image.type = **အမျိုးအစား:** ပုံ
+
+journal.window.import.takeoutphotos.action.cancel = ထည့်သွင်းမှု ပယ်ဖျက်
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+   *[other] ဓာတ်ပုံ { $display } ပုံ ထည့်သွင်း
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+   *[other] ကျန်ရှိသည့် ဓာတ်ပုံ { $display } ပုံ ထည့်သွင်း
+}
+journal.window.import.takeoutphotos.action.finish = ထည့်သွင်းမှု အပြီးသတ်
+journal.window.import.takeoutphotos.action.tryagain = ထပ်စမ်းပါ
+journal.window.import.takeoutphotos.action.viewimport = ဤထည့်သွင်းမှုကို ကြည့်
+journal.window.import.takeoutphotos.back = ထည့်သွင်းမှုများသို့ ပြန်သွား
+journal.window.import.takeoutphotos.cancelled.heading = ထည့်သွင်းမှု ပယ်ဖျက်ပြီး
+journal.window.import.takeoutphotos.cancelled.nomore = ဓာတ်ပုံများ ထပ်မဝင်တော့ပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင်သည် ရှိနေသည့်နေရာတွင်ပင် ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.cancelled.none = သင့်ဂျာနယ်ထဲသို့ မည်သည့်အရာမျှ မထည့်သွင်းခဲ့ပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင်သည် ရှိနေသည့်နေရာတွင်ပင် ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.checked = { $quantity ->
+   *[other] ဓာတ်ပုံ { $display } ပုံကို မူလနေရာတွင်ပင် စစ်ဆေးပြီး။
+}
+journal.window.import.takeoutphotos.confirmed.body = အတည်ပြုပြီး။ သင့်ကွန်ပျူတာရှိ solstone အက်ပ်သည် ယခု ရွေးထားသည့် ဓာတ်ပုံများကို ထည့်သွင်းနိုင်ပြီဖြစ်သည်။ တိုးတက်မှုကို ကြည့်ရှုရန် solstone အက်ပ်သို့ ပြန်သွားပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင်သည် သင့်အဓိကမိတ္တူအဖြစ် ရှိနေသည့်နေရာတွင်ပင် ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.confirmed.bodydevice = အတည်ပြုပြီး။ { $device } ရှိ solstone အက်ပ်သည် ယခု ရွေးထားသည့် ဓာတ်ပုံများကို ထည့်သွင်းနိုင်ပြီဖြစ်သည်။ တိုးတက်မှုကို ကြည့်ရှုရန် solstone အက်ပ်သို့ ပြန်သွားပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင်သည် သင့်အဓိကမိတ္တူအဖြစ် ရှိနေသည့်နေရာတွင်ပင် ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.confirmed.heading = သင့် Google Takeout ဓာတ်ပုံများကို ထည့်သွင်းနေသည်
+journal.window.import.takeoutphotos.confirmed.waitingclaim = solstone အက်ပ်က ၎င်းတို့ကို စတင်ထည့်သွင်းသည်အထိ စောင့်နေသည်။
+journal.window.import.takeoutphotos.fromdevice = { $device } မှ
+journal.window.import.takeoutphotos.heading = Google Takeout ဓာတ်ပုံများ ပြန်စစ်
+journal.window.import.takeoutphotos.heading.finish = Google Takeout ဓာတ်ပုံများ ထည့်သွင်းမှု အပြီးသတ်
+journal.window.import.takeoutphotos.heading.resuming = ကျန်ရှိသည့် Google Takeout ဓာတ်ပုံများကို အတည်ပြု
+journal.window.import.takeoutphotos.idle.body = သင့်ကွန်ပျူတာရှိ solstone အက်ပ်၏ ထည့်သွင်းမှုအပိုင်းမှ စကင်ဖတ်မှု စတင်ပြီးနောက် ထိုနေရာမှ ပြန်စစ်ရန် လင့်ခ်ကို ဖွင့်ပါ။
+journal.window.import.takeoutphotos.idle.heading = ပြန်စစ်ရန် စောင့်နေသည့် Google Takeout ဓာတ်ပုံ မရှိပါ
+journal.window.import.takeoutphotos.leftout.ambiguous = ရက်စွဲ သို့မဟုတ် ကိုက်ညီချက် မရှင်းလင်း
+journal.window.import.takeoutphotos.leftout.busymoments = ဓာတ်ပုံအများအပြား ရိုက်ထားသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
+journal.window.import.takeoutphotos.leftout.footer = ချန်ထားသည့် မည်သည့်အရာအတွက်မျှ ဓာတ်ပုံအကြောင်းအရာကို မသိမ်းထားပါ။ သင့်ထုတ်ယူထားသည့်ဖိုင် မပြောင်းလဲဘဲ ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.leftout.localdups = ဤထုတ်ယူထားသည့်ဖိုင်အတွင်း ထပ်နေသည့် မိတ္တူများ
+journal.window.import.takeoutphotos.leftout.localdupsnote = ထုတ်ယူထားသည့်ဖိုင်အတွင်းရှိ အပိုမိတ္တူများကို စက်တွင်း၌ သီးခြားဓာတ်ပုံများအဖြစ် မသတ်မှတ်ထားပါ
+journal.window.import.takeoutphotos.leftout.neardups = ဆင်တူလွန်းသည့် ပုံများ
+journal.window.import.takeoutphotos.leftout.noise = ချန်ထားသည့် အခြားဓာတ်ပုံများ
+journal.window.import.takeoutphotos.leftout.other = ချန်ထားသည့် အခြားအရာများ
+journal.window.import.takeoutphotos.leftout.outsiderange = ရွေးထားသည့် ရက်အပိုင်းအခြား ပြင်ပ
+journal.window.import.takeoutphotos.leftout.rejected = အမှိုက်ပုံးထဲတွင် ရှိသည် သို့မဟုတ် ဖယ်ထုတ်ထားသည်
+journal.window.import.takeoutphotos.leftout.screenshots = မျက်နှာပြင်ပုံများ
+journal.window.import.takeoutphotos.leftout.shared = မျှဝေထားသည့် ဓာတ်ပုံများ
+journal.window.import.takeoutphotos.leftout.sharednote = မျှဝေထားသည့် ဓာတ်ပုံများ သို့မဟုတ် တွဲဖက်ထံမှ ဓာတ်ပုံများအနက် သင်က အကြိုက်ဆုံးအဖြစ် အမှတ်အသား မပြုထားသည့် ပုံများ
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+   *[other] အရာ { $display } ခု ချန်ထားသည်
+}
+journal.window.import.takeoutphotos.leftout.uncertain = မူလရင်းမြစ် သို့မဟုတ် အသေးစိတ် မသေချာ
+journal.window.import.takeoutphotos.leftout.undated = ရိုက်ကူးရက်စွဲ မပါ
+journal.window.import.takeoutphotos.leftout.undatednote = ယုံကြည်စိတ်ချရသည့် ရိုက်ကူးရက်စွဲ မပါသော အရာများကို ချန်ထားသည်
+journal.window.import.takeoutphotos.leftout.unreadable = ဖတ်မရသည့် အရာများ
+journal.window.import.takeoutphotos.leftout.unsupportedformat = မပံ့ပိုးသည့် ပုံစံရှိ ဓာတ်ပုံများ
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = JPEG နှင့် PNG မဟုတ်သည့် HEIC ကဲ့သို့သော ပုံစံများ
+journal.window.import.takeoutphotos.leftout.videos = ဗီဒီယိုများ
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+   *[other] ဤထုတ်ယူထားသည့်ဖိုင်အတွင်း ထပ်နေသည့် မိတ္တူ { $display } ခုကို စက်တွင်း၌ သီးခြားဓာတ်ပုံအဖြစ် မသတ်မှတ်ခဲ့ပါ။
+}
+journal.window.import.takeoutphotos.pinnedrange = ယခင် ရွေးချယ်မှုမှ ရက်အပိုင်းအခြားကို ဆက်ထားသည်: { $range }။
+journal.window.import.takeoutphotos.range.all = အားလုံး
+journal.window.import.takeoutphotos.range.allsince = အားလုံး ({ $earliest } မှစ၍)
+journal.window.import.takeoutphotos.range.empty = ဤရက်အပိုင်းအခြားတွင် ရွေးထားသည့် ဓာတ်ပုံ မရှိပါ။ ဓာတ်ပုံများ ထည့်သွင်းရန် ပိုကျယ်သည့် ရက်အပိုင်းအခြား ရွေးပါ။
+journal.window.import.takeoutphotos.range.heading = ထည့်သွင်းမည့် ရက်စွဲများ
+journal.window.import.takeoutphotos.range.oneyear = ပြီးခဲ့သည့် 1 နှစ်
+journal.window.import.takeoutphotos.range.sixmonths = ပြီးခဲ့သည့် 6 လ
+journal.window.import.takeoutphotos.range.thirtydays = ပြီးခဲ့သည့် ရက် 30
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+   *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံကို သင့်ဂျာနယ်တွင် ယခင်က ချန်ထားခဲ့သဖြင့် ဆက်ချန်ထားသည်။
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+   *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံသည် သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများနှင့် ကိုက်ညီသဖြင့် ဆက်စပ်ထားသည်။
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+   *[other] ဓာတ်ပုံ { $display } ပုံသည် သင့်ဂျာနယ်ထဲသို့ ရောက်ရှိပြီးဖြစ်၍ ထိုနေရာတွင် ဆက်ရှိမည်။
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+   *[other] ရွေးထားသည့် ဓာတ်ပုံ { $display } ပုံကို သင့်ဂျာနယ်မှ ယခင်က ဖယ်ရှားခဲ့သဖြင့် ဆက်ချန်ထားသည်။
+}
+journal.window.import.takeoutphotos.resuming.lostack = ရွေးထားသည့် ဓာတ်ပုံတစ်ပုံစီ၏ အခြေအနေကို သင့်ဂျာနယ်က သိရှိပြီးဖြစ်သည်။ နောက်ထပ် ဓာတ်ပုံများ မပို့ဘဲ ဤထည့်သွင်းမှုကို အပြီးသတ်ရန် အတည်ပြုပါ။
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+   *[other] ထည့်သွင်းရန် ဓာတ်ပုံ { $display } ပုံ ကျန်ရှိနေသည်။
+}
+journal.window.import.takeoutphotos.stale.body = ဤပြန်စစ်ခြင်းသည် ပြီးစီးသွားခြင်း၊ ပယ်ဖျက်ထားခြင်း သို့မဟုတ် သက်တမ်းကုန်သွားခြင်း ဖြစ်နိုင်သည်။ သင့်ကွန်ပျူတာရှိ solstone အက်ပ်၏ ထည့်သွင်းမှုအပိုင်းမှ စကင်ဖတ်မှု သို့မဟုတ် ပြန်စကင်ဖတ်မှု စတင်ပါ။
+journal.window.import.takeoutphotos.stale.heading = ဤပြန်စစ်ရန် လင့်ခ်ကို သုံး၍မရတော့ပါ
+journal.window.import.takeoutphotos.stalenotice = ဤပြန်စစ်ခြင်းတွင် အပြောင်းအလဲရှိသဖြင့် နောက်ဆုံး အရေအတွက်များကို အောက်တွင် ဖော်ပြထားသည်။
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+   *[other] သင့်ဂျာနယ်က အမှတ်ရဖွယ် ဓာတ်ပုံ { $display } ပုံ ရွေးထားသည်။
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+   *[other] သင့်ဂျာနယ်က အမှတ်ရဖွယ် ဓာတ်ပုံ { $display } ပုံ ရွေးထားသည် ({ $date })။
+}
+journal.window.import.takeoutphotos.summary.span = သင့်ဂျာနယ်က အမှတ်ရဖွယ် ဓာတ်ပုံ { $display } ပုံ ရွေးထားသည် ({ $earliest } မှ { $latest } အထိ)။
+journal.window.import.takeoutphotos.tgznote = အတည်ပြုပြီးနောက် သင့်ကွန်ပျူတာတွင် TGZ စုစည်းဖိုင်များကို ဒုတိယအကြိမ် ဖတ်ရန် လိုအပ်သည်။
+journal.window.import.takeoutphotos.thinkingnotsetup = စဉ်းစားမှုကို မစီစဉ်သတ်မှတ်ရသေးပါ။ သို့သော် ဤဓာတ်ပုံများသည် ယခုပင် ဝင်လာနိုင်ပြီး ဖော်ပြချက်များ ရရှိရန် စောင့်နေမည်။
+journal.window.import.takeoutphotos.unavailable.body = သင့်ဂျာနယ်သည် Google Takeout ဓာတ်ပုံ ပြန်စစ်ခြင်းကို မပံ့ပိုးသေးပါ။ သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပြီးနောက် သင့်ကွန်ပျူတာရှိ solstone အက်ပ်၏ ထည့်သွင်းမှုအပိုင်းမှ စကင်ဖတ်မှု စတင်ပါ။
+journal.window.import.takeoutphotos.unavailable.heading = Google Takeout ဓာတ်ပုံများ ပြန်စစ်ရန် သင့်ဂျာနယ်ကို အပ်ဒိတ်လုပ်ပါ
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+   *[other] { $display } ရက်
+}
+journal.window.import.takeoutphotos.units.gloss = ရှာဖွေနိုင်ရန် ဓာတ်ပုံအသစ်တစ်ပုံစီအတွက် ဖော်ပြချက်ကို တစ်ကြိမ်သာ ဖန်တီးသည်။ သင့်ဂျာနယ်က ရှိပြီးသားပုံနှင့် အတိအကျ ကိုက်ညီကြောင်း တွေ့ရှိပါက ဓာတ်ပုံ ရောက်ရှိချိန်တွင် နောက်ထပ် မိတ္တူ မထည့်ဘဲ ထိုပုံနှင့် ဆက်စပ်ပေးသည်။ မကြာသေးမီက ရက်များကို ဦးစွာ စီမံလုပ်ဆောင်ပြီး ထို့ထက်စောသည့် ရက်များကို ရက်စွဲအသစ်ဆုံးမှ အဟောင်းဆုံးအထိ အစဉ်လိုက် စီမံလုပ်ဆောင်သည်။ သင့်ထုတ်ယူထားသည့်ဖိုင်သည် သင့်အဓိကမိတ္တူအဖြစ် ရှိနေသည့်နေရာတွင်ပင် ဆက်ရှိမည်။
+journal.window.import.takeoutphotos.units.heading = ဤထည့်သွင်းမှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+   *[other] ဓာတ်ပုံ { $display } ပုံ
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+   *[other] အပိုင်း { $display } ခုခန့်
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+   *[other] စဉ်းစားချက် { $display } ခုခန့်
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+   *[other] စကင်ဖတ်စဉ် အရာ { $display } ခုကို ဖတ်မရသဖြင့် ကျော်သွားသည်။
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+   *[other] စကင်ဖတ်စဉ် မပံ့ပိုးသည့် ပုံစံရှိ ဓာတ်ပုံ { $display } ပုံကို ကျော်သွားသည်။
+}
+journal.window.import.takeoutphotos.updateerror = ဤပြန်စစ်ခြင်းကို အပ်ဒိတ်လုပ်ရန် သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ ထပ်စမ်းပါ။

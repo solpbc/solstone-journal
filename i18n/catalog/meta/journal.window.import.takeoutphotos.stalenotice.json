@@ -1,0 +1,16 @@
+{
+  "description": "Status banner shown after a 409 refresh updates the review state.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> stale refresh notice.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "3eed9c5179f086cab32a2800f60b7dbaa3837bf1f53d762a9ae584a5c06d7f31",
+  "risk": "routine",
+  "auto_merge": true
+}

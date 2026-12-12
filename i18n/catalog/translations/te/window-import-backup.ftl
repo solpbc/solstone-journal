@@ -4825,3 +4825,134 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **ఫార్మాట్:** { $format }
 
 journal.window.stored.image.type = **రకం:** చిత్రం
+
+journal.window.import.takeoutphotos.action.cancel = ఇంపోర్ట్ రద్దు చేయండి
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+    [one] 1 ఫోటో తీసుకురండి
+   *[other] { $display } ఫోటోలు తీసుకురండి
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+    [one] మిగిలిన 1 ఫోటో తీసుకురండి
+   *[other] మిగిలిన { $display } ఫోటోలు తీసుకురండి
+}
+journal.window.import.takeoutphotos.action.finish = ఇంపోర్ట్ పూర్తి చేయండి
+journal.window.import.takeoutphotos.action.tryagain = మళ్ళీ ప్రయత్నించండి
+journal.window.import.takeoutphotos.action.viewimport = ఈ ఇంపోర్ట్ చూడండి
+journal.window.import.takeoutphotos.back = ఇంపోర్ట్‌లకు తిరిగి వెళ్ళండి
+journal.window.import.takeoutphotos.cancelled.heading = ఇంపోర్ట్ రద్దయింది
+journal.window.import.takeoutphotos.cancelled.nomore = ఇక ఏ ఫోటోలూ రావు. మీ ఎక్స్‌పోర్ట్ ఉన్న చోటే ఉంటుంది.
+journal.window.import.takeoutphotos.cancelled.none = మీ జర్నల్‌లో ఏమీ చేర్చలేదు. మీ ఎక్స్‌పోర్ట్ ఉన్న చోటే ఉంటుంది.
+journal.window.import.takeoutphotos.checked = { $quantity ->
+    [one] 1 ఫోటోను ఉన్న చోటే సరిచూసింది.
+   *[other] { $display } ఫోటోలను ఉన్న చోటే సరిచూసింది.
+}
+journal.window.import.takeoutphotos.confirmed.body = నిర్ధారణ అయింది. మీ కంప్యూటర్‌లోని solstone యాప్ ఎంపికైన మీ ఫోటోలను ఇప్పుడు తీసుకురాగలదు. ప్రోగ్రెస్ చూడటానికి solstone యాప్‌కు తిరిగి వెళ్ళండి. మీ ఎక్స్‌పోర్ట్ ఉన్న చోటే మీ ప్రధాన కాపీగా ఉంటుంది.
+journal.window.import.takeoutphotos.confirmed.bodydevice = నిర్ధారణ అయింది. { $device } పరికరంలోని solstone యాప్ ఎంపికైన మీ ఫోటోలను ఇప్పుడు తీసుకురాగలదు. ప్రోగ్రెస్ చూడటానికి solstone యాప్‌కు తిరిగి వెళ్ళండి. మీ ఎక్స్‌పోర్ట్ ఉన్న చోటే మీ ప్రధాన కాపీగా ఉంటుంది.
+journal.window.import.takeoutphotos.confirmed.heading = మీ Google Takeout ఫోటోలను తీసుకొస్తోంది
+journal.window.import.takeoutphotos.confirmed.waitingclaim = solstone యాప్ వాటిని తీసుకురావడం మొదలుపెట్టే వరకు వేచి ఉంది.
+journal.window.import.takeoutphotos.fromdevice = { $device } నుండి
+journal.window.import.takeoutphotos.heading = Google Takeout ఫోటోలను సమీక్షించండి
+journal.window.import.takeoutphotos.heading.finish = Google Takeout ఫోటోల ఇంపోర్ట్ పూర్తి చేయండి
+journal.window.import.takeoutphotos.heading.resuming = మిగిలిన Google Takeout ఫోటోలను నిర్ధారించండి
+journal.window.import.takeoutphotos.idle.body = మీ కంప్యూటర్‌లోని solstone యాప్‌లో ఇంపోర్ట్ నుండి స్కాన్ మొదలుపెట్టి, అక్కడి నుండి సమీక్ష లింక్‌ను తెరవండి.
+journal.window.import.takeoutphotos.idle.heading = సమీక్ష కోసం వేచి ఉన్న Google Takeout ఫోటోలు లేవు
+journal.window.import.takeoutphotos.leftout.ambiguous = స్పష్టంగా లేని తేదీ లేదా సరిపోలిక
+journal.window.import.takeoutphotos.leftout.busymoments = ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు ఫోటోలు
+journal.window.import.takeoutphotos.leftout.footer = మినహాయించిన దేనికీ ఫోటో కంటెంట్ ఉంచదు. మీ ఎక్స్‌పోర్ట్ ఏ మార్పూ లేకుండా అలాగే ఉంటుంది.
+journal.window.import.takeoutphotos.leftout.localdups = ఈ ఎక్స్‌పోర్ట్‌లోని నకలు కాపీలు
+journal.window.import.takeoutphotos.leftout.localdupsnote = ఎక్స్‌పోర్ట్‌లో ఒకే ఫోటోకు ఉన్న కాపీలన్నింటినీ లోకల్‌గా ఒక్కటిగానే పరిగణించింది
+journal.window.import.takeoutphotos.leftout.neardups = దాదాపు ఒకేలా ఉన్న ఫోటోలు
+journal.window.import.takeoutphotos.leftout.noise = మినహాయించిన ఇతర ఫోటోలు
+journal.window.import.takeoutphotos.leftout.other = మినహాయించిన ఇతర అంశాలు
+journal.window.import.takeoutphotos.leftout.outsiderange = ఎంచుకున్న తేదీ పరిధి బయట
+journal.window.import.takeoutphotos.leftout.rejected = ట్రాష్‌లో ఉన్నవి లేదా మినహాయించినవి
+journal.window.import.takeoutphotos.leftout.screenshots = స్క్రీన్‌షాట్‌లు
+journal.window.import.takeoutphotos.leftout.shared = పంచుకున్న ఫోటోలు
+journal.window.import.takeoutphotos.leftout.sharednote = పంచుకున్న ఫోటోల్లో లేదా పార్ట్‌నర్ ఫోటోల్లో మీరు ఫేవరెట్‌గా గుర్తించనివి
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+    [one] 1 అంశం మినహాయించబడింది
+   *[other] { $display } అంశాలు మినహాయించబడ్డాయి
+}
+journal.window.import.takeoutphotos.leftout.uncertain = ఖచ్చితంగా తెలియని మూలం లేదా వివరాలు
+journal.window.import.takeoutphotos.leftout.undated = తీసిన తేదీ లేదు
+journal.window.import.takeoutphotos.leftout.undatednote = తీసిన తేదీపై నమ్మదగిన సమాచారం లేని అంశాలు చేరవు
+journal.window.import.takeoutphotos.leftout.unreadable = చదవలేని అంశాలు
+journal.window.import.takeoutphotos.leftout.unsupportedformat = మద్దతు లేని ఫార్మాట్‌లలోని ఫోటోలు
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = JPEG, PNG కాకుండా HEIC లాంటి ఇతర ఫార్మాట్‌లు
+journal.window.import.takeoutphotos.leftout.videos = వీడియోలు
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+    [one] ఈ ఎక్స్‌పోర్ట్‌లో 1 నకలు కాపీ ఉంది. ఆ ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
+   *[other] ఈ ఎక్స్‌పోర్ట్‌లో { $display } నకలు కాపీలు ఉన్నాయి. ఒక్కో ఫోటోకు ఉన్న కాపీలను లోకల్‌గా ఒక్కటిగానే పరిగణించింది.
+}
+journal.window.import.takeoutphotos.pinnedrange = మీరు ఇంతకుముందు ఎంచుకున్న తేదీ పరిధి అలాగే ఉంది: { $range }.
+journal.window.import.takeoutphotos.range.all = అంతా
+journal.window.import.takeoutphotos.range.allsince = అంతా ({ $earliest } నుండి)
+journal.window.import.takeoutphotos.range.empty = ఈ తేదీ పరిధిలో ఎంచుకున్న ఫోటోలు లేవు. ఫోటోలు తీసుకురావడానికి ఇంకా పెద్ద పరిధి ఎంచుకోండి.
+journal.window.import.takeoutphotos.range.heading = ఏ తేదీల్లో తీసిన ఫోటోలను తీసుకురావాలి
+journal.window.import.takeoutphotos.range.oneyear = గత సంవత్సరం
+journal.window.import.takeoutphotos.range.sixmonths = గత 6 నెలలు
+journal.window.import.takeoutphotos.range.thirtydays = గత 30 రోజులు
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+    [one] ఎంచుకున్న 1 ఫోటో ఇంతకుముందు మీ జర్నల్‌లో మినహాయించబడింది, ఈసారీ చేరలేదు.
+   *[other] ఎంచుకున్న { $display } ఫోటోలు ఇంతకుముందు మీ జర్నల్‌లో మినహాయించబడ్డాయి, ఈసారీ చేరలేదు.
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+    [one] ఎంచుకున్న 1 ఫోటో మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఫోటోతో సరిపోయింది, లింక్ అయి ఉంటుంది.
+   *[other] ఎంచుకున్న { $display } ఫోటోలు మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఫోటోలతో సరిపోయాయి, లింక్ అయి ఉంటాయి.
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+    [one] 1 ఫోటో ఇప్పటికే మీ జర్నల్‌కు చేరింది, అక్కడే ఉంటుంది.
+   *[other] { $display } ఫోటోలు ఇప్పటికే మీ జర్నల్‌కు చేరాయి, అక్కడే ఉంటాయి.
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+    [one] ఎంచుకున్న వాటిలో ఇంతకుముందు మీ జర్నల్ నుండి తీసివేసిన 1 ఫోటో తిరిగి చేరలేదు.
+   *[other] ఎంచుకున్న వాటిలో ఇంతకుముందు మీ జర్నల్ నుండి తీసివేసిన { $display } ఫోటోలు తిరిగి చేరలేదు.
+}
+journal.window.import.takeoutphotos.resuming.lostack = ఎంచుకున్న ఫోటోలన్నీ మీ జర్నల్‌లో ఇప్పటికే లెక్కలోకి వచ్చాయి. ఇక ఏ ఫోటోలూ పంపకుండానే ఈ ఇంపోర్ట్ పూర్తి చేయడానికి నిర్ధారించండి.
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+    [one] తీసుకురావడానికి 1 ఫోటో మిగిలి ఉంది.
+   *[other] తీసుకురావడానికి { $display } ఫోటోలు మిగిలి ఉన్నాయి.
+}
+journal.window.import.takeoutphotos.stale.body = ఈ సమీక్ష పూర్తయి ఉండవచ్చు, రద్దయి ఉండవచ్చు, లేదా గడువు అయి ఉండవచ్చు. మీ కంప్యూటర్‌లోని solstone యాప్‌లో ఇంపోర్ట్ నుండి స్కాన్ మొదలుపెట్టండి లేదా మళ్ళీ స్కాన్ చేయండి.
+journal.window.import.takeoutphotos.stale.heading = ఈ సమీక్ష లింక్ ఇక యాక్టివ్‌గా లేదు
+journal.window.import.takeoutphotos.stalenotice = ఈ సమీక్ష మారింది, కాబట్టి తాజా సంఖ్యలు కింద కనిపిస్తున్నాయి.
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+    [one] మీ జర్నల్ గుర్తుండిపోయే 1 ఫోటోను ఎంచుకుంది.
+   *[other] మీ జర్నల్ గుర్తుండిపోయే { $display } ఫోటోలను ఎంచుకుంది.
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+    [one] మీ జర్నల్ గుర్తుండిపోయే 1 ఫోటోను ఎంచుకుంది ({ $date }).
+   *[other] మీ జర్నల్ గుర్తుండిపోయే { $display } ఫోటోలను ఎంచుకుంది ({ $date }).
+}
+journal.window.import.takeoutphotos.summary.span = మీ జర్నల్ గుర్తుండిపోయే { $display } ఫోటోలను ఎంచుకుంది ({ $earliest } నుండి { $latest } వరకు).
+journal.window.import.takeoutphotos.tgznote = మీరు నిర్ధారించాక మీ కంప్యూటర్‌లో TGZ ఆర్కైవ్‌లను లోకల్‌గా రెండోసారి చదవాల్సి ఉంటుంది.
+journal.window.import.takeoutphotos.thinkingnotsetup = ఆలోచన ఇంకా సెటప్ కాలేదు. అయినా ఈ ఫోటోలు ఇప్పుడే వచ్చి వివరణ కోసం వేచి ఉండవచ్చు.
+journal.window.import.takeoutphotos.unavailable.body = మీ జర్నల్ ఇంకా Google Takeout ఫోటో సమీక్షకు మద్దతు ఇవ్వదు. మీ జర్నల్‌ను అప్‌డేట్ చేసి, తర్వాత మీ కంప్యూటర్‌లోని solstone యాప్‌లో ఇంపోర్ట్ నుండి స్కాన్ మొదలుపెట్టండి.
+journal.window.import.takeoutphotos.unavailable.heading = Google Takeout ఫోటోలను సమీక్షించడానికి మీ జర్నల్‌ను అప్‌డేట్ చేయండి
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+    [one] 1 రోజు
+   *[other] { $display } రోజులు
+}
+journal.window.import.takeoutphotos.units.gloss = మీరు వెతకగలిగేలా మీ జర్నల్ ప్రతి కొత్త ఫోటోను ఒకసారి వివరిస్తుంది. ఇప్పటికే ఉన్న కాపీతో సరిగ్గా సరిపోయే ఫోటో రాగానే, మరో కాపీ చేర్చకుండా దాన్ని లింక్ చేస్తుంది. ముందుగా ఇటీవలి రోజులను ప్రాసెస్ చేస్తుంది. ఆ తర్వాత పాత రోజులను తాజా తేదీ నుండి పాత తేదీ వరకు వరుసగా ప్రాసెస్ చేస్తుంది. మీ ఎక్స్‌పోర్ట్ ఉన్న చోటే మీ ప్రధాన కాపీగా ఉంటుంది.
+journal.window.import.takeoutphotos.units.heading = ఈ ఇంపోర్ట్ ప్రాసెస్ చేసేవి
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+    [one] 1 ఫోటో
+   *[other] { $display } ఫోటోలు
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+    [one] ~1 సెగ్మెంట్
+   *[other] ~{ $display } సెగ్మెంట్‌లు
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+    [one] ~1 ఆలోచన
+   *[other] ~{ $display } ఆలోచనలు
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+    [one] స్కాన్‌లో 1 అంశాన్ని చదవలేక దాటవేసింది.
+   *[other] స్కాన్‌లో { $display } అంశాలను చదవలేక దాటవేసింది.
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+    [one] స్కాన్‌లో మద్దతు లేని ఫార్మాట్‌లోని 1 ఫోటోను దాటవేసింది.
+   *[other] స్కాన్‌లో మద్దతు లేని ఫార్మాట్‌లలోని { $display } ఫోటోలను దాటవేసింది.
+}
+journal.window.import.takeoutphotos.updateerror = ఈ సమీక్షను అప్‌డేట్ చేయడానికి మీ జర్నల్‌తో కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.

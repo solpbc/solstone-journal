@@ -1,0 +1,21 @@
+{
+  "description": "Confirmed handoff body naming the originating computer.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> confirmed handoff.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 350,
+  "source_revision": "338d7063ef261c01a19f7a538b32b5525fdeae39974139663b4862ed44c42f08",
+  "risk": "routine",
+  "auto_merge": true
+}

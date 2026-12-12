@@ -1,0 +1,16 @@
+{
+  "description": "Note shown when thinking model is not configured yet.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units block.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 174,
+  "source_revision": "e8a18f4379fc41b7e9b5ea9b17aafbfcba8837b8bcdef7e4807069c8849c88db",
+  "risk": "routine",
+  "auto_merge": true
+}

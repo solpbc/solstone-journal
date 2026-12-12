@@ -1,0 +1,16 @@
+{
+  "description": "Heading when resuming a review where all chosen photos are already accounted for.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> lost-ack resume header.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "dc97de02e6d9fda7707bb445cf7af0b1d4ef57fa2b0606c2dc08828e3c122988",
+  "risk": "routine",
+  "auto_merge": true
+}

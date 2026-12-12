@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for non-favorited shared photos.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "8f8e3453bb9f5cab4b66c0bd461ba37a1d3617fb1dbda6323d55f16d08d2f24a",
+  "risk": "routine",
+  "auto_merge": true
+}

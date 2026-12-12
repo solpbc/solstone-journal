@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for extra burst/busy-moment shots.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "88d4a6fec2a9ce9c42fd6b2cf5cd4e626fa465e1f296aea4fdb1c126af610946",
+  "risk": "routine",
+  "auto_merge": true
+}

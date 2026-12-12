@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for trashed or excluded items.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "800b9de8362c8e91c705a7ce1b89db9877b14691a8a5883736c12c199fe31499",
+  "risk": "routine",
+  "auto_merge": true
+}

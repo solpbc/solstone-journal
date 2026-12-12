@@ -41,3 +41,27 @@ fn import_workspace_dom_contract() {
     );
     println!("{}", stdout.trim());
 }
+
+#[test]
+fn takeout_photos_review_dom_contract() {
+    let output = Command::new("node")
+        .arg(format!(
+            "{}/tests/takeout_photos_review_dom.js",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .arg(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("takeout photos review DOM harness starts");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success(),
+        "takeout photos review DOM harness failed:\nstdout:\n{}\nstderr:\n{}",
+        stdout,
+        String::from_utf8_lossy(&output.stderr),
+    );
+    assert!(
+        stdout.starts_with("DOM CASES: ") && stdout.contains(" passed"),
+        "takeout photos review DOM harness did not report its internal case count:\n{stdout}"
+    );
+    println!("{}", stdout.trim());
+}

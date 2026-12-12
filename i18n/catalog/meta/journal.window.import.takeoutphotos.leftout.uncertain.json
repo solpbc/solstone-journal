@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for photos with uncertain authorship/origin or details.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "e8da4574eafc4f8d820085a46eae30c13ea5e2de7585cf52061ec1cd6cc53cb2",
+  "risk": "routine",
+  "auto_merge": true
+}

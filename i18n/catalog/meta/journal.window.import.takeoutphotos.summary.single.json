@@ -1,0 +1,34 @@
+{
+  "description": "Primary selection summary for a single date or single chosen photo.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> selection summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 300,
+  "source_revision": "ea31f35c616758f82ba5a3163288309f0796da2e179c5caa11926ed0f858fdc7",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

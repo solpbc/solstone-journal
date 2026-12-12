@@ -1,0 +1,16 @@
+{
+  "description": "Heading when an explicit review_id link is no longer active.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> stale-link state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "20367dc817de4c781e4272ed95304f31c4de34c33c5fa40fadcad366c2586406",
+  "risk": "routine",
+  "auto_merge": true
+}

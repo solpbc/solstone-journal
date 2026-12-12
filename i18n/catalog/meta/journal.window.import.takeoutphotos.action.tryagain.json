@@ -1,0 +1,16 @@
+{
+  "description": "Retry button when loading the Google Takeout photos review failed.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> load error actions.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "792b970ee1cc04df695b3cc5b2f74194c23593ca0544074d1273612a9894e871",
+  "risk": "routine",
+  "auto_merge": true
+}

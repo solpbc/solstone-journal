@@ -1,0 +1,16 @@
+{
+  "description": "Heading when visiting /app/import/#takeout-photos without an active review.",
+  "context": "Journal window, /app/import/#takeout-photos idle state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "9cf8f62f5d307ef95e1c12dc8ca21e1299541d2377bb0188e0e2086e982fcdd3",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notice when narrowed date range has zero chosen photos.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> date-range chooser.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 154,
+  "source_revision": "f43bfd678a9d605e0cc07a23f2d3538f4525c24da5dd1b18adf953eb1a5ee6f5",
+  "risk": "routine",
+  "auto_merge": true
+}

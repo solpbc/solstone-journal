@@ -4860,3 +4860,152 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **Format :** { $format }
 
 journal.window.stored.image.type = **Type :** Image
+
+journal.window.import.takeoutphotos.action.cancel = annuler l’importation
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+    [one] importer { $display } photo
+    [many] importer { $display } de photos
+   *[other] importer { $display } photos
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+    [one] importer { $display } photo restante
+    [many] importer { $display } de photos restantes
+   *[other] importer { $display } photos restantes
+}
+journal.window.import.takeoutphotos.action.finish = terminer l’importation
+journal.window.import.takeoutphotos.action.tryagain = réessayer
+journal.window.import.takeoutphotos.action.viewimport = voir cette importation
+journal.window.import.takeoutphotos.back = retour aux importations
+journal.window.import.takeoutphotos.cancelled.heading = importation annulée
+journal.window.import.takeoutphotos.cancelled.nomore = aucune autre photo ne sera importée. ton exportation reste à sa place.
+journal.window.import.takeoutphotos.cancelled.none = rien n’a été ajouté à ton journal. ton exportation reste à sa place.
+journal.window.import.takeoutphotos.checked = { $quantity ->
+    [one] { $display } photo vérifiée sur place.
+    [many] { $display } de photos vérifiées sur place.
+   *[other] { $display } photos vérifiées sur place.
+}
+journal.window.import.takeoutphotos.confirmed.body = c’est confirmé. l’app solstone sur ton ordinateur peut maintenant importer les photos choisies. retourne dans l’app solstone pour suivre la progression. ton exportation reste à sa place et demeure ta copie principale.
+journal.window.import.takeoutphotos.confirmed.bodydevice = c’est confirmé. l’app solstone sur { $device } peut maintenant importer les photos choisies. retourne dans l’app solstone pour suivre la progression. ton exportation reste à sa place et demeure ta copie principale.
+journal.window.import.takeoutphotos.confirmed.heading = importation de tes photos Google Takeout
+journal.window.import.takeoutphotos.confirmed.waitingclaim = en attendant que l’app solstone commence à les importer.
+journal.window.import.takeoutphotos.fromdevice = depuis { $device }
+journal.window.import.takeoutphotos.heading = examiner les photos Google Takeout
+journal.window.import.takeoutphotos.heading.finish = terminer l’importation des photos Google Takeout
+journal.window.import.takeoutphotos.heading.resuming = confirmer les photos Google Takeout restantes
+journal.window.import.takeoutphotos.idle.body = lance une analyse depuis "importation" dans l’app solstone sur ton ordinateur, puis ouvre le lien d’examen qui s’y affiche.
+journal.window.import.takeoutphotos.idle.heading = aucune photo Google Takeout en attente d’examen
+journal.window.import.takeoutphotos.leftout.ambiguous = date ou correspondance peu claire
+journal.window.import.takeoutphotos.leftout.busymoments = prises de vue en trop dans les moments chargés
+journal.window.import.takeoutphotos.leftout.footer = aucun contenu photo n’est conservé pour ce qui est exclu. ton exportation reste intacte.
+journal.window.import.takeoutphotos.leftout.localdups = copies en double dans cette exportation
+journal.window.import.takeoutphotos.leftout.localdupsnote = copies supplémentaires dans l’exportation regroupées en local
+journal.window.import.takeoutphotos.leftout.neardups = quasi-doublons
+journal.window.import.takeoutphotos.leftout.noise = autres photos exclues
+journal.window.import.takeoutphotos.leftout.other = autres éléments exclus
+journal.window.import.takeoutphotos.leftout.outsiderange = hors de la plage de dates choisie
+journal.window.import.takeoutphotos.leftout.rejected = dans la corbeille ou exclus
+journal.window.import.takeoutphotos.leftout.screenshots = captures d’écran
+journal.window.import.takeoutphotos.leftout.shared = photos partagées
+journal.window.import.takeoutphotos.leftout.sharednote = photos que tu n’as pas ajoutées aux favoris et qui sont partagées ou proviennent d’un partenaire
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+    [one] { $display } élément exclu
+    [many] { $display } d’éléments exclus
+   *[other] { $display } éléments exclus
+}
+journal.window.import.takeoutphotos.leftout.uncertain = origine ou détails incertains
+journal.window.import.takeoutphotos.leftout.undated = sans date de prise de vue
+journal.window.import.takeoutphotos.leftout.undatednote = les éléments sans date de prise de vue fiable restent exclus
+journal.window.import.takeoutphotos.leftout.unreadable = éléments illisibles
+journal.window.import.takeoutphotos.leftout.unsupportedformat = photos dans des formats non pris en charge
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = formats autres que JPEG et PNG, comme HEIC
+journal.window.import.takeoutphotos.leftout.videos = vidéos
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+    [one] { $display } copie en double dans cette exportation a été regroupée en local.
+    [many] { $display } de copies en double dans cette exportation ont été regroupées en local.
+   *[other] { $display } copies en double dans cette exportation ont été regroupées en local.
+}
+journal.window.import.takeoutphotos.pinnedrange = la plage de dates que tu avais choisie a été conservée : { $range }.
+journal.window.import.takeoutphotos.range.all = tout
+journal.window.import.takeoutphotos.range.allsince = tout (depuis { $earliest })
+journal.window.import.takeoutphotos.range.empty = aucune photo choisie dans cette plage de dates. choisis une plage plus large pour importer des photos.
+journal.window.import.takeoutphotos.range.heading = dates à inclure dans l’importation
+journal.window.import.takeoutphotos.range.oneyear = les 12 derniers mois
+journal.window.import.takeoutphotos.range.sixmonths = les 6 derniers mois
+journal.window.import.takeoutphotos.range.thirtydays = les 30 derniers jours
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+    [one] { $display } photo choisie avait déjà été exclue dans ton journal et l’est restée.
+    [many] { $display } de photos choisies avaient déjà été exclues dans ton journal et le sont restées.
+   *[other] { $display } photos choisies avaient déjà été exclues dans ton journal et le sont restées.
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+    [one] { $display } photo choisie correspondait à une photo déjà dans ton journal et reste liée.
+    [many] { $display } de photos choisies correspondaient à des photos déjà dans ton journal et restent liées.
+   *[other] { $display } photos choisies correspondaient à des photos déjà dans ton journal et restent liées.
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+    [one] { $display } photo est déjà arrivée dans ton journal et y reste.
+    [many] { $display } de photos sont déjà arrivées dans ton journal et y restent.
+   *[other] { $display } photos sont déjà arrivées dans ton journal et y restent.
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+    [one] { $display } photo choisie avait déjà été retirée de ton journal et est restée exclue.
+    [many] { $display } de photos choisies avaient déjà été retirées de ton journal et sont restées exclues.
+   *[other] { $display } photos choisies avaient déjà été retirées de ton journal et sont restées exclues.
+}
+journal.window.import.takeoutphotos.resuming.lostack = toutes les photos choisies ont déjà été prises en compte dans ton journal. confirme pour terminer cette importation sans envoyer d’autres photos.
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+    [one] il reste { $display } photo à importer.
+    [many] il reste { $display } de photos à importer.
+   *[other] il reste { $display } photos à importer.
+}
+journal.window.import.takeoutphotos.stale.body = il se peut que cet examen soit terminé, qu’il ait été annulé ou qu’il ait expiré. lance ou relance une analyse depuis "importation" dans l’app solstone sur ton ordinateur.
+journal.window.import.takeoutphotos.stale.heading = ce lien d’examen n’est plus actif
+journal.window.import.takeoutphotos.stalenotice = cet examen a changé ; les nombres affichés ci-dessous sont donc à jour.
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+    [one] ton journal a choisi { $display } photo mémorable.
+    [many] ton journal a choisi { $display } de photos mémorables.
+   *[other] ton journal a choisi { $display } photos mémorables.
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+    [one] ton journal a choisi { $display } photo mémorable ({ $date }).
+    [many] ton journal a choisi { $display } de photos mémorables ({ $date }).
+   *[other] ton journal a choisi { $display } photos mémorables ({ $date }).
+}
+journal.window.import.takeoutphotos.summary.span = ton journal a choisi { $display } photos mémorables ({ $earliest } – { $latest }).
+journal.window.import.takeoutphotos.tgznote = les archives TGZ nécessitent une seconde lecture locale sur ton ordinateur après ta confirmation.
+journal.window.import.takeoutphotos.thinkingnotsetup = la réflexion n’est pas encore configurée. ces photos peuvent quand même arriver maintenant et attendre d’être décrites.
+journal.window.import.takeoutphotos.unavailable.body = ton journal ne prend pas encore en charge l’examen des photos Google Takeout. mets ton journal à jour, puis lance une analyse depuis "importation" dans l’app solstone sur ton ordinateur.
+journal.window.import.takeoutphotos.unavailable.heading = mets ton journal à jour pour examiner les photos Google Takeout
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+    [one] { $display } jour
+    [many] { $display } de jours
+   *[other] { $display } jours
+}
+journal.window.import.takeoutphotos.units.gloss = chaque nouvelle photo est décrite une fois pour que tu puisses la rechercher. quand ton journal trouve une copie exacte déjà présente, il lie la photo à cette copie dès son arrivée, sans en ajouter d’autre. après les jours récents, les jours plus anciens sont traités du plus récent au plus ancien. ton exportation reste à sa place et demeure ta copie principale.
+journal.window.import.takeoutphotos.units.heading = ce que cette importation va traiter
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+    [one] { $display } photo
+    [many] { $display } de photos
+   *[other] { $display } photos
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+    [one] environ { $display } segment
+    [many] environ { $display } de segments
+   *[other] environ { $display } segments
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+    [one] environ { $display } réflexion
+    [many] environ { $display } de réflexions
+   *[other] environ { $display } réflexions
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+    [one] { $display } élément n’a pas pu être lu pendant l’analyse et a été ignoré.
+    [many] { $display } d’éléments n’ont pas pu être lus pendant l’analyse et ont été ignorés.
+   *[other] { $display } éléments n’ont pas pu être lus pendant l’analyse et ont été ignorés.
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+    [one] { $display } photo dans un format non pris en charge a été ignorée pendant l’analyse.
+    [many] { $display } de photos dans des formats non pris en charge ont été ignorées pendant l’analyse.
+   *[other] { $display } photos dans des formats non pris en charge ont été ignorées pendant l’analyse.
+}
+journal.window.import.takeoutphotos.updateerror = impossible de joindre ton journal pour mettre à jour cet examen. réessaie.

@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for low-signal/noise photos left out.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "9195168a5210b43fb6e94f374d36310920efe2bdb3360124e0c21ed2dad5eba4",
+  "risk": "routine",
+  "auto_merge": true
+}

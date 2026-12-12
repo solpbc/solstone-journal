@@ -1,0 +1,16 @@
+{
+  "description": "Heading when older journal lacks Takeout photo review endpoint.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> older journal notice.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "6f15fdc60cea62800a689f8216a9ed80c32e63c9f733415be96f9d5054fca0a2",
+  "risk": "routine",
+  "auto_merge": true
+}

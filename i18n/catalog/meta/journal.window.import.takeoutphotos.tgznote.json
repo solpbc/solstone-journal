@@ -1,0 +1,16 @@
+{
+  "description": "Note explaining TGZ archives require a second local read pass after confirm.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> scan summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 156,
+  "source_revision": "9c55e875de328c2899c4196877d99715a4e469b5f7f32dd8fcbab526a6024a28",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for items without a reliable capture date.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "ca3797e5e7abc9efe4c0746cb1652e1dbac47eb9c40c6afe6c454f0376dca534",
+  "risk": "routine",
+  "auto_merge": true
+}

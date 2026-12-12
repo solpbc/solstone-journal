@@ -1,0 +1,30 @@
+{
+  "description": "Processing-units cell for distinct photo capture days.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units grid.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 124,
+  "source_revision": "82fe0f7940c4c03b022802d2a68a1890f4a5ec5700fa392ef53cd3bab92acb69",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

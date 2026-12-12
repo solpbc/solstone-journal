@@ -1,0 +1,16 @@
+{
+  "description": "Short clarifying note for locally collapsed export duplicates.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "6dfaf84e3348cd6a4e2dfa4d7f2c982af0d8369e63ddf0c457a0c27c0a55b730",
+  "risk": "routine",
+  "auto_merge": true
+}

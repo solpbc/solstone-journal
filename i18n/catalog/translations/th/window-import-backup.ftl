@@ -4378,3 +4378,116 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **รูปแบบ:** { $format }
 
 journal.window.stored.image.type = **ประเภท:** รูปภาพ
+
+journal.window.import.takeoutphotos.action.cancel = ยกเลิกการนำเข้า
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+   *[other] นำเข้ารูปภาพ { $display } รูป
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+   *[other] นำเข้ารูปภาพที่เหลือ { $display } รูป
+}
+journal.window.import.takeoutphotos.action.finish = นำเข้าให้เสร็จสิ้น
+journal.window.import.takeoutphotos.action.tryagain = ลองอีกครั้ง
+journal.window.import.takeoutphotos.action.viewimport = ดูการนำเข้านี้
+journal.window.import.takeoutphotos.back = กลับไปยังการนำเข้า
+journal.window.import.takeoutphotos.cancelled.heading = ยกเลิกการนำเข้าแล้ว
+journal.window.import.takeoutphotos.cancelled.nomore = จะไม่มีรูปภาพเข้ามาเพิ่มอีก ไฟล์ส่งออกของคุณยังอยู่ที่เดิม
+journal.window.import.takeoutphotos.cancelled.none = ไม่ได้เพิ่มอะไรลงใน journal ของคุณ ไฟล์ส่งออกของคุณยังอยู่ที่เดิม
+journal.window.import.takeoutphotos.checked = { $quantity ->
+   *[other] ตรวจสอบรูปภาพในตำแหน่งเดิมแล้ว { $display } รูป
+}
+journal.window.import.takeoutphotos.confirmed.body = ยืนยันแล้ว ตอนนี้แอป solstone บนคอมพิวเตอร์ของคุณนำเข้ารูปภาพที่เลือกได้แล้ว กลับไปที่แอป solstone เพื่อดูความคืบหน้า ไฟล์ส่งออกของคุณยังอยู่ที่เดิมเป็นสำเนาหลัก
+journal.window.import.takeoutphotos.confirmed.bodydevice = ยืนยันแล้ว ตอนนี้แอป solstone บน { $device } นำเข้ารูปภาพที่เลือกได้แล้ว กลับไปที่แอป solstone เพื่อดูความคืบหน้า ไฟล์ส่งออกของคุณยังอยู่ที่เดิมเป็นสำเนาหลัก
+journal.window.import.takeoutphotos.confirmed.heading = กำลังนำเข้ารูปภาพจาก Google Takeout ของคุณ
+journal.window.import.takeoutphotos.confirmed.waitingclaim = กำลังรอให้แอป solstone เริ่มนำเข้ารูปภาพ
+journal.window.import.takeoutphotos.fromdevice = จาก { $device }
+journal.window.import.takeoutphotos.heading = ตรวจทานรูปภาพจาก Google Takeout
+journal.window.import.takeoutphotos.heading.finish = นำเข้ารูปภาพจาก Google Takeout ให้เสร็จสิ้น
+journal.window.import.takeoutphotos.heading.resuming = ยืนยันรูปภาพที่เหลือจาก Google Takeout
+journal.window.import.takeoutphotos.idle.body = เริ่มสแกนจากหน้า "นำเข้า" ในแอป solstone บนคอมพิวเตอร์ของคุณ แล้วเปิดลิงก์ตรวจทานจากที่นั่น
+journal.window.import.takeoutphotos.idle.heading = ไม่มีรูปภาพจาก Google Takeout ที่รอตรวจทาน
+journal.window.import.takeoutphotos.leftout.ambiguous = วันที่หรือการจับคู่ไม่ชัดเจน
+journal.window.import.takeoutphotos.leftout.busymoments = รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น
+journal.window.import.takeoutphotos.leftout.footer = ระบบไม่เก็บเนื้อหารูปภาพของรายการใดที่เว้นไว้ ไฟล์ส่งออกของคุณไม่มีการเปลี่ยนแปลง
+journal.window.import.takeoutphotos.leftout.localdups = สำเนาที่ซ้ำกันในไฟล์ส่งออกนี้
+journal.window.import.takeoutphotos.leftout.localdupsnote = ยุบรวมรายการที่เป็นสำเนาส่วนเกินในไฟล์ส่งออกขณะประมวลผลบนเครื่อง
+journal.window.import.takeoutphotos.leftout.neardups = รูปที่เกือบซ้ำกัน
+journal.window.import.takeoutphotos.leftout.noise = รูปภาพอื่นที่เว้นไว้
+journal.window.import.takeoutphotos.leftout.other = รายการอื่นที่เว้นไว้
+journal.window.import.takeoutphotos.leftout.outsiderange = อยู่นอกช่วงวันที่ที่เลือก
+journal.window.import.takeoutphotos.leftout.rejected = อยู่ในถังขยะหรือเว้นไว้
+journal.window.import.takeoutphotos.leftout.screenshots = ภาพหน้าจอ
+journal.window.import.takeoutphotos.leftout.shared = รูปภาพที่แชร์
+journal.window.import.takeoutphotos.leftout.sharednote = รูปภาพที่แชร์หรือรูปจากพาร์ตเนอร์ เฉพาะรูปที่คุณไม่ได้ทำเครื่องหมายเป็นรายการโปรด
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+   *[other] เว้นไว้ { $display } รายการ
+}
+journal.window.import.takeoutphotos.leftout.uncertain = ที่มาหรือรายละเอียดไม่แน่ชัด
+journal.window.import.takeoutphotos.leftout.undated = ไม่มีวันที่ถ่าย
+journal.window.import.takeoutphotos.leftout.undatednote = รายการที่ไม่มีวันที่ถ่ายที่เชื่อถือได้จะเว้นไว้
+journal.window.import.takeoutphotos.leftout.unreadable = รายการที่อ่านไม่ได้
+journal.window.import.takeoutphotos.leftout.unsupportedformat = รูปภาพในรูปแบบที่ไม่รองรับ
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = รูปแบบอื่นที่ไม่ใช่ JPEG และ PNG เช่น HEIC
+journal.window.import.takeoutphotos.leftout.videos = วิดีโอ
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+   *[other] ยุบรวมรายการที่เป็นสำเนาซ้ำในไฟล์ส่งออกนี้แล้ว { $display } รายการ โดยประมวลผลบนเครื่อง
+}
+journal.window.import.takeoutphotos.pinnedrange = ใช้ช่วงวันที่เดิมจากที่คุณเลือกไว้ก่อนหน้านี้: { $range }
+journal.window.import.takeoutphotos.range.all = ทั้งหมด
+journal.window.import.takeoutphotos.range.allsince = ทั้งหมด (ตั้งแต่ { $earliest })
+journal.window.import.takeoutphotos.range.empty = ไม่มีรูปภาพที่เลือกในช่วงวันที่นี้ เลือกช่วงที่กว้างขึ้นเพื่อนำเข้ารูปภาพ
+journal.window.import.takeoutphotos.range.heading = เลือกช่วงวันที่ที่จะนำเข้า
+journal.window.import.takeoutphotos.range.oneyear = ปีที่ผ่านมา
+journal.window.import.takeoutphotos.range.sixmonths = 6 เดือนที่ผ่านมา
+journal.window.import.takeoutphotos.range.thirtydays = 30 วันที่ผ่านมา
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+   *[other] รูปภาพที่เลือก { $display } รูปเคยเว้นไว้ใน journal ของคุณก่อนหน้านี้ และยังคงเว้นไว้
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+   *[other] รูปภาพที่เลือก { $display } รูปตรงกับรูปที่มีอยู่ใน journal ของคุณแล้ว และยังคงเชื่อมโยงไว้
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+   *[other] รูปภาพ { $display } รูปมาถึง journal ของคุณแล้ว และยังคงอยู่ที่นั่น
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+   *[other] รูปภาพที่เลือก { $display } รูปเคยนำออกจาก journal ของคุณก่อนหน้านี้ และยังคงเว้นไว้
+}
+journal.window.import.takeoutphotos.resuming.lostack = journal ของคุณจัดการรูปภาพที่เลือกทั้งหมดครบแล้ว ยืนยันเพื่อดำเนินการนำเข้านี้ให้เสร็จสิ้นโดยไม่ส่งรูปภาพเพิ่มอีก
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+   *[other] เหลือรูปภาพที่ต้องนำเข้าอีก { $display } รูป
+}
+journal.window.import.takeoutphotos.stale.body = การตรวจทานนี้อาจเสร็จสิ้น ยกเลิกแล้ว หรือหมดอายุแล้ว เริ่มสแกนหรือสแกนอีกครั้งจากหน้า "นำเข้า" ในแอป solstone บนคอมพิวเตอร์ของคุณ
+journal.window.import.takeoutphotos.stale.heading = ลิงก์ตรวจทานนี้ใช้งานไม่ได้แล้ว
+journal.window.import.takeoutphotos.stalenotice = การตรวจทานนี้เปลี่ยนแปลงแล้ว จึงแสดงจำนวนล่าสุดด้านล่าง
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+   *[other] journal ของคุณเลือกรูปภาพที่น่าจดจำ { $display } รูป
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+   *[other] journal ของคุณเลือกรูปภาพที่น่าจดจำ { $display } รูป ({ $date })
+}
+journal.window.import.takeoutphotos.summary.span = journal ของคุณเลือกรูปภาพที่น่าจดจำ { $display } รูป ({ $earliest } ถึง { $latest })
+journal.window.import.takeoutphotos.tgznote = หลังจากที่คุณยืนยัน ระบบต้องอ่านไฟล์เก็บถาวร TGZ บนคอมพิวเตอร์ของคุณอีกรอบ
+journal.window.import.takeoutphotos.thinkingnotsetup = ยังไม่ได้ตั้งค่าการคิด แต่ตอนนี้ยังนำเข้ารูปภาพเหล่านี้ไว้รอการสร้างคำอธิบายได้
+journal.window.import.takeoutphotos.unavailable.body = journal ของคุณยังไม่รองรับการตรวจทานรูปภาพจาก Google Takeout อัปเดต journal แล้วเริ่มสแกนจากหน้า "นำเข้า" ในแอป solstone บนคอมพิวเตอร์ของคุณ
+journal.window.import.takeoutphotos.unavailable.heading = อัปเดต journal ของคุณเพื่อตรวจทานรูปภาพจาก Google Takeout
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+   *[other] { $display } วัน
+}
+journal.window.import.takeoutphotos.units.gloss = ระบบอธิบายรูปภาพใหม่แต่ละรูปครั้งเดียวเพื่อให้คุณค้นหารูปนั้นได้ เมื่อ journal ของคุณพบว่ามีสำเนาที่ตรงกันทุกประการอยู่แล้ว จะเชื่อมโยงรูปนั้นเมื่อมาถึงโดยไม่เพิ่มสำเนาซ้ำ ระบบประมวลผลข้อมูลช่วงล่าสุดก่อน แล้วจึงประมวลผลข้อมูลของวันก่อนหน้านั้นเรียงจากใหม่ไปเก่า ไฟล์ส่งออกของคุณยังอยู่ที่เดิมเป็นสำเนาหลัก
+journal.window.import.takeoutphotos.units.heading = สิ่งที่การนำเข้านี้จะประมวลผล
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+   *[other] รูปภาพ { $display } รูป
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+   *[other] ประมาณ { $display } ช่วง
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+   *[other] งานคิดประมาณ { $display } งาน
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+   *[other] ข้ามรายการที่อ่านไม่ได้ { $display } รายการระหว่างสแกน
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+   *[other] ข้ามรูปภาพในรูปแบบที่ไม่รองรับ { $display } รูประหว่างสแกน
+}
+journal.window.import.takeoutphotos.updateerror = เชื่อมต่อกับ journal ของคุณเพื่ออัปเดตการตรวจทานนี้ไม่ได้ ลองอีกครั้ง

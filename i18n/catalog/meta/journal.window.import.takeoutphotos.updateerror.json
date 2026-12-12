@@ -1,0 +1,16 @@
+{
+  "description": "Inline error shown when a non-409 review update fails.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> error banner.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 122,
+  "source_revision": "ac349189951fb9ab19095a690ba4fb2adb1767bba13996febefe663c41112d38",
+  "risk": "routine",
+  "auto_merge": true
+}

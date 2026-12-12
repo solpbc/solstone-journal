@@ -1,0 +1,16 @@
+{
+  "description": "Footer reassurance in left-out disclosure.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 152,
+  "source_revision": "25e46f7fe04ffe117e00336d4be8f3d2c09d655b1ba1c55683e492029358798b",
+  "risk": "routine",
+  "auto_merge": true
+}

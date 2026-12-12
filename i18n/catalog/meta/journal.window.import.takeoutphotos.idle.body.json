@@ -1,0 +1,16 @@
+{
+  "description": "Body when no specific Takeout photos review link is active.",
+  "context": "Journal window, /app/import/#takeout-photos idle state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 200,
+  "source_revision": "0e7deb2f7087e3a2ffbe02bd63d565e8454c786827a9c386e7a2a7cf19326802",
+  "risk": "routine",
+  "auto_merge": true
+}

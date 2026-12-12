@@ -1,0 +1,30 @@
+{
+  "description": "Primary selection summary when capture dates are absent.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> selection summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 252,
+  "source_revision": "7b15a9dba7ce376c76920d95afdb5183b6eed44f7eca8ede95cbce4ca953a07e",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

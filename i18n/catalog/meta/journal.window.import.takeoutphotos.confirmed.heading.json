@@ -1,0 +1,16 @@
+{
+  "description": "Heading after confirming Google Takeout photos review.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> confirmed handoff.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "802421e2d27dc5ad0c47f8a939c389e20856984b96b7e719b2a4b5413cbd6f38",
+  "risk": "routine",
+  "auto_merge": true
+}

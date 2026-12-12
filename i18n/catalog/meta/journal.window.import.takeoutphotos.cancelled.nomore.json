@@ -1,0 +1,16 @@
+{
+  "description": "Body line after cancellation stating no more photos will transfer and export stays untouched.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> cancelled state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "6a937df230064a7d8ed062b2cffdd548fd044b1f23ff98820c0d5542954fecda",
+  "risk": "routine",
+  "auto_merge": true
+}

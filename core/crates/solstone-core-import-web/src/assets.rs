@@ -17,6 +17,7 @@ use crate::http::{bytes, error, html_not_found};
 
 const WORKSPACE: &[u8] = include_bytes!("../assets/workspace.html");
 const IMPORT_DETAIL_JS: &[u8] = include_bytes!("../assets/import_detail.js");
+const TAKEOUT_PHOTOS_REVIEW_JS: &[u8] = include_bytes!("../assets/takeout_photos_review.js");
 const SHELL: &[u8] = include_bytes!("../../solstone-core-convey-shell/assets/static/shell.html");
 const CHATGPT_GUIDE: &str = include_str!("../assets/guides/chatgpt.md");
 const CLAUDE_GUIDE: &str = include_str!("../assets/guides/claude.md");
@@ -44,6 +45,9 @@ pub(crate) async fn static_asset(Path(path): Path<String>) -> Response {
     match path.as_str() {
         "import_detail.js" => {
             bytes(IMPORT_DETAIL_JS, "text/javascript; charset=utf-8").into_response()
+        }
+        "takeout_photos_review.js" => {
+            bytes(TAKEOUT_PHOTOS_REVIEW_JS, "text/javascript; charset=utf-8").into_response()
         }
         _ => html_not_found().into_response(),
     }

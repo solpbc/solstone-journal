@@ -1,0 +1,16 @@
+{
+  "description": "Link or button returning from Takeout photos review to the import list.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> back navigation.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "5cbf4874d61872c05ce8b3b77d14c820cbacaee54971b035f8298e9949caca19",
+  "risk": "routine",
+  "auto_merge": true
+}

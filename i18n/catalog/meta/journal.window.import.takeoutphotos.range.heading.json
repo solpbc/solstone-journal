@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for the date-range chooser.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> date-range chooser.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "3539f3ee8d1cdb06345576b616f8987414b577dffedebf7c49810c6caf395d97",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for processing units band.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units block.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "f3ac35355bad55d88bef851c730b18b5cfa345f6d4ff614c7ac0a1a1cc06161d",
+  "risk": "routine",
+  "auto_merge": true
+}

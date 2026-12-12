@@ -4378,3 +4378,116 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 journal.window.stored.image.format = **格式：** { $format }
 
 journal.window.stored.image.type = **类型：** 图像
+
+journal.window.import.takeoutphotos.action.cancel = 取消导入
+journal.window.import.takeoutphotos.action.confirm = { $quantity ->
+   *[other] 导入 { $display } 张照片
+}
+journal.window.import.takeoutphotos.action.confirmremaining = { $quantity ->
+   *[other] 导入剩余 { $display } 张照片
+}
+journal.window.import.takeoutphotos.action.finish = 完成导入
+journal.window.import.takeoutphotos.action.tryagain = 重试
+journal.window.import.takeoutphotos.action.viewimport = 查看这次导入
+journal.window.import.takeoutphotos.back = 返回导入
+journal.window.import.takeoutphotos.cancelled.heading = 导入已取消
+journal.window.import.takeoutphotos.cancelled.nomore = 不会再有照片导入。你的导出文件留在原处。
+journal.window.import.takeoutphotos.cancelled.none = 没有向你的 journal 添加任何内容。你的导出文件留在原处。
+journal.window.import.takeoutphotos.checked = { $quantity ->
+   *[other] 已就地检查 { $display } 张照片。
+}
+journal.window.import.takeoutphotos.confirmed.body = 已确认。你电脑上的 solstone 应用现在可以导入所选照片了。返回 solstone 应用查看进度。你的导出文件留在原处，作为你的主副本。
+journal.window.import.takeoutphotos.confirmed.bodydevice = 已确认。{ $device } 上的 solstone 应用现在可以导入所选照片了。返回 solstone 应用查看进度。你的导出文件留在原处，作为你的主副本。
+journal.window.import.takeoutphotos.confirmed.heading = 正在导入你的 Google Takeout 照片
+journal.window.import.takeoutphotos.confirmed.waitingclaim = 正在等待 solstone 应用开始导入照片。
+journal.window.import.takeoutphotos.fromdevice = 来自 { $device }
+journal.window.import.takeoutphotos.heading = 检查 Google Takeout 照片
+journal.window.import.takeoutphotos.heading.finish = 完成 Google Takeout 照片导入
+journal.window.import.takeoutphotos.heading.resuming = 确认剩余的 Google Takeout 照片
+journal.window.import.takeoutphotos.idle.body = 先在你电脑上的 solstone 应用中打开“导入”开始扫描，再从那里打开检查链接。
+journal.window.import.takeoutphotos.idle.heading = 没有等待检查的 Google Takeout 照片
+journal.window.import.takeoutphotos.leftout.ambiguous = 日期或匹配不明确
+journal.window.import.takeoutphotos.leftout.busymoments = 同一时刻拍摄的多余照片
+journal.window.import.takeoutphotos.leftout.footer = 已排除的任何项都不会保留照片内容。你的导出文件保持原样。
+journal.window.import.takeoutphotos.leftout.localdups = 这份导出中的重复副本
+journal.window.import.takeoutphotos.leftout.localdupsnote = 导出内多余的副本已在本机合并
+journal.window.import.takeoutphotos.leftout.neardups = 近似重复照片
+journal.window.import.takeoutphotos.leftout.noise = 其他已排除的照片
+journal.window.import.takeoutphotos.leftout.other = 其他已排除的项
+journal.window.import.takeoutphotos.leftout.outsiderange = 不在所选日期范围内
+journal.window.import.takeoutphotos.leftout.rejected = 在回收站中或已排除
+journal.window.import.takeoutphotos.leftout.screenshots = 截图
+journal.window.import.takeoutphotos.leftout.shared = 共享照片
+journal.window.import.takeoutphotos.leftout.sharednote = 你未收藏的共享照片或伴侣共享照片
+journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
+   *[other] 已排除 { $display } 项
+}
+journal.window.import.takeoutphotos.leftout.uncertain = 来源或详细信息不确定
+journal.window.import.takeoutphotos.leftout.undated = 没有拍摄日期
+journal.window.import.takeoutphotos.leftout.undatednote = 没有可靠拍摄日期的项会保持排除
+journal.window.import.takeoutphotos.leftout.unreadable = 无法读取的项
+journal.window.import.takeoutphotos.leftout.unsupportedformat = 不受支持格式的照片
+journal.window.import.takeoutphotos.leftout.unsupportedformatnote = JPEG 和 PNG 以外的格式，例如 HEIC
+journal.window.import.takeoutphotos.leftout.videos = 视频
+journal.window.import.takeoutphotos.localdups = { $quantity ->
+   *[other] 这份导出中有 { $display } 份重复副本已在本机合并。
+}
+journal.window.import.takeoutphotos.pinnedrange = 日期范围沿用你之前的选择：{ $range }。
+journal.window.import.takeoutphotos.range.all = 全部
+journal.window.import.takeoutphotos.range.allsince = 全部（自 { $earliest } 起）
+journal.window.import.takeoutphotos.range.empty = 此日期范围内没有所选照片。选择更大的范围即可导入照片。
+journal.window.import.takeoutphotos.range.heading = 要导入哪些日期
+journal.window.import.takeoutphotos.range.oneyear = 过去一年
+journal.window.import.takeoutphotos.range.sixmonths = 过去 6 个月
+journal.window.import.takeoutphotos.range.thirtydays = 过去 30 天
+journal.window.import.takeoutphotos.recap.leftout = { $quantity ->
+   *[other] 所选照片中有 { $display } 张此前已在你的 journal 里排除，仍保持排除。
+}
+journal.window.import.takeoutphotos.recap.matched = { $quantity ->
+   *[other] 所选照片中有 { $display } 张匹配到你的 journal 里已有的照片，已保持关联。
+}
+journal.window.import.takeoutphotos.recap.received = { $quantity ->
+   *[other] 已有 { $display } 张照片到达你的 journal，并会留在那里。
+}
+journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
+   *[other] 所选照片中有 { $display } 张此前已从你的 journal 移除，仍保持排除。
+}
+journal.window.import.takeoutphotos.resuming.lostack = 所选照片在你的 journal 里均已有记录。确认即可完成这次导入，不再发送更多照片。
+journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
+   *[other] 还有 { $display } 张照片待导入。
+}
+journal.window.import.takeoutphotos.stale.body = 这次检查可能已完成、已取消或已过期。在你电脑上的 solstone 应用中打开“导入”，开始扫描或重新扫描。
+journal.window.import.takeoutphotos.stale.heading = 此检查链接已失效
+journal.window.import.takeoutphotos.stalenotice = 这次检查已有变化，下方显示的是最新数量。
+journal.window.import.takeoutphotos.summary.plain = { $quantity ->
+   *[other] 你的 journal 选出了 { $display } 张值得记住的照片。
+}
+journal.window.import.takeoutphotos.summary.single = { $quantity ->
+   *[other] 你的 journal 选出了 { $display } 张值得记住的照片（{ $date }）。
+}
+journal.window.import.takeoutphotos.summary.span = 你的 journal 选出了 { $display } 张值得记住的照片（{ $earliest } 至 { $latest }）。
+journal.window.import.takeoutphotos.tgznote = 确认后，TGZ 归档文件还需要在你的电脑上再做一次本机读取。
+journal.window.import.takeoutphotos.thinkingnotsetup = 思考尚未设置。这些照片现在仍可导入，并等待描述。
+journal.window.import.takeoutphotos.unavailable.body = 你的 journal 还不支持检查 Google Takeout 照片。更新你的 journal，然后在你电脑上的 solstone 应用中打开“导入”开始扫描。
+journal.window.import.takeoutphotos.unavailable.heading = 更新你的 journal 即可检查 Google Takeout 照片
+journal.window.import.takeoutphotos.units.days = { $quantity ->
+   *[other] { $display } 天
+}
+journal.window.import.takeoutphotos.units.gloss = 每张新照片会生成一次描述，方便你搜索。如果你的 journal 匹配到已有的完全相同副本，会在照片到达时直接关联，而不添加新副本。较早的日期会按从新到旧的顺序处理，排在近期日期之后。你的导出文件留在原处，作为你的主副本。
+journal.window.import.takeoutphotos.units.heading = 这次导入将处理的内容
+journal.window.import.takeoutphotos.units.photos = { $quantity ->
+   *[other] { $display } 张照片
+}
+journal.window.import.takeoutphotos.units.segments = { $quantity ->
+   *[other] 约 { $display } 段
+}
+journal.window.import.takeoutphotos.units.thoughts = { $quantity ->
+   *[other] 约 { $display } 次思考
+}
+journal.window.import.takeoutphotos.unreadableskipped = { $quantity ->
+   *[other] 扫描期间有 { $display } 项无法读取，已跳过。
+}
+journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
+   *[other] 扫描期间跳过了 { $display } 张不受支持格式的照片。
+}
+journal.window.import.takeoutphotos.updateerror = 连不上你的 journal，无法更新这次检查。重试。

@@ -1,0 +1,16 @@
+{
+  "description": "Link button to open the created import record after confirmation.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> confirmed handoff actions.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "d334689817061febfa7d92299772781cb02fa7f42c4d7d6778fdb5c56670054f",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Processing-units cell and range badge for photo count.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units and range list.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 132,
+  "source_revision": "80aa9f2ce9fe5969ea4b13206e33bdfd6f0f512f91befebe518b509cceb3db57",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

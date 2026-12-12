@@ -1,0 +1,16 @@
+{
+  "description": "Left-out bucket label for locally collapsed duplicate copies inside the export.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> left-out disclosure.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "4443dbba15cf967d45a9d7b269788b4acfea705d6ca32c333d3f36bf04c4995a",
+  "risk": "routine",
+  "auto_merge": true
+}

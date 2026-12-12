@@ -1,0 +1,16 @@
+{
+  "description": "Heading when a Google Takeout photos review has been cancelled.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> cancelled state.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "2cbd54e7bd59ad47ad5006aa11082638740a44d68ede0ec6cb2f1c17d8733cf5",
+  "risk": "routine",
+  "auto_merge": true
+}

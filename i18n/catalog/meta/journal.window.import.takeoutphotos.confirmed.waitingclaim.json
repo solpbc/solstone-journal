@@ -1,0 +1,16 @@
+{
+  "description": "Status note while waiting for the desktop app to claim the confirmed import.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> confirmed handoff.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 120,
+  "source_revision": "ce60239e5e995dcd04e1afd620377bb6767e668c9d7af59a25507fda1ee2051a",
+  "risk": "routine",
+  "auto_merge": true
+}

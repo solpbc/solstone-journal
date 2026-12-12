@@ -1,0 +1,30 @@
+{
+  "description": "Processing-units cell for estimated thoughts.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> processing units grid.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 144,
+  "source_revision": "9bcef03ebe2cc168bd224f35d6129d35b87e4226f8f1c5ad328840f7840c5ce8",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

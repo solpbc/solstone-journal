@@ -1,0 +1,30 @@
+{
+  "description": "Summary showing how many photos remain to send on resume.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> resuming summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 218,
+  "source_revision": "d851b575fd99d4df5fe01a1a883ec8f169ce0c1f5cd8dff51ed9349dc460761d",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

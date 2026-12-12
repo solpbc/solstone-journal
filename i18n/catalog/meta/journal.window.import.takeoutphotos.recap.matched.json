@@ -1,0 +1,30 @@
+{
+  "description": "Receipt recap sentence for chosen photos matched and linked on receipt.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> receipt recap.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "display",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "max_length": 388,
+  "source_revision": "ed942643b56a412d4427c436bdcc2542d0d614dd2334f1091cb1ccfeedcb75a5",
+  "risk": "routine",
+  "auto_merge": true,
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

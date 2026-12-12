@@ -1,0 +1,29 @@
+{
+  "description": "Primary selection summary spanning an earliest and latest capture month.",
+  "context": "Journal window, /app/import/#takeout-photos/<review_id> selection summary.",
+  "surfaces": [
+    "journal-window"
+  ],
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "display",
+      "type": "string"
+    },
+    {
+      "name": "earliest",
+      "type": "string"
+    },
+    {
+      "name": "latest",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 160,
+  "source_revision": "4966dd11af11cd56480f806dfb212a662516351a7c37d2a3e43eec18aa70cdba",
+  "risk": "routine",
+  "auto_merge": true
+}
