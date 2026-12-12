@@ -4,10 +4,17 @@
 """Run against a patched binary, with an intentionally unreliable local PLC."""
 import base64
 import http.server
+import sqlite3
 import json
 import os
 import secrets
 import socket
+import ssl
+import datetime
+from pathlib import Path
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 import subprocess
 import sys
 import tempfile
@@ -19,8 +26,25 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 
-def recovery(malformed=False):
+def certificate():
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "localhost")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+            .public_key(key.public_key()).serial_number(x509.random_serial_number())
+            .not_valid_before(now - datetime.timedelta(minutes=1))
+            .not_valid_after(now + datetime.timedelta(hours=1))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), False)
+            .sign(key, hashes.SHA256()))
+    return cert, key
+
+
+def recovery(malformed=False, secret=None):
     key = ec.generate_private_key(ec.SECP256R1()).public_key()
+    if secret:
+        scalar = HKDF(algorithm=hashes.SHA256(), length=32, salt=bytes([0]),
+                      info=b"solstone/journal/plc-recovery/p256/v1").derive(secret)
+        key = ec.derive_private_key(int.from_bytes(scalar, "big"), ec.SECP256R1()).public_key()
     value = int.from_bytes(bytes([128, 36]) + key.public_bytes(
         Encoding.X962, PublicFormat.CompressedPoint), "big")
     if malformed:
@@ -70,14 +94,39 @@ def test(binary):
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         admin = secrets.token_hex(32)
-        env = dict(PATH=os.environ["PATH"], RUST_LOG="info", PDS_PRODUCTION="true",
+        (Path(data)/"config").mkdir()
+        (Path(data)/"config/journal.json").write_text("{}")
+        root = Path(data)/"pds/live"
+        root.mkdir(parents=True)
+        store = root / "store"
+        store.mkdir()
+        (store/"data").mkdir()
+        (store/".writer").touch()
+        (root/"control.json").write_text("{}")
+        certificate_server, private = certificate()
+        client, client_private = certificate()
+        (root/"client.pem").write_bytes(client.public_bytes(Encoding.PEM))
+        (root/"client.key").write_bytes(client_private.private_bytes(Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+        ctx = ssl.create_default_context(cadata=certificate_server.public_bytes(Encoding.PEM).decode())
+        ctx.load_cert_chain(root/"client.pem", root/"client.key")
+        def encoded(raw):
+            return base64.b64encode(raw).decode()
+        config = dict(admin=admin, jwt=secrets.token_hex(32),
+                      client=encoded(client.public_bytes(Encoding.DER)),
+                      server=encoded(certificate_server.public_bytes(Encoding.DER)),
+                      server_key=encoded(private.private_bytes(Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())))
+        env = dict(RUST_LOG="info", PDS_PRODUCTION="true",
                    PDS_HOSTNAME=host, PDS_OWNER_ORIGIN=host, PDS_ACCEPTING_MIGRATIONS="true", PDS_SERVICE_DID="did:web:" + host,
                    PDS_PASSKEY_RP_ID=host, PDS_SERVICE_HANDLE_DOMAINS=host, PDS_DURABILITY_PROFILE="sql",
-                   PDS_DATA_DIRECTORY=data, PDS_ADMIN_PASSWORD=admin, PDS_JWT_SECRET=secrets.token_hex(32),
+                   PDS_DATA_DIRECTORY="data",
                    PDS_PORT=str(port), PDS_BIND="127.0.0.1", PDS_INVITE_REQUIRED="true",
                    PDS_DID_PLC_URL="http://127.0.0.1:%d" % plc.server_port)
         def start():
-            p = subprocess.Popen([binary], env=env, cwd=data, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if os.name=="nt":
+                env["SystemRoot"]=os.environ["SystemRoot"]
+            p = subprocess.Popen([binary], env=env, cwd=store, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            p.stdin.write(json.dumps(config)+"\n")
+            p.stdin.flush()
             lines = []
             for line in p.stdout:
                 if "HTTP listening" in line:
@@ -90,18 +139,34 @@ def test(binary):
             headers = {"Content-Type":"application/json"}
             if auth:
                 headers["Authorization"] = auth
-            url = f"http://127.0.0.1:{port}/xrpc/" + (name if name.startswith("com.") else "com.atproto.server." + name)
+            url = f"https://localhost:{port}/xrpc/" + (name if name.startswith("com.") else "com.atproto.server." + name)
             req = urllib.request.Request(url, headers=headers, data=None if body is None else json.dumps(body).encode())
             try:
-                with urllib.request.urlopen(req, timeout=15) as response:
+                with urllib.request.urlopen(req, timeout=15, context=ctx) as response:
                     return json.load(response)
             except urllib.error.HTTPError as exc:
                 return json.load(exc)
 
         def stop(server):
-            server.terminate()
+            server.stdin.close()
             server.wait(timeout=15)
 
+        if os.name == "nt":
+            # Keep the first store's ACL when moving it. Expose a file from
+            # that store as the startup probe at the original location.
+            first = start()
+            first.kill()
+            first.wait(timeout=10)
+            old = root / "moved"
+            store.rename(old)
+            store.mkdir()
+            (store / "data").mkdir()
+            (store / ".writer").touch()
+            probe = root / "control.json"
+            probe.unlink()
+            os.link(old / ".writer", probe)
+            # Launching again on the same port also checks that termination
+            # of the bootstrap took its detached worker with it.
         server = start()
         try:
             code = rpc("createInviteCode", {"useCount":1}, "Basic " + base64.b64encode(("admin:"+admin).encode()).decode())
@@ -110,7 +175,7 @@ def test(binary):
             assert rpc("createAccount",dict(info,did="did:web:example.org")).get("error")=="InvalidDid"
             assert "error" in rpc("createAccount", info) and not Directory.writes
             assert "error" in rpc("createAccount",dict(info,recoveryKey=recovery(True))) and not Directory.writes
-            info["recoveryKey"] = recovery()
+            info["recoveryKey"] = recovery(secret=b"A"*64)
             result = rpc("createAccount", info)
             assert "error" in result and len(Directory.writes) == 1, result.get("error")
             stop(server)
@@ -153,6 +218,32 @@ def test(binary):
             server=start()
             write=rpc("com.atproto.repo.createRecord",dict(repo=result["did"],collection="app.bsky.feed.post",record=record),bearer)
             assert "uri" in write,write.get("message")
+            if len(sys.argv) > 2:
+                stop(server)
+                env = dict(os.environ, SOLSTONE_JOURNAL=data)
+                cli = [os.path.abspath(sys.argv[2]), "journal", "pds"]
+                (Path(data)/"config/journal.json").write_text(json.dumps({"backup": {
+                    "confirmed_recovery_key": True, "recovery_key": "A"*64}}))
+                (root.parent / "instance.json").write_text(json.dumps({"host":host,"port":port}))
+                (root / "control.json").unlink()
+                (root / "control.json").write_text(json.dumps({"host":host,"recovery":info["recoveryKey"],
+                                                              "jwt":config["jwt"],"admin":admin}))
+                archive = Path(data) / "snapshot"
+                db = sqlite3.connect(store / "data/accounts.sqlite")
+                ref, = db.execute("SELECT signing_key_ref FROM account WHERE state='active'").fetchone()
+                db.close()
+                key = store / "data/keys" / (ref.removeprefix("file:") + ".key")
+                missing = key.with_suffix(".missing")
+                key.rename(missing)
+                assert subprocess.run([*cli,"backup",archive], env=env, capture_output=True).returncode
+                assert not archive.exists()
+                missing.rename(key)
+                subprocess.run([*cli,"backup",archive], env=env, check=True)
+                root.rename(root.parent / "previous")
+                (root.parent / "unused").touch()
+                subprocess.run([*cli,"restore",archive], env=env, check=True)
+                assert key.read_bytes() == (root.parent/"previous"/key.relative_to(root)).read_bytes()
+                print("populated account snapshot, missing signing key refusal and restore passed")
             print("stale and moved restores fenced, valid restart accepted a write")
             print("one DID after lost response, offline audit and restart; session and claim proof passed")
         finally:

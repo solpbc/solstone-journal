@@ -30,13 +30,14 @@ use crate::produce::{ProduceError, stage_pinned_entry};
 const INVENTORY: &str = "core/distribution/inventory.toml";
 
 pub fn usage() -> &'static str {
-    "usage: solstone-distribution dev-package <out> --bin-dir <dir> --runtime-root <dir> --screen-ocr-helper-dir <dir> --source-commit <sha>"
+    "usage: solstone-distribution dev-package <out> --bin-dir <dir> --runtime-root <dir> --screen-ocr-helper-dir <dir> --source-commit <sha> [--pds-dir <dir>]"
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct DevPackageArgs {
     pub out: PathBuf,
     pub bin_dir: PathBuf,
+    pub pds_dir: Option<PathBuf>,
     /// Where the build staged its runtime directories (the Cargo target dir):
     /// the ONNX Runtime the VAD and speaker helpers load is read from
     /// `<runtime_root>/<dest_dir>`, the same relative path the package uses.
@@ -50,10 +51,12 @@ pub fn parse(args: &[String]) -> Result<DevPackageArgs, ProduceError> {
     let (out, rest) = args.split_first().ok_or_else(usage)?;
     let (mut bin_dir, mut runtime_root, mut screen_ocr_helper_dir, mut source_commit) =
         (None, None, None, None);
+    let mut pds_dir = None;
     let mut rest = rest.iter();
     while let Some(flag) = rest.next() {
         let value = rest.next().ok_or_else(usage)?;
         match flag.as_str() {
+            "--pds-dir" => pds_dir = Some(PathBuf::from(value)),
             "--bin-dir" => bin_dir = Some(PathBuf::from(value)),
             "--runtime-root" => runtime_root = Some(PathBuf::from(value)),
             "--screen-ocr-helper-dir" => screen_ocr_helper_dir = Some(PathBuf::from(value)),
@@ -64,6 +67,7 @@ pub fn parse(args: &[String]) -> Result<DevPackageArgs, ProduceError> {
     Ok(DevPackageArgs {
         out: PathBuf::from(out),
         bin_dir: bin_dir.ok_or_else(usage)?,
+        pds_dir,
         runtime_root: runtime_root.ok_or_else(usage)?,
         screen_ocr_helper_dir: screen_ocr_helper_dir.ok_or_else(usage)?,
         source_commit: source_commit.ok_or_else(usage)?,
@@ -102,15 +106,15 @@ pub(crate) fn build(
             Entry::Bin {
                 bin, dest, targets, ..
             } if targets.iter().any(|t| t == target_id) => {
-                let built = if bin == crate::screen_ocr::HELPER_BIN {
-                    args.screen_ocr_helper_dir
-                        .join(if target_id == "windows-x86_64" {
-                            format!("{bin}.exe")
-                        } else {
-                            bin.clone()
-                        })
+                let dir = if bin == crate::screen_ocr::HELPER_BIN {
+                    &args.screen_ocr_helper_dir
                 } else {
-                    args.bin_dir.join(bin)
+                    &args.bin_dir
+                };
+                let built = if target_id.starts_with("windows-") {
+                    dir.join(format!("{bin}.exe"))
+                } else {
+                    dir.join(bin)
                 };
                 if built.is_file() {
                     link_or_copy(&built, &out.join(dest))?;
@@ -167,6 +171,25 @@ pub(crate) fn build(
             "dev-package found no built executable in {}",
             args.bin_dir.display()
         )));
+    }
+    if let Some(dir) = &args.pds_dir {
+        let name = if target_id.starts_with("windows-") {
+            "solstone-pds.exe"
+        } else {
+            "solstone-pds"
+        };
+        crate::stage::write_staged_file_mode(
+            out,
+            &format!("bin/{name}"),
+            &fs::read(dir.join(name))?,
+            0o755,
+        )?;
+        crate::stage::write_staged_file_mode(
+            out,
+            "share/solstone-journal/licenses/atproto-pds/LICENSE",
+            &fs::read(dir.join("atproto-pds.LICENSE"))?,
+            0o644,
+        )?;
     }
     let manifest = render_installed_payload(
         out,
@@ -361,6 +384,7 @@ mod tests {
             ]))
             .unwrap(),
             DevPackageArgs {
+                pds_dir: None,
                 out: "out".into(),
                 bin_dir: "b".into(),
                 runtime_root: "r".into(),
@@ -411,6 +435,10 @@ mod tests {
         };
         fs::create_dir_all(tmp.path().join("scripts")).unwrap();
         fs::write(tmp.path().join("scripts/solstone"), b"#!/bin/sh\n").unwrap();
+        let pds_dir = tmp.path().join("pds");
+        fs::create_dir(&pds_dir).unwrap();
+        fs::write(pds_dir.join("solstone-pds"), b"server").unwrap();
+        fs::write(pds_dir.join("atproto-pds.LICENSE"), b"license").unwrap();
         let entries = [
             bin("solstone-core", "solstone-core"),
             bin("solstone-core-journal-bin", "solstone-core-journal"),
@@ -452,6 +480,7 @@ mod tests {
             &entries,
             TARGET_LINUX_X86_64,
             &DevPackageArgs {
+                pds_dir: Some(pds_dir),
                 out: out.clone(),
                 bin_dir,
                 runtime_root: tmp.path().join("target"),
@@ -476,6 +505,18 @@ mod tests {
             b"ort"
         );
         let package = InstalledPackage::admit(&out, COMPILED_VERSION, TARGET_LINUX_X86_64).unwrap();
+        for (path, bytes) in [
+            ("bin/solstone-pds", "server"),
+            (
+                "share/solstone-journal/licenses/atproto-pds/LICENSE",
+                "license",
+            ),
+        ] {
+            assert_eq!(
+                fs::read_to_string(package.member(path).unwrap()).unwrap(),
+                bytes
+            );
+        }
         assert_eq!(
             package.member("bin/solstone-core-packaged").unwrap(),
             out.join("bin/solstone-core-packaged")
@@ -538,6 +579,7 @@ mod tests {
             &entries,
             TARGET_LINUX_X86_64,
             &DevPackageArgs {
+                pds_dir: None,
                 out: out.clone(),
                 bin_dir,
                 runtime_root: tmp.path().join("target"),

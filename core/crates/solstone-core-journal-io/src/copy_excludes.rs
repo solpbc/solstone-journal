@@ -24,6 +24,8 @@ pub const PENDING_LIBRARY_PHOTO_TAG: &str =
     r#"{"status":"pending","format":"solstone.photos-library/1"}"#;
 
 pub const COPY_EXCLUDES: &[&str] = &[
+    // Only the stopped, authenticated PDS snapshot can restore a writer.
+    "pds",
     "indexer",
     "cache",
     ".cache",
@@ -237,6 +239,13 @@ fn component_matches(pattern: &str, name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{copy_excluded, copy_file_excluded};
+
+    #[test]
+    fn live_pds_is_never_a_portable_copy() {
+        assert!(copy_excluded("pds/live/store/data/accounts.sqlite"));
+        assert!(copy_excluded("pds/local.json"));
+        assert!(!copy_excluded("imports/pds/data"));
+    }
 
     /// The deletion record must reach every backup and come back on restore.
     #[test]

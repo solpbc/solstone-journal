@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! One explicitly confirmed AT repository origin. No agent or journal router
-//! participates in this listener. Authenticate the local container on every
+//! participates in this listener. Authenticate the local helper on every
 //! upstream connection, even when the loopback port has been recycled.
 
 use crate::{bridge_forwarder, server::PrefixedStream};
@@ -33,7 +33,13 @@ struct Destination {
 }
 
 impl Destination {
-    fn new(host: &str, port: u16, certificate: &str) -> io::Result<Self> {
+    fn new(
+        host: &str,
+        port: u16,
+        certificate: &str,
+        client: &str,
+        private: &str,
+    ) -> io::Result<Self> {
         if !crate::account_wire::is_valid_hostname(host) || port == 0 {
             return Err(io::Error::other("invalid_endpoint"));
         }
@@ -44,13 +50,20 @@ impl Destination {
         roots
             .add(CertificateDer::from(der))
             .map_err(io::Error::other)?;
+        use rustls::pki_types::{PrivatePkcs8KeyDer, pem::PemObject};
+        let cert = base64::engine::general_purpose::STANDARD
+            .decode(client)
+            .map_err(io::Error::other)?;
+        let key =
+            PrivatePkcs8KeyDer::from_pem_slice(private.as_bytes()).map_err(io::Error::other)?;
         let config = ClientConfig::builder_with_provider(Arc::new(
             rustls::crypto::aws_lc_rs::default_provider(),
         ))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(io::Error::other)?
         .with_root_certificates(roots)
-        .with_no_client_auth();
+        .with_client_auth_cert(vec![cert.into()], key.into())
+        .map_err(io::Error::other)?;
         Ok(Self {
             host: host.to_owned(),
             port,
@@ -76,11 +89,17 @@ pub async fn serve(
     journal: &Path,
     host: &str,
     port: u16,
-    certificate: &str,
+    credentials: (&str, &str, &str),
     replace: bool,
     mut stop: watch::Receiver<bool>,
 ) -> io::Result<()> {
-    let target = Arc::new(Destination::new(host, port, certificate)?);
+    let target = Arc::new(Destination::new(
+        host,
+        port,
+        credentials.0,
+        credentials.1,
+        credentials.2,
+    )?);
     timeout(DEADLINE, target.connect()).await??;
     let owner = crate::unix::bootstrap_route(journal, Some(host.into()))
         .map_err(|_| io::Error::other("identity_unavailable"))?
@@ -364,7 +383,7 @@ mod network_tests {
     use super::*;
     use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 
-    fn pair(name: &str) -> (Arc<rustls::ServerConfig>, TlsConnector, String) {
+    fn pair(name: &str) -> (Arc<rustls::ServerConfig>, TlsConnector, String, String) {
         let key = rcgen::KeyPair::generate().unwrap();
         let cert = rcgen::CertificateParams::new(vec![name.into()])
             .unwrap()
@@ -389,7 +408,12 @@ mod network_tests {
             .unwrap()
             .with_root_certificates(roots)
             .with_no_client_auth();
-        (Arc::new(server), TlsConnector::from(Arc::new(client)), pin)
+        (
+            Arc::new(server),
+            TlsConnector::from(Arc::new(client)),
+            pin,
+            key.serialize_pem(),
+        )
     }
 
     async fn head<R: AsyncRead + Unpin>(r: &mut R) -> String {
@@ -402,14 +426,16 @@ mod network_tests {
     }
 
     #[tokio::test]
-    async fn loopback_requires_the_containers_certificate() {
+    async fn loopback_requires_the_helpers_certificate() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let (_, _, pin) = pair("localhost");
-        let (substitute, _, _) = pair("localhost");
+        let (_, _, pin, key) = pair("localhost");
+        let (substitute, _, _, _) = pair("localhost");
         let target = Destination::new(
             "aaaaaaaa.solstone.me",
             listener.local_addr().unwrap().port(),
             &pin,
+            &pin,
+            &key,
         )
         .unwrap();
         let (_, result) = tokio::join!(
@@ -426,11 +452,18 @@ mod network_tests {
     async fn carrier_streams_a_large_blob_and_upgrades_the_feed() {
         async fn exercise() {
             let host = "aaaaaaaa.solstone.me";
-            let (tls, client, _) = pair(host);
-            let (local, _, pin) = pair("localhost");
+            let (tls, client, _, _) = pair(host);
+            let (local, _, pin, key) = pair("localhost");
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let target = Arc::new(
-                Destination::new(host, listener.local_addr().unwrap().port(), &pin).unwrap(),
+                Destination::new(
+                    host,
+                    listener.local_addr().unwrap().port(),
+                    &pin,
+                    &pin,
+                    &key,
+                )
+                .unwrap(),
             );
             let (guard, cancel) = watch::channel(());
             let (mut wire, server) = tokio::io::duplex(16 * 1024);

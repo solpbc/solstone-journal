@@ -524,13 +524,25 @@ build-sandbox-processing:
 # independent screen OCR helper/model/private-runtime closure. Like the release
 # producer, it checks the tracked screen OCR notices rather than rewriting them,
 # so a fresh clone without a venv can build it.
+# Private desktop builds use the same installed payload and launcher as the
+# journal. Produce the helper before hashing that payload.
+ifeq ($(JOURNAL_PDS),1)
+PDS_FEATURE := --features solstone-core-journal-cli/journal-pds
+dev-package: build-pds-helper
+PDS_PACKAGE_ARGS := --pds-dir "$(RUST_TARGET_DIR)/pds-helper"
+endif
+
+.PHONY: build-pds-helper
+build-pds-helper:
+	python3 packaging/pds/build.py --out "$(RUST_TARGET_DIR)/pds-helper"
+
 dev-package: check-screen-ocr-rust-notices build-shipped-features build-sandbox-processing $(PDF_RUNTIME_HOST_LINK_DIR)
 	@$(REQUIRE_SUPPORTED_ONNX_HOST)
 	@set -eu; $(REQUIRE_PDF_HOST_RUNTIME)
 	$(SOLSTONE_DISTRIBUTION_ACQUIRE) acquire catalog-inputs --target $(ONNX_RUNTIME_HOST_TARGET)
 	$(SOLSTONE_DISTRIBUTION_ACQUIRE) acquire screen-ocr --target $(ONNX_RUNTIME_HOST_TARGET)
 	CARGO_TARGET_DIR="$(RUST_TARGET_DIR)" cargo build --manifest-path core/screen-ocr-helper/Cargo.toml --locked --release --target $(SCREEN_OCR_HELPER_HOST_TRIPLE)
-	$(SOLSTONE_DISTRIBUTION) dev-package "$(RUST_TARGET_DIR)/dev-package" --bin-dir "$(RUST_TARGET_DIR)/debug" --runtime-root "$(RUST_TARGET_DIR)" --screen-ocr-helper-dir "$(SCREEN_OCR_HELPER_BUILD_DIR)" --source-commit "$$(git rev-parse HEAD)"
+	$(SOLSTONE_DISTRIBUTION) dev-package "$(RUST_TARGET_DIR)/dev-package" $(PDS_PACKAGE_ARGS) --bin-dir "$(RUST_TARGET_DIR)/debug" --runtime-root "$(RUST_TARGET_DIR)" --screen-ocr-helper-dir "$(SCREEN_OCR_HELPER_BUILD_DIR)" --source-commit "$$(git rev-parse HEAD)"
 
 check-rust-sandbox-processing-build:
 	@set -eu; \
@@ -1188,7 +1200,7 @@ build:
 # this way. The list is core/distribution/shipped-core-features.txt, the same
 # file the release builds read.
 SHIPPED_CORE_FEATURES = $(shell sed 's/\#.*//' core/distribution/shipped-core-features.txt)
-build-shipped-features: BUILD_CARGO_ARGS = $(addprefix --features solstone-core/,$(SHIPPED_CORE_FEATURES))
+build-shipped-features: BUILD_CARGO_ARGS = $(PDS_FEATURE) $(addprefix --features solstone-core/,$(SHIPPED_CORE_FEATURES))
 build-shipped-features: build
 
 # Build is necessary but not sufficient: these are the binaries delivered by
