@@ -7521,6 +7521,82 @@ mod cors_tests {
     }
 
     #[tokio::test]
+    async fn byo_authorize_navigation_reaches_pairing_without_cross_origin_reads() {
+        let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+        let root = journal.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"mcp_endpoint":{"byo_hostname":{"hostname":"mcp.example.com","enabled":true,"generation":1}}}"#,
+        )
+        .unwrap();
+        let oauth = Arc::new(OAuthRuntime::new_byo(root, "mcp.example.com", 1));
+        let guard = RequestGuard::ByoHostname {
+            canonical_hostname: Arc::from("mcp.example.com"),
+        };
+        let redirect = "https://chatgpt.com/connector_platform_oauth_redirect";
+        let client_id = "oauth:dcr:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+        oauth
+            .store
+            .register_client(
+                client_id,
+                vec![redirect.to_owned()],
+                None,
+                &oauth.source_cohort(SOURCE),
+            )
+            .unwrap();
+        let target = format!(
+            "/authorize?client_id={client_id}&redirect_uri={redirect}&response_type=code&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&resource=https://mcp.example.com/mcp&state=test"
+        );
+        let navigation = format!(
+            "GET {target} HTTP/1.1\r\nHost: mcp.example.com\r\nSec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: navigate\r\nSec-Fetch-Dest: document\r\nConnection: close\r\n\r\n"
+        );
+        let closed = exchange(root, oauth.clone(), guard.clone(), &navigation).await;
+        assert_eq!(closed.status, 403);
+        assert!(!closed.has_any_cors_header());
+        let html = std::str::from_utf8(&closed.body).unwrap();
+        assert!(
+            closed
+                .header("content-type")
+                .unwrap()
+                .starts_with("text/html"),
+            "{html}"
+        );
+        assert!(!html.contains("transaction_id"));
+
+        oauth.store.generate_pairing_code_with_door("byo").unwrap();
+        let open = exchange(root, oauth.clone(), guard.clone(), &navigation).await;
+        assert_eq!(open.status, 200);
+        assert!(!open.has_any_cors_header());
+        let form = String::from_utf8(open.body).unwrap();
+        assert!(form.contains("name=\"transaction_id\""));
+        assert!(form.contains("name=\"pairing_code\""));
+
+        let foreign = "Origin: https://chatgpt.com\r\n";
+        let auth = target.as_str();
+        let metadata = "/.well-known/oauth-authorization-server";
+        let css = "/authorize/assets/design.css";
+        for (method, path, mode, dest, origin) in [
+            ("GET", auth, "cors", "empty", foreign),
+            ("GET", auth, "navigate", "iframe", ""),
+            ("GET", auth, "no-cors", "image", ""),
+            ("GET", auth, "navigate", "document", foreign),
+            ("POST", "/authorize", "navigate", "document", ""),
+            ("GET", css, "navigate", "document", ""),
+            ("GET", "/mcp", "navigate", "document", ""),
+            ("GET", metadata, "navigate", "document", ""),
+        ] {
+            let req = format!(
+                "{method} {path} HTTP/1.1\r\nHost: mcp.example.com\r\nSec-Fetch-Site: cross-site\r\nSec-Fetch-Mode: {mode}\r\nSec-Fetch-Dest: {dest}\r\n{origin}Connection: close\r\n\r\n"
+            );
+            let resp = exchange(root, oauth.clone(), guard.clone(), &req).await;
+            assert_eq!(resp.status, 403, "{req}");
+            assert_eq!(resp.body, b"cross_origin_blocked", "{req}");
+            assert!(!resp.has_any_cors_header());
+        }
+    }
+
+    #[tokio::test]
     async fn thunderbolt_preflight_and_actual_responses_on_solstone_me_route() {
         let journal = tempfile::Builder::new()
             .prefix("solstone-cors-")

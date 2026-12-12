@@ -15,7 +15,7 @@ pub static X_REAL_IP: HeaderName = HeaderName::from_static("x-real-ip");
 
 /// Pure evaluation of BYO hostname request host, origin, sec-fetch-site, and proxy headers.
 pub fn evaluate_byo_hostname_request(
-    _method: &Method,
+    method: &Method,
     uri: &Uri,
     headers: &HeaderMap,
     canonical_hostname: &str,
@@ -35,7 +35,18 @@ pub fn evaluate_byo_hostname_request(
         return Some(LoopbackRefusal::HostNotAllowed);
     }
 
-    // 3. Check Sec-Fetch-Site and Origin on ALL methods when present
+    // A hosted OAuth client navigates the browser to the pairing page.
+    // Require unambiguous top-level navigation metadata, even on reload.
+    if method == Method::GET
+        && uri.path() == "/authorize"
+        && headers.get_all(&SEC_FETCH_SITE).iter().eq(["cross-site"])
+        && headers.get_all("sec-fetch-mode").iter().eq(["navigate"])
+        && headers.get_all("sec-fetch-dest").iter().eq(["document"])
+        && !headers.contains_key(header::ORIGIN)
+    {
+        return None;
+    }
+
     for value in headers.get_all(&SEC_FETCH_SITE) {
         if !matches!(value.to_str(), Ok("same-origin" | "same-site" | "none")) {
             return Some(LoopbackRefusal::CrossSite);
@@ -99,6 +110,60 @@ mod tests {
     use axum::http::HeaderValue;
 
     const CANONICAL: &str = "mcp.example.com";
+
+    #[test]
+    fn cross_site_authorization_requires_unambiguous_top_level_navigation() {
+        let uri: Uri = "/authorize?state=example".parse().unwrap();
+        let mut nav = HeaderMap::new();
+        nav.insert(header::HOST, HeaderValue::from_static(CANONICAL));
+        nav.insert(&SEC_FETCH_SITE, HeaderValue::from_static("cross-site"));
+        nav.insert("sec-fetch-mode", HeaderValue::from_static("navigate"));
+        nav.insert("sec-fetch-dest", HeaderValue::from_static("document"));
+        let check = |headers: &HeaderMap| {
+            evaluate_byo_hostname_request(&Method::GET, &uri, headers, CANONICAL)
+        };
+        assert_eq!(check(&nav), None);
+        let blocked = Some(LoopbackRefusal::CrossSite);
+        for (name, value) in [
+            ("sec-fetch-site", "cross-site"),
+            ("sec-fetch-mode", "navigate"),
+            ("sec-fetch-dest", "document"),
+        ] {
+            let mut headers = nav.clone();
+            headers.append(name, HeaderValue::from_static(value));
+            assert_eq!(check(&headers), blocked, "duplicate {name}");
+            headers.insert(name, HeaderValue::from_static("unknown"));
+            assert_eq!(check(&headers), blocked, "invalid {name}");
+            headers.remove(name);
+            if name == "sec-fetch-site" {
+                assert_eq!(check(&headers), None);
+            } else {
+                assert_eq!(check(&headers), blocked, "missing {name}");
+            }
+        }
+        let mut with_origin = nav.clone();
+        with_origin.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("https://mcp.example.com"),
+        );
+        assert_eq!(check(&with_origin), blocked);
+        for method in [Method::HEAD, Method::OPTIONS, Method::DELETE, Method::POST] {
+            assert_eq!(
+                evaluate_byo_hostname_request(&method, &uri, &nav, CANONICAL),
+                blocked
+            );
+        }
+        let other = "/authorize/".parse().unwrap();
+        assert_eq!(
+            evaluate_byo_hostname_request(&Method::GET, &other, &nav, CANONICAL),
+            blocked
+        );
+        let mut forwarded = nav.clone();
+        forwarded.insert(&FORWARDED, HeaderValue::from_static("for=192.0.2.1"));
+        assert_eq!(check(&forwarded), Some(LoopbackRefusal::HostNotAllowed));
+        nav.insert(header::HOST, HeaderValue::from_static("other.example.com"));
+        assert_eq!(check(&nav), Some(LoopbackRefusal::HostNotAllowed));
+    }
 
     #[test]
     fn evaluate_byo_guard_cases() {
