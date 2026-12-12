@@ -37,9 +37,14 @@ path = "tests/bin/handler.rs"
 test = false
 required-features = ["test-stubs"]
 
+[[test]]
+name = "service_e2e"
+path = "tests/service_e2e.rs"
+required-features = ["test-stubs"]
+
 [features]
 full-tests = ["solstone-core-callosum/test-fixtures"]
-test-stubs = []
+test-stubs = ["full-tests"]
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

@@ -3358,20 +3358,6 @@ required_features = []
 runtime = "none"
 
 [[suites]]
-id = "solstone-core-generate::support"
-package = "solstone-core-generate"
-target = "support"
-set = "component"
-areas = ["cognition"]
-platforms = ["linux", "macos"]
-prerequisites = ["cargo-cache"]
-timeout = "standard"
-serial_group = "local-services"
-default_full = true
-required_features = []
-runtime = "none"
-
-[[suites]]
 id = "solstone-core-generate::wire"
 package = "solstone-core-generate"
 target = "wire"
@@ -4512,7 +4498,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -4564,7 +4550,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["test-stubs"]
 runtime = "none"
 
 [[suites]]
