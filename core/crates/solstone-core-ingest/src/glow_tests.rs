@@ -181,6 +181,39 @@ mod enabled {
             list
         );
     }
+    fn probe(root: &std::path::Path, text: &str, visible: bool) {
+        use solstone_core_indexer_query::{
+            ConnectionBoundary, ConnectionScope, Order, OwnerBoundary, SearchRequest, search,
+            search_connection,
+        };
+        let day = jiff::civil::date(2026, 12, 12);
+        let hits = search(
+            root,
+            OwnerBoundary,
+            &SearchRequest::new(text, Order::Relevance),
+            day,
+        )
+        .unwrap();
+        assert_eq!(!hits.results.is_empty(), visible, "owner {text} {hits:?}");
+        let req = serde_json::from_value(json!({"query":text,"limit":10})).unwrap();
+        for (categories, ok) in [
+            (vec!["transcripts", "photos"], false),
+            (vec!["glows"], visible),
+        ] {
+            let boundary = ConnectionBoundary::from_category_tokens(
+                categories.clone(),
+                ConnectionScope::WholeJournal,
+            )
+            .unwrap();
+            let response = search_connection(root, &boundary, &req, day).unwrap();
+            assert_eq!(
+                !response.results.is_empty(),
+                ok,
+                "{text} {categories:?} {response:?}"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn glow_wire_replays_after_repair_and_removal() {
         for case in cases()["cases"].as_array().unwrap() {
@@ -258,6 +291,37 @@ mod enabled {
                             .unwrap();
                     let manifest = solstone_core_segment::glow::load(&path).unwrap();
                     assert_eq!(manifest.text, "café");
+                    let root = dir.path();
+                    assert_eq!(
+                        solstone_core_indexer_store::todo::drain(root, Default::default())
+                            .unwrap()
+                            .failed,
+                        0
+                    );
+                    probe(root, "café", true);
+                    for m in &manifest.media {
+                        let (handler, word) = match m.kind.as_str() {
+                            "voice" => ("transcribe", "larkspur"),
+                            "front" => ("depict", "snapdragon"),
+                            _ => ("depict", "marigold"),
+                        };
+                        let header = json!({"raw":m.file,"_solstone_processing":{"handler":handler,"state":"analyzed"}});
+                        let row = json!({"text":word,"timing":{"start":0.001}});
+                        std::fs::write(
+                            path.join(&m.file).with_extension("gtext"),
+                            format!("{header}\n{row}\n"),
+                        )
+                        .unwrap();
+                        solstone_core_indexer_todo::enqueue_path(root, &path.join("glow.json"))
+                            .unwrap();
+                        assert_eq!(
+                            solstone_core_indexer_store::todo::drain(root, Default::default())
+                                .unwrap()
+                                .failed,
+                            0
+                        );
+                        probe(root, word, true);
+                    }
                     if let Some(media) = manifest.media.first() {
                         let audio = path.join(&media.file);
                         assert_eq!(
@@ -275,6 +339,7 @@ mod enabled {
                     )
                     .unwrap();
                     assert!(solstone_core_segment::glow::load(&path).is_none());
+                    probe(root, "café", false);
                     assert_eq!(saved["text"], "café");
                     assert_eq!(saved["text_at_ms"], 20);
                     assert_eq!(saved["owner"], true);

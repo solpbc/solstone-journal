@@ -250,7 +250,7 @@ fn glow_page(
         byte_offset: i as u64,
         statement_ordinal: 0,
         message: None,
-        version,
+        version: version.clone(),
     });
     Ok(SegmentTranscriptPage {
         entry_content_kinds: vec![Some("glows"); entries.len()],
