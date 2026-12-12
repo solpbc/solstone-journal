@@ -77,6 +77,33 @@ pub fn get_keys(journal: &Path) -> Result<Option<BackupKeys>, BackupError> {
     build_keys(config.get("daily_key"), config.get("recovery_key"))
 }
 
+/// The journal can retain a recovery key without a backup destination.
+pub fn journal_recovery_key(journal: &Path) -> Result<Option<String>, BackupError> {
+    match get_backup_config(journal)?.remove("recovery_key") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(key)) => {
+            format_recovery_key_display(&key)?;
+            Ok(Some(key))
+        }
+        _ => Err(BackupError::StoredKeys),
+    }
+}
+
+/// Complete an existing confirmed setup after a destination was cleared.
+pub fn prepare_daily_key(journal: &Path) -> Result<(), BackupError> {
+    mutate_backup_section(journal, |backup| {
+        if backup.get("daily_key").is_none_or(Value::is_null)
+            && backup.get("confirmed_recovery_key") == Some(&Value::Bool(true))
+            && let Some(key) = backup.get("recovery_key").and_then(Value::as_str)
+        {
+            format_recovery_key_display(key)?;
+            set_value(backup, "daily_key", Value::String(generate_daily_key()?))
+        } else {
+            Ok((false, ()))
+        }
+    })
+}
+
 pub fn generate_and_store_keys(journal: &Path) -> Result<BackupKeys, BackupError> {
     let generated_daily = generate_daily_key()?;
     let generated_recovery = generate_recovery_key()?;
@@ -256,9 +283,26 @@ pub fn set_recovery_key_confirmed(journal: &Path, confirmed: bool) -> Result<(),
     })
 }
 
+// Destination and daily credentials belong to one backup setup. The journal
+// still needs its recovery material when that setup is gone.
+pub(crate) fn cleared_settings(backup: &Map<String, Value>) -> Map<String, Value> {
+    let mut cleared = backup_defaults();
+    for field in [
+        "recovery_key",
+        "confirmed_recovery_key",
+        "pds_recovery_bound",
+        "pending_key_revocation",
+    ] {
+        if let Some(value) = backup.get(field) {
+            cleared.insert(field.into(), value.clone());
+        }
+    }
+    cleared
+}
+
 pub fn clear_backup_config(journal: &Path) -> Result<(), BackupError> {
-    let defaults = backup_defaults();
     mutate_backup_section(journal, |backup| {
+        let defaults = cleared_settings(backup);
         let changed = *backup != defaults;
         *backup = defaults;
         Ok((changed, ()))
@@ -279,7 +323,7 @@ pub fn clear_backup_config_if_unchanged(
     if merge_backup_config(&config) != *expected {
         return Ok(false);
     }
-    config.insert("backup".into(), Value::Object(backup_defaults()));
+    config.insert("backup".into(), Value::Object(cleared_settings(expected)));
     run_mutation_hook();
     let admit = || admit_backup_task();
     match commit_journal_config_checked(
@@ -324,7 +368,10 @@ pub(crate) fn cleared_backup_configuration(
         return None;
     }
     let mut replacement = config.clone();
-    replacement.insert("backup".into(), Value::Object(backup_defaults()));
+    replacement.insert(
+        "backup".into(),
+        Value::Object(cleared_settings(expected_backup)),
+    );
     Some(replacement)
 }
 
@@ -1196,7 +1243,7 @@ mod tests {
         };
         set_destination(journal.path(), &destination).unwrap();
         set_enabled(journal.path(), true).unwrap();
-        set_recovery_key(journal.path(), "unvalidated recovery key").unwrap();
+        let keys = generate_and_store_keys(journal.path()).unwrap();
         set_recovery_key_confirmed(journal.path(), true).unwrap();
         let raw: Value =
             serde_json::from_slice(&fs::read(config_path(journal.path())).unwrap()).unwrap();
@@ -1204,7 +1251,7 @@ mod tests {
         assert_eq!(raw["backup"]["unknown_backup_key"], "kept");
         assert_eq!(raw["backup"]["destination"]["repository"], "any repository");
         assert_eq!(raw["backup"]["enabled"], true);
-        assert_eq!(raw["backup"]["recovery_key"], "unvalidated recovery key");
+        assert_eq!(raw["backup"]["recovery_key"], keys.recovery_key);
         assert_eq!(raw["backup"]["confirmed_recovery_key"], true);
     }
 
@@ -1258,6 +1305,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn custody_survives_clearing_and_setting_up_again() {
+        for confirmed in [false, true] {
+            let journal = journal();
+            let root = journal.path();
+            let original = generate_and_store_keys(root).unwrap();
+            set_recovery_key_confirmed(root, confirmed).unwrap();
+            for _ in 0..2 {
+                clear_backup_config(root).unwrap();
+                let state = get_backup_config(root).unwrap();
+                assert_eq!(state["confirmed_recovery_key"], confirmed);
+                assert_eq!(state["recovery_key"], original.recovery_key);
+                assert!(state["daily_key"].is_null());
+            }
+            let next = generate_and_store_keys(root).unwrap();
+            assert_eq!(next.recovery_key, original.recovery_key);
+            assert_ne!(next.daily_key, original.daily_key);
+        }
+    }
     #[test]
     fn clear_backup_config_preserves_top_level_keys_and_is_idempotent() {
         let journal = journal();

@@ -7,7 +7,9 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -25,6 +27,9 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 		}
 	}
 	kept := map[string]string{
+		"config/journal.json": `{"backup":{"recovery_key":"synthetic","pds_recovery_bound":true}}`,
+		"chronicle/20261015/photos/120000/library_photo_result.json": `{"status":"pending","format":"solstone.photos-library/1"}`,
+		"chronicle/20261015/photos/120000/independent.flac":          "audio",
 		"owner.txt":                                           "owner record",
 		"owner/cache/record.txt":                              "owner directory named cache",
 		"owner/config/chatgpt-sign-in.json":                   "owner nested filename",
@@ -36,6 +41,8 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 		"chronicle/20261015/indexer/indexer.sqlite/owner.txt": "owner directory in mixed namespace",
 	}
 	excluded := map[string]string{
+		"pds/live/control.json":                             "excluded server",
+		"chronicle/20261015/photos/120000/original.jpg":     "pending",
 		"cache/private.txt":                                 "excluded cache payload",
 		"config/chatgpt-sign-in.json":                       "excluded credential payload",
 		"config/chatgpt-sign-in.json.tmp":                   "excluded credential candidate",
@@ -59,9 +66,10 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 			}
 		}
 	}
-	policy, _ := json.Marshal([]string{"cache", "config/*-sign-in.json*", "**/.removing_*",
+	policy, _ := json.Marshal([]string{"pds", "cache", "config/*-sign-in.json*", "**/.removing_*",
 		"imports/.health-dedupe.sqlite.rebuild", "imports/.health-dedupe.sqlite.rebuild-wal",
 		"chronicle/20261015/indexer/transcripts.sqlite-shm"})
+	policy, _ = json.Marshal(map[string]any{"patterns": json.RawMessage(policy), "journal_key_digest": fmt.Sprintf("%x", sha256.Sum256([]byte("synthetic"))), "pending_photo_tag": kept["chronicle/20261015/photos/120000/library_photo_result.json"]})
 	selection, status := parseSnapshotSelection(policy)
 	if status != StatusOk {
 		t.Fatal("policy refused", status)
@@ -73,6 +81,10 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 	result, err := executeSnapshot(ctx, bridgeRequest{operation: OpSnapshot, repoPath: repoPath, sourcePath: sourcePath, password: password, snapshotSelection: selection}, func() {})
 	if err != nil || result.status != StatusOk {
 		t.Fatal("snapshot failed", result.status, err)
+	}
+	selection.digest[0] ^= 1
+	if rejected, _ := executeSnapshot(ctx, bridgeRequest{operation: OpSnapshot, repoPath: repoPath, sourcePath: sourcePath, password: password, snapshotSelection: selection}, func() {}); rejected.status == StatusOk || rejected.snapshotID != "" {
+		t.Fatal("mismatched journal key accepted")
 	}
 	restorePath := filepath.Join(base, "restored")
 	restoreReq := bridgeRequest{operation: OpRestore, repoPath: repoPath, sourcePath: sourcePath, password: password,

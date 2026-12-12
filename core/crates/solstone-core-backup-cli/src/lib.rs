@@ -743,6 +743,11 @@ fn enable_with(
     let confirmed = config.get("confirmed_recovery_key") == Some(&Value::Bool(true));
 
     if confirmed || (daily.is_some() && recovery.is_none()) {
+        if daily.is_none()
+            && let Err(error) = solstone_core_backup::prepare_daily_key(journal)
+        {
+            return runtime_error(backup_error(error));
+        }
         let keys = match get_keys(journal) {
             Ok(keys) => keys,
             Err(error) => return runtime_error(backup_error(error)),
@@ -2166,12 +2171,12 @@ fn set_hosted(journal: &Path) -> CliRun {
     ]))))
 }
 fn recovery_key_show(journal: &Path) -> CliRun {
-    let keys = match get_keys(journal) {
-        Ok(Some(keys)) => keys,
+    let recovery = match solstone_core_backup::journal_recovery_key(journal) {
+        Ok(Some(key)) => key,
         Ok(None) => return runtime_error(copy::text("journal.cli.backup.recovery.key.missing")),
         Err(error) => return runtime_error(backup_error(error)),
     };
-    let display = match solstone_core_backup::format_recovery_key_display(&keys.recovery_key) {
+    let display = match solstone_core_backup::format_recovery_key_display(&recovery) {
         Ok(display) => display,
         Err(error) => return runtime_error(backup_error(error)),
     };
@@ -3781,6 +3786,29 @@ mod tests {
     }
 
     #[test]
+    fn custody_enable_after_clear_keeps_the_verified_recovery_key() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let old = generate_and_store_keys(root).unwrap();
+        set_recovery_key_confirmed(root, true).unwrap();
+        solstone_core_backup::clear_backup_config(root).unwrap();
+        set_test_destination(root);
+        let result = enable_with(
+            root,
+            &unconfigured_services(&UnusedRunner, &UnusedHttp, &FixedClock, &UnusedMaintenance),
+            "",
+            || Ok(PathBuf::from("/fixture/bin/restic")),
+            |_, daily, recovery, _| {
+                assert_ne!(daily, old.daily_key);
+                assert_eq!(recovery, old.recovery_key);
+                Ok(())
+            },
+        );
+        assert_eq!(result.exit_code, 0);
+        assert!(is_enabled(root));
+    }
+
+    #[test]
     fn enable_daily_only_deliberately_enables_locked_and_auth_failed_repositories() {
         for code in [11, 12] {
             let journal = daily_only_journal();
@@ -4098,6 +4126,10 @@ mod resolution_tests {
 
     impl ToolRunner for RecordingRunner {
         fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(out) = solstone_core_backup_runtime::test_support::dumped_settings(request)
+            {
+                return Ok(out);
+            }
             if let Some(callback) = self.on_first_call.borrow_mut().take() {
                 callback();
             }

@@ -3243,7 +3243,44 @@ mod held_restore_tests {
 #[tokio::test]
 async fn enable_records_resolved_restic_program_not_path_decoy() {
     let root = crate::test_support::root("healthy");
-    disable_backup(root.path());
+    let path = root.path();
+    let dest = solstone_core_backup::get_destination(path)
+        .unwrap()
+        .unwrap();
+    let before = solstone_core_backup::get_keys(path).unwrap().unwrap();
+    solstone_core_backup::set_recovery_key_confirmed(path, false).unwrap();
+    solstone_core_backup::clear_backup_config(path).unwrap();
+    let (code, reply) = response_json(
+        crate::routes(path.to_owned()),
+        Request::post("/app/backup/recovery-key/reveal")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(code, 200);
+    assert_eq!(
+        reply["recovery_key_display"],
+        crate::keys::format(&before.recovery_key).unwrap()
+    );
+    for valid in [false, true] {
+        let key = if valid {
+            before.recovery_key.clone()
+        } else {
+            "A".repeat(64)
+        };
+        let (status, _) = response_json(
+            crate::routes(path.to_owned()),
+            Request::post("/app/backup/confirm")
+                .body(Body::from(json!({"recovery_key":key}).to_string()))
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status == 200, valid);
+        let backup = crate::config::backup(path).unwrap();
+        assert_eq!(backup["confirmed_recovery_key"], valid);
+        assert!(backup["daily_key"].is_null());
+    }
+    solstone_core_backup::set_destination(path, &dest).unwrap();
     let restic = tempfile::tempdir().unwrap();
     let expected = crate::test_support::write_ready_restic(restic.path());
     let runner = ScriptRunner::with_outputs(init_outputs());
@@ -3255,7 +3292,10 @@ async fn enable_records_resolved_restic_program_not_path_decoy() {
         Some(restic.path().to_path_buf()),
     );
     let _ = post_json(&deps, "/app/backup/enable", None).await;
-    let _ = wait_terminal(&deps).await;
+    assert_eq!(wait_terminal(&deps).await["operation"]["phase"], "done");
+    let after = solstone_core_backup::get_keys(path).unwrap().unwrap();
+    assert_eq!(before.recovery_key, after.recovery_key);
+    assert_ne!(before.daily_key, after.daily_key);
     let programs: Vec<PathBuf> = runner
         .calls
         .lock()

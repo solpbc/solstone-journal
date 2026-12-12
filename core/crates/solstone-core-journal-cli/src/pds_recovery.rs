@@ -33,6 +33,65 @@ pub(super) fn confirmed(journal: &Path) -> io::Result<Zeroizing<String>> {
     Ok(secret)
 }
 
+// A journal backup excludes the server tree. Carry the dependency with
+// the key so a restored journal cannot rotate it behind the server's back.
+pub(super) fn bind(journal: &Path, key: &str) -> io::Result<()> {
+    use solstone_core_journal_config_write::{
+        BoundConfigOutcome, DirectoryFlush, JournalConfigMutation, LockOptions,
+        mutate_journal_config_at_root_checked,
+    };
+    let root = std::sync::Arc::new(
+        solstone_core_journal_io::JournalRoot::open(journal)
+            .map_err(|_| error("journal_recovery_unavailable"))?,
+    );
+    let result = mutate_journal_config_at_root_checked(
+        &root,
+        LockOptions::default(),
+        &|| Ok(()),
+        |config| {
+            let Some(backup) = config
+                .get_mut("backup")
+                .and_then(serde_json::Value::as_object_mut)
+            else {
+                return JournalConfigMutation {
+                    changed: false,
+                    value: false,
+                };
+            };
+            let valid = backup.get("recovery_key").and_then(|v| v.as_str()) == Some(key)
+                && backup
+                    .get("confirmed_recovery_key")
+                    .and_then(|v| v.as_bool())
+                    == Some(true)
+                && !backup.contains_key("pending_key_revocation");
+            // Publish on retry too. A visible bit may have survived a failed sync.
+            let valid = valid && backup.get("pds_recovery_bound").is_none_or(|v| v == true);
+            if valid {
+                backup.insert("pds_recovery_bound".into(), true.into());
+            }
+            JournalConfigMutation {
+                changed: valid,
+                value: valid,
+            }
+        },
+    )
+    .map_err(|_| error("journal_recovery_unavailable"))?;
+    if !result.value {
+        return Err(error("journal_recovery_key_conflict"));
+    }
+    match result.outcome {
+        BoundConfigOutcome::Published(receipt)
+            if receipt.directory_flush != DirectoryFlush::Failed
+                && receipt.confirmation_refusal.is_none()
+                && receipt.observation_uncertainty.is_none()
+                && receipt.durability_uncertainty.is_none() =>
+        {
+            Ok(())
+        }
+        _ => Err(error("journal_recovery_unavailable")),
+    }
+}
+
 pub(super) fn read_key() -> io::Result<Zeroizing<String>> {
     let input = Zeroizing::new(super::hosted::read_input()?);
     solstone_core_backup::parse_recovery_key(&input)
@@ -52,6 +111,8 @@ pub(super) fn adopt(journal: &Path, key: &str) -> io::Result<()> {
             .entry("backup")
             .or_insert_with(|| serde_json::json!({}));
         let empty = backup.is_object()
+            && backup.get("pending_key_revocation").is_none()
+            && backup.get("pds_recovery_bound").is_none()
             && backup["recovery_key"].is_null()
             && backup["daily_key"].is_null()
             && matches!(
@@ -103,6 +164,27 @@ pub(super) fn public(secret: &str) -> io::Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[test]
+    fn custody_retries_uncertain_server_binding() {
+        use solstone_core_journal_io::{
+            BoundPublicationPrimitive, run_with_bound_publication_faults,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+        let keys = solstone_core_backup::generate_and_store_keys(path).unwrap();
+        solstone_core_backup::set_recovery_key_confirmed(path, true).unwrap();
+        for _ in 0..2 {
+            let (result, hits) = run_with_bound_publication_faults(
+                [(BoundPublicationPrimitive::ParentSync, 1, 5)],
+                || bind(path, &keys.recovery_key),
+            );
+            assert_eq!(hits, 1);
+            assert!(result.is_err());
+            assert_eq!(get_backup_config(path).unwrap()["pds_recovery_bound"], true);
+        }
+        bind(path, &keys.recovery_key).unwrap();
+    }
     #[test]
     fn atmosphere_uses_confirmed_backup_material_and_detects_replacement() {
         let tmp = tempfile::tempdir().unwrap();
@@ -114,14 +196,10 @@ mod tests {
         let id = public(&confirmed(dir).unwrap()).unwrap();
         assert_eq!(id, public(&keys.recovery_key).unwrap());
         let cfg = serde_json::json!({"host":"a.example","recovery":id});
-        solstone_core_backup::set_recovery_key(dir, &"Z".repeat(64)).unwrap();
+        solstone_core_backup::clear_backup_config(dir).unwrap();
+        assert_eq!(public(&confirmed(dir).unwrap()).unwrap(), id);
         assert!(
-            super::super::binding(
-                &cfg,
-                "a.example",
-                &public(&confirmed(dir).unwrap()).unwrap()
-            )
-            .is_err()
+            super::super::binding(&cfg, "a.example", &public(&"Z".repeat(64)).unwrap()).is_err()
         );
     }
 }

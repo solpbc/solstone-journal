@@ -472,7 +472,19 @@ fn policy(
     if patterns.len() > 65536 {
         return Err(refused("ios_backup_exclusion_limit"));
     }
-    let bytes = serde_json::to_vec(&patterns).map_err(|_| refused("ios_backup_exclusion_limit"))?;
+    // The linked archiver checks the selected file before returning an ID.
+    // The digest stays inside this call, outside snapshot metadata.
+    use sha2::{Digest, Sha256};
+    let key = solstone_core_backup::journal_recovery_key(source)
+        .ok()
+        .flatten()
+        .ok_or_else(|| refused("ios_backup_snapshot_root_mismatch"))?;
+    let bytes = serde_json::to_vec(&serde_json::json!({
+        "patterns":patterns,
+        "journal_key_digest":format!("{:x}",Sha256::digest(key.as_bytes())),
+        "pending_photo_tag":solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG,
+    }))
+    .map_err(|_| refused("ios_backup_exclusion_limit"))?;
     if bytes.len() > 8 * 1024 * 1024 {
         return Err(refused("ios_backup_exclusion_limit"));
     }

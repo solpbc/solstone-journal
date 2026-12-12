@@ -44,6 +44,17 @@ impl ToolRunner for CurrentRunner {
             .iter()
             .map(|v| v.to_string_lossy().into_owned())
             .collect();
+        if let Some(args) = argv
+            .windows(3)
+            .find(|args| args[0] == "dump" && args[1] == "current-embedded-snapshot")
+        {
+            assert!(args[2].ends_with("/config/journal.json"));
+            return Ok(ToolOutput {
+                returncode: 0,
+                stdout: std::fs::read(&args[2])?,
+                stderr: Vec::new(),
+            });
+        }
         let operation = ["version", "unlock", "backup", "check", "forget"]
             .into_iter()
             .find(|name| argv.iter().any(|v| v == name))

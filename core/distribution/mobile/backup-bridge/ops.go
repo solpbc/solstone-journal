@@ -6,6 +6,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -592,6 +593,42 @@ func executeAddRecoveryKey(ctx context.Context, req bridgeRequest, setWrote func
 }
 
 // executeSnapshot creates a snapshot of sourcePath.
+// Check only the config subtree. No file contents or credential digest
+// are returned to callers or written to snapshot metadata.
+func snapshotHasKey(ctx context.Context, repo *repository.Repository, id restic.ID, source string, expected []byte) bool {
+	tree, result := loadArchiveTree(ctx, repo, id.String())
+	if result.status != StatusOk {
+		return false
+	}
+	config, err := data.FindTreeDirectory(ctx, repo, &tree, filepath.Join(source, "config"))
+	if err != nil || config == nil {
+		return false
+	}
+	file, ok, err := findArchiveFile(ctx, repo, *config, "journal.json")
+	if err != nil || !ok || file.size == 0 || file.size > 1024*1024 {
+		return false
+	}
+	raw := make([]byte, 0, file.size)
+	defer func() { zeroBytes(raw) }()
+	for _, blob := range file.content {
+		data, err := repo.LoadBlob(ctx, restic.DataBlob, blob, nil)
+		if err != nil || len(data) > cap(raw)-len(raw) {
+			return false
+		}
+		raw = append(raw, data...)
+	}
+	var doc struct {
+		Backup struct {
+			Key string `json:"recovery_key"`
+		} `json:"backup"`
+	}
+	if len(raw) != cap(raw) || json.Unmarshal(raw, &doc) != nil || doc.Backup.Key == "" {
+		return false
+	}
+	hash := sha256.Sum256([]byte(doc.Backup.Key))
+	return subtle.ConstantTimeCompare(hash[:], expected) == 1
+}
+
 func executeSnapshot(ctx context.Context, req bridgeRequest, setWrote func()) (bridgeResult, error) {
 	if !req.pathsPinned {
 		if err := pinRequestPaths(&req); err != nil {
@@ -676,6 +713,9 @@ func executeSnapshot(ctx context.Context, req bridgeRequest, setWrote func()) (b
 		return bridgeResult{status: StatusFailed, diagnostic: scrubError(err, req)}, err
 	}
 
+	if sel := req.snapshotSelection; sel != nil && sel.digest != nil && !snapshotHasKey(lockCtx, repo, snID, sourceName, sel.digest) {
+		return bridgeResult{status: StatusFailed, diagnostic: DiagIncompleteDiscovery}, errors.New("journal settings unavailable")
+	}
 	return bridgeResult{status: StatusOk, snapshotID: snID.String()}, nil
 }
 

@@ -642,18 +642,33 @@ fn unlock(services: &BackupServices<'_>, runtime: &Runtime) {
         None,
     );
 }
+#[cfg(test)]
 fn backup_args(resolved_journal: &Path) -> Vec<String> {
+    backup_args_for(resolved_journal, cfg!(target_os = "ios"))
+}
+
+fn backup_args_for(resolved_journal: &Path, linked: bool) -> Vec<String> {
     let mut args = vec![
         "backup".into(),
         crate::restic_filesystem_path(resolved_journal),
-        // Restic checks this while it walks. A concurrent photo install may
-        // already have written original.jpg with the raw selection still private.
-        "--exclude-if-present".into(),
-        format!(
-            "library_photo_result.json:{}",
-            solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG
-        ),
     ];
+    // The linked walker applies this policy inside its held source.
+    if !linked {
+        args.extend([
+            // Restic checks this while it walks. A concurrent photo install may
+            // already have written original.jpg with the raw selection still private.
+            "--exclude-if-present".into(),
+            format!(
+                "library_photo_result.json:{}",
+                solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG
+            ),
+        ]);
+    }
+    // Interrupted desktop adoption may leave a decrypted server here.
+    args.extend([
+        "--exclude".into(),
+        crate::restic_paths::rooted_exclude(resolved_journal, ".pds-restore-*"),
+    ]);
     for excluded in solstone_core_journal_io::copy_excludes::COPY_EXCLUDES {
         args.extend([
             "--exclude".into(),
@@ -663,8 +678,8 @@ fn backup_args(resolved_journal: &Path) -> Vec<String> {
     args
 }
 
-struct PreparedBackup {
-    args: Vec<String>,
+pub(crate) struct PreparedBackup {
+    pub(crate) args: Vec<String>,
     // The child reads this file while running; keep it private and alive throughout.
     _exclude_file: tempfile::NamedTempFile,
     _independent_inputs: Option<tempfile::NamedTempFile>,
@@ -722,7 +737,11 @@ fn include_mixed_recordings(
     Ok(())
 }
 
-fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
+pub(crate) fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
+    prepare_backup_for(root, cfg!(target_os = "ios"))
+}
+
+fn prepare_backup_for(root: &Path, linked: bool) -> std::io::Result<PreparedBackup> {
     use solstone_core_journal_io::copy_excludes::{
         BODY_DATABASES, LEGACY_DAY_DATABASES, SQLITE_SUFFIXES,
     };
@@ -781,7 +800,7 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
                         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
                         Err(error) => return Err(error),
                     }
-                    if real_chronicle {
+                    if real_chronicle && !linked {
                         include_mixed_recordings(
                             &day.path().join("photos"),
                             &mut independent_inputs,
@@ -821,7 +840,7 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
         },
     )?;
     excludes.flush()?;
-    let mut args = backup_args(root);
+    let mut args = backup_args_for(root, linked);
     args.extend([
         "--exclude-file".into(),
         crate::restic_filesystem_path(excludes.path()),
@@ -1271,7 +1290,7 @@ pub fn reset_backup_path_resolution_attempts() {
 pub fn backup_path_resolution_attempts() -> u32 {
     BACKUP_PATH_RESOLUTION_ATTEMPTS.with(|count| count.get())
 }
-fn snapshot_id(value: Option<&Value>) -> Option<String> {
+pub(crate) fn snapshot_id(value: Option<&Value>) -> Option<String> {
     select_summary(value?)
         .and_then(|summary| summary.get("snapshot_id"))
         .and_then(Value::as_str)
@@ -1468,6 +1487,57 @@ fn record_verify(journal: &Path, clock: &dyn Clock, result: &VerificationResult)
     );
 }
 
+// Restic saves links as links even on exit 0. Read through the held
+// directory hierarchy before dispatch, without following a config link.
+fn backup_source_has_key(journal: &Path, expected: &str) -> bool {
+    let Ok(root) = solstone_core_journal_io::JournalRoot::open(journal) else {
+        return false;
+    };
+    let Ok(Some(config)) = solstone_core_journal_io::read_relative_file_bounded(
+        &root,
+        Path::new("config/journal.json"),
+        solstone_core_journal_config_write::MAX_BOUND_CONFIG_BYTES,
+    ) else {
+        return false;
+    };
+    serde_json::from_slice::<Value>(&config.bytes)
+        .is_ok_and(|cfg| cfg["backup"]["recovery_key"].as_str() == Some(expected))
+        && root.revalidate_canonical_binding().is_ok()
+}
+
+// Restic may publish a partial snapshot even if it could not read the
+// settings. Only report a usable backup after reading its recovery key.
+fn snapshot_has_key(
+    services: &BackupServices<'_>,
+    runtime: &Runtime,
+    journal: &Path,
+    id: &str,
+    key: &str,
+    timeout: u64,
+) -> bool {
+    let probe = crate::runner::RecoveryProbe {
+        inner: services.runner,
+        expected: key,
+    };
+    let tools = BackupServices {
+        runner: &probe,
+        ..*services
+    };
+    let path = format!(
+        "{}/config/journal.json",
+        crate::restic_tree_path(journal).trim_end_matches('/')
+    );
+    restic(
+        &tools,
+        runtime,
+        vec!["dump".into(), id.into(), path, "--no-lock".into()],
+        false,
+        timeout,
+        None,
+    )
+    .is_ok_and(|out| out.returncode == 0)
+}
+
 impl AdmittedCapability {
     /// Consume the capability and run the admitted backup, recording the outcome at its resolved journal.
     pub fn execute(self, services: &BackupServices<'_>) -> BackupResult {
@@ -1498,6 +1568,17 @@ impl AdmittedCapability {
                 return result;
             }
         };
+        if !backup_source_has_key(&resolved_journal, &keys.recovery_key) {
+            // Never write the failure through an untrusted directory link.
+            log::error!("backup: cannot verify the journal settings at the admitted root");
+            return BackupResult {
+                status: "error".into(),
+                snapshot_id: None,
+                error_reason: Some("failed".into()),
+                unreadable: None,
+                detail: None,
+            };
+        }
         let runtime = match mode {
             AdmittedBackupMode::Byo { destination }
                 if !solstone_core_backup::repository_names_backend(&destination) =>
@@ -1553,7 +1634,20 @@ impl AdmittedCapability {
                     None,
                 ) {
                     Ok(output) => {
-                        let id = snapshot_id(output.json.as_ref());
+                        let id = snapshot_id(output.json.as_ref()).filter(|id| {
+                            // The linked archiver checks the selected tree before
+                            // returning its ID. Executable restic needs readback.
+                            matches!(output.returncode, 0 | 3)
+                                && (cfg!(target_os = "ios")
+                                    || snapshot_has_key(
+                                        services,
+                                        &runtime,
+                                        &resolved_journal,
+                                        id,
+                                        &keys.recovery_key,
+                                        timeout_seconds,
+                                    ))
+                        });
                         match (output.returncode, id) {
                             (0, Some(id)) => BackupResult {
                                 status: "ok".into(),
@@ -4613,6 +4707,9 @@ mod tests {
     }
     impl ToolRunner for Script {
         fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(out) = crate::test_support::dumped_settings(request) {
+                return Ok(out);
+            }
             self.commands.borrow_mut().push(
                 request
                     .argv
@@ -4636,6 +4733,9 @@ mod tests {
     }
     impl ToolRunner for ObservedScript {
         fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(out) = crate::test_support::dumped_settings(request) {
+                return Ok(out);
+            }
             let is_unlock = request.argv.iter().any(|argument| argument == "unlock");
             self.requests.borrow_mut().push(ObservedRequest {
                 argv: request
@@ -4844,6 +4944,64 @@ mod tests {
         }
     }
     #[test]
+    fn custody_linked_photo_selection_tracks_recording_formats() {
+        let go = include_str!("../../../distribution/mobile/backup-bridge/snapshot_selection.go");
+        let media = include_str!("../../solstone-core-processing-record/src/media.rs");
+        for line in media
+            .lines()
+            .filter(|line| line.trim_start().starts_with("(\"") && line.contains("MediaKind::"))
+        {
+            let ext = line.split('"').nth(1).unwrap();
+            let path = format!("sample.{ext}");
+            assert_eq!(
+                go.contains(&format!("\".{ext}\"")),
+                solstone_core_processing_record::media::independent_recording(Path::new(&path))
+            );
+        }
+        for name in [
+            "audio.jsonl",
+            "screen.jsonl",
+            "_audio.jsonl",
+            "_screen.jsonl",
+        ] {
+            assert!(go.contains(&format!("\"{name}\"")));
+            assert!(solstone_core_processing_record::media::independent_recording(Path::new(name)));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn custody_linked_snapshot_admits_the_actual_journal_selection() {
+        use crate::ios_linked_command::command::{Operation, decode};
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let mixed = root.join("chronicle/20261212/photos/120000");
+        fs::create_dir_all(&mixed).unwrap();
+        fs::write(
+            mixed.join("library_photo_result.json"),
+            solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG,
+        )
+        .unwrap();
+        fs::write(mixed.join("recording.flac"), b"sample").unwrap();
+        let mut prepared = prepare_backup_for(root, true).unwrap();
+        prepared
+            .args
+            .extend(["--retry-lock".into(), REPOSITORY_RETRY_LOCK.into()]);
+        let Operation::Snapshot {
+            source,
+            exclusions,
+            exclude_file,
+        } = decode(&prepared.args).unwrap().operation
+        else {
+            panic!("expected snapshot")
+        };
+        assert_eq!(source, root);
+        assert!(exclusions.iter().any(|p| p == "pds"));
+        assert!(!exclusions.iter().any(|p| p == "config/journal.json"));
+        assert!(exclude_file.unwrap().is_file());
+    }
+
+    #[test]
     fn database_selection_preserves_directories_and_keeps_argv_bounded() {
         let journal = tempfile::tempdir().unwrap();
         let root = journal.path();
@@ -4980,6 +5138,9 @@ mod tests {
         }
         impl ToolRunner for ReadsPolicy {
             fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                if let Some(out) = crate::test_support::dumped_settings(request) {
+                    return Ok(out);
+                }
                 if request.argv.iter().any(|arg| arg == "unlock") {
                     return Ok(output(0, ""));
                 }
@@ -7261,6 +7422,76 @@ mod tests {
             Err(result) => result,
         }
     }
+    #[test]
+    #[cfg(unix)]
+    fn custody_does_not_follow_linked_settings_even_if_restic_would_succeed() {
+        for name in ["config", "config/journal.json"] {
+            let journal = configured_journal();
+            let admitted = prepare(journal.path(), &FixedClock).unwrap();
+            let held = tempfile::tempdir().unwrap();
+            let outside = held.path().join("settings");
+            let inside = journal.path().join(name);
+            fs::rename(&inside, &outside).unwrap();
+            std::os::unix::fs::symlink(outside, inside).unwrap();
+            let runner = ObservedScript {
+                outputs: RefCell::new(VecDeque::from([
+                    output(0, ""),
+                    output(0, r#"{"message_type":"summary","snapshot_id":"no-key"}"#),
+                ])),
+                requests: RefCell::new(vec![]),
+                after_unlock: RefCell::new(None),
+            };
+            assert_eq!(
+                admitted
+                    .execute(&services(&runner, &Http, &FixedClock, &Maintenance))
+                    .status,
+                "error"
+            );
+            assert!(runner.requests.borrow().is_empty());
+        }
+    }
+
+    #[test]
+    fn custody_refuses_exit_zero_when_the_snapshot_lacks_the_key() {
+        let journal = configured_journal();
+        let runner = ObservedScript {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(0, r#"{"message_type":"summary","snapshot_id":"omitted"}"#),
+                output(0, "{}"),
+            ])),
+            requests: RefCell::new(vec![]),
+            after_unlock: RefCell::new(None),
+        };
+        let result = prepare(journal.path(), &FixedClock)
+            .unwrap()
+            .execute(&services(&runner, &Http, &FixedClock, &Maintenance));
+        assert_eq!(result.status, "error");
+        assert_eq!(
+            get_backup_config(journal.path()).unwrap()["last_backup"]["status"],
+            "error"
+        );
+    }
+
+    #[test]
+    fn partial_snapshot_without_the_key_is_not_a_success() {
+        let journal = configured_journal();
+        let runner = ObservedScript {
+            outputs: RefCell::new(VecDeque::from([
+                output(0, ""),
+                output(3, r#"{"message_type":"summary","snapshot_id":"partial"}"#),
+                output(0, "{}"),
+            ])),
+            requests: RefCell::new(vec![]),
+            after_unlock: RefCell::new(None),
+        };
+        let services = services(&runner, &Http, &FixedClock, &Maintenance);
+        let result = prepare(journal.path(), &FixedClock)
+            .unwrap()
+            .execute(&services);
+        assert_eq!(result.status, "error");
+        assert!(result.snapshot_id.is_none());
+    }
     /// restic exit 3 wrote a snapshot and could not read every source file.
     ///
     /// 🔴 That is a backup with a caveat, not a failed backup, and the
@@ -7287,6 +7518,10 @@ mod tests {
             requests: RefCell::new(Vec::new()),
             after_unlock: RefCell::new(None),
         };
+        runner.outputs.borrow_mut().push_back(output(
+            0,
+            &std::fs::read_to_string(journal.path().join("config/journal.json")).unwrap(),
+        ));
         let services = services(&runner, &Http, &FixedClock, &Maintenance);
         let result = prepare(journal.path(), &FixedClock)
             .unwrap()
@@ -7340,6 +7575,10 @@ mod tests {
             requests: RefCell::new(Vec::new()),
             after_unlock: RefCell::new(None),
         };
+        runner.outputs.borrow_mut().push_back(output(
+            0,
+            &std::fs::read_to_string(journal.path().join("config/journal.json")).unwrap(),
+        ));
         let services = services(&runner, &Http, &FixedClock, &Maintenance);
         let result = prepare(journal.path(), &FixedClock)
             .unwrap()
@@ -8163,9 +8402,25 @@ mod tests {
 
     #[test]
     fn scheduled_run_on_a_superseded_binding_clears_local_state_instead_of_retrying() {
+        for bound in [false, true] {
+            check_superseded_custody(bound);
+        }
+    }
+    fn check_superseded_custody(bound: bool) {
         let journal = tempfile::tempdir().expect("test journal creates");
         let mut backup = valid_backup_section(valid_destination());
         backup["mode"] = Value::String("operated".into());
+        backup["confirmed_recovery_key"] = Value::Bool(true);
+        let key = backup["recovery_key"].clone();
+        if bound {
+            let live = journal.path().join("pds/live");
+            std::fs::create_dir_all(&live).unwrap();
+            std::fs::write(
+                live.join("control.json"),
+                br#"{"recovery":"did:key:synthetic"}"#,
+            )
+            .unwrap();
+        }
         write_backup_section(journal.path(), backup);
         solstone_core_backup::save_hosted_binding(
             journal.path(),
@@ -8202,6 +8457,9 @@ mod tests {
             "the superseded binding must be deleted, not just reported"
         );
         let config = solstone_core_backup::get_backup_config(journal.path()).expect("config reads");
+        assert_eq!(config["recovery_key"], key);
+        assert_eq!(config["confirmed_recovery_key"], true);
+        assert!(config["daily_key"].is_null());
         assert_eq!(
             config["enabled"],
             Value::Bool(false),

@@ -148,6 +148,22 @@ mod owned_read_admission_hook_tests {
     }
 }
 
+pub fn dumped_settings(request: &ToolRequest<'_>) -> Option<ToolOutput> {
+    let mut args = request.argv.iter().skip_while(|arg| *arg != "dump");
+    args.next()?;
+    if args.next()? != "snap" {
+        return None;
+    }
+    let path = args.next()?.to_str()?;
+    #[cfg(windows)]
+    let path = format!("{}:{}", &path[1..2], &path[2..]);
+    Some(ToolOutput {
+        returncode: 0,
+        stdout: std::fs::read(path).unwrap(),
+        stderr: vec![],
+    })
+}
+
 pub struct ArgvResticFixture {
     catalog: String,
     restore: ToolOutput,

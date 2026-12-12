@@ -707,6 +707,7 @@ impl Atmosphere {
                 let settings = json!({"host":host,"port":port,"migrations":control["migrations"]==true,"desktop":desktop});
                 save(&tmp.path().join("instance.json"), &settings)?;
                 check(&root)?;
+                recovery::bind(path, &key)?;
                 std::fs::rename(tmp.path(), path.join("pds"))?;
                 drop(_lock);
                 if settings["desktop"]["enabled"] == true {

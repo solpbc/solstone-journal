@@ -304,6 +304,15 @@ mod tests {
             assert!(!dir.join("live").exists());
         }
         fs::write(&archive, bytes).unwrap();
+        let journal = dir.join("adopted");
+        fs::create_dir_all(journal.join("config")).unwrap();
+        recovery::adopt(&journal, &key).unwrap();
+        super::super::execute(&journal, &["init", "a.example", "1234"], "", None).unwrap();
+        super::super::execute(&journal, &["restore", archive.to_str().unwrap()], "", None).unwrap();
+        solstone_core_backup::clear_backup_config(&journal).unwrap();
+        let state = solstone_core_backup::get_backup_config(&journal).unwrap();
+        assert_eq!(state["pds_recovery_bound"], true);
+        assert_eq!(state["recovery_key"], key);
         let staged = stage(dir, &archive, "a.example", &key).unwrap();
         let restored = super::load(&staged.path().join("control.json")).unwrap();
         assert_eq!(restored["desktop"], settings["desktop"]);

@@ -250,7 +250,11 @@ mod tests {
     struct FixtureRunner(RefCell<VecDeque<ToolOutput>>);
 
     impl ToolRunner for FixtureRunner {
-        fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(out) = solstone_core_backup_runtime::test_support::dumped_settings(request)
+            {
+                return Ok(out);
+            }
             Ok(self.0.borrow_mut().pop_front().expect("fixture command"))
         }
     }

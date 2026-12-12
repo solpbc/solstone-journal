@@ -6,8 +6,10 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"io"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -27,9 +29,11 @@ const (
 )
 
 type snapshotSelection struct {
-	patterns []filter.Pattern
-	mu       sync.Mutex
-	err      error
+	patterns   []filter.Pattern
+	digest     []byte
+	pendingTag string
+	mu         sync.Mutex
+	err        error
 }
 
 func parseSnapshotSelection(input []byte) (*snapshotSelection, int32) {
@@ -41,6 +45,25 @@ func parseSnapshotSelection(input []byte) (*snapshotSelection, int32) {
 	}
 	if !snapshotSelectionUnicode(input) {
 		return nil, StatusInvalidArgument
+	}
+	// Legacy callers pass a bare list. Journal calls also require a
+	// matching regular settings file in the finished, encrypted tree.
+	var digest []byte
+	var policy struct {
+		Patterns json.RawMessage `json:"patterns"`
+		Digest   string          `json:"journal_key_digest"`
+		Tag      string          `json:"pending_photo_tag"`
+	}
+	if input[0] == '{' {
+		if json.Unmarshal(input, &policy) != nil || len(policy.Tag) == 0 || len(policy.Tag) > 1024 {
+			return nil, StatusInvalidArgument
+		}
+		hash, err := hex.DecodeString(policy.Digest)
+		if err != nil || len(hash) != 32 {
+			return nil, StatusInvalidArgument
+		}
+		digest = hash
+		input = policy.Patterns
 	}
 	decoder := json.NewDecoder(bytes.NewReader(input))
 	opening, err := decoder.Token()
@@ -91,7 +114,7 @@ func parseSnapshotSelection(input []byte) (*snapshotSelection, int32) {
 	if filter.ValidatePatterns(rooted) != nil {
 		return nil, StatusInvalidArgument
 	}
-	return &snapshotSelection{patterns: filter.ParsePatterns(rooted)}, StatusOk
+	return &snapshotSelection{patterns: filter.ParsePatterns(rooted), digest: digest, pendingTag: policy.Tag}, StatusOk
 }
 
 // encoding/json replaces unmatched UTF-16 escapes with U+FFFD. Refuse that lossy
@@ -160,6 +183,12 @@ func (selection *snapshotSelection) permits(ctx context.Context, source *rootFS,
 			return false
 		}
 	}
+	// The linked archiver cannot use the CLI's --exclude-if-present or
+	// --files-from-raw. Check at walk time through the held journal root.
+	parts := strings.Split(filepath.ToSlash(relative), "/")
+	if selection.pendingTag != "" && len(parts) == 5 && parts[0] == "chronicle" && parts[2] == "photos" {
+		return selection.photoMember(source.root, relative)
+	}
 	return true
 }
 
@@ -176,4 +205,50 @@ func (selection *snapshotSelection) failure() error {
 	selection.mu.Lock()
 	defer selection.mu.Unlock()
 	return selection.err
+}
+
+func (selection *snapshotSelection) photoMember(root *os.Root, relative string) bool {
+	tag := selection.pendingTag
+	const verdict = "library_photo_result.json"
+	name := filepath.Base(relative)
+	if name == verdict {
+		return true
+	}
+	marker := filepath.Join(filepath.Dir(relative), verdict)
+	meta, err := root.Lstat(marker)
+	if os.IsNotExist(err) {
+		return true
+	}
+	if err != nil {
+		return selection.refuse(err)
+	}
+	if !meta.Mode().IsRegular() {
+		return selection.refuse(os.ErrInvalid)
+	}
+	input, err := root.Open(marker)
+	if err != nil {
+		return selection.refuse(err)
+	}
+	defer input.Close()
+	prefix, err := io.ReadAll(io.LimitReader(input, int64(len(tag))))
+	if err != nil {
+		return selection.refuse(err)
+	}
+	if string(prefix) != tag {
+		return true
+	}
+	// Keep independent recordings at mixed coordinates (media.rs).
+	recording := name == "audio.jsonl" || name == "screen.jsonl" || strings.HasSuffix(name, "_audio.jsonl") || strings.HasSuffix(name, "_screen.jsonl")
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".flac", ".opus", ".ogg", ".m4a", ".mp3", ".wav", ".webm", ".mp4", ".mov":
+		recording = true
+	}
+	if !recording {
+		return false
+	}
+	entry, err := root.Lstat(relative)
+	if err != nil {
+		return selection.refuse(err)
+	}
+	return entry.Mode().IsRegular()
 }

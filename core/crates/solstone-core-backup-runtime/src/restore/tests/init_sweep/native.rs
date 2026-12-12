@@ -12,6 +12,105 @@ use solstone_core_journal_io::{FileLease, LeaseOptions, acquire_file_lease};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 
+#[test]
+#[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
+fn custody_round_trip_after_off_with_and_without_server() {
+    use solstone_core_backup::{
+        clear_backup_config, generate_and_store_keys, set_recovery_key_confirmed,
+    };
+    let binary = PathBuf::from(std::env::var_os("SOLSTONE_NATIVE_RESTIC").unwrap());
+    for bound in [false, true] {
+        let temp = tempfile::Builder::new()
+            .prefix("custody-")
+            .tempdir()
+            .unwrap();
+        let source = temp.path().join("source");
+        let fresh = temp.path().join("fresh");
+        fs::create_dir_all(&source).unwrap();
+        fs::create_dir_all(&fresh).unwrap();
+        let key = generate_and_store_keys(&source).unwrap();
+        set_recovery_key_confirmed(&source, true).unwrap();
+        if bound {
+            fs::create_dir_all(source.join(".pds-restore-synthetic/live")).unwrap();
+            fs::write(
+                source.join(".pds-restore-synthetic/live/signing.key"),
+                "synthetic",
+            )
+            .unwrap();
+            let live = source.join("pds/live");
+            fs::create_dir_all(&live).unwrap();
+            fs::write(
+                live.join("control.json"),
+                br#"{"recovery":"did:key:synthetic"}"#,
+            )
+            .unwrap();
+            let path = source.join("config/journal.json");
+            let mut cfg: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            cfg["backup"]["pds_recovery_bound"] = true.into();
+            fs::write(path, serde_json::to_vec(&cfg).unwrap()).unwrap();
+        }
+        clear_backup_config(&source).unwrap();
+        let new = generate_and_store_keys(&source).unwrap();
+        assert_ne!(key.daily_key, new.daily_key);
+        assert_eq!(key.recovery_key, new.recovery_key);
+        let mut dest = destination();
+        dest.repository = temp.path().join("repo").to_string_lossy().into_owned();
+        let runner = crate::runner::SystemToolRunner;
+        crate::repo::init_repository(
+            &runner,
+            &dest,
+            &new.daily_key,
+            &new.recovery_key,
+            binary.as_path(),
+            Some(Duration::from_secs(60)),
+        )
+        .unwrap();
+        let prepared = crate::engine::prepare_backup_args(&source).unwrap();
+        let saved = run_restic(
+            &runner,
+            &prepared.args,
+            &dest.repository,
+            &new.daily_key,
+            binary.as_path(),
+            None,
+            true,
+            None,
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(saved.returncode, 0);
+        // Inspect the exact snapshot without running any journal setter.
+        let id = crate::engine::snapshot_id(saved.json.as_ref()).unwrap();
+        let selected = format!("{}:{}", id, crate::restic_tree_path(&source));
+        let raw = run_restic(
+            &runner,
+            &[
+                "restore".into(),
+                selected,
+                "--target".into(),
+                crate::restic_filesystem_path(&fresh),
+            ],
+            &dest.repository,
+            &key.recovery_key,
+            binary.as_path(),
+            None,
+            false,
+            None,
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(raw.returncode, 0);
+        let backup = get_backup_config(&fresh).unwrap();
+        assert_eq!(backup["recovery_key"], key.recovery_key);
+        assert_eq!(backup["confirmed_recovery_key"], true);
+        assert_eq!(backup.contains_key("pds_recovery_bound"), bound);
+        assert!(!fresh.join("pds").exists());
+        assert!(!fresh.join(".pds-restore-synthetic").exists());
+    }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Stop {
     Never,

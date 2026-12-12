@@ -1033,6 +1033,10 @@ mod resolution_tests {
 
     impl ToolRunner for RecordingRunner {
         fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(out) = solstone_core_backup_runtime::test_support::dumped_settings(request)
+            {
+                return Ok(out);
+            }
             if let Some(callback) = self.on_first_call.borrow_mut().take() {
                 callback();
             }

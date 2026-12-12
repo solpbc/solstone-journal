@@ -271,10 +271,11 @@ mod unix {
             let current: Value =
                 serde_json::from_slice(&fs::read(temp.path().join("config/journal.json")).unwrap())
                     .unwrap();
-            assert_eq!(
-                current["backup"],
-                Value::Object(solstone_core_backup::backup_defaults())
-            );
+            assert_eq!(current["backup"], {
+                let mut expected = solstone_core_backup::backup_defaults();
+                expected.insert("recovery_key".into(), json!("A".repeat(64)));
+                Value::Object(expected)
+            });
             drop_failure(failure, &root);
             match change {
                 0 => assert_eq!(fs::read(reservation.join("sole-raw")).unwrap(), b"keep"),
@@ -305,10 +306,11 @@ mod unix {
         let current: Value =
             serde_json::from_slice(&fs::read(temp.path().join("config/journal.json")).unwrap())
                 .unwrap();
-        assert_eq!(
-            current["backup"],
-            Value::Object(solstone_core_backup::backup_defaults())
-        );
+        assert_eq!(current["backup"], {
+            let mut expected = solstone_core_backup::backup_defaults();
+            expected.insert("recovery_key".into(), json!("A".repeat(64)));
+            Value::Object(expected)
+        });
         assert_eq!(current["providers"]["credential"], "provider-secret");
         let view = phase.configuration();
         let mut calls = 0;

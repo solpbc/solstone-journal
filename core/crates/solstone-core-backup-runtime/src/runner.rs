@@ -140,6 +140,26 @@ pub trait ToolRunner {
     }
 }
 
+/// Consume secret configuration before normal output scrubbing and JSON
+/// diagnostics. Only a yes/no result may escape this invocation.
+pub(crate) struct RecoveryProbe<'a> {
+    pub(crate) inner: &'a dyn ToolRunner,
+    pub(crate) expected: &'a str,
+}
+impl ToolRunner for RecoveryProbe<'_> {
+    fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        let result = self.inner.run(request)?;
+        let matches = result.returncode == 0
+            && serde_json::from_slice::<Value>(&result.stdout)
+                .is_ok_and(|cfg| cfg["backup"]["recovery_key"].as_str() == Some(self.expected));
+        Ok(ToolOutput {
+            returncode: if matches { 0 } else { 1 },
+            stdout: vec![],
+            stderr: vec![],
+        })
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct SystemToolRunner;
 

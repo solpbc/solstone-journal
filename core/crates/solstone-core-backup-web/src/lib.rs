@@ -605,8 +605,8 @@ fn internal_error() -> axum::response::Response {
 }
 
 async fn reveal_key(deps: BackupWebDeps) -> axum::response::Response {
-    match config::backup(&deps.journal_root).and_then(|config| keys::keys(&config)) {
-        Ok(Some((_, recovery))) => match keys::format(&recovery) {
+    match solstone_core_backup::journal_recovery_key(&deps.journal_root) {
+        Ok(Some(recovery)) => match keys::format(&recovery) {
             Ok(display) => {
                 response::success(json!({"success":true,"recovery_key_display":display}))
             }
@@ -639,8 +639,8 @@ async fn confirm_key(deps: BackupWebDeps, body: Bytes) -> axum::response::Respon
         Ok(value) => value,
         Err(error) => return error,
     };
-    let recovery = match config::backup(&deps.journal_root).and_then(|config| keys::keys(&config)) {
-        Ok(Some((_, key))) => key,
+    let recovery = match solstone_core_backup::journal_recovery_key(&deps.journal_root) {
+        Ok(Some(key)) => key,
         Ok(None) => {
             return response::error(
                 axum::http::StatusCode::BAD_REQUEST,
@@ -823,7 +823,10 @@ fn enable_preconditions(root: &Path) -> Result<(), axum::response::Response> {
             "",
         ));
     }
-    if !matches!(keys::keys(&backup), Ok(Some(_))) {
+    if !matches!(
+        solstone_core_backup::journal_recovery_key(root),
+        Ok(Some(_))
+    ) {
         return Err(response::error(
             axum::http::StatusCode::BAD_REQUEST,
             response::Wording::Catalog(
@@ -850,7 +853,10 @@ fn hosted_preconditions(root: &Path) -> Result<(), axum::response::Response> {
             "",
         ));
     }
-    if !matches!(keys::keys(&backup), Ok(Some(_))) {
+    if !matches!(
+        solstone_core_backup::journal_recovery_key(root),
+        Ok(Some(_))
+    ) {
         return Err(response::error(
             axum::http::StatusCode::BAD_REQUEST,
             response::Wording::Catalog(
@@ -968,6 +974,19 @@ fn publish_restore_error(deps: &BackupWebDeps, reason_code: &str) -> Terminal {
     ))
 }
 
+#[test]
+fn enabling_after_clear_does_not_change_keys_before_admission() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path();
+    solstone_core_backup::generate_and_store_keys(path).unwrap();
+    solstone_core_backup::set_recovery_key_confirmed(path, true).unwrap();
+    solstone_core_backup::clear_backup_config(path).unwrap();
+    let config = path.join("config/journal.json");
+    let before = std::fs::read(&config).unwrap();
+    assert!(hosted_preconditions(path).is_ok());
+    assert_eq!(std::fs::read(config).unwrap(), before);
+}
+
 async fn enable_backup(deps: BackupWebDeps) -> axum::response::Response {
     if let Err(error) = enable_preconditions(&deps.journal_root) {
         return error;
@@ -986,7 +1005,9 @@ async fn enable_backup(deps: BackupWebDeps) -> axum::response::Response {
             Ok(Some(destination)) => destination,
             _ => return Terminal::error("invalid_operation_for_state"),
         };
-        let keys = match get_keys(&worker.journal_root) {
+        let keys = match solstone_core_backup::prepare_daily_key(&worker.journal_root)
+            .and_then(|()| get_keys(&worker.journal_root))
+        {
             Ok(Some(keys)) => keys,
             _ => return Terminal::error("invalid_operation_for_state"),
         };
@@ -2369,7 +2390,9 @@ pub(crate) fn consume_hosted(
     };
     let destination = operated_destination(&binding, &credentials);
     if kind == "enable_hosted" {
-        let keys = match get_keys(&deps.journal_root) {
+        let keys = match solstone_core_backup::prepare_daily_key(&deps.journal_root)
+            .and_then(|()| get_keys(&deps.journal_root))
+        {
             Ok(Some(keys)) => keys,
             _ => return Terminal::error("invalid_operation_for_state"),
         };

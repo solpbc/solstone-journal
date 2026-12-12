@@ -55,6 +55,21 @@ struct Script {
 }
 impl ToolRunner for Script {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if let Some(args) = request
+            .argv
+            .windows(3)
+            .find(|args| args[0] == "dump" && args[1] == "synthetic-copy")
+        {
+            assert!(args[2].to_string_lossy().ends_with("/config/journal.json"));
+            let path = args[2].to_string_lossy();
+            #[cfg(windows)]
+            let path = format!("{}:{}", &path[1..2], &path[2..]);
+            return Ok(ToolOutput {
+                returncode: 0,
+                stdout: std::fs::read(&*path)?,
+                stderr: vec![],
+            });
+        }
         if request.argv.iter().any(|arg| arg == "unlock")
             && let Some(change) = self.after_unlock.borrow_mut().take()
         {

@@ -837,7 +837,7 @@ fn install_packaged_restic_fixture(sibling_dir: &Path) -> PathBuf {
     let binary = tool_dir.join("restic");
     fs::write(
         &binary,
-        "#!/bin/sh\ncase \" $* \" in\n*\" version \"*) printf 'restic 0.19.0 compiled with go1.test on test/test\\n' ;;\n*\" backup \"*) printf '[{\"message_type\":\"summary\",\"snapshot_id\":\"fixture-snapshot\"}]\\n' ;;\n*) exit 0 ;;\nesac\n",
+        "#!/bin/sh\ncase \" $* \" in\n*\" version \"*) printf 'restic 0.19.0 compiled with go1.test on test/test\\n' ;;\n*\" dump fixture-snapshot \"*) while [ \"$1\" != dump ]; do shift; done; /bin/cat \"$3\" ;;\n*\" backup \"*) printf '[{\"message_type\":\"summary\",\"snapshot_id\":\"fixture-snapshot\"}]\\n' ;;\n*) exit 0 ;;\nesac\n",
     )
     .expect("write Restic fixture");
     make_executable(&binary);

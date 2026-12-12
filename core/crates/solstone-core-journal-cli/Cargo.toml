@@ -89,7 +89,7 @@ journal-pds = [
     "dep:tempfile",
     "dep:tokio",
 ]
-full-tests = ["solstone-core-indexer-store/test-hooks"]
+full-tests = ["solstone-core-indexer-store/test-hooks", "solstone-core-journal-io/test-hooks"]
 
 [lints]
 workspace = true

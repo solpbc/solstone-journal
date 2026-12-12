@@ -42,7 +42,7 @@ solstone-core-removals.workspace = true
 solstone-core-indexer-store.workspace = true
 jsonschema.workspace = true
 solstone-core-backup.workspace = true
-solstone-core-backup-runtime = { path = "../solstone-core-backup-runtime", features = ["test-hooks"] }
+solstone-core-backup-runtime = { path = "../solstone-core-backup-runtime", features = ["test-hooks", "test-support"] }
 solstone-core-installed-payload.workspace = true
 solstone-core-time.workspace = true
 tempfile = "3.24.0"

@@ -151,7 +151,7 @@ impl TeardownConfiguration {
         }
         let raw = read.config.ok_or(Refusal::ConfigurationUnavailable)?;
         let backup = crate::merge_backup_config(&raw);
-        if backup != crate::backup_defaults() {
+        if backup != crate::state::cleared_settings(&backup) {
             return Err(Refusal::ConfigurationChanged);
         }
         let (binding, binding_observation, retired_binding_parent) = match &expected.binding {

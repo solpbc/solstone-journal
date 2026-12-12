@@ -143,6 +143,20 @@ fn run(args: &[OsString]) -> io::Result<String> {
 
 // Caller holds the journal's lifecycle lock. Make desktop intent visible
 // in the same rename as the configuration, including on a cold start.
+#[test]
+fn pending_rotation_must_finish_before_server_creation() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let path = journal.join("config/journal.json");
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, br#"{"backup":{"pending_key_revocation":{}}}"#).unwrap();
+    let args = ["init", "my.example.org", "1234"];
+    assert!(execute(journal, &args, "", None).is_err());
+    assert!(!journal.join("pds").exists());
+    fs::write(path, b"{}").unwrap();
+    execute(journal, &args, "", None).unwrap();
+}
+
 fn initialize(journal: &Path, args: &[&str], desktop: Option<&Value>) -> io::Result<String> {
     let root = journal.join("pds");
     if let ["init", host, port, flags @ ..] = args {
@@ -159,6 +173,12 @@ fn initialize(journal: &Path, args: &[&str], desktop: Option<&Value>) -> io::Res
         }
         if root.try_exists()? {
             return Err(error("already_configured"));
+        }
+        if solstone_core_backup::get_backup_config(journal)
+            .map_err(|_| error("journal_recovery_unavailable"))?
+            .contains_key("pending_key_revocation")
+        {
+            return Err(error("journal_recovery_key_conflict"));
         }
         let mut builder = tempfile::Builder::new();
         #[cfg(unix)]
@@ -247,6 +267,7 @@ fn execute(
         if !flags.is_empty() {
             recovery::adopt(journal, &key)?;
         }
+        recovery::bind(journal, &key)?;
         fs::rename(staged.path(), &live)?;
         fs::remove_file(root.join("unused"))?;
         return Ok("restored\n".into());
@@ -323,6 +344,7 @@ fn execute(
     let control = load(&live.join("control.json"))?;
     binding(&control, host, &public)?;
     if start || serving.is_some() {
+        recovery::bind(journal, &key)?;
         let _listener = hosted::reserve_listener(journal)?;
         offline(&root)?;
         if !live.join("new").try_exists()? {

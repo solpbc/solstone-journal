@@ -4,4 +4,4 @@
 // Complete bridge-source closure computed independently of build receipts.
 // This changed candidate still requires independent review and qualification.
 const BRIDGE_SOURCE_SHA256: &str =
-    "3719fbced75b5c2738975c804bf196f9cc28ca9a0f63ed1529a5d17b3003a32b";
+    "a68137f223264c45e29c68f0ac589fdf4cac23a857517b9c7b5041fd62397f1a";

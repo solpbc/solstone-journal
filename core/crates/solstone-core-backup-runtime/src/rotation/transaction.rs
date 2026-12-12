@@ -254,6 +254,26 @@ fn execute_rotate_recovery_key(journal: &Path, services: &BackupServices<'_>) ->
         };
     };
 
+    // Serialize with server creation and archive adoption, even in builds
+    // without the server. A restored journal can lack the local server tree.
+    if backup.contains_key("pds_recovery_bound") {
+        return error("pds_recovery_bound");
+    }
+    let Ok(lock) = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(root.canonical_path().join("config/.pds.lock"))
+    else {
+        return error("failed");
+    };
+    if lock.try_lock().is_err()
+        || root.revalidate_canonical_binding().is_err()
+        || !matches!(root.canonical_path().join("pds").symlink_metadata(), Err(e) if e.kind()==std::io::ErrorKind::NotFound)
+    {
+        return error("pds_recovery_bound");
+    }
     let pending_intent = match backup.get("pending_key_revocation") {
         None => None,
         Some(value) => match PendingKeyRevocation::parse(value) {
@@ -920,6 +940,47 @@ mod tests {
         );
         assert!(!rendered.contains("RECOVERY_SECRET"));
         assert!(!rendered.contains("DISPLAY_SECRET"));
+    }
+    #[test]
+    fn custody_blocks_backup_only_rotation_before_any_remote_work() {
+        for state in [
+            "live",
+            "restored",
+            #[cfg(unix)]
+            "unavailable",
+        ] {
+            let dir = journal();
+            let config = dir.path().join("config/journal.json");
+            if state == "unavailable" {
+                #[cfg(unix)]
+                std::os::unix::fs::symlink("unmounted", dir.path().join("pds")).unwrap();
+            } else if state == "restored" {
+                let mut state: Value =
+                    serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+                state["backup"]["pds_recovery_bound"] = true.into();
+                std::fs::write(&config, serde_json::to_vec(&state).unwrap()).unwrap();
+            } else {
+                let live = dir.path().join("pds/live");
+                std::fs::create_dir_all(&live).unwrap();
+                std::fs::write(
+                    live.join("control.json"),
+                    br#"{"recovery":"did:key:synthetic"}"#,
+                )
+                .unwrap();
+            }
+            let before = std::fs::read(&config).unwrap();
+            let runner = Script {
+                outputs: RefCell::new(VecDeque::new()),
+                commands: RefCell::new(vec![]),
+            };
+            let result = rotate_recovery_key(
+                dir.path(),
+                &services(&runner, &Http, &TestClock, &Maintenance),
+            );
+            assert_eq!(result.status, "error");
+            assert!(runner.commands.borrow().is_empty());
+            assert_eq!(std::fs::read(config).unwrap(), before);
+        }
     }
     #[test]
     fn rotation_confirms_local_candidate_before_removing_original() {
