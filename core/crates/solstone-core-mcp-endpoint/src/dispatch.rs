@@ -2707,6 +2707,15 @@ fn search(
     let mut summary_days: BTreeSet<String> = BTreeSet::new();
     let mut summary_by_month: BTreeMap<String, usize> = BTreeMap::new();
     let mut summary_by_kind: BTreeMap<SearchSummaryKind, SearchSummaryBucket> = BTreeMap::new();
+    // A location document can span hundreds of chunks but yields one
+    // result per day. Browse it once within the usual examination budget.
+    // Day dedup needs the next batch to exclude days already served.
+    let browse_places = !day_dedup
+        && request.query.trim().is_empty()
+        && (request.category == Some(AdmittedCategory::Places)
+            || request.content_kinds.as_ref().is_some_and(|kinds| {
+                kinds.len() == 1 && kinds.contains(&AdmittedCategory::Places)
+            }));
     let max_examined = if request.summary {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -2727,6 +2736,9 @@ fn search(
         let (batch, process_limit) = if request.summary {
             let process_limit = (max_examined - examined).min(SEARCH_SUMMARY_BATCH_SIZE);
             (process_limit + 1, process_limit)
+        } else if browse_places {
+            let remaining = max_examined - examined;
+            (remaining + 1, remaining)
         } else {
             let remaining = (max_examined - examined).min(100 - examined % 100);
             let short = start_after.is_none()

@@ -119,7 +119,7 @@ pub(super) fn relaxed_plan(
         speech_lines_only,
         calendar_filter,
     ) {
-        if connection.has_rows(&plan)? {
+        if connection.any_row(&plan)? {
             return Ok(Some(plan));
         }
     }

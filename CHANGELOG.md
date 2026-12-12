@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in a large journal, your agent could wait over a minute to find places or calendar events for just a few days.
 - on thinking, leaving a provider's key settings now closes the "clear key" confirmation so you can't accidentally clear another provider's key.
 - on thinking, the prompt to choose a Gemini model now appears only in Gemini settings. if you clear a provider's key while confidential processing is on, turning it off no longer switches you back to that provider.
 - opening suggestions no longer starts dozens of background audio requests while "possible duplicate voices" is closed, and older recordings whose audio files are gone no longer show empty audio players. multi-name groups under "names to clarify" now start unchecked so you choose only the names that match one entry, automatic review times use the journal's date style, and group counts include commas in large numbers.

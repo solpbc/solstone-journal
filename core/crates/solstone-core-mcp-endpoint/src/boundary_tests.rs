@@ -21859,6 +21859,48 @@ fn forced_unknown_and_video_index_rows_fail_closed_across_search_fetch_and_label
 }
 
 #[test]
+fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
+    let journal = fixture();
+    let root = journal.path();
+    let newer = "20260309";
+    let older = "20260308";
+    let cap = crate::dispatch::MAX_SEARCH_EXAMINED_ROWS;
+    for (day, count) in [(newer, cap), (older, 1)] {
+        let dir = root.join("chronicle").join(day);
+        fs::create_dir_all(&dir).unwrap();
+        let text: String = (0..count).map(|i| format!("Visit {i}\n\n")).collect();
+        fs::write(dir.join("location.md"), text).unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["places".into(), "places_full".into(), "body".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let mut args = json!({"kind":["places"], "day_from":newer, "day_to":newer, "limit":2});
+    let exact = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(exact["returned"], 1);
+    assert_eq!(exact["coverage"]["live_examination_complete"], true);
+    assert!(exact["next_cursor"].is_null());
+
+    args["day_from"] = json!(older);
+    let first = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(first["returned"], 1);
+    assert_eq!(first["results"][0]["date"], newer);
+    assert_eq!(first["coverage"]["live_examination_complete"], false);
+    args["cursor"] = first["next_cursor"].clone();
+    let second = probe(&journal, "search", args).unwrap();
+    assert_eq!(second["returned"], 1);
+    assert_eq!(second["results"][0]["date"], older);
+    assert_eq!(second["coverage"]["live_examination_complete"], true);
+    assert!(second["next_cursor"].is_null());
+}
+
+#[test]
 fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_list_invariance() {
     use solstone_core_location::places::{Alias, Place, PlaceStore};
 
