@@ -179,7 +179,10 @@ def test(binary):
                     headers = {"Host": host, "Content-Type":"application/x-www-form-urlencoded"}
                     if cookie:
                         headers["Cookie"] = cookie
-                    conn.request("POST" if ticket else "GET", path, "ticket="+ticket if ticket else None, headers)
+                        headers["Origin"] = "https://" + host
+                        headers["Sec-Fetch-Site"] = "same-origin"
+                    field = "ticket" if path.startswith("/.well-known/") else "token"
+                    conn.request("POST" if ticket else "GET", path, field+"="+ticket if ticket else None, headers)
                     response = conn.getresponse()
                     if response.status == 200:
                         assert response.getheader("Referrer-Policy") == "same-origin"
@@ -197,6 +200,35 @@ def test(binary):
             assert status == 303 and session.startswith("__Host-journal-move="), status
             assert portal(route, ticket)[0] == 403
             assert portal("/account/migrate", cookie=session)[0] in (200,303)
+            # An incomplete import must still be cancellable. Once an
+            # unresolved submission is stored, neither cancel nor abandon
+            # may erase it, even through the same authorized session.
+            browser = secrets.token_hex(32)
+            row = hashlib.sha256(browser.encode()).hexdigest()
+            cookies = session + "; atproto_pds_migration=" + browser
+            now = datetime.datetime.now(datetime.timezone.utc)
+            with sqlite3.connect(store / "data/accounts.sqlite") as fixture:
+                fixture.execute("""INSERT INTO migration
+                    (id, direction, state, created_at, updated_at, expires_at)
+                    VALUES (?, 'in','identity_pending',?,?,?)""",
+                    (row, now.isoformat(), now.isoformat(), (now+datetime.timedelta(days=1)).isoformat()))
+                fixture.commit()
+                def state():
+                    return fixture.execute("SELECT state,out_operation_json FROM migration WHERE id=?", (row,)).fetchone()
+                def post(path):
+                    return portal("/account/migrate/"+path,"fixture",cookies)[0]
+                assert post("identity/submit") == 303
+                assert not Directory.writes and state() == ("identity_pending",None)
+                assert post("identity/cancel") == 303
+                assert state() == ("verified",None)
+                fixture.execute("""UPDATE migration SET state='identity_pending',out_operation_json='{}'
+                    WHERE id=?""",(row,))
+                fixture.commit()
+                for path in ("identity/cancel","abandon"):
+                    assert post(path) == 303
+                    assert state() == ("identity_pending","{}")
+                fixture.execute("DELETE FROM migration WHERE id=?",(row,))
+            fixture.close()
             code = rpc("createInviteCode", {"useCount":1}, "Basic " + base64.b64encode(("admin:"+admin).encode()).decode())
             assert "code" in code, code
             info = dict(handle=host, email="test@example.org", inviteCode=code["code"], password=secrets.token_urlsafe(30))
