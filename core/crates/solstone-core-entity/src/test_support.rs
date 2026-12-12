@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::HashMap;
-
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -267,12 +265,11 @@ where
         });
     }
 
-    let mut divergence_map = HashMap::with_capacity(divergences.len());
-    for divergence in divergences {
+    let mut ordered: Vec<_> = divergences.iter().collect();
+    ordered.sort_unstable_by_key(|d| d.codepoint);
+    for (i, divergence) in ordered.iter().enumerate() {
         if char::from_u32(divergence.codepoint).is_none()
-            || divergence_map
-                .insert(divergence.codepoint, divergence)
-                .is_some()
+            || (i > 0 && ordered[i - 1].codepoint == divergence.codepoint)
         {
             return Err(SweepVerificationError::DuplicateOrInvalidCodepoint {
                 codepoint: format!("U+{:04X}", divergence.codepoint),
@@ -284,16 +281,23 @@ where
     let mut raw_digest = Sha256::new();
     let mut scalar_count = 0;
     let mut visited_divergences = 0;
+    let mut input = String::with_capacity(6);
     for codepoint in 0u32..=0x10FFFF {
         let Some(scalar) = char::from_u32(codepoint) else {
             continue;
         };
         scalar_count += 1;
-        let input = format!("A{scalar}B");
+        input.clear();
+        input.push('A');
+        input.push(scalar);
+        input.push('B');
         let native = producer(&input);
         raw_digest.update(native.as_bytes());
         raw_digest.update(b"\n");
-        let line = if let Some(divergence) = divergence_map.get(&codepoint) {
+        let line = if let Some(divergence) = ordered
+            .get(visited_divergences)
+            .filter(|d| d.codepoint == codepoint)
+        {
             visited_divergences += 1;
             if native != divergence.native {
                 return Err(SweepVerificationError::NativeValueMismatch { codepoint });
