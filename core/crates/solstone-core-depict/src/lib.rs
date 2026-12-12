@@ -448,6 +448,20 @@ fn camera_description_ok(lens: &str, text: &str) -> bool {
 }
 
 #[test]
+fn glow_fixed_scene_controls_decode() {
+    for bytes in [
+        include_bytes!("../../../fixtures/glow/parking_spot.jpg").as_slice(),
+        include_bytes!("../../../fixtures/glow/product_shelf.jpg").as_slice(),
+        include_bytes!("../../../fixtures/glow/face_alice_selfie1.jpg").as_slice(),
+        include_bytes!("../../../fixtures/glow/face_alice_selfie2.jpg").as_slice(),
+        include_bytes!("../../../fixtures/glow/face_group_outdoor.jpg").as_slice(),
+    ] {
+        let image = image::load_from_memory(bytes).unwrap();
+        assert_eq!(image.width().max(image.height()), 512);
+    }
+}
+
+#[test]
 fn glow_camera_reads_scenes_without_judgement() {
     assert!(camera_description_ok("rear", "A bicycle beside the river."));
     assert!(camera_description_ok("front", "A person holds up a book."));
