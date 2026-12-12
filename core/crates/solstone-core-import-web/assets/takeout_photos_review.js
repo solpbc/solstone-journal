@@ -945,6 +945,13 @@
 
     function paint() {
       if (isDead()) return;
+      // Tab can move to the back link or disclosure during a range update.
+      // Capture that choice before removing the old controls drops focus.
+      const active = doc.activeElement;
+      const focused = active && root.contains(active) ? active : null;
+      const backFocused = focused?.getAttribute('data-tp-action') === 'back';
+      const summaryFocused = focused?.tagName === 'SUMMARY';
+      const expanded = root.querySelector('details')?.open;
       root.replaceChildren();
       root.setAttribute('data-tp-view', state.view);
 
@@ -1006,6 +1013,12 @@
       }
 
       root.appendChild(card);
+      const details = root.querySelector('details');
+      if (expanded && details) details.open = true;
+      if (backFocused || summaryFocused) {
+        const target = summaryFocused && details ? 'summary' : '[data-tp-action="back"]';
+        root.querySelector(target)?.focus({ preventScroll: true });
+      }
     }
 
     const controller = {

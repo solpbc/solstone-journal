@@ -147,7 +147,10 @@ function makeHarness(fetchImpl) {
   doc.body = createElement('body', doc);
   doc.activeElement = doc.body;
   const root = createElement('section', doc);
+  root.contains = (target) => walk(root, (node) => node === target).length > 0;
   root.querySelector = (selector) => {
+    if (selector === '[data-tp-action="back"]') return byAttr(root, 'data-tp-action', 'back')[0] || null;
+    if (selector === 'summary' || selector === 'details') return byTag(root, selector)[0] || null;
     assert.strictEqual(selector, 'input[name="takeout-photos-range"]:checked');
     return byTag(root, 'input').find((el) => el.checked) || null;
   };
@@ -404,6 +407,18 @@ function sampleSelectionReady(overrides = {}) {
     resolvePost(jsonResponse(200, sampleSelectionReady({ run_id: 'run-3', selected_range: '1y' })));
     await h.flush();
     assert.strictEqual(h.doc.activeElement, elsewhere, 'leave focus where the owner moved it');
+
+    for (const selector of ['[data-tp-action="back"]', 'summary']) {
+      const radio = byTag(byAttr(h.root, 'data-tp-range', '6m')[0], 'input')[0];
+      radio.focus();
+      radio.dispatchEvent({ type: 'change' });
+      h.root.querySelector(selector).focus();
+      h.root.querySelector('details').open = true;
+      resolvePost(jsonResponse(503, { error: 'busy' }));
+      await h.flush();
+      assert.strictEqual(h.doc.activeElement, h.root.querySelector(selector));
+      assert.strictEqual(h.root.querySelector('details').open, true);
+    }
     cases += 1;
   }
 
