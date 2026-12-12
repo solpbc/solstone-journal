@@ -181,6 +181,7 @@ mod enabled {
             list
         );
     }
+    #[track_caller]
     fn probe(root: &std::path::Path, text: &str, visible: bool) {
         use solstone_core_indexer_query::{
             ConnectionBoundary, ConnectionScope, Order, OwnerBoundary, SearchRequest, search,
@@ -292,6 +293,11 @@ mod enabled {
                     let manifest = solstone_core_segment::glow::load(&path).unwrap();
                     assert_eq!(manifest.text, "café");
                     let root = dir.path();
+                    let independent = day.join("import.test/070000_1");
+                    std::fs::create_dir_all(&independent).unwrap();
+                    let independent = independent.join("imported.md");
+                    std::fs::write(&independent, "independentkumquat").unwrap();
+                    solstone_core_indexer_todo::enqueue_path(root, &independent).unwrap();
                     assert_eq!(
                         solstone_core_indexer_store::todo::drain(root, Default::default())
                             .unwrap()
@@ -375,6 +381,17 @@ mod enabled {
                     assert!(solstone_core_segment::glow::load(&path).is_none());
                     assert!(!path.join("glow.json").exists());
                     probe(root, "café", false);
+                    let hits = solstone_core_indexer_query::search(
+                        root,
+                        solstone_core_indexer_query::OwnerBoundary,
+                        &solstone_core_indexer_query::SearchRequest::new(
+                            "independentkumquat",
+                            solstone_core_indexer_query::Order::Relevance,
+                        ),
+                        jiff::civil::date(2026, 12, 12),
+                    )
+                    .unwrap();
+                    assert_eq!(hits.results.len(), 1);
                     let index = solstone_core_indexer_store::RetentionIndex::new(root);
                     let made = solstone_core_import::made_from::MadeFromIt::new();
                     let recordings =
