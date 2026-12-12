@@ -62,7 +62,7 @@ pub struct StructuredTurn {
 }
 
 /// CSV, TSV and HTML are also document formats. A recognized transcript
-/// that exceeds the journal row budget must not fall back to a document.
+/// with malformed or oversized rows must not fall back to a document.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Recognition {
     NoMatch,
@@ -76,6 +76,7 @@ pub fn recognize(extension: &str, bytes: &[u8]) -> Recognition {
     let Some(text) = decode_structured_utf8(bytes) else {
         return Recognition::NoMatch;
     };
+    let mut telegram_layout = false;
     let turns = match extension {
         "json" => parse_slack_json(text)
             .or_else(|| parse_telegram_json(text))
@@ -84,13 +85,32 @@ pub fn recognize(extension: &str, bytes: &[u8]) -> Recognition {
             .or_else(|| parse_podcast_transcript_json(text)),
         "csv" => parse_fireflies_csv(text),
         "tsv" => parse_whisper_tsv(text),
-        "html" => parse_telegram_html(text),
+        "html" => telegram_html(text, &mut telegram_layout),
         _ => None,
     };
     // The journal's spoken row budget includes both formatted cues and
     // the speaker. Written messages use the larger chat limit at parse time.
     let Some(rows) = turns else {
-        return Recognition::NoMatch;
+        // Preserve strong format evidence even when a later cell or tag
+        // fails. Ordinary tables and pages remain eligible as documents.
+        let signature = match extension {
+            "tsv" => strip_bom(text)
+                .lines()
+                .find(|line| !line.trim().is_empty())
+                .is_some_and(|line| line.trim() == WHISPER_HEADER),
+            "csv" => strip_bom(text)
+                .lines()
+                .find(|line| !line.trim().is_empty())
+                .and_then(parse_bounded_csv)
+                .is_some_and(|rows| rows.first().is_some_and(|row| fireflies_header(row))),
+            "html" => telegram_layout,
+            _ => false,
+        };
+        return if signature {
+            Recognition::Unreadable
+        } else {
+            Recognition::NoMatch
+        };
     };
     if rows.iter().all(|row| match &row.timing {
         StructuredTiming::Caption { start, end } => {
@@ -216,6 +236,8 @@ fn is_uuid(value: &str) -> bool {
     })
 }
 
+const WHISPER_HEADER: &str = "start\tend\ttext";
+
 /// OpenAI Whisper CLI `.tsv` output (`start\tend\ttext` with millisecond integer offsets).
 pub fn parse_whisper_tsv(text: &str) -> Option<Vec<StructuredTurn>> {
     if text.len() > MAX_STRUCTURED_EXPORT_BYTES {
@@ -225,7 +247,7 @@ pub fn parse_whisper_tsv(text: &str) -> Option<Vec<StructuredTurn>> {
         .lines()
         .map(|line| line.trim_end_matches('\r'))
         .filter(|line| !line.trim().is_empty());
-    if lines.next()?.trim() != "start\tend\ttext" {
+    if lines.next()?.trim() != WHISPER_HEADER {
         return None;
     }
     let mut turns = Vec::new();
@@ -929,21 +951,18 @@ fn parse_clock_ms(raw: &str) -> Option<u64> {
     seconds.checked_mul(1_000)?.checked_add(frac_ms)
 }
 
+fn fireflies_header(header: &[String]) -> bool {
+    header.len() == 4
+        && header[0].trim().eq_ignore_ascii_case("speaker")
+        && header[1].trim().eq_ignore_ascii_case("start time")
+        && header[2].trim().eq_ignore_ascii_case("end time")
+        && header[3].trim().eq_ignore_ascii_case("sentence")
+}
+
 /// Fireflies CSV transcript export (`Speaker, Start Time, End Time, Sentence`).
 pub fn parse_fireflies_csv(text: &str) -> Option<Vec<StructuredTurn>> {
     let rows = parse_bounded_csv(text)?;
-    if rows.len() < 2 {
-        return None;
-    }
-    let header = &rows[0];
-    if header.len() != 4 {
-        return None;
-    }
-    if !header[0].trim().eq_ignore_ascii_case("speaker")
-        || !header[1].trim().eq_ignore_ascii_case("start time")
-        || !header[2].trim().eq_ignore_ascii_case("end time")
-        || !header[3].trim().eq_ignore_ascii_case("sentence")
-    {
+    if rows.len() < 2 || !fireflies_header(&rows[0]) {
         return None;
     }
     let mut turns = Vec::with_capacity(rows.len().saturating_sub(1).min(1024));
@@ -1259,6 +1278,10 @@ fn parse_html_tag(raw_inside: &str) -> Option<ParsedTag<'_>> {
 
 /// Telegram Desktop HTML chat export (`messages.html`).
 pub fn parse_telegram_html(text: &str) -> Option<Vec<StructuredTurn>> {
+    telegram_html(text, &mut false)
+}
+
+fn telegram_html(text: &str, saw_default_msg: &mut bool) -> Option<Vec<StructuredTurn>> {
     if text.len() > MAX_STRUCTURED_EXPORT_BYTES {
         return None;
     }
@@ -1286,7 +1309,6 @@ pub fn parse_telegram_html(text: &str) -> Option<Vec<StructuredTurn>> {
 
     let mut saw_page = false;
     let mut saw_history = false;
-    let mut saw_default_msg = false;
 
     let mut last_sender: Option<String> = None;
     let mut current_sender: Option<String> = None;
@@ -1468,7 +1490,7 @@ pub fn parse_telegram_html(text: &str) -> Option<Vec<StructuredTurn>> {
                         skip_depth = Some(cur_depth);
                     } else if has_css_class(classes, "default") {
                         msg_depth = Some(cur_depth);
-                        saw_default_msg = true;
+                        *saw_default_msg = true;
                         let joined = has_css_class(classes, "joined");
                         current_sender = if joined { last_sender.clone() } else { None };
                         current_time = None;
@@ -1548,7 +1570,7 @@ pub fn parse_telegram_html(text: &str) -> Option<Vec<StructuredTurn>> {
         return None;
     }
 
-    (saw_page && saw_history && saw_default_msg && !turns.is_empty()).then_some(turns)
+    (saw_page && saw_history && *saw_default_msg && !turns.is_empty()).then_some(turns)
 }
 
 #[cfg(test)]

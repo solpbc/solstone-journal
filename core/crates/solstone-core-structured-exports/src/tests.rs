@@ -123,3 +123,27 @@ fn telegram_offsets_never_invent_an_instant() {
         );
     }
 }
+
+#[test]
+fn a_broken_export_cannot_become_an_ordinary_document() {
+    for (ext, input) in [
+        ("tsv", "start\tend\ttext\n0\t1\t  "),
+        (
+            "csv",
+            "Speaker,Start Time,End Time,Sentence\nA,00:01,00:03,\"open",
+        ),
+        (
+            "html",
+            r#"<div class="page_body chat_page"><div class="history"><div class="message default"><div class="text">"#,
+        ),
+    ] {
+        assert_eq!(recognize(ext, input.as_bytes()), Recognition::Unreadable);
+    }
+    for (ext, input) in [
+        ("tsv", "product\tcount\nbooks\t2"),
+        ("csv", "a,b\n1,2"),
+        ("html", "<p>message history text</p>"),
+    ] {
+        assert_eq!(recognize(ext, input.as_bytes()), Recognition::NoMatch);
+    }
+}
