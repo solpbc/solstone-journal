@@ -592,6 +592,7 @@ window.chrome = {
       if (dark && cmd === 'open') { send(id, true, { value: null }); return; }
       if (cmd === 'status') {
         const planned = statusPlan.shift();
+        if (typeof planned === 'function') return planned(id);
         if (planned && planned.fail) {
           send(id, false, { error: planned.fail });
         } else if (planned) {
@@ -1722,27 +1723,111 @@ if (retryCalls.some(c => ['signIn', 'start-setup', 'open'].includes(c.cmd))) {
 }
 pass('run entry failure is visible and retry only updates the app run entry');
 
-// 27. status failure after setup retries without setup
-const callsBefore27 = calls.length;
-paint(view({ phase: 'setup', setup_running: true }));
-statusPlan.push({ fail: 'status read failed after setup' });
-paint(view({ phase: 'home', step: 5 }));
-await flush();
-if (!visible($('firstrun')) || !$('firstrun').textContent.includes('status read failed after setup')) {
-  throw new Error('error not shown in firstrun on post-setup status failure');
+// 27. Finishing setup only retries the read, even if Home keeps repainting.
+{
+  const realTimeout = globalThis.setTimeout;
+  const beforeWatch = globalThis.setInterval;
+  const beforeClear = globalThis.clearInterval;
+  const watches = new Set();
+  globalThis.setInterval = fn => { watches.add(fn); return fn; };
+  globalThis.clearInterval = timer => {
+    if (!watches.delete(timer)) beforeClear(timer);
+  };
+  const pauses = [];
+  globalThis.setTimeout = fn => pauses.push(fn);
+  const advance = async () => {
+    await flush();
+    if (pauses.length !== 1 || watches.size || visible($('main'))) throw new Error('expected one pending retry before Home');
+    pauses.shift()();
+    await flush();
+  };
+  const begin = () => paint(view({ phase: 'setup', setup_running: true }));
+  const home = () => paint(view({ phase: 'home', watch_downloads: true }));
+  const failure = { fail: 'task control exchange timed out' };
+  const stopped = statusBody('stopped', true);
+  stopped.service.starts_at_sign_in = false;
+  const count = cmd => calls.slice(start).filter(c => c.cmd === cmd).length;
+  let start = calls.length;
+  begin();
+  statusPlan.push(failure, failure, stopped);
+  home();
+  await advance();
+  home();
+  await advance();
+  if (!visible($('main')) || $('pane').querySelector('[data-intent="open-journal"]') ||
+      count('status') !== 3 || count('syncSignInLaunch') !== 1 ||
+      calls.slice(start).find(c => c.cmd === 'syncSignInLaunch').args.on !== false ||
+      $('pane').textContent.includes(failure.fail)) throw new Error('did not land from fresh stopped status');
+  if (calls.slice(start).some(c => !['status', 'syncSignInLaunch'].includes(c.cmd))) {
+    throw new Error('replayed an action while recovering');
+  }
+  if (watches.size !== 1) throw new Error('download watch did not restart');
+  paint(view({ phase: 'home' }));
+  pass('two failed reads then fresh stopped status and a single sign-in sync');
+
+  begin();
+  start = calls.length;
+  statusPlan.push(failure, statusBody('running', true));
+  home();
+  await advance();
+  if (!visible($('main')) || !$('pane').querySelector('[data-intent="open-journal"]') ||
+      count('status') !== 2 || count('syncSignInLaunch') !== 1) throw new Error('transient failure stranded setup');
+  pass('one failed read then automatic Home');
+
+  begin();
+  start = calls.length;
+  window.journalApp.receive({ type: 'status', status: {
+    ...statusBody('running', true),
+    folders: { return_journal: { path: 'prior', confirm_body: 'switch' } },
+  } });
+  statusPlan.push(failure, failure, { fail: 'last failure' });
+  home();
+  await advance();
+  await advance();
+  home();
+  await flush();
+  if (!visible(root()) || visible($('main')) || !root().textContent.includes('last failure') ||
+      pauses.length || count('status') !== 3 || calls.length !== start + 3) {
+    throw new Error('persistent failure must stop with the last error and no stale Home');
+  }
+  root().querySelector('[data-setup-action="return-journal"]').click();
+  const confirm = () => root().querySelector('[data-confirm="return-journal"]');
+  confirm().querySelector('button').click();
+  if (confirm() || watches.size || count('status') !== 3) throw new Error('return confirmation restarted status');
+  let pending;
+  statusPlan.push(id => { pending = id; });
+  const retry = root().querySelector('button.primary');
+  retry.click();
+  retry.click();
+  home();
+  await flush();
+  if (count('status') !== 4 || !pending) throw new Error('manual retry was not single flight');
+  send(pending, true, { value: statusBody('running', true) });
+  await flush();
+  if ($('main').hidden || count('syncSignInLaunch') !== 1 || count('flow') || count('open') ||
+      count('start') || count('setup')) throw new Error('manual retry replayed setup or failed to land');
+  pass('bounded failure, repaints and manual retry');
+
+  for (const ok of [true, false]) {
+    begin();
+    start = calls.length;
+    statusPlan.push(id => { pending = id; });
+    home();
+    paint(view({ phase: 'folder', step: 2 }));
+    send(pending, ok, ok ? { value: stopped } : { error: 'obsolete' });
+    await flush();
+    if (root().getAttribute('data-phase') !== 'folder' || visible($('main')) ||
+        pauses.length || count('syncSignInLaunch')) throw new Error('obsolete status affected a new phase');
+  }
+  globalThis.setInterval = beforeWatch;
+  globalThis.clearInterval = beforeClear;
+  globalThis.setTimeout = realTimeout;
+  begin();
+  statusPlan.push(statusBody('running', true));
+  paint(view({ phase: 'home' }));
+  await flush();
+  pass('superseded Home ignores late results');
 }
-if (visible($('main'))) {
-  throw new Error('home shown on stale display');
-}
-statusPlan.push(statusBody('running', true));
-click('try again');
-await flush();
-if ($('main').hidden) throw new Error('main not shown after successful status retry');
-const calls27 = calls.slice(callsBefore27);
-if (calls27.some(c => c.cmd === 'open' || (c.cmd === 'flow' && c.args?.intent === 'start-setup'))) {
-  throw new Error('called open or start-setup');
-}
-pass('status failure after setup retries without setup');
 
 // 28. continue in solstone app and download offer
 paint(view({ phase: 'home', step: 5, authoritative: true }));

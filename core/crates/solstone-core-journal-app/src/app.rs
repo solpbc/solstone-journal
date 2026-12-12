@@ -533,7 +533,7 @@ fn open_journal_page(base: &str, path: &str) -> Result<(), String> {
 fn run_turn(context: &Context, step: crate::setup_flow::Step, reply: impl FnOnce(Value)) {
     let mut step = step;
     let bound =
-        crate::setup_flow::withhold_remote(&mut step.session, &mut step.effects, journal_port());
+        crate::setup_flow::withhold_remote(&mut step.session, &mut step.effects, journal_port);
     let rendered = crate::setup_flow::view(&step.session);
     *context.session.borrow_mut() = step.session;
     context.generation.store(
@@ -1025,7 +1025,7 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 let bound = crate::setup_flow::withhold_remote(
                     &mut step.session,
                     &mut step.effects,
-                    journal_port(),
+                    journal_port,
                 );
                 *context.session.borrow_mut() = step.session;
                 match wanted {
