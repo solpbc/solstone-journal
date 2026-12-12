@@ -215,16 +215,15 @@ mod enabled {
                 );
                 if pass == 0 {
                     let day = dir.path().join("chronicle/20261212");
-                    let stream = std::fs::read_dir(day)
+                    let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "glow")
                         .unwrap()
-                        .find_map(|e| e.ok().filter(|e| e.path().is_dir()))
                         .unwrap();
                     let key = if case["name"] == "typed" {
                         "235958_1"
                     } else {
                         "235958_5"
                     };
-                    let path = stream.path().join(key);
+                    let path = day.join(stream).join(key);
                     let saved: Value =
                         serde_json::from_slice(&std::fs::read(path.join("glow.json")).unwrap())
                             .unwrap();

@@ -26,9 +26,9 @@ mod calendar;
 mod carried;
 pub mod folder;
 mod folder_photos;
-mod health;
 #[cfg(feature = "glow-dev")]
 mod glow;
+mod health;
 #[cfg(feature = "glow-dev")]
 pub use glow::reap_staging;
 pub mod known_sources;
