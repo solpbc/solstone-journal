@@ -599,8 +599,7 @@ mod tests {
             "090000_300",
             Some("device_glow"),
             sources.as_object().unwrap(),
-        )
-        .unwrap();
+        );
         for text in [&loaded.text, &segment] {
             assert!(
                 !text.contains("moonroad") && !text.contains("shadowfjord"),
