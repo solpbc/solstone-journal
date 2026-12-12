@@ -792,6 +792,15 @@ fn run_depict(
         AtomicWriteOptions::default(),
     )
     .map_err(|error| DepictError::Output(error.to_string()))?;
+    if solstone_core_segment::glow::is_input(image_path)
+        && let Some(journal) = image_path.ancestors().nth(5)
+        && let Err(error) = solstone_core_indexer_todo::enqueue_path(
+            journal,
+            &output_path.with_file_name("glow.json"),
+        )
+    {
+        log::warn!("glow index update not queued: {error}");
+    }
     Ok(RunOutcome::Written)
 }
 

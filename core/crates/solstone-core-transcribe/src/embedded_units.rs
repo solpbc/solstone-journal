@@ -1860,7 +1860,12 @@ fn publish_transcript(
         staged.embeddings,
     )?;
     drop(observation);
-    if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &jsonl_path) {
+    let index_path = if jsonl_path.extension().is_some_and(|s| s == "gtext") {
+        jsonl_path.with_file_name("glow.json")
+    } else {
+        jsonl_path.clone()
+    };
+    if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &index_path) {
         log::warn!(
             target: "solstone::transcribe",
             "search index update not queued for {}: {error}",

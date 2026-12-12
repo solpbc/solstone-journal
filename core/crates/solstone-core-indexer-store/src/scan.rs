@@ -3267,7 +3267,8 @@ fn ensure_file_current(
             })
         })
         .optional()?;
-    if !matches!(update, FileUpdate::Force)
+    if family != Family::Glow
+        && !matches!(update, FileUpdate::Force)
         && stored_stamp.is_some_and(|stamp| stamp.matches(mtime, observed_size))
         && activity_membership_current(conn, rel)?
         && (family != Family::Activity
@@ -3399,7 +3400,14 @@ fn index_file(
         })?
     };
     let activity_digest = (family == Family::Activity).then(|| digest_bytes(text.as_bytes()));
-    let produced = produce_chunks(family, rel, &text);
+    let mut produced = produce_chunks(family, rel, &text);
+    if family == Family::Glow {
+        produced.chunks = path
+            .parent()
+            .and_then(solstone_core_segment::glow::chunks)
+            .unwrap_or_default();
+        produced.agent_override = Some("glow".into());
+    }
     let metadata = extract_path_metadata(rel);
     let facet = metadata.facet.to_lowercase();
     let agent = produced
@@ -10902,4 +10910,24 @@ not json
         fs::remove_dir_all(&outside).expect("cleanup outside root");
         fs::remove_dir_all(&root).expect("cleanup inside root");
     }
+}
+
+/// Validate before ranking or counting. A stale row cannot stand in for
+/// a missing, changed, or removed recording.
+pub fn current_glow_chunk(root: &Path, rel: &str, idx: i64, content: &str) -> bool {
+    let mut dir = root.join("chronicle");
+    let parts = rel.split('/').collect::<Vec<_>>();
+    let [day, stream, key, "glow.json"] = parts.as_slice() else {
+        return false;
+    };
+    for s in [*day, *stream, *key] {
+        if s.contains(['\\', ':']) || Path::new(s).file_name().and_then(|v| v.to_str()) != Some(s) {
+            return false;
+        }
+        dir.push(s);
+    }
+    solstone_core_segment::glow::chunks(&dir).is_some_and(|rows| {
+        rows.get(idx as usize)
+            .is_some_and(|r| r.content.trim() == content)
+    })
 }

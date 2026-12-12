@@ -267,6 +267,12 @@ pub(super) fn accept(
     // complete. Notification and the final device ACK can still be owed.
     receipt.ready = true;
     receipt.save(&path)?;
+    if let Err(error) = solstone_core_indexer_todo::enqueue_path(
+        root,
+        &receipt.target(root)?.path().join("glow.json"),
+    ) {
+        log::warn!("glow index update not queued: {error}");
+    }
     bump_stream_marker(root, &receipt.day).map_err(|_| Unavailable)?;
     state
         .notifier

@@ -1749,9 +1749,12 @@ pub(crate) fn process_one_with_speech_runtime(
         .guard()
         .remove_intent_after_publish(journal_path, intent_lock);
     drop(observation);
-    if !solstone_core_segment::glow::is_input(audio_path)
-        && let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &jsonl_path)
-    {
+    let index_path = if jsonl_path.extension().is_some_and(|s| s == "gtext") {
+        jsonl_path.with_file_name("glow.json")
+    } else {
+        jsonl_path.clone()
+    };
+    if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &index_path) {
         log::warn!(
             target: "solstone::transcribe",
             "search index update not queued for {}: {error}",

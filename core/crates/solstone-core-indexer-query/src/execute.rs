@@ -858,6 +858,7 @@ pub(crate) fn plan_from_outcome_with_boundary(
     plan.where_clause = visible_rows(&plan.where_clause);
     // Both admissions read a row's words, so the keys can't apply them: a
     // candidate the keys pick is admitted or not with its row.
+    plan.where_clause.push_str(" AND (chunks.path NOT GLOB '*/glow.json' OR solstone_current_glow_chunk(chunks.path,chunks.idx,chunks.content))");
     plan.where_clause.push_str(POSSIBLE_NAME_ROWS_ADMITTED);
     plan.where_clause.push_str(BODY_ENTRY_ROWS_ADMITTED);
     if speech_lines_only {
@@ -1067,6 +1068,20 @@ fn register_indexed_permissions(
             | FunctionFlags::SQLITE_DETERMINISTIC
             | FunctionFlags::SQLITE_DIRECTONLY,
         |ctx| Ok(segment_path(ctx.get_raw(0).as_str()?).is_some()),
+    )?;
+    let glow_root = journal.clone();
+    connection.create_scalar_function(
+        "solstone_current_glow_chunk",
+        3,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
+        move |ctx| {
+            let path = ctx.get_raw(0).as_str()?;
+            let idx = ctx.get_raw(1).as_i64()?;
+            let text = ctx.get_raw(2).as_str()?;
+            Ok(glow_root.as_ref().is_some_and(|root| {
+                solstone_core_indexer_store::scan::current_glow_chunk(root, path, idx, text)
+            }))
+        },
     )?;
     let topic_root = journal.clone();
     let last_topic = std::cell::RefCell::new(None::<(String, Option<TopicDocument>)>);

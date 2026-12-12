@@ -198,3 +198,64 @@ pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
     let p = raw.with_extension(ext);
     fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
 }
+
+/// Project text only, independently of original-media retention. The payload
+/// never includes a path, a URL, biometric data, or any recognizer metadata.
+pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChunk>> {
+    use solstone_core_format::content::{IndexChunk, OccurrenceTimeMs};
+    let g = load(dir)?;
+    let start = g
+        .opened_at
+        .parse::<jiff::Timestamp>()
+        .ok()?
+        .as_millisecond();
+    let mut result = Vec::new();
+    let mut add = |at: u64, channel: &str, mut text: &str| {
+        if at > g.duration_ms || text.trim().is_empty() {
+            return;
+        }
+        while !text.is_empty() {
+            let split = text.floor_char_boundary(8192);
+            let (part, rest) = text.split_at(split);
+            text = rest;
+            result.push(IndexChunk {
+                content: format!("[glow +{at}ms {channel}] {part}"),
+                occurrence_time_ms: Some(OccurrenceTimeMs(start.saturating_add(at as i64))),
+                group_offset_ms: Some(at as i64),
+                source: None,
+            });
+        }
+    };
+    if let Some(at) = g.text_at_ms {
+        add(at, "owner typed", &g.text)
+    }
+    for m in &g.media {
+        let Some(data) = private_file(&dir.join(&m.file), "gtext").and_then(|p| read(&p)) else {
+            continue;
+        };
+        let mut rows = data.split(|b| *b == b'\n');
+        let Some(header) = rows
+            .next()
+            .and_then(|b| serde_json::from_slice::<Value>(b).ok())
+        else {
+            continue;
+        };
+        let proof = &header["_solstone_processing"];
+        if proof["state"] != "analyzed" || header["raw"] != m.file {
+            continue;
+        }
+        let channel = match m.kind.as_str() {
+            "voice" if proof["handler"] == "transcribe" => "owner spoke",
+            "front" | "rear" if proof["handler"] == "depict" => &m.kind,
+            _ => continue,
+        };
+        for row in rows.filter_map(|b| serde_json::from_slice::<Value>(b).ok()) {
+            if let Some(text) = row["text"].as_str() {
+                let offset = if m.kind == "voice" { seek_ms(&row) } else { 0 };
+                add(m.at_ms.saturating_add(offset), channel, text)
+            }
+        }
+    }
+    result.sort_by_key(|c| c.group_offset_ms);
+    Some(result)
+}

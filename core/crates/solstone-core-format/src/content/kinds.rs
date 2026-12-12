@@ -648,6 +648,9 @@ fn permission_for_spec(
     let IndexDisposition::Admitted { .. } = spec.disposition else {
         return None;
     };
+    if spec.kind == KindAssignment::Settled(Kind::Glows) {
+        return crate::GLOW_ENABLED.then_some(AdmittedCategory::Glows);
+    }
     if super::segment_items::social_path(path)
         && (!path.contains("/talents/") || super::screen_text::is_screen_text_path(path))
     {

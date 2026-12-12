@@ -134,6 +134,7 @@ pub fn omit_tmux_capture_fields(tmux: &mut Value) {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Family {
+    Glow,
     Markdown,
     Event,
     Activity,
@@ -187,6 +188,7 @@ impl Family {
     /// The fixed text that stands for this family inside a durable fingerprint.
     pub const fn fingerprint_token(self) -> &'static str {
         match self {
+            Self::Glow => "Glow",
             Self::Markdown => "Markdown",
             Self::Event => "Event",
             Self::Activity => "Activity",
@@ -226,7 +228,8 @@ impl RawPerceptFamily {
 }
 
 #[cfg(test)]
-const ALL_FAMILIES: [Family; 24] = [
+const ALL_FAMILIES: [Family; 25] = [
+    Family::Glow,
     Family::Markdown,
     Family::Event,
     Family::Activity,
@@ -1042,6 +1045,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         root: PatternRoot::DayRooted,
         disposition: IndexDisposition::Admitted {
             category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: None,
+    },
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/glow.json",
+        format: FileFormat::Content(Family::Glow),
+        classification: ContentResolution::Indexed(Family::Glow),
+        kind: KindAssignment::Settled(Kind::Glows),
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Glows,
             basis: ScopeBasis::SegmentAssigned,
         },
         segment: None,
@@ -2843,6 +2861,8 @@ pub fn produce_chunks_by_shape_for_locale(
         Family::Sense => sense::render(records),
         Family::MorningBriefing => morning_briefing::render_for_locale(records, locale),
         Family::Workout => workout::render_for_locale(records, locale),
+        // A manifest by itself has no authority to supply text.
+        Family::Glow => ProducedChunks { chunks: vec![],agent_override:None,header:None,error:None,warnings:vec![] },
         Family::BodyRecords => body_records::render_for_locale(records, locale),
         Family::Calendar => render_calendar(records),
         Family::PossibleNames => possible_names::render_for_locale(records, locale),
@@ -3398,6 +3418,7 @@ mod tests {
     #[test]
     fn fingerprint_tokens_are_fixed_text() {
         let families = [
+            (Family::Glow, "Glow", "Indexed(Glow)"),
             (Family::Markdown, "Markdown", "Indexed(Markdown)"),
             (Family::Event, "Event", "Indexed(Event)"),
             (Family::Activity, "Activity", "Indexed(Activity)"),

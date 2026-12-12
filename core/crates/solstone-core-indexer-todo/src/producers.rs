@@ -11,6 +11,10 @@ pub const PRODUCERS: &[(Family, &str)] = &[
         Family::Markdown,
         "talent output, import publication, location projection and weekly reflection",
     ),
+    (
+        Family::Glow,
+        "linked-device completion and each camera or voice publication",
+    ),
     (Family::Activity, "facets store publication"),
     (Family::Experience, "facets store publication"),
     (Family::ActionLog, "facet and journal action logs"),
