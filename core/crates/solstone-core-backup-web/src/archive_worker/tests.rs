@@ -88,9 +88,11 @@ fn closed(begin: OwnedArchiveBegin) -> (ArchiveTicket, ArchivePreparationCustody
 #[cfg(unix)]
 #[test]
 fn unused_native_retirement_fault_retains_actual_custody_across_closed_drains() {
-    use crate::{BackupRouteDrain, BackupWebDeps};
+    use crate::{BackupRouteDrain, BackupRouteStop, BackupWebDeps};
     use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
     use std::time::Instant;
+    let executor = crate::test_support::join_executor();
+    let deadline = || Instant::now() + Duration::from_secs(5);
     for kind in ["prepared", "preparation_failure", "admission_failure"] {
         for fault in [
             None,
@@ -189,33 +191,39 @@ fn unused_native_retirement_fault_retains_actual_custody_across_closed_drains() 
             );
             lifetime.request_stop();
             assert_eq!(
-                lifetime.drain(crate::test_support::join_executor(), Instant::now()),
+                lifetime.drain(executor, Instant::now()),
                 BackupRouteDrain::Pending
             );
             assert_eq!(
-                lifetime
-                    .clone()
-                    .drain(crate::test_support::join_executor(), Instant::now()),
+                lifetime.clone().drain(executor, Instant::now()),
                 BackupRouteDrain::Pending
             );
             release.send(()).unwrap();
-            let outcome = lifetime.drain(
-                crate::test_support::join_executor(),
-                Instant::now() + Duration::from_secs(5),
-            );
-            if fault.is_some() {
-                assert_eq!(outcome, BackupRouteDrain::Pending, "{kind} {fault:?}");
+            if let Some(fault) = fault {
+                // Exercise an ordinary drain through its deadline once. The other
+                // cases can observe settled custody as soon as the joins finish.
+                if kind == "prepared" && matches!(fault, MediaPrimitive::CarrierRetirementRootSync)
+                {
+                    assert_eq!(
+                        lifetime.drain(executor, deadline()),
+                        BackupRouteDrain::Pending
+                    );
+                }
                 assert_eq!(
-                    lifetime
-                        .clone()
-                        .drain(crate::test_support::join_executor(), Instant::now()),
+                    lifetime.clone().drain(executor, Instant::now()),
                     BackupRouteDrain::Pending
                 );
-                let state = slot.lock().unwrap();
-                assert!(
-                    state.threads.is_empty(),
-                    "actual worker must already have joined"
+                // The clone may have started settlement. Finish it before
+                // inspecting the returned payload and its leases.
+                assert_eq!(
+                    lifetime.drain_for_stop(executor, deadline()),
+                    BackupRouteStop::RetainedArchive,
+                    "{kind} {fault:?}"
                 );
+                let state = slot.lock().unwrap();
+                assert!(state.threads.is_empty() && state.settlement_worker.is_none());
+                assert!(state.join_batches.is_empty() && state.failed_joins.is_empty());
+                assert!(!slot.joining() && !slot.join_failed());
                 let retained = state
                     .archive
                     .retained
@@ -239,7 +247,11 @@ fn unused_native_retirement_fault_retains_actual_custody_across_closed_drains() 
                     Err(ActivityAdmissionError::Busy)
                 ));
             } else {
-                assert_eq!(outcome, BackupRouteDrain::Drained, "{kind}");
+                assert_eq!(
+                    lifetime.drain(executor, deadline()),
+                    BackupRouteDrain::Drained,
+                    "{kind}"
+                );
                 assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_ok());
             }
             assert_eq!(
