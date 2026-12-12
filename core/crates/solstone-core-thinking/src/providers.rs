@@ -598,6 +598,7 @@ pub fn save_key(
                 .map(ToOwned::to_owned);
             let stored = normalize_credential(old_value.as_deref().unwrap_or("")).to_owned();
             let prior_validation = stored_validation(config, provider).cloned();
+            let mut removed_choice = false;
             if !value.is_empty() {
                 let installing = stored == prior_key && stored != value;
                 if stored != value && stored != prior_key {
@@ -647,18 +648,30 @@ pub fn save_key(
             } else {
                 object_at(config, "env").remove(env_var);
                 object_at(object_at(config, "providers"), "key_validation").remove(provider);
-                if let Some(byo_models) = config
+                removed_choice = config
                     .get_mut("providers")
-                    .and_then(Value::as_object_mut)
                     .and_then(|providers| providers.get_mut("byo_models"))
                     .and_then(Value::as_object_mut)
+                    .and_then(|models| models.remove(provider))
+                    .is_some();
+                if let Some(service) = config
+                    .get_mut("services")
+                    .and_then(|services| services.get_mut("confidential"))
+                    .and_then(Value::as_object_mut)
+                    && service
+                        .get("prior_active")
+                        .and_then(|prior| prior.get("provider"))
+                        .and_then(Value::as_str)
+                        == Some(provider)
                 {
-                    byo_models.remove(provider);
+                    service.remove("prior_active");
+                    removed_choice = true;
                 }
             }
             let next_validation = stored_validation(config, provider).cloned();
             let changed = old_value.as_deref() != (!value.is_empty()).then_some(value.as_str())
-                || prior_validation != next_validation;
+                || prior_validation != next_validation
+                || removed_choice;
             JournalConfigMutation {
                 changed,
                 value: SaveLock::Done {
@@ -1520,11 +1533,23 @@ pub fn update_providers_in(
 ) -> Result<Value, ProviderUpdateError> {
     let transaction = mutate_journal_config(journal, Default::default(), |config| {
         let confidential_active = is_confidential_active(config);
-        let restore_only = confidential_active
-            && update
-                .resolution_targets
-                .iter()
-                .any(|target| target == "confidential_prior");
+        // A restore-only edit must never turn into a switch if another view
+        // turned the service off or cleared the prior while validation ran.
+        let restore_only = update
+            .resolution_targets
+            .iter()
+            .any(|target| target == "confidential_prior");
+        if restore_only
+            && (!confidential_active || !google_alias_slots(config).contains(&"confidential_prior"))
+        {
+            return JournalConfigMutation {
+                changed: false,
+                value: Err(solstone_core_window_catalog::text(
+                    locale,
+                    "journal.window.thinking.copy.couldn.t.save.that.choice.try",
+                )),
+            };
+        }
         if confidential_active && update.lane != "confidential" && !restore_only {
             return JournalConfigMutation {
                 changed: false,
@@ -1534,15 +1559,6 @@ pub fn update_providers_in(
                 ),
             };
         }
-        let effective_targets = update
-            .resolution_targets
-            .iter()
-            .filter(|target| {
-                google_alias_slots(config)
-                    .iter()
-                    .any(|slot| slot == *target)
-            })
-            .collect::<Vec<_>>();
         let providers = object_at(config, "providers");
         let before = providers.clone();
         let mut changes = Map::new();
@@ -1596,9 +1612,7 @@ pub fn update_providers_in(
             }
         }
         if let Some(model) = &update.model
-            && effective_targets
-                .iter()
-                .any(|target| **target == "confidential_prior")
+            && restore_only
             && let Some(prior) = config
                 .get_mut("services")
                 .and_then(Value::as_object_mut)
@@ -2048,38 +2062,7 @@ fn active_lane_on(
 }
 
 fn google_exact_model_advisory(config: &Map<String, Value>) -> Value {
-    const PROVIDER: &str = "google";
-    const PRO_ALIAS: &str = "gemini-pro-latest";
-    let is_google_alias = |value: Option<&Value>| {
-        value.and_then(Value::as_object).is_some_and(|profile| {
-            profile.get("provider").and_then(Value::as_str) == Some(PROVIDER)
-                && profile.get("model").and_then(Value::as_str) == Some(PRO_ALIAS)
-        })
-    };
-    let mut targets = Vec::new();
-    let providers = config.get("providers").and_then(Value::as_object);
-    if is_google_alias(providers.and_then(|providers| providers.get("active"))) {
-        targets.push("active");
-    }
-    if providers
-        .and_then(|providers| providers.get("byo_models"))
-        .and_then(Value::as_object)
-        .and_then(|models| models.get(PROVIDER))
-        .and_then(Value::as_str)
-        == Some(PRO_ALIAS)
-    {
-        targets.push("remembered");
-    }
-    if is_google_alias(
-        config
-            .get("services")
-            .and_then(Value::as_object)
-            .and_then(|services| services.get("confidential"))
-            .and_then(Value::as_object)
-            .and_then(|confidential| confidential.get("prior_active")),
-    ) {
-        targets.push("confidential_prior");
-    }
+    let targets = google_alias_slots(config);
     if targets.is_empty() {
         Value::Null
     } else {
@@ -4171,6 +4154,29 @@ mod tests {
     #[test]
     fn validation_request_matches_the_canned_generate_contract() {
         assert_eq!(validation_request(), expected_validation_request());
+    }
+
+    #[test]
+    fn stale_confidential_prior_save_cannot_activate_google() {
+        let active = json!({"provider":"anthropic","model":"owner-model"});
+        let journal = temporary_journal(
+            "stale-restore",
+            json!({"providers":{"active":active,"byo_models":{"google":"gemini-pro-latest"}}}),
+        );
+        let before = read_config(&journal).unwrap();
+        let result = update_providers(
+            &journal,
+            ProviderUpdate {
+                lane: "byo".to_owned(),
+                provider: "google".to_owned(),
+                model: Some("gemini-2.5-flash".to_owned()),
+                resolution_targets: vec!["confidential_prior".to_owned(), "remembered".to_owned()],
+            },
+            Value::Null,
+        );
+        assert!(matches!(result, Err(ProviderUpdateError::Confidential(_))));
+        assert_eq!(read_config(&journal).unwrap(), before);
+        let _ = fs::remove_dir_all(journal);
     }
 
     #[test]

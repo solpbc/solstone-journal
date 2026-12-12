@@ -1441,6 +1441,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       refreshSchedule().catch(() => {});
     }
     if (target !== 'byo-setup') {
+      setHidden('byoClearKeyConfirm', true);
       stopChatGptPoll();
     } else if (
       state.chatgpt.screen === 'pending' &&
@@ -1699,6 +1700,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function showThinkingSection(section, route, origin) {
+    setHidden('byoClearKeyConfirm', true);
     setThinkingRoute(route);
     markup().querySelectorAll('#providers [data-view]').forEach((view) => {
       view.hidden = true;
@@ -3669,28 +3671,22 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function setSelectedByoProvider(provider) {
-    state.selectedByoProvider = provider || defaultByoProvider();
+    const next = provider || defaultByoProvider();
+    if (next !== state.selectedByoProvider) setHidden('byoClearKeyConfirm', true);
+    state.selectedByoProvider = next;
     const select = $('byoProvider');
     if (select) select.value = state.selectedByoProvider;
   }
 
   function setByoModelResolutionTargets(targets) {
     state.byoModelResolutionTargets = Array.isArray(targets)
-      ? targets.filter((target) => typeof target === 'string')
+      ? targets.filter((target) => typeof target === 'string'
+        && (target !== 'confidential_prior' || state.providers.active_lane?.lane === 'confidential'))
       : [];
   }
 
   function clearByoModelResolutionTargets() {
     state.byoModelResolutionTargets = [];
-  }
-
-  function hasConfidentialPriorResolutionTarget(targets = state.byoModelResolutionTargets) {
-    return Array.isArray(targets) && targets.includes('confidential_prior');
-  }
-
-  function restoreOnlyModelResolutionActive(targets = state.byoModelResolutionTargets) {
-    return hasConfidentialPriorResolutionTarget(targets)
-      && state.providers.active_lane?.lane === 'confidential';
   }
 
   function resetByoDraft() {
@@ -3817,7 +3813,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setButtonText('byoCheckAgain', byoText.check_again || '');
     setText('byoModelHeading', byoText.model_heading || '');
     setText('byoModelSub', window.JournalI18n.render('journal.window.thinking.keys.model.provider.instructions', [['provider_name', String(providerName)]]));
-    renderConfigurationGuidance();
     setText('byoModelInputLabel', byoText.model_label || '');
     setButtonText('byoDifferentKey', byoText.use_different_key || '');
 
@@ -3825,7 +3820,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (modelInput && document.activeElement !== modelInput) {
       modelInput.value = state.byoSelectedModel;
     }
-    const saveCopy = restoreOnlyModelResolutionActive()
+    const saveCopy = state.byoModelResolutionTargets.includes('confidential_prior')
       ? byoText.model_save_restore
       : byoText.model_save;
     setButtonText('byoModelSave', saveCopy || '');
@@ -4016,7 +4011,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setHidden('byoPickSub', !pickMode);
     setHidden('byoEndpointPanel', !endpointMode);
     setHidden('byoPastePanel', !pasteMode);
+    if (!pasteMode) setHidden('byoClearKeyConfirm', true);
     setHidden('byoModelPanel', !modelMode);
+    renderConfigurationGuidance(modelMode && provider === 'google' ? state.providers.configuration_guidance : null);
     setHidden('chatgptPending', !showChatGptPending);
     setHidden('chatgptPanel', !showChatGptPanel);
 
@@ -4182,7 +4179,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function openGoogleModelResolutionGuidance(guidance) {
     resetByoDraft();
     setByoModelResolutionTargets(guidance?.[googleModelResolutionTargetsField] || []);
-    setSelectedByoProvider('google');
     const validation = effectiveKeyValidation('google');
     if (byoModelStepAllowed('google', validation)) {
       state.byoMode = 'model';
@@ -4194,8 +4190,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     showView('byo-setup');
   }
 
-  function renderConfigurationGuidance() {
-    const guidance = state.providers.configuration_guidance;
+  function renderConfigurationGuidance(guidance) {
     const notice = $('byoConfigurationGuidance');
     if (!notice) return;
     if (!guidance) {
@@ -5532,6 +5527,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     delete state.byoModelVerified[provider];
     delete state.byoKeyOverride[provider];
     if (state.providers.byo_models) delete state.providers.byo_models[provider];
+    if (state.providers.confidential_fallback?.prior_provider === provider) {
+      state.providers.confidential_fallback.prior_provider = null;
+      setHidden('confidentialDisableConfirm', true);
+    }
+    if (provider === 'google') {
+      clearByoModelResolutionTargets();
+      state.providers.configuration_guidance = null;
+    }
     resetByoDraft();
     state.byoMode = 'paste';
     if ($('byoKeyInput')) $('byoKeyInput').value = '';

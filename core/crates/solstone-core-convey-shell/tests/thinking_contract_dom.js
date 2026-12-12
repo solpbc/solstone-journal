@@ -2626,6 +2626,101 @@ module.exports = async function thinkingContractCases(crateDir) {
     return p;
   }
 
+  await test('leaving key settings dismisses the clear request for that provider', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_cloud' });
+    await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500);
+    await pressFrom(p, 'byoDifferentKey', 500);
+    await pressFrom(p, 'byoClearKey', 200);
+    const confirm = p.byId('byoClearKeyConfirm');
+    assert.ok(!confirm.hidden);
+    await pressFrom(p, 'thinkingRunsTab', 200);
+    p.window.history.back();
+    await settle();
+    assert.ok(confirm.hidden);
+    await pressFrom(p, 'byoClearKey', 200);
+    assert.ok(!confirm.hidden);
+    await pressFrom(p, 'byoBackLink', 200);
+    assert.ok(confirm.hidden);
+    await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    assert.strictEqual(p.byId('byoPastePanel').hidden, false);
+    assert.ok(confirm.hidden);
+    assert.ok(!p.calls.some(c => c.method === 'PUT' && c.url === '/app/thinking/api/keys'));
+  });
+
+  await test('clearing the fallback key retires an open switch preview even if refresh fails', async () => {
+    const fx = googleFixture({ activeLane: 'confidential', activeProvider: 'local', activeModel: 'private' });
+    fx.providers.active_lane = clone(env.answers('confidential').get('/app/thinking/api/providers').active_lane);
+    fx.providers.confidential_fallback = { prior_provider: 'google' };
+    let cleared = false;
+    const p = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: {
+      'GET /app/thinking/api/state': { ...clone(env.answers('confidential').get('/app/thinking/api/state')), providers: fx.providers, keys: fx.keys },
+      'GET /app/thinking/api/providers': () => {
+        if (cleared) throw Object.assign(new Error('refresh failed'), { status: 500 });
+        return clone(fx.providers);
+      },
+      'GET /app/thinking/api/keys': fx.keys,
+      'PUT /app/thinking/api/keys': () => { cleared = true; return clone(noKeys); },
+    } });
+    const confidential = p.q('[data-lane="confidential"]');
+    await pressFrom(p, confidential, 500);
+    await pressFrom(p, 'confidentialDisable', 200);
+    const confirm = p.byId('confidentialDisableConfirm');
+    const button = p.byId('confidentialDisableConfirmBtn');
+    const pause = p.context.window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause');
+    assert.ok(!confirm.hidden && button.textContent !== pause);
+    p.window.history.back();
+    await settle();
+    await pressFrom(p, p.q('[data-lane="byo"]'), 500);
+    if (!p.byId('byoPickPanel').hidden) await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    await pressFrom(p, 'byoDifferentKey', 500);
+    await pressFrom(p, 'byoClearKey', 500);
+    assert.ok(cleared);
+    p.window.history.back();
+    await settle();
+    await pressFrom(p, confidential, 500);
+    assert.ok(confirm.hidden);
+    await pressFrom(p, 'confidentialDisable', 200);
+    assert.strictEqual(button.textContent, pause);
+  });
+
+  await test('Gemini guidance belongs only to the model panel being edited', async () => {
+    const fx = googleFixture({
+      activeProvider: 'anthropic',
+      activeModel: 'claude-sonnet-4-5',
+      apiKeys: { anthropic: true, google: true },
+      keyValidation: { anthropic: { valid: true }, google: { valid: true } },
+      byoModels: { google: 'gemini-pro-latest' },
+    });
+    fx.providers.configuration_guidance = {
+      id: 'choose_exact_gemini_model',
+      google_model_resolution_targets: ['remembered'],
+      action: { label: 'choose model', href: '/app/thinking/#byo-setup' },
+    };
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-model': { valid: true },
+      'PUT /app/thinking/api/providers': fx.providers,
+    });
+    const notice = p.byId('byoConfigurationGuidance');
+    for (let round = 0; round < 2; round++) {
+      assert.strictEqual(p.byId('byoModelPanel').hidden, false);
+      assert.strictEqual(p.byId('byoModelInput').value, fx.providers.active.model);
+      assert.ok(notice.hidden && !notice.querySelector('a'));
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+      assert.ok(!notice.hidden && notice.querySelector('a'));
+      p.press(notice.querySelector('a'));
+      await settle();
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 200);
+    }
+    assert.ok(notice.hidden && !notice.querySelector('a'));
+    await pressFrom(p, 'byoModelSave', 500);
+    const saves = p.calls.filter(c => c.method === 'PUT' && c.url === '/app/thinking/api/providers');
+    assert.deepStrictEqual(saves.map(c => JSON.parse(c.body)), [{ lane: 'byo', ...fx.providers.active }]);
+  });
+
   await test('BYO key strip and paste status show quota exhaustion from probe_reason_code with negative twin', async () => {
     const quota = googleFixture({
       keyValidation: {
@@ -3259,6 +3354,11 @@ module.exports = async function thinkingContractCases(crateDir) {
     pConf.byId('byoModelInput').value = 'gemini-2.5-flash';
     pConf.doc.dispatch(pConf.byId('byoModelInput'), { type: 'input' });
     await pressFrom(pConf, 'byoModelSave', 500);
+    const restore = pConf.calls.find(c => c.method === 'PUT' && c.url === '/app/thinking/api/providers');
+    assert.deepStrictEqual(JSON.parse(restore.body), {
+      lane: 'byo', provider: 'google', model: 'gemini-2.5-flash',
+      google_model_resolution_targets: ['confidential_prior', 'remembered'],
+    });
     const tConf = (id, args) => pConf.context.window.JournalI18n.render(id, args);
     const restoredText = tConf('journal.window.thinking.keys.model.restored', [['model_name', 'gemini-2.5-flash']]);
     assert.notStrictEqual(
