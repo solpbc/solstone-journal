@@ -113,7 +113,7 @@ index d1e2c01..ca8a401 100644
      if crate::handle::is_service_domain(&handle, &state.service_handle_domains) {
          crate::handle::ensure_service_constraints(
 diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
-index 25907f6..b931424 100644
+index 25907f6..2f9f46b 100644
 --- a/crates/atproto-pds/src/http/portal_migrate.rs
 +++ b/crates/atproto-pds/src/http/portal_migrate.rs
 @@ -582,4 +582,86 @@ pub(crate) fn stage_line(state: MigrationState, peer_host: &str) -> String {
@@ -217,13 +217,22 @@ index 25907f6..b931424 100644
 +        "err-move-authority" => ("err", "this server couldn't verify which key to replace.".to_string()),
          "err-check-blocked" => ("err", format!("The cut-over is locked: {b} does not pass.")),
          "err-lost-not-acknowledged" => (
-@@ -1617,4 +1701,5 @@ pub async fn resume(
+@@ -1055,4 +1139,8 @@ fn banner(q: &MigrateQuery, peer_host: &str) -> String {
+             ),
+         ),
++        "err-submit-refused" if std::env::var_os("PDS_OWNER_ORIGIN").is_some() => (
++            "err",
++            "the server in your journal couldn't confirm the move. try again here before making any other changes to your account.".to_owned(),
++        ),
+         "err-submit-refused" => (
+             "err",
+@@ -1617,4 +1705,5 @@ pub async fn resume(
      headers: HeaderMap,
  ) -> Result<Response, XrpcError> {
 +    let _guard = CUTOVER.lock().await;
      let (_, account) = match portal::section_account(&state, &headers).await {
          Ok(found) => found,
-@@ -3045,4 +3130,7 @@ step 8. Either half of the key is accepted in the box; only the public half is s
+@@ -3045,4 +3134,7 @@ step 8. Either half of the key is accepted in the box; only the public half is s
              ),
          ),
 +        None if std::env::var_os("PDS_OWNER_ORIGIN").is_some() => {
@@ -231,7 +240,7 @@ index 25907f6..b931424 100644
 +        }
          None => format!(
              r#"<p class="muted"><b>A recovery key comes at step 8.</b> That step offers you the
-@@ -5156,4 +5244,7 @@ pub async fn verify_post(
+@@ -5156,4 +5248,7 @@ pub async fn verify_post(
      // Re-checked here rather than trusted from the rendered page: the button was
      // disabled in markup, and markup is not a security boundary.
 +    if incomplete(&row) {
@@ -239,7 +248,7 @@ index 25907f6..b931424 100644
 +    }
      let checks = checklist(&state, &row).await?;
      if let Some(blocking) = checks.iter().find(|c| c.blocks()) {
-@@ -5197,4 +5288,47 @@ pub async fn verify_post(
+@@ -5197,4 +5292,47 @@ pub async fn verify_post(
  // ---------------------------------------------------------------------------
  
 +// Only the source may sign away its own server key. Propose replacing
@@ -287,7 +296,7 @@ index 25907f6..b931424 100644
 +
  /// What screen 08 signs: `proposed`, this server's recommended credentials,
  /// with `recovery` first among the rotation keys, and with `keep_aka` the
-@@ -5309,4 +5443,13 @@ pub async fn identity(
+@@ -5309,4 +5447,13 @@ pub async fn identity(
      let did = row.did.clone().unwrap_or_default();
  
 +    if committing(&row) {
@@ -301,7 +310,7 @@ index 25907f6..b931424 100644
 +
      // Submitted: the cancel control is gone rather than disabled, and the
      // operation CID and the audit log are the first things on the page.
-@@ -5423,5 +5566,7 @@ won&rsquo;t load anywhere.</p>
+@@ -5423,5 +5570,7 @@ won&rsquo;t load anywhere.</p>
      // Behind an entryway it is the key declared there at step 4, and nothing
      // else: the entryway refuses to activate a document listing another.
 +    let journal = std::env::var_os("PDS_OWNER_ORIGIN").is_some();
@@ -309,14 +318,14 @@ index 25907f6..b931424 100644
 +        _ if journal => String::new(),
          Some(_) => row.recovery_key.clone().unwrap_or_default(),
          None => q.rk.as_deref().unwrap_or("").trim().to_string(),
-@@ -5429,5 +5574,5 @@ won&rsquo;t load anywhere.</p>
+@@ -5429,5 +5578,5 @@ won&rsquo;t load anywhere.</p>
      let others = other_aka(&current.also_known_as, &recommended.also_known_as);
      let keep_aka = q.aka.as_deref() != Some("drop");
 -    let proposed = plan_identity(
 +    let mut proposed = plan_identity(
          recommended,
          &current.also_known_as,
-@@ -5435,4 +5580,17 @@ won&rsquo;t load anywhere.</p>
+@@ -5435,4 +5584,17 @@ won&rsquo;t load anywhere.</p>
          keep_aka,
      );
 +    if journal {
@@ -334,13 +343,13 @@ index 25907f6..b931424 100644
 +    }
      let aka = aka_word(keep_aka);
      let keep_control = if others.is_empty() {
-@@ -5454,4 +5612,5 @@ won&rsquo;t load anywhere.</p>
+@@ -5454,4 +5616,5 @@ won&rsquo;t load anywhere.</p>
      };
      let recovery_control = match entryway(&state) {
 +        _ if journal => "<p>your journal will replace the key your current server uses to move your account. you can review the change before you confirm.</p>".into(),
          Some(entryway) if recovery.is_empty() => format!(
              r#"<p>No recovery key for now. Once the move is done you can add one from Settings
-@@ -5556,7 +5715,21 @@ the code {host} emails. Or paste an access token from {host} below.</p>
+@@ -5556,7 +5719,21 @@ the code {host} emails. Or paste an access token from {host} below.</p>
      };
      let confirm = if row.state == MigrationState::IdentityPending {
 +        let intent = migration::row_id(&serde_json::json!([row.id, did, current.head, proposed]).to_string());
@@ -362,7 +371,7 @@ index 25907f6..b931424 100644
 +  <input type="hidden" name="intent" value="{intent}">
    <label for="token">The code from {host}</label>
    <input id="token" name="token" type="text" autocomplete="one-time-code" required maxlength="64">
-@@ -5642,10 +5815,15 @@ is made.</p>
+@@ -5642,10 +5819,15 @@ is made.</p>
  {confirm}
  {details}"#,
 -        chrome = chrome(&row),
@@ -381,20 +390,20 @@ index 25907f6..b931424 100644
 +            } else { format!(
                  r#"{facts}
  {diff}
-@@ -5654,5 +5832,5 @@ this identity later. A key struck through cannot, ever again, including one you
+@@ -5654,5 +5836,5 @@ this identity later. A key struck through cannot, ever again, including one you
                  facts = oneway_facts(&did, &host),
                  diff = crate::http::portal_migrate_out::diff_table(&current, &proposed),
 -            ),
 +            ) },
          ),
      );
-@@ -5775,4 +5953,5 @@ pub async fn identity_request_post(
+@@ -5775,4 +5957,5 @@ pub async fn identity_request_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -5785,4 +5964,7 @@ pub async fn identity_request_post(
+@@ -5785,4 +5968,7 @@ pub async fn identity_request_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -402,13 +411,13 @@ index 25907f6..b931424 100644
 +    }
      let accounts = pool(&state)?;
      let host = peer(&row);
-@@ -5811,4 +5993,5 @@ pub async fn identity_request_post(
+@@ -5811,4 +5997,5 @@ pub async fn identity_request_post(
      // declared at step 4 and is on the row; a field naming another is ignored.
      let recovery = match form.recovery_key.as_deref().map(str::trim) {
 +        _ if std::env::var_os("PDS_OWNER_ORIGIN").is_some() => String::new(),
          _ if entryway(&state).is_some() => String::new(),
          None | Some("") => String::new(),
-@@ -5873,4 +6056,10 @@ pub async fn identity_request_post(
+@@ -5873,4 +6060,10 @@ pub async fn identity_request_post(
  #[derive(Debug, Deserialize)]
  pub struct IdentitySubmitForm {
 +    /// Approval of retained authorities on this exact proposal.
@@ -419,13 +428,13 @@ index 25907f6..b931424 100644
 +    pub intent: String,
      /// The code from the holder's inbox, on the source.
      pub token: String,
-@@ -5906,4 +6095,5 @@ pub async fn identity_submit_post(
+@@ -5906,4 +6099,5 @@ pub async fn identity_submit_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(&state, &headers, &[MigrationState::IdentityPending]).await {
          Ok(row) => row,
-@@ -5915,71 +6105,149 @@ pub async fn identity_submit_post(
+@@ -5915,71 +6109,149 @@ pub async fn identity_submit_post(
      let here = "/account/migrate/identity";
  
 -    let code = form.token.trim();
@@ -627,7 +636,7 @@ index 25907f6..b931424 100644
 +    if !migration::advance(
          &accounts,
          &row.id,
-@@ -5988,7 +6256,9 @@ pub async fn identity_submit_post(
+@@ -5988,7 +6260,9 @@ pub async fn identity_submit_post(
      )
      .await
 -    .map_err(XrpcError::from)?;
@@ -639,13 +648,13 @@ index 25907f6..b931424 100644
 +    if let Some(client) = client { refresh_spaces(&state, &row, client); }
      // The session is kept (atproto-crates#ymyy): screen 10 uses it once more,
      // to turn the old account off, and signs it out then. Until then it is
-@@ -6044,4 +6314,5 @@ pub async fn identity_cancel_post(
+@@ -6044,4 +6318,5 @@ pub async fn identity_cancel_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6054,4 +6325,7 @@ pub async fn identity_cancel_post(
+@@ -6054,4 +6329,7 @@ pub async fn identity_cancel_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -653,13 +662,13 @@ index 25907f6..b931424 100644
 +    }
      let accounts = pool(&state)?;
      if row.state == MigrationState::IdentityPending {
-@@ -6080,4 +6354,5 @@ pub async fn identity_check_post(
+@@ -6080,4 +6358,5 @@ pub async fn identity_check_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6094,4 +6369,7 @@ pub async fn identity_check_post(
+@@ -6094,4 +6373,7 @@ pub async fn identity_check_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -667,13 +676,13 @@ index 25907f6..b931424 100644
 +    }
      let accounts = pool(&state)?;
      let did = row.did.clone().unwrap_or_default();
-@@ -6582,4 +6860,5 @@ pub async fn abandon_post(
+@@ -6582,4 +6864,5 @@ pub async fn abandon_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let Some(cookie) = cookie_value(&headers) else {
          return Ok(redirect("/account/migrate?msg=err-no-migration"));
-@@ -6588,4 +6867,8 @@ pub async fn abandon_post(
+@@ -6588,4 +6871,8 @@ pub async fn abandon_post(
      let id = migration::row_id(&cookie);
  
 +    if migration::lookup(&accounts, &id).await.map_err(XrpcError::from)?
@@ -682,7 +691,7 @@ index 25907f6..b931424 100644
 +    }
      // A row at or past `identity_submitted` refuses: there is nothing left to
      // walk away from, and answering "abandoned" would be a lie about the PLC
-@@ -6621,4 +6904,47 @@ pub async fn abandon_post(
+@@ -6621,4 +6908,47 @@ pub async fn abandon_post(
  #[cfg(test)]
  mod recovery_key_tests {
 +    #[test]
