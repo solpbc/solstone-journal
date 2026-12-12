@@ -15,7 +15,10 @@ use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{response_locale, text},
 };
-use solstone_core_system_health::{DaySegment, FilesystemSegmentSource, TimeRange, scan_day};
+use solstone_core_system_health::{
+    DaySegment, FilesystemHealthLogSource, FilesystemSegmentSource, HealthError, HealthLogSource,
+    TimeRange, scan_day,
+};
 
 use crate::attach::{
     TranscriptSegment, attach_folder_summaries, attach_processing_reason_codes,
@@ -114,14 +117,24 @@ pub(crate) struct PreparedDay {
     pub(crate) segments: Vec<TranscriptSegment>,
 }
 
+type VisibleDay = (Vec<TimeRange>, Vec<TimeRange>, Vec<TranscriptSegment>);
+
+fn scan_visible_day(
+    journal_root: &Path,
+    day: &str,
+    now: Timestamp,
+) -> Result<VisibleDay, HealthError> {
+    let (audio, screen, segments) = scan_day(&FilesystemSegmentSource, journal_root, day, now)?;
+    Ok((audio, screen, visible_segments(journal_root, day, segments)))
+}
+
 pub(crate) fn prepare_day(
     journal_root: &Path,
     day: &str,
     now: Timestamp,
 ) -> Result<PreparedDay, TranscriptError> {
-    let (audio, screen, segments) = scan_day(&FilesystemSegmentSource, journal_root, day, now)
-        .map_err(TranscriptError::health)?;
-    let mut segments = visible_segments(journal_root, day, segments);
+    let (audio, screen, mut segments) =
+        scan_visible_day(journal_root, day, now).map_err(TranscriptError::health)?;
     let originally_audio: Vec<bool> = segments
         .iter()
         .map(|s| s.types.iter().any(|k| k == "audio"))
@@ -160,9 +173,19 @@ pub fn day_segment_list(
     day: &str,
     now: Timestamp,
 ) -> Result<Vec<DaySegmentRef>, String> {
-    let prepared = prepare_day(journal, day, now).map_err(|err| err.to_string())?;
-    Ok(prepared
-        .segments
+    let (_, _, segments) = scan_visible_day(journal, day, now).map_err(|err| err.to_string())?;
+    // Links need only the visible identities. Preserve prepare_day's failure
+    // on unreadable progress logs without decoding and folding every event.
+    // The progress reader skips malformed records and treats missing files as empty.
+    for path in FilesystemHealthLogSource::new(journal)
+        .health_log_paths(day)
+        .map_err(|err| err.to_string())?
+    {
+        solstone_core_journal_io::read_bytes(path, Vec::new())
+            .map_err(HealthError::from)
+            .map_err(|err| err.to_string())?;
+    }
+    Ok(segments
         .into_iter()
         .map(|seg| DaySegmentRef {
             key: seg.key,
@@ -254,4 +277,59 @@ pub(crate) fn invalid_day(locale: &str) -> Response {
         StatusCode::NOT_FOUND,
     )
     .into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn recording_links_follow_the_visible_day_in_stream_order() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260304";
+        let dir = root.path().join("chronicle").join(day);
+        let now = Timestamp::now();
+        for segment in ["090000_300", "desk/090000_300"] {
+            let path = dir.join(segment);
+            fs::create_dir_all(&path).unwrap();
+            fs::write(path.join("meeting_transcript.md"), "a line").unwrap();
+        }
+        for segment in ["photos/100000_0", "photos/110000_0"] {
+            let path = dir.join(segment);
+            fs::create_dir_all(&path).unwrap();
+            fs::write(path.join("library_photo_input.json"), "{}").unwrap();
+        }
+        fs::write(dir.join("photos/110000_0/audio.wav"), b"audio").unwrap();
+        fs::create_dir(dir.join("health")).unwrap();
+        fs::write(dir.join("health/events.jsonl"), b"bad\n\xff\n").unwrap();
+
+        let (_, _, raw) = scan_day(&FilesystemSegmentSource, root.path(), day, now).unwrap();
+        assert!(raw.iter().any(|s| s.key == "100000_0"));
+        let expected = [
+            ("090000_300", "_default", true),
+            ("090000_300", "desk", false),
+            ("110000_0", "photos", false),
+        ];
+        let full = prepare_day(root.path(), day, now).unwrap();
+        let listed = day_segment_list(root.path(), day, now).unwrap();
+        assert_eq!(
+            full.segments
+                .iter()
+                .map(|s| (
+                    s.key.as_str(),
+                    s.stream.as_str(),
+                    s.stream_layout == "direct"
+                ))
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(
+            listed
+                .iter()
+                .map(|s| (s.key.as_str(), s.stream.as_str(), s.direct))
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
 }
