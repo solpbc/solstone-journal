@@ -1,0 +1,21 @@
+{
+  "desktop": {"version": 1, "formats": ["keep", "blogger", "gemini", "health", "journal", "enex", "chat"]},
+  "projections": [
+    {"importers": [], "formats": []},
+    {"importers": [{"slug":"old_blogs","family":["Blogger"]},{"slug":"other","accept":".zip"}], "formats":[]},
+    {"importers": [{"slug":"google_takeout","family":["Google Keep"]},{"slug":"old_blogs","family":["Blogger"]}], "formats":["keep"]},
+    {"importers": [{"slug":"google_takeout","family":["Blogger"]}], "formats":["blogger"]},
+    {"importers": [{"slug":"google_takeout","family":"Google Keep"},{"slug":"google_takeout"}], "formats":[]},
+    {"importers": [{"slug":"chatgpt"}], "formats":[]},
+    {"importers": [{"slug":"claude"}], "formats":[]},
+    {"importers": [{"slug":"claude"},{"slug":"chatgpt"},{"slug":"claude"},{"slug":"evernote"},{"slug":"gemini"}], "formats":["gemini","enex","chat"]},
+    {"importers": [{"slug":"apple_journal"},{"slug":"apple_health"},{"slug":"apple_journal"}], "formats":["health","journal"]}
+  ],
+  "local_limits": {
+    "regular_file_bytes": 4294967296,
+    "journal_zip_bytes": 2147483648,
+    "enex_bytes": 2147483648,
+    "health_entries": 10000,
+    "health_directory_bytes": 16777216
+  }
+}
