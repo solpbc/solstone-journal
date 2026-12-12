@@ -742,6 +742,17 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-structured-exports"
+package = "solstone-core-structured-exports"
+set = "component"
+areas = ["formats"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-memory-original"
 package = "solstone-core-memory-original"
 set = "component"

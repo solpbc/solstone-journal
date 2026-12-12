@@ -969,7 +969,11 @@ fn readable_export(reading: &Reading, verdict: &Verdict, stream: &str) -> bool {
                 _ => 0,
             }
     };
-    if reading.turns.iter().all(|turn| fields(turn) <= 8 * 1024) {
+    if reading
+        .turns
+        .iter()
+        .all(|turn| fields(turn) <= solstone_core_structured_exports::MAX_SPOKEN_TURN_BYTES)
+    {
         return true;
     }
     let notice = reading.turns.iter().any(|turn| turn.exporter_notice);
@@ -1467,7 +1471,7 @@ pub(crate) fn is_admitted_structured_export(path: &Path) -> bool {
     let Ok(Some(bytes)) = crate::structured_exports::read_bounded_bytes(path) else {
         return false;
     };
-    let Some(text) = crate::structured_exports::decode_structured_utf8(&bytes) else {
+    let Some(text) = solstone_core_structured_exports::decode_structured_utf8(&bytes) else {
         return false;
     };
     let name = path.file_name().unwrap_or_default().to_string_lossy();
@@ -1536,7 +1540,7 @@ fn read_source(
                 path: path.to_path_buf(),
             });
         };
-        let Some(text) = crate::structured_exports::decode_structured_utf8(&bytes) else {
+        let Some(text) = solstone_core_structured_exports::decode_structured_utf8(&bytes) else {
             return Err(TextImportError::UnsupportedFormat {
                 path: path.to_path_buf(),
             });
@@ -1826,7 +1830,7 @@ pub fn parse_folder_transcript_rows(
         .and_then(|value| value.to_str())
         .unwrap_or_default();
     let reading = if crate::detect::is_structured_export_extension(ext) {
-        let text = crate::structured_exports::decode_structured_utf8(bytes)?;
+        let text = solstone_core_structured_exports::decode_structured_utf8(bytes)?;
         let parsed = export_turns::read(text, &verdict.reasons)?;
         if !readable_export(&parsed, verdict, "import.text") {
             return None;
@@ -1929,6 +1933,30 @@ mod tests {
                 .iter()
                 .all(|t| t.text.len() <= 8 * 1024)
         );
+    }
+
+    #[test]
+    fn desktop_caption_budget_matches_folder_rows_including_both_cues() {
+        for (size, fits) in [(8168, true), (8169, false), (8180, false)] {
+            let source = format!(" start\tend\ttext \n0\t1\t{}", "x".repeat(size));
+            let bytes = source.as_bytes();
+            let name = "meeting.tsv";
+            let verdict = triage::classify(bytes, name, Path::new(""), None, None);
+            assert!(triage::is_structured_export_verdict_for_extension(
+                &verdict, "tsv"
+            ));
+            let rows =
+                parse_folder_transcript_rows(bytes, name, &verdict, Timestamp::UNIX_EPOCH, None);
+            assert_eq!(rows.is_some(), fits);
+            assert_eq!(
+                solstone_core_structured_exports::recognize("tsv", bytes),
+                if fits {
+                    solstone_core_structured_exports::Recognition::Transcript
+                } else {
+                    solstone_core_structured_exports::Recognition::Unreadable
+                }
+            );
+        }
     }
 
     #[test]

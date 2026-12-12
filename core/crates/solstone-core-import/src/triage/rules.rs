@@ -150,7 +150,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "MacWhisper JSON export: text and segments with speaker or UUID segment IDs",
-            |e| crate::structured_exports::parse_macwhisper_json(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_macwhisper_json(e.text).is_some(),
             true
         ),
         rule!(
@@ -159,7 +159,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "Podcasting 2.0 JSON transcript: version and segments with startTime, endTime and body",
-            |e| crate::structured_exports::parse_podcast_transcript_json(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_podcast_transcript_json(e.text).is_some(),
             true
         ),
         rule!(
@@ -168,7 +168,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "Telegram Desktop single-chat JSON export: messages with Telegram type, timestamp and text",
-            |e| crate::structured_exports::parse_telegram_json(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_telegram_json(e.text).is_some(),
             true
         ),
         rule!(
@@ -177,7 +177,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "Telegram Desktop HTML chat export: chat_page history and message blocks",
-            |e| crate::structured_exports::parse_telegram_html(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_telegram_html(e.text).is_some(),
             true
         ),
         rule!(
@@ -186,7 +186,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "Slack channel export JSON: message array with Slack ts timestamps and user IDs",
-            |e| crate::structured_exports::parse_slack_json(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_slack_json(e.text).is_some(),
             true
         ),
         rule!(
@@ -195,7 +195,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "Fireflies CSV transcript export: Speaker, Start Time, End Time, Sentence",
-            |e| crate::structured_exports::parse_fireflies_csv(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_fireflies_csv(e.text).is_some(),
             true
         ),
         rule!(
@@ -222,7 +222,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "openai/whisper utils.py: TSV column header and offsets",
-            |e| crate::structured_exports::parse_whisper_tsv(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_whisper_tsv(e.text).is_some(),
             true
         ),
         rule!(
@@ -231,7 +231,7 @@ pub(super) static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             Signature,
             Transcripts,
             "openai/whisper utils.py: JSON output fields",
-            |e| crate::structured_exports::parse_whisper_json(e.text).is_some(),
+            |e| solstone_core_structured_exports::parse_whisper_json(e.text).is_some(),
             true
         ),
         rule!(

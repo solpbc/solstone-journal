@@ -52,6 +52,7 @@ solstone-core-cli-copy.workspace = true
 solstone-core-doc-extract.workspace = true
 solstone-core-facets.workspace = true
 solstone-core-format.workspace = true
+solstone-core-structured-exports.workspace = true
 solstone-core-generate.workspace = true
 solstone-core-indexer-store.workspace = true
 solstone-core-journal-config.workspace = true

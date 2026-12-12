@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal now tells the solstone app on mac, windows and linux which exports to look for when you choose a folder in import.
+
 - you can now connect Bluesky and Atmosphere accounts in sources to bring public posts, replies, quotes, reposts, likes and Standard.site articles into your journal. signing in verifies you control the account without asking to post or change anything on it, and your journal reads directly from your account's host. before anything is saved, you choose which kinds and how much history to bring in. you can connect multiple accounts, pause or change each one later, or disconnect while keeping everything already in your journal. connected agents can read these posts, articles and reactions only when you turn on the social media permission.
 
 ### Changed
@@ -16,6 +18,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- a malformed time zone in a Telegram export could interrupt an import. your journal now keeps the message without guessing when it was sent.
 - in a large journal, your agent could wait over a minute to find places or calendar events for just a few days.
 - on thinking, leaving a provider's key settings now closes the "clear key" confirmation so you can't accidentally clear another provider's key.
 - on thinking, the prompt to choose a Gemini model now appears only in Gemini settings. if you clear a provider's key while confidential processing is on, turning it off no longer switches you back to that provider.
