@@ -58,6 +58,12 @@ use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock_checked
 use crate::StoreError;
 use crate::db::db_path;
 
+// Only disposable workers whose lock holder cannot release until they exit.
+#[cfg(all(test, feature = "full-tests"))]
+thread_local! {
+    static EXPECT_BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 pub(crate) struct IndexAdmission {
     _lock: FileLock,
     operation: &'static str,
@@ -75,12 +81,14 @@ impl IndexAdmission {
         operation: &'static str,
         checkpoint: &dyn Fn() -> Result<(), String>,
     ) -> Result<Self, StoreError> {
-        Self::acquire_bounded(
-            journal,
-            operation,
-            LockOptions::default().timeout,
-            checkpoint,
-        )
+        let timeout = LockOptions::default().timeout;
+        #[cfg(all(test, feature = "full-tests"))]
+        let timeout = if EXPECT_BUSY.get() {
+            LockOptions::default().poll_interval * 2
+        } else {
+            timeout
+        };
+        Self::acquire_bounded(journal, operation, timeout, checkpoint)
     }
 
     pub(crate) fn acquire_bounded(
@@ -518,6 +526,7 @@ pub(crate) mod tests {
         fn two_writers_exclude_each_other_before_source_and_cursor_reads() {
             let role = std::env::var("SOLSTONE_TEST_CHILD_ROLE").unwrap_or_default();
             if role == "blocked_source" || role == "blocked_cursor" {
+                EXPECT_BUSY.set(true);
                 let journal = PathBuf::from(std::env::var("SOLSTONE_TEST_JOURNAL").unwrap());
                 let error = if role == "blocked_source" {
                     rescan_file(
@@ -757,6 +766,7 @@ pub(crate) mod tests {
             let threads = mutations.into_iter().map(|(expected, mutate)| {
                 let journal = root.clone();
                 std::thread::spawn(move || {
+                    EXPECT_BUSY.set(true);
                     let result = mutate(&journal);
                     assert!(matches!(result, Err(StoreError::WriterBusy { operation, .. }) if operation == expected), "{expected} must report admission contention: {result:?}");
                 })
@@ -873,6 +883,7 @@ pub(crate) mod tests {
         #[test]
         fn classification_drain_stops_on_a_busy_next_batch() {
             if std::env::var("SOLSTONE_TEST_CHILD_ROLE").as_deref() == Ok("busy_drain") {
+                EXPECT_BUSY.set(true);
                 let journal = PathBuf::from(std::env::var("SOLSTONE_TEST_JOURNAL").unwrap());
                 let error =
                     crate::classification_batch::drain_classifications(&journal).unwrap_err();

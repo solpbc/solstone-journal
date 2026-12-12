@@ -659,28 +659,37 @@ async fn test_outside_check() {
     let stall_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let stall_addr = stall_listener.local_addr().unwrap();
 
-    let stall_server_handle = tokio::spawn(async move {
-        while let Ok((_stream, _)) = stall_listener.accept().await {
-            // Keep stream open, send nothing
-            tokio::time::sleep(Duration::from_secs(15)).await;
-        }
-    });
-
     *BYO_TEST_SEAM.outside_check_addr_override.write().unwrap() = Some(stall_addr);
-    let start = std::time::Instant::now();
-    let resp = byo_outside_check(Extension(journal.clone())).await;
+    let start = tokio::time::Instant::now();
+    let check = byo_outside_check(Extension(journal.clone()));
+    tokio::pin!(check);
+    // Keep a silent peer open after the ClientHello starts. A refused connection
+    // has the same response code and must not satisfy this case.
+    let _peer = tokio::select! {
+        _ = &mut check => panic!("outside check finished before TLS started"),
+        _ = tokio::time::sleep(Duration::from_secs(5)) => panic!("no ClientHello"),
+        peer = async {
+            let (mut peer, _) = stall_listener.accept().await.unwrap();
+            tokio::io::AsyncReadExt::read_u8(&mut peer).await.unwrap();
+            peer
+        } => peer,
+    };
+    // Let Tokio advance to the next timer, including any premature deadline.
+    tokio::time::pause();
+    let resp = tokio::time::timeout(Duration::from_secs(11), check)
+        .await
+        .expect("outside check did not enforce its deadline");
     let elapsed = start.elapsed();
     let body = axum::body::to_bytes(resp.into_body(), 1024).await.unwrap();
     let val: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(val["code"], "outside_unreachable");
     assert!(
-        elapsed <= Duration::from_secs(11),
-        "stall check must time out within 10s cap"
+        (Duration::from_secs(10)..=Duration::from_secs(11)).contains(&elapsed),
+        "expected a 10s stall timeout, got {elapsed:?}"
     );
 
     held_server_handle.abort();
     diff_server_handle.abort();
-    stall_server_handle.abort();
 }
 
 // ============================================================================
