@@ -802,7 +802,7 @@ mod tests {
     }
     #[test]
     fn consent_is_bound_to_the_preview_and_consumed_on_failure() {
-        let good = json!({"token":"secret","plan":prepared().approval.unwrap().plan,"consent":true,"name_consent":true});
+        let good = json!({"token":"secret","plan":prepared().approval.take().unwrap().plan,"consent":true,"name_consent":true});
         for key in ["purpose", "host", "kind", "handle"] {
             let mut c = prepared();
             let mut req = good.clone();
