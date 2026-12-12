@@ -40,12 +40,11 @@ enum SnapshotRenderPostProcessor {
                         abs(Int(bitmap.bytes[offset + 1]) - Int(backgroundPixel[1])) > epsilon ||
                         abs(Int(bitmap.bytes[offset + 2]) - Int(backgroundPixel[2])) > epsilon {
                         contentPixelCount += 1
+                        if contentPixelCount == minimumContentPixels { return }
                     }
                 }
             }
-            if contentPixelCount < minimumContentPixels {
-                throw emptyContent(filename, contentPixelCount, minimumContentPixels)
-            }
+            throw emptyContent(filename, contentPixelCount, minimumContentPixels)
         }.value
     }
 }
