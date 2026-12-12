@@ -3493,6 +3493,62 @@ mod takeout_delivery {
     }
 
     #[test]
+    fn exported_edit_links_only_to_the_same_edit_before_and_after_sense() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, a, b) = copies(10);
+        let (different, wrong, _) = copies(160);
+        let send = |id, edited, digest: &str, bytes: &[u8]| {
+            coordinate(&plan(id, edited).receive(j, 0, digest, bytes).unwrap())
+        };
+        let first = send("20261211_000001", true, &sha, &a);
+        assert_eq!(first, send("20261211_000002", true, &sha, &b));
+        settle(&segment(j, &first), j, &CountingWire::kept());
+        assert_eq!(first, send("20261211_000003", true, &sha, &b));
+        assert_eq!(count_live_photo_segments(j), 1);
+        let store = JournalPhotoReceiptStore::new(j);
+        for n in 1..=3 {
+            let rec = store
+                .lookup_raw_alias(&ReceiptAliasKey::ImportRecord {
+                    import_id: format!("20261211_00000{n}"),
+                    member_path: "0".to_owned(),
+                })
+                .unwrap()
+                .unwrap();
+            assert_eq!(rec.coordinate(), first);
+            assert!(rec.verified_original_sha256().is_none());
+            assert_eq!(rec.source_refs.len(), 3);
+        }
+        assert_ne!(first, send("20261211_000004", false, &sha, &a));
+        assert_ne!(first, send("20261211_000005", true, &different, &a));
+        assert_ne!(first, send("20261211_000006", true, &sha, &wrong));
+        assert_eq!(count_live_photo_segments(j), 4);
+    }
+
+    #[test]
+    fn manual_import_cannot_upgrade_an_exported_edit_to_original() {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let (sha, jpeg, _) = copies(10);
+        let out = plan("20261211_000002", true)
+            .receive(j, 0, &sha, &jpeg)
+            .unwrap();
+        let first = coordinate(&out);
+        settle(&segment(j, &first), j, &CountingWire::kept());
+        let path = j.join("individual.png");
+        fs::write(&path, distinct_png(80, 60, 10)).unwrap();
+        let result =
+            direct_import_with_fallback(&path, j, "20261211_000003", &CountingWire::kept());
+        assert_ne!(result.created_segment.segment, first.segment);
+        let store = JournalPhotoReceiptStore::new(j);
+        let record = store.lookup_segment_receipts(&first).unwrap().remove(0);
+        assert!(record.verified_original_sha256().is_none());
+        assert!(
+            !crate::raw::has_explicit_import_attachment(j, &PhotoReceipt::from(record)).unwrap()
+        );
+    }
+
+    #[test]
     fn concurrent_runs_share_one_live_copy() {
         let tmp = tempfile::tempdir().unwrap();
         let j = tmp.path();

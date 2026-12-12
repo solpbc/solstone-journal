@@ -45,13 +45,7 @@ fn corroborate(
     request: &PhotoReceiptRequest,
     existing: &PhotoReceiptRecord,
 ) -> Result<bool, PhotoReceiptError> {
-    if existing.stream != PHOTOS_SOURCE
-        || existing.coordinate() == request.source_ref.coordinate
-        || !matches!(
-            existing.rendition.as_ref().map(|r| r.rendition_kind),
-            Some(RenditionKind::Preview | RenditionKind::Original)
-        )
-    {
+    if existing.stream != PHOTOS_SOURCE || existing.coordinate() == request.source_ref.coordinate {
         return Ok(false);
     }
     let from_export = matches!(
@@ -62,7 +56,21 @@ fn corroborate(
         .source_refs
         .iter()
         .any(|r| r.alias_namespace == "import" && r.collection_hash.is_some());
-    if !from_export && !existing_export {
+    let stored_kind = existing.rendition.as_ref().map(|r| r.rendition_kind);
+    let compatible = match request.rendition.rendition_kind {
+        RenditionKind::Edited => {
+            from_export && existing_export && stored_kind == Some(RenditionKind::Edited)
+        }
+        RenditionKind::Preview => {
+            (from_export || existing_export)
+                && matches!(
+                    stored_kind,
+                    Some(RenditionKind::Preview | RenditionKind::Original)
+                )
+        }
+        _ => false,
+    };
+    if !compatible {
         return Ok(false);
     }
     let (Some(incoming), Some(stored)) = (
@@ -120,7 +128,10 @@ pub(super) fn record(
     let live = |rec: &PhotoReceiptRecord| ledger_suppresses_record(journal, rec);
     if conditional
         || request.digests.original.is_none()
-        || request.rendition.rendition_kind != RenditionKind::Preview
+        || !matches!(
+            request.rendition.rendition_kind,
+            RenditionKind::Preview | RenditionKind::Edited
+        )
     {
         return store.record_photo_receipt(request, &live);
     }
