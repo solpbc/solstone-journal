@@ -160,3 +160,23 @@ fn a_broken_export_cannot_become_an_ordinary_document() {
         }
     }
 }
+
+#[test]
+fn a_quoted_header_survives_damage_to_the_following_record() {
+    for space in ["\r", "\n", "\r\n", "\u{2028}"] {
+        for (index, _) in FIREFLIES_HEADER.iter().enumerate() {
+            let mut fields = FIREFLIES_HEADER.map(String::from);
+            fields[index] = format!("\"{space}{}{space}\"", fields[index]);
+            let header = fields.join(",");
+            let input = format!("{header}\nA,00:01,00:03,Hi");
+            assert_eq!(recognize("csv", input.as_bytes()), Recognition::Transcript);
+            let broken = format!("{header}\nA,00:01,00:03,\"Hi");
+            assert_eq!(recognize("csv", broken.as_bytes()), Recognition::Unreadable);
+            for suffix in [0, 0xff] {
+                let mut bytes = input.as_bytes().to_vec();
+                bytes.push(suffix);
+                assert_eq!(recognize("csv", &bytes), Recognition::Unreadable);
+            }
+        }
+    }
+}

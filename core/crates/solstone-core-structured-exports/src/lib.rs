@@ -73,19 +73,29 @@ pub enum Recognition {
 // The signature can survive damage that disqualifies the contents. Only
 // consult the intact prefix to withhold a document, never to accept a turn.
 fn failed_layout(extension: &str, text: &str, telegram_layout: bool) -> Recognition {
-    let first = || {
-        strip_bom(text)
-            .split([
-                '\r', '\n', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}',
-            ])
-            .map(str::trim)
-            .find(|line| !line.is_empty())
+    let text = strip_bom(text).trim_start();
+    let newline = |ch| {
+        matches!(
+            ch,
+            '\r' | '\n' | '\u{b}' | '\u{c}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+        )
     };
     let signature = match extension {
-        "tsv" => first() == Some(WHISPER_HEADER),
-        // Older readers allowed spaces outside the quotes. This check is
-        // deliberately more forgiving than the journal's strict CSV reader.
-        "csv" => first().is_some_and(|line| {
+        "tsv" => text.split(newline).next().map(str::trim) == Some(WHISPER_HEADER),
+        // The strict reader can trim line breaks inside a quoted name.
+        // Older readers also allowed spaces outside the quotes. Look at
+        // the first logical record only. No expected name contains a comma.
+        "csv" => {
+            let mut quoted = false;
+            let line = text
+                .split(|ch| {
+                    if ch == '"' {
+                        quoted = !quoted;
+                    }
+                    !quoted && matches!(ch, '\r' | '\n')
+                })
+                .next()
+                .unwrap_or_default();
             let mut fields = line.split(',');
             FIREFLIES_HEADER.iter().all(|name| {
                 fields.next().is_some_and(|cell| {
@@ -97,7 +107,7 @@ fn failed_layout(extension: &str, text: &str, telegram_layout: bool) -> Recognit
                         .eq_ignore_ascii_case(name)
                 })
             }) && fields.next().is_none()
-        }),
+        }
         "html" => telegram_layout,
         _ => false,
     };
