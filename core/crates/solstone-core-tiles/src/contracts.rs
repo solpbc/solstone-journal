@@ -13,11 +13,11 @@ use crate::envelope::{BUILTIN_OPS, Coverage, EnvelopeErrorCode};
 use crate::error::TileReasonCode;
 use crate::{
     DEFAULT_PAGE_BYTES, MAX_ASSET_BYTES, MAX_CAR_UPLOAD_BYTES, MAX_LIBRARY_BYTES,
-    MAX_LIBRARY_TILES, MAX_MANIFEST_BYTES, MAX_MCP_CHUNK_BYTES, MAX_MCP_DAILY_SAVES_PER_AGENT,
-    MAX_MCP_OPEN_UPLOADS_GLOBAL, MAX_MCP_OPEN_UPLOADS_PER_AGENT, MAX_MCP_PENDING_PER_AGENT,
-    MAX_MCP_TOTAL_BYTES, MAX_MESSAGE_BYTES, MAX_RESOURCE_COUNT, MAX_SESSIONS, MAX_STORE_KEY_BYTES,
-    MAX_STORE_KEYS, MAX_STORE_TOTAL_BYTES, MAX_STORE_VALUE_BYTES, MAX_THUMBNAIL_RAW_BYTES,
-    MAX_TOTAL_BYTES, MCP_STAGING_TTL_MS, SESSION_IDLE_TTL_MS, TILE_PROTO, TILE_PROTO_VERSION,
+    MAX_LIBRARY_TILES, MAX_MANIFEST_BYTES, MAX_MCP_DAILY_SAVES_PER_AGENT,
+    MAX_MCP_PENDING_PER_AGENT, MAX_MCP_TOTAL_BYTES, MAX_MESSAGE_BYTES, MAX_RESOURCE_COUNT,
+    MAX_SESSIONS, MAX_STORE_KEY_BYTES, MAX_STORE_KEYS, MAX_STORE_TOTAL_BYTES,
+    MAX_STORE_VALUE_BYTES, MAX_THUMBNAIL_RAW_BYTES, MAX_TOTAL_BYTES, SESSION_IDLE_TTL_MS,
+    TILE_PROTO, TILE_PROTO_VERSION,
 };
 
 /// JSON Schema + authoritative endpoint & limit descriptor for `app-api.v1`.
@@ -56,10 +56,6 @@ pub fn app_api_schema_json() -> Value {
             "max_total_bytes": MAX_TOTAL_BYTES,
             "max_car_upload_bytes": MAX_CAR_UPLOAD_BYTES,
             "max_mcp_total_bytes": MAX_MCP_TOTAL_BYTES,
-            "max_mcp_chunk_bytes": MAX_MCP_CHUNK_BYTES,
-            "max_mcp_open_uploads_per_agent": MAX_MCP_OPEN_UPLOADS_PER_AGENT,
-            "max_mcp_open_uploads_global": MAX_MCP_OPEN_UPLOADS_GLOBAL,
-            "mcp_staging_ttl_ms": MCP_STAGING_TTL_MS,
             "max_mcp_pending_per_agent": MAX_MCP_PENDING_PER_AGENT,
             "max_mcp_daily_saves_per_agent": MAX_MCP_DAILY_SAVES_PER_AGENT,
             "max_message_bytes": MAX_MESSAGE_BYTES,

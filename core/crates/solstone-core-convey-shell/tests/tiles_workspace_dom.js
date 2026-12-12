@@ -410,16 +410,24 @@ test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismis
       }
       if (opts.method === 'DELETE') {
         installed = installed.filter((x) => !url.endsWith(x.tile_id));
-        return jsonResp(200, { removed: true });
+        return jsonResp(200, { removed: true, cleanup_pending: true });
       }
       return jsonResp(200, {});
     },
   });
   await env.mount();
 
+  env.root.querySelector('[data-action="dismiss-suggested"]').click();
+  await flush(); await flush();
+  assert.strictEqual(JSON.parse(calls.find((c) => c.url.endsWith('/dismiss')).body).manifest_cid, sampleSuggested().active.manifest_cid);
+  env.root.querySelector('[data-action="update-dismiss"]').click();
+  await flush(); await flush();
+  assert.strictEqual(JSON.parse(calls.find((c) => c.url.endsWith('/update/dismiss')).body).manifest_cid, sampleInstalledAgentPending().pending.package.manifest_cid);
+
   env.root.querySelector('[data-action="approve-pin"][data-tile-id="tl_a10000000000000000000001"]').click();
   await flush(); await flush();
   const appCall = calls.find((c) => c.url === '/app/tiles/api/tiles/tl_a10000000000000000000001/approve');
+  assert.strictEqual(JSON.parse(appCall.body).manifest_cid, sampleSuggested().active.manifest_cid);
   assert(appCall && appCall.method === 'POST' && JSON.parse(appCall.body).pin === true);
   assert(env.dispatchedEvents.includes('sol:refresh-shell-badges'));
 
@@ -430,8 +438,11 @@ test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismis
 
   env.root.querySelector('[data-action="update-approve"][data-tile-id="tl_b20000000000000000000001"]').click();
   await flush(); await flush();
+  assert.strictEqual(JSON.parse(calls.find((c) => c.url.endsWith('/update/approve')).body).manifest_cid, sampleInstalledAgentPending().pending.package.manifest_cid);
   assert(calls.some((c) => c.url === '/app/tiles/api/tiles/tl_b20000000000000000000001/update/approve' && c.method === 'POST'));
   assert.strictEqual(env.root.querySelector('[data-pending-update="tl_b20000000000000000000001"]'), null);
+
+  assert.strictEqual(env.root.querySelector('[data-tiles-cleanup-warning]'), null);
 
   // Open details, click remove, cancel first, then confirm.
   env.root.querySelector('[data-action="details"][data-tile-id="tl_b20000000000000000000001"]').click();
@@ -443,6 +454,10 @@ test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismis
   env.modalRoot.querySelector('[data-action="confirm-remove"]').click();
   await flush(); await flush();
   assert(calls.some((c) => c.url === '/app/tiles/api/tiles/tl_b20000000000000000000001' && c.method === 'DELETE'));
+  assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.remove.receipt"]'));
+  const warning = env.root.querySelector('[data-tiles-cleanup-warning]');
+  assert.strictEqual(warning.getAttribute('role'), 'alert');
+  assert.strictEqual(warning.textContent, env.win.JournalI18n.render('journal.window.settings.settings.feedback.cleanup.failed'));
 });
 
 test('raw CAR upload enforces 34 MiB pre-check, sends application/vnd.ipld.car, sanitizes filename, and displays CID mismatch inline', async () => {

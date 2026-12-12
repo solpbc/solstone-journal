@@ -22399,7 +22399,7 @@ fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_lis
 
     // 5. tools/list invariance: 13 tools in TOOLS, identical advertised list across all 3 tiers,
     // unchanged annotations, 0 root combinators.
-    let expected_tools = if cfg!(feature = "tiles-dev") { 17 } else { 13 };
+    let expected_tools = if cfg!(feature = "tiles-dev") { 15 } else { 13 };
     assert_eq!(crate::registry::TOOLS.len(), expected_tools);
     let mut prior_tools: Option<Value> = None;
     for precision_word in ["places_full", "places_approx", "places_names"] {
@@ -22422,7 +22422,8 @@ fn places_precision_tiers_roster_week_cap_dedup_hidden_suppression_and_tools_lis
             ReadScope::WholeJournal,
         );
         let decision = evaluate_connection_read(root, CONNECTION);
-        let tools = crate::registry::advertised_tools_list(root, &decision);
+        let (tools, _) =
+            crate::registry::advertised_tools_list_for_connection(root, CONNECTION, &decision);
         let tools_arr = tools["tools"].as_array().unwrap();
         assert!(tools_arr.len() == 12 || tools_arr.len() == 13);
         for tool in tools_arr {
@@ -22823,7 +22824,7 @@ fn people_tools_batched_get_entity_list_entities_dedup_photo_facet_and_in_photo(
     assert_eq!(desk_decoy["on_screen"], json!(["Desk Name"]));
 
     // 4. tools/list invariance: 13 tools, unchanged annotations, 0 root combinators.
-    let expected_tools = if cfg!(feature = "tiles-dev") { 17 } else { 13 };
+    let expected_tools = if cfg!(feature = "tiles-dev") { 15 } else { 13 };
     assert_eq!(crate::registry::TOOLS.len(), expected_tools);
     grant(
         &["transcripts", "entities", "profile_pics", "facets"],

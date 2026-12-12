@@ -3,7 +3,7 @@
 
 //! Default-build dark-switch proof: without `tiles-dev`, MCP hides all tile
 //! tools, omits tile instructions, and returns plain `-32601 "tool not found"`
-//! for both the 4 tile tools and the 9 owner-only verbs.
+//! for both the tile tools and the 9 owner-only verbs.
 
 use serde_json::json;
 
@@ -15,18 +15,21 @@ fn default_build_exposes_zero_mcp_tile_tools_or_denied_verbs() {
     assert_eq!(crate::registry::TOOLS.len(), 13);
     let init = initialize_result();
     let instructions = init["instructions"].as_str().unwrap();
-    assert!(!instructions.contains("save_tile"));
+    assert!(!instructions.contains("read_tiles"));
+    assert!(!instructions.contains("edit_tile"));
     assert!(!instructions.contains("stage_tile_resource"));
 
     let tmp = tempfile::tempdir().unwrap();
     let denied = PermissionDecision::Denied {
         reason: "no_permission",
     };
-    let listed =
+    let (listed, _) =
         crate::registry::advertised_tools_list_for_connection(tmp.path(), "bearer:test", &denied);
     assert_eq!(listed["tools"].as_array().unwrap().len(), 2);
 
     for name in [
+        "read_tiles",
+        "edit_tile",
         "save_tile",
         "stage_tile_resource",
         "list_my_tiles",

@@ -84,6 +84,10 @@ pub enum ToolName {
     GetActivitySources,
     SuggestCorrection,
     ReadResource,
+    ReadTiles,
+    EditTile,
+    // Historical interaction records remain readable after the development
+    // tools leave the endpoint registry.
     SaveTile,
     StageTileResource,
     ListMyTiles,
@@ -109,6 +113,8 @@ impl ToolName {
             Self::GetActivitySources => "get_activity_sources",
             Self::SuggestCorrection => "suggest_correction",
             Self::ReadResource => "read_resource",
+            Self::ReadTiles => "read_tiles",
+            Self::EditTile => "edit_tile",
             Self::SaveTile => "save_tile",
             Self::StageTileResource => "stage_tile_resource",
             Self::ListMyTiles => "list_my_tiles",
@@ -135,6 +141,8 @@ impl ToolName {
             Self::GetActivitySources,
             Self::SuggestCorrection,
             Self::ReadResource,
+            Self::ReadTiles,
+            Self::EditTile,
             Self::SaveTile,
             Self::StageTileResource,
             Self::ListMyTiles,
@@ -816,6 +824,24 @@ mod tests {
     }
 
     #[test]
+    fn retired_tile_interactions_still_open() {
+        for name in [
+            "save_tile",
+            "stage_tile_resource",
+            "list_my_tiles",
+            "submit_tile_version",
+        ] {
+            let record = serde_json::from_value::<InteractionRecord>(json!({
+                "schema":2,"connection":"bearer:one","agent_identity":"operator",
+                "timestamp":"2026-12-06T01:02:03Z","tool_name":name,
+                "request":{"arguments":{},"arguments_omitted":false}
+            }))
+            .unwrap();
+            assert_eq!(record.tool_name.token(), name);
+        }
+    }
+
+    #[test]
     fn a_schema_one_record_deserializes_without_inventing_its_missing_halves() {
         let record = serde_json::from_value::<InteractionRecord>(json!({
             "agent_identity": "operator",
@@ -976,6 +1002,8 @@ mod tests {
             ToolName::GetActivitySources,
             ToolName::SuggestCorrection,
             ToolName::ReadResource,
+            ToolName::ReadTiles,
+            ToolName::EditTile,
             ToolName::SaveTile,
             ToolName::StageTileResource,
             ToolName::ListMyTiles,

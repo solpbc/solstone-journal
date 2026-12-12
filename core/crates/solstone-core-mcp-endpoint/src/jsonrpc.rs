@@ -119,13 +119,9 @@ pub(crate) enum ToolName {
     GetActivitySources,
     SuggestCorrection,
     #[cfg(feature = "tiles-dev")]
-    SaveTile,
+    ReadTiles,
     #[cfg(feature = "tiles-dev")]
-    StageTileResource,
-    #[cfg(feature = "tiles-dev")]
-    ListMyTiles,
-    #[cfg(feature = "tiles-dev")]
-    SubmitTileVersion,
+    EditTile,
 }
 
 impl ToolName {
@@ -136,13 +132,7 @@ impl ToolName {
     pub(crate) const fn is_tile(self) -> bool {
         #[cfg(feature = "tiles-dev")]
         {
-            matches!(
-                self,
-                Self::SaveTile
-                    | Self::StageTileResource
-                    | Self::ListMyTiles
-                    | Self::SubmitTileVersion
-            )
+            matches!(self, Self::ReadTiles | Self::EditTile)
         }
         #[cfg(not(feature = "tiles-dev"))]
         {
@@ -301,16 +291,20 @@ impl JsonRpcResponse {
     /// ⚠ When a server→client stream exists, `notifications/tools/list_changed`
     /// becomes the second consumer of the same session state — ⛔ not a second
     /// mechanism.
-    pub(crate) fn with_tools_list_changed(mut self) -> Self {
+    pub(crate) fn with_tools_list_changed(self) -> Self {
+        self.with_flag("tools_list_changed")
+    }
+
+    pub(crate) fn with_flag(mut self, flag: &str) -> Self {
         if let Some(result) = self.result.as_mut().and_then(Value::as_object_mut) {
-            result.insert("_meta".to_owned(), json!({ "tools_list_changed": true }));
+            result.entry("_meta").or_insert_with(|| json!({}))[flag] = Value::Bool(true);
         }
         if let Some(error) = self.error.as_mut() {
             match error.data.as_mut().and_then(Value::as_object_mut) {
                 Some(data) => {
-                    data.insert("tools_list_changed".to_owned(), Value::Bool(true));
+                    data.insert(flag.to_owned(), Value::Bool(true));
                 }
-                None => error.data = Some(json!({ "tools_list_changed": true })),
+                None => error.data = Some(json!({ (flag): true })),
             }
         }
         self
@@ -406,10 +400,6 @@ pub(crate) fn initialize_result_with_language(
         if crate::suggestions::same_person_ready() {
             instructions.push_str(" you can suggest that two people in the journal are the same person. give both person references and let the owner decide.");
         }
-    }
-    #[cfg(feature = "tiles-dev")]
-    {
-        instructions.push_str(crate::tile_tools::TILE_INSTRUCTIONS);
     }
     if let Some(tag) = output_language {
         let label = solstone_core_journal_config::format_language_label(tag);
@@ -725,13 +715,9 @@ mod tests {
                 "list_activities",
                 "get_activity_sources",
                 #[cfg(feature = "tiles-dev")]
-                "save_tile",
+                "read_tiles",
                 #[cfg(feature = "tiles-dev")]
-                "stage_tile_resource",
-                #[cfg(feature = "tiles-dev")]
-                "list_my_tiles",
-                #[cfg(feature = "tiles-dev")]
-                "submit_tile_version",
+                "edit_tile",
             ]
         );
         assert!(result.to_string().contains("additionalProperties"));

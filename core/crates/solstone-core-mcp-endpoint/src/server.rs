@@ -82,11 +82,6 @@ impl<'a> MemoryAuthority<'a> {
     pub(crate) fn source(&self) -> &SourceKey {
         &self.source
     }
-
-    #[cfg(all(test, feature = "tiles-dev"))]
-    pub(crate) fn verified_for_test(journal: &Path, verified: &'a VerifiedToken) -> Self {
-        Self::verified(journal, verified).expect("test MemoryAuthority")
-    }
 }
 
 /// Failure while running the stream accept loop.
@@ -1036,6 +1031,7 @@ fn post_json_rpc(
                         journal_root,
                         &verified.id,
                     )),
+                    crate::registry::include_tiles(journal_root, &verified.id),
                 )
             });
             execute_resource_read(
@@ -1058,9 +1054,7 @@ fn post_json_rpc(
             };
             if pause.is_some() {
                 let decision = permissions::evaluate_connection_read(journal_root, &verified.id);
-                let include_tiles = cfg!(feature = "tiles-dev")
-                    && crate::agent_state::tile_suggestions_enabled(journal_root, &verified.id)
-                        .unwrap_or(false);
+                let include_tiles = crate::registry::include_tiles(journal_root, &verified.id);
                 let tools = crate::registry::advertised_tools_list_with_options(
                     &decision,
                     &[],
@@ -1076,7 +1070,7 @@ fn post_json_rpc(
             }
             let decision = permissions::evaluate_connection_read(journal_root, &verified.id);
             let generation = decision_generation(&decision);
-            let tools = crate::registry::advertised_tools_list_for_connection(
+            let (tools, include_tiles) = crate::registry::advertised_tools_list_for_connection(
                 journal_root,
                 &verified.id,
                 &decision,
@@ -1084,7 +1078,7 @@ fn post_json_rpc(
             // Remember which grant these schemas describe, so the next call can
             // tell the client its cached list is out of date.
             if let Some(session_id) = session_id {
-                sessions.record_advertised_generation(session_id, generation);
+                sessions.record_advertised_generation(session_id, generation, include_tiles);
             }
             json_rpc_response(JsonRpcResponse::success(json_request.id.as_ref(), tools))
         }
@@ -1127,25 +1121,24 @@ fn post_json_rpc(
                     arguments,
                     permission: None,
                 };
-                if let Ok(coordinates) =
-                    crate::audit::write_admitted_interaction(journal_root, now, &admission)
-                {
-                    let _ = crate::audit::write_described_outcome(
-                        journal_root,
-                        &coordinates,
-                        now,
-                        solstone_core_mcp_audit::Outcome::Refused,
-                        crate::audit::Reason::Paused,
-                        true,
-                    );
-                }
+                let audit = crate::audit::write_admitted_interaction(journal_root, now, &admission)
+                    .and_then(|coordinates| {
+                        crate::audit::write_described_outcome(
+                            journal_root,
+                            &coordinates,
+                            now,
+                            solstone_core_mcp_audit::Outcome::Refused,
+                            crate::audit::Reason::Paused,
+                            true,
+                        )
+                    });
                 let stamp = match pause {
                     ConnectionPause::Owner { pause_id } => pause_id,
                     ConnectionPause::Idle { refresh_expires_at } => refresh_expires_at.to_string(),
                 };
                 let _ = crate::agent_state::bump_attempts(journal_root, &verified.id, &stamp, now);
 
-                return json_rpc_response(JsonRpcResponse::success(
+                let response = JsonRpcResponse::success(
                     json_request.id.as_ref(),
                     serde_json::json!({
                         "isError": true,
@@ -1158,7 +1151,12 @@ fn post_json_rpc(
                             "text": "this connection is paused. the owner can resume it in their journal's agents app. nothing was read or saved."
                         }]
                     }),
-                ));
+                );
+                return json_rpc_response(if audit.is_err() && tool_name.is_tile() {
+                    response.with_flag("audit_incomplete")
+                } else {
+                    response
+                });
             }
             let tools_list_changed = session_id.is_some_and(|session_id| {
                 sessions.take_listed_while_paused(session_id)
@@ -1168,6 +1166,7 @@ fn post_json_rpc(
                             journal_root,
                             &verified.id,
                         )),
+                        crate::registry::include_tiles(journal_root, &verified.id),
                     )
             });
             execute_tool_call(
@@ -5027,7 +5026,7 @@ mod tests {
         )
         .await;
         let tools = list_resp["result"]["tools"].as_array().unwrap();
-        let expected_zero_read = if cfg!(feature = "tiles-dev") { 6 } else { 2 };
+        let expected_zero_read = 2;
         assert_eq!(tools.len(), expected_zero_read);
         assert_eq!(tools[0]["name"], "save_memory");
         assert_eq!(tools[1]["name"], "recall_memory");
@@ -5066,8 +5065,9 @@ mod tests {
             }),
         )
         .await;
-        let allowed_tools = crate::registry::advertised_tools_list(
+        let (allowed_tools, _) = crate::registry::advertised_tools_list_for_connection(
             server.journal.path(),
+            &verified.id,
             &crate::permissions::evaluate_connection_read(server.journal.path(), &verified.id),
         );
         assert_eq!(list_after["result"]["tools"], allowed_tools["tools"]);
@@ -7649,3 +7649,7 @@ mod cors_tests {
         }
     }
 }
+
+#[cfg(all(test, feature = "tiles-dev"))]
+#[path = "tile_rpc_tests.rs"]
+mod tile_rpc_tests;

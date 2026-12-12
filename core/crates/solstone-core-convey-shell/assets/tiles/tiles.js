@@ -383,6 +383,11 @@
       };
     }
 
+    function setCommittedReceipt(res, tone, key, args) {
+      setReceipt(tone, key, args);
+      state.receipt.cleanupPending = res.body?.cleanup_pending === true;
+    }
+
     async function loadList(options) {
       const showSpinner = Boolean(options && options.initial);
       if (showSpinner) {
@@ -447,12 +452,13 @@
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ pin: Boolean(pin) }),
+              body: JSON.stringify({ pin: Boolean(pin), manifest_cid: tile.active.manifest_cid }),
             },
           );
           if (!alive()) return;
           if (applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
+            if (res.body?.reason_code === 'invalid_state') await loadList();
             setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
             return;
           }
@@ -473,15 +479,20 @@
         try {
           const res = await requestEnvelope(
             `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/dismiss`,
-            { method: 'POST' },
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ manifest_cid: tile.active.manifest_cid }),
+            },
           );
           if (!alive()) return;
           if (applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
+            if (res.body?.reason_code === 'invalid_state') await loadList();
             setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
             return;
           }
-          setReceipt('calm', 'journal.window.tiles.suggested.receipt.dismissed');
+          setCommittedReceipt(res, 'calm', 'journal.window.tiles.suggested.receipt.dismissed');
           await loadList();
           notifyBadgesRefresh();
         } catch (_err) {
@@ -526,15 +537,20 @@
         try {
           const res = await requestEnvelope(
             `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/approve`,
-            { method: 'POST' },
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ manifest_cid: tile.pending.package.manifest_cid }),
+            },
           );
           if (!alive()) return;
           if (applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
+            if (res.body?.reason_code === 'invalid_state') await loadList();
             setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
             return;
           }
-          setReceipt('ok', 'journal.window.tiles.update.receipt.applied', [['name', name]]);
+          setCommittedReceipt(res, 'ok', 'journal.window.tiles.update.receipt.applied', [['name', name]]);
           await loadList();
           notifyBadgesRefresh();
         } catch (_err) {
@@ -549,15 +565,20 @@
         try {
           const res = await requestEnvelope(
             `/app/tiles/api/tiles/${encodeURIComponent(tile.tile_id)}/update/dismiss`,
-            { method: 'POST' },
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ manifest_cid: tile.pending.package.manifest_cid }),
+            },
           );
           if (!alive()) return;
           if (applyReadOnlyIfNeeded(res)) return;
           if (!res.ok) {
+            if (res.body?.reason_code === 'invalid_state') await loadList();
             setReceipt('err', (res.body && res.body.reason_code) || '', null, errorTextFrom(res));
             return;
           }
-          setReceipt('calm', 'journal.window.tiles.update.receipt.dismissed', [['name', name]]);
+          setCommittedReceipt(res, 'calm', 'journal.window.tiles.update.receipt.dismissed', [['name', name]]);
           await loadList();
           notifyBadgesRefresh();
         } catch (_err) {
@@ -582,7 +603,7 @@
             return;
           }
           if (res.body && res.body.updated) {
-            setReceipt('calm', 'journal.window.tiles.receipt.update.found', [['name', name]]);
+            setCommittedReceipt(res, 'calm', 'journal.window.tiles.receipt.update.found', [['name', name]]);
           } else {
             setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
           }
@@ -624,7 +645,7 @@
           if (res.body && res.body.status === 'unchanged') {
             setReceipt('calm', 'journal.window.tiles.receipt.up.to.date', [['name', name]]);
           } else {
-            setReceipt('calm', 'journal.window.tiles.update.file.loaded', [['name', name]]);
+            setCommittedReceipt(res, 'calm', 'journal.window.tiles.update.file.loaded', [['name', name]]);
           }
           await loadList();
           notifyBadgesRefresh();
@@ -658,7 +679,7 @@
           }
           state.modal = null;
           if (state.expandedId === tile.tile_id) state.expandedId = null;
-          setReceipt('calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
+          setCommittedReceipt(res, 'calm', 'journal.window.tiles.remove.receipt', [['name', name]]);
           await loadList();
           notifyBadgesRefresh();
         } catch (_err) {
@@ -1699,6 +1720,12 @@
         band.setAttribute('aria-live', 'polite');
         band.setAttribute('data-tiles-receipt', state.receipt.key || state.receipt.tone);
         band.appendChild(el(doc, 'span', null, state.receipt.text));
+        if (state.receipt.cleanupPending) {
+          const warning = el(doc, 'span', null, t('journal.window.settings.settings.feedback.cleanup.failed'));
+          warning.setAttribute('role', 'alert');
+          warning.setAttribute('data-tiles-cleanup-warning', 'true');
+          band.appendChild(warning);
+        }
         const dismissBtn = el(doc, 'button', 'tiles-band-close');
         dismissBtn.setAttribute('type', 'button');
         dismissBtn.setAttribute('aria-label', t('journal.window.tiles.action.close'));
