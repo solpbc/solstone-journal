@@ -65,9 +65,12 @@ impl OwnerTunnel {
         &self,
         port: u16,
         keys: (&str, &str, &str),
+        check: super::ReachCheck,
         mut stop: watch::Receiver<bool>,
     ) -> io::Result<()> {
-        let target = Arc::new(Destination::new(&self.host, port, keys.0, keys.1, keys.2)?);
+        let mut target = Destination::new(&self.host, port, keys.0, keys.1, keys.2)?;
+        target.cutover = Some(check);
+        let target = Arc::new(target);
         timeout(DEADLINE, target.connect()).await??;
         tokio::select! {
             _=stop.changed()=>Ok(()),

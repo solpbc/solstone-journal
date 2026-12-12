@@ -29,11 +29,14 @@ pub use tunnel::{OwnerTunnel, public_address};
 
 const DEADLINE: Duration = Duration::from_secs(8);
 
+pub type ReachCheck = Arc<dyn Fn() -> io::Result<()> + Send + Sync>;
+
 #[derive(Clone)]
 struct Destination {
     host: String,
     port: u16,
     connector: TlsConnector,
+    cutover: Option<ReachCheck>,
 }
 
 impl Destination {
@@ -72,6 +75,7 @@ impl Destination {
             host: host.to_owned(),
             port,
             connector: TlsConnector::from(Arc::new(config)),
+            cutover: None,
         })
     }
 
@@ -94,20 +98,17 @@ pub async fn serve(
     host: &str,
     port: u16,
     credentials: (&str, &str, &str),
-    secret: &[u8],
+    proof: (&[u8], ReachCheck),
     replace: bool,
     mut stop: watch::Receiver<bool>,
 ) -> io::Result<()> {
     if !crate::account_wire::is_valid_hostname(host) {
         return Err(io::Error::other("invalid_endpoint"));
     }
-    let target = Arc::new(Destination::new(
-        host,
-        port,
-        credentials.0,
-        credentials.1,
-        credentials.2,
-    )?);
+    let (secret, check) = proof;
+    let mut target = Destination::new(host, port, credentials.0, credentials.1, credentials.2)?;
+    target.cutover = Some(check);
+    let target = Arc::new(target);
     timeout(DEADLINE, target.connect()).await??;
     let owner = crate::unix::bootstrap_route(journal, Some(host.into()))
         .map_err(|_| io::Error::other("identity_unavailable"))?
@@ -326,6 +327,17 @@ async fn forward_prepared(
     upgrade: bool,
     proof_key: &hmac::Key,
 ) -> io::Result<Response<Incoming>> {
+    if req.method() == Method::POST && req.uri().path() == "/account/migrate/identity/submit" {
+        // A portal invitation can be hours old. Require this exact listener
+        // to return a fresh challenge before forwarding the signing request.
+        let check = target
+            .cutover
+            .clone()
+            .ok_or_else(|| io::Error::other("missing_listener"))?;
+        tokio::task::spawn_blocking(move || check())
+            .await
+            .map_err(io::Error::other)??;
+    }
     // Prove the same origin also forwards XRPC to the live helper.
     // Never use the preflight MAC as an account-publication proof.
     let proof = if req.method() == Method::GET

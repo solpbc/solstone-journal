@@ -350,6 +350,8 @@ journal.window.atmosphere.backup.snapshot.cta = save encrypted backup
 
 journal.window.atmosphere.backup.snapshot.desc = saves an encrypted copy of your Atmosphere repository, media, Spaces and online server keys, protected by your journal recovery key. separate from your journal backup.
 
+journal.window.atmosphere.backup.snapshot.pause.note = saving a backup pauses Atmosphere serving for a few seconds so the copy is consistent, then starts it again automatically.
+
 journal.window.atmosphere.backup.snapshot.title = encrypted server backup
 
 journal.window.atmosphere.change.handle.cta.apply = switch to @{ $new_handle }
@@ -607,6 +609,8 @@ journal.window.atmosphere.names.empty = you have no custom solstone.me names her
 journal.window.atmosphere.overview.endpoint.lapsed.cta = open the services portal
 
 journal.window.atmosphere.overview.endpoint.lapsed.detail = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+
+journal.window.atmosphere.overview.handle.domain.lost = DNS record doesn't match
 
 journal.window.atmosphere.overview.handle.verified = verified in DNS
 

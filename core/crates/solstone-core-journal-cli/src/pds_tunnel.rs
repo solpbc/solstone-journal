@@ -39,7 +39,7 @@ pub(super) fn validate(host: &str, port: &str) -> io::Result<u16> {
         .ok_or_else(|| error("invalid_port"))
 }
 
-fn verify(host: &str, secret: &str, live: bool) -> io::Result<()> {
+pub(super) fn verify(host: &str, secret: &str, live: bool) -> io::Result<()> {
     let nonce = random()?;
     let agent = ureq::Agent::with_parts(
         solstone_core_https::agent_config()

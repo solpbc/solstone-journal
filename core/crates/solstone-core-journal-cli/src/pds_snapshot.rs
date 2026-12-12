@@ -106,7 +106,12 @@ impl Read for Plain {
     }
 }
 
-pub(super) fn backup(live: &Path, dest: &Path, secret: &str) -> io::Result<()> {
+pub(super) fn backup(
+    live: &Path,
+    dest: &Path,
+    secret: &str,
+    settings: &serde_json::Value,
+) -> io::Result<()> {
     let parent = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -128,7 +133,15 @@ pub(super) fn backup(live: &Path, dest: &Path, secret: &str) -> io::Result<()> {
     if !fs::symlink_metadata(live.join("control.json"))?.is_file() {
         return Err(invalid());
     }
-    archive.append_path_with_name(live.join("control.json"), "control.json")?;
+    let mut control = load(&live.join("control.json"))?;
+    control["desktop"] = settings["desktop"].clone();
+    control["migrations"] = settings["migrations"].clone();
+    let bytes = serde_json::to_vec(&control)?;
+    let mut header = tar::Header::new_gnu();
+    header.set_size(bytes.len() as u64);
+    header.set_mode(0o600);
+    header.set_cksum();
+    archive.append_data(&mut header, "control.json", bytes.as_slice())?;
     append(&mut archive, live, Path::new("store"))?;
     let mut writer = archive.into_inner()?;
     writer.flush()?;
@@ -262,9 +275,10 @@ mod tests {
         let data = vec![17; FRAME + 42];
         fs::write(input.join("store/data/blob"), &data).unwrap();
         let archive = dir.join("snapshot");
-        backup(&input, &archive, &key).unwrap();
+        let settings = serde_json::json!({"desktop":{"enabled":true,"plan":{"purpose":"move"}},"migrations":true});
+        backup(&input, &archive, &key, &settings).unwrap();
         let bytes = fs::read(&archive).unwrap();
-        assert!(backup(&input, &archive, &key).is_err());
+        assert!(backup(&input, &archive, &key, &settings).is_err());
         File::create_new(dir.join("unused")).unwrap();
         assert!(stage(dir, &archive, "b.example", &key).is_err());
         assert!(stage(dir, &archive, "a.example", &"B".repeat(64)).is_err());
@@ -287,6 +301,9 @@ mod tests {
         }
         fs::write(&archive, bytes).unwrap();
         let staged = stage(dir, &archive, "a.example", &key).unwrap();
+        let restored = super::load(&staged.path().join("control.json")).unwrap();
+        assert_eq!(restored["desktop"], settings["desktop"]);
+        assert_eq!(restored["migrations"], true);
         fs::rename(staged.path(), dir.join("live")).unwrap();
         assert_eq!(fs::read(dir.join("live/store/data/blob")).unwrap(), data);
         assert!(stage(dir, &archive, "a.example", &key).is_err());

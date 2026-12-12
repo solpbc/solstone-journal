@@ -62,15 +62,29 @@ pub(crate) fn dispatch(args: &[OsString]) -> Outcome {
     }
 }
 fn lock_instance(journal: &Path) -> io::Result<File> {
+    lifecycle_lock(journal, false)
+}
+fn lifecycle_lock(journal: &Path, starting: bool) -> io::Result<File> {
     let lock = File::options()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
         .open(journal.join("config").join(".pds.lock"))?;
-    lock.try_lock()
-        .map_err(|e| error(format!("could not lock this journal's PDS: {e}")))?;
-    Ok(lock)
+    // Status can win the race just after the supervisor spawns us. Let
+    // that short read finish without queuing behind a long operation.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    loop {
+        match lock.try_lock() {
+            Ok(()) => return Ok(lock),
+            Err(std::fs::TryLockError::WouldBlock)
+                if starting && std::time::Instant::now() < deadline =>
+            {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            Err(e) => return Err(error(format!("could not lock this journal's PDS: {e}"))),
+        }
+    }
 }
 
 fn public_hostname(host: &str) -> bool {
@@ -127,15 +141,10 @@ fn run(args: &[OsString]) -> io::Result<String> {
     execute(&journal, args.as_slice(), &input, None)
 }
 
-fn execute(
-    journal: &Path,
-    args: &[&str],
-    input: &str,
-    stop: Option<tokio::sync::watch::Receiver<bool>>,
-) -> io::Result<String> {
-    let _lock = lock_instance(journal)?;
+// Caller holds the journal's lifecycle lock. Make desktop intent visible
+// in the same rename as the configuration, including on a cold start.
+fn initialize(journal: &Path, args: &[&str], desktop: Option<&Value>) -> io::Result<String> {
     let root = journal.join("pds");
-    let config = root.join("instance.json");
     if let ["init", host, port, flags @ ..] = args {
         let port = port
             .parse::<u16>()
@@ -161,11 +170,26 @@ fn execute(
         let tmp = builder.tempdir_in(journal)?;
         save(
             &tmp.path().join("instance.json"),
-            &json!({"host":host,"port":port,"migrations":!flags.is_empty()}),
+            &json!({"host":host,"port":port,"migrations":!flags.is_empty(),"desktop":desktop}),
         )?;
         File::create_new(tmp.path().join("unused"))?;
         fs::rename(tmp.path(), &root)?;
         return Ok("configured\n".into());
+    }
+    Err(error(USAGE))
+}
+
+fn execute(
+    journal: &Path,
+    args: &[&str],
+    input: &str,
+    stop: Option<tokio::sync::watch::Receiver<bool>>,
+) -> io::Result<String> {
+    let _lock = lifecycle_lock(journal, matches!(args.first(), Some(&"start" | &"serve")))?;
+    let root = journal.join("pds");
+    let config = root.join("instance.json");
+    if args.first() == Some(&"init") {
+        return initialize(journal, args, None);
     }
     if args == ["status"] && !root.try_exists()? {
         return Ok("unconfigured\n".into());
@@ -318,7 +342,7 @@ fn execute(
     if let ["backup", file] = args {
         let _guard = offline(&root)?;
         database(&live)?;
-        snapshot::backup(&live, Path::new(file), &key)?;
+        snapshot::backup(&live, Path::new(file), &key, &settings)?;
         return Ok("saved\n".into());
     }
     if args == ["status"] && offline(&root).is_ok() {
@@ -357,6 +381,9 @@ fn execute(
         ["session"] => hosted::session(&client, journal, host, None, input),
         [verb @ ("publish" | "reclaim"), attempt, "--confirm"] if hosted::managed(host) => {
             hosted::assign(&client, journal, host, attempt, verb, true, input)
+        }
+        ["default", "--confirm"] => {
+            hosted::assign(&client, journal, host, host, "default", true, input)
         }
         ["domain", domain, extra @ ..] if matches!(extra, [] | ["--confirm"]) => hosted::assign(
             &client,
@@ -705,7 +732,12 @@ mod tests {
         std::fs::create_dir(journal.path().join("config")).unwrap();
         let writer = super::lock_instance(journal.path()).unwrap();
         assert!(super::lock_instance(journal.path()).is_err());
-        drop(writer);
+        std::thread::scope(|s| {
+            let waiter = s.spawn(|| super::lifecycle_lock(journal.path(), true));
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            drop(writer);
+            assert!(waiter.join().unwrap().is_ok());
+        });
         assert!(super::lock_instance(journal.path()).is_ok());
     }
 

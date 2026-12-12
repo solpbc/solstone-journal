@@ -53502,6 +53502,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.atmosphere.backup.snapshot.pause.note",
+      "source": "44df63eb8228a3ae31379c1ee50e9fcff5cd5405a272436863a0a5d41dcbc22b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.atmosphere.backup.snapshot.title",
       "source": "e3abfd2b057db81d2537a7e98380c80516280350735b55201a27702a23f70b70",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -54400,6 +54407,13 @@
     {
       "id": "journal.window.atmosphere.overview.endpoint.lapsed.detail",
       "source": "53426e9f554092a4f84d2e06f24f23b5f0f595586083ec35cc6e050b0595a216",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.atmosphere.overview.handle.domain.lost",
+      "source": "f29420e4b7c27c5816172bf9d1418c28fa31322b09026b9cfd9c3242e8f6ef8f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

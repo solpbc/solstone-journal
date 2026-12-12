@@ -3097,7 +3097,12 @@ fn router_with_roots_and_options(
                 .map(|roots| roots.config_directories()),
         ))
         .merge(home_routes)
-        .merge(solstone_core_backup_web::routes_with_deps(backup_deps))
+        .merge({
+            let backup = solstone_core_backup_web::routes_with_deps(backup_deps);
+            #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+            let backup = atmosphere::protect_backup_routes(backup);
+            backup
+        })
         .route("/app/body/", get(body::shell))
         .route("/app/body/trends", get(body::trends))
         .route("/app/body/{day}", get(body::shell_for_day))

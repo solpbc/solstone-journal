@@ -176,7 +176,7 @@ fn reconcile(cfg: &Value, identity: &Value, rows: &[Value]) -> (bool, bool) {
             pending = false;
         }
     }
-    if plan["kind"] == "domain"
+    if (plan["kind"] == "domain" || plan["kind"] == "default")
         && identity["handle"] == plan["handle"]
         && !rows
             .iter()
@@ -253,6 +253,9 @@ impl Atmosphere {
             if !host_view && let Some(object) = identity.as_object_mut() {
                 object.remove("transfer");
             }
+            result["needs_handle"] = (identity["handle"].is_string()
+                && identity["handle"] == cfg["desktop"]["withdrawing_handle"])
+                .into();
             result["identity"] = identity;
             result["running"] = match call(path, &["status"], "").as_deref() {
                 Ok("running") => true.into(),
@@ -392,7 +395,11 @@ impl Atmosphere {
                 let identity = account(path)?;
                 match purpose {
                     "create" | "move" if identity.is_null() => {}
-                    "change" if identity["state"] == "active" && kind != "default" => {}
+                    "change"
+                        if identity["state"] == "active"
+                            && (handle != identity["handle"]
+                                || (cfg["desktop"]["pending"] == true
+                                    && cfg["desktop"]["plan"]["handle"] == handle)) => {}
                     "withdraw" if !identity.is_null() && kind == "chosen" => {}
                     "detach" if !cfg.is_null() && kind == "default" => {}
                     _ => return Err(error("stale")),
@@ -488,6 +495,10 @@ impl Atmosphere {
                     // status confirms removal of this specific assignment.
                     cfg["desktop"]["cleanup"] = true.into();
                     cfg["desktop"]["withdrawal"] = row["attempt"].clone();
+                    if plan["identity"]["handle"] == plan["handle"] {
+                        cfg["desktop"]["withdrawing_handle"] = plan["handle"].clone();
+                        cfg["desktop"]["verified"] = Value::Null;
+                    }
                     update(path, &cfg)?;
                     let receipt = hosted::action(
                         path,
@@ -521,21 +532,26 @@ impl Atmosphere {
                     plan["expires"] = row["expires_at"].clone();
                 }
                 check(&root)?;
+                let mut public = plan.clone();
+                public.as_object_mut().unwrap().remove("email");
+                let mut desktop = cfg["desktop"].clone();
+                desktop["pending"] =
+                    (plan["kind"] != "default" || plan["purpose"] == "change").into();
+                desktop["plan"] = public;
+                desktop["enabled"] = true.into();
                 if cfg.is_null() {
                     let port = free_port(field(&plan, "ingress")?)?;
                     let mut args = vec!["init", host, port.as_str()];
                     if plan["purpose"] == "move" {
                         args.push("--accept-migrations")
                     }
-                    call(path, &args, "")?;
+                    let _lock = super::lock_instance(path)?;
+                    super::initialize(path, &args, Some(&desktop))?;
                     cfg = config(path)?;
+                } else {
+                    cfg["desktop"] = desktop;
+                    update(path, &cfg)?;
                 }
-                let mut public = plan.clone();
-                public.as_object_mut().unwrap().remove("email");
-                cfg["desktop"]["pending"] = (plan["kind"] != "default").into();
-                cfg["desktop"]["plan"] = public;
-                cfg["desktop"]["enabled"] = true.into();
-                update(path, &cfg)?;
                 self.finish(root, cfg, req, Some(&plan))
             }
             "pause" => {
@@ -594,13 +610,23 @@ impl Atmosphere {
                 std::fs::rename(live.path(), tmp.path().join("live"))?;
                 std::fs::remove_file(tmp.path().join("unused"))?;
                 let port: u16 = free_port(ingress)?.parse().map_err(io::Error::other)?;
-                save(
-                    &tmp.path().join("instance.json"),
-                    &json!({"host":host,"port":port,"migrations":false,
-                    "desktop":{"plan":{"host":host,"ingress":ingress,"purpose":"restored"},"enabled":false}}),
-                )?;
+                let control = load(&tmp.path().join("live/control.json"))?;
+                let mut desktop = control["desktop"].clone();
+                if desktop.is_null() {
+                    desktop = json!({"plan":{"purpose":"restored"},"enabled":false});
+                }
+                desktop["plan"]["host"] = host.into();
+                desktop["plan"]["ingress"] = ingress.into();
+                desktop["verified"] = Value::Null;
+                desktop["checked"] = Value::Null;
+                let settings = json!({"host":host,"port":port,"migrations":control["migrations"]==true,"desktop":desktop});
+                save(&tmp.path().join("instance.json"), &settings)?;
                 check(&root)?;
                 std::fs::rename(tmp.path(), path.join("pds"))?;
+                drop(_lock);
+                if settings["desktop"]["enabled"] == true {
+                    self.start(root, &settings)?;
+                }
                 Ok(json!({"restored":true}))
             }
             "snapshot" => {
@@ -609,11 +635,19 @@ impl Atmosphere {
                 }
                 let file = format!("server-{}.snapshot", jiff::Timestamp::now().as_second());
                 let out = path.join(&file);
-                call(
-                    path,
-                    &["backup", out.to_str().ok_or_else(|| error("invalid_path"))?],
-                    "",
-                )?;
+                let running = cfg["desktop"]["enabled"] == true;
+                let file_path = out.to_str().ok_or_else(|| error("invalid_path"))?;
+                if running {
+                    self.drain()?;
+                }
+                let saved = call(path, &["backup", file_path], "");
+                let restarted = if running {
+                    self.start(root, &cfg)
+                } else {
+                    Ok(())
+                };
+                saved?;
+                restarted?;
                 Ok(json!({"file":file}))
             }
             _ => Err(error("invalid_action")),
@@ -680,7 +714,7 @@ impl Atmosphere {
                 }
                 token = Some(field(&result, "accessJwt")?.to_string());
             }
-            if plan["kind"] != "default" {
+            if plan["kind"] != "default" || plan["purpose"] == "change" {
                 let did = field(&identity, "did")?;
                 let handle = field(plan, "handle")?;
                 if plan["kind"] == "domain" {
@@ -703,12 +737,13 @@ impl Atmosphere {
                     }
                 };
                 check(&root)?;
-                if plan["kind"] == "domain" {
-                    let result: Value = serde_json::from_str(&call(
-                        path,
-                        &["domain", handle, "--confirm"],
-                        &access,
-                    )?)?;
+                if plan["kind"] != "chosen" {
+                    let args: &[&str] = if plan["kind"] == "default" {
+                        &["default", "--confirm"]
+                    } else {
+                        &["domain", handle, "--confirm"]
+                    };
+                    let result: Value = serde_json::from_str(&call(path, args, &access)?)?;
                     cfg["desktop"]["cleanup"] = result["cleanup_pending"].clone();
                 } else {
                     let status = bindings(path)?;
@@ -842,6 +877,22 @@ mod tests {
         );
         assert_eq!(reconcile(&withdrawing, &identity, &[]), (true, false));
         assert_eq!(reconcile(&cfg, &identity, &[row]), (false, false));
+    }
+
+    #[test]
+    fn setup_renames_the_pending_plan_with_the_instance() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let plan = json!({"enabled":true,"plan":{"purpose":"move","host":"social.example.org"}});
+        super::super::initialize(
+            root,
+            &["init", "social.example.org", "23456", "--accept-migrations"],
+            Some(&plan),
+        )
+        .unwrap();
+        let cfg = super::config(root).unwrap();
+        assert_eq!(cfg["desktop"], plan);
+        assert_eq!(cfg["migrations"], true);
     }
 
     #[test]

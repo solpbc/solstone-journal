@@ -173,9 +173,14 @@ pub(super) fn serve(
     runtime.block_on(async {
         let (_keep,rx)=tokio::sync::watch::channel(false);
         let process=async {
+            let proof=|| -> io::Result<solstone_core_mcp_endpoint::pds::ReachCheck>{
+                let origin=host.to_owned();
+                let secret=field(config,"tunnel")?.to_owned();
+                Ok(std::sync::Arc::new(move || super::tunnel::verify(&origin,&secret,true)))
+            };
             match &route {
-                Some(Route::Managed{replace}) => solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,field(config,"tunnel")?.as_bytes(),*replace,rx).await,
-                Some(Route::Tunnel(tunnel))=>tunnel.listener.serve(client.port,keys,rx).await,
+                Some(Route::Managed{replace}) => solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,(field(config,"tunnel")?.as_bytes(),proof()?),*replace,rx).await,
+                Some(Route::Tunnel(tunnel))=>tunnel.listener.serve(client.port,keys,proof()?,rx).await,
                 None=>std::future::pending().await,
             }
         };
@@ -331,7 +336,8 @@ pub(super) fn assign(
     confirm: bool,
     token: &str,
 ) -> io::Result<String> {
-    let custom = verb == "domain";
+    let fallback = verb == "default";
+    let custom = verb == "domain" || fallback;
     let token = token.trim();
     if !token
         .bytes()
@@ -359,7 +365,9 @@ pub(super) fn assign(
             json!({"action":verb,"attempt":attempt,"handle":handle,"proof":proof["token"],"did":did,"confirm":true}),
         )
     };
-    let domain = if custom {
+    let domain = if fallback {
+        host.to_owned()
+    } else if custom {
         let choice = external_domain(choice)?;
         if !confirm {
             return Ok(format!(
@@ -383,7 +391,9 @@ pub(super) fn assign(
             .ok_or_else(|| error("missing_handle"))?
             .to_owned()
     };
-    check_domain(&domain, did)?;
+    if !fallback {
+        check_domain(&domain, did)?;
+    }
     if !preferred(&doc, &domain) || session["handle"] != domain {
         super::tunnel::active(client, host)?;
         client.request(
@@ -397,7 +407,13 @@ pub(super) fn assign(
     if fresh["did"] != did || fresh["handle"] != domain || !preferred(&updated, &domain) {
         return Err(error("identity_pending"));
     }
-    check_domain(&domain, did)?;
+    if fallback {
+        if resolve_default(host)?.trim() != did {
+            return Err(error("identity_pending"));
+        }
+    } else {
+        check_domain(&domain, did)?;
+    }
     if custom && !managed(host) {
         return Ok(format!(
             "{}\n",

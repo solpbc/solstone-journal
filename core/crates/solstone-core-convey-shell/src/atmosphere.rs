@@ -99,6 +99,19 @@ async fn no_store(mut response: Response) -> Response {
     response
 }
 
+pub(super) fn protect_backup_routes(routes: Router) -> Router {
+    routes.route_layer(middleware::from_fn(|req: Request, next: Next| async move {
+        match req.uri().path() {
+            "/app/backup/keys/generate"
+            | "/app/backup/recovery-key/reveal"
+            | "/app/backup/confirm"
+            | "/app/backup/recovery-key/rotate"
+            | "/app/backup/restore-hosted/key" => host_only(req, next).await,
+            _ => next.run(req).await,
+        }
+    }))
+}
+
 pub(super) async fn host_only(req: Request, next: Next) -> Response {
     if !matches!(
         req.extensions().get::<AccessBasis>(),
@@ -248,8 +261,29 @@ mod tests {
             .unwrap();
         let routes = router(dir.path(), false, operations.clone())
             .merge(crate::agents_enable::router("/app/agents", operations))
+            .merge(protect_backup_routes(solstone_core_backup_web::routes(
+                dir.path().to_owned(),
+            )))
             .layer(Extension(root))
             .layer(Extension(linked));
+        for path in [
+            "keys/generate",
+            "recovery-key/reveal",
+            "confirm",
+            "recovery-key/rotate",
+            "restore-hosted/key",
+        ] {
+            let r = Request::builder()
+                .method("POST")
+                .uri(format!("/app/backup/{path}"))
+                .body(Body::empty())
+                .unwrap();
+            assert_eq!(
+                routes.clone().oneshot(r).await.unwrap().status(),
+                StatusCode::FORBIDDEN,
+                "{path}"
+            );
+        }
         for method in ["GET", "POST"] {
             let r = Request::builder()
                 .method(method)

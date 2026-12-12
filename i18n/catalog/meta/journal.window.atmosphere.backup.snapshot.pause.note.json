@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. backup snapshot pause note.",
+  "context": "Journal window, Atmosphere setup and server management. backup snapshot pause note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "44df63eb8228a3ae31379c1ee50e9fcff5cd5405a272436863a0a5d41dcbc22b",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

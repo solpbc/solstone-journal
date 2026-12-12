@@ -228,8 +228,8 @@
       const change=draft.purpose==='change';
       page(change?'change_handle.title':'handle.title');
       if(change) text('change_handle.intro',{did:state.identity.did,server_host:draft.host,current_handle:state.identity.handle});
-      else {
-        text('handle.lead');
+      if (!change || state.identity.handle!==draft.host) {
+        if (!change)text('handle.lead');
         const keep=section('handle.opt.default.title',{default_handle:draft.host});
         text('handle.opt.default.desc',{},keep);
         button('existing.move.cta',()=>select('default',''),keep,'primary');
@@ -331,12 +331,12 @@
         text('confirm.card4.details.p4',{},details);
       }else{
         text('change_handle.intro',{did:state.identity.did,server_host:host,current_handle:state.identity.handle});
-        if(state.identity.handle.endsWith('.solstone.me')&&state.identity.handle!==host) {
+        if(!state.needs_handle && state.identity.handle.endsWith('.solstone.me')&&state.identity.handle!==host && kind!=='default') {
           text(kind==='chosen'?'change_handle.old_managed_to_managed_note':'change_handle.old_managed_to_custom_note',{current_handle:state.identity.handle});
         }
       }
       if(kind==='domain'&&state.identity)dns(handle,state.identity.did);
-      const consent=change?null:agree('confirm.ack.endpoint'+(extra?'':'_default')+(own?'_tunnel':''),own?{tunnel_host:host}:{pds_hostname:host});
+      const consent=change&&kind!=='default'?null:agree('confirm.ack.endpoint'+(extra?'':'_default')+(own?'_tunnel':''),own?{tunnel_host:host}:{pds_hostname:host});
       let name;
       if(kind==='chosen')name=agree('confirm.ack.handle_managed',{handle});
       if(kind==='domain')name=move||change?agree('confirm.ack.handle_custom_migrate',{handle}):agree('confirm.ack.handle_custom_create',{server_host:host,handle});
@@ -404,7 +404,7 @@
       draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:''};
       const transfer=identity?.transfer;
       const phase=transfer?.phase;
-      const migration=plan?.purpose==='move' && identity?.state!=='active' && !phase?.startsWith('out_');
+      const migration=(plan?.purpose==='move'||phase?.startsWith('identity_')) && identity?.state!=='active' && !phase?.startsWith('out_');
       const active=identity?.state==='active';
       page('page.title');
       const server=section('confirm.summary.server');server.dataset.overview='';
@@ -416,7 +416,8 @@
         el('h3',t('signin.handle.label'),server);
         el('code','@'+identity.handle,server);
         el('code',identity.did,server);
-        if(verified?.did===identity.did && verified.handle===identity.handle){
+        if(state.needs_handle) text('overview.handle.domain_lost',{},server);
+        if(!state.needs_handle && verified?.did===identity.did && verified.handle===identity.handle){
           text(verified.handle===host?'overview.handle.verified_default_cached.detail':'overview.handle.verified_cached.detail',
             {last_verified_at:new Date(verified.at*1000).toLocaleString()},server);
         }
@@ -424,7 +425,7 @@
       button('refresh',refresh,server);
       if(!state.viewer_host){
         text('entry.remote.notice');
-        if(active){
+        if(active && !state.needs_handle){
           text('signin.section.intro',{},section('signin.section.title'));
           el('code','https://'+host);
           if(identity.handle!==host)button('dns.cta.verify',async()=>{
@@ -458,19 +459,23 @@
         if(running)button('entry.new.cta',choose,view,'primary');
       }else if(active){
         if(phase==='complete' && plan?.purpose==='move')text('migrate_in.complete',{server_host:host});
-        if(running && plan?.kind==='chosen' && (state.pending || plan.handle!==identity.handle)){
+        if(running && plan?.kind==='default' && state.pending)button('change_handle.cta.apply',()=>{draft.purpose='change';return select('default','');},view,'primary',{new_handle:host});
+        if(!state.needs_handle && running && plan?.kind==='chosen' && (state.pending || plan.handle!==identity.handle)){
           button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',plan.handle.split('.')[0]);},view,'primary',{new_handle:plan.handle});
         }
         if(running && plan?.kind==='domain' && (state.pending || plan.handle!==identity.handle)){
           dns(plan.handle,identity.did);
           button('dns.cta.verify',()=>{draft.purpose='change';return select('domain',plan.handle);},view,'primary');
         }
+        if(!state.needs_handle){
         const sign=section('signin.section.title');
         text('signin.section.intro',{},sign);
         el('code','https://'+host,sign);
         text('signin.appview.note',{},sign);
         link('signin.sharing.cta',sharing,sign);
+        }
         const manage=section('change_handle.title');
+        if(running && state.needs_handle)button('change_handle.cta.apply',()=>{draft.purpose='change';return select('default','');},manage,'primary',{new_handle:host});
         if(running)button('handle.title',()=>{draft.purpose='change';choose();},manage);
         if(!draft.ingress)button('names',async()=>{
           const list=await request('names');
@@ -496,8 +501,8 @@
       }else text('inactive');
       const backup=section('backup.snapshot.title');
       text('backup.snapshot.desc',{},backup);
-      if(running)text('pause.backup',{},backup);
-      else button('backup.snapshot.cta',async()=>{
+      if(running)text('backup.snapshot.pause_note',{},backup);
+      button('backup.snapshot.cta',async()=>{
         const {file}=await request('snapshot',{host});
         text('saved',{file},backup);
       },backup);
