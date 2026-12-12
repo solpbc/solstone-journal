@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migrate in leg repo.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in leg repo.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ce55b0bcf9cd867763558b1f4d4a521aa23130348c0d43ac5ffa570d66f9ff1c",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

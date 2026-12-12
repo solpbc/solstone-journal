@@ -566,6 +566,22 @@ journal.window.atmosphere.invalid.domain = enter a domain you own, such as alice
 
 journal.window.atmosphere.loading = checking Atmosphere…
 
+journal.window.atmosphere.migrate.in.awaiting.activation = the switch to https://{ $server_host } was signed, and your Atmosphere server still needs to be turned on to finish. don't publish new posts on your old host. finish switching over in your journal.
+
+journal.window.atmosphere.migrate.in.complete = move complete. your permanent ID stayed the same. sign in again at https://{ $server_host } in Bluesky and other Atmosphere apps, and set up app passwords or passkeys as needed (those don't transfer from your old host).
+
+journal.window.atmosphere.migrate.in.cta.activate = finish switching over
+
+journal.window.atmosphere.migrate.in.cta.resume = resume transfer
+
+journal.window.atmosphere.migrate.in.leg.blobs = copying media ({ $synced } of { $total })
+
+journal.window.atmosphere.migrate.in.leg.plc = confirming the signed move with your old host
+
+journal.window.atmosphere.migrate.in.leg.repo = copying repository records
+
+journal.window.atmosphere.migrate.in.safe = before the final signed switch, your old server stays active and you can cancel anytime.
+
 journal.window.atmosphere.migration.note = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
 
 journal.window.atmosphere.migration.open = continue your move
@@ -573,6 +589,8 @@ journal.window.atmosphere.migration.open = continue your move
 journal.window.atmosphere.mismatch = enter the exact name shown.
 
 journal.window.atmosphere.move.guide = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+
+journal.window.atmosphere.move.out.cta = start moving away
 
 journal.window.atmosphere.move.out.host.note = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
 
@@ -589,6 +607,8 @@ journal.window.atmosphere.names.empty = you have no custom solstone.me names her
 journal.window.atmosphere.overview.endpoint.lapsed.cta = open the services portal
 
 journal.window.atmosphere.overview.endpoint.lapsed.detail = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+
+journal.window.atmosphere.overview.handle.verified = verified in DNS
 
 journal.window.atmosphere.overview.handle.verified.cached.detail = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
 

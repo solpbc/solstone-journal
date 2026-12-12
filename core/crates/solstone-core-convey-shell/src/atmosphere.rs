@@ -23,28 +23,52 @@ type Control = Arc<Mutex<Atmosphere>>;
 
 pub(super) fn router(root: &Path, read_only: bool, operations: Arc<OperationRegistry>) -> Router {
     let owner = Arc::new(Mutex::new(Atmosphere::default()));
-    if !read_only
-        && root.join("pds/instance.json").is_file()
-        && let Ok(bound) = JournalRoot::open(root)
-    {
-        let controller = owner.clone();
-        let _ = std::thread::Builder::new()
-            .name("pds-resume".into())
-            .spawn(move || {
-                if let Ok(mut guard) = controller.lock()
-                    && guard.resume(Arc::new(bound)).is_err()
-                {
-                    log::warn!("Atmosphere resume failed");
+    let hooks = if !read_only && let Ok(bound) = JournalRoot::open(root) {
+        let bound = Arc::new(bound);
+        let pause = Arc::downgrade(&owner);
+        let resume = pause.clone();
+        let resume_root = bound.clone();
+        let hooks = crate::recovery_drain::register_recovery_hooks(
+            &format!("atmosphere-{:p}", Arc::as_ptr(&owner)),
+            bound.clone(),
+            move |_| {
+                if let Some(c) = pause.upgrade() {
+                    c.lock()
+                        .map_err(|_| "PDS control unavailable")?
+                        .drain()
+                        .map_err(|_| "PDS drain failed")?;
                 }
-            });
-    }
+                Ok(())
+            },
+            move |_| {
+                if let Some(c) = resume.upgrade() {
+                    c.lock()
+                        .map_err(|_| "PDS control unavailable")?
+                        .resume(resume_root.clone())
+                        .map_err(|_| "PDS resume failed")?;
+                }
+                Ok(())
+            },
+        );
+        if root.join("pds/instance.json").is_file()
+            && let Ok(mut control) = owner.lock()
+            && control.resume(bound).is_err()
+        {
+            log::warn!("Atmosphere resume failed");
+        }
+        Some(Arc::new(hooks))
+    } else {
+        None
+    };
+    let read_only = read_only || hooks.is_none();
     let controls = if read_only {
         Router::new()
     } else {
         Router::new()
             .route("/app/atmosphere/api/action", post(action))
-            .merge(crate::agents_enable::router("/app/atmosphere", operations))
             .route_layer(middleware::from_fn(host_only))
+            .merge(crate::agents_enable::router("/app/atmosphere", operations))
+            .layer(Extension(hooks))
             .layer(Extension(owner))
             .layer(DefaultBodyLimit::max(16384))
     };
@@ -58,6 +82,7 @@ pub(super) fn router(root: &Path, read_only: bool, operations: Arc<OperationRegi
             get(|| async { crate::asset_response("/app/atmosphere/workspace") }),
         )
         .route("/app/atmosphere/api/state", get(state))
+        .route("/app/atmosphere/api/dns", get(dns))
         .layer(Extension(ReadOnly(read_only)))
         .merge(controls)
         .layer(middleware::map_response(no_store))
@@ -74,7 +99,7 @@ async fn no_store(mut response: Response) -> Response {
     response
 }
 
-async fn host_only(req: Request, next: Next) -> Response {
+pub(super) async fn host_only(req: Request, next: Next) -> Response {
     if !matches!(
         req.extensions().get::<AccessBasis>(),
         Some(AccessBasis::Localhost)
@@ -167,6 +192,21 @@ async fn state(
     )
 }
 
+async fn dns(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    basis: Option<Extension<AccessBasis>>,
+) -> Response {
+    if !matches!(
+        basis,
+        Some(Extension(
+            AccessBasis::Localhost | AccessBasis::LinkedDevice { .. }
+        ))
+    ) {
+        return refused(StatusCode::FORBIDDEN, "host_required");
+    }
+    result(tokio::task::spawn_blocking(move || Atmosphere::verify_dns(&root)).await)
+}
+
 async fn action(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(owner): Extension<Control>,
@@ -199,9 +239,28 @@ mod tests {
             cid: LinkedDeviceCid::try_from(format!("sha256:{}", "a".repeat(64)).as_str()).unwrap(),
             leaf_spki: vec![],
         };
-        let routes = router(dir.path(), false, Arc::default())
+        let operations = Arc::new(OperationRegistry::default());
+        let (id, _) = operations
+            .start_operation("sme", "sme_enable", None)
+            .unwrap();
+        operations
+            .publish_portal_url("sme", id, "https://example.org/?nonce=secret".into())
+            .unwrap();
+        let routes = router(dir.path(), false, operations.clone())
+            .merge(crate::agents_enable::router("/app/agents", operations))
             .layer(Extension(root))
             .layer(Extension(linked));
+        for method in ["GET", "POST"] {
+            let r = Request::builder()
+                .method(method)
+                .uri("/app/agents/api/enable")
+                .body(Body::empty())
+                .unwrap();
+            assert_eq!(
+                routes.clone().oneshot(r).await.unwrap().status(),
+                StatusCode::FORBIDDEN
+            );
+        }
         for (method, path) in [
             ("POST", "action"),
             ("POST", "enable"),

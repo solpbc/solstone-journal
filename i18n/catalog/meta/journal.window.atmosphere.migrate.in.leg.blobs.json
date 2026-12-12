@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. migrate in leg blobs.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in leg blobs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "synced",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2d65c9e947543cb2f1a59d1cca3d4f0ed540baa2478d264e9f439aff090255c6",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

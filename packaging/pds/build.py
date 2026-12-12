@@ -30,7 +30,7 @@ def build(out, debug):
         if git("rev-parse", "HEAD") != revision:
             raise RuntimeError("unexpected atproto source revision")
         digest = hashlib.sha256()
-        for name in ("migrated-member.patch", "native.patch"):
+        for name in ("migrated-member.patch", "native.patch", "cutover.patch"):
             digest.update((HERE / name).read_bytes())
             git("apply", str(HERE / name))
         shutil.copytree(HERE / "sandbox", src / "crates/sandbox")

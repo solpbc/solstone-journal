@@ -11,6 +11,7 @@ mod tunnel;
 use base64::Engine;
 use hyper::{Method, Request, Response, StatusCode, body::Incoming, header, service::service_fn};
 use hyper_util::rt::{TokioIo, TokioTimer};
+use ring::hmac;
 use rustls::{
     ClientConfig, RootCertStore,
     pki_types::{CertificateDer, ServerName},
@@ -93,6 +94,7 @@ pub async fn serve(
     host: &str,
     port: u16,
     credentials: (&str, &str, &str),
+    secret: &[u8],
     replace: bool,
     mut stop: watch::Receiver<bool>,
 ) -> io::Result<()> {
@@ -133,6 +135,10 @@ pub async fn serve(
     );
     let renewal = tls.run_acme_renewal(&mut renewal_stop);
     tokio::pin!(run, renewal);
+    if secret.len() < 32 {
+        return Err(io::Error::other("invalid_proof_key"));
+    }
+    let proof_key = Arc::new(hmac::Key::new(hmac::HMAC_SHA256, secret));
     let mut tasks = JoinSet::new();
     let (_guard, cancel) = watch::channel(());
     loop {
@@ -143,7 +149,7 @@ pub async fn serve(
             Some(_)=tasks.join_next()=>{},
             stream=listener.accept()=>{
                 let socket=stream.ok_or_else(||io::Error::other("carrier_closed"))?;
-                tasks.spawn(serve_stream(socket,config.clone(),target.clone(),cancel.clone()));
+                tasks.spawn(serve_stream(socket,config.clone(),target.clone(),cancel.clone(),proof_key.clone()));
             }
         }
     }
@@ -154,6 +160,7 @@ async fn serve_stream(
     config: Arc<rustls::ServerConfig>,
     target: Arc<Destination>,
     cancel: watch::Receiver<()>,
+    proof_key: Arc<hmac::Key>,
 ) -> io::Result<()> {
     let preface = timeout(DEADLINE, crate::proxy_preface::parse_preface(&mut socket))
         .await?
@@ -176,7 +183,9 @@ async fn serve_stream(
         .max_buf_size(65536)
         .serve_connection(
             TokioIo::new(tls),
-            service_fn(move |req| forward(req, ip, target.clone(), cancel.clone())),
+            service_fn(move |req| {
+                forward(req, ip, target.clone(), cancel.clone(), proof_key.clone())
+            }),
         )
         .with_upgrades()
         .await
@@ -304,9 +313,10 @@ async fn forward(
     ip: IpAddr,
     target: Arc<Destination>,
     cancel: watch::Receiver<()>,
+    key: Arc<hmac::Key>,
 ) -> io::Result<Response<Incoming>> {
     let upgrade = prepare(&mut req, &target.host, ip)?;
-    forward_prepared(req, target, cancel, upgrade).await
+    forward_prepared(req, target, cancel, upgrade, &key).await
 }
 
 async fn forward_prepared(
@@ -314,7 +324,22 @@ async fn forward_prepared(
     target: Arc<Destination>,
     mut cancel: watch::Receiver<()>,
     upgrade: bool,
+    proof_key: &hmac::Key,
 ) -> io::Result<Response<Incoming>> {
+    // Prove the same origin also forwards XRPC to the live helper.
+    // Never use the preflight MAC as an account-publication proof.
+    let proof = if req.method() == Method::GET
+        && req.uri().path() == "/xrpc/com.atproto.server.describeServer"
+    {
+        req.uri()
+            .query()
+            .and_then(|q| q.strip_prefix("solstone_probe="))
+            .filter(|n| n.len() == 64 && n.bytes().all(|b| b.is_ascii_hexdigit()))
+            .map(|n| hmac::sign(proof_key, format!("live/{}/{n}", target.host).as_bytes()))
+    } else {
+        None
+    };
+
     let downstream = upgrade.then(|| hyper::upgrade::on(&mut req));
     let stream = timeout(DEADLINE, target.connect()).await??;
     let (mut sender, conn) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
@@ -335,6 +360,16 @@ async fn forward_prepared(
                 }
             }=>{}}
         });
+    }
+    response.headers_mut().remove("solstone-pds-proof");
+    if let Some(tag) = proof
+        && response.status() == 200
+    {
+        let value = base64::engine::general_purpose::STANDARD.encode(tag.as_ref());
+        response.headers_mut().insert(
+            "solstone-pds-proof",
+            value.parse().map_err(io::Error::other)?,
+        );
     }
     Ok(response)
 }
@@ -482,7 +517,13 @@ mod network_tests {
             );
             let (guard, cancel) = watch::channel(());
             let (mut wire, server) = tokio::io::duplex(16 * 1024);
-            let proxy = tokio::spawn(serve_stream(server, tls, target, cancel));
+            let proxy = tokio::spawn(serve_stream(
+                server,
+                tls,
+                target,
+                cancel,
+                Arc::new(hmac::Key::new(hmac::HMAC_SHA256, &[31; 32])),
+            ));
             let repo = tokio::spawn(async move {
                 let acceptor = TlsAcceptor::from(local);
                 let mut up = acceptor

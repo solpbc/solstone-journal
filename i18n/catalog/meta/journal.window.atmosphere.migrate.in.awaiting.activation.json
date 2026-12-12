@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. migrate in awaiting activation.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in awaiting activation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "server_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "41ceb040dc756537aaba1e972baa11c092c3e959304cd8a9d688554b0f7a1311",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

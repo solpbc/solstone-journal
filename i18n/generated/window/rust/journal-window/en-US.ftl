@@ -2048,6 +2048,22 @@ m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e696e76616c69642e646f6d61696
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6c6f6164696e67 = checking Atmosphere…
 
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e = the switch to https://{ $server_host } was signed, and your Atmosphere server still needs to be turned on to finish. don't publish new posts on your old host. finish switching over in your journal.
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465 = move complete. your permanent ID stayed the same. sign in again at https://{ $server_host } in Bluesky and other Atmosphere apps, and set up app passwords or passkeys as needed (those don't transfer from your old host).
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465 = finish switching over
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65 = resume transfer
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273 = copying media ({ $synced } of { $total })
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63 = confirming the signed move with your old host
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f = copying repository records
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665 = before the final signed switch, your old server stays active and you can cancel anytime.
+
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465 = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656e = continue your move
@@ -2055,6 +2071,8 @@ m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6f70656
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d69736d61746368 = enter the exact name shown.
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465 = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461 = start moving away
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e686f73742e6e6f7465 = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
 
@@ -2071,6 +2089,8 @@ m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6e616d65732e656d707479 = yo
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e637461 = open the services portal
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+
+m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564 = verified in DNS
 
 m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e76657269666965642e6361636865642e64657461696c = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
 

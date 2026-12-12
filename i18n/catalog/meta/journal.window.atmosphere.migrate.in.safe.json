@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migrate in safe.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in safe.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d943a35d451a7465f7adfd38a0e2836ce69c9452079be4f117bac88e30e0a5a5",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

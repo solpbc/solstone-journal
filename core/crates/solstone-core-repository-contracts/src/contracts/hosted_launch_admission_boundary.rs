@@ -307,6 +307,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "atmosphere",
+        include_str!("../../../solstone-core-convey-shell/src/atmosphere.rs"),
+    ),
+    (
+        "convey",
         "asset_cache",
         include_str!("../../../solstone-core-convey-shell/src/asset_cache.rs"),
     ),

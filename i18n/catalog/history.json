@@ -16543,6 +16543,133 @@
       "selector": null
     },
     {
+      "id": "journal.window.atmosphere.migrate.in.awaiting.activation",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6177616974696e672e61637469766174696f6e",
+      "namespace": "journal.window.atmosphere.migrate.in.awaiting",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "server_host",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.complete",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e636f6d706c657465",
+      "namespace": "journal.window.atmosphere.migrate.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "server_host",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.cta.activate",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e6163746976617465",
+      "namespace": "journal.window.atmosphere.migrate.in.cta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.cta.resume",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6374612e726573756d65",
+      "namespace": "journal.window.atmosphere.migrate.in.cta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.leg.blobs",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e626c6f6273",
+      "namespace": "journal.window.atmosphere.migrate.in.leg",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "synced",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.leg.plc",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e706c63",
+      "namespace": "journal.window.atmosphere.migrate.in.leg",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.leg.repo",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e6c65672e7265706f",
+      "namespace": "journal.window.atmosphere.migrate.in.leg",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.migrate.in.safe",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174652e696e2e73616665",
+      "namespace": "journal.window.atmosphere.migrate.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.atmosphere.migration.note",
       "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6967726174696f6e2e6e6f7465",
       "namespace": "journal.window.atmosphere.migration",
@@ -16582,6 +16709,18 @@
       "id": "journal.window.atmosphere.move.guide",
       "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6775696465",
       "namespace": "journal.window.atmosphere.move",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.move.out.cta",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6d6f76652e6f75742e637461",
+      "namespace": "journal.window.atmosphere.move.out",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -16678,6 +16817,18 @@
       "id": "journal.window.atmosphere.overview.endpoint.lapsed.detail",
       "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e656e64706f696e742e6c61707365642e64657461696c",
       "namespace": "journal.window.atmosphere.overview.endpoint.lapsed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.atmosphere.overview.handle.verified",
+      "resource": "m6a6f75726e616c2e77696e646f772e61746d6f7370686572652e6f766572766965772e68616e646c652e7665726966696564",
+      "namespace": "journal.window.atmosphere.overview.handle",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

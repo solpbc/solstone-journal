@@ -6,7 +6,6 @@
 
 use super::{DEADLINE, Destination, forward_prepared, prepare};
 use axum::body::Body;
-use base64::Engine;
 use hyper::{Method, Request, Response, body::Incoming, service::service_fn};
 use hyper_util::rt::{TokioIo, TokioTimer};
 use ring::hmac;
@@ -150,31 +149,14 @@ impl Route {
         let Some(target) = &self.target else {
             return reject();
         };
-        // Prove the same origin also forwards XRPC to the live helper.
-        // Never use the preflight MAC as an account-publication proof.
-        let proof = if req.method() == Method::GET
-            && req.uri().path() == "/xrpc/com.atproto.server.describeServer"
-        {
-            req.uri()
-                .query()
-                .and_then(|q| q.strip_prefix("solstone_probe="))
-                .filter(|n| n.len() == 64 && n.bytes().all(|b| b.is_ascii_hexdigit()))
-                .map(|n| hmac::sign(&self.proof, format!("live/{}/{n}", self.host).as_bytes()))
-        } else {
-            None
-        };
-        let mut response =
-            forward_prepared(req, target.clone(), self.cancel.clone(), upgrade).await?;
-        response.headers_mut().remove("solstone-pds-proof");
-        if let Some(tag) = proof
-            && response.status() == 200
-        {
-            let value = base64::engine::general_purpose::STANDARD.encode(tag.as_ref());
-            response.headers_mut().insert(
-                "solstone-pds-proof",
-                value.parse().map_err(io::Error::other)?,
-            );
-        }
+        let response = forward_prepared(
+            req,
+            target.clone(),
+            self.cancel.clone(),
+            upgrade,
+            &self.proof,
+        )
+        .await?;
         Ok(response.map(Body::new))
     }
 }

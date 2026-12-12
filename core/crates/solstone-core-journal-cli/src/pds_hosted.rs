@@ -174,7 +174,7 @@ pub(super) fn serve(
         let (_keep,rx)=tokio::sync::watch::channel(false);
         let process=async {
             match &route {
-                Some(Route::Managed{replace}) => solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,*replace,rx).await,
+                Some(Route::Managed{replace}) => solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,field(config,"tunnel")?.as_bytes(),*replace,rx).await,
                 Some(Route::Tunnel(tunnel))=>tunnel.listener.serve(client.port,keys,rx).await,
                 None=>std::future::pending().await,
             }
@@ -229,9 +229,8 @@ pub(super) fn session(
         input["handle"] = host.into();
         if managed(host) {
             require_address(root, host, true)?;
-        } else {
-            super::tunnel::active(client, host)?;
         }
+        super::tunnel::active(client, host)?;
         "createAccount"
     } else {
         "createSession"
@@ -386,9 +385,7 @@ pub(super) fn assign(
     };
     check_domain(&domain, did)?;
     if !preferred(&doc, &domain) || session["handle"] != domain {
-        if !managed(host) {
-            super::tunnel::active(client, host)?;
-        }
+        super::tunnel::active(client, host)?;
         client.request(
             "updateHandle",
             Some(json!({"handle":domain})),

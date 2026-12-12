@@ -300,8 +300,12 @@ fn execute(
             database(&live)?;
             fs::remove_file(live.join("new"))?;
         }
-        if let Some(hosted::Route::Tunnel(route)) = &serving {
-            client.credentials["tunnel"] = route.secret.clone().into();
+        if let Some(route) = &serving {
+            client.credentials["tunnel"] = match route {
+                hosted::Route::Tunnel(listener) => listener.secret.clone(),
+                hosted::Route::Managed { .. } => random()?,
+            }
+            .into();
             save(&root.join("local.json"), &client.credentials)?;
         }
         drop(_lock);
@@ -327,9 +331,8 @@ fn execute(
             client.health(host)?;
             if hosted::managed(host) {
                 hosted::require_address(journal, host, true)?;
-            } else {
-                tunnel::active(&client, host)?;
             }
+            tunnel::active(&client, host)?;
             Ok("outside_ok\n".into())
         }
         ["status"] => {

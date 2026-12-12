@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migrate in leg plc.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in leg plc.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93de8e616ecbc8706aaf62f012c0471ca0df980fe217cde89f5e6fb4175709c4",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

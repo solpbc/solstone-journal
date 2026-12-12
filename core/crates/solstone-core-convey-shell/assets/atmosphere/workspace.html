@@ -402,12 +402,15 @@
     function overview(){
       const {host,identity,plan,running,verified}=state;
       draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:''};
-      const migration=plan?.purpose==='move' && identity?.state!=='active';
+      const transfer=identity?.transfer;
+      const phase=transfer?.phase;
+      const migration=plan?.purpose==='move' && identity?.state!=='active' && !phase?.startsWith('out_');
       const active=identity?.state==='active';
       page('page.title');
-      const server=section('confirm.summary.server');
+      const server=section('confirm.summary.server');server.dataset.overview='';
       el('code','https://'+host,server);
-      text(running?'running':'stopped',{},server);
+      text(running==null?'failed':running?'running':'stopped',{},server);
+      if(state.cleanup)text('cleanup',{},server);
       if(state.checked)text('checked',{time:new Date(state.checked*1000).toLocaleString()},server);
       if(identity){
         el('h3',t('signin.handle.label'),server);
@@ -419,8 +422,19 @@
         }
       }
       button('refresh',refresh,server);
-      if(!state.viewer_host){text('entry.remote.notice');return;}
-      if (!state.managed) return;
+      if(!state.viewer_host){
+        text('entry.remote.notice');
+        if(active){
+          text('signin.section.intro',{},section('signin.section.title'));
+          el('code','https://'+host);
+          if(identity.handle!==host)button('dns.cta.verify',async()=>{
+            await ctx.read(base+'dns',{fresh:true});
+            note.textContent=t('overview.handle.verified');
+          });
+        }
+        return;
+      }
+      if (!state.managed || running==null) return;
       if(running){
         button('verify',async()=>{await request('verify',{host});await refresh();},server);
         button('stop.button',()=>destructive('stop'),server);
@@ -429,14 +443,25 @@
       }
       if(!state.confirmed) {button('reckey.step.title',keyGate);return;}
       if(migration){
-        if(running)button('migration.open',()=>identity?arrival():preview(),view,'primary');
+        if(phase==='identity_submitted'){
+          text('migrate_in.awaiting_activation',{server_host:host});
+        }else if(phase==='identity_pending' && transfer.signed){
+          text('migrate_in.leg.plc');
+        }else if(identity){
+          if(phase==='blobs_syncing')text('migrate_in.leg.blobs',{synced:String(transfer.synced),total:String(transfer.total)});
+          if(phase==='repo_importing')text('migrate_in.leg.repo');
+          if(phase!=='failed' && phase!=='abandoned')text('migrate_in.safe');
+        }
+        if(running && identity)link(phase==='identity_submitted'?'migrate_in.cta.activate':'migrate_in.cta.resume','https://'+host+'/account/migrate');
+        if(running && !identity)button('migration.open',preview,view,'primary');
       }else if(!identity){
-        button('entry.new.cta',choose,view,'primary');
+        if(running)button('entry.new.cta',choose,view,'primary');
       }else if(active){
-        if(plan?.kind==='chosen' && plan.handle!==identity.handle){
+        if(phase==='complete' && plan?.purpose==='move')text('migrate_in.complete',{server_host:host});
+        if(running && plan?.kind==='chosen' && (state.pending || plan.handle!==identity.handle)){
           button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',plan.handle.split('.')[0]);},view,'primary',{new_handle:plan.handle});
         }
-        if(plan?.kind==='domain' && plan.handle!==identity.handle){
+        if(running && plan?.kind==='domain' && (state.pending || plan.handle!==identity.handle)){
           dns(plan.handle,identity.did);
           button('dns.cta.verify',()=>{draft.purpose='change';return select('domain',plan.handle);},view,'primary');
         }
@@ -446,7 +471,7 @@
         text('signin.appview.note',{},sign);
         link('signin.sharing.cta',sharing,sign);
         const manage=section('change_handle.title');
-        button('handle.title',()=>{draft.purpose='change';choose();},manage);
+        if(running)button('handle.title',()=>{draft.purpose='change';choose();},manage);
         if(!draft.ingress)button('names',async()=>{
           const list=await request('names');
           page('names');
@@ -454,8 +479,9 @@
           if(!assigned.length)text('names.empty');
           for(const row of assigned){
             const handle=row.label+'.solstone.me';
+            if(row.cleanup_pending)text('cleanup');
             if(row.state==='retiring'){text('cleanup');continue;}
-            if(row.state==='parked')button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',row.label);},view,'',{new_handle:handle});
+            if(running && row.state==='parked')button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',row.label);},view,'',{new_handle:handle});
             if(['active','parked'].includes(row.state)){
               button('withdraw_name.button',()=>{draft.purpose='withdraw';draft.kind='chosen';draft.label=row.label;return preview();},view,'danger',{handle});
             }
@@ -466,7 +492,7 @@
         text('move_out.safe_note',{},move);
         text('move_out.host_note',{},move);
         text('move.guide',{},move);
-        link('account.open','https://'+host+'/account',move);
+        if(running)link('move_out.cta','https://'+host+'/account/migrate/out',move);
       }else text('inactive');
       const backup=section('backup.snapshot.title');
       text('backup.snapshot.desc',{},backup);
@@ -478,6 +504,12 @@
       if(!running&&state.paused) button('detach.button',()=>{draft.purpose='detach';draft.kind='default';return preview();},view,'danger');
     }
     page('page.title');
+    ctx.visibleInterval?.(()=>{
+      if (!busy && state?.host && view.querySelector('[data-overview]') && !view.querySelector('input:focus,button:focus,details[open]')){
+        const before=JSON.stringify(state);
+        status().then(()=>{if(!ctx.disposed&&!busy&&view.querySelector('[data-overview]')&&before!==JSON.stringify(state))home();}).catch(()=>{});
+      }
+    },30000);
     run(refresh).then(()=>{
       if (!ctx.disposed) {ready=true;ctx.ready(state?'content':'error');}
     });

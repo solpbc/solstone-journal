@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. migrate in complete.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in complete.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "server_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "01188a51732c93632fdf8b175636e52677bee1c648e62dc4d0a0bdc7efcbc0ef",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

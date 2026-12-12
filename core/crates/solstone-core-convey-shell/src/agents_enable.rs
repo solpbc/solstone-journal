@@ -129,13 +129,16 @@ pub fn router(prefix: &str, operations: Arc<OperationRegistry>) -> axum::Router 
             .to_owned(),
         poll: Arc::new(PortalPoll),
     };
-    axum::Router::new()
+    let routes = axum::Router::new()
         .route(
             &format!("{prefix}/api/enable"),
             axum::routing::post(agents_enable).get(agents_operation),
         )
         .layer(Extension(operations))
-        .layer(Extension(runtime))
+        .layer(Extension(runtime));
+    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+    let routes = routes.route_layer(axum::middleware::from_fn(crate::atmosphere::host_only));
+    routes
 }
 
 async fn agents_operation(

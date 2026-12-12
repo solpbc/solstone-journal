@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migrate in cta activate.",
+  "context": "Journal window, Atmosphere setup and server management. migrate in cta activate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63ccaeb32577e2416f44dc5f0ad16bf359da80d5cc1fec333bdb7f2efdcb3e1c",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

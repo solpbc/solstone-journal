@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Desktop control plane. Only the native journal authority ever receives
-//! invites, access tokens or passwords. Never put those in the view model.
+//! Desktop control plane. Keep sign-in input and one-use migration invites
+//! out of persistent state. Access tokens stay in this process.
 
 use super::{directory, error, execute, field, hosted, load, random, recovery, save, tunnel};
 use crate::pds_policy;
@@ -56,14 +56,28 @@ fn account(root: &Path) -> io::Result<Value> {
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
     )
     .map_err(io::Error::other)?;
-    db.query_row("SELECT did,handle,state FROM account LIMIT 1", [], |r| {
+    let mut identity = db.query_row("SELECT did,handle,state FROM account LIMIT 1", [], |r| {
         Ok(json!({
             "did":r.get::<_,String>(0)?,"handle":r.get::<_,String>(1)?,"state":r.get::<_,String>(2)?
         }))
     })
     .optional()
-    .map_err(io::Error::other)
-    .map(Option::unwrap_or_default)
+    .map_err(io::Error::other)?
+    .unwrap_or_default();
+    if let Some(did) = identity["did"].as_str() {
+        let migration = db.query_row(
+            "SELECT state, blobs_done, blobs_total, out_operation_json IS NOT NULL FROM migration
+             WHERE did=?1 ORDER BY updated_at DESC LIMIT 1",
+            [did], |r| Ok(json!({
+                "phase":r.get::<_,String>(0)?, "synced":r.get::<_,i64>(1)?,
+                "total":r.get::<_,i64>(2)?, "signed":r.get::<_,bool>(3)?
+            }))
+        ).optional().map_err(io::Error::other)?;
+        if let Some(transfer) = migration {
+            identity["transfer"] = transfer;
+        }
+    }
+    Ok(identity)
 }
 
 fn call(root: &Path, args: &[&str], input: &str) -> io::Result<String> {
@@ -141,13 +155,91 @@ fn check(root: &JournalRoot) -> io::Result<&Path> {
     Ok(p)
 }
 
+fn reconcile(cfg: &Value, identity: &Value, rows: &[Value]) -> (bool, bool) {
+    let plan = &cfg["desktop"]["plan"];
+    let mut pending = cfg["desktop"]["pending"] == true;
+    let mut cleanup = false;
+    for row in rows.iter().filter(|r| r["did"] == identity["did"]) {
+        if (!cfg["desktop"]["withdrawal"].is_null()
+            && row["attempt"] == cfg["desktop"]["withdrawal"])
+            || row["state"] == "retiring"
+            || (row["state"] == "parked" && row["cleanup_pending"] == true)
+        {
+            cleanup = true;
+        }
+        if plan["kind"] == "chosen"
+            && row["attempt"] == plan["attempt"]
+            && !plan["attempt"].is_null()
+            && row["state"] == "active"
+            && identity["handle"] == plan["handle"]
+        {
+            pending = false;
+        }
+    }
+    if plan["kind"] == "domain"
+        && identity["handle"] == plan["handle"]
+        && !rows
+            .iter()
+            .any(|r| r["did"] == identity["did"] && r["state"] == "active")
+    {
+        pending = false;
+    }
+    (pending, cleanup)
+}
+
+fn require_enabled(cfg: &Value, plan: &Value) -> io::Result<()> {
+    if !cfg.is_null()
+        && matches!(plan["purpose"].as_str(), Some("change" | "create" | "move"))
+        && cfg["desktop"]["enabled"] != true
+    {
+        return Err(error("resume_first"));
+    }
+    Ok(())
+}
+
 fn command(input: &Value) -> &str {
     input["action"].as_str().unwrap_or("")
 }
 
+impl Drop for Atmosphere {
+    fn drop(&mut self) {
+        let _ = self.drain();
+    }
+}
+
 impl Atmosphere {
+    pub fn drain(&mut self) -> io::Result<()> {
+        self.approval = None;
+        if let Some(service) = self.service.take() {
+            drop(service._lifetime);
+            let _ = service.task.join().map_err(|_| error("worker_panicked"))?;
+        }
+        Ok(())
+    }
+
     pub fn bound(root: &Path) -> bool {
         bindings(root).is_ok()
+    }
+
+    pub fn verify_dns(root: &JournalRoot) -> io::Result<Value> {
+        let path = check(root)?;
+        let cfg = config(path)?;
+        let id = account(path)?;
+        let host = field(&cfg, "host")?;
+        let did = field(&id, "did")?;
+        let name = field(&id, "handle")?;
+        if name == host || !super::public_hostname(name) {
+            return Err(error("invalid_domain"));
+        }
+        let doc = hosted::document(host, did)?;
+        if !hosted::preferred(&doc, name) {
+            return Err(error("identity_pending"));
+        }
+        hosted::check_domain(name, did)?;
+        if account(path)? != id {
+            return Err(error("stale"));
+        }
+        Ok(json!({"verified":true,"handle":name,"did":did}))
     }
 
     pub fn state(root: &JournalRoot, host_view: bool) -> io::Result<Value> {
@@ -157,14 +249,22 @@ impl Atmosphere {
             json!({"host":cfg["host"],"retired":cfg["retired"]==true,"viewer_host":host_view});
         if !cfg.is_null() {
             result["managed"] = cfg["desktop"].is_object().into();
-            let identity = account(path)?;
+            let mut identity = account(path)?;
+            if !host_view && let Some(object) = identity.as_object_mut() {
+                object.remove("transfer");
+            }
             result["identity"] = identity;
-            result["running"] =
-                (call(path, &["status"], "").as_deref().ok() == Some("running")).into();
+            result["running"] = match call(path, &["status"], "").as_deref() {
+                Ok("running") => true.into(),
+                Ok("configured" | "stopped") => false.into(),
+                _ => Value::Null,
+            };
             result["checked"] = cfg["desktop"]["checked"].clone();
             result["verified"] = cfg["desktop"]["verified"].clone();
             if host_view {
                 result["plan"] = cfg["desktop"]["plan"].clone();
+                result["pending"] = cfg["desktop"]["pending"].clone();
+                result["cleanup"] = cfg["desktop"]["cleanup"].clone();
                 result["paused"] = (cfg["desktop"]["enabled"] == false).into();
             }
         }
@@ -183,6 +283,9 @@ impl Atmosphere {
             .as_str()
             .unwrap_or("")
             .to_owned();
+        let lease =
+            solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(root.clone())
+                .map_err(|_| error("journal_changed"))?;
         let (tx, rx) = tokio::sync::watch::channel(false);
         let task = thread::Builder::new()
             .name("journal-pds".into())
@@ -191,6 +294,7 @@ impl Atmosphere {
                 if !hosted::managed(&host) {
                     args.extend(["--tunnel-port", &port]);
                 }
+                let _admission = lease;
                 execute(check(&root)?, &args, "", Some(rx))
             })?;
         self.service = Some(Service {
@@ -284,6 +388,7 @@ impl Atmosphere {
                 let kind = field(req, "kind")?;
                 let handle = normalize(host, kind, req["label"].as_str().unwrap_or(""))?;
                 let purpose = field(req, "purpose")?;
+                require_enabled(&cfg, req)?;
                 let identity = account(path)?;
                 match purpose {
                     "create" | "move" if identity.is_null() => {}
@@ -349,11 +454,13 @@ impl Atmosphere {
                 Ok(json!({"token":token,"plan":plan}))
             }
             "confirm" => {
-                let plan = self.confirm(req)?;
+                let mut plan = self.confirm(req)?;
+                require_enabled(&cfg, &plan)?;
                 if account(path)? != plan["identity"] {
                     return Err(error("stale"));
                 }
-                let host = field(&plan, "host")?;
+                let hostname = field(&plan, "host")?.to_owned();
+                let host = hostname.as_str();
                 if !cfg.is_null() && cfg["host"] != host {
                     return Err(error("stale"));
                 }
@@ -377,10 +484,24 @@ impl Atmosphere {
                     {
                         return Err(error("stale"));
                     }
-                    return hosted::action(
+                    // A lost receipt must leave the cleanup visible until a fresh
+                    // status confirms removal of this specific assignment.
+                    cfg["desktop"]["cleanup"] = true.into();
+                    cfg["desktop"]["withdrawal"] = row["attempt"].clone();
+                    update(path, &cfg)?;
+                    let receipt = hosted::action(
                         path,
                         json!({"action":"withdraw","attempt":row["attempt"],"confirm":true}),
-                    );
+                    )?;
+                    if receipt["state"] == "withdrawn" {
+                        let latest = bindings(path)?;
+                        if let Some(rows) = latest["handles"].as_array() {
+                            let (_, cleanup) = reconcile(&cfg, &plan["identity"], rows);
+                            cfg["desktop"]["cleanup"] = cleanup.into();
+                            update(path, &cfg)?;
+                        }
+                    }
+                    return Ok(receipt);
                 }
                 let _ = recovery::confirmed(path)?;
                 if hosted::managed(host) {
@@ -396,11 +517,13 @@ impl Atmosphere {
                     {
                         return Err(error("stale"));
                     }
+                    plan["attempt"] = field(&row, "attempt")?.into();
+                    plan["expires"] = row["expires_at"].clone();
                 }
                 check(&root)?;
                 if cfg.is_null() {
                     let port = free_port(field(&plan, "ingress")?)?;
-                    let mut args = vec!["init", host, &port];
+                    let mut args = vec!["init", host, port.as_str()];
                     if plan["purpose"] == "move" {
                         args.push("--accept-migrations")
                     }
@@ -409,6 +532,7 @@ impl Atmosphere {
                 }
                 let mut public = plan.clone();
                 public.as_object_mut().unwrap().remove("email");
+                cfg["desktop"]["pending"] = (plan["kind"] != "default").into();
                 cfg["desktop"]["plan"] = public;
                 cfg["desktop"]["enabled"] = true.into();
                 update(path, &cfg)?;
@@ -420,7 +544,7 @@ impl Atmosphere {
                 }
                 cfg["desktop"]["enabled"] = false.into();
                 update(path, &cfg)?;
-                self.service.take();
+                self.drain()?;
                 call(path, &["stop"], "")?;
                 Ok(json!({"paused":true}))
             }
@@ -580,7 +704,12 @@ impl Atmosphere {
                 };
                 check(&root)?;
                 if plan["kind"] == "domain" {
-                    call(path, &["domain", handle, "--confirm"], &access)?;
+                    let result: Value = serde_json::from_str(&call(
+                        path,
+                        &["domain", handle, "--confirm"],
+                        &access,
+                    )?)?;
+                    cfg["desktop"]["cleanup"] = result["cleanup_pending"].clone();
                 } else {
                     let status = bindings(path)?;
                     let row = handle_row(&status, handle.trim_end_matches(".solstone.me"))
@@ -596,14 +725,34 @@ impl Atmosphere {
                     } else {
                         "publish"
                     };
-                    call(path, &[op, field(row, "attempt")?, "--confirm"], &access)?;
+                    let result: Value = serde_json::from_str(&call(
+                        path,
+                        &[op, field(row, "attempt")?, "--confirm"],
+                        &access,
+                    )?)?;
+                    cfg["desktop"]["cleanup"] = result["cleanup_pending"].clone();
                 }
+                cfg["desktop"]["pending"] = false.into();
+                update(path, &cfg)?;
                 identity = account(path)?;
             }
         }
         if !identity.is_null() {
             let did = field(&identity, "did")?;
             let handle = field(&identity, "handle")?;
+            if hosted::managed(&host) {
+                let status = bindings(path)?;
+                if status["hostname"] != host {
+                    return Err(error("address_mismatch"));
+                }
+                let rows = status["handles"]
+                    .as_array()
+                    .ok_or_else(|| error("invalid_state"))?;
+                let (pending, cleanup) = reconcile(&cfg, &identity, rows);
+                cfg["desktop"]["pending"] = pending.into();
+                cfg["desktop"]["cleanup"] = cleanup.into();
+                update(path, &cfg)?;
+            }
             let doc = hosted::document(&host, did)?;
             if !hosted::preferred(&doc, handle) {
                 return Err(error("identity_pending"));
@@ -648,7 +797,7 @@ mod tests {
                 at: Instant::now(),
                 plan: json!({"purpose":"create","host":"test.example.org","kind":"chosen","handle":"maya.solstone.me"}),
             }),
-            ..Default::default()
+            service: None,
         }
     }
     #[test]
@@ -672,6 +821,35 @@ mod tests {
         let mut c = prepared();
         assert!(c.confirm(&good).is_ok());
         assert!(c.confirm(&good).is_err());
+    }
+    #[test]
+    fn recovery_requires_the_same_reservation_and_cleanup_receipt() {
+        let cfg = json!({"desktop":{"pending":true,"plan":{"kind":"chosen","handle":"maya.solstone.me","attempt":"a"}}});
+        let identity = json!({"did":"d","handle":"maya.solstone.me"});
+        let row = json!({"did":"d","attempt":"a","state":"active"});
+        let stale = json!({"did":"d","attempt":"b","state":"active"});
+        let old = json!({"did":"d","state":"retiring"});
+        assert_eq!(reconcile(&cfg, &identity, &[stale]), (true, false));
+        assert_eq!(
+            reconcile(&cfg, &identity, &[row.clone(), old]),
+            (false, true)
+        );
+        let mut withdrawing = cfg.clone();
+        withdrawing["desktop"]["withdrawal"] = "a".into();
+        assert_eq!(
+            reconcile(&withdrawing, &identity, std::slice::from_ref(&row)),
+            (false, true)
+        );
+        assert_eq!(reconcile(&withdrawing, &identity, &[]), (true, false));
+        assert_eq!(reconcile(&cfg, &identity, &[row]), (false, false));
+    }
+
+    #[test]
+    fn paused_intent_survives_a_handle_change() {
+        let cfg = json!({"desktop":{"enabled":false}});
+        assert!(require_enabled(&cfg, &json!({"purpose":"change"})).is_err());
+        assert!(require_enabled(&cfg, &json!({"purpose":"detach"})).is_ok());
+        assert_eq!(cfg["desktop"]["enabled"], false);
     }
     #[test]
     fn owner_tunnels_cannot_request_managed_labels() {
