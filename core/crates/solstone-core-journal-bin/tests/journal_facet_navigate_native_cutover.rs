@@ -3,17 +3,14 @@
 
 #![cfg(unix)]
 
-#[path = "../../../ci/cargo_environment.rs"]
-mod cargo_environment;
+mod support;
 
-use std::env;
 use std::fs;
 use std::io::Read;
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 
@@ -22,33 +19,8 @@ printf '%s\n' "$0" > "$POISON_MARKER"
 exit 97
 "#;
 
-struct TempDir {
-    path: PathBuf,
-}
-
-impl TempDir {
-    fn new() -> Self {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("clock")
-            .as_nanos();
-        let path = env::temp_dir().join(format!(
-            "journal-facet-nav-cut-{}-{stamp}",
-            std::process::id()
-        ));
-        fs::create_dir_all(&path).expect("create temporary directory");
-        Self { path }
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.path);
-    }
-}
-
 struct Harness {
-    _temp: TempDir,
+    _temp: tempfile::TempDir,
     binary: PathBuf,
     journal: PathBuf,
     poison_marker: PathBuf,
@@ -56,8 +28,9 @@ struct Harness {
 
 impl Harness {
     fn new() -> Self {
-        let temp = TempDir::new();
-        let bin = temp.path.join("bin");
+        // Keep the Callosum socket under the Unix path limit even with macOS TMPDIR.
+        let temp = tempfile::tempdir().expect("create temporary directory");
+        let bin = temp.path().join("bin");
         fs::create_dir(&bin).expect("create binary directory");
 
         let binary = bin.join("solstone-core-journal");
@@ -66,7 +39,7 @@ impl Harness {
         make_executable(&binary);
 
         let core = bin.join("solstone-core");
-        fs::copy(locate_solstone_core_binary(), &core).expect("copy native core binary");
+        fs::copy(support::core_binary(), &core).expect("copy native core binary");
         make_executable(&core);
 
         for interpreter in ["python", "python3", "pytest", "uv", "ruff"] {
@@ -75,9 +48,9 @@ impl Harness {
             make_executable(&path);
         }
 
-        let journal = temp.path.join("journal");
+        let journal = temp.path().join("journal");
         fs::create_dir(&journal).expect("create journal");
-        let poison_marker = temp.path.join("python-invoked.txt");
+        let poison_marker = temp.path().join("python-invoked.txt");
         Self {
             _temp: temp,
             binary,
@@ -92,7 +65,7 @@ impl Harness {
         command
             .args(args)
             .env("POISON_MARKER", &self.poison_marker)
-            .env("HOME", self._temp.path.join("home"))
+            .env("HOME", self._temp.path().join("home"))
             .env("SOLSTONE_JOURNAL", &self.journal)
             .env_remove("SOL_SKIP_SUPERVISOR_CHECK")
             .env_remove("SOL_SUPERVISOR_SPAWNED");
@@ -107,49 +80,6 @@ impl Harness {
         fs::create_dir_all(&health).expect("create health directory");
         UnixListener::bind(health.join("callosum.sock")).expect("bind callosum socket")
     }
-}
-
-fn locate_solstone_core_binary() -> PathBuf {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let workspace_manifest = manifest_dir
-        .parent()
-        .expect("crates directory")
-        .parent()
-        .expect("core directory")
-        .join("Cargo.toml");
-    let output = cargo_environment::cargo_command(env!("CARGO"))
-        .args(["build", "--manifest-path"])
-        .arg(workspace_manifest)
-        .args([
-            "-p",
-            "solstone-core",
-            "--bin",
-            "solstone-core",
-            "--message-format=json",
-        ])
-        .output()
-        .expect("build solstone-core");
-    assert!(
-        output.status.success(),
-        "cargo build -p solstone-core failed:\n{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let Ok(message) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        let target = &message["target"];
-        if message["reason"] == "compiler-artifact"
-            && target["name"] == "solstone-core"
-            && target["kind"]
-                .as_array()
-                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
-            && let Some(path) = message["executable"].as_str()
-        {
-            return PathBuf::from(path);
-        }
-    }
-    panic!("cargo did not report solstone-core")
 }
 
 fn make_executable(path: &Path) {

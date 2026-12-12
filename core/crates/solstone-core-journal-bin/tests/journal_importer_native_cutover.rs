@@ -3,8 +3,7 @@
 
 #![cfg(unix)]
 
-#[path = "../../../ci/cargo_environment.rs"]
-mod cargo_environment;
+mod support;
 
 use std::env;
 use std::fs::{self, File};
@@ -13,63 +12,15 @@ use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use zip::write::SimpleFileOptions;
 
 const POISON_INTERPRETER: &str = "#!/bin/sh\nprintf '%s\\n' \"$0\" > \"$POISON_MARKER\"\nexit 97\n";
-static SOLSTONE_CORE_BINARY: OnceLock<PathBuf> = OnceLock::new();
 static HARNESS_SEQUENCE: AtomicU64 = AtomicU64::new(0);
-
-/// Build and record the helper once for this test-binary run. Each harness
-/// still copies it into a unique private bin directory before launching.
-fn locate_solstone_core_binary() -> &'static PathBuf {
-    SOLSTONE_CORE_BINARY.get_or_init(build_solstone_core_binary)
-}
-
-fn build_solstone_core_binary() -> PathBuf {
-    let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crates")
-        .parent()
-        .expect("core")
-        .join("Cargo.toml");
-    let output = cargo_environment::cargo_command(env!("CARGO"))
-        .args(["build", "--manifest-path"])
-        .arg(workspace)
-        .args([
-            "-p",
-            "solstone-core",
-            "--bin",
-            "solstone-core",
-            "--message-format=json",
-        ])
-        .output()
-        .expect("build solstone-core");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let Ok(value) = serde_json::from_str::<serde_json::Value>(line) else {
-            continue;
-        };
-        if value["reason"] == "compiler-artifact"
-            && value["target"]["name"] == "solstone-core"
-            && value["target"]["kind"]
-                .as_array()
-                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
-            && let Some(path) = value["executable"].as_str()
-        {
-            return PathBuf::from(path);
-        }
-    }
-    panic!("cargo did not report solstone-core")
-}
 
 struct Harness {
     root: PathBuf,
@@ -96,7 +47,7 @@ impl Harness {
             Path::new(env!("CARGO_BIN_EXE_solstone-core-journal")),
             &binary,
         );
-        install_executable(locate_solstone_core_binary(), &bin.join("solstone-core"));
+        install_executable(support::core_binary(), &bin.join("solstone-core"));
         let poison_source = root.join("poison-interpreter");
         fs::write(&poison_source, POISON_INTERPRETER).expect("poison");
         for name in ["python", "python3"] {

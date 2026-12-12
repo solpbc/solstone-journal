@@ -3,8 +3,7 @@
 
 #![cfg(unix)]
 
-#[path = "../../../ci/cargo_environment.rs"]
-mod cargo_environment;
+mod support;
 
 use std::env;
 use std::fs;
@@ -105,7 +104,7 @@ impl Harness {
         make_executable(&binary);
 
         let core = bin.join("solstone-core");
-        fs::copy(locate_solstone_core_binary(), &core).expect("copy native core binary");
+        fs::copy(support::core_binary(), &core).expect("copy native core binary");
         make_executable(&core);
 
         for interpreter in ["python", "python3", "pytest", "uv", "ruff"] {
@@ -173,49 +172,6 @@ impl Harness {
             "native dispatch invoked a poisoned Python interpreter"
         );
     }
-}
-
-fn locate_solstone_core_binary() -> PathBuf {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let workspace_manifest = manifest_dir
-        .parent()
-        .expect("crates directory")
-        .parent()
-        .expect("core directory")
-        .join("Cargo.toml");
-    let output = cargo_environment::cargo_command(env!("CARGO"))
-        .args(["build", "--manifest-path"])
-        .arg(workspace_manifest)
-        .args([
-            "-p",
-            "solstone-core",
-            "--bin",
-            "solstone-core",
-            "--message-format=json",
-        ])
-        .output()
-        .expect("build solstone-core");
-    assert!(
-        output.status.success(),
-        "cargo build -p solstone-core failed:\n{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let Ok(message) = serde_json::from_str::<serde_json::Value>(line) else {
-            continue;
-        };
-        let target = &message["target"];
-        if message["reason"] == "compiler-artifact"
-            && target["name"] == "solstone-core"
-            && target["kind"]
-                .as_array()
-                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
-            && let Some(path) = message["executable"].as_str()
-        {
-            return PathBuf::from(path);
-        }
-    }
-    panic!("cargo did not report solstone-core")
 }
 
 fn make_executable(path: &Path) {

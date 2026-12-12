@@ -5,9 +5,16 @@
 mod cargo_environment;
 
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
-pub fn locate_workspace_binary(package: &str, binary: &str) -> PathBuf {
+pub fn core_binary() -> &'static Path {
+    static CORE: OnceLock<PathBuf> = OnceLock::new();
+    CORE.get_or_init(build_core)
+}
+
+fn build_core() -> PathBuf {
+    let binary = "solstone-core";
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let workspace_manifest = manifest_dir
         .parent()
@@ -18,12 +25,12 @@ pub fn locate_workspace_binary(package: &str, binary: &str) -> PathBuf {
     let output = cargo_environment::cargo_command(env!("CARGO"))
         .args(["build", "--manifest-path"])
         .arg(&workspace_manifest)
-        .args(["-p", package, "--bin", binary, "--message-format=json"])
+        .args(["-p", binary, "--bin", binary, "--message-format=json"])
         .output()
         .expect("cargo build native binary should execute");
     assert!(
         output.status.success(),
-        "cargo build -p {package} --bin {binary} failed:\n{}",
+        "cargo build -p {binary} --bin {binary} failed:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
     for line in String::from_utf8_lossy(&output.stdout).lines() {

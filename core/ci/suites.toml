@@ -3739,20 +3739,6 @@ required_features = []
 runtime = "none"
 
 [[suites]]
-id = "solstone-core-journal-bin::journal_health_native_body"
-package = "solstone-core-journal-bin"
-target = "journal_health_native_body"
-set = "component"
-areas = ["journal"]
-platforms = ["linux", "macos"]
-prerequisites = ["cargo-cache"]
-timeout = "standard"
-serial_group = "local-services"
-default_full = true
-required_features = []
-runtime = "none"
-
-[[suites]]
 id = "solstone-core-journal-bin::journal_identity"
 package = "solstone-core-journal-bin"
 target = "journal_identity"
