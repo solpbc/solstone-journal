@@ -97,7 +97,7 @@ the native launcher defaults to the source-built `core/target/debug/solstone`
 in this checkout
 ([`test_source_built_default_ignores_a_poisoned_path`](tests/test_process.py#L84)).
 Build it first with `make build`
-([`cargo_build_stages_the_public_solstone_launcher_beside_its_native_sibling`](../../core/crates/solstone-core-sol-bin/tests/launcher_staging.rs#L62)).
+([`cargo_build_stages_the_public_solstone_launcher_beside_its_native_sibling`](../../core/crates/solstone-core-sol-bin/tests/launcher_staging.rs#L21)).
 The simulator never falls back to `PATH`: `--solstone-bin` is only accepted as
 an absolute override path, and bare or relative values are rejected
 ([`test_absolute_override_wins_over_a_poisoned_path`](tests/test_process.py#L126),
