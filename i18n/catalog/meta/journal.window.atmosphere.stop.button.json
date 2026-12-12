@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop button.",
+  "context": "Journal window, Atmosphere setup and server management. stop button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1f0e78f96194707f01d3912d8448a9f1d10bc6cda321205fba0ee14ee5e88e1",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

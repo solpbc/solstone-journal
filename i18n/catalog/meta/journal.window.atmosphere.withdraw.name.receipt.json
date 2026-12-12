@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. withdraw name receipt.",
+  "context": "Journal window, Atmosphere setup and server management. withdraw name receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c2bf116d0c1cec8e8918e57c8f142321312246bfad4e31241e42116900d00a6a",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

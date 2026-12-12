@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. handle opt default title.",
+  "context": "Journal window, Atmosphere setup and server management. handle opt default title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "default_handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f5a5a75d1999d4431fda960ac11c35427dbfdcfa801027ad2026af1503d4f282",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

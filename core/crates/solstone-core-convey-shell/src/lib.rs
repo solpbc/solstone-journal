@@ -131,6 +131,8 @@ mod asset_cache;
 #[cfg(test)]
 mod asset_references;
 pub mod assets;
+#[cfg(all(feature = "host", feature = "journal-pds", not(target_os = "ios")))]
+mod atmosphere;
 #[cfg(feature = "host")]
 pub mod authorization_gate;
 mod badges;
@@ -2776,6 +2778,12 @@ fn router_with_roots_and_options(
             operation_registry.clone(),
         ))
         .merge(agents_routes.unwrap_or_default())
+        .merge({
+            #[cfg(all(feature="journal-pds",not(target_os="ios")))]
+            { atmosphere::router(&journal_root,read_only,operation_registry.clone()) }
+            #[cfg(not(all(feature="journal-pds",not(target_os="ios"))))]
+            { Router::new() }
+        })
         .merge({
             #[cfg(feature = "tiles-dev")]
             {

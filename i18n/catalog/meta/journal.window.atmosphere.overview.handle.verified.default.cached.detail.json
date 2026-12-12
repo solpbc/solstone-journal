@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. overview handle verified default cached detail.",
+  "context": "Journal window, Atmosphere setup and server management. overview handle verified default cached detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "last_verified_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "815317c3d9f06c523b0f5aab933b420fedd91f827364d2e2301fc1245743417d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

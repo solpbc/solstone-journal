@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. existing signin desc.",
+  "context": "Journal window, Atmosphere setup and server management. existing signin desc.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b2d7b780fcb2b252a34c07b6edccbfe03407f6c0a1cd74f9844c662d667d5226",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

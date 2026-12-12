@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. overview endpoint lapsed detail.",
+  "context": "Journal window, Atmosphere setup and server management. overview endpoint lapsed detail.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "53426e9f554092a4f84d2e06f24f23b5f0f595586083ec35cc6e050b0595a216",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

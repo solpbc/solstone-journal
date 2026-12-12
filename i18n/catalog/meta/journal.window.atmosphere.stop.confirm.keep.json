@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop confirm keep.",
+  "context": "Journal window, Atmosphere setup and server management. stop confirm keep.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3865917629543ee76c783d9a6e13d163495a29cb209f7ca6d493c0efcfbae92a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

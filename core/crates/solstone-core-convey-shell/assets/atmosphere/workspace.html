@@ -1,0 +1,488 @@
+<!-- first-read: /app/atmosphere/ -> /app/atmosphere/api/state -->
+<!-- view-contract -->
+<style>
+.atmo { max-width: 830px; margin: 0 auto; padding: clamp(18px,4vw,52px) 20px 100px; color:var(--ink); line-height:1.52; overflow-wrap:anywhere }
+.atmo * { box-sizing:border-box }
+.atmo h1,.atmo h2,.atmo h3 { line-height:1.15; margin:0 0 .55em; text-wrap:balance }
+.atmo h1 { font: 500 clamp(2.1rem,5vw,3.5rem)/1.08 var(--font-display); letter-spacing:-.035em }
+.atmo h2 { font: 500 1.55rem/1.2 var(--font-display) }
+.atmo h3 { font-size:1rem; margin-top:1.1rem }
+.atmo p { margin:0 0 1em; color:var(--ink-soft); max-width:68ch }
+.atmo section { margin:24px 0; padding:22px 0 0; border-top:1px solid var(--hairline) }
+.atmo .choices { display:grid; gap:16px; margin:24px 0; grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr)) }
+.atmo article { padding:22px; background:var(--paper); border:1px solid var(--hairline); border-radius:18px; display:flex; flex-direction:column; align-items:flex-start; min-width:0 }
+.atmo article p { flex:1 }
+.atmo button,.atmo a,.atmo summary { color:var(--ink); display:inline-flex; align-items:center; min-height:44px; font:inherit; font-weight:600; cursor:pointer }
+.atmo summary { display:list-item; padding:10px 0 }
+.atmo button { background:var(--paper); border:1px solid var(--hairline-2); border-radius:11px; padding:9px 16px; margin:6px 10px 6px 0; text-align:start }
+.atmo button.primary { background:var(--ink); color:var(--paper); border-color:var(--ink) }
+.atmo button.danger { color:var(--danger) }
+.atmo button:disabled { opacity:.55; cursor:wait }
+.atmo input:not([type=checkbox]) { display:block; padding:11px; background:var(--paper); color:var(--ink); border:1px solid var(--hairline-2); border-radius:9px; width:100%; max-width:31rem; font:inherit; margin-top:5px }
+.atmo label { display:block; margin:14px 0; min-height:44px; cursor:pointer }
+.atmo input[type=checkbox] { width:20px; height:20px; vertical-align:middle; margin:0 .55rem 0 0 }
+.atmo code { display:block; font-size:.97rem; user-select:all; margin-bottom:12px; padding:10px; background:var(--cream); border-radius:8px }
+.atmo [role=alert],.atmo [role=status]:not(:empty) { background:var(--cream); border-left:3px solid var(--orange); margin:18px 0; padding:12px 15px }
+.atmo [role=alert] { border-color:var(--danger) }
+.atmo :focus-visible { outline:3px solid var(--orange-text-aa); outline-offset:3px }
+.atmo h1:focus { outline:none }
+@media(max-width:480px){.atmo {padding:20px 14px 80px}.atmo article {padding:16px}.atmo button {max-width:100%}}
+</style>
+<div class="atmo" id="atmosphere-view"><p role="status">{{journal.window.atmosphere.loading}}</p></div>
+<script>
+(() => {
+  function mount(ctx) {
+    const view = document.getElementById('atmosphere-view');
+    const base = '/app/atmosphere/api/';
+    const sharing = '/app/experiences/?atmosphere=signin';
+    const portal = 'https://services.solstone.app/services/solstone-me';
+    const t = (key, args = {}) => window.JournalI18n.render('journal.window.atmosphere.' + key.replaceAll('_','.'), Object.entries(args));
+    const el = (tag, text, parent = view) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    };
+    let state, draft, busy = false, ready = false, note, alert, poll;
+    const text = (key, args, parent) => el('p', t(key, args), parent);
+    const heading = (key, args, parent) => el('h2', t(key,args), parent);
+    const section = (key, args) => { const s = el('section'); heading(key, args, s); return s; };
+    const detail = (key, parent) => { const d = el('details', undefined, parent); el('summary',t(key),d); return d; };
+    const button = (key, action, parent = view, style = '', args) => {
+      const b = el('button', t(key, args), parent);
+      b.className = style;
+      b.type = 'button';
+      b.addEventListener('click', () => run(action));
+      return b;
+    };
+    const link = (key, href, parent = view) => {
+      const a = el('a', t(key), parent);
+      a.href = href;
+      if (href.startsWith('https://')) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('data-solstone-outside','');
+      }
+      return a;
+    };
+    const input = (key, name, value = '', type = 'text', parent = view) => {
+      const label = el('label', t(key), parent);
+      const i = el('input', undefined, label);
+      i.type = type;
+      i.name = name;
+      i.value = value;
+      i.required = true;
+      i.autocomplete = type === 'password' ? (draft.purpose === 'create' ? 'new-password' : 'current-password') : 'off';
+      i.autocapitalize = 'off';
+      i.spellcheck = false;
+      return i;
+    };
+    const agree = (key,args) => {
+      const label = el('label');
+      const box = el('input',undefined,label);
+      box.type = 'checkbox';
+      box.required = true;
+      label.append(t(key,args));
+      return box;
+    };
+    function page(key, args) {
+      if (ctx.disposed) return;
+      if (poll) ctx.clearTimeout(poll);
+      view.replaceChildren();
+      const title = el('h1',t(key,args));
+      title.tabIndex = -1;
+      if (ready) title.focus();
+      note = el('div');
+      note.setAttribute('role','status');
+      alert = el('div');
+      alert.tabIndex = -1;
+    }
+    const request = (action, body = {}) => ctx.read(base+'action', {
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body, action})
+    });
+    const status = async () => { state = await ctx.read(base+'state',ready ? {fresh:true} : {}); };
+    function problem(err) {
+      const code = err.reasonCode || err.reason_code;
+      const key = ({
+        unavailable:'handle.state.unavailable',invalid_name:'handle.state.invalid',invalid_domain:'invalid.domain',
+        needs_subscription:'overview.endpoint.lapsed.detail', outside_wrong_certificate:'reach.tunnel.wrong_cert',
+        outside_wrong_listener:'reach.tunnel.unreachable',outside_unreachable:'reach.tunnel.unreachable',
+        dns_pending:'dns.status.not_found',dns_conflict:'dns.conflict',different_pds:'moved',
+        stale:'expired',attempt_expired:'expired', review_unavailable:'handle.state.review_unavailable',
+        confirm_journal_recovery_key:'verify.key',rate_limited:'wait',start_pending:'wait',busy:'wait',
+        endpoint_pending:'wait',endpoint_unavailable:'wait',host_required:'entry.remote.notice'
+      })[code] || 'failed';
+      const args = key === 'handle.state.unavailable' || key === 'handle.state.review_unavailable'
+        ? {handle:draft.label+'.solstone.me'} : key.startsWith('reach.tunnel.') ? {tunnel_host:draft.host}
+        : key === 'dns.status.not_found' ? {domain:draft.label} : {};
+      alert.setAttribute('role','alert');
+      alert.textContent = t(key,args);
+      if (code === 'needs_subscription') link('overview.endpoint.lapsed.cta',portal,el('div',undefined,alert));
+      button('refresh',refresh,alert);
+      alert.focus();
+    }
+    async function run(action) {
+      if (busy || ctx.disposed) return;
+      busy = true;
+      const old = note;
+      if (old) old.textContent=t('loading');
+      if (alert) { alert.replaceChildren(); alert.removeAttribute('role'); }
+      view.querySelectorAll('button').forEach(b => b.disabled = true);
+      try { await action(); }
+      catch (err) { if (!ctx.disposed) problem(err); }
+      finally {
+        busy = false;
+        if (note === old && old && old.textContent===t('loading')) old.textContent='';
+        view.querySelectorAll('button').forEach(b => b.disabled = false);
+      }
+    }
+    async function refresh() {
+      await status();
+      if (!ctx.disposed) home();
+    }
+    function home() {
+      draft = {ingress:'', host:'', kind:'default', label:'', purpose:'create'};
+      if (state.retired) { page('page.title');text('detach.receipt');return; }
+      if (state.host) return overview();
+      page('page.title');
+      text('page.lede');
+      const d = detail('page.primer.summary');
+      for (const k of ['p1','p2','p3']) {
+        el('h3',t('page.primer.'+k+'.title'),d);
+        text('page.primer.'+k+'.body',{},d);
+      }
+      if (!state.viewer_host) { text('entry.remote.notice');return; }
+      const choices = el('div'); choices.className='choices';
+      for (const [name,go] of [['new',reach],['existing',existing]]) {
+        const c = el('article',undefined,choices);
+        heading('entry.'+name+'.title',{},c);
+        text('entry.'+name+'.desc',{},c);
+        button('entry.'+name+'.cta',go,c,name==='new'?'primary':'');
+      }
+      button('backup.restore.cta',()=>{draft.purpose='restore';reach();});
+    }
+    function existing(){
+      page('existing.title');
+      const signin=section('existing.signin.title');
+      text('existing.signin.desc',{},signin);
+      text('existing.signin.note',{},signin);
+      link('existing.signin.cta',sharing,signin);
+      const move=section('existing.move.title');
+      text('existing.move.desc',{},move);
+      text('existing.move.reassure',{},move);
+      text('existing.move.bsky_note',{},move);
+      button('existing.move.cta',()=>{draft.purpose='move';reach();},move,'primary');
+      button('entry.back',home);
+    }
+    function reach(){
+      page('reach.title');
+      text('reach.lead');
+      const relay=section(state.shared?'reach.sme_ready.title':'reach.sme.title');
+      text('reach.sme.desc',{},relay);
+      button(state.shared?'reach.sme_ready.cta':'reach.sme.cta',managed,relay,'primary');
+      const own=section('reach.tunnel.title');
+      text('reach.tunnel.desc',{},own);
+      const host=input('reach.tunnel.host.label','host',draft.host, 'text',own);
+      host.placeholder=t('reach.tunnel.host.placeholder');
+      const port=input('port','ingress',draft.ingress||'8766','number',own);
+      port.min='1';port.max='65535';
+      const setup=detail('reach.tunnel.setup.summary',own);
+      const instructions=()=>{setup.querySelector('p')?.remove();text('reach.tunnel.setup.body',{tunnel_host:host.value||host.placeholder,listener:'http://127.0.0.1:'+port.value},setup);};
+      host.oninput=port.oninput=instructions;
+      instructions();
+      button('reach.tunnel.check.cta',async()=>{
+        if (!host.reportValidity() || !port.reportValidity())return;
+        draft.host=host.value.trim().toLowerCase();draft.ingress=port.value;
+        await request('tunnel',draft);
+        choose();
+      },own);
+      button('entry.back',home);
+    }
+    async function managed(){
+      try {
+        const reply = await request('address');
+        draft.ingress='';draft.host=reply.host;choose();
+      }catch(e){
+        if (!['invalid_token','identity_unavailable'].includes(e.reasonCode)) throw e;
+        const start=await ctx.read(base+'enable',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+        waiting(start.operation);
+      }
+    }
+    function waiting(op){
+      page('reach.sme.waiting.title');
+      text('reach.sme.waiting.body');
+      if (op?.portal_url && new URL(op.portal_url).protocol==='https:')link('reach.sme.waiting.open',op.portal_url);
+      button('entry.back',home);
+      const check=async()=>{
+        const {operation}=await ctx.read(base+'enable',{fresh:true});
+        if (operation?.phase==='enabled') {
+          const reply=await request('address');draft.ingress='';draft.host=reply.host;choose();
+        } else if (['starting','waiting'].includes(operation?.phase)) poll=ctx.setTimeout(()=>run(check),2500);
+        else {reach();note.textContent=t('reach.sme.notyet');}
+      };
+      poll=ctx.setTimeout(()=>run(check),2500);
+    }
+
+    function choose(){
+      if (draft.purpose==='restore') return restore();
+      const change=draft.purpose==='change';
+      page(change?'change_handle.title':'handle.title');
+      if(change) text('change_handle.intro',{did:state.identity.did,server_host:draft.host,current_handle:state.identity.handle});
+      else {
+        text('handle.lead');
+        const keep=section('handle.opt.default.title',{default_handle:draft.host});
+        text('handle.opt.default.desc',{},keep);
+        button('existing.move.cta',()=>select('default',''),keep,'primary');
+      }
+      if(!draft.ingress) {
+        const c=section('handle.opt.sme.title');
+        text('handle.opt.sme.desc',{},c);
+        const name=input('handle.input.sme.label','name',draft.kind==='chosen'?draft.label:'','text',c);
+        const info=el('div',undefined,c);
+        name.oninput=()=>info.replaceChildren();
+        button('handle.check.cta',async()=>{
+          if(!name.reportValidity())return;
+          info.replaceChildren();
+          draft.label=name.value.trim();
+          const lookup={host:draft.host,label:draft.label};
+          const result=await request('lookup',lookup);
+          if(name.value.trim()!==lookup.label)return;
+          const {handle}=result;
+          el('code','@'+handle,info);
+          if(result.ticket && result.state==='review') {
+            text('review.sent',{ticket:result.ticket,deadline:new Date(result.expires).toLocaleString()},info);
+          } else if (['review','review_unavailable'].includes(result.state)) {
+            text('handle.state.'+result.state,{handle},info);
+            if (result.state==='review') {
+              const why=input('review.reason','reason','','text',info);
+              why.maxLength=1800;
+              button('handle.review.cta',async()=>{
+                if(!why.reportValidity())return;
+                const receipt=await request('review',{...lookup,reason:why.value});
+                info.replaceChildren();
+                text('review.sent',{ticket:receipt.ticket,deadline:new Date(receipt.expires).toLocaleString()},info);
+              },info);
+            }
+          }else{
+            if(result.expires) text('handle.state.pending',{handle,deadline:new Date(result.expires).toLocaleString()},info);
+            else if(result.state==='eligible') text('handle.state.available',{handle},info);
+            button('existing.move.cta',()=>select('chosen',lookup.label),info,'primary');
+          }
+        },c);
+        c.append(info);
+      }
+      const own=section('handle.opt.domain.title');
+      text('handle.opt.domain.desc',{},own);
+      const domain=input('handle.input.domain.label','domain',draft.kind==='domain'?draft.label:'','text',own);
+      button('existing.move.cta',()=>domain.reportValidity() && select('domain',domain.value.trim()),own);
+      button('confirm.cta.back',state.host?home:reach);
+    }
+    async function select(kind,label) {
+      draft.kind=kind;draft.label=label;
+      if(!state.confirmed) return keyGate();
+      if(draft.purpose==='create') {
+        page('account');
+        text('account.note');
+        const email=input('email','email',draft.email||'','email');
+        button('existing.move.cta',()=>{
+          if(!email.reportValidity())return;
+          draft.email=email.value.trim();return preview();
+        },view,'primary');
+        button('confirm.cta.back',choose);
+      }else await preview();
+    }
+    function keyGate(){
+      page('reckey.step.title');
+      text('verify.key');
+      link('recovery.key.cta.backup_settings','/app/backup/');
+      button('refresh',async()=>{await status();return draft.purpose==='restore'?restore():select(draft.kind,draft.label);});
+      button('confirm.cta.back',home);
+    }
+    async function preview(){
+      const approval=await request('preview',draft);
+      const {plan}=approval;
+      const {host,handle,purpose,kind}=plan;
+      if(purpose==='withdraw' || purpose==='detach')return destructive(purpose,approval);
+      const own=!!plan.ingress;
+      const change=purpose==='change';
+      const move=purpose==='move';
+      const extra=kind!=='default';
+      page(change?'change_handle.title':'confirm.title');
+      if (!state.host) text(move?'confirm.lead_migrate':'confirm.lead_create');
+      el('h3',t('confirm.summary.server'));el('code','https://'+host);
+      el('h3',t('confirm.summary.handle'));el('code','@'+handle);
+      if(plan.email)el('code',plan.email);
+      if (!change){
+        text('confirm.card1.body',{},section('confirm.card1.title'));
+        const pub=section('confirm.card2.title');
+        if(kind==='chosen'){
+          text('confirm.card2.body_managed',{pds_hostname:host,handle},pub);
+          if (!move) text('provisional',{default_handle:host},pub);
+        }else if(kind==='domain') {
+          text('confirm.card2.body_custom_'+(move?'migrate':'create')+(own?'_tunnel':''),
+            own?{tunnel_host:host,domain:handle}:{pds_hostname:host,domain:handle},pub);
+        }else text('confirm.card2.body_default'+(own?'_tunnel':''),own?{tunnel_host:host}:{pds_hostname:host},pub);
+        text(extra?'confirm.card3.body_dns_offline':'confirm.card3.body_default_offline',{},section('confirm.card3.title_offline'));
+        const relay=section(own?'confirm.card4.title_tunnel':'confirm.card4.title_sme');
+        if(own)text('confirm.card4.surface_tunnel',{tunnel_host:host},relay);
+        else text('confirm.card4.surface_sme',{},relay);
+        const details=detail('confirm.card4.details.summary',relay);
+        if(!own)for(const k of ['p1','p2','p3'])text('confirm.card4.details.'+k,{},details);
+        text('confirm.card4.details.p4',{},details);
+      }else{
+        text('change_handle.intro',{did:state.identity.did,server_host:host,current_handle:state.identity.handle});
+        if(state.identity.handle.endsWith('.solstone.me')&&state.identity.handle!==host) {
+          text(kind==='chosen'?'change_handle.old_managed_to_managed_note':'change_handle.old_managed_to_custom_note',{current_handle:state.identity.handle});
+        }
+      }
+      if(kind==='domain'&&state.identity)dns(handle,state.identity.did);
+      const consent=change?null:agree('confirm.ack.endpoint'+(extra?'':'_default')+(own?'_tunnel':''),own?{tunnel_host:host}:{pds_hostname:host});
+      let name;
+      if(kind==='chosen')name=agree('confirm.ack.handle_managed',{handle});
+      if(kind==='domain')name=move||change?agree('confirm.ack.handle_custom_migrate',{handle}):agree('confirm.ack.handle_custom_create',{server_host:host,handle});
+      const pw=move?null:input(change?'existing.password':'password','password','','password');
+      const submit=change?'change_handle.cta.apply':move?'confirm.cta.migrate':kind==='chosen'?'confirm.cta.create_managed':kind==='domain'?'confirm.cta.create_custom':'confirm.cta.create_default';
+      button(submit,async()=>{
+        if([consent,name,pw].some(i=>i&&!i.reportValidity()))return;
+        const body={...approval,consent:!consent||consent.checked,name_consent:!!name?.checked,password:pw?.value};
+        if(pw)pw.value='';
+        let result;
+        try{result=await request('confirm',body);}
+        catch(err){await refresh();throw err;}
+        await refresh();
+        if(result.invite)arrival(result.invite);
+      },view,'primary',change?{new_handle:handle}:kind==='chosen'&&!move?{handle}:{});
+      button('confirm.cta.back',choose);
+    }
+    function dns(domain,did){
+      const c=section('dns.card.title');
+      text('dns.card.intro',{domain},c);
+      for(const [key,value] of [['type','TXT'],['fqdn','_atproto.'+domain],['value','did='+did]]) {
+        el('strong',t('dns.table.'+key),c);
+        el('code',value,c);
+      }
+    }
+    function arrival(invite){
+      page('existing.move.title');
+      text('migration.note');
+      if(invite)el('code',invite);
+      link('migration.open','https://'+state.host+'/account/migrate');
+      button('refresh',refresh);
+    }
+    function destructive(purpose,approval){
+      const key=purpose==='withdraw'?'withdraw_name':purpose;
+      const handle=approval?.plan.handle;
+      page(key+'.confirm.title',purpose==='withdraw'?{handle}:{});
+      text(key+'.confirm.safe');
+      text(key+'.confirm.changes',purpose==='withdraw'?{handle}:purpose==='detach'?{server_host:state.host}:{});
+      text(key+'.confirm.reversibility',purpose==='withdraw'?{handle,default_handle:state.host}:{});
+      const typed=purpose==='stop'?null:input('type.handle','verify');
+      button(key+'.confirm.keep',home,view,'',purpose==='withdraw'?{handle}:{});
+      button(key+'.confirm.commit',async()=>{
+        if(typed && typed.value.trim().replace(/^@/,'')!==handle){typed.setCustomValidity(t('mismatch'));typed.reportValidity();typed.oninput=()=>typed.setCustomValidity('');return;}
+        const reply=purpose==='stop'?await request('pause',{host:state.host}):
+          await request('confirm',{...approval,consent:true,name_consent:true});
+        await refresh();
+        note.textContent=reply.state==='cleanup_pending'?t('cleanup'):t(key+'.receipt',purpose==='withdraw'?{handle}:{});
+      },view,'danger',purpose==='withdraw'?{handle}:{});
+      if(typed)el('code',handle);
+    }
+    function restore(){
+      page('backup.restore.title');text('backup.restore.desc');
+      if(!state.confirmed)return keyGate();
+      const file=input('restore.file','file');
+      button('backup.restore.cta',async()=>{
+        if(!file.reportValidity())return;
+        await request('restore',{host:draft.host,ingress:draft.ingress,file:file.value.trim()});
+        await refresh();
+      });
+      button('confirm.cta.back',home);
+    }
+
+    function overview(){
+      const {host,identity,plan,running,verified}=state;
+      draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:''};
+      const migration=plan?.purpose==='move' && identity?.state!=='active';
+      const active=identity?.state==='active';
+      page('page.title');
+      const server=section('confirm.summary.server');
+      el('code','https://'+host,server);
+      text(running?'running':'stopped',{},server);
+      if(state.checked)text('checked',{time:new Date(state.checked*1000).toLocaleString()},server);
+      if(identity){
+        el('h3',t('signin.handle.label'),server);
+        el('code','@'+identity.handle,server);
+        el('code',identity.did,server);
+        if(verified?.did===identity.did && verified.handle===identity.handle){
+          text(verified.handle===host?'overview.handle.verified_default_cached.detail':'overview.handle.verified_cached.detail',
+            {last_verified_at:new Date(verified.at*1000).toLocaleString()},server);
+        }
+      }
+      button('refresh',refresh,server);
+      if(!state.viewer_host){text('entry.remote.notice');return;}
+      if (!state.managed) return;
+      if(running){
+        button('verify',async()=>{await request('verify',{host});await refresh();},server);
+        button('stop.button',()=>destructive('stop'),server);
+      }else{
+        button('start.button',async()=>{await request('resume',{host});await refresh();},server,'primary');
+      }
+      if(!state.confirmed) {button('reckey.step.title',keyGate);return;}
+      if(migration){
+        if(running)button('migration.open',()=>identity?arrival():preview(),view,'primary');
+      }else if(!identity){
+        button('entry.new.cta',choose,view,'primary');
+      }else if(active){
+        if(plan?.kind==='chosen' && plan.handle!==identity.handle){
+          button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',plan.handle.split('.')[0]);},view,'primary',{new_handle:plan.handle});
+        }
+        if(plan?.kind==='domain' && plan.handle!==identity.handle){
+          dns(plan.handle,identity.did);
+          button('dns.cta.verify',()=>{draft.purpose='change';return select('domain',plan.handle);},view,'primary');
+        }
+        const sign=section('signin.section.title');
+        text('signin.section.intro',{},sign);
+        el('code','https://'+host,sign);
+        text('signin.appview.note',{},sign);
+        link('signin.sharing.cta',sharing,sign);
+        const manage=section('change_handle.title');
+        button('handle.title',()=>{draft.purpose='change';choose();},manage);
+        if(!draft.ingress)button('names',async()=>{
+          const list=await request('names');
+          page('names');
+          const assigned=list.handles.filter(n=>n.did===identity.did);
+          if(!assigned.length)text('names.empty');
+          for(const row of assigned){
+            const handle=row.label+'.solstone.me';
+            if(row.state==='retiring'){text('cleanup');continue;}
+            if(row.state==='parked')button('change_handle.cta.apply',()=>{draft.purpose='change';return select('chosen',row.label);},view,'',{new_handle:handle});
+            if(['active','parked'].includes(row.state)){
+              button('withdraw_name.button',()=>{draft.purpose='withdraw';draft.kind='chosen';draft.label=row.label;return preview();},view,'danger',{handle});
+            }
+          }
+          button('confirm.cta.back',home);
+        },manage);
+        const move=detail('move_out.title');
+        text('move_out.safe_note',{},move);
+        text('move_out.host_note',{},move);
+        text('move.guide',{},move);
+        link('account.open','https://'+host+'/account',move);
+      }else text('inactive');
+      const backup=section('backup.snapshot.title');
+      text('backup.snapshot.desc',{},backup);
+      if(running)text('pause.backup',{},backup);
+      else button('backup.snapshot.cta',async()=>{
+        const {file}=await request('snapshot',{host});
+        text('saved',{file},backup);
+      },backup);
+      if(!running&&state.paused) button('detach.button',()=>{draft.purpose='detach';draft.kind='default';return preview();},view,'danger');
+    }
+    page('page.title');
+    run(refresh).then(()=>{
+      if (!ctx.disposed) {ready=true;ctx.ready(state?'content':'error');}
+    });
+    return ()=>{if(poll)ctx.clearTimeout(poll);};
+  }
+  window.SolViews.register('atmosphere',{mount});
+})();
+</script>

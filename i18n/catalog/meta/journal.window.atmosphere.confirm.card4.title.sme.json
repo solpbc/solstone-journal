@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card4 title sme.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card4 title sme.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "86b2f40a7fe52e8f678f83de61c8b16a4c3850be63fdd77ef37ef81e70848d1a",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

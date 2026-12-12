@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. loading.",
+  "context": "Journal window, Atmosphere setup and server management. loading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26d228c878bf3773ba67c8051c7af63f287e14ad26f37a131eb514fbdac2a6a1",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

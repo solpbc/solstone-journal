@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. handle state available.",
+  "context": "Journal window, Atmosphere setup and server management. handle state available.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7bbe34b5d6f42086eed47212114c5a6178b55280035e616e7519af3a8bcddcf9",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

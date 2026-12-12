@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach receipt.",
+  "context": "Journal window, Atmosphere setup and server management. detach receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "925fc08d3c4030e1bd37d897b89abbd3f336d1aa629824f479d33b8c2eecdfb0",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

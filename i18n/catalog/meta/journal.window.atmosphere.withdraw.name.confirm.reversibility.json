@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. withdraw name confirm reversibility.",
+  "context": "Journal window, Atmosphere setup and server management. withdraw name confirm reversibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "default_handle",
+      "type": "string"
+    },
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7c7997ad019a3e8b3e595b55f0bdb65022704a744723028d15c10069eb75f23e",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

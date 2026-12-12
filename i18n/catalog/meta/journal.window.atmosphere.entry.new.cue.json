@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. entry new cue.",
+  "context": "Journal window, Atmosphere setup and server management. entry new cue.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "19aade4d60b75515fd2925a83373f3cac9b84b4c0b1e714f5a717a837a3cf85f",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

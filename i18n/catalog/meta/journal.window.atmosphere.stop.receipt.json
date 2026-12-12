@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop receipt.",
+  "context": "Journal window, Atmosphere setup and server management. stop receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d9a4b9bef80abd9faf77c7e823f837ea1debb1cdfbeedef0c483ecfe6dc8d90",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

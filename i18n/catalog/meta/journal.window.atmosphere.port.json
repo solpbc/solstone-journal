@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. port.",
+  "context": "Journal window, Atmosphere setup and server management. port.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f0e5ff9ccb9a6f4c88e9ffa08a4a50d95e3d8f5e5256b37900111c909f8030b0",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

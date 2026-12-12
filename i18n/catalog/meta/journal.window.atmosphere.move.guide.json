@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. move guide.",
+  "context": "Journal window, Atmosphere setup and server management. move guide.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2ebb527d3a6db5d38c3fb6e4d94a5154b8536ad198d51787a26f095ad61ab11",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

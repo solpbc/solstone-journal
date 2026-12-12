@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. inactive.",
+  "context": "Journal window, Atmosphere setup and server management. inactive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "422518746f73428793ba3aefe4ac3d0238cdb5c28e3f6edacfe808c36f745104",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

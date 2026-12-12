@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. entry existing title.",
+  "context": "Journal window, Atmosphere setup and server management. entry existing title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9d2663638cdc7089ef54f90c5787f1727fe9cc9d3ccdf8109cea71bfa300ca3d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

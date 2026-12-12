@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. detach confirm changes.",
+  "context": "Journal window, Atmosphere setup and server management. detach confirm changes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "server_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "15696baf515bedf364558c9aaa12d0da2f67532c0a7911f82aca1abdac7ffcc8",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

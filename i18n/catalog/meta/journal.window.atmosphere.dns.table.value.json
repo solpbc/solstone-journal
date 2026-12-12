@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns table value.",
+  "context": "Journal window, Atmosphere setup and server management. dns table value.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e598ddc8806b97b0234973e2af16ce51cf36991019b895b5e1ae2b7a8398cf8",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

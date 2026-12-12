@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. page lede.",
+  "context": "Journal window, Atmosphere setup and server management. page lede.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ee0af33b1a66968e1011a5a9469f7170992705911bb9efcf91b509b35c2f0f2",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

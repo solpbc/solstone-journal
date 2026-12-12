@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. verify.",
+  "context": "Journal window, Atmosphere setup and server management. verify.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d1034f63cf08fd85a32582eaa6b6fe773af07f653d91acdf25c2773e1db3e28",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

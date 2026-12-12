@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. backup restore cta.",
+  "context": "Journal window, Atmosphere setup and server management. backup restore cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab34c680b9a5daa3460f5e9ae045aa72147492464d7abb3816e66e740d216523",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

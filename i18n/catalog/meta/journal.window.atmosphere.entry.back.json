@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. entry back.",
+  "context": "Journal window, Atmosphere setup and server management. entry back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9203d039e63e6e216c452c4bab125b0145b868031cf917c9587647177fb11f2c",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

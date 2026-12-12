@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. confirm ack handle managed.",
+  "context": "Journal window, Atmosphere setup and server management. confirm ack handle managed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1a4eceb4d463b77bb50b43deed93621ac150cbdf5bea38ed1c3e5ceba396fac8",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

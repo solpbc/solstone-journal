@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. change handle cta apply.",
+  "context": "Journal window, Atmosphere setup and server management. change handle cta apply.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "new_handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f338e2c9c7ecf8bf36960f267a7b443049f2040712318e9d4e2b3c5abdac00d2",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

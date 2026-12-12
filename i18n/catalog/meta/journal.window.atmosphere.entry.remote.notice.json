@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. entry remote notice.",
+  "context": "Journal window, Atmosphere setup and server management. entry remote notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "088dbf9dea39e349cbbc01c54fcc63afd9a4b6fd2342c3dfd59f20aab09462a3",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

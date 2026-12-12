@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card3 body default offline.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card3 body default offline.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6de452aeedea5dec27dfd16688bed25ff58b26a25838744271e626da46735ecf",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

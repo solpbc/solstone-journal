@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. existing move reassure.",
+  "context": "Journal window, Atmosphere setup and server management. existing move reassure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c73a7f0fd352d84b9dafce963ad7b254ce7a9f0636d06df2a72368559c54ad2a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. backup snapshot title.",
+  "context": "Journal window, Atmosphere setup and server management. backup snapshot title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3abfd2b057db81d2537a7e98380c80516280350735b55201a27702a23f70b70",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

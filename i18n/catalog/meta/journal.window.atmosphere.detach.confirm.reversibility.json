@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach confirm reversibility.",
+  "context": "Journal window, Atmosphere setup and server management. detach confirm reversibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "897196ab473dfcab701955428fe55469ccb2bc652a5c1feec4c1b20aa23d40ae",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

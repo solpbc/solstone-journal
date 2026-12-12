@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. existing move bsky note.",
+  "context": "Journal window, Atmosphere setup and server management. existing move bsky note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74591095078b2e2d382e987675365c584515520380c8d553203dc4c74676acec",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

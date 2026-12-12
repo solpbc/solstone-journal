@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migration note.",
+  "context": "Journal window, Atmosphere setup and server management. migration note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d22082b5947f687025a4f1921f4542947885eef6af567e81e2a35d7aecb56cc",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

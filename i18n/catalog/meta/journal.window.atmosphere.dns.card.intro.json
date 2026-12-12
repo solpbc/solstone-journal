@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. dns card intro.",
+  "context": "Journal window, Atmosphere setup and server management. dns card intro.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ff3fb8b6a5b8fb0a30f7fae2269f644e34f46118cb356fc3688cf1e69271d17e",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

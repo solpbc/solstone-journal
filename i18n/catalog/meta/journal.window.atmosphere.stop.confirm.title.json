@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop confirm title.",
+  "context": "Journal window, Atmosphere setup and server management. stop confirm title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e91852921fb5c0a5493312bafe9c84f0927089fb407f462fae67145c9138984",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

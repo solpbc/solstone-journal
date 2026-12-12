@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle check cta.",
+  "context": "Journal window, Atmosphere setup and server management. handle check cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0a5871d186f632340e6a0f569a92415d5ffb6ccfa30a45054d150ba1c8d4258",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

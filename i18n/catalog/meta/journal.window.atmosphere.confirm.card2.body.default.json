@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. confirm card2 body default.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 body default.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pds_hostname",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d2dae03e2d8ce629d8ae008fabf186e5d94f1dde5b69f295bb41f61344e0f2bf",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

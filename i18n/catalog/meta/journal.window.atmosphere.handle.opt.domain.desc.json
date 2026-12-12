@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle opt domain desc.",
+  "context": "Journal window, Atmosphere setup and server management. handle opt domain desc.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b18d0f97a4917623c0dd111740cae11e15359f02fcfc5095c15da1facb76ec7e",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. confirm ack endpoint.",
+  "context": "Journal window, Atmosphere setup and server management. confirm ack endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pds_hostname",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "de23aa1b988daaab73c044558afcd276c951423ce326df3e9d78a61c1aa6c893",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

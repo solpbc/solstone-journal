@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm cta migrate.",
+  "context": "Journal window, Atmosphere setup and server management. confirm cta migrate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9a1c2ec13171104f0743c0403fa165d6232255159601b09ba701a86822f48aae",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

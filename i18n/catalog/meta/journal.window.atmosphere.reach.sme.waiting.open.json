@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach sme waiting open.",
+  "context": "Journal window, Atmosphere setup and server management. reach sme waiting open.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2f8686b349b039e8f5d6091ef177572ab12821ba28fbbb183d0219800c0ae702",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

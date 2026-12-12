@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. withdraw name confirm title.",
+  "context": "Journal window, Atmosphere setup and server management. withdraw name confirm title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1edd9024c41fb7d656b6c5a4af34496e816eccbe1f0c083be2db631ff36520b4",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

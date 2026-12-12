@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm cta back.",
+  "context": "Journal window, Atmosphere setup and server management. confirm cta back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6a8272842cca639411f59ef9c929e9feb45b939a074fea94bad1dc433d04b53e",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach tunnel host placeholder.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel host placeholder.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "503da399ef865d0f5aeee393bc7563d3c962815de1027cd2a55193a74a74d1b9",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

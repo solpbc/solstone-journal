@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card4 surface sme.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card4 surface sme.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84c7c7a12f3db9e0221b194351e0c6d9e3762c05f3a5add3e3d5639286fa1d65",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

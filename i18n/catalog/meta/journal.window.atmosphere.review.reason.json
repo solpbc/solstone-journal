@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. review reason.",
+  "context": "Journal window, Atmosphere setup and server management. review reason.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "514bba008b06d6c32140028fe73244a1d1df1e6cd56f45750d581eb315ab85bf",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

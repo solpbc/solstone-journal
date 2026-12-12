@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. confirm ack handle custom create.",
+  "context": "Journal window, Atmosphere setup and server management. confirm ack handle custom create.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    },
+    {
+      "name": "server_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e16d4643b17b7f005acf15a353884e7174aca896b4b013c4ce728377b84642c7",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

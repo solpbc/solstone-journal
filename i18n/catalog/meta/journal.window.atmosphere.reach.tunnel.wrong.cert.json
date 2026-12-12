@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. reach tunnel wrong cert.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel wrong cert.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "tunnel_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfd588ec62d94dffc2f1287891a8ce19aae2a69f799624161863051616e53704",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns card title.",
+  "context": "Journal window, Atmosphere setup and server management. dns card title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e41fea6982ec503d4bbe8b317a7f339d3c852d806be137789e222d17f74f45d0",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

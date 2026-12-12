@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. provisional.",
+  "context": "Journal window, Atmosphere setup and server management. provisional.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "default_handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d095e5e884bb8885d2d14b234d3472a4254eab4cef6706ac26106bd55670c4e9",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

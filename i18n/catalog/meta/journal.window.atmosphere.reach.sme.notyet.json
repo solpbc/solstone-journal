@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach sme notyet.",
+  "context": "Journal window, Atmosphere setup and server management. reach sme notyet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2272e1a2fb9c5c0506aa97b7c3a2f01b4344c1195fed0ce55246cc3ffde6367c",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

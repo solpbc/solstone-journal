@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. migration open.",
+  "context": "Journal window, Atmosphere setup and server management. migration open.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f67c0c1c9216f4941290f9cb9c6debb51c0e43a5d4140b8a44ee18b5a45c5644",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. confirm card2 body custom migrate.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 body custom migrate.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    },
+    {
+      "name": "pds_hostname",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "52548273b4b73b86d543e7376f4e8306076be2f5239e951943d348dd504691dd",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

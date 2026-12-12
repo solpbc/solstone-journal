@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle lead.",
+  "context": "Journal window, Atmosphere setup and server management. handle lead.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21a7226dec5b4438c913aa8cfe2e6dd8d17a2e2feb8ec793dc5cbddd06f79647",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

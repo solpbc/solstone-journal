@@ -133,6 +133,7 @@ fn main() {
     let network_root = manifest.join("assets/network");
     let network_workspace = network_root.join("workspace.html");
     let network_static = network_root.join("network.js");
+    let atmosphere_workspace = manifest.join("assets/atmosphere/workspace.html");
     let agents_workspace = manifest.join("assets/agents/workspace.html");
     let more_workspace = manifest.join("assets/more/workspace.html");
     let more_static = manifest.join("assets/more/more.js");
@@ -174,6 +175,7 @@ fn main() {
         &network_workspace,
         &network_static,
         &agents_workspace,
+        &atmosphere_workspace,
         &more_workspace,
         &more_static,
         &sources_workspace,
@@ -242,6 +244,8 @@ fn main() {
     }
     assets.push(("/app/network/workspace".to_owned(), network_workspace));
     assets.push(("/app/network/static/network.js".to_owned(), network_static));
+    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+    assets.push(("/app/atmosphere/workspace".to_owned(), atmosphere_workspace));
     assets.push(("/app/agents/workspace".to_owned(), agents_workspace));
     assets.push(("/app/more/workspace".to_owned(), more_workspace));
     assets.push(("/app/more/static/more.js".to_owned(), more_static));

@@ -14,6 +14,8 @@ use std::{
 };
 #[path = "pds_hosted.rs"]
 mod hosted;
+#[path = "pds_owner.rs"]
+pub(crate) mod owner;
 #[path = "pds_recovery.rs"]
 mod recovery;
 #[path = "pds_snapshot.rs"]
@@ -122,10 +124,19 @@ fn run(args: &[OsString]) -> io::Result<String> {
         | ["domain", _, "--confirm"] => hosted::read_input()?,
         _ => String::new(),
     };
-    let _lock = lock_instance(&journal)?;
+    execute(&journal, args.as_slice(), &input, None)
+}
+
+fn execute(
+    journal: &Path,
+    args: &[&str],
+    input: &str,
+    stop: Option<tokio::sync::watch::Receiver<bool>>,
+) -> io::Result<String> {
+    let _lock = lock_instance(journal)?;
     let root = journal.join("pds");
     let config = root.join("instance.json");
-    if let ["init", host, port, flags @ ..] = args.as_slice() {
+    if let ["init", host, port, flags @ ..] = args {
         let port = port
             .parse::<u16>()
             .ok()
@@ -135,7 +146,7 @@ fn run(args: &[OsString]) -> io::Result<String> {
             return Err(error(USAGE));
         }
         if *host == "solstone.me" || host.ends_with(".solstone.me") {
-            hosted::require_address(&journal, host, false)?;
+            hosted::require_address(journal, host, false)?;
         }
         if root.try_exists()? {
             return Err(error("already_configured"));
@@ -147,7 +158,7 @@ fn run(args: &[OsString]) -> io::Result<String> {
             builder.permissions(fs::Permissions::from_mode(0o700));
         }
         builder.prefix(".pds-init-");
-        let tmp = builder.tempdir_in(&journal)?;
+        let tmp = builder.tempdir_in(journal)?;
         save(
             &tmp.path().join("instance.json"),
             &json!({"host":host,"port":port,"migrations":!flags.is_empty()}),
@@ -156,12 +167,12 @@ fn run(args: &[OsString]) -> io::Result<String> {
         fs::rename(tmp.path(), &root)?;
         return Ok("configured\n".into());
     }
-    if args.as_slice() == ["status"] && !root.try_exists()? {
+    if args == ["status"] && !root.try_exists()? {
         return Ok("unconfigured\n".into());
     }
     directory(&root)?;
-    if args.as_slice() == ["stop"] {
-        hosted::halt_listener(&journal)?;
+    if args == ["stop"] {
+        hosted::halt_listener(journal)?;
         offline(&root)?;
         return Ok("stopped\n".into());
     }
@@ -177,9 +188,9 @@ fn run(args: &[OsString]) -> io::Result<String> {
         .filter(|p| *p > 0)
         .ok_or_else(|| error("invalid_port"))?;
     let live = root.join("live");
-    if matches!(args.as_slice(), ["mail" | "migrations", _]) {
+    if matches!(args, ["mail" | "migrations", _]) {
         let _guard = offline(&root)?;
-        match args.as_slice() {
+        match args {
             ["migrations", mode @ ("on" | "off")] => {
                 settings["migrations"] = (*mode == "on").into()
             }
@@ -201,29 +212,29 @@ fn run(args: &[OsString]) -> io::Result<String> {
         save(&config, &settings)?;
         return Ok("configured\n".into());
     }
-    if let ["restore", file, flags @ ..] = args.as_slice() {
+    if let ["restore", file, flags @ ..] = args {
         fresh(&root)?;
         let key = match flags {
-            [] => recovery::confirmed(&journal)?,
+            [] => recovery::confirmed(journal)?,
             ["--key-stdin"] => recovery::read_key()?,
             _ => return Err(error(USAGE)),
         };
         let staged = snapshot::stage(&root, Path::new(file), host, &key)?;
         if !flags.is_empty() {
-            recovery::adopt(&journal, &key)?;
+            recovery::adopt(journal, &key)?;
         }
         fs::rename(staged.path(), &live)?;
         fs::remove_file(root.join("unused"))?;
         return Ok("restored\n".into());
     }
-    if args.as_slice() == ["status"] && !live.try_exists()? {
+    if args == ["status"] && !live.try_exists()? {
         fresh(&root)?;
         return Ok("configured\n".into());
     }
-    let key = recovery::confirmed(&journal)?;
+    let key = recovery::confirmed(journal)?;
     let public = recovery::public(&key)?;
-    let start = matches!(args.as_slice(), ["start"]);
-    let serving = match args.as_slice() {
+    let start = matches!(args, ["start"]);
+    let serving = match args {
         ["serve", "--confirm", expected, extra @ ..]
             if *expected == host
                 && hosted::managed(host)
@@ -251,6 +262,9 @@ fn run(args: &[OsString]) -> io::Result<String> {
         }
         _ => None,
     };
+    if (start || serving.is_some()) && settings["retired"] == true {
+        return Err(error("retired"));
+    }
     if start || serving.is_some() {
         if !live.try_exists()? {
             fresh(&root)?;
@@ -274,7 +288,7 @@ fn run(args: &[OsString]) -> io::Result<String> {
     let control = load(&live.join("control.json"))?;
     binding(&control, host, &public)?;
     if start || serving.is_some() {
-        let _listener = hosted::reserve_listener(&journal)?;
+        let _listener = hosted::reserve_listener(journal)?;
         offline(&root)?;
         if !live.join("new").try_exists()? {
             database(&live)?;
@@ -291,28 +305,28 @@ fn run(args: &[OsString]) -> io::Result<String> {
             save(&root.join("local.json"), &client.credentials)?;
         }
         drop(_lock);
-        let result = hosted::serve(&client, &journal, host, serving, &mut process.0);
+        let result = hosted::serve(&client, journal, host, serving, &mut process.0, stop);
         let stopped = process.shutdown();
         result?;
         stopped?;
         return Ok(String::new());
     }
-    if let ["backup", file] = args.as_slice() {
+    if let ["backup", file] = args {
         let _guard = offline(&root)?;
         database(&live)?;
         snapshot::backup(&live, Path::new(file), &key)?;
         return Ok("saved\n".into());
     }
-    if args.as_slice() == ["status"] && offline(&root).is_ok() {
+    if args == ["status"] && offline(&root).is_ok() {
         database(&live)?;
         return Ok("stopped\n".into());
     }
     let client = Local::new(&root, port)?;
-    match args.as_slice() {
+    match args {
         ["check-reach"] => {
             client.health(host)?;
             if hosted::managed(host) {
-                hosted::require_address(&journal, host, true)?;
+                hosted::require_address(journal, host, true)?;
             } else {
                 tunnel::active(&client, host)?;
             }
@@ -335,20 +349,20 @@ fn run(args: &[OsString]) -> io::Result<String> {
             Ok(format!("{}\n", field(&invite, "code")?))
         }
         ["signup", "--confirm", expected] if *expected == host => {
-            hosted::session(&client, &journal, host, Some(&public), &input)
+            hosted::session(&client, journal, host, Some(&public), input)
         }
-        ["session"] => hosted::session(&client, &journal, host, None, &input),
+        ["session"] => hosted::session(&client, journal, host, None, input),
         [verb @ ("publish" | "reclaim"), attempt, "--confirm"] if hosted::managed(host) => {
-            hosted::assign(&client, &journal, host, attempt, verb, true, &input)
+            hosted::assign(&client, journal, host, attempt, verb, true, input)
         }
         ["domain", domain, extra @ ..] if matches!(extra, [] | ["--confirm"]) => hosted::assign(
             &client,
-            &journal,
+            journal,
             host,
             domain,
             "domain",
             !extra.is_empty(),
-            &input,
+            input,
         ),
         _ => Err(error(USAGE)),
     }

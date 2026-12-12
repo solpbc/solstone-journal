@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach button.",
+  "context": "Journal window, Atmosphere setup and server management. detach button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c185a2367672fe7f6ede74a839f1607bbfefd3dce683862d9ba1510e51a32897",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

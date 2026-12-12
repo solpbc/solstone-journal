@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. email.",
+  "context": "Journal window, Atmosphere setup and server management. email.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08c0372fb07c2eb8157c7904b31f8f92b552c7a93188c0294a0eff99d70ecea2",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

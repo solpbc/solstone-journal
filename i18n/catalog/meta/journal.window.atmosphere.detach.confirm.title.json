@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach confirm title.",
+  "context": "Journal window, Atmosphere setup and server management. detach confirm title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "694d231d05a758e479192d1cfff413530c9ef7aa953165607dbf02a7a0a6704d",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. signin section intro.",
+  "context": "Journal window, Atmosphere setup and server management. signin section intro.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "07345ab4a21eb92b98a01a7206877e40f7feae894128a8a00781f396d23bb083",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -25,7 +25,7 @@ fn https() -> ureq::Agent {
         .new_agent()
 }
 
-fn action(root: &Path, payload: Value) -> io::Result<Value> {
+pub(super) fn action(root: &Path, payload: Value) -> io::Result<Value> {
     let owner = load_committed_identity(root).map_err(|_| error("identity_unavailable"))?;
     let payload = payload.to_string();
     let assertion = sign_pds_action(&owner, jiff::Timestamp::now().as_second(), &payload)
@@ -153,6 +153,7 @@ pub(super) fn serve(
     host: &str,
     route: Option<Route>,
     child: &mut std::process::Child,
+    stop: Option<tokio::sync::watch::Receiver<bool>>,
 ) -> io::Result<()> {
     let config = &client.credentials;
     let keys = (
@@ -187,7 +188,12 @@ pub(super) fn serve(
                 }
                 Ok(())
             }=>result,
-            result=tokio::signal::ctrl_c()=>result
+            result=async {
+                match stop {
+                    Some(mut signal) => { let _ = signal.changed().await; Ok(()) },
+                    None => tokio::signal::ctrl_c().await
+                }
+            }=>result
         }
     })
 }
@@ -233,6 +239,18 @@ pub(super) fn session(
     Ok(format!("{}\n", client.request(method, Some(input), None)?))
 }
 
+pub(super) fn resolve_default(host: &str) -> io::Result<String> {
+    https()
+        .get(format!("https://{host}/.well-known/atproto-did"))
+        .call()
+        .map_err(|_| error("resolution_unavailable"))?
+        .body_mut()
+        .with_config()
+        .limit(512)
+        .read_to_string()
+        .map_err(|_| error("resolution_unavailable"))
+}
+
 fn get(url: &str, accept: &str) -> io::Result<Value> {
     let text = https()
         .get(url)
@@ -247,7 +265,7 @@ fn get(url: &str, accept: &str) -> io::Result<Value> {
     Ok(serde_json::from_str(&text)?)
 }
 
-fn check_domain(domain: &str, did: &str) -> io::Result<()> {
+pub(super) fn check_domain(domain: &str, did: &str) -> io::Result<()> {
     let name = format!("_atproto.{domain}");
     let dns = get(
         &format!("https://cloudflare-dns.com/dns-query?type=TXT&name={name}"),
@@ -272,7 +290,7 @@ fn check_domain(domain: &str, did: &str) -> io::Result<()> {
     Ok(())
 }
 
-fn document(host: &str, did: &str) -> io::Result<Value> {
+pub(super) fn document(host: &str, did: &str) -> io::Result<Value> {
     if !did
         .strip_prefix("did:plc:")
         .is_some_and(|v| v.len() == 24 && v.bytes().all(|b| matches!(b,b'a'..=b'z'|b'2'..=b'7')))
@@ -297,7 +315,7 @@ fn document(host: &str, did: &str) -> io::Result<Value> {
     Ok(doc)
 }
 
-fn preferred(doc: &Value, domain: &str) -> bool {
+pub(super) fn preferred(doc: &Value, domain: &str) -> bool {
     doc["alsoKnownAs"].as_array().and_then(|a| {
         a.iter()
             .filter_map(Value::as_str)

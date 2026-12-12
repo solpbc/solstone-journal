@@ -195,6 +195,7 @@ path = "tests/read_only_convey.rs"
 workspace = true
 
 [features]
+journal-pds = ["solstone-core-journal-cli/journal-pds"]
 full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-hooks"]
 runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]
 # The experiences sharing screens. Shipped journals enable it through

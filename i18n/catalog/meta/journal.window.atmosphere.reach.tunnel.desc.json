@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach tunnel desc.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel desc.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a96d65b67ab87bacbb8c2d1c9d16c784c7becbe93c692081431a5437f2dede58",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

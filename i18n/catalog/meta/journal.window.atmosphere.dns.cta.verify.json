@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns cta verify.",
+  "context": "Journal window, Atmosphere setup and server management. dns cta verify.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b2fa11a35bc846e56ea8397d5d99338980eff529ffde0ed0c41d6e88005662e",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -334,6 +334,402 @@ journal.window.agents.suggestions.waiting.count = { $quantity ->
        *[other] { $count } suggestions from { $agent_name } are waiting
     }
 
+journal.window.atmosphere.account = set up your Atmosphere sign-in
+
+journal.window.atmosphere.account.note = use this email address and password to sign in to your Atmosphere account. your journal keeps the account on its own server.
+
+journal.window.atmosphere.account.open = open your server account
+
+journal.window.atmosphere.backup.restore.cta = restore from backup
+
+journal.window.atmosphere.backup.restore.desc = restoring your posts, media and Spaces onto a new computer requires an encrypted server backup and your journal recovery key (on solstone.me, restore onto a journal with the same server address assignment). keep any previous copy stopped so two servers aren't updating the same identity.
+
+journal.window.atmosphere.backup.restore.title = restore onto a new computer
+
+journal.window.atmosphere.backup.snapshot.cta = save encrypted backup
+
+journal.window.atmosphere.backup.snapshot.desc = saves an encrypted copy of your Atmosphere repository, media, Spaces and online server keys, protected by your journal recovery key. separate from your journal backup.
+
+journal.window.atmosphere.backup.snapshot.title = encrypted server backup
+
+journal.window.atmosphere.change.handle.cta.apply = switch to @{ $new_handle }
+
+journal.window.atmosphere.change.handle.intro = your permanent ID ({ $did }) and server address (https://{ $server_host }) stay the same. your current handle (@{ $current_handle }) stays active until the new one is verified in both directions.
+
+journal.window.atmosphere.change.handle.old.managed.to.custom.note = switching to your own domain removes the DNS record for @{ $current_handle }, while keeping that name reserved for your permanent ID. nobody else can take it, and you can switch back later.
+
+journal.window.atmosphere.change.handle.old.managed.to.managed.note = switching to another solstone.me handle removes the DNS record for @{ $current_handle } and retires that name permanently so nobody can take it again, you included.
+
+journal.window.atmosphere.change.handle.title = change your public handle
+
+journal.window.atmosphere.checked = last reached through the public address on { $time }.
+
+journal.window.atmosphere.cleanup = your name is retired. DNS removal is still in progress.
+
+journal.window.atmosphere.confirm.ack.endpoint = i approve publishing my journal's server address (https://{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+
+journal.window.atmosphere.confirm.ack.endpoint.default = i approve publishing my journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID in public Atmosphere directories, DNS and certificate logs, knowing certificate logs stay public for good and other public links can persist.
+
+journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = i approve publishing my journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+
+journal.window.atmosphere.confirm.ack.endpoint.tunnel = i approve publishing my journal's server address (https://{ $tunnel_host }) and permanent ID in public Atmosphere directories, knowing public links can persist.
+
+journal.window.atmosphere.confirm.ack.handle.custom.create = i approve starting with @{ $server_host } and switching to @{ $handle } once my DNS TXT record, permanent ID and server address agree in both directions.
+
+journal.window.atmosphere.confirm.ack.handle.custom.migrate = i approve associating @{ $handle } with my existing permanent ID once my DNS TXT record, permanent ID and server address agree in both directions.
+
+journal.window.atmosphere.confirm.ack.handle.managed = i approve publishing @{ $handle } in solstone.me DNS and linking it to my permanent ID. i understand giving up this name is final and nobody can take it again, me included.
+
+journal.window.atmosphere.confirm.card1.body = your journal stays private and local. ordinary memories never enter your personal data server unless you publish or share them. your journal never sends your recovery key to sol pbc.
+
+journal.window.atmosphere.confirm.card1.title = what stays private
+
+journal.window.atmosphere.confirm.card2.body.custom.create = your journal's server address (https://{ $pds_hostname }), default handle (@{ $pds_hostname }) and permanent ID are written to public Atmosphere directories, DNS and certificate logs first so your journal can give you the exact TXT record for { $domain }. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = your journal's server address (https://{ $tunnel_host }), default handle (@{ $tunnel_host }) and permanent ID are written to public Atmosphere directories first so your journal can give you the exact TXT record for { $domain }. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+
+journal.window.atmosphere.confirm.card2.body.custom.migrate = your journal's server address (https://{ $pds_hostname }) and the update to your existing permanent ID are written to public Atmosphere directories, DNS and certificate logs, alongside verifying { $domain } via its _atproto TXT record. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+
+journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = your journal's server address (https://{ $tunnel_host }) and the update to your existing permanent ID are written to public Atmosphere directories, alongside verifying { $domain } via its _atproto TXT record. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+
+journal.window.atmosphere.confirm.card2.body.default = your journal's server address (https://{ $pds_hostname }), your default handle (@{ $pds_hostname }) and your permanent ID are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, closing your sign-in or moving away.
+
+journal.window.atmosphere.confirm.card2.body.default.tunnel = your journal's server address (https://{ $tunnel_host }), your default handle (@{ $tunnel_host }) and your permanent ID are written to public Atmosphere directories. your tunnel's DNS and certificate logs stay public on their own, and public Atmosphere records can outlive stopping or moving away.
+
+journal.window.atmosphere.confirm.card2.body.managed = your journal's server address (https://{ $pds_hostname }), your permanent ID and your chosen handle (@{ $handle }) are written to public Atmosphere directories, DNS and certificate logs. certificate logs stay public for good, and other public records can outlive stopping, giving up a name, closing your sign-in or moving away. giving up @{ $handle } later is final, and nobody can take it again, you included.
+
+journal.window.atmosphere.confirm.card2.title = what becomes public, and can persist
+
+journal.window.atmosphere.confirm.card3.body.default.offline = live handle lookup, new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+
+journal.window.atmosphere.confirm.card3.body.dns.offline = your handle still resolves in DNS. new sign-ins, posts, live fetches and some private Space access pause until your journal is back online. public posts already copied by relays can stay visible while it's offline.
+
+journal.window.atmosphere.confirm.card3.title.offline = while your journal is offline
+
+journal.window.atmosphere.confirm.card4.details.p1 = on solstone.me, sol pbc operates the relay host and DNS zone. the relay sees network addresses, timing, traffic size and the server hostname, and can't read the encrypted HTTPS traffic passing through.
+
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbc publishes a DNS pin locking certificate issuance for your generated server address to your journal's Let's Encrypt account key. control of the solstone.me DNS zone can still change that pin and obtain another certificate, and public certificates leave permanent entries in certificate transparency logs.
+
+journal.window.atmosphere.confirm.card4.details.p3 = for a chosen @name.solstone.me handle, sol pbc publishes a public DNS TXT record linking that name to your permanent ID. sol pbc withdraws a solstone.me handle only for naming-rule breaches, verified abuse, deception or infringement, or legal process, with notice and an appeal where the law allows, and never transfers it to someone else. on your own domain, you publish and remove that TXT record at your DNS host instead.
+
+journal.window.atmosphere.confirm.card4.details.p4 = your personal data server runs in your journal as a separate managed process with its own storage and keys. ordinary journal memories stay separate and aren't accessible to it. private Spaces are readable by participating hosts that receive them.
+
+journal.window.atmosphere.confirm.card4.details.summary = how this is protected
+
+journal.window.atmosphere.confirm.card4.surface.sme = your journal holds its own TLS key and runs the server locally. the solstone.me relay passes along encrypted bytes it can't read. sol pbc sees that there was an encrypted connection, and holds the link between your sign-in, this server address and any solstone.me handle.
+
+journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc isn't in the path. your tunnel carries Atmosphere traffic for https://{ $tunnel_host } to your journal, and your journal serves only Atmosphere requests on that listener.
+
+journal.window.atmosphere.confirm.card4.title.sme = what sol pbc sees
+
+journal.window.atmosphere.confirm.card4.title.tunnel = your own tunnel
+
+journal.window.atmosphere.confirm.cta.back = go back
+
+journal.window.atmosphere.confirm.cta.create.custom = create account and set up DNS
+
+journal.window.atmosphere.confirm.cta.create.default = create account in your journal
+
+journal.window.atmosphere.confirm.cta.create.managed = create account and publish @{ $handle }
+
+journal.window.atmosphere.confirm.cta.migrate = start moving into your journal
+
+journal.window.atmosphere.confirm.lead.create = nothing has been published yet. review what stays private in your journal and what becomes public before creating your account.
+
+journal.window.atmosphere.confirm.lead.migrate = nothing has changed on your current account yet. review what becomes public before starting the move into your journal.
+
+journal.window.atmosphere.confirm.summary.handle = public handle
+
+journal.window.atmosphere.confirm.summary.server = server in your journal
+
+journal.window.atmosphere.confirm.title = review before publishing
+
+journal.window.atmosphere.detach.button = detach server from your journal
+
+journal.window.atmosphere.detach.confirm.changes = this permanently retires the server in your journal for https://{ $server_host }. certificate logs stay public for good, public permanent ID history can persist, and any live DNS records stay published until you remove or give them up.
+
+journal.window.atmosphere.detach.confirm.commit = detach and retire server
+
+journal.window.atmosphere.detach.confirm.keep = keep server attached
+
+journal.window.atmosphere.detach.confirm.reversibility = this can't be undone in place. to run this identity again later, restore an encrypted server backup with your journal recovery key. detaching changes nothing in the services portal.
+
+journal.window.atmosphere.detach.confirm.safe = your journal memories and any encrypted backups you saved stay untouched. the stopped server copy is kept on disk, retired so it can't send stale updates.
+
+journal.window.atmosphere.detach.confirm.title = detach your Atmosphere server?
+
+journal.window.atmosphere.detach.receipt = local Atmosphere server retired and detached. your journal is untouched.
+
+journal.window.atmosphere.dns.card.intro = add this record for { $domain }. your existing website, email and domain certificate stay untouched.
+
+journal.window.atmosphere.dns.card.title = add one TXT record at your DNS host
+
+journal.window.atmosphere.dns.conflict = the TXT record doesn't match your permanent ID. check for a second record or an older value.
+
+journal.window.atmosphere.dns.cta.verify = verify DNS record
+
+journal.window.atmosphere.dns.status.not.found = no _atproto TXT record found for { $domain } yet. DNS changes often take a few minutes, and sometimes up to an hour.
+
+journal.window.atmosphere.dns.table.fqdn = full name
+
+journal.window.atmosphere.dns.table.type = type
+
+journal.window.atmosphere.dns.table.value = value
+
+journal.window.atmosphere.email = email address
+
+journal.window.atmosphere.entry.back = all options
+
+journal.window.atmosphere.entry.existing.cta = use existing account
+
+journal.window.atmosphere.entry.existing.cue = Bluesky or any Atmosphere host
+
+journal.window.atmosphere.entry.existing.desc = already use Bluesky or another Atmosphere app? sign in where it is, or move it into your journal.
+
+journal.window.atmosphere.entry.existing.title = i already have an Atmosphere account
+
+journal.window.atmosphere.entry.new.cta = set up in your journal
+
+journal.window.atmosphere.entry.new.cue = your journal is your personal data server
+
+journal.window.atmosphere.entry.new.desc = create a fresh Atmosphere identity stored right in your journal, on your own computer.
+
+journal.window.atmosphere.entry.new.title = start an Atmosphere account in your journal
+
+journal.window.atmosphere.entry.remote.notice = you're viewing your journal from another device. start Atmosphere setup on your journal's computer.
+
+journal.window.atmosphere.existing.move.bsky.note = handles ending in .bsky.social stay with Bluesky, so you can use your journal's address or pick a new handle during setup.
+
+journal.window.atmosphere.existing.move.cta = continue
+
+journal.window.atmosphere.existing.move.desc = bring your permanent ID, public posts, media and private Spaces from Bluesky or another host into your journal, on your own computer.
+
+journal.window.atmosphere.existing.move.reassure = nothing changes on your current account until you review and confirm at the final step.
+
+journal.window.atmosphere.existing.move.title = move it into your journal
+
+journal.window.atmosphere.existing.password = Atmosphere password
+
+journal.window.atmosphere.existing.signin.cta = sign in with Atmosphere
+
+journal.window.atmosphere.existing.signin.desc = keep your account on Bluesky or your current host, and connect it to your journal to share Spaces and experiences.
+
+journal.window.atmosphere.existing.signin.note = your current host stays in charge. nothing new is published for your journal.
+
+journal.window.atmosphere.existing.signin.title = sign in where it is
+
+journal.window.atmosphere.existing.title = what do you want to do with your account?
+
+journal.window.atmosphere.expired = your confirmation expired or something changed. review the details again.
+
+journal.window.atmosphere.failed = your journal couldn't finish this step. check the current status before trying again.
+
+journal.window.atmosphere.handle.check.cta = check availability
+
+journal.window.atmosphere.handle.input.domain.label = domain or subdomain
+
+journal.window.atmosphere.handle.input.sme.label = chosen name
+
+journal.window.atmosphere.handle.lead = your handle is how people find you and how you sign in across Atmosphere apps. you can change it anytime without losing your permanent ID.
+
+journal.window.atmosphere.handle.opt.default.desc = no extra name needed. responds while your journal is online; switch to a custom handle anytime later so your handle resolves in DNS while offline.
+
+journal.window.atmosphere.handle.opt.default.title = keep @{ $default_handle }
+
+journal.window.atmosphere.handle.opt.domain.desc = use a domain you already own, like alice.example. your website, email and domain certificate stay untouched.
+
+journal.window.atmosphere.handle.opt.domain.title = use your own domain
+
+journal.window.atmosphere.handle.opt.sme.desc = first come, first served in your own writing system. resolves in DNS even while your journal is offline.
+
+journal.window.atmosphere.handle.opt.sme.title = pick @name.solstone.me
+
+journal.window.atmosphere.handle.review.cta = request review
+
+journal.window.atmosphere.handle.state.available = @{ $handle } is available. nothing is held or published until you confirm on the review step.
+
+journal.window.atmosphere.handle.state.invalid = use 2 to 24 characters without mixing unrelated scripts, with at least one letter (standard Japanese and Korean combinations are allowed). digits and single interior hyphens are allowed, with no emoji or symbols.
+
+journal.window.atmosphere.handle.state.pending = @{ $handle } is held for you until { $deadline } while setup finishes.
+
+journal.window.atmosphere.handle.state.review = @{ $handle } needs a review before it can be published. pick another name now, or request a review (held for up to 48 hours while reviewed).
+
+journal.window.atmosphere.handle.state.review.unavailable = @{ $handle } needs a review before it can be published, and review capacity isn't available right now. pick another name, keep your default handle, or use your own domain.
+
+journal.window.atmosphere.handle.state.unavailable = @{ $handle } isn't available. try another name, keep your default handle, or use your own domain.
+
+journal.window.atmosphere.handle.title = choose your handle
+
+journal.window.atmosphere.inactive = your Atmosphere account isn't active on this server. check your move before starting again.
+
+journal.window.atmosphere.invalid.domain = enter a domain you own, such as alice.example.
+
+journal.window.atmosphere.loading = checking Atmosphere…
+
+journal.window.atmosphere.migration.note = continue on your server. use the invite code when asked. check that your posts, media and Spaces are there before you approve the move.
+
+journal.window.atmosphere.migration.open = continue your move
+
+journal.window.atmosphere.mismatch = enter the exact name shown.
+
+journal.window.atmosphere.move.guide = start the transfer at your new host. keep this server running until you've checked your posts, media and Spaces there and confirmed that your permanent ID points to the new host.
+
+journal.window.atmosphere.move.out.host.note = you can move your permanent ID to any Atmosphere host that accepts incoming transfers.
+
+journal.window.atmosphere.move.out.safe.note = your journal memories stay untouched.
+
+journal.window.atmosphere.move.out.title = move your identity to another host
+
+journal.window.atmosphere.moved = your permanent ID points to a different server. check your Atmosphere account there before continuing.
+
+journal.window.atmosphere.names = manage solstone.me names
+
+journal.window.atmosphere.names.empty = you have no custom solstone.me names here.
+
+journal.window.atmosphere.overview.endpoint.lapsed.cta = open the services portal
+
+journal.window.atmosphere.overview.endpoint.lapsed.detail = live reach is paused while solstone.me isn't active. your server address stays reserved, any handle DNS record stays in place (a default handle pauses lookup while reach is paused), and you can move your identity to another host anytime. open the services portal to resume reach.
+
+journal.window.atmosphere.overview.handle.verified.cached.detail = last verified { $last_verified_at }. resolves in DNS even while your journal is offline.
+
+journal.window.atmosphere.overview.handle.verified.default.cached.detail = last verified { $last_verified_at }. default handle responds while your journal is online; switch to a custom handle anytime so your handle resolves in DNS while offline.
+
+journal.window.atmosphere.page.lede = one portable identity across Bluesky, private Spaces and open Atmosphere apps. your journal is your personal data server, so your posts and social identity live on your own computer instead of someone else's cloud.
+
+journal.window.atmosphere.page.primer.p1.body = sign in to Bluesky, share private Spaces from your journal, and use other Atmosphere apps with one handle. if you already use Bluesky, you already have an Atmosphere account.
+
+journal.window.atmosphere.page.primer.p1.title = one identity across apps
+
+journal.window.atmosphere.page.primer.p2.body = instead of keeping your social account on someone else's server, your journal holds it on your own computer. ordinary journal memories stay private and never enter your personal data server unless you publish or share them.
+
+journal.window.atmosphere.page.primer.p2.title = your journal holds your identity
+
+journal.window.atmosphere.page.primer.p3.body = your permanent ID belongs to you. you can move your identity and data to another willing Atmosphere host whenever you want.
+
+journal.window.atmosphere.page.primer.p3.title = yours to move anytime
+
+journal.window.atmosphere.page.primer.summary = new to Atmosphere? how it works
+
+journal.window.atmosphere.page.title = Atmosphere
+
+journal.window.atmosphere.password = new Atmosphere password
+
+journal.window.atmosphere.pause.backup = stop serving before saving an encrypted server backup. start serving again when you're done.
+
+journal.window.atmosphere.port = local port for your tunnel
+
+journal.window.atmosphere.provisional = your Atmosphere account starts with @{ $default_handle } until the new handle is verified.
+
+journal.window.atmosphere.reach.lead = your journal runs locally. for your journal to act as your personal data server on the Atmosphere, apps need a public HTTPS address that reaches it.
+
+journal.window.atmosphere.reach.sme.cta = set up solstone.me
+
+journal.window.atmosphere.reach.sme.desc = sol pbc runs a blind relay so Atmosphere apps can reach your journal. enable it once in the services portal and it's ready across your journal.
+
+journal.window.atmosphere.reach.sme.notyet = solstone.me isn't active yet. finish setting it up in the services portal, or use your own tunnel instead.
+
+journal.window.atmosphere.reach.sme.ready.cta = continue with solstone.me
+
+journal.window.atmosphere.reach.sme.ready.title = solstone.me is already on for your journal
+
+journal.window.atmosphere.reach.sme.title = solstone.me
+
+journal.window.atmosphere.reach.sme.waiting.body = finish allowing solstone.me in the services portal, then return here. your journal picks up automatically.
+
+journal.window.atmosphere.reach.sme.waiting.open = continue in the services portal
+
+journal.window.atmosphere.reach.sme.waiting.title = waiting for you to allow solstone.me
+
+journal.window.atmosphere.reach.title = how Atmosphere apps reach your journal
+
+journal.window.atmosphere.reach.tunnel.check.cta = check reachability
+
+journal.window.atmosphere.reach.tunnel.desc = route a stable public HTTPS address on your own domain to your journal. your journal stays your personal data server either way.
+
+journal.window.atmosphere.reach.tunnel.host.label = your public HTTPS hostname
+
+journal.window.atmosphere.reach.tunnel.host.placeholder = pds.alice.example
+
+journal.window.atmosphere.reach.tunnel.setup.body = point port 443 on { $tunnel_host } to { $listener } with a valid public HTTPS certificate. a third-party tunnel or proxy that ends HTTPS can read the Atmosphere traffic passing through it, so end HTTPS on a machine you control before forwarding to { $listener }.
+
+journal.window.atmosphere.reach.tunnel.setup.summary = how to point your tunnel to your journal
+
+journal.window.atmosphere.reach.tunnel.title = your own tunnel
+
+journal.window.atmosphere.reach.tunnel.unreachable = https://{ $tunnel_host } didn't reach your journal yet. check your tunnel and DNS, then try again.
+
+journal.window.atmosphere.reach.tunnel.wrong.cert = https://{ $tunnel_host } answered with a certificate that doesn't match { $tunnel_host }. check your routing and certificate, then try again.
+
+journal.window.atmosphere.reckey.step.title = protect your Atmosphere identity
+
+journal.window.atmosphere.recovery.key.cta.backup.settings = open encrypted backup
+
+journal.window.atmosphere.refresh = check again
+
+journal.window.atmosphere.restore.file = backup filename in your journal folder
+
+journal.window.atmosphere.review.reason = why is this name right for you?
+
+journal.window.atmosphere.review.sent = review request { $ticket } received. your name is held until { $deadline }.
+
+journal.window.atmosphere.running = your server is running in your journal.
+
+journal.window.atmosphere.saved = encrypted server backup saved in your journal as { $file }. copy it somewhere safe.
+
+journal.window.atmosphere.signin.appview.note = relays receive your public posts while your journal is online. third-party app indexes decide on their own whether and when to show posts from newly self-hosted servers.
+
+journal.window.atmosphere.signin.handle.label = handle
+
+journal.window.atmosphere.signin.section.intro = when an app asks for your hosting provider, choose custom server and enter your journal's server address below.
+
+journal.window.atmosphere.signin.section.title = sign in to Bluesky and Atmosphere apps
+
+journal.window.atmosphere.signin.sharing.cta = use for journal sharing
+
+journal.window.atmosphere.start.button = start serving
+
+journal.window.atmosphere.stop.button = stop serving
+
+journal.window.atmosphere.stop.confirm.changes = open Atmosphere connections close right away. sign-ins, new posts, live Space updates and default-handle lookup pause until you start serving again. stopping never erases public identity history.
+
+journal.window.atmosphere.stop.confirm.commit = stop serving
+
+journal.window.atmosphere.stop.confirm.keep = keep serving
+
+journal.window.atmosphere.stop.confirm.reversibility = you can start it again anytime from this view. turning it off in your journal changes nothing in the services portal.
+
+journal.window.atmosphere.stop.confirm.safe = your journal and your posts, media and Spaces stay untouched. stopping doesn't remove your keys, any solstone.me server reservation, or any handle DNS record.
+
+journal.window.atmosphere.stop.confirm.title = stop Atmosphere serving?
+
+journal.window.atmosphere.stop.receipt = Atmosphere serving stopped. your journal is untouched. you can start it again anytime.
+
+journal.window.atmosphere.stopped = your server is offline.
+
+journal.window.atmosphere.type.handle = type the name below to confirm
+
+journal.window.atmosphere.verify = check public access
+
+journal.window.atmosphere.verify.key = confirm your existing journal recovery key in backup settings, then come back here. you can leave backups off.
+
+journal.window.atmosphere.wait = this is taking a little longer. give it a moment, then check again.
+
+journal.window.atmosphere.withdraw.name.button = give up @{ $handle }
+
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc removes the public DNS TXT record for @{ $handle } and retires the name permanently so nobody can claim it again, you included. prior public records in Atmosphere directories, caches and relays can still persist.
+
+journal.window.atmosphere.withdraw.name.confirm.commit = give up @{ $handle }
+
+journal.window.atmosphere.withdraw.name.confirm.keep = keep @{ $handle }
+
+journal.window.atmosphere.withdraw.name.confirm.reversibility = giving up @{ $handle } is final and can't be undone. your account can fall back to @{ $default_handle } or switch to another handle so Atmosphere apps can still find you.
+
+journal.window.atmosphere.withdraw.name.confirm.safe = your journal memories, permanent ID, posts, media and Spaces stay untouched. giving up a name changes nothing in the services portal.
+
+journal.window.atmosphere.withdraw.name.confirm.title = give up @{ $handle } permanently?
+
+journal.window.atmosphere.withdraw.name.receipt = @{ $handle } has been removed from DNS and permanently retired. your server, journal and services portal settings weren't changed.
+
 journal.window.backup.age.backup.failed.clock = backup attempt failed · { $recorded_at }
 
 journal.window.backup.age.backup.failed.day = { $quantity ->
@@ -16259,6 +16655,12 @@ journal.window.view.agents.description = connect an agent to read and search you
 journal.window.view.agents.label = agents
 
 journal.window.view.agents.source = agents you connect
+
+journal.window.view.atmosphere.description = make your journal your Atmosphere personal data server, or connect an existing account.
+
+journal.window.view.atmosphere.label = Atmosphere
+
+journal.window.view.atmosphere.source = your journal and public Atmosphere directories
 
 journal.window.view.backup.description = an encrypted copy of your journal that only you can read
 

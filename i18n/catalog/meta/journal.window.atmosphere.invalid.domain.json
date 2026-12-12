@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. invalid domain.",
+  "context": "Journal window, Atmosphere setup and server management. invalid domain.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ffcdf80db9c7818383e636fab1efd9dbfd944a204205ee520a17d847f506dd15",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

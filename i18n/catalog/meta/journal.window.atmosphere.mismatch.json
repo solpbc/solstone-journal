@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. mismatch.",
+  "context": "Journal window, Atmosphere setup and server management. mismatch.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ffc5304fea6c0250fe9f8dee915243f4275777be608f50256fd3c363db7672b",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

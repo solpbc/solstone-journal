@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. review sent.",
+  "context": "Journal window, Atmosphere setup and server management. review sent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "deadline",
+      "type": "string"
+    },
+    {
+      "name": "ticket",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0b297fc92a99bbf1d5292dbd123df6833acc2539f169ab156db9962ad8019e46",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

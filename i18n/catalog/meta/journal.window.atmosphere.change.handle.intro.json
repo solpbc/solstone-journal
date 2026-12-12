@@ -1,0 +1,29 @@
+{
+  "description": "Atmosphere. change handle intro.",
+  "context": "Journal window, Atmosphere setup and server management. change handle intro.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current_handle",
+      "type": "string"
+    },
+    {
+      "name": "did",
+      "type": "string"
+    },
+    {
+      "name": "server_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "424c6ad61c8860ad6701727db9e4e8d48247b7e65b063f0db87b21824fa1cd32",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

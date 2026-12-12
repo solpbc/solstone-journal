@@ -18,6 +18,8 @@ mod notify_handler;
 #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
 mod pds;
 #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+pub use pds::owner::Atmosphere;
+#[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
 mod pds_policy;
 mod processes;
 mod recovery;

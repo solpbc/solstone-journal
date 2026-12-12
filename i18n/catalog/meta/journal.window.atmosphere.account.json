@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. account.",
+  "context": "Journal window, Atmosphere setup and server management. account.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d403de3d89e9dd5514855d340da5d3034887466a6a0a28a949deb65650a642d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

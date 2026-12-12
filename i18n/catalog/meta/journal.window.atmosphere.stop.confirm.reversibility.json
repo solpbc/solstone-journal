@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop confirm reversibility.",
+  "context": "Journal window, Atmosphere setup and server management. stop confirm reversibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "720114d93bca61f20774967d5cf8dad78c923deca69d13acb7e12b4f7b14a00d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

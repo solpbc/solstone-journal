@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach sme ready cta.",
+  "context": "Journal window, Atmosphere setup and server management. reach sme ready cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b91a7de789358f80e209e7fd90fa2a52e0af237905f571ef5b92ca785fe728d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

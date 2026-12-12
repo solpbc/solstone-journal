@@ -54,6 +54,7 @@ pub struct SmeOperationsOverride(pub Arc<OperationRegistry>);
 
 #[derive(Clone)]
 struct SmeRuntime {
+    agents: bool,
     portal_base_url: String,
     poll: Arc<dyn SmePoll>,
 }
@@ -121,6 +122,7 @@ impl SmePoll for PortalPoll {
 
 pub fn router(prefix: &str, operations: Arc<OperationRegistry>) -> axum::Router {
     let runtime = SmeRuntime {
+        agents: prefix == "/app/agents",
         portal_base_url: std::env::var("SERVICES_PORTAL_URL")
             .unwrap_or_else(|_| DEFAULT_PORTAL_URL.to_owned())
             .trim_end_matches('/')
@@ -183,10 +185,13 @@ async fn agents_enable(
             );
         }
     };
-    if matches!(
-        mcp_endpoint_capability(&config),
-        Ok(McpEndpointCapability::Enabled)
-    ) {
+    let agents = runtime.agents;
+    if agents
+        && matches!(
+            mcp_endpoint_capability(&config),
+            Ok(McpEndpointCapability::Enabled)
+        )
+    {
         return refusal(
             "invalid_operation_for_state",
             &copy(locale, "SME_ALREADY_ENABLED_DETAIL"),
@@ -195,6 +200,7 @@ async fn agents_enable(
     }
     let runtime = override_runtime
         .map(|Extension(value)| SmeRuntime {
+            agents,
             portal_base_url: value.portal_base_url.trim_end_matches('/').to_owned(),
             poll: value.poll,
         })
@@ -204,6 +210,32 @@ async fn agents_enable(
     let reply_operations = Arc::clone(&operations);
     let start = handoffs
         .start(SERVICE, "sme_enable", operations, move |run| async move {
+            #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+            if agents
+                && config
+                    .config
+                    .as_ref()
+                    .is_some_and(|c| c.get("solstone_me").is_some_and(|v| v["approved"] == true))
+            {
+                // An earlier Atmosphere approval is a hint. The service must
+                // still recognize this journal before reusing the consent.
+                let effect = Arc::clone(&run);
+                if run
+                    .blocking(move || {
+                        solstone_core_journal_cli::Atmosphere::bound(effect.journal())
+                    })
+                    .await
+                    == Ok(true)
+                {
+                    let effect = Arc::clone(&run);
+                    let result = run.blocking(move || enable_sme(&effect, true)).await;
+                    if matches!(result, Ok(Ok(()))) {
+                        let _ = ready.send(json!({"phase":"enabled"}));
+                        return outcome(Phase::Enabled, "approved", None);
+                    }
+                    return outcome(Phase::Error, "local_error", None);
+                }
+            }
             let Ok(prepared) = run
                 .prepare_consent(runtime.portal_base_url.clone(), "solstone-me")
                 .await
@@ -214,7 +246,7 @@ async fn agents_enable(
                 return interrupted();
             };
             let _ = ready.send(operation);
-            run_handoff(run, polling_operations, runtime, prepared.nonce).await
+            run_handoff(run, polling_operations, runtime, prepared.nonce, agents).await
         })
         .await;
     let handle = match start {
@@ -281,6 +313,7 @@ async fn run_handoff(
     operations: Arc<OperationRegistry>,
     runtime: SmeRuntime,
     nonce: String,
+    agents: bool,
 ) -> HandoffResult {
     let handle = run.operation();
     if !operations.mark_waiting(SERVICE, handle) {
@@ -319,7 +352,7 @@ async fn run_handoff(
                 // stays on its no-write refusal until that access is active.
                 Ok(("needs_subscription", url)) | Ok(("approved", url)) => {
                     let effect = Arc::clone(&run);
-                    return match run.blocking(move || enable_sme(&effect)).await {
+                    return match run.blocking(move || enable_sme(&effect, agents)).await {
                         Ok(Ok(())) => outcome(Phase::Enabled, "approved", url),
                         _ => outcome(Phase::Error, "local_error", None),
                     };
@@ -331,7 +364,7 @@ async fn run_handoff(
     }
 }
 
-fn enable_sme(run: &HandoffRun) -> Result<(), String> {
+fn enable_sme(run: &HandoffRun, agents: bool) -> Result<(), String> {
     mutate_journal_config_at_root_checked(
         &run.root(),
         Default::default(),
@@ -349,21 +382,7 @@ fn enable_sme(run: &HandoffRun) -> Result<(), String> {
                     value: Err("service turn-on interrupted".to_owned()),
                 };
             }
-            let endpoint = config
-                .entry("mcp_endpoint".to_owned())
-                .or_insert_with(|| json!({}));
-            let Some(endpoint) = endpoint.as_object_mut() else {
-                return JournalConfigMutation {
-                    changed: false,
-                    value: Err("mcp_endpoint setting is not an object".to_owned()),
-                };
-            };
-            let changed = endpoint.get("enabled") != Some(&Value::Bool(true));
-            endpoint.insert("enabled".to_owned(), Value::Bool(true));
-            JournalConfigMutation {
-                changed,
-                value: Ok(()),
-            }
+            store_approval(config, agents)
         },
     )
     .map_err(|e| e.to_string())
@@ -379,6 +398,32 @@ fn enable_sme(run: &HandoffRun) -> Result<(), String> {
             Err("service turn-on publication could not be confirmed".to_owned())
         }
     })
+}
+
+fn store_approval(
+    config: &mut Map<String, Value>,
+    agents: bool,
+) -> JournalConfigMutation<Result<(), String>> {
+    let (section, key) = if agents {
+        ("mcp_endpoint", "enabled")
+    } else {
+        ("solstone_me", "approved")
+    };
+    let endpoint = config
+        .entry(section.to_owned())
+        .or_insert_with(|| json!({}));
+    let Some(endpoint) = endpoint.as_object_mut() else {
+        return JournalConfigMutation {
+            changed: false,
+            value: Err("service setting is not an object".to_owned()),
+        };
+    };
+    let changed = endpoint.get(key) != Some(&Value::Bool(true));
+    endpoint.insert(key.to_owned(), Value::Bool(true));
+    JournalConfigMutation {
+        changed,
+        value: Ok(()),
+    }
 }
 
 fn classify_payload(payload: &Map<String, Value>) -> Result<(&str, Option<String>), ()> {
@@ -437,6 +482,19 @@ fn copy(locale: &str, name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn approving_atmosphere_never_enables_agents() {
+        let mut cfg = Map::new();
+        assert!(store_approval(&mut cfg, false).changed);
+        assert!(!cfg.contains_key("mcp_endpoint"));
+        assert!(!store_approval(&mut cfg, false).changed);
+        assert!(store_approval(&mut cfg, true).changed);
+        assert_eq!(cfg["solstone_me"]["approved"], true);
+        cfg["mcp_endpoint"]["enabled"] = false.into();
+        store_approval(&mut cfg, false).value.unwrap();
+        assert_eq!(cfg["mcp_endpoint"]["enabled"], false);
+    }
 
     fn payload(value: Value) -> Map<String, Value> {
         value.as_object().cloned().expect("object")

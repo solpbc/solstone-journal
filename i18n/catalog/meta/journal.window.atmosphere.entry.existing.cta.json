@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. entry existing cta.",
+  "context": "Journal window, Atmosphere setup and server management. entry existing cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "deeab1d37d34f78043ab8fffda241b9877dbc060156f31f8de4dd78a17fe6f26",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

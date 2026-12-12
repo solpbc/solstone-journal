@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. saved.",
+  "context": "Journal window, Atmosphere setup and server management. saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "file",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ab4f63f4a2390738ea5826ec29db7065eda9c5cc77851889b957bac8199a1854",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

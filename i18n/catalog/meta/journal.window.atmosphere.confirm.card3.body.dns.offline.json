@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card3 body dns offline.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card3 body dns offline.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70c9d83889131c78d28d78f73278d99e811d6fe05f3a9d8731dee98a4f152edb",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns table type.",
+  "context": "Journal window, Atmosphere setup and server management. dns table type.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "204590a3f88d66708e85f4cd3d9b407448d369f1d42544052047612990333b5d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. handle state pending.",
+  "context": "Journal window, Atmosphere setup and server management. handle state pending.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "deadline",
+      "type": "string"
+    },
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "09e0e6047fc3625ab32069ca8367ce9e65cbeb668239e3d51c504647f93e85d5",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

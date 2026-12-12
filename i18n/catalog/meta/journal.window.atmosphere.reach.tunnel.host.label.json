@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach tunnel host label.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel host label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39416f5063a1fcb8898760e89c70d3a7cacaa37229372a9c3cfccf7289a525bb",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

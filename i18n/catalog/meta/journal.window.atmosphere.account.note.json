@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. account note.",
+  "context": "Journal window, Atmosphere setup and server management. account note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d6d4b418105698aa22c3f5a5ea6c3bd97ca8592bbeb0915159eb8d05a090710",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

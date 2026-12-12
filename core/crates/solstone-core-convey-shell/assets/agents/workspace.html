@@ -2023,6 +2023,7 @@
         const start = await api('/app/agents/api/enable', jsonOptions('POST', {}));
         if (ctx.disposed) return;
         enableOp = start?.operation;
+        if (enableOp?.phase === 'enabled') { enableOp = null; landing = meNext; await reload(true); return; }
         if (enableOp?.portal_url) {
           window.solstoneOutside.openDelayed(enableOp.portal_url, 'noopener,noreferrer');
         }

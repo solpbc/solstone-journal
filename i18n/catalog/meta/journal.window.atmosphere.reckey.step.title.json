@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reckey step title.",
+  "context": "Journal window, Atmosphere setup and server management. reckey step title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fedbb59b0e46f037e3d5690629afaac9f4044fd28ddbaf6078ce980cb4f1ec49",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

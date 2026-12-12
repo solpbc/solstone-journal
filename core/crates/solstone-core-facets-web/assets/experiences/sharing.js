@@ -1428,7 +1428,9 @@
         + `<div class="exp-share-row-actions"><button type="button" class="exp-btn" data-share-signin-cancel data-share-focus="signin-cancel-${where}">${te('action.cancel')}</button></div>`
         + `</div>`;
     }
-    return `<form class="exp-share-form" data-share-signin-form novalidate>`
+    const atmosphere = window.SOL_SHELL_REGISTRY?.apps?.some(item => item.name === 'atmosphere')
+      ? `<p><a class="exp-inline-link exp-share-target" href="/app/atmosphere/">${window.JournalI18n.renderHtml('journal.window.atmosphere.entry.new.title')}</a></p>` : '';
+    return atmosphere + `<form class="exp-share-form" data-share-signin-form novalidate>`
       + (si.error ? `<p class="exp-error" role="alert">${app.esc(si.error)}</p>` : '')
       + `<label class="exp-label" for="${id}-where">${te('signin.where.label')}</label>`
       + `<input id="${id}-where" class="exp-input" name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" value="${app.esc(si.handle)}" aria-describedby="${id}-where-help" data-share-focus="signin-where-${where}" data-share-signin-handle>`
@@ -2175,6 +2177,7 @@
       document.head.appendChild(style);
     }
     renderTabs();
+    if (new URLSearchParams(window.location.search).get('atmosphere') === 'signin') selectTab('people',true);
     api.ctx.on(root, 'click', onClick);
     api.ctx.on(root, 'change', onChange);
     api.ctx.on(root, 'submit', onSubmit);

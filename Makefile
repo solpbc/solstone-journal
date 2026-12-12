@@ -527,7 +527,7 @@ build-sandbox-processing:
 # Private desktop builds use the same installed payload and launcher as the
 # journal. Produce the helper before hashing that payload.
 ifeq ($(JOURNAL_PDS),1)
-PDS_FEATURE := --features solstone-core-journal-cli/journal-pds
+PDS_FEATURE := --features solstone-core-convey-shell/journal-pds
 dev-package: build-pds-helper
 PDS_PACKAGE_ARGS := --pds-dir "$(RUST_TARGET_DIR)/pds-helper"
 endif

@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. reach tunnel unreachable.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel unreachable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "tunnel_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5c946a94ca0b524b584cd5c1b9501599a169987c8b60ae58f31de481070505e8",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

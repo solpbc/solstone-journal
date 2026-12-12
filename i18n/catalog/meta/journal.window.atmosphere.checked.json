@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. checked.",
+  "context": "Journal window, Atmosphere setup and server management. checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "41d0faa67573b1c4937e2b5a3242a2a65c89215181d75129656225254e9bac1e",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach tunnel check cta.",
+  "context": "Journal window, Atmosphere setup and server management. reach tunnel check cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88ca781a37767514c78a94623f8f6ba106081d0c10c810afc6b536c69358a52e",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

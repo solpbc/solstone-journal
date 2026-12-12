@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. signin handle label.",
+  "context": "Journal window, Atmosphere setup and server management. signin handle label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8ab9e678fdf86c428cfccf3f7a8c1dbbd4d398a5824bd2278ce8e50a2f708b4",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

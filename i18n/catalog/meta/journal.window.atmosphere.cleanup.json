@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. cleanup.",
+  "context": "Journal window, Atmosphere setup and server management. cleanup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "50dde590144ba497df54479cea8add77221207b033e67a07279298fb2a0356aa",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

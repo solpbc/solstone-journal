@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. move out title.",
+  "context": "Journal window, Atmosphere setup and server management. move out title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c9f2b448bed6f09e163d4ea853c839571b57fb314cce5e8093a1a01116acd8a0",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

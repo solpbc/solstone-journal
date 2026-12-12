@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle input sme label.",
+  "context": "Journal window, Atmosphere setup and server management. handle input sme label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "77c71d5a4ff097bdfdabae345b57bf6e772a2f03fccd5a5ea55de88abe9cbc50",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

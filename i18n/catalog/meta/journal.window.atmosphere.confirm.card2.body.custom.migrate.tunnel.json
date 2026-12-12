@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. confirm card2 body custom migrate tunnel.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 body custom migrate tunnel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    },
+    {
+      "name": "tunnel_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9160eb369379d86d465d1c611de684b9ea7cad665e2961185f6894429560f085",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

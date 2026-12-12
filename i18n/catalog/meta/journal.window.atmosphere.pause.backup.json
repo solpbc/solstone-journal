@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. pause backup.",
+  "context": "Journal window, Atmosphere setup and server management. pause backup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f9f7cc35dc644ccfb87baf855a58dcfca4838cf6b1674854c793c1b344e83a4",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

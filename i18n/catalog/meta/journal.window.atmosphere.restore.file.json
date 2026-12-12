@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. restore file.",
+  "context": "Journal window, Atmosphere setup and server management. restore file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5dead36c761bc1c8ff2042aba42696d8b1297ff30211a9b603e352271dd1204a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. move out safe note.",
+  "context": "Journal window, Atmosphere setup and server management. move out safe note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45eadddad2634ad182917a8404550d755eafae49c2f4fcb046112845eae7235a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

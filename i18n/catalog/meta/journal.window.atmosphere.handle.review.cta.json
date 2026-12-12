@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle review cta.",
+  "context": "Journal window, Atmosphere setup and server management. handle review cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "72ca91c9d73c735e21ac93b75d99a387336e439d9cc3427ed36b68f7f98e3000",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

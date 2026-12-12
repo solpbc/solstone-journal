@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. confirm ack endpoint tunnel.",
+  "context": "Journal window, Atmosphere setup and server management. confirm ack endpoint tunnel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "tunnel_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8b23483e1a08531aae9b65df4900d345fb9ffa0d0a9ae4b2ad9560a57c90d104",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

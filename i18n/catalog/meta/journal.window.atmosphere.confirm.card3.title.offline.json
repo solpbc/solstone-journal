@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card3 title offline.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card3 title offline.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae8bfdffa3f48cede9c0040de2f2d1b4642016953076413c446a99cc40f64832",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

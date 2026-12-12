@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. backup snapshot cta.",
+  "context": "Journal window, Atmosphere setup and server management. backup snapshot cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "42894a76ccc731398878cf72caffc69d5bbe5c1467ec056ed8bf160c5edc9fd6",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

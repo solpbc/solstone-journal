@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. signin sharing cta.",
+  "context": "Journal window, Atmosphere setup and server management. signin sharing cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e0d6f59a2372d16cbffe6666c93e8cd17107f16ced084c32aa0483ac9e1848b",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

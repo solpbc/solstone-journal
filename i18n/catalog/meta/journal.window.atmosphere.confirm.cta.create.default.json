@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm cta create default.",
+  "context": "Journal window, Atmosphere setup and server management. confirm cta create default.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e23ebe253df48289a5050ae678946426ecdea576fadb10699b8c5b373911c91c",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

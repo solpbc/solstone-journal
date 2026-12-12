@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle input domain label.",
+  "context": "Journal window, Atmosphere setup and server management. handle input domain label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e18299769d332c966bb1c5df67bf3485b85fc21432da835bb4743822b752b59",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

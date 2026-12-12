@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm lead create.",
+  "context": "Journal window, Atmosphere setup and server management. confirm lead create.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6cb9f5c66599368edb1046ce8c99bb3a2c157505e60e72c3f58bdb888cf43c92",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

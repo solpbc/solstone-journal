@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card1 body.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card1 body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f8900a26c59ca2f70588a878e5bbcc7e8df5e4a252943607b0828ec0320faab4",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

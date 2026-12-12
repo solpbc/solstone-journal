@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. confirm cta create managed.",
+  "context": "Journal window, Atmosphere setup and server management. confirm cta create managed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e10ad7dc82d4e494c23c2606ba84ac83af2fded45f3bfabb669a2141c22e0b50",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

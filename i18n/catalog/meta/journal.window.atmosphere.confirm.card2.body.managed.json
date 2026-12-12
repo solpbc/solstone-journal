@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. confirm card2 body managed.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 body managed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    },
+    {
+      "name": "pds_hostname",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e8d6d13f80d840bfa9b0f9b584603ea7573820a04f4cfc11de29958484ad14b9",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

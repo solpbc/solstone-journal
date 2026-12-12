@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. existing move desc.",
+  "context": "Journal window, Atmosphere setup and server management. existing move desc.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c26d8d1195d76f8cdf362606b6db0012286f2ec06f4b955049f23f59b0194d9",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,685 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Desktop control plane. Only the native journal authority ever receives
+//! invites, access tokens or passwords. Never put those in the view model.
+
+use super::{directory, error, execute, field, hosted, load, random, recovery, save, tunnel};
+use crate::pds_policy;
+use serde_json::{Value, json};
+use solstone_core_journal_io::JournalRoot;
+use std::{
+    io,
+    path::Path,
+    sync::Arc,
+    thread,
+    time::{Duration, Instant},
+};
+
+struct Approval {
+    token: String,
+    at: Instant,
+    plan: Value,
+}
+
+struct Service {
+    _lifetime: tokio::sync::watch::Sender<bool>,
+    task: thread::JoinHandle<io::Result<String>>,
+}
+
+#[derive(Default)]
+pub struct Atmosphere {
+    approval: Option<Approval>,
+    service: Option<Service>,
+}
+
+fn config(root: &Path) -> io::Result<Value> {
+    let dir = root.join("pds");
+    if !dir.try_exists()? {
+        return Ok(Value::Null);
+    }
+    directory(&dir)?;
+    load(&dir.join("instance.json"))
+}
+
+fn account(root: &Path) -> io::Result<Value> {
+    let live = root.join("pds/live");
+    if !live.try_exists()? || live.join("new").try_exists()? {
+        return Ok(Value::Null);
+    }
+    for dir in [&live, &live.join("store"), &live.join("store/data")] {
+        directory(dir)?;
+    }
+    use rusqlite::{Connection, OpenFlags, OptionalExtension};
+    let db = Connection::open_with_flags(
+        live.join("store/data/accounts.sqlite"),
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(io::Error::other)?;
+    db.query_row("SELECT did,handle,state FROM account LIMIT 1", [], |r| {
+        Ok(json!({
+            "did":r.get::<_,String>(0)?,"handle":r.get::<_,String>(1)?,"state":r.get::<_,String>(2)?
+        }))
+    })
+    .optional()
+    .map_err(io::Error::other)
+    .map(Option::unwrap_or_default)
+}
+
+fn call(root: &Path, args: &[&str], input: &str) -> io::Result<String> {
+    execute(root, args, input, None).map(|s| s.trim().to_owned())
+}
+
+fn bindings(root: &Path) -> io::Result<Value> {
+    hosted::action(root, json!({"action":"status"}))
+}
+
+fn handle_row<'a>(status: &'a Value, label: &str) -> Option<&'a Value> {
+    status["handles"]
+        .as_array()?
+        .iter()
+        .find(|row| row["label"] == label)
+}
+
+fn normalize(host: &str, kind: &str, name: &str) -> io::Result<String> {
+    match kind {
+        "default" => Ok(host.into()),
+        "domain" => pds_policy::external_domain(name).ok_or_else(|| error("invalid_domain")),
+        "chosen" if hosted::managed(host) => {
+            let local = pds_policy::classify(name);
+            match local["state"].as_str() {
+                Some("eligible" | "review") => {
+                    Ok(format!("{}.solstone.me", field(&local, "label")?))
+                }
+                Some("invalid") => Err(error("invalid_name")),
+                _ => Err(error("unavailable")),
+            }
+        }
+        _ => Err(error("invalid_choice")),
+    }
+}
+
+fn selection(root: &Path, host: &str, label: &str, reserve: bool) -> io::Result<Value> {
+    let status = bindings(root)?;
+    if status["hostname"] != host {
+        return Err(error("address_mismatch"));
+    }
+    if let Some(row) = handle_row(&status, label) {
+        return match row["state"].as_str() {
+            Some("approved" | "pending" | "publishing" | "parked") => Ok(row.clone()),
+            Some("review") => Ok(row.clone()),
+            _ => Err(error("unavailable")),
+        };
+    }
+    hosted::action(
+        root,
+        json!({"action":if reserve{"reserve"}else{"availability"},"label":label,"confirm":reserve}),
+    )
+}
+
+fn update(root: &Path, cfg: &Value) -> io::Result<()> {
+    let _lock = super::lock_instance(root)?;
+    let mut current = config(root)?;
+    if current["host"] != cfg["host"]
+        || current["port"] != cfg["port"]
+        || current["retired"] == true
+    {
+        return Err(error("stale"));
+    }
+    current["desktop"] = cfg["desktop"].clone();
+    current["retired"] = cfg["retired"].clone();
+    save(&root.join("pds/instance.json"), &current)
+}
+
+fn check(root: &JournalRoot) -> io::Result<&Path> {
+    root.revalidate_canonical_binding()
+        .map_err(|_| error("journal_changed"))?;
+    let p = root.canonical_path();
+    if solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(p) {
+        return Err(error("journal_changed"));
+    }
+    Ok(p)
+}
+
+fn command(input: &Value) -> &str {
+    input["action"].as_str().unwrap_or("")
+}
+
+impl Atmosphere {
+    pub fn bound(root: &Path) -> bool {
+        bindings(root).is_ok()
+    }
+
+    pub fn state(root: &JournalRoot, host_view: bool) -> io::Result<Value> {
+        let path = check(root)?;
+        let cfg = config(path)?;
+        let mut result =
+            json!({"host":cfg["host"],"retired":cfg["retired"]==true,"viewer_host":host_view});
+        if !cfg.is_null() {
+            result["managed"] = cfg["desktop"].is_object().into();
+            let identity = account(path)?;
+            result["identity"] = identity;
+            result["running"] =
+                (call(path, &["status"], "").as_deref().ok() == Some("running")).into();
+            result["checked"] = cfg["desktop"]["checked"].clone();
+            result["verified"] = cfg["desktop"]["verified"].clone();
+            if host_view {
+                result["plan"] = cfg["desktop"]["plan"].clone();
+                result["paused"] = (cfg["desktop"]["enabled"] == false).into();
+            }
+        }
+        if host_view {
+            result["confirmed"] = recovery::confirmed(path).is_ok().into();
+        }
+        Ok(result)
+    }
+
+    fn start(&mut self, root: Arc<JournalRoot>, cfg: &Value) -> io::Result<()> {
+        if self.service.as_ref().is_some_and(|s| !s.task.is_finished()) {
+            return Ok(());
+        }
+        let host = field(cfg, "host")?.to_owned();
+        let port = cfg["desktop"]["plan"]["ingress"]
+            .as_str()
+            .unwrap_or("")
+            .to_owned();
+        let (tx, rx) = tokio::sync::watch::channel(false);
+        let task = thread::Builder::new()
+            .name("journal-pds".into())
+            .spawn(move || {
+                let mut args = vec!["serve", "--confirm", &host];
+                if !hosted::managed(&host) {
+                    args.extend(["--tunnel-port", &port]);
+                }
+                execute(check(&root)?, &args, "", Some(rx))
+            })?;
+        self.service = Some(Service {
+            _lifetime: tx,
+            task,
+        });
+        Ok(())
+    }
+
+    pub fn resume(&mut self, root: Arc<JournalRoot>) -> io::Result<()> {
+        let path = check(&root)?;
+        let cfg = config(path)?;
+        if cfg["desktop"]["enabled"] == true && cfg["retired"] != true {
+            self.start(root, &cfg)?;
+        }
+        Ok(())
+    }
+
+    fn confirm(&mut self, req: &Value) -> io::Result<Value> {
+        let approval = self.approval.take().ok_or_else(|| error("stale"))?;
+        let plan = &approval.plan;
+        if approval.at.elapsed() > Duration::from_secs(600)
+            || req["token"] != approval.token
+            || req["plan"] != *plan
+            || req["consent"] != true
+            || (plan["kind"] != "default" && req["name_consent"] != true)
+        {
+            return Err(error("stale"));
+        }
+        Ok(approval.plan)
+    }
+
+    pub fn submit(&mut self, root: Arc<JournalRoot>, req: &Value) -> io::Result<Value> {
+        let path = check(&root)?;
+        let mut cfg = config(path)?;
+        if cfg["retired"] == true {
+            return Err(error("retired"));
+        }
+        let action = command(req);
+        if action != "confirm" {
+            self.approval = None;
+        }
+        if !cfg.is_null() && cfg["desktop"].is_null() {
+            return Err(error("unmanaged"));
+        }
+        match action {
+            "address" => {
+                let address = hosted::action(path, json!({"action":"address"}))?;
+                let host = field(&address, "hostname")?;
+                if !hosted::managed(host) {
+                    return Err(error("invalid_endpoint"));
+                }
+                Ok(json!({"host":host}))
+            }
+            "tunnel" => {
+                let host = field(req, "host")?;
+                tunnel::preflight(host, field(req, "ingress")?)?;
+                Ok(json!({"host":host}))
+            }
+            "lookup" | "review" => {
+                let host = field(req, "host")?;
+                let handle = normalize(host, "chosen", field(req, "label")?)?;
+                let label = handle.trim_end_matches(".solstone.me");
+                let row = selection(path, host, label, false)?;
+                if action == "review" {
+                    if row["state"] != "review" || !row["ticket"].is_null() {
+                        return Err(error("stale"));
+                    }
+                    let reason = field(req, "reason")?.trim();
+                    if reason.is_empty() || reason.len() > 1800 {
+                        return Err(error("explanation_required"));
+                    }
+                    let receipt = hosted::action(
+                        path,
+                        json!({"action":"review","label":label,"confirm":true,"explanation":reason}),
+                    )?;
+                    if receipt["state"] != "review" || !receipt["ticket"].is_string() {
+                        return Err(error("review_unconfirmed"));
+                    }
+                    return Ok(
+                        json!({"state":"review","ticket":receipt["ticket"],"expires":receipt["expires_at"]}),
+                    );
+                }
+                Ok(
+                    json!({"state":row["state"],"ticket":row["ticket"],"expires":row["expires_at"],"handle":handle}),
+                )
+            }
+            "preview" => {
+                let host = field(req, "host")?;
+                let ingress = req["ingress"].as_str().unwrap_or("");
+                let kind = field(req, "kind")?;
+                let handle = normalize(host, kind, req["label"].as_str().unwrap_or(""))?;
+                let purpose = field(req, "purpose")?;
+                let identity = account(path)?;
+                match purpose {
+                    "create" | "move" if identity.is_null() => {}
+                    "change" if identity["state"] == "active" && kind != "default" => {}
+                    "withdraw" if !identity.is_null() && kind == "chosen" => {}
+                    "detach" if !cfg.is_null() && kind == "default" => {}
+                    _ => return Err(error("stale")),
+                }
+                if !cfg.is_null()
+                    && (cfg["host"] != host
+                        || cfg["desktop"]["plan"]["ingress"].as_str().unwrap_or("") != ingress)
+                {
+                    return Err(error("address_mismatch"));
+                }
+                let mut attempt = Value::Null;
+                if hosted::managed(host) {
+                    let status = bindings(path)?;
+                    if status["hostname"] != host {
+                        return Err(error("address_mismatch"));
+                    }
+                    if kind == "chosen" {
+                        let label = handle.trim_end_matches(".solstone.me");
+                        if purpose == "withdraw" {
+                            let row = handle_row(&status, label).ok_or_else(|| error("stale"))?;
+                            if row["did"] != identity["did"]
+                                || !matches!(row["state"].as_str(), Some("parked" | "active"))
+                            {
+                                return Err(error("stale"));
+                            }
+                            attempt = row["attempt"].clone();
+                        } else {
+                            let row = selection(path, host, label, false)?;
+                            if !matches!(
+                                row["state"].as_str(),
+                                Some("eligible" | "pending" | "approved" | "parked" | "publishing")
+                            ) {
+                                return Err(error("unavailable"));
+                            }
+                            attempt = row["attempt"].clone();
+                        }
+                    }
+                } else {
+                    tunnel::validate(host, ingress)?;
+                    if cfg.is_null() {
+                        tunnel::preflight(host, ingress)?;
+                    }
+                }
+                let email = if purpose == "create" {
+                    field(req, "email")?.trim()
+                } else {
+                    ""
+                };
+                if purpose == "create" && (email.len() > 254 || !email.contains('@')) {
+                    return Err(error("invalid_email"));
+                }
+                let plan = json!({"host":host,"ingress":ingress,"purpose":purpose,"kind":kind,"handle":handle,"attempt":attempt,"identity":identity,"email":email});
+                let token = random()?;
+                self.approval = Some(Approval {
+                    token: token.clone(),
+                    at: Instant::now(),
+                    plan: plan.clone(),
+                });
+                Ok(json!({"token":token,"plan":plan}))
+            }
+            "confirm" => {
+                let plan = self.confirm(req)?;
+                if account(path)? != plan["identity"] {
+                    return Err(error("stale"));
+                }
+                let host = field(&plan, "host")?;
+                if !cfg.is_null() && cfg["host"] != host {
+                    return Err(error("stale"));
+                }
+                if plan["purpose"] == "detach" {
+                    if cfg["desktop"]["enabled"] != false
+                        || call(path, &["status"], "")? == "running"
+                    {
+                        return Err(error("pause_first"));
+                    }
+                    cfg["retired"] = true.into();
+                    update(path, &cfg)?;
+                    return Ok(json!({"retired":true}));
+                }
+                if plan["purpose"] == "withdraw" {
+                    let status = bindings(path)?;
+                    let label = field(&plan, "handle")?.trim_end_matches(".solstone.me");
+                    let row = handle_row(&status, label).ok_or_else(|| error("stale"))?;
+                    if row["attempt"] != plan["attempt"]
+                        || row["did"] != plan["identity"]["did"]
+                        || status["hostname"] != host
+                    {
+                        return Err(error("stale"));
+                    }
+                    return hosted::action(
+                        path,
+                        json!({"action":"withdraw","attempt":row["attempt"],"confirm":true}),
+                    );
+                }
+                let _ = recovery::confirmed(path)?;
+                if hosted::managed(host) {
+                    hosted::require_address(path, host, false)?;
+                }
+                if plan["kind"] == "chosen" {
+                    let label = field(&plan, "handle")?.trim_end_matches(".solstone.me");
+                    let row = selection(path, host, label, true)?;
+                    if !matches!(
+                        row["state"].as_str(),
+                        Some("pending" | "approved" | "parked" | "publishing")
+                    ) || (!plan["attempt"].is_null() && row["attempt"] != plan["attempt"])
+                    {
+                        return Err(error("stale"));
+                    }
+                }
+                check(&root)?;
+                if cfg.is_null() {
+                    let port = free_port(field(&plan, "ingress")?)?;
+                    let mut args = vec!["init", host, &port];
+                    if plan["purpose"] == "move" {
+                        args.push("--accept-migrations")
+                    }
+                    call(path, &args, "")?;
+                    cfg = config(path)?;
+                }
+                let mut public = plan.clone();
+                public.as_object_mut().unwrap().remove("email");
+                cfg["desktop"]["plan"] = public;
+                cfg["desktop"]["enabled"] = true.into();
+                update(path, &cfg)?;
+                self.finish(root, cfg, req, Some(&plan))
+            }
+            "pause" => {
+                if cfg.is_null() || req["host"] != cfg["host"] {
+                    return Err(error("stale"));
+                }
+                cfg["desktop"]["enabled"] = false.into();
+                update(path, &cfg)?;
+                self.service.take();
+                call(path, &["stop"], "")?;
+                Ok(json!({"paused":true}))
+            }
+            "resume" | "verify" => {
+                if cfg.is_null() || req["host"] != cfg["host"] {
+                    return Err(error("stale"));
+                }
+                if action == "resume" {
+                    cfg["desktop"]["enabled"] = true.into();
+                    update(path, &cfg)?;
+                }
+                self.finish(root, cfg, req, None)
+            }
+            "names" if cfg["host"].as_str().is_some_and(hosted::managed) => bindings(path),
+            "restore" if cfg.is_null() => {
+                let host = field(req, "host")?;
+                let ingress = field(req, "ingress")?;
+                if hosted::managed(host) {
+                    hosted::require_address(path, host, false)?;
+                } else {
+                    tunnel::validate(host, ingress)?;
+                }
+                let file = field(req, "file")?;
+                if !file.ends_with(".snapshot")
+                    || file.len() > 180
+                    || !file
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+                {
+                    return Err(error("invalid_backup"));
+                }
+                let from = path.join(file);
+                if !std::fs::symlink_metadata(&from)?.is_file() {
+                    return Err(error("invalid_backup"));
+                }
+                let key = recovery::confirmed(path)?;
+                let _lock = super::lock_instance(path)?;
+                if path.join("pds").try_exists()? {
+                    return Err(error("empty_destination_required"));
+                }
+                // Never install config or secrets from an unauthenticated archive.
+                let tmp = tempfile::Builder::new()
+                    .prefix(".pds-restore-")
+                    .tempdir_in(path)?;
+                std::fs::File::create_new(tmp.path().join("unused"))?;
+                let live = super::snapshot::stage(tmp.path(), &from, host, &key)?;
+                std::fs::rename(live.path(), tmp.path().join("live"))?;
+                std::fs::remove_file(tmp.path().join("unused"))?;
+                let port: u16 = free_port(ingress)?.parse().map_err(io::Error::other)?;
+                save(
+                    &tmp.path().join("instance.json"),
+                    &json!({"host":host,"port":port,"migrations":false,
+                    "desktop":{"plan":{"host":host,"ingress":ingress,"purpose":"restored"},"enabled":false}}),
+                )?;
+                check(&root)?;
+                std::fs::rename(tmp.path(), path.join("pds"))?;
+                Ok(json!({"restored":true}))
+            }
+            "snapshot" => {
+                if cfg.is_null() || req["host"] != cfg["host"] {
+                    return Err(error("stale"));
+                }
+                let file = format!("server-{}.snapshot", jiff::Timestamp::now().as_second());
+                let out = path.join(&file);
+                call(
+                    path,
+                    &["backup", out.to_str().ok_or_else(|| error("invalid_path"))?],
+                    "",
+                )?;
+                Ok(json!({"file":file}))
+            }
+            _ => Err(error("invalid_action")),
+        }
+    }
+
+    fn finish(
+        &mut self,
+        root: Arc<JournalRoot>,
+        mut cfg: Value,
+        req: &Value,
+        plan: Option<&Value>,
+    ) -> io::Result<Value> {
+        let path = check(&root)?;
+        let host = field(&cfg, "host")?.to_owned();
+        let args = ["check-reach"];
+        if cfg["desktop"]["enabled"] == true
+            && call(path, &["status"], "").as_deref().ok() != Some("running")
+        {
+            self.start(root.clone(), &cfg)?;
+            let deadline = Instant::now() + Duration::from_secs(25);
+            while call(path, &["status"], "").as_deref().ok() != Some("running") {
+                if self.service.as_ref().is_some_and(|s| s.task.is_finished()) {
+                    let service = self.service.take().unwrap();
+                    service.task.join().map_err(|_| error("start_failed"))??;
+                    return Err(error("start_failed"));
+                }
+                if Instant::now() > deadline {
+                    return Err(error("start_pending"));
+                }
+                thread::sleep(Duration::from_millis(200));
+            }
+        }
+        call(path, &args, "")?;
+        cfg["desktop"]["checked"] = jiff::Timestamp::now().as_second().into();
+        update(path, &cfg)?;
+        let mut identity = account(path)?;
+        let mut token = None;
+        if let Some(plan) = plan {
+            if identity != plan["identity"] {
+                return Err(error("stale"));
+            }
+            check(&root)?;
+            if plan["purpose"] == "move" {
+                if cfg["migrations"] != true {
+                    return Err(error("migration_disabled"));
+                }
+                return Ok(json!({"invite":call(path,&["invite"],"")?}));
+            }
+            if plan["purpose"] == "create" {
+                let password = field(req, "password")?;
+                if password.is_empty() {
+                    return Err(error("password_required"));
+                }
+                let signup = json!({"inviteCode":call(path,&["invite"],"")?,"email":plan["email"],"password":password});
+                let result: Value = serde_json::from_str(&call(
+                    path,
+                    &["signup", "--confirm", &host],
+                    &signup.to_string(),
+                )?)?;
+                identity = account(path)?;
+                if result["did"] != identity["did"] || identity.is_null() {
+                    return Err(error("identity_pending"));
+                }
+                token = Some(field(&result, "accessJwt")?.to_string());
+            }
+            if plan["kind"] != "default" {
+                let did = field(&identity, "did")?;
+                let handle = field(plan, "handle")?;
+                if plan["kind"] == "domain" {
+                    hosted::check_domain(handle, did)?;
+                }
+                let access = match token {
+                    Some(s) => s,
+                    None => {
+                        let credentials =
+                            json!({"identifier":did,"password":field(req,"password")?});
+                        let session: Value = serde_json::from_str(&call(
+                            path,
+                            &["session"],
+                            &credentials.to_string(),
+                        )?)?;
+                        if session["did"] != did {
+                            return Err(error("stale"));
+                        }
+                        field(&session, "accessJwt")?.into()
+                    }
+                };
+                check(&root)?;
+                if plan["kind"] == "domain" {
+                    call(path, &["domain", handle, "--confirm"], &access)?;
+                } else {
+                    let status = bindings(path)?;
+                    let row = handle_row(&status, handle.trim_end_matches(".solstone.me"))
+                        .ok_or_else(|| error("attempt_expired"))?;
+                    if status["hostname"] != host
+                        || (!row["did"].is_null() && row["did"] != did)
+                        || (!plan["attempt"].is_null() && row["attempt"] != plan["attempt"])
+                    {
+                        return Err(error("stale"));
+                    }
+                    let op = if row["state"] == "parked" {
+                        "reclaim"
+                    } else {
+                        "publish"
+                    };
+                    call(path, &[op, field(row, "attempt")?, "--confirm"], &access)?;
+                }
+                identity = account(path)?;
+            }
+        }
+        if !identity.is_null() {
+            let did = field(&identity, "did")?;
+            let handle = field(&identity, "handle")?;
+            let doc = hosted::document(&host, did)?;
+            if !hosted::preferred(&doc, handle) {
+                return Err(error("identity_pending"));
+            }
+            if handle == host {
+                let answer = hosted::resolve_default(&host)?;
+                if answer.trim() != did {
+                    return Err(error("identity_pending"));
+                }
+            } else {
+                hosted::check_domain(handle, did)?;
+            }
+            cfg["desktop"]["verified"] =
+                json!({"at":jiff::Timestamp::now().as_second(),"handle":handle,"did":did});
+            update(path, &cfg)?;
+        }
+        Ok(json!({"verified":!identity.is_null()}))
+    }
+}
+
+// A conflicting local bind is harmless. Both ends require the fresh mTLS
+// certificates before any command or public request reaches the worker.
+fn free_port(ingress: &str) -> io::Result<String> {
+    let mut bytes = [0u8; 2];
+    getrandom::fill(&mut bytes).map_err(io::Error::other)?;
+    let port = 49152 + (u16::from_le_bytes(bytes) % 16384);
+    Ok(if port.to_string() == ingress {
+        port ^ 1
+    } else {
+        port
+    }
+    .to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn prepared() -> Atmosphere {
+        Atmosphere {
+            approval: Some(Approval {
+                token: "secret".into(),
+                at: Instant::now(),
+                plan: json!({"purpose":"create","host":"test.example.org","kind":"chosen","handle":"maya.solstone.me"}),
+            }),
+            ..Default::default()
+        }
+    }
+    #[test]
+    fn consent_is_bound_to_the_preview_and_consumed_on_failure() {
+        let good = json!({"token":"secret","plan":prepared().approval.unwrap().plan,"consent":true,"name_consent":true});
+        for key in ["purpose", "host", "kind", "handle"] {
+            let mut c = prepared();
+            let mut req = good.clone();
+            req["plan"][key] = "changed".into();
+            assert!(c.confirm(&req).is_err());
+            assert!(c.confirm(&good).is_err());
+        }
+        for key in ["token", "consent", "name_consent"] {
+            let mut req = good.clone();
+            req[key] = Value::Null;
+            assert!(prepared().confirm(&req).is_err());
+        }
+        let mut expired = prepared();
+        expired.approval.as_mut().unwrap().at -= Duration::from_secs(610);
+        assert!(expired.confirm(&good).is_err());
+        let mut c = prepared();
+        assert!(c.confirm(&good).is_ok());
+        assert!(c.confirm(&good).is_err());
+    }
+    #[test]
+    fn owner_tunnels_cannot_request_managed_labels() {
+        assert!(normalize("journal.example.org", "chosen", "maya").is_err());
+        assert!(normalize("journal.example.org", "domain", "reserved.solstone.me").is_err());
+        assert_eq!(
+            normalize("abcdefgh.solstone.me", "chosen", "Sunshine").unwrap(),
+            "sunshine.solstone.me"
+        );
+    }
+}

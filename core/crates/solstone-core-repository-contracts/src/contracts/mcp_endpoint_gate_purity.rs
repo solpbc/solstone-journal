@@ -99,6 +99,10 @@ fn feature_reference_violations(
         .parent()
         .and_then(Path::parent)
         .is_some_and(|dir| manifest == dir.join("solstone-core-journal-cli/Cargo.toml"));
+    let is_shell = root_manifest
+        .parent()
+        .and_then(Path::parent)
+        .is_some_and(|dir| manifest == dir.join("solstone-core-convey-shell/Cargo.toml"));
     let mut violations = Vec::new();
     for (feature, value) in features.iter() {
         let Some(members) = value.as_array() else {
@@ -106,6 +110,13 @@ fn feature_reference_violations(
         };
         for member in members.iter().filter_map(toml_edit::Value::as_str) {
             let activated = member.rsplit('/').next().unwrap_or(member);
+            // Only the opt-in desktop view forwards the identically named CLI gate.
+            if is_shell
+                && feature == PDS_FEATURE
+                && member == "solstone-core-journal-cli/journal-pds"
+            {
+                continue;
+            }
             if matches!(activated, ENDPOINT_FEATURE | PDS_FEATURE) {
                 violations.push(format!(
                     "{} feature {feature:?} aggregates {activated}",

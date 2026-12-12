@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stopped.",
+  "context": "Journal window, Atmosphere setup and server management. stopped.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "95bddab10249e5fff35bd813da705ef76c96e96f0abdd479ba2b8e889bf41c88",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

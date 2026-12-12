@@ -119,6 +119,28 @@ pub static AGENTS_APP: AppDefinition = view(
 );
 
 pub static APP_REGISTRY: &[AppDefinition] = &[
+    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+    view(
+        "atmosphere",
+        "🌐",
+        "journal.window.view.atmosphere.label",
+        "globe",
+        true,
+        focus(FocusGroup::Runs, 11),
+        "journal.window.view.atmosphere.description",
+        "journal.window.view.atmosphere.source",
+        &[
+            "Bluesky",
+            "PDS",
+            "AT Protocol",
+            "handle",
+            "solstone.me",
+            "Spaces",
+        ],
+        None,
+        0,
+        None,
+    ),
     view(
         "activities",
         "📅",
@@ -848,8 +870,19 @@ mod tests {
             (
                 "runs",
                 &[
-                    "thinking", "health", "network", "sources", "agents", "backup", "import",
-                    "export", "stats", "settings", "support",
+                    "thinking",
+                    "health",
+                    "network",
+                    "sources",
+                    "agents",
+                    "backup",
+                    "import",
+                    "export",
+                    "stats",
+                    "settings",
+                    "support",
+                    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
+                    "atmosphere",
                 ][..],
             ),
         ] {

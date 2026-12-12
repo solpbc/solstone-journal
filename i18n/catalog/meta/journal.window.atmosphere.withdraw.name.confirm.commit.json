@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. withdraw name confirm commit.",
+  "context": "Journal window, Atmosphere setup and server management. withdraw name confirm commit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c14dc391102dbcf0b7c7ed05904684fba664576a29e3158e1af847aec84cc281",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

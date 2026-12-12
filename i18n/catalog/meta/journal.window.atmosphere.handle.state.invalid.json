@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle state invalid.",
+  "context": "Journal window, Atmosphere setup and server management. handle state invalid.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "82462dc93e44282f0f59d3c48ce08105ae8548f6b60799da270c5062ce2d5a07",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

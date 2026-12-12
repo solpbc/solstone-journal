@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm summary handle.",
+  "context": "Journal window, Atmosphere setup and server management. confirm summary handle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de3053140ff333ff55745ceb1d54d3a5338f747ab3d55a9a236f3a8dfd334542",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

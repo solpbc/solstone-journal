@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle title.",
+  "context": "Journal window, Atmosphere setup and server management. handle title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb5657b7484d29ade79d5aa3ee6ce26e4c4f7e037cb7ffba012733f4e8c11917",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach confirm keep.",
+  "context": "Journal window, Atmosphere setup and server management. detach confirm keep.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60bf0356fab9fdcead50c9693bc58e4700e97295626c2601e21cc451e0e7930a",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

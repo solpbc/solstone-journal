@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. overview endpoint lapsed cta.",
+  "context": "Journal window, Atmosphere setup and server management. overview endpoint lapsed cta.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7434e59ae3523521cc6a514ce23a8f9a045bdc350ce64230ea6252e2f156b7e7",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

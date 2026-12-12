@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. stop confirm safe.",
+  "context": "Journal window, Atmosphere setup and server management. stop confirm safe.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b5c1029e69ba7f15da137f258b8d7ae77c0223c6e6a679f34b0f1bf843d76daf",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

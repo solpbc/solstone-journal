@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. page primer p2 title.",
+  "context": "Journal window, Atmosphere setup and server management. page primer p2 title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec1494bc1edee4c7befd4dd14a3a0ac0e71633e14b5b0b90fd2050744edbb893",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

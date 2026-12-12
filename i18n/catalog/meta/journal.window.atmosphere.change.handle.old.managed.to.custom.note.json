@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. change handle old managed to custom note.",
+  "context": "Journal window, Atmosphere setup and server management. change handle old managed to custom note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current_handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfe432c99c4d6f9b35869bd41395e823139bcdefd5d2c8b0634a1494840525c9",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

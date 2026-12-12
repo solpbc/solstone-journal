@@ -1,0 +1,25 @@
+{
+  "description": "Atmosphere. confirm card2 body custom create tunnel.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 body custom create tunnel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    },
+    {
+      "name": "tunnel_host",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f61349228a9c8093cab52e92c18a9665ab13888f2a1eb0af6d021d489da8eb8a",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns conflict.",
+  "context": "Journal window, Atmosphere setup and server management. dns conflict.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7693f2529d5055fb261e33d04bcf9bec348c85350eca958263e6dd50d289eef5",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

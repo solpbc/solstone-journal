@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. failed.",
+  "context": "Journal window, Atmosphere setup and server management. failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "47bea5671014b88bed1b820b3a7ecd637abc5e95747b836ce57faf607aa48dae",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

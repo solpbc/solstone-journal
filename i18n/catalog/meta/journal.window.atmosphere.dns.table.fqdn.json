@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. dns table fqdn.",
+  "context": "Journal window, Atmosphere setup and server management. dns table fqdn.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d594f3adb675b0cba275851dd62e5e2069c073d436dc57b18e098c79b18f69fa",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

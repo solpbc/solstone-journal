@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. handle opt sme title.",
+  "context": "Journal window, Atmosphere setup and server management. handle opt sme title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a2bf1774eb16e4605f056dc97b6acaa61baba4f5c8024103aa63664a85966106",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

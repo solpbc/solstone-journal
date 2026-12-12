@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. reach sme title.",
+  "context": "Journal window, Atmosphere setup and server management. reach sme title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70bd40c35d6b01caba78c592d34eec28e3d704d14ec06ed44ab4eec04d060660",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

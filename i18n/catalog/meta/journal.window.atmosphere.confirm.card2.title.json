@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. confirm card2 title.",
+  "context": "Journal window, Atmosphere setup and server management. confirm card2 title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b5c4b4bb6de6cfd54a718d7ead921e03acf1f43f5dc4b9488fdb52ba27f4a8e",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

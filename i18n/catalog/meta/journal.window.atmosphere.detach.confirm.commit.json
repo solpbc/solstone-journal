@@ -1,0 +1,16 @@
+{
+  "description": "Atmosphere. detach confirm commit.",
+  "context": "Journal window, Atmosphere setup and server management. detach confirm commit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "84b8e1340bc2d768c2a92f94bd66425c462001b140373b8353a94f22e15a3165",
+  "max_length": 1800,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

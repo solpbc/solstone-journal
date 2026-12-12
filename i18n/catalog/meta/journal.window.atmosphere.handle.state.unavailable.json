@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. handle state unavailable.",
+  "context": "Journal window, Atmosphere setup and server management. handle state unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ff945a5242f936838574b81bc0a5d604b91253b66cf0daf9b78bc6308bc82976",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. handle state review.",
+  "context": "Journal window, Atmosphere setup and server management. handle state review.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ca19e883dbd438ba5836652feff2f44200cbcdfd278b6a6f1d9694f316f3f34d",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

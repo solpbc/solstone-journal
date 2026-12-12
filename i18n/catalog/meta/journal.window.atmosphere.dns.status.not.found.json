@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. dns status not found.",
+  "context": "Journal window, Atmosphere setup and server management. dns status not found.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "domain",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1f8dbdd3864a1a64e77eee227a937e8d77a726c37d5b349a3cb6398ffd57840a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

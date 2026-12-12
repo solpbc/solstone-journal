@@ -1,0 +1,21 @@
+{
+  "description": "Atmosphere. handle state review unavailable.",
+  "context": "Journal window, Atmosphere setup and server management. handle state review unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5fb6926bccef25e15e7840de934452301b69cf0cc6cc29ec17216e890521b44a",
+  "max_length": 1800,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
