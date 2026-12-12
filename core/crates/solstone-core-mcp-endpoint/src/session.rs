@@ -44,13 +44,9 @@ struct SessionRecord {
     /// next call. ⛔ `listChanged` is therefore not advertised in `initialize`:
     /// advertising a notification we cannot send would be worse than silence.
     ///
-    /// ⚠ **Two nested options, and collapsing them is a real miss.** The outer
-    /// `None` means this session has never been served a tool list, so it has
-    /// nothing cached to be wrong about. `Some(None)` means it *was* served one
-    /// while it had no enforceable permission — an empty list — and a grant
-    /// appearing afterwards leaves it holding exactly the stale schema directive
-    /// 3 exists to remove.
-    advertised_generation: Option<Option<u64>>,
+    /// None until the client lists tools. A list without a read grant still
+    /// has a connection-specific tile opt-in independent of that grant.
+    advertised_generation: Option<(Option<u64>, bool)>,
     generation: Option<u64>,
     admission_ordinal: u64,
     listed_while_paused: bool,
@@ -248,11 +244,16 @@ impl SessionTable {
     ///
     /// Best effort: a session that has expired between the list and this call
     /// simply has nothing to remember.
-    pub(crate) fn record_advertised_generation(&self, session_id: &str, generation: Option<u64>) {
+    pub(crate) fn record_advertised_generation(
+        &self,
+        session_id: &str,
+        generation: Option<u64>,
+        include_tiles: bool,
+    ) {
         if let Ok(mut state) = self.sessions.lock()
             && let Some(session) = state.sessions.get_mut(session_id)
         {
-            session.advertised_generation = Some(generation);
+            session.advertised_generation = Some((generation, include_tiles));
         }
     }
 
@@ -287,6 +288,7 @@ impl SessionTable {
         &self,
         session_id: &str,
         live_generation: Option<u64>,
+        include_tiles: bool,
     ) -> bool {
         let advertised = self.sessions.lock().ok().and_then(|state| {
             state
@@ -294,7 +296,7 @@ impl SessionTable {
                 .get(session_id)
                 .map(|session| session.advertised_generation)
         });
-        matches!(advertised, Some(Some(advertised)) if advertised != live_generation)
+        matches!(advertised, Some(Some(advertised)) if advertised != (live_generation,include_tiles))
     }
 
     /// Delete one session only after its bearer-token ownership is verified.
@@ -376,24 +378,24 @@ mod tests {
         let session = sessions.create("token-1").expect("session is created");
 
         // Never listed: nothing cached, so nothing to be wrong about.
-        assert!(!sessions.tools_list_is_stale(&session, Some(7)));
-        assert!(!sessions.tools_list_is_stale(&session, None));
+        assert!(!sessions.tools_list_is_stale(&session, Some(7), false));
+        assert!(!sessions.tools_list_is_stale(&session, None, false));
 
         // Listed under a real grant.
-        sessions.record_advertised_generation(&session, Some(7));
-        assert!(!sessions.tools_list_is_stale(&session, Some(7)));
-        assert!(sessions.tools_list_is_stale(&session, Some(8)));
-        assert!(sessions.tools_list_is_stale(&session, None));
+        sessions.record_advertised_generation(&session, Some(7), false);
+        assert!(!sessions.tools_list_is_stale(&session, Some(7), false));
+        assert!(sessions.tools_list_is_stale(&session, Some(8), false));
+        assert!(sessions.tools_list_is_stale(&session, None, false));
 
         // \u26a0 Listed while it had no permission at all \u2014 an EMPTY list. A grant
         // appearing afterwards leaves it holding exactly the stale schema
         // directive 3 exists to remove, and a single `Option` would miss it.
-        sessions.record_advertised_generation(&session, None);
-        assert!(!sessions.tools_list_is_stale(&session, None));
-        assert!(sessions.tools_list_is_stale(&session, Some(1)));
+        sessions.record_advertised_generation(&session, None, false);
+        assert!(!sessions.tools_list_is_stale(&session, None, false));
+        assert!(sessions.tools_list_is_stale(&session, Some(1), false));
 
         // An unknown session is never stale.
-        assert!(!sessions.tools_list_is_stale("no-such-session", Some(1)));
+        assert!(!sessions.tools_list_is_stale("no-such-session", Some(1), false));
     }
 
     #[tokio::test]
@@ -751,7 +753,7 @@ mod tests {
         let first_id = table
             .create_with_random_and_generation("bearer", Some(100), &random)
             .unwrap();
-        table.record_advertised_generation(&first_id, Some(100));
+        table.record_advertised_generation(&first_id, Some(100), false);
 
         let mut ids = vec![first_id.clone()];
         for _ in 1..MAX_SESSIONS_PER_PRINCIPAL {
@@ -767,8 +769,8 @@ mod tests {
             Err(SessionError::NotFound)
         );
 
-        assert!(!table.tools_list_is_stale(&new_id, Some(200)));
-        assert!(!table.tools_list_is_stale(&new_id, Some(100)));
+        assert!(!table.tools_list_is_stale(&new_id, Some(200), false));
+        assert!(!table.tools_list_is_stale(&new_id, Some(100), false));
 
         assert_eq!(
             table.validate_with_generation(&new_id, "bearer", Some(999)),
@@ -780,9 +782,9 @@ mod tests {
                 .is_ok()
         );
 
-        table.record_advertised_generation(&new_id, Some(200));
-        assert!(!table.tools_list_is_stale(&new_id, Some(200)));
-        assert!(table.tools_list_is_stale(&new_id, Some(300)));
+        table.record_advertised_generation(&new_id, Some(200), false);
+        assert!(!table.tools_list_is_stale(&new_id, Some(200), false));
+        assert!(table.tools_list_is_stale(&new_id, Some(300), false));
     }
 
     #[tokio::test]

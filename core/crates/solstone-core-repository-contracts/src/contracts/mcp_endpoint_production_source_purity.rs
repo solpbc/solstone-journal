@@ -102,3 +102,25 @@ fn endpoint_sources_do_not_expand_identity_provisioning_or_link_writes() {
         );
     }
 }
+
+#[test]
+fn tile_packages_do_not_grant_access_to_private_runtime_storage() {
+    let sources = production_sources();
+    assert!(sources.iter().any(|(_, s)| s.contains("read_tiles")));
+    for (path, source) in sources {
+        for forbidden in [
+            "TileKvStore",
+            "solstone_core_tiles::kv",
+            "\"store.get\"",
+            "\"store.put\"",
+            "\"store.delete\"",
+            "\"store.list\"",
+        ] {
+            assert!(
+                !source.contains(forbidden),
+                "{} uses {forbidden}",
+                path.display()
+            );
+        }
+    }
+}

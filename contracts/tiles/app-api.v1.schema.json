@@ -19,10 +19,7 @@
     "max_library_bytes": 536870912,
     "max_library_tiles": 128,
     "max_manifest_bytes": 1048576,
-    "max_mcp_chunk_bytes": 131072,
     "max_mcp_daily_saves_per_agent": 50,
-    "max_mcp_open_uploads_global": 32,
-    "max_mcp_open_uploads_per_agent": 4,
     "max_mcp_pending_per_agent": 20,
     "max_mcp_total_bytes": 4194304,
     "max_message_bytes": 65536,
@@ -34,7 +31,6 @@
     "max_store_value_bytes": 4096,
     "max_thumbnail_raw_bytes": 45056,
     "max_total_bytes": 33554432,
-    "mcp_staging_ttl_ms": 1800000,
     "session_idle_ttl_ms": 1800000
   },
   "client_requirements": {
