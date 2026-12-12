@@ -258,6 +258,34 @@ async fn api_catalog(
     }
 }
 
+// Only journal-offered formats can become local discovery hints. The picker
+// accepts additional files, and a single conversations.json needs both readers.
+fn import_discovery(importers: &[Value]) -> Value {
+    let offered = |slug: &str| importers.iter().any(|row| row["slug"] == slug);
+    let takeout = |product: &str| {
+        importers.iter().any(|row| {
+            row["slug"] == "google_takeout"
+                && row["family"].as_array().is_some_and(|family| {
+                    family.iter().all(Value::is_string)
+                        && family.iter().any(|member| member == product)
+                })
+        })
+    };
+    let formats: Vec<_> = [
+        ("keep", takeout("Google Keep")),
+        ("blogger", takeout("Blogger")),
+        ("gemini", offered("gemini")),
+        ("health", offered("apple_health")),
+        ("journal", offered("apple_journal")),
+        ("enex", offered("evernote")),
+        ("chat", offered("chatgpt") && offered("claude")),
+    ]
+    .into_iter()
+    .filter_map(|(kind, enabled)| enabled.then_some(kind))
+    .collect();
+    json!({"version": 1, "formats": formats})
+}
+
 pub(crate) fn build_catalog_payload(
     root: &Path,
     import_route: Option<&ImportRouteSlot>,
@@ -280,7 +308,7 @@ pub(crate) fn build_catalog_payload(
     let (devices, devices_unavailable, active_by_source) = build_devices(root, now);
     let device_sources = build_device_sources(locale, &active_by_source);
 
-    json!({
+    let mut payload = json!({
         "version": CATALOG_VERSION,
         "waiting": {
             "repairs_count": repairs_count,
@@ -293,7 +321,11 @@ pub(crate) fn build_catalog_payload(
         "devices": devices,
         "devices_unavailable": devices_unavailable,
         "device_sources": device_sources,
-    })
+    });
+    if !on_phone {
+        payload["import_discovery"] = import_discovery(&importers);
+    }
+    payload
 }
 
 fn sync_wire_status(state: CatalogSyncState) -> &'static str {
@@ -793,6 +825,53 @@ mod tests {
             serde_json::to_vec(&meta).expect("serialize meta"),
         )
         .expect("write import.json");
+    }
+
+    fn discovery_vectors() -> Value {
+        serde_json::from_str(include_str!(
+            "../../../../contracts/desktop-import/v1.vectors.json"
+        ))
+        .expect("desktop discovery contract")
+    }
+
+    #[test]
+    fn discovery_requires_offered_formats_and_both_chat_readers() {
+        for case in discovery_vectors()["projections"].as_array().unwrap() {
+            assert_eq!(
+                super::import_discovery(case["importers"].as_array().unwrap()),
+                json!({"version": 1, "formats": case["formats"]}),
+                "{case}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn discovery_is_independent_of_locale_and_absent_from_embedded_catalog() {
+        let journal = fresh_journal();
+        let app = catalog_app(journal.path(), None);
+        let linked = || AccessBasis::LinkedDevice {
+            cid: LinkedDeviceCid::try_from(
+                "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            )
+            .unwrap(),
+            carrier: Carrier::Direct,
+            leaf_spki: vec![0x30, 0x00],
+        };
+        let de = crate::window_catalog::packaged_locale(Some("de"));
+        assert_ne!(de, ENGLISH);
+        let (status, german) = get_catalog(app.clone(), linked(), Some(de)).await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, english) = get_catalog(app, linked(), Some(ENGLISH)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_ne!(english["categories"], german["categories"]);
+        for body in [&english, &german] {
+            assert_eq!(body["version"], 1);
+            assert_eq!(body["import_discovery"], discovery_vectors()["desktop"]);
+        }
+        let embedded = catalog_app(journal.path(), Some(Arc::new(ImportRouteSlot::new())));
+        let (status, mobile) = get_catalog(embedded, linked(), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(mobile.get("import_discovery").is_none());
     }
 
     #[tokio::test]
