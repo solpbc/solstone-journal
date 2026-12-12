@@ -362,7 +362,7 @@
         el('code',value,c);
       }
     }
-    function transfer(key,direction,parent=view) {
+    function launchTransfer(key,direction,parent=view) {
       button(key,async()=>{
         const {host,identity}=state;
         const {ticket}=await request('transfer',{host,direction,did:identity?.did});
@@ -382,7 +382,7 @@
       page('existing.move.title');
       text('migration.note');
       if(invite)el('code',invite);
-      transfer('migration.open','in');
+      launchTransfer('migration.open','in');
       button('refresh',refresh);
     }
     function destructive(purpose,approval){
@@ -474,7 +474,7 @@
           if(phase==='repo_importing')text('migrate_in.leg.repo');
           if(phase!=='failed' && phase!=='abandoned')text('migrate_in.safe');
         }
-        if(running && identity)transfer(phase==='identity_submitted'?'migrate_in.cta.activate':'migrate_in.cta.resume','in');
+        if(running && identity)launchTransfer(phase==='identity_submitted'?'migrate_in.cta.activate':'migrate_in.cta.resume','in');
         if(running && !identity)button('migration.open',preview,view,'primary');
       }else if(!identity){
         if(running)button('entry.new.cta',choose,view,'primary');
@@ -519,7 +519,7 @@
         text('move_out.host_note',{},move);
         text('move.guide',{},move);
         if(running){
-          transfer('move_out.cta','out',move);
+          launchTransfer('move_out.cta','out',move);
           text('transfer.warning',{},move);
           button('transfer.code',async()=>{
             const {code}=await request('transfer_code',{host,did:identity.did,confirm:true});
