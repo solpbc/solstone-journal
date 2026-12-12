@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::{Engine, error, output};
+use super::{Local, error, field};
 use serde_json::{Value, json};
 use solstone_core_sol_link::{committed::load_committed_identity, home_reach::sign_pds_action};
 use std::{
     fs::File,
-    io::{self, Read, Write},
+    io::{self, Read},
     path::Path,
-    process::Stdio,
     time::Duration,
 };
 
@@ -105,7 +104,7 @@ pub(super) fn halt_listener(root: &Path) -> io::Result<()> {
         std::fs::remove_file(marker)?;
     }
     let listener = listener_file(root)?;
-    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + Duration::from_secs(50);
     loop {
         match listener.try_lock() {
             Ok(()) => return Ok(()),
@@ -137,53 +136,44 @@ pub(super) fn preview(root: &Path, args: &[&str]) -> Option<io::Result<String>> 
     Some(action(root, input).map(|v| format!("{v}\n")))
 }
 
-pub(super) fn certificate(engine: &Engine, id: &str) -> io::Result<String> {
-    engine.run(&[
-        "exec",
-        "--user",
-        "65532:65532",
-        id,
-        "/opt/pds/manage",
-        "certificate",
-    ])
-}
-
 pub(super) fn serve(
-    engine: &Engine,
-    id: &str,
+    client: &Local,
     root: &Path,
     host: &str,
-    replace: bool,
-) -> io::Result<String> {
-    let binding = engine.run(&["port", id, "4800/tcp"])?;
-    let address: std::net::SocketAddrV4 =
-        binding.trim().parse().map_err(|_| error("invalid_port"))?;
-    if !address.ip().is_loopback() {
-        return Err(error("invalid_port"));
-    }
-    let cert = certificate(engine, id)?;
+    replace: Option<bool>,
+    child: &mut std::process::Child,
+) -> io::Result<()> {
+    let config = &client.credentials;
+    let keys = (
+        field(config, "server")?,
+        field(config, "client")?,
+        field(config, "private")?,
+    );
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
     runtime.block_on(async {
-        let (stop, rx) = tokio::sync::watch::channel(false);
-        let process =
-            solstone_core_mcp_endpoint::pds::serve(root, host, address.port(), &cert, replace, rx);
-        tokio::pin!(process);
+        let (_keep,rx)=tokio::sync::watch::channel(false);
+        let process=async {
+            if let Some(replace)=replace{
+                solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,replace,rx).await
+            }else{std::future::pending().await}
+        };
         tokio::select! {
-            result=&mut process=>result?,
-            _=async {
-                while root.join("config/.pds-running").is_file(){
+            result=process=>result,
+            result=async {
+                while root.join("config/.pds-running").try_exists()?{
+                    if let Some(status)=child.try_wait()? {return Err(error(format!("PDS exited: {status}")));}
                     tokio::time::sleep(Duration::from_millis(250)).await;
                 }
-            }=>{stop.send_replace(true);},
-            result=tokio::signal::ctrl_c()=>{result?; stop.send_replace(true);}
+                Ok(())
+            }=>result,
+            result=tokio::signal::ctrl_c()=>result
         }
-        Ok(String::new())
     })
 }
 
-fn read_input() -> io::Result<String> {
+pub(super) fn read_input() -> io::Result<String> {
     let mut text = String::new();
     io::stdin().lock().take(65537).read_to_string(&mut text)?;
     if text.is_empty() || text.len() > 65536 {
@@ -192,47 +182,25 @@ fn read_input() -> io::Result<String> {
     Ok(text)
 }
 
-// Transfer credentials over a private pipe. They do not enter arguments,
-// environment variables, the portal's account service or journal settings.
-fn local(engine: &Engine, id: &str, method: &str, arg: &str, input: &str) -> io::Result<Value> {
-    let mut cmd = engine.command();
-    cmd.args([
-        "exec",
-        "-i",
-        "--user",
-        "65532:65532",
-        id,
-        "/opt/pds/manage",
-        method,
-        arg,
-    ]);
-    let mut stdin = tempfile::tempfile()?;
-    writeln!(stdin, "{input}")?;
-    std::io::Seek::rewind(&mut stdin)?;
-    let result = output(cmd.stdin(Stdio::from(stdin)), engine.deadline)
-        .map_err(|_| error("local_request_failed"))?;
-    if result.trim().is_empty() {
-        return Ok(Value::Null);
-    }
-    Ok(serde_json::from_str(&result)?)
-}
-
-pub(super) fn session(engine: &Engine, id: &str, host: &str, method: &str) -> io::Result<String> {
+pub(super) fn session(client: &Local, host: &str, public: Option<&str>) -> io::Result<String> {
     let mut input: Value = serde_json::from_str(&read_input()?)?;
-    if method == "signup" {
-        if !input["recoveryKey"]
-            .as_str()
-            .is_some_and(|s| s.starts_with("did:key:"))
-            || input.get("did").is_some()
+    let method = if let Some(public) = public {
+        let obj = input
+            .as_object_mut()
+            .ok_or_else(|| error("invalid_signup"))?;
+        if obj
+            .keys()
+            .any(|k| !matches!(k.as_str(), "email" | "password" | "inviteCode"))
         {
-            return Err(error("recovery_key_required"));
+            return Err(error("invalid_signup"));
         }
+        input["recoveryKey"] = public.into();
         input["handle"] = host.into();
-    }
-    Ok(format!(
-        "{}\n",
-        local(engine, id, method, "", &input.to_string())?
-    ))
+        "createAccount"
+    } else {
+        "createSession"
+    };
+    Ok(format!("{}\n", client.request(method, Some(input), None)?))
 }
 
 fn get(url: &str, accept: &str) -> io::Result<Value> {
@@ -308,8 +276,7 @@ fn preferred(doc: &Value, domain: &str) -> bool {
 }
 
 pub(super) fn assign(
-    engine: &Engine,
-    id: &str,
+    client: &Local,
     root: &Path,
     host: &str,
     choice: &str,
@@ -325,13 +292,21 @@ pub(super) fn assign(
     {
         return Err(error("invalid_token"));
     }
-    let session = local(engine, id, "identity", "", token)?;
+    let bearer = format!("Bearer {token}");
+    let session = client.request("getSession", None, Some(&bearer))?;
     let did = session["did"]
         .as_str()
         .ok_or_else(|| error("identity_unavailable"))?;
     let doc = document(host, did)?;
     let request = |verb: &str, attempt: &str, handle: Option<&str>| -> io::Result<Value> {
-        let proof = local(engine, id, "proof", attempt, token)?;
+        if attempt.len() != 36 || !attempt.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
+            return Err(error("invalid_attempt"));
+        }
+        let method = format!(
+            "getServiceAuth?aud=did:web:services.solstone.app:pds:{attempt}&lxm=app.solstone.pds.claim&exp={}",
+            jiff::Timestamp::now().as_second() + 60
+        );
+        let proof = client.request(&method, None, Some(&bearer))?;
         action(
             root,
             json!({"action":verb,"attempt":attempt,"handle":handle,"proof":proof["token"],"did":did,"confirm":true}),
@@ -363,10 +338,14 @@ pub(super) fn assign(
     };
     check_domain(&domain, did)?;
     if !preferred(&doc, &domain) || session["handle"] != domain {
-        local(engine, id, "rename", &domain, token)?;
+        client.request(
+            "updateHandle",
+            Some(json!({"handle":domain})),
+            Some(&bearer),
+        )?;
     }
     let updated = document(host, did)?;
-    let fresh = local(engine, id, "identity", "", token)?;
+    let fresh = client.request("getSession", None, Some(&bearer))?;
     if fresh["did"] != did || fresh["handle"] != domain || !preferred(&updated, &domain) {
         return Err(error("identity_pending"));
     }

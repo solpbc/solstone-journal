@@ -6391,12 +6391,20 @@ dependencies = [
 name = "solstone-core-journal-cli"
 version = "2.0.107"
 dependencies = [
+ "base64 0.22.1",
+ "bs58",
  "getrandom 0.3.4",
  "idna",
  "jiff 1.0.0",
+ "p256",
+ "rcgen 0.13.2",
+ "ring",
+ "rusqlite",
+ "rustls",
  "serde_json",
  "sha2 0.10.9",
  "solstone-core-about",
+ "solstone-core-backup",
  "solstone-core-callosum",
  "solstone-core-cli-boundary",
  "solstone-core-cli-copy",
@@ -6423,6 +6431,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-trash",
  "solstone-core-window-catalog",
+ "tar",
  "tempfile",
  "tokio",
  "unicode-general-category",
