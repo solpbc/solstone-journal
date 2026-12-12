@@ -1,0 +1,16 @@
+{
+  "description": "Explanation for a photo-derived stop in Map.",
+  "context": "Journal window, map view. Explains that a place visit came from a photo.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "056f5c07563f6acfa4c1c168e11e13a3e857fb68c61480bbef632b0e435d7ce6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

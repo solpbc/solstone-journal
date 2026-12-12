@@ -1,0 +1,26 @@
+{
+  "description": "Device card heading for photo-derived location entries in Map.",
+  "context": "Journal window, map view. Heading for the photo location source card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "947c7fa778b50ca79934e3e7ef8bd1be896fa824bb8828901c70a410bb59bca9",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

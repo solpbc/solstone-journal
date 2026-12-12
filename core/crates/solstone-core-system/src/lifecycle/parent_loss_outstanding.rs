@@ -2509,6 +2509,7 @@ mod tests {
     struct FakeRetirer {
         table: Arc<Mutex<FakeTable>>,
         signals: Mutex<Vec<(u32, &'static str)>>,
+        before_first_signal: Option<Box<dyn Fn() + Send + Sync>>,
         obeys_terminate: HashSet<u32>,
         immortal: HashSet<u32>,
         boot: Option<Option<String>>,
@@ -2522,6 +2523,11 @@ mod tests {
             instance: ProcessInstance,
             signal: SignalKind,
         ) -> Result<(), TerminationError> {
+            if let Some(observe) = &self.before_first_signal
+                && self.signals.lock().unwrap().is_empty()
+            {
+                observe();
+            }
             let name = match signal {
                 SignalKind::Terminate => "term",
                 SignalKind::Kill => "kill",
@@ -2599,6 +2605,7 @@ mod tests {
         let retirer = FakeRetirer {
             table: Arc::clone(&table),
             signals: Mutex::new(Vec::new()),
+            before_first_signal: None,
             obeys_terminate: obeys_terminate.iter().copied().collect(),
             immortal: immortal.iter().copied().collect(),
             boot: None,
@@ -4086,9 +4093,9 @@ mod tests {
     // ---- descendants before signal ----
 
     /// A live root with a live descendant, the closer killed right after its
-    /// TERM wave; then the root exits and the descendant ignores TERM. The
+    /// TERM wave. The root exits and the descendant survives that wave. The
     /// next start must still retire the descendant.
-    fn descendants_persisted_before_signal_survive_a_closer_crash() -> Result<(), String> {
+    fn descendants_persisted_before_signal_survive_a_closer_crash(expect_persisted: bool) {
         let directory = TempDir::new().unwrap();
         let (ledger, active) = open_generation(&directory);
         let root = instance(9301, 100);
@@ -4100,7 +4107,7 @@ mod tests {
             None,
             Some(root),
         );
-        let (source, retirer) = fake(&[(root, 501), (child, 501)], &[root.pid], &[]);
+        let (source, mut retirer) = fake(&[(root, 501), (child, 501)], &[root.pid], &[]);
         source
             .0
             .lock()
@@ -4108,34 +4115,66 @@ mod tests {
             .children
             .insert(root.pid, vec![child.pid]);
         let lease = acquire_lease(&ledger);
+        let observer = ParentLossLedger::open(directory.path()).unwrap();
+        retirer.before_first_signal = Some(Box::new(move || {
+            let disk = census(&observer, active.generation);
+            let descendants = &disk["parent"].descendants;
+            if expect_persisted {
+                let [saved] = descendants.as_slice() else {
+                    panic!("expected one persisted descendant before TERM");
+                };
+                assert_eq!(
+                    (saved.instance, saved.uid, saved.ppid),
+                    (child, 501, root.pid)
+                );
+                assert!(saved.term_requested && saved.escalate_at_unix_ms > 0);
+            } else {
+                assert!(descendants.is_empty());
+            }
+        }));
         let crashed = with_stop(Stop::TermSent, || {
             start(&ledger, &lease, &source, &retirer, AMPLE_BUDGET)
         });
-        if crashed.is_ok() {
-            return Err("the stop point did not stop the closer".to_owned());
+        assert!(refused(
+            &crashed,
+            BootstrapRecoveryReason::CoordinatorNotLive
+        ));
+        assert_eq!(
+            retirer.signals(),
+            vec![(root.pid, "term"), (child.pid, "term")]
+        );
+        {
+            let mut table = source.0.lock().unwrap();
+            assert!(!table.live.contains_key(&root.pid));
+            assert!(table.live.contains_key(&child.pid));
+            table.children.clear();
         }
+
+        // Only persisted evidence can now lead back to the reparented child.
+        // Let it exit on the retry so we don't wait out the real TERM grace.
+        retirer.before_first_signal = None;
         retirer.signals.lock().unwrap().clear();
-        // The root obeyed TERM; the descendant, reparented, still lives.
-        let result = start(&ledger, &lease, &source, &retirer, AMPLE_BUDGET);
-        let child_signalled = retirer.signals().iter().any(|(pid, _)| *pid == child.pid);
-        match result {
-            Ok(_) if child_signalled => Ok(()),
-            Err(_) => Ok(()),
-            Ok(_) => Err("the next start closed while a descendant lived unsignalled".to_owned()),
+        retirer.obeys_terminate.insert(child.pid);
+        start(&ledger, &lease, &source, &retirer, AMPLE_BUDGET).unwrap();
+        if expect_persisted {
+            assert_eq!(retirer.signals(), vec![(child.pid, "term")]);
+            assert!(census(&ledger, active.generation).is_empty());
+        } else {
+            assert!(retirer.signals().is_empty());
+            assert!(source.0.lock().unwrap().live.contains_key(&child.pid));
         }
     }
 
-    // Waits on the wall clock, so it runs in the full gate, not the routine one.
     #[cfg(feature = "full-tests")]
     #[test]
     fn the_descendant_census_is_durable_before_the_first_signal() {
-        descendants_persisted_before_signal_survive_a_closer_crash().unwrap();
+        descendants_persisted_before_signal_survive_a_closer_crash(true);
     }
 
     #[test]
     fn skipping_the_descendant_persist_turns_the_crash_test_red() {
         with_fault(Fault::SkipDescendantPersist, || {
-            assert!(descendants_persisted_before_signal_survive_a_closer_crash().is_err());
+            descendants_persisted_before_signal_survive_a_closer_crash(false);
         });
     }
 

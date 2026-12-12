@@ -199,6 +199,10 @@ fn strip_test_items(items: Vec<syn::Item>) -> Vec<syn::Item> {
 }
 
 fn classified_production_file(path: &Path, source: &str, targets: &[&str]) -> Option<syn::File> {
+    // Raw identifiers and macro tokens also contain the literal target name.
+    if !targets.iter().any(|target| source.contains(target)) {
+        return None;
+    }
     match super::bound_read_race_closure::production_file(source) {
         Ok(file) => Some(file),
         Err(error) => {

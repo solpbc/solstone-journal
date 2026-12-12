@@ -214,11 +214,21 @@
     return date.toISOString().slice(0, 19).replace('T', ' ');
   }
 
+  function formatDayKey(value) {
+    if (!hasValue(value)) return null;
+    const text = String(value).trim();
+    if (/^\d{8}$/.test(text)) {
+      if (window.JournalFormat?.day) return window.JournalFormat.day(text);
+      return `${text.slice(0, 4)}-${text.slice(4, 6)}-${text.slice(6, 8)}`;
+    }
+    return text;
+  }
+
   function formatDateRange(range) {
-    const values = asArray(range).filter(hasValue);
+    const values = asArray(range).filter(hasValue).map(formatDayKey);
     if (!values.length) return null;
     if (values.length === 1 || values[0] === values[1]) return String(values[0]);
-    return `${values[0]} - ${values[1]}`;
+    return `${values[0]} – ${values[1]}`;
   }
 
   function quantityArgs(count, name = 'count', quantity = 'quantity', display = String(count)) {
@@ -308,7 +318,7 @@
     if (canonicalStatus === 'unavailable') {
       return {
         code: 'unavailable', status: strings.status_unavailable,
-        chipText: strings.status_unavailable,
+        chipText: '',
         chipTone: 'warn',
         open: true
       };
@@ -557,10 +567,13 @@
     const countsApply = finished
       || derived.code === 'unconfirmed'
       || derived.code === 'unavailable';
+    const errorText = derived.body ? null : data?.error;
+    const duplicateStatusError = typeof errorText === 'string'
+      && errorText.trim().toLowerCase() === String(derived.status || '').trim().toLowerCase();
     return sectionHtml(strings.processing_facts, [
-      kvRow(strings.status, derived.status),
+      derived.code === 'unavailable' ? '' : kvRow(strings.status, derived.status),
       kvRow(strings.source, source),
-      kvRow(strings.target_day, importedJson.target_day || data?.target_day),
+      kvRow(strings.target_day, formatDayKey(importedJson.target_day || data?.target_day)),
       kvRow(strings.date_range, formatDateRange(importedJson.date_range || data?.date_range)),
       kvRow(strings.entries, formatCount(importedJson.entries_written ?? data?.entries_written, 'journal.window.import.detail.count.entries'), { always: countsApply }),
       kvRow(strings.entities, formatCount((importedJson.entities_seeded ?? data?.entities_seeded) ?? null, 'journal.window.import.detail.count.entities'), { always: countsApply }),
@@ -571,7 +584,7 @@
       finished ? kvRow(strings.completed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
       didFail ? kvRow(strings.failed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
       kvRow(strings.failed_stage, derived.body ? null : data?.error_stage, { always: didFail }),
-      kvRow(strings.error, derived.body ? null : data?.error, { always: didFail })
+      kvRow(strings.error, duplicateStatusError ? null : errorText, { always: didFail })
     ]);
   }
 
@@ -698,10 +711,12 @@
   function renderCreatedFiles(importedJson) {
     const files = asArray(importedJson?.all_created_files).map((path) => {
       const name = basename(path);
+      const dayMatch = String(path ?? '').match(/(?:^|\/)chronicle\/(\d{8})\//);
+      const label = dayMatch ? `${formatDayKey(dayMatch[1])} · ${name}` : name;
       const href = createdFileHref(path);
       const title = href
-        ? `<a class="drawer-evidence-title" href="${escapeHtml(href)}">${escapeHtml(name)}</a>`
-        : `<span class="drawer-evidence-title">${escapeHtml(name)}</span>`;
+        ? `<a class="drawer-evidence-title" href="${escapeHtml(href)}">${escapeHtml(label)}</a>`
+        : `<span class="drawer-evidence-title">${escapeHtml(label)}</span>`;
       return `<li class="drawer-evidence-row">${title}</li>`;
     });
     return evidenceSection(strings.created_files, files);

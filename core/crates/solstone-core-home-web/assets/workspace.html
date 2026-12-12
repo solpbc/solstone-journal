@@ -505,6 +505,8 @@ a.pulse-device-chip--failing {
 
 .pulse-waiting-row a {
   color: var(--warn-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .pulse-waiting-row.red a { color: var(--danger); }
@@ -535,14 +537,16 @@ a.pulse-device-chip--failing {
 .pulse-integrity-link {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.55rem;
-  text-decoration: none;
+  gap: 0.5rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
   color: var(--ink-soft);
   line-height: 1.4;
 }
 
 .pulse-integrity-link:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 .pulse-integrity-link:focus-visible {

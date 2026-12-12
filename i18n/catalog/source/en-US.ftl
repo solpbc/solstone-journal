@@ -6555,7 +6555,7 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.visible.text.emoji = emoji
 
-journal.window.settings.visible.text.facet.description.appearance.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets. double-click or press enter to edit.
+journal.window.settings.visible.text.facet.description.appearance.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets. select or press enter to edit.
 
 journal.window.settings.visible.text.facet.description.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets.
 
@@ -18642,7 +18642,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = disabled 
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = disconnecting stops new meetings from coming in. meetings already in your journal stay.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = double-click or press Enter to edit
+journal.window.settings.visible.text.double.click.or.press.enter.to = select or press enter to edit
 
 journal.window.settings.visible.text.error = Error
 
@@ -27138,7 +27138,7 @@ journal.window.export.mode.light.restore = you won't be able to play back or rep
 
 journal.window.export.mode.measuring = measuring…
 
-journal.window.export.mode.measuring.plus = about { $size }
+journal.window.export.mode.measuring.plus = { $size } counted so far…
 
 journal.window.export.mode.savings = leaves out { $size } of processed audio and video
 
@@ -31180,3 +31180,12 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] { $display } photos in unsupported formats were skipped during the scan.
 }
 journal.window.import.takeoutphotos.updateerror = couldn't reach your journal to update this review. try again.
+
+journal.window.map.date.short.year = { $month }{ $slot1 }{ $day },{ $slot2 }{ $year }
+
+journal.window.map.device.from.photo = { $quantity ->
+    [one] from your photo
+   *[other] from your photos
+}
+
+journal.window.map.window.explanation.from.a.photo = from a photo

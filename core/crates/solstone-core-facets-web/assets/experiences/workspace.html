@@ -8,12 +8,25 @@
 .exp-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - 32px);
+  max-width: 1200px;
+  margin: 16px auto;
   background: var(--cream-bright);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
   color: var(--ink);
   font-family: inherit;
   box-sizing: border-box;
-  overflow-x: clip;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .exp-shell {
+    min-height: 100vh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
 .exp-shell *,

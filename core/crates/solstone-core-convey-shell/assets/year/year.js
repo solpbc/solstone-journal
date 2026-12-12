@@ -495,10 +495,18 @@
   }
 
   // Draws the whole view from what the read answered and the address's state.
-  function render(doc, root, read, state, opts) {
+  // When a read fails, keep the year/view switcher visible so the owner can
+  // still switch views (for example, back from threads to days) without reload.
+  function render(doc, root, read, state, opts, fallback) {
     root.textContent = '';
     if (!read || read.status !== 200 || !read.body || typeof read.body !== 'object' || !isYear(read.body.year)) {
-      root.appendChild(el(doc, 'h1', 'year-title', COPY.title));
+      const prior = fallback && typeof fallback === 'object' ? fallback : null;
+      const shownYear = state.year || (prior && isYear(prior.year) ? prior.year : null);
+      const headerPayload = {
+        year: shownYear || COPY.title,
+        years: (prior && Array.isArray(prior.years)) ? prior.years : [],
+      };
+      drawHead(doc, root, headerPayload, { year: shownYear, view: state.view, layer: state.layer }, opts);
       drawFailure(doc, root, opts, read);
       return 'error';
     }
@@ -554,11 +562,14 @@
     const root = doc.getElementById('year-root');
     if (!root) throw new Error('year has no root');
     let read = null;
+    let lastGood = null;
     let readYear;
     let reported = false;
     let asks = 0;
     const gridHost = el(doc, 'div', 'year-grid');
-    const heldYear = () => (read && read.body && read.body.year) || null;
+    const heldYear = () => (read && read.status === 200 && read.body && read.body.year)
+      || (lastGood && lastGood.body && lastGood.body.year)
+      || null;
     const opts = {
       fetch: ctx.fetch,
       dayGrid: global.DayGrid,
@@ -586,7 +597,7 @@
       const key = active && typeof active.getAttribute === 'function' ? active.getAttribute('data-year-focus') : null;
       // A grid on the host ends before the host is drawn into again or left out.
       if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });
-      const readiness = render(doc, root, read, state, opts);
+      const readiness = render(doc, root, read, state, opts, lastGood && lastGood.body);
       if (key) {
         const again = Array.from(root.querySelectorAll('[data-year-focus]'))
           .find((node) => node.getAttribute('data-year-focus') === key);
@@ -600,8 +611,16 @@
 
     function show() {
       const state = stateFromSearch(global.location.search);
+      const goodRead = read && read.status === 200 && read.body && isYear(read.body.year);
       const hasThreads = !(read && read.body && read.body.threads === false);
-      if (read && (readYear === state.year || heldYear() === state.year) && (state.view !== 'threads' || hasThreads)) {
+      if (goodRead && (readYear === state.year || heldYear() === state.year) && (state.view !== 'threads' || hasThreads)) {
+        draw(state);
+        return;
+      }
+      if (!goodRead && state.view !== 'threads' && lastGood && lastGood.body
+          && (state.year === null || lastGood.body.year === state.year)) {
+        read = lastGood;
+        readYear = lastGood.body.year;
         draw(state);
         return;
       }
@@ -616,6 +635,9 @@
         if (ctx.disposed || ask !== asks) return;
         read = answer;
         readYear = state.year;
+        if (answer && answer.status === 200 && answer.body && isYear(answer.body.year)) {
+          lastGood = answer;
+        }
         draw(stateFromSearch(global.location.search));
       }).catch((error) => {
         if (!ctx.disposed) global.logError?.(error, { context: 'year' });
