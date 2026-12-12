@@ -367,15 +367,12 @@
         const {host,identity}=state;
         const {ticket}=await request('transfer',{host,direction,did:identity?.did});
         if(ctx.disposed)return;
-        const form=el('form',undefined,parent);
-        form.action='https://'+host+'/.well-known/solstone-move';
-        form.method='post';form.target='_blank';form.rel='noopener noreferrer';
-        const field=el('input',undefined,form);
-        field.type='hidden';field.name='ticket';field.value=ticket;
-        const submit=el('button',t('move.open'),form);
-        submit.type='submit';
-        form.addEventListener('submit',()=>setTimeout(()=>form.remove(),0),{once:true});
-        submit.focus();
+        parent.querySelector('[data-handoff]')?.remove();
+        const open=link('move.open','https://'+host+'/.well-known/solstone-move#'+ticket,parent);
+        open.dataset.handoff='';
+        open.addEventListener('click',()=>ctx.setTimeout(()=>open.remove(),0),{once:true});
+        ctx.setTimeout(()=>open.remove(),90000);
+        open.focus();
       },parent);
     }
     function arrival(invite){
@@ -418,6 +415,8 @@
     function overview(){
       const {host,identity,plan,running,verified}=state;
       draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:''};
+      if(plan?.kind==='chosen')draft.label=plan.handle.split('.')[0];
+      if(plan?.kind==='domain')draft.label=plan.handle;
       const transfer=identity?.transfer;
       const phase=transfer?.phase;
       const migration=(plan?.purpose==='move'||phase?.startsWith('identity_')) && identity?.state!=='active' && !phase?.startsWith('out_');
