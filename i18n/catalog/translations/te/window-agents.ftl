@@ -3672,7 +3672,6 @@ journal.window.agents.own.minimized.note = అదే కంప్యూటర్
 
 journal.window.agents.pair.browser.check.prefix = మీ బ్రౌజర్ మీ జర్నల్ పేజీని తెరుస్తుంది. కొనసాగే ముందు చిరునామా మొదట్లో { $address } ఉందో సరిచూడండి.
 
-journal.window.agents.pair.chatgpt.plugin = ChatGPTలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $solstone_start }solstone{ $solstone_end } కనుగొనండి, జర్నల్ URLలో మీ solstone.me చిరునామాను పేస్ట్ చేసి కనెక్ట్ చేయండి.
 
 journal.window.agents.pair.chatgpt.short.address.label = మీ solstone.me చిరునామా (ChatGPTలోని solstone ప్లగిన్ కోసం)
 

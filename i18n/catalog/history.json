@@ -7628,6 +7628,47 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e",
       "namespace": "journal.window.agents.pair.chatgpt",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.window.agents.pair.chatgpt.plugin.setup",
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "plugins_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "plugins_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "solstone_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "solstone_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.agents.pair.chatgpt.plugin.setup",
+      "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e2e7365747570",
+      "namespace": "journal.window.agents.pair.chatgpt.plugin",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
@@ -7655,6 +7696,34 @@
         },
         {
           "name": "solstone_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "setup_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "setup_end",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "address_start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "address_end",
           "type": "string",
           "numeric_style": null,
           "min": null,

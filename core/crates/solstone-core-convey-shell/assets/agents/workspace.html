@@ -949,8 +949,8 @@
       // On solstone.me, guide owners to the official solstone plugin in ChatGPT; reserve custom MCP server steps for your own domain.
       if (agent === 'chatgpt') {
         if (connectWay === 'relay') {
-          const elements = Object.fromEntries(['plugins', 'solstone'].map(name => [name, document.createElement('strong')]));
-          return inlineHtml('journal.window.agents.pair.chatgpt.plugin', [], {}, elements);
+          const elements = Object.fromEntries(['plugins', 'solstone', 'setup', 'address'].map(name => [name, document.createElement('strong')]));
+          return inlineHtml('journal.window.agents.pair.chatgpt.plugin.setup', [], {}, elements);
         }
         const elements = Object.fromEntries(["plugins", "add", "custom_server", "authorization", "create_plugin"].map(name => [name, document.createElement('strong')]));
         return inlineHtml('journal.window.agents.pair.chatgpt.add.server', [], {}, elements)

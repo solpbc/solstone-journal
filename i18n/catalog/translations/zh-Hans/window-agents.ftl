@@ -4252,7 +4252,6 @@ journal.window.agents.own.minimized.note = 在同一台电脑上时，本机智�
 
 journal.window.agents.pair.browser.check.prefix = 你的浏览器会打开你的 journal 页面。继续前，检查地址是否以 { $address } 开头。
 
-journal.window.agents.pair.chatgpt.plugin = 在 ChatGPT 中打开{ $plugins_start }插件{ $plugins_end }，找到 { $solstone_start }solstone{ $solstone_end }，将你的 solstone.me 地址粘贴到 journal URL 中，然后连接。
 
 journal.window.agents.pair.chatgpt.short.address.label = 你的 solstone.me 地址（用于 ChatGPT 中的 solstone 插件）
 

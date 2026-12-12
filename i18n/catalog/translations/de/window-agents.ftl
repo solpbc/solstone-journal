@@ -3672,7 +3672,6 @@ journal.window.agents.own.minimized.note = lokale Agenten können sich direkt ve
 
 journal.window.agents.pair.browser.check.prefix = dein Browser öffnet die Seite deines Journals. prüfe, ob die Adresse mit { $address } beginnt, bevor du fortfährst.
 
-journal.window.agents.pair.chatgpt.plugin = öffne in ChatGPT { $plugins_start }Plugins{ $plugins_end }, suche nach { $solstone_start }solstone{ $solstone_end }, füge deine solstone.me-Adresse in das Feld für die Journal-URL ein und stelle die Verbindung her.
 
 journal.window.agents.pair.chatgpt.short.address.label = deine solstone.me-Adresse (für das solstone-Plugin in ChatGPT)
 

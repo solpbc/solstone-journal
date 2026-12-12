@@ -4344,7 +4344,6 @@ journal.window.agents.own.minimized.note = स्थानीय एजेंट
 
 journal.window.agents.pair.browser.check.prefix = आपका ब्राउज़र आपके जर्नल का पेज खोलता है। आगे बढ़ने से पहले जाँचें कि पता { $address } से शुरू होता है।
 
-journal.window.agents.pair.chatgpt.plugin = ChatGPT में { $plugins_start }Plugins{ $plugins_end } खोलें, { $solstone_start }solstone{ $solstone_end } ढूँढें, जर्नल URL में अपना solstone.me पता पेस्ट करें और कनेक्ट करें।
 
 journal.window.agents.pair.chatgpt.short.address.label = आपका solstone.me पता (ChatGPT में solstone प्लगइन के लिए)
 

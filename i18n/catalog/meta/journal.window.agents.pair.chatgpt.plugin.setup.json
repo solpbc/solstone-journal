@@ -1,0 +1,49 @@
+{
+  "description": "Instructions for connecting ChatGPT using the official solstone plugin on chatgpt.com over solstone.me.",
+  "context": "Journal window, agents view. Next-step hint in connect an agent when ChatGPT is picked on the solstone.me route. Plugins and Set up solstone are ChatGPT UI labels; address is the literal placeholder token inside ChatGPT's https://[address].solstone.me/mcp server URL template and stays literal English.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "plugins_start",
+      "type": "string"
+    },
+    {
+      "name": "plugins_end",
+      "type": "string"
+    },
+    {
+      "name": "solstone_start",
+      "type": "string"
+    },
+    {
+      "name": "solstone_end",
+      "type": "string"
+    },
+    {
+      "name": "setup_start",
+      "type": "string"
+    },
+    {
+      "name": "setup_end",
+      "type": "string"
+    },
+    {
+      "name": "address_start",
+      "type": "string"
+    },
+    {
+      "name": "address_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "92ae51d5c1c4adc34efab9829338a8254b56b92d24fbaa760c700dd8c437e037",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4252,7 +4252,6 @@ journal.window.agents.own.minimized.note = စက်တွင်း အေးဂ
 
 journal.window.agents.pair.browser.check.prefix = ဘရောက်ဇာက ဂျာနယ်စာမျက်နှာကို ဖွင့်မည်။ ဆက်မလုပ်မီ လိပ်စာသည် { $address } ဖြင့် စတင်ကြောင်း စစ်ဆေးပါ။
 
-journal.window.agents.pair.chatgpt.plugin = ChatGPT တွင် { $plugins_start }Plugins{ $plugins_end } ကို ဖွင့်ပါ။ { $solstone_start }solstone{ $solstone_end } ကို ရှာပါ။ journal URL အကွက်တွင် သင့် solstone.me လိပ်စာကို ကူးထည့်ပြီး ချိတ်ဆက်ပါ။
 
 journal.window.agents.pair.chatgpt.short.address.label = သင့် solstone.me လိပ်စာ (ChatGPT ရှိ solstone ပလပ်အင်အတွက်)
 

@@ -980,7 +980,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = 在 ChatGPT 桌面应用的设置中添加的 MCP 服务器只能在 Codex 中使用。
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = 在 ChatGPT 中打开{ $plugins_start }插件{ $plugins_end }，找到 { $solstone_start }solstone{ $solstone_end }，将你的 solstone.me 地址粘贴到 journal URL 中，然后连接。
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e2e7365747570 = on chatgpt.com, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, and choose { $setup_start }Set up solstone{ $setup_end }. enter any name and description (both are required). when it asks for a server URL, paste your solstone.me address into the { $address_start }address{ $address_end } field, continue, and connect.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e73686f72742e616464726573732e6c6162656c = 你的 solstone.me 地址（用于 ChatGPT 中的 solstone 插件）
 

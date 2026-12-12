@@ -4252,7 +4252,6 @@ journal.window.agents.own.minimized.note = เอเจนต์บนเคร�
 
 journal.window.agents.pair.browser.check.prefix = เบราว์เซอร์จะเปิดหน้าของ journal ของคุณ ตรวจสอบว่าที่อยู่ขึ้นต้นด้วย { $address } ก่อนดำเนินการต่อ
 
-journal.window.agents.pair.chatgpt.plugin = ใน ChatGPT ให้เปิด { $plugins_start }Plugins{ $plugins_end } ค้นหา { $solstone_start }solstone{ $solstone_end } วางที่อยู่ solstone.me ของคุณลงในช่อง URL ของ journal แล้วเชื่อมต่อ
 
 journal.window.agents.pair.chatgpt.short.address.label = ที่อยู่ solstone.me ของคุณ (สำหรับปลั๊กอิน solstone ใน ChatGPT)
 

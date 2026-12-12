@@ -1003,7 +1003,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = ChatGPT के डेस्कटॉप ऐप की सेटिंग्स में जोड़ा गया MCP सर्वर सिर्फ़ Codex में काम करता है।
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = ChatGPT में { $plugins_start }Plugins{ $plugins_end } खोलें, { $solstone_start }solstone{ $solstone_end } ढूँढें, जर्नल URL में अपना solstone.me पता पेस्ट करें और कनेक्ट करें।
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e2e7365747570 = on chatgpt.com, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, and choose { $setup_start }Set up solstone{ $setup_end }. enter any name and description (both are required). when it asks for a server URL, paste your solstone.me address into the { $address_start }address{ $address_end } field, continue, and connect.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e73686f72742e616464726573732e6c6162656c = आपका solstone.me पता (ChatGPT में solstone प्लगइन के लिए)
 

@@ -1026,7 +1026,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = un server MCP aggiunto nelle impostazioni dell'app desktop di ChatGPT funziona solo in Codex.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = in ChatGPT, apri { $plugins_start }Plugins{ $plugins_end }, trova { $solstone_start }solstone{ $solstone_end }, incolla il tuo indirizzo solstone.me nell'URL del diario e connetti.
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e2e7365747570 = on chatgpt.com, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, and choose { $setup_start }Set up solstone{ $setup_end }. enter any name and description (both are required). when it asks for a server URL, paste your solstone.me address into the { $address_start }address{ $address_end } field, continue, and connect.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e73686f72742e616464726573732e6c6162656c = il tuo indirizzo solstone.me (per il plugin di solstone in ChatGPT)
 

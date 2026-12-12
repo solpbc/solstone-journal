@@ -30121,7 +30121,7 @@ journal.window.agents.pair.code.expiry.expired = this code has expired.
 
 journal.window.agents.pair.chatgpt.short.address.label = your solstone.me address (for the solstone plugin in ChatGPT)
 
-journal.window.agents.pair.chatgpt.plugin = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
+journal.window.agents.pair.chatgpt.plugin.setup = on chatgpt.com, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, and choose { $setup_start }Set up solstone{ $setup_end }. enter any name and description (both are required). when it asks for a server URL, paste your solstone.me address into the { $address_start }address{ $address_end } field, continue, and connect.
 
 journal.window.agents.pair.browser.check.prefix = your browser opens your journal's page. check that the address starts with { $address } before continuing.
 
