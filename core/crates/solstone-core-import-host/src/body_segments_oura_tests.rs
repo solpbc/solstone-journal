@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_retention::door;
 use solstone_core_retention::tombstone::RemovalReason;
 
+use super::tests::copy_journal;
 use super::*;
 
 /// Every run here, and in the modules under this one, reads the one test clock
@@ -1658,6 +1659,7 @@ fn an_oura_run_stopped_anywhere_resumes_to_what_an_uninterrupted_run_writes_with
     let scratch = tempfile::tempdir().unwrap();
     let whole = journal();
     kill_base(whole.path(), scratch.path());
+    let base = copy_journal(whole.path());
     let pages = kill_pages(scratch.path());
     let done = run_oura_segments(
         whole.path(),
@@ -1708,9 +1710,8 @@ fn an_oura_run_stopped_anywhere_resumes_to_what_an_uninterrupted_run_writes_with
         ("pending", at("20260109")),
         ("published", at("20260109")),
     ] {
-        let journal = journal();
+        let journal = copy_journal(base.path());
         let root = journal.path();
-        kill_base(root, scratch.path());
         let stop = stopping_at(point, nth);
         let mut stopped = request(&pages, "20261104_130000", Some("health"));
         stopped.stop_at = Some(&stop);

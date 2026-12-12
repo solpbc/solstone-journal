@@ -51,6 +51,28 @@ fn export(directory: &Path, records: &[String]) -> PathBuf {
     directory.to_path_buf()
 }
 
+// Only the completed first import is common to every interruption. Give each
+// replay independent files, including the empty directories used to block locks.
+pub(super) fn copy_journal(root: &Path) -> tempfile::TempDir {
+    fn copy_dir(from: &Path, to: &Path) {
+        for entry in fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let dest = to.join(entry.file_name());
+            let kind = entry.file_type().unwrap();
+            if kind.is_dir() {
+                fs::create_dir(&dest).unwrap();
+                copy_dir(&entry.path(), &dest);
+            } else {
+                assert!(kind.is_file(), "{entry:?}");
+                fs::copy(entry.path(), dest).unwrap();
+            }
+        }
+    }
+    let journal = tempfile::tempdir().unwrap();
+    copy_dir(root, journal.path());
+    journal
+}
+
 fn journal() -> tempfile::TempDir {
     let journal = tempfile::tempdir().unwrap();
     let root = journal.path();
@@ -613,9 +635,25 @@ fn days_records(runs: bool) -> Vec<String> {
 }
 
 fn workout(day: u32) -> String {
+    workout_until(day, "07:20")
+}
+
+fn workout_until(day: u32, end: &str) -> String {
     format!(
-        r#"<Workout workoutActivityType="HKWorkoutActivityTypeRunning" {SOURCE} startDate="2026-10-{day} 06:31:00 -0600" endDate="2026-10-{day} 07:20:00 -0600"><MetadataEntry key="HKWorkoutBrandName" value="Loop {day}"/><WorkoutEvent type="HKWorkoutEventTypeSegment" date="2026-10-{day} 06:41:00 -0600"/></Workout>"#
+        r#"<Workout workoutActivityType="HKWorkoutActivityTypeRunning" {SOURCE} startDate="2026-10-{day} 06:31:00 -0600" endDate="2026-10-{day} {end}:00 -0600"><MetadataEntry key="HKWorkoutBrandName" value="Loop {day}"/><WorkoutEvent type="HKWorkoutEventTypeSegment" date="2026-10-{day} 06:41:00 -0600"/></Workout>"#
     )
+}
+
+// For publication and recovery checks that need several days and windows,
+// without replaying the full overnight and workout placement matrix.
+fn publication_export(directory: &Path) -> PathBuf {
+    let mut records = Vec::new();
+    for day in 10..14 {
+        records.push(heart(&format!("2026-10-{day} 00:00:10 -0600"), "70"));
+        records.push(heart(&format!("2026-10-{day} 06:31:10 -0600"), "80"));
+        records.push(workout_until(day, "06:45"));
+    }
+    export(directory, &records)
 }
 
 fn days_export(directory: &Path) -> PathBuf {
@@ -915,7 +953,7 @@ fn one_window_that_wont_bind_is_named_and_the_rest_of_the_import_lands() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     // A marker already claiming a place this stream hasn't reached: that window
     // can't be bound, whatever runs.
     let stuck = window(root, "20261011", "063000_300");
@@ -968,7 +1006,7 @@ fn a_marker_that_cant_be_written_ends_the_day_and_the_next_run_carries_on() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     // A directory where a window's marker goes: its record moves and its marker
     // can't follow, which every later advance in the stream would repeat.
     let blocked = window(root, "20261012", "000000_3600").join("stream.json");
@@ -997,7 +1035,7 @@ fn a_restored_run_with_its_record_behind_its_markers_repairs_without_forking() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("pending", 3);
     let mut stopped = request(&source, "20261104_120000");
     stopped.stop_at = Some(&stop);
@@ -1444,24 +1482,22 @@ fn a_run_over_an_earlier_import_stopped_anywhere_resumes_to_the_same_bytes() {
     // The earlier import, then the owner deletes one morning's hour, so the runs
     // arriving with the second export find readings both saved and deleted, and
     // bring the deleted ones back.
-    let earlier = |root: &Path| {
-        run_apple_health_segments(root, &request(&first, "20261104_110000")).unwrap();
-        delete(root, "20261011", "060000_3600");
-    };
     let whole = journal();
-    earlier(whole.path());
+    run_apple_health_segments(whole.path(), &request(&first, "20261104_110000")).unwrap();
+    delete(whole.path(), "20261011", "060000_3600");
+    let check_deleted = |root: &Path| {
+        let hour = window(root, "20261011", "060000_3600");
+        assert!(hour.join("tombstone.json").is_file());
+        assert!(!hour.join(BODY_RECORDS_FILE).exists());
+    };
+    check_deleted(whole.path());
+    let base = copy_journal(whole.path());
     let done =
         run_apple_health_segments(whole.path(), &request(&second, "20261104_120000")).unwrap();
     assert!(done.finished);
     assert!(!done.summary.contains("added"), "{}", done.summary);
     assert!(!done.summary.contains("stayed deleted"), "{}", done.summary);
-    // A tombstone carries the moment of its delete, which each journal did apart.
-    let settled = |root: &Path| {
-        let mut files = snapshot(root);
-        files.retain(|path, _| !path.ends_with("tombstone.json"));
-        files
-    };
-    let expected = settled(whole.path());
+    let expected = snapshot(whole.path());
     assert_chain(whole.path());
 
     for (point, nth) in [
@@ -1475,9 +1511,9 @@ fn a_run_over_an_earlier_import_stopped_anywhere_resumes_to_the_same_bytes() {
         ("written-all", 1),
         ("finished", 1),
     ] {
-        let journal = journal();
+        let journal = copy_journal(base.path());
         let root = journal.path();
-        earlier(root);
+        check_deleted(root);
         let stop = stopping_at(point, nth);
         let mut stopped = request(&second, "20261104_120000");
         stopped.stop_at = Some(&stop);
@@ -1487,7 +1523,7 @@ fn a_run_over_an_earlier_import_stopped_anywhere_resumes_to_the_same_bytes() {
         let resumed =
             run_apple_health_segments(root, &request(&second, "20261104_130000")).unwrap();
         assert!(resumed.finished, "{point} {nth}: {}", resumed.summary);
-        let got = settled(root);
+        let got = snapshot(root);
         assert_eq!(
             got.keys().collect::<Vec<_>>(),
             expected.keys().collect::<Vec<_>>(),
@@ -1751,7 +1787,7 @@ fn two_adjacent_windows_that_wont_bind_dont_stop_the_days_after_them() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     for key in ["063000_300", "063500_300"] {
         stuck_window(root, "20261011", key);
     }
@@ -1862,7 +1898,7 @@ fn a_faceted_run_resumed_gives_every_window_its_facet() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("written", 2);
     let mut stopped = AppleSegmentsRequest::new(&source, "20261104_120000", Some("health"));
     stopped.spill_bytes = 4096;
@@ -1894,7 +1930,7 @@ fn a_run_missing_from_staging_is_not_trusted_and_no_row_goes_missing() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let whole = tempfile::tempdir().unwrap();
     journal_in(whole.path());
     run_apple_health_segments(whole.path(), &request(&source, "20261104_120000")).unwrap();
@@ -1930,7 +1966,7 @@ fn a_kill_during_a_repair_leaves_no_import_reading_as_running() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("pending", 3);
     let mut stopped = request(&source, "20261104_120000");
     stopped.stop_at = Some(&stop);
@@ -2219,7 +2255,7 @@ fn the_same_folder_export_still_carries_on_under_its_import() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("written", 2);
     let mut stopped = request(&source, "20261104_120000");
     stopped.stop_at = Some(&stop);
@@ -2513,7 +2549,7 @@ fn an_export_that_cant_be_read_for_a_moment_leaves_the_earlier_run_to_carry_on()
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("written", 2);
     let mut stopped = request(&source, "20261104_120000");
     stopped.stop_at = Some(&stop);
@@ -2928,9 +2964,15 @@ fn a_summary_holds_no_stage_code_or_journal_key() {
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     stuck_window(root, "20261011", "063000_300");
     let outcome = run_apple_health_segments(root, &request(&source, "20261104_120000")).unwrap();
+    assert!(!outcome.finished);
+    assert!(
+        outcome.summary.contains("2026-10-11: bind"),
+        "{}",
+        outcome.summary
+    );
     for raw in [
         "HKQuantity",
         "063000_300",
@@ -3304,7 +3346,7 @@ fn an_apple_runs_state_holds_nothing_of_moves_and_its_tiles_keep_their_index_ids
     let journal = journal();
     let root = journal.path();
     let scratch = tempfile::tempdir().unwrap();
-    let source = days_export(scratch.path());
+    let source = publication_export(scratch.path());
     let stop = stopping_at("pending", 2);
     let mut stopped = request(&source, "20261104_120000");
     stopped.stop_at = Some(&stop);
@@ -3529,72 +3571,101 @@ mod a_later_run_carries_what_an_earlier_one_left {
         let marker: serde_json::Value =
             serde_json::from_slice(&fs::read(window(root, DAY, KEY).join("stream.json")).unwrap())
                 .unwrap();
-        marker["seq"] != 999
+        marker["stream"] == STREAM && marker["seq"].as_u64().is_some_and(|seq| seq != 999)
     }
 
-    /// S leaves the window failing, then `later` runs; returns the import whose
-    /// record says how it ended.
-    fn after(heal: bool, later: &dyn Fn(&Path, &Path, &Path) -> String) {
-        let journal = journal();
-        let root = journal.path();
-        let scratch = tempfile::tempdir().unwrap();
+    fn leave_failure(root: &Path, scratch: &Path) {
         stuck_window(root, DAY, KEY);
-        let first = days_export(&scratch.path().join("1"));
+        // Establish the stream before it encounters the out-of-sequence marker.
+        let first = export(
+            &scratch.join("1"),
+            &[
+                heart("2026-10-10 12:00:10 -0600", "70"),
+                workout_until(11, "06:45"),
+            ],
+        );
         let s = run_apple_health_segments(root, &request(&first, "20261104_100000")).unwrap();
         assert!(!s.finished);
-        assert!(lists_failing(root, "20261104_100000"), "S left it");
-        let mut records = days_records(true);
-        records.push(heart("2026-10-12 12:00:10 -0600", "71"));
-        let second = export(&scratch.path().join("2"), &records);
-        records.push(heart("2026-10-12 13:00:10 -0600", "72"));
-        let third = export(&scratch.path().join("3"), &records);
-        if heal {
-            fs::remove_file(window(root, DAY, KEY).join("stream.json")).unwrap();
-        }
-        let last = later(root, &second, &third);
-        if heal {
-            assert!(!lists_failing(root, &last), "{last} healed it");
-            assert!(bound_for_real(root));
-        } else {
-            assert!(lists_failing(root, &last), "{last} still lists what S left");
-        }
+        assert!(lists_failing(root, "20261104_100000"));
     }
 
-    fn each(later: &dyn Fn(&Path, &Path, &Path) -> String) {
-        after(false, later);
-        after(true, later);
+    // Later exports omit the stuck window so only a retry or repair can bind it.
+    fn later_export(scratch: &Path, value: &str) -> PathBuf {
+        export(
+            &scratch.join(value),
+            &[
+                heart("2026-10-12 12:00:10 -0600", "71"),
+                heart("2026-10-13 13:00:10 -0600", value),
+            ],
+        )
+    }
+
+    fn interrupt(root: &Path, second: &Path) {
+        let stop = stopping_at("pending", 2);
+        let mut stopped = request(second, "20261104_110000");
+        stopped.stop_at = Some(&stop);
+        let error = run_apple_health_segments(root, &stopped).unwrap_err();
+        assert!(error.contains("pending"), "{error}");
+        let state: RunState =
+            serde_json::from_slice(&fs::read(root.join(RUN_DIR_REL).join(STATE_FILE)).unwrap())
+                .unwrap();
+        assert!(
+            state
+                .failed
+                .iter()
+                .any(|f| f.day == DAY && f.key.as_deref() == Some(KEY))
+        );
+    }
+
+    fn each(interrupted: bool, later: impl Fn(&Path, &Path, &Path) -> &'static str) {
+        for heal in [false, true] {
+            let journal = journal();
+            let root = journal.path();
+            let scratch = tempfile::tempdir().unwrap();
+            leave_failure(root, scratch.path());
+            let second = later_export(scratch.path(), "72");
+            if interrupted {
+                interrupt(root, &second);
+            }
+            if heal {
+                fs::remove_file(window(root, DAY, KEY).join("stream.json")).unwrap();
+            }
+            let last = later(root, &second, scratch.path());
+            if heal {
+                assert!(!lists_failing(root, last), "{last} healed it");
+                assert!(bound_for_real(root));
+            } else {
+                assert!(
+                    lists_failing(root, last),
+                    "{last} still lists what the first run left"
+                );
+            }
+        }
     }
 
     #[test]
     fn a_different_export_taking_over_a_finished_runs_leftovers() {
-        each(&|root, second, _| {
+        each(false, |root, second, _| {
             run_apple_health_segments(root, &request(second, "20261104_110000")).unwrap();
-            "20261104_110000".to_owned()
+            "20261104_110000"
         });
     }
 
     #[test]
     fn a_takeover_of_a_run_stopped_part_way() {
-        each(&|root, second, third| {
-            let stop = stopping_at("pending", 2);
-            let mut stopped = request(second, "20261104_110000");
-            stopped.stop_at = Some(&stop);
-            run_apple_health_segments(root, &stopped).unwrap_err();
-            run_apple_health_segments(root, &request(third, "20261104_120000")).unwrap();
-            "20261104_120000".to_owned()
+        each(true, |root, _, scratch| {
+            let third = later_export(scratch, "73");
+            run_apple_health_segments(root, &request(&third, "20261104_120000")).unwrap();
+            "20261104_120000"
         });
     }
 
     #[test]
     fn a_resume_of_a_run_stopped_part_way() {
-        each(&|root, second, _| {
-            let stop = stopping_at("pending", 2);
-            let mut stopped = request(second, "20261104_110000");
-            stopped.stop_at = Some(&stop);
-            run_apple_health_segments(root, &stopped).unwrap_err();
+        each(true, |root, second, _| {
             run_apple_health_segments(root, &request(second, "20261104_120000")).unwrap();
             // A resume carries on under the import it began as.
-            "20261104_110000".to_owned()
+            "20261104_110000"
         });
     }
 
@@ -3607,20 +3678,19 @@ mod a_later_run_carries_what_an_earlier_one_left {
             let journal = journal();
             let root = journal.path();
             let scratch = tempfile::tempdir().unwrap();
-            stuck_window(root, DAY, KEY);
-            let first = days_export(&scratch.path().join("1"));
-            run_apple_health_segments(root, &request(&first, "20261104_100000")).unwrap();
-            assert!(lists_failing(root, "20261104_100000"));
-            let mut records = days_records(true);
-            records.push(heart("2026-10-12 12:00:10 -0600", "71"));
-            let second = export(&scratch.path().join("2"), &records);
+            leave_failure(root, scratch.path());
+            let second = later_export(scratch.path(), "72");
+            interrupt(root, &second);
+            let stream_seq = || {
+                let bytes = fs::read(root.join("streams").join(format!("{STREAM}.json"))).unwrap();
+                serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()["seq"]
+                    .as_u64()
+                    .unwrap()
+            };
+            assert!(stream_seq() < 999);
             if heal {
                 fs::remove_file(window(root, DAY, KEY).join("stream.json")).unwrap();
             }
-            let stop = stopping_at("pending", 2);
-            let mut stopped = request(&second, "20261104_110000");
-            stopped.stop_at = Some(&stop);
-            run_apple_health_segments(root, &stopped).unwrap_err();
             fs::remove_dir_all(root.join(RUN_DIR_REL).join("placed")).unwrap();
             let done =
                 run_apple_health_segments(root, &request(&second, "20261104_120000")).unwrap();
@@ -3629,7 +3699,13 @@ mod a_later_run_carries_what_an_earlier_one_left {
                 "heal {heal}: {}",
                 done.summary
             );
-            assert!(window(root, DAY, KEY).join("stream.json").is_file());
+            assert!(done.finished, "{}", done.summary);
+            if heal {
+                assert!(bound_for_real(root));
+            } else {
+                assert!(window(root, DAY, KEY).join("stream.json").is_file());
+                assert!(stream_seq() >= 999);
+            }
         }
     }
 }

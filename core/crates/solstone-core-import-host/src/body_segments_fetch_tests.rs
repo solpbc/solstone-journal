@@ -732,6 +732,14 @@ fn asked_starts(oura: &Oura, endpoint: &str) -> Vec<String> {
         .collect()
 }
 
+// Cross a full date chunk without replaying eleven years of empty pages.
+fn short_history<'a>(timestamp: &'a str, range: Option<(&'a str, &'a str)>) -> Ask<'a> {
+    Ask {
+        clock: Some(&|| utc(2016, 2, 1, 19)),
+        ..ask(timestamp, range)
+    }
+}
+
 #[test]
 fn a_run_with_no_range_asks_only_what_coverage_doesnt_hold_and_the_trailing_week() {
     let journal = connected("America/Denver");
@@ -739,10 +747,10 @@ fn a_run_with_no_range_asks_only_what_coverage_doesnt_hold_and_the_trailing_week
     finished(
         root,
         &Oura::new(),
-        &ask("20261104_120000", Some(("2026-01-01", "2026-01-20"))),
+        &short_history("20261104_120000", Some(("2016-01-01", "2016-01-20"))),
     );
     let next = Oura::new();
-    finished(root, &next, &ask("20261104_120001", None));
+    finished(root, &next, &short_history("20261104_120001", None));
     for endpoint in solstone_core_import_sources::oura::ENDPOINTS {
         if endpoint == "heartrate" {
             continue;
@@ -750,13 +758,13 @@ fn a_run_with_no_range_asks_only_what_coverage_doesnt_hold_and_the_trailing_week
         let starts = asked_starts(&next, endpoint);
         assert_eq!(starts[0], "2015-01-01", "{endpoint}");
         assert!(
-            starts.contains(&"2026-01-21".to_owned()),
+            starts.contains(&"2016-01-21".to_owned()),
             "{endpoint}: {starts:?}"
         );
         assert!(
             !starts
                 .iter()
-                .any(|day| ("2026-01-01".."2026-01-21").contains(&day.as_str())),
+                .any(|day| ("2016-01-01".."2016-01-21").contains(&day.as_str())),
             "{endpoint}: {starts:?}"
         );
     }
@@ -767,14 +775,15 @@ fn an_answer_with_nothing_in_it_counts_as_held_and_isnt_asked_again() {
     let journal = connected("America/Denver");
     let root = journal.path();
     let first = Oura::new();
-    finished(root, &first, &ask("20261104_120000", None));
+    finished(root, &first, &short_history("20261104_120000", None));
     assert_eq!(
         covered(root, "sleep"),
-        json!([["2015-01-01", "2026-02-01"]])
+        json!([["2015-01-01", "2016-02-01"]])
     );
     let second = Oura::new();
-    finished(root, &second, &ask("20261104_120001", None));
-    assert_eq!(second.first_asked("sleep")["start_date"], "2026-01-25");
+    finished(root, &second, &short_history("20261104_120001", None));
+    assert_eq!(second.first_asked("sleep")["start_date"], "2016-01-25");
+    assert_eq!(second.first_asked("sleep")["end_date"], "2016-02-02");
     let starts = asked_starts(&second, "sleep");
     assert_eq!(starts.len(), 1, "{starts:?}");
 }
@@ -835,14 +844,7 @@ fn the_manifest_says_which_days_a_range_with_a_failed_chunk_read() {
     assert_eq!(span[0][1], "20231229", "{span:?}");
 }
 
-/// The kill fixture: the slice's kill base and pages, served by Oura, plus a daily
-/// document whose window can't be read.
-fn fetch_kill_base(root: &Path, scratch: &Path) -> Oura {
-    kill_base(root, scratch);
-    let garbage = window(root, "20260120", "000000_86400");
-    fs::create_dir_all(&garbage).unwrap();
-    fs::write(garbage.join(BODY_RECORDS_FILE), "not rows\n").unwrap();
-    let pages = kill_pages(scratch);
+fn serve_kill_pages(pages: &Path) -> Oura {
     let oura = Oura::new();
     let index: Value =
         serde_json::from_slice(&fs::read(pages.join("index.json")).unwrap()).unwrap();
@@ -927,7 +929,14 @@ fn a_fetched_run_stopped_anywhere_resumes_to_what_an_uninterrupted_run_writes() 
     let scratch = tempfile::tempdir().unwrap();
     let range = Some(("2026-01-01", "2026-01-31"));
     let whole = connected("America/Denver");
-    let oura = fetch_kill_base(whole.path(), scratch.path());
+    kill_base(whole.path(), scratch.path());
+    // A daily document whose window can't be read.
+    let garbage = window(whole.path(), "20260120", "000000_86400");
+    fs::create_dir_all(&garbage).unwrap();
+    fs::write(garbage.join(BODY_RECORDS_FILE), "not rows\n").unwrap();
+    let base = copy_journal(whole.path());
+    let pages = kill_pages(scratch.path());
+    let oura = serve_kill_pages(&pages);
     let uninterrupted = Ask {
         facet: Some("health"),
         ..ask("20261104_130000", range)
@@ -990,9 +999,9 @@ fn a_fetched_run_stopped_anywhere_resumes_to_what_an_uninterrupted_run_writes() 
         ("covered", 1),
         ("finished", 1),
     ] {
-        let journal = connected("America/Denver");
+        let journal = copy_journal(base.path());
         let root = journal.path();
-        let oura = fetch_kill_base(root, scratch.path());
+        let oura = serve_kill_pages(&pages);
         let stop = stopping_at(point, nth);
         let stopped = Ask {
             stop_at: Some(&stop),
@@ -1832,7 +1841,7 @@ fn the_new_path_never_reads_the_old_cursor_poisoned_or_not() {
             fs::write(root.join("imports/oura.json"), cursor).unwrap();
         }
         let oura = Oura::new();
-        finished(root, &oura, &ask("20261104_120000", None));
+        finished(root, &oura, &short_history("20261104_120000", None));
         first_asks.push((oura.first_asked("sleep"), oura.first_asked("heartrate")));
         match &cursor {
             Some(cursor) => assert_eq!(
@@ -1908,46 +1917,49 @@ fn a_reading_at_a_chunks_end_comes_from_one_chunk_whichever_way_oura_reads_the_e
     );
 }
 
-/// A day later than the frozen clock's.
-fn later() -> Timestamp {
-    utc(2026, 2, 4, 19)
-}
-
 #[test]
 fn a_run_with_no_range_resumed_on_a_later_day_asks_for_the_days_it_first_worked_out() {
     let journal = connected("America/Denver");
     let root = journal.path();
     let oura = Oura::new();
+    // Four chunks at the first endpoint leave a chunk after the interrupted one.
     let stop = stopping_at("page-landed", 3);
     import(
         root,
         &oura,
         &Ask {
+            clock: Some(&|| utc(2018, 2, 1, 19)),
             stop_at: Some(&stop),
             ..ask("20261104_120000", None)
         },
     )
     .unwrap_err();
+    let first = oura.gets()[0].0.clone();
+    let before = asked_starts(&oura, &first);
+    assert_eq!(before.len(), 3);
     let resumed = finished(
         root,
         &oura,
         &Ask {
-            clock: Some(&later),
+            clock: Some(&|| utc(2018, 2, 4, 19)),
             ..ask("20261104_130000", None)
         },
     );
+    let starts = asked_starts(&oura, &first);
+    assert_eq!(starts[3], before[2]);
+    assert!(starts[4] > starts[3]);
     assert_eq!(resumed.import_id, "20261104_120000");
     assert!(
         oura.gets()
             .iter()
             .filter(|(endpoint, ..)| endpoint != "heartrate")
-            .all(|(_, query, _)| query["end_date"].as_str() <= "2026-02-02"),
+            .all(|(_, query, _)| query["end_date"].as_str() <= "2018-02-02"),
         "{:?}",
         oura.gets()
     );
     assert_eq!(
         covered(root, "sleep"),
-        json!([["2015-01-01", "2026-02-01"]])
+        json!([["2015-01-01", "2018-02-01"]])
     );
 }
 
