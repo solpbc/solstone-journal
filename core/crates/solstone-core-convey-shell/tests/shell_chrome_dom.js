@@ -141,10 +141,9 @@ function queryAll(root, selector) {
   return candidates;
 }
 
-const observers = [];
 function notifyMutation(record) {
-  for (const observer of observers) {
-    if (!observer.connected || !observer.options.attributes) continue;
+  for (const observer of record.target.ownerDocument.observers) {
+    if (!observer.options.attributes) continue;
     if (observer.options.attributeFilter && !observer.options.attributeFilter.includes(record.attributeName)) continue;
     observer.callback([record]);
   }
@@ -366,6 +365,7 @@ class Element {
 
 class Document {
   constructor() {
+    this.observers = new Set();
     this.listeners = {};
     this.documentElement = new Element('html', this);
     this.head = new Element('head', this);
@@ -419,14 +419,12 @@ class Document {
 class MutationObserverShim {
   constructor(callback) {
     this.callback = callback;
-    this.connected = false;
-    this.options = {};
-    observers.push(this);
   }
 
-  observe(_target, options) {
-    this.connected = true;
+  observe(target, options) {
+    if (!target) return;
     this.options = options;
+    (target.ownerDocument || target).observers.add(this);
   }
 }
 

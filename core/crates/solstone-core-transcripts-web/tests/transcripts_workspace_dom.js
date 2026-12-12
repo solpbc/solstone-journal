@@ -1220,6 +1220,9 @@ async function createEnvironment(
         : (options.questionAnswer !== undefined ? options.questionAnswer : true);
     },
   };
+  windowObj.logError = (error, details) => {
+    if (details?.context === 'view-dispose') throw error;
+  };
   windowObj.confirm = () => {
     throw new Error('browser window.confirm must not be called');
   };
@@ -1234,6 +1237,8 @@ async function createEnvironment(
   vm.runInContext(viewRuntimeSource, context);
   vm.runInContext(scriptSource, context);
   let mounted = await vm.runInContext("window.SolViews.mount('transcripts')", context);
+
+  mountedViews.push(windowObj.SolViews);
 
   // Flush microtasks for day load
   await new Promise((r) => setTimeout(r, 10));
@@ -1286,6 +1291,7 @@ function isDeleteBtnVisible(doc) {
 }
 
 const tests = [];
+const mountedViews = [];
 function test(name, fn) {
   tests.push({ name, fn });
 }
@@ -4542,6 +4548,9 @@ async function run() {
     runningTest = t.name;
     try {
       await t.fn();
+      // End each page so deferred reads do not wait for their network deadlines.
+      for (const views of mountedViews) views.dispose();
+      mountedViews.length = 0;
     } catch (err) {
       console.error(`FAILED: ${t.name}`);
       console.error(err);
