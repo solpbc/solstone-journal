@@ -113,7 +113,7 @@ index d1e2c01..ca8a401 100644
      if crate::handle::is_service_domain(&handle, &state.service_handle_domains) {
          crate::handle::ensure_service_constraints(
 diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
-index 25907f6..b0b08be 100644
+index 25907f6..b931424 100644
 --- a/crates/atproto-pds/src/http/portal_migrate.rs
 +++ b/crates/atproto-pds/src/http/portal_migrate.rs
 @@ -582,4 +582,86 @@ pub(crate) fn stage_line(state: MigrationState, peer_host: &str) -> String {
@@ -214,7 +214,7 @@ index 25907f6..b0b08be 100644
          ),
          // -- screen 07 ----------------------------------------------------
 +        "err-saved-authority" => ("err", "this server couldn't verify the keys in the saved move. it kept the signed request and didn't send it again.".to_string()),
-+        "err-move-authority" => ("err", "this server couldn't verify which key to replace. your account hasn't moved.".to_string()),
++        "err-move-authority" => ("err", "this server couldn't verify which key to replace.".to_string()),
          "err-check-blocked" => ("err", format!("The cut-over is locked: {b} does not pass.")),
          "err-lost-not-acknowledged" => (
 @@ -1617,4 +1701,5 @@ pub async fn resume(
@@ -239,7 +239,7 @@ index 25907f6..b0b08be 100644
 +    }
      let checks = checklist(&state, &row).await?;
      if let Some(blocking) = checks.iter().find(|c| c.blocks()) {
-@@ -5197,4 +5288,43 @@ pub async fn verify_post(
+@@ -5197,4 +5288,47 @@ pub async fn verify_post(
  // ---------------------------------------------------------------------------
  
 +// Only the source may sign away its own server key. Propose replacing
@@ -251,7 +251,11 @@ index 25907f6..b0b08be 100644
 +) -> Option<Vec<String>> {
 +    let [server] = replacement else { return None };
 +    let (_, retained) = current.split_last()?;
-+    if current.contains(server) || current.iter().enumerate().any(|(i, key)| current[..i].contains(key)) {
++    use crate::account::recovery_token::holder::same_key;
++    // Two encodings of one curve point grant the very same authority.
++    if current.iter().enumerate().any(|(i, key)| {
++        same_key(key, server) || current[..i].iter().any(|prior| same_key(prior, key))
++    }) {
 +        return None;
 +    }
 +    let mut keys = retained.to_vec();
@@ -283,7 +287,7 @@ index 25907f6..b0b08be 100644
 +
  /// What screen 08 signs: `proposed`, this server's recommended credentials,
  /// with `recovery` first among the rotation keys, and with `keep_aka` the
-@@ -5309,4 +5439,13 @@ pub async fn identity(
+@@ -5309,4 +5443,13 @@ pub async fn identity(
      let did = row.did.clone().unwrap_or_default();
  
 +    if committing(&row) {
@@ -297,7 +301,7 @@ index 25907f6..b0b08be 100644
 +
      // Submitted: the cancel control is gone rather than disabled, and the
      // operation CID and the audit log are the first things on the page.
-@@ -5423,5 +5562,7 @@ won&rsquo;t load anywhere.</p>
+@@ -5423,5 +5566,7 @@ won&rsquo;t load anywhere.</p>
      // Behind an entryway it is the key declared there at step 4, and nothing
      // else: the entryway refuses to activate a document listing another.
 +    let journal = std::env::var_os("PDS_OWNER_ORIGIN").is_some();
@@ -305,39 +309,38 @@ index 25907f6..b0b08be 100644
 +        _ if journal => String::new(),
          Some(_) => row.recovery_key.clone().unwrap_or_default(),
          None => q.rk.as_deref().unwrap_or("").trim().to_string(),
-@@ -5429,5 +5570,5 @@ won&rsquo;t load anywhere.</p>
+@@ -5429,5 +5574,5 @@ won&rsquo;t load anywhere.</p>
      let others = other_aka(&current.also_known_as, &recommended.also_known_as);
      let keep_aka = q.aka.as_deref() != Some("drop");
 -    let proposed = plan_identity(
 +    let mut proposed = plan_identity(
          recommended,
          &current.also_known_as,
-@@ -5435,4 +5576,18 @@ won&rsquo;t load anywhere.</p>
+@@ -5435,4 +5580,17 @@ won&rsquo;t load anywhere.</p>
          keep_aka,
      );
 +    if journal {
 +        let Some(keys) = journal_keys(&current.rotation_keys, &proposed.rotation_keys) else {
 +            // The verify page cannot accept IdentityPending. Only an
 +            // unsigned row gets here: committing rows returned above.
-+            let body = format!(r#"{}
-+<h1>Point your identity here</h1>
++            let body = r#"<h1>Point your identity here</h1>
 +<p class="notice err">this server couldn't verify which key to replace.</p>
 +<form method="POST" action="/account/migrate/identity/cancel">
 +  <button class="quiet" type="submit">Cancel</button>
-+</form>"#, chrome(&row));
-+            return Ok(wizard_page(8, "Point your identity here", "", &body));
++</form>"#;
++            return Ok(wizard_page(8, "Point your identity here", "", body));
 +        };
 +        proposed.rotation_keys = keys;
 +    }
      let aka = aka_word(keep_aka);
      let keep_control = if others.is_empty() {
-@@ -5454,4 +5609,5 @@ won&rsquo;t load anywhere.</p>
+@@ -5454,4 +5612,5 @@ won&rsquo;t load anywhere.</p>
      };
      let recovery_control = match entryway(&state) {
 +        _ if journal => "<p>your journal will replace the key your current server uses to move your account. you can review the change before you confirm.</p>".into(),
          Some(entryway) if recovery.is_empty() => format!(
              r#"<p>No recovery key for now. Once the move is done you can add one from Settings
-@@ -5556,7 +5712,21 @@ the code {host} emails. Or paste an access token from {host} below.</p>
+@@ -5556,7 +5715,21 @@ the code {host} emails. Or paste an access token from {host} below.</p>
      };
      let confirm = if row.state == MigrationState::IdentityPending {
 +        let intent = migration::row_id(&serde_json::json!([row.id, did, current.head, proposed]).to_string());
@@ -359,8 +362,11 @@ index 25907f6..b0b08be 100644
 +  <input type="hidden" name="intent" value="{intent}">
    <label for="token">The code from {host}</label>
    <input id="token" name="token" type="text" autocomplete="one-time-code" required maxlength="64">
-@@ -5644,8 +5814,13 @@ is made.</p>
-         chrome = chrome(&row),
+@@ -5642,10 +5815,15 @@ is made.</p>
+ {confirm}
+ {details}"#,
+-        chrome = chrome(&row),
++        chrome = if journal { String::new() } else { chrome(&row) },
          banner = banner(&q, &host),
 -        oneway = oneway_notice(&host),
 +        oneway = if journal {
@@ -375,20 +381,20 @@ index 25907f6..b0b08be 100644
 +            } else { format!(
                  r#"{facts}
  {diff}
-@@ -5654,5 +5829,5 @@ this identity later. A key struck through cannot, ever again, including one you
+@@ -5654,5 +5832,5 @@ this identity later. A key struck through cannot, ever again, including one you
                  facts = oneway_facts(&did, &host),
                  diff = crate::http::portal_migrate_out::diff_table(&current, &proposed),
 -            ),
 +            ) },
          ),
      );
-@@ -5775,4 +5950,5 @@ pub async fn identity_request_post(
+@@ -5775,4 +5953,5 @@ pub async fn identity_request_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -5785,4 +5961,7 @@ pub async fn identity_request_post(
+@@ -5785,4 +5964,7 @@ pub async fn identity_request_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -396,13 +402,13 @@ index 25907f6..b0b08be 100644
 +    }
      let accounts = pool(&state)?;
      let host = peer(&row);
-@@ -5811,4 +5990,5 @@ pub async fn identity_request_post(
+@@ -5811,4 +5993,5 @@ pub async fn identity_request_post(
      // declared at step 4 and is on the row; a field naming another is ignored.
      let recovery = match form.recovery_key.as_deref().map(str::trim) {
 +        _ if std::env::var_os("PDS_OWNER_ORIGIN").is_some() => String::new(),
          _ if entryway(&state).is_some() => String::new(),
          None | Some("") => String::new(),
-@@ -5873,4 +6053,10 @@ pub async fn identity_request_post(
+@@ -5873,4 +6056,10 @@ pub async fn identity_request_post(
  #[derive(Debug, Deserialize)]
  pub struct IdentitySubmitForm {
 +    /// Approval of retained authorities on this exact proposal.
@@ -413,13 +419,13 @@ index 25907f6..b0b08be 100644
 +    pub intent: String,
      /// The code from the holder's inbox, on the source.
      pub token: String,
-@@ -5906,4 +6092,5 @@ pub async fn identity_submit_post(
+@@ -5906,4 +6095,5 @@ pub async fn identity_submit_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(&state, &headers, &[MigrationState::IdentityPending]).await {
          Ok(row) => row,
-@@ -5915,71 +6102,149 @@ pub async fn identity_submit_post(
+@@ -5915,71 +6105,149 @@ pub async fn identity_submit_post(
      let here = "/account/migrate/identity";
  
 -    let code = form.token.trim();
@@ -621,7 +627,7 @@ index 25907f6..b0b08be 100644
 +    if !migration::advance(
          &accounts,
          &row.id,
-@@ -5988,7 +6253,9 @@ pub async fn identity_submit_post(
+@@ -5988,7 +6256,9 @@ pub async fn identity_submit_post(
      )
      .await
 -    .map_err(XrpcError::from)?;
@@ -633,13 +639,13 @@ index 25907f6..b0b08be 100644
 +    if let Some(client) = client { refresh_spaces(&state, &row, client); }
      // The session is kept (atproto-crates#ymyy): screen 10 uses it once more,
      // to turn the old account off, and signs it out then. Until then it is
-@@ -6044,4 +6311,5 @@ pub async fn identity_cancel_post(
+@@ -6044,4 +6314,5 @@ pub async fn identity_cancel_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6054,4 +6322,7 @@ pub async fn identity_cancel_post(
+@@ -6054,4 +6325,7 @@ pub async fn identity_cancel_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -647,13 +653,13 @@ index 25907f6..b0b08be 100644
 +    }
      let accounts = pool(&state)?;
      if row.state == MigrationState::IdentityPending {
-@@ -6080,4 +6351,5 @@ pub async fn identity_check_post(
+@@ -6080,4 +6354,5 @@ pub async fn identity_check_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6094,4 +6366,7 @@ pub async fn identity_check_post(
+@@ -6094,4 +6369,7 @@ pub async fn identity_check_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -661,13 +667,13 @@ index 25907f6..b0b08be 100644
 +    }
      let accounts = pool(&state)?;
      let did = row.did.clone().unwrap_or_default();
-@@ -6582,4 +6857,5 @@ pub async fn abandon_post(
+@@ -6582,4 +6860,5 @@ pub async fn abandon_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let Some(cookie) = cookie_value(&headers) else {
          return Ok(redirect("/account/migrate?msg=err-no-migration"));
-@@ -6588,4 +6864,8 @@ pub async fn abandon_post(
+@@ -6588,4 +6867,8 @@ pub async fn abandon_post(
      let id = migration::row_id(&cookie);
  
 +    if migration::lookup(&accounts, &id).await.map_err(XrpcError::from)?
@@ -676,7 +682,7 @@ index 25907f6..b0b08be 100644
 +    }
      // A row at or past `identity_submitted` refuses: there is nothing left to
      // walk away from, and answering "abandoned" would be a lie about the PLC
-@@ -6621,4 +6901,39 @@ pub async fn abandon_post(
+@@ -6621,4 +6904,47 @@ pub async fn abandon_post(
  #[cfg(test)]
  mod recovery_key_tests {
 +    #[test]
@@ -686,7 +692,7 @@ index 25907f6..b0b08be 100644
 +        let holder = generate_key(KeyType::P256Private).unwrap();
 +        let server = generate_key(KeyType::K256Private).unwrap();
 +        let keys = [to_public(&holder).unwrap().to_string(), to_public(&server).unwrap().to_string()];
-+        let new = ["new".to_owned()];
++        let new = [to_public(&generate_key(KeyType::P256Private).unwrap()).unwrap().to_string()];
 +        assert_eq!(journal_keys(&keys, &new).unwrap(), [keys[0].clone(), new[0].clone()]);
 +        assert_eq!(journal_keys(&keys[1..], &new).unwrap(), new);
 +        assert!(journal_keys(&keys, &keys[..1]).is_none());
@@ -704,6 +710,14 @@ index 25907f6..b0b08be 100644
 +        // exact ordering approved in the preview, even across an upgrade.
 +        let update = |rotation| Operation::new_update(rotation, Default::default(),
 +            vec![], Default::default(), head.to_owned()).sign(&server).unwrap();
++        let (_, raw) = multibase::decode(keys[1].strip_prefix("did:key:").unwrap()).unwrap();
++        let alias = format!("did:key:{}", multibase::encode(multibase::Base::Base32Lower, raw));
++        assert_ne!(alias, keys[1]);
++        let duplicates = [alias.clone(), keys[1].clone()];
++        assert!(journal_keys(&keys, &[alias.clone()]).is_none());
++        assert!(journal_keys(&duplicates, &new).is_none());
++        let unsafe_retry = update(vec![alias, new[0].clone()]);
++        assert!(!super::journal_authority_matches(head, &duplicates, &new, &unsafe_retry));
 +        let safe = update(journal_keys(&keys, &new).unwrap());
 +        let legacy = update(new.to_vec());
 +        let valid = super::journal_authority_matches;
