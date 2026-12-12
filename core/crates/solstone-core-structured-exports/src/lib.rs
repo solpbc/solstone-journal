@@ -70,13 +70,63 @@ pub enum Recognition {
     Transcript,
 }
 
+// The signature can survive damage that disqualifies the contents. Only
+// consult the intact prefix to withhold a document, never to accept a turn.
+fn failed_layout(extension: &str, text: &str, telegram_layout: bool) -> Recognition {
+    let first = || {
+        strip_bom(text)
+            .split([
+                '\r', '\n', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}',
+            ])
+            .map(str::trim)
+            .find(|line| !line.is_empty())
+    };
+    let signature = match extension {
+        "tsv" => first() == Some(WHISPER_HEADER),
+        // Older readers allowed spaces outside the quotes. This check is
+        // deliberately more forgiving than the journal's strict CSV reader.
+        "csv" => first().is_some_and(|line| {
+            let mut fields = line.split(',');
+            FIREFLIES_HEADER.iter().all(|name| {
+                fields.next().is_some_and(|cell| {
+                    let cell = cell.trim();
+                    cell.strip_prefix('"')
+                        .and_then(|s| s.strip_suffix('"'))
+                        .unwrap_or(cell)
+                        .trim()
+                        .eq_ignore_ascii_case(name)
+                })
+            }) && fields.next().is_none()
+        }),
+        "html" => telegram_layout,
+        _ => false,
+    };
+    if signature {
+        Recognition::Unreadable
+    } else {
+        Recognition::NoMatch
+    }
+}
+
 /// Recognize bounded transcript bytes for a lower-case file extension.
 /// File access and the decision to offer a file stay with the caller.
 pub fn recognize(extension: &str, bytes: &[u8]) -> Recognition {
-    let Some(text) = decode_structured_utf8(bytes) else {
+    if bytes.len() > MAX_STRUCTURED_EXPORT_BYTES {
         return Recognition::NoMatch;
-    };
+    }
     let mut telegram_layout = false;
+    let Some(text) = decode_structured_utf8(bytes) else {
+        let prefix = bytes
+            .utf8_chunks()
+            .next()
+            .map(|c| c.valid())
+            .unwrap_or_default();
+        let prefix = prefix.split('\0').next().unwrap_or_default();
+        if extension == "html" {
+            let _ = telegram_html(prefix, &mut telegram_layout);
+        }
+        return failed_layout(extension, prefix, telegram_layout);
+    };
     let turns = match extension {
         "json" => parse_slack_json(text)
             .or_else(|| parse_telegram_json(text))
@@ -91,26 +141,7 @@ pub fn recognize(extension: &str, bytes: &[u8]) -> Recognition {
     // The journal's spoken row budget includes both formatted cues and
     // the speaker. Written messages use the larger chat limit at parse time.
     let Some(rows) = turns else {
-        // Preserve strong format evidence even when a later cell or tag
-        // fails. Ordinary tables and pages remain eligible as documents.
-        let signature = match extension {
-            "tsv" => strip_bom(text)
-                .lines()
-                .find(|line| !line.trim().is_empty())
-                .is_some_and(|line| line.trim() == WHISPER_HEADER),
-            "csv" => strip_bom(text)
-                .lines()
-                .find(|line| !line.trim().is_empty())
-                .and_then(parse_bounded_csv)
-                .is_some_and(|rows| rows.first().is_some_and(|row| fireflies_header(row))),
-            "html" => telegram_layout,
-            _ => false,
-        };
-        return if signature {
-            Recognition::Unreadable
-        } else {
-            Recognition::NoMatch
-        };
+        return failed_layout(extension, text, telegram_layout);
     };
     if rows.iter().all(|row| match &row.timing {
         StructuredTiming::Caption { start, end } => {
@@ -951,12 +982,14 @@ fn parse_clock_ms(raw: &str) -> Option<u64> {
     seconds.checked_mul(1_000)?.checked_add(frac_ms)
 }
 
+const FIREFLIES_HEADER: [&str; 4] = ["speaker", "start time", "end time", "sentence"];
+
 fn fireflies_header(header: &[String]) -> bool {
-    header.len() == 4
-        && header[0].trim().eq_ignore_ascii_case("speaker")
-        && header[1].trim().eq_ignore_ascii_case("start time")
-        && header[2].trim().eq_ignore_ascii_case("end time")
-        && header[3].trim().eq_ignore_ascii_case("sentence")
+    header.len() == FIREFLIES_HEADER.len()
+        && header
+            .iter()
+            .zip(FIREFLIES_HEADER)
+            .all(|(cell, name)| cell.trim().eq_ignore_ascii_case(name))
 }
 
 /// Fireflies CSV transcript export (`Speaker, Start Time, End Time, Sentence`).

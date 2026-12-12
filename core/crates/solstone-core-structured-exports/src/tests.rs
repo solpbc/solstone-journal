@@ -126,6 +126,9 @@ fn telegram_offsets_never_invent_an_instant() {
 
 #[test]
 fn a_broken_export_cannot_become_an_ordinary_document() {
+    let spaced = "Speaker, \"Start Time\", \"End Time\", Sentence\nA,00:01,00:03,Hi";
+    assert!(parse_fireflies_csv(spaced).is_none());
+    assert_eq!(recognize("csv", spaced.as_bytes()), Recognition::Unreadable);
     for (ext, input) in [
         ("tsv", "start\tend\ttext\n0\t1\t  "),
         (
@@ -138,6 +141,11 @@ fn a_broken_export_cannot_become_an_ordinary_document() {
         ),
     ] {
         assert_eq!(recognize(ext, input.as_bytes()), Recognition::Unreadable);
+        for suffix in [0, 0xff] {
+            let mut bytes = input.as_bytes().to_vec();
+            bytes.push(suffix);
+            assert_eq!(recognize(ext, &bytes), Recognition::Unreadable);
+        }
     }
     for (ext, input) in [
         ("tsv", "product\tcount\nbooks\t2"),
@@ -145,5 +153,10 @@ fn a_broken_export_cannot_become_an_ordinary_document() {
         ("html", "<p>message history text</p>"),
     ] {
         assert_eq!(recognize(ext, input.as_bytes()), Recognition::NoMatch);
+        for suffix in [0, 0xff] {
+            let mut bytes = input.as_bytes().to_vec();
+            bytes.push(suffix);
+            assert_eq!(recognize(ext, &bytes), Recognition::NoMatch);
+        }
     }
 }
