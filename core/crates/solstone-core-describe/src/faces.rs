@@ -1617,37 +1617,6 @@ pub(crate) mod tests {
 
     #[cfg(feature = "full-tests")]
     #[test]
-    fn photo_face_queries_report_busy_while_backfill_keeps_the_model() {
-        let journal = tempfile::tempdir().unwrap();
-        let held = solstone_core_journal_io::hold_lock(
-            journal.path().join("health").join("face-inference"),
-            solstone_core_journal_io::LockOptions {
-                timeout: std::time::Duration::ZERO,
-                ..Default::default()
-            },
-        )
-        .unwrap();
-        // Never read: the live lease is taken before the photo is opened.
-        let image = journal.path().join("photo.jpg");
-        let images = [image.clone()];
-        std::thread::scope(|scope| {
-            let single = scope.spawn(|| query_photo_faces(&image, Some(journal.path()), false));
-            let batch =
-                scope.spawn(|| query_photo_faces_batch(&images, Some(journal.path()), false));
-            assert!(matches!(
-                single.join().unwrap(),
-                Err(PhotoQueryError::Busy(_))
-            ));
-            assert!(matches!(
-                batch.join().unwrap(),
-                Err(PhotoQueryError::Busy(_))
-            ));
-        });
-        drop(held);
-    }
-
-    #[cfg(feature = "full-tests")]
-    #[test]
     fn only_explicit_true_enables_faces_and_disabled_pass_preserves_screen_bytes() {
         let journal = tempfile::tempdir().unwrap();
         fs::create_dir(journal.path().join("config")).unwrap();

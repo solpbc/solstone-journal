@@ -2241,11 +2241,32 @@ fn describe_without_meetings_publishes_faces_while_backfill_holds_the_model() {
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[test]
-fn meeting_describe_publishes_its_screen_without_faces_while_the_model_stays_busy() {
-    use crate::faces::tests::warnings;
+fn busy_face_model_refuses_photo_queries_but_meeting_describe_still_publishes_its_screen() {
+    use crate::faces::{
+        PhotoQueryError, query_photo_faces, query_photo_faces_batch, tests::warnings,
+    };
+
+    // All three live users wait for the same backfill lease. The photo
+    // doesn't exist, so opening it before taking the lease would fail.
     let test = TestRun::new("faces-busy");
     let held = hold_face_model(&test);
-    let (result, logged) = warnings(|| describe_with_faces(&test, meeting_response));
+    let journal = test.journal.as_path();
+    let image = journal.join("photo.jpg");
+    let (result, logged) = std::thread::scope(|scope| {
+        let single = scope.spawn(|| query_photo_faces(&image, Some(journal), false));
+        let batch = scope
+            .spawn(|| query_photo_faces_batch(std::slice::from_ref(&image), Some(journal), false));
+        let meeting = warnings(|| describe_with_faces(&test, meeting_response));
+        assert!(matches!(
+            single.join().unwrap(),
+            Err(PhotoQueryError::Busy(_))
+        ));
+        assert!(matches!(
+            batch.join().unwrap(),
+            Err(PhotoQueryError::Busy(_))
+        ));
+        meeting
+    });
     drop(held);
     result.unwrap();
     assert!(artifact_body(&test.artifact()).contains("Synthetic Person"));
