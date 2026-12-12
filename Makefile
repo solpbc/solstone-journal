@@ -706,12 +706,10 @@ report-rust-code-evidence:
 
 check-rust-doc:
 	@$(REQUIRE_CARGO)
-	# The backup-runtime docs prove that test hooks are absent from its default
-	# feature closure. Run that crate alone so workspace feature unification via
-	# backup-cli/maintenance cannot make the compile-fail examples false-red.
-	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core-backup-runtime --doc --locked -- --test-threads=1
-	# Feature unification false-reds the assets compile_fail examples.
-	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core-assets --doc --locked -- --test-threads=1
+	# Backup-runtime already depends on assets. Test both in that graph, apart
+	# from workspace users that enable backup-runtime/test-hooks or
+	# assets/runtime-fetch-test and invalidate the compile-fail examples.
+	cargo test --manifest-path $(RUST_MANIFEST) -p solstone-core-backup-runtime -p solstone-core-assets --doc --locked -- --test-threads=1
 	cargo test --manifest-path $(RUST_MANIFEST) --workspace $(RUST_HOST_EXCLUDES) --exclude solstone-core-backup-runtime --exclude solstone-core-assets --doc --locked -- --test-threads=1
 
 # In the routine and full gates the CI tools run without `-p`, so Cargo resolves
