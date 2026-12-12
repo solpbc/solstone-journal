@@ -234,7 +234,9 @@ mod tests {
     #[test]
     fn complete_authenticated_archive_only() {
         let temp = tempfile::tempdir().unwrap();
-        let dir = temp.path();
+        // Match the CLI before SQLite checks every component with NOFOLLOW.
+        let root = temp.path().canonicalize().unwrap();
+        let dir = root.as_path();
         let key = "A".repeat(64);
         let public = recovery::public(&key).unwrap();
         let input = dir.join("input/live");
