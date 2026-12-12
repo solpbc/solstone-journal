@@ -12,10 +12,18 @@ fn main() {
         .is_some_and(|value| value == "--grandchild")
     {
         let path = arguments.get(2).expect("grandchild pid path");
-        std::fs::write(path, std::process::id().to_string()).expect("write grandchild pid");
-        loop {
+        let pending = format!("{path}.tmp");
+        std::fs::write(&pending, std::process::id().to_string()).expect("write grandchild pid");
+        std::fs::rename(pending, path).expect("publish grandchild pid");
+        // Outlive the watchdog and raw-signal control, even on a slow host.
+        // If the harness fails, stop when its scratch directory goes away.
+        for _ in 0..30 {
             std::thread::sleep(Duration::from_secs(1));
+            if !std::path::Path::new(path).exists() {
+                break;
+            }
         }
+        return;
     }
     let file = arguments
         .iter()

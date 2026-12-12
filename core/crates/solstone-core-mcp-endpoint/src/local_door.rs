@@ -1513,11 +1513,22 @@ mod full_tests {
         }
 
         let addr = format!("127.0.0.1:{port}");
+        // `/` serves only the static icon-discovery page (empty body, no dashboard/API surface).
+        let (root_status, root_body, _) = exchange_plain_http(
+            &addr,
+            &format!("GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"),
+        )
+        .await;
+        assert_eq!(root_status, 200, "path / serves static icon discovery");
+        let root_html = std::str::from_utf8(&root_body).unwrap();
+        assert!(root_html.contains("<body></body>"));
+        assert!(!root_html.contains("/app/"));
+
         for path in [
-            "/",
             "/app/agents",
             "/app/agents/api/state",
             "/app/agents/api/pairing",
+            "/api/shell",
         ] {
             let (status, _, _) = exchange_plain_http(
                 &addr,

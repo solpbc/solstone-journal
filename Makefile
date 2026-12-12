@@ -1344,6 +1344,8 @@ brand-sync:
 	cp "$(BRAND_DIR)/mark.svg"                    docs/static/mark.svg
 	cp "$(BRAND_DIR)/png/mark-512.png"            docs/static/logo.png
 	cp "$(BRAND_DIR)/web-favicon/favicon.ico"     favicon.ico
+	cp "$(BRAND_DIR)/app-icon/png-transparent/app-icon-transparent-128.png" core/crates/solstone-core-mcp-endpoint/assets/app-icon-transparent-128.png
+	cp "$(BRAND_DIR)/app-icon/png-transparent/app-icon-transparent-256.png" core/crates/solstone-core-mcp-endpoint/assets/app-icon-transparent-256.png
 	@if [ -n "$(SHELL_STATUS_HELD)" ]; then echo "brand: held (not synced, intentionally divergent): $(SHELL_STATUS_HELD)"; fi
 	@echo "brand: synced from $(BRAND_DIR)"
 

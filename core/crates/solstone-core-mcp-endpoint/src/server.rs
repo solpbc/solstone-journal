@@ -20,7 +20,7 @@ use tokio_rustls::TlsAcceptor;
 use crate::dispatch::{DispatchError, DispatchPrincipal, dispatch_authenticated_tool_call};
 use crate::http1::{Http1Connection, Http1Error, HttpMethod, HttpRequest, HttpResponse};
 use crate::jsonrpc::{
-    JsonRpcResponse, McpMethod, ProtocolVersion, classify_method, initialize_result_with_language,
+    JsonRpcResponse, McpMethod, ProtocolVersion, classify_method, initialize_result_with_context,
     media_tool_result_with_links, negotiate_protocol_version, parse_request, tool_arguments,
 };
 use crate::oauth::OAuthRuntime;
@@ -311,174 +311,9 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
         if *shutdown.borrow() {
             return Ok(());
         }
-        match request_guard {
-            RequestGuard::None => {}
-            RequestGuard::Loopback => {
-                let method = match request.method {
-                    HttpMethod::Get => axum::http::Method::GET,
-                    HttpMethod::Post => axum::http::Method::POST,
-                    HttpMethod::Delete => axum::http::Method::DELETE,
-                    HttpMethod::Options => axum::http::Method::OPTIONS,
-                };
-                let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                };
-                let mut header_map = axum::http::HeaderMap::new();
-                let mut headers_ok = true;
-                for (k, v) in request.headers() {
-                    match (
-                        axum::http::HeaderName::from_bytes(k.as_bytes()),
-                        v.parse::<axum::http::HeaderValue>(),
-                    ) {
-                        (Ok(name), Ok(value)) => {
-                            header_map.append(name, value);
-                        }
-                        _ => {
-                            headers_ok = false;
-                            break;
-                        }
-                    }
-                }
-                if !headers_ok {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-                if let Some(refusal) =
-                    solstone_core_convey_http::loopback_guard::evaluate_loopback_request(
-                        &method,
-                        &uri,
-                        &header_map,
-                    )
-                {
-                    let reason_code = match refusal {
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::HostNotAllowed => {
-                            "host_not_allowed"
-                        }
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossSite
-                        | solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossOrigin => {
-                            "cross_origin_blocked"
-                        }
-                    };
-                    let response = HttpResponse::text(403, "Forbidden", reason_code);
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-            }
-            RequestGuard::IpLiteral { port } => {
-                let method = match request.method {
-                    HttpMethod::Get => axum::http::Method::GET,
-                    HttpMethod::Post => axum::http::Method::POST,
-                    HttpMethod::Delete => axum::http::Method::DELETE,
-                    HttpMethod::Options => axum::http::Method::OPTIONS,
-                };
-                let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                };
-                let mut header_map = axum::http::HeaderMap::new();
-                let mut headers_ok = true;
-                for (k, v) in request.headers() {
-                    match (
-                        axum::http::HeaderName::from_bytes(k.as_bytes()),
-                        v.parse::<axum::http::HeaderValue>(),
-                    ) {
-                        (Ok(name), Ok(value)) => {
-                            header_map.append(name, value);
-                        }
-                        _ => {
-                            headers_ok = false;
-                            break;
-                        }
-                    }
-                }
-                if !headers_ok {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-                if let Some(refusal) =
-                    solstone_core_convey_http::ip_literal_guard::evaluate_ip_literal_request(
-                        &method,
-                        &uri,
-                        &header_map,
-                        port,
-                    )
-                {
-                    let reason_code = match refusal {
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::HostNotAllowed => {
-                            "host_not_allowed"
-                        }
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossSite
-                        | solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossOrigin => {
-                            "cross_origin_blocked"
-                        }
-                    };
-                    let response = HttpResponse::text(403, "Forbidden", reason_code);
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-            }
-            RequestGuard::ByoHostname {
-                ref canonical_hostname,
-            } => {
-                let method = match request.method {
-                    HttpMethod::Get => axum::http::Method::GET,
-                    HttpMethod::Post => axum::http::Method::POST,
-                    HttpMethod::Delete => axum::http::Method::DELETE,
-                    HttpMethod::Options => axum::http::Method::OPTIONS,
-                };
-                let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                };
-                let mut header_map = axum::http::HeaderMap::new();
-                let mut headers_ok = true;
-                for (k, v) in request.headers() {
-                    match (
-                        axum::http::HeaderName::from_bytes(k.as_bytes()),
-                        v.parse::<axum::http::HeaderValue>(),
-                    ) {
-                        (Ok(name), Ok(value)) => {
-                            header_map.append(name, value);
-                        }
-                        _ => {
-                            headers_ok = false;
-                            break;
-                        }
-                    }
-                }
-                if !headers_ok {
-                    let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-                if let Some(refusal) =
-                    solstone_core_convey_http::byo_guard::evaluate_byo_hostname_request(
-                        &method,
-                        &uri,
-                        &header_map,
-                        canonical_hostname,
-                    )
-                {
-                    let reason_code = match refusal {
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::HostNotAllowed => {
-                            "host_not_allowed"
-                        }
-                        solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossSite
-                        | solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossOrigin => {
-                            "cross_origin_blocked"
-                        }
-                    };
-                    let response = HttpResponse::text(403, "Forbidden", reason_code);
-                    let _ = http.write_response(&response).await;
-                    return Ok(());
-                }
-            }
+        if let Some(response) = evaluate_request_guard(&request_guard, &request) {
+            let _ = http.write_response_for(request.method, &response).await;
+            return Ok(());
         }
         let response = process_request(
             &request,
@@ -491,7 +326,7 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
             request_guard.clone(),
         )
         .await;
-        http.write_response(&response)
+        http.write_response_for(request.method, &response)
             .await
             .map_err(|_| ConnectionError::HttpWrite)?;
         if request.connection_close || response.close {
@@ -499,6 +334,74 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
         }
         waiting_for_next_request = true;
     }
+}
+
+fn evaluate_request_guard(guard: &RequestGuard, request: &HttpRequest) -> Option<HttpResponse> {
+    if matches!(guard, RequestGuard::None) {
+        return None;
+    }
+    let method = match request.method {
+        HttpMethod::Get => axum::http::Method::GET,
+        HttpMethod::Head => axum::http::Method::HEAD,
+        HttpMethod::Post => axum::http::Method::POST,
+        HttpMethod::Delete => axum::http::Method::DELETE,
+        HttpMethod::Options => axum::http::Method::OPTIONS,
+    };
+    let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
+        return Some(HttpResponse::text(403, "Forbidden", "host_not_allowed"));
+    };
+    let mut header_map = axum::http::HeaderMap::new();
+    for (k, v) in request.headers() {
+        match (
+            axum::http::HeaderName::from_bytes(k.as_bytes()),
+            v.parse::<axum::http::HeaderValue>(),
+        ) {
+            (Ok(name), Ok(value)) => {
+                header_map.append(name, value);
+            }
+            _ => {
+                return Some(HttpResponse::text(403, "Forbidden", "host_not_allowed"));
+            }
+        }
+    }
+    let refusal = match guard {
+        RequestGuard::None => None,
+        RequestGuard::Loopback => {
+            solstone_core_convey_http::loopback_guard::evaluate_loopback_request(
+                &method,
+                &uri,
+                &header_map,
+            )
+        }
+        RequestGuard::IpLiteral { port } => {
+            solstone_core_convey_http::ip_literal_guard::evaluate_ip_literal_request(
+                &method,
+                &uri,
+                &header_map,
+                *port,
+            )
+        }
+        RequestGuard::ByoHostname { canonical_hostname } => {
+            solstone_core_convey_http::byo_guard::evaluate_byo_hostname_request(
+                &method,
+                &uri,
+                &header_map,
+                canonical_hostname,
+            )
+        }
+    };
+    refusal.map(|refusal| {
+        let reason_code = match refusal {
+            solstone_core_convey_http::loopback_guard::LoopbackRefusal::HostNotAllowed => {
+                "host_not_allowed"
+            }
+            solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossSite
+            | solstone_core_convey_http::loopback_guard::LoopbackRefusal::CrossOrigin => {
+                "cross_origin_blocked"
+            }
+        };
+        HttpResponse::text(403, "Forbidden", reason_code)
+    })
 }
 
 #[derive(Debug)]
@@ -610,8 +513,28 @@ async fn process_request(
             "/register" | "/token" => method_not_allowed_with_allow("POST"),
             "/authorize" => method_not_allowed_with_allow("GET, POST"),
             "/mcp" if request.target == "/mcp" => method_not_allowed_with_allow("POST, DELETE"),
+            _ if crate::icons::is_icon_path(path) => method_not_allowed_with_allow("GET, HEAD"),
             _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
         };
+    }
+    if request.method == HttpMethod::Head {
+        if let Some(response) = crate::icons::serve(path) {
+            return response;
+        }
+        return match path {
+            "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server" => {
+                method_not_allowed_with_allow("GET")
+            }
+            "/register" | "/token" => method_not_allowed_with_allow("POST"),
+            "/authorize" => method_not_allowed_with_allow("GET, POST"),
+            "/mcp" if request.target == "/mcp" => method_not_allowed_with_allow("POST, DELETE"),
+            _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
+        };
+    }
+    if request.method == HttpMethod::Get
+        && let Some(response) = crate::icons::serve(path)
+    {
+        return response;
     }
     let mut response = match (request.method, path) {
         (HttpMethod::Get, "/.well-known/oauth-protected-resource") => {
@@ -657,6 +580,9 @@ async fn process_request(
         (HttpMethod::Get | HttpMethod::Delete, "/register" | "/token") => {
             method_not_allowed_with_allow("POST")
         }
+        (HttpMethod::Post | HttpMethod::Delete, _) if crate::icons::is_icon_path(path) => {
+            method_not_allowed_with_allow("GET, HEAD")
+        }
         _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
     };
     if let Some((_, origin)) = cors {
@@ -699,8 +625,12 @@ fn handle_mcp(
     }
     match request.method {
         HttpMethod::Delete => delete_session(request, sessions, &verified),
-        HttpMethod::Post => post_json_rpc(request, sessions, &verified, journal_root),
-        HttpMethod::Get | HttpMethod::Options => method_not_allowed_with_allow("POST, DELETE"),
+        HttpMethod::Post => {
+            post_json_rpc_with_origin(request, sessions, &verified, journal_root, Some(&origin))
+        }
+        HttpMethod::Get | HttpMethod::Head | HttpMethod::Options => {
+            method_not_allowed_with_allow("POST, DELETE")
+        }
     }
 }
 
@@ -817,11 +747,22 @@ fn delete_session(
     }
 }
 
+#[cfg(test)]
 fn post_json_rpc(
     request: &HttpRequest,
     sessions: &SessionTable,
     verified: &VerifiedToken,
     journal_root: &std::path::Path,
+) -> HttpResponse {
+    post_json_rpc_with_origin(request, sessions, verified, journal_root, None)
+}
+
+fn post_json_rpc_with_origin(
+    request: &HttpRequest,
+    sessions: &SessionTable,
+    verified: &VerifiedToken,
+    journal_root: &std::path::Path,
+    resource_origin: Option<&str>,
 ) -> HttpResponse {
     let content_type = match request.header("content-type") {
         Ok(Some(value)) => value,
@@ -893,6 +834,7 @@ fn post_json_rpc(
                             negotiated,
                             journal_root,
                             solstone_core_journal_config::packaged_locales(),
+                            resource_origin,
                         );
                         #[cfg(feature = "social-memory-dev")]
                         let result = crate::shared::initialize(
@@ -1469,10 +1411,11 @@ fn initialize_result_for_journal(
     version: ProtocolVersion,
     journal_root: &Path,
     packaged: &[&'static str],
+    resource_origin: Option<&str>,
 ) -> serde_json::Value {
     let output_language =
         solstone_core_journal_config::read_output_language_for(journal_root, packaged);
-    initialize_result_with_language(version, output_language)
+    initialize_result_with_context(version, output_language, resource_origin)
 }
 
 fn json_rpc_response(response: JsonRpcResponse) -> HttpResponse {
@@ -1497,7 +1440,7 @@ fn http_error_response(error: Http1Error) -> HttpResponse {
         Http1Error::UnsupportedRequest => HttpResponse::error(
             405,
             "Method Not Allowed",
-            "HTTP/1.1 GET, POST, DELETE, or OPTIONS",
+            "HTTP/1.1 GET, HEAD, POST, DELETE, or OPTIONS",
         ),
         _ => HttpResponse::error(400, "Bad Request", "HTTP/1.1 request framing is invalid"),
     }
@@ -5506,6 +5449,275 @@ mod tests {
         wait_for_permits(&server.permits, CONNECTION_PERMITS).await;
         server.stop().await;
     }
+
+    async fn raw_exchange<S: AsyncRead + AsyncWrite + Unpin>(
+        stream: &mut S,
+        raw_request: &str,
+    ) -> (u16, Vec<(String, String)>, Vec<u8>) {
+        stream
+            .write_all(raw_request.as_bytes())
+            .await
+            .expect("write raw HTTP request");
+        stream.flush().await.expect("flush raw HTTP request");
+        let mut raw = Vec::new();
+        let mut chunk = [0_u8; 4096];
+        loop {
+            match stream.read(&mut chunk).await {
+                Ok(0) => break,
+                Ok(n) => raw.extend_from_slice(&chunk[..n]),
+                Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => break,
+                Err(err) => panic!("read raw HTTP response: {err}"),
+            }
+        }
+        let split = raw
+            .windows(4)
+            .position(|window| window == b"\r\n\r\n")
+            .expect("HTTP response header terminator");
+        let head = std::str::from_utf8(&raw[..split]).expect("UTF-8 response headers");
+        let body = raw[split + 4..].to_vec();
+        let mut lines = head.split("\r\n");
+        let status_line = lines.next().expect("status line");
+        let status: u16 = status_line
+            .split_whitespace()
+            .nth(1)
+            .expect("status code")
+            .parse()
+            .expect("numeric status");
+        let headers: Vec<(String, String)> = lines
+            .filter_map(|line| line.split_once(':'))
+            .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
+            .collect();
+        let content_length: usize = find_header(&headers, "content-length")
+            .expect("Content-Length header present")
+            .parse()
+            .expect("numeric Content-Length");
+        if !raw_request.starts_with("HEAD ") {
+            assert_eq!(
+                body.len(),
+                content_length,
+                "non-HEAD response body must match Content-Length without truncation"
+            );
+        }
+        (status, headers, body)
+    }
+
+    fn find_header<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
+        headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
+    }
+
+    #[tokio::test]
+    async fn tls_and_loopback_tcp_serve_icons_and_server_info() {
+        use base64::Engine as _;
+
+        // 1. Live HTTPS/TLS proof via ServerHarness (`https://mcp.test`).
+        let (server_config, client_config) = tls_configs();
+        let server = ServerHarness::start(server_config).await;
+        assert_ne!(server.address.port(), 5015);
+        let token = server.create_token("icon-tls-proof");
+
+        let mut icon_128_body = Vec::new();
+        let mut favicon_len = 0usize;
+        for (path, expected_ct) in [
+            ("/", "text/html; charset=utf-8"),
+            ("/favicon.ico", "image/x-icon"),
+            ("/icon-128.png", "image/png"),
+            ("/icon-256.png", "image/png"),
+        ] {
+            let mut client = connect_tls(server.address, Arc::clone(&client_config)).await;
+            let req =
+                format!("GET {path} HTTP/1.1\r\nHost: {HOSTNAME}\r\nConnection: close\r\n\r\n");
+            let (status, headers, body) = raw_exchange(&mut client, &req).await;
+            assert_eq!(status, 200, "TLS GET {path}");
+            assert_eq!(find_header(&headers, "content-type"), Some(expected_ct));
+            assert!(!body.is_empty(), "TLS GET {path} body non-empty");
+            if path == "/favicon.ico" {
+                assert!(body.starts_with(b"\x00\x00\x01\x00"));
+                favicon_len = body.len();
+            } else if path == "/icon-128.png" {
+                let img = image::load_from_memory_with_format(&body, image::ImageFormat::Png)
+                    .expect("128px PNG decodes")
+                    .to_rgba8();
+                assert_eq!(img.dimensions(), (128, 128));
+                assert_eq!(img.get_pixel(0, 0).0[3], 0);
+                icon_128_body = body;
+            } else if path == "/icon-256.png" {
+                let img = image::load_from_memory_with_format(&body, image::ImageFormat::Png)
+                    .expect("256px PNG decodes")
+                    .to_rgba8();
+                assert_eq!(img.dimensions(), (256, 256));
+                assert_eq!(img.get_pixel(0, 0).0[3], 0);
+            } else if path == "/" {
+                let html = std::str::from_utf8(&body).unwrap();
+                assert!(html.contains("href=\"/icon-128.png\""));
+                assert!(html.contains("href=\"/icon-256.png\""));
+                assert!(html.contains("href=\"/favicon.ico\""));
+            }
+        }
+
+        // HEAD /favicon.ico over TLS emits matching Content-Length and 0 wire body bytes.
+        {
+            let mut client = connect_tls(server.address, Arc::clone(&client_config)).await;
+            let req = format!(
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: {HOSTNAME}\r\nConnection: close\r\n\r\n"
+            );
+            let (status, headers, body) = raw_exchange(&mut client, &req).await;
+            assert_eq!(status, 200);
+            assert_eq!(
+                find_header(&headers, "content-length"),
+                Some(favicon_len.to_string().as_str())
+            );
+            assert!(body.is_empty(), "HEAD must emit zero wire body bytes");
+        }
+
+        // POST /mcp initialize over TLS returns title, description, websiteUrl, and 2 icons.
+        {
+            let mut client = connect_tls(server.address, Arc::clone(&client_config)).await;
+            let (resp, _) = post_json_with_headers(
+                &mut client,
+                &token.token,
+                json!({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": { "protocolVersion": "2025-11-25" }
+                }),
+                &[],
+            )
+            .await;
+            let info = &resp["result"]["serverInfo"];
+            assert_eq!(info["title"], "solstone");
+            assert!(
+                info["description"]
+                    .as_str()
+                    .is_some_and(|text| !text.trim().is_empty())
+            );
+            assert_eq!(info["websiteUrl"], "https://solstone.app");
+            let icons = info["icons"].as_array().unwrap();
+            assert_eq!(icons.len(), 2);
+            let b64 = icons[0]["src"]
+                .as_str()
+                .unwrap()
+                .strip_prefix("data:image/png;base64,")
+                .unwrap();
+            assert_eq!(
+                base64::engine::general_purpose::STANDARD
+                    .decode(b64)
+                    .unwrap(),
+                icon_128_body
+            );
+            assert_eq!(icons[1]["src"], format!("https://{HOSTNAME}/icon-128.png"));
+        }
+
+        wait_for_permits(&server.permits, CONNECTION_PERMITS).await;
+        server.stop().await;
+
+        // 2. Live ephemeral-port loopback HTTP proof (`http://127.0.0.1:<port>`, RequestGuard::Loopback).
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-local-icon-proof-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        assert_ne!(addr.port(), 5015);
+        let local_host = format!("127.0.0.1:{}", addr.port());
+        let oauth = Arc::new(OAuthRuntime::new_bound(
+            journal.path(),
+            format!("http://{local_host}"),
+        ));
+        let local_token = TokenStore::open(journal.path())
+            .create("icon-local-proof")
+            .unwrap();
+        let sessions = Arc::new(SessionTable::new());
+        let (shutdown_tx, shutdown_rx) = watch::channel(false);
+        let root = Arc::new(journal.path().to_path_buf());
+        let accept_task = tokio::spawn(async move {
+            let mut rx = shutdown_rx;
+            loop {
+                tokio::select! {
+                    _ = rx.changed() => break,
+                    accepted = listener.accept() => {
+                        let Ok((stream, peer)) = accepted else { break; };
+                        let root = Arc::clone(&root);
+                        let oauth = Arc::clone(&oauth);
+                        let sessions = Arc::clone(&sessions);
+                        let conn_rx = rx.clone();
+                        tokio::spawn(async move {
+                            let _ = super::serve_stream(
+                                stream,
+                                root,
+                                oauth,
+                                sessions,
+                                peer.ip(),
+                                conn_rx,
+                                super::RequestGuard::Loopback,
+                            )
+                            .await;
+                        });
+                    }
+                }
+            }
+        });
+
+        let mut tcp = TcpStream::connect(addr).await.unwrap();
+        let (status, headers, body) = raw_exchange(
+            &mut tcp,
+            &format!(
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: {local_host}\r\nConnection: close\r\n\r\n"
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(
+            find_header(&headers, "content-length"),
+            Some(favicon_len.to_string().as_str())
+        );
+        assert!(body.is_empty());
+
+        let mut tcp = TcpStream::connect(addr).await.unwrap();
+        let (status, _, body) = raw_exchange(
+            &mut tcp,
+            &format!(
+                "GET /icon-128.png HTTP/1.1\r\nHost: {local_host}\r\nConnection: close\r\n\r\n"
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(body, icon_128_body);
+
+        let mut tcp = TcpStream::connect(addr).await.unwrap();
+        let rpc_body = serde_json::to_string(&json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": { "protocolVersion": "2025-11-25" }
+        }))
+        .unwrap();
+        let (status, _, body) = raw_exchange(
+            &mut tcp,
+            &format!(
+                "POST /mcp HTTP/1.1\r\nHost: {local_host}\r\nAuthorization: Bearer {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{rpc_body}",
+                local_token.token,
+                rpc_body.len()
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        let parsed: Value = serde_json::from_slice(&body).unwrap();
+        let icons = parsed["result"]["serverInfo"]["icons"].as_array().unwrap();
+        assert_eq!(icons.len(), 1, "HTTP loopback omits non-https icon URL");
+        assert!(
+            icons[0]["src"]
+                .as_str()
+                .unwrap()
+                .starts_with("data:image/png;base64,")
+        );
+
+        let _ = shutdown_tx.send(true);
+        let _ = accept_task.await;
+    }
 }
 
 #[cfg(all(test, not(feature = "full-tests")))]
@@ -6924,11 +7136,19 @@ mod output_language_tests {
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
         ];
         let base = crate::jsonrpc::initialize_result_for(ProtocolVersion::LATEST);
-        let en_only =
-            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), &["en-US"]);
+        let en_only = super::initialize_result_for_journal(
+            ProtocolVersion::LATEST,
+            dir.path(),
+            &["en-US"],
+            None,
+        );
         assert_eq!(en_only, base);
-        let active =
-            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
+        let active = super::initialize_result_for_journal(
+            ProtocolVersion::LATEST,
+            dir.path(),
+            all_ten,
+            None,
+        );
         let instructions = active["instructions"].as_str().unwrap();
         assert!(instructions.contains("Thai (th)"));
         assert!(instructions.starts_with(base["instructions"].as_str().unwrap()));
@@ -6939,7 +7159,12 @@ mod output_language_tests {
             r#"{"identity":{"language":"hi"}}"#,
         )
         .unwrap();
-        let hi = super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
+        let hi = super::initialize_result_for_journal(
+            ProtocolVersion::LATEST,
+            dir.path(),
+            all_ten,
+            None,
+        );
         assert!(hi["instructions"].as_str().unwrap().contains("Hindi (hi)"));
 
         // Burmese stays English for generated text even when packaged.
@@ -6950,7 +7175,12 @@ mod output_language_tests {
             )
             .unwrap();
             assert_eq!(
-                super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten),
+                super::initialize_result_for_journal(
+                    ProtocolVersion::LATEST,
+                    dir.path(),
+                    all_ten,
+                    None,
+                ),
                 base,
                 "{tag}"
             );
@@ -6962,7 +7192,12 @@ mod output_language_tests {
         )
         .unwrap();
         assert_eq!(
-            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten),
+            super::initialize_result_for_journal(
+                ProtocolVersion::LATEST,
+                dir.path(),
+                all_ten,
+                None
+            ),
             base
         );
     }
@@ -7646,6 +7881,579 @@ mod cors_tests {
             assert_eq!(resp.status, 403, "BYO {method} {path}");
             assert_eq!(resp.body, b"cross_origin_blocked");
             assert!(!resp.has_any_cors_header(), "BYO {method} {path}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod icon_and_server_info_tests {
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::sync::Arc;
+
+    use base64::Engine as _;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use serde_json::{Value, json};
+    use sha2::{Digest, Sha256};
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::sync::watch;
+
+    use crate::oauth::OAuthRuntime;
+    use crate::session::SessionTable;
+    use crate::tokens::TokenStore;
+
+    use super::{RequestGuard, serve_stream};
+
+    const SOURCE: IpAddr = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10));
+    const TB_ORIGIN: &str = "https://app.thunderbolt.io";
+
+    struct RawResponse {
+        status: u16,
+        headers: Vec<(String, String)>,
+        body: Vec<u8>,
+    }
+
+    impl RawResponse {
+        fn header(&self, name: &str) -> Option<&str> {
+            self.headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(name))
+                .map(|(_, v)| v.as_str())
+        }
+
+        fn has_any_cors_header(&self) -> bool {
+            self.headers
+                .iter()
+                .any(|(k, _)| k.to_ascii_lowercase().starts_with("access-control-"))
+        }
+    }
+
+    async fn exchange(
+        journal_root: &std::path::Path,
+        oauth: Arc<OAuthRuntime>,
+        guard: RequestGuard,
+        raw_request: &str,
+    ) -> RawResponse {
+        let (mut client, server) = tokio::io::duplex(32 * 1024);
+        let root = Arc::new(journal_root.to_path_buf());
+        let sessions = Arc::new(SessionTable::new());
+        let (_tx, shutdown) = watch::channel(false);
+        let server_task = tokio::spawn(serve_stream(
+            server, root, oauth, sessions, SOURCE, shutdown, guard,
+        ));
+        client.write_all(raw_request.as_bytes()).await.unwrap();
+        client.shutdown().await.unwrap();
+        let mut raw = Vec::new();
+        client.read_to_end(&mut raw).await.unwrap();
+        let _ = server_task.await.unwrap();
+
+        let split = raw
+            .windows(4)
+            .position(|window| window == b"\r\n\r\n")
+            .expect("HTTP response terminator");
+        let head = std::str::from_utf8(&raw[..split]).unwrap();
+        let body = raw[split + 4..].to_vec();
+        let mut lines = head.split("\r\n");
+        let status_line = lines.next().unwrap();
+        let status: u16 = status_line
+            .split_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        let headers = lines
+            .filter_map(|line| line.split_once(':'))
+            .map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned()))
+            .collect();
+        RawResponse {
+            status,
+            headers,
+            body,
+        }
+    }
+
+    fn issue_oauth_token(oauth: &OAuthRuntime, door: &str, issuer: &str) -> String {
+        let binding = oauth.binding();
+        let client = oauth
+            .store
+            .register_client(
+                &format!("https://client.example/{door}.json"),
+                vec!["http://127.0.0.1/callback".to_owned()],
+                Some("Icon Test Agent".to_owned()),
+                &oauth.source_cohort(SOURCE),
+            )
+            .unwrap();
+        let pairing = oauth.store.generate_pairing_code_with_door(door).unwrap();
+        let verifier = format!("verifier-{door}");
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let transaction = oauth
+            .store
+            .create_transaction_with_generation(
+                &client.id,
+                "http://127.0.0.1/callback",
+                binding.canonical(),
+                issuer,
+                &challenge,
+                "S256",
+                None,
+                "198.51.100.10",
+                binding.stored_grant_generation(),
+            )
+            .unwrap();
+        let authorization = oauth
+            .store
+            .complete_pairing_with_permission(
+                &transaction,
+                &pairing.code,
+                Some(crate::permissions::ReadPermission::default_whole_journal()),
+                &binding,
+            )
+            .unwrap();
+        oauth
+            .store
+            .redeem_authorization_code(
+                &authorization.code,
+                &client.client_id,
+                "http://127.0.0.1/callback",
+                binding.canonical(),
+                &verifier,
+                &binding,
+            )
+            .unwrap()
+            .access_token
+    }
+
+    #[tokio::test]
+    async fn icon_routes_serve_valid_assets_and_head_across_all_doors() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-icons-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let doors: Vec<(RequestGuard, Arc<OAuthRuntime>, &str)> = vec![
+            (
+                RequestGuard::None,
+                Arc::new(OAuthRuntime::new(
+                    journal.path(),
+                    "https://test1234.solstone.me".to_owned(),
+                )),
+                "test1234.solstone.me",
+            ),
+            (
+                RequestGuard::ByoHostname {
+                    canonical_hostname: Arc::from("mcp.example.com"),
+                },
+                Arc::new(OAuthRuntime::new_byo(journal.path(), "mcp.example.com", 1)),
+                "mcp.example.com",
+            ),
+            (
+                RequestGuard::IpLiteral { port: 7660 },
+                Arc::new(OAuthRuntime::new_lan_door(journal.path())),
+                "192.168.1.10:7660",
+            ),
+            (
+                RequestGuard::Loopback,
+                Arc::new(OAuthRuntime::new_bound(
+                    journal.path(),
+                    "http://127.0.0.1:7659".to_owned(),
+                )),
+                "127.0.0.1:7659",
+            ),
+        ];
+
+        for (guard, oauth, host) in doors {
+            for (path, expected_ct) in [
+                ("/", "text/html; charset=utf-8"),
+                ("/favicon.ico", "image/x-icon"),
+                ("/favicon.ico?v=1", "image/x-icon"),
+                ("/icon-128.png", "image/png"),
+                ("/icon-256.png", "image/png"),
+            ] {
+                let get_req =
+                    format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+                let get_resp =
+                    exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &get_req).await;
+                assert_eq!(get_resp.status, 200, "{host} GET {path}");
+                assert_eq!(get_resp.header("content-type"), Some(expected_ct));
+                assert_eq!(
+                    get_resp.header("cache-control"),
+                    Some("public, max-age=86400")
+                );
+                assert_eq!(get_resp.header("x-content-type-options"), Some("nosniff"));
+                assert!(!get_resp.has_any_cors_header(), "{host} GET {path}");
+                assert_eq!(
+                    get_resp.header("content-length"),
+                    Some(get_resp.body.len().to_string().as_str())
+                );
+
+                match path {
+                    "/" => {
+                        let html = std::str::from_utf8(&get_resp.body).unwrap();
+                        assert!(html.contains("href=\"/icon-128.png\""));
+                        assert!(html.contains("href=\"/icon-256.png\""));
+                        assert!(html.contains("href=\"/favicon.ico\""));
+                        assert!(!html.contains("apple-touch-icon"));
+                        assert!(!html.contains(".svg"));
+                        assert_eq!(get_resp.header("x-frame-options"), Some("DENY"));
+                        assert_eq!(get_resp.header("referrer-policy"), Some("no-referrer"));
+                        assert_eq!(
+                            get_resp.header("content-security-policy"),
+                            Some("default-src 'none'; img-src 'self'; frame-ancestors 'none'")
+                        );
+                    }
+                    "/favicon.ico" | "/favicon.ico?v=1" => {
+                        assert!(
+                            get_resp.body.starts_with(b"\x00\x00\x01\x00"),
+                            "{host} valid ICO header"
+                        );
+                    }
+                    "/icon-128.png" => {
+                        let img = image::load_from_memory_with_format(
+                            &get_resp.body,
+                            image::ImageFormat::Png,
+                        )
+                        .expect("128px PNG decodes")
+                        .to_rgba8();
+                        assert_eq!(img.dimensions(), (128, 128));
+                        assert_eq!(img.get_pixel(0, 0).0[3], 0);
+                    }
+                    "/icon-256.png" => {
+                        let img = image::load_from_memory_with_format(
+                            &get_resp.body,
+                            image::ImageFormat::Png,
+                        )
+                        .expect("256px PNG decodes")
+                        .to_rgba8();
+                        assert_eq!(img.dimensions(), (256, 256));
+                        assert_eq!(img.get_pixel(0, 0).0[3], 0);
+                    }
+                    _ => unreachable!(),
+                }
+
+                let head_req =
+                    format!("HEAD {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+                let head_resp =
+                    exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &head_req).await;
+                assert_eq!(head_resp.status, 200, "{host} HEAD {path}");
+                assert_eq!(head_resp.header("content-type"), Some(expected_ct));
+                assert_eq!(
+                    head_resp.header("content-length"),
+                    Some(get_resp.body.len().to_string().as_str())
+                );
+                assert!(head_resp.body.is_empty(), "{host} HEAD {path} body empty");
+                assert!(!head_resp.has_any_cors_header(), "{host} HEAD {path}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn icon_routes_refuse_mutating_methods_emit_no_cors_and_keep_unknown_paths_404() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-icons-methods-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            "https://test1234.solstone.me".to_owned(),
+        ));
+
+        // GET and HEAD with Thunderbolt Origin on solstone.me must still emit zero CORS headers.
+        for path in ["/", "/favicon.ico", "/icon-128.png", "/icon-256.png"] {
+            for method in ["GET", "HEAD"] {
+                let req = format!(
+                    "{method} {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nConnection: close\r\n\r\n"
+                );
+                let resp =
+                    exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+                assert_eq!(resp.status, 200, "{method} {path}");
+                assert!(!resp.has_any_cors_header(), "{method} {path}");
+                if method == "HEAD" {
+                    assert!(resp.body.is_empty(), "HEAD {path}");
+                }
+            }
+
+            // POST, DELETE, OPTIONS return 405 Allow: GET, HEAD with zero CORS headers.
+            for method in ["POST", "DELETE", "OPTIONS"] {
+                let req = format!(
+                    "{method} {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: GET\r\nConnection: close\r\n\r\n"
+                );
+                let resp =
+                    exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+                assert_eq!(resp.status, 405, "{method} {path}");
+                assert_eq!(resp.header("allow"), Some("GET, HEAD"), "{method} {path}");
+                assert!(!resp.has_any_cors_header(), "{method} {path}");
+            }
+        }
+
+        // HEAD on existing OAuth/MCP routes returns 405 with exact Allow (and /mcp before auth) and empty body.
+        for (path, expected_allow) in [
+            ("/.well-known/oauth-protected-resource", "GET"),
+            ("/.well-known/oauth-authorization-server", "GET"),
+            ("/register", "POST"),
+            ("/token", "POST"),
+            ("/authorize", "GET, POST"),
+            ("/mcp", "POST, DELETE"),
+        ] {
+            let req = format!(
+                "HEAD {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nConnection: close\r\n\r\n"
+            );
+            let resp = exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+            assert_eq!(resp.status, 405, "HEAD {path}");
+            assert_eq!(resp.header("allow"), Some(expected_allow), "HEAD {path}");
+            assert!(resp.body.is_empty(), "HEAD {path} empty body");
+            assert!(!resp.has_any_cors_header(), "HEAD {path}");
+        }
+
+        // HEAD on asset/query/unknown paths returns 404 with empty body.
+        for path in [
+            "/authorize/assets/design.css",
+            "/mcp?x=1",
+            "/apple-touch-icon.png",
+            "/favicon.svg",
+            "/robots.txt",
+            "/unknown",
+        ] {
+            let head_req = format!(
+                "HEAD {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nConnection: close\r\n\r\n"
+            );
+            let head_resp = exchange(
+                journal.path(),
+                Arc::clone(&oauth),
+                RequestGuard::None,
+                &head_req,
+            )
+            .await;
+            assert_eq!(head_resp.status, 404, "HEAD {path}");
+            assert!(head_resp.body.is_empty(), "HEAD {path} empty body");
+        }
+
+        // Unopened icon/crawler paths stay 404 on GET.
+        for path in [
+            "/apple-touch-icon.png",
+            "/favicon.svg",
+            "/robots.txt",
+            "/unknown",
+        ] {
+            let get_req = format!(
+                "GET {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nConnection: close\r\n\r\n"
+            );
+            let get_resp = exchange(
+                journal.path(),
+                Arc::clone(&oauth),
+                RequestGuard::None,
+                &get_req,
+            )
+            .await;
+            assert_eq!(get_resp.status, 404, "GET {path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn head_guard_refusals_emit_403_with_nonzero_content_length_and_empty_wire_body() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-icons-guard-head-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let cases = [
+            (
+                RequestGuard::Loopback,
+                Arc::new(OAuthRuntime::new_bound(
+                    journal.path(),
+                    "http://127.0.0.1:7659".to_owned(),
+                )),
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n",
+            ),
+            (
+                RequestGuard::IpLiteral { port: 7660 },
+                Arc::new(OAuthRuntime::new_lan_door(journal.path())),
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: journal.local\r\nConnection: close\r\n\r\n",
+            ),
+            (
+                RequestGuard::ByoHostname {
+                    canonical_hostname: Arc::from("mcp.example.com"),
+                },
+                Arc::new(OAuthRuntime::new_byo(journal.path(), "mcp.example.com", 1)),
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: other.example.com\r\nConnection: close\r\n\r\n",
+            ),
+            (
+                RequestGuard::ByoHostname {
+                    canonical_hostname: Arc::from("mcp.example.com"),
+                },
+                Arc::new(OAuthRuntime::new_byo(journal.path(), "mcp.example.com", 1)),
+                "HEAD /favicon.ico HTTP/1.1\r\nHost: mcp.example.com\r\nOrigin: https://evil.example\r\nConnection: close\r\n\r\n",
+            ),
+        ];
+
+        for (guard, oauth, req) in cases {
+            let resp = exchange(journal.path(), oauth, guard, req).await;
+            assert_eq!(resp.status, 403, "{req}");
+            let len: usize = resp
+                .header("content-length")
+                .expect("Content-Length present")
+                .parse()
+                .expect("numeric Content-Length");
+            assert!(len > 0, "403 refusal preserves non-zero Content-Length");
+            assert!(resp.body.is_empty(), "HEAD 403 omits wire body: {req}");
+        }
+    }
+
+    #[tokio::test]
+    async fn post_mcp_initialize_emits_server_info_per_protocol_version_and_door_origin() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-init-info-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        std::fs::create_dir_all(journal.path().join("config")).unwrap();
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            json!({"mcp_endpoint": {"byo_hostname": {
+                "hostname": "mcp.example.com", "enabled": true, "generation": 1
+            }}})
+            .to_string(),
+        )
+        .unwrap();
+        let solstone_me_oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            "https://test1234.solstone.me".to_owned(),
+        ));
+        let byo_oauth = Arc::new(OAuthRuntime::new_byo(journal.path(), "mcp.example.com", 1));
+        let lan_oauth = Arc::new(OAuthRuntime::new_lan_door(journal.path()));
+        let local_oauth = Arc::new(OAuthRuntime::new_bound(
+            journal.path(),
+            "http://127.0.0.1:7659".to_owned(),
+        ));
+
+        let bearer = TokenStore::open(journal.path())
+            .create("init-info-bearer")
+            .unwrap()
+            .token;
+        let byo_token = issue_oauth_token(&byo_oauth, "byo", "https://mcp.example.com");
+        let lan_token = issue_oauth_token(&lan_oauth, "lan", "https://192.168.1.10:7660");
+
+        // Protocol version gating over POST /mcp initialize.
+        for (version, expect_title, expect_metadata) in [
+            ("2025-03-26", false, false),
+            ("2025-06-18", true, false),
+            ("2025-11-25", true, true),
+        ] {
+            let body = serde_json::to_string(&json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": { "protocolVersion": version }
+            }))
+            .unwrap();
+            let req = format!(
+                "POST /mcp HTTP/1.1\r\nHost: test1234.solstone.me\r\nAuthorization: Bearer {bearer}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let resp = exchange(
+                journal.path(),
+                Arc::clone(&solstone_me_oauth),
+                RequestGuard::None,
+                &req,
+            )
+            .await;
+            assert_eq!(resp.status, 200, "{version}");
+            let parsed: Value = serde_json::from_slice(&resp.body).unwrap();
+            let info = parsed["result"]["serverInfo"].as_object().unwrap();
+            assert_eq!(info.contains_key("title"), expect_title, "{version}");
+            assert_eq!(
+                info.contains_key("description"),
+                expect_metadata,
+                "{version}"
+            );
+            assert_eq!(
+                info.contains_key("websiteUrl"),
+                expect_metadata,
+                "{version}"
+            );
+            assert_eq!(info.contains_key("icons"), expect_metadata, "{version}");
+        }
+
+        // Across all 4 doors on 2025-11-25: HTTPS doors include icons[1] matching GET /icon-128.png;
+        // HTTP loopback includes only icons[0].
+        let door_cases = [
+            (
+                RequestGuard::None,
+                solstone_me_oauth,
+                "test1234.solstone.me",
+                bearer.as_str(),
+                Some("https://test1234.solstone.me/icon-128.png"),
+            ),
+            (
+                RequestGuard::ByoHostname {
+                    canonical_hostname: Arc::from("mcp.example.com"),
+                },
+                byo_oauth,
+                "mcp.example.com",
+                byo_token.as_str(),
+                Some("https://mcp.example.com/icon-128.png"),
+            ),
+            (
+                RequestGuard::IpLiteral { port: 7660 },
+                lan_oauth,
+                "192.168.1.10:7660",
+                lan_token.as_str(),
+                Some("https://192.168.1.10:7660/icon-128.png"),
+            ),
+            (
+                RequestGuard::Loopback,
+                local_oauth,
+                "127.0.0.1:7659",
+                bearer.as_str(),
+                None,
+            ),
+        ];
+
+        let init_body = serde_json::to_string(&json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": { "protocolVersion": "2025-11-25" }
+        }))
+        .unwrap();
+
+        for (guard, oauth, host, token, expected_https_icon) in door_cases {
+            let init_req = format!(
+                "POST /mcp HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{init_body}",
+                init_body.len()
+            );
+            let init_resp =
+                exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &init_req).await;
+            assert_eq!(init_resp.status, 200, "{host} initialize");
+            let parsed: Value = serde_json::from_slice(&init_resp.body).unwrap();
+            let info = &parsed["result"]["serverInfo"];
+            assert_eq!(info["name"], "solstone-journal");
+            assert_eq!(info["version"], "2.0");
+            assert_eq!(info["title"], "solstone");
+            assert!(
+                info["description"]
+                    .as_str()
+                    .is_some_and(|text| !text.trim().is_empty())
+            );
+            assert_eq!(info["websiteUrl"], "https://solstone.app");
+
+            let icons = info["icons"].as_array().unwrap();
+            let data_src = icons[0]["src"].as_str().unwrap();
+            assert!(data_src.len() <= 10_000, "{host} inline icon <= 10 KB");
+            let b64 = data_src.strip_prefix("data:image/png;base64,").unwrap();
+            let decoded_png = base64::engine::general_purpose::STANDARD
+                .decode(b64)
+                .unwrap();
+
+            let icon_get =
+                format!("GET /icon-128.png HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
+            let icon_resp = exchange(journal.path(), oauth, guard, &icon_get).await;
+            assert_eq!(icon_resp.status, 200, "{host} GET /icon-128.png");
+            assert_eq!(decoded_png, icon_resp.body, "{host} icon parity");
+
+            if let Some(expected_url) = expected_https_icon {
+                assert_eq!(icons.len(), 2, "{host} emits data + https icon");
+                assert_eq!(icons[1]["src"], expected_url);
+                assert_eq!(icons[1]["mimeType"], "image/png");
+                assert_eq!(icons[1]["sizes"], json!(["128x128"]));
+            } else {
+                assert_eq!(icons.len(), 1, "{host} omits non-https icon");
+            }
         }
     }
 }
