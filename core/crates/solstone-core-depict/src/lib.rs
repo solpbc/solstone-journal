@@ -6,6 +6,7 @@
 //! `journal depict` reaches this handler through the explicit native process
 //! table.
 
+mod glow_faces;
 pub mod screen_ocr_helper;
 
 use std::env;
@@ -646,6 +647,9 @@ fn run_depict(
         {
             return Ok(RunOutcome::Skipped);
         }
+    }
+    if let Some(frame) = &camera {
+        glow_faces::read(image_path, frame.kind == "front").map_err(DepictError::Output)?;
     }
     let publication = FailurePublication {
         locale,

@@ -22,6 +22,7 @@ pub mod discovery_helper;
 pub mod discovery_scan;
 pub mod eligibility;
 pub mod evidence;
+pub mod glow;
 pub mod identify_cluster;
 pub mod identify_forward_phases;
 pub mod identify_operations;

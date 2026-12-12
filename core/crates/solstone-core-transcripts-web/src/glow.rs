@@ -46,7 +46,7 @@ pub(super) fn detail(dir: &Path, day: &str, stream: &str, key: &str, glow: &Glow
                     continue;
                 };
                 if voice {
-                    let seek = row["start_offset_us"].as_u64().unwrap_or_default() / 1000;
+                    let seek = solstone_core_segment::glow::seek_ms(&row);
                     items.push(json!({"modality":"voice","owner":true,"at_ms":at.saturating_add(seek),"text":text,"audio_url":url,"seek_ms":seek,"state":status}));
                 } else {
                     items.push(json!({"modality":"frame","lens":item.kind,"at_ms":at,"description":text,"image_url":url,"state":status}));
@@ -73,7 +73,7 @@ pub(super) fn detail(dir: &Path, day: &str, stream: &str, key: &str, glow: &Glow
     json!({"segment_key":key,"kind":"glow","stream":stream,"day":day,
      "glow":{"id":glow.id,"opened_at":glow.opened_at,"duration_ms":glow.duration_ms,"items":items},
      "parts":{"audio":audio,"camera_frames":camera,"typed_words":!glow.text.is_empty()},
-     "taught_voice":false,"taught_face":false,
+     "taught_voice":solstone_core_speaker_resolve::glow::taught_voice(dir,glow),"taught_face":solstone_core_entity::faceprints::glow::taught_face(dir,glow),
      "chunks":[],"audio_file":null,"video_files":[],"image_files":[],"md_files":[],"data_state":{"glow":"available"}})
 }
 
@@ -92,7 +92,7 @@ mod tests {
                 {"kind":"voice","file":"glow-0.gwav","at_ms":0}]
         }))
         .unwrap();
-        fs::write(dir.join("glow-2.gtext"),"{\"_solstone_processing\":{\"state\":\"analyzed\"}}\n{\"start_offset_us\":2000000,\"text\":\"spoken\"}").unwrap();
+        fs::write(dir.join("glow-2.gtext"),"{\"_solstone_processing\":{\"state\":\"analyzed\"}}\n{\"timing\":{\"start\":2.0,\"end\":2.8},\"text\":\"spoken\"}").unwrap();
         fs::write(
             dir.join("glow-1.gtext"),
             "{\"_solstone_processing\":{\"state\":\"analyzed\"}}\n{\"text\":\"river\"}",

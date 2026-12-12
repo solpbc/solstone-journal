@@ -154,3 +154,38 @@ pub fn output(path: impl AsRef<Path>) -> PathBuf {
     let path = path.as_ref();
     path.with_extension(if is_input(path) { "gtext" } else { "jsonl" })
 }
+
+/// Enumerate by durable receipt. Never follow a receipt outside this journal.
+/// The live manifest, not an acknowledgement, determines membership.
+pub fn live(root: &Path) -> impl Iterator<Item = (PathBuf, Glow)> + '_ {
+    let mut receipts = if ENABLED {
+        fs::read_dir(root.join("config/glow/received"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .collect::<Vec<_>>()
+    } else {
+        vec![]
+    };
+    receipts.sort();
+    receipts.into_iter().filter_map(move |p| {
+        let r: Value = serde_json::from_slice(&read(&p)?).ok()?;
+        let mut dir = root.join("chronicle");
+        for key in ["day", "stream", "key"] {
+            let s = r[key].as_str()?;
+            if Path::new(s).file_name()?.to_str()? != s || s.contains(['/', '\\', ':']) {
+                return None;
+            }
+            dir.push(s);
+        }
+        let glow = load(&dir)?;
+        (glow.id == p.file_name()?.to_str()?).then_some((dir, glow))
+    })
+}
+
+pub fn seek_ms(row: &Value) -> u64 {
+    row["timing"]["start"]
+        .as_f64()
+        .map_or(0, |s| (s * 1000.).round() as u64)
+}

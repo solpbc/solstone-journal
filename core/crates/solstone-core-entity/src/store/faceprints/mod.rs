@@ -6,6 +6,7 @@
 pub mod accumulation;
 mod codec;
 pub mod cross;
+pub mod glow;
 pub mod panel;
 pub mod photo_match;
 mod storage;

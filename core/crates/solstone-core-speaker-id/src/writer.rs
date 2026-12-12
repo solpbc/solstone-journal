@@ -1182,6 +1182,16 @@ fn format_start(
     Ok(format!("{hour:02}:{minute:02}:{second:02}"))
 }
 
+#[test]
+fn glow_output_requires_matching_private_siblings() {
+    let valid = |a: &str, b: &str| validate_output_paths(Path::new(a), Path::new(b)).is_ok();
+    assert!(valid("glow-0.gtext", "glow-0.gnpz"));
+    assert!(!valid("glow-0.gtext", "glow-0.npz"));
+    assert!(!valid("glow-0.jsonl", "glow-0.gnpz"));
+    assert!(!valid("glow-0.gtext", "glow-1.gnpz"));
+    assert!(!valid("audio.gtext", "audio.gnpz"));
+}
+
 fn validate_output_paths(
     jsonl_path: &Path,
     npz_path: &Path,
@@ -1194,12 +1204,17 @@ fn validate_output_paths(
             ),
         });
     }
-    let valid = jsonl_path
-        .extension()
-        .is_some_and(|extension| extension == "jsonl")
-        && npz_path
-            .extension()
-            .is_some_and(|extension| extension == "npz")
+    let pair = (
+        jsonl_path.extension().and_then(|s| s.to_str()),
+        npz_path.extension().and_then(|s| s.to_str()),
+    );
+    let valid = (pair == (Some("jsonl"), Some("npz"))
+        || (pair == (Some("gtext"), Some("gnpz"))
+            && jsonl_path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .and_then(|s| s.strip_prefix("glow-"))
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))))
         && jsonl_path.parent() == npz_path.parent()
         && jsonl_path.file_stem() == npz_path.file_stem();
     if valid {
