@@ -6,6 +6,9 @@
 //!
 #![forbid(unsafe_code)]
 
+mod mobile;
+pub use mobile::recognize_mobile;
+
 use jiff::Timestamp;
 use jiff::civil::{Date, DateTime, Time};
 use jiff::tz::Offset;
