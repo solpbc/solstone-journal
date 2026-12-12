@@ -6,6 +6,8 @@
 //! upstream connection, even when the loopback port has been recycled.
 
 use crate::{bridge_forwarder, server::PrefixedStream};
+#[path = "pds_tunnel.rs"]
+mod tunnel;
 use base64::Engine;
 use hyper::{Method, Request, Response, StatusCode, body::Incoming, header, service::service_fn};
 use hyper_util::rt::{TokioIo, TokioTimer};
@@ -22,6 +24,7 @@ use std::{
 };
 use tokio::{io::DuplexStream, net::TcpStream, sync::watch, task::JoinSet, time::timeout};
 use tokio_rustls::{TlsAcceptor, TlsConnector};
+pub use tunnel::{OwnerTunnel, public_address};
 
 const DEADLINE: Duration = Duration::from_secs(8);
 
@@ -40,7 +43,7 @@ impl Destination {
         client: &str,
         private: &str,
     ) -> io::Result<Self> {
-        if !crate::account_wire::is_valid_hostname(host) || port == 0 {
+        if port == 0 {
             return Err(io::Error::other("invalid_endpoint"));
         }
         let der = base64::engine::general_purpose::STANDARD
@@ -93,6 +96,9 @@ pub async fn serve(
     replace: bool,
     mut stop: watch::Receiver<bool>,
 ) -> io::Result<()> {
+    if !crate::account_wire::is_valid_hostname(host) {
+        return Err(io::Error::other("invalid_endpoint"));
+    }
     let target = Arc::new(Destination::new(
         host,
         port,
@@ -297,9 +303,18 @@ async fn forward(
     mut req: Request<Incoming>,
     ip: IpAddr,
     target: Arc<Destination>,
-    mut cancel: watch::Receiver<()>,
+    cancel: watch::Receiver<()>,
 ) -> io::Result<Response<Incoming>> {
     let upgrade = prepare(&mut req, &target.host, ip)?;
+    forward_prepared(req, target, cancel, upgrade).await
+}
+
+async fn forward_prepared(
+    mut req: Request<Incoming>,
+    target: Arc<Destination>,
+    mut cancel: watch::Receiver<()>,
+    upgrade: bool,
+) -> io::Result<Response<Incoming>> {
     let downstream = upgrade.then(|| hyper::upgrade::on(&mut req));
     let stream = timeout(DEADLINE, target.connect()).await??;
     let (mut sender, conn) = hyper::client::conn::http1::handshake(TokioIo::new(stream))

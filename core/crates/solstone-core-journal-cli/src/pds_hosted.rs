@@ -136,11 +136,22 @@ pub(super) fn preview(root: &Path, args: &[&str]) -> Option<io::Result<String>> 
     Some(action(root, input).map(|v| format!("{v}\n")))
 }
 
+pub(super) enum Route {
+    Managed { replace: bool },
+    Tunnel(Box<Tunnel>),
+}
+
+pub(super) struct Tunnel {
+    pub runtime: tokio::runtime::Runtime,
+    pub listener: solstone_core_mcp_endpoint::pds::OwnerTunnel,
+    pub secret: String,
+}
+
 pub(super) fn serve(
     client: &Local,
     root: &Path,
     host: &str,
-    replace: Option<bool>,
+    route: Option<Route>,
     child: &mut std::process::Child,
 ) -> io::Result<()> {
     let config = &client.credentials;
@@ -149,15 +160,23 @@ pub(super) fn serve(
         field(config, "client")?,
         field(config, "private")?,
     );
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()?;
+    let fallback;
+    let runtime = if let Some(Route::Tunnel(tunnel)) = &route {
+        &tunnel.runtime
+    } else {
+        fallback = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        &fallback
+    };
     runtime.block_on(async {
         let (_keep,rx)=tokio::sync::watch::channel(false);
         let process=async {
-            if let Some(replace)=replace{
-                solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,replace,rx).await
-            }else{std::future::pending().await}
+            match &route {
+                Some(Route::Managed{replace}) => solstone_core_mcp_endpoint::pds::serve(root,host,client.port,keys,*replace,rx).await,
+                Some(Route::Tunnel(tunnel))=>tunnel.listener.serve(client.port,keys,rx).await,
+                None=>std::future::pending().await,
+            }
         };
         tokio::select! {
             result=process=>result,
@@ -182,8 +201,14 @@ pub(super) fn read_input() -> io::Result<String> {
     Ok(text)
 }
 
-pub(super) fn session(client: &Local, host: &str, public: Option<&str>) -> io::Result<String> {
-    let mut input: Value = serde_json::from_str(&read_input()?)?;
+pub(super) fn session(
+    client: &Local,
+    root: &Path,
+    host: &str,
+    public: Option<&str>,
+    input: &str,
+) -> io::Result<String> {
+    let mut input: Value = serde_json::from_str(input)?;
     let method = if let Some(public) = public {
         let obj = input
             .as_object_mut()
@@ -196,6 +221,11 @@ pub(super) fn session(client: &Local, host: &str, public: Option<&str>) -> io::R
         }
         input["recoveryKey"] = public.into();
         input["handle"] = host.into();
+        if managed(host) {
+            require_address(root, host, true)?;
+        } else {
+            super::tunnel::active(client, host)?;
+        }
         "createAccount"
     } else {
         "createSession"
@@ -282,9 +312,9 @@ pub(super) fn assign(
     choice: &str,
     verb: &str,
     confirm: bool,
+    token: &str,
 ) -> io::Result<String> {
     let custom = verb == "domain";
-    let token = read_input()?;
     let token = token.trim();
     if !token
         .bytes()
@@ -338,6 +368,9 @@ pub(super) fn assign(
     };
     check_domain(&domain, did)?;
     if !preferred(&doc, &domain) || session["handle"] != domain {
+        if !managed(host) {
+            super::tunnel::active(client, host)?;
+        }
         client.request(
             "updateHandle",
             Some(json!({"handle":domain})),
@@ -350,6 +383,12 @@ pub(super) fn assign(
         return Err(error("identity_pending"));
     }
     check_domain(&domain, did)?;
+    if custom && !managed(host) {
+        return Ok(format!(
+            "{}\n",
+            json!({"state":"verified","handle":domain,"did":did,"cleanup_pending":false})
+        ));
+    }
     if custom {
         let status = action(root, json!({"action":"status"}))?;
         let rows = status["handles"]

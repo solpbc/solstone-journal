@@ -43,7 +43,23 @@ def exercise(cli, temp):
             assert run("invite")
             run("backup", archive, fail=True)
             run("start", fail=True)
-            run("stop")
+            # A caller waiting for credentials cannot block stop or turn a
+            # previously checked but now disconnected route into a signup.
+            waiting = subprocess.Popen(
+                [cli, "journal", "pds", "signup", "--confirm", host], cwd=temp,
+                env=dict(os.environ, SOLSTONE_JOURNAL=str(journal)),
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True)
+            try:
+                time.sleep(.25)
+                assert waiting.poll() is None
+                run("stop")
+                output, _ = waiting.communicate("{}", timeout=10)
+                assert waiting.returncode and not output
+            finally:
+                if waiting.poll() is None:
+                    waiting.kill()
+                    waiting.wait()
             assert p.wait(timeout=10) == 0
         finally:
             if p.poll() is None:
@@ -53,6 +69,8 @@ def exercise(cli, temp):
 
     key("A")
     run("init", host, port)
+    run("serve", "--confirm", host, "--tunnel-port", port, fail=True)
+    assert not (journal / "pds/live").exists()
     run("migrations", "off")
     serve()
     metadata = journal / "pds/live/control.json"
