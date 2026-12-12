@@ -14,7 +14,6 @@ use std::os::unix::ffi::OsStringExt;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use solstone_core_installation_identity::{
@@ -24,21 +23,6 @@ use solstone_core_installation_identity::{
 };
 use solstone_core_service_unit::{build_service_environment, render_systemd_unit};
 use solstone_core_setup::wrapper::{WrapperCommand, render_wrapper, render_wrapper_version};
-
-use support::locate_workspace_binary;
-
-struct Binaries {
-    dispatcher: PathBuf,
-    core: PathBuf,
-}
-
-fn binaries() -> &'static Binaries {
-    static BINARIES: OnceLock<Binaries> = OnceLock::new();
-    BINARIES.get_or_init(|| Binaries {
-        dispatcher: locate_workspace_binary("solstone-core-journal-bin", "solstone-core-journal"),
-        core: locate_workspace_binary("solstone-core", "solstone-core"),
-    })
-}
 
 struct Fixture {
     root: PathBuf,
@@ -187,15 +171,18 @@ fn make_version(prefix: &Path, name: &str) -> PathBuf {
     let bin = version.join("bin");
     fs::create_dir_all(&bin).expect("create version binary directory");
     for (source, target) in [
-        (&binaries().dispatcher, "journal"),
-        (&binaries().dispatcher, "solstone"),
-        (&binaries().core, "solstone-core"),
+        (
+            Path::new(env!("CARGO_BIN_EXE_solstone-core-journal")),
+            "solstone",
+        ),
+        (support::core_binary(), "solstone-core"),
     ] {
         let destination = bin.join(target);
         fs::copy(source, &destination).expect("copy native fixture binary");
         fs::set_permissions(&destination, fs::Permissions::from_mode(0o755))
             .expect("make native fixture binary executable");
     }
+    fs::hard_link(bin.join("solstone"), bin.join("journal")).expect("link legacy wrapper target");
     version
 }
 

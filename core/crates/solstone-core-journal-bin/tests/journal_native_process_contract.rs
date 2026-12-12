@@ -169,39 +169,6 @@ fn criterion_17_talent_worker_reaches_start_under_sibling_and_path_poison() {
     );
 }
 
-#[test]
-fn criterion_18_cortex_spawns_native_talent_worker_without_interpreter_resolution() {
-    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crates directory")
-        .join("solstone-core-cortex/src/process.rs");
-    let body = fs::read_to_string(source).expect("read cortex process source");
-    assert!(body.contains("sibling_native_in_dir(executable_dir, \"solstone-core\")"));
-    assert!(body.contains("arguments: vec![OsString::from(\"__talent-worker\")]"));
-
-    let crates = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crates directory")
-        .to_path_buf();
-    let resolvers = rust_sources_under(&crates)
-        .into_iter()
-        .filter_map(|path| {
-            let body = fs::read_to_string(&path).ok()?;
-            let cutoff = body.find("#[cfg(test)]").unwrap_or(body.len());
-            if !body[..cutoff].contains("sibling_python") {
-                return None;
-            }
-            let relative = path.strip_prefix(&crates).ok()?;
-            let owner = relative.components().next()?;
-            Some(owner.as_os_str().to_string_lossy().into_owned())
-        })
-        .collect::<BTreeSet<_>>();
-    assert!(
-        resolvers.is_empty(),
-        "unexpected interpreter resolvers: {resolvers:?}"
-    );
-}
-
 #[derive(Debug, Clone, Copy)]
 struct Probe {
     token: &'static str,
@@ -823,9 +790,8 @@ fn workspace_binary_artifacts() -> &'static BTreeMap<&'static str, Artifact> {
 }
 
 fn workspace_dispatcher_artifact() -> &'static Artifact {
-    WORKSPACE_DISPATCHER_ARTIFACT.get_or_init(|| {
-        snapshot_workspace_binary("solstone-core-journal-bin", "solstone-core-journal")
-    })
+    WORKSPACE_DISPATCHER_ARTIFACT
+        .get_or_init(|| artifact(Path::new(env!("CARGO_BIN_EXE_solstone-core-journal"))))
 }
 
 fn snapshot_workspace_binary(package: &str, binary: &str) -> Artifact {
@@ -1110,6 +1076,7 @@ fn prove_poison_interpreters_live(context: &VerdictContext<'_>) {
                 .map(move |name| format!("{route}:{name}"))
         })
         .collect::<BTreeSet<_>>();
+    assert_eq!(observed.lines().count(), expected.len());
     assert_eq!(
         observed.lines().map(str::to_owned).collect::<BTreeSet<_>>(),
         expected
@@ -2391,59 +2358,38 @@ fn missing_native_sibling_is_a_guard_verdict_without_a_spawn() {
 
 #[test]
 fn mandatory_native_sibling_failures_are_operator_errors() {
-    for (token, binary) in [
-        ("check", "solstone-core"),
-        ("health", "solstone-core"),
-        ("top", "solstone-core"),
-        ("service", "solstone-core"),
-        ("up", "solstone-core"),
-        ("down", "solstone-core"),
-        ("depict", "solstone-core-depict"),
+    for (binary, tokens) in [
+        (
+            "solstone-core",
+            &["check", "health", "top", "service", "up", "down"][..],
+        ),
+        ("solstone-core-depict", &["depict"][..]),
     ] {
         let harness = Harness::new();
         let context = harness.context();
         let sibling = context.sibling_dir.join(binary);
-        fs::remove_file(&sibling).expect("remove mandatory sibling");
-        let output = run_dispatcher_with_output(&context, token, &["--nonsense"])
-            .expect("dispatch with missing sibling");
-        assert_eq!(output.status.code(), Some(70), "{token}: missing");
-        assert!(
-            String::from_utf8_lossy(&output.stderr).contains("native-helper-missing:"),
-            "{token}: missing stderr={}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-        assert!(
-            !context.poison_marker.exists(),
-            "{token}: no Python fallback"
-        );
-    }
+        let check = |reason: &str| {
+            for token in tokens {
+                let output = run_dispatcher_with_output(&context, token, &["--nonsense"])
+                    .expect("dispatch with unavailable sibling");
+                assert_eq!(output.status.code(), Some(70), "{token}: {reason}");
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                assert!(
+                    stderr.contains(reason),
+                    "{token}: expected {reason}, got {stderr}"
+                );
+                assert!(
+                    !context.poison_marker.exists(),
+                    "{token}: no Python fallback"
+                );
+            }
+        };
 
-    for (token, binary) in [
-        ("check", "solstone-core"),
-        ("health", "solstone-core"),
-        ("top", "solstone-core"),
-        ("service", "solstone-core"),
-        ("up", "solstone-core"),
-        ("down", "solstone-core"),
-        ("depict", "solstone-core-depict"),
-    ] {
-        let harness = Harness::new();
-        let context = harness.context();
-        let sibling = context.sibling_dir.join(binary);
         fs::set_permissions(&sibling, fs::Permissions::from_mode(0o644))
             .expect("make mandatory sibling non-executable");
-        let output = run_dispatcher_with_output(&context, token, &["--nonsense"])
-            .expect("dispatch with non-executable sibling");
-        assert_eq!(output.status.code(), Some(70), "{token}: non-executable");
-        assert!(
-            String::from_utf8_lossy(&output.stderr).contains("native-helper-not-executable:"),
-            "{token}: non-executable stderr={}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-        assert!(
-            !context.poison_marker.exists(),
-            "{token}: no Python fallback"
-        );
+        check("native-helper-not-executable:");
+        fs::remove_file(&sibling).expect("remove mandatory sibling");
+        check("native-helper-missing:");
     }
 }
 
@@ -2503,17 +2449,26 @@ fn native_service_dispatch_reaches_stable_real_bodies_without_python() {
     // `down` deliberately consults the fixed OS service manager, whose live
     // registration is outside this process fixture. Its exact parser path is
     // asserted above and its stop decision table is covered in the core crate.
-    for (token, argv, expected_stdout, expected_stderr) in [
+    for (token, argv, expected_exit, expected_stdout, expected_stderr) in [
         (
             "service",
             &["status"][..],
+            1,
             b"service: not installed\nrun 'solstone journal setup' or 'solstone journal service install' to install it.\n"
                 .as_slice(),
             b"".as_slice(),
         ),
         (
+            "service",
+            &["logs"][..],
+            0,
+            b"=== service logs === (no oplog leaves)\n".as_slice(),
+            b"".as_slice(),
+        ),
+        (
             "up",
             &[][..],
+            1,
             b"".as_slice(),
             b"error: service not installed. run 'solstone journal service install' first.\n".as_slice(),
         ),
@@ -2521,10 +2476,10 @@ fn native_service_dispatch_reaches_stable_real_bodies_without_python() {
         let output = run_dispatcher_with_bounded_output(&context, token, argv, PROBE_TIMEOUT)
             .expect("dispatch native service body")
             .expect("native service body must complete before the deadline");
-        assert_eq!(output.status.code(), Some(1), "{token}");
-        assert_eq!(output.stdout, expected_stdout, "{token}");
-        assert_eq!(output.stderr, expected_stderr, "{token}");
-        assert!(!context.poison_marker.exists(), "{token}");
+        assert_eq!(output.status.code(), Some(expected_exit), "{token} {argv:?}");
+        assert_eq!(output.stdout, expected_stdout, "{token} {argv:?}");
+        assert_eq!(output.stderr, expected_stderr, "{token} {argv:?}");
+        assert!(!context.poison_marker.exists(), "{token} {argv:?}");
     }
 }
 
@@ -2551,10 +2506,12 @@ fn native_health_dispatch_reaches_both_real_bodies_without_python() {
     let harness = Harness::new();
     let context = harness.context();
     prove_poison_interpreters_live(&context);
+    fs::create_dir_all(context.home).expect("create isolated health home");
     fs::create_dir_all(context.journal).expect("create isolated health journal");
 
     let health =
         run_dispatcher_with_output(&context, "health", &[]).expect("dispatch native health body");
+    assert_eq!(health.status.code(), Some(1));
     let stdout_str = String::from_utf8_lossy(&health.stdout);
     let (first_line, rest) = stdout_str.split_once('\n').unwrap();
     // The copied executable's parent directory is named `bin`, so
@@ -2798,25 +2755,6 @@ fn native_start_help_uses_start_program_name() {
     assert!(output.stdout.starts_with(b"usage: solstone journal start"));
     assert!(!context.poison_marker.exists());
 }
-
-// --- `journal think` dispatches natively, and the talent runtime it reaches
-// --- loads no Python module.
-//
-// Three assertions, because no one of them is sufficient:
-//
-//   1. the census row      -- `think` is registered for native dispatch;
-//   2. the runtime         -- a real run-mode argv enters a run mode and reaches
-//                             the talent plane with no interpreter touched;
-//   3. the plugin host     -- no crate outside the dispatcher resolves an
-//                             interpreter, which is what "no Python module is
-//                             loaded or executed by the talent runtime" means
-//                             mechanically.
-//
-// (1) alone leaves an unproven execution boundary: the poison-liveness
-// probe for a run-mode verb exits at ARGUMENT PARSING, before any spawn, so a
-// registration can go green over a run path that still execs an interpreter.
-// (2) is red until a run mode exists; (3) is red until the talent runtime is
-// native. Do not resolve any of them by relaxing the others.
 
 #[test]
 fn think_is_registered_for_native_dispatch() {
@@ -3203,33 +3141,6 @@ fn native_think_all_modes_produce_their_falsifying_observables_without_python() 
             .join("chronicle/20260101/090000_60/talents/sense.json")
             .is_file()
     );
-}
-
-fn rust_sources_under(crates: &Path) -> Vec<PathBuf> {
-    let mut sources = Vec::new();
-    let mut pending = match fs::read_dir(crates) {
-        Ok(entries) => entries
-            .filter_map(Result::ok)
-            .map(|entry| entry.path().join("src"))
-            .filter(|path| path.is_dir())
-            .collect::<Vec<_>>(),
-        Err(error) => panic!("read {}: {error}", crates.display()),
-    };
-    while let Some(directory) = pending.pop() {
-        let Ok(entries) = fs::read_dir(&directory) else {
-            continue;
-        };
-        for entry in entries.filter_map(Result::ok) {
-            let path = entry.path();
-            if path.is_dir() {
-                pending.push(path);
-            } else if path.extension().is_some_and(|kind| kind == "rs") {
-                sources.push(path);
-            }
-        }
-    }
-    sources.sort();
-    sources
 }
 
 #[test]

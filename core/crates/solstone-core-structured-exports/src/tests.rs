@@ -7,6 +7,7 @@ fn recognizes(extension: &str, data: &[u8]) -> bool {
     recognize(extension, data) == Recognition::Transcript
 }
 
+const SLACK: &str = r#"[{"type":"message","ts":"1730000000.000123","user":"A","text":"hi"}]"#;
 const PODCAST: &str = r#"{"version":"1.0","segments":[{"startTime":0,"endTime":1,"body":"hi"}]}"#;
 const TSV: &str = "start\tend\ttext\n0\t120\tReady.";
 
@@ -22,10 +23,7 @@ fn layouts_require_the_matching_extension_and_real_turns() {
             r#"{"text":"hi","segments":[{"speaker":"A","start":0,"end":2,"text":"hi"}]}"#,
         ),
         ("json", PODCAST),
-        (
-            "json",
-            r#"[{"type":"message","ts":"1730000000.000123","user":"A","text":"hi"}]"#,
-        ),
+        ("json", SLACK),
         (
             "json",
             r#"{"type":"personal_chat","messages":[{"type":"message","date_unixtime":"1730000000","from_id":"user1","text":"hi"}]}"#,
@@ -79,11 +77,12 @@ fn byte_and_depth_limits_apply_before_turn_parsing() {
         bytes.push(suffix);
         assert!(!recognizes("tsv", &bytes));
     }
-    let mut bytes = PODCAST.as_bytes().to_vec();
+    // Exercise the shared byte limit with the first JSON format tried.
+    let mut bytes = SLACK.as_bytes().to_vec();
     bytes.resize(MAX_STRUCTURED_EXPORT_BYTES, b' ');
-    assert!(recognizes("json", &bytes));
+    assert_eq!(recognize("json", &bytes), Recognition::Transcript);
     bytes.push(b' ');
-    assert!(!recognizes("json", &bytes));
+    assert_eq!(recognize("json", &bytes), Recognition::NoMatch);
     for (levels, fits) in [(MAX_JSON_DEPTH - 1, true), (MAX_JSON_DEPTH, false)] {
         let extra = format!(r#""extra":{}0{},"#, "[".repeat(levels), "]".repeat(levels));
         let input = format!("{{{extra}{}", &PODCAST[1..]);

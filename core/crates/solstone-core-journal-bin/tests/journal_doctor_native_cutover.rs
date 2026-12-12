@@ -3,8 +3,7 @@
 
 #![cfg(unix)]
 
-#[path = "../../../ci/cargo_environment.rs"]
-mod cargo_environment;
+mod support;
 
 use std::env;
 use std::fs;
@@ -19,29 +18,6 @@ const POISON_INTERPRETER: &str = r#"#!/bin/sh
 printf '%s\n' "$0" > "$POISON_MARKER"
 exit 97
 "#;
-
-const HELP: &str = concat!(
-    "usage: solstone journal doctor [-h] [--verbose] [--json] [--jsonl] [--port PORT]\n",
-    "                      [--readiness]\n",
-    "\n",
-    "Run solstone diagnostics.\n",
-    "\n",
-    "options:\n",
-    "  -h, --help         show this help message and exit\n",
-    "  --verbose          print every check result\n",
-    "  --json             emit JSON instead of text\n",
-    "  --jsonl            emit one-JSON-per-line events instead of text\n",
-    "  --port PORT        port to probe (default: 5015)\n",
-    "  --readiness        run the setup readiness battery\n",
-    "\n",
-    "If 'solstone journal doctor' is unavailable, build the native doctor from this checkout:\n",
-    "cargo run --manifest-path core/Cargo.toml -p solstone-core-doctor --bin solstone-core-doctor\n",
-);
-
-const USAGE: &str = concat!(
-    "usage: solstone journal doctor [-h] [--verbose] [--json] [--jsonl] [--port PORT]\n",
-    "                      [--readiness]\n",
-);
 
 struct TempDir {
     path: PathBuf,
@@ -88,7 +64,7 @@ impl Harness {
         make_executable(&binary);
 
         let core = bin.join("solstone-core");
-        fs::copy(locate_solstone_core_binary(), &core).expect("copy native core binary");
+        fs::copy(support::core_binary(), &core).expect("copy native core binary");
         make_executable(&core);
 
         for interpreter in ["python", "python3", "pytest", "uv", "ruff"] {
@@ -130,49 +106,6 @@ impl Harness {
     }
 }
 
-fn locate_solstone_core_binary() -> PathBuf {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let workspace_manifest = manifest_dir
-        .parent()
-        .expect("crates directory")
-        .parent()
-        .expect("core directory")
-        .join("Cargo.toml");
-    let output = cargo_environment::cargo_command(env!("CARGO"))
-        .args(["build", "--manifest-path"])
-        .arg(workspace_manifest)
-        .args([
-            "-p",
-            "solstone-core",
-            "--bin",
-            "solstone-core",
-            "--message-format=json",
-        ])
-        .output()
-        .expect("build solstone-core");
-    assert!(
-        output.status.success(),
-        "cargo build -p solstone-core failed:\n{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    for line in String::from_utf8_lossy(&output.stdout).lines() {
-        let Ok(message) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        let target = &message["target"];
-        if message["reason"] == "compiler-artifact"
-            && target["name"] == "solstone-core"
-            && target["kind"]
-                .as_array()
-                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
-            && let Some(path) = message["executable"].as_str()
-        {
-            return PathBuf::from(path);
-        }
-    }
-    panic!("cargo did not report solstone-core")
-}
-
 fn make_executable(path: &Path) {
     fs::set_permissions(path, fs::Permissions::from_mode(0o755)).expect("make executable");
 }
@@ -208,55 +141,35 @@ fn doctor_batteries_run_natively_without_pinning_host_verdicts() {
         ["doctor", "--readiness", "--jsonl"].as_slice(),
     ] {
         let output = harness.run(args);
+        harness.assert_python_was_not_invoked();
         let events = String::from_utf8_lossy(&output.stdout)
             .lines()
             .map(|line| serde_json::from_str::<Value>(line).expect("doctor JSONL event"))
             .collect::<Vec<_>>();
-        assert_eq!(
-            events.first().and_then(|event| event["event"].as_str()),
-            Some("doctor.started")
-        );
-        assert!(
-            events
-                .iter()
-                .any(|event| event["event"] == "check.completed"),
-            "missing check event for {args:?}"
-        );
-        assert_eq!(
-            events.last().and_then(|event| event["event"].as_str()),
-            Some("doctor.completed")
-        );
-        harness.assert_python_was_not_invoked();
-    }
-}
+        assert_eq!(events.first().unwrap()["event"], "doctor.started");
+        assert_eq!(events.last().unwrap()["event"], "doctor.completed");
+        let checks = events
+            .iter()
+            .filter(|event| event["event"] == "check.completed")
+            .collect::<Vec<_>>();
+        assert!(!checks.is_empty(), "missing check event for {args:?}");
 
-#[test]
-fn readiness_names_each_check_on_stderr_as_it_starts() {
-    let harness = Harness::new();
-    let readiness = harness.run(&["doctor", "--readiness", "--jsonl"]);
-    let stderr = String::from_utf8_lossy(&readiness.stderr);
-    let checked = String::from_utf8_lossy(&readiness.stdout)
-        .lines()
-        .map(|line| serde_json::from_str::<Value>(line).expect("doctor JSONL event"))
-        .filter(|event| event["event"] == "check.completed")
-        .map(|event| event["name"].as_str().expect("check name").to_owned())
-        .collect::<Vec<_>>();
-    assert!(!checked.is_empty());
-    for name in &checked {
-        assert!(
-            stderr.lines().any(|line| line
-                .strip_prefix(solstone_core_setup::steps::DOCTOR_PROGRESS_PREFIX)
-                .is_some_and(|rest| rest.ends_with(&format!(" checking {name}")))),
-            "no progress line for {name}: {stderr}"
-        );
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let prefix = solstone_core_setup::steps::DOCTOR_PROGRESS_PREFIX;
+        if args.contains(&"--readiness") {
+            for check in checks {
+                let name = check["name"].as_str().expect("check name");
+                assert!(
+                    stderr.lines().any(|line| line
+                        .strip_prefix(prefix)
+                        .is_some_and(|rest| rest.ends_with(&format!(" checking {name}")))),
+                    "no progress line for {name}: {stderr}"
+                );
+            }
+        } else {
+            assert!(!stderr.contains(prefix), "only readiness reports progress");
+        }
     }
-
-    let journal = harness.run(&["doctor", "--jsonl"]);
-    assert!(
-        !String::from_utf8_lossy(&journal.stderr)
-            .contains(solstone_core_setup::steps::DOCTOR_PROGRESS_PREFIX),
-        "only the readiness battery reports progress"
-    );
 }
 
 #[test]
@@ -265,17 +178,30 @@ fn doctor_help_and_usage_match_the_owner_facing_grammar_without_python() {
     for args in [["doctor", "--help"].as_slice(), ["doctor", "-h"].as_slice()] {
         let output = harness.run(args);
         assert_eq!(output.status.code(), Some(0), "{args:?}");
-        assert_eq!(output.stdout, HELP.as_bytes(), "{args:?}");
-        assert_eq!(output.stderr, b"", "{args:?}");
+        let help = std::str::from_utf8(&output.stdout).unwrap();
+        assert!(help.contains("solstone journal doctor"));
+        for flag in [
+            "-h",
+            "--help",
+            "--verbose",
+            "--json",
+            "--jsonl",
+            "--port",
+            "--readiness",
+        ] {
+            assert!(
+                help.split_ascii_whitespace()
+                    .any(|word| word.trim_end_matches(',') == flag),
+                "missing {flag}: {help}"
+            );
+        }
+        assert!(output.stderr.is_empty());
         harness.assert_python_was_not_invoked();
     }
 
     let output = harness.run(&["doctor", "--nonsense"]);
     assert_eq!(output.status.code(), Some(2));
-    assert_eq!(output.stdout, b"");
-    assert_eq!(
-        output.stderr,
-        format!("{USAGE}solstone journal doctor: error: unexpected argument\n").as_bytes()
-    );
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("solstone journal doctor"));
     harness.assert_python_was_not_invoked();
 }

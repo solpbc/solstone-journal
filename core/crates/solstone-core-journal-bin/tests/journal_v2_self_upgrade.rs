@@ -28,10 +28,6 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-mod support;
-
-use support::locate_workspace_binary;
-
 fn write_layout_anchors(share: &Path) {
     for relative in [
         "solstone/talent/journal/contract/bundle.json",
@@ -81,7 +77,7 @@ fn run_setup(
 
 #[test]
 fn v2_self_upgrade_repoints_wrapper_after_a_same_version_respin() {
-    let fixture = locate_workspace_binary("solstone-core-journal-bin", "setup-fixture-journal");
+    let fixture = Path::new(env!("CARGO_BIN_EXE_setup-fixture-journal"));
     let root =
         std::env::temp_dir().join(format!("solstone-v2-self-upgrade-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -91,7 +87,7 @@ fn v2_self_upgrade_repoints_wrapper_after_a_same_version_respin() {
     let journal_path = home.join("journal");
     fs::create_dir_all(&prefix).expect("create prefix");
 
-    let first = make_version(&prefix, &fixture, "2.0.0-aaaaaaaaaaaa");
+    let first = make_version(&prefix, fixture, "2.0.0-aaaaaaaaaaaa");
     symlink("versions/2.0.0-aaaaaaaaaaaa", prefix.join("current")).expect("link current first");
 
     let output = run_setup(
@@ -108,7 +104,7 @@ fn v2_self_upgrade_repoints_wrapper_after_a_same_version_respin() {
 
     // The documented respin/upgrade route: a new sibling version directory,
     // `current` reflipped onto it, the old directory left on disk.
-    let second = make_version(&prefix, &fixture, "2.0.0-bbbbbbbbbbbb");
+    let second = make_version(&prefix, fixture, "2.0.0-bbbbbbbbbbbb");
     fs::remove_file(prefix.join("current")).expect("remove current first");
     symlink("versions/2.0.0-bbbbbbbbbbbb", prefix.join("current")).expect("link current second");
 

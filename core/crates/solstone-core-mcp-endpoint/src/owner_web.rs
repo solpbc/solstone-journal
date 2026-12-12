@@ -6954,7 +6954,8 @@ mod tests {
         assert_eq!(local_json["lan_door"]["can_enable"], true);
     }
 
-    #[tokio::test]
+    // No door service runs in this fixture. Advance its status polls on the test clock.
+    #[tokio::test(start_paused = true)]
     async fn lan_door_remote_enable_is_gated_on_open_local_network_and_local_door_stays_writable() {
         use axum::http::Method;
         use solstone_core_convey_http::identity::Carrier;
