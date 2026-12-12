@@ -15,6 +15,8 @@ const TCP_BINDS: &[&str] = &[
     "solstone-core-convey-http/src/listener.rs",
     "solstone-core-convey-shell/src/door.rs",
     "solstone-core-convey-shell/src/lib.rs",
+    // The owner's HTTPS proxy needs a stable loopback port for public PDS requests.
+    "solstone-core-mcp-endpoint/src/pds_tunnel.rs",
     "solstone-core-oauth/src/callback.rs",
     "solstone-core-system/src/provider_runtime/launch.rs",
 ];
