@@ -7,8 +7,8 @@
       "exit": 0,
       "stderr": "",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stdout": "Syncable backends:\n  plaud\n  oura\n  granola\n  garmin\n  email\n",
-      "stdout_sha256": "7ec0b61bff75a8a11c6eb624b53d6bcf78a54551d860150ce3625c383f3f96c1",
+      "stdout": "Syncable backends:\n  plaud\n  oura\n  granola\n  garmin\n  email\n  bluesky\n",
+      "stdout_sha256": "b1f916b209e0a736721af817a387069b470a45a27085a9d04b47e7c01d73c2eb",
       "supervisor": "gate_passed"
     },
     "gate_passed/help_long": {
@@ -41,7 +41,6 @@
       "stderr": "",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout": "File importers:\n  google_takeout Google Takeout (*.zip)\n               bring in Google Keep notes from a Google Takeout ZIP\n  ics          Google Calendar (ICS) (*.ics, *.zip)\n               Import events from ICS calendar files or a Google Calendar export ZIP\n  claude       Claude Chat History (*.zip, *.dms)\n               Import conversations from a Claude chat export\n  chatgpt      ChatGPT History (*.zip)\n               Import conversations from a ChatGPT export\n  gemini       Gemini Activity History (*.zip, *.json)\n               Import conversations from a Google Takeout Gemini or Bard export\n  document     Documents (*.pdf)\n               Import documents with worker-backed text and raster extraction\n  image        Image (*.png, *.jpg, *.jpeg, *.webp, *.gif)\n               Import a single image and describe its contents with vision\n  journal_archive Journal Archive (*.zip)\n               Merge an exported journal archive into the current journal\n  apple_health Apple Health (apple_health_export/, export.xml, *.zip)\n               Preview Apple Health export.xml data without writing to the journal\n  oura         Oura (daily_sleep.json, daily_readiness.json, sleep.json)\n               Preview Oura API v2 JSON documents (synthetic fixtures; save path is a later, gated phase)\n  strava       Strava (*.zip, *.csv)\n               Workouts from a Strava download (only its activities.csv is read)\n  evernote     Evernote (*.enex)\n               Notes from an Evernote export\n  apple_journal Apple Journal (AppleJournalEntries/, *.zip)\n               entries from an Apple Journal export\n  day_one      Day One (*.zip)\n               entries and attachments from a Day One JSON export\n  old_blogs    old blogs (*.xml, *.atom, *.csv, *.zip)\n               bring posts and comments from an old blog into your journal\n  daylio       Daylio (*.csv)\n               moods, activities, and notes from a Daylio CSV export\n",
-      "stdout_sha256": "658052c66f80660687d9f843e13c9c98952ce68987df8017739da686a73d8730  daylio       Daylio (*.csv)\n               moods, activities, and notes from a Daylio CSV export\n",
       "stdout_sha256": "cecbfa2fd9065d8c7ca1787644d3515046c4ba755f80945527b895485f9bede9",
       "supervisor": "gate_passed"
     },
