@@ -3385,44 +3385,64 @@ mod tests {
 
     #[test]
     #[cfg(all(test, feature = "full-tests"))]
-    fn windows_local_follow_valid_slow_admission() {
+    fn windows_local_follow_allows_slow_admission_but_bounds_silent_and_partial_responses() {
         use std::io::{Read, Write};
-        let (journal, handle) = spawn_mock_convey(|mut stream| {
-            let mut buf = [0u8; 1024];
-            let _ = stream.read(&mut buf);
-            std::thread::sleep(std::time::Duration::from_secs(60));
-            stream.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 29\r\n\r\n{\"install_state\":\"installed\"}").expect("write response");
+        use std::sync::mpsc;
+        use std::time::{Duration, Instant};
+
+        fn check_stall(partial: bool) {
+            let (ready, sent) = mpsc::channel();
+            let (release, wait) = mpsc::channel();
+            let (journal, handle) = spawn_mock_convey(move |mut stream| {
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut method = [0; 5];
+                stream.read_exact(&mut method).expect("installer request");
+                assert_eq!(&method, b"POST ");
+                if partial {
+                    // Restarting a 70 s timer after this read would run past the upper bound.
+                    std::thread::sleep(Duration::from_secs(30));
+                    stream.write_all(b"HTTP/1.1 200 OK\r\n").unwrap();
+                }
+                ready.send(()).unwrap();
+                wait.recv_timeout(Duration::from_secs(85))
+                    .expect("client deadline");
+            });
+
+            let start = Instant::now();
+            let result = super::launch_windows_local_installer(journal.path());
+            let elapsed = start.elapsed();
+            sent.try_recv().expect("peer reached the stalled response");
+            release.send(()).expect("peer still open at client return");
+            handle.join().unwrap();
+            assert!(
+                result.is_err()
+                    && (Duration::from_secs(60)..=Duration::from_secs(80)).contains(&elapsed),
+                "stall (partial={partial}) returned {result:?} after {elapsed:?}"
+            );
+        }
+
+        // Run independent loopbacks together while retaining the real startup budget.
+        std::thread::scope(|scope| {
+            scope.spawn(|| check_stall(false));
+            scope.spawn(|| check_stall(true));
+            let (journal, handle) = spawn_mock_convey(|mut stream| {
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut buf = [0u8; 1024];
+                assert!(stream.read(&mut buf).unwrap() > 0);
+                std::thread::sleep(Duration::from_secs(60));
+                stream.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 29\r\n\r\n{\"install_state\":\"installed\"}").expect("write response");
+            });
+            let start = Instant::now();
+            let result = super::launch_windows_local_installer(journal.path());
+            let elapsed = start.elapsed();
+            assert!(result.is_ok(), "slow admission should succeed: {result:?}");
+            assert!(elapsed >= Duration::from_secs(59));
+            handle.join().unwrap();
         });
-
-        let start = std::time::Instant::now();
-        let res = super::launch_windows_local_installer(journal.path());
-        assert!(res.is_ok(), "slow admission should succeed: {res:?}");
-        assert!(start.elapsed() >= std::time::Duration::from_secs(59));
-        handle.join().unwrap();
-    }
-
-    #[test]
-    #[cfg(all(test, feature = "full-tests"))]
-    fn windows_local_follow_stall_fails_at_overall_deadline() {
-        use std::io::Read;
-        let (journal, handle) = spawn_mock_convey(|mut stream| {
-            let mut buf = [0u8; 1024];
-            let _ = stream.read(&mut buf);
-            // Peer accepts and sends nothing, keeping stream open
-            std::thread::sleep(std::time::Duration::from_secs(80));
-        });
-
-        let start = std::time::Instant::now();
-        let err = super::launch_windows_local_installer(journal.path())
-            .expect_err("stall should fail at 70s");
-        let elapsed = start.elapsed();
-        assert!(
-            elapsed >= std::time::Duration::from_secs(60)
-                && elapsed <= std::time::Duration::from_secs(80),
-            "elapsed duration was {elapsed:?}"
-        );
-        let _ = err;
-        drop(handle);
     }
 
     #[cfg(all(test, feature = "full-tests"))]
