@@ -209,7 +209,7 @@ fn select(
                 let text = fs::read_to_string(path)?;
                 if glow {
                     let _: serde_json::Value = serde_json::from_str(&text)?;
-                    if let Some(manifest) = solstone_core_segment::glow::load(&segment.path()) {
+                    if let Some(manifest) = solstone_core_segment::glow::load(segment.path()) {
                         words.add(&manifest.text, weight);
                     }
                 } else if family == Some(Family::BodyRecords) {
