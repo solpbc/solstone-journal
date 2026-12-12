@@ -39,7 +39,7 @@ pub(super) fn refresh(
     let words = select(journal, &day, checkpoint)?;
     let bytes = serde_json::to_vec(&words)?;
     let publish = |path: &Path| {
-        atomic_replace(&path.join("current.json"), &bytes, PRIVATE).map_err(io::Error::other)
+        atomic_replace(path.join("current.json"), &bytes, PRIVATE).map_err(io::Error::other)
     };
     if dir.try_exists()? {
         publish(&dir)?;
