@@ -185,6 +185,7 @@ impl ConnectionBoundary {
 
 pub(crate) fn category_from_sql_name(value: &str) -> Option<AdmittedCategory> {
     match value {
+        "glows" if solstone_core_format::GLOW_ENABLED => Some(AdmittedCategory::Glows),
         "transcripts" => Some(AdmittedCategory::Transcripts),
         "entities" => Some(AdmittedCategory::Entities),
         "facets" => Some(AdmittedCategory::Facets),

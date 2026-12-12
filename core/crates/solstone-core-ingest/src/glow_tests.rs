@@ -292,17 +292,6 @@ mod enabled {
                     let manifest = solstone_core_segment::glow::load(&path).unwrap();
                     assert_eq!(manifest.text, "café");
                     let root = dir.path();
-                    let attempt =
-                        solstone_core_indexer_store::todo::drain(root, Default::default()).unwrap();
-                    if attempt.failed > 0 {
-                        panic!(
-                            "index failure {attempt:?} {:?}",
-                            solstone_core_indexer_store::scan::rescan_file(
-                                root,
-                                &path.join("glow.json")
-                            )
-                        );
-                    }
                     assert_eq!(
                         solstone_core_indexer_store::todo::drain(root, Default::default())
                             .unwrap()
