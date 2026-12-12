@@ -130,11 +130,18 @@ fn bounded_frame_reads_can_stop_during_input() {
     assert_eq!(sha256_hex(image.as_raw()), DISTINCT_ID3_RGB24_SHA256);
     let calls = Arc::new(AtomicUsize::new(0));
     let count = calls.clone();
+    use std::io::Seek;
+    let mut source = open();
     let interrupted = solstone_core_grab::frame_at_bounded(
-        open(),
+        source.try_clone().unwrap(),
         2499,
         Arc::new(move || count.fetch_add(1, Ordering::Relaxed) > 0),
     );
     assert!(calls.load(Ordering::Relaxed) > 1);
+    assert_eq!(
+        source.stream_position().unwrap(),
+        0,
+        "probe read through cancellation"
+    );
     assert!(!matches!(interrupted, Ok(Some(_))));
 }

@@ -590,8 +590,24 @@ fn thumbnail_sources_have_live_authority() {
         );
         fs::write(&config, r#"{"faces":{"enabled":true}}"#).unwrap();
         assert_eq!(get(ctx, "media", json!({"ref":person}))["state"], "ok");
+        let record = json!({"title":"Gathering","id":"gathering","activity":"meeting","stream":"desk","segments":["110000_300"],"created_at":2,"participation":[{"name":"Alice Example","entity_id":"alice","role":"attendee"}]});
+        fs::write(
+            root.join("facets/work/activities/20261010.jsonl"),
+            format!("{record}\n"),
+        )
+        .unwrap();
+        let roster_photo = || {
+            get(
+                ctx,
+                "coPresence",
+                json!({"from":"2026-10-10","to":"2026-10-10"}),
+            )["people"][0]["has_photo"]
+                .clone()
+        };
+        assert_eq!(roster_photo(), true);
         let removed = root.join(fp::segment_relative(&faces[3].metadata.key).unwrap());
         fs::write(removed.join("tombstone.json"), "{}").unwrap();
+        assert_eq!(roster_photo(), false);
         assert_ne!(
             call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
             "ok"
@@ -601,6 +617,7 @@ fn thumbnail_sources_have_live_authority() {
             false
         );
         fp::choose(root, "alice", &faces[4].metadata.key).unwrap();
+        assert_eq!(roster_photo(), true);
         let sibling = get(ctx, "entities", json!({"q":"alice"}));
         assert_eq!(
             get(ctx, "media", json!({"ref":sibling["items"][0]["ref"]}))["state"],

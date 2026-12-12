@@ -50,6 +50,7 @@ fn presence(
         &OwnerIdentity::load(root),
         &mut BTreeMap::new(),
         Some(ctx.cancelled.as_ref()),
+        |folder, facet| Ok(chosen(root, folder, facet).is_some()),
     )
     .map_err(failed)?;
     b.partial = summary.people_truncated || summary.co_occurrence_truncated;

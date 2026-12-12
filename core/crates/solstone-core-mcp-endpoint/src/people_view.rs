@@ -291,6 +291,10 @@ pub(crate) fn build_people_range_summary(
         owner,
         photo_cache,
         None,
+        |folder, facet| {
+            solstone_core_entities::photos::has_photo_in_facet(journal_root, folder, facet)
+                .map_err(|_| ToolError::FileUnreadable)
+        },
     )
 }
 
@@ -305,6 +309,7 @@ pub(crate) fn people_range(
     owner: &OwnerIdentity,
     photo_cache: &mut BTreeMap<(String, String), ImageSegmentKind>,
     cancelled: Option<&dyn Fn() -> bool>,
+    has_portrait: impl Fn(&str, &str) -> Result<bool, ToolError>,
 ) -> Result<PeopleRangeSummary, ToolError> {
     let check = || {
         if cancelled.is_some_and(|stop| stop()) {
@@ -669,13 +674,8 @@ pub(crate) fn people_range(
             let mut photo_facets = BTreeSet::new();
             if photos_allowed {
                 for (fid, fdir) in &allowed.attached_facets {
-                    if solstone_core_entities::photos::has_photo_in_facet(
-                        journal_root,
-                        &allowed.entity_dir,
-                        fdir,
-                    )
-                    .map_err(|_| ToolError::FileUnreadable)?
-                    {
+                    check()?;
+                    if has_portrait(&allowed.entity_dir, fdir)? {
                         photo_facets.insert(fid.clone());
                     }
                 }

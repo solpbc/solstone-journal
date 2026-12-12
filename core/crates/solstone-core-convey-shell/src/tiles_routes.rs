@@ -61,8 +61,6 @@ pub fn register_tile_reader(reader: impl TileOpHandler + 'static, authoring: boo
 }
 
 fn reader() -> Arc<dyn TileOpHandler> {
-    #[cfg(test)]
-    register_tile_reader(solstone_core_mcp_endpoint::tile_reads::Journal, false);
     READER.get().map_or_else(
         || Arc::new(solstone_core_tiles::envelope::EmptyOpHandler) as Arc<dyn TileOpHandler>,
         |r| r.0.clone(),
@@ -1441,6 +1439,7 @@ mod tests {
     use tower::ServiceExt;
 
     fn test_state() -> (tempfile::TempDir, super::TilesAppState, String) {
+        super::register_tile_reader(solstone_core_mcp_endpoint::tile_reads::Journal, false);
         let tmp = setup_journal();
         let (bytes, _) = make_car("Control", b"<div></div>");
         let pkg = solstone_core_tiles::manifest::validate_car_package(&bytes, 1024 * 1024).unwrap();

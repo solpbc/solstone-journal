@@ -352,3 +352,20 @@ fn decode_error(locale: &str, error: ffmpeg::Error) -> GrabFailure {
         [("error", &error)],
     ))
 }
+
+#[test]
+fn seeking_does_not_reset_frame_input_limit() {
+    use std::io::Write;
+    let mut input = FrameInput {
+        file: tempfile::tempfile().unwrap(),
+        left: 5,
+    };
+    input.file.write_all(b"abcd").unwrap();
+    input.rewind().unwrap();
+    let mut bytes = [0; 4];
+    input.read_exact(&mut bytes).unwrap();
+    assert_eq!(&bytes, b"abcd");
+    input.rewind().unwrap();
+    assert_eq!(input.read(&mut bytes).unwrap(), 1);
+    assert!(input.read(&mut bytes).is_err());
+}
