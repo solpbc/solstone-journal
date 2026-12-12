@@ -54,14 +54,10 @@ const SCAN_BODY_LIMIT: usize = 8 * 1024 * 1024;
 const COPY_BODY_LIMIT: usize = 4 * 1024 * 1024;
 
 pub(crate) fn router() -> Router {
-    Router::new()
-        // This one-shot import has no dependency on the library sync switch.
-        .route(
-            "/app/devices/takeout-photos",
-            post(takeout_photos)
-                .layer::<_, std::convert::Infallible>(DefaultBodyLimit::max(COPY_BODY_LIMIT))
-                .layer(Extension(TakeoutSlot::default())),
-        )
+    let routes = Router::new();
+    #[cfg(feature = "host")]
+    let routes = routes.merge(takeout::routes());
+    routes
         // Device channel (client-initiated; LinkedDevice only)
         .route(
             "/app/devices/photos-library/scan/start",
@@ -102,75 +98,8 @@ pub(crate) fn router() -> Router {
         .route("/app/sources/photos/api/trash", post(api_trash))
 }
 
-use solstone_core_photos_library::takeout::session::{Failure, IDLE, Session};
-
-#[derive(Default)]
-struct TakeoutState {
-    run: Session,
-    timer: bool,
-}
-
-type TakeoutSlot = Arc<std::sync::Mutex<TakeoutState>>;
-
-async fn expire_takeout(slot: std::sync::Weak<std::sync::Mutex<TakeoutState>>) {
-    let mut delay = IDLE;
-    loop {
-        tokio::time::sleep(delay).await;
-        let Some(current) = slot.upgrade() else {
-            return;
-        };
-        let Ok(Some(remaining)) = tokio::task::spawn_blocking(move || {
-            let mut state = current.lock().ok()?;
-            let remaining = state.run.expire();
-            state.timer = remaining.is_some();
-            remaining
-        })
-        .await
-        else {
-            return;
-        };
-        delay = remaining;
-    }
-}
-
-async fn takeout_photos(
-    Extension(root): Extension<Arc<JournalRoot>>,
-    Extension(basis): Extension<AccessBasis>,
-    Extension(slot): Extension<TakeoutSlot>,
-    body: axum::body::Bytes,
-) -> Response {
-    let cid = match require_device(&basis) {
-        Ok(cid) => cid,
-        Err(response) => return *response,
-    };
-    let result = tokio::task::spawn_blocking(move || {
-        let mut state = slot.try_lock().map_err(|_| Failure::Conflict)?;
-        let request = serde_json::from_slice(&body).map_err(|_| Failure::Invalid)?;
-        let reply = state.run.apply(&root.0, &cid, request, || {
-            let mut bytes = [0u8; 32];
-            getrandom::fill(&mut bytes).ok()?;
-            Some(format!(
-                "{:032x}{:032x}",
-                u128::from_be_bytes(bytes[..16].try_into().ok()?),
-                u128::from_be_bytes(bytes[16..].try_into().ok()?)
-            ))
-        });
-        if !state.timer && state.run.expire().is_some() {
-            state.timer = true;
-            tokio::spawn(expire_takeout(Arc::downgrade(&slot)));
-        }
-        reply
-    })
-    .await;
-    let (status, code) = match result {
-        Ok(Ok(value)) => return Json(value).into_response(),
-        Ok(Err(Failure::Invalid)) => (StatusCode::BAD_REQUEST, "invalid"),
-        Ok(Err(Failure::Conflict)) => (StatusCode::CONFLICT, "conflict"),
-        Ok(Err(Failure::Expired)) => (StatusCode::GONE, "expired"),
-        Ok(Err(Failure::Retry)) | Err(_) => (StatusCode::SERVICE_UNAVAILABLE, "retry"),
-    };
-    (status, Json(json!({"error":code}))).into_response()
-}
+#[cfg(feature = "host")]
+mod takeout;
 
 fn disabled_response() -> Response {
     error_envelope(
@@ -1188,6 +1117,26 @@ mod tests {
         (status, parsed)
     }
 
+    #[cfg(feature = "host")]
+    fn authorize_takeout(root: &Path, generation: &str) {
+        std::fs::create_dir_all(root.join("link")).unwrap();
+        let entries=["0123456789abcdef".repeat(4),"f".repeat(64)].map(|v|json!({
+            "fingerprint":format!("sha256:{v}"),"device_label":"Computer","paired_at":"2026-08-13T00:00:00Z",
+            "instance_id":generation,"role":"observer","kind":"cert"}));
+        std::fs::write(
+            root.join("link/authorized_clients.json"),
+            json!(entries).to_string(),
+        )
+        .unwrap();
+    }
+    #[cfg(feature = "host")]
+    fn takeout_start(total: usize) -> serde_json::Value {
+        json!({"version":2,"action":{"op":"start","total":total,"fingerprint":"a".repeat(64),
+            "local":{"input_kind":"archives","has_tgz":false,"duplicates":0,"unsupported":0,
+            "unreadable":0,"metadata_errors":0,"trashed":0,"ambiguous":0}}})
+    }
+
+    #[cfg(feature = "host")]
     #[tokio::test]
     async fn takeout_is_paired_only_and_empty_selection_leaves_no_history() {
         let dir = tempfile::tempdir().unwrap();
@@ -1195,8 +1144,9 @@ mod tests {
         let uri = "/app/devices/takeout-photos";
         let owner = test_app(path.clone(), AccessBasis::Localhost);
         let app = device_app(path.clone());
-        let start =
-            json!({"version":1,"action":{"op":"start","total":0,"fingerprint":"a".repeat(64)}});
+        authorize_takeout(&path, "one");
+        let before = snapshot_tree(&path);
+        let start = takeout_start(0);
         assert_eq!(
             send_json(&owner, "POST", uri, Some(start.clone())).await.0,
             StatusCode::FORBIDDEN
@@ -1214,7 +1164,7 @@ mod tests {
             send_json(&app, "POST", uri, Some(start.clone())).await.0,
             StatusCode::CONFLICT
         );
-        let seal = json!({"version":1,"run":body["run"],"action":{"op":"seal"}});
+        let seal = json!({"version":2,"review_id":body["review_id"],"run":body["run"],"action":{"op":"seal"}});
         let (status, body) = send_json(&app, "POST", uri, Some(seal)).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["selected"], 0);
@@ -1223,9 +1173,141 @@ mod tests {
             send_json(&app, "POST", uri, Some(start)).await.0,
             StatusCode::OK
         );
-        assert!(snapshot_tree(&path).is_empty());
+        assert_eq!(snapshot_tree(&path), before);
     }
 
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn takeout_dashboard_binds_the_origin_pair_and_a_single_review() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path();
+        authorize_takeout(path, "one");
+        let base = router().layer(Extension(Arc::new(JournalRoot(path.to_owned()))));
+        let owner = base.clone().layer(Extension(AccessBasis::Localhost));
+        let peer = |id: &str| {
+            base.clone().layer(Extension(AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(format!("sha256:{id}").as_str()).unwrap(),
+                leaf_spki: Vec::new(),
+            }))
+        };
+        let app = peer(&"0123456789abcdef".repeat(4));
+        let other = peer(&"f".repeat(64));
+        let device = "/app/devices/takeout-photos";
+        let dash = "/app/import/api/takeout-photos/review";
+        for step in 0..3 {
+            let (status, r) = send_json(&app, "POST", device, Some(takeout_start(1))).await;
+            assert_eq!(status, StatusCode::OK);
+            assert_ne!(r["run"], r["review_id"]);
+            let uri = format!("{dash}?review_id={}", r["review_id"].as_str().unwrap());
+            let command = |a: serde_json::Value| {
+                Some(json!({"version":2,"run":r["run"],"review_id":r["review_id"],"action":a}))
+            };
+            let batch = json!({"op":"batch","offset":0,"rows":[{
+                "capture_time":{"kind":"exact_instant","instant":"2024-01-02T12:00:00Z","provenance":"sidecar","recorded_offset_seconds":0},
+                "shared":false,"edited":false,"favorite":true,"screenshot":false}]});
+            assert_eq!(
+                send_json(&app, "POST", device, command(batch)).await.0,
+                StatusCode::OK
+            );
+            assert_eq!(
+                send_json(&app, "POST", device, command(json!({"op":"seal"})))
+                    .await
+                    .1["selected"],
+                1
+            );
+            assert_eq!(
+                send_json(&other, "POST", device, Some(takeout_start(1)))
+                    .await
+                    .0,
+                StatusCode::CONFLICT
+            );
+            assert_eq!(
+                send_json(&other, "POST", device, command(json!({"op":"cancel"})))
+                    .await
+                    .0,
+                StatusCode::GONE
+            );
+            assert_eq!(
+                send_json(&other, "GET", &uri, None).await.1,
+                json!({"kind":"idle"})
+            );
+            assert_eq!(
+                send_json(&owner, "GET", dash, None).await.1,
+                json!({"kind":"idle"})
+            );
+            let view = send_json(&owner, "GET", &uri, None).await.1;
+            assert_eq!(view["kind"], "selection_ready");
+            assert_eq!(view, send_json(&app, "GET", &uri, None).await.1);
+            assert!(view["device_name"].is_string());
+            assert!(view.get("run").is_none());
+            assert_ne!(view["run_id"], r["run"]);
+            let confirm = Some(json!({"action":"confirm_import","run_id":view["run_id"]}));
+            assert_eq!(
+                send_json(&other, "POST", dash, confirm.clone()).await.0,
+                StatusCode::CONFLICT
+            );
+            assert_eq!(
+                send_json(&app, "POST", device, command(json!({"op":"confirm"})))
+                    .await
+                    .0,
+                StatusCode::BAD_REQUEST
+            );
+            assert_eq!(
+                send_json(&app, "POST", device, command(json!({"op":"claim"})))
+                    .await
+                    .0,
+                StatusCode::CONFLICT
+            );
+            if step == 0 {
+                let cancel = json!({"action":"cancel_run","run_id":view["run_id"]});
+                assert_eq!(
+                    send_json(&app, "POST", dash, Some(cancel)).await.1["kind"],
+                    "cancelled"
+                );
+                assert_eq!(
+                    send_json(&app, "POST", device, command(json!({"op":"status"})))
+                        .await
+                        .1["review"],
+                    "cancelled"
+                );
+            } else if step == 1 {
+                authorize_takeout(path, "two");
+            } else {
+                assert_eq!(
+                    send_json(&owner, "POST", dash, confirm.clone()).await.1["kind"],
+                    "confirmed"
+                );
+                assert_eq!(
+                    send_json(&app, "POST", device, command(json!({"op":"status"})))
+                        .await
+                        .1["review"],
+                    "approved"
+                );
+                assert_eq!(
+                    send_json(&app, "POST", device, command(json!({"op":"cancel"})))
+                        .await
+                        .0,
+                    StatusCode::OK
+                );
+            }
+            assert_eq!(
+                send_json(&owner, "POST", dash, confirm).await.0,
+                StatusCode::CONFLICT
+            );
+            assert_eq!(
+                send_json(&app, "GET", &uri, None).await.1,
+                json!({"kind":"idle"})
+            );
+            assert_eq!(
+                send_json(&app, "POST", device, command(json!({"op":"claim"})))
+                    .await
+                    .0,
+                StatusCode::GONE
+            );
+            assert!(!path.join("imports").exists());
+        }
+    }
     fn snapshot_tree(root: &Path) -> Vec<(std::path::PathBuf, Option<Vec<u8>>)> {
         fn walk(base: &Path, cur: &Path, out: &mut Vec<(std::path::PathBuf, Option<Vec<u8>>)>) {
             let mut entries: Vec<_> = std::fs::read_dir(cur)
