@@ -1603,8 +1603,23 @@ pub(crate) fn run_recorded(
             .clone()
             .unwrap_or_else(|| "restore_failed".into())),
     };
+    let resume_unchanged = outcome.resume_unchanged;
     let mut terminal = map_restore(outcome);
-    if result.is_ok() {
+    if resume_unchanged {
+        let cancelled = || {
+            runner
+                .cancellation()
+                .is_some_and(|stop| stop.is_cancelled())
+        };
+        if cancelled()
+            || paused
+                .take()
+                .is_none_or(|attempt| attempt.resume(&cancelled).is_err())
+        {
+            result = Err("destination_admission_failed".into());
+            terminal = Terminal::error("destination_admission_failed");
+        }
+    } else if result.is_ok() {
         result = if runner
             .cancellation()
             .is_some_and(|stop| stop.is_cancelled())

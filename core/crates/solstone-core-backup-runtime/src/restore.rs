@@ -11,16 +11,16 @@ use std::time::Duration;
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
     Destination, HostedBinding, assemble_backend_env, get_backup_config, load_hosted_binding,
-    parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key,
-    set_recovery_key_confirmed,
+    parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key_confirmed,
 };
 
 use crate::engine::{BackupServices, Clock, RestoreRecorder};
 use crate::restore_catalog::{
     CatalogError, journal_snapshots, select_journal_snapshot, snapshot_with_id,
 };
-#[cfg(not(target_os = "ios"))]
 use crate::restore_sweep;
+#[cfg(not(target_os = "ios"))]
+mod settings;
 use crate::runner::{ResticResult, reason_for_returncode, run_restic, select_summary};
 
 pub const RESTORE_LIST_TIMEOUT_SECONDS: u64 = 5 * 60;
@@ -83,6 +83,9 @@ pub struct RestoreOutcome {
     pub files_restored: Option<u64>,
     pub bytes_expected: Option<u64>,
     pub bytes_restored: Option<u64>,
+    /// A linked first attempt drained the journal but rejected settings
+    /// before any copy. Resume the unchanged host without committing restore.
+    pub resume_unchanged: bool,
     _sealed: (),
 }
 
@@ -128,6 +131,7 @@ pub fn publish_restore_outcome(
         files_restored: draft.files_restored,
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
+        resume_unchanged: false,
         _sealed: (),
     }
 }
@@ -194,6 +198,7 @@ fn unrecorded_outcome(draft: RestoreDraft) -> RestoreOutcome {
         files_restored: draft.files_restored,
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
+        resume_unchanged: false,
         _sealed: (),
     }
 }
@@ -699,6 +704,71 @@ fn catalog_reason(error: CatalogError) -> &'static str {
     }
 }
 
+fn ready_to_release(root: Option<&Arc<solstone_core_journal_io::JournalRoot>>) -> bool {
+    // Removing the durable fence admits every ordinary consumer, including
+    // owners that wake without a resume hook. Native target revalidation alone
+    // does not census interrupted activity on every platform.
+    root.is_some_and(|root| {
+        root.revalidate_canonical_binding().is_ok()
+            && solstone_core_journal_io::activity_obligations::observe_obligations(root)
+                .is_ok_and(|census| census.entries().is_empty())
+            && root.revalidate_canonical_binding().is_ok()
+    })
+}
+
+// Only the linked bridge can attest that no file was touched. Never accept
+// executable stdout as this proof, or release a previous attempt's fence.
+#[cfg(any(target_os = "ios", test))]
+fn linked_settings_refusal(
+    journal: &Path,
+    result: &Value,
+    phase: &RestorePhase,
+    mobile: Option<&MobileRestore<'_>>,
+    obligation: Option<&solstone_core_journal_io::whole_journal_restore::WholeJournalRestore>,
+) -> Option<RestoreOutcome> {
+    let call = &result["ios_callable"];
+    if call["status"] != 2 || call["monitor_failed"] != false {
+        return None;
+    }
+    let reason = match call["diagnostic"].as_str()? {
+        "RESTORE_SETTINGS_UNAVAILABLE" => "restore_settings_unavailable",
+        "RESTORE_KEY_MISSING" => "restore_key_missing",
+        "RESTORE_RETIRED_KEY" => "restore_retired_key",
+        "RESTORE_KEY_INVALID" => "restore_key_invalid",
+        _ => return None,
+    };
+    Some(refuse_before_copy(
+        journal, reason, phase, mobile, obligation,
+    ))
+}
+
+fn refuse_before_copy(
+    journal: &Path,
+    reason: &'static str,
+    phase: &RestorePhase,
+    mobile: Option<&MobileRestore<'_>>,
+    obligation: Option<&solstone_core_journal_io::whole_journal_restore::WholeJournalRestore>,
+) -> RestoreOutcome {
+    use solstone_core_journal_io::whole_journal_restore::{
+        clear_whole_journal_restore, whole_journal_restore_matches, write_hosted_restore_access,
+    };
+    let mut outcome = unrecorded_outcome(error_draft(reason));
+    if let (RestorePhase::First { .. }, Some(request), Some(record)) = (phase, mobile, obligation) {
+        // The destination lease is still held. Clear the grant before
+        // reopening admission, just as hosted_transfer::forget does.
+        if !ready_to_release(Some(&request.root))
+            || !whole_journal_restore_matches(journal, record)
+            || (request.history.is_some()
+                && write_hosted_restore_access(&request.root, b"null").is_err())
+            || clear_whole_journal_restore(journal, record).is_err()
+        {
+            return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+        }
+        outcome.resume_unchanged = true;
+    }
+    outcome
+}
+
 fn retire_obligation(
     journal: &Path,
     root: Option<&Arc<solstone_core_journal_io::JournalRoot>>,
@@ -711,16 +781,7 @@ fn retire_obligation(
     if outcome.status != "ok" && outcome.status != "degraded" {
         return outcome;
     }
-    // Removing the durable fence admits every ordinary consumer, including
-    // owners that wake without a resume hook. Native target revalidation alone
-    // does not census interrupted activity on every platform.
-    let ready = root.is_some_and(|root| {
-        root.revalidate_canonical_binding().is_ok()
-            && solstone_core_journal_io::activity_obligations::observe_obligations(root)
-                .is_ok_and(|census| census.entries().is_empty())
-            && root.revalidate_canonical_binding().is_ok()
-    });
-    if !ready {
+    if !ready_to_release(root) {
         outcome.status = "error".to_owned();
         outcome.reason_code = Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED.to_owned());
         outcome.resumable = false;
@@ -735,7 +796,7 @@ fn retire_obligation(
     outcome
 }
 
-/// Restore a BYO repository. The three config setters remain purposefully independent.
+/// Restore a BYO repository.
 ///
 /// Desktop selection stays on the single latest untagged journal snapshot.
 /// A pending mobile obligation refuses this entry before copy.
@@ -954,6 +1015,7 @@ pub fn list_journal_backups_with_access(
 /// What the steps around a restore during setup need to ask restic what it
 /// would do.
 #[cfg(not(target_os = "ios"))]
+#[derive(Clone, Copy)]
 struct InitRestore<'a> {
     services: &'a BackupServices<'a>,
     admitted: &'a crate::destination_admission::AdmittedDestination,
@@ -1078,6 +1140,7 @@ impl InitRestore<'_> {
     }
 }
 
+#[cfg(not(target_os = "ios"))]
 fn prepare_read_only_copy(args: &mut Vec<String>) {
     args.extend([
         "--no-lock".into(),
@@ -1146,8 +1209,19 @@ fn restore_journal_with(
     if !matches!(phase, RestorePhase::Adopted { .. }) && restore_sweep::setup_finished(journal) {
         return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
     }
-    if let Some(reason) = pre_copy_refusal(journal, matches!(phase, RestorePhase::Adopted { .. })) {
+    let Ok(_server_lock) = restore_sweep::server_lock(journal) else {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+    };
+    let adopted = matches!(phase, RestorePhase::Adopted { .. });
+    if let Some(reason) = pre_copy_refusal(journal, adopted) {
         return unrecorded_outcome(error_draft(reason));
+    }
+    // A whole-journal restore cannot replace a server or its key. The
+    // live server is deliberately absent from ordinary backups.
+    let already_bound =
+        get_backup_config(journal).is_ok_and(|b| b.contains_key("pds_recovery_bound"));
+    if !restore_sweep::server_absent(journal) || (!adopted && already_bound) {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
     }
     let active_binding = std::cell::RefCell::new(load_hosted_binding(journal));
     let finish = |journal: &Path,
@@ -1221,6 +1295,20 @@ fn restore_journal_with(
     let env = match backend(&destination) {
         Ok(env) => env,
         Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
+    };
+    let initially_keyless = match solstone_core_backup::journal_recovery_key(journal) {
+        Ok(Some(existing))
+            if existing != canonical
+                || (!adopted
+                    && (cfg!(target_os = "ios") || restore_sweep::is_init_restore(journal))) =>
+        {
+            return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
+        }
+        Err(_) if !adopted => {
+            return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+        }
+        Ok(None) => true,
+        _ => false,
     };
     let read_args = |command: &str| {
         let mut args = vec![command.to_owned()];
@@ -1302,6 +1390,36 @@ fn restore_journal_with(
             (snapshot, record.subtree.clone())
         }
     };
+    // A picker selects a journal snapshot, never an arbitrary nested
+    // journal with different binding or pending rotation state.
+    if tree_path != crate::restic_tree_path(Path::new(&snapshot.path)) {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_SNAPSHOT_CATALOG_INVALID));
+    }
+    let latest = match select_journal_snapshot(snapshots.json.as_ref()) {
+        Ok(latest) => latest,
+        Err(error) => return unrecorded_outcome(error_draft(catalog_reason(error))),
+    };
+    // A new backup may arrive during an interruption. Keep the original
+    // evidence as well as checking the newest journal. Retention rewrites
+    // IDs, so match the original lineage, never a timestamp or display name.
+    let mut pins = match &phase {
+        RestorePhase::Adopted { record } => record.settings_lineage.clone(),
+        _ => Vec::new(),
+    };
+    if !pins.contains(&latest.lineage_id) {
+        pins.push(latest.lineage_id.clone());
+    }
+    let Ok(entries) = journal_snapshots(snapshots.json.as_ref()) else {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_SNAPSHOT_CATALOG_INVALID));
+    };
+    let mut authorities = Vec::new();
+    for pin in &pins {
+        let mut matches = entries.iter().filter(|entry| entry.lineage_id == *pin);
+        match (matches.next(), matches.next()) {
+            (Some(entry), None) => authorities.push(entry),
+            _ => return unrecorded_outcome(error_draft(RESTORE_REASON_SNAPSHOT_LIST_FAILED)),
+        }
+    }
     if services
         .runner
         .cancellation()
@@ -1318,20 +1436,19 @@ fn restore_journal_with(
     // A restore during setup is the only one that makes the journal the
     // snapshot; any other is the overlay it has always been.
     #[cfg(not(target_os = "ios"))]
-    let init_restore =
-        restore_sweep::sweeps(journal, matches!(phase, RestorePhase::Adopted { .. })).then_some(
-            InitRestore {
-                services,
-                admitted: &admitted,
-                snapshot_id: &snapshot.id,
-                tree_path: &tree_path,
-                target: target_path,
-                destination: &destination,
-                key: &canonical,
-                read_only: confirm.is_some(),
-                env: &env,
-            },
-        );
+    let operation = InitRestore {
+        services,
+        admitted: &admitted,
+        snapshot_id: &snapshot.id,
+        tree_path: &tree_path,
+        target: target_path,
+        destination: &destination,
+        key: &canonical,
+        read_only: confirm.is_some(),
+        env: &env,
+    };
+    #[cfg(not(target_os = "ios"))]
+    let init_restore = restore_sweep::sweeps(journal, adopted).then_some(operation);
     #[cfg(not(target_os = "ios"))]
     if init_restore
         .as_ref()
@@ -1344,6 +1461,11 @@ fn restore_journal_with(
             error_draft(RESTORE_REASON_INSUFFICIENT_FREE_SPACE),
         );
     }
+    #[cfg(not(target_os = "ios"))]
+    let replacement = match operation.replacement(&latest, &authorities, &snapshot, already_bound) {
+        Ok(value) => value,
+        Err(reason) => return unrecorded_outcome(error_draft(reason)),
+    };
     // Before anything is copied, so a restore never goes ahead at their cost.
     #[cfg(not(target_os = "ios"))]
     if confirm.is_none()
@@ -1357,11 +1479,12 @@ fn restore_journal_with(
         RestorePhase::Desktop => None,
         RestorePhase::Adopted { record } => Some(record.clone()),
         RestorePhase::First { identity, .. } => {
-            match solstone_core_journal_io::whole_journal_restore::publish_whole_journal_restore(
+            match solstone_core_journal_io::whole_journal_restore::publish_restore_with_settings(
                 journal,
                 &source_from(identity, &destination),
                 &snapshot.id,
                 &tree_path,
+                &pins,
             ) {
                 Ok(record) => Some(record),
                 Err(error) => {
@@ -1411,8 +1534,8 @@ fn restore_journal_with(
             return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
         }
         if matches!(phase, RestorePhase::Adopted { .. }) {
-            match solstone_core_journal_io::whole_journal_restore::adopt_whole_journal_restore(
-                journal, record,
+            match solstone_core_journal_io::whole_journal_restore::adopt_restore_with_settings(
+                journal, record, &pins,
             ) {
                 Ok(renewed) => *record = renewed,
                 Err(error) => {
@@ -1423,6 +1546,46 @@ fn restore_journal_with(
                 }
             }
         }
+    }
+    // An already admitted writer may have published during the remote
+    // listing or drain. Recheck even when hosted setup has no marker.
+    let refuse = |reason| {
+        refuse_before_copy(
+            journal,
+            reason,
+            &phase,
+            mobile.as_ref(),
+            obligation.as_ref(),
+        )
+    };
+    // Executable restore commits through the conditional config writer.
+    // The linked restorer publishes inside the native call, so hold that
+    // same lock from this check until the native copy returns.
+    #[cfg(target_os = "ios")]
+    let settings_lock = match solstone_core_journal_config_write::hold_lock(
+        journal.join("config/journal.json"),
+        solstone_core_journal_config_write::LockOptions {
+            mode: Some(0o600),
+            ..Default::default()
+        },
+    ) {
+        Ok(lock) => lock,
+        Err(_) => return refuse(RESTORE_REASON_DESTINATION_ADMISSION_FAILED),
+    };
+    let setup = restore_sweep::is_init_restore(journal);
+    match solstone_core_backup::journal_recovery_key(journal) {
+        Ok(Some(key)) if key != canonical || initially_keyless || (setup && !adopted) => {
+            return refuse(RESTORE_REASON_JOURNAL_ALREADY_SET_UP);
+        }
+        Err(_) if !adopted => return refuse(RESTORE_REASON_DESTINATION_ADMISSION_FAILED),
+        Ok(None) if setup => {
+            if let Some(record) = obligation.as_ref()
+                && restore_sweep::record_keyless_copy(journal, record, &canonical).is_err()
+            {
+                return refuse(RESTORE_REASON_DESTINATION_ADMISSION_FAILED);
+            }
+        }
+        _ => {}
     }
     #[cfg(not(target_os = "ios"))]
     let prepared_restore = match prepare_restore_args(&snapshot.id, &tree_path, target_path) {
@@ -1440,6 +1603,9 @@ fn restore_journal_with(
     #[cfg(not(target_os = "ios"))]
     let copy_args = {
         let mut args = prepared_restore.args.clone();
+        // Even a matching key must survive interruption. Publish the
+        // verified settings atomically after the data copy completes.
+        args.extend(["--exclude".into(), "/config/journal.json".into()]);
         if confirm.is_some() {
             prepare_read_only_copy(&mut args);
         }
@@ -1447,7 +1613,7 @@ fn restore_journal_with(
     };
     #[cfg(target_os = "ios")]
     let copy_args = restore_args(&snapshot.id, &tree_path, &target_path.display().to_string());
-    let restored = match restic(
+    let copy_result = restic(
         services,
         &admitted,
         copy_args,
@@ -1458,11 +1624,26 @@ fn restore_journal_with(
         RESTORE_TIMEOUT_SECONDS,
         // This opaque code intentionally covers every RunnerError variant, not only I/O.
         RESTORE_REASON_RESTORE_IO_FAILED,
-    ) {
+    );
+    #[cfg(target_os = "ios")]
+    drop(settings_lock);
+    let restored = match copy_result {
         Ok(output) => output,
         Err(reason) => return finish(journal, services.clock, recorder, error_draft(reason)),
     };
     if restored.returncode != 0 {
+        #[cfg(any(target_os = "ios", test))]
+        if let Some(result) = restored.json.as_ref()
+            && let Some(outcome) = linked_settings_refusal(
+                journal,
+                result,
+                &phase,
+                mobile.as_ref(),
+                obligation.as_ref(),
+            )
+        {
+            return outcome;
+        }
         let reason = recognized_returncode_reason(restored.returncode)
             .unwrap_or(RESTORE_REASON_RESTORE_FAILED);
         return finish(journal, services.clock, recorder, error_draft(reason));
@@ -1481,6 +1662,39 @@ fn restore_journal_with(
     // the entered key nor ordinary restore bookkeeping may overwrite its material.
     if let Some(reason) = restore_pending_rotation_refusal(journal) {
         return unrecorded_outcome(counters.into_draft("error", Some(reason.into()), false, false));
+    }
+    let admission_failed = |_verified: bool| {
+        #[cfg(any(target_os = "linux", target_os = "android", target_os = "ios"))]
+        {
+            finish(
+                journal,
+                services.clock,
+                recorder,
+                counters.into_draft(
+                    "error",
+                    Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED.to_owned()),
+                    _verified,
+                    false,
+                ),
+            )
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "ios")))]
+        {
+            unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED))
+        }
+    };
+    if admitted.revalidate_for_target().is_err() {
+        return admission_failed(false);
+    }
+    #[cfg(not(target_os = "ios"))]
+    if !operation.install(journal, replacement) {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED));
+    }
+    // Authentication proves access to the repository. Only the restored
+    // settings can supply the journal key, including after a mobile retry.
+    if !matches!(solstone_core_backup::journal_recovery_key(journal),Ok(Some(key)) if key==canonical)
+    {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED));
     }
     #[cfg(unix)]
     if let Err(error) = tighten_restored_endpoint_permissions(target_path) {
@@ -1565,28 +1779,8 @@ fn restore_journal_with(
             counters.into_draft("error", reason_code, false, false),
         );
     }
-    let admission_failed = || {
-        #[cfg(any(target_os = "linux", target_os = "android", target_os = "ios"))]
-        {
-            finish(
-                journal,
-                services.clock,
-                recorder,
-                counters.into_draft(
-                    "error",
-                    Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED.to_owned()),
-                    integrity_ok,
-                    false,
-                ),
-            )
-        }
-        #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "ios")))]
-        {
-            unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED))
-        }
-    };
     if admitted.revalidate_for_target().is_err() {
-        return admission_failed();
+        return admission_failed(integrity_ok);
     }
     let approved_destination;
     let destination = if let Some(confirm) = confirm {
@@ -1684,7 +1878,7 @@ fn restore_journal_with(
         crate::restore_sweep::finish_init_restore(journal);
     }
     if admitted.revalidate_for_target().is_err() {
-        return admission_failed();
+        return admission_failed(integrity_ok);
     }
     if set_destination(journal, destination).is_err() {
         return finish(
@@ -1700,23 +1894,7 @@ fn restore_journal_with(
         );
     }
     if admitted.revalidate_for_target().is_err() {
-        return admission_failed();
-    }
-    if set_recovery_key(journal, &canonical).is_err() {
-        return finish(
-            journal,
-            services.clock,
-            recorder,
-            counters.into_draft(
-                "error",
-                Some(RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED.to_owned()),
-                integrity_ok,
-                false,
-            ),
-        );
-    }
-    if admitted.revalidate_for_target().is_err() {
-        return admission_failed();
+        return admission_failed(integrity_ok);
     }
     if set_recovery_key_confirmed(journal, true).is_err() {
         return finish(
@@ -1741,7 +1919,7 @@ fn restore_journal_with(
         })
         .is_some_and(|key| !key.is_empty());
     if admitted.revalidate_for_target().is_err() {
-        return admission_failed();
+        return admission_failed(integrity_ok);
     }
     if services.journal_maintenance.full_scan(journal).is_err() {
         return finish(
@@ -1842,6 +2020,9 @@ mod tests {
 
     impl ToolRunner for Script {
         fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+            if let Some(config) = crate::test_support::snapshot_config(request) {
+                return Ok(config);
+            }
             if is_dry_run(request) {
                 return Ok(empty_report());
             }
@@ -2135,6 +2316,116 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(target_os = "ios"))]
+    fn custody_refuses_to_replace_a_key_before_restore_and_abandon() {
+        for bound in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let journal = root.path();
+            let stored = solstone_core_backup::generate_and_store_keys(journal).unwrap();
+            solstone_core_backup::set_recovery_key_confirmed(journal, true).unwrap();
+            solstone_core_backup::clear_backup_config(journal).unwrap();
+            if bound {
+                let live = journal.join("pds/live");
+                fs::create_dir_all(&live).unwrap();
+                fs::write(
+                    live.join("control.json"),
+                    br#"{"recovery":"did:key:synthetic"}"#,
+                )
+                .unwrap();
+            }
+            let runner = Script::new(vec![]);
+            let tools = services(&runner, &TestClock, &Maintenance);
+            let key = solstone_core_backup::generate_recovery_key().unwrap();
+            let outcome = restore_journal(
+                journal,
+                &tools,
+                &Recorder::new(),
+                destination(),
+                if bound { &stored.recovery_key } else { &key },
+            );
+            assert_eq!(outcome.status, "error");
+            assert!(restore_sweep::mark_init_restore(journal).is_err());
+            assert!(restore_sweep::abandon_init_restore(journal).is_err());
+            let state = get_backup_config(journal).unwrap();
+            assert_eq!(state["recovery_key"], stored.recovery_key);
+            assert_eq!(state["confirmed_recovery_key"], true);
+        }
+    }
+
+    #[cfg(not(target_os = "ios"))]
+    #[test]
+    fn custody_checks_snapshot_before_overlay_even_with_matching_local_settings() {
+        struct Snapshot(Value);
+        impl ToolRunner for Snapshot {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                match request.argv[0].to_str().unwrap() {
+                    "snapshots" => Ok(output(0, &catalog())),
+                    "dump" => Ok(output(0, &self.0.to_string())),
+                    _ => panic!("unexpected copy"),
+                }
+            }
+        }
+        let retired = solstone_core_backup::generate_recovery_key().unwrap();
+        for bound in [true, false] {
+            for (value, reason) in [
+                (Value::Null, "restore_key_missing"),
+                (json!("bad"), "restore_key_invalid"),
+                (json!(retired), "restore_retired_key"),
+            ] {
+                let root = tempfile::tempdir().unwrap();
+                let local = solstone_core_backup::generate_and_store_keys(root.path()).unwrap();
+                let path = root.path().join("config/journal.json");
+                let before = fs::read(&path).unwrap();
+                let runner =
+                    Snapshot(json!({"backup":{"recovery_key":value,"pds_recovery_bound":bound}}));
+                let outcome = restore_journal(
+                    root.path(),
+                    &services(&runner, &TestClock, &Maintenance),
+                    &Recorder::new(),
+                    destination(),
+                    &local.recovery_key,
+                );
+                assert_eq!(outcome.reason_code.as_deref(), Some(reason));
+                assert_eq!(fs::read(path).unwrap(), before);
+            }
+        }
+    }
+
+    #[test]
+    fn custody_refuses_a_snapshot_with_no_key_and_never_inserts_the_input() {
+        let root = tempfile::tempdir().unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        struct Missing(i32);
+        impl ToolRunner for Missing {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                match request.argv[0].to_str().unwrap() {
+                    "snapshots" => Ok(output(0, &catalog())),
+                    "dump" => Ok(output(self.0, r#"{"backup":{}}"#)),
+                    _ => panic!("restore reached copy without a key"),
+                }
+            }
+        }
+        for (code, reason) in [
+            (0, "restore_key_missing"),
+            (1, "restore_settings_unavailable"),
+            (11, "locked"),
+            (124, "timeout"),
+        ] {
+            let runner = Missing(code);
+            let result = restore_journal(
+                root.path(),
+                &services(&runner, &TestClock, &Maintenance),
+                &Recorder::new(),
+                destination(),
+                &key,
+            );
+            assert_eq!(result.status, "error");
+            assert_eq!(result.reason_code.as_deref(), Some(reason));
+            assert!(get_backup_config(root.path()).unwrap()["recovery_key"].is_null());
+        }
+    }
+
+    #[test]
     fn selects_full_snapshot_id_and_counts_only_regular_files() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
@@ -2198,6 +2489,9 @@ mod tests {
         }
         impl ToolRunner for BindingRestore<'_> {
             fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                if let Some(config) = crate::test_support::snapshot_config(request) {
+                    return Ok(config);
+                }
                 if request.argv.first().is_some_and(|arg| arg == "restore") && !is_dry_run(request)
                 {
                     let mut retired = solstone_core_backup::load_hosted_binding(self.journal)
@@ -2548,6 +2842,330 @@ mod tests {
         )
     }
 
+    #[cfg(not(target_os = "ios"))]
+    #[test]
+    fn custody_selected_history_uses_latest_binding_and_never_copies_retired_settings() {
+        const RETAGGED: &str = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        const LATER: &str = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+        struct History {
+            listing: String,
+            selected: Value,
+            latest: Value,
+            interrupt: bool,
+            fail_check: bool,
+        }
+        impl ToolRunner for History {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                let argv = &request.argv;
+                match argv[0].to_str().unwrap() {
+                    "snapshots" => Ok(output(0, &self.listing)),
+                    "dump" => {
+                        let cfg = if argv[1] == SNAPSHOT_ID {
+                            &self.selected
+                        } else {
+                            if argv[1] == LATER {
+                                return Ok(output(0,&json!({"backup":{"recovery_key":self.latest["backup"]["recovery_key"]}}).to_string()));
+                            }
+                            assert!(argv[1] == NEWER_ID || argv[1] == RETAGGED);
+                            &self.latest
+                        };
+                        Ok(output(0, &cfg.to_string()))
+                    }
+                    "restore" => {
+                        assert!(argv.windows(2).any(
+                            |pair| pair[0] == "--exclude" && pair[1] == "/config/journal.json"
+                        ));
+                        let target = Path::new(
+                            &argv[argv.iter().position(|arg| arg == "--target").unwrap() + 1],
+                        );
+                        if let Ok(bytes) = fs::read(target.join("config/journal.json")) {
+                            assert_eq!(
+                                serde_json::from_slice::<Value>(&bytes).unwrap()["backup"]["pds_recovery_bound"],
+                                true
+                            );
+                        }
+                        Ok(output(if self.interrupt { 1 } else { 0 }, RESTORE_SUMMARY))
+                    }
+                    "check" if self.fail_check => {
+                        Err(io::Error::other("interrupted after install"))
+                    }
+                    "check" => Ok(output(0, "")),
+                    _ => panic!("unexpected operation"),
+                }
+            }
+        }
+        let current = solstone_core_backup::generate_recovery_key().unwrap();
+        let old = solstone_core_backup::generate_recovery_key().unwrap();
+        for selected in [&current, &old] {
+            let mut runner = History {
+                listing: two_snapshot_catalog(),
+                selected: json!({"label":"old","backup":{"recovery_key":selected}}),
+                latest: json!({"label":"new","backup":{"recovery_key":current,"pds_recovery_bound":true}}),
+                interrupt: true,
+                fail_check: false,
+            };
+            let dir = tempfile::tempdir().unwrap();
+            let attempt = |runner: &History| {
+                restore_mobile_journal(
+                    Arc::new(solstone_core_journal_io::JournalRoot::open(dir.path()).unwrap()),
+                    &services(runner, &TestClock, &Maintenance),
+                    &Recorder::new(),
+                    destination(),
+                    &current,
+                    MobileRestoreIdentity::Byo,
+                    MobileSelection {
+                        snapshot_id: SNAPSHOT_ID.into(),
+                        subtree: "/journal".into(),
+                    },
+                    &mut || Ok(()),
+                )
+            };
+            let valid = runner.latest.clone();
+            for (cfg, reason) in [
+                (
+                    json!({"backup":{"recovery_key":old}}),
+                    "restore_retired_key",
+                ),
+                (
+                    json!({"backup":{"recovery_key":"bad"}}),
+                    "restore_key_invalid",
+                ),
+                (json!({}), "restore_key_missing"),
+                (
+                    json!({"backup":{"recovery_key":current,"pending_key_revocation":{}}}),
+                    RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
+                ),
+            ] {
+                runner.latest = cfg;
+                assert_eq!(attempt(&runner).reason_code.as_deref(), Some(reason));
+                assert!(!obligation_path(dir.path()).exists());
+            }
+            runner.latest = valid;
+            runner.listing = two_snapshot_catalog().replace("2026-06", "2026-01");
+            assert_eq!(
+                attempt(&runner).reason_code.as_deref(),
+                Some(RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS)
+            );
+            if selected == &current {
+                // A later attempt is the first to observe a binding.
+                runner.listing = catalog();
+                assert_eq!(attempt(&runner).status, "error");
+                assert!(!dir.path().join("config/journal.json").exists());
+            }
+            runner.listing = two_snapshot_catalog();
+            assert_eq!(attempt(&runner).status, "error");
+            assert!(!dir.path().join("config/journal.json").exists());
+            assert!(obligation_path(dir.path()).exists());
+            runner.interrupt = false;
+            runner.listing = catalog();
+            assert_eq!(
+                attempt(&runner).reason_code.as_deref(),
+                Some(RESTORE_REASON_SNAPSHOT_LIST_FAILED)
+            );
+            assert!(!dir.path().join("config/journal.json").exists());
+            // A retention rewrite still names the same authority. A newer
+            // journal can subsequently arrive without dropping its binding.
+            let mut rows: Vec<Value> = serde_json::from_str(&two_snapshot_catalog()).unwrap();
+            rows[1]["id"] = json!(RETAGGED);
+            rows[1]["original"] = json!(NEWER_ID);
+            runner.listing = serde_json::to_string(&rows).unwrap();
+            if selected == &current {
+                rows.push(json!({"id":LATER,"time":"2026-07-01T00:00:00Z","paths":["/later"]}));
+                runner.listing = serde_json::to_string(&rows).unwrap();
+                runner.fail_check = true;
+                assert_eq!(attempt(&runner).status, "error");
+                assert!(obligation_path(dir.path()).exists());
+                assert_eq!(
+                    get_backup_config(dir.path()).unwrap()["pds_recovery_bound"],
+                    true
+                );
+                runner.fail_check = false;
+            }
+            let result = attempt(&runner);
+            assert_eq!(result.status, "ok", "{result:?}");
+            let cfg: Value =
+                serde_json::from_slice(&fs::read(dir.path().join("config/journal.json")).unwrap())
+                    .unwrap();
+            assert_eq!(cfg["backup"]["pds_recovery_bound"], true);
+            assert_eq!(cfg["backup"]["recovery_key"], current);
+            assert_eq!(cfg["label"], "old");
+        }
+    }
+
+    #[test]
+    fn custody_nested_journal_cannot_supply_settings_on_first_attempt_or_retry() {
+        for retry in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let journal = dir.path();
+            let nested = "/journal/nested";
+            if retry {
+                publish_byo(journal, SNAPSHOT_ID, nested);
+            }
+            // The script would return matching credentials for any dump.
+            let runner = Script::new(vec![output(0, &catalog())]);
+            let result = mobile_with(
+                journal,
+                &runner,
+                &Recorder::new(),
+                &Maintenance,
+                &solstone_core_backup::generate_recovery_key().unwrap(),
+                SNAPSHOT_ID,
+                nested,
+                &mut || panic!("unexpected drain"),
+            );
+            assert_eq!(
+                result.reason_code.as_deref(),
+                Some(RESTORE_REASON_SNAPSHOT_CATALOG_INVALID)
+            );
+            assert_eq!(obligation_path(journal).exists(), retry);
+        }
+    }
+
+    #[test]
+    fn custody_key_created_during_drain_survives_with_and_without_a_setup_marker() {
+        for setup in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let journal = dir.path();
+            if setup {
+                restore_sweep::mark_init_restore(journal).unwrap();
+            }
+            let key = solstone_core_backup::generate_recovery_key().unwrap();
+            let mut local = None;
+            // No result is queued for a file copy.
+            let runner = Script::new(vec![output(0, &catalog())]);
+            let result = mobile_with(
+                journal,
+                &runner,
+                &Recorder::new(),
+                &Maintenance,
+                &key,
+                SNAPSHOT_ID,
+                "/journal",
+                &mut || {
+                    local = Some(
+                        solstone_core_backup::generate_and_store_keys(journal)
+                            .unwrap()
+                            .recovery_key,
+                    );
+                    Ok(())
+                },
+            );
+            assert_eq!(
+                result.reason_code.as_deref(),
+                Some(RESTORE_REASON_JOURNAL_ALREADY_SET_UP)
+            );
+            assert!(result.resume_unchanged);
+            assert!(!obligation_path(journal).exists());
+            assert!(restore_sweep::abandon_init_restore(journal).is_err());
+            assert_eq!(
+                get_backup_config(journal).unwrap()["recovery_key"],
+                local.unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn custody_stale_setup_marker_cannot_abandon_a_later_local_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        restore_sweep::mark_init_restore(journal).unwrap();
+        let key = solstone_core_backup::generate_and_store_keys(journal)
+            .unwrap()
+            .recovery_key;
+        let result = mobile_with(
+            journal,
+            &success_script(&catalog()),
+            &Recorder::new(),
+            &Maintenance,
+            &key,
+            SNAPSHOT_ID,
+            "/journal",
+            &mut || Err("drain failed".into()),
+        );
+        assert_eq!(
+            result.reason_code.as_deref(),
+            Some(RESTORE_REASON_JOURNAL_ALREADY_SET_UP)
+        );
+        assert!(!obligation_path(journal).exists());
+        assert!(restore_sweep::abandon_init_restore(journal).is_err());
+        publish_byo(journal, SNAPSHOT_ID, "/journal");
+        let WholeJournalRestoreReadiness::Pending(mut record) = read_whole_journal_restore(journal)
+        else {
+            panic!("missing obligation");
+        };
+        record.snapshot_id = NEWER_ID.to_owned();
+        restore_sweep::record_keyless_copy(journal, &record, &key).unwrap();
+        assert!(restore_sweep::abandon_init_restore(journal).is_err());
+        assert_eq!(get_backup_config(journal).unwrap()["recovery_key"], key);
+    }
+
+    #[test]
+    fn custody_abandon_tracks_only_the_recorded_keyless_copy_across_retry() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        restore_sweep::mark_init_restore(journal).unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        for _ in 0..2 {
+            let failed_check = Script::new(vec![
+                output(0, &catalog()),
+                output(0, RESTORE_SUMMARY),
+                output(1, ""),
+            ]);
+            let result = mobile_with(
+                journal,
+                &failed_check,
+                &Recorder::new(),
+                &Maintenance,
+                &key,
+                SNAPSHOT_ID,
+                "/journal",
+                &mut || Ok(()),
+            );
+            assert_eq!(result.status, "error");
+            assert_eq!(get_backup_config(journal).unwrap()["recovery_key"], key);
+        }
+        // Crash immediately after renewing the durable writer, before
+        // any other state can be published.
+        let WholeJournalRestoreReadiness::Pending(record) = read_whole_journal_restore(journal)
+        else {
+            panic!("missing obligation");
+        };
+        solstone_core_journal_io::whole_journal_restore::adopt_whole_journal_restore(
+            journal, &record,
+        )
+        .unwrap();
+        restore_sweep::abandon_init_restore(journal).unwrap();
+        assert!(!obligation_path(journal).exists());
+    }
+
+    #[test]
+    fn custody_legacy_obligation_can_resume_but_cannot_grant_key_erasure() {
+        let dir = tempfile::tempdir().unwrap();
+        let pair = solstone_core_backup::generate_and_store_keys(dir.path()).unwrap();
+        publish_byo(dir.path(), SNAPSHOT_ID, "/journal");
+        let path = dir
+            .path()
+            .join(solstone_core_journal_io::copy_excludes::INIT_RESTORE_FILE);
+        fs::write(&path, b"{}").unwrap();
+        restore_sweep::mark_init_restore(dir.path()).unwrap();
+        assert!(restore_sweep::abandon_init_restore(dir.path()).is_err());
+        assert_eq!(
+            get_backup_config(dir.path()).unwrap()["recovery_key"],
+            pair.recovery_key
+        );
+        let result = mobile_with(
+            dir.path(),
+            &success_script(&catalog()),
+            &Recorder::new(),
+            &Maintenance,
+            &pair.recovery_key,
+            SNAPSHOT_ID,
+            "/journal",
+            &mut || Ok(()),
+        );
+        assert_eq!(result.status, "ok", "{result:?}");
+    }
+
     fn success_script(catalog_body: &str) -> Script {
         Script::new(vec![
             output(0, catalog_body),
@@ -2608,7 +3226,7 @@ mod tests {
                     backend: "local".into(),
                 },
                 SNAPSHOT_ID,
-                "/recorded",
+                "/journal",
             )
             .unwrap();
             let stage = journal
@@ -2654,6 +3272,86 @@ mod tests {
     }
 
     #[test]
+    fn custody_linked_refusal_releases_only_a_fresh_hosted_attempt() {
+        use solstone_core_journal_io::whole_journal_restore::write_hosted_restore_access;
+        let dir = tempfile::tempdir().unwrap();
+        let root = Arc::new(solstone_core_journal_io::JournalRoot::open(dir.path()).unwrap());
+        let history = dir.path().join("health/hosted-restore.json");
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
+        let attempt = |id: &str, runner: &Script| {
+            restore_hosted_with_confirmation(
+                root.clone(),
+                &services(runner, &TestClock, &Maintenance),
+                &Recorder::new(),
+                destination(),
+                &key,
+                MobileRestoreIdentity::Hosted {
+                    account_id: "account".into(),
+                    instance_id: "journal".into(),
+                    bucket: "bucket".into(),
+                    prefix: "prefix/".into(),
+                },
+                Some(MobileSelection {
+                    snapshot_id: id.into(),
+                    subtree: if id == NEWER_ID {
+                        "/newest"
+                    } else {
+                        "/journal"
+                    }
+                    .into(),
+                }),
+                &mut || {
+                    assert!(obligation_path(dir.path()).exists());
+                    assert_eq!(fs::read(&history).unwrap(), b"{}");
+                    Ok(())
+                },
+                &|_| write_hosted_restore_access(&root, b"{}").map_err(|e| e.to_string()),
+                &|_| {
+                    assert_eq!(id, NEWER_ID);
+                    Ok((
+                        HostedBinding {
+                            account_id: "account".into(),
+                            instance_id: "journal".into(),
+                            bucket: "bucket".into(),
+                            prefix: "prefix/".into(),
+                            broker_endpoint: "https://example.org".into(),
+                            broker_token: "test".into(),
+                        },
+                        destination(),
+                    ))
+                },
+            )
+        };
+        let reject = |diagnostic: &str| {
+            let value =
+                json!({"ios_callable":{"status":2,"monitor_failed":false,"diagnostic":diagnostic}});
+            Script::new(vec![
+                output(0, &two_snapshot_catalog()),
+                output(1, &value.to_string()),
+            ])
+        };
+        let first = attempt(SNAPSHOT_ID, &reject("RESTORE_KEY_MISSING"));
+        assert_eq!(first.reason_code.as_deref(), Some("restore_key_missing"));
+        assert!(first.resume_unchanged);
+        assert!(!obligation_path(dir.path()).exists());
+        assert_eq!(fs::read(&history).unwrap(), b"null");
+        assert!(!dir.path().join("config/journal.json").exists());
+
+        // A failure that could have changed files keeps the next selection pinned,
+        // even if an adopted retry then rejects settings before doing any work.
+        assert!(!attempt(NEWER_ID, &reject("IO_FAILED")).resume_unchanged);
+        assert!(obligation_path(dir.path()).exists());
+        let retry = attempt(NEWER_ID, &reject("RESTORE_KEY_INVALID"));
+        assert_eq!(retry.reason_code.as_deref(), Some("restore_key_invalid"));
+        assert!(!retry.resume_unchanged);
+        assert!(obligation_path(dir.path()).exists());
+        assert_eq!(fs::read(&history).unwrap(), b"{}");
+        let done = attempt(NEWER_ID, &success_script(&two_snapshot_catalog()));
+        assert_eq!(done.status, "ok", "{done:?}");
+        assert!(!obligation_path(dir.path()).exists());
+    }
+
+    #[test]
     fn mobile_restore_publishes_before_copy_and_clears_after_postwork() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
@@ -2673,7 +3371,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
 
@@ -2687,7 +3385,7 @@ mod tests {
         let argv = restore_argv(&runner).expect("restore");
         assert!(
             argv.iter()
-                .any(|arg| arg == &format!("{SNAPSHOT_ID}:/recorded"))
+                .any(|arg| arg == &format!("{SNAPSHOT_ID}:/journal"))
         );
         #[cfg(not(target_os = "ios"))]
         assert!(
@@ -2736,7 +3434,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
 
@@ -2763,7 +3461,7 @@ mod tests {
             &Maintenance,
             "not a recovery key",
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
         assert_eq!(
@@ -2776,7 +3474,7 @@ mod tests {
             WholeJournalRestoreReadiness::Absent
         ));
 
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let saved = fs::read(obligation_path(journal.path())).expect("obligation");
         let mut config: serde_json::Value =
             serde_json::from_slice(&fs::read(journal.path().join("config/journal.json")).unwrap())
@@ -2794,7 +3492,7 @@ mod tests {
             &Maintenance,
             "not a recovery key",
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
         assert_eq!(
@@ -2813,7 +3511,7 @@ mod tests {
     fn desktop_pending_obligation_refuses_before_snapshot_selection() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let saved = fs::read(obligation_path(journal.path())).unwrap();
         let runner = Script::new(vec![]);
         let recorder = Recorder::new();
@@ -2864,7 +3562,7 @@ mod tests {
     fn mobile_retry_uses_the_recorded_snapshot_instead_of_the_newest() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let runner = success_script(&two_snapshot_catalog());
         let outcome = mobile_with(
             journal.path(),
@@ -2873,14 +3571,14 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(outcome.status, "ok");
         let argv = restore_argv(&runner).expect("restore");
         assert!(
             argv.iter()
-                .any(|arg| arg == &format!("{SNAPSHOT_ID}:/recorded"))
+                .any(|arg| arg == &format!("{SNAPSHOT_ID}:/journal"))
         );
         assert!(argv.iter().all(|arg| !arg.contains(NEWER_ID)));
         assert!(matches!(
@@ -2893,7 +3591,7 @@ mod tests {
     fn selection_or_source_mismatch_does_not_clear_or_copy() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let saved = fs::read(obligation_path(journal.path())).unwrap();
         let runner = Script::new(vec![]);
         let recorder = Recorder::new();
@@ -2905,7 +3603,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             NEWER_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
         assert_eq!(
@@ -2929,7 +3627,7 @@ mod tests {
             MobileRestoreIdentity::Byo,
             MobileSelection {
                 snapshot_id: SNAPSHOT_ID.into(),
-                subtree: "/recorded".into(),
+                subtree: "/journal".into(),
             },
             &mut drain,
         );
@@ -2956,7 +3654,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
         assert_eq!(
@@ -2972,7 +3670,7 @@ mod tests {
     fn pretty_obligation_stays_pending_and_is_not_copied() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let parsed: serde_json::Value =
             serde_json::from_slice(&fs::read(obligation_path(journal.path())).unwrap()).unwrap();
         let pretty = serde_json::to_vec_pretty(&parsed).unwrap();
@@ -2985,7 +3683,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(
@@ -3016,7 +3714,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut drain,
         );
         assert_eq!(
@@ -3030,7 +3728,7 @@ mod tests {
         assert_eq!(fs::read(&config).unwrap(), b"{");
 
         fs::write(&config, br#"{"backup":{"daily_key":"present"}}"#).unwrap();
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         fs::write(&config, b"{").unwrap();
         let adopted_runner = Script::new(vec![output(0, &catalog()), output(0, RESTORE_SUMMARY)]);
         let adopted = mobile_with(
@@ -3040,7 +3738,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(
@@ -3068,7 +3766,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Err("still publishing".into()),
         );
         assert_eq!(
@@ -3090,7 +3788,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(copied.status, "error");
@@ -3108,7 +3806,7 @@ mod tests {
     fn a_stale_attempt_cannot_clear_the_renewed_obligation() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let WholeJournalRestoreReadiness::Pending(original) =
             read_whole_journal_restore(journal.path())
         else {
@@ -3122,7 +3820,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(copied.status, "error");
@@ -3152,7 +3850,7 @@ mod tests {
     fn outcome_failures_do_not_clear_and_degraded_completion_does() {
         let journal = tempfile::tempdir().expect("journal");
         let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
-        publish_byo(journal.path(), SNAPSHOT_ID, "/recorded");
+        publish_byo(journal.path(), SNAPSHOT_ID, "/journal");
         let record_runner = success_script(&catalog());
         let recorded = mobile_with(
             journal.path(),
@@ -3161,7 +3859,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(recorded.status, "error");
@@ -3183,7 +3881,7 @@ mod tests {
             &Maintenance,
             &stored.recovery_key,
             SNAPSHOT_ID,
-            "/recorded",
+            "/journal",
             &mut || Ok(()),
         );
         assert_eq!(degraded.status, "degraded");
@@ -3271,6 +3969,9 @@ mod tests {
         }
         impl ToolRunner for ImportPending {
             fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                if let Some(config) = crate::test_support::snapshot_config(request) {
+                    return Ok(config);
+                }
                 if is_dry_run(request) {
                     return Ok(empty_report());
                 }

@@ -26,6 +26,9 @@ struct RefusesRestore {
 
 impl ToolRunner for RefusesRestore {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if let Some(config) = crate::test_support::snapshot_config(request) {
+            return Ok(config);
+        }
         match request.argv.first().map(|arg| arg.to_string_lossy()) {
             Some(arg) if arg == "snapshots" => Ok(output(0, &catalog())),
             Some(arg) if arg == "restore" && is_dry_run(request) => Ok(self.report.clone()),
@@ -37,8 +40,8 @@ impl ToolRunner for RefusesRestore {
 #[test]
 fn no_room_refuses_before_anything_changes() {
     let journal = tempfile::tempdir().unwrap();
-    let stored = solstone_core_backup::generate_and_store_keys(journal.path()).unwrap();
     restore_sweep::mark_init_restore(journal.path()).unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
     write(journal.path(), "notes/untouched.md", "untouched");
     let runner = RefusesRestore {
         report: output(
@@ -56,7 +59,7 @@ fn no_room_refuses_before_anything_changes() {
         &services(&runner, &clock, &maintenance),
         &Recorder::new(),
         destination(),
-        &stored.recovery_key,
+        &key,
     );
     assert_eq!(
         outcome.reason_code.as_deref(),
@@ -70,6 +73,9 @@ struct NoReports(Script);
 
 impl ToolRunner for NoReports {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if let Some(config) = crate::test_support::snapshot_config(request) {
+            return Ok(config);
+        }
         assert!(
             !is_dry_run(request),
             "a restore outside setup reports nothing"
@@ -135,6 +141,9 @@ struct KeepNewer {
 
 impl ToolRunner for KeepNewer {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if let Some(config) = crate::test_support::snapshot_config(request) {
+            return Ok(config);
+        }
         let argv: Vec<String> = request
             .argv
             .iter()
@@ -158,8 +167,8 @@ impl ToolRunner for KeepNewer {
 
 fn restore_older(runner: &KeepNewer) -> (tempfile::TempDir, RestoreOutcome) {
     let journal = tempfile::tempdir().unwrap();
-    let stored = solstone_core_backup::generate_and_store_keys(journal.path()).unwrap();
     restore_sweep::mark_init_restore(journal.path()).unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
     write(journal.path(), "notes/untouched.md", "untouched");
     let clock = TestClock;
     let maintenance = Maintenance;
@@ -168,7 +177,7 @@ fn restore_older(runner: &KeepNewer) -> (tempfile::TempDir, RestoreOutcome) {
         &services(runner, &clock, &maintenance),
         &Recorder::new(),
         destination(),
-        &stored.recovery_key,
+        &key,
         MobileRestoreIdentity::Byo,
         MobileSelection {
             snapshot_id: SNAPSHOT_ID.to_owned(),
@@ -244,6 +253,7 @@ fn a_locked_repository_stops_the_restore_before_it_is_recorded_or_copied() {
 /// restic answering for a snapshot that holds `notes/from-backup.md`, over a
 /// journal whose setup left `notes/setup-only.md`.
 struct SetupRestic {
+    recovery_key: String,
     journal: std::path::PathBuf,
     stop_restore: bool,
     recorded_during_restore: std::cell::Cell<Option<bool>>,
@@ -251,6 +261,9 @@ struct SetupRestic {
 
 impl ToolRunner for SetupRestic {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if let Some(config) = crate::test_support::snapshot_config(request) {
+            return Ok(config);
+        }
         let argv: Vec<String> = request
             .argv
             .iter()
@@ -288,6 +301,11 @@ impl ToolRunner for SetupRestic {
                 if self.stop_restore {
                     return Err(io::Error::from(io::ErrorKind::Interrupted));
                 }
+                write(
+                    &target(),
+                    "config/journal.json",
+                    &json!({"backup":{"recovery_key":self.recovery_key}}).to_string(),
+                );
                 write(&target(), "notes/from-backup.md", "from backup");
                 Ok(output(0, RESTORE_SUMMARY))
             }
@@ -300,9 +318,9 @@ fn restore_during_setup_with(
     stop_restore: bool,
 ) -> (tempfile::TempDir, RestoreOutcome, SetupRestic) {
     let journal = tempfile::tempdir().unwrap();
-    let stored = solstone_core_backup::generate_and_store_keys(journal.path()).unwrap();
     write(journal.path(), "notes/setup-only.md", "setup");
     let runner = SetupRestic {
+        recovery_key: solstone_core_backup::generate_recovery_key().unwrap(),
         journal: journal.path().to_owned(),
         stop_restore,
         recorded_during_restore: std::cell::Cell::new(None),
@@ -314,7 +332,7 @@ fn restore_during_setup_with(
         &services(&runner, &clock, &maintenance),
         &Recorder::new(),
         destination(),
-        &stored.recovery_key,
+        &runner.recovery_key,
     );
     (journal, outcome, runner)
 }

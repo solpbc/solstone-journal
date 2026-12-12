@@ -171,6 +171,7 @@ mod tests {
             };
             let bound = solstone_core_journal_io::JournalRoot::open(temporary.0.path()).unwrap();
             let record = WholeJournalRestore {
+                settings_lineage: Vec::new(),
                 v: 1,
                 attempt: 1,
                 root: bound.canonical_path().to_string_lossy().into_owned(),

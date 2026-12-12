@@ -65,7 +65,8 @@ pub(crate) fn run(
                     Ok(())
                 },
             );
-            let ready = matches!(outcome.status.as_str(), "ok" | "degraded");
+            let ready =
+                outcome.resume_unchanged || matches!(outcome.status.as_str(), "ok" | "degraded");
             if ready
                 && services
                     .runner
@@ -159,7 +160,7 @@ pub(crate) fn run_provisional(
         &|newer| crate::hosted_transfer::remember(&root, grant, &recorded_selection, newer),
         &|_| crate::hosted_transfer::confirm(deps, &root, grant, services, key),
     );
-    if matches!(outcome.status.as_str(), "ok" | "degraded") {
+    if outcome.resume_unchanged || matches!(outcome.status.as_str(), "ok" | "degraded") {
         let cancelled = || {
             services
                 .runner
@@ -169,7 +170,9 @@ pub(crate) fn run_provisional(
         if cancelled() || paused.is_none_or(|attempt| attempt.resume(&cancelled).is_err()) {
             return Terminal::error("destination_admission_failed");
         }
-        if let Err(reason) = crate::hosted_transfer::forget(&root) {
+        if !outcome.resume_unchanged
+            && let Err(reason) = crate::hosted_transfer::forget(&root)
+        {
             return Terminal::error(reason);
         }
     }

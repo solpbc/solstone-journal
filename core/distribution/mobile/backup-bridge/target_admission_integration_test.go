@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -20,6 +21,9 @@ import (
 
 func admittedTargetTestRequest(t *testing.T, f *rootedTestFixture, target string, admission uint64, snapshot string, password []byte) bridgeRequest {
 	t.Helper()
+	if f.remote {
+		writeRestorePin(t, target, snapshot, f.second)
+	}
 	r, status := borrowRootedTarget(admission, "journal")
 	if status != StatusOk {
 		t.Fatal("borrow admitted target", status)
@@ -295,5 +299,58 @@ func TestTargetAdmissionActualWriterCancelKeepsOwnerThroughFree(t *testing.T) {
 	result, _, _ = rootedTestWait(t, operation, handle)
 	if result.status != StatusOk || releaseRootedTarget(admission) != StatusOk {
 		t.Fatal("same-owner actual retry/final release failed", result.status)
+	}
+}
+
+func writeRestorePin(t *testing.T, target, snapshot string, settings ...string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(target, "health"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	body := []byte(`{"snapshot_id":"` + snapshot + `","settings_lineage":["` + strings.Join(settings, `","`) + `"]}`)
+	if err := os.WriteFile(filepath.Join(target, wholeJournalRestoreFile), body, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTargetAdmissionRequiresPinnedSettingsBeforeCopy(t *testing.T) {
+	f := newRootedTestFixture(t, true)
+	target := filepath.Join(f.base, "target")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	admission, status := targetAdmissionTestAcquire(target)
+	if status != StatusOk {
+		t.Fatal(status)
+	}
+	defer releaseRootedTarget(admission)
+	req := admittedTargetTestRequest(t, f, target, admission, f.first, f.recovery)
+	// The native listing cannot see the donor the caller observed.
+	writeRestorePin(t, target, f.first, strings.Repeat("f", 64))
+	op, h := rootedTestStart(t, f, req)
+	result, mutated, _ := rootedTestWait(t, op, h)
+	if result.diagnostic != "RESTORE_SETTINGS_UNAVAILABLE" || mutated {
+		t.Fatal("lost settings pin", result.diagnostic, mutated)
+	}
+	if err := os.Rename(f.source+"-retained", f.source); err != nil {
+		t.Fatal(err)
+	}
+	writeJournalSettings(t, f, string(f.recovery), "later", false)
+	later := f.call(t, OpSnapshot, f.password)
+	if later.status != StatusOk {
+		t.Fatal(later.status)
+	}
+	op, h = rootedTestStart(t, f, admittedTargetTestRequest(t, f, target, admission, f.first, f.recovery))
+	result, mutated, _ = rootedTestWait(t, op, h)
+	if result.diagnostic != "RESTORE_SETTINGS_UNAVAILABLE" || mutated {
+		t.Fatal("unrecorded latest", result.diagnostic, mutated)
+	}
+	req = admittedTargetTestRequest(t, f, target, admission, f.first, f.recovery)
+	writeRestorePin(t, target, f.first, f.second, later.snapshotID)
+	op, h = rootedTestStart(t, f, req)
+	result, mutated, _ = rootedTestWait(t, op, h)
+	body, err := os.ReadFile(filepath.Join(target, "config", "journal.json"))
+	if result.status != StatusOk || !mutated || err != nil || !strings.Contains(string(body), `"pds_recovery_bound":true`) {
+		t.Fatal("lost pinned binding", result.status, err)
 	}
 }

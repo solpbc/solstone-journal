@@ -123,6 +123,13 @@ struct ResumeHold {
 
 impl ToolRunner for CopyRunner {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        if request.argv.first().is_some_and(|arg| arg == "dump") {
+            return Ok(ToolOutput {
+                returncode: 0,
+                stdout: crate::test_support::python_build_journal_bytes("healthy"),
+                stderr: vec![],
+            });
+        }
         if let Some(report) = solstone_core_backup_runtime::test_support::dry_run_report(request) {
             return Ok(report);
         }
@@ -161,6 +168,12 @@ impl ToolRunner for CopyRunner {
                         "partial fixture copy",
                     ));
                 }
+                assert!(
+                    request
+                        .argv
+                        .windows(2)
+                        .any(|pair| pair[0] == "--exclude" && pair[1] == "/config/journal.json")
+                );
                 fs::write(target.join("restored-derived"), b"derived bytes")?;
                 Ok(output(0, restore_summary()))
             }
@@ -177,6 +190,9 @@ impl ToolRunner for CopyRunner {
         request: &ToolRequest<'_>,
         cancellation: &solstone_core_backup::archive_admission::ArchiveCancellation,
     ) -> io::Result<ToolOutput> {
+        if request.argv.first().is_some_and(|arg| arg == "dump") {
+            return self.run(request);
+        }
         if let Some(report) = solstone_core_backup_runtime::test_support::dry_run_report(request) {
             return Ok(report);
         }
@@ -248,7 +264,7 @@ impl Drop for Fixture {
 
 impl Fixture {
     fn new(partial: bool, wrong_key: bool, check_exit: i32) -> Self {
-        let root = crate::test_support::root("healthy");
+        let root = crate::test_support::root("fresh");
         let retained = Arc::new(JournalRoot::open(root.path()).unwrap());
         let admitted = begin_target_use_bound(retained.clone()).unwrap();
         let (release, released) = mpsc::channel();
@@ -1178,7 +1194,8 @@ fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
     let fixture = Fixture::new(false, false, 0);
     let tools = crate::resolve_tools(&fixture.deps).unwrap();
     let runner = crate::lifetime_runner(&fixture.deps);
-    let destination = solstone_core_backup::get_destination(fixture.root.path())
+    let configured = crate::test_support::root("healthy");
+    let destination = solstone_core_backup::get_destination(configured.path())
         .unwrap()
         .unwrap();
     let terminal = crate::first_restore::run(

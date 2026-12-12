@@ -86,7 +86,7 @@ func newRootedTestFixture(t *testing.T, remote bool) *rootedTestFixture {
 		t.Fatal(err)
 	}
 	f := &rootedTestFixture{base: base, repo: filepath.Join(base, "repo"), source: filepath.Join(base, "journal"),
-		state: s3OwnerTestDirectory(t), workspace: s3OwnerTestDirectory(t), password: []byte("rooted-daily-synthetic"), recovery: []byte("rooted-recovery-distinct"), cfg: s3TestConfig(), remote: remote}
+		state: s3OwnerTestDirectory(t), workspace: s3OwnerTestDirectory(t), password: []byte("rooted-daily-synthetic"), recovery: []byte(strings.Repeat("A", 64)), cfg: s3TestConfig(), remote: remote}
 	f.peer = &s3MemoryPeer{cfg: f.cfg, objects: make(map[string][]byte)}
 	for _, p := range []string{f.repo, f.source, filepath.Join(f.source, "nested")} {
 		if err := os.Mkdir(p, 0700); err != nil {
@@ -123,6 +123,12 @@ func newRootedTestFixture(t *testing.T, remote bool) *rootedTestFixture {
 	if r := f.call(t, OpOpen, f.recovery); r.status != StatusOk {
 		t.Fatal("independent recovery", r.status, r.diagnostic)
 	}
+	if remote {
+		if err := os.Mkdir(filepath.Join(f.source, "config"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		writeJournalSettings(t, f, strings.Repeat("B", 64), "selected", false)
+	}
 	r := f.call(t, OpSnapshot, f.password)
 	if r.status != StatusOk {
 		t.Fatal("original snapshot", r.status, r.diagnostic)
@@ -133,6 +139,9 @@ func newRootedTestFixture(t *testing.T, remote bool) *rootedTestFixture {
 	}
 	if err := os.Chtimes(filepath.Join(f.source, "owner.txt"), stamp, stamp); err != nil {
 		t.Fatal(err)
+	}
+	if remote {
+		writeJournalSettings(t, f, string(f.recovery), "newest", true)
 	}
 	r = f.call(t, OpSnapshot, f.password)
 	if r.status != StatusOk {
@@ -674,5 +683,121 @@ func TestRootedRestoreSnapshotCannotReplaceTheTargetObligation(t *testing.T) {
 	}
 	if value, err := os.ReadFile(filepath.Join(source+"-retained", "health", "whole-journal-restore.json")); err != nil || string(value) != string(snapshotObligation) {
 		t.Fatal("source snapshot obligation changed", err, value)
+	}
+}
+
+func writeJournalSettings(t *testing.T, f *rootedTestFixture, key, label string, bound bool) {
+	t.Helper()
+	backup := map[string]any{"recovery_key": key}
+	if bound {
+		backup["pds_recovery_bound"] = true
+	}
+	body, err := json.Marshal(map[string]any{"label": label, "backup": backup})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(f.source, "config", "journal.json"), body, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRootedRestoreCurrentKeyFromNewerJournalOnly(t *testing.T) {
+	f := newRootedTestFixture(t, true)
+	target := filepath.Join(f.base, "target")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	restore := func(password []byte) (int32, bool) {
+		id, h := rootedTestStart(t, f, rootedTestRequest(t, f, target, f.first, password))
+		actual, mutated, _ := rootedTestWait(t, id, h)
+		return actual.status, mutated
+	}
+	if status, mutated := restore(f.password); status == StatusOk || mutated {
+		t.Fatal("daily password cannot supply the journal key")
+	}
+	if status, mutated := restore(f.recovery); status != StatusOk || !mutated {
+		t.Fatal("restore", status)
+	}
+	body, err := os.ReadFile(filepath.Join(target, "config", "journal.json"))
+	var doc struct {
+		Label  string
+		Backup struct {
+			Key   string `json:"recovery_key"`
+			Bound bool   `json:"pds_recovery_bound"`
+		}
+	}
+	if err != nil || json.Unmarshal(body, &doc) != nil || doc.Label != "selected" || doc.Backup.Key != string(f.recovery) || !doc.Backup.Bound {
+		t.Fatal("incorrect settings")
+	}
+	if content, err := os.ReadFile(filepath.Join(target, "owner.txt")); err != nil || string(content) != "original record" {
+		t.Fatal("wrong memories")
+	}
+	if err := os.Rename(f.source+"-retained", f.source); err != nil {
+		t.Fatal(err)
+	}
+	// A retry cannot erase binding even when the only remaining
+	// current snapshot predates the binding. Restore a newer unbound
+	// snapshot onto the already bound target to exercise the same branch.
+	writeJournalSettings(t, f, string(f.recovery), "unbound", false)
+	unbound := f.call(t, OpSnapshot, f.password)
+	if unbound.status != StatusOk {
+		t.Fatal(unbound.status)
+	}
+	id, h := rootedTestStart(t, f, rootedTestRequest(t, f, target, unbound.snapshotID, f.recovery))
+	actual, _, _ := rootedTestWait(t, id, h)
+	body, err = os.ReadFile(filepath.Join(target, "config", "journal.json"))
+	doc.Backup.Bound = false
+	if actual.status != StatusOk || err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || doc.Label != "unbound" {
+		t.Fatal("retry forgot local binding", actual.status)
+	}
+	writeJournalSettings(t, f, strings.Repeat("C", 64), "later", true)
+	if r := f.call(t, OpSnapshot, f.password); r.status != StatusOk {
+		t.Fatal("third snapshot", r.status)
+	}
+	if status, mutated := restore(f.recovery); status == StatusOk || mutated {
+		t.Fatal("skipped over mismatched latest journal")
+	}
+}
+
+func TestRootedRestoreMatchingJournalInterruptedBeforeSettings(t *testing.T) {
+	f := newRootedTestFixture(t, true)
+	target := filepath.Join(f.base, "target")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	cfg := filepath.Join(target, "config", "journal.json")
+	attempt := func() int32 {
+		id, h := rootedTestStart(t, f, rootedTestRequest(t, f, target, f.second, f.recovery))
+		result, _, _ := rootedTestWait(t, id, h)
+		return result.status
+	}
+	var interrupted bool
+	testGate = func(stage string, _ context.Context) error {
+		if stage == "before-settings-publication" {
+			interrupted = true
+			return errors.New("stop before config")
+		}
+		return nil
+	}
+	t.Cleanup(func() { testGate = nil })
+	if attempt() == StatusOk || !interrupted {
+		t.Fatal("did not interrupt publication")
+	}
+	testGate = nil
+	if _, err := os.Lstat(cfg); !os.IsNotExist(err) {
+		t.Fatal("non-atomic config exposed", err)
+	}
+	if status := attempt(); status != StatusOk {
+		t.Fatal("retry", status)
+	}
+	body, err := os.ReadFile(cfg)
+	var doc struct {
+		Backup struct {
+			Key   string `json:"recovery_key"`
+			Bound bool   `json:"pds_recovery_bound"`
+		}
+	}
+	if err != nil || json.Unmarshal(body, &doc) != nil || !doc.Backup.Bound || doc.Backup.Key != string(f.recovery) {
+		t.Fatal("lost binding or key after retry")
 	}
 }

@@ -166,6 +166,7 @@ pub fn dumped_settings(request: &ToolRequest<'_>) -> Option<ToolOutput> {
 
 pub struct ArgvResticFixture {
     catalog: String,
+    settings: Option<Vec<u8>>,
     restore: ToolOutput,
     check: ToolOutput,
     calls: Mutex<Vec<Vec<String>>>,
@@ -176,11 +177,17 @@ impl ArgvResticFixture {
     pub fn new(catalog: impl Into<String>, restore: ToolOutput, check: ToolOutput) -> Self {
         Self {
             catalog: catalog.into(),
+            settings: None,
             restore,
             check,
             calls: Mutex::new(vec![]),
             refusals: Mutex::new(vec![]),
         }
+    }
+
+    pub fn with_settings(mut self, settings: Vec<u8>) -> Self {
+        self.settings = Some(settings);
+        self
     }
 
     pub fn calls(&self) -> Vec<Vec<String>> {
@@ -226,7 +233,9 @@ fn rooted_copy_excludes() -> Vec<String> {
 /// [`ArgvResticFixture`] checks those are there; a test comparing a restore's
 /// argv reads what is specific to it.
 pub fn without_copy_excludes(argv: &[String]) -> Vec<String> {
-    let rooted = rooted_copy_excludes();
+    let mut rooted = rooted_copy_excludes();
+    // The configuration comes from the separate, verified dump.
+    rooted.push("/config/journal.json".to_owned());
     let mut kept = Vec::with_capacity(argv.len());
     let mut arguments = argv.iter();
     while let Some(argument) = arguments.next() {
@@ -250,6 +259,9 @@ pub fn without_copy_excludes(argv: &[String]) -> Vec<String> {
 /// The answer to a restore's dry-run report, when `request` is one. A fake
 /// restore names no files, so there is nothing to set aside.
 pub fn dry_run_report(request: &ToolRequest<'_>) -> Option<ToolOutput> {
+    if let Some(config) = snapshot_config(request) {
+        return Some(config);
+    }
     request
         .argv
         .iter()
@@ -261,6 +273,21 @@ pub fn dry_run_report(request: &ToolRequest<'_>) -> Option<ToolOutput> {
         })
 }
 
+pub fn snapshot_config(request: &ToolRequest<'_>) -> Option<ToolOutput> {
+    if request.argv.first()?.to_str()? != "dump" {
+        return None;
+    }
+    let key = request
+        .env
+        .get(std::ffi::OsStr::new("RESTIC_PASSWORD"))?
+        .to_str()?;
+    Some(ToolOutput {
+        returncode: 0,
+        stdout: serde_json::to_vec(&serde_json::json!({"backup":{"recovery_key":key}})).unwrap(),
+        stderr: vec![],
+    })
+}
+
 impl ToolRunner for ArgvResticFixture {
     fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
         let argv = request
@@ -268,6 +295,12 @@ impl ToolRunner for ArgvResticFixture {
             .iter()
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect::<Vec<_>>();
+        if let Some(mut config) = snapshot_config(request) {
+            if let Some(settings) = &self.settings {
+                config.stdout.clone_from(settings);
+            }
+            return Ok(config);
+        }
         // A restore's reports are its own business; `calls` is what ran.
         if !argv.iter().any(|argument| argument == "--dry-run") {
             self.calls
@@ -297,7 +330,7 @@ impl ToolRunner for ArgvResticFixture {
                     })
                     .cloned()
                     .collect::<Vec<_>>();
-                if admitted_restore_argv(&plain) {
+                if admitted_restore_argv(&plain, true) {
                     Ok(ToolOutput {
                         returncode: 0,
                         stdout: b"{\"message_type\":\"summary\"}\n".to_vec(),
@@ -307,7 +340,7 @@ impl ToolRunner for ArgvResticFixture {
                     self.refuse(argv, REFUSED_UNEXPECTED_EXIT)
                 }
             }
-            Some("restore") if admitted_restore_argv(&argv) => Ok(self.restore.clone()),
+            Some("restore") if admitted_restore_argv(&argv, false) => Ok(self.restore.clone()),
             Some("check") if argv == ["check"] => Ok(self.check.clone()),
             _ => self.refuse(argv, REFUSED_UNEXPECTED_EXIT),
         }
@@ -410,7 +443,7 @@ impl RestoreRecorder for RestoreRecorderSpy {
 
 /// A restore argv as the journal builds it: the snapshot tree onto a target,
 /// keeping this machine's resident identity, then the optional lock exclude.
-fn admitted_restore_argv(argv: &[String]) -> bool {
+fn admitted_restore_argv(argv: &[String], dry_run: bool) -> bool {
     // The private restore log file is generated per call and retained through
     // the runner. Validate its readability, then compare the stable policy.
     let mut stable = Vec::new();
@@ -448,12 +481,13 @@ fn admitted_restore_argv(argv: &[String]) -> bool {
             .iter()
             .flat_map(|pattern| ["--exclude", pattern.as_str()]),
     );
-    let keeps = expected.len();
-    expected.push("--json");
-    let with_lock = {
-        let mut with_lock = expected[..keeps].to_vec();
-        with_lock.extend(["--exclude", "backup-activity.lock", "--json"]);
-        with_lock
-    };
+    let mut with_lock = expected.clone();
+    with_lock.extend(["--exclude", "backup-activity.lock"]);
+    for args in [&mut expected, &mut with_lock] {
+        if !dry_run {
+            args.extend(["--exclude", "/config/journal.json"]);
+        }
+        args.push("--json");
+    }
     rest == expected.as_slice() || rest == with_lock.as_slice()
 }

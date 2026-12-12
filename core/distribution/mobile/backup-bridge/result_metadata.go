@@ -90,11 +90,12 @@ func (c *snapshotMetadataCollector) add(id restic.ID, snapshot *data.Snapshot) {
 		return
 	}
 	encoded, err := json.Marshal(struct {
-		Time    time.Time             `json:"time"`
-		Paths   []string              `json:"paths"`
-		Tags    []string              `json:"tags,omitempty"`
-		Summary *data.SnapshotSummary `json:"summary,omitempty"`
-	}{snapshot.Time, snapshot.Paths, snapshot.Tags, snapshot.Summary})
+		Original *restic.ID            `json:"original,omitempty"`
+		Time     time.Time             `json:"time"`
+		Paths    []string              `json:"paths"`
+		Tags     []string              `json:"tags,omitempty"`
+		Summary  *data.SnapshotSummary `json:"summary,omitempty"`
+	}{snapshot.Original, snapshot.Time, snapshot.Paths, snapshot.Tags, snapshot.Summary})
 	if err != nil {
 		c.fail(StatusFailed)
 		return

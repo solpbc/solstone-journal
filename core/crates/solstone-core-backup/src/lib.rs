@@ -72,8 +72,8 @@ pub use state::{
     get_destination, get_keys, journal_recovery_key, prepare_daily_key, record_backup_result,
     record_offload_result, record_prune_result, record_restore_result, record_verification_result,
     set_backup_paused, set_destination, set_enabled, set_mode, set_mode_at_root_checked,
-    set_offload, set_recovery_key, set_recovery_key_confirmed, set_retention,
-    stage_pending_key_revocation_at_root, status_view, with_backup_task_checkpoint,
+    set_offload, set_recovery_key_confirmed, set_retention, stage_pending_key_revocation_at_root,
+    status_view, with_backup_task_checkpoint,
 };
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};
 

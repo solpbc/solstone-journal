@@ -37,7 +37,7 @@ func TestSnapshotMetadataPreservesActualFieldsAndSorting(t *testing.T) {
 	first, _ := restic.ParseID(strings.Repeat("a", 64))
 	second, _ := restic.ParseID(strings.Repeat("b", 64))
 	instant := time.Date(2026, 1, 2, 3, 4, 5, 123456789, time.FixedZone("fixture", 3600))
-	sn := &data.Snapshot{Time: instant, Paths: []string{"/owner/naïve\npath"}, Tags: []string{"solstone-archive"}, Summary: &data.SnapshotSummary{TotalFilesProcessed: 3, TotalBytesProcessed: 42}}
+	sn := &data.Snapshot{Original: &first, Time: instant, Paths: []string{"/owner/naïve\npath"}, Tags: []string{"solstone-archive"}, Summary: &data.SnapshotSummary{TotalFilesProcessed: 3, TotalBytesProcessed: 42}}
 	var collector snapshotMetadataCollector
 	collector.add(second, sn)
 	collector.add(first, &data.Snapshot{Time: instant, Paths: []string{"/journal"}})
@@ -53,7 +53,7 @@ func TestSnapshotMetadataPreservesActualFieldsAndSorting(t *testing.T) {
 	if status != StatusOk || json.Unmarshal(payload, &got) != nil || got.Schema != metadataSchema || got.Kind != "snapshot-catalog" || len(got.Snapshots) != 2 {
 		t.Fatal("catalog shape refused")
 	}
-	if got.Snapshots[0].ID != first.String() || got.Snapshots[1].ID != second.String() || !got.Snapshots[1].Snapshot.Time.Equal(instant) ||
+	if got.Snapshots[1].Snapshot.Original == nil || *got.Snapshots[1].Snapshot.Original != first || got.Snapshots[0].ID != first.String() || got.Snapshots[1].ID != second.String() || !got.Snapshots[1].Snapshot.Time.Equal(instant) ||
 		got.Snapshots[1].Snapshot.Paths[0] != sn.Paths[0] || got.Snapshots[1].Snapshot.Tags[0] != sn.Tags[0] ||
 		got.Snapshots[1].Snapshot.Summary.TotalFilesProcessed != 3 || got.Snapshots[1].Snapshot.Summary.TotalBytesProcessed != 42 || got.Snapshots[0].Snapshot.Summary != nil {
 		t.Fatal("catalog fields were invented, lost or misordered")

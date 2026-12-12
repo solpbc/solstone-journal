@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+	"sync"
+
+	"github.com/restic/restic/internal/data"
+	"github.com/restic/restic/internal/repository"
+	"github.com/restic/restic/internal/restic"
+)
+
+var (
+	errRestoreSettings     = errors.New("journal recovery material unavailable")
+	errRetiredKey          = errors.New("no current journal backup")
+	errSettingsUnavailable = errors.New("settings unavailable")
+	errMissingKey          = errors.New("missing journal recovery material")
+)
+
+// A retry can outlive the snapshot that supplied the binding. A matching
+// password alone does not prove that the journal was never bound.
+func retainedBinding(root *os.Root) (bool, error) {
+	file, err := root.Open("config/journal.json")
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 1024*1024 {
+		return false, errRestoreSettings
+	}
+	var doc struct {
+		Backup journalSettings `json:"backup"`
+	}
+	if json.NewDecoder(file).Decode(&doc) != nil {
+		return false, errRestoreSettings
+	}
+	return doc.Backup["pds_recovery_bound"] != nil, nil
+}
+
+type journalSettings map[string]json.RawMessage
+
+func readSettings(ctx context.Context, repo *repository.Repository, id restic.ID, s *data.Snapshot) (journalSettings, journalSettings, string, error) {
+	if len(s.Paths) == 0 || !validateRootedSelector(s.Paths[0]) {
+		return nil, nil, "", errRestoreSettings
+	}
+	raw := snapshotSettings(ctx, repo, id, s.Paths[0])
+	defer zeroBytes(raw)
+	var doc, backup journalSettings
+	var key string
+	if raw == nil {
+		return nil, nil, "", errSettingsUnavailable
+	}
+	if json.Unmarshal(raw, &doc) != nil || json.Unmarshal(doc["backup"], &backup) != nil || backup["pending_key_revocation"] != nil {
+		return nil, nil, "", errRestoreSettings
+	}
+	if backup["recovery_key"] == nil {
+		return nil, nil, "", errMissingKey
+	}
+	if json.Unmarshal(backup["recovery_key"], &key) != nil || len(key) != 64 {
+		return nil, nil, "", errRestoreSettings
+	}
+	for _, c := range key {
+		if !strings.ContainsRune("0123456789ABCDEFGHJKMNPQRSTVWXYZ", c) {
+			return nil, nil, "", errRestoreSettings
+		}
+	}
+	return doc, backup, key, nil
+}
+
+// The app holds an admitted target. Its durable obligation pins the
+// journal whose binding must survive a second catalog read and any retry.
+func restoreLineage(root *os.Root, selected restic.ID) ([]string, error) {
+	info, err := root.Lstat(wholeJournalRestoreFile)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 8192 {
+		return nil, errSettingsUnavailable
+	}
+	raw, err := root.ReadFile(wholeJournalRestoreFile)
+	var obligation struct {
+		Snapshot string   `json:"snapshot_id"`
+		Settings []string `json:"settings_lineage"`
+	}
+	if err != nil || json.Unmarshal(raw, &obligation) != nil || obligation.Snapshot != selected.String() || len(obligation.Settings) == 0 {
+		return nil, errSettingsUnavailable
+	}
+	return obligation.Settings, nil
+}
+
+func lineage(id restic.ID, s *data.Snapshot) string {
+	if s.Original != nil {
+		return s.Original.String()
+	}
+	return id.String()
+}
+
+// The password authenticates the repository and checks the current snapshot.
+// Only data from the two authenticated journal trees can reach the target.
+func restoreSettings(ctx context.Context, repo *repository.Repository, id restic.ID, selected *data.Snapshot, password []byte, root *os.Root, admitted bool) ([]byte, error) {
+	doc, backup, key, err := readSettings(ctx, repo, id, selected)
+	if err != nil {
+		return nil, err
+	}
+	// Every latest journal observed on an attempt stays required. A
+	// later retry must not forget a binding seen before an interruption.
+	type evidence struct {
+		id       restic.ID
+		snapshot *data.Snapshot
+	}
+	pinned := make(map[string]evidence)
+	if admitted {
+		pins, err := restoreLineage(root, id)
+		if err != nil {
+			return nil, err
+		}
+		for _, pin := range pins {
+			if !lowerHexID(pin) {
+				return nil, errSettingsUnavailable
+			}
+			pinned[pin] = evidence{}
+		}
+		if pin := lineage(id, selected); pin != "" {
+			if _, ok := pinned[pin]; ok {
+				pinned[pin] = evidence{id, selected}
+			}
+		}
+	}
+	var mu sync.Mutex
+	latest, latestID := selected, id
+	count, tie := 0, false
+	err = data.ForAllSnapshots(ctx, repo, repo, nil, func(other restic.ID, s *data.Snapshot, err error) error {
+		if err != nil {
+			return err
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		count++
+		if count > maxSnapshotCount {
+			return errResourceLimit
+		}
+		if other == id {
+			return nil
+		}
+		if len(s.Tags) == 1 && (s.Tags[0] == archiveKeepTag || s.Tags[0] == offloadKeepTag) {
+			return nil
+		}
+		if len(s.Tags) != 0 && !(len(s.Tags) == 1 && s.Tags[0] == "solstone-kept-before-restore") {
+			return errRestoreSettings
+		}
+		pin := lineage(other, s)
+		if seen, ok := pinned[pin]; ok {
+			if seen.snapshot != nil {
+				return errRestoreSettings
+			}
+			pinned[pin] = evidence{other, s}
+		}
+		if s.Time.After(latest.Time) {
+			latest, latestID, tie = s, other, false
+		} else if s.Time.Equal(latest.Time) {
+			tie = true
+		}
+		return nil
+	})
+	if err != nil || tie {
+		return nil, errRestoreSettings
+	}
+	// If a new backup appeared between the caller's listing and this
+	// one, retry with its lineage recorded before using its settings.
+	if admitted {
+		if _, ok := pinned[lineage(latestID, latest)]; !ok {
+			return nil, errSettingsUnavailable
+		}
+		for _, seen := range pinned {
+			if seen.snapshot == nil {
+				return nil, errSettingsUnavailable
+			}
+		}
+	}
+	bound, err := retainedBinding(root)
+	if err != nil {
+		return nil, err
+	}
+	newer, current := backup, key
+	if latestID != id {
+		_, newer, current, err = readSettings(ctx, repo, latestID, latest)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if subtle.ConstantTimeCompare([]byte(current), password) != 1 {
+		return nil, errRetiredKey
+	}
+	for _, seen := range pinned {
+		if seen.id == id || seen.id == latestID {
+			continue
+		}
+		_, prior, priorKey, err := readSettings(ctx, repo, seen.id, seen.snapshot)
+		if err != nil {
+			return nil, err
+		}
+		if subtle.ConstantTimeCompare([]byte(priorKey), password) != 1 {
+			return nil, errRetiredKey
+		}
+		bound = bound || prior["pds_recovery_bound"] != nil
+	}
+	// Even matching settings must never be truncated in place. A crash
+	// must leave either a readable prior binding or the entire new config.
+	backup["recovery_key"] = newer["recovery_key"]
+	if bound || newer["pds_recovery_bound"] != nil || backup["pds_recovery_bound"] != nil {
+		backup["pds_recovery_bound"] = json.RawMessage("true")
+	}
+	doc["backup"], err = json.Marshal(backup)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(doc)
+}
+
+// Never expose the old credential, including on a failed or interrupted copy.
+func publishRestoreSettings(root *os.Root, body []byte) error {
+	info, err := root.Lstat("config")
+	if err != nil || !info.IsDir() {
+		return errRestoreSettings
+	}
+	dir, err := root.OpenRoot("config")
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	var nonce [16]byte
+	rand.Read(nonce[:])
+	name := fmt.Sprintf(".tmp-journal-restore-%x", nonce)
+	f, err := dir.OpenFile(name, os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	defer dir.Remove(name)
+	_, err = f.Write(body)
+	if err == nil {
+		err = f.Sync()
+	}
+	if err = errors.Join(err, f.Close()); err != nil {
+		return err
+	}
+	if err = dir.Rename(name, "journal.json"); err != nil {
+		return err
+	}
+	d, err := dir.Open(".")
+	if err != nil {
+		return err
+	}
+	return errors.Join(d.Sync(), d.Close())
+}

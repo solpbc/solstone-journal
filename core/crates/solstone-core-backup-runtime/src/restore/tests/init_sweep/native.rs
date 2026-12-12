@@ -65,6 +65,17 @@ fn custody_round_trip_after_off_with_and_without_server() {
             Some(Duration::from_secs(60)),
         )
         .unwrap();
+        write(&source, "notes/example.txt", "selected memory");
+        let config = source.join("config/journal.json");
+        let set_label = |label: &str, bound: bool| {
+            let mut doc: Value = serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+            doc["test_label"] = json!(label);
+            if bound {
+                doc["backup"]["pds_recovery_bound"] = true.into();
+            }
+            fs::write(&config, serde_json::to_vec(&doc).unwrap()).unwrap();
+        };
+        set_label("selected", bound);
         let prepared = crate::engine::prepare_backup_args(&source).unwrap();
         let saved = run_restic(
             &runner,
@@ -108,6 +119,91 @@ fn custody_round_trip_after_off_with_and_without_server() {
         assert_eq!(backup.contains_key("pds_recovery_bound"), bound);
         assert!(!fresh.join("pds").exists());
         assert!(!fresh.join(".pds-restore-synthetic").exists());
+        let fresh = temp.path().join("journal-restore");
+        fs::create_dir(&fresh).unwrap();
+        let mut tools = services(&runner, &TestClock, &Maintenance);
+        tools.restic = Some(binary.as_path().into());
+        if !bound {
+            // Rotate with only the old snapshot in the repository. The new
+            // password authenticates, but cannot supply the missing key.
+            solstone_core_backup::set_destination(&source, &dest).unwrap();
+            solstone_core_backup::set_enabled(&source, true).unwrap();
+            assert_eq!(crate::rotate_recovery_key(&source, &tools).status, "ok");
+            let current = solstone_core_backup::journal_recovery_key(&source)
+                .unwrap()
+                .unwrap();
+            assert_ne!(current, key.recovery_key);
+            let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest.clone(), &current);
+            assert_eq!(outcome.reason_code.as_deref(), Some("restore_retired_key"));
+            assert!(!fresh.join("config/journal.json").exists());
+            assert!(!fresh.join("notes/example.txt").exists());
+            set_label("newer", true);
+            write(&source, "notes/example.txt", "newer memory");
+            write(&source, "notes/newer.txt", "later only");
+            assert_eq!(
+                run_restic(
+                    &runner,
+                    &prepared.args,
+                    &dest.repository,
+                    &new.daily_key,
+                    binary.as_path(),
+                    None,
+                    true,
+                    None,
+                    None,
+                    &[]
+                )
+                .unwrap()
+                .returncode,
+                0
+            );
+        }
+        let active = solstone_core_backup::journal_recovery_key(&source)
+            .unwrap()
+            .unwrap();
+        if !bound {
+            let older = temp.path().join("older");
+            fs::create_dir(&older).unwrap();
+            restore_sweep::mark_init_restore(&older).unwrap();
+            let root = Arc::new(solstone_core_journal_io::JournalRoot::open(&older).unwrap());
+            let result = restore_mobile_journal(
+                root,
+                &tools,
+                &Recorder::new(),
+                dest.clone(),
+                &active,
+                MobileRestoreIdentity::Byo,
+                MobileSelection {
+                    snapshot_id: id,
+                    subtree: crate::restic_tree_path(&source),
+                },
+                &mut || Ok(()),
+            );
+            assert_eq!(result.status, "ok", "{result:?}");
+            assert_eq!(read(&older, "notes/example.txt"), "selected memory");
+            assert!(!older.join("notes/newer.txt").exists());
+            let doc: Value =
+                serde_json::from_slice(&fs::read(older.join("config/journal.json")).unwrap())
+                    .unwrap();
+            assert_eq!(doc["test_label"], "selected");
+            assert_eq!(doc["backup"]["pds_recovery_bound"], true);
+            assert_eq!(doc["backup"]["recovery_key"], active);
+            assert_eq!(doc["backup"]["confirmed_recovery_key"], true);
+            assert_ne!(crate::rotate_recovery_key(&older, &tools).status, "ok");
+            solstone_core_backup::set_enabled(&older, true).unwrap();
+            let pruned = crate::run_prune(&older, &tools);
+            assert_eq!(pruned.status, "ok", "{pruned:?}");
+        }
+        let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest, &active);
+        assert_eq!(outcome.status, "ok", "{outcome:?}");
+        let backup = get_backup_config(&fresh).unwrap();
+        assert_eq!(backup["recovery_key"], active);
+        assert_eq!(backup["confirmed_recovery_key"], true);
+        assert_eq!(backup["pds_recovery_bound"], true);
+        if !bound {
+            assert_eq!(read(&fresh, "notes/example.txt"), "newer memory");
+        }
+        assert!(!fresh.join("pds").exists());
     }
 }
 
@@ -254,7 +350,6 @@ impl Fixture {
         let root = journal.path();
         let stored = solstone_core_backup::generate_and_store_keys(root).unwrap();
         let key = parse_recovery_key(&stored.recovery_key).unwrap();
-        restore_sweep::mark_init_restore(root).unwrap();
         let repository = tempfile::tempdir().unwrap();
         let mut destination = destination();
         destination.repository = repository.path().join("r").to_string_lossy().into_owned();
@@ -411,6 +506,16 @@ impl Fixture {
         output.json.unwrap()[0]["id"].as_str().unwrap().to_owned()
     }
 
+    // The synthetic source and destination share a path so we can exercise
+    // open writers. Simulate a new destination once, never on a retry.
+    fn begin_setup(&self) {
+        let root = self.journal.path();
+        if !restore_sweep::is_init_restore(root) {
+            fs::remove_file(root.join("config/journal.json")).unwrap();
+            restore_sweep::mark_init_restore(root).unwrap();
+        }
+    }
+
     fn restore_mobile(&self, runner: &Restic, drained: &Cell<usize>) -> RestoreOutcome {
         let clock = TestClock;
         let maintenance = Maintenance;
@@ -438,6 +543,7 @@ impl Fixture {
     }
 
     fn restore(&self, runner: &Restic) -> RestoreOutcome {
+        self.begin_setup();
         let drained = Cell::new(0);
         self.restore_mobile(runner, &drained)
     }
@@ -571,8 +677,8 @@ fn unsafe_log_selection_never_starts_the_restore_child() {
 fn without_the_marker_a_restore_stays_an_overlay() {
     let fixture = Fixture::lived_in();
     let root = fixture.journal.path();
-    restore_sweep::finish_init_restore(root);
-    is_ok(&fixture.restore(&Restic::stopping(Stop::Never)));
+    assert!(!restore_sweep::is_init_restore(root));
+    is_ok(&fixture.restore_mobile(&Restic::stopping(Stop::Never), &Cell::new(0)));
     assert_eq!(read(root, "notes/changed.md"), "as backed up");
     assert_eq!(read(root, "notes/newer.md"), "written since");
 }
@@ -624,6 +730,7 @@ fn verify_older_restore_history(provisional: bool) {
     // prunes within the same hour, as its scheduler does in its first minute.
     let runner = Restic::stopping(Stop::Never);
     if provisional {
+        fixture.begin_setup();
         let clock = TestClock;
         let maintenance = Maintenance;
         let services = BackupServices {

@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after replacing your recovery key, make a new backup before you restore. your journal now needs a backup that contains your current key, even when you choose to restore older memories.
 - when you connected ChatGPT to your journal through your own domain, you could get a 403 error before you could enter your pairing code.
 - on windows, setup could ask you to try again even after your journal had started. if windows is slow to respond, setup now checks again automatically.
 - when you connect an agent, your journal now provides solstone's icon, name, short description, and solstone.app link so apps like Claude can show them instead of a placeholder.

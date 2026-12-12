@@ -41,6 +41,7 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 		"chronicle/20261015/indexer/indexer.sqlite/owner.txt": "owner directory in mixed namespace",
 	}
 	excluded := map[string]string{
+		"config/.tmp-journal-restore-0123456789abcdef":      "interrupted credential publication",
 		"pds/live/control.json":                             "excluded server",
 		"chronicle/20261015/photos/120000/original.jpg":     "pending",
 		"cache/private.txt":                                 "excluded cache payload",
@@ -66,7 +67,7 @@ func TestSnapshotSelectionActualEncryptedRestorePreservesOwnerFiles(t *testing.T
 			}
 		}
 	}
-	policy, _ := json.Marshal([]string{"pds", "cache", "config/*-sign-in.json*", "**/.removing_*",
+	policy, _ := json.Marshal([]string{"pds", "cache", "config/**/.tmp*", "config/*-sign-in.json*", "**/.removing_*",
 		"imports/.health-dedupe.sqlite.rebuild", "imports/.health-dedupe.sqlite.rebuild-wal",
 		"chronicle/20261015/indexer/transcripts.sqlite-shm"})
 	policy, _ = json.Marshal(map[string]any{"patterns": json.RawMessage(policy), "journal_key_digest": fmt.Sprintf("%x", sha256.Sum256([]byte("synthetic"))), "pending_photo_tag": kept["chronicle/20261015/photos/120000/library_photo_result.json"]})

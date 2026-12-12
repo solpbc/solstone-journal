@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Recover only from authenticated journal settings, before retention tags
+//! can change the IDs. Never return settings through normal tool diagnostics.
+
+use super::*;
+use crate::restore_catalog::JournalSnapshot;
+use crate::runner::{ToolOutput, ToolRequest, ToolRunner};
+use solstone_core_journal_config_write::{
+    JournalConfigMutation, LockOptions, MAX_BOUND_CONFIG_BYTES, mutate_journal_config_checked,
+};
+use std::cell::RefCell;
+
+type Config = Map<String, Value>;
+
+struct ReadSettings<'a> {
+    runner: &'a dyn ToolRunner,
+    settings: RefCell<Option<Config>>,
+}
+
+impl ToolRunner for ReadSettings<'_> {
+    fn run(&self, request: &ToolRequest<'_>) -> std::io::Result<ToolOutput> {
+        let result = self.runner.run(request)?;
+        if result.returncode == 0 && result.stdout.len() <= MAX_BOUND_CONFIG_BYTES {
+            self.settings
+                .replace(serde_json::from_slice(&result.stdout).ok());
+        }
+        Ok(ToolOutput {
+            returncode: result.returncode,
+            stdout: vec![],
+            stderr: vec![],
+        })
+    }
+}
+
+impl InitRestore<'_> {
+    fn settings(&self, id: &str, tree: &str) -> Result<Config, &'static str> {
+        let reader = ReadSettings {
+            runner: self.services.runner,
+            settings: RefCell::new(None),
+        };
+        let services = BackupServices {
+            runner: &reader,
+            ..*self.services
+        };
+        let mut args = vec!["dump".to_owned()];
+        if self.read_only {
+            args.push("--no-lock".into());
+        }
+        args.extend([
+            id.to_owned(),
+            format!("{}/config/journal.json", tree.trim_end_matches('/')),
+        ]);
+        let out = restic(
+            &services,
+            self.admitted,
+            args,
+            self.destination,
+            self.key,
+            self.env,
+            false,
+            RESTORE_LIST_TIMEOUT_SECONDS,
+            "restore_settings_unavailable",
+        )?;
+        if out.returncode != 0 {
+            return Err(recognized_returncode_reason(out.returncode)
+                .unwrap_or("restore_settings_unavailable"));
+        }
+        let cfg = reader.settings.into_inner().ok_or("restore_key_invalid")?;
+        let backup = cfg
+            .get("backup")
+            .and_then(Value::as_object)
+            .ok_or("restore_key_missing")?;
+        if backup.contains_key("pending_key_revocation") {
+            return Err(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING);
+        }
+        let key = backup
+            .get("recovery_key")
+            .filter(|v| !v.is_null())
+            .ok_or("restore_key_missing")?;
+        solstone_core_backup::format_recovery_key_display(
+            key.as_str().ok_or("restore_key_invalid")?,
+        )
+        .map_err(|_| "restore_key_invalid")?;
+        Ok(cfg)
+    }
+
+    // Only the newer key and durable binding cross the snapshot boundary.
+    // An absent, tied or unusable latest journal never authorizes a fallback.
+    pub(super) fn replacement(
+        &self,
+        latest: &JournalSnapshot,
+        authorities: &[&JournalSnapshot],
+        snapshot: &JournalSnapshot,
+        already_bound: bool,
+    ) -> Result<Config, &'static str> {
+        let mut selected = self.settings(&snapshot.id, self.tree_path)?;
+        let mut donor = if latest.id == snapshot.id {
+            None
+        } else {
+            if latest.time <= snapshot.time {
+                return Err(RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS);
+            }
+            Some(self.settings(
+                &latest.id,
+                &crate::restic_tree_path(Path::new(&latest.path)),
+            )?)
+        };
+        let current = donor.as_ref().unwrap_or(&selected);
+        if current["backup"]["recovery_key"] != self.key {
+            return Err("restore_retired_key");
+        }
+        let mut bound = already_bound || current["backup"].get("pds_recovery_bound").is_some();
+        for authority in authorities {
+            if authority.id == latest.id || authority.id == snapshot.id {
+                continue;
+            }
+            let prior = self.settings(
+                &authority.id,
+                &crate::restic_tree_path(Path::new(&authority.path)),
+            )?;
+            if prior["backup"]["recovery_key"] != self.key {
+                return Err("restore_retired_key");
+            }
+            bound |= prior["backup"].get("pds_recovery_bound").is_some();
+        }
+        let backup = selected
+            .get_mut("backup")
+            .and_then(Value::as_object_mut)
+            .ok_or("restore_key_invalid")?;
+        let bind = bound && !backup.contains_key("pds_recovery_bound");
+        if let Some(ref mut doc) = donor {
+            backup.insert("recovery_key".into(), doc["backup"]["recovery_key"].take());
+        }
+        if bind {
+            backup.insert("pds_recovery_bound".into(), Value::Bool(true));
+        }
+        Ok(selected)
+    }
+
+    pub(super) fn install(&self, journal: &Path, settings: Config) -> bool {
+        mutate_journal_config_checked(
+            journal,
+            LockOptions::default(),
+            &|| {
+                self.admitted
+                    .revalidate_for_target()
+                    .map(|_| ())
+                    .map_err(|_| "restore destination changed".to_owned())
+            },
+            |existing| {
+                let backup = existing.get("backup").and_then(Value::as_object);
+                let allowed = backup.is_none_or(|b| {
+                    !b.contains_key("pending_key_revocation")
+                        && b.get("recovery_key")
+                            .is_none_or(|v| v.is_null() || v == self.key)
+                        && (!b.contains_key("pds_recovery_bound")
+                            || settings["backup"].get("pds_recovery_bound").is_some())
+                });
+                if allowed {
+                    *existing = settings;
+                }
+                JournalConfigMutation {
+                    changed: allowed,
+                    value: allowed,
+                }
+            },
+        )
+        .is_ok_and(|result| result.value && result.written)
+    }
+}

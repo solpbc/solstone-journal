@@ -1155,6 +1155,13 @@ impl ToolRunner for ScriptRunner {
                 "ScriptRunner has no remaining output for {argv:?}"
             )));
         };
+        if argv[0] == "restore" && output.returncode == 0 {
+            let target = &argv[argv.iter().position(|a| a == "--target").unwrap() + 1];
+            fs::write(
+                Path::new(target).join("config/journal.json"),
+                crate::test_support::python_build_journal_bytes("healthy"),
+            )?;
+        }
         Ok(output)
     }
 
@@ -1629,13 +1636,14 @@ async fn setup_finds_backups_then_restores_the_chosen_one_on_the_recorded_path()
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, read_whole_journal_restore,
     };
-    let root = crate::test_support::root("healthy");
+    let root = crate::test_support::root("fresh");
     let runner = Arc::new(
         solstone_core_backup_runtime::test_support::ArgvResticFixture::new(
             journal_catalog(),
             output(0, restore_summary()),
             output(0, ""),
-        ),
+        )
+        .with_settings(crate::test_support::python_build_journal_bytes("healthy")),
     );
     let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
     let (status, found) = init_api(&deps, "find", restore_body()).await;

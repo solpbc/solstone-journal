@@ -345,6 +345,19 @@ fn backup_native_round_trip() {
     assert!(!fresh.exists());
     #[cfg(unix)]
     fs::create_dir(&fresh).unwrap();
+    // The old snapshot can be opened but cannot supply the active key.
+    let stale = restore_journal(
+        &fresh,
+        &services,
+        &NativeRestoreRecorder,
+        destination.clone(),
+        &active_keys.recovery_key,
+    );
+    assert_eq!(stale.reason_code.as_deref(), Some("restore_retired_key"));
+    assert!(!fresh.join("config/journal.json").exists());
+    assert!(!fresh.join(raw.strip_prefix(&journal).unwrap()).exists());
+    let current = run_backup(&journal, &services);
+    assert_eq!(current.status, "ok", "{current:?}");
     let restored = restore_journal(
         &fresh,
         &services,

@@ -373,13 +373,33 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	if err != nil {
 		return failed(err)
 	}
-	if snapshot.Tree == nil || len(snapshot.Paths) != 1 || !validateRootedSelector(snapshot.Paths[0]) ||
+	if snapshot.Tree == nil || len(snapshot.Paths) == 0 || !validateRootedSelector(snapshot.Paths[0]) ||
 		strings.TrimPrefix(snapshot.Paths[0], "/") != strings.TrimPrefix(req.rootedRestore.selector, "/") {
 		return bridgeResult{status: StatusInvalidArgument, diagnostic: DiagInvalidArgument}, errPinnedIdentity
 	}
 	tree, err := data.FindTreeDirectory(lockCtx, repo, snapshot.Tree, req.rootedRestore.selector)
 	if err != nil {
 		return failed(err)
+	}
+	// The app restores remote journals only. Local rooted calls also
+	// serve generic, non-journal trees in the bridge ABI.
+	var replacement []byte
+	if req.remote != nil {
+		replacement, err = restoreSettings(lockCtx, repo, id, snapshot, req.password, req.restoreRoot, req.rootedRestore.borrowed != nil)
+		switch err {
+		case errRetiredKey:
+			return bridgeResult{status: StatusFailed, diagnostic: "RESTORE_RETIRED_KEY"}, err
+		case errSettingsUnavailable:
+			return bridgeResult{status: StatusFailed, diagnostic: "RESTORE_SETTINGS_UNAVAILABLE"}, err
+		case errMissingKey:
+			return bridgeResult{status: StatusFailed, diagnostic: "RESTORE_KEY_MISSING"}, err
+		case errRestoreSettings:
+			return bridgeResult{status: StatusFailed, diagnostic: "RESTORE_KEY_INVALID"}, err
+		}
+		if err != nil {
+			return failed(err)
+		}
+		defer zeroBytes(replacement)
 	}
 	selected := *snapshot
 	selected.Tree = tree
@@ -390,6 +410,10 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	defer finish()
 	res := restorer.NewRestorer(repo, &selected, restorer.Options{Progress: prog, ExistingRoot: true})
 	res.SelectFilter = func(item string, _ bool) (bool, bool) {
+		name := strings.TrimPrefix(item, "/")
+		if name == "health/init-restore.json" || name == "config/journal.json.lock" || name == "config/.pds.lock" || name == "pds" || strings.HasPrefix(name, ".pds-restore-") || (len(replacement) > 0 && name == "config/journal.json") {
+			return false, false
+		}
 		if item == "/"+rootedRestoreLock || item == rootedRestoreLock ||
 			item == "/"+wholeJournalRestoreFile || item == wholeJournalRestoreFile ||
 			strings.TrimPrefix(item, "/") == "health/hosted-restore.json" {
@@ -432,6 +456,19 @@ func executeRootedRestore(ctx context.Context, req *bridgeRequest, setWrote func
 	}
 	if err := recheckRootedRestore(req); err != nil {
 		return failed(err)
+	}
+	if len(replacement) > 0 {
+		if err := res.BeforeWrite(); err != nil {
+			return failed(err)
+		}
+		if testGate != nil {
+			if err := testGate("before-settings-publication", lockCtx); err != nil {
+				return failed(err)
+			}
+		}
+		if err := publishRestoreSettings(req.restoreRoot, replacement); err != nil {
+			return failed(err)
+		}
 	}
 	finish()
 	result := bridgeResult{status: StatusOk}

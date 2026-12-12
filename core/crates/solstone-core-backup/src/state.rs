@@ -267,16 +267,6 @@ pub fn set_offload(journal: &Path, offload: &Map<String, Value>) -> Result<(), B
     })
 }
 
-pub fn set_recovery_key(journal: &Path, recovery_key: &str) -> Result<(), BackupError> {
-    mutate_backup_section(journal, |backup| {
-        set_value(
-            backup,
-            "recovery_key",
-            Value::String(recovery_key.to_owned()),
-        )
-    })
-}
-
 pub fn set_recovery_key_confirmed(journal: &Path, confirmed: bool) -> Result<(), BackupError> {
     mutate_backup_section(journal, |backup| {
         set_value(backup, "confirmed_recovery_key", Value::Bool(confirmed))

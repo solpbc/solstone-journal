@@ -37,8 +37,96 @@ const LIVE_PREFIXES: &[&str] = &[
     "backup/teardown-preparations/",
 ];
 
+pub(crate) fn server_absent(journal: &Path) -> bool {
+    matches!(journal.join("pds").symlink_metadata(),Err(e) if e.kind()==io::ErrorKind::NotFound)
+}
+
+// PDS creation and adoption take this same lock. Backup and restore
+// exclude config locks, so copying a tree cannot replace the held file.
+pub(crate) fn server_lock(journal: &Path) -> io::Result<fs::File> {
+    fs::create_dir_all(journal.join("config"))?;
+    let file = fs::File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(journal.join("config/.pds.lock"))?;
+    file.try_lock().map_err(io::Error::other)?;
+    Ok(file)
+}
+
+fn pending_copy(journal: &Path) -> bool {
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreReadiness, read_whole_journal_restore,
+    };
+    matches!(
+        read_whole_journal_restore(journal),
+        WholeJournalRestoreReadiness::Pending(_)
+    )
+}
+
+// Adoption renews only the writer attempt. Bind permission to the stable
+// journal, source, snapshot and expected key so renewing a writer never
+// needs a second durable update. No credential is stored in this marker.
+fn keyless_marker(
+    record: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestore,
+    key: &str,
+) -> io::Result<String> {
+    use sha2::{Digest, Sha256};
+    let mut identity = record.clone();
+    identity.attempt = 0;
+    // Additional evidence can be appended on each retry.
+    identity.settings_lineage.truncate(1);
+    let mut hash = Sha256::new();
+    hash.update(serde_json::to_vec(&identity)?);
+    hash.update(key.as_bytes());
+    Ok(format!(r#"{{"keyless_restore":"{:x}"}}"#, hash.finalize()))
+}
+
+fn recorded_copy(journal: &Path, key: &str) -> bool {
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreReadiness, read_whole_journal_restore,
+    };
+    let WholeJournalRestoreReadiness::Pending(record) = read_whole_journal_restore(journal) else {
+        return false;
+    };
+    keyless_marker(&record, key).is_ok_and(|expected| {
+        fs::read(journal.join(INIT_RESTORE_FILE)).is_ok_and(|bytes| bytes == expected.as_bytes())
+    })
+}
+
+// Only the drained, locked restore can grant permission to discard its
+// partial copy. A setup marker on its own carries no such authority.
+pub(crate) fn record_keyless_copy(
+    journal: &Path,
+    record: &solstone_core_journal_io::whole_journal_restore::WholeJournalRestore,
+    key: &str,
+) -> io::Result<()> {
+    atomic_replace(
+        journal.join(INIT_RESTORE_FILE),
+        keyless_marker(record, key)?.as_bytes(),
+        AtomicWriteOptions { mode: Some(0o600) },
+    )
+    .map_err(io::Error::other)
+}
+
 /// Mark this journal as restoring during setup, before the restore starts.
 pub fn mark_init_restore(journal: &Path) -> io::Result<()> {
+    // Only the runtime can adopt a recorded copy. It matches the source,
+    // snapshot and subtree before it allows any retry.
+    // A legacy {} marker and a durable obligation permit resuming the
+    // pinned copy, but never prove a keyless start for abandon.
+    if is_init_restore(journal) && pending_copy(journal) {
+        return Ok(());
+    }
+    let cfg = solstone_core_backup::get_backup_config(journal).map_err(io::Error::other)?;
+    if !server_absent(journal)
+        || cfg.contains_key("pds_recovery_bound")
+        || cfg.contains_key("pending_key_revocation")
+        || !cfg["recovery_key"].is_null()
+    {
+        return Err(io::Error::other("journal_already_set_up"));
+    }
     let path = journal.join(INIT_RESTORE_FILE);
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -70,9 +158,35 @@ pub(crate) fn sweeps(journal: &Path, retrying: bool) -> bool {
 /// Remove what a restore during setup left, so the journal sets up as new.
 /// What backups don't carry stays.
 pub fn abandon_init_restore(journal: &Path) -> io::Result<()> {
+    abandon_with(journal, || {})
+}
+
+fn abandon_with(journal: &Path, before_remove: impl FnOnce()) -> io::Result<()> {
+    use solstone_core_journal_config_write::{LockOptions, hold_lock};
+    let _lock = server_lock(journal)?;
+    // Key creation uses the same journal.json.lock sidecar. Keep it and
+    // the PDS lock live from the admission check through the last removal.
+    let _config = hold_lock(
+        journal.join("config/journal.json"),
+        LockOptions {
+            mode: Some(0o600),
+            ..LockOptions::default()
+        },
+    )
+    .map_err(io::Error::other)?;
     if !is_init_restore(journal) {
         return Err(io::Error::other("no restore during setup to abandon"));
     }
+    let cfg = solstone_core_backup::get_backup_config(journal).map_err(io::Error::other)?;
+    let allowed = match &cfg["recovery_key"] {
+        Value::Null => !cfg.contains_key("pds_recovery_bound"),
+        Value::String(key) => recorded_copy(journal, key),
+        _ => false,
+    };
+    if !allowed || !server_absent(journal) || cfg.contains_key("pending_key_revocation") {
+        return Err(io::Error::other("journal_already_set_up"));
+    }
+    before_remove();
     remove_journal_files(journal, journal)?;
     use solstone_core_journal_io::whole_journal_restore::{
         WholeJournalRestoreReadiness, clear_whole_journal_restore, read_whole_journal_restore,
@@ -450,6 +564,34 @@ mod tests {
             sweeps(root, true),
             "a recorded retry sees the snapshot's own config"
         );
+    }
+
+    #[test]
+    fn custody_abandon_excludes_concurrent_key_publication() {
+        use solstone_core_journal_config_write::{
+            ConfigMutationError, LockOptions, mutate_journal_config,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        mark_init_restore(root).unwrap();
+        abandon_with(root, || {
+            std::thread::scope(|scope| {
+                scope.spawn(|| {
+                    let result = mutate_journal_config::<(), _>(
+                        root,
+                        LockOptions {
+                            timeout: std::time::Duration::ZERO,
+                            ..LockOptions::default()
+                        },
+                        |_| panic!("concurrent writer reached journal settings"),
+                    );
+                    assert!(matches!(result, Err(ConfigMutationError::Lock(_))));
+                });
+            });
+        })
+        .unwrap();
+        assert!(root.join("config/journal.json.lock").is_file());
+        solstone_core_backup::generate_and_store_keys(root).unwrap();
     }
 
     #[test]

@@ -84,6 +84,10 @@ pub struct WholeJournalRestore {
     pub source: WholeJournalRestoreSource,
     pub snapshot_id: String,
     pub subtree: String,
+    /// Latest journals used to verify settings across retries. A retention tag
+    /// can rewrite its snapshot ID while preserving this original ID.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub settings_lineage: Vec<String>,
 }
 
 /// Failure to publish or retire an obligation. The reader never returns this.
@@ -167,12 +171,27 @@ pub fn publish_whole_journal_restore(
     snapshot_id: &str,
     subtree: &str,
 ) -> Result<WholeJournalRestore, WholeJournalRestoreWriteError> {
+    publish_restore_with_settings(journal, source, snapshot_id, subtree, &[])
+}
+
+/// Publish the selected data and its settings authority in one obligation.
+pub fn publish_restore_with_settings(
+    journal: &Path,
+    source: &WholeJournalRestoreSource,
+    snapshot_id: &str,
+    subtree: &str,
+    settings_lineage: &[String],
+) -> Result<WholeJournalRestore, WholeJournalRestoreWriteError> {
+    for id in settings_lineage {
+        validate_snapshot_id(id).map_err(WholeJournalRestoreWriteError::Invalid)?;
+    }
     validate_source(source).map_err(WholeJournalRestoreWriteError::Invalid)?;
     validate_snapshot_id(snapshot_id).map_err(WholeJournalRestoreWriteError::Invalid)?;
     validate_subtree(subtree).map_err(WholeJournalRestoreWriteError::Invalid)?;
     let root = open_root(journal)?;
     require_absent(root.canonical_path())?;
-    let record = bound_record(&root, next_attempt(), source.clone(), snapshot_id, subtree)?;
+    let mut record = bound_record(&root, next_attempt(), source.clone(), snapshot_id, subtree)?;
+    record.settings_lineage = settings_lineage.to_vec();
     let bytes = canonical_bytes(&record)?;
     let health = prepare_health_dir(&root, true)?;
     with_obligation_lock(&root, &health, |lock| {
@@ -207,6 +226,24 @@ pub fn adopt_whole_journal_restore(
     journal: &Path,
     expected: &WholeJournalRestore,
 ) -> Result<WholeJournalRestore, WholeJournalRestoreWriteError> {
+    adopt_restore_with_settings(journal, expected, &expected.settings_lineage)
+}
+
+/// Upgrade a legacy obligation on its first verified retry. Once recorded,
+/// settings authority cannot silently change on subsequent attempts.
+pub fn adopt_restore_with_settings(
+    journal: &Path,
+    expected: &WholeJournalRestore,
+    settings_lineage: &[String],
+) -> Result<WholeJournalRestore, WholeJournalRestoreWriteError> {
+    for id in settings_lineage {
+        validate_snapshot_id(id).map_err(WholeJournalRestoreWriteError::Invalid)?;
+    }
+    if !settings_lineage.starts_with(&expected.settings_lineage) {
+        return Err(WholeJournalRestoreWriteError::Invalid(
+            "restore settings changed",
+        ));
+    }
     let root = Arc::new(open_root(journal)?);
     require_same_binding(&root, expected)?;
     let health = prepare_health_dir(&root, false)?;
@@ -228,13 +265,14 @@ pub fn adopt_whole_journal_restore(
                 ));
             }
         }
-        let record = bound_record(
+        let mut record = bound_record(
             &root,
             next_attempt(),
             expected.source.clone(),
             &expected.snapshot_id,
             &expected.subtree,
         )?;
+        record.settings_lineage = settings_lineage.to_vec();
         let bytes = canonical_bytes(&record)?;
         let checkpoint = || {
             revalidate_health(&root, &health)
@@ -720,6 +758,9 @@ fn interpret(root: &JournalRoot, bytes: &[u8]) -> Result<WholeJournalRestore, &'
     }
     validate_source(&record.source)?;
     validate_snapshot_id(&record.snapshot_id)?;
+    for id in &record.settings_lineage {
+        validate_snapshot_id(id)?;
+    }
     validate_subtree(&record.subtree)?;
     Ok(record)
 }
@@ -897,6 +938,7 @@ fn bound_record(
         source,
         snapshot_id: snapshot_id.to_owned(),
         subtree: subtree.to_owned(),
+        settings_lineage: Vec::new(),
     })
 }
 
@@ -1421,7 +1463,7 @@ fn open_nofollow(path: &Path) -> io::Result<fs::File> {
 }
 
 fn canonical_bytes(record: &WholeJournalRestore) -> Result<Vec<u8>, WholeJournalRestoreWriteError> {
-    serialize_json_bytes(
+    let bytes = serialize_json_bytes(
         record,
         JsonWriteOptions {
             mode: None,
@@ -1429,7 +1471,13 @@ fn canonical_bytes(record: &WholeJournalRestore) -> Result<Vec<u8>, WholeJournal
             sort_keys: true,
         },
     )
-    .map_err(|error| WholeJournalRestoreWriteError::Io(error.to_string()))
+    .map_err(|error| WholeJournalRestoreWriteError::Io(error.to_string()))?;
+    if bytes.len() as u64 > MAX_OBLIGATION_BYTES {
+        return Err(WholeJournalRestoreWriteError::Invalid(
+            "restore obligation too large",
+        ));
+    }
+    Ok(bytes)
 }
 
 fn canonical_root(root: &JournalRoot) -> Result<String, WholeJournalRestoreWriteError> {

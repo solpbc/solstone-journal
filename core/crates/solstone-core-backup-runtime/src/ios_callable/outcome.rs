@@ -83,6 +83,10 @@ pub(super) fn diagnostic(fields: &ResultFields) -> Result<&str, RunnerError> {
             | "RESTORE_DESTINATION_NOT_EMPTY"
             | "RESTORE_DESTINATION_EXISTS"
             | "RESTORE_DESTINATION_INVALID"
+            | "RESTORE_SETTINGS_UNAVAILABLE"
+            | "RESTORE_KEY_MISSING"
+            | "RESTORE_KEY_INVALID"
+            | "RESTORE_RETIRED_KEY"
             | "INTERNAL_ERROR"
             | "COMMITTED_UNCERTAIN"
             | "WORKSPACE_CLEANUP_REQUIRED"
@@ -135,6 +139,8 @@ struct CatalogRow {
 #[derive(Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 struct Snapshot {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    original: Option<String>,
     time: String,
     paths: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -259,6 +265,11 @@ fn successful(
             let mut rows = Vec::with_capacity(count);
             for row in envelope.snapshots {
                 if !identifier(&row.id)
+                    || row
+                        .snapshot
+                        .original
+                        .as_deref()
+                        .is_some_and(|id| !identifier(id))
                     || !actual.contains(row.id.as_str())
                     || !seen.insert(row.id.clone())
                     || row.snapshot.paths.len() > MAX_SNAPSHOTS

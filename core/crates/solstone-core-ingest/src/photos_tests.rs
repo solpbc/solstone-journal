@@ -465,6 +465,7 @@ fn pend_restore(root: &Path) {
         use solstone_core_journal_io::whole_journal_restore::WholeJournalRestore;
         let bound = solstone_core_journal_io::JournalRoot::open(root).unwrap();
         let record = WholeJournalRestore {
+            settings_lineage: Vec::new(),
             v: 1,
             attempt: 1,
             root: bound.canonical_path().to_string_lossy().into_owned(),

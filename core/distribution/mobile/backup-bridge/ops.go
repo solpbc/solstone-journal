@@ -595,34 +595,45 @@ func executeAddRecoveryKey(ctx context.Context, req bridgeRequest, setWrote func
 // executeSnapshot creates a snapshot of sourcePath.
 // Check only the config subtree. No file contents or credential digest
 // are returned to callers or written to snapshot metadata.
-func snapshotHasKey(ctx context.Context, repo *repository.Repository, id restic.ID, source string, expected []byte) bool {
+func snapshotSettings(ctx context.Context, repo *repository.Repository, id restic.ID, source string) []byte {
 	tree, result := loadArchiveTree(ctx, repo, id.String())
 	if result.status != StatusOk {
-		return false
+		return nil
 	}
 	config, err := data.FindTreeDirectory(ctx, repo, &tree, filepath.Join(source, "config"))
 	if err != nil || config == nil {
-		return false
+		return nil
 	}
 	file, ok, err := findArchiveFile(ctx, repo, *config, "journal.json")
 	if err != nil || !ok || file.size == 0 || file.size > 1024*1024 {
-		return false
+		return nil
 	}
 	raw := make([]byte, 0, file.size)
-	defer func() { zeroBytes(raw) }()
+
 	for _, blob := range file.content {
 		data, err := repo.LoadBlob(ctx, restic.DataBlob, blob, nil)
 		if err != nil || len(data) > cap(raw)-len(raw) {
-			return false
+			zeroBytes(raw)
+			return nil
 		}
 		raw = append(raw, data...)
 	}
+	if len(raw) != cap(raw) {
+		zeroBytes(raw)
+		return nil
+	}
+	return raw
+}
+
+func snapshotHasKey(ctx context.Context, repo *repository.Repository, id restic.ID, source string, expected []byte) bool {
+	raw := snapshotSettings(ctx, repo, id, source)
+	defer zeroBytes(raw)
 	var doc struct {
 		Backup struct {
 			Key string `json:"recovery_key"`
 		} `json:"backup"`
 	}
-	if len(raw) != cap(raw) || json.Unmarshal(raw, &doc) != nil || doc.Backup.Key == "" {
+	if json.Unmarshal(raw, &doc) != nil || doc.Backup.Key == "" {
 		return false
 	}
 	hash := sha256.Sum256([]byte(doc.Backup.Key))
