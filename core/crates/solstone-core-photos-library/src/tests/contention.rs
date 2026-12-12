@@ -428,8 +428,8 @@ fn only_saved_read(segment: &Path, mut before: BTreeMap<PathBuf, Vec<u8>>) {
     assert_eq!(after, before);
 }
 
-fn noise_jpeg(seed: u32) -> Vec<u8> {
-    let mut state = seed.wrapping_mul(2_654_435_761).max(1);
+fn noise_jpeg() -> Vec<u8> {
+    let mut state = 2_654_435_761u32;
     let pixels = ImageBuffer::from_fn(256, 256, |_, _| {
         state ^= state << 13;
         state ^= state >> 17;
@@ -460,12 +460,19 @@ fn every_selected_copy_is_received_past_the_former_count_and_byte_marks() {
     let mut received = Vec::new();
     let mut conditional = 0;
     let mut bytes = 0;
+    let mut jpeg = noise_jpeg();
+    // JFIF units zero means aspect ratio only. Vary equal X/Y densities
+    // for distinct source hashes without encoding the same size raster 300 times.
+    assert!(jpeg.starts_with(b"\xff\xd8\xff\xe0\x00\x10JFIF\0"));
+    assert_eq!(jpeg[13], 0);
     while received.len() < 300 {
         let page = lease_wanted(journal, "phone", 20, None).unwrap();
         assert!(!page.backpressured);
         assert_eq!(page.wanted.len(), 20.min(300 - received.len()));
         for item in page.wanted {
-            let jpeg = noise_jpeg(received.len() as u32 + 1);
+            let density = (received.len() as u16 + 1).to_be_bytes();
+            jpeg[14..16].copy_from_slice(&density);
+            jpeg[16..18].copy_from_slice(&density);
             bytes += jpeg.len();
             let Ok(CopyIngestOutcome::Received {
                 day,

@@ -10,7 +10,10 @@ use crate::scan::scan_journal;
 use crate::todo::{DrainOptions, drain, enqueue_path};
 use std::io::{Seek, SeekFrom, Write};
 
-const NOTES: usize = 120;
+// Four days suffice for two scan turns. Keep the larger index when
+// the location or contents of SQLite pages are part of the fault.
+const NOTES: usize = 4;
+const PAGE_NOTES: usize = 120;
 const TEN_MINUTES: i64 = 10 * 60 * 1000;
 const HOUR: i64 = 60 * 60 * 1000;
 
@@ -34,8 +37,11 @@ impl Journal {
     }
     /// A journal with a complete index, checkpointed so damage reaches its rows.
     fn indexed() -> Self {
+        Self::indexed_with_notes(NOTES)
+    }
+    fn indexed_with_notes(count: usize) -> Self {
         let journal = Self::empty();
-        for index in 0..NOTES {
+        for index in 0..count {
             journal.save(
                 &note(index),
                 &format!("kestrel note {index} {}", "word ".repeat(60)),
@@ -115,9 +121,9 @@ impl Journal {
         }
         panic!("the journal never settled");
     }
-    fn assert_rebuilt(&self) {
+    fn assert_rebuilt(&self, expected: usize) {
         self.drain_until_settled();
-        assert_eq!(self.kestrels(), NOTES as i64);
+        assert_eq!(self.kestrels(), expected as i64);
         let conn = open_index(self.path()).unwrap();
         let check: String = conn
             .query_row("PRAGMA integrity_check(1)", [], |row| row.get(0))
@@ -135,8 +141,33 @@ impl Drop for Journal {
         TEST_LEASE_BUSY.set(false);
         TEST_TOKEN_WRITE_FAULT.set(false);
         TEST_VERDICTS.with_borrow_mut(std::collections::VecDeque::clear);
+        crate::todo::TEST_SCAN_LIMITS.set(None);
+        crate::todo::TEST_AFTER_TURN.with_borrow_mut(|hook| *hook = None);
         let _ = fs::remove_dir_all(&self.0);
     }
+}
+
+const SHORT_TURNS: crate::todo::ScanLimits = crate::todo::ScanLimits {
+    turns_min: NOTES,
+    turn: Duration::ZERO,
+    run: Duration::ZERO,
+    min_turn_files: 2,
+    check_every_files: 2,
+};
+
+fn count_scan_turns() -> std::rc::Rc<std::cell::Cell<usize>> {
+    let turns = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = turns.clone();
+    // Keep the plan across both turns. A second drain would see just
+    // two files left and switch to a single pass.
+    crate::todo::TEST_SCAN_LIMITS.set(Some(crate::todo::ScanLimits {
+        run: Duration::from_secs(60),
+        ..SHORT_TURNS
+    }));
+    crate::todo::TEST_AFTER_TURN.with_borrow_mut(|hook| {
+        *hook = Some(Box::new(move || count.set(count.get() + 1)));
+    });
+    turns
 }
 
 fn note(index: usize) -> String {
@@ -263,11 +294,11 @@ fn every_damage_shape_is_emptied_after_three_verdicts_and_rebuilt() {
         }),
     ];
     for (name, damage) in shapes {
-        let journal = Journal::indexed();
+        let journal = Journal::indexed_with_notes(PAGE_NOTES);
         damage(&journal);
         confirm_and_recover(&journal);
         assert!(journal.token().is_none(), "{name}");
-        journal.assert_rebuilt();
+        journal.assert_rebuilt(PAGE_NOTES);
     }
 }
 
@@ -275,7 +306,7 @@ fn every_damage_shape_is_emptied_after_three_verdicts_and_rebuilt() {
 /// lookups can still fail.
 #[test]
 fn damage_only_a_full_check_sees_is_still_damage() {
-    let journal = Journal::indexed();
+    let journal = Journal::indexed_with_notes(PAGE_NOTES);
     let page = journal.root_page("chunk_sources_path") - 1;
     let mut file = fs::OpenOptions::new()
         .write(true)
@@ -284,10 +315,15 @@ fn damage_only_a_full_check_sees_is_still_damage() {
     file.seek(SeekFrom::Start(page * 4096 + 4096 - 16)).unwrap();
     file.write_all(&[0x7a; 8]).unwrap();
     drop(file);
+    let quick: String = Connection::open(journal.db())
+        .unwrap()
+        .query_row("PRAGMA quick_check(1)", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(quick, "ok");
     let verdict = index_verdict(&journal.db(), &|| Ok(()));
     assert!(matches!(verdict, Verdict::Damaged(_)), "{verdict:?}");
     confirm_and_recover(&journal);
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(PAGE_NOTES);
 }
 
 #[test]
@@ -323,7 +359,7 @@ fn a_zero_byte_file_is_left_to_the_normal_build() {
 
 #[test]
 fn damage_no_operation_hit_starts_nothing() {
-    let journal = Journal::indexed();
+    let journal = Journal::indexed_with_notes(PAGE_NOTES);
     journal.scribble(&[journal.pages() * 3 / 4]);
     let before = fs::read(journal.db()).unwrap();
     let report = drain(journal.path(), DrainOptions::default()).unwrap();
@@ -758,13 +794,15 @@ fn a_full_pass_that_had_been_failing_starts_fresh_after_recovery() {
     stale.attempts = 3;
     stale.not_before_ms = now_ms() + HOUR as u64;
     rewrite(&name, &stale).unwrap();
+    let turns = count_scan_turns();
     confirm_and_recover(&journal);
     // That drain went on to run it, or left it due and unmarked.
     match read_entry(&name, false).unwrap() {
         None => {}
         Some(entry) => assert_eq!((entry.attempts, entry.not_before_ms), (0, 0)),
     }
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(NOTES);
+    assert!(turns.get() >= 2, "the recovered pass must take turns");
     let status = crate::todo::inspect(journal.path()).unwrap();
     assert_eq!(status.failed_tokens, 0);
 }
@@ -786,8 +824,10 @@ fn a_claimed_full_pass_goes_back_before_recovery_refreshes_it() {
     let claimed = root(journal.path()).join("claimed");
     fs::create_dir_all(&claimed).unwrap();
     fs::rename(&listed, claimed.join(listed.file_name().unwrap())).unwrap();
+    let turns = count_scan_turns();
     confirm_and_recover(&journal);
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(NOTES);
+    assert!(turns.get() >= 2, "the recovered pass must take turns");
     assert_eq!(
         crate::todo::inspect(journal.path()).unwrap().failed_tokens,
         0
@@ -798,7 +838,7 @@ fn a_claimed_full_pass_goes_back_before_recovery_refreshes_it() {
 fn a_writer_failure_reaches_the_check() {
     // The lease fails before any entry runs: the entry is untouched, so only the
     // drain's own return can have raised it.
-    let journal = Journal::indexed();
+    let journal = Journal::indexed_with_notes(PAGE_NOTES);
     let file = fs::OpenOptions::new()
         .write(true)
         .open(journal.db())
@@ -884,24 +924,19 @@ fn a_failure_that_keeps_only_its_text_reaches_the_check() {
         .unwrap()
         .execute_batch(
             "CREATE TRIGGER as_damage BEFORE INSERT ON chunk_sources
-             WHEN NEW.path LIKE '20270101%' BEGIN
+             WHEN NEW.path = '20270101/desktop/120000_300/talents/activity.md' BEGIN
                SELECT RAISE(ABORT, 'database disk image is malformed');
              END;",
         )
         .unwrap();
-    for day in 1..=9 {
+    // Ties within one day sort by path even as the current date changes.
+    for minute in 0..9 {
         journal.save(
-            &format!("2027010{day}/desktop/120000_300/talents/activity.md"),
+            &format!("20270101/desktop/12{minute:02}00_300/talents/activity.md"),
             "kestrel",
         );
     }
-    crate::todo::TEST_SCAN_LIMITS.set(Some(crate::todo::ScanLimits {
-        turns_min: 4,
-        turn: Duration::ZERO,
-        run: Duration::ZERO,
-        min_turn_files: 2,
-        check_every_files: 2,
-    }));
+    crate::todo::TEST_SCAN_LIMITS.set(Some(SHORT_TURNS));
     enqueue_token(journal.path(), Token::ScanFull).unwrap();
     drain(journal.path(), DrainOptions::default()).unwrap();
     crate::todo::TEST_SCAN_LIMITS.set(None);
@@ -939,7 +974,7 @@ fn a_second_rebuild_says_so_and_a_retried_one_does_not() {
     confirm_and_recover(&journal);
     assert!(journal.token().is_none(), "a second damage still rebuilds");
     assert_eq!(read_state(journal.path()).rebuilds_ms.len(), 2);
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(NOTES);
     TEST_CLOCK_OFFSET_MS.set(0);
     assert!(rebuilt_more_than_once_this_week(journal.path()));
 }
@@ -1061,11 +1096,13 @@ fn a_kill_at_each_step_of_recovery_ends_with_a_complete_index() {
         child.0.kill().unwrap();
         child.0.wait().unwrap();
         // What's left runs its course, and any further wait passes.
+        let turns = count_scan_turns();
         for _ in 0..6 {
             advance(TEN_MINUTES + 1);
             drain(journal.path(), DrainOptions::default()).unwrap();
         }
-        journal.assert_rebuilt();
+        journal.assert_rebuilt(NOTES);
+        assert!(turns.get() >= 2, "the recovered pass must take turns");
         assert!(journal.token().is_none(), "{step}");
         let rebuilds = read_state(journal.path()).rebuilds_ms.len();
         assert!(rebuilds <= 1, "{step}: {rebuilds} rebuilds recorded");
@@ -1104,7 +1141,7 @@ fn owner_rebuild_recovers_corrupt_stalled_unreadable_and_failed_work_without_wai
     journal.scribble(&[0]);
     crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
     drain(journal.path(), DrainOptions::default()).unwrap();
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(NOTES);
     assert!(
         read_state(journal.path()).rebuilds_ms.is_empty(),
         "owner-requested rebuild does not count as an automatic disk-failure rebuild"
@@ -1130,7 +1167,7 @@ fn owner_rebuild_recovers_corrupt_stalled_unreadable_and_failed_work_without_wai
     }
     crate::todo::enqueue_search_rebuild(journal.path()).unwrap();
     drain(journal.path(), DrainOptions::default()).unwrap();
-    journal.assert_rebuilt();
+    journal.assert_rebuilt(NOTES);
     let status = crate::status::inspect_index(journal.path()).unwrap();
     assert!(status.stamp_error.is_none());
     assert!(!status.memberships_missing);
