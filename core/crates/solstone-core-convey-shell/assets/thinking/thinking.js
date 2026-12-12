@@ -5529,6 +5529,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (state.providers.byo_models) delete state.providers.byo_models[provider];
     if (state.providers.confidential_fallback?.prior_provider === provider) {
       state.providers.confidential_fallback.prior_provider = null;
+      setHidden('confidentialDisableConfirm', true);
     }
     if (provider === 'google') {
       clearByoModelResolutionTargets();

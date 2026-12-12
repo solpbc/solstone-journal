@@ -2647,6 +2647,42 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(!p.calls.some(c => c.method === 'PUT' && c.url === '/app/thinking/api/keys'));
   });
 
+  await test('clearing the fallback key retires an open switch preview even if refresh fails', async () => {
+    const fx = googleFixture({ activeLane: 'confidential', activeProvider: 'local', activeModel: 'private' });
+    fx.providers.active_lane = clone(env.answers('confidential').get('/app/thinking/api/providers').active_lane);
+    fx.providers.confidential_fallback = { prior_provider: 'google' };
+    let cleared = false;
+    const p = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: {
+      'GET /app/thinking/api/state': { ...clone(env.answers('confidential').get('/app/thinking/api/state')), providers: fx.providers, keys: fx.keys },
+      'GET /app/thinking/api/providers': () => {
+        if (cleared) throw Object.assign(new Error('refresh failed'), { status: 500 });
+        return clone(fx.providers);
+      },
+      'GET /app/thinking/api/keys': fx.keys,
+      'PUT /app/thinking/api/keys': () => { cleared = true; return clone(noKeys); },
+    } });
+    const confidential = p.q('[data-lane="confidential"]');
+    await pressFrom(p, confidential, 500);
+    await pressFrom(p, 'confidentialDisable', 200);
+    const confirm = p.byId('confidentialDisableConfirm');
+    const button = p.byId('confidentialDisableConfirmBtn');
+    const pause = p.context.window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause');
+    assert.ok(!confirm.hidden && button.textContent !== pause);
+    p.window.history.back();
+    await settle();
+    await pressFrom(p, p.q('[data-lane="byo"]'), 500);
+    if (!p.byId('byoPickPanel').hidden) await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
+    await pressFrom(p, 'byoDifferentKey', 500);
+    await pressFrom(p, 'byoClearKey', 500);
+    assert.ok(cleared);
+    p.window.history.back();
+    await settle();
+    await pressFrom(p, confidential, 500);
+    assert.ok(confirm.hidden);
+    await pressFrom(p, 'confidentialDisable', 200);
+    assert.strictEqual(button.textContent, pause);
+  });
+
   await test('Gemini guidance belongs only to the model panel being edited', async () => {
     const fx = googleFixture({
       activeProvider: 'anthropic',
