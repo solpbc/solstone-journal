@@ -1981,21 +1981,19 @@ mod tests {
         assert_eq!(dashboard_state(journal).unwrap().state, "setting_up");
     }
 
-    // One source photo makes the 66 nearby saved photos conditional. The first
-    // page offers the newest `first_limit`; the phone sends `accept_conditional`
-    // of its conditional copies and leaves the rest to retry.
-    fn setup_conditional_retries(
-        journal: &Path,
-        first_limit: usize,
-        accept_conditional: usize,
-        retry_ordinary: bool,
-    ) -> Vec<String> {
+    #[test]
+    fn fresh_photos_and_retries_are_offered_past_the_former_processing_cap() {
+        use sha2::{Digest, Sha256};
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        // One source photo makes the nearby saved photos conditional.
         seed_meeting_person(journal, "alice", "Alice", 3);
         let mut rows = vec![ScanAssetRow {
             cloud_id: Some("cloud-own".to_owned()),
             ..make_row("own", "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME])
         }];
-        for n in 0..66 {
+        for n in 0..67 {
             rows.push(ScanAssetRow {
                 cloud_id: Some(format!("cloud-other-{n:02}")),
                 ..make_row(
@@ -2005,147 +2003,114 @@ mod tests {
                 )
             });
         }
-        let count = rows.len();
-        scan_start(
-            journal,
-            "phone",
-            "Phone",
-            "iphone",
-            "authorized",
-            count,
-            std_catalog(),
-        )
-        .unwrap();
-        scan_batch(journal, "phone", 0, rows, Some(count)).unwrap();
-        scan_finish(
-            journal,
-            "phone",
-            Some(count),
-            None,
-            Some("authorized"),
-            None,
-        )
-        .unwrap();
-        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
-        let first = lease_wanted(journal, "phone", first_limit, None).unwrap();
-        assert_eq!(first.wanted.len(), first_limit);
-        assert!(!first.backpressured);
+        receipt::set_up(journal, rows, RangeSpec::Preset("all".into()));
         let jpeg = distinct_jpeg(3);
-        let mut conditional_received = 0;
-        let mut retries = Vec::new();
-        for item in first.wanted {
-            let conditional = item.reason_kind == "others_face_check";
-            if conditional && conditional_received >= accept_conditional
-                || !conditional && retry_ordinary
-            {
-                mark_wanted_non_copy(journal, "phone", &item.asset_id, "icloud_waiting").unwrap();
-                if conditional {
-                    retries.push(item.asset_id);
-                }
-            } else {
-                receive_photo_copy(journal, "phone", &item.asset_id, None, &jpeg, None).unwrap();
-                conditional_received += usize::from(conditional);
-            }
-        }
-        assert_eq!(conditional_received, accept_conditional);
-        retries
-    }
-
-    #[test]
-    fn conditional_and_ordinary_retries_are_offered_past_the_former_processing_cap() {
-        for retry_ordinary in [false, true] {
-            let temp = tempfile::tempdir().unwrap();
-            let journal = temp.path();
-            // 64 conditional copies are already waiting for Sense.
-            let retries = setup_conditional_retries(journal, 67, 64, retry_ordinary);
-            assert_eq!(retries.len(), 2);
-            let jpeg = distinct_jpeg(3);
-            let reply = lease_wanted(journal, "tablet", 20, None).unwrap();
-            let mut clouds: Vec<_> = reply
-                .wanted
-                .iter()
-                .map(|i| {
-                    assert!(i.asset_id.starts_with("cloud:"));
-                    i.cloud_id
-                        .clone()
-                        .expect("shared cloud_id required for peer")
-                })
-                .collect();
-            clouds.sort_unstable();
-            let mut expected: Vec<_> = retries.iter().map(|id| format!("cloud-{id}")).collect();
-            if retry_ordinary {
-                expected.push("cloud-own".to_owned());
-            }
-            expected.sort_unstable();
-            assert_eq!(clouds, expected);
-            assert_eq!(reply.remaining, 0);
-            assert!(!reply.backpressured);
-            for item in reply.wanted {
-                let result = receive_photo_copy(
+        let receive = |cid: &str, item: &types::WantedItem| {
+            assert!(matches!(
+                receive_photo_copy(
                     journal,
-                    "tablet",
+                    cid,
                     &item.asset_id,
                     item.cloud_id.as_deref(),
                     &jpeg,
-                    None,
+                    None
                 )
-                .unwrap();
-                assert!(matches!(
-                    result,
-                    CopyIngestOutcome::Received {
-                        duplicate: false,
-                        ..
-                    }
-                ));
-            }
+                .unwrap(),
+                CopyIngestOutcome::Received {
+                    duplicate: false,
+                    ..
+                }
+            ));
+        };
+        let wait = |cid: &str, item: &types::WantedItem| {
             assert_eq!(
-                dashboard_state(journal).unwrap().progress.pending_analysis,
-                67
+                mark_wanted_non_copy_with_cloud(
+                    journal,
+                    cid,
+                    &item.asset_id,
+                    item.cloud_id.as_deref(),
+                    "icloud_waiting"
+                )
+                .unwrap(),
+                "icloud_waiting"
             );
-            let done = lease_wanted(journal, "tablet", 20, None).unwrap();
-            assert!(done.wanted.is_empty() && !done.backpressured);
-            assert_eq!(done.remaining, 0);
-        }
-    }
+        };
+        let pending = || dashboard_state(journal).unwrap().progress.pending_analysis;
 
-    #[test]
-    fn fresh_photos_are_offered_before_retries_past_the_former_conditional_cap() {
-        let temp = tempfile::tempdir().unwrap();
-        let journal = temp.path();
-        let retries = setup_conditional_retries(journal, 65, 64, false);
-        assert_eq!(retries.len(), 1);
-        let reply = lease_wanted(journal, "tablet", 3, None).unwrap();
-        let clouds: Vec<_> = reply
-            .wanted
-            .iter()
-            .map(|i| {
-                assert!(i.asset_id.starts_with("cloud:"));
-                i.cloud_id.as_deref().unwrap()
-            })
-            .collect();
-        let expected_retry = format!("cloud-{}", retries[0]);
-        assert_eq!(
-            clouds,
-            ["cloud-other-00", "cloud-own", expected_retry.as_str()]
-        );
-        assert_eq!(reply.wanted[0].reason_kind, "others_face_check");
-        assert!(!reply.backpressured);
-        // The 65th pending conditional copy is taken in like any other (with matching cloud_id).
-        assert!(matches!(
-            receive_photo_copy(
-                journal,
-                "tablet",
-                &reply.wanted[0].asset_id,
-                reply.wanted[0].cloud_id.as_deref(),
-                &distinct_jpeg(3),
-                None,
-            )
-            .unwrap(),
-            CopyIngestOutcome::Received {
-                duplicate: false,
-                ..
+        // Fill the former cap once. Two conditional copies await a retry and
+        // the oldest conditional and the ordinary photo are still fresh.
+        let first = lease_wanted(journal, "phone", 66, None).unwrap();
+        assert_eq!(first.wanted.len(), 66);
+        assert!(!first.backpressured);
+        for (i, item) in first.wanted.iter().enumerate() {
+            assert_eq!(item.reason_kind, "others_face_check");
+            if i < 64 {
+                receive("phone", item);
+            } else {
+                wait("phone", item);
             }
-        ));
+        }
+        assert_eq!(pending(), 64);
+
+        let page = |cid: &str, expected: &[&str]| {
+            let reply = lease_wanted(journal, cid, 20, None).unwrap();
+            assert_eq!(reply.remaining, 0);
+            assert!(!reply.backpressured);
+            let mut clouds = Vec::new();
+            for item in &reply.wanted {
+                let cloud = item.cloud_id.as_deref().unwrap();
+                let digest = Sha256::digest(format!("cloud:{cloud}"));
+                assert_eq!(item.asset_id, format!("cloud:{digest:x}"));
+                assert!(!item.can_report_gone);
+                clouds.push(cloud);
+            }
+            clouds.sort_unstable();
+            assert_eq!(clouds, expected);
+            reply.wanted
+        };
+        let waiting = |cid: &str, items: &[types::WantedItem]| {
+            for item in items {
+                wait(cid, item);
+            }
+            let same_peer = lease_wanted(journal, cid, 20, None).unwrap();
+            assert!(same_peer.wanted.is_empty());
+            assert_eq!(same_peer.remaining, items.len());
+        };
+
+        // Fresh copies come first, then mixed retries, then only conditional retries.
+        let fresh = page(
+            "tablet",
+            &[
+                "cloud-other-00",
+                "cloud-other-01",
+                "cloud-other-02",
+                "cloud-own",
+            ],
+        );
+        assert_eq!(fresh[0].cloud_id.as_deref(), Some("cloud-other-00"));
+        assert_eq!(fresh[0].reason_kind, "others_face_check");
+        assert_eq!(fresh[1].cloud_id.as_deref(), Some("cloud-own"));
+        receive("tablet", &fresh[0]);
+        assert_eq!(pending(), 65);
+        waiting("tablet", &fresh[1..]);
+
+        let mut mixed = page("laptop", &["cloud-other-01", "cloud-other-02", "cloud-own"]);
+        let ordinary = mixed
+            .iter()
+            .position(|item| item.reason_kind == "keep")
+            .unwrap();
+        let own = mixed.remove(ordinary);
+        assert_eq!(own.cloud_id.as_deref(), Some("cloud-own"));
+        receive("laptop", &own);
+        assert_eq!(pending(), 66);
+        waiting("laptop", &mixed);
+
+        for item in page("desktop", &["cloud-other-01", "cloud-other-02"]) {
+            assert_eq!(item.reason_kind, "others_face_check");
+            receive("desktop", &item);
+        }
+        assert_eq!(pending(), 68);
+        assert!(page("desktop", &[]).is_empty());
     }
 
     #[test]
