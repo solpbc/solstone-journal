@@ -6,11 +6,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.108] - 2026-12-12
+
 ### Added
 
-- your journal now tells the solstone app on mac, windows and linux which exports to look for when you choose a folder in import.
-
-- you can now connect Bluesky and Atmosphere accounts in sources to bring public posts, replies, quotes, reposts, likes and Standard.site articles into your journal. signing in verifies you control the account without asking to post or change anything on it, and your journal reads directly from your account's host. before anything is saved, you choose which kinds and how much history to bring in. you can connect multiple accounts, pause or change each one later, or disconnect while keeping everything already in your journal. connected agents can read these posts, articles and reactions only when you turn on the social media permission.
+- you can now connect Bluesky and Atmosphere accounts in sources to bring public posts, replies, quotes, reposts, likes and Standard.site articles into your journal. signing in verifies you control the account without asking to post or change anything on it, and your journal reads directly from your account's host. before anything is saved, you choose which kinds and how much history to bring in. you can connect multiple accounts, pause or change each one later, or disconnect while keeping everything already in your journal.
 
 ### Changed
 
@@ -19,22 +19,22 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - a malformed time zone in a Telegram export could interrupt an import. your journal now keeps the message without guessing when it was sent.
-- in a large journal, your agent could wait over a minute to find places or calendar events for just a few days.
+- in a large journal, your agent could wait a long time to find places or calendar events for just a few days.
 - on thinking, leaving a provider's key settings now closes the "clear key" confirmation so you can't accidentally clear another provider's key.
 - on thinking, the prompt to choose a Gemini model now appears only in Gemini settings. if you clear a provider's key while confidential processing is on, turning it off no longer switches you back to that provider.
-- opening suggestions no longer starts dozens of background audio requests while "possible duplicate voices" is closed, and older recordings whose audio files are gone no longer show empty audio players. multi-name groups under "names to clarify" now start unchecked so you choose only the names that match one entry, automatic review times use the journal's date style, and group counts include commas in large numbers.
-- the items page keeps scanned past days in memory while your journal runs (re-checking whenever a day changes) so switching between documents, notes, transcripts, photos, and screenshots no longer re-scans your whole journal on every click. switching tabs keeps the tab bar visible instead of blanking the page, and tapping an item on a phone scrolls straight to its reader.
-- on a phone, overlapping activities now stack at full width so titles and times stay readable and easy to tap, the intro note drops its tall diagram so the day starts on screen, and the detail sheet keeps its actions below the scrollable text instead of cutting across lines. hiding an activity no longer places its notice over the sheet's close button or leaves the notice up after you unhide, and hiding or unhiding no longer reloads calendar months in the background while the picker is closed.
-- the today page now tucks devices awaiting their first upload into a collapsible summary so your day starts on screen on a phone, and network now labels upload failures "uploads turned away" to match today and status.
-- tapping a known voice on speakers now opens the day that voice was last heard instead of always landing on today. the filtered day view adds a "show all speakers" button to clear the filter, and speakers hides the empty detail placeholder when a day has no segments.
-- on network, the device rename controls inside device details match the journal's inputs and buttons, show clear and cancel only when relevant, and drop the duplicate icon on status chips.
-- on stats, the selected day in the 30-day token chart no longer draws a clipped vertical line, backlog action buttons are easier to tap, repeated units are removed from the summary cards, and the breakdown card shows older-format thinking runs only on historical days that have them.
-- on entities, detail date labels use lowercase, "review merge" has a visible button border, detail tabs scroll in one row on a phone, and list filters, pagination, and date links are easier to tap.
-- on transcripts, the timeline headers match the journal's lowercase style and the zoom selection handle stays inside its track on a phone.
-- on a phone, the active indicator bar on the bottom dock now sits above the tab icon. search day headings and the filter box on more are easier to tap, and search results separate source details without repeating the source type.
-- search results could be hours out of date after you removed a person from a large journal.
+- in suggestions, older recordings that have no audio file no longer show empty audio players. multi-name groups under "names to clarify" now start unchecked so you choose only the names that match one entry, and automatic review times use the journal's date style.
+- switching between documents, notes, transcripts, photos, and screenshots on the items page no longer re-scans your whole journal on every click. switching tabs keeps the tab bar visible instead of blanking the page, and tapping an item on a phone scrolls straight to where you read it.
+- on a phone, overlapping activities now stack at full width so titles and times stay readable and easy to tap, and the detail sheet keeps its actions below the scrollable text instead of cutting across lines. hiding an activity no longer leaves its notice up after you unhide.
+- the today page now tucks devices awaiting their first upload into a collapsible summary, and network now labels upload failures "uploads turned away" to match today and status.
+- tapping a known voice on speakers now opens the day that voice last appears in your journal instead of always landing on today. the filtered day view adds a "show all speakers" button to clear the filter, and the empty detail panel is now hidden when a day has no segments.
+- on network, status labels no longer show a duplicate icon.
+- on stats, the selected day in the 30-day token chart no longer draws a clipped vertical line, backlog action buttons are easier to tap, and repeated units are removed from the summary cards.
+- on entities, "review merge" has a visible button border, detail tabs scroll in one row on a phone, and list filters, page controls, and date links are easier to tap.
+- on a phone, the bar marking your current tab on the bottom dock now sits above the tab icon. day headings in search and the filter box on the more page are easier to tap.
+- search results could be out of date after you removed a person from a large journal.
 - search could keep showing files from a folder after you replaced that folder with a file.
 - on thinking, your own model's key check could still say your key worked after a provider hit its usage limit. it now says the provider is out of quota, and clicking "check again" also checks your chosen model and updates thinking status.
+- the private network screens now show in your language, like the rest of the dashboard, instead of staying in English.
 
 ## [2.0.107] - 2026-12-11
 
