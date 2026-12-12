@@ -329,43 +329,23 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
     },
     #[cfg(feature = "tiles-dev")]
     ToolEntry {
-        tool_name: crate::jsonrpc::ToolName::SaveTile,
-        wire_name: "save_tile",
-        title: "suggest a tile",
-        description: "save a DASL Web Tile package as a suggestion in the owner's journal. nothing runs until the owner reviews and adds it at /app/tiles/. supply exactly one input mode: (1) manifest + inline resources, (2) car_base64 (.tile CAR v1), or (3) manifest + staged_upload_id built with stage_tile_resource (for tiles over ~160 KiB up to 4 MiB). pass optional operation_id to retry safely without duplicating. never pass state, pin, approve, or install fields.",
-        input_schema: crate::tile_tools::save_tile_input_schema,
+        tool_name: crate::jsonrpc::ToolName::ReadTiles,
+        wire_name: "read_tiles",
+        title: "read tile files",
+        description: "list tile packages from any source, optionally filtered by state or origin. pass tile_id for the manifest and file index, or tile_id and path for part of one file. excludes journal entries and the tile's saved state.",
+        input_schema: crate::tile_tools::read_schema,
         requires: NOTHING,
-        audit_name: solstone_core_mcp_audit::ToolName::SaveTile,
+        audit_name: solstone_core_mcp_audit::ToolName::ReadTiles,
     },
     #[cfg(feature = "tiles-dev")]
     ToolEntry {
-        tool_name: crate::jsonrpc::ToolName::StageTileResource,
-        wire_name: "stage_tile_resource",
-        title: "stage a tile file chunk",
-        description: "upload one resource file or sequential chunk (up to 128 KiB decoded per call, 4 MiB total, 256 files max, 30-minute idle TTL) into ephemeral journal staging before calling save_tile or submit_tile_version. note that the HTTP/1 request envelope is capped at 200 KiB, so keep JSON-escaped text or base64 chunks within that envelope. omit upload_id on the first call to receive a server-minted token, and pass offset matching bytes_staged for continuation chunks.",
-        input_schema: crate::tile_tools::stage_tile_resource_input_schema,
+        tool_name: crate::jsonrpc::ToolName::EditTile,
+        wire_name: "edit_tile",
+        title: "suggest a tile or an update",
+        description: "create a tile with a manifest and resources, copy one with fork_from, or edit this connection's tile with tile_id and base_manifest_cid. edits replace a suggestion or the pending update. only the owner can put it into use. the JSON request body can be up to 200 KiB. the resulting tile can contain up to 4 MiB of unique files.",
+        input_schema: crate::tile_tools::edit_schema,
         requires: NOTHING,
-        audit_name: solstone_core_mcp_audit::ToolName::StageTileResource,
-    },
-    #[cfg(feature = "tiles-dev")]
-    ToolEntry {
-        tool_name: crate::jsonrpc::ToolName::ListMyTiles,
-        wire_name: "list_my_tiles",
-        title: "list tiles this agent suggested",
-        description: "list the tiles suggested by this agent connection and their current status (suggested or installed, pinned flag, active and pending manifest CIDs). never lists tiles added by the owner or other agents.",
-        input_schema: crate::tile_tools::list_my_tiles_input_schema,
-        requires: NOTHING,
-        audit_name: solstone_core_mcp_audit::ToolName::ListMyTiles,
-    },
-    #[cfg(feature = "tiles-dev")]
-    ToolEntry {
-        tool_name: crate::jsonrpc::ToolName::SubmitTileVersion,
-        wire_name: "submit_tile_version",
-        title: "suggest a tile update",
-        description: "suggest a newer version for an existing tile that this same agent connection originally suggested. if still suggested, replaces the draft in place; if already added by the owner, stages the update as pending until the owner confirms it at /app/tiles/. supply exactly one input mode: (1) manifest + inline resources, (2) car_base64, or (3) manifest + staged_upload_id. pass optional operation_id to retry safely.",
-        input_schema: crate::tile_tools::submit_tile_version_input_schema,
-        requires: NOTHING,
-        audit_name: solstone_core_mcp_audit::ToolName::SubmitTileVersion,
+        audit_name: solstone_core_mcp_audit::ToolName::EditTile,
     },
 ];
 
@@ -544,15 +524,22 @@ pub(crate) fn advertised_tools_list(journal_root: &Path, permission: &Permission
     advertised_tools_list_with_options(permission, &facet_ids, cfg!(feature = "tiles-dev"))
 }
 
+pub(crate) fn include_tiles(root: &Path, connection: &str) -> bool {
+    cfg!(feature = "tiles-dev")
+        && crate::agent_state::tile_suggestions_enabled(root, connection).unwrap_or(false)
+}
+
 pub(crate) fn advertised_tools_list_for_connection(
     journal_root: &Path,
     connection: &str,
     permission: &PermissionDecision,
-) -> Value {
+) -> (Value, bool) {
     let facet_ids = connection_facet_ids(journal_root, permission);
-    let include_tiles = cfg!(feature = "tiles-dev")
-        && crate::agent_state::tile_suggestions_enabled(journal_root, connection).unwrap_or(false);
-    advertised_tools_list_with_options(permission, &facet_ids, include_tiles)
+    let include_tiles = include_tiles(journal_root, connection);
+    (
+        advertised_tools_list_with_options(permission, &facet_ids, include_tiles),
+        include_tiles,
+    )
 }
 
 pub(crate) fn advertised_tools_list_with_options(
@@ -676,25 +663,12 @@ fn strip_wire_only_keywords(node: &mut Value) {
 /// and a retry with the same `operation_id` and content stores it once.
 fn annotations(entry: &ToolEntry) -> Value {
     #[cfg(feature = "tiles-dev")]
-    if entry.tool_name == crate::jsonrpc::ToolName::StageTileResource {
-        return json!({
-            "title": entry.title,
-            "readOnlyHint": false,
-            "destructiveHint": false,
-            "idempotentHint": false,
-            "openWorldHint": false,
-        });
+    if entry.tool_name.is_tile() {
+        return json!({"title":entry.title, "readOnlyHint":entry.tool_name==crate::jsonrpc::ToolName::ReadTiles,
+            "destructiveHint":false,"idempotentHint":true,"openWorldHint":false});
     }
-    #[cfg(feature = "tiles-dev")]
-    let is_tile_idempotent_write = matches!(
-        entry.tool_name,
-        crate::jsonrpc::ToolName::SaveTile | crate::jsonrpc::ToolName::SubmitTileVersion
-    );
-    #[cfg(not(feature = "tiles-dev"))]
-    let is_tile_idempotent_write = false;
     if entry.tool_name == crate::jsonrpc::ToolName::SaveMemory
         || entry.tool_name == crate::jsonrpc::ToolName::SuggestCorrection
-        || is_tile_idempotent_write
     {
         json!({
             "title": entry.title,
@@ -1655,7 +1629,7 @@ mod tests {
         };
 
         let tools = advertised_tools_list(journal.path(), &PermissionDecision::Snapshot(snapshot));
-        let expected_len = if cfg!(feature = "tiles-dev") { 7 } else { 3 };
+        let expected_len = if cfg!(feature = "tiles-dev") { 5 } else { 3 };
         assert_eq!(tools["tools"].as_array().unwrap().len(), expected_len);
         assert_eq!(tools["tools"][0]["name"], "save_memory");
         assert_eq!(tools["tools"][1]["name"], "recall_memory");
@@ -1808,13 +1782,7 @@ mod tests {
                 tool["annotations"]["readOnlyHint"],
                 !matches!(
                     tool["name"].as_str(),
-                    Some(
-                        "save_memory"
-                            | "suggest_correction"
-                            | "save_tile"
-                            | "stage_tile_resource"
-                            | "submit_tile_version"
-                    )
+                    Some("save_memory" | "suggest_correction" | "edit_tile")
                 ),
                 "{} is not marked read-only",
                 tool["name"]
@@ -2513,7 +2481,7 @@ mod tests {
         {
             let mixed_list = advertised_tools_list_with_options(&decision, &facets, true);
             let mixed_tools = mixed_list["tools"].as_array().unwrap();
-            assert_eq!(mixed_tools.len(), 17);
+            assert_eq!(mixed_tools.len(), 15);
             for tool in mixed_tools {
                 let wire_name = tool["name"].as_str().unwrap();
                 let entry = TOOLS.iter().find(|e| e.wire_name == wire_name).unwrap();

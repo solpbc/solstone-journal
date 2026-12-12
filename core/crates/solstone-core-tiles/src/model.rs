@@ -69,6 +69,18 @@ pub struct TileRecord {
 
 impl TileRecord {
     #[must_use]
+    pub fn package_by_cid(&self, cid: &str) -> Option<&TilePackageMeta> {
+        if self.active.manifest_cid == cid {
+            Some(&self.active)
+        } else {
+            self.pending
+                .as_ref()
+                .map(|p| &p.package)
+                .filter(|p| p.manifest_cid == cid)
+        }
+    }
+
+    #[must_use]
     pub const fn is_installed(&self) -> bool {
         matches!(self.state, TileState::Installed { .. })
     }
@@ -269,16 +281,6 @@ pub fn is_valid_tile_id(value: &str) -> bool {
             .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-/// Validate a server-minted staged upload identifier (`"tu_"` + 24 lowercase hex).
-#[must_use]
-pub fn is_valid_upload_id(value: &str) -> bool {
-    value.len() == 27
-        && value.starts_with("tu_")
-        && value.as_bytes()[3..]
-            .iter()
-            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-}
-
 /// Validate an ephemeral in-memory session identifier (`"ts_"` + 32 lowercase hex).
 #[must_use]
 pub fn is_valid_session_id(value: &str) -> bool {
@@ -312,11 +314,6 @@ fn random_hex<const N: usize>() -> Result<String, String> {
 /// Mint a new CSPRNG tile identifier (`"tl_"` + 24 lowercase hex, 96 bits).
 pub fn mint_tile_id() -> Result<String, String> {
     Ok(format!("tl_{}", random_hex::<12>()?))
-}
-
-/// Mint a new CSPRNG staged upload identifier (`"tu_"` + 24 lowercase hex, 96 bits).
-pub fn mint_upload_id() -> Result<String, String> {
-    Ok(format!("tu_{}", random_hex::<12>()?))
 }
 
 /// Mint a new CSPRNG session identifier (`"ts_"` + 32 lowercase hex, 128 bits).

@@ -332,7 +332,7 @@ pub(crate) fn read_store(journal_root: &Path) -> Result<AgentStateStore, AgentSt
 }
 
 /// Whether `connection` may advertise and invoke MCP tile suggestion tools.
-/// Defaults to `true` when absent (never written to disk until explicitly flipped).
+/// Only an explicit opt-in permits access to package files.
 /// Fails closed (`Err(AgentStateError::Unreadable)`) if `agent-state.json` is corrupt.
 #[cfg_attr(not(feature = "tiles-dev"), allow(dead_code))]
 pub(crate) fn tile_suggestions_enabled(
@@ -347,7 +347,7 @@ pub(crate) fn tile_suggestions_enabled(
             return Ok(record.enabled);
         }
     }
-    Ok(true)
+    Ok(false)
 }
 
 /// Persist an explicit per-connection `tile_suggestions` toggle in `agent-state.json`.

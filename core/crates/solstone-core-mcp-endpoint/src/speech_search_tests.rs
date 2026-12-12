@@ -545,7 +545,7 @@ fn tools_list_preserves_13_tools_plain_object_root_schemas_and_annotations() {
         &PermissionDecision::Snapshot(snapshot),
     );
     let tools = listed["tools"].as_array().unwrap();
-    let base_tools = if cfg!(feature = "tiles-dev") { 17 } else { 13 };
+    let base_tools = if cfg!(feature = "tiles-dev") { 15 } else { 13 };
     let expected_count = if crate::suggestions::suggestions_ready() {
         base_tools
     } else {

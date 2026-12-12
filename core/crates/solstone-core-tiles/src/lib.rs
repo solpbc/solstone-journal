@@ -12,6 +12,7 @@
 pub mod atproto;
 pub mod contracts;
 pub mod dasl;
+pub mod edit;
 pub mod envelope;
 pub mod error;
 mod fs_util;
@@ -21,7 +22,6 @@ pub mod manifest;
 pub mod model;
 pub mod pins;
 pub mod session;
-pub mod staging;
 pub mod store;
 
 /// Maximum canonical DRISL manifest size (`1 MiB`, matching all native hosts).
@@ -37,17 +37,9 @@ pub const MAX_TOTAL_BYTES: u64 = 32 * 1024 * 1024;
 pub const MAX_CAR_UPLOAD_BYTES: usize = 34 * 1024 * 1024;
 /// Maximum unique raw blob sum for an MCP agent-suggested tile (`4 MiB`).
 pub const MAX_MCP_TOTAL_BYTES: u64 = 4 * 1024 * 1024;
-/// Maximum decoded byte size of one `stage_tile_resource` chunk (`128 KiB`).
-pub const MAX_MCP_CHUNK_BYTES: usize = 128 * 1024;
-/// Maximum open staged MCP uploads per calling agent connection.
-pub const MAX_MCP_OPEN_UPLOADS_PER_AGENT: usize = 4;
-/// Maximum open staged MCP uploads across all agent connections.
-pub const MAX_MCP_OPEN_UPLOADS_GLOBAL: usize = 32;
-/// Idle expiration window for staged MCP uploads (`30 min`).
-pub const MCP_STAGING_TTL_MS: i64 = 30 * 60 * 1_000;
 /// Maximum unapproved suggested tiles held per calling agent connection.
 pub const MAX_MCP_PENDING_PER_AGENT: usize = 20;
-/// Maximum tile saves (`save_tile` + `submit_tile_version`) per agent per
+/// Maximum tile saves (`edit_tile`) per agent per
 /// owner-zone day.
 pub const MAX_MCP_DAILY_SAVES_PER_AGENT: u32 = 50;
 /// Maximum UTF-8 JSON bytes for a single `tp-data` message (`64 KiB`, host
@@ -106,7 +98,6 @@ pub use model::{
 };
 pub use pins::{PinItem, PinRevisionCache, PinsSnapshot};
 pub use session::{TileSession, TileSessionTable};
-pub use staging::{StagedChunkInput, StagedChunkReceipt, StagedPackageData, TileStagingStore};
 pub use store::{
     AgentSaveOutcome, ImportResult, OwnerUpdateOutcome, RegistryStore, ValidatedPackage,
 };

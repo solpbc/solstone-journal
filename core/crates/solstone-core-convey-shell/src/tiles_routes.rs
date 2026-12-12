@@ -43,7 +43,7 @@ use solstone_core_tiles::manifest::validate_car_package;
 use solstone_core_tiles::model::{TileOrigin, sanitize_filename_hint};
 use solstone_core_tiles::pins::PinRevisionCache;
 use solstone_core_tiles::session::TileSessionTable;
-use solstone_core_tiles::store::{OwnerUpdateOutcome, RegistryStore};
+use solstone_core_tiles::store::{OwnerChange, OwnerUpdateOutcome, RegistryStore};
 use solstone_core_tiles::{
     MAX_CAR_UPLOAD_BYTES, MAX_MESSAGE_BYTES, MAX_TOTAL_BYTES, TileError, TileReasonCode,
 };
@@ -529,6 +529,7 @@ async fn import_atproto(
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ApproveBody {
+    manifest_cid: String,
     #[serde(default)]
     pin: bool,
 }
@@ -562,8 +563,12 @@ async fn approve_tile(
     };
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        let rec = match store.approve_suggested(&id, parsed.pin, Timestamp::now().as_millisecond())
-        {
+        let rec = match store.approve_suggested(
+            &id,
+            parsed.pin,
+            &parsed.manifest_cid,
+            Timestamp::now().as_millisecond(),
+        ) {
             Ok(r) => r,
             Err(err) => return tile_error_response(&locale, err),
         };
@@ -573,23 +578,44 @@ async fn approve_tile(
     .await
 }
 
+fn candidate_cid(body: &[u8]) -> Result<Option<String>, TileError> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Candidate {
+        manifest_cid: String,
+    }
+    if body.trim_ascii().is_empty() {
+        return Ok(None);
+    }
+    serde_json::from_slice::<Candidate>(body)
+        .map(|b| Some(b.manifest_cid))
+        .map_err(|_| TileError::new(TileReasonCode::InvalidState, "invalid candidate"))
+}
+
 async fn dismiss_tile(
     State(state): State<TilesAppState>,
     basis: Option<Extension<AccessBasis>>,
     locale: Option<Extension<ResponseLocale>>,
     RoutePath(id): RoutePath<String>,
+    body: Bytes,
 ) -> Response {
     if let Err(resp) = check_basis(basis) {
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let expected = match candidate_cid(&body) {
+        Ok(value) => value,
+        Err(error) => return tile_error_response(&locale, error),
+    };
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        if let Err(err) = store.dismiss_suggested(&id) {
-            return tile_error_response(&locale, err);
-        }
+        let change = match store.dismiss_suggested(&id, expected.as_deref().unwrap_or_default()) {
+            Ok(change) => change,
+            Err(err) => return tile_error_response(&locale, err),
+        };
         state.invalidate_pins();
-        axum::Json(json!({ "ok": true, "tile_id": id })).into_response()
+        axum::Json(json!({ "ok": true, "tile_id": id,"cleanup_pending":change.cleanup_pending }))
+            .into_response()
     })
     .await
 }
@@ -688,28 +714,39 @@ async fn update_check(
             fetched.handle_hint,
             now_ms,
         ) {
-            Ok(OwnerUpdateOutcome::Unchanged { record }) => axum::Json(json!({
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::Unchanged { record },
+                ..
+            }) => axum::Json(json!({
                 "updated": false,
                 "already_current": true,
                 "active_manifest_cid": record.active.manifest_cid,
                 "tile": record,
             }))
             .into_response(),
-            Ok(OwnerUpdateOutcome::Staged { record }) => {
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::Staged { record },
+                cleanup_pending,
+            }) => {
                 state.invalidate_pins();
                 axum::Json(json!({
                     "updated": true,
                     "status": "pending",
                     "tile": record,
+                    "cleanup_pending":cleanup_pending,
                 }))
                 .into_response()
             }
-            Ok(OwnerUpdateOutcome::ReplacedSuggested { record }) => {
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::ReplacedSuggested { record },
+                cleanup_pending,
+            }) => {
                 state.invalidate_pins();
                 axum::Json(json!({
                     "updated": true,
                     "status": "suggested",
                     "tile": record,
+                    "cleanup_pending":cleanup_pending,
                 }))
                 .into_response()
             }
@@ -737,26 +774,37 @@ async fn update_file(
         };
         let store = RegistryStore::new(&state.journal_root);
         match store.stage_owner_update(&id, pkg, None, None, Timestamp::now().as_millisecond()) {
-            Ok(OwnerUpdateOutcome::Unchanged { record }) => axum::Json(json!({
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::Unchanged { record },
+                ..
+            }) => axum::Json(json!({
                 "status": "unchanged",
                 "tile_id": record.tile_id,
                 "manifest_cid": record.active.manifest_cid,
                 "tile": record,
             }))
             .into_response(),
-            Ok(OwnerUpdateOutcome::Staged { record }) => {
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::Staged { record },
+                cleanup_pending,
+            }) => {
                 state.invalidate_pins();
                 axum::Json(json!({
                     "status": "pending",
                     "tile": record,
+                    "cleanup_pending":cleanup_pending,
                 }))
                 .into_response()
             }
-            Ok(OwnerUpdateOutcome::ReplacedSuggested { record }) => {
+            Ok(OwnerChange {
+                value: OwnerUpdateOutcome::ReplacedSuggested { record },
+                cleanup_pending,
+            }) => {
                 state.invalidate_pins();
                 axum::Json(json!({
                     "status": "suggested",
                     "tile": record,
+                    "cleanup_pending":cleanup_pending,
                 }))
                 .into_response()
             }
@@ -771,20 +819,28 @@ async fn update_approve(
     basis: Option<Extension<AccessBasis>>,
     locale: Option<Extension<ResponseLocale>>,
     RoutePath(id): RoutePath<String>,
+    body: Bytes,
 ) -> Response {
     if let Err(resp) = check_basis(basis) {
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let expected = match candidate_cid(&body) {
+        Ok(value) => value,
+        Err(error) => return tile_error_response(&locale, error),
+    };
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        let rec = match store.approve_update(&id, Timestamp::now().as_millisecond()) {
-            Ok(r) => r,
-            Err(err) => return tile_error_response(&locale, err),
-        };
+        let rec =
+            match store.approve_update(&id, expected.as_deref(), Timestamp::now().as_millisecond())
+            {
+                Ok(r) => r,
+                Err(err) => return tile_error_response(&locale, err),
+            };
         state.invalidate_tile_sessions(&id);
         state.invalidate_pins();
-        axum::Json(json!({ "tile": rec })).into_response()
+        axum::Json(json!({ "tile": rec.value, "cleanup_pending": rec.cleanup_pending }))
+            .into_response()
     })
     .await
 }
@@ -794,19 +850,27 @@ async fn update_dismiss(
     basis: Option<Extension<AccessBasis>>,
     locale: Option<Extension<ResponseLocale>>,
     RoutePath(id): RoutePath<String>,
+    body: Bytes,
 ) -> Response {
     if let Err(resp) = check_basis(basis) {
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let expected = match candidate_cid(&body) {
+        Ok(value) => value,
+        Err(error) => return tile_error_response(&locale, error),
+    };
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        let rec = match store.dismiss_update(&id, Timestamp::now().as_millisecond()) {
-            Ok(r) => r,
-            Err(err) => return tile_error_response(&locale, err),
-        };
+        let rec =
+            match store.dismiss_update(&id, expected.as_deref(), Timestamp::now().as_millisecond())
+            {
+                Ok(r) => r,
+                Err(err) => return tile_error_response(&locale, err),
+            };
         state.invalidate_pins();
-        axum::Json(json!({ "tile": rec })).into_response()
+        axum::Json(json!({ "tile": rec.value, "cleanup_pending": rec.cleanup_pending }))
+            .into_response()
     })
     .await
 }
@@ -823,12 +887,14 @@ async fn delete_tile(
     let locale = response_locale(locale).to_owned();
     run_blocking(move || {
         let store = RegistryStore::new(&state.journal_root);
-        if let Err(err) = store.remove_tile(&id) {
-            return tile_error_response(&locale, err);
-        }
+        let change = match store.remove_tile(&id) {
+            Ok(change) => change,
+            Err(err) => return tile_error_response(&locale, err),
+        };
         state.invalidate_tile_sessions(&id);
         state.invalidate_pins();
-        axum::Json(json!({ "ok": true, "tile_id": id })).into_response()
+        axum::Json(json!({ "ok": true, "tile_id": id,"cleanup_pending":change.cleanup_pending }))
+            .into_response()
     })
     .await
 }
@@ -1728,6 +1794,95 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn agent_review_routes_require_the_displayed_version() {
+        use solstone_core_tiles::store::{AgentCaller, AgentEdit, AgentTarget, RegistryStore};
+        let tmp = setup_journal();
+        let store = RegistryStore::new(tmp.path());
+        let app = crate::router(tmp.path().to_path_buf());
+        let save = |op: &str, target| {
+            let (car, _) = make_car(op, op.as_bytes());
+            store
+                .edit_agent_tile(
+                    &AgentCaller {
+                        authority_id: "oauth:alice",
+                        source_key: "sk_alice",
+                        label: "Alice",
+                    },
+                    AgentEdit {
+                        operation_id: Some(op),
+                        target,
+                        request_digest: &"a".repeat(64),
+                        dry_run: false,
+                    },
+                    "2026-12-06T12:00:00Z".parse().unwrap(),
+                    |_| solstone_core_tiles::manifest::validate_car_package(&car, 4096),
+                )
+                .unwrap()
+        };
+        let draft = save("draft", AgentTarget::Create);
+        let id = &draft.tile_id;
+        let post = |action: &str, body: String| {
+            app.clone().oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/tiles/{id}/{action}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(body))
+                    .unwrap(),
+            ))
+        };
+        let stale = json!({"manifest_cid":"stale"}).to_string();
+        for action in ["approve", "dismiss"] {
+            for body in [String::new(), stale.clone()] {
+                let response = post(action, body).await.unwrap();
+                assert_eq!(response.status(), StatusCode::CONFLICT);
+                let error: Value =
+                    serde_json::from_slice(&to_bytes(response.into_body(), 65536).await.unwrap())
+                        .unwrap();
+                assert_eq!(error["reason_code"], "invalid_state");
+            }
+        }
+        assert_eq!(
+            post(
+                "approve",
+                json!({"manifest_cid":draft.manifest_cid}).to_string()
+            )
+            .await
+            .unwrap()
+            .status(),
+            StatusCode::OK
+        );
+        let pending = save(
+            "update",
+            AgentTarget::Edit {
+                tile_id: id,
+                base_manifest_cid: &draft.manifest_cid,
+            },
+        );
+        for action in ["update/approve", "update/dismiss"] {
+            for body in [String::new(), stale.clone()] {
+                let response = post(action, body).await.unwrap();
+                assert_eq!(response.status(), StatusCode::CONFLICT);
+                let error: Value =
+                    serde_json::from_slice(&to_bytes(response.into_body(), 65536).await.unwrap())
+                        .unwrap();
+                assert_eq!(error["reason_code"], "invalid_state");
+            }
+        }
+        assert_eq!(
+            post(
+                "update/dismiss",
+                json!({"manifest_cid":pending.manifest_cid}).to_string()
+            )
+            .await
+            .unwrap()
+            .status(),
+            StatusCode::OK
+        );
+        let current = store.get_tile(id).unwrap();
+        assert!(current.pending.is_none());
+        assert_eq!(current.active.manifest_cid, draft.manifest_cid);
+    }
+
+    #[tokio::test]
     async fn tiles_http_lifecycle_blob_xss_headers_etag_pairing_403_and_status_rev() {
         let tmp = setup_journal();
         let app = crate::router(tmp.path().to_path_buf());
@@ -1967,6 +2122,12 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(up.status(), StatusCode::OK);
+        // Force the post-commit sweep to fail. The approved version must
+        // still take over and invalidate the preceding live session.
+        let stores = tmp.path().join("tiles/stores");
+        let backup = tmp.path().join("saved-stores");
+        std::fs::rename(&stores, &backup).unwrap();
+        std::fs::write(&stores, b"blocked").unwrap();
         let app_up = app
             .clone()
             .oneshot(with_localhost(
@@ -1976,7 +2137,18 @@ mod tests {
             ))
             .await
             .unwrap();
+        std::fs::remove_file(&stores).unwrap();
+        std::fs::rename(&backup, &stores).unwrap();
         assert_eq!(app_up.status(), StatusCode::OK);
+        let committed: Value =
+            serde_json::from_slice(&to_bytes(app_up.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert_eq!(committed["cleanup_pending"], true);
+        let current = solstone_core_tiles::RegistryStore::new(tmp.path())
+            .get_tile(&tile_id)
+            .unwrap();
+        assert_eq!(current.active.name, "XSS Check v2");
+        assert!(current.pending.is_none());
         let stale_get = app
             .clone()
             .oneshot(with_localhost(

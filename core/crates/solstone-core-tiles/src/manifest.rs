@@ -43,7 +43,7 @@ const WASM_API_MEMBERS: &[&[u8]] = &[
     b"Table",
 ];
 
-/// Metadata supplied when assembling an inline or staged MASL tile package.
+/// Metadata supplied when assembling an inline MASL tile package.
 #[derive(Debug, Clone, Default)]
 pub struct InlineManifestInput {
     pub protocols: Option<serde_json::Map<String, serde_json::Value>>,
@@ -57,7 +57,7 @@ pub struct InlineManifestInput {
     pub prev_cid: Option<String>,
 }
 
-/// Icon metadata entry for inline/staged MASL packages.
+/// Icon metadata entry for inline MASL packages.
 #[derive(Debug, Clone)]
 pub struct InlineIconInput {
     pub src: String,
@@ -65,7 +65,7 @@ pub struct InlineIconInput {
     pub purpose: Option<String>,
 }
 
-/// One resource supplied to inline or staged MASL assembly.
+/// One resource supplied to inline MASL assembly.
 #[derive(Debug, Clone)]
 pub struct InlineResourceInput {
     pub path: String,
@@ -238,7 +238,7 @@ pub fn encode_car_v1_from_inline(
     Ok((car, verified))
 }
 
-/// Assemble and verify an inline or staged MASL tile using bare Tag 42 `0x55`
+/// Assemble and verify an inline MASL tile using bare Tag 42 `0x55`
 /// CID links in `resources[path].src`.
 pub fn build_inline_masl_package(
     manifest: InlineManifestInput,
@@ -728,7 +728,7 @@ pub fn validate_ipld_manifest_with_blobs(
     })
 }
 
-fn parse_src_field(src: Option<&Ipld>) -> Result<(DaslCid, Option<u64>), TileError> {
+pub(crate) fn parse_src_field(src: Option<&Ipld>) -> Result<(DaslCid, Option<u64>), TileError> {
     match src {
         Some(Ipld::Link(c)) => {
             let dasl = DaslCid::from_ipld_cid(c)?;

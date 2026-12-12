@@ -1202,10 +1202,7 @@ fn validate(
             return Err(DispatchError::InvalidInput);
         }
         #[cfg(feature = "tiles-dev")]
-        crate::jsonrpc::ToolName::SaveTile
-        | crate::jsonrpc::ToolName::StageTileResource
-        | crate::jsonrpc::ToolName::ListMyTiles
-        | crate::jsonrpc::ToolName::SubmitTileVersion => {
+        crate::jsonrpc::ToolName::ReadTiles | crate::jsonrpc::ToolName::EditTile => {
             return Err(DispatchError::InvalidInput);
         }
     };

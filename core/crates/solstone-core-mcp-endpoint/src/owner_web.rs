@@ -6712,11 +6712,11 @@ mod tests {
             .iter()
             .find(|c| c["id"] == created.id)
             .expect("created connection");
-        assert_eq!(conn["tile_suggestions_enabled"], json!(true));
+        assert_eq!(conn["tile_suggestions_enabled"], json!(false));
         assert_eq!(conn["pending_tile_suggestions"], json!(0));
 
         let app = owner_routes(root.as_ref().clone());
-        let toggle_off = app
+        let toggle_on = app
             .clone()
             .oneshot(
                 Request::builder()
@@ -6727,12 +6727,12 @@ mod tests {
                     ))
                     .header("content-type", "application/json")
                     .extension(AccessBasis::Localhost)
-                    .body(Body::from(r#"{"enabled":false}"#))
+                    .body(Body::from(r#"{"enabled":true}"#))
                     .unwrap(),
             )
             .await
             .unwrap();
-        assert_eq!(toggle_off.status(), StatusCode::OK);
+        assert_eq!(toggle_on.status(), StatusCode::OK);
 
         let updated = read_state_json(&root).await;
         let conn = updated["connections"]
@@ -6741,7 +6741,7 @@ mod tests {
             .iter()
             .find(|c| c["id"] == created.id)
             .unwrap();
-        assert_eq!(conn["tile_suggestions_enabled"], json!(false));
+        assert_eq!(conn["tile_suggestions_enabled"], json!(true));
 
         let missing = app
             .clone()

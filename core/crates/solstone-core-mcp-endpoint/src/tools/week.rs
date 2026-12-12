@@ -2461,15 +2461,7 @@ mod tests {
             .iter()
             .map(|tool| {
                 let expected_read_only = if cfg!(feature = "tiles-dev") {
-                    !matches!(
-                        tool["name"].as_str(),
-                        Some(
-                            "save_memory"
-                                | "save_tile"
-                                | "stage_tile_resource"
-                                | "submit_tile_version"
-                        )
-                    )
+                    !matches!(tool["name"].as_str(), Some("save_memory" | "edit_tile"))
                 } else {
                     tool["name"] != "save_memory"
                 };

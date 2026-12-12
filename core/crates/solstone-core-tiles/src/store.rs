@@ -4,9 +4,7 @@
 //! Durable, content-addressed storage for `<journal_root>/tiles/**`.
 //!
 //! Single lock: `tiles/registry.json.lock` serializes `registry.json`,
-//! `manifests/`, `blobs/`, and `stores/` (no per-tile lock files). When
-//! combined with `tiles/staging/staging.lock`, `staging.lock` is ALWAYS
-//! acquired first.
+//! `manifests/`, `blobs/`, and `stores/` (no per-tile lock files).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -17,7 +15,7 @@ use solstone_core_journal_io::atomic::{is_incidental_file_name, is_publication_c
 use solstone_core_journal_io::durability::{self, ArtifactId};
 use solstone_core_journal_io::{
     AtomicWriteOptions, DEFAULT_LOCK_POLL_INTERVAL, DEFAULT_LOCK_TIMEOUT, FileLock,
-    JsonWriteOptions, LockOptions, atomic_replace, hold_lock, write_json,
+    JsonWriteOptions, LockOptions, atomic_replace, hold_lock,
 };
 
 use crate::dasl::{CidCodec, drisl_cid, parse_cid_with_codec, raw_cid};
@@ -53,6 +51,14 @@ pub struct ImportResult {
     pub record: TileRecord,
 }
 
+/// A committed change is visible even when reclaiming old files fails.
+/// The caller must still invalidate sessions and cached pins.
+#[derive(Debug)]
+pub struct OwnerChange<T> {
+    pub value: T,
+    pub cleanup_pending: bool,
+}
+
 /// Result of an owner update check/upload.
 #[derive(Debug, Clone)]
 pub enum OwnerUpdateOutcome {
@@ -69,7 +75,7 @@ pub struct AgentCaller<'a> {
     pub label: &'a str,
 }
 
-/// Outcome of `save_tile` or `submit_tile_version`.
+/// Result of a tile suggestion or edit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AgentSaveOutcome {
     pub tile_id: String,
@@ -78,6 +84,7 @@ pub struct AgentSaveOutcome {
     pub has_wasm_asset: bool,
     pub replay: bool,
     pub unchanged: bool,
+    pub cleanup_pending: bool,
 }
 
 /// Typed agent-lane failure allowing `tile_tools` to map exact MCP error codes
@@ -85,15 +92,56 @@ pub struct AgentSaveOutcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AgentSaveError {
     OperationConflict,
-    PendingLimitReached { limit: usize },
-    DailyLimitReached { limit: u32 },
+    Conflict {
+        active: String,
+        pending: Option<String>,
+    },
+    PendingLimitReached {
+        limit: usize,
+    },
+    DailyLimitReached {
+        limit: u32,
+    },
     Tile(TileError),
+}
+
+impl AgentSaveError {
+    fn conflict(tile: &TileRecord) -> Self {
+        Self::Conflict {
+            active: tile.active.manifest_cid.clone(),
+            pending: tile
+                .pending
+                .as_ref()
+                .map(|p| p.package.manifest_cid.clone()),
+        }
+    }
 }
 
 impl From<TileError> for AgentSaveError {
     fn from(value: TileError) -> Self {
         Self::Tile(value)
     }
+}
+
+/// Both fork and update name a concrete package in the current registry.
+#[derive(Debug, Clone, Copy)]
+pub enum AgentTarget<'a> {
+    Create,
+    Fork {
+        tile_id: &'a str,
+        manifest_cid: &'a str,
+    },
+    Edit {
+        tile_id: &'a str,
+        base_manifest_cid: &'a str,
+    },
+}
+
+pub struct AgentEdit<'a> {
+    pub target: AgentTarget<'a>,
+    pub operation_id: Option<&'a str>,
+    pub request_digest: &'a str,
+    pub dry_run: bool,
 }
 
 /// Write-owner handle bound to one journal root directory.
@@ -203,16 +251,6 @@ impl RegistryStore {
             .into_iter()
             .find(|t| t.tile_id == tile_id)
             .ok_or_else(|| TileError::new(TileReasonCode::TileNotFound, "tile not found"))
-    }
-
-    /// List only tiles suggested/authored by `authority_id`.
-    pub fn list_agent_tiles(&self, authority_id: &str) -> Result<Vec<TileRecord>, TileError> {
-        let reg = self.read_registry_strict()?;
-        Ok(reg
-            .tiles
-            .into_iter()
-            .filter(|t| t.agent_authority_id() == Some(authority_id))
-            .collect())
     }
 
     /// Read canonical DRISL bytes for `manifest_cid` (`0x71`), verifying strict
@@ -390,6 +428,7 @@ impl RegistryStore {
         &self,
         tile_id: &str,
         pin: bool,
+        expected: &str,
         now_ms: i64,
     ) -> Result<TileRecord, TileError> {
         if !is_valid_tile_id(tile_id) {
@@ -412,6 +451,12 @@ impl RegistryStore {
                 "tile is already added",
             ));
         }
+        if record.active.manifest_cid != expected {
+            return Err(TileError::new(
+                TileReasonCode::InvalidState,
+                "the suggestion changed",
+            ));
+        }
         record.read_policy = Some(crate::model::ReadPolicy::PersonalV1);
         record.state = TileState::Installed {
             pinned: pin,
@@ -425,7 +470,11 @@ impl RegistryStore {
     }
 
     /// Dismiss a `Suggested` tile and GC unreferenced manifests/blobs.
-    pub fn dismiss_suggested(&self, tile_id: &str) -> Result<(), TileError> {
+    pub fn dismiss_suggested(
+        &self,
+        tile_id: &str,
+        expected: &str,
+    ) -> Result<OwnerChange<()>, TileError> {
         if !is_valid_tile_id(tile_id) {
             return Err(TileError::new(
                 TileReasonCode::TileNotFound,
@@ -446,10 +495,15 @@ impl RegistryStore {
                 "only suggested tiles can be dismissed; use remove for added tiles",
             ));
         }
+        if next.tiles[pos].active.manifest_cid != expected {
+            return Err(TileError::new(
+                TileReasonCode::InvalidState,
+                "the suggestion changed",
+            ));
+        }
         next.tiles.remove(pos);
         self.commit_registry(&next)?;
-        self.gc_unreferenced_locked(&next)?;
-        Ok(())
+        Ok(self.finish_owner_change(&next, ()))
     }
 
     /// Toggle `pinned` on an `Installed` tile.
@@ -507,7 +561,7 @@ impl RegistryStore {
         record_cid: Option<String>,
         handle_hint: Option<String>,
         now_ms: i64,
-    ) -> Result<OwnerUpdateOutcome, TileError> {
+    ) -> Result<OwnerChange<OwnerUpdateOutcome>, TileError> {
         if !is_valid_tile_id(tile_id) {
             return Err(TileError::new(
                 TileReasonCode::TileNotFound,
@@ -538,8 +592,11 @@ impl RegistryStore {
                 }
                 self.commit_registry(&next)?;
             }
-            return Ok(OwnerUpdateOutcome::Unchanged {
-                record: next.tiles[pos].clone(),
+            return Ok(OwnerChange {
+                value: OwnerUpdateOutcome::Unchanged {
+                    record: next.tiles[pos].clone(),
+                },
+                cleanup_pending: false,
             });
         }
         check_other_tile_active_cid(&committed, tile_id, &package.meta.manifest_cid)?;
@@ -579,19 +636,44 @@ impl RegistryStore {
 
         let out_record = next.tiles[pos].clone();
         self.publish_package_and_commit(&committed, &next, &package)?;
-        self.gc_unreferenced_locked(&next)?;
-
-        if replaced_suggested {
-            Ok(OwnerUpdateOutcome::ReplacedSuggested { record: out_record })
+        let result = if replaced_suggested {
+            OwnerUpdateOutcome::ReplacedSuggested { record: out_record }
         } else {
-            Ok(OwnerUpdateOutcome::Staged { record: out_record })
+            OwnerUpdateOutcome::Staged { record: out_record }
+        };
+        Ok(self.finish_owner_change(&next, result))
+    }
+
+    fn checked_pending<'a>(
+        record: &'a TileRecord,
+        expected: Option<&str>,
+    ) -> Result<&'a PendingVersion, TileError> {
+        let Some(pending) = record.pending.as_ref() else {
+            return Err(TileError::new(
+                TileReasonCode::InvalidState,
+                "tile has no pending update",
+            ));
+        };
+        if (expected.is_some() || record.agent_authority_id().is_some())
+            && expected != Some(pending.package.manifest_cid.as_str())
+        {
+            return Err(TileError::new(
+                TileReasonCode::InvalidState,
+                "the pending version changed",
+            ));
         }
+        Ok(pending)
     }
 
     /// One-tap approve a tile's `pending` version (`active = pending`), preserving
     /// its KV store, re-verifying cross-tile `active.manifest_cid` uniqueness,
     /// and GC'ing replaced unreferenced manifests/blobs.
-    pub fn approve_update(&self, tile_id: &str, now_ms: i64) -> Result<TileRecord, TileError> {
+    pub fn approve_update(
+        &self,
+        tile_id: &str,
+        expected: Option<&str>,
+        now_ms: i64,
+    ) -> Result<OwnerChange<TileRecord>, TileError> {
         if !is_valid_tile_id(tile_id) {
             return Err(TileError::new(
                 TileReasonCode::TileNotFound,
@@ -606,12 +688,7 @@ impl RegistryStore {
                 "tile not found",
             ));
         };
-        let Some(pending) = committed.tiles[pos].pending.clone() else {
-            return Err(TileError::new(
-                TileReasonCode::InvalidState,
-                "tile has no pending update",
-            ));
-        };
+        let pending = Self::checked_pending(&committed.tiles[pos], expected)?.clone();
         // Crucial uniqueness re-check: another tile may have imported this exact
         // manifest_cid while it waited in `pending`.
         check_other_tile_active_cid(&committed, tile_id, &pending.package.manifest_cid)?;
@@ -629,12 +706,16 @@ impl RegistryStore {
         target.updated_at_ms = now_ms;
         let out_record = target.clone();
         self.commit_registry(&next)?;
-        self.gc_unreferenced_locked(&next)?;
-        Ok(out_record)
+        Ok(self.finish_owner_change(&next, out_record))
     }
 
     /// Discard a tile's `pending` version and GC unreferenced manifests/blobs.
-    pub fn dismiss_update(&self, tile_id: &str, now_ms: i64) -> Result<TileRecord, TileError> {
+    pub fn dismiss_update(
+        &self,
+        tile_id: &str,
+        expected: Option<&str>,
+        now_ms: i64,
+    ) -> Result<OwnerChange<TileRecord>, TileError> {
         if !is_valid_tile_id(tile_id) {
             return Err(TileError::new(
                 TileReasonCode::TileNotFound,
@@ -649,23 +730,17 @@ impl RegistryStore {
                 "tile not found",
             ));
         };
-        if record.pending.is_none() {
-            return Err(TileError::new(
-                TileReasonCode::InvalidState,
-                "tile has no pending update",
-            ));
-        }
+        Self::checked_pending(record, expected)?;
         record.pending = None;
         record.updated_at_ms = now_ms;
         let out_record = record.clone();
         self.commit_registry(&next)?;
-        self.gc_unreferenced_locked(&next)?;
-        Ok(out_record)
+        Ok(self.finish_owner_change(&next, out_record))
     }
 
     /// Remove an `Installed` tile, unlink its isolated store, and GC all
     /// unreferenced manifests, blobs, and orphaned store files.
-    pub fn remove_tile(&self, tile_id: &str) -> Result<(), TileError> {
+    pub fn remove_tile(&self, tile_id: &str) -> Result<OwnerChange<()>, TileError> {
         if !is_valid_tile_id(tile_id) {
             return Err(TileError::new(
                 TileReasonCode::TileNotFound,
@@ -696,299 +771,207 @@ impl RegistryStore {
         {
             let _ = remove_entry_if_present(&store_path);
         }
-        self.gc_unreferenced_locked(&next)?;
-        Ok(())
+        Ok(self.finish_owner_change(&next, ()))
     }
 
-    /// Check `(authority_id, operation_id)` idempotency under `registry.json.lock`
-    /// without building a package first (so staged retries succeed even after
-    /// `tiles/staging/<upload_id>/` was deleted and even at `50/50` or `20/20` caps).
-    pub fn lookup_agent_idempotency_locked(
-        &self,
-        authority_id: &str,
-        operation_id: &str,
-        op_kind: AgentOpKind,
-        target_tile_id: Option<&str>,
-        request_digest: &str,
-    ) -> Result<Option<AgentSaveOutcome>, AgentSaveError> {
-        let _lock = self.acquire_lock()?;
-        let reg = self.read_registry_strict()?;
-        check_idempotency(
-            &reg,
-            authority_id,
-            operation_id,
-            op_kind,
-            target_tile_id,
-            request_digest,
-        )
-    }
-
-    /// Save a new agent-suggested tile (`Suggested`). Always enforces
-    /// `idempotency` BEFORE pending/daily caps, and hides `existing_tile_id`
-    /// when a duplicate `manifest_cid` belongs to a different owner/agent.
-    pub fn save_agent_tile_with<F>(
+    /// Resolve the source, apply deltas and publish against a single registry generation.
+    pub fn edit_agent_tile<F>(
         &self,
         caller: &AgentCaller<'_>,
-        operation_id: Option<&str>,
-        request_digest: &str,
+        edit: AgentEdit<'_>,
         now: Timestamp,
-        build_package: F,
+        build: F,
     ) -> Result<AgentSaveOutcome, AgentSaveError>
     where
-        F: FnOnce() -> Result<ValidatedPackage, TileError>,
+        F: FnOnce(Option<&TilePackageMeta>) -> Result<ValidatedPackage, TileError>,
     {
-        let _lock = self.acquire_lock()?;
+        // Keep a selected source alive through validation, even for previews.
+        // A standalone preview needs no source and creates no journal files.
+        let _lock = if edit.dry_run && matches!(edit.target, AgentTarget::Create) {
+            None
+        } else {
+            Some(self.acquire_lock()?)
+        };
         let committed = self.read_registry_strict()?;
-
-        if let Some(op_id) = operation_id
+        let (op_kind, target) = match edit.target {
+            AgentTarget::Edit { tile_id, .. } => (AgentOpKind::SubmitTileVersion, Some(tile_id)),
+            _ => (AgentOpKind::SaveTile, None),
+        };
+        if !edit.dry_run
+            && let Some(op) = edit.operation_id
             && let Some(replay) = check_idempotency(
                 &committed,
                 caller.authority_id,
-                op_id,
-                AgentOpKind::SaveTile,
-                None,
-                request_digest,
+                op,
+                op_kind,
+                target,
+                edit.request_digest,
             )?
         {
             return Ok(replay);
         }
-
-        let pending_count = committed
-            .tiles
-            .iter()
-            .filter(|t| t.is_suggested() && t.agent_authority_id() == Some(caller.authority_id))
-            .count();
-        if pending_count >= MAX_MCP_PENDING_PER_AGENT {
-            return Err(AgentSaveError::PendingLimitReached {
-                limit: MAX_MCP_PENDING_PER_AGENT,
-            });
-        }
-
-        let (today, yesterday) = owner_day_pair(&self.root, now);
-        check_daily_cap(&committed, caller.authority_id, &today)?;
-
-        if committed.tiles.len() >= MAX_LIBRARY_TILES {
-            return Err(TileError::new(
-                TileReasonCode::LibraryQuotaExceeded,
-                format!("tile count reached {MAX_LIBRARY_TILES}"),
-            )
-            .into());
-        }
-
-        let package = build_package()?;
-        let origin = TileOrigin::Agent {
-            authority_id: caller.authority_id.to_owned(),
-            source_key: caller.source_key.to_owned(),
-            label: caller.label.to_owned(),
+        let find = |id: &str| {
+            committed
+                .tiles
+                .iter()
+                .position(|r| r.tile_id == id)
+                .ok_or_else(|| TileError::new(TileReasonCode::TileNotFound, "tile not found"))
         };
-        if let Err(err) = check_new_tile_uniqueness(&committed, &package.meta.manifest_cid, &origin)
-        {
-            let same_maker = err
-                .existing_tile_id()
-                .and_then(|eid| committed.tiles.iter().find(|t| t.tile_id == eid))
-                .is_some_and(|t| t.agent_authority_id() == Some(caller.authority_id));
-            return Err(if same_maker {
-                err
-            } else {
-                err.without_existing_id()
+        let (position, source) = match edit.target {
+            AgentTarget::Create => (None, None),
+            AgentTarget::Fork {
+                tile_id,
+                manifest_cid,
+            } => {
+                let tile = &committed.tiles[find(tile_id)?];
+                let source = tile
+                    .package_by_cid(manifest_cid)
+                    .ok_or_else(|| AgentSaveError::conflict(tile))?;
+                (None, Some(source))
             }
-            .into());
-        }
-
-        let now_ms = now.as_millisecond();
-        let tile_id = mint_unique_tile_id(&committed)?;
-        let record = TileRecord {
-            read_policy: None,
-            tile_id: tile_id.clone(),
-            state: TileState::Suggested,
-            origin,
-            active: package.meta.clone(),
-            pending: None,
-            created_at_ms: now_ms,
-            updated_at_ms: now_ms,
+            AgentTarget::Edit {
+                tile_id,
+                base_manifest_cid,
+            } => {
+                let pos = find(tile_id)?;
+                let tile = &committed.tiles[pos];
+                if tile.agent_authority_id() != Some(caller.authority_id) {
+                    return Err(TileError::new(
+                        TileReasonCode::MakerMismatch,
+                        "use fork_from to suggest a separate tile",
+                    )
+                    .into());
+                }
+                let head = tile.pending.as_ref().map_or(&tile.active, |p| &p.package);
+                if head.manifest_cid != base_manifest_cid {
+                    return Err(AgentSaveError::conflict(tile));
+                }
+                (Some(pos), Some(head))
+            }
         };
-
+        let package = build(source)?;
+        let meta = &package.meta;
+        let unchanged =
+            position.is_some() && source.is_some_and(|m| m.manifest_cid == meta.manifest_cid);
+        let now_ms = now.as_millisecond();
         let mut next = committed.clone();
-        next.tiles.push(record);
-        next.tiles.sort_by(|a, b| a.tile_id.cmp(&b.tile_id));
-        check_library_byte_quota(&next)?;
-
-        bump_daily_saves(&mut next, caller.authority_id, &today, &yesterday)?;
-        if let Some(op_id) = operation_id {
+        let (tile_id, state) = if let Some(pos) = position {
+            let row = &mut next.tiles[pos];
+            if !unchanged {
+                if row.active.manifest_cid == meta.manifest_cid {
+                    return Err(TileError::new(TileReasonCode::InvalidState,
+                        "the update matches the active version. only the owner can dismiss a pending update",
+                    ).into());
+                }
+                if row.is_suggested() {
+                    row.active = meta.clone();
+                } else {
+                    row.pending = Some(PendingVersion {
+                        package: meta.clone(),
+                        record_cid: None,
+                        submitted_at_ms: now_ms,
+                        submitted_by: caller.authority_id.to_owned(),
+                    });
+                }
+                row.updated_at_ms = now_ms;
+            }
+            (row.tile_id.clone(), row.state_token())
+        } else {
+            if committed
+                .tiles
+                .iter()
+                .filter(|t| t.is_suggested() && t.agent_authority_id() == Some(caller.authority_id))
+                .count()
+                >= MAX_MCP_PENDING_PER_AGENT
+            {
+                return Err(AgentSaveError::PendingLimitReached {
+                    limit: MAX_MCP_PENDING_PER_AGENT,
+                });
+            }
+            if committed.tiles.len() >= MAX_LIBRARY_TILES {
+                return Err(TileError::new(
+                    TileReasonCode::LibraryQuotaExceeded,
+                    "tile library is full",
+                )
+                .into());
+            }
+            let id = mint_unique_tile_id(&committed)?;
+            next.tiles.push(TileRecord {
+                read_policy: None,
+                tile_id: id.clone(),
+                state: TileState::Suggested,
+                origin: TileOrigin::Agent {
+                    authority_id: caller.authority_id.to_owned(),
+                    source_key: caller.source_key.to_owned(),
+                    label: caller.label.to_owned(),
+                },
+                active: meta.clone(),
+                pending: None,
+                created_at_ms: now_ms,
+                updated_at_ms: now_ms,
+            });
+            next.tiles.sort_by(|a, b| a.tile_id.cmp(&b.tile_id));
+            (id, "suggested")
+        };
+        if !unchanged {
+            if let Err(err) = check_other_tile_active_cid(&committed, &tile_id, &meta.manifest_cid)
+            {
+                let own = committed.tiles.iter().any(|r| {
+                    Some(r.tile_id.as_str()) == err.existing_tile_id()
+                        && r.agent_authority_id() == Some(caller.authority_id)
+                });
+                return Err(if own { err } else { err.without_existing_id() }.into());
+            }
+            check_library_byte_quota(&next)?;
+            let (today, yesterday) = owner_day_pair(&self.root, now);
+            check_daily_cap(&committed, caller.authority_id, &today)?;
+            bump_daily_saves(&mut next, caller.authority_id, &today, &yesterday)?;
+        }
+        if let Some(op) = edit.operation_id {
             push_idempotency_receipt(
                 &mut next,
                 AgentOpReceipt {
                     authority_id: caller.authority_id.to_owned(),
-                    operation_id: op_id.to_owned(),
-                    op_kind: AgentOpKind::SaveTile,
-                    target_tile_id: None,
-                    request_digest: request_digest.to_owned(),
+                    operation_id: op.to_owned(),
+                    op_kind,
+                    target_tile_id: target.map(str::to_owned),
+                    request_digest: edit.request_digest.to_owned(),
                     tile_id: tile_id.clone(),
-                    manifest_cid: package.meta.manifest_cid.clone(),
-                    state: "suggested".to_owned(),
-                    has_wasm_asset: package.meta.has_wasm_asset,
-                    unchanged: false,
+                    manifest_cid: meta.manifest_cid.clone(),
+                    state: state.to_owned(),
+                    has_wasm_asset: meta.has_wasm_asset,
+                    unchanged,
                     recorded_at_ms: now_ms,
                 },
             );
         }
-
-        self.publish_package_and_commit(&committed, &next, &package)?;
+        let mut cleanup_pending = false;
+        if edit.dry_run {
+            validate_registry(&next)
+                .map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
+            Self::registry_bytes(&next)?;
+        } else if unchanged {
+            self.commit_registry(&next)?;
+        } else {
+            self.publish_package_and_commit(&committed, &next, &package)?;
+            cleanup_pending = position.is_some() && self.gc_packages_locked(&next).is_err();
+        }
         Ok(AgentSaveOutcome {
             tile_id,
-            manifest_cid: package.meta.manifest_cid,
-            state: "suggested".to_owned(),
-            has_wasm_asset: package.meta.has_wasm_asset,
+            manifest_cid: meta.manifest_cid.clone(),
+            state: state.to_owned(),
+            has_wasm_asset: meta.has_wasm_asset,
             replay: false,
-            unchanged: false,
+            unchanged,
+            cleanup_pending,
         })
     }
 
-    /// Submit a new version for an existing tile authored by `caller.authority_id`.
-    /// Replaces unapproved `Suggested` in place or stages `pending` on `Installed`.
-    /// Neither `replay` nor `unchanged` increments `daily_saves`.
-    pub fn submit_agent_version_with<F>(
-        &self,
-        caller: &AgentCaller<'_>,
-        tile_id: &str,
-        operation_id: Option<&str>,
-        request_digest: &str,
-        now: Timestamp,
-        build_package: F,
-    ) -> Result<AgentSaveOutcome, AgentSaveError>
-    where
-        F: FnOnce() -> Result<ValidatedPackage, TileError>,
-    {
-        if !is_valid_tile_id(tile_id) {
-            return Err(TileError::new(TileReasonCode::TileNotFound, "tile not found").into());
+    fn finish_owner_change<T>(&self, next: &TilesRegistry, value: T) -> OwnerChange<T> {
+        OwnerChange {
+            value,
+            cleanup_pending: self.gc_unreferenced_locked(next).is_err(),
         }
-        let _lock = self.acquire_lock()?;
-        let committed = self.read_registry_strict()?;
-
-        if let Some(op_id) = operation_id
-            && let Some(replay) = check_idempotency(
-                &committed,
-                caller.authority_id,
-                op_id,
-                AgentOpKind::SubmitTileVersion,
-                Some(tile_id),
-                request_digest,
-            )?
-        {
-            return Ok(replay);
-        }
-
-        let Some(pos) = committed.tiles.iter().position(|t| t.tile_id == tile_id) else {
-            return Err(TileError::new(TileReasonCode::TileNotFound, "tile not found").into());
-        };
-        if committed.tiles[pos].agent_authority_id() != Some(caller.authority_id) {
-            return Err(TileError::new(
-                TileReasonCode::MakerMismatch,
-                "only the agent that suggested this tile may suggest updates for it",
-            )
-            .into());
-        }
-
-        let (today, yesterday) = owner_day_pair(&self.root, now);
-        let package = build_package()?;
-        let now_ms = now.as_millisecond();
-
-        if committed.tiles[pos].active.manifest_cid == package.meta.manifest_cid {
-            let state = committed.tiles[pos].state_token().to_owned();
-            let mut next = committed.clone();
-            if let Some(op_id) = operation_id {
-                push_idempotency_receipt(
-                    &mut next,
-                    AgentOpReceipt {
-                        authority_id: caller.authority_id.to_owned(),
-                        operation_id: op_id.to_owned(),
-                        op_kind: AgentOpKind::SubmitTileVersion,
-                        target_tile_id: Some(tile_id.to_owned()),
-                        request_digest: request_digest.to_owned(),
-                        tile_id: tile_id.to_owned(),
-                        manifest_cid: package.meta.manifest_cid.clone(),
-                        state: state.clone(),
-                        has_wasm_asset: package.meta.has_wasm_asset,
-                        unchanged: true,
-                        recorded_at_ms: now_ms,
-                    },
-                );
-                self.commit_registry(&next)?;
-            }
-            return Ok(AgentSaveOutcome {
-                tile_id: tile_id.to_owned(),
-                manifest_cid: package.meta.manifest_cid,
-                state,
-                has_wasm_asset: package.meta.has_wasm_asset,
-                replay: false,
-                unchanged: true,
-            });
-        }
-
-        check_daily_cap(&committed, caller.authority_id, &today)?;
-
-        if let Err(err) =
-            check_other_tile_active_cid(&committed, tile_id, &package.meta.manifest_cid)
-        {
-            let same_maker = err
-                .existing_tile_id()
-                .and_then(|eid| committed.tiles.iter().find(|t| t.tile_id == eid))
-                .is_some_and(|t| t.agent_authority_id() == Some(caller.authority_id));
-            return Err(if same_maker {
-                err
-            } else {
-                err.without_existing_id()
-            }
-            .into());
-        }
-
-        let mut next = committed.clone();
-        let target = &mut next.tiles[pos];
-        if target.is_suggested() {
-            target.active = package.meta.clone();
-            target.pending = None;
-        } else {
-            target.pending = Some(PendingVersion {
-                package: package.meta.clone(),
-                record_cid: None,
-                submitted_at_ms: now_ms,
-                submitted_by: caller.authority_id.to_owned(),
-            });
-        }
-        target.updated_at_ms = now_ms;
-        let state = target.state_token().to_owned();
-        check_library_byte_quota(&next)?;
-
-        bump_daily_saves(&mut next, caller.authority_id, &today, &yesterday)?;
-        if let Some(op_id) = operation_id {
-            push_idempotency_receipt(
-                &mut next,
-                AgentOpReceipt {
-                    authority_id: caller.authority_id.to_owned(),
-                    operation_id: op_id.to_owned(),
-                    op_kind: AgentOpKind::SubmitTileVersion,
-                    target_tile_id: Some(tile_id.to_owned()),
-                    request_digest: request_digest.to_owned(),
-                    tile_id: tile_id.to_owned(),
-                    manifest_cid: package.meta.manifest_cid.clone(),
-                    state: state.clone(),
-                    has_wasm_asset: package.meta.has_wasm_asset,
-                    unchanged: false,
-                    recorded_at_ms: now_ms,
-                },
-            );
-        }
-
-        self.publish_package_and_commit(&committed, &next, &package)?;
-        self.gc_unreferenced_locked(&next)?;
-        Ok(AgentSaveOutcome {
-            tile_id: tile_id.to_owned(),
-            manifest_cid: package.meta.manifest_cid,
-            state,
-            has_wasm_asset: package.meta.has_wasm_asset,
-            replay: false,
-            unchanged: false,
-        })
     }
 
     /// Run reference-counted GC explicitly under `registry.json.lock` (used in
@@ -1006,6 +989,7 @@ impl RegistryStore {
         package: &ValidatedPackage,
     ) -> Result<(), TileError> {
         validate_registry(next).map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
+        let registry = Self::registry_bytes(next)?;
         let write_res = (|| -> Result<(), TileError> {
             let manifests_dir = ensure_real_dir_chain_0700(&self.root, &["tiles", "manifests"])
                 .map_err(|e| TileError::new(TileReasonCode::StoreUnavailable, e))?;
@@ -1057,27 +1041,46 @@ impl RegistryStore {
                 })?;
             }
 
-            self.commit_registry(next)
+            self.commit_registry_bytes(&registry)
         })();
 
         if let Err(err) = write_res {
-            // Roll back any blobs/manifests staged during the failed publish so
-            // zero dead unreferenced bytes leak on disk.
-            let _ = self.gc_unreferenced_locked(committed);
-            return Err(err);
+            // Preserve the publication failure even if rollback also failed.
+            return Err(if self.gc_packages_locked(committed).is_err() {
+                err.with_meta(serde_json::json!({"cleanup_pending":true}))
+            } else {
+                err
+            });
         }
         Ok(())
     }
 
+    fn registry_bytes(next: &TilesRegistry) -> Result<Vec<u8>, TileError> {
+        let bytes =
+            solstone_core_journal_io::atomic::serialize_json_bytes(next, Self::json_options())
+                .map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e.to_string()))?;
+        if bytes.len() > MAX_REGISTRY_BYTES {
+            return Err(TileError::new(
+                TileReasonCode::LibraryQuotaExceeded,
+                "tile registry would exceed its size limit",
+            ));
+        }
+        Ok(bytes)
+    }
+
     fn commit_registry(&self, next: &TilesRegistry) -> Result<(), TileError> {
         validate_registry(next).map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
+        self.commit_registry_bytes(&Self::registry_bytes(next)?)
+    }
+
+    fn commit_registry_bytes(&self, bytes: &[u8]) -> Result<(), TileError> {
         let tiles_dir = ensure_real_dir_chain_0700(&self.root, &["tiles"])
             .map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
         let path = join_safe_segment(&tiles_dir, "registry.json")
             .map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
         refuse_existing_symlink(&path)
             .map_err(|e| TileError::new(TileReasonCode::RegistryCorrupt, e))?;
-        write_json(&path, next, Self::json_options()).map_err(|e| {
+        atomic_replace(&path, bytes, Self::binary_options()).map_err(|e| {
             TileError::new(
                 TileReasonCode::StoreUnavailable,
                 format!("failed committing tiles/registry.json: {e}"),
@@ -1095,12 +1098,20 @@ impl RegistryStore {
         &self,
         committed: &TilesRegistry,
     ) -> Result<(), TileError> {
+        self.gc_packages_locked(committed)?;
+        let live_stores = committed
+            .tiles
+            .iter()
+            .map(|tile| format!("{}.json", tile.tile_id))
+            .collect();
+        sweep_flat_dir(&self.root, &["tiles", "stores"], &live_stores)
+    }
+
+    fn gc_packages_locked(&self, committed: &TilesRegistry) -> Result<(), TileError> {
         let mut live_manifests: BTreeSet<String> = BTreeSet::new();
         let mut live_blobs: BTreeSet<String> = BTreeSet::new();
-        let mut live_stores: BTreeSet<String> = BTreeSet::new();
 
         for tile in &committed.tiles {
-            live_stores.insert(format!("{}.json", tile.tile_id));
             live_manifests.insert(format!("{}.cbor", tile.active.manifest_cid));
             for res in &tile.active.resources {
                 live_blobs.insert(res.cid.clone());
@@ -1115,7 +1126,7 @@ impl RegistryStore {
 
         sweep_flat_dir(&self.root, &["tiles", "manifests"], &live_manifests)?;
         sweep_flat_dir(&self.root, &["tiles", "blobs"], &live_blobs)?;
-        sweep_flat_dir(&self.root, &["tiles", "stores"], &live_stores)?;
+
         Ok(())
     }
 }
@@ -1164,16 +1175,19 @@ fn sweep_flat_dir(
         }
         // Check publication candidate BEFORE is_incidental_file_name because
         // is_incidental_file_name returns true for publication candidates too.
-        if is_publication_candidate_name(&os_name) {
-            let _ = remove_entry_if_present(&entry.path());
+        if !is_publication_candidate_name(&os_name)
+            && (name.ends_with(".lock")
+                || is_incidental_file_name(&os_name)
+                || live_names.contains(name))
+        {
             continue;
         }
-        if name.ends_with(".lock") || is_incidental_file_name(&os_name) {
-            continue;
-        }
-        if !live_names.contains(name) {
-            let _ = remove_entry_if_present(&entry.path());
-        }
+        remove_entry_if_present(&entry.path()).map_err(|e| {
+            TileError::new(
+                TileReasonCode::StoreUnavailable,
+                format!("could not remove unused tile file: {e}"),
+            )
+        })?;
     }
     Ok(())
 }
@@ -1295,6 +1309,7 @@ fn check_idempotency(
         has_wasm_asset: receipt.has_wasm_asset,
         replay: true,
         unchanged: receipt.unchanged,
+        cleanup_pending: false,
     }))
 }
 
@@ -1586,7 +1601,7 @@ mod tests {
             .record;
 
         // Approving A's pending X MUST return DuplicateTile naming B and keep registry valid.
-        let err = store.approve_update(&a.tile_id, 4_000).unwrap_err();
+        let err = store.approve_update(&a.tile_id, None, 4_000).unwrap_err();
         assert_eq!(err.code, TileReasonCode::DuplicateTile);
         assert_eq!(err.existing_tile_id(), Some(b.tile_id.as_str()));
         let reg = store
@@ -1600,7 +1615,7 @@ mod tests {
         assert!(store.read_blob_bytes(&a1_html_cid).is_ok());
 
         // Now approving A's pending X succeeds and GCs a1's unique HTML blob.
-        store.approve_update(&a.tile_id, 5_000).unwrap();
+        store.approve_update(&a.tile_id, None, 5_000).unwrap();
         assert!(store.read_blob_bytes(&a1_html_cid).is_err());
         assert!(store.read_blob_bytes(&shared_cid).is_ok());
     }
@@ -1701,17 +1716,33 @@ mod tests {
         };
         let digest = "a".repeat(64);
         let first = store
-            .save_agent_tile_with(&alice, Some("op-1"), &digest, now, || {
-                Ok(make_pkg("T0", b"<h1>0</h1>", None))
-            })
+            .edit_agent_tile(
+                &alice,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("op-1"),
+                    request_digest: &digest,
+                    dry_run: false,
+                },
+                now,
+                |_| Ok(make_pkg("T0", b"<h1>0</h1>", None)),
+            )
             .unwrap();
         assert!(!first.replay);
 
         // Bob trying to save identical content gets DuplicateTile WITHOUT Alice's tile_id.
         let bob_dup = store
-            .save_agent_tile_with(&bob, Some("op-1"), &digest, now, || {
-                Ok(make_pkg("T0", b"<h1>0</h1>", None))
-            })
+            .edit_agent_tile(
+                &bob,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("op-1"),
+                    request_digest: &digest,
+                    dry_run: false,
+                },
+                now,
+                |_| Ok(make_pkg("T0", b"<h1>0</h1>", None)),
+            )
             .unwrap_err();
         match bob_dup {
             AgentSaveError::Tile(err) => {
@@ -1725,33 +1756,182 @@ mod tests {
         for i in 1..MAX_MCP_PENDING_PER_AGENT {
             let html = format!("<h1>{i}</h1>");
             store
-                .save_agent_tile_with(&alice, None, &"b".repeat(64), now, || {
-                    Ok(make_pkg(&format!("T{i}"), html.as_bytes(), None))
-                })
+                .edit_agent_tile(
+                    &alice,
+                    AgentEdit {
+                        target: AgentTarget::Create,
+                        operation_id: None,
+                        request_digest: &"b".repeat(64),
+                        dry_run: false,
+                    },
+                    now,
+                    |_| Ok(make_pkg(&format!("T{i}"), html.as_bytes(), None)),
+                )
                 .unwrap();
         }
         // New save fails with PendingLimitReached.
         assert!(matches!(
-            store.save_agent_tile_with(&alice, Some("op-new"), &"c".repeat(64), now, || {
-                Ok(make_pkg("Overflow", b"<h1>over</h1>", None))
-            }),
+            store.edit_agent_tile(
+                &alice,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("op-new"),
+                    request_digest: &"c".repeat(64),
+                    dry_run: false
+                },
+                now,
+                |_| { Ok(make_pkg("Overflow", b"<h1>over</h1>", None)) }
+            ),
             Err(AgentSaveError::PendingLimitReached { .. })
         ));
         // Replay of op-1 with matching digest STILL succeeds at 20/20!
         let replay = store
-            .save_agent_tile_with(&alice, Some("op-1"), &digest, now, || {
-                panic!("replay must not rebuild package")
-            })
+            .edit_agent_tile(
+                &alice,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("op-1"),
+                    request_digest: &digest,
+                    dry_run: false,
+                },
+                now,
+                |_| panic!("replay must not rebuild package"),
+            )
             .unwrap();
         assert!(replay.replay);
         assert_eq!(replay.tile_id, first.tile_id);
 
         // Mismatched digest returns OperationConflict.
         assert_eq!(
-            store.save_agent_tile_with(&alice, Some("op-1"), &"d".repeat(64), now, || {
-                panic!("conflict must not rebuild package")
-            }),
+            store.edit_agent_tile(
+                &alice,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("op-1"),
+                    request_digest: &"d".repeat(64),
+                    dry_run: false
+                },
+                now,
+                |_| { panic!("conflict must not rebuild package") }
+            ),
             Err(AgentSaveError::OperationConflict)
         );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn oversized_registry_is_refused_before_publication() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = RegistryStore::new(tmp.path());
+        store
+            .import_owner_package(
+                make_pkg("base", b"base", None),
+                TileOrigin::OwnerFile {
+                    filename_hint: Some("a".into()),
+                },
+                false,
+                true,
+                1,
+            )
+            .unwrap();
+        let mut reg = store.read_registry_strict().unwrap();
+        let room = MAX_REGISTRY_BYTES - RegistryStore::registry_bytes(&reg).unwrap().len();
+        reg.tiles[0].origin = TileOrigin::OwnerFile {
+            filename_hint: Some("a".repeat(room)),
+        };
+        store.commit_registry(&reg).unwrap();
+        let alice = AgentCaller {
+            authority_id: "oauth:alice",
+            source_key: "sk_alice",
+            label: "Alice",
+        };
+        for dry_run in [true, false] {
+            let err = store
+                .edit_agent_tile(
+                    &alice,
+                    AgentEdit {
+                        target: AgentTarget::Create,
+                        operation_id: Some("new"),
+                        request_digest: &"c".repeat(64),
+                        dry_run,
+                    },
+                    "2026-12-06T12:00:00Z".parse().unwrap(),
+                    |_| Ok(make_pkg("new", b"new", None)),
+                )
+                .unwrap_err();
+            assert!(
+                matches!(err,AgentSaveError::Tile(e) if e.code == TileReasonCode::LibraryQuotaExceeded)
+            );
+            assert_eq!(
+                RegistryStore::new(tmp.path())
+                    .read_registry_strict()
+                    .unwrap()
+                    .tiles,
+                reg.tiles
+            );
+            assert_eq!(
+                std::fs::read_dir(tmp.path().join("tiles/blobs"))
+                    .unwrap()
+                    .count(),
+                1
+            );
+        }
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[test]
+    fn failed_unlink_does_not_turn_a_committed_edit_into_a_failure() {
+        use std::os::unix::fs::PermissionsExt;
+        let tmp = tempfile::tempdir().unwrap();
+        let store = RegistryStore::new(tmp.path());
+        let alice = AgentCaller {
+            authority_id: "oauth:alice",
+            source_key: "sk_alice",
+            label: "Alice",
+        };
+        let now = "2026-12-06T12:00:00Z".parse().unwrap();
+        let first = store
+            .edit_agent_tile(
+                &alice,
+                AgentEdit {
+                    target: AgentTarget::Create,
+                    operation_id: Some("one"),
+                    request_digest: &"a".repeat(64),
+                    dry_run: false,
+                },
+                now,
+                |_| Ok(make_pkg("original", b"same", Some(b"obsolete"))),
+            )
+            .unwrap();
+        let dir = tmp.path().join("tiles/blobs");
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o500)).unwrap();
+        // Privileged test runners can bypass directory write permissions.
+        if fs::write(dir.join("probe"), b"").is_ok() {
+            fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+            return;
+        }
+        let saved = store.edit_agent_tile(
+            &alice,
+            AgentEdit {
+                target: AgentTarget::Edit {
+                    tile_id: &first.tile_id,
+                    base_manifest_cid: &first.manifest_cid,
+                },
+                operation_id: Some("two"),
+                request_digest: &"b".repeat(64),
+                dry_run: false,
+            },
+            now,
+            |_| Ok(make_pkg("new", b"same", None)),
+        );
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+        let saved = saved.unwrap();
+        assert!(saved.cleanup_pending);
+        assert_eq!(
+            store.get_tile(&first.tile_id).unwrap().active.manifest_cid,
+            saved.manifest_cid
+        );
+        store.gc_unreferenced().unwrap();
+        assert_eq!(fs::read_dir(dir).unwrap().count(), 1);
     }
 }

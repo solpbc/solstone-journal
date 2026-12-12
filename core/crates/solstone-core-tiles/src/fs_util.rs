@@ -3,7 +3,9 @@
 
 //! Bounded, symlink-refusing file and directory helpers for `<journal_root>/tiles/**`.
 
-use std::fs::{self, File};
+use std::fs;
+#[cfg(unix)]
+use std::fs::File;
 use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 
@@ -220,80 +222,6 @@ pub(crate) fn remove_entry_if_present(path: &Path) -> io::Result<()> {
         Ok(()) => Ok(()),
         Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(err) => Err(err),
-    }
-}
-
-/// Remove a staging subdirectory recursively without following symlinks.
-pub(crate) fn remove_dir_tree_nofollow(dir: &Path) -> io::Result<()> {
-    let meta = match fs::symlink_metadata(dir) {
-        Ok(meta) => meta,
-        Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(err) => return Err(err),
-    };
-    if meta.file_type().is_symlink() || !meta.file_type().is_dir() {
-        return remove_entry_if_present(dir);
-    }
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let child = entry.path();
-        let child_type = entry.file_type()?;
-        if child_type.is_symlink() || !child_type.is_dir() {
-            remove_entry_if_present(&child)?;
-        } else {
-            remove_dir_tree_nofollow(&child)?;
-        }
-    }
-    match fs::remove_dir(dir) {
-        Ok(()) => Ok(()),
-        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
-        Err(err) => Err(err),
-    }
-}
-
-/// Open an existing regular file for read+write without following symlinks, or
-/// create a new `0o600` regular file if absent.
-pub(crate) fn open_rw_nofollow_0600(path: &Path) -> io::Result<File> {
-    #[cfg(unix)]
-    {
-        use nix::fcntl::{AT_FDCWD, OFlag, openat};
-        use nix::sys::stat::Mode;
-
-        let flags = OFlag::O_RDWR | OFlag::O_CREAT | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
-        let mode = Mode::from_bits_truncate(0o600);
-        let fd = openat(AT_FDCWD, path, flags, mode).map_err(io::Error::from)?;
-        let file = File::from(fd);
-        let meta = file.metadata()?;
-        if !meta.file_type().is_file() {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "not a regular file",
-            ));
-        }
-        Ok(file)
-    }
-
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
-        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
-        let file = fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
-            .open(path)?;
-        let meta = file.metadata()?;
-        if meta.file_type().is_symlink()
-            || (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0
-            || !meta.file_type().is_file()
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                "refusing symlink or non-regular file",
-            ));
-        }
-        Ok(file)
     }
 }
 
