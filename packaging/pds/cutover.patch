@@ -38,10 +38,24 @@ index d0bacdf..d1f50ff 100644
          &cutoff,
      )
 diff --git a/crates/atproto-pds/src/host/account.rs b/crates/atproto-pds/src/host/account.rs
-index 835d48e..c5d2045 100644
+index 835d48e..e7c2869 100644
 --- a/crates/atproto-pds/src/host/account.rs
 +++ b/crates/atproto-pds/src/host/account.rs
-@@ -272,7 +272,14 @@ pub async fn do_submit_plc_operation(
+@@ -173,4 +173,13 @@ pub async fn do_submit_plc_operation(
+     did: &str,
+     operation: serde_json::Value,
++) -> Result<String, XrpcError> {
++    submit_after_checks(ctx, did, operation, None).await
++}
++
++pub(crate) async fn submit_after_checks(
++    ctx: &HostContext,
++    did: &str,
++    operation: serde_json::Value,
++    pending: Option<&str>,
+ ) -> Result<String, XrpcError> {
+     let manager = ctx.account_manager()?.as_ref();
+@@ -272,7 +281,22 @@ pub async fn do_submit_plc_operation(
      // or that the directory refuses with a 4xx, is the caller's fault: 400,
      // not the 500 `XrpcError::from` gives an operation this server built.
 -    plc.submit_operation(did, signed)
@@ -50,7 +64,15 @@ index 835d48e..c5d2045 100644
 +    let local = std::env::var_os("PDS_OWNER_ORIGIN").is_some();
 +    let unresolved = || XrpcError::new(StatusCode::SERVICE_UNAVAILABLE,
 +        "PlcUnavailable", "operation not confirmed");
-+    if !local || !plc.live_operation(did, signed).await.ok_or_else(unresolved)? {
++    let live = local && plc.live_operation(did, signed).await.ok_or_else(unresolved)?;
++    if local && let Some(id) = pending {
++        // No directory or local preconditions below this write. Only a
++        // confirmed live operation or an attempted POST can consume it.
++        let json = serde_json::to_string(signed).map_err(|_| unresolved())?;
++        crate::account::migration::record_in_operation(&manager.account_pool(),id,&json)
++            .await.map_err(XrpcError::from)?;
++    }
++    if !live {
 +        let result = plc.submit_operation(did, signed).await;
 +        if !local || plc.live_operation(did, signed).await != Some(true) {
 +            result.map_err(crate::http::errors::plc_refusal_is_invalid_request)?;
@@ -91,7 +113,7 @@ index d1e2c01..ca8a401 100644
      if crate::handle::is_service_domain(&handle, &state.service_handle_domains) {
          crate::handle::ensure_service_constraints(
 diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
-index 25907f6..76fec84 100644
+index 25907f6..d5f591c 100644
 --- a/crates/atproto-pds/src/http/portal_migrate.rs
 +++ b/crates/atproto-pds/src/http/portal_migrate.rs
 @@ -582,4 +582,86 @@ pub(crate) fn stage_line(state: MigrationState, peer_host: &str) -> String {
@@ -254,7 +276,7 @@ index 25907f6..76fec84 100644
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(&state, &headers, &[MigrationState::IdentityPending]).await {
          Ok(row) => row,
-@@ -5915,60 +6020,124 @@ pub async fn identity_submit_post(
+@@ -5915,71 +6020,134 @@ pub async fn identity_submit_post(
      let here = "/account/migrate/identity";
  
 -    let code = form.token.trim();
@@ -417,19 +439,19 @@ index 25907f6..76fec84 100644
 +            }
 +            None => return Ok(refuse(here, "identity-check-unreachable", &did)),
 +        }
-+        // Up to this point no local submission has begun. A failed
-+        // precondition still permits a clean cancel and fresh import.
-+        if row.out_operation_json.is_none() {
++        if already_live.is_some() && row.out_operation_json.is_none() {
 +            migration::record_in_operation(&accounts, &row.id, &operation.to_string())
 +                .await.map_err(XrpcError::from)?;
 +        }
 +    }
 +    let cid = if let Some(cid) = already_live { cid } else {
-+    match crate::migrate::submit_plc_operation(&state, &did, &operation).await {
++    let pending = row.out_operation_json.is_none().then_some(row.id.as_str());
++    match crate::host::account::submit_after_checks(&state.host_context(), &did, operation, pending).await {
          Ok(cid) => cid,
          Err(error) => {
-@@ -5976,10 +6145,10 @@ pub async fn identity_submit_post(
-             return Ok(refuse(here, "err-submit-refused", &error.to_string()));
+             tracing::error!(error = ?error, did = %did, "the PLC directory refused the operation");
+-            return Ok(refuse(here, "err-submit-refused", &error.to_string()));
++            return Ok(refuse(here, "err-submit-refused", &error.message));
          }
 -    };
 +    }};
@@ -441,7 +463,7 @@ index 25907f6..76fec84 100644
 +    if !migration::advance(
          &accounts,
          &row.id,
-@@ -5988,7 +6157,9 @@ pub async fn identity_submit_post(
+@@ -5988,7 +6156,9 @@ pub async fn identity_submit_post(
      )
      .await
 -    .map_err(XrpcError::from)?;
@@ -453,13 +475,13 @@ index 25907f6..76fec84 100644
 +    if let Some(client) = client { refresh_spaces(&state, &row, client); }
      // The session is kept (atproto-crates#ymyy): screen 10 uses it once more,
      // to turn the old account off, and signs it out then. Until then it is
-@@ -6044,4 +6215,5 @@ pub async fn identity_cancel_post(
+@@ -6044,4 +6214,5 @@ pub async fn identity_cancel_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6054,4 +6226,7 @@ pub async fn identity_cancel_post(
+@@ -6054,4 +6225,7 @@ pub async fn identity_cancel_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -467,13 +489,13 @@ index 25907f6..76fec84 100644
 +    }
      let accounts = pool(&state)?;
      if row.state == MigrationState::IdentityPending {
-@@ -6080,4 +6255,5 @@ pub async fn identity_check_post(
+@@ -6080,4 +6254,5 @@ pub async fn identity_check_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6094,4 +6270,7 @@ pub async fn identity_check_post(
+@@ -6094,4 +6269,7 @@ pub async fn identity_check_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -481,13 +503,13 @@ index 25907f6..76fec84 100644
 +    }
      let accounts = pool(&state)?;
      let did = row.did.clone().unwrap_or_default();
-@@ -6582,4 +6761,5 @@ pub async fn abandon_post(
+@@ -6582,4 +6760,5 @@ pub async fn abandon_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let Some(cookie) = cookie_value(&headers) else {
          return Ok(redirect("/account/migrate?msg=err-no-migration"));
-@@ -6588,4 +6768,8 @@ pub async fn abandon_post(
+@@ -6588,4 +6767,8 @@ pub async fn abandon_post(
      let id = migration::row_id(&cookie);
  
 +    if migration::lookup(&accounts, &id).await.map_err(XrpcError::from)?
