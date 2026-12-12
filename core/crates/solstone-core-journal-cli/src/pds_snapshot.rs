@@ -133,15 +133,19 @@ pub(super) fn backup(
     if !fs::symlink_metadata(live.join("control.json"))?.is_file() {
         return Err(invalid());
     }
-    let mut control = load(&live.join("control.json"))?;
-    control["desktop"] = settings["desktop"].clone();
-    control["migrations"] = settings["migrations"].clone();
-    let bytes = serde_json::to_vec(&control)?;
-    let mut header = tar::Header::new_gnu();
-    header.set_size(bytes.len() as u64);
-    header.set_mode(0o600);
-    header.set_cksum();
-    archive.append_data(&mut header, "control.json", bytes.as_slice())?;
+    if settings["desktop"].is_object() {
+        let mut control = load(&live.join("control.json"))?;
+        control["desktop"] = settings["desktop"].clone();
+        control["migrations"] = settings["migrations"].clone();
+        let bytes = serde_json::to_vec(&control)?;
+        let mut header = tar::Header::new_gnu();
+        header.set_size(bytes.len() as u64);
+        header.set_mode(0o600);
+        header.set_cksum();
+        archive.append_data(&mut header, "control.json", bytes.as_slice())?;
+    } else {
+        archive.append_path_with_name(live.join("control.json"), "control.json")?;
+    }
     append(&mut archive, live, Path::new("store"))?;
     let mut writer = archive.into_inner()?;
     writer.flush()?;
