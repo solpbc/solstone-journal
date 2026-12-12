@@ -4,7 +4,7 @@
 /* Settings app - vertical nav layout */
 .settings-wrap {
   display: flex;
-  min-height: calc(100vh - 60px - 40px);
+  align-items: flex-start;
   /* nav + gap + content + side padding, so the pair centres as one block */
   max-width: calc(196px + 2em + 720px + 2em);
   margin: 0 auto;
@@ -270,7 +270,19 @@
 
 .maintenance-time-controls {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5em;
+}
+
+.maintenance-time-controls input[type="text"] {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.maintenance-time-controls button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .maintenance-time-controls input[type="time"] {
@@ -516,7 +528,7 @@ input:checked + .slider:before {
   background-color: var(--orange);
 }
 
-/* Editable fields (double-tap to edit) */
+/* Editable fields (click, tap, or press Enter/Space to edit) */
 .editable-field {
   min-height: 2.5em;
   display: flex;
@@ -525,14 +537,25 @@ input:checked + .slider:before {
 
 .editable-field .field-display {
   cursor: pointer;
-  padding: 0.7em 0.85em;
-  border: 1px solid transparent;
+  padding: 0.65em 0.85em;
+  border: 1px dashed var(--hairline-2);
+  background: var(--paper);
   border-radius: 8px;
-  transition: all 0.2s;
+  transition: border-color 0.15s, background 0.15s;
   flex: 1;
   min-height: 2.5em;
   display: flex;
   align-items: center;
+}
+
+.editable-field .field-display:hover {
+  border-color: var(--orange);
+  background: var(--cream-bright);
+}
+
+.editable-field .field-display:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .editable-field .field-display:hover {
@@ -3335,9 +3358,12 @@ button:focus:not(:focus-visible) {
 }
 .trash-danger-outline { padding: .5em 1em; background: var(--paper); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; font-size: .9em; cursor: pointer; }
 .trash-result { padding: .5em 1em; border-bottom: 1px solid var(--hairline); color: var(--ink-soft); font-size: .9em; }
-.trash-row { display: flex; align-items: flex-start; gap: .75em; padding: .65em 1em; font-size: .85em; cursor: pointer; }
+.trash-row { display: flex; align-items: flex-start; gap: .75em; padding: .65em 1em; font-size: .85em; }
 .trash-row + .trash-row { border-top: 1px solid var(--hairline); }
+.trash-row-pick { flex: 1; min-width: 0; cursor: pointer; }
 .trash-row input { margin-top: .25em; flex: none; }
+.trash-row-recover { flex: none; align-self: center; min-height: 36px; padding: .35em .8em; font-size: .92em; white-space: nowrap; }
+@media (max-width: 480px) { .trash-row-recover { min-height: 44px; } }
 .trash-row-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .trash-row-body > span { display: block; }
 .trash-row-body > .removal-line { display: flex; }
@@ -3471,12 +3497,12 @@ button:focus:not(:focus-visible) {
     <section class="settings-section" id="section-about" role="tabpanel" aria-labelledby="tab-about">
       <h2>{{journal.window.settings.section.heading.about}}</h2>
       <pre id="settingsAboutBlock" class="settings-about-block">{{journal.window.settings.visible.text.loading.your.versions}}</pre>
-      <button type="button" class="btn" id="settingsAboutCopy">{{journal.window.settings.button.label.copy}}</button>
-      <button type="button" class="btn" id="settingsAboutRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
+      <button type="button" class="btn-secondary" id="settingsAboutCopy">{{journal.window.settings.button.label.copy}}</button>
+      <button type="button" class="btn-secondary" id="settingsAboutRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
       <p id="settingsAboutFeedback" role="status"></p>
       <h3>{{journal.window.settings.section.heading.devices}}</h3>
       <p id="settingsAboutDevicesFeedback" role="status"></p>
-      <button type="button" class="btn" id="settingsAboutDevicesRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
+      <button type="button" class="btn-secondary" id="settingsAboutDevicesRetry" hidden>{{journal.window.settings.button.label.try.again}}</button>
       <div id="settingsAboutDevices"></div>
     </section>
 
@@ -3993,6 +4019,12 @@ button:focus:not(:focus-visible) {
         <small id="maintenanceTimeHelp" role="status">{{journal.window.settings.maintenance.time.zone}}</small>
       </div>
 
+      <div class="settings-field">
+        <button type="button" id="cleanupNowBtn" class="btn-secondary">{{journal.window.settings.button.label.build.the.list}}</button>
+        <small style="display: block; margin-top: 0.5em; color: var(--ink-soft);">{{journal.window.settings.visible.text.build.the.list.of.original.media}}</small>
+      </div>
+      <p style="margin-top: 1rem; margin-bottom: 1.5rem; color: var(--ink-soft); font-size: 0.92em;">{{journal.window.settings.visible.text.want.a.copy.before.trimming.original.media}} <a href="/app/export/" style="color: var(--orange-text-aa); text-decoration: underline;">{{journal.window.settings.link.label.open.export}}</a></p>
+
       <div class="settings-field" id="logRetentionField">
         <label>{{journal.window.settings.field.label.operational.logs}}</label>
         <small>{{journal.window.settings.visible.text.cleans.up.operational.logs.this.does}}</small>
@@ -4020,12 +4052,6 @@ button:focus:not(:focus-visible) {
           <small style="display: block; margin-top: 0.5em; color: var(--ink-soft);">{{journal.window.settings.visible.text.manually.clean.up.operational.logs.older}}</small>
         </div>
       </div>
-
-      <div class="settings-field">
-        <button type="button" id="cleanupNowBtn" class="btn-secondary">{{journal.window.settings.button.label.build.the.list}}</button>
-        <small style="display: block; margin-top: 0.5em; color: var(--ink-soft);">{{journal.window.settings.visible.text.build.the.list.of.original.media}}</small>
-      </div>
-      <p style="margin-top: 1.25rem; color: var(--ink-soft); font-size: 0.92em;">{{journal.window.settings.visible.text.want.a.copy.before.trimming.original.media}} <a href="/app/export/" style="color: var(--orange-text-aa); text-decoration: underline;">{{journal.window.settings.link.label.open.export}}</a></p>
       </form>
 
     </section>
@@ -5050,7 +5076,7 @@ async function loadAbout() {
         text.className = 'settings-about-block';
         text.textContent = facts || window.JournalI18n.render('journal.window.settings.visible.text.this.device.hasn.t.reported.versions');
         const copy = document.createElement('button');
-        copy.type = 'button'; copy.className = 'btn'; copy.textContent = window.JournalI18n.render('journal.window.settings.visible.text.copy');
+        copy.type = 'button'; copy.className = 'btn-secondary'; copy.textContent = window.JournalI18n.render('journal.window.settings.visible.text.copy');
         const feedback = document.createElement('span'); feedback.setAttribute('role', 'status');
         copy.addEventListener('click', () => copyAbout(facts, feedback));
         wrapper.append(label, text);
@@ -6054,32 +6080,24 @@ function setupFacetEditing() {
 function setupDoubleTapEdit(fieldId, displayId, inputId, configKey) {
   const display = document.getElementById(displayId);
   const input = document.getElementById(inputId);
-  let tapTimeout = null;
 
-  display.onclick = () => {
-    if (!tapTimeout) {
-      tapTimeout = setTimeout(() => tapTimeout = null, 300);
-    } else {
-      clearTimeout(tapTimeout);
-      tapTimeout = null;
-      display.style.display = 'none';
-      input.style.display = 'block';
-      input.focus();
-      input.select();
-    }
+  const openEditor = () => {
+    display.style.display = 'none';
+    input.style.display = 'block';
+    input.focus();
+    input.select();
   };
+
+  display.onclick = openEditor;
 
   display.setAttribute('tabindex', '0');
   display.setAttribute('role', 'button');
   display.setAttribute('aria-describedby', fieldId + '-hint');
 
   display.onkeydown = (e) => {
-    if (e.key === 'Enter' || e.key === 'F2') {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'F2') {
       e.preventDefault();
-      display.style.display = 'none';
-      input.style.display = 'block';
-      input.focus();
-      input.select();
+      openEditor();
     }
   };
 
@@ -12808,6 +12826,7 @@ async function initSettingsWorkspace() {
       applySettingsState(state || {});
       hydrateFacetDetail(facet || {});
       revealFacetDetail();
+      loadLocalAccess();
       reportSettingsReady('content');
       return;
     }
@@ -13932,16 +13951,32 @@ function trashClearedDay(trashedAt) {
 }
 
 function trashRow(item) {
-  const row = removalEl('label', 'trash-row');
+  const row = removalEl('div', 'trash-row');
   const box = document.createElement('input');
   box.type = 'checkbox';
+  const boxId = `trash-pick-${item.id}`;
+  box.id = boxId;
   box.checked = trashSelected.has(item.id);
   box.dataset.trashId = item.id;
   box.addEventListener('change', () => {
     if (box.checked) trashSelected.add(item.id); else trashSelected.delete(item.id);
     paintTrashBar();
   });
-  row.append(box, trashRowBody(item));
+  const pick = removalEl('label', 'trash-row-pick');
+  pick.setAttribute('for', boxId);
+  pick.append(trashRowBody(item));
+  const recoverBtn = document.createElement('button');
+  recoverBtn.type = 'button';
+  recoverBtn.className = 'btn-secondary trash-row-recover';
+  recoverBtn.textContent = trashReplacesAny(item) ? TRASH_COPY.replaceConfirm : TRASH_COPY.recover;
+  recoverBtn.dataset.trashRecoverId = item.id;
+  recoverBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (trashActing) return;
+    if (trashReplacesAny(item)) openTrashConfirm('replace', [item], event.currentTarget);
+    else runTrashAct('recover', [item], null, event.currentTarget);
+  });
+  row.append(box, pick, recoverBtn);
   return row;
 }
 
@@ -14273,8 +14308,10 @@ function trashReplacesAny(item) {
 const TRASH_OPENERS = ['trashRecoverBtn', 'trashEraseBtn', 'trashEmptyBtn'];
 function markTrashActing(opener, on) {
   trashActing = on;
-  TRASH_OPENERS.forEach(id => {
-    const el = document.getElementById(id);
+  const targets = TRASH_OPENERS.map(id => document.getElementById(id)).filter(Boolean);
+  const rowButtons = document.querySelectorAll('#trashList .trash-row-recover');
+  for (const btn of rowButtons) targets.push(btn);
+  targets.forEach(el => {
     if (el === opener) window.SolFocus.setBusy(el, on);
     else if (on) el.setAttribute('aria-disabled', 'true');
     else el.removeAttribute('aria-disabled');

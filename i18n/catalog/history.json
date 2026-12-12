@@ -129114,6 +129114,51 @@
       "selector": null
     },
     {
+      "id": "journal.window.map.date.short.year",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e646174652e73686f72742e79656172",
+      "namespace": "journal.window.map.date.short",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "month",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "whitespace",
+          "value": " "
+        },
+        {
+          "name": "slot2",
+          "kind": "whitespace",
+          "value": " "
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.window.map.date.time",
       "resource": "m6a6f75726e616c2e77696e646f772e6d61702e646174652e74696d65",
       "namespace": "journal.window.map.date",
@@ -129506,6 +129551,31 @@
       ],
       "protected_slots": [],
       "selector": null
+    },
+    {
+      "id": "journal.window.map.device.from.photo",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e6465766963652e66726f6d2e70686f746f",
+      "namespace": "journal.window.map.device.from",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
     },
     {
       "id": "journal.window.map.device.from.tablet",
@@ -136024,6 +136094,18 @@
           "value": " "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.map.window.explanation.from.a.photo",
+      "resource": "m6a6f75726e616c2e77696e646f772e6d61702e77696e646f772e6578706c616e6174696f6e2e66726f6d2e612e70686f746f",
+      "namespace": "journal.window.map.window.explanation.from.a",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {

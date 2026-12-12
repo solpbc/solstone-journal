@@ -625,10 +625,11 @@
           href: ORIGINALS_PAGE,
         };
       }
+      const fmt = n => n.toLocaleString(window.JournalI18n.formatLocale);
       return {
         text: window.JournalI18n.render('journal.window.home.shape.originals.count', [
           ['quantity', window.JournalI18n.cardinalQuantity(originalsTotal)],
-          ['count', String(originalsTotal)],
+          ['count', fmt(originalsTotal)],
         ]),
         href: ORIGINALS_PAGE,
       };
@@ -637,12 +638,13 @@
     function readyToShapeRows(pulse) {
       const shapeRows = [];
       const badges = currentShellBadges();
+      const fmtCount = n => n.toLocaleString(window.JournalI18n.formatLocale);
       const curationCount = Number.isFinite(badges?.curation) ? Math.max(0, Math.floor(badges.curation)) : 0;
       if (curationCount > 0) {
         shapeRows.push({
           text: window.JournalI18n.render('journal.window.home.shape.suggestions.count', [
             ['quantity', window.JournalI18n.cardinalQuantity(curationCount)],
-            ['count', String(curationCount)],
+            ['count', fmtCount(curationCount)],
           ]),
           href: '/app/curation/',
         });
@@ -654,7 +656,7 @@
         shapeRows.push({
           text: window.JournalI18n.render('journal.window.home.shape.duplicates.count', [
             ['quantity', window.JournalI18n.cardinalQuantity(duplicatesCount)],
-            ['count', String(duplicatesCount)],
+            ['count', fmtCount(duplicatesCount)],
           ]),
           href: '/app/entities/?folder=duplicates',
         });
@@ -948,7 +950,7 @@
         : ' pulse-integrity-slot--calm';
       return '<div class="pulse-integrity-slot' + toneClass + '" data-home-integrity-slot data-integrity-state="' + esc(stateAttr) + '">'
         + '<a class="pulse-integrity-link" href="' + esc(href) + '">'
-        + '<span class="pulse-integrity-ring" aria-hidden="true"></span>'
+        + '<span class="pulse-vitals-note-mark" aria-hidden="true">i</span>'
         + '<span>' + esc(text) + ' →</span>'
         + '</a></div>';
     }
@@ -993,12 +995,12 @@
           + '<span>' + esc(note.text) + ' →</span></a>';
       }
       html += '</div>';
-      html += renderIntegritySlotHtml(pulse);
       html += renderImportReviewRowHtml();
       if (faultRows.length) {
         html += '<ul class="pulse-waiting" aria-labelledby="pulse-status-headline">'
           + faultRows.map(waitingRowHtml).join('') + '</ul>';
       }
+      html += renderIntegritySlotHtml(pulse);
       if (notes.length) {
         html += '<div class="pulse-vitals-notes">';
         notes.forEach(statusNote => {

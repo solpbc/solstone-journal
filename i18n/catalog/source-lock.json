@@ -174860,7 +174860,7 @@
     },
     {
       "id": "journal.window.export.mode.measuring.plus",
-      "source": "67d4ac8986a16b5452340970aef9d851f0b08f8e2a0a024cfd476aa71d4eece1",
+      "source": "055a106e46ba24800dd55b131912233697415b03d91638039da98ac40c64a3ed",
       "contract": "68fb0a44f8054f4a4d3821122aeac00f447eaee6a65b20851adc59131f0ac506",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -387292,6 +387292,13 @@
       ]
     },
     {
+      "id": "journal.window.map.date.short.year",
+      "source": "273fa445bf944a8e8de65c100c40d9ff89ee082f9cae0a8ed689325239ddc979",
+      "contract": "2612e2d29bd2bdaafb2fa46eceb9857cad69ab7fbe1746ee8246a273157a7853",
+      "protected": "841a3410cfbf2b3e2c43a90e413698fae8581a5a0a8971efd7434ed3e4470da1",
+      "locales": []
+    },
+    {
       "id": "journal.window.map.date.time",
       "source": "ce538eac5b46270ae62cf1d00d7dfe11221ff8b6ad5ba200c01114e507d5ed10",
       "contract": "8c47e6a57e838c0d17a7b234e031ce78991a1c829893bbcbc68e7bc11e853b3d",
@@ -388468,6 +388475,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.map.device.from.photo",
+      "source": "947c7fa778b50ca79934e3e7ef8bd1be896fa824bb8828901c70a410bb59bca9",
+      "contract": "b13a7cfe977efb192ccf75fd0753b985200c118e7b9ae49a9c3cf357de42b4c3",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.map.device.from.tablet",
@@ -405952,6 +405966,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.map.window.explanation.from.a.photo",
+      "source": "056f5c07563f6acfa4c1c168e11e13a3e857fb68c61480bbef632b0e435d7ce6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.map.window.explanation.hidden.from.the.map",
@@ -530575,7 +530596,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.double.click.or.press.enter.to",
-      "source": "38722dec8e4c67dea292d3f4624d11bfc8afe21deb5c5f1249d4cc4dc98d6ef9",
+      "source": "d2361b9950ccaa6ed506fe87b60bfad988d470a65a640d1f6b91b5280df7a2fc",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -531629,7 +531650,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.facet.description.appearance.hint",
-      "source": "431ed0fe9a010da011af2742e7ace4d40e49f6bcc0cbf13c4fcad964ab1d910a",
+      "source": "ca5f1a508749ef324b88738496b7a3e3115cf6b938d6db5850196432012b4007",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [

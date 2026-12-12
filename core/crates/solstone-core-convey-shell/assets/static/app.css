@@ -1390,9 +1390,30 @@ a.notification-card:active {
 
 .report-error-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
+}
+
+.report-error-actions button {
+  align-items: center;
+  background: var(--paper);
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+}
+
+.report-error-actions button:hover {
+  background: var(--cream-bright);
+  color: var(--ink);
 }
 
 .report-error-actions a {
@@ -1401,8 +1422,14 @@ a.notification-card:active {
   color: var(--ink-on-brand);
   border-radius: 6px;
   display: inline-flex;
-  padding: 0.5rem 0.8rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
   text-decoration: none;
+}
+
+.report-error-actions a:hover {
+  background: var(--orange-ink);
 }
 
 /* The hit area is at least 24px square around the glyph; the glyph keeps its
@@ -1478,6 +1505,15 @@ button.close {
 }
 
 /* Focus-visible states for keyboard navigation */
+/* Programmatic arrival focus on non-interactive landmarks and headings should
+   keep screen-reader focus placement without painting a browser outline across
+   the whole workspace or around a static title. */
+#main-content[tabindex="-1"]:focus,
+[data-arrival-focus]:focus,
+#main-content :is(h1, h2)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 #status-instrument .status-icon:focus-visible,
 .notification-card:focus-visible,
 button:focus-visible,

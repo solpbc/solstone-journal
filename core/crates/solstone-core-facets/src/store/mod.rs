@@ -161,7 +161,7 @@ pub use lifecycle::{
 };
 pub use logs::{read_log_file, write_log_file};
 pub use map::{list_declared_facet_names, list_facet_directories, list_facet_entity_directories};
-pub use name_days::{DetectedNameDays, detected_name_days};
+pub use name_days::{DetectedNameDays, detected_name_days, detected_name_years};
 pub use news::read_news_file;
 pub use observations::{
     HistoryEntry, IncomingObservationRow, MovedObservationResult, ObservationChange,

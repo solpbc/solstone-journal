@@ -47,7 +47,14 @@ const document = {
   getElementById: (id) => byId[id],
   createElement: (tag) => new El(tag),
   createTextNode: (text) => { const node = new El('#text'); node.textContent = text; return node; },
-  querySelectorAll: () => byId.trashList.children.map((row) => row.children && row.children[0]).filter((box) => box && box.tag === 'input'),
+  querySelectorAll: (selector = '') => {
+    if (String(selector).includes('trash-row-recover')) {
+      return byId.trashList.children
+        .flatMap((row) => row.children || [])
+        .filter((el) => el && el.tag === 'button' && String(el.className || '').includes('trash-row-recover'));
+    }
+    return byId.trashList.children.map((row) => row.children && row.children[0]).filter((box) => box && box.tag === 'input');
+  },
 };
 
 let answers = {};
@@ -184,6 +191,24 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
   assert.deepStrictEqual(JSON.parse(recover.options.body).ids, ['a', 'b']);
   assert.strictEqual(modal.open, undefined);
   assert.strictEqual(byId.trashResult.hidden, false);
+
+  // Every trashed row exposes a direct recover button that acts on that item alone.
+  answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a', { replaces: false }), seg('r', { replaces: true })] };
+  await api.loadTrash();
+  calls.length = 0;
+  const rowButtons = document.querySelectorAll('#trashList .trash-row-recover');
+  assert.strictEqual(rowButtons.length, 2, 'each trashed row renders a direct recover button');
+  answers['/app/settings/api/trash/recover'] = { done: ['a'], failed: [] };
+  answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('r', { replaces: true })] };
+  rowButtons[0].fire('click', { stopPropagation: () => {} });
+  await flush();
+  assert.deepStrictEqual(JSON.parse(calls.find((call) => call.url === '/app/settings/api/trash/recover').options.body).ids, ['a']);
+  const replaceButtons = document.querySelectorAll('#trashList .trash-row-recover');
+  assert.strictEqual(replaceButtons.length, 1);
+  calls.length = 0;
+  replaceButtons[0].fire('click', { stopPropagation: () => {} });
+  assert.strictEqual(modal.open, true, 'row recover confirms when recovering would replace a live item');
+  byId.trashConfirmCancel.fire('click');
 
   // Erase now always confirms, and only the confirm acts.
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a')] };

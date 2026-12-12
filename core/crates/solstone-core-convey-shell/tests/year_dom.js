@@ -508,6 +508,22 @@ test('kinds of name are in the order of their headings', () => {
   assert.strictEqual(titles.length, 4);
 });
 
+test('a failed threads switch keeps the year header and lets days reopen without reload', async () => {
+  const daysOnly = Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] });
+  const page = mounted('', [{ status: 200, body: daysOnly }, { status: 503, body: {} }]);
+  await page.settle();
+  assert.ok(page.root.querySelector('.year-days'));
+  page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
+  assert.ok(page.root.querySelector('.year-error'));
+  assert.ok(page.root.querySelector('.year-switch'), 'view switch stays visible on error');
+  assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
+  page.root.querySelector('[data-view="days"]').click();
+  await page.settle();
+  assert.ok(page.root.querySelector('.year-days'), 'switching back to days restores the prior days view');
+  assert.strictEqual(page.root.querySelector('.year-error'), null);
+});
+
 chain.then(() => {
   console.log(`DOM CASES: ${cases} passed`);
 }, (error) => {

@@ -2514,7 +2514,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 }
 
 #entityDeleteModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; margin: 0; width: auto; height: auto; background: color-mix(in srgb, var(--surface-dark) 55%, transparent); z-index: 1100; }
-#entityDeleteModal .modal-content { width: min(520px, 100%); max-width: none; max-height: calc(100vh - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
+#entityDeleteModal .modal-content { width: min(600px, 100%); max-width: none; max-height: calc(100vh - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
 /* Title and buttons stay put; only the body scrolls on a short screen. */
 #entityDeleteModal .modal-header, #entityDeleteModal .modal-footer { flex: none; }
 #entityDeleteModal .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid var(--hairline); }
@@ -2532,10 +2532,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 #entityDeleteModal .entity-delete-list { margin: 0 0 12px; padding-left: 20px; }
 #entityDeleteModal .entity-delete-list:empty { display: none; }
 #entityDeleteModal .entity-delete-list li + li { margin-top: 6px; }
-#entityDeleteModal .trash-dlg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; justify-content: flex-start; }
+#entityDeleteModal .trash-dlg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.75rem; justify-content: flex-start; }
 #entityDeleteModal .trash-dlg-foot[hidden] { display: none; }
-#entityDeleteModal .trash-dlg-right { margin-left: auto; display: flex; gap: .5em; }
-#entityDeleteModal .trash-primary, #entityDeleteModal .trash-danger-outline, #entityDeleteModal .btn-secondary, #entityDeleteModal .btn-danger { border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+#entityDeleteModal .trash-dlg-right { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+#entityDeleteModal .trash-primary, #entityDeleteModal .trash-danger-outline, #entityDeleteModal .btn-secondary, #entityDeleteModal .btn-danger { border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 #entityDeleteModal .trash-primary { background: var(--orange); color: var(--ink-on-brand); border: 0; }
 #entityDeleteModal .trash-danger-outline { background: var(--paper); color: var(--danger); border: 1px solid var(--danger); }
 #entityDeleteModal .btn-secondary { background: var(--cream-bright); color: var(--ink-soft); border: 0; }
@@ -6527,12 +6527,12 @@ function navigateToEntity(entityId) {
   holdFocus(true, done, restoredFocusTarget);
 }
 
-function navigateToList() {
+function navigateToList({ skipFetch = false } = {}) {
   const params = new URLSearchParams(location.search);
   params.delete('tab');
   const query = params.toString();
   if (!ownEntry('push', `${ENTITIES_PATH}${query ? `?${query}` : ''}`)) return;
-  showListView();
+  showListView({ skipFetch });
   window.scrollTo(0, listScroll);
   reportEntitiesReady(journalSummary || entitiesData ? 'content' : 'empty');
   holdFocus(true, null, restoredFocusTarget);
@@ -6549,7 +6549,7 @@ function hideAllViews() {
   if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
 }
 
-function showListView() {
+function showListView({ skipFetch = false } = {}) {
   hideAllViews();
   if (currentFacet) {
     if (hasEmptySelectedFacet()) {
@@ -6559,10 +6559,10 @@ function showListView() {
     }
   } else {
     document.getElementById('journal-entities-view').style.display = 'block';
-    if (journalSummary === null && typeof loadJournalEntities === 'function') {
+    if (!skipFetch && journalSummary === null && typeof loadJournalEntities === 'function') {
       loadJournalEntities();
     }
-    if (typeof tidyState !== 'undefined' && !tidyState.data && !tidyState.loading && typeof loadTidyGroups === 'function') {
+    if (!skipFetch && typeof tidyState !== 'undefined' && !tidyState.data && !tidyState.loading && typeof loadTidyGroups === 'function') {
       loadTidyGroups();
     }
   }
@@ -8986,7 +8986,7 @@ function deleteEntityFromPane(item) {
     if (['moved', 'erased', 'eraseFailed'].includes(outcome.kind)) {
       entityPick.items.delete(item.id);
       entityPick.notes.delete(item.id);
-      navigateToList();
+      navigateToList({ skipFetch: true });
       await reloadEntityList();
     }
     showEntityOneReceipt(outcome, erase, reloadEntityList);
@@ -9886,7 +9886,7 @@ function detachEntity(entity) {
     if (ok) {
       hideInlineError('detach-action-error');
       // Go back to list view and refresh
-      navigateToList();
+      navigateToList({ skipFetch: true });
       refreshEntitiesAfterMutation();
       // Success-only feedback. This toast must NEVER fire on the failure path below.
       const detachedFacetTitle = facetTitle(detachedFacet);
@@ -10094,7 +10094,7 @@ async function loadEntityScopeMetadata(stateLoaded = null, { skipSummary = false
 function refreshEntitiesAfterMutation() {
   scopeMetadataDirty = true;
   // the tidy-up groups count what a hide or delete just changed
-  loadTidyGroups();
+  loadTidyGroups({ force: true });
   return loadEntities();
 }
 
@@ -11261,8 +11261,11 @@ async function fetchTidyPage(offset) {
 }
 
 /// Starts a groups read and keeps it, so a view that needs the result while
-/// one is already running waits for that read instead of skipping it.
+/// one is already running waits for that read instead of launching a duplicate.
 function loadTidyGroups(options) {
+  if (tidyState.loading && tidyState.pending && !(options && options.force)) {
+    return tidyState.pending;
+  }
   tidyState.pending = readTidyGroups(options);
   return tidyState.pending;
 }
@@ -11310,7 +11313,7 @@ async function refreshAfterTidyAction() {
   tidyState.unticked = new Set();
   await Promise.allSettled([
     loadJournalEntities({refresh: true, silent: true}),
-    loadTidyGroups(),
+    loadTidyGroups({ force: true }),
   ]);
 }
 

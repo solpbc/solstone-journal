@@ -29,6 +29,31 @@ pub struct DetectedNameDays {
     pub days: Vec<String>,
 }
 
+/// Years (`YYYY`) on or before `to_day` that hold at least one detected-entity
+/// day file in a non-muted declared facet. Reads filenames only so callers can
+/// resolve available years before scanning a single year's detections.
+pub fn detected_name_years(
+    journal_root: &Path,
+    to_day: &str,
+) -> Result<BTreeSet<String>, FacetEntityWriteError> {
+    let mut years = BTreeSet::new();
+    for facet in list_declared_facet_names(journal_root)? {
+        let muted = observe_facet_declaration(journal_root, &facet)?
+            .is_some_and(|declaration| declaration.muted == Some(true));
+        if muted {
+            continue;
+        }
+        for day in detected_days(journal_root, &facet)? {
+            if day.as_str() <= to_day
+                && let Some(year) = day.get(..4)
+            {
+                years.insert(year.to_owned());
+            }
+        }
+    }
+    Ok(years)
+}
+
 /// Every detected name with a day in `from_day..=to_day`, across the facets
 /// that aren't muted, in type then name order.
 ///

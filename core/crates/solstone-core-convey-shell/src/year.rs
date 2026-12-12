@@ -106,9 +106,9 @@ fn is_year(value: &str) -> bool {
 /// on or before `today`; with nothing held, today's year, empty. Days after
 /// `today` are never counted.
 ///
-/// The layers and places are read for the year shown only. Names are read
-/// over every day held, since a name is spelled as it was first found and a
-/// day that can't be read keeps every year's names back.
+/// The layers, places, and names are read for the year shown only. Years are
+/// collected from the layers and (when listing threads) detected-name day
+/// filenames first so opening one year never scans every earlier year's rows.
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn year_view(root: &Path, today: &str, year: Option<&str>) -> Value {
     year_view_in(
@@ -143,32 +143,16 @@ pub(crate) fn year_view_part(
         .filter_map(|place| place.name.clone())
         .collect();
 
-    // Names: when any hide can't be read, none are listed.
-    let (names, names_unavailable) = if !threads {
-        (Vec::new(), false)
-    } else {
-        match solstone_core_facets::detected_name_days(root, "00000000", today, &hidden_place_names)
-        {
-            Ok(names) => (names, false),
-            Err(error) => {
-                log::warn!("year: names not listed: {error}");
-                (Vec::new(), true)
-            }
-        }
-    };
-
     // The years with a day a layer counts or a name is found on. A place's
     // days are days its stays hold location, so the location layer has them.
     let mut years = solstone_core_facets_web::activity_years(root, today);
     years.extend(solstone_core_facets_web::experience_years(root, today));
     years.extend(solstone_core_location::location_years(root, today));
-    for name in &names {
-        years.extend(
-            name.days
-                .iter()
-                .filter_map(|day| day.get(..4))
-                .map(str::to_owned),
-        );
+    if threads {
+        match solstone_core_facets::detected_name_years(root, today) {
+            Ok(name_years) => years.extend(name_years),
+            Err(error) => log::warn!("year: name years not listed: {error}"),
+        }
     }
 
     let year = year
@@ -179,6 +163,20 @@ pub(crate) fn year_view_part(
     // Every day key in the year, up to today.
     let from = format!("{year}0000");
     let to = format!("{year}9999").min(today.to_owned());
+
+    // Names: scoped to the requested year so large multi-year journals never
+    // scan every earlier year. When any hide can't be read, none are listed.
+    let (names, names_unavailable) = if !threads {
+        (Vec::new(), false)
+    } else {
+        match solstone_core_facets::detected_name_days(root, &from, &to, &hidden_place_names) {
+            Ok(names) => (names, false),
+            Err(error) => {
+                log::warn!("year: names not listed: {error}");
+                (Vec::new(), true)
+            }
+        }
+    };
 
     let activities: BTreeMap<String, u64> =
         solstone_core_facets_web::activity_day_counts_between(root, &from, &to)
@@ -372,20 +370,6 @@ mod tests {
             }
         };
 
-        // Names: when any hide can't be read, none are listed.
-        let (names, names_unavailable) = match solstone_core_facets::detected_name_days(
-            root,
-            "00000000",
-            today,
-            &hidden_place_names,
-        ) {
-            Ok(names) => (names, false),
-            Err(error) => {
-                log::warn!("year: names not listed: {error}");
-                (Vec::new(), true)
-            }
-        };
-
         let mut years: BTreeSet<String> = BTreeSet::new();
         let mut note = |day: &str| {
             if let Some(year) = day.get(..4) {
@@ -398,8 +382,8 @@ mod tests {
         for (_, _, days) in &places {
             days.iter().for_each(|day| note(day));
         }
-        for name in &names {
-            name.days.iter().for_each(|day| note(day));
+        if let Ok(name_years) = solstone_core_facets::detected_name_years(root, today) {
+            years.extend(name_years);
         }
 
         let year = year
@@ -407,6 +391,18 @@ mod tests {
             .or_else(|| years.last().cloned())
             .unwrap_or_else(|| today.get(..4).unwrap_or_default().to_owned());
         let in_year = |day: &String| day.starts_with(&year);
+        let from = format!("{year}0000");
+        let to = format!("{year}9999").min(today.to_owned());
+
+        // Names: scoped to the requested year; when any hide can't be read, none are listed.
+        let (names, names_unavailable) =
+            match solstone_core_facets::detected_name_days(root, &from, &to, &hidden_place_names) {
+                Ok(names) => (names, false),
+                Err(error) => {
+                    log::warn!("year: names not listed: {error}");
+                    (Vec::new(), true)
+                }
+            };
 
         // Rows run in the order they first appear in the year, then by label.
         let mut place_rows: Vec<(String, String, Vec<String>)> = places

@@ -865,7 +865,8 @@
 .import-list h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem 0; color: var(--ink); }
 .import-table { width: 100%; border-collapse: collapse; }
 .import-table th { background: var(--hairline); text-align: left; padding: 8px; border-bottom: 1px solid var(--hairline); font-size: 0.9em; }
-.import-table td { padding: 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.import-table td { padding: 12px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.import-table td.source-cell { overflow-wrap: anywhere; }
 .import-table tr:hover { background: var(--orange-wash); cursor: pointer; }
 .import-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.85em; }
 .import-status.success { background: var(--success-wash); color: var(--success-ink); }
@@ -902,7 +903,7 @@
 .nowrap { white-space: nowrap; }
 /* X-08: the history date is the row's own link, so it carries the row's tap
    target rather than the 16px of its text. */
-.timestamp-link { color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.timestamp-link { color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }
 .timestamp-link:hover { text-decoration: underline; }
 .no-imports { color: var(--ink-soft); padding: 2em; text-align: center; }
 .import-source-inline {
@@ -1812,7 +1813,7 @@
   <div id="importGrid" class="import-source-grid"></div>
 
   <div id="importGuide" class="import-guided-flow" style="display:none">
-    <a href="#" class="import-back-link" data-import-show-grid>{{journal.window.import.link.label.back.to.sources}}</a>
+    <a href="#" class="import-back-link" data-import-show-grid>{{journal.window.import.link.label.back.to.imports}}</a>
     <div id="guideSteps"></div>
   </div>
 
@@ -3723,8 +3724,10 @@ function renderImportRow(imp, picking = false) {
   html += `<td class="import-file-cell">${escapeHtml(fileDisplay)}${note ? `<div class="import-row-note">${escapeHtml(IMPORT_DELETE_COPY.notes[note] || IMPORT_DELETE_COPY.notes.other)}</div>` : ''}</td>`;
   const origins = { browser:'browser', cli:'cli', linux:'linux', macos:'macos', windows:'windows', ios:'ios', android:'android', desktop:'desktop', mobile:'mobile', mobile_share:'mobile', mobile_photos:'mobile' };
   const originKey = Object.hasOwn(origins, imp.imported_via) ? origins[imp.imported_via] : null;
-  const origin = imp.observer_handle
-    ? handoffText('device', [['device', String(imp.observer_handle)]])
+  const rawHandle = typeof imp.observer_handle === 'string' ? imp.observer_handle.trim() : '';
+  const looksOpaqueKey = rawHandle.length >= 24 && /^[A-Za-z0-9_-]+$/.test(rawHandle);
+  const origin = rawHandle && !looksOpaqueKey
+    ? handoffText('device', [['device', rawHandle]])
     : originKey ? handoffText('origin.' + originKey) : '';
   html += `<td class="source-cell"><div class="import-source-label">${sourceCell}</div>${origin ? '<div>' + escapeHtml(origin) + '</div>' : ''}</td>`;
   if (needsReview) {
@@ -4952,7 +4955,7 @@ async function loadGuidedFlow(sourceName) {
           <h4>${window.JournalI18n.renderHtml('journal.window.import.visible.text.upload.your.file')}</h4>
           <div class="import-upload-area" id="guidedDropArea" role="button" tabindex="0" aria-label="${window.JournalI18n.renderHtml('journal.window.import.accessible.name.choose.file.to.upload')}">
             <p>${escapeHtml(source.upload_prompt || window.JournalI18n.render('journal.window.import.status.text.select.a.file.to.import'))}</p>
-            <div class="import-upload-help">${escapeHtml(source.accept ? window.JournalI18n.render('journal.window.import.upload.accepted.formats', [['formats', String(source.accept)]]) : window.JournalI18n.render('journal.window.import.status.text.any.supported.file'))}</div>
+            <div class="import-upload-help">${escapeHtml(source.accept ? window.JournalI18n.render('journal.window.import.upload.accepted.formats', [['formats', String(source.accept).replace(/,(?!\s)/g, ', ')]]) : window.JournalI18n.render('journal.window.import.status.text.any.supported.file'))}</div>
             <input id="guidedFileInput" type="file" accept="${escapeHtml(source.accept || '')}" style="display:none" />
             <div id="guidedFileLabel" class="import-file-label"></div>
           </div>
@@ -5185,17 +5188,15 @@ function renderQuickImportFlow() {
       <p class="import-guide-subtitle">${window.JournalI18n.renderHtml('journal.window.import.visible.text.paste.text.or.drop.a.file')}</p>
     </div>
     <form id="importForm">
-      <ol class="import-steps-list">
-        <li><div class="import-step">
-          <div class="import-step-number">${guideStepLabel(1)}</div>
+      <div class="import-steps-list">
+        <div class="import-step">
           <div class="import-upload-area" id="dropArea" role="button" tabindex="0" aria-label="${window.JournalI18n.renderHtml('journal.window.import.accessible.name.choose.file.to.upload')}">
             <p>${window.JournalI18n.renderHtml('journal.window.import.visible.text.drop.a.file.here.or.choose')}</p>
             <input id="fileInput" type="file" style="display:none" />
             <div id="fileLabel" class="import-file-label"></div>
           </div>
-        </div></li>
-        <li><div class="import-step">
-          <div class="import-step-number">${guideStepLabel(2)}</div>
+        </div>
+        <div class="import-step">
           <textarea id="pasteText" class="import-paste-text" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.paste.text.here')}"></textarea>
           <div class="import-inline-fields">
             <div class="confirm-field">
@@ -5205,11 +5206,11 @@ function renderQuickImportFlow() {
             </div>
           </div>
           <div class="import-action-row">
-            <button type="submit" id="validateBtn" class="import-primary-btn">${window.JournalI18n.renderHtml('journal.window.import.button.label.validate')}</button>
+            <button type="submit" id="validateBtn" class="import-primary-btn">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
           </div>
           <div id="importUploadStatus" class="import-field-hint" role="status"></div>
-        </div></li>
-      </ol>
+        </div>
+      </div>
     </form>
   `;
 
@@ -8934,7 +8935,20 @@ else initImportWorkspace();
 </script>
 
 <style>
-.import-detail-content { padding: 1.5rem 2rem 2rem; background: var(--panel); }
+.import-detail-content {
+  max-width: 1120px;
+  margin: 1.5rem auto;
+  padding: 1.5rem 2rem 2rem;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+}
+@media (max-width: 768px) {
+  .import-detail-content {
+    margin: 0.75rem;
+    padding: 1.25rem 1rem 1.5rem;
+  }
+}
 .back-link { display: inline-block; margin-bottom: 1em; color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; }
 .back-link:hover { text-decoration: underline; }
 .back-link:active { color: var(--ink); }
@@ -8961,6 +8975,7 @@ else initImportWorkspace();
 .status-badge.review { background: var(--orange-wash); color: var(--orange-text-aa); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); font-weight: 600; }
 .status-badge.expired { background: var(--hairline); color: var(--ink-soft); }
 .status-badge.failed { background: var(--danger-wash); color: var(--danger); }
+.status-badge.unavailable, .status-badge.unconfirmed { background: var(--warn-wash); color: var(--warn-ink); }
 .status-badge.running { background: var(--hairline); color: var(--ink-soft-paper); }
 
 .import-saved-start {
