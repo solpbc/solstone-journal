@@ -1996,6 +1996,336 @@
           "client"
         ]
       }
+    },
+    "/app/devices/ingest/glow/bundle": {
+      "get": {
+        "operationId": "client.glowBundle",
+        "description": "Read the two scenes and current words.",
+        "parameters": [
+          {
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "const": 3
+            },
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified scene inputs",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowBundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "glow_invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "linked_device_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "feature_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "protocol_version_legacy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "journal_write_failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow"
+      }
+    },
+    "/app/devices/ingest/glow/part": {
+      "post": {
+        "operationId": "client.glowPart",
+        "description": "Stage one ordered part of a closed glow.",
+        "parameters": [
+          {
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "const": 3
+            },
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowPartReceipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowPartReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "glow_invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "linked_device_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "feature_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "glow_conflict or glow_incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "glow_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "protocol_version_legacy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "journal_write_failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlowPart"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/app/devices/ingest/glow/finish": {
+      "post": {
+        "operationId": "client.glowFinish",
+        "description": "Publish one complete glow and acknowledge durable receipt.",
+        "parameters": [
+          {
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "const": 3
+            },
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact replay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowFinishReceipt"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowFinishReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "glow_invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "linked_device_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "feature_unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "glow_conflict, glow_incomplete or glow_ahead",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "glow_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "protocol_version_legacy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "journal_write_failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            }
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlowFinish"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4459,6 +4789,269 @@
             "type": "string"
           },
           "wanted_revision": {
+            "type": "string"
+          }
+        }
+      },
+      "GlowBundle": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "integer",
+            "const": 1
+          },
+          "stars": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          },
+          "garden": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "minItems": 0,
+            "maxItems": 256,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "v",
+          "stars",
+          "garden",
+          "words"
+        ],
+        "additionalProperties": false
+      },
+      "GlowPart": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "glow"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/GlowMedia"
+                },
+                {
+                  "$ref": "#/components/schemas/GlowWritingChunk"
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 64
+          }
+        },
+        "required": [
+          "v",
+          "source",
+          "id",
+          "index",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "GlowMedia": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "front",
+              "rear"
+            ]
+          },
+          "at_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          }
+        },
+        "required": [
+          "kind",
+          "at_ms",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GlowWritingChunk": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "writing"
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "minLength": 4
+          }
+        },
+        "required": [
+          "kind",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "GlowWriting": {
+        "type": "object",
+        "properties": {
+          "typing_ms": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "typing_ms",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GlowFinish": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "integer",
+            "const": 1
+          },
+          "source": {
+            "type": "string",
+            "const": "glow"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "owner": {
+            "type": "boolean",
+            "const": true
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}[+-][0-9]{2}:[0-9]{2}$"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "parts": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "parts_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "v",
+          "source",
+          "id",
+          "owner",
+          "opened_at",
+          "duration_ms",
+          "parts",
+          "parts_sha256"
+        ],
+        "additionalProperties": false
+      },
+      "GlowPartReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "GlowFinishReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "GlowError": {
+        "type": "object",
+        "required": [
+          "error",
+          "detail",
+          "reason_code"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "reason_code": {
             "type": "string"
           }
         }
@@ -9303,5 +9896,141 @@
         }
       ]
     }
+  },
+  "x-glow": {
+    "capability": "glow",
+    "status": "/api/system/status",
+    "identity": "admitted linked device",
+    "protocol_version": 3,
+    "fixtures_artifact": "fixtures/glow.json",
+    "max_request_bytes": 4194304,
+    "max_bundle_bytes": 524288,
+    "max_decoded_item_bytes": 2097152,
+    "check_interval_hours": 24,
+    "stage_idle_hours": 24,
+    "minimum_without_text_ms": 3000,
+    "word_max_utf16_units": 48,
+    "voice": {
+      "container": "WAV",
+      "encoding": "PCM_S16LE",
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "min_samples": 1,
+      "max_samples": 960000
+    },
+    "scenes": {
+      "stars": {
+        "bytes": 57981,
+        "sha256": "5ae48a7311bd0ed2b7ad4ed96a34d693f980d6043e11a24968618a3715883c0d"
+      },
+      "garden": {
+        "bytes": 77970,
+        "sha256": "702d5a5f7bd6a31a3c2da582d728149e05526330b12937d54718a04f40d6072b"
+      }
+    },
+    "admission": "Require glow in capabilities for the current confirmed pairing before sending. Never use generic ingest. Ignore stale responses after a pairing change. On 404 or 405 suspend requests and refresh status. Confirmed absence hides glow and holds the queue. Keep verified offline display on transient failure.",
+    "cache": "Fetch once on pairing or first availability, then at most once per interval across restarts. Verify both original CARs by length and SHA-256 before replacing the cache and at every open. Purge on unlink. Keep undelivered glows for the next confirmed pairing.",
+    "words": "Trimmed lowercase fragments without controls. An empty array resets a fresh scene to built-in words. Before the first generation send an empty list. Keep the verified cache on failure.",
+    "encoding": "UTF-8 JSON with padded standard base64. Use literal slashes. Freeze exact request bytes after close or recovery. Mint one UUIDv4 at open. Send only final text. Never truncate.",
+    "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",
+    "camera": "One upright JPEG per visible lens per elapsed second, indexed by floor(at_ms / 1000). No replacement for missed frames.",
+    "writing": "After all media, concatenate decoded writing chunks in part and item order before parsing one GlowWriting record. Omit when typing never occurred. Ordered half-open intervals within duration_ms may touch or have zero length. Place text at the last end. Empty text means erased.",
+    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text. Silent samples count.",
+    "replay": "Acknowledge only the exact id, index when present and request body hash. Retry finish first after losing its response. Durably retire only after matching finish receipt. Return exact receipts on identical replay, including after re-pair or trash. Never republish. Discard unfinished staging on revocation or idle expiry. Restart at zero on glow_incomplete or a new pairing. Hold on every refusal. Retry glow_ahead when the journal day catches up."
+  },
+  "x-glow-fixtures": {
+    "schema": "glow.v1",
+    "cases": [
+      {
+        "name": "typed",
+        "parts": [
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"index\":0,\"items\":[{\"kind\":\"writing\",\"data\":\"eyJ0eXBpbmdfbXMiOltbMTAsMjBdXSwidGV4dCI6ImNhZsOpIn0=\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"index\":0,\"sha256\":\"d3dfe0d0d3f060921a425dcc86fe338c8b8786d4c70f12076009d88dc314a9ab\"}"
+          }
+        ],
+        "finish": {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":20,\"parts\":1,\"parts_sha256\":\"3f52141cd3c9f79460188c7f645921e11c9965fc7cfe766e9a6e9bf5978c03db\"}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"sha256\":\"6f88330e0e2d7cb085d615e57f77e6bea1d62b6f2b0dc502c7d25187959ded31\"}"
+        },
+        "writing": {
+          "typing_ms": [
+            [
+              10,
+              20
+            ]
+          ],
+          "text": "café"
+        }
+      },
+      {
+        "name": "mixed",
+        "parts": [
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":0,\"items\":[{\"kind\":\"voice\",\"at_ms\":0,\"data\":\"UklGRmQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUAAAAD/////////////////////////////////////////////////////////////////////////////////////\"},{\"kind\":\"writing\",\"data\":\"eyJ0eXBpbmdfbXMiOltbMTAsMjBdXSwidGV4dCI6ImNhZsM=\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":0,\"sha256\":\"44b834efa721948582316467e71218d3f610356d820678f88b2c19fb4f754b7f\"}"
+          },
+          {
+            "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":1,\"items\":[{\"kind\":\"writing\",\"data\":\"qSJ9\"}]}",
+            "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":1,\"sha256\":\"4c3bee1cac5a8ecbb77c2af42097f5efe43d676062529706b977130128a86416\"}"
+          }
+        ],
+        "finish": {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":5000,\"parts\":2,\"parts_sha256\":\"68cb7c1ee33cda53700ef6c562da7fc7a830d11a5a5ffa14e13cac994bfe9ed6\"}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"sha256\":\"51bf47224506a3c05d071143375c7ea22c3ee39b42539562e356aa5b12fde101\"}"
+        },
+        "writing": {
+          "typing_ms": [
+            [
+              10,
+              20
+            ]
+          ],
+          "text": "café"
+        }
+      }
+    ],
+    "refusals": [
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "empty or accidental"
+      },
+      {
+        "status": 400,
+        "reason_code": "glow_invalid",
+        "condition": "zero samples"
+      },
+      {
+        "status": 403,
+        "reason_code": "linked_device_required",
+        "condition": "unlinked"
+      },
+      {
+        "status": 409,
+        "reason_code": "glow_incomplete",
+        "condition": "missing part"
+      },
+      {
+        "status": 409,
+        "reason_code": "glow_conflict",
+        "condition": "different request for same key"
+      },
+      {
+        "status": 409,
+        "reason_code": "glow_ahead",
+        "condition": "future opening day"
+      },
+      {
+        "status": 413,
+        "reason_code": "glow_too_large",
+        "condition": "oversized body"
+      },
+      {
+        "status": 404,
+        "reason_code": "feature_unavailable",
+        "condition": "disabled"
+      }
+    ]
   }
 }

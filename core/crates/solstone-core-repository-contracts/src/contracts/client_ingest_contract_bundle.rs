@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Generated-contract oracle for the served linked-device ingest surface.
-//!
-//! This deliberately projects only the two Rust-served devices/ingest
-//! operations: upload and segment listing. Pairing and root SSE are live
-//! but orthogonal, while retired legacy routes have no live Rust
-//! implementation and must not be projected.
+//! Linked-device ingest contracts. Declared operations require a capability check.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -15,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "16.0.0";
+const BUNDLE_SEMVER: &str = "16.1.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -24,7 +19,8 @@ const AUTHORITY_PATH: &str =
 /// this bundle. Regenerate committed contract artifacts with
 /// `cargo test --manifest-path core/Cargo.toml -p solstone-core-repository-contracts --lib client_ingest_contract_bundle::regenerate_client_ingest_contract_bundle -- --ignored`.
 const CLIENT_INGEST_AUTHORITY: &str = include_str!("client_ingest_authority.json");
-const ARTIFACTS: [&str; 8] = [
+const ARTIFACTS: [&str; 9] = [
+    "fixtures/glow.json",
     "manifest.json",
     "projection.openapi.json",
     "vectors.json",
@@ -34,7 +30,18 @@ const ARTIFACTS: [&str; 8] = [
     "fixtures/photo-collections.json",
     "consumer-audit.json",
 ];
-const OPERATION_SPECS: [(&str, &str, &str); 14] = [
+const OPERATION_SPECS: [(&str, &str, &str); 17] = [
+    (
+        "/app/devices/ingest/glow/bundle",
+        "get",
+        "client.glowBundle",
+    ),
+    ("/app/devices/ingest/glow/part", "post", "client.glowPart"),
+    (
+        "/app/devices/ingest/glow/finish",
+        "post",
+        "client.glowFinish",
+    ),
     ("/app/devices/ingest", "post", "client.ingestUpload"),
     (
         "/app/devices/ingest/segments/{day}",
@@ -103,6 +110,15 @@ const OPERATION_SPECS: [(&str, &str, &str); 14] = [
     ),
 ];
 const COMPONENT_CLOSURE: &[&str] = &[
+    "GlowBundle",
+    "GlowPart",
+    "GlowMedia",
+    "GlowWritingChunk",
+    "GlowWriting",
+    "GlowFinish",
+    "GlowPartReceipt",
+    "GlowFinishReceipt",
+    "GlowError",
     "Error",
     "FileDescriptor",
     "SegmentFile",
@@ -306,12 +322,13 @@ fn selected_projection(authority: &Value) -> Value {
         "info": {
             "title": "Linked-device v3 ingest client contract",
             "version": BUNDLE_SEMVER,
-            "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
+            "description": "Linked-device ingest. Check capabilities before calling declared operations.",
             "x-generated": true,
             "x-generated-by": "solstone-core-repository-contracts"
         },
         "paths": Value::Object(paths),
         "components": {"schemas": Value::Object(schemas), "parameters": &authority["components"]["parameters"]},
+        "x-glow": &authority["x-glow"],
         "x-photo-collections": Value::Object(photo_collections_meta),
         "x-vocabularies": {
             "FileDescriptor.disposition": file_disposition_vocabulary(),
@@ -684,6 +701,7 @@ fn manifest(authority_bytes: &[u8], openapi_spec_version: &str, artifacts: &Arti
     let files = [
         "consumer-audit.json",
         "fixtures/photo-collections.json",
+        "fixtures/glow.json",
         "fixtures/wire-behavior.json",
         "projection.openapi.json",
         "vectors.json",
@@ -724,7 +742,7 @@ fn manifest(authority_bytes: &[u8], openapi_spec_version: &str, artifacts: &Arti
         "operation_ids": OPERATION_SPECS.map(|(_, _, id)| id),
         "projection_path": "projection.openapi.json",
         "schema_dialect_uri": "https://json-schema.org/draft/2020-12/schema",
-        "scope_rationale": "This bundle projects only the two Rust-served linked-device devices/ingest operations: upload and segment listing. Pairing and root SSE are live but out of scope; retired legacy operations are not projected.",
+        "scope_rationale": "Linked-device ingest operations, including capability-gated declarations.",
         "supported_response_variants": [3],
         "vocabularies": [segment_file_vocabulary(), ingest_status_vocabulary()],
         "windows_linux_rollout_targets": []
@@ -755,6 +773,10 @@ fn generate_bundle(authority: &Value, authority_bytes: &[u8]) -> ArtifactMap {
     artifacts.insert(
         "fixtures/photo-collections.json",
         photo_collections_fixtures(authority),
+    );
+    artifacts.insert(
+        "fixtures/glow.json",
+        render_json(&authority["x-glow-fixtures"]),
     );
     artifacts.insert("consumer-audit.json", render_json(&consumer_audit()));
     artifacts.insert(

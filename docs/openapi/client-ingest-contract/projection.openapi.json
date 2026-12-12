@@ -1495,6 +1495,269 @@
         ],
         "type": "object"
       },
+      "GlowBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "garden": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "stars": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "type": "integer"
+          },
+          "words": {
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 256,
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "v",
+          "stars",
+          "garden",
+          "words"
+        ],
+        "type": "object"
+      },
+      "GlowError": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "reason_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "detail",
+          "reason_code"
+        ],
+        "type": "object"
+      },
+      "GlowFinish": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}[+-][0-9]{2}:[0-9]{2}$",
+            "type": "string"
+          },
+          "owner": {
+            "const": true,
+            "type": "boolean"
+          },
+          "parts": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "parts_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "source": {
+            "const": "glow",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "v",
+          "source",
+          "id",
+          "owner",
+          "opened_at",
+          "duration_ms",
+          "parts",
+          "parts_sha256"
+        ],
+        "type": "object"
+      },
+      "GlowFinishReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "GlowMedia": {
+        "additionalProperties": false,
+        "properties": {
+          "at_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "data": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "voice",
+              "front",
+              "rear"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "at_ms",
+          "data"
+        ],
+        "type": "object"
+      },
+      "GlowPart": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/GlowMedia"
+                },
+                {
+                  "$ref": "#/components/schemas/GlowWritingChunk"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          },
+          "source": {
+            "const": "glow",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "v",
+          "source",
+          "id",
+          "index",
+          "items"
+        ],
+        "type": "object"
+      },
+      "GlowPartReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "index",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "GlowWriting": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "typing_ms": {
+            "items": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "typing_ms",
+          "text"
+        ],
+        "type": "object"
+      },
+      "GlowWritingChunk": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "contentEncoding": "base64",
+            "minLength": 4,
+            "type": "string"
+          },
+          "kind": {
+            "const": "writing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "data"
+        ],
+        "type": "object"
+      },
       "InventoryOwner": {
         "additionalProperties": false,
         "description": "Binding of a scan inventory to its collection and mTLS-authenticated submitter device. Distinct from cross-device asset identity.",
@@ -2479,9 +2742,9 @@
     }
   },
   "info": {
-    "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
+    "description": "Linked-device ingest. Check capabilities before calling declared operations.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "16.0.0",
+    "version": "16.1.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -4312,6 +4575,336 @@
         ]
       }
     },
+    "/app/devices/ingest/glow/bundle": {
+      "get": {
+        "description": "Read the two scenes and current words.",
+        "operationId": "client.glowBundle",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowBundle"
+                }
+              }
+            },
+            "description": "Verified scene inputs",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "linked_device_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "feature_unavailable"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "protocol_version_legacy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "journal_write_failed"
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow"
+      }
+    },
+    "/app/devices/ingest/glow/finish": {
+      "post": {
+        "description": "Publish one complete glow and acknowledge durable receipt.",
+        "operationId": "client.glowFinish",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlowFinish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowFinishReceipt"
+                }
+              }
+            },
+            "description": "Exact replay"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowFinishReceipt"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "linked_device_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "feature_unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_conflict, glow_incomplete or glow_ahead"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_too_large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "protocol_version_legacy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "journal_write_failed"
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow"
+      }
+    },
+    "/app/devices/ingest/glow/part": {
+      "post": {
+        "description": "Stage one ordered part of a closed glow.",
+        "operationId": "client.glowPart",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlowPart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowPartReceipt"
+                }
+              }
+            },
+            "description": "Exact replay"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowPartReceipt"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_invalid"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "linked_device_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "feature_unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_conflict or glow_incomplete"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "glow_too_large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "protocol_version_legacy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlowError"
+                }
+              }
+            },
+            "description": "journal_write_failed"
+          }
+        },
+        "x-availability": "declared",
+        "x-capability": "glow"
+      }
+    },
     "/app/devices/ingest/obsidian/vaults": {
       "get": {
         "description": "Synced Obsidian vaults from other currently paired devices. Device names reflect owner renames. A device that declares Obsidian off is omitted. Each listed vault has a real sync time.",
@@ -4483,6 +5076,47 @@
         ]
       }
     }
+  },
+  "x-glow": {
+    "admission": "Require glow in capabilities for the current confirmed pairing before sending. Never use generic ingest. Ignore stale responses after a pairing change. On 404 or 405 suspend requests and refresh status. Confirmed absence hides glow and holds the queue. Keep verified offline display on transient failure.",
+    "cache": "Fetch once on pairing or first availability, then at most once per interval across restarts. Verify both original CARs by length and SHA-256 before replacing the cache and at every open. Purge on unlink. Keep undelivered glows for the next confirmed pairing.",
+    "camera": "One upright JPEG per visible lens per elapsed second, indexed by floor(at_ms / 1000). No replacement for missed frames.",
+    "capability": "glow",
+    "check_interval_hours": 24,
+    "encoding": "UTF-8 JSON with padded standard base64. Use literal slashes. Freeze exact request bytes after close or recovery. Mint one UUIDv4 at open. Send only final text. Never truncate.",
+    "fixtures_artifact": "fixtures/glow.json",
+    "identity": "admitted linked device",
+    "max_bundle_bytes": 524288,
+    "max_decoded_item_bytes": 2097152,
+    "max_request_bytes": 4194304,
+    "minimum_without_text_ms": 3000,
+    "parts": "Send consecutive indices from zero. Hash exact JSON bodies with SHA-256. For parts_sha256 hash the concatenation of the binary 32-byte part digests in index order. Use lowercase hex on the wire. Reject empty material, zero samples and short glows without final text. Silent samples count.",
+    "protocol_version": 3,
+    "replay": "Acknowledge only the exact id, index when present and request body hash. Retry finish first after losing its response. Durably retire only after matching finish receipt. Return exact receipts on identical replay, including after re-pair or trash. Never republish. Discard unfinished staging on revocation or idle expiry. Restart at zero on glow_incomplete or a new pairing. Hold on every refusal. Retry glow_ahead when the journal day catches up.",
+    "scenes": {
+      "garden": {
+        "bytes": 77970,
+        "sha256": "702d5a5f7bd6a31a3c2da582d728149e05526330b12937d54718a04f40d6072b"
+      },
+      "stars": {
+        "bytes": 57981,
+        "sha256": "5ae48a7311bd0ed2b7ad4ed96a34d693f980d6043e11a24968618a3715883c0d"
+      }
+    },
+    "stage_idle_hours": 24,
+    "status": "/api/system/status",
+    "timing": "Use the local opening date in opened_at. Floor monotonic elapsed offsets and duration to milliseconds. Retain actual gaps. Voice starts at at_ms and ends at at_ms + floor(samples / 16). Stop before typing or close, before rounding. No overlapping voice or typing. A final frame may share the closing millisecond.",
+    "voice": {
+      "channels": 1,
+      "container": "WAV",
+      "encoding": "PCM_S16LE",
+      "max_samples": 960000,
+      "min_samples": 1,
+      "sample_rate_hz": 16000
+    },
+    "word_max_utf16_units": 48,
+    "words": "Trimmed lowercase fragments without controls. An empty array resets a fresh scene to built-in words. Before the first generation send an empty list. Keep the verified cache on failure.",
+    "writing": "After all media, concatenate decoded writing chunks in part and item order before parsing one GlowWriting record. Omit when typing never occurred. Ordered half-open intervals within duration_ms may touch or have zero length. Place text at the last end. Empty text means erased."
   },
   "x-photo-collections": {
     "capabilities": {

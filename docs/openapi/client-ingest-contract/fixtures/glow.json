@@ -1,0 +1,95 @@
+{
+  "cases": [
+    {
+      "finish": {
+        "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":20,\"parts\":1,\"parts_sha256\":\"3f52141cd3c9f79460188c7f645921e11c9965fc7cfe766e9a6e9bf5978c03db\"}",
+        "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"sha256\":\"6f88330e0e2d7cb085d615e57f77e6bea1d62b6f2b0dc502c7d25187959ded31\"}"
+      },
+      "name": "typed",
+      "parts": [
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"index\":0,\"items\":[{\"kind\":\"writing\",\"data\":\"eyJ0eXBpbmdfbXMiOltbMTAsMjBdXSwidGV4dCI6ImNhZsOpIn0=\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77180\",\"index\":0,\"sha256\":\"d3dfe0d0d3f060921a425dcc86fe338c8b8786d4c70f12076009d88dc314a9ab\"}"
+        }
+      ],
+      "writing": {
+        "text": "café",
+        "typing_ms": [
+          [
+            10,
+            20
+          ]
+        ]
+      }
+    },
+    {
+      "finish": {
+        "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"owner\":true,\"opened_at\":\"2026-12-12T23:59:58.000-07:00\",\"duration_ms\":5000,\"parts\":2,\"parts_sha256\":\"68cb7c1ee33cda53700ef6c562da7fc7a830d11a5a5ffa14e13cac994bfe9ed6\"}",
+        "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"sha256\":\"51bf47224506a3c05d071143375c7ea22c3ee39b42539562e356aa5b12fde101\"}"
+      },
+      "name": "mixed",
+      "parts": [
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":0,\"items\":[{\"kind\":\"voice\",\"at_ms\":0,\"data\":\"UklGRmQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUAAAAD/////////////////////////////////////////////////////////////////////////////////////\"},{\"kind\":\"writing\",\"data\":\"eyJ0eXBpbmdfbXMiOltbMTAsMjBdXSwidGV4dCI6ImNhZsM=\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":0,\"sha256\":\"44b834efa721948582316467e71218d3f610356d820678f88b2c19fb4f754b7f\"}"
+        },
+        {
+          "body": "{\"v\":1,\"source\":\"glow\",\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":1,\"items\":[{\"kind\":\"writing\",\"data\":\"qSJ9\"}]}",
+          "receipt": "{\"id\":\"db54e2b0-708d-4074-bab8-fd5578e77181\",\"index\":1,\"sha256\":\"4c3bee1cac5a8ecbb77c2af42097f5efe43d676062529706b977130128a86416\"}"
+        }
+      ],
+      "writing": {
+        "text": "café",
+        "typing_ms": [
+          [
+            10,
+            20
+          ]
+        ]
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "condition": "empty or accidental",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "zero samples",
+      "reason_code": "glow_invalid",
+      "status": 400
+    },
+    {
+      "condition": "unlinked",
+      "reason_code": "linked_device_required",
+      "status": 403
+    },
+    {
+      "condition": "missing part",
+      "reason_code": "glow_incomplete",
+      "status": 409
+    },
+    {
+      "condition": "different request for same key",
+      "reason_code": "glow_conflict",
+      "status": 409
+    },
+    {
+      "condition": "future opening day",
+      "reason_code": "glow_ahead",
+      "status": 409
+    },
+    {
+      "condition": "oversized body",
+      "reason_code": "glow_too_large",
+      "status": 413
+    },
+    {
+      "condition": "disabled",
+      "reason_code": "feature_unavailable",
+      "status": 404
+    }
+  ],
+  "schema": "glow.v1"
+}
