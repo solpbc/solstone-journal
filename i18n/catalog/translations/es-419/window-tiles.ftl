@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = con el plugin de s
 
 journal.window.agents.pair.tiles.helper = asistente de IA local en tiles.run, distinto de los mosaicos de tu diario.
 
-journal.window.agents.tiles.disabled = se le dice a { $agent_name } que las sugerencias de mosaicos están desactivadas. las que ya esperan siguen en mosaicos para ti.
+journal.window.agents.tiles.disabled = { $agent_name } no puede leer archivos de mosaicos ni sugerir mosaicos a través de esta conexión. las sugerencias anteriores siguen en la vista de mosaicos.
 
-journal.window.agents.tiles.enabled = { $agent_name } puede sugerir mosaicos para tu diario. no se ejecuta nada hasta que lo agregues y lo abras.
+journal.window.agents.tiles.enabled = hasta que desactives esta opción, { $agent_name } puede leer los archivos de cualquier mosaico, pero no los datos que guarda el mosaico. puede sugerir mosaicos nuevos, cambios en sus propios mosaicos y copias de otros. solo tú puedes agregar, actualizar o abrir mosaicos.
 
 journal.window.agents.tiles.heading = mosaicos sugeridos
 

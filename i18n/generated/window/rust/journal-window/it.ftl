@@ -1398,9 +1398,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696
    *[other] { $count } suggerimenti da { $agent_name } sono in attesa
 }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = a { $agent_name } viene detto che i suggerimenti di riquadri sono disattivati. quelli già in attesa restano nei riquadri per te.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = tramite questa connessione, { $agent_name } non può leggere i file dei riquadri né suggerire riquadri. i suggerimenti precedenti restano nella vista dei riquadri.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = { $agent_name } può suggerire riquadri per il tuo diario. non parte nulla finché non lo aggiungi e lo apri.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = finché non disattivi questa opzione, { $agent_name } può leggere i file di qualsiasi riquadro, ma non i dati che il riquadro salva. può suggerire nuovi riquadri, modifiche ai propri riquadri e copie di altri riquadri. solo tu puoi aggiungere, aggiornare o aprire i riquadri.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e68656164696e67 = riquadri suggeriti
 

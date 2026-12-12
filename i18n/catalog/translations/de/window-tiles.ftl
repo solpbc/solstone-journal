@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = mit installiertem 
 
 journal.window.agents.pair.tiles.helper = lokaler KI-Assistent auf tiles.run, getrennt von den Kacheln in deinem Journal.
 
-journal.window.agents.tiles.disabled = { $agent_name } erfährt, dass Kachelvorschläge aus sind. was schon wartet, bleibt für dich unter Kacheln.
+journal.window.agents.tiles.disabled = über diese Verbindung kann { $agent_name } weder Kacheldateien lesen noch Kacheln vorschlagen. frühere Vorschläge bleiben in der Ansicht "Kacheln".
 
-journal.window.agents.tiles.enabled = { $agent_name } kann Kacheln für dein Journal vorschlagen. es läuft nichts, bis du sie hinzufügst und öffnest.
+journal.window.agents.tiles.enabled = bis du das ausschaltest, kann { $agent_name } die Dateien jeder Kachel lesen, aber nicht die Daten, die sie speichert. der Agent kann neue Kacheln, Änderungen an eigenen Kacheln und Kopien anderer Kacheln vorschlagen. nur du kannst Kacheln hinzufügen, aktualisieren oder öffnen.
 
 journal.window.agents.tiles.heading = vorgeschlagene Kacheln
 

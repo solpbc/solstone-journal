@@ -1373,9 +1373,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73756767657374696f6e732e77616974696
    *[other] { $count } Vorschläge von { $agent_name } warten
 }
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = { $agent_name } erfährt, dass Kachelvorschläge aus sind. was schon wartet, bleibt für dich unter Kacheln.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e64697361626c6564 = über diese Verbindung kann { $agent_name } weder Kacheldateien lesen noch Kacheln vorschlagen. frühere Vorschläge bleiben in der Ansicht "Kacheln".
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = { $agent_name } kann Kacheln für dein Journal vorschlagen. es läuft nichts, bis du sie hinzufügst und öffnest.
+m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e656e61626c6564 = bis du das ausschaltest, kann { $agent_name } die Dateien jeder Kachel lesen, aber nicht die Daten, die sie speichert. der Agent kann neue Kacheln, Änderungen an eigenen Kacheln und Kopien anderer Kacheln vorschlagen. nur du kannst Kacheln hinzufügen, aktualisieren oder öffnen.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e74696c65732e68656164696e67 = vorgeschlagene Kacheln
 

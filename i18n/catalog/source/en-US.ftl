@@ -29502,9 +29502,9 @@ journal.window.agents.tiles.heading = suggested tiles
 
 journal.window.agents.tiles.toggle.label = allow tile suggestions
 
-journal.window.agents.tiles.enabled = { $agent_name } can suggest tiles for your journal. nothing runs until you add and open it.
+journal.window.agents.tiles.enabled = until you turn this off, { $agent_name } can read the files in any tile, but can't read what the tile saves. it can suggest new tiles, changes to its own tiles and copies of others. only you can add, update or open tiles.
 
-journal.window.agents.tiles.disabled = { $agent_name } is told tile suggestions are off. any already waiting stay in tiles for you.
+journal.window.agents.tiles.disabled = { $agent_name } can't read tile files or suggest tiles through this connection. earlier suggestions stay in the tiles view.
 
 journal.window.agents.tiles.waiting.count = { $quantity ->
         [one] { $agent_name } suggested 1 tile

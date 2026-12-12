@@ -4396,9 +4396,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = avec le plugin sol
 
 journal.window.agents.pair.tiles.helper = assistant d’IA local sur tiles.run, distinct des tuiles de ton journal.
 
-journal.window.agents.tiles.disabled = on indique à { $agent_name } que les suggestions de tuiles sont désactivées. celles déjà en attente restent dans les tuiles, pour toi.
+journal.window.agents.tiles.disabled = { $agent_name } ne peut ni lire les fichiers des tuiles ni proposer de tuiles via cette connexion. les suggestions précédentes restent dans la vue des tuiles.
 
-journal.window.agents.tiles.enabled = { $agent_name } peut suggérer des tuiles pour ton journal. rien ne s’exécute tant que tu ne l’ajoutes pas et que tu ne l’ouvres pas.
+journal.window.agents.tiles.enabled = tant que tu ne désactives pas cette option, { $agent_name } peut lire les fichiers de chaque tuile, mais pas les données qu’elle enregistre. cet agent peut proposer de nouvelles tuiles, des modifications de ses propres tuiles et des copies d’autres tuiles. il n’y a que toi qui peux ajouter, mettre à jour ou ouvrir des tuiles.
 
 journal.window.agents.tiles.heading = tuiles suggérées
 

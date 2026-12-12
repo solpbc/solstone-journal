@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = 装好 solstone �
 
 journal.window.agents.pair.tiles.helper = tiles.run 上的本地 AI 助手，和你 journal 里的卡片是分开的。
 
-journal.window.agents.tiles.disabled = 已告知 { $agent_name }，卡片建议已关闭。已经在等待的仍留在卡片里给你。
+journal.window.agents.tiles.disabled = { $agent_name } 无法通过此连接读取卡片文件或提交卡片建议。之前的建议仍保留在卡片视图中。
 
-journal.window.agents.tiles.enabled = { $agent_name } 可以为你的 journal 建议卡片。在你添加并打开之前，什么都不会运行。
+journal.window.agents.tiles.enabled = 在你关闭此选项之前，{ $agent_name } 可以读取任意卡片中的文件，但无法读取卡片保存的数据。它可以建议你添加新卡片、修改它自己制作的卡片或添加其他卡片的副本。只有你能添加、更新或打开卡片。
 
 journal.window.agents.tiles.heading = 建议的卡片
 

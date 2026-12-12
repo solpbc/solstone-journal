@@ -4,9 +4,9 @@ journal.window.agents.pair.tiles.authenticate.disambiguated = solstone ప్ల
 
 journal.window.agents.pair.tiles.helper = tiles.runలోని లోకల్ AI అసిస్టెంట్, మీ జర్నల్‌లోని టైల్‌లకు వేరు.
 
-journal.window.agents.tiles.disabled = { $agent_name } అనే ఏజెంట్‌కు టైల్ సూచనలు ఆఫ్ అని చెప్పి ఉంది. ఇప్పటికే వేచి ఉన్నవి మీ కోసం టైల్‌లలో ఉంటాయి.
+journal.window.agents.tiles.disabled = ఈ కనెక్షన్ ద్వారా { $agent_name } అనే ఏజెంట్‌కు టైల్‌ల ఫైళ్లను చదవడం గానీ, టైల్‌లను సూచించడం గానీ సాధ్యం కాదు. మునుపటి సూచనలు టైల్‌ల వ్యూలో అలాగే ఉంటాయి.
 
-journal.window.agents.tiles.enabled = { $agent_name } అనే ఏజెంట్ మీ జర్నల్ కోసం టైల్‌లను సూచించగలదు. మీరు చేర్చి తెరిచే వరకు ఏమీ నడవదు.
+journal.window.agents.tiles.enabled = మీరు ఈ ఎంపికను ఆఫ్ చేసే వరకు { $agent_name } అనే ఏజెంట్ ఏ టైల్‌లోని ఫైళ్లనైనా చదవగలదు కానీ ఆ టైల్ సేవ్ చేసిన డేటాను చదవలేదు. కొత్త టైల్‌లను, తాను రూపొందించిన టైల్‌లకు మార్పులను, ఇతర టైల్‌ల కాపీలను సూచించగలదు. మీరు మాత్రమే టైల్‌లను చేర్చగలరు, అప్‌డేట్ చేయగలరు లేదా తెరవగలరు.
 
 journal.window.agents.tiles.heading = సూచించిన టైల్‌లు
 

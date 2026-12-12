@@ -1,6 +1,6 @@
 {
   "description": "Status sub-line when tile suggestions are disabled for an agent connection.",
-  "context": "Journal window. Status sub-line when tile suggestions are disabled for an agent connection.",
+  "context": "Agents view, wrapping text when suggestions are off or the setting is unavailable. This connection cannot read tile files or make suggestions. Earlier suggestions remain in the tiles view.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "6a8a78dfffe7b41867c7437a51273810551651e740c449a540bdb22140a5b54f",
+  "source_revision": "393fdfd67dbc8e9e2ed7e17acaaf8cc74c4203ce6755956102988df0a1266554",
   "max_length": 200,
   "risk": "routine",
   "auto_merge": true,
