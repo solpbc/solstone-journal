@@ -94,7 +94,10 @@ pub(crate) fn observed_social_action(
     }
     let dir = solstone_core_segment::SegmentDir::resolve(journal, day, segment, stream).ok()?;
     let root = solstone_core_journal_io::JournalRoot::open(journal).ok()?;
-    let relative = dir.path().strip_prefix(journal).ok()?.join("social.json");
+    // The resolved segment path is canonical, so it is relative to the canonical
+    // journal: a symlinked journal or a Windows verbatim path differs in spelling.
+    let canonical = solstone_core_journal_io::realpath_non_strict(journal).ok()?;
+    let relative = dir.path().strip_prefix(canonical).ok()?.join("social.json");
     let raw =
         solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 2 * 1024 * 1024)
             .ok()??;
@@ -1437,6 +1440,26 @@ mod tests {
             .map(|e| e["name"].as_str().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(names2, vec!["Will", "Willy", "Priya Patel"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn social_activity_is_read_through_a_journal_reached_by_a_symlink() {
+        let target = journal();
+        let link_parent = tempfile::tempdir().unwrap();
+        let link = link_parent.path().join("journal");
+        std::os::unix::fs::symlink(target.path(), &link).unwrap();
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let dir = link
+            .join("chronicle/20261208")
+            .join(&stream)
+            .join("111000_1");
+        std::fs::create_dir_all(&dir).unwrap();
+        let record =
+            json!({"handle":"publisher.example","kind":"article","value":{"title":"Orbits"}});
+        std::fs::write(dir.join("social.json"), record.to_string()).unwrap();
+        let (_, summary) = observed_social_action(&link, "20261208", "111000_1", &stream).unwrap();
+        assert!(summary.contains("publisher.example") && summary.contains("Orbits"));
     }
 
     #[test]
