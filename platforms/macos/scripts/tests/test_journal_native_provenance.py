@@ -23,6 +23,21 @@ class JournalNativeProvenanceTest(unittest.TestCase):
         )
         self.root = pathlib.Path(self.temporary_directory.name)
         self.fixture_index = 0
+        self.commit = "0123456789abcdef0123456789abcdef01234567"
+
+        self.output = self.root / "output"
+        self.runtime = self.root / "runtime"
+        (self.runtime / "bin").mkdir(parents=True)
+        self.output.mkdir()
+        (self.output / "journal-macos-arm64.tar.gz").write_bytes(b"archive")
+        (self.runtime / "bin/solstone").write_bytes(b"solstone")
+        (self.runtime / "bin/solstone").chmod(0o755)
+        self.receipt = self.runtime / "journal-native-provenance.json"
+
+    def tearDown(self):
+        self.temporary_directory.cleanup()
+
+    def init_source(self):
         self.source = self.root / "journal"
         self.source.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=self.source, check=True)
@@ -44,18 +59,6 @@ class JournalNativeProvenanceTest(unittest.TestCase):
             capture_output=True,
             text=True,
         ).stdout.strip()
-
-        self.output = self.root / "output"
-        self.runtime = self.root / "runtime"
-        (self.runtime / "bin").mkdir(parents=True)
-        self.output.mkdir()
-        (self.output / "journal-macos-arm64.tar.gz").write_bytes(b"archive")
-        (self.runtime / "bin/solstone").write_bytes(b"solstone")
-        (self.runtime / "bin/solstone").chmod(0o755)
-        self.receipt = self.runtime / "journal-native-provenance.json"
-
-    def tearDown(self):
-        self.temporary_directory.cleanup()
 
     def run_script(self, *args):
         return subprocess.run(
@@ -245,6 +248,7 @@ class JournalNativeProvenanceTest(unittest.TestCase):
         }
 
     def test_check_source_requires_exact_clean_commit(self):
+        self.init_source()
         valid = self.run_script(
             "check-source",
             "--source-dir",
@@ -275,6 +279,7 @@ class JournalNativeProvenanceTest(unittest.TestCase):
         self.assertIn("source is dirty", dirty.stderr)
 
     def test_receipt_binds_source_archive_and_runtime_entries(self):
+        self.init_source()
         result = self.run_script(
             "write-receipt",
             "--source-dir",
