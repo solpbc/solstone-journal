@@ -244,6 +244,40 @@ mod tests {
     use tower::ServiceExt;
 
     #[tokio::test]
+    async fn localhost_can_see_setup_without_revealing_key_material() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
+        let cfg = dir.path().join("config");
+        std::fs::create_dir_all(&cfg).unwrap();
+        let key = "A".repeat(64);
+        std::fs::write(cfg.join("journal.json"),json!({"backup":{"enabled":false,"confirmed_recovery_key":true,"recovery_key":key},"solstone_me":{"approved":true}}).to_string()).unwrap();
+        let routes = router(dir.path(), false, Arc::new(OperationRegistry::default()))
+            .layer(Extension(root))
+            .layer(Extension(AccessBasis::Localhost));
+        let response = routes
+            .oneshot(
+                Request::builder()
+                    .uri("/app/atmosphere/api/state")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(response.into_body(), 4096)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(body["viewer_host"], true);
+        assert_eq!(body["confirmed"], true);
+        assert_eq!(body["shared"], true);
+        assert!(!body.to_string().contains(&key));
+        assert!(!dir.path().join("pds").exists());
+    }
+
+    #[tokio::test]
     async fn linked_devices_get_status_without_controls() {
         let dir = tempfile::tempdir().unwrap();
         let root = Arc::new(JournalRoot::open(dir.path()).unwrap());

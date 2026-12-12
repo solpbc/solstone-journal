@@ -411,7 +411,12 @@ impl Atmosphere {
                     return Err(error("address_mismatch"));
                 }
                 let mut attempt = Value::Null;
-                if hosted::managed(host) {
+                if purpose == "detach" {
+                    // Local retirement must remain possible during an outage.
+                    if cfg["desktop"]["enabled"] != false {
+                        return Err(error("pause_first"));
+                    }
+                } else if hosted::managed(host) {
                     let status = bindings(path)?;
                     if status["hostname"] != host {
                         return Err(error("address_mismatch"));
@@ -574,7 +579,23 @@ impl Atmosphere {
                 }
                 self.finish(root, cfg, req, None)
             }
-            "names" if cfg["host"].as_str().is_some_and(hosted::managed) => bindings(path),
+            "names" if cfg["host"].as_str().is_some_and(hosted::managed) => {
+                let status = bindings(path)?;
+                if status["hostname"] != cfg["host"] {
+                    return Err(error("address_mismatch"));
+                }
+                let rows = status["handles"]
+                    .as_array()
+                    .ok_or_else(|| error("invalid_state"))?;
+                let identity = account(path)?;
+                if !identity.is_null() {
+                    let (pending, cleanup) = reconcile(&cfg, &identity, rows);
+                    cfg["desktop"]["pending"] = pending.into();
+                    cfg["desktop"]["cleanup"] = cleanup.into();
+                    update(path, &cfg)?;
+                }
+                Ok(status)
+            }
             "restore" if cfg.is_null() => {
                 let host = field(req, "host")?;
                 let ingress = field(req, "ingress")?;
@@ -877,6 +898,38 @@ mod tests {
         );
         assert_eq!(reconcile(&withdrawing, &identity, &[]), (true, false));
         assert_eq!(reconcile(&cfg, &identity, &[row]), (false, false));
+    }
+
+    #[test]
+    fn offline_retirement_is_bound_to_the_paused_instance_and_survives_restart() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
+        let path = root.canonical_path();
+        std::fs::create_dir_all(path.join("config")).unwrap();
+        std::fs::create_dir(path.join("pds")).unwrap();
+        let hostname = "abcdefgh.solstone.me";
+        save(
+            &path.join("pds/instance.json"),
+            &json!({"host":hostname,"port":12345,
+            "desktop":{"enabled":false,"plan":{"host":hostname,"ingress":""}}}),
+        )
+        .unwrap();
+        let mut control = Atmosphere::default();
+        let preview =
+            json!({"action":"preview","host":hostname,"kind":"default","purpose":"detach"});
+        let mut approval = control.submit(root.clone(), &preview).unwrap();
+        approval["action"] = "confirm".into();
+        approval["consent"] = true.into();
+        assert_eq!(
+            control.submit(root.clone(), &approval).unwrap()["retired"],
+            true
+        );
+        assert!(
+            Atmosphere::default()
+                .submit(root.clone(), &json!({"action":"resume","host":hostname}))
+                .is_err()
+        );
+        assert!(path.join("pds/instance.json").is_file());
     }
 
     #[test]
