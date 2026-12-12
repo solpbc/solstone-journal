@@ -3551,20 +3551,24 @@ mod a_later_run_carries_what_an_earlier_one_left {
     const KEY: &str = "063000_300";
 
     fn lists_failing(root: &Path, import: &str) -> bool {
-        let record: serde_json::Value = serde_json::from_slice(
-            &fs::read(root.join("imports").join(import).join("imported.json")).unwrap(),
-        )
-        .unwrap();
-        record["segments"]
-            .as_array()
+        let record = read_publication_record(&root.join("imports").join(import))
             .unwrap()
-            .iter()
-            .any(|segment| {
-                segment["day"] == DAY
-                    && segment["segment"] == KEY
-                    && segment["outcome"].get("Bound").is_none()
-                    && segment["outcome"]["kind"] != "bound"
-            })
+            .unwrap();
+        let stuck = record.segments.iter().any(|segment| {
+            segment.day == DAY
+                && segment.segment == KEY
+                && segment.stream == STREAM
+                && matches!(
+                    segment.outcome,
+                    SegmentBindingOutcome::FailedAtAdvance { .. }
+                )
+        });
+        assert_eq!(
+            record.status == PublicationStatus::Failure,
+            stuck,
+            "{import}"
+        );
+        stuck
     }
 
     fn bound_for_real(root: &Path) -> bool {
