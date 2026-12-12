@@ -91,7 +91,7 @@ index d1e2c01..ca8a401 100644
      if crate::handle::is_service_domain(&handle, &state.service_handle_domains) {
          crate::handle::ensure_service_constraints(
 diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
-index 25907f6..c56176b 100644
+index 25907f6..76fec84 100644
 --- a/crates/atproto-pds/src/http/portal_migrate.rs
 +++ b/crates/atproto-pds/src/http/portal_migrate.rs
 @@ -582,4 +582,86 @@ pub(crate) fn stage_line(state: MigrationState, peer_host: &str) -> String {
@@ -115,7 +115,7 @@ index 25907f6..c56176b 100644
 +// The journal is form-action self. The fragment never enters request
 +// targets. Remove it from history before the same-origin exchange.
 +pub(crate) async fn local_page() -> Response {
-+    ([ (header::CACHE_CONTROL, "no-store"), (header::REFERRER_POLICY, "no-referrer") ],
++    ([ (header::CACHE_CONTROL, "no-store"), (header::REFERRER_POLICY, "same-origin") ],
 +        axum::response::Html(r#"<!doctype html><meta charset="utf-8">
 +<form method="post" action="/.well-known/solstone-move"><input type="hidden" name="ticket"></form>
 +<script>
@@ -254,7 +254,7 @@ index 25907f6..c56176b 100644
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(&state, &headers, &[MigrationState::IdentityPending]).await {
          Ok(row) => row,
-@@ -5915,60 +6020,120 @@ pub async fn identity_submit_post(
+@@ -5915,60 +6020,124 @@ pub async fn identity_submit_post(
      let here = "/account/migrate/identity";
  
 -    let code = form.token.trim();
@@ -386,8 +386,6 @@ index 25907f6..c56176b 100644
 +                .any(|&field| operation[field] != expected[field]) {
 +                return Ok(refuse(here, "err-submit-refused", ""));
 +            }
-+            migration::record_in_operation(&accounts, &row.id, &operation.to_string())
-+                .await.map_err(XrpcError::from)?;
          }
 +        (operation, Some(client))
      };
@@ -419,12 +417,18 @@ index 25907f6..c56176b 100644
 +            }
 +            None => return Ok(refuse(here, "identity-check-unreachable", &did)),
 +        }
++        // Up to this point no local submission has begun. A failed
++        // precondition still permits a clean cancel and fresh import.
++        if row.out_operation_json.is_none() {
++            migration::record_in_operation(&accounts, &row.id, &operation.to_string())
++                .await.map_err(XrpcError::from)?;
++        }
 +    }
 +    let cid = if let Some(cid) = already_live { cid } else {
 +    match crate::migrate::submit_plc_operation(&state, &did, &operation).await {
          Ok(cid) => cid,
          Err(error) => {
-@@ -5976,10 +6141,10 @@ pub async fn identity_submit_post(
+@@ -5976,10 +6145,10 @@ pub async fn identity_submit_post(
              return Ok(refuse(here, "err-submit-refused", &error.to_string()));
          }
 -    };
@@ -437,7 +441,7 @@ index 25907f6..c56176b 100644
 +    if !migration::advance(
          &accounts,
          &row.id,
-@@ -5988,7 +6153,9 @@ pub async fn identity_submit_post(
+@@ -5988,7 +6157,9 @@ pub async fn identity_submit_post(
      )
      .await
 -    .map_err(XrpcError::from)?;
@@ -449,13 +453,13 @@ index 25907f6..c56176b 100644
 +    if let Some(client) = client { refresh_spaces(&state, &row, client); }
      // The session is kept (atproto-crates#ymyy): screen 10 uses it once more,
      // to turn the old account off, and signs it out then. Until then it is
-@@ -6044,4 +6211,5 @@ pub async fn identity_cancel_post(
+@@ -6044,4 +6215,5 @@ pub async fn identity_cancel_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6054,4 +6222,7 @@ pub async fn identity_cancel_post(
+@@ -6054,4 +6226,7 @@ pub async fn identity_cancel_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -463,13 +467,13 @@ index 25907f6..c56176b 100644
 +    }
      let accounts = pool(&state)?;
      if row.state == MigrationState::IdentityPending {
-@@ -6080,4 +6251,5 @@ pub async fn identity_check_post(
+@@ -6080,4 +6255,5 @@ pub async fn identity_check_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let row = match migration_for(
          &state,
-@@ -6094,4 +6266,7 @@ pub async fn identity_check_post(
+@@ -6094,4 +6270,7 @@ pub async fn identity_check_post(
          Err(response) => return Ok(response),
      };
 +    if committing(&row) {
@@ -477,13 +481,13 @@ index 25907f6..c56176b 100644
 +    }
      let accounts = pool(&state)?;
      let did = row.did.clone().unwrap_or_default();
-@@ -6582,4 +6757,5 @@ pub async fn abandon_post(
+@@ -6582,4 +6761,5 @@ pub async fn abandon_post(
  ) -> Result<Response, XrpcError> {
      require_same_origin(&headers)?;
 +    let _guard = CUTOVER.lock().await;
      let Some(cookie) = cookie_value(&headers) else {
          return Ok(redirect("/account/migrate?msg=err-no-migration"));
-@@ -6588,4 +6764,8 @@ pub async fn abandon_post(
+@@ -6588,4 +6768,8 @@ pub async fn abandon_post(
      let id = migration::row_id(&cookie);
  
 +    if migration::lookup(&accounts, &id).await.map_err(XrpcError::from)?
@@ -552,6 +556,21 @@ index 1f08657..0454d54 100644
 +        .route("/.well-known/solstone-move",get(portal_migrate::local_page).post(portal_migrate::open_local))
          // Behind an entryway some paths answer differently or not at all:
          // after every merge, so the migration routes are covered too.
+diff --git a/crates/atproto-pds/src/http/security_headers.rs b/crates/atproto-pds/src/http/security_headers.rs
+index 2dd86f8..1fbee7e 100644
+--- a/crates/atproto-pds/src/http/security_headers.rs
++++ b/crates/atproto-pds/src/http/security_headers.rs
+@@ -222,5 +222,9 @@ pub async fn security_headers_middleware(request: Request, next: Next) -> Respon
+         headers
+             .entry(REFERRER_POLICY)
+-            .or_insert(HeaderValue::from_static("no-referrer"));
++            .or_insert(HeaderValue::from_static(if private && std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++                "same-origin"
++            } else {
++                "no-referrer"
++            }));
+     }
+ 
 diff --git a/crates/atproto-pds/src/migrate/source.rs b/crates/atproto-pds/src/migrate/source.rs
 index d5d3431..db3bc67 100644
 --- a/crates/atproto-pds/src/migrate/source.rs
@@ -581,16 +600,24 @@ index 6572ba6..e3690a4 100644
          Err(error) => {
              tracing::warn!(did, error = %error, "the source did not list the account's spaces");
 diff --git a/crates/atproto-pds/src/plc.rs b/crates/atproto-pds/src/plc.rs
-index 11f7d00..8fdd60e 100644
+index 11f7d00..6183149 100644
 --- a/crates/atproto-pds/src/plc.rs
 +++ b/crates/atproto-pds/src/plc.rs
-@@ -722,4 +722,10 @@ impl PlcService {
+@@ -722,4 +722,18 @@ impl PlcService {
      }
  
 +    /// Match the exact active directory operation after a potentially lost reply.
 +    pub async fn live_operation(&self, did: &str, op: &atproto_identity::plc::Operation) -> Option<bool> {
 +        let log = plc::fetch_audit_log(&self.http_client, &self.config.directory_hostname, did).await.ok()?;
-+        log.iter().rfind(|e| !e.nullified).map(|e| &e.operation == op)
++        let id = plc::Did::parse(did).ok()?;
++        let mut chain: Vec<_> = log.into_iter().filter(|e| !e.nullified).map(|e| e.operation).collect();
++        plc::OperationChainValidator::validate_chain(&id, &chain).ok()?;
++        if chain.last()? == op { return Some(true); }
++        // A nonmatching tip is only actionable if the proposed operation
++        // cryptographically extends that exact chain.
++        chain.push(op.clone());
++        plc::OperationChainValidator::validate_chain(&id, &chain).ok()?;
++        Some(false)
 +    }
 +
      /// Submit an already-signed PLC `Operation` to the configured directory

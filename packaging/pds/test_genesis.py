@@ -181,6 +181,8 @@ def test(binary):
                         headers["Cookie"] = cookie
                     conn.request("POST" if ticket else "GET", path, "ticket="+ticket if ticket else None, headers)
                     response = conn.getresponse()
+                    if response.status == 200:
+                        assert response.getheader("Referrer-Policy") == "same-origin"
                     return response.status, response.getheader("Set-Cookie","").split(";")[0]
                 finally:
                     conn.close()
@@ -189,6 +191,7 @@ def test(binary):
             body = str(int(time.time()*1000))+".in"
             ticket = body+"."+hmac.new(config["handoff"].encode(),body.encode(),hashlib.sha256).hexdigest()
             route = "/.well-known/solstone-move"
+            assert portal(route)[0] == 200
             assert portal(route, ticket+"0")[0] == 403
             status, session = portal(route, ticket)
             assert status == 303 and session.startswith("__Host-journal-move="), status
