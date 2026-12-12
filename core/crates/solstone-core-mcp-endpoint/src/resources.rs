@@ -1016,6 +1016,14 @@ fn read_screen_resource(
                     .is_ok_and(|id| id.stream == address.stream && id.name == address.segment)
             })
             .ok_or_else(not_found)?;
+    if segment
+        .path()
+        .join("glow.json")
+        .try_exists()
+        .unwrap_or(true)
+    {
+        return Err(not_found());
+    }
     if crate::may_see::segment_shown(
         journal_root,
         snapshot,
@@ -1119,6 +1127,14 @@ fn read_audio_resource(
                     .is_ok_and(|id| id.stream == address.stream && id.name == address.segment)
             })
             .ok_or_else(not_found)?;
+    if segment
+        .path()
+        .join("glow.json")
+        .try_exists()
+        .unwrap_or(true)
+    {
+        return Err(not_found());
+    }
     if crate::may_see::segment_shown(
         journal_root,
         snapshot,

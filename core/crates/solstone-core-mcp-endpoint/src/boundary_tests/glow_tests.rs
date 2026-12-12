@@ -17,7 +17,12 @@ fn seeded() -> tempfile::TempDir {
     fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
     let private = root.join("config/glow");
     fs::create_dir_all(private.join("received")).unwrap();
-    fs::write(private.join("words.json"), r#"["privatedictionary"]"#).unwrap();
+    fs::create_dir_all(private.join("words")).unwrap();
+    fs::write(
+        private.join("words/current.json"),
+        r#"["privatedictionary"]"#,
+    )
+    .unwrap();
     fs::write(
         private.join("received").join(ID),
         json!({"day":DAY,"key":SEGMENT,"stream":DEVICE,"done":true,"cid":"cid"}).to_string(),
@@ -69,7 +74,12 @@ fn glow_tools_only_return_the_three_text_projections() {
     let root = journal.path();
     let mut hit = json!(null);
     let mut page = json!(null);
+    let defaults = ReadPermission::default_whole_journal();
     for (kinds, allowed) in [
+        (
+            defaults.categories.iter().map(String::as_str).collect(),
+            false,
+        ),
         (
             permission_words().filter(|s| *s != "glows").collect(),
             false,

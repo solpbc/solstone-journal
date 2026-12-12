@@ -134,6 +134,9 @@ pub(crate) fn frame_source(
     let origin = solstone_core_journal_io::paths::segment_origin(segment);
     let still = solstone_core_segment::is_screenshots_stream(root, stream);
     let entries = dir.entries(4096).ok()??;
+    if entries.iter().any(|entry| entry.name == "glow.json") {
+        return None;
+    }
     let mut files = entries
         .iter()
         .filter(|e| e.kind == JournalEntryKind::RegularFile)
