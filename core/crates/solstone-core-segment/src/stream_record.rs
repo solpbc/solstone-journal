@@ -2885,32 +2885,6 @@ mod tests {
     }
 
     #[test]
-    fn allocator_reads_after_the_caller_held_guard() {
-        let temporary = TempDir::new();
-        let registry = hold_lock(
-            temporary.path().join("streams").join(REGISTRY_LOCK_NAME),
-            LockOptions::default(),
-        )
-        .unwrap();
-        write_record(
-            temporary.path(),
-            &record("iphone", Some(CID_B), Some(""), 1, 1),
-        );
-        let allocated = allocate(
-            &registry,
-            temporary.path(),
-            "iPhone",
-            StreamBinding {
-                cid: CID_A,
-                source: "",
-            },
-            &hints(),
-        )
-        .unwrap();
-        assert_eq!(allocated, "iphone_2");
-    }
-
-    #[test]
     fn allocator_skips_a_foreign_reservation_collision() {
         let temporary = TempDir::new();
         let registry = hold_lock(

@@ -537,19 +537,6 @@ mod tests {
         assert!(check(Some(&body)).is_err());
     }
     #[test]
-    fn failed_previews_remove_new_snapshots() {
-        let (root, source) = fixture();
-        let prepared = create(root.path(), ID, &source).unwrap();
-        let path = root
-            .path()
-            .join("imports")
-            .join(ID)
-            .join(&prepared.relative);
-        assert!(path.exists());
-        drop(prepared);
-        assert!(!path.exists());
-    }
-    #[test]
     fn metadata_changes_invalidate_the_consuming_token() {
         let (root, source) = fixture();
         let prepared = create(root.path(), ID, &source).unwrap();

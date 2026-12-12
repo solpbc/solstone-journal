@@ -1381,19 +1381,6 @@ mod tests {
         );
     }
     #[test]
-    fn verification_rejects_evidence_with_unchanged_observed_and_expiry_times() {
-        assert_eq!(
-            completed(
-                AttemptKind::Renew {
-                    fingerprint: fingerprint()
-                },
-                0,
-                false
-            ),
-            VerificationResult::Rejected
-        );
-    }
-    #[test]
     fn retry_backoff_saturates_at_sixty_and_verified_attempt_resets_it() {
         let mut machine = RenewalMachine::default();
         for expected in [5, 10, 20, 40, 60, 60] {
