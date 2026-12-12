@@ -39,8 +39,8 @@ def exercise(cli, temp):
                              env=dict(os.environ, SOLSTONE_JOURNAL=str(journal)))
         try:
             # The bootstrap owns .pds.lock until the helper and database
-            # are ready. Give a cold package the same window as desktop.
-            deadline = time.monotonic() + 25
+            # are ready. Allow the worker its 60s readiness window plus CLI startup.
+            deadline = time.monotonic() + 65
             while True:
                 assert p.poll() is None, "server exited before readiness"
                 try:
