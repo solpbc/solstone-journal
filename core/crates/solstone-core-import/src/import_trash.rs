@@ -289,6 +289,20 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     if source == "daylio" {
         return Some(daylio_things(journal, id, &record));
     }
+    if source == "google_takeout" && journal.join(&record).join("selected-copies.jsonl").exists() {
+        let mut things = ImportThings {
+            source,
+            record,
+            ..ImportThings::default()
+        };
+        match photo_references(&journal.join(&things.record)) {
+            Err(_) => things.unreadable = 1,
+            Ok(coords) => things
+                .shared
+                .extend(coords.into_iter().filter(|p| live_segment(journal, p))),
+        }
+        return Some(things);
+    }
     let mine = listed_segments(journal, id, &source);
     // Every other import still in the journal, and what it lists.
     let mut others: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -556,10 +570,26 @@ fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_slice(&std::fs::read(path).ok()?).ok()
 }
 
+fn photo_references(dir: &Path) -> Result<BTreeSet<String>, String> {
+    crate::takeout_photos::references(dir)?
+        .into_iter()
+        .map(|c| {
+            if !valid_part(&c.day) || !valid_part(&c.segment) {
+                return Err("invalid photo reference".into());
+            }
+            Ok(segment_rel(&c.day, &c.stream, &c.segment))
+        })
+        .collect()
+}
+
 /// Every segment `id`'s records name, live or not, journal-relative.
 pub(crate) fn listed_segments(journal: &Path, id: &str, source: &str) -> BTreeSet<String> {
     let dir = journal.join(IMPORTS_DIR).join(id);
-    let mut found = BTreeSet::new();
+    let mut found = if source == "google_takeout" {
+        photo_references(&dir).unwrap_or_default()
+    } else {
+        BTreeSet::new()
+    };
     let mut legacy = Vec::new();
     let mut add = |day: &str, stream: &str, key: &str| {
         if valid_part(day) && valid_part(stream) && valid_part(key) {

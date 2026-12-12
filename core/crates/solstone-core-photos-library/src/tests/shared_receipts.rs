@@ -3059,6 +3059,104 @@ mod takeout_delivery {
         (sha256_hex(&original), encode(90), encode(91))
     }
 
+    #[test]
+    fn takeout_resume_binds_device_plan_and_delivery_without_republishing() {
+        use crate::takeout::session::{Failure, Session};
+        use base64::{Engine, engine::general_purpose::STANDARD};
+        use serde_json::{Value, json};
+        use solstone_core_import::import_trash::import_things;
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let token = "b".repeat(64);
+        let start = |fingerprint: &str| json!({"op":"start","total":3,"fingerprint":fingerprint.repeat(64)});
+        let apply = |session: &mut Session, sender: &str, resume: bool, action: Value| {
+            let req = json!({"version":1, "run":resume.then_some(&token),"action":action});
+            session.apply(
+                journal,
+                sender,
+                serde_json::from_value(req).unwrap(),
+                || Some(token.clone()),
+            )
+        };
+        let send = |s: &mut Session, action: Value| apply(s, "first", true, action);
+        let dated = |instant: &str| TakeoutStill {
+            capture_time: CaptureTimeEvidence::ExactInstant {
+                instant: instant.into(),
+                recorded_offset_seconds: Some(-3600),
+                precision: CaptureTimePrecision::Second,
+                provenance: CaptureTimeProvenance::Sidecar,
+            },
+            ..Default::default()
+        };
+        let batch = json!({"op":"batch","offset":0,"rows":[dated("2020-01-01T00:01:02Z"),TakeoutStill::default(),dated("2020-02-01T00:01:00Z")]});
+        let seal = json!({"op":"seal"});
+        let confirm = json!({"op":"confirm"});
+        let finish = json!({"op":"finish"});
+        let deliver = |i: usize, seed: u8| {
+            let (digest, jpeg, _) = copies(seed);
+            json!({"op":"copy","ordinal":i,"original_sha256":digest,"jpeg":STANDARD.encode(jpeg)})
+        };
+        let mut s = Session::default();
+        apply(&mut s, "first", false, start("a")).unwrap();
+        assert_eq!(send(&mut s, seal.clone()), Err(Failure::Conflict));
+        assert_eq!(
+            apply(&mut s, "other", true, batch.clone()),
+            Err(Failure::Expired)
+        );
+        send(&mut s, batch.clone()).unwrap();
+        assert_eq!(send(&mut s, batch.clone()), Err(Failure::Conflict));
+        let offer = send(&mut s, seal.clone()).unwrap();
+        assert_eq!(offer["pending"], json!([0, 2]));
+        assert_eq!(offer["days"], 2);
+        assert_eq!(send(&mut s, deliver(0, 1)), Err(Failure::Conflict));
+        assert!(!journal.join("imports").exists());
+        let initial = send(&mut s, confirm.clone()).unwrap();
+        assert_eq!(send(&mut s, confirm.clone()).unwrap(), initial);
+        let id = initial["import_id"].as_str().unwrap();
+        assert_eq!(send(&mut s, deliver(1, 2)), Err(Failure::Invalid));
+        let ack = send(&mut s, deliver(0, 1)).unwrap();
+        assert_eq!(ack["result"], "received");
+        assert_eq!(send(&mut s, deliver(0, 1)).unwrap(), ack);
+        assert!(send(&mut s, deliver(0, 3)).is_err());
+        assert_eq!(send(&mut s, finish.clone()), Err(Failure::Conflict));
+        send(&mut s, json!({"op":"cancel"})).unwrap();
+        assert_eq!(count_live_photo_segments(journal), 1);
+        let summary = import_things(journal, id).unwrap();
+        assert_eq!(summary.source, "google_takeout");
+        assert!(summary.segments.is_empty());
+        assert_eq!(summary.shared.len(), 1);
+        assert!(summary.shared[0].contains("20191231"));
+        let resume = |sender: &str, fingerprint: &str| {
+            let mut s = Session::default();
+            apply(&mut s, sender, true, start(fingerprint)).unwrap();
+            apply(&mut s, sender, true, batch.clone()).unwrap();
+            apply(&mut s, sender, true, seal.clone()).unwrap();
+            let summary = apply(&mut s, sender, true, confirm.clone());
+            (s, summary)
+        };
+        assert!(resume("other", "a").1.is_err());
+        assert!(resume("first", "c").1.is_err());
+        let (mut s, summary) = resume("first", "a");
+        let summary = summary.unwrap();
+        assert_eq!(summary["import_id"], id);
+        assert_eq!(summary["pending"], json!([2]));
+        assert_eq!(summary["received"], 1);
+        assert!(send(&mut s, deliver(0, 3)).is_err());
+        send(&mut s, deliver(2, 8)).unwrap();
+        drop(s);
+        let (mut s, summary) = resume("first", "a");
+        assert_eq!(summary.unwrap()["pending"], json!([]));
+        let done = send(&mut s, finish).unwrap();
+        assert_eq!(done["received"], 2);
+        assert_eq!(done["complete"], true);
+        assert_eq!(count_live_photo_segments(journal), 2);
+        assert_eq!(resume("first", "a").1.unwrap(), done);
+        let dir = journal.join("imports").join(id);
+        fs::write(dir.join("selected-copies.jsonl"), b"{").unwrap();
+        assert!(resume("first", "a").1.is_err());
+        assert_eq!(import_things(journal, id).unwrap().unreadable, 1);
+    }
+
     fn coordinate(out: &CollectionPhotoReceiptOutcome) -> PhotoSegmentCoordinate {
         match out {
             CollectionPhotoReceiptOutcome::Received { coordinate, .. }

@@ -55,6 +55,13 @@ const COPY_BODY_LIMIT: usize = 4 * 1024 * 1024;
 
 pub(crate) fn router() -> Router {
     Router::new()
+        // This one-shot import has no dependency on the library sync switch.
+        .route(
+            "/app/devices/takeout-photos",
+            post(takeout_photos)
+                .layer::<_, std::convert::Infallible>(DefaultBodyLimit::max(COPY_BODY_LIMIT))
+                .layer(Extension(TakeoutSlot::default())),
+        )
         // Device channel (client-initiated; LinkedDevice only)
         .route(
             "/app/devices/photos-library/scan/start",
@@ -93,6 +100,76 @@ pub(crate) fn router() -> Router {
         .route("/app/sources/photos/api/turn-off", post(api_turn_off))
         .route("/app/sources/photos/api/photos", get(api_photos))
         .route("/app/sources/photos/api/trash", post(api_trash))
+}
+
+use solstone_core_photos_library::takeout::session::{Failure, IDLE, Session};
+
+#[derive(Default)]
+struct TakeoutState {
+    run: Session,
+    timer: bool,
+}
+
+type TakeoutSlot = Arc<std::sync::Mutex<TakeoutState>>;
+
+async fn expire_takeout(slot: std::sync::Weak<std::sync::Mutex<TakeoutState>>) {
+    let mut delay = IDLE;
+    loop {
+        tokio::time::sleep(delay).await;
+        let Some(current) = slot.upgrade() else {
+            return;
+        };
+        let Ok(Some(remaining)) = tokio::task::spawn_blocking(move || {
+            let mut state = current.lock().ok()?;
+            let remaining = state.run.expire();
+            state.timer = remaining.is_some();
+            remaining
+        })
+        .await
+        else {
+            return;
+        };
+        delay = remaining;
+    }
+}
+
+async fn takeout_photos(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    Extension(basis): Extension<AccessBasis>,
+    Extension(slot): Extension<TakeoutSlot>,
+    body: axum::body::Bytes,
+) -> Response {
+    let cid = match require_device(&basis) {
+        Ok(cid) => cid,
+        Err(response) => return *response,
+    };
+    let result = tokio::task::spawn_blocking(move || {
+        let mut state = slot.try_lock().map_err(|_| Failure::Conflict)?;
+        let request = serde_json::from_slice(&body).map_err(|_| Failure::Invalid)?;
+        let reply = state.run.apply(&root.0, &cid, request, || {
+            let mut bytes = [0u8; 32];
+            getrandom::fill(&mut bytes).ok()?;
+            Some(format!(
+                "{:032x}{:032x}",
+                u128::from_be_bytes(bytes[..16].try_into().ok()?),
+                u128::from_be_bytes(bytes[16..].try_into().ok()?)
+            ))
+        });
+        if !state.timer && state.run.expire().is_some() {
+            state.timer = true;
+            tokio::spawn(expire_takeout(Arc::downgrade(&slot)));
+        }
+        reply
+    })
+    .await;
+    let (status, code) = match result {
+        Ok(Ok(value)) => return Json(value).into_response(),
+        Ok(Err(Failure::Invalid)) => (StatusCode::BAD_REQUEST, "invalid"),
+        Ok(Err(Failure::Conflict)) => (StatusCode::CONFLICT, "conflict"),
+        Ok(Err(Failure::Expired)) => (StatusCode::GONE, "expired"),
+        Ok(Err(Failure::Retry)) | Err(_) => (StatusCode::SERVICE_UNAVAILABLE, "retry"),
+    };
+    (status, Json(json!({"error":code}))).into_response()
 }
 
 fn disabled_response() -> Response {
@@ -1109,6 +1186,44 @@ mod tests {
         let bytes = to_bytes(resp.into_body(), 1024 * 1024).await.unwrap();
         let parsed = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
         (status, parsed)
+    }
+
+    #[tokio::test]
+    async fn takeout_is_paired_only_and_empty_selection_leaves_no_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().to_owned();
+        let uri = "/app/devices/takeout-photos";
+        let owner = test_app(path.clone(), AccessBasis::Localhost);
+        let app = device_app(path.clone());
+        let start =
+            json!({"version":1,"action":{"op":"start","total":0,"fingerprint":"a".repeat(64)}});
+        assert_eq!(
+            send_json(&owner, "POST", uri, Some(start.clone())).await.0,
+            StatusCode::FORBIDDEN
+        );
+        let mut invalid = start.clone();
+        invalid["action"]["path"] = json!("unexpected");
+        assert_eq!(
+            send_json(&app, "POST", uri, Some(invalid)).await.0,
+            StatusCode::BAD_REQUEST
+        );
+        let (status, body) = send_json(&app, "POST", uri, Some(start.clone())).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["run"].as_str().unwrap().len(), 64);
+        assert_eq!(
+            send_json(&app, "POST", uri, Some(start.clone())).await.0,
+            StatusCode::CONFLICT
+        );
+        let seal = json!({"version":1,"run":body["run"],"action":{"op":"seal"}});
+        let (status, body) = send_json(&app, "POST", uri, Some(seal)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["selected"], 0);
+        assert_eq!(body["complete"], true);
+        assert_eq!(
+            send_json(&app, "POST", uri, Some(start)).await.0,
+            StatusCode::OK
+        );
+        assert!(snapshot_tree(&path).is_empty());
     }
 
     fn snapshot_tree(root: &Path) -> Vec<(std::path::PathBuf, Option<Vec<u8>>)> {

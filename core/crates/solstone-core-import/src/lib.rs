@@ -51,6 +51,7 @@ pub mod stretch_trash;
 pub mod structured_exports;
 pub mod sync_plaud;
 pub mod sync_state;
+pub mod takeout_photos;
 pub mod text;
 pub mod thinking;
 pub mod timestamp;

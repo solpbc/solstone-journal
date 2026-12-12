@@ -4,6 +4,8 @@
 //! One-shot selection over a complete, locally deduplicated export.
 //! The client retains the mapping from ordinals to members and original bytes.
 
+pub mod session;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -27,13 +29,15 @@ use crate::selection::{
 };
 use crate::types::{OwnerCorrections, SelectionConfig};
 
-#[derive(Default, Clone, Debug)]
+#[derive(Default, Clone, Debug, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct TakeoutStill {
     pub capture_time: CaptureTimeEvidence,
     pub location: Option<CandidateLocation>,
     pub shared: bool,
     pub edited: bool,
     pub favorite: bool,
+    #[serde(default)]
     pub hidden: bool,
     pub screenshot: bool,
 }
