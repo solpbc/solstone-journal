@@ -163,6 +163,24 @@ fn a_broken_export_cannot_become_an_ordinary_document() {
 
 #[test]
 fn a_quoted_header_survives_damage_to_the_following_record() {
+    for separator in [
+        "\n", "\r", "\r\n", "\u{b}", "\u{c}", "\u{85}", "\u{2028}", "\u{2029}",
+    ] {
+        let spaced =
+            format!("Speaker, \"Start Time\", \"End Time\", Sentence{separator}A,00:01,00:03,Hi");
+        assert_eq!(recognize("csv", spaced.as_bytes()), Recognition::Unreadable);
+    }
+    // A Unicode separator can also be trimming whitespace inside a
+    // strict CSV cell. Neither reader's row boundaries subsume the other.
+    let unquoted = "Speaker,\u{2028}Start Time,End Time,Sentence\nA,00:01,00:03,Hi";
+    assert_eq!(
+        recognize("csv", unquoted.as_bytes()),
+        Recognition::Transcript
+    );
+    assert_eq!(
+        recognize("csv", format!("{unquoted}\0").as_bytes()),
+        Recognition::Unreadable
+    );
     for space in ["\r", "\n", "\r\n", "\u{2028}"] {
         for (index, _) in FIREFLIES_HEADER.iter().enumerate() {
             let mut fields = FIREFLIES_HEADER.map(String::from);

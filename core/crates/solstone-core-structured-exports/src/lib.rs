@@ -82,31 +82,11 @@ fn failed_layout(extension: &str, text: &str, telegram_layout: bool) -> Recognit
     };
     let signature = match extension {
         "tsv" => text.split(newline).next().map(str::trim) == Some(WHISPER_HEADER),
-        // The strict reader can trim line breaks inside a quoted name.
-        // Older readers also allowed spaces outside the quotes. Look at
-        // the first logical record only. No expected name contains a comma.
+        // The CSV reader splits on CR and LF. Older clients also split
+        // on Unicode newlines. Preserve either signal on damaged input.
         "csv" => {
-            let mut quoted = false;
-            let line = text
-                .split(|ch| {
-                    if ch == '"' {
-                        quoted = !quoted;
-                    }
-                    !quoted && matches!(ch, '\r' | '\n')
-                })
-                .next()
-                .unwrap_or_default();
-            let mut fields = line.split(',');
-            FIREFLIES_HEADER.iter().all(|name| {
-                fields.next().is_some_and(|cell| {
-                    let cell = cell.trim();
-                    cell.strip_prefix('"')
-                        .and_then(|s| s.strip_suffix('"'))
-                        .unwrap_or(cell)
-                        .trim()
-                        .eq_ignore_ascii_case(name)
-                })
-            }) && fields.next().is_none()
+            fireflies_signature(text, newline)
+                || fireflies_signature(text, |ch| matches!(ch, '\r' | '\n'))
         }
         "html" => telegram_layout,
         _ => false,
@@ -993,6 +973,37 @@ fn parse_clock_ms(raw: &str) -> Option<u64> {
 }
 
 const FIREFLIES_HEADER: [&str; 4] = ["speaker", "start time", "end time", "sentence"];
+
+// Older readers consumed quotes and trimmed fields in either order.
+// A quoted line break is part of the field. This fallback can only
+// withhold a damaged file, never authorize it as a readable transcript.
+fn fireflies_signature(text: &str, newline: fn(char) -> bool) -> bool {
+    let mut quoted = false;
+    let mut names = FIREFLIES_HEADER.into_iter();
+    let mut field = String::new();
+    for ch in text.chars() {
+        if ch == '"' {
+            quoted = !quoted;
+        } else if !quoted && (ch == ',' || newline(ch)) {
+            if !names
+                .next()
+                .is_some_and(|name| field.trim().eq_ignore_ascii_case(name))
+            {
+                return false;
+            }
+            if ch != ',' {
+                return names.len() == 0;
+            }
+            field.clear();
+        } else {
+            field.push(ch);
+            if field.len() > MAX_CELL_BYTES {
+                return false;
+            }
+        }
+    }
+    matches!(names.as_slice(), [last] if field.trim().eq_ignore_ascii_case(last))
+}
 
 fn fireflies_header(header: &[String]) -> bool {
     header.len() == FIREFLIES_HEADER.len()
