@@ -3594,15 +3594,15 @@ journal.window.import.status.pending = प्रतीक्षा में
 
 journal.window.import.status.running = चल रहा है
 
-journal.window.import.status.stage.execution = चलाना
+journal.window.import.status.stage.execution = फ़ाइल की प्रोसेसिंग
 
 journal.window.import.status.stage.finalization = अंतिम चरण
 
 journal.window.import.status.stage.interrupted = बीच में रुका
 
-journal.window.import.status.stage.publication = प्रकाशन
+journal.window.import.status.stage.publication = आपके जर्नल में सहेजना
 
-journal.window.import.status.stage.storage = स्टोरेज
+journal.window.import.status.stage.storage = सहेजी गई स्थिति की जाँच
 
 journal.window.import.status.stage.timeout = समय सीमा पूरी हुई
 
@@ -4771,3 +4771,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] स्कैन के दौरान असमर्थित फ़ॉर्मैट वाली { $display } फ़ोटो छोड़ दी गईं।
 }
 journal.window.import.takeoutphotos.updateerror = इस समीक्षा को अपडेट करने के लिए आपके जर्नल से कनेक्शन नहीं बन सका। फिर कोशिश करें।
+journal.window.import.status.stage.detect = फ़ाइल की जाँच
+journal.window.import.status.stage.unknown = प्रोसेसिंग
+journal.window.import.strings.stage.stage = चरण
+journal.window.import.status.failed.line.execution = फ़ाइल की प्रोसेसिंग के दौरान विफल रहा
+journal.window.import.status.failed.line.publication = आपके जर्नल में सहेजते समय विफल रहा
+journal.window.import.status.unconfirmed.line.publication = आपके जर्नल में सहेजे जाने की पुष्टि नहीं हो सकी
+journal.window.import.status.unconfirmed.line.finalization = पूरा होने की पुष्टि नहीं हो सकी
+journal.window.import.status.failed.line.timeout = पूरा होने से पहले समय सीमा पूरी हो गई
+journal.window.import.status.unconfirmed.line.timeout = पुष्टि के बिना समय सीमा पूरी हो गई
+journal.window.import.status.unconfirmed.line.interrupted = पूरा होने से पहले बीच में रुका
+journal.window.import.status.unavailable.line.storage = सहेजी गई स्थिति जाँची नहीं जा सकी
+journal.window.import.status.failed.line.detect = फ़ाइल की जाँच के दौरान विफल रहा
+journal.window.import.detail.failed.lead.execution = फ़ाइल की प्रोसेसिंग के दौरान यह इंपोर्ट विफल रहा।
+journal.window.import.detail.failed.lead.publication = आपके जर्नल में सहेजते समय यह इंपोर्ट विफल रहा।
+journal.window.import.detail.unconfirmed.lead.publication = आपका जर्नल पुष्टि नहीं कर सका कि इस इंपोर्ट को सहेजने का काम पूरा हुआ।
+journal.window.import.detail.unconfirmed.lead.finalization = आपका जर्नल पुष्टि नहीं कर सका कि यह इंपोर्ट पूरा हुआ।
+journal.window.import.detail.failed.lead.timeout = पूरा होने से पहले इस इंपोर्ट की समय सीमा पूरी हो गई।
+journal.window.import.detail.unconfirmed.lead.timeout = आपका जर्नल यह पुष्टि कर पाता कि यह इंपोर्ट पूरा हुआ, उससे पहले ही समय सीमा पूरी हो गई।
+journal.window.import.detail.unconfirmed.lead.interrupted = पूरा होने से पहले यह इंपोर्ट बीच में रुक गया।
+journal.window.import.detail.unavailable.lead.storage = आपका जर्नल इस इंपोर्ट की सहेजी गई स्थिति नहीं जाँच सका।
+journal.window.import.detail.failed.lead.detect = फ़ाइल की जाँच के दौरान यह इंपोर्ट विफल रहा।
+journal.window.import.detail.failed.lead.generic = प्रोसेसिंग के दौरान यह इंपोर्ट विफल रहा।
+journal.window.import.detail.outcome.next.execution = जाँचें कि फ़ाइल सामान्य रूप से खुलती है और समर्थित फ़ॉर्मैट में है, और इसे फिर से इंपोर्ट करने से पहले अपना जर्नल जाँचें।
+journal.window.import.detail.outcome.next.detect = जाँचें कि फ़ाइल सामान्य रूप से खुलती है और समर्थित फ़ॉर्मैट में है, फिर इसे फिर से इंपोर्ट करने की कोशिश करें।
+journal.window.import.detail.outcome.next.publication.failed = जाँचें कि आपके जर्नल में खाली जगह है, और इसे फिर से इंपोर्ट करने से पहले जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
+journal.window.import.detail.outcome.next.check.before.reimport = इसे फिर से इंपोर्ट करने से पहले अपना जर्नल जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
+journal.window.import.detail.outcome.next.timeout = फिर कोशिश करने से पहले अपना जर्नल जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
+journal.window.import.detail.outcome.next.interrupted = यह इंपोर्ट चलते समय आपका जर्नल शायद फिर शुरू हुआ था। इसे फिर से इंपोर्ट करने से पहले जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
+journal.window.import.detail.outcome.next.reload.or.check = यह पेज फिर लोड करें, या यह देखने के लिए अपना जर्नल जाँचें कि इस फ़ाइल से कुछ पहले से वहाँ मौजूद है या नहीं।
+journal.window.import.detail.outcome.next.failed.generic = फ़ाइल और अपना जर्नल जाँचें, फिर इसे फिर से इंपोर्ट करने की कोशिश करें।
+journal.window.import.link.label.view.import.details = इंपोर्ट का विवरण देखें

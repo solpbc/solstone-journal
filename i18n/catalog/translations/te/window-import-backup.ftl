@@ -3730,17 +3730,17 @@ journal.window.import.status.pending = వేచి ఉంది
 
 journal.window.import.status.running = నడుస్తోంది
 
-journal.window.import.status.stage.execution = అమలు
+journal.window.import.status.stage.execution = ఫైల్‌ను ప్రాసెస్ చేయడం
 
-journal.window.import.status.stage.finalization = ముగింపు
+journal.window.import.status.stage.finalization = పూర్తి చేయడం
 
-journal.window.import.status.stage.interrupted = అంతరాయం
+journal.window.import.status.stage.interrupted = అంతరాయం కలిగింది
 
-journal.window.import.status.stage.publication = ప్రచురణ
+journal.window.import.status.stage.publication = మీ జర్నల్‌లో సేవ్ చేయడం
 
-journal.window.import.status.stage.storage = నిల్వ
+journal.window.import.status.stage.storage = సేవ్ చేసిన స్థితిని సరిచూడడం
 
-journal.window.import.status.stage.timeout = టైమ్‌అవుట్
+journal.window.import.status.stage.timeout = సమయం ముగిసింది
 
 journal.window.import.status.status.unavailable = స్థితి అందుబాటులో లేదు
 
@@ -4956,3 +4956,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] స్కాన్‌లో మద్దతు లేని ఫార్మాట్‌లలోని { $display } ఫోటోలను దాటవేసింది.
 }
 journal.window.import.takeoutphotos.updateerror = ఈ సమీక్షను అప్‌డేట్ చేయడానికి మీ జర్నల్‌తో కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.import.status.stage.detect = ఫైల్‌ను సరిచూడడం
+journal.window.import.status.stage.unknown = ప్రాసెస్ చేయడం
+journal.window.import.strings.stage.stage = దశ
+journal.window.import.status.failed.line.execution = ఫైల్‌ను ప్రాసెస్ చేస్తున్నప్పుడు ఇంపోర్ట్ విఫలమైంది
+journal.window.import.status.failed.line.publication = మీ జర్నల్‌లో సేవ్ చేస్తున్నప్పుడు ఇంపోర్ట్ విఫలమైంది
+journal.window.import.status.unconfirmed.line.publication = మీ జర్నల్‌లో సేవ్ అయిందో లేదో నిర్ధారించలేకపోయింది
+journal.window.import.status.unconfirmed.line.finalization = పూర్తయిందో లేదో నిర్ధారించలేకపోయింది
+journal.window.import.status.failed.line.timeout = పూర్తయ్యేలోపే సమయం ముగిసింది
+journal.window.import.status.unconfirmed.line.timeout = నిర్ధారణ లేకుండానే సమయం ముగిసింది
+journal.window.import.status.unconfirmed.line.interrupted = పూర్తయ్యేలోపే అంతరాయం కలిగింది
+journal.window.import.status.unavailable.line.storage = సేవ్ చేసిన స్థితిని సరిచూడలేకపోయింది
+journal.window.import.status.failed.line.detect = ఫైల్‌ను సరిచూస్తున్నప్పుడు ఇంపోర్ట్ విఫలమైంది
+journal.window.import.detail.failed.lead.execution = ఫైల్‌ను ప్రాసెస్ చేస్తున్నప్పుడు ఈ ఇంపోర్ట్ విఫలమైంది.
+journal.window.import.detail.failed.lead.publication = మీ జర్నల్‌లో సేవ్ చేస్తున్నప్పుడు ఈ ఇంపోర్ట్ విఫలమైంది.
+journal.window.import.detail.unconfirmed.lead.publication = ఈ ఇంపోర్ట్ సేవ్ చేయడం పూర్తయిందో లేదో మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.import.detail.unconfirmed.lead.finalization = ఈ ఇంపోర్ట్ పూర్తయిందో లేదో మీ జర్నల్ నిర్ధారించలేకపోయింది.
+journal.window.import.detail.failed.lead.timeout = పూర్తయ్యేలోపే ఈ ఇంపోర్ట్ సమయం ముగిసింది.
+journal.window.import.detail.unconfirmed.lead.timeout = ఈ ఇంపోర్ట్ పూర్తయిందో లేదో మీ జర్నల్ నిర్ధారించేలోపే సమయం ముగిసింది.
+journal.window.import.detail.unconfirmed.lead.interrupted = పూర్తయ్యేలోపే ఈ ఇంపోర్ట్‌కు అంతరాయం కలిగింది.
+journal.window.import.detail.unavailable.lead.storage = ఈ ఇంపోర్ట్ సేవ్ చేసిన స్థితిని మీ జర్నల్ సరిచూడలేకపోయింది.
+journal.window.import.detail.failed.lead.detect = ఫైల్‌ను సరిచూస్తున్నప్పుడు ఈ ఇంపోర్ట్ విఫలమైంది.
+journal.window.import.detail.failed.lead.generic = ప్రాసెస్ చేస్తున్నప్పుడు ఈ ఇంపోర్ట్ విఫలమైంది.
+journal.window.import.detail.outcome.next.execution = ఫైల్ మామూలుగా తెరుచుకుంటోందో లేదో, మద్దతు ఉన్న ఫార్మాట్‌లో ఉందో లేదో సరిచూడండి, అలాగే దాన్ని మళ్ళీ ఇంపోర్ట్ చేసే ముందు మీ జర్నల్‌ను సరిచూడండి.
+journal.window.import.detail.outcome.next.detect = ఫైల్ మామూలుగా తెరుచుకుంటోందో లేదో, మద్దతు ఉన్న ఫార్మాట్‌లో ఉందో లేదో సరిచూసి, ఆపై దాన్ని మళ్ళీ ఇంపోర్ట్ చేయడానికి ప్రయత్నించండి.
+journal.window.import.detail.outcome.next.publication.failed = మీ జర్నల్‌లో ఖాళీ చోటు ఉందో లేదో సరిచూసి, దీన్ని మళ్ళీ ఇంపోర్ట్ చేసే ముందు ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో సరిచూడండి.
+journal.window.import.detail.outcome.next.check.before.reimport = ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో తెలుసుకోవడానికి దాన్ని మళ్ళీ ఇంపోర్ట్ చేసే ముందు మీ జర్నల్‌ను సరిచూడండి.
+journal.window.import.detail.outcome.next.timeout = మళ్ళీ ప్రయత్నించే ముందు ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో తెలుసుకోవడానికి మీ జర్నల్‌ను సరిచూడండి.
+journal.window.import.detail.outcome.next.interrupted = ఈ ఇంపోర్ట్ నడుస్తున్నప్పుడు మీ జర్నల్ రీస్టార్ట్ అయి ఉండవచ్చు. దీన్ని మళ్ళీ ఇంపోర్ట్ చేసే ముందు ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో సరిచూడండి.
+journal.window.import.detail.outcome.next.reload.or.check = ఈ పేజీని మళ్ళీ లోడ్ చేయండి, లేదా ఈ ఫైల్‌లోనివి ఏవైనా ఇప్పటికే ఉన్నాయో లేదో చూడడానికి మీ జర్నల్‌ను సరిచూడండి.
+journal.window.import.detail.outcome.next.failed.generic = ఫైల్‌ను, మీ జర్నల్‌ను సరిచూసి, ఆపై దాన్ని మళ్ళీ ఇంపోర్ట్ చేయడానికి ప్రయత్నించండి.
+journal.window.import.link.label.view.import.details = ఇంపోర్ట్ వివరాలు చూడండి

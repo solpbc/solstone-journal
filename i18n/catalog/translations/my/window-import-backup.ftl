@@ -3407,15 +3407,15 @@ journal.window.import.status.pending = စောင့်နေသည်
 
 journal.window.import.status.running = လည်ပတ်နေသည်
 
-journal.window.import.status.stage.execution = လုပ်ဆောင်မှု
+journal.window.import.status.stage.execution = ဖိုင်ကို စီမံလုပ်ဆောင်ခြင်း
 
 journal.window.import.status.stage.finalization = အပြီးသတ်ခြင်း
 
 journal.window.import.status.stage.interrupted = ကြားတွင် ရပ်သွားသည်
 
-journal.window.import.status.stage.publication = ထုတ်ပြန်မှု
+journal.window.import.status.stage.publication = သင့်ဂျာနယ်တွင် သိမ်းဆည်းခြင်း
 
-journal.window.import.status.stage.storage = သိုလှောင်မှု
+journal.window.import.status.stage.storage = သိမ်းထားသည့် အခြေအနေကို စစ်ဆေးခြင်း
 
 journal.window.import.status.stage.timeout = စောင့်ချိန်ကုန်ခြင်း
 
@@ -4501,3 +4501,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] စကင်ဖတ်စဉ် မပံ့ပိုးသည့် ပုံစံရှိ ဓာတ်ပုံ { $display } ပုံကို ကျော်သွားသည်။
 }
 journal.window.import.takeoutphotos.updateerror = ဤပြန်စစ်ခြင်းကို အပ်ဒိတ်လုပ်ရန် သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ ထပ်စမ်းပါ။
+journal.window.import.status.stage.detect = ဖိုင်ကို စစ်ဆေးခြင်း
+journal.window.import.status.stage.unknown = စီမံလုပ်ဆောင်ခြင်း
+journal.window.import.strings.stage.stage = အဆင့်
+journal.window.import.status.failed.line.execution = ဖိုင်ကို စီမံလုပ်ဆောင်စဉ် မအောင်မြင်ပါ
+journal.window.import.status.failed.line.publication = သင့်ဂျာနယ်တွင် သိမ်းဆည်းစဉ် မအောင်မြင်ပါ
+journal.window.import.status.unconfirmed.line.publication = သင့်ဂျာနယ်တွင် သိမ်းဆည်းပြီးကြောင်း အတည်မပြုနိုင်ခဲ့ပါ
+journal.window.import.status.unconfirmed.line.finalization = ပြီးစီးကြောင်း အတည်မပြုနိုင်ခဲ့ပါ
+journal.window.import.status.failed.line.timeout = မပြီးစီးမီ စောင့်ချိန်ကုန်သွားသည်
+journal.window.import.status.unconfirmed.line.timeout = အတည်မပြုနိုင်မီ စောင့်ချိန်ကုန်သွားသည်
+journal.window.import.status.unconfirmed.line.interrupted = မပြီးစီးမီ ကြားတွင် ရပ်သွားသည်
+journal.window.import.status.unavailable.line.storage = သိမ်းထားသည့် အခြေအနေကို မစစ်နိုင်ခဲ့ပါ
+journal.window.import.status.failed.line.detect = ဖိုင်ကို စစ်ဆေးစဉ် မအောင်မြင်ပါ
+journal.window.import.detail.failed.lead.execution = ဖိုင်ကို စီမံလုပ်ဆောင်စဉ် ဤထည့်သွင်းမှု မအောင်မြင်ခဲ့ပါ။
+journal.window.import.detail.failed.lead.publication = သင့်ဂျာနယ်တွင် သိမ်းဆည်းစဉ် ဤထည့်သွင်းမှု မအောင်မြင်ခဲ့ပါ။
+journal.window.import.detail.unconfirmed.lead.publication = ဤထည့်သွင်းမှု သိမ်းဆည်းပြီးစီးကြောင်း သင့်ဂျာနယ်က အတည်မပြုနိုင်ခဲ့ပါ။
+journal.window.import.detail.unconfirmed.lead.finalization = ဤထည့်သွင်းမှု ပြီးစီးကြောင်း သင့်ဂျာနယ်က အတည်မပြုနိုင်ခဲ့ပါ။
+journal.window.import.detail.failed.lead.timeout = မပြီးစီးမီ ဤထည့်သွင်းမှု စောင့်ချိန်ကုန်သွားသည်။
+journal.window.import.detail.unconfirmed.lead.timeout = ဤထည့်သွင်းမှု ပြီးစီးကြောင်း သင့်ဂျာနယ်က အတည်မပြုနိုင်မီ စောင့်ချိန်ကုန်သွားသည်။
+journal.window.import.detail.unconfirmed.lead.interrupted = မပြီးစီးမီ ဤထည့်သွင်းမှု ကြားတွင် ရပ်သွားသည်။
+journal.window.import.detail.unavailable.lead.storage = ဤထည့်သွင်းမှု၏ သိမ်းထားသည့် အခြေအနေကို သင့်ဂျာနယ်က မစစ်နိုင်ခဲ့ပါ။
+journal.window.import.detail.failed.lead.detect = ဖိုင်ကို စစ်ဆေးစဉ် ဤထည့်သွင်းမှု မအောင်မြင်ခဲ့ပါ။
+journal.window.import.detail.failed.lead.generic = စီမံလုပ်ဆောင်စဉ် ဤထည့်သွင်းမှု မအောင်မြင်ခဲ့ပါ။
+journal.window.import.detail.outcome.next.execution = ဖိုင်သည် ပုံမှန်အတိုင်း ပွင့်ကြောင်းနှင့် ပံ့ပိုးသည့် ဖိုင်ပုံစံ ဖြစ်ကြောင်း စစ်ဆေးပြီး ဤဖိုင်ကို ထပ်မံ မထည့်သွင်းမီ သင့်ဂျာနယ်ကို စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.detect = ဖိုင်သည် ပုံမှန်အတိုင်း ပွင့်ကြောင်းနှင့် ပံ့ပိုးသည့် ဖိုင်ပုံစံ ဖြစ်ကြောင်း စစ်ဆေးပြီး ထပ်မံ ထည့်သွင်းကြည့်ပါ။
+journal.window.import.detail.outcome.next.publication.failed = သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိကြောင်း စစ်ဆေးပြီး ဤဖိုင်ကို ထပ်မံ မထည့်သွင်းမီ ဤဖိုင်မှ တစ်စုံတစ်ရာ ရှိနေပြီး ဖြစ်မဖြစ် စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.check.before.reimport = ဤဖိုင်ကို ထပ်မံ မထည့်သွင်းမီ ဤဖိုင်မှ တစ်စုံတစ်ရာ ဂျာနယ်ထဲတွင် ရှိနေပြီး ဖြစ်မဖြစ် စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.timeout = ထပ်မံ မကြိုးစားမီ ဤဖိုင်မှ တစ်စုံတစ်ရာ ရှိနေပြီး ဖြစ်မဖြစ် သိရန် သင့်ဂျာနယ်ကို စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.interrupted = ဤထည့်သွင်းမှု လုပ်ဆောင်နေစဉ် သင့်ဂျာနယ် ပြန်လည်စတင်ခဲ့ခြင်း ဖြစ်နိုင်သည်။ ဤဖိုင်ကို ထပ်မံ မထည့်သွင်းမီ ဤဖိုင်မှ တစ်စုံတစ်ရာ ရှိနေပြီး ဖြစ်မဖြစ် စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.reload.or.check = ဤစာမျက်နှာကို ပြန်ဖွင့်ပါ၊ သို့မဟုတ် ဤဖိုင်မှ တစ်စုံတစ်ရာ ရှိနေပြီး ဖြစ်မဖြစ် သိရန် သင့်ဂျာနယ်ကို စစ်ဆေးပါ။
+journal.window.import.detail.outcome.next.failed.generic = ဖိုင်နှင့် သင့်ဂျာနယ်ကို စစ်ဆေးပြီး ထပ်မံ ထည့်သွင်းကြည့်ပါ။
+journal.window.import.link.label.view.import.details = ထည့်သွင်းမှု အသေးစိတ် ကြည့်
