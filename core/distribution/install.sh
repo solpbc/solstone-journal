@@ -524,7 +524,7 @@ bootstrap_lookup() {
 		_bs_lookup='current cambió mientras se quitaban versiones; vuelve a intentarlo'
 		;;
 	es-419:models-unfinished)
-		_bs_lookup='falló la configuración inicial: la instalación del modelo no terminó; ejecuta {1}/bin/{2} install-models --variant auto y luego vuelve a ejecutar este mismo comando install.sh para terminar la configuración inicial'
+		_bs_lookup='setup-failed: la instalación del modelo no terminó; ejecuta {1}/bin/{2} install-models --variant auto y luego vuelve a ejecutar este mismo comando install.sh para terminar la configuración inicial'
 		;;
 	es-419:setup-refused)
 		_bs_lookup='se rechazó la configuración inicial antes de modificar y se restauró el destino current anterior; corrige el rechazo y luego vuelve a ejecutar este mismo comando install.sh'
@@ -719,7 +719,7 @@ bootstrap_lookup() {
 		_bs_lookup='current hat sich beim Aufräumen geändert; versuch es erneut'
 		;;
 	de:models-unfinished)
-		_bs_lookup='Ersteinrichtung fehlgeschlagen: die Modellinstallation wurde nicht abgeschlossen; führe {1}/bin/{2} install-models --variant auto aus und führe dann denselben install.sh-Befehl erneut aus, um die Ersteinrichtung abzuschließen'
+		_bs_lookup='setup-failed: die Modellinstallation wurde nicht abgeschlossen; führe {1}/bin/{2} install-models --variant auto aus und führe dann denselben install.sh-Befehl erneut aus, um die Ersteinrichtung abzuschließen'
 		;;
 	de:setup-refused)
 		_bs_lookup='die Ersteinrichtung wurde vor der Änderung abgelehnt und das vorherige Ziel des Links auf die aktuelle Version wurde wiederhergestellt; behebe die Ablehnung und führe dann denselben install.sh-Befehl erneut aus'
@@ -1109,7 +1109,7 @@ bootstrap_lookup() {
 		_bs_lookup='పాత వెర్షన్‌లు తీసేటప్పుడు current మారింది; మళ్ళీ ప్రయత్నించండి'
 		;;
 	te:models-unfinished)
-		_bs_lookup='సెటప్ విఫలమైంది: మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు; {1}/bin/{2} install-models --variant auto నడపండి, తర్వాత సెటప్ పూర్తి చేయడానికి ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		_bs_lookup='setup-failed: మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు; {1}/bin/{2} install-models --variant auto నడపండి, తర్వాత సెటప్ పూర్తి చేయడానికి ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
 		;;
 	te:setup-refused)
 		_bs_lookup='సెటప్ మార్పుకు ముందు తిరస్కరించింది, మునుపటి current లక్ష్యం తిరిగి పెట్టబడింది; తిరస్కారాన్ని సరిదిద్ది, ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
@@ -1499,7 +1499,7 @@ bootstrap_lookup() {
 		_bs_lookup='प्रून के दौरान current बदल गया; फिर कोशिश करें'
 		;;
 	hi:models-unfinished)
-		_bs_lookup='सेटअप-विफल: मॉडल इंस्टॉलेशन पूरा नहीं हुआ; {1}/bin/{2} install-models --variant auto चलाएँ, फिर सेटअप पूरा करने के लिए यही install.sh कमांड दोबारा चलाएँ'
+		_bs_lookup='setup-failed: मॉडल इंस्टॉलेशन पूरा नहीं हुआ; {1}/bin/{2} install-models --variant auto चलाएँ, फिर सेटअप पूरा करने के लिए यही install.sh कमांड दोबारा चलाएँ'
 		;;
 	hi:setup-refused)
 		_bs_lookup='सेटअप ने कोई बदलाव करने से पहले मना किया और पिछला current लक्ष्य बहाल हो गया; मना करने का कारण ठीक करें, फिर यही install.sh कमांड दोबारा चलाएँ'
@@ -1694,7 +1694,7 @@ bootstrap_lookup() {
 		_bs_lookup='ဖယ်ရှားနေစဉ် current ပြောင်းသွားသည်။ ထပ်စမ်းပါ။'
 		;;
 	my:models-unfinished)
-		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင် — မော်ဒယ် ထည့်သွင်းမှု မပြီးပါ။ {1}/bin/{2} install-models --variant auto ကို သုံးပါ။ ပြီးလျှင် ကနဦး စီစဉ်သတ်မှတ်မှု အပြီးသတ်ရန် ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		_bs_lookup='setup-failed: မော်ဒယ် ထည့်သွင်းမှု မပြီးပါ။ {1}/bin/{2} install-models --variant auto ကို သုံးပါ။ ပြီးလျှင် ကနဦး စီစဉ်သတ်မှတ်မှု အပြီးသတ်ရန် ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
 		;;
 	my:setup-refused)
 		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှုက မပြောင်းမီ ငြင်းခဲ့ပြီး ယခင် လက်ရှိနေရာညွှန်းကို ပြန်ထားပြီး။ ငြင်းရသည့် အကြောင်းကို ပြင်ပြီး ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
@@ -1889,7 +1889,7 @@ bootstrap_lookup() {
 		_bs_lookup='清理时 current 改变了；重试'
 		;;
 	zh-Hans:models-unfinished)
-		_bs_lookup='设置失败：模型安装没有完成；运行 {1}/bin/{2} install-models --variant auto，然后再次运行同一条 install.sh 命令以完成设置'
+		_bs_lookup='setup-failed: 模型安装没有完成；运行 {1}/bin/{2} install-models --variant auto，然后再次运行同一条 install.sh 命令以完成设置'
 		;;
 	zh-Hans:setup-refused)
 		_bs_lookup='设置在变更前被拒绝，先前的当前目标已恢复；纠正该拒绝，然后再次运行同一条 install.sh 命令'
@@ -2027,7 +2027,7 @@ bootstrap_lookup() {
 		_bs_lookup='pour utiliser solstone dans ce terminal : . {1}'
 		;;
 	fr:new-terminals)
-		_bs_lookup='les nouveaux terminaux trouvent solstone. pour l’utiliser dans celui-ci : . ~/.profile'
+		_bs_lookup='les nouveaux terminaux trouvent solstone. pour l'"$(printf '\342\200\231')"'utiliser dans celui-ci : . ~/.profile'
 		;;
 	fr:use-terminal-profile)
 		_bs_lookup='pour utiliser solstone dans ce terminal : . ~/.profile'
@@ -2036,34 +2036,34 @@ bootstrap_lookup() {
 		_bs_lookup='puis : {1} --version'
 		;;
 	fr:finish-browser)
-		_bs_lookup='termine la configuration dans le navigateur qui vient de s’ouvrir. si tu le fermes, exécute : solstone journal open /init'
+		_bs_lookup='termine la configuration dans le navigateur qui vient de s'"$(printf '\342\200\231')"'ouvrir. si tu le fermes, exécute : solstone journal open /init'
 		;;
 	fr:finish-command)
 		_bs_lookup='termine la configuration : solstone journal open /init'
 		;;
 	fr:browser-failed)
-		_bs_lookup='le navigateur n’a pas pu s’ouvrir. exécute la commande ci-dessus.'
+		_bs_lookup='le navigateur n'"$(printf '\342\200\231')"'a pas pu s'"$(printf '\342\200\231')"'ouvrir. exécute la commande ci-dessus.'
 		;;
 	fr:forward-ports)
 		_bs_lookup='depuis un autre ordinateur, redirige les ports du journal via SSH :'
 		;;
 	fr:replace-login)
-		_bs_lookup='remplace YOUR_LOGIN et JOURNAL_COMPUTER par l’identifiant SSH et l’adresse de cet ordinateur, puis laisse le terminal ouvert.'
+		_bs_lookup='remplace YOUR_LOGIN et JOURNAL_COMPUTER par l'"$(printf '\342\200\231')"'identifiant SSH et l'"$(printf '\342\200\231')"'adresse de cet ordinateur, puis laisse le terminal ouvert.'
 		;;
 	fr:print-url-init)
-		_bs_lookup='exécute ensuite solstone journal open /init --print-url sur cet ordinateur et ouvre le lien affiché sur l’autre ordinateur dans la minute.'
+		_bs_lookup='exécute ensuite solstone journal open /init --print-url sur cet ordinateur et ouvre le lien affiché sur l'"$(printf '\342\200\231')"'autre ordinateur dans la minute.'
 		;;
 	fr:next-app)
-		_bs_lookup='ensuite : ajoute l’app solstone sur cet ordinateur'
+		_bs_lookup='ensuite : ajoute l'"$(printf '\342\200\231')"'app solstone sur cet ordinateur'
 		;;
 	fr:after-setup-gui)
-		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ et choisis "associer un appareil" pour créer le lien d’association.'
+		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ et choisis "associer un appareil" pour créer le lien d'"$(printf '\342\200\231')"'association.'
 		;;
 	fr:after-setup-headless)
-		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ --print-url sur cet ordinateur, ouvre le lien sur l’autre ordinateur dans la minute, puis choisis "associer un appareil" pour créer le lien d’association.'
+		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ --print-url sur cet ordinateur, ouvre le lien sur l'"$(printf '\342\200\231')"'autre ordinateur dans la minute, puis choisis "associer un appareil" pour créer le lien d'"$(printf '\342\200\231')"'association.'
 		;;
 	fr:linux-app)
-		_bs_lookup='configuration de l’app linux : https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		_bs_lookup='configuration de l'"$(printf '\342\200\231')"'app linux : https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
 		;;
 	fr:verified-installed)
 		_bs_lookup='vérifié, installé {1} {2} dans {3}'
@@ -2084,7 +2084,7 @@ bootstrap_lookup() {
 		_bs_lookup='current a changé pendant la suppression des anciennes versions ; réessaie'
 		;;
 	fr:models-unfinished)
-		_bs_lookup='échec de la configuration : l’installation du modèle n’a pas abouti ; exécute {1}/bin/{2} install-models --variant auto, puis relance cette même commande install.sh pour terminer la configuration'
+		_bs_lookup='setup-failed: l'"$(printf '\342\200\231')"'installation du modèle n'"$(printf '\342\200\231')"'a pas abouti ; exécute {1}/bin/{2} install-models --variant auto, puis relance cette même commande install.sh pour terminer la configuration'
 		;;
 	fr:setup-refused)
 		_bs_lookup='la configuration a été refusée avant toute modification et la cible précédente de current a été restaurée ; corrige la cause du refus, puis relance cette même commande install.sh'
@@ -2096,16 +2096,16 @@ bootstrap_lookup() {
 		_bs_lookup='la configuration est terminée, mais son reçu reste en attente ; relance cette même commande install.sh'
 		;;
 	fr:standalone-retired)
-		_bs_lookup='pour installer le journal, exécute : curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. rien n’a changé'
+		_bs_lookup='pour installer le journal, exécute : curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. rien n'"$(printf '\342\200\231')"'a changé'
 		;;
 	fr:package-route)
 		_bs_lookup='cette installation est gérée par la base de données des paquets ; exécute : {1}'
 		;;
 	fr:upgrade-missing)
-		_bs_lookup='aucun mode d’installation du journal n’a été détecté ; exécute la commande d’installation documentée sans --upgrade'
+		_bs_lookup='aucun mode d'"$(printf '\342\200\231')"'installation du journal n'"$(printf '\342\200\231')"'a été détecté ; exécute la commande d'"$(printf '\342\200\231')"'installation documentée sans --upgrade'
 		;;
 	fr:downgrade)
-		_bs_lookup='les rétrogradations et les retours en arrière ne sont pas pris en charge ; les mises à jour vont seulement vers l’avant ({1} < {2})'
+		_bs_lookup='les rétrogradations et les retours en arrière ne sont pas pris en charge ; les mises à jour vont seulement vers l'"$(printf '\342\200\231')"'avant ({1} < {2})'
 		;;
 	fr:newer-release)
 		_bs_lookup='impossible de vérifier les fichiers installés par rapport à la version signée. Installe une version plus récente.'
@@ -2114,7 +2114,7 @@ bootstrap_lookup() {
 		_bs_lookup='impossible de comparer {1} avec {2} ; réinstalle la version actuelle'
 		;;
 	fr:home-unset)
-		_bs_lookup='HOME n’est pas défini'
+		_bs_lookup='HOME n'"$(printf '\342\200\231')"'est pas défini'
 		;;
 	fr:macos-app)
 		_bs_lookup='macos utilise journal.app ; installe-le avec https://solstone.app/install.sh'
@@ -2126,7 +2126,7 @@ bootstrap_lookup() {
 		_bs_lookup='arch={1}'
 		;;
 	fr:prefix-not-dir)
-		_bs_lookup='le préfixe sélectionné n’est pas un vrai répertoire ; laisse-le intact et choisis un autre --prefix'
+		_bs_lookup='le préfixe sélectionné n'"$(printf '\342\200\231')"'est pas un vrai répertoire ; laisse-le intact et choisis un autre --prefix'
 		;;
 	fr:prefix-dot-segments)
 		_bs_lookup='le préfixe sélectionné contient des segments "." ou ".." ; choisis un --prefix canonique'
@@ -2135,37 +2135,37 @@ bootstrap_lookup() {
 		_bs_lookup='impossible de créer le préfixe sélectionné ; choisis un --prefix accessible en écriture'
 		;;
 	fr:not-ours)
-		_bs_lookup='{1}/current, {1}/versions ou {1}/install-receipt ne provient pas d’une installation solstone-journal vérifiée, donc rien n’a changé. Si certains proviennent d’une installation antérieure, mets-les de côté et relance cette commande ; sinon, choisis un --prefix différent'
+		_bs_lookup='{1}/current, {1}/versions ou {1}/install-receipt ne provient pas d'"$(printf '\342\200\231')"'une installation solstone-journal vérifiée, donc rien n'"$(printf '\342\200\231')"'a changé. Si certains proviennent d'"$(printf '\342\200\231')"'une installation antérieure, mets-les de côté et relance cette commande ; sinon, choisis un --prefix différent'
 		;;
 	fr:both-routes)
 		_bs_lookup='les deux modes, arborescence et paquet, sont présents ; laisse les deux intacts et choisis-en un'
 		;;
 	fr:version-not-dir)
-		_bs_lookup='le chemin de version sélectionné n’est pas un vrai répertoire ; laisse-le intact et exécute solstone journal setup'
+		_bs_lookup='le chemin de version sélectionné n'"$(printf '\342\200\231')"'est pas un vrai répertoire ; laisse-le intact et exécute solstone journal setup'
 		;;
 	fr:version-provenance)
 		_bs_lookup='la version sélectionnée a une provenance incomplète ; laisse-la intacte et exécute solstone journal setup'
 		;;
 	fr:lane-receipt)
-		_bs_lookup='l’arborescence adoptée n’a pas de reçu de canal ; relance avec --lane release, staging ou dev'
+		_bs_lookup='l'"$(printf '\342\200\231')"'arborescence adoptée n'"$(printf '\342\200\231')"'a pas de reçu de canal ; relance avec --lane release, staging ou dev'
 		;;
 	fr:lock-stale)
-		_bs_lookup='un verrou d’installation périmé n’a pas pu être retiré ; si aucun install.sh n’est en cours, supprime {1} et réessaie'
+		_bs_lookup='un verrou d'"$(printf '\342\200\231')"'installation périmé n'"$(printf '\342\200\231')"'a pas pu être retiré ; si aucun install.sh n'"$(printf '\342\200\231')"'est en cours, supprime {1} et réessaie'
 		;;
 	fr:lock-acquired)
-		_bs_lookup='une autre transaction d’installation a pris {1} ; attends qu’elle finisse, puis réessaie'
+		_bs_lookup='une autre transaction d'"$(printf '\342\200\231')"'installation a pris {1} ; attends qu'"$(printf '\342\200\231')"'elle finisse, puis réessaie'
 		;;
 	fr:lock-held)
-		_bs_lookup='une autre transaction d’installation détient peut-être {1} ; attends qu’elle finisse, ou si aucun install.sh n’est en cours, supprime exactement ce répertoire de verrou et réessaie'
+		_bs_lookup='une autre transaction d'"$(printf '\342\200\231')"'installation détient peut-être {1} ; attends qu'"$(printf '\342\200\231')"'elle finisse, ou si aucun install.sh n'"$(printf '\342\200\231')"'est en cours, supprime exactement ce répertoire de verrou et réessaie'
 		;;
 	fr:path-changed)
-		_bs_lookup='le chemin de version sélectionné a changé pendant l’installation ; réessaie'
+		_bs_lookup='le chemin de version sélectionné a changé pendant l'"$(printf '\342\200\231')"'installation ; réessaie'
 		;;
 	fr:path-changed-leave)
-		_bs_lookup='le chemin de version sélectionné a changé pendant l’installation ; laisse-le intact et réessaie'
+		_bs_lookup='le chemin de version sélectionné a changé pendant l'"$(printf '\342\200\231')"'installation ; laisse-le intact et réessaie'
 		;;
 	fr:versions-changed)
-		_bs_lookup='{1}/versions a changé pendant l’installation ; réessaie'
+		_bs_lookup='{1}/versions a changé pendant l'"$(printf '\342\200\231')"'installation ; réessaie'
 		;;
 	fr:unfinished-clear)
 		_bs_lookup='impossible de supprimer une installation antérieure inachevée de {1}/versions ; réessaie'
@@ -2174,37 +2174,37 @@ bootstrap_lookup() {
 		_bs_lookup='argument inconnu {1}'
 		;;
 	fr:installer-outdated)
-		_bs_lookup='cet install.sh (révision {1}) est antérieur à la révision minimale de l’installateur exigée par la version ({2}) ; récupère l’installateur actuel : https://solstone.app/install.sh'
+		_bs_lookup='cet install.sh (révision {1}) est antérieur à la révision minimale de l'"$(printf '\342\200\231')"'installateur exigée par la version ({2}) ; récupère l'"$(printf '\342\200\231')"'installateur actuel : https://solstone.app/install.sh'
 		;;
 	fr:flip-unrestored)
-		_bs_lookup='le basculement de current a échoué ; la cible précédente de current n’a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
+		_bs_lookup='le basculement de current a échoué ; la cible précédente de current n'"$(printf '\342\200\231')"'a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
 		;;
 	fr:setup-unrestored)
-		_bs_lookup='la configuration a été refusée avant toute modification ; la cible précédente de current n’a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
+		_bs_lookup='la configuration a été refusée avant toute modification ; la cible précédente de current n'"$(printf '\342\200\231')"'a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
 		;;
 	fr:adopted-tree-hint)
-		_bs_lookup='laisse l’arborescence existante intacte et exécute solstone journal setup ; si le refus demeure, choisis un --prefix différent'
+		_bs_lookup='laisse l'"$(printf '\342\200\231')"'arborescence existante intacte et exécute solstone journal setup ; si le refus demeure, choisis un --prefix différent'
 		;;
 	fr:floor-still-running)
-		_bs_lookup='L’installation actuelle n’a pas été modifiée et continue de fonctionner.'
+		_bs_lookup='L'"$(printf '\342\200\231')"'installation actuelle n'"$(printf '\342\200\231')"'a pas été modifiée et continue de fonctionner.'
 		;;
 	fr:libc-undetermined)
-		_bs_lookup='la version de glibc n’a pas pu être déterminée, et le journal nécessite glibc 2.34 ou plus récent. Rien n’a changé. Pour corriger : exécute l’installateur sur un linux basé sur glibc, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente.'
+		_bs_lookup='la version de glibc n'"$(printf '\342\200\231')"'a pas pu être déterminée, et le journal nécessite glibc 2.34 ou plus récent. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : exécute l'"$(printf '\342\200\231')"'installateur sur un linux basé sur glibc, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente.'
 		;;
 	fr:glibc-too-old)
-		_bs_lookup='ce système a glibc {1}, et le journal nécessite glibc 2.34 ou plus récent. Rien n’a changé. Pour corriger : passe à une version qui l’inclut, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente, puis relance cette commande.'
+		_bs_lookup='ce système a glibc {1}, et le journal nécessite glibc 2.34 ou plus récent. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : passe à une version qui l'"$(printf '\342\200\231')"'inclut, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente, puis relance cette commande.'
 		;;
 	fr:cxx-missing)
-		_bs_lookup='libstdc++.so.6 est introuvable, et le journal nécessite l’environnement d’exécution C++ de GCC 11. Rien n’a changé. Pour corriger : installe libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
+		_bs_lookup='libstdc++.so.6 est introuvable, et le journal nécessite l'"$(printf '\342\200\231')"'environnement d'"$(printf '\342\200\231')"'exécution C++ de GCC 11. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : installe libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
 		;;
 	fr:cxx-too-old)
-		_bs_lookup='l’environnement d’exécution C++ de ce système (libstdc++.so.6) est antérieur à GCC 11 (sans GLIBCXX_3.4.29), et le journal nécessite GCC 11 ou plus récent. Rien n’a changé. Pour corriger : mets à jour libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
+		_bs_lookup='l'"$(printf '\342\200\231')"'environnement d'"$(printf '\342\200\231')"'exécution C++ de ce système (libstdc++.so.6) est antérieur à GCC 11 (sans GLIBCXX_3.4.29), et le journal nécessite GCC 11 ou plus récent. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : mets à jour libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
 		;;
 	fr:libgomp-missing)
-		_bs_lookup='libgomp.so.1 est introuvable, et le journal en a besoin. Rien n’a changé. Pour corriger : installe libgomp1 (Debian, Ubuntu) ou libgomp (Fedora, RHEL), puis relance cette commande.'
+		_bs_lookup='libgomp.so.1 est introuvable, et le journal en a besoin. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : installe libgomp1 (Debian, Ubuntu) ou libgomp (Fedora, RHEL), puis relance cette commande.'
 		;;
 	fr:libgcc-missing)
-		_bs_lookup='libgcc_s.so.1 est introuvable, et le journal en a besoin. Rien n’a changé. Pour corriger : installe libgcc-s1 (Debian, Ubuntu) ou libgcc (Fedora, RHEL), puis relance cette commande.'
+		_bs_lookup='libgcc_s.so.1 est introuvable, et le journal en a besoin. Rien n'"$(printf '\342\200\231')"'a changé. Pour corriger : installe libgcc-s1 (Debian, Ubuntu) ou libgcc (Fedora, RHEL), puis relance cette commande.'
 		;;
 	fr:libz-missing)
 		_bs_lookup='libz.so.1 manque ; installe cette bibliothèque'

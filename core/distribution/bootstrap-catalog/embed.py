@@ -51,8 +51,41 @@ def placeholder_counts(text):
     return tuple(text.count("{" + str(n) + "}") for n in (1, 2, 3))
 
 
-def sh_quote(text):
+# These four marks are spelled as printf octal. ShellCheck SC1112 treats a
+# Unicode quotation mark in the generated script as a mistyped ASCII quote.
+# The catalog file keeps the real character; only the embedded source changes.
+_UNICODE_QUOTES = {
+    "\u2018": r"\342\200\230",
+    "\u2019": r"\342\200\231",
+    "\u201c": r"\342\200\234",
+    "\u201d": r"\342\200\235",
+}
+
+
+def sh_single(text):
     return "'" + text.replace("'", "'\\''") + "'"
+
+
+def sh_quote(text):
+    parts = []
+    buf = []
+
+    def flush():
+        if buf:
+            parts.append(sh_single("".join(buf)))
+            buf.clear()
+
+    for ch in text:
+        octal = _UNICODE_QUOTES.get(ch)
+        if octal is None:
+            buf.append(ch)
+            continue
+        flush()
+        parts.append("\"$(printf '" + octal + "')\"")
+    flush()
+    if not parts:
+        return "''"
+    return "".join(parts)
 
 
 def render(catalogs):

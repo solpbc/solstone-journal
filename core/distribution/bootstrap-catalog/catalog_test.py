@@ -366,8 +366,19 @@ def previous_owner_sentences(src):
     return found
 
 
-def sh_quote(text):
-    return "'" + text.replace("'", "'\\''") + "'"
+_UNICODE_QUOTES = ("\u2018", "\u2019", "\u201c", "\u201d")
+
+
+def embedded_lookup(src, tag, msg_id):
+    needle = f"\t{tag}:{msg_id})\n"
+    start = src.find(needle)
+    if start < 0:
+        return None
+    line = src[start + len(needle) :].split("\n", 1)[0]
+    prefix = "\t\t_bs_lookup="
+    if not line.startswith(prefix):
+        return None
+    return line[len(prefix) :]
 
 
 def fill(template, args):
@@ -710,9 +721,15 @@ exit 0
             if "Journal" in text
         ]
         self.check("command name stays lowercase journal", "; ".join(capped) or None)
+        prefix_gaps = [
+            tag
+            for tag in LOCALES
+            if self.cats[tag]["models-unfinished"].count("setup-failed:") != 1
+            or not self.cats[tag]["models-unfinished"].startswith("setup-failed: ")
+        ]
         self.check(
-            "english models line keeps the setup-failed token",
-            None if en_text["models-unfinished"].count("setup-failed:") == 1 else "token",
+            "every models line keeps setup-failed",
+            None if not prefix_gaps else " ".join(prefix_gaps),
         )
         src = self.script.read_text(encoding="utf-8")
         self.check(
@@ -755,6 +772,34 @@ exit 0
             if self.script.read_bytes() != before:
                 self.script.write_bytes(before)
         self.check("embed is stable", None if before == after else "embed rewrote install.sh")
+        src = self.script.read_text(encoding="utf-8")
+        block = src.split("# BEGIN bootstrap catalog\n", 1)[1].split("# END bootstrap catalog", 1)[0]
+        quoted_marks = [f"U+{ord(ch):04X}" for ch in _UNICODE_QUOTES if ch in block]
+        self.check(
+            "generated catalog has no unicode quotes",
+            None if not quoted_marks else " ".join(quoted_marks),
+        )
+        quoted = embedded_lookup(src, "fr", "models-unfinished")
+        expected = self.cats["fr"]["models-unfinished"]
+        problem = None
+        if quoted is None:
+            problem = "missing french assignment"
+        elif any(ch in quoted for ch in _UNICODE_QUOTES):
+            problem = "unicode quote in assignment"
+        elif "\u2019" not in expected:
+            problem = "french catalog lost its apostrophe"
+        else:
+            # /bin/sh is the bootstrap's shell. A bash-only quote must not pass.
+            completed = subprocess.run(
+                ["/bin/sh", "-c", "v=" + quoted + '\nprintf %s "$v"\n'],
+                capture_output=True,
+            )
+            got = completed.stdout.decode("utf-8")
+            if completed.returncode != 0:
+                problem = f"sh {completed.returncode} {completed.stderr.decode('utf-8', 'replace')}"
+            elif got != expected:
+                problem = "roundtrip mismatch"
+        self.check("french models line roundtrips", problem)
         newline = self.base / "newline-catalog.txt"
         newline.write_bytes(b"installed=one\ntwo\n")
         rejected = False
@@ -768,6 +813,8 @@ exit 0
     def injection(self):
         src = self.script.read_text(encoding="utf-8")
         runtime = src.split("# BEGIN bootstrap runtime\n", 1)[1].split("# END bootstrap runtime\n", 1)[0]
+        import embed
+
         nasty = "'$(exit 9) \" $ ` \\ % &"
         lookup = "\n".join(
             [
@@ -775,10 +822,10 @@ exit 0
                 "\t_bs_lookup=",
                 '\tcase "$1:$2" in',
                 "\tte:nasty)",
-                f"\t\t_bs_lookup={sh_quote(nasty)}",
+                f"\t\t_bs_lookup={embed.sh_quote(nasty)}",
                 "\t\t;;",
                 "\ten-US:nasty)",
-                f"\t\t_bs_lookup={sh_quote(nasty)}",
+                f"\t\t_bs_lookup={embed.sh_quote(nasty)}",
                 "\t\t;;",
                 "\tte:order)",
                 "\t\t_bs_lookup='{2}|{1}|{1}'",
@@ -1671,11 +1718,20 @@ exit 0
         code, text = self.signed_env_install(prefix, *built, ["--no-path"], env)
         sentence = self.sentence("te", "models-unfinished", [str(prefix / "current"), "journal"])
         english = self.sentence("en-US", "models-unfinished", [str(prefix / "current"), "journal"])
+        # The prefix is a literal on the printed line. It is not taken from
+        # the translated sentence, so a catalog that drops it cannot stay green.
+        failure_lines = [line for line in text.splitlines() if "setup-failed:" in line]
         problem = None
         if code != 80:
             problem = f"exit {code} {text[-220:]}"
-        elif text.count(sentence) != 1:
-            problem = f"models line count {text.count(sentence)}"
+        elif (
+            len(failure_lines) != 1
+            or failure_lines[0].count("setup-failed:") != 1
+            or not failure_lines[0].startswith("setup-failed:")
+        ):
+            problem = f"prefix {failure_lines!r}"
+        elif sentence not in failure_lines[0]:
+            problem = "translated remainder missing"
         elif english != sentence and english in text:
             problem = "english models line"
         self.check("models-unfinished", problem)
