@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "e7216465e2782a001949c582d3fd8a6c5290e4d25c0092c455bb5293ddfbe03c",
+  "cargo_lock_sha256": "c0c325e4e696add98691fb18efdada18f399167a1b7e8c286fb454cd9432d7a4",
   "filter_platform": "aarch64-apple-darwin",
   "notice_texts": [
     {
@@ -20368,7 +20368,13 @@
     "--features",
     "solstone-core/journal-mcp-endpoint",
     "--features",
-    "solstone-core/social-memory-dev"
+    "solstone-core/social-memory-dev",
+    "--features",
+    "solstone-core/tiles-dev",
+    "--features",
+    "solstone-core/tiles-mcp-dev",
+    "--features",
+    "solstone-core/glow-dev"
   ],
   "target": "macos-arm64"
 }
