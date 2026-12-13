@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when saving to the journal could not be confirmed.",
+  "context": "Detail card headline when saving to the journal could not be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a1af1353b0ffca1c94e9c2351d570af5ddb459144b3b76b5b5f6cd67acb6c190",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

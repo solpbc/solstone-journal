@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when an import failed while checking the file.",
+  "context": "Detail card headline when an import failed while checking the file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dca2428c325a148882e3a7d14cc961994a262c5d3cf840b025dbe43e583eb962",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

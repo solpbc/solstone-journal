@@ -1,0 +1,16 @@
+{
+  "description": "Link label on the inline progress panel opening the import detail page.",
+  "context": "Link label on the inline progress panel opening the import detail page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "132cb4c27e81095e04ac1d4dc9d43d2a71824f7c1ab98e32f5b98821ab96d0d8",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

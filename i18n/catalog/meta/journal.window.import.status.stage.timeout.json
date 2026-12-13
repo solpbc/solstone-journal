@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for timed-out imports.",
-  "context": "Localized import error stage label for timed-out imports.",
+  "description": "Lowercase owner-language import stage label when an import timed out.",
+  "context": "Lowercase owner-language import stage label when an import timed out.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "a1e8fb650ec6594175ee552d4d7475e59bb3163b5f3a144750a0eb8114797ede",
+  "source_revision": "14d1b27c2c51d086acf512b83ef67174e61534b329bee93975e3a78aa6b5237a",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

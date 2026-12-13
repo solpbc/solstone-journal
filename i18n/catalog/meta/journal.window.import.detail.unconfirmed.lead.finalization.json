@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when finishing an import could not be confirmed.",
+  "context": "Detail card headline when finishing an import could not be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b899af7817c1a561065e95ccedf67063bd4c67bb256945011f763bab713fb158",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for finalization failures.",
-  "context": "Localized import error stage label for finalization failures.",
+  "description": "Lowercase owner-language import stage label for the finishing-up step.",
+  "context": "Lowercase owner-language import stage label for the finishing-up step.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "45015f62e4ec3842d2182965c574a2551b1c4b8801cb0af8c211e510c5fe5fe6",
+  "source_revision": "e08814b1ddee3c568046451181fc945370451a59fa8226b2adde55f7fe4049cf",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

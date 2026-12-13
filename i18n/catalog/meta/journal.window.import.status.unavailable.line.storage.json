@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when saved import status could not be checked.",
+  "context": "Short summary line when saved import status could not be checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e0fd9c2e6ddef520f37c4f87cdb6ae6e1938b945fc9a89817bcdd9bc704a5fa8",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

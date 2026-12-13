@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when import status is unavailable or unconfirmed without a specific stage.",
+  "context": "Safe next-step guidance when import status is unavailable or unconfirmed without a specific stage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88d49466e800efbfd527ec2839bc461b738a1492e606258c1db2289e53285b8b",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

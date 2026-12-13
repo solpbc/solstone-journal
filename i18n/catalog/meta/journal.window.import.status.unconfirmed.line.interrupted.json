@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when an import was interrupted before finishing.",
+  "context": "Short summary line when an import was interrupted before finishing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "539dd3c32b5a41fccee945649ae8bc892af244770e6e126eb02e6feaeae068df",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

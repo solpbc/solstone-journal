@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when an import failed while saving to the journal.",
+  "context": "Short summary line when an import failed while saving to the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "94ac4a46d39232aad8a5c54465005d99c736232b8293d0571614fc3ad3e48208",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

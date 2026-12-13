@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for execution failures.",
-  "context": "Localized import error stage label for execution failures.",
+  "description": "Lowercase owner-language import stage label for the file-processing step.",
+  "context": "Lowercase owner-language import stage label for the file-processing step.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3e4610f1e26565f5aaf0770a468134586956872a4a76992c14cb76bd97e5ce6a",
+  "source_revision": "637cc435a987c13699b119f06ad26babb5522b77c11a7a6f3f01f48b7f8cc905",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

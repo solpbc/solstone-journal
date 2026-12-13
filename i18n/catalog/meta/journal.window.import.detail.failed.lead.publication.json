@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when an import failed while saving to the journal.",
+  "context": "Detail card headline when an import failed while saving to the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0c9c83e5b138718a8bc37622db4f6ccf200e6f55caaeda20ea94e00707ab0ba",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

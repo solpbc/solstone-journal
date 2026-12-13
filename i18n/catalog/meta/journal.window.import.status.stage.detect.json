@@ -1,0 +1,16 @@
+{
+  "description": "Lowercase owner-language import stage label for checking the file format.",
+  "context": "Lowercase owner-language import stage label for checking the file format.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70543109af6b5a3350891d00ddf40589f5d301103284b263ffebf19dc4876527",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

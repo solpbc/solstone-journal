@@ -66,6 +66,7 @@
     completed_at: window.JournalI18n.render('journal.window.import.strings.completed.at.completed.at'),
     failed_at: window.JournalI18n.render('journal.window.import.strings.failed.at.failed.at'),
     failed_stage: window.JournalI18n.render('journal.window.import.strings.failed.stage.failed.stage'),
+    stage_label: window.JournalI18n.render('journal.window.import.strings.stage.stage'),
     error: window.JournalI18n.render('journal.window.import.strings.error.error'),
     segments: window.JournalI18n.render('journal.window.import.strings.segments.segments'),
     imports: window.JournalI18n.render('journal.window.import.strings.imports.imports'),
@@ -354,6 +355,154 @@
     return { code: 'pending', status: strings.pending, chipText: '', chipTone: '', open: false };
   }
 
+  function normalizeStageKey(stage) {
+    return typeof stage === 'string' ? stage.trim().toLowerCase() : '';
+  }
+
+  function formatErrorStage(stage) {
+    const key = normalizeStageKey(stage);
+    if (!key) return null;
+    const known = {
+      storage: 'journal.window.import.status.stage.storage',
+      timeout: 'journal.window.import.status.stage.timeout',
+      publication: 'journal.window.import.status.stage.publication',
+      finalization: 'journal.window.import.status.stage.finalization',
+      interrupted: 'journal.window.import.status.stage.interrupted',
+      execution: 'journal.window.import.status.stage.execution',
+      detect: 'journal.window.import.status.stage.detect',
+    }[key];
+    return window.JournalI18n.render(known || 'journal.window.import.status.stage.unknown');
+  }
+
+  function isGenericOutcomeError(code, error, derivedStatus) {
+    if (typeof error !== 'string') return true;
+    const trimmed = error.trim().toLowerCase();
+    if (!trimmed) return true;
+    if (derivedStatus && trimmed === String(derivedStatus).trim().toLowerCase()) return true;
+    const genericSentinels = new Set([
+      'import failed',
+      "this import couldn't be confirmed as finished.",
+      'import status unavailable',
+      'import never completed',
+      window.JournalI18n.render('journal.window.import.status.error.failed').trim().toLowerCase(),
+      window.JournalI18n.render('journal.window.import.status.error.unconfirmed').trim().toLowerCase(),
+      window.JournalI18n.render('journal.window.import.status.error.unavailable').trim().toLowerCase(),
+      window.JournalI18n.render('journal.window.import.status.error.never.completed').trim().toLowerCase(),
+      strings.failed.trim().toLowerCase(),
+      strings.unconfirmed.trim().toLowerCase(),
+      strings.unconfirmed_explanation.trim().toLowerCase(),
+      strings.status_unavailable.trim().toLowerCase(),
+    ]);
+    if (code === 'failed') {
+      genericSentinels.add(window.JournalI18n.render('journal.window.import.import.view.import.failed').trim().toLowerCase());
+    }
+    return genericSentinels.has(trimmed);
+  }
+
+  function outcomeSummaryLine(code, stage) {
+    const key = normalizeStageKey(stage);
+    if (code === 'failed') {
+      const msgKey = {
+        execution: 'journal.window.import.status.failed.line.execution',
+        publication: 'journal.window.import.status.failed.line.publication',
+        finalization: 'journal.window.import.status.unconfirmed.line.finalization',
+        timeout: 'journal.window.import.status.failed.line.timeout',
+        interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
+        storage: 'journal.window.import.status.unavailable.line.storage',
+        detect: 'journal.window.import.status.failed.line.detect',
+      }[key];
+      return msgKey ? window.JournalI18n.render(msgKey) : strings.failed_line;
+    }
+    if (code === 'unconfirmed' || code === 'unavailable') {
+      const msgKey = {
+        publication: 'journal.window.import.status.unconfirmed.line.publication',
+        finalization: 'journal.window.import.status.unconfirmed.line.finalization',
+        timeout: 'journal.window.import.status.unconfirmed.line.timeout',
+        interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
+        storage: 'journal.window.import.status.unavailable.line.storage',
+      }[key];
+      if (msgKey) return window.JournalI18n.render(msgKey);
+      return code === 'unconfirmed' ? strings.unconfirmed_explanation : strings.status_unavailable;
+    }
+    return '';
+  }
+
+  function outcomeLeadText(code, stage) {
+    const key = normalizeStageKey(stage);
+    if (code === 'failed') {
+      const msgKey = {
+        execution: 'journal.window.import.detail.failed.lead.execution',
+        publication: 'journal.window.import.detail.failed.lead.publication',
+        finalization: 'journal.window.import.detail.unconfirmed.lead.finalization',
+        timeout: 'journal.window.import.detail.failed.lead.timeout',
+        interrupted: 'journal.window.import.detail.unconfirmed.lead.interrupted',
+        storage: 'journal.window.import.detail.unavailable.lead.storage',
+        detect: 'journal.window.import.detail.failed.lead.detect',
+      }[key] || 'journal.window.import.detail.failed.lead.generic';
+      return window.JournalI18n.render(msgKey);
+    }
+    if (code === 'unconfirmed' || code === 'unavailable') {
+      const msgKey = {
+        publication: 'journal.window.import.detail.unconfirmed.lead.publication',
+        finalization: 'journal.window.import.detail.unconfirmed.lead.finalization',
+        timeout: 'journal.window.import.detail.unconfirmed.lead.timeout',
+        interrupted: 'journal.window.import.detail.unconfirmed.lead.interrupted',
+        storage: 'journal.window.import.detail.unavailable.lead.storage',
+      }[key];
+      if (msgKey) return window.JournalI18n.render(msgKey);
+      return code === 'unconfirmed' ? strings.unconfirmed_explanation : strings.status_unavailable;
+    }
+    return '';
+  }
+
+  function outcomeNextStepText(code, stage) {
+    const key = normalizeStageKey(stage);
+    if (code === 'failed') {
+      const msgKey = {
+        execution: 'journal.window.import.detail.outcome.next.execution',
+        publication: 'journal.window.import.detail.outcome.next.publication.failed',
+        finalization: 'journal.window.import.detail.outcome.next.check.before.reimport',
+        timeout: 'journal.window.import.detail.outcome.next.timeout',
+        interrupted: 'journal.window.import.detail.outcome.next.interrupted',
+        storage: 'journal.window.import.detail.outcome.next.reload.or.check',
+        detect: 'journal.window.import.detail.outcome.next.detect',
+      }[key] || 'journal.window.import.detail.outcome.next.failed.generic';
+      return window.JournalI18n.render(msgKey);
+    }
+    if (code === 'unconfirmed' || code === 'unavailable') {
+      const msgKey = {
+        publication: 'journal.window.import.detail.outcome.next.check.before.reimport',
+        finalization: 'journal.window.import.detail.outcome.next.check.before.reimport',
+        timeout: 'journal.window.import.detail.outcome.next.timeout',
+        interrupted: 'journal.window.import.detail.outcome.next.interrupted',
+        storage: 'journal.window.import.detail.outcome.next.reload.or.check',
+      }[key] || 'journal.window.import.detail.outcome.next.reload.or.check';
+      return window.JournalI18n.render(msgKey);
+    }
+    return '';
+  }
+
+  function renderOutcomeCard(data) {
+    const derived = deriveStatus(data);
+    if (derived.body) return '';
+    if (derived.code !== 'failed' && derived.code !== 'unconfirmed' && derived.code !== 'unavailable') {
+      return '';
+    }
+    const lead = outcomeLeadText(derived.code, data?.error_stage);
+    const nextStep = outcomeNextStepText(derived.code, data?.error_stage);
+    const showCause = typeof data?.error === 'string'
+      && !isGenericOutcomeError(derived.code, data.error, derived.status);
+    const causeHtml = showCause
+      ? `<p class="import-outcome-cause">${escapeHtml(data.error.trim())}</p>`
+      : '';
+    return `<section class="import-outcome-card is-${escapeHtml(derived.code)}" data-import-outcome-card="${escapeHtml(derived.code)}">`
+      + `<p class="import-outcome-lead">${escapeHtml(lead)}</p>`
+      + causeHtml
+      + (nextStep ? `<p class="import-outcome-next">${escapeHtml(nextStep)}</p>` : '')
+      + `<div class="import-action-row"><a class="import-primary-btn" href="/app/import/">${escapeHtml(strings.back_to_imports)}</a></div>`
+      + `</section>`;
+  }
+
   function composeDrawerLine(data) {
     const importJson = asObject(data?.import_json) || {};
     const derived = deriveStatus(data);
@@ -364,9 +513,9 @@
     if (derived.code === 'start_unknown') return strings.start_unknown_detail;
     if (data?.saved_start?.active === true && data?.status !== 'running') return strings.starting;
 
-    if (derived.code === 'failed') return strings.failed_line;
-    if (derived.code === 'unconfirmed') return strings.unconfirmed_explanation;
-    if (derived.code === 'unavailable') return strings.status_unavailable;
+    if (derived.code === 'failed') return outcomeSummaryLine('failed', data?.error_stage);
+    if (derived.code === 'unconfirmed') return outcomeSummaryLine('unconfirmed', data?.error_stage);
+    if (derived.code === 'unavailable') return outcomeSummaryLine('unavailable', data?.error_stage);
     if (derived.code === 'running' || derived.code === 'pending') {
       return strings.processing;
     }
@@ -583,7 +732,7 @@
       data?.has_gaps ? kvRow(strings.has_gaps, window.JournalI18n.render('journal.window.import.answer.yes')) : '',
       finished ? kvRow(strings.completed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
       didFail ? kvRow(strings.failed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
-      kvRow(strings.failed_stage, derived.body ? null : data?.error_stage, { always: didFail }),
+      kvRow(didFail ? strings.failed_stage : strings.stage_label, derived.body ? null : formatErrorStage(data?.error_stage), { always: didFail }),
       kvRow(strings.error, duplicateStatusError ? null : errorText, { always: didFail })
     ]);
   }
@@ -1827,13 +1976,16 @@
       ? '<div data-body-pin-offer-slot hidden></div>'
       : '';
     const leads = derived.code === 'success' ? renderLeadsCard(data) : '';
+    const outcome = renderOutcomeCard(data);
     const running = `<div class="import-running-slot" data-running-progress-slot>${derived.code === 'running' ? renderRunningProgress(data, liveStage) : ''}</div>`;
     const continuation = hasSavedFlow(data) ? '<div data-saved-start-slot></div>' : '';
-    return continuation + running + offerSlot + leads + drawer + renderImportDelete(data);
+    return continuation + running + offerSlot + leads + outcome + drawer + renderImportDelete(data);
   }
 
   window.ImportDetail = Object.freeze({
     renderDetail,
+    renderOutcomeCard,
+    formatErrorStage,
     renderRunningProgress,
     renderExpiredRecovery,
     mountSavedStart,

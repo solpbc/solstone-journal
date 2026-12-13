@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when an import failed while saving to the journal.",
+  "context": "Safe next-step guidance when an import failed while saving to the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1de640a02a28b844240415070d1ec5be3a2ec5755d8089932be3792dd55c8944",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

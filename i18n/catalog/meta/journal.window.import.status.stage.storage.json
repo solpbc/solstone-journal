@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for storage failures.",
-  "context": "Localized import error stage label for storage failures.",
+  "description": "Lowercase owner-language import stage label when saved status could not be checked.",
+  "context": "Lowercase owner-language import stage label when saved status could not be checked.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "5bbabb20ca272572d61c45282a763dc3ea5b1678079e9c47c301437301bf55d7",
+  "source_revision": "292783689fedb83e3a2c6a6d8989a1444b052c27bd6d0cfd0611931085e74bf0",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for publication failures.",
-  "context": "Localized import error stage label for publication failures.",
+  "description": "Lowercase owner-language import stage label for the journal saving step.",
+  "context": "Lowercase owner-language import stage label for the journal saving step.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "044ec9b0d908328b630d17597565648d8f9e05bb6948767474e75c16fe786b62",
+  "source_revision": "0f7991b11eb4c20036d404107d79a02e951f6be3acbda0bb1c714c1e4b3d0509",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

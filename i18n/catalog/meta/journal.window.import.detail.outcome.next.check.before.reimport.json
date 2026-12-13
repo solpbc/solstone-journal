@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when completion or saving could not be confirmed.",
+  "context": "Safe next-step guidance when completion or saving could not be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28d1590a7f3d3f72b6f3080b9076612349dac0f983dcaee9101a39a7184ab209",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

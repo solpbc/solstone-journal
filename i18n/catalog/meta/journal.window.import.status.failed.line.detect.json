@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when an import failed while checking the file.",
+  "context": "Short summary line when an import failed while checking the file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e784ccc03ba45979622a80dd2db9e144d9aadbf0b55b274e59b2d97dcc618390",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

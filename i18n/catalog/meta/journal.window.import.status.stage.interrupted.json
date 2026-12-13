@@ -1,12 +1,12 @@
 {
-  "description": "Localized import error stage label for interrupted imports.",
-  "context": "Localized import error stage label for interrupted imports.",
+  "description": "Lowercase owner-language import stage label when an import was interrupted.",
+  "context": "Lowercase owner-language import stage label when an import was interrupted.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "9426c2bd05a4e515e40e665fa2784601085e0f38b8058aba18e0944aa51730eb",
+  "source_revision": "9ac46816b242ffb9ae36b2866c4af66c5b3a3a3f0ac4f91169f9e0729a591b53",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

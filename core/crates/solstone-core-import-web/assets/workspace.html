@@ -3367,8 +3367,13 @@ function statusElapsedDetail(eventData) {
     : window.JournalI18n.render('journal.window.import.progress.time.elapsed', [['elapsed_time', String(totalTime)]]);
 }
 
+function normalizeStageKey(stage) {
+  return typeof stage === 'string' ? stage.trim().toLowerCase() : '';
+}
+
 function capitalizeStage(stage) {
-  if (!stage) return '';
+  const key = normalizeStageKey(stage);
+  if (!key) return '';
   const known = {
     storage: 'journal.window.import.status.stage.storage',
     timeout: 'journal.window.import.status.stage.timeout',
@@ -3376,16 +3381,120 @@ function capitalizeStage(stage) {
     finalization: 'journal.window.import.status.stage.finalization',
     interrupted: 'journal.window.import.status.stage.interrupted',
     execution: 'journal.window.import.status.stage.execution',
-  }[stage];
-  if (known) return window.JournalI18n.render(known);
-  return stage.charAt(0).toUpperCase() + stage.slice(1);
+    detect: 'journal.window.import.status.stage.detect',
+  }[key];
+  return window.JournalI18n.render(known || 'journal.window.import.status.stage.unknown');
+}
+
+function isGenericOutcomeError(status, error) {
+  if (typeof error !== 'string') return true;
+  const trimmed = error.trim().toLowerCase();
+  if (!trimmed) return true;
+  const genericSentinels = new Set([
+    'import failed',
+    "this import couldn't be confirmed as finished.",
+    'import status unavailable',
+    'import never completed',
+    window.JournalI18n.render('journal.window.import.status.error.failed').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.error.unconfirmed').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.error.unavailable').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.error.never.completed').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.failed').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.unconfirmed').trim().toLowerCase(),
+    window.JournalI18n.render('journal.window.import.status.status.unavailable').trim().toLowerCase(),
+  ]);
+  if (status === 'failed') {
+    genericSentinels.add(window.JournalI18n.render('journal.window.import.import.view.import.failed').trim().toLowerCase());
+  }
+  return genericSentinels.has(trimmed);
+}
+
+function stageOutcomeSummaryKey(status, stage) {
+  const key = normalizeStageKey(stage);
+  if (status === 'failed') {
+    return {
+      execution: 'journal.window.import.status.failed.line.execution',
+      publication: 'journal.window.import.status.failed.line.publication',
+      finalization: 'journal.window.import.status.unconfirmed.line.finalization',
+      timeout: 'journal.window.import.status.failed.line.timeout',
+      interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
+      storage: 'journal.window.import.status.unavailable.line.storage',
+      detect: 'journal.window.import.status.failed.line.detect',
+    }[key] || 'journal.window.import.strings.failed.line.failed.while.processing';
+  }
+  if (status === 'unconfirmed' || status === 'unavailable') {
+    return {
+      publication: 'journal.window.import.status.unconfirmed.line.publication',
+      finalization: 'journal.window.import.status.unconfirmed.line.finalization',
+      timeout: 'journal.window.import.status.unconfirmed.line.timeout',
+      interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
+      storage: 'journal.window.import.status.unavailable.line.storage',
+    }[key] || null;
+  }
+  return null;
+}
+
+function stageOutcomeNextKey(status, stage) {
+  const key = normalizeStageKey(stage);
+  if (status === 'failed') {
+    return {
+      execution: 'journal.window.import.detail.outcome.next.execution',
+      publication: 'journal.window.import.detail.outcome.next.publication.failed',
+      finalization: 'journal.window.import.detail.outcome.next.check.before.reimport',
+      timeout: 'journal.window.import.detail.outcome.next.timeout',
+      interrupted: 'journal.window.import.detail.outcome.next.interrupted',
+      storage: 'journal.window.import.detail.outcome.next.reload.or.check',
+      detect: 'journal.window.import.detail.outcome.next.detect',
+    }[key] || 'journal.window.import.detail.outcome.next.failed.generic';
+  }
+  if (status === 'unconfirmed' || status === 'unavailable') {
+    return {
+      publication: 'journal.window.import.detail.outcome.next.check.before.reimport',
+      finalization: 'journal.window.import.detail.outcome.next.check.before.reimport',
+      timeout: 'journal.window.import.detail.outcome.next.timeout',
+      interrupted: 'journal.window.import.detail.outcome.next.interrupted',
+      storage: 'journal.window.import.detail.outcome.next.reload.or.check',
+    }[key] || 'journal.window.import.detail.outcome.next.reload.or.check';
+  }
+  return null;
+}
+
+function formatImportOutcomeDetail(status, error, errorStage) {
+  const stageKey = normalizeStageKey(errorStage);
+  if (status === 'failed') {
+    if (!isGenericOutcomeError('failed', error)) {
+      return stageKey
+        ? window.JournalI18n.render('journal.window.import.status.error.with.stage', [
+            ['error', String(error)],
+            ['stage', capitalizeStage(stageKey)],
+          ])
+        : String(error);
+    }
+    if (stageKey) {
+      return window.JournalI18n.render(stageOutcomeSummaryKey('failed', stageKey));
+    }
+    return error ? String(error) : window.JournalI18n.render('journal.window.import.strings.failed.line.failed.while.processing');
+  }
+  if (status === 'unconfirmed' || status === 'unavailable') {
+    if (!isGenericOutcomeError(status, error)) {
+      return stageKey
+        ? window.JournalI18n.render('journal.window.import.status.error.with.stage', [
+            ['error', String(error)],
+            ['stage', capitalizeStage(stageKey)],
+          ])
+        : String(error);
+    }
+    const summaryKey = stageKey ? stageOutcomeSummaryKey(status, stageKey) : null;
+    return summaryKey ? window.JournalI18n.render(summaryKey) : '';
+  }
+  return '';
 }
 
 function humanStageName(stage, sourceDisplay = '') {
   if (stage === 'saving') {
     return window.JournalI18n.render('journal.window.import.progress.stage.saving');
   }
-  const fallback = STAGE_NAMES[stage] || `${capitalizeStage(stage)}…`;
+  const fallback = STAGE_NAMES[stage] || window.JournalI18n.render('journal.window.import.stage.names.processing.processing.entries');
   if ((stage === 'importing' || stage === 'execution') && sourceDisplay) {
     return window.JournalI18n.render('journal.window.import.progress.reading.source', [['source', String(sourceDisplay)]]);
   }
@@ -3627,24 +3736,33 @@ function renderImportRow(imp, picking = false) {
     statusText = bodyStateLabel(imp.body_state) || window.JournalI18n.render('journal.window.import.status.failed');
     if (imp.body_words) {
       statusDetail = `<div class="progress-detail">${escapeHtml(imp.body_words)}</div>`;
-    } else if (imp.error) {
-      const errorText = imp.error_stage
-        ? window.JournalI18n.render('journal.window.import.status.error.with.stage', [
-            ['error', String(imp.error)],
-            ['stage', capitalizeStage(imp.error_stage)],
-          ])
-        : String(imp.error);
-      statusDetail = `<div class="progress-detail">${escapeHtml(errorText)}</div>`;
+    } else if (!imp.body_state && (imp.error || imp.error_stage)) {
+      const errorText = formatImportOutcomeDetail('failed', imp.error, imp.error_stage);
+      if (errorText) {
+        statusDetail = `<div class="progress-detail">${escapeHtml(errorText)}</div>`;
+      }
     }
   } else if (imp.status === 'unconfirmed') {
     statusClass = 'unconfirmed';
     statusText = window.JournalI18n.render('journal.window.import.status.unconfirmed');
+    if (!imp.body_state && (imp.error || imp.error_stage)) {
+      const detailText = formatImportOutcomeDetail('unconfirmed', imp.error, imp.error_stage);
+      if (detailText) {
+        statusDetail = `<div class="progress-detail">${escapeHtml(detailText)}</div>`;
+      }
+    }
   } else if (imp.status === 'noted') {
     statusClass = 'unconfirmed';
     statusText = bodyStateLabel(imp.body_state) || window.JournalI18n.render('journal.window.import.status.stopped');
   } else if (imp.status === 'unavailable') {
     statusClass = 'unavailable';
     statusText = window.JournalI18n.render('journal.window.import.status.status.unavailable');
+    if (!imp.body_state && (imp.error || imp.error_stage)) {
+      const detailText = formatImportOutcomeDetail('unavailable', imp.error, imp.error_stage);
+      if (detailText) {
+        statusDetail = `<div class="progress-detail">${escapeHtml(detailText)}</div>`;
+      }
+    }
   } else if (imp.status === 'running') {
     statusClass = 'running';
     statusText = window.JournalI18n.render('journal.window.import.status.running');
@@ -4840,13 +4958,20 @@ function updateImportRow(importId, eventData, options = {}) {
   const status = eventData.status || (eventData.event === 'completed' ? 'success' : eventData.event === 'error' ? 'failed' : null);
   let gapDetail = eventData.has_gaps ? `<div class="progress-gap-chip" style="margin-top:2px; font-size:0.8em; color:var(--warn-ink);">${window.JournalI18n.renderHtml('journal.window.import.visible.text.contains.gaps')}</div>` : '';
 
+  const isBodyOutcome = Boolean(eventData.body_state || eventData.body_words);
+  const effectiveErrorStage = isBodyOutcome ? null : (eventData.error_stage || (eventData.event === 'error' ? eventData.stage : null));
+
   if (status === 'unconfirmed') {
     if (statusCell) {
-      drawMarkup(statusCell, `<span class="import-status unconfirmed">${window.JournalI18n.renderHtml('journal.window.import.visible.text.unconfirmed')}</span>${gapDetail}`);
+      const detailText = isBodyOutcome ? '' : formatImportOutcomeDetail('unconfirmed', eventData.error, effectiveErrorStage);
+      const detailHtml = detailText ? `<div class="progress-detail">${escapeHtml(detailText)}</div>` : '';
+      drawMarkup(statusCell, `<span class="import-status unconfirmed">${window.JournalI18n.renderHtml('journal.window.import.visible.text.unconfirmed')}</span>${detailHtml}${gapDetail}`);
     }
   } else if (status === 'unavailable') {
     if (statusCell) {
-      drawMarkup(statusCell, `<span class="import-status unavailable">${window.JournalI18n.renderHtml('journal.window.import.visible.text.status.unavailable')}</span>${gapDetail}`);
+      const detailText = isBodyOutcome ? '' : formatImportOutcomeDetail('unavailable', eventData.error, effectiveErrorStage);
+      const detailHtml = detailText ? `<div class="progress-detail">${escapeHtml(detailText)}</div>` : '';
+      drawMarkup(statusCell, `<span class="import-status unavailable">${window.JournalI18n.renderHtml('journal.window.import.visible.text.status.unavailable')}</span>${detailHtml}${gapDetail}`);
     }
   } else if (eventData.event === 'started') {
     if (statusCell) {
@@ -4873,7 +4998,13 @@ function updateImportRow(importId, eventData, options = {}) {
     // An Apple Health import's end names its own state, which the row then reads.
     const bodyLabel = bodyStateLabel(eventData.body_state || eventData.stage);
     if (statusCell) {
-      drawMarkup(statusCell, `<span class="import-status failed">${escapeHtml(bodyLabel || window.JournalI18n.render('journal.window.import.status.text.failed'))}</span><div class="progress-detail">${escapeHtml(eventData.error || window.JournalI18n.render('journal.window.import.status.text.unknown.error'))}</div>${gapDetail}`);
+      const detailText = (bodyLabel || isBodyOutcome)
+        ? (eventData.body_words || eventData.error || '')
+        : (eventData.error || effectiveErrorStage
+            ? formatImportOutcomeDetail('failed', eventData.error, effectiveErrorStage)
+            : window.JournalI18n.render('journal.window.import.status.text.unknown.error'));
+      const detailHtml = detailText ? `<div class="progress-detail">${escapeHtml(detailText)}</div>` : '';
+      drawMarkup(statusCell, `<span class="import-status failed">${escapeHtml(bodyLabel || window.JournalI18n.render('journal.window.import.status.text.failed'))}</span>${detailHtml}${gapDetail}`);
     }
     if (bodyLabel) ctx.setTimeout(() => loadImports(), 1000);
   }
@@ -7806,12 +7937,17 @@ function showProgressView(importId, eventData = null) {
     const browseBtn = hasVerifiedOutputs ? `
       <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.what.was.imported')}</a>
     ` : '';
+    const unconfirmedStage = currentEvent?.error_stage || importInfo?.error_stage || null;
+    const unconfirmedDetail = unconfirmedStage ? formatImportOutcomeDetail('unconfirmed', null, unconfirmedStage) : '';
+    const unconfirmedNext = stageOutcomeNextKey('unconfirmed', unconfirmedStage);
     completionHtml = `
       <div class="import-completion-summary unconfirmed">
-        <div class="progress-gap-chip" style="margin-bottom: 0.5rem; color: var(--warn-ink);">${window.JournalI18n.renderHtml('journal.window.import.visible.text.this.import.couldn.t.be.confirmed')}</div>
+        <div class="progress-gap-chip" style="margin-bottom: 0.5rem; color: var(--warn-ink);">${escapeHtml(unconfirmedDetail || window.JournalI18n.render('journal.window.import.visible.text.this.import.couldn.t.be.confirmed'))}</div>
+        ${unconfirmedNext ? `<div class="progress-detail" style="margin-bottom: 0.5rem;">${escapeHtml(window.JournalI18n.render(unconfirmedNext))}</div>` : ''}
         <div class="import-action-row">
           <button type="button" class="import-primary-btn" data-import-check-status="${escapeHtml(importId)}">${window.JournalI18n.renderHtml('journal.window.import.button.label.check.status')}</button>
           ${browseBtn}
+          <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.import.details')}</a>
           <a href="#" class="import-secondary-btn" data-import-show-grid>${window.JournalI18n.renderHtml('journal.window.import.link.label.import.another.source')}</a>
         </div>
       </div>
@@ -7821,21 +7957,31 @@ function showProgressView(importId, eventData = null) {
     // error text. Escaping it makes it safe to put in the page; it does not make
     // it owner copy. The panel says what we can stand behind, the way the detail
     // drawer does with its own fixed line.
-    // The heading already says it; a second copy of the same words adds nothing.
+    const unavailableStage = currentEvent?.error_stage || importInfo?.error_stage || null;
+    const unavailableDetail = unavailableStage ? formatImportOutcomeDetail('unavailable', null, unavailableStage) : '';
+    const unavailableNext = stageOutcomeNextKey('unavailable', unavailableStage);
     completionHtml = `
       <div class="import-completion-summary unavailable">
+        ${unavailableDetail ? `<div class="progress-detail" style="margin-bottom: 0.35rem;">${escapeHtml(unavailableDetail)}</div>` : ''}
+        ${unavailableNext ? `<div class="progress-detail" style="margin-bottom: 0.5rem;">${escapeHtml(window.JournalI18n.render(unavailableNext))}</div>` : ''}
         <div class="import-action-row">
           <button type="button" class="import-primary-btn" data-import-check-status="${escapeHtml(importId)}">${window.JournalI18n.renderHtml('journal.window.import.button.label.check.status')}</button>
+          <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.import.details')}</a>
           <a href="#" class="import-secondary-btn" data-import-show-grid>${window.JournalI18n.renderHtml('journal.window.import.link.label.import.another.source')}</a>
         </div>
       </div>
     `;
   } else if (isFailed) {
-    const errorText = currentEvent?.error || importInfo?.error || window.JournalI18n.render('journal.window.import.import.view.import.failed');
+    const failedStage = currentEvent?.error_stage || (currentEvent?.event === 'error' ? currentEvent?.stage : null) || importInfo?.error_stage || null;
+    const rawError = currentEvent?.error || importInfo?.error || null;
+    const summaryText = formatImportOutcomeDetail('failed', rawError, failedStage);
+    const nextKey = stageOutcomeNextKey('failed', failedStage);
     completionHtml = `
       <div class="import-completion-summary failed">
-        <div><strong>${window.JournalI18n.renderHtml('journal.window.import.visible.text.error')}</strong> ${escapeHtml(errorText)}</div>
+        <div>${escapeHtml(summaryText)}</div>
+        ${nextKey ? `<div class="progress-detail" style="margin-top: 0.35rem;">${escapeHtml(window.JournalI18n.render(nextKey))}</div>` : ''}
         <div class="import-action-row">
+          <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.import.details')}</a>
           <a href="#" class="import-secondary-btn" data-import-show-grid>${window.JournalI18n.renderHtml('journal.window.import.link.label.import.another.source')}</a>
         </div>
       </div>
@@ -8032,7 +8178,7 @@ async function reconcileImportState(importId, options = {}) {
       duration_ms: res.duration_ms,
       date_range: res.date_range,
       error: res.body_words || res.error,
-      error_stage: res.body_words ? null : res.error_stage,
+      error_stage: (res.body_state || res.body_words) ? null : res.error_stage,
       body_state: res.body_state,
       body_words: res.body_words,
       // An Apple Health import that's still going isn't stalled, however long it takes.
@@ -9103,6 +9249,21 @@ else initImportWorkspace();
 }
 .import-expired-lead { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; color: var(--ink); }
 .import-expired-recovery { margin: 0 0 1rem; font-size: 0.92rem; color: var(--ink-soft); }
+
+.import-outcome-card {
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--hairline-2);
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.15rem;
+  background: var(--paper);
+}
+.import-outcome-card.is-failed { border-left-color: var(--danger); }
+.import-outcome-card.is-unconfirmed { border-left-color: var(--warn); }
+.import-outcome-card.is-unavailable { border-left-color: var(--hairline-2); }
+.import-outcome-lead { margin: 0 0 0.45rem; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.import-outcome-cause { margin: 0 0 0.45rem; font-size: 0.92rem; color: var(--ink); }
+.import-outcome-next { margin: 0 0 0.95rem; font-size: 0.92rem; color: var(--ink-soft); }
 
 .import-leads-card { border: 1px solid var(--hairline); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; background: var(--paper); }
 .import-leads-card h2 { margin: 0 0 0.6rem; font-size: 1rem; }

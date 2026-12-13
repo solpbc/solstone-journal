@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when an import timed out.",
+  "context": "Safe next-step guidance when an import timed out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "38b01989d61e96f09aa070af217f7c7ca3020158b351dd345616a1c85942e426",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

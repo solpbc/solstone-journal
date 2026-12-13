@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when finishing an import could not be confirmed.",
+  "context": "Short summary line when finishing an import could not be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b864ca97b5f4d5a34f35c4f8f889147fca10787a26c504196d780e6e23413cd",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

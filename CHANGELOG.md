@@ -11,6 +11,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you asked your journal to process a day again, the request could stay queued for good if all that was left on the day was a recording it can't read. the request now finishes once nothing left on that day can be retried. if that recording changes, the journal still tries it again.
 - in a large journal, the daily speaker suggestions check could time out before finishing. it now checks matching voices and saves updates in one pass.
 - background thinking could stop with an error on a recording when two checks ran on it at the same time and one had nothing new to add. it now finishes cleanly instead of setting that check aside.
+- failed imports now explain which step stopped and what to check next, instead of showing labels like execution or publication.
 
 ## [2.0.109] - 2026-12-13
 

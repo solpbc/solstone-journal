@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when a legacy failed import timed out.",
+  "context": "Detail card headline when a legacy failed import timed out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "784985a31c7ccd6c427e069d983a6a1e7480b20262ad700925bc0eb1fde92380",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

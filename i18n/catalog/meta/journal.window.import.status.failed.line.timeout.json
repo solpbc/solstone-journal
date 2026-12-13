@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when a legacy failed import timed out.",
+  "context": "Short summary line when a legacy failed import timed out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2ca116cdabf191a80f415019ec8ac757a9f7ef3dd295ba9f4da07985ef8d874",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

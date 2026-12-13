@@ -1,0 +1,16 @@
+{
+  "description": "Status-neutral Bookkeeping row label for an import stage when status is unconfirmed or unavailable.",
+  "context": "Status-neutral Bookkeeping row label for an import stage when status is unconfirmed or unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c0d398dfe816db7069db33fa33eb5b1ab2c120e062506bb656db67a30148ec6",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

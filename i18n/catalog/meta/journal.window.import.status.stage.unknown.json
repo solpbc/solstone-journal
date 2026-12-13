@@ -1,0 +1,16 @@
+{
+  "description": "Lowercase owner-language fallback stage label when an unrecognized stage name appears.",
+  "context": "Lowercase owner-language fallback stage label when an unrecognized stage name appears.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "64634c47193d7e61a625a268a9b2785a561ac01f34796d8c6d54e94a51686c1a",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

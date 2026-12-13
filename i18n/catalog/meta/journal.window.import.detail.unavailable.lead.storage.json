@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when saved import status could not be checked.",
+  "context": "Detail card headline when saved import status could not be checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04e4d37e319146f5dd3d612065b6e8743dbaf548755e1a93afe25d7162c93c32",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

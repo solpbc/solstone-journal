@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when an import failed without a more specific stage.",
+  "context": "Safe next-step guidance when an import failed without a more specific stage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45170c67e845a713b4d4de796fecdb49e384f60e3379b368e00473d777c3be95",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

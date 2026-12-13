@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when an import timed out without confirming completion.",
+  "context": "Short summary line when an import timed out without confirming completion.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e8729c0d85c0c005d919bddfd11b3f5efe9851903189f6e91791544c861ceb87",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

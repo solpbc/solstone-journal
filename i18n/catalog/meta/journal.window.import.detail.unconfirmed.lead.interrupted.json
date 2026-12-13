@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when an import was interrupted before finishing.",
+  "context": "Detail card headline when an import was interrupted before finishing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "118875d33678cba1851876d067579a649cf1759d9a43d5675ad7f5aa29420b3f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

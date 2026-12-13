@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when an import failed without a more specific stage.",
+  "context": "Detail card headline when an import failed without a more specific stage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "03bed12c113af44459d42fc331710f6ec1dac7f144517438ae1cfb5fde445be7",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

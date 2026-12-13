@@ -1,0 +1,16 @@
+{
+  "description": "Detail card headline when an import timed out without confirming completion.",
+  "context": "Detail card headline when an import timed out without confirming completion.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39ddcdfab9597c0c29684203ddfec50b51516211c0a413b17a1beed38607297d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

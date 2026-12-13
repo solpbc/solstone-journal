@@ -23274,17 +23274,17 @@ journal.window.import.status.error.never.completed = Import never completed
 
 journal.window.import.status.error.with.stage = { $error } ({ $stage })
 
-journal.window.import.status.stage.storage = Storage
+journal.window.import.status.stage.storage = checking saved status
 
-journal.window.import.status.stage.timeout = Timeout
+journal.window.import.status.stage.timeout = timed out
 
-journal.window.import.status.stage.publication = Publication
+journal.window.import.status.stage.publication = saving to your journal
 
-journal.window.import.status.stage.finalization = Finalization
+journal.window.import.status.stage.finalization = finishing up
 
-journal.window.import.status.stage.interrupted = Interrupted
+journal.window.import.status.stage.interrupted = interrupted
 
-journal.window.import.status.stage.execution = Execution
+journal.window.import.status.stage.execution = processing the file
 
 journal.window.import.response.error.could.not.read.progress = could not read import progress
 
@@ -31276,3 +31276,65 @@ journal.window.transcripts.glow.delete.erase.learning.note.both = erasing this g
 journal.window.transcripts.glow.delete.erase.learning.note.voice = erasing this glow also removes what it taught your journal about your voice.
 
 journal.window.transcripts.glow.delete.erase.learning.note.face = erasing this glow also removes what it taught your journal about your face.
+
+journal.window.import.status.stage.detect = checking the file
+
+journal.window.import.status.stage.unknown = processing
+
+journal.window.import.strings.stage.stage = stage
+
+journal.window.import.status.failed.line.execution = failed while processing the file
+
+journal.window.import.status.failed.line.publication = failed while saving to your journal
+
+journal.window.import.status.unconfirmed.line.publication = couldn't confirm it saved to your journal
+
+journal.window.import.status.unconfirmed.line.finalization = couldn't confirm it finished
+
+journal.window.import.status.failed.line.timeout = timed out before finishing
+
+journal.window.import.status.unconfirmed.line.timeout = timed out without confirming
+
+journal.window.import.status.unconfirmed.line.interrupted = interrupted before finishing
+
+journal.window.import.status.unavailable.line.storage = couldn't check saved status
+
+journal.window.import.status.failed.line.detect = failed while checking the file
+
+journal.window.import.detail.failed.lead.execution = this import failed while processing the file.
+
+journal.window.import.detail.failed.lead.publication = this import failed while saving to your journal.
+
+journal.window.import.detail.unconfirmed.lead.publication = your journal couldn't confirm this import finished saving.
+
+journal.window.import.detail.unconfirmed.lead.finalization = your journal couldn't confirm this import finished.
+
+journal.window.import.detail.failed.lead.timeout = this import timed out before it finished.
+
+journal.window.import.detail.unconfirmed.lead.timeout = this import timed out before your journal could confirm it finished.
+
+journal.window.import.detail.unconfirmed.lead.interrupted = this import was interrupted before it finished.
+
+journal.window.import.detail.unavailable.lead.storage = your journal couldn't check this import's saved status.
+
+journal.window.import.detail.failed.lead.detect = this import failed while checking the file.
+
+journal.window.import.detail.failed.lead.generic = this import failed while processing.
+
+journal.window.import.detail.outcome.next.execution = check that the file opens normally and is a supported format, and check your journal before importing it again.
+
+journal.window.import.detail.outcome.next.detect = check that the file opens normally and is a supported format, then try importing it again.
+
+journal.window.import.detail.outcome.next.publication.failed = check that your journal has free space, and check whether anything from this file is already there before importing it again.
+
+journal.window.import.detail.outcome.next.check.before.reimport = check your journal to see if anything from this file is already there before importing it again.
+
+journal.window.import.detail.outcome.next.timeout = check your journal to see if anything from this file is already there before trying again.
+
+journal.window.import.detail.outcome.next.interrupted = your journal may have restarted while this import was running. check if anything from this file is already there before importing it again.
+
+journal.window.import.detail.outcome.next.reload.or.check = reload this page, or check your journal to see if anything from this file is already there.
+
+journal.window.import.detail.outcome.next.failed.generic = check the file and your journal, then try importing it again.
+
+journal.window.import.link.label.view.import.details = view import details

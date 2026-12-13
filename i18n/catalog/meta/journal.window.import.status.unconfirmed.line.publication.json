@@ -1,0 +1,16 @@
+{
+  "description": "Short summary line when saving to the journal could not be confirmed.",
+  "context": "Short summary line when saving to the journal could not be confirmed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04cb2e61925a0d7c849cef003a69f03ea4a89765b294750fb4dacebac9fd682d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

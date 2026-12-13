@@ -120,6 +120,8 @@ function makeContext(globals) {
   withShell(caseWindow);
   Object.defineProperty(context, 'window', { configurable: true, enumerable: true, get: () => caseWindow, set: (value) => { caseWindow = withShell(value); } });
   for (const name of ['quantityArgs', 'historyLoadMoreLabel', 'guideStepLabel', 'formattedEntryCount',
+    'normalizeStageKey', 'capitalizeStage', 'isGenericOutcomeError', 'stageOutcomeSummaryKey',
+    'stageOutcomeNextKey', 'formatImportOutcomeDetail',
     'importCopyText', 'createImportDeleteCopy', 'importHost', 'enableHandoff', 'handoffText',
     'setImportButton', 'invalidateImportPreview', 'restoreImportButton',
     'saveBrowserForm', 'prepareImportPreview', 'renderThinkingProgress', 'scheduleThinkingProgress']) {
@@ -2851,7 +2853,7 @@ function runEveryOwnerSinkEscapes() {
     panelContext
   );
   assert.ok(
-    guideSteps.innerHTML.includes(`<strong>error:</strong> ${ESCAPED_PAYLOAD}`),
+    guideSteps.innerHTML.includes(ESCAPED_PAYLOAD),
     'the failed panel escapes the error it was handed'
   );
   assert.ok(!guideSteps.innerHTML.includes('<b>'), 'and no payload markup reaches the failed panel');
@@ -2898,7 +2900,13 @@ function runEveryOwnerSinkEscapes() {
     `updateImportRow('r1', { import_id: 'r1', event: 'started', stage: ${JSON.stringify(ESCAPE_PAYLOAD)} })`,
     rowContext
   );
-  assert.ok(!statusCell.innerHTML.includes('<b>'), 'the started row escapes its stage name');
+  assert.ok(!statusCell.innerHTML.includes('<b>'), 'the started row never leaks raw markup from an unknown stage');
+  assert.ok(!statusCell.innerHTML.includes('&lt;b&gt;'), 'unknown wire stages map to owner words instead of echoing raw tokens');
+  vm.runInContext(
+    `updateImportRow('r1', { import_id: 'r1', event: 'started', stage: 'importing', source_display: ${JSON.stringify(ESCAPE_PAYLOAD)} })`,
+    rowContext
+  );
+  assert.ok(!statusCell.innerHTML.includes('<b>'), 'the started row escapes its source display name');
   assert.ok(statusCell.innerHTML.includes('&lt;b&gt;'), 'and renders it as text');
 
   vm.runInContext(
@@ -5135,6 +5143,140 @@ function runLeadsCardBrowseByKindLinkRules() {
   cases += 1;
 }
 
+function runOutcomeStagesAndDetailCards() {
+  const context = makeContext({ console });
+  installRealEscapeHtml(context);
+  assertEscaperIsReal(context);
+  const copy = context.__journalCopy;
+  context.window = {
+    JournalI18n: copy,
+    JournalFormat: { timestamp: () => '2026-12-13, 10:00 AM', day: (v) => String(v) },
+    location: { hash: '' },
+  };
+  context.clearPendingImport = () => {};
+  context.trackPendingImport = () => {};
+  context.IMPORT_ROW_EVENTS = new Set(['started', 'status', 'completed', 'error']);
+  context.importGenerationFloor = {};
+  vm.runInContext([
+    "const sourceIconSvgByName = {};",
+    "const sourceMetadataByName = {};",
+    "const importPick = { on: false, ids: new Set(), notes: new Map() };",
+    "let importsCache = [];",
+    "const IMPORT_DELETE_COPY = createImportDeleteCopy();",
+    "let currentGuideSource = null;",
+  ].join('\n'), context);
+  vm.runInContext(`const STAGE_NAMES = ${arrowBody(workspace, 'const STAGE_NAMES =')};`, context);
+  for (const name of [
+    'humanStageName', 'renderSourceDisplay', 'formatImportStats', 'sourceLabel', 'bodyStateLabel',
+    'renderImportRow', 'formatStatValue', 'formatProgressStats', 'renderProgressStats', 'getImportById',
+    'isTerminalState', 'statusElapsedDetail', 'formatElapsed', 'formatDateRange',
+    'showProgressView', 'refreshInlineProgress', 'updateImportRow',
+  ]) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
+  const ImportDetail = loadImportDetailModule();
+
+  const wireStages = [
+    ['execution', 'journal.window.import.status.stage.execution'],
+    ['publication', 'journal.window.import.status.stage.publication'],
+    ['finalization', 'journal.window.import.status.stage.finalization'],
+    ['timeout', 'journal.window.import.status.stage.timeout'],
+    ['interrupted', 'journal.window.import.status.stage.interrupted'],
+    ['storage', 'journal.window.import.status.stage.storage'],
+    ['detect', 'journal.window.import.status.stage.detect'],
+  ];
+  for (const [wire, key] of wireStages) {
+    const expected = copy.render(key);
+    assert.strictEqual(vm.runInContext(`capitalizeStage(${JSON.stringify(wire)})`, context), expected);
+    assert.strictEqual(ImportDetail.formatErrorStage(wire), expected);
+  }
+  const unknownWire = 'unknown_stage_xyz';
+  const expectedUnknown = copy.render('journal.window.import.status.stage.unknown');
+  assert.strictEqual(vm.runInContext(`capitalizeStage(${JSON.stringify(unknownWire)})`, context), expectedUnknown);
+  assert.strictEqual(ImportDetail.formatErrorStage(unknownWire), expectedUnknown);
+  const liveUnknown = vm.runInContext(`humanStageName(${JSON.stringify(unknownWire)}, '')`, context);
+  assert.ok(!liveUnknown.includes(unknownWire), `humanStageName must never leak raw stage: ${liveUnknown}`);
+
+  // No raw wire stage leaks on workspace history rows or detail view across all stages + unknown.
+  for (const [wire] of [...wireStages, [unknownWire, null]]) {
+    const rowHtml = vm.runInContext(
+      `renderImportRow({ timestamp: '20261213_100000', status: 'failed', imported_at: 1700000000, error: 'import failed', error_stage: ${JSON.stringify(wire)} })`,
+      context
+    );
+    const detailHtml = ImportDetail.renderDetail({
+      timestamp: '20261213_100000', status: 'failed', error: 'import failed', error_stage: wire, import_json: {}, imported_json: {},
+    });
+    if (wire !== 'interrupted') {
+      assert.ok(!rowHtml.includes(wire), `history row leaked raw wire stage ${wire}: ${rowHtml}`);
+      assert.ok(!detailHtml.includes(wire), `detail view leaked raw wire stage ${wire}: ${detailHtml}`);
+    }
+    assert.ok(detailHtml.includes('data-import-outcome-card="failed"'), `failed detail renders outcome card for ${wire}`);
+    assert.ok(detailHtml.includes('href="/app/import/"'), 'outcome card links back to /app/import/');
+  }
+
+  // Status-gated publication: unconfirmed/unavailable never renders failed stage label or failed summary.
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  for (const status of ['unconfirmed', 'unavailable']) {
+    const html = ImportDetail.renderDetail({
+      timestamp: '20261213_100001', status, error_stage: 'publication', import_json: {}, imported_json: {},
+    });
+    const drawerLine = ImportDetail.composeDrawerLine({ status, error_stage: 'publication', import_json: {}, imported_json: {} });
+    assert.strictEqual(drawerLine, copy.render('journal.window.import.status.unconfirmed.line.publication'));
+    assert.ok(html.includes(`<dt>${esc(copy.render('journal.window.import.strings.stage.stage'))}</dt>`), `${status} uses neutral stage label`);
+    assert.ok(!html.includes(`<dt>${esc(copy.render('journal.window.import.strings.failed.stage.failed.stage'))}</dt>`), `${status} omits failed stage label`);
+    assert.ok(html.includes(esc(copy.render('journal.window.import.detail.unconfirmed.lead.publication'))), `${status} uses unconfirmed publication lead`);
+    assert.ok(!html.includes(esc(copy.render('journal.window.import.detail.failed.lead.publication'))), `${status} never uses failed publication lead`);
+  }
+
+  // Legacy failed + timeout renders timeout lead and next step rather than generic processing failure.
+  const legacyTimeoutHtml = ImportDetail.renderDetail({
+    timestamp: '20261213_100002', status: 'failed', error: 'Import never completed', error_stage: 'timeout', import_json: {}, imported_json: {},
+  });
+  assert.ok(legacyTimeoutHtml.includes(copy.render('journal.window.import.detail.failed.lead.timeout')));
+  assert.ok(legacyTimeoutHtml.includes(copy.render('journal.window.import.detail.outcome.next.timeout')));
+  assert.ok(!legacyTimeoutHtml.includes('class="import-outcome-cause"'), 'generic legacy sentinel suppressed in outcome card');
+
+  // Two-directional cause suppression: generic suppressed, specific cause kept and escaped.
+  const genericFailedHtml = ImportDetail.renderDetail({
+    timestamp: '20261213_100003', status: 'failed', error: copy.render('journal.window.import.status.error.failed'), error_stage: 'execution', import_json: {}, imported_json: {},
+  });
+  assert.ok(!genericFailedHtml.includes('class="import-outcome-cause"'), 'generic error suppressed in outcome card');
+  const specificMsg = 'calendar payload could not be parsed';
+  const specificFailedHtml = ImportDetail.renderDetail({
+    timestamp: '20261213_100004', status: 'failed', error: specificMsg, error_stage: 'detect', import_json: {}, imported_json: {},
+  });
+  assert.ok(specificFailedHtml.includes(`<p class="import-outcome-cause">${specificMsg}</p>`), 'specific cause renders in outcome card');
+  const specificRowHtml = vm.runInContext(
+    `renderImportRow({ timestamp: '20261213_100004', status: 'failed', imported_at: 1700000000, error: ${JSON.stringify(specificMsg)}, error_stage: 'detect' })`,
+    context
+  );
+  assert.ok(specificRowHtml.includes(specificMsg), 'specific cause renders in history row');
+  assert.ok(specificRowHtml.includes(copy.render('journal.window.import.status.stage.detect')), 'history row includes localized stage');
+
+  // Live SSE error carrying stage (no error_stage) renders localized owner stage summary.
+  const statusCell = new Element();
+  const rowEl = new Element();
+  rowEl.querySelector = (sel) => (sel === '.status-cell' ? statusCell : null);
+  const guideSteps = new Element();
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes('20261213_100005') ? rowEl : null),
+  };
+  vm.runInContext("updateImportRow('20261213_100005', { import_id: '20261213_100005', event: 'error', stage: 'publication', error: 'import failed' });", context);
+  assert.ok(statusCell.innerHTML.includes(copy.render('journal.window.import.status.failed.line.publication')), `live SSE error uses stage: ${statusCell.innerHTML}`);
+  assert.ok(!statusCell.innerHTML.includes('publication'), `live SSE error never leaks raw stage: ${statusCell.innerHTML}`);
+
+  // Apple Health record with body_state='stopped', empty body_words, and error_stage='execution' renders no outcome card and leaks no error_stage.
+  const bodyStoppedHtml = ImportDetail.renderDetail({
+    timestamp: '20261213_100006', status: 'noted', body_state: 'stopped', body_words: '', error_stage: 'execution', import_json: {}, imported_json: {},
+  });
+  assert.ok(!bodyStoppedHtml.includes('data-import-outcome-card'), 'body_state suppresses generic outcome card');
+  assert.ok(!bodyStoppedHtml.includes('execution'), 'body_state suppresses raw error_stage');
+  assert.ok(!bodyStoppedHtml.includes(copy.render('journal.window.import.status.stage.execution')), 'body_state suppresses stage row');
+
+  cases += 1;
+}
+
 Promise.resolve()
   .then(runArchivePreviewUsesMemberMetrics)
   .then(runArchiveCountsKeepSavedAndProcessedDistinct)
@@ -5227,6 +5369,7 @@ Promise.resolve()
   .then(runPhotoFallbackNoticeRendersOnLeadsCard)
   .then(runFinishReceiptRendersOnLeadsCard)
   .then(runLeadsCardBrowseByKindLinkRules)
+  .then(runOutcomeStagesAndDetailCards)
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((error) => {
     console.error(error.stack || error);

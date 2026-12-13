@@ -1,0 +1,16 @@
+{
+  "description": "Safe next-step guidance when an import was interrupted.",
+  "context": "Safe next-step guidance when an import was interrupted.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8fcfb140f1f3532c1b4b1ecd568514deff3eb21afbd24a8b501dfadb357ead15",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
