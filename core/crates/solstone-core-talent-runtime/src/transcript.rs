@@ -563,8 +563,80 @@ mod tests {
         assert!(agent_speakers(journal.path()).is_none());
     }
 
+    #[cfg(feature = "glow-dev")]
     #[test]
-    fn glow_absent_from_shared_day_and_segment_inputs() {
+    fn glow_feeds_its_segment_activity_and_day_with_owner_attribution() {
+        use sha2::{Digest, Sha256};
+        let journal = TempDir::new().unwrap();
+        let root = journal.path();
+        let day = root.join("chronicle/20260903");
+        let dir = day.join("device_glow/090000_300");
+        let other = day.join("other/090000_300");
+        let receipts = root.join("config/glow/received");
+        for path in [&dir, &receipts, &other] {
+            fs::create_dir_all(path).unwrap();
+        }
+        let id = "12345678-abcd-4abc-8def-113456789012";
+        let mut event = json!({"day":"20260903","key":"090000_300","segment":"090000_300","stream":"device_glow","done":true,"cid":"cid","source":"glow","record_type":"device_ingest"});
+        fs::write(receipts.join(id), event.to_string()).unwrap();
+        let manifest = json!({"id":id,"source":"glow","owner":true,"opened_at":"2026-09-03T09:00:00Z","duration_ms":4000,"text":"moonroad","text_at_ms":3000,"typing_ms":[[2000,3000]],"media":[{"kind":"voice","file":"glow-0.gwav","at_ms":0},{"kind":"rear","file":"glow-1.gframe","at_ms":1200}]}).to_string();
+        fs::write(dir.join("glow.json"), &manifest).unwrap();
+        event["files"] = json!([{"written":"glow.json","size":manifest.len(),"sha256":format!("{:x}",Sha256::digest(manifest.as_bytes()))}]);
+        fs::write(dir.join("events.jsonl"), event.to_string()).unwrap();
+        fs::write(
+            other.join("audio.jsonl"),
+            r#"{"start":"00:00:01","text":"otherstream"}"#,
+        )
+        .unwrap();
+        let sources = json!({"transcripts":true,"percepts":true});
+        let load = || {
+            load_segment_transcript(
+                root,
+                "20260903",
+                "090000_300",
+                Some("device_glow"),
+                sources.as_object().unwrap(),
+            )
+            .0
+        };
+        assert!(load().contains("owner typed] moonroad"));
+        let write = |raw: &str, handler: &str, state: &str, text: &str| {
+            let h = json!({"raw":raw,"_solstone_processing":{"state":state,"handler":handler}});
+            fs::write(
+                dir.join(raw).with_extension("gtext"),
+                format!("{h}\n{}\n", json!({"text":text})),
+            )
+            .unwrap();
+        };
+        write("glow-0.gwav", "transcribe", "analyzed", "shadowfjord");
+        write("glow-1.gframe", "depict", "failed_final", "badframe");
+        let partial = load();
+        assert!(
+            partial.contains("shadowfjord")
+                && partial.contains("moonroad")
+                && !partial.contains("badframe")
+        );
+        write("glow-1.gframe", "depict", "analyzed", "rosewood");
+        let daily = load_transcript(
+            root,
+            json!({"day":"20260903","sources":sources})
+                .as_object()
+                .unwrap(),
+        )
+        .unwrap();
+        let span = load_transcript(root,json!({"day":"20260903","span":["090000_300"],"activity":{"stream":"device_glow"},"sources":sources}).as_object().unwrap()).unwrap();
+        assert!(daily.text.contains("otherstream"));
+        assert!(!span.text.contains("otherstream"));
+        for text in [daily.text, span.text, load()] {
+            let voice = text.find("owner spoke] shadowfjord").unwrap();
+            let frame = text.find("rear] rosewood").unwrap();
+            let writing = text.find("owner typed] moonroad").unwrap();
+            assert!(voice < frame && frame < writing);
+        }
+    }
+
+    #[test]
+    fn unverified_glow_absent_from_shared_day_and_segment_inputs() {
         let journal = TempDir::new().unwrap();
         let day = journal.path().join("chronicle/20260903");
         for (stream, word) in [

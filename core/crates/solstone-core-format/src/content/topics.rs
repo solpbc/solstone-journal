@@ -117,17 +117,7 @@ impl TopicDocument {
             });
         // Each social stream holds one record and its media. All topic inputs
         // on that stream belong to the same source permission.
-        let kinds = if journal
-            .join("chronicle")
-            .join(segment)
-            .join("glow.json")
-            .try_exists()
-            .unwrap_or(true)
-        {
-            let mut required = kinds.unwrap_or_else(|| POSSIBLE_INPUTS.iter().copied().collect());
-            required.insert(AdmittedCategory::Glows);
-            Some(required)
-        } else if super::segment_items::social_path(path) {
+        let kinds = if super::segment_items::social_path(path) {
             Some([AdmittedCategory::Social].into())
         } else {
             kinds
@@ -139,14 +129,27 @@ impl TopicDocument {
     }
 
     pub fn required_kinds(&self) -> impl Iterator<Item = AdmittedCategory> + '_ {
-        self.kinds.iter().flatten().copied().chain(
-            self.kinds
-                .is_none()
-                .then_some(POSSIBLE_INPUTS)
-                .into_iter()
-                .flatten()
-                .copied(),
-        )
+        // Keep the actual inputs for filtering. A topic is derived text:
+        // a Glow-only topic uses the registered topic permission, never
+        // an empty grant. Other contributing sources keep their requirements.
+        let only_glow = self
+            .kinds
+            .as_ref()
+            .is_some_and(|kinds| kinds.len() == 1 && kinds.contains(&AdmittedCategory::Glows));
+        self.kinds
+            .iter()
+            .flatten()
+            .copied()
+            .filter(|kind| *kind != AdmittedCategory::Glows)
+            .chain(only_glow.then_some(AdmittedCategory::Transcripts))
+            .chain(
+                self.kinds
+                    .is_none()
+                    .then_some(POSSIBLE_INPUTS)
+                    .into_iter()
+                    .flatten()
+                    .copied(),
+            )
     }
 
     /// Whether this topic matches the active search kind selection.
@@ -160,7 +163,7 @@ impl TopicDocument {
         mut selects_kind: impl FnMut(AdmittedCategory) -> bool,
     ) -> bool {
         match &self.kinds {
-            Some(kinds) => kinds.iter().copied().any(&mut selects_kind),
+            Some(kinds) => !has_filter || kinds.iter().copied().any(&mut selects_kind),
             None => !has_filter,
         }
     }

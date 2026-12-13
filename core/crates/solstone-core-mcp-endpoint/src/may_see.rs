@@ -493,10 +493,7 @@ pub(crate) fn segment_sense_entities_within(
         .join("glow.json")
         .try_exists()
         .unwrap_or(true)
-        && (!facets_boundary
-            .categories()
-            .contains(&solstone_core_indexer_query::AdmittedCategory::Glows)
-            || solstone_core_segment::glow::load(segment.path()).is_none())
+        && solstone_core_segment::glow::load(segment.path()).is_none()
     {
         return Vec::new();
     }

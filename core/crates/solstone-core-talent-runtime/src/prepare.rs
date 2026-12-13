@@ -346,6 +346,7 @@ pub(crate) fn prepare_in(
                 !kinds.is_empty()
                     && !kinds
                         .contains(&solstone_core_format::content::AdmittedCategory::Transcripts)
+                    && !kinds.contains(&solstone_core_format::content::AdmittedCategory::Glows)
                     && !kinds.contains(&solstone_core_format::content::AdmittedCategory::ScreenText)
             })
             && paths.templates_dir.join("sense_static.md").is_file()

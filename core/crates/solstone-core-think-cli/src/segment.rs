@@ -296,8 +296,7 @@ pub(crate) fn publish_saved_outputs(
         return Err("cancelled before publication".into());
     }
     // A deleted segment publishes nothing.
-    if is_deleted_segment(segment_dir) || segment_dir.join("glow.json").try_exists().unwrap_or(true)
-    {
+    if is_deleted_segment(segment_dir) {
         return Ok(());
     }
     // Taken so a run thinking this segment does not change it underneath.
@@ -385,8 +384,10 @@ fn think(
         log_skip(log, context, "*", segment, "deleted", stream);
         return Ok(ModeResult::default());
     }
-    if segment_dir.join("glow.json").try_exists().unwrap_or(true) {
-        log_skip(log, context, "*", segment, "glow", stream);
+    if segment_dir.join("glow.json").try_exists().unwrap_or(true)
+        && solstone_core_segment::glow::load(&segment_dir).is_none()
+    {
+        log_skip(log, context, "*", segment, "unpublished_glow", stream);
         return Ok(ModeResult::default());
     }
     let stream = stream.or_else(|| named_stream(&segment_dir, &context.day));

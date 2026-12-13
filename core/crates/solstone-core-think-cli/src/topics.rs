@@ -331,6 +331,30 @@ fn match_quote_in_files(
     })
 }
 
+fn speech_tokens(
+    records: Vec<SpeechRecord>,
+    file_idx: usize,
+    vocabulary: &mut HashMap<String, u32>,
+) -> Vec<TranscriptToken> {
+    let mut file_tokens = Vec::new();
+    for (record_idx, record) in records.into_iter().enumerate() {
+        for (token_idx, word) in record.words.into_iter().enumerate() {
+            let normalized = normalize_token(&word);
+            let id = word_id(vocabulary, &normalized);
+            file_tokens.push(TranscriptToken {
+                _file_idx: file_idx,
+                record_idx,
+                _token_idx: token_idx,
+                word,
+                normalized,
+                id,
+                speaker: record.speaker.clone(),
+            });
+        }
+    }
+    file_tokens
+}
+
 pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) -> TopicsEvaluation {
     // 1. Collect speech files
     let mut speech_paths = Vec::new();
@@ -341,7 +365,8 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
         .and_then(Value::as_array)
         .is_some_and(|quotes| !quotes.is_empty());
 
-    if has_quotes {
+    let glow = has_quotes && segment_dir.join("glow.json").try_exists().unwrap_or(true);
+    if has_quotes && !glow {
         match fs::read_dir(segment_dir) {
             Ok(entries) => {
                 for entry in entries {
@@ -382,7 +407,24 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
     // 2. Read and parse speech files
     let mut vocabulary = HashMap::new();
     let mut files_tokens: Vec<Vec<TranscriptToken>> = Vec::new();
-    if unreadable.is_empty() {
+    if glow {
+        // Only verified voice lines ground spoken quotes. Never use camera
+        // descriptions, the final writing or stray audio in this directory.
+        if let Some(lines) = solstone_core_segment::glow::lines(segment_dir) {
+            let records = lines
+                .into_iter()
+                .filter(|line| line.channel == "owner spoke")
+                .map(|line| SpeechRecord {
+                    words: line.text.split_whitespace().map(str::to_owned).collect(),
+                    speaker: Some(SpeakerLabel {
+                        text: solstone_core_transcripts::OWNER_VOICE.to_owned(),
+                        number: None,
+                    }),
+                })
+                .collect();
+            files_tokens.push(speech_tokens(records, 0, &mut vocabulary));
+        }
+    } else if unreadable.is_empty() {
         for (file_idx, path) in speech_paths.iter().enumerate() {
             let content = if let Some(relative) =
                 solstone_core_transcripts::conversation_relative(path)
@@ -415,23 +457,7 @@ pub(crate) fn evaluate_topics(segment_dir: &Path, sense: &Map<String, Value>) ->
             };
 
             let records = parse_file_speech(&content);
-            let mut file_tokens = Vec::new();
-            for (record_idx, record) in records.into_iter().enumerate() {
-                for (token_idx, word) in record.words.into_iter().enumerate() {
-                    let normalized = normalize_token(&word);
-                    let id = word_id(&mut vocabulary, &normalized);
-                    file_tokens.push(TranscriptToken {
-                        _file_idx: file_idx,
-                        record_idx,
-                        _token_idx: token_idx,
-                        word,
-                        normalized,
-                        id,
-                        speaker: record.speaker.clone(),
-                    });
-                }
-            }
-            files_tokens.push(file_tokens);
+            files_tokens.push(speech_tokens(records, file_idx, &mut vocabulary));
         }
     }
 

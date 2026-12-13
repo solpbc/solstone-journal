@@ -311,10 +311,9 @@ impl SourceCounts {
         let mut counts = Self::default();
         for entry in entries {
             match entry.prefix {
-                "transcript" | "spoken" | "memory_original" | "written" | "conversation" => {
-                    counts.transcripts += 1
-                }
-                "percept" | "browser" | "protected_video" | "desktop_activity" => {
+                "glow" | "transcript" | "spoken" | "memory_original" | "written"
+                | "conversation" => counts.transcripts += 1,
+                "glow_frame" | "percept" | "browser" | "protected_video" | "desktop_activity" => {
                     counts.percepts += 1
                 }
                 "agent_output" => counts.talents += 1,
@@ -1154,11 +1153,6 @@ fn process_segment(
     let Some((start, end)) = segment_times(day, &segment.key) else {
         return Vec::new();
     };
-    // Shared stories, observations and daily work cannot inherit the
-    // dashboard's access to a device's private recording.
-    if segment.path.join("glow.json").try_exists().unwrap_or(true) {
-        return Vec::new();
-    }
     if !sources.strava_tiles && segment.is_strava_tile() {
         return Vec::new();
     }
@@ -1167,8 +1161,38 @@ fn process_segment(
         .map(str::to_owned)
         .or_else(|| stream_marker(&segment.path));
     let mut entries = Vec::new();
-    let files = sorted_files(&segment.path);
-    if sources.transcripts {
+    let glow = segment.path.join("glow.json").try_exists().unwrap_or(true);
+    if glow {
+        // Never fall through to a neighboring audio file or unverified sidecar.
+        let Some(lines) = solstone_core_segment::glow::lines(&segment.path) else {
+            return entries;
+        };
+        for line in lines {
+            let camera = matches!(line.channel, "front" | "rear");
+            if (camera && !sources.percepts) || (!camera && !sources.transcripts) {
+                continue;
+            }
+            let mut item = entry(
+                start,
+                end,
+                segment,
+                if camera { "glow_frame" } else { "glow" },
+                line.render(),
+                stream.clone(),
+                None,
+            );
+            item.timestamp = start
+                .checked_add(SignedDuration::from_millis(line.at_ms as i64))
+                .unwrap_or(start);
+            entries.push(item);
+        }
+    }
+    let files = if glow {
+        Vec::new()
+    } else {
+        sorted_files(&segment.path)
+    };
+    if !glow && sources.transcripts {
         if let Some(stream_name) = stream
             .as_deref()
             .filter(|name| name.starts_with("agent-memory-"))
@@ -1600,7 +1624,7 @@ fn process_segment(
             }
         }
     }
-    if sources.percepts {
+    if !glow && sources.percepts {
         for path in files.iter().filter(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
@@ -2616,6 +2640,7 @@ fn entry(
         segment_end: end,
         prefix,
         input_kind: match prefix {
+            "glow" | "glow_frame" => Some(AdmittedCategory::Glows),
             "transcript" | "spoken" | "conversation" => Some(AdmittedCategory::Transcripts),
             "written" => Some(AdmittedCategory::Messages),
             "memory_original" => Some(AdmittedCategory::Notes),
@@ -2708,6 +2733,8 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
                         serde_json::to_string(origin).expect("origin serializes")
                     ));
                 }
+                "glow" => lines.push("### Glow: the journal owner's own words (primary evidence, prefer over indirect accounts)".into()),
+                "glow_frame" => lines.push("### Glow camera observation".into()),
                 "spoken" => lines.push("### Transcript".into()),
                 "written" => lines.push("### Written Messages".into()),
                 "conversation" => lines.push("### Imported Conversation".into()),

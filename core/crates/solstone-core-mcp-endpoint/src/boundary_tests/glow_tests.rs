@@ -69,6 +69,114 @@ fn grant(root: &Path, kinds: Vec<&str>) {
 }
 
 #[test]
+fn glow_topics_are_derived_but_source_grants_remain_independent() {
+    use solstone_core_format::content::{AdmittedCategory as Kind, topics};
+    let journal = seeded();
+    let root = journal.path();
+    let dir = root
+        .join("chronicle")
+        .join(DAY)
+        .join(DEVICE)
+        .join(SEGMENT)
+        .join("talents");
+    let text = "## Topics\n\n- meadowstone\n";
+    fs::write(dir.join("topics.md"), text).unwrap();
+    for (kinds, ordinary, denied) in [
+        (vec![Kind::Glows], "transcripts", "notes"),
+        (vec![Kind::Glows, Kind::Notes], "notes", "transcripts"),
+    ] {
+        let proof = topics::provenance(text, Some(&kinds.into_iter().collect()));
+        fs::write(dir.join(topics::PROVENANCE_FILE), proof.to_string()).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        grant(root, vec![ordinary]);
+        let result = probe(&journal, "search", json!({"query":"meadowstone"})).unwrap();
+        let reference = &result["results"][0]["reference"];
+        assert!(!reference.is_null(), "{ordinary} {result}");
+        let args = json!({"reference":reference});
+        assert!(
+            probe(&journal, "fetch", args.clone())
+                .unwrap()
+                .to_string()
+                .contains("meadowstone")
+        );
+        grant(root, vec![denied, "glows"]);
+        assert!(
+            probe(&journal, "search", json!({"query":"meadowstone"})).unwrap()["results"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            !probe(&journal, "fetch", args).is_ok_and(|r| r.to_string().contains("meadowstone"))
+        );
+    }
+}
+
+#[test]
+fn glow_activity_shares_derived_entities_but_rechecks_its_sources() {
+    let journal = seeded();
+    let root = journal.path();
+    let dir = root.join("chronicle").join(DAY).join(DEVICE).join(SEGMENT);
+    fs::write(
+        dir.join("talents/sense.json"),
+        r#"{"entities":[{"name":"North Bridge"}]}"#,
+    )
+    .unwrap();
+    for (path, body) in [
+        (
+            "entities/north_bridge",
+            json!({"id":"north_bridge","name":"North Bridge","type":"Work"}),
+        ),
+        (
+            "facets/alpha/entities/north_bridge",
+            json!({"entity_id":"north_bridge"}),
+        ),
+    ] {
+        let entity = root.join(path);
+        fs::create_dir_all(&entity).unwrap();
+        fs::write(entity.join("entity.json"), body.to_string()).unwrap();
+    }
+    write_activity_line(
+        root,
+        "alpha",
+        DAY,
+        "bridge",
+        "Bridge planning",
+        100,
+        Some("writing"),
+        Some(&[SEGMENT]),
+        None,
+        None,
+        Some(DEVICE),
+        None,
+        None,
+    );
+    for allowed in [false, true, false] {
+        grant(
+            root,
+            permission_words()
+                .filter(|s| allowed || *s != "glows")
+                .collect(),
+        );
+        let list = probe(&journal, "list_activities", json!({"day":DAY})).unwrap();
+        let row = &list["activities"][0];
+        assert_eq!(row["title"], "Bridge planning", "{list}");
+        assert!(row.to_string().contains("North Bridge"), "{list}");
+        let sources = probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference":row["reference"]}),
+        )
+        .unwrap();
+        let wire = sources["units"].to_string();
+        for word in WORDS {
+            assert_eq!(wire.contains(word), allowed, "{sources}");
+        }
+        assert!(!wire.contains("rawglow") && !wire.contains("privatedictionary"));
+    }
+}
+
+#[test]
 fn glow_tools_only_return_the_three_text_projections() {
     let journal = seeded();
     let root = journal.path();

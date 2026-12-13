@@ -199,10 +199,25 @@ pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
     fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
 }
 
-/// Project text only, independently of original-media retention. The payload
-/// never includes a path, a URL, biometric data, or any recognizer metadata.
-pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChunk>> {
-    use solstone_core_format::content::{IndexChunk, OccurrenceTimeMs};
+/// A timed line of validated text, independent of original-media retention.
+pub struct Line {
+    pub channel: &'static str,
+    pub text: String,
+    pub at_ms: u64,
+    time_ms: i64,
+    clock: String,
+}
+
+impl Line {
+    pub fn render(&self) -> String {
+        format!(
+            "[glow {} +{}ms {}] {}",
+            self.clock, self.at_ms, self.channel, self.text
+        )
+    }
+}
+
+pub fn lines(dir: &Path) -> Option<Vec<Line>> {
     let g = load(dir)?;
     let start = g
         .opened_at
@@ -210,7 +225,7 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
         .ok()?
         .as_millisecond();
     let mut result = Vec::new();
-    let mut add = |at: u64, channel: &str, mut text: &str| {
+    let mut add = |at: u64, channel: &'static str, mut text: &str| {
         if at > g.duration_ms || text.trim().is_empty() {
             return;
         }
@@ -226,11 +241,12 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
             let split = text.floor_char_boundary(8192);
             let (part, rest) = text.split_at(split);
             text = rest;
-            result.push(IndexChunk {
-                content: format!("[glow {clock} +{at}ms {channel}] {part}"),
-                occurrence_time_ms: Some(OccurrenceTimeMs(start.saturating_add(at as i64))),
-                group_offset_ms: Some(at as i64),
-                source: None,
+            result.push(Line {
+                channel,
+                text: part.to_owned(),
+                at_ms: at,
+                time_ms: start.saturating_add(at as i64),
+                clock: clock.clone(),
             });
         }
     };
@@ -254,7 +270,8 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
         }
         let channel = match m.kind.as_str() {
             "voice" if proof["handler"] == "transcribe" => "owner spoke",
-            "front" | "rear" if proof["handler"] == "depict" => &m.kind,
+            "front" if proof["handler"] == "depict" => "front",
+            "rear" if proof["handler"] == "depict" => "rear",
             _ => continue,
         };
         for row in rows.filter_map(|b| serde_json::from_slice::<Value>(b).ok()) {
@@ -264,6 +281,21 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
             }
         }
     }
-    result.sort_by_key(|c| c.group_offset_ms);
+    result.sort_by_key(|c| c.at_ms);
     Some(result)
+}
+
+pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChunk>> {
+    use solstone_core_format::content::{IndexChunk, OccurrenceTimeMs};
+    Some(
+        lines(dir)?
+            .into_iter()
+            .map(|line| IndexChunk {
+                content: line.render(),
+                occurrence_time_ms: Some(OccurrenceTimeMs(line.time_ms)),
+                group_offset_ms: Some(line.at_ms as i64),
+                source: None,
+            })
+            .collect(),
+    )
 }

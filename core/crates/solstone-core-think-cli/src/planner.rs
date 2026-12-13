@@ -1474,8 +1474,7 @@ fn inspect_day_with_capabilities(
     for segment in &segments {
         if is_mcp_audit_segment(Some(&segment.stream))
             || (!solstone_core_system_health::segment_requires_processing(&segment.clone().into())
-                && (segment.data_state.0.contains_key("folder_activity")
-                    || segment.data_state.0.contains_key("glow")))
+                && segment.data_state.0.contains_key("folder_activity"))
         {
             continue;
         }

@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can find your glows on the day you made them. your journal uses them in summaries your agents may read, even if you haven't shared the glows themselves.
 - you can now upload a .tile file in the tiles view or ask a connected agent to make a tile for you. by default, each connected agent can read the files in any tile and suggest tiles and updates. you choose which suggestions to add. you can turn off tile suggestions for each connection in the agents view.
 
 ### Fixed
