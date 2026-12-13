@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when describing a camera frame failed.",
+  "context": "Journal window, transcripts view. Failed camera frame state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3aa3b8f143df196483cc386203355a7843894900bff7b92f44237cc7820c4398",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

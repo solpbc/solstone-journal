@@ -1,0 +1,16 @@
+{
+  "description": "Bullet item in the delete confirmation modal listing typed words held by a glow.",
+  "context": "Journal window, transcripts view. Delete confirmation part label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7196eb7bf5253faccfaf585dd7c2c7b83af49bcd09f96d773a8b3fd41a132364",
+  "max_length": 60,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

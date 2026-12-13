@@ -144,6 +144,7 @@
     { label: t('journal.window.sources.source.or.date.unit.label.photos'), keys: ['photos'] },
     { label: t('journal.window.sources.source.or.date.unit.label.folders'), keys: ['folder', 'folders'] },
     { label: t('journal.window.sources.source.or.date.unit.label.watch'), keys: ['watch', 'watch-audio'] },
+    { label: t('journal.window.sources.source.or.date.unit.label.glow'), keys: ['glow'] },
   ];
 
   const NOT_ROWS = { '': true, mobile: true, 'mobile-segment': true, share: true };

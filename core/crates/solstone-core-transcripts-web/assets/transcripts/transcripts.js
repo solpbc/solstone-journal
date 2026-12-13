@@ -181,6 +181,8 @@
         transcripts: window.JournalI18n.render('journal.window.sources.folders.kind.transcripts'),
         screenshots: window.JournalI18n.render('journal.window.sources.folders.kind.screenshots'),
         photos: window.JournalI18n.render('journal.window.sources.folders.kind.photos'),
+        cameraFrames: window.JournalI18n.render('journal.window.transcripts.glow.delete.part.frames'),
+        typedWords: window.JournalI18n.render('journal.window.transcripts.glow.delete.part.typed'),
       },
       photoLibraryStays: window.JournalI18n.render('journal.window.transcripts.consent.trash.photo.library.stays'),
       folderStays: window.JournalI18n.render('journal.window.transcripts.folder.delete.reassurance'),
@@ -653,6 +655,67 @@
     });
     const PHOTO_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 16l-4.5-4.5-6.5 6.5"/></svg>';
     const FOLDER_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+    const GLOW_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+
+    function isGlowSegment(seg) {
+      return Boolean(seg) && (seg.kind === 'glow' || (Array.isArray(seg.types) && seg.types.includes('glow')));
+    }
+
+    function isGlowDetail(data) {
+      return Boolean(data && (data.kind === 'glow' || (data.glow && Array.isArray(data.glow.items))));
+    }
+
+    function glowDeviceLabel(stream) {
+      const label = humanizeStreamName(stream || '');
+      return String(label || '').replace(/\s*·\s*glow$/i, '').trim() || String(stream || '');
+    }
+
+    function glowHeaderTitle(seg) {
+      return window.JournalI18n.render('journal.window.transcripts.glow.heading', [
+        ['device', glowDeviceLabel(seg?.stream || '')],
+      ]);
+    }
+
+    function glowLensLabel(lens) {
+      return lens === 'front'
+        ? window.JournalI18n.render('journal.window.transcripts.glow.frame.front')
+        : window.JournalI18n.render('journal.window.transcripts.glow.frame.rear');
+    }
+
+    // Parse literal civil HH:MM:SS[.mmm] from opened_at (falling back to
+    // segment_key HHMMSS_), never reinterpreting in browser/journal timezone.
+    function glowItemClock(data, atMs) {
+      const offsetMs = Math.max(0, Math.round(Number(atMs) || 0));
+      let baseMs = 0;
+      const opened = typeof data?.glow?.opened_at === 'string' ? data.glow.opened_at : '';
+      const isoMatch = /T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?/.exec(opened);
+      if (isoMatch) {
+        const hh = Number(isoMatch[1]);
+        const mm = Number(isoMatch[2]);
+        const ss = Number(isoMatch[3]);
+        const ms = isoMatch[4] ? Number(isoMatch[4].padEnd(3, '0')) : 0;
+        baseMs = (((hh * 60 + mm) * 60) + ss) * 1000 + ms;
+      } else {
+        const key = String(data?.segment_key || selectedSegment?.key || '');
+        const keyMatch = /^(\d{2})(\d{2})(\d{2})_/.exec(key);
+        if (keyMatch) {
+          baseMs = (((Number(keyMatch[1]) * 60 + Number(keyMatch[2])) * 60) + Number(keyMatch[3])) * 1000;
+        }
+      }
+      const totalSec = Math.floor(((baseMs + offsetMs) % 86400000) / 1000);
+      const hh = Math.floor(totalSec / 3600) % 24;
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+    }
+
+    function defaultTabForSegment(seg, data = null) {
+      return (isGlowSegment(seg) || isGlowDetail(data)) ? 'glow' : 'transcript';
+    }
+
+    let glowExpandedBursts = new Set();
+    let glowLastItemsJson = '';
+    const glowPaneControllers = new WeakMap();
 
     const screenshotStreamKind = 'screenshots';
     const photosStreamKind = 'photos';
@@ -709,7 +772,7 @@
 
     // A photo moment: an imported image segment, library photo segment, or image-only non-folder segment.
     function isPhotoSegment(seg) {
-      if (!seg || isFolderSegment(seg)) return false;
+      if (!seg || isFolderSegment(seg) || isGlowSegment(seg)) return false;
       if (seg.stream === 'import.image' || isPhotosLibraryStream(seg.stream)) return true;
       const types = Array.isArray(seg.types) ? seg.types : [];
       return types.includes('image') && !['audio', 'screen', 'markdown', 'browser'].some((kind) => types.includes(kind));
@@ -2043,6 +2106,7 @@
       ['photo', PHOTO_COPY.label],
       ['desktop activity', window.JournalI18n.render('journal.window.transcripts.kind.desktop.activity')],
       ['folder', window.JournalI18n.render('journal.window.transcripts.folder.rail.label')],
+      ['glow', window.JournalI18n.render('journal.window.transcripts.glow.label')],
       ['audio + screen', window.JournalI18n.render('journal.window.transcripts.kind.audio.plus.screen')]
     ]);
 
@@ -2257,22 +2321,28 @@
     function imageOnlySegments(segments) {
       return (segments || []).filter(seg => {
         const types = seg.types || [];
-        return types.includes('image') && !types.includes('audio') && !types.includes('screen');
+        return types.includes('image') && !types.includes('audio') && !types.includes('screen') && !types.includes('glow');
       });
+    }
+
+    function glowOnlySegments(segments) {
+      return (segments || []).filter(seg => isGlowSegment(seg));
     }
 
     function addSegmentIndicator(type, startMin, endMin, column, streams = [], state = 'analyzed', think = null, segment = null, reason = '') {
       const el = document.createElement('div');
       el.className = 'tr-seg ' + (
-        type === 'screen' || type === 'desktop_activity'
-          ? 'tr-seg-screen'
-          : type === 'image'
-            ? 'tr-seg-image'
-            : type === 'markdown'
-              ? 'tr-seg-markdown'
-              : type === 'browser'
-                ? 'tr-seg-browser'
-                : 'tr-seg-audio'
+        type === 'glow'
+          ? 'tr-seg-glow'
+          : type === 'screen' || type === 'desktop_activity'
+            ? 'tr-seg-screen'
+            : type === 'image'
+              ? 'tr-seg-image'
+              : type === 'markdown'
+                ? 'tr-seg-markdown'
+                : type === 'browser'
+                  ? 'tr-seg-browser'
+                  : 'tr-seg-audio'
       );
       if (state === 'pending') {
         el.classList.add('tr-seg-pending');
@@ -2291,7 +2361,7 @@
       el.dataset.startMinute = startMin;
       el.dataset.endMinute = endMin;
       el.style.top = y(startMin) + 'px';
-      const minHeight = type === 'image' ? 5 : 2;
+      const minHeight = (type === 'image' || type === 'glow') ? 5 : 2;
       el.style.height = Math.max(minHeight, y(endMin) - y(startMin)) + 'px';
       el.classList.add(column === 1 ? 'tr-seg-col-1' : 'tr-seg-col-0');
       // Zero-padded HH:MM label
@@ -2480,6 +2550,7 @@
     // the key above the rails use the same names, so a kind has one colour
     // wherever it is drawn.
     function pillKind(seg) {
+      if (isGlowSegment(seg)) return 'glow';
       if (isFolderSegment(seg)) return 'screen';
       const types = seg.types || [];
       const hasAudio = types.includes('audio');
@@ -2770,7 +2841,8 @@
         const option = document.createElement('option');
         option.value = segmentChoiceId(seg);
         const itemLabel = importItemLabel(seg);
-        if (itemLabel) option.textContent = datedImportLabel(itemLabel, importItemWhen(seg));
+        if (isGlowSegment(seg)) option.textContent = `${seg.start} – ${seg.end} · ${glowHeaderTitle(seg)}`;
+        else if (itemLabel) option.textContent = datedImportLabel(itemLabel, importItemWhen(seg));
         else option.textContent = `${isMomentSegment(seg) ? seg.start : `${seg.start} – ${seg.end}`} · ${humanizeStreamName(seg.stream)}`;
         option.title = seg.stream;
         segmentPicker.appendChild(option);
@@ -2842,16 +2914,17 @@
           }
 
           // Determine pill type based on content
+          const isGlowSeg = isGlowSegment(seg);
           const hasAudio = seg.types.includes('audio');
           const hasScreen = seg.types.includes('screen');
           const hasMarkdown = seg.types.includes('markdown');
           const hasBrowser = seg.types.includes('browser');
           const hasImage = seg.types.includes('image');
-          const isWritten = isWrittenOrUnplaced(seg) && !hasAudio && !hasScreen;
-          const isPhotoOnly = hasImage && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !isFolderSegment(seg);
-          const isShotOnly = seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream);
-          const isFolderSeg = isFolderSegment(seg);
-          const isActivityOnly = seg.types.includes('desktop_activity') && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !hasImage;
+          const isWritten = !isGlowSeg && isWrittenOrUnplaced(seg) && !hasAudio && !hasScreen;
+          const isPhotoOnly = !isGlowSeg && hasImage && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !isFolderSegment(seg);
+          const isShotOnly = !isGlowSeg && (seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream));
+          const isFolderSeg = !isGlowSeg && isFolderSegment(seg);
+          const isActivityOnly = !isGlowSeg && seg.types.includes('desktop_activity') && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !hasImage;
           const timelineState = segmentTimelineState(seg);
           pill.classList.add('tr-zoom-pill-' + pillKind(seg));
           if (timelineState.kind === 'analyzing') {
@@ -2868,7 +2941,9 @@
             pill.classList.add('tr-zoom-pill-awaiting');
           }
           const isMoment = isShotOnly || isPhotoOnly;
-          if (isShotOnly) {
+          if (isGlowSeg) {
+            pill.innerHTML = GLOW_GLYPH;
+          } else if (isShotOnly) {
             pill.classList.add('tr-zoom-pill-shot');
             pill.innerHTML = SCREENSHOT_GLYPH;
           } else if (isPhotoOnly) {
@@ -2889,17 +2964,17 @@
           }
 
           pill.style.top = zoomY(visStart) + 'px';
-          pill.style.height = Math.max(isMoment ? 18 : isFolderSeg ? 18 : 4, zoomY(visEnd) - zoomY(visStart)) + 'px';
+          pill.style.height = Math.max(isMoment || isFolderSeg || isGlowSeg ? 18 : 4, zoomY(visEnd) - zoomY(visStart)) + 'px';
           const duration = Math.round(visEnd - visStart);
-          const typeDesc = isFolderSeg ? folderStreamKind : isShotOnly ? screenshotStreamKind : (hasAudio && hasScreen) ? 'audio + screen' : hasAudio ? 'audio' : (hasMarkdown || isWritten) ? 'import' : hasBrowser ? 'pages' : isPhotoOnly ? 'photo' : isActivityOnly ? 'desktop activity' : 'screen';
-          const typeLabel = hasAudio && hasScreen && !isShotOnly
+          const typeDesc = isGlowSeg ? 'glow' : isFolderSeg ? folderStreamKind : isShotOnly ? screenshotStreamKind : (hasAudio && hasScreen) ? 'audio + screen' : hasAudio ? 'audio' : (hasMarkdown || isWritten) ? 'import' : hasBrowser ? 'pages' : isPhotoOnly ? 'photo' : isActivityOnly ? 'desktop activity' : 'screen';
+          const typeLabel = hasAudio && hasScreen && !isShotOnly && !isGlowSeg
             ? window.JournalI18n.render('journal.window.transcripts.kind.audio.and.screen') : segmentTypeLabel(typeDesc);
           const segmentStatusLabel = timelineState.label;
           const statusSuffix = segmentStatusLabel ? ' · ' + segmentStatusLabel : '';
           const ariaStatusSuffix = segmentStatusLabel ? ', ' + segmentStatusLabel : '';
-          const itemLabel = importItemLabel(seg);
-          const label = itemLabel || humanizeStreamName(seg.stream);
-          const omitType = Boolean(itemLabel) || shouldOmitStreamType(seg.stream, typeDesc);
+          const itemLabel = isGlowSeg ? '' : importItemLabel(seg);
+          const label = isGlowSeg ? glowDeviceLabel(seg.stream) : (itemLabel || humanizeStreamName(seg.stream));
+          const omitType = isGlowSeg ? false : (Boolean(itemLabel) || shouldOmitStreamType(seg.stream, typeDesc));
           const typeTitlePart = omitType ? '' : ' · ' + segmentTypeLabel(typeDesc);
           const typeAriaPart = omitType ? '' : ', ' + typeLabel;
           // A screenshot or photo is a moment, not a stretch: its time alone, no length.
@@ -2985,11 +3060,13 @@
       }
 
       // Choosing a segment opens another page. Choosing the same one again refines this page.
+      const samePair = Boolean(
+        previous
+        && previous.key === seg.key
+        && previous.stream === seg.stream
+      );
       if (updateHash) {
-        const tab = activeTab || 'transcript';
-        const samePair = previous
-          && previous.key === seg.key
-          && previous.stream === seg.stream;
+        const tab = requestedTabId || (samePair && activeTab ? activeTab : defaultTabForSegment(seg));
         // Choosing another recording leaves the linked moment behind.
         if (!samePair) linkedMoment = null;
         const url = segmentLocation(seg, tab);
@@ -3002,7 +3079,9 @@
         pill.classList.toggle('tr-active', pillMatchesSegment(pill, seg.key, seg.stream));
       });
 
-      titleEl.textContent = importItemLabel(seg) || humanizeStreamName(seg.stream);
+      titleEl.textContent = isGlowSegment(seg)
+        ? glowHeaderTitle(seg)
+        : (importItemLabel(seg) || humanizeStreamName(seg.stream));
       titleEl.title = seg.stream;
       if (copyStreamBtn) copyStreamBtn.style.display = '';
       selectedSegmentZone = null;
@@ -3130,7 +3209,7 @@
 
     function audioMimeForUrl(url) {
       const audioExt = (String(url || '').split('?')[0].split('.').pop() || '').toLowerCase();
-      return ({ flac: 'audio/flac', m4a: 'audio/mp4', mp4: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg' })[audioExt] || '';
+      return ({ flac: 'audio/flac', m4a: 'audio/mp4', mp4: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', gwav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg' })[audioExt] || '';
     }
 
     function makeLangSpan(tag, autonym) {
@@ -3236,10 +3315,12 @@
       tabPanes = {};
       tabEntryCounts = {};
       activeTab = null;
+      glowExpandedBursts = new Set();
+      glowLastItemsJson = '';
       inFlightSegmentRequest = {
         key: seg.key,
         stream: seg.stream,
-        tab: requestedTabId || 'transcript',
+        tab: requestedTabId || defaultTabForSegment(seg),
       };
       screenDecoded = false;
       frameCapture.clear();
@@ -3270,7 +3351,12 @@
             return;
           }
           renderLoadedSegmentData(data, requestedTabId);
-          if (!isLocationOnlySegment(data)) {
+          if (isGlowDetail(data)) {
+            const hasPending = (data.glow?.items || []).some(item => item && item.state === 'pending');
+            if (hasPending) {
+              startAnalyzePoller(['glow']);
+            }
+          } else if (!isLocationOnlySegment(data)) {
             const analyzing = currentAnalyzingModalities(data.data_state || {});
             if (analyzing.length > 0) {
               startAnalyzePoller(analyzing);
@@ -3414,6 +3500,24 @@
       };
 
       const dataState = data.data_state || {};
+      if (isGlowDetail(data)) {
+        const items = Array.isArray(data.glow?.items) ? data.glow.items : [];
+        const hasAudio = Boolean(data.parts?.audio) || items.some(item => item && item.modality === 'voice');
+        const hasFrames = Boolean(data.parts?.camera_frames) || items.some(item => item && item.modality === 'frame');
+        if (!hasAudio && !hasFrames) {
+          tabsContainer.classList.remove('visible');
+          return;
+        }
+        addTab('glow', window.JournalI18n.render('journal.window.transcripts.glow.label'));
+        if (hasAudio) {
+          addTab('audio', window.JournalI18n.render('journal.window.transcripts.visible.text.audio'));
+        }
+        if (hasFrames) {
+          addTab('frames', window.JournalI18n.render('journal.window.transcripts.glow.tab.frames'));
+        }
+        tabsContainer.classList.add('visible');
+        return;
+      }
       const hasSpeechAudio = hasAudioSpeechSources(data);
       const isStandalonePhoto = isPhotoSegment(selectedSegment)
         && !dataState.audio
@@ -3500,7 +3604,19 @@
         panel.appendChild(pane);
         tabPanes[tabId] = pane;
 
-        if (tabId === 'transcript') {
+        if (isGlowDetail(segmentData)) {
+          if (tabId === 'glow') {
+            if (!tabsContainer.classList.contains('visible')) {
+              pane.removeAttribute('role');
+              pane.removeAttribute('aria-labelledby');
+            }
+            renderGlowTimeline(segmentData, pane);
+          } else if (tabId === 'audio') {
+            renderGlowAudioTab(segmentData, pane);
+          } else if (tabId === 'frames') {
+            renderGlowFramesTab(segmentData, pane);
+          }
+        } else if (tabId === 'transcript') {
           const readsAsItem = isDateOnlyImport(selectedSegment) || isWrittenOrUnplaced(selectedSegment);
           if (readsAsItem && !tabsContainer.classList.contains('visible')) {
             pane.removeAttribute('role');
@@ -4599,6 +4715,709 @@
       }
     }
 
+    function buildGlowFrameChunks(data) {
+      const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
+      const frames = [];
+      items.forEach((item, itemIdx) => {
+        if (item && item.modality === 'frame' && item.image_url) {
+          frames.push({
+            type: 'glow-frame',
+            time: glowItemClock(data, item.at_ms),
+            glow_frame: {
+              itemIdx,
+              lens: item.lens || 'rear',
+              image_url: item.image_url,
+              description: typeof item.description === 'string' ? item.description : '',
+              state: item.state || 'analyzed',
+            },
+          });
+        }
+      });
+      return frames;
+    }
+
+    function glowFrameModalIndex(itemIdx) {
+      return allScreenFrames.findIndex(chunk => chunk?.type === 'glow-frame' && chunk.glow_frame?.itemIdx === itemIdx);
+    }
+
+    function glowVoiceStateNote(state) {
+      if (state === 'pending') return window.JournalI18n.render('journal.window.transcripts.glow.voice.pending');
+      if (state === 'empty') return window.JournalI18n.render('journal.window.transcripts.glow.voice.empty');
+      return window.JournalI18n.render('journal.window.transcripts.glow.voice.failed');
+    }
+
+    function glowFrameStateNote(state) {
+      if (state === 'pending') return window.JournalI18n.render('journal.window.transcripts.glow.frame.pending');
+      if (state === 'empty') return window.JournalI18n.render('journal.window.transcripts.glow.frame.empty');
+      return window.JournalI18n.render('journal.window.transcripts.glow.frame.failed');
+    }
+
+    function glowDistinctVoiceClips(data) {
+      const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
+      const seen = new Map();
+      items.forEach(item => {
+        if (!item || item.modality !== 'voice' || !item.audio_url) return;
+        const url = String(item.audio_url);
+        const atMs = Math.max(0, Math.round(Number(item.at_ms) || 0));
+        const seekMs = Math.max(0, Math.round(Number(item.seek_ms) || 0));
+        const clipStartMs = Math.max(0, atMs - seekMs);
+        if (!seen.has(url)) {
+          seen.set(url, { url, firstAtMs: clipStartMs });
+        } else {
+          const existing = seen.get(url);
+          if (clipStartMs < existing.firstAtMs) existing.firstAtMs = clipStartMs;
+        }
+      });
+      return [...seen.values()];
+    }
+
+    function createGlowAudioPlayer(url, labelText) {
+      const player = document.createElement('div');
+      player.className = 'tr-audio-player';
+      const label = document.createElement('div');
+      label.className = 'tr-audio-player-label';
+      label.textContent = labelText;
+      const audioEl = document.createElement('audio');
+      audioEl.controls = true;
+      audioEl.preload = 'metadata';
+      audioEl.dataset.src = url;
+      audioEl.src = url;
+      const sourceEl = document.createElement('source');
+      sourceEl.src = url;
+      const mime = audioMimeForUrl(url);
+      if (mime) sourceEl.type = mime;
+      audioEl.appendChild(sourceEl);
+      player.append(label, audioEl);
+      return { player, audioEl };
+    }
+
+    function createGlowAudioController(audioEl, paneEl) {
+      let seekSeq = 0;
+      let pendingMetaCleanup = null;
+      let currentSrc = audioEl.dataset.src || audioEl.src || '';
+
+      const setActiveEntry = (activeEntry) => {
+        paneEl.querySelectorAll('.tr-entry-glow-voice.tr-entry-active').forEach(el => {
+          if (el !== activeEntry) el.classList.remove('tr-entry-active');
+        });
+        if (activeEntry) activeEntry.classList.add('tr-entry-active');
+      };
+
+      const syncActiveForTime = () => {
+        const activeUrl = audioEl.dataset.src || currentSrc;
+        if (!activeUrl) return;
+        const curMs = (Number(audioEl.currentTime) || 0) * 1000;
+        const candidates = [...paneEl.querySelectorAll('.tr-entry-glow-voice[data-audio-url]')]
+          .filter(el => el.dataset.audioUrl === activeUrl);
+        let best = null;
+        for (const el of candidates) {
+          const ms = Number(el.dataset.seekMs) || 0;
+          if (ms <= curMs + 150) best = el;
+        }
+        if (best) setActiveEntry(best);
+      };
+
+      audioEl.addEventListener('timeupdate', syncActiveForTime);
+
+      return {
+        audioEl,
+        syncActiveForTime,
+        seekTo(url, seekMs, activeEntry) {
+          if (!url || !audioEl) return;
+          const seq = ++seekSeq;
+          if (pendingMetaCleanup) {
+            pendingMetaCleanup();
+            pendingMetaCleanup = null;
+          }
+          panel.querySelectorAll('audio').forEach(other => {
+            if (other !== audioEl && !other.paused && typeof other.pause === 'function') {
+              other.pause();
+            }
+          });
+          setActiveEntry(activeEntry);
+
+          const targetSec = Math.max(0, (Number(seekMs) || 0) / 1000);
+          const needsReload = currentSrc !== url;
+          if (needsReload) {
+            currentSrc = url;
+            audioEl.dataset.src = url;
+            const sourceEl = audioEl.querySelector('source');
+            if (sourceEl) {
+              sourceEl.src = url;
+              const mime = audioMimeForUrl(url);
+              if (mime) sourceEl.type = mime;
+              else sourceEl.removeAttribute('type');
+            }
+            audioEl.src = url;
+            if (typeof audioEl.load === 'function') audioEl.load();
+          }
+
+          const applySeek = () => {
+            if (seq !== seekSeq || !audioEl.isConnected || !paneEl.classList.contains('active')) return;
+            try { audioEl.currentTime = targetSec; } catch (_) {}
+            const playResult = typeof audioEl.play === 'function' ? audioEl.play() : null;
+            if (playResult && typeof playResult.catch === 'function') {
+              playResult.catch(() => {});
+            }
+          };
+
+          if (audioEl.readyState >= 1 && !needsReload) {
+            applySeek();
+          } else {
+            const onMeta = () => {
+              audioEl.removeEventListener('loadedmetadata', onMeta);
+              pendingMetaCleanup = null;
+              applySeek();
+            };
+            audioEl.addEventListener('loadedmetadata', onMeta, { once: true });
+            pendingMetaCleanup = () => audioEl.removeEventListener('loadedmetadata', onMeta);
+          }
+        },
+      };
+    }
+
+    function reportGlowPaneCount(targetEl, count) {
+      const tabId = targetEl?.dataset?.tab;
+      if (tabId) tabEntryCounts[tabId] = count;
+      if (!activeTab || activeTab === tabId) {
+        updateSegmentEntryCount(count);
+      }
+    }
+
+    function buildGlowVoiceEntry(data, item, onSeek) {
+      const entry = document.createElement('div');
+      entry.className = 'tr-entry tr-entry-audio tr-entry-glow-voice';
+      entry.setAttribute('role', 'listitem');
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'tr-entry-time';
+      timeEl.textContent = glowItemClock(data, item.at_ms);
+
+      const content = document.createElement('div');
+      content.className = 'tr-entry-content';
+
+      const speakerChip = document.createElement('span');
+      speakerChip.className = 'tr-glow-you';
+      speakerChip.textContent = window.JournalI18n.render('journal.window.transcripts.glow.speaker.you');
+      content.appendChild(speakerChip);
+
+      if (item.state === 'analyzed' && typeof item.text === 'string' && item.text.trim()) {
+        const textSpan = document.createElement('span');
+        textSpan.className = 'tr-glow-voice-text';
+        textSpan.textContent = item.text;
+        content.appendChild(textSpan);
+      } else {
+        const note = document.createElement('span');
+        note.className = 'tr-glow-state-note';
+        note.textContent = glowVoiceStateNote(item.state);
+        content.appendChild(note);
+      }
+
+      if (item.audio_url && typeof onSeek === 'function') {
+        entry.classList.add('tr-glow-playable');
+        entry.dataset.audioUrl = String(item.audio_url);
+        entry.dataset.seekMs = String(Math.max(0, Math.round(Number(item.seek_ms) || 0)));
+        entry.setAttribute('tabindex', '0');
+        const triggerSeek = () => onSeek(String(item.audio_url), Math.max(0, Math.round(Number(item.seek_ms) || 0)), entry);
+        entry.addEventListener('click', triggerSeek);
+        entry.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerSeek();
+          }
+        });
+      }
+
+      entry.append(timeEl, content);
+      return entry;
+    }
+
+    function buildGlowTypedEntry(data, item) {
+      const entry = document.createElement('div');
+      entry.className = 'tr-entry tr-entry-glow-typed';
+      entry.setAttribute('role', 'listitem');
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'tr-entry-time';
+      timeEl.textContent = glowItemClock(data, item.at_ms);
+
+      const body = document.createElement('div');
+      body.className = 'tr-glow-typed-body';
+
+      const label = document.createElement('div');
+      label.className = 'tr-glow-typed-label';
+      label.textContent = window.JournalI18n.render('journal.window.transcripts.glow.typed.label');
+
+      const textEl = document.createElement('div');
+      textEl.className = 'tr-glow-typed-text';
+      textEl.textContent = String(item.text || '');
+
+      body.append(label, textEl);
+      entry.append(timeEl, body);
+      return entry;
+    }
+
+    function buildGlowInlineFrameEntry(data, item, itemIdx) {
+      const entry = document.createElement('div');
+      entry.className = 'tr-entry tr-entry-image tr-entry-glow-frame';
+      entry.setAttribute('role', 'listitem');
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'tr-entry-time';
+      timeEl.textContent = glowItemClock(data, item.at_ms);
+
+      const content = document.createElement('div');
+      content.className = 'tr-entry-content';
+
+      const lensLabel = glowLensLabel(item.lens);
+      const hasDesc = item.state === 'analyzed' && typeof item.description === 'string' && item.description.trim().length > 0;
+      const altText = hasDesc ? item.description.trim() : lensLabel;
+
+      if (item.image_url) {
+        const modalIdx = glowFrameModalIndex(itemIdx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tr-entry-shot-open';
+        btn.dataset.glowFrameIdx = String(modalIdx);
+        const img = document.createElement('img');
+        img.className = 'tr-entry-shot';
+        img.src = item.image_url;
+        img.alt = altText;
+        img.loading = 'lazy';
+        btn.appendChild(img);
+        btn.addEventListener('click', () => {
+          if (modalIdx >= 0) openImageModal(modalIdx);
+        });
+        content.appendChild(btn);
+      }
+
+      const descWrap = document.createElement('div');
+      descWrap.className = 'tr-entry-desc';
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'tr-shot-label';
+      labelEl.textContent = lensLabel;
+      descWrap.appendChild(labelEl);
+
+      if (hasDesc) {
+        const p = document.createElement('p');
+        p.className = 'tr-glow-frame-card-desc';
+        p.textContent = item.description.trim();
+        descWrap.appendChild(p);
+      } else {
+        const note = document.createElement('p');
+        note.className = 'tr-glow-state-note';
+        note.textContent = glowFrameStateNote(item.state);
+        descWrap.appendChild(note);
+      }
+
+      if (!item.image_url) {
+        const expired = document.createElement('p');
+        expired.className = 'tr-glow-state-note';
+        expired.textContent = window.JournalI18n.render('journal.window.transcripts.glow.frames.expired', [
+          ['frames_quantity', window.JournalI18n.cardinalQuantity(1)],
+        ]);
+        descWrap.appendChild(expired);
+      }
+
+      content.appendChild(descWrap);
+      entry.append(timeEl, content);
+      return entry;
+    }
+
+    function buildGlowBurstBlock(data, burstKey, frames) {
+      const group = document.createElement('div');
+      group.className = 'tr-group tr-glow-burst';
+      group.setAttribute('role', 'listitem');
+      group.dataset.burstKey = burstKey;
+      const isExpanded = glowExpandedBursts.has(burstKey);
+      if (isExpanded) group.classList.add('expanded');
+
+      const hasFront = frames.some(f => f.item.lens === 'front');
+      const hasRear = frames.some(f => f.item.lens !== 'front');
+      const isMixed = hasFront && hasRear;
+      const count = frames.length;
+      const countArgs = [
+        ['frames_quantity', window.JournalI18n.cardinalQuantity(count)],
+        ['frames', String(count)],
+      ];
+      const countLabel = isMixed
+        ? window.JournalI18n.render('journal.window.transcripts.glow.frame.group.both', countArgs)
+        : window.JournalI18n.render('journal.window.transcripts.glow.frame.group', [
+          ...countArgs,
+          ['lens', glowLensLabel(hasFront ? 'front' : 'rear')],
+        ]);
+
+      const firstClock = glowItemClock(data, frames[0].item.at_ms);
+      const lastClock = glowItemClock(data, frames[frames.length - 1].item.at_ms);
+      const timeRange = firstClock === lastClock ? firstClock : `${firstClock} – ${lastClock}`;
+
+      const repFrame = frames.find(f => Boolean(f.item.image_url));
+      const firstDescribed = frames.find(f => f.item.state === 'analyzed' && typeof f.item.description === 'string' && f.item.description.trim());
+      let summaryText = '';
+      if (firstDescribed) {
+        summaryText = firstDescribed.item.description.trim();
+      } else if (frames.some(f => f.item.state === 'pending')) {
+        summaryText = glowFrameStateNote('pending');
+      } else if (frames.some(f => f.item.state === 'failed')) {
+        summaryText = glowFrameStateNote('failed');
+      } else {
+        summaryText = glowFrameStateNote('empty');
+      }
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'tr-group-header tr-glow-burst-header';
+      header.setAttribute('aria-expanded', String(isExpanded));
+
+      const chevronWrap = document.createElement('span');
+      chevronWrap.setAttribute('aria-hidden', 'true');
+      chevronWrap.innerHTML = '<svg class="tr-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+      header.appendChild(chevronWrap);
+
+      if (repFrame) {
+        const thumb = document.createElement('img');
+        thumb.className = 'tr-glow-burst-thumb';
+        thumb.src = repFrame.item.image_url;
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        header.appendChild(thumb);
+      }
+
+      const meta = document.createElement('span');
+      meta.className = 'tr-glow-burst-meta';
+
+      const headLine = document.createElement('span');
+      headLine.className = 'tr-glow-burst-head-line';
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'tr-group-time';
+      timeSpan.textContent = timeRange;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'tr-group-count';
+      countSpan.textContent = countLabel;
+      headLine.append(timeSpan, countSpan);
+
+      const summarySpan = document.createElement('span');
+      summarySpan.className = 'tr-glow-burst-summary';
+      summarySpan.textContent = summaryText;
+
+      meta.append(headLine, summarySpan);
+      header.appendChild(meta);
+
+      header.addEventListener('click', () => {
+        const nextExpanded = !group.classList.contains('expanded');
+        group.classList.toggle('expanded', nextExpanded);
+        header.setAttribute('aria-expanded', String(nextExpanded));
+        if (nextExpanded) glowExpandedBursts.add(burstKey);
+        else glowExpandedBursts.delete(burstKey);
+      });
+
+      const grid = document.createElement('div');
+      grid.className = 'tr-group-grid';
+
+      frames.forEach(({ item, itemIdx }) => {
+        const clock = glowItemClock(data, item.at_ms);
+        const lensLabel = glowLensLabel(item.lens);
+        const hasDesc = item.state === 'analyzed' && typeof item.description === 'string' && item.description.trim().length > 0;
+        const textBody = hasDesc ? item.description.trim() : glowFrameStateNote(item.state);
+
+        if (item.image_url) {
+          const modalIdx = glowFrameModalIndex(itemIdx);
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'tr-group-item tr-glow-burst-item';
+          tile.dataset.glowFrameIdx = String(modalIdx);
+          const img = document.createElement('img');
+          img.src = item.image_url;
+          img.alt = hasDesc ? item.description.trim() : lensLabel;
+          img.loading = 'lazy';
+          const badge = document.createElement('span');
+          badge.className = 'tr-group-item-badge';
+          badge.textContent = `${clock} · ${lensLabel}`;
+          tile.append(img, badge);
+          tile.addEventListener('click', () => {
+            if (modalIdx >= 0) openImageModal(modalIdx);
+          });
+          grid.appendChild(tile);
+        } else {
+          const tile = document.createElement('div');
+          tile.className = 'tr-group-item tr-glow-burst-item tr-glow-burst-text-tile';
+          const tileMeta = document.createElement('div');
+          tileMeta.className = 'tr-glow-burst-text-tile-meta';
+          tileMeta.textContent = `${clock} · ${lensLabel}`;
+          const tileDesc = document.createElement('div');
+          tileDesc.className = 'tr-glow-burst-text-tile-desc';
+          tileDesc.textContent = textBody;
+          tile.append(tileMeta, tileDesc);
+          grid.appendChild(tile);
+        }
+      });
+
+      group.append(header, grid);
+      return group;
+    }
+
+    function renderGlowTimeline(data, targetEl) {
+      const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
+      if (items.length === 0) {
+        targetEl.innerHTML = window.SurfaceState.empty({
+          icon: window.ConveyIcons.svg('file-text'),
+          heading: window.JournalI18n.render('journal.window.transcripts.analysis.state.empty.other'),
+        });
+        glowPaneControllers.delete(targetEl);
+        reportGlowPaneCount(targetEl, 0);
+        return;
+      }
+
+      let audioHost = targetEl.querySelector('[data-role="glow-audio-host"]');
+      let itemsHost = targetEl.querySelector('[data-role="glow-items-host"]');
+      if (!audioHost || !itemsHost) {
+        targetEl.innerHTML = '';
+        audioHost = document.createElement('div');
+        audioHost.dataset.role = 'glow-audio-host';
+        itemsHost = document.createElement('div');
+        itemsHost.dataset.role = 'glow-items-host';
+        targetEl.append(audioHost, itemsHost);
+      }
+
+      const hasVoiceItems = items.some(item => item && item.modality === 'voice');
+      const liveClips = glowDistinctVoiceClips(data);
+      const clipKey = liveClips.map(c => c.url).join('\n');
+      let controller = glowPaneControllers.get(targetEl) || null;
+
+      if (audioHost.dataset.clipKey !== clipKey || audioHost.dataset.hasVoice !== String(hasVoiceItems)) {
+        audioHost.innerHTML = '';
+        audioHost.dataset.clipKey = clipKey;
+        audioHost.dataset.hasVoice = String(hasVoiceItems);
+        controller = null;
+        if (liveClips.length > 0) {
+          const playersWrap = document.createElement('div');
+          playersWrap.className = 'tr-audio-players';
+          playersWrap.setAttribute('role', 'presentation');
+          const { player, audioEl } = createGlowAudioPlayer(
+            liveClips[0].url,
+            window.JournalI18n.render('journal.window.transcripts.media.audio.label')
+          );
+          playersWrap.appendChild(player);
+          audioHost.appendChild(playersWrap);
+          controller = createGlowAudioController(audioEl, targetEl);
+          glowPaneControllers.set(targetEl, controller);
+        } else {
+          glowPaneControllers.delete(targetEl);
+          if (hasVoiceItems) {
+            const note = document.createElement('p');
+            note.className = 'tr-glow-state-note';
+            note.textContent = window.JournalI18n.render('journal.window.transcripts.glow.audio.expired');
+            audioHost.appendChild(note);
+          }
+        }
+      }
+
+      const list = document.createElement('div');
+      list.className = 'tr-unified';
+      list.setAttribute('role', 'list');
+
+      const onSeek = controller ? (url, seekMs, entry) => controller.seekTo(url, seekMs, entry) : null;
+      let i = 0;
+      while (i < items.length) {
+        const item = items[i];
+        if (!item) {
+          i += 1;
+          continue;
+        }
+        if (item.modality === 'frame') {
+          let j = i;
+          while (j < items.length && items[j] && items[j].modality === 'frame') j += 1;
+          const runLen = j - i;
+          if (runLen >= 4) {
+            const burstFrames = [];
+            for (let k = i; k < j; k += 1) {
+              burstFrames.push({ item: items[k], itemIdx: k });
+            }
+            const firstFrame = burstFrames[0].item;
+            const lastFrame = burstFrames[burstFrames.length - 1].item;
+            const burstKey = `${firstFrame.image_url || firstFrame.at_ms}:${lastFrame.at_ms}:${burstFrames.length}`;
+            list.appendChild(buildGlowBurstBlock(data, burstKey, burstFrames));
+          } else {
+            for (let k = i; k < j; k += 1) {
+              list.appendChild(buildGlowInlineFrameEntry(data, items[k], k));
+            }
+          }
+          i = j;
+        } else if (item.modality === 'voice') {
+          list.appendChild(buildGlowVoiceEntry(data, item, onSeek));
+          i += 1;
+        } else if (item.modality === 'typed') {
+          list.appendChild(buildGlowTypedEntry(data, item));
+          i += 1;
+        } else {
+          i += 1;
+        }
+      }
+
+      itemsHost.replaceChildren(list);
+      if (controller && controller.audioEl && !controller.audioEl.paused) {
+        controller.syncActiveForTime();
+      }
+      reportGlowPaneCount(targetEl, items.length);
+    }
+
+    function renderGlowAudioTab(data, targetEl) {
+      const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
+      const voiceItems = items.filter(item => item && item.modality === 'voice');
+      if (voiceItems.length === 0) {
+        targetEl.innerHTML = window.SurfaceState.empty({
+          icon: window.ConveyIcons.svg('volume-2'),
+          heading: window.JournalI18n.render('journal.window.transcripts.analysis.state.empty.no.speech'),
+        });
+        glowPaneControllers.delete(targetEl);
+        reportGlowPaneCount(targetEl, 0);
+        return;
+      }
+
+      let playersHost = targetEl.querySelector('[data-role="glow-audio-tab-players"]');
+      let itemsHost = targetEl.querySelector('[data-role="glow-audio-tab-items"]');
+      if (!playersHost || !itemsHost) {
+        targetEl.innerHTML = '';
+        playersHost = document.createElement('div');
+        playersHost.dataset.role = 'glow-audio-tab-players';
+        itemsHost = document.createElement('div');
+        itemsHost.dataset.role = 'glow-audio-tab-items';
+        targetEl.append(playersHost, itemsHost);
+      }
+
+      const liveClips = glowDistinctVoiceClips(data);
+      const clipKey = liveClips.map(c => c.url).join('\n');
+      let controllers = glowPaneControllers.get(targetEl) || null;
+
+      if (playersHost.dataset.clipKey !== clipKey || !controllers) {
+        playersHost.innerHTML = '';
+        playersHost.dataset.clipKey = clipKey;
+        controllers = new Map();
+        if (liveClips.length > 0) {
+          const playersWrap = document.createElement('div');
+          playersWrap.className = 'tr-audio-players';
+          playersWrap.setAttribute('role', 'presentation');
+          liveClips.forEach(clip => {
+            const label = liveClips.length > 1
+              ? window.JournalI18n.render('journal.window.transcripts.glow.audio.clip.at', [
+                ['time', glowItemClock(data, clip.firstAtMs)],
+              ])
+              : window.JournalI18n.render('journal.window.transcripts.media.audio.label');
+            const { player, audioEl } = createGlowAudioPlayer(clip.url, label);
+            playersWrap.appendChild(player);
+            controllers.set(clip.url, createGlowAudioController(audioEl, targetEl));
+          });
+          playersHost.appendChild(playersWrap);
+        } else {
+          const note = document.createElement('p');
+          note.className = 'tr-glow-state-note';
+          note.textContent = window.JournalI18n.render('journal.window.transcripts.glow.audio.expired');
+          playersHost.appendChild(note);
+        }
+        glowPaneControllers.set(targetEl, controllers);
+      }
+
+      const list = document.createElement('div');
+      list.className = 'tr-unified';
+      list.setAttribute('role', 'list');
+
+      voiceItems.forEach(item => {
+        const ctrl = item.audio_url ? controllers.get(String(item.audio_url)) : null;
+        const onSeek = ctrl ? (url, seekMs, entry) => ctrl.seekTo(url, seekMs, entry) : null;
+        list.appendChild(buildGlowVoiceEntry(data, item, onSeek));
+      });
+
+      itemsHost.replaceChildren(list);
+      reportGlowPaneCount(targetEl, voiceItems.length);
+    }
+
+    function renderGlowFramesTab(data, targetEl) {
+      const items = Array.isArray(data?.glow?.items) ? data.glow.items : [];
+      const frameEntries = [];
+      items.forEach((item, itemIdx) => {
+        if (item && item.modality === 'frame') {
+          frameEntries.push({ item, itemIdx });
+        }
+      });
+
+      targetEl.innerHTML = '';
+      if (frameEntries.length === 0) {
+        targetEl.innerHTML = window.SurfaceState.empty({
+          icon: window.ConveyIcons.svg('eye'),
+          heading: window.JournalI18n.render('journal.window.transcripts.analysis.state.empty.image'),
+        });
+        reportGlowPaneCount(targetEl, 0);
+        return;
+      }
+
+      const allExpired = frameEntries.every(({ item }) => !item.image_url);
+      if (allExpired) {
+        const note = document.createElement('p');
+        note.className = 'tr-glow-state-note';
+        note.textContent = window.JournalI18n.render('journal.window.transcripts.glow.frames.expired', [
+          ['frames_quantity', window.JournalI18n.cardinalQuantity(frameEntries.length)],
+        ]);
+        targetEl.appendChild(note);
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'tr-glow-frames-grid';
+      grid.setAttribute('role', 'list');
+
+      frameEntries.forEach(({ item, itemIdx }) => {
+        const card = document.createElement('div');
+        card.className = 'tr-glow-frame-card';
+        card.setAttribute('role', 'listitem');
+
+        const clock = glowItemClock(data, item.at_ms);
+        const lensLabel = glowLensLabel(item.lens);
+        const hasDesc = item.state === 'analyzed' && typeof item.description === 'string' && item.description.trim().length > 0;
+        const descText = hasDesc ? item.description.trim() : glowFrameStateNote(item.state);
+
+        const body = document.createElement('div');
+        body.className = 'tr-glow-frame-card-body';
+
+        const meta = document.createElement('div');
+        meta.className = 'tr-glow-frame-card-meta';
+        const timeEl = document.createElement('span');
+        timeEl.textContent = clock;
+        const lensEl = document.createElement('span');
+        lensEl.textContent = lensLabel;
+        meta.append(timeEl, lensEl);
+
+        const descEl = document.createElement('p');
+        descEl.className = hasDesc ? 'tr-glow-frame-card-desc' : 'tr-glow-state-note';
+        descEl.textContent = descText;
+        body.append(meta, descEl);
+
+        if (item.image_url) {
+          const modalIdx = glowFrameModalIndex(itemIdx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tr-glow-frame-card-btn';
+          btn.dataset.glowFrameIdx = String(modalIdx);
+          const img = document.createElement('img');
+          img.className = 'tr-glow-frame-card-img';
+          img.src = item.image_url;
+          img.alt = hasDesc ? item.description.trim() : lensLabel;
+          img.loading = 'lazy';
+          btn.append(img, body);
+          btn.addEventListener('click', () => {
+            if (modalIdx >= 0) openImageModal(modalIdx);
+          });
+          card.appendChild(btn);
+        } else {
+          card.appendChild(body);
+        }
+
+        grid.appendChild(card);
+      });
+
+      targetEl.appendChild(grid);
+      reportGlowPaneCount(targetEl, frameEntries.length);
+    }
+
     function renderLoadedSegmentData(data, requestedTabId = null) {
       segmentData = data;
       // Still images need no decoding, so any tab can show them at once.
@@ -4617,6 +5436,14 @@
         return;
       }
 
+      if (isGlowDetail(data)) {
+        const glowStream = data.stream || selectedSegment?.stream || '';
+        titleEl.textContent = glowHeaderTitle({ stream: glowStream });
+        titleEl.title = glowStream;
+        allScreenFrames = buildGlowFrameChunks(data);
+        glowLastItemsJson = JSON.stringify(data.glow?.items || []);
+      }
+
       if (selectedSegment && data.item) {
         selectedSegment = { ...selectedSegment, item: data.item };
         titleEl.textContent = importItemLabel(selectedSegment) || humanizeStreamName(selectedSegment.stream);
@@ -4633,7 +5460,8 @@
         }
       }
       buildTabBar(data);
-      const nextTab = requestedTabId && tabExists(requestedTabId) ? requestedTabId : 'transcript';
+      const fallbackTab = defaultTabForSegment(selectedSegment, data);
+      const nextTab = requestedTabId && tabExists(requestedTabId) ? requestedTabId : fallbackTab;
       activateTab(nextTab);
       renderDamagedNotice(data);
       renderWarningNotice(data);
@@ -4747,10 +5575,44 @@
       const seg = selectedSegment;
       try {
         const response = await dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`);
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (analyzePollModalities.has('glow') && response.status === 404) {
+            stopAnalyzePoller();
+          }
+          return;
+        }
         const data = await response.json();
         if (!selectedSegment || selectedSegment.key !== seg.key || selectedSegment.stream !== seg.stream) {
           return;
+        }
+        if (analyzePollModalities.has('glow')) {
+          if (data && data.trash && !data.glow) {
+            stopAnalyzePoller();
+            panel.innerHTML = segmentInTrashHtml(data.trash);
+            panel.querySelector('[data-open-trash]')?.addEventListener('click', goToSettingsTrash);
+            return;
+          }
+          if (isGlowDetail(data)) {
+            const items = Array.isArray(data.glow?.items) ? data.glow.items : [];
+            const stillPending = items.some(item => item && item.state === 'pending');
+            const nextJson = JSON.stringify(items);
+            segmentData = data;
+            allScreenFrames = buildGlowFrameChunks(data);
+            if (nextJson !== glowLastItemsJson) {
+              glowLastItemsJson = nextJson;
+              if (tabPanes.glow) renderGlowTimeline(data, tabPanes.glow);
+              if (tabPanes.audio) renderGlowAudioTab(data, tabPanes.audio);
+              if (tabPanes.frames) renderGlowFramesTab(data, tabPanes.frames);
+            }
+            if (!stillPending) {
+              const hasFailed = items.some(item => item && item.state === 'failed');
+              const hasAnalyzed = items.some(item => item && (item.state === 'analyzed' || item.modality === 'typed'));
+              const settled = hasFailed ? 'failed' : (hasAnalyzed ? 'analyzed' : 'empty');
+              stopAnalyzePoller();
+              applySegmentDataState({ glow: settled });
+            }
+            return;
+          }
         }
         const dataState = data.data_state || {};
         segmentData = data;
@@ -8162,6 +9024,14 @@
     }
 
     function viewerFrame(chunk, files, seg) {
+      if (chunk && chunk.type === 'glow-frame') {
+        return {
+          chunk,
+          seg,
+          image: chunk.glow_frame?.image_url || null,
+          video: null,
+        };
+      }
       const raw = chunk.source_ref?.raw;
       const filename = chunk.source_ref?.filename;
       return {
@@ -8184,6 +9054,7 @@
         { image_files: currentImageFiles, video_files: currentVideoFiles },
         openSegment
       ));
+      const isGlowOpen = isGlowSegment(openSegment) || frames.some(frame => frame.chunk?.type === 'glow-frame');
       let index = frameIndex;
       let loadingNeighbour = false;
       const exhausted = { '-1': false, '1': false };
@@ -8193,7 +9064,9 @@
       modal.id = 'trImageModal';
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
-      modal.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.accessible.label.screenshot.viewer'));
+      modal.setAttribute('aria-label', isGlowOpen
+        ? window.JournalI18n.render('journal.window.transcripts.glow.frame.viewer.label')
+        : window.JournalI18n.render('journal.window.transcripts.accessible.label.screenshot.viewer'));
 
       // Where the next segment holding frames sits, from the frames at this end.
       const neighbourPosition = (order, direction) => {
@@ -8208,6 +9081,7 @@
       };
 
       const hasNeighbour = direction => {
+        if (isGlowOpen) return false;
         if (exhausted[String(direction)]) return false;
         const order = screenSegmentsInDayOrder();
         const next = neighbourPosition(order, direction) + direction;
@@ -8216,6 +9090,7 @@
 
       // Load the frames of the nearest segment that has any, in this direction.
       const extend = async direction => {
+        if (isGlowOpen) return false;
         const order = screenSegmentsInDayOrder();
         let position = neighbourPosition(order, direction);
         for (let step = 0; step < 50; step += 1) {
@@ -8270,24 +9145,35 @@
       const updateModalContent = () => {
         const frame = frames[index];
         const f = frame.chunk;
+        const glowFrame = f.type === 'glow-frame' ? (f.glow_frame || null) : null;
         const shot = f.screenshot;
         const photo = f.type === 'image' ? (f.photo || null) : null;
-        modal.setAttribute('aria-label', f.type === 'image' ? PHOTO_COPY.viewerLabel : window.JournalI18n.render('journal.window.transcripts.accessible.label.screenshot.viewer'));
-        const monitor = shot ? '' : (f.source_ref?.monitor || '');
+        modal.setAttribute('aria-label', glowFrame
+          ? window.JournalI18n.render('journal.window.transcripts.glow.frame.viewer.label')
+          : (f.type === 'image' ? PHOTO_COPY.viewerLabel : window.JournalI18n.render('journal.window.transcripts.accessible.label.screenshot.viewer')));
+        const monitor = (shot || glowFrame) ? '' : (f.source_ref?.monitor || '');
         const monitorPos = getMonitorPosition(monitor);
         const analysis = f.source_ref?.analysis || {};
-        const category = shot ? '' : (analysis.primary || '');
+        const category = (shot || glowFrame) ? '' : (analysis.primary || '');
         const searchableShot = !shot || shot.text === 'searchable';
         const photoCaption = photo && typeof photo.caption === 'string' && photo.caption.trim() ? photo.caption.trim() : '';
-        const description = f.type === 'image'
-          ? (photo ? (photo.description || '') : (f.markdown || ''))
-          : (searchableShot ? (analysis.visual_description || '') : '');
+        const description = glowFrame
+          ? (glowFrame.state === 'analyzed' && glowFrame.description.trim()
+            ? glowFrame.description.trim()
+            : glowFrameStateNote(glowFrame.state))
+          : f.type === 'image'
+            ? (photo ? (photo.description || '') : (f.markdown || ''))
+            : (searchableShot ? (analysis.visual_description || '') : '');
         const imageUrl = frame.image;
-        const altText = photoCaption || description || (shot ? SCREENSHOT_COPY.J5 : f.type === 'image' ? PHOTO_COPY.label : window.JournalI18n.render('journal.window.transcripts.media.screen.image'));
+        const altText = glowFrame
+          ? (glowFrame.description.trim() || glowLensLabel(glowFrame.lens))
+          : (photoCaption || description || (shot ? SCREENSHOT_COPY.J5 : f.type === 'image' ? PHOTO_COPY.label : window.JournalI18n.render('journal.window.transcripts.media.screen.image')));
         const device = shot ? screenshotDevice(frame.seg && frame.seg.stream) : '';
-        const shotLabel = shot
-          ? (device ? `${SCREENSHOT_COPY.J1} · ${device}` : SCREENSHOT_COPY.J1)
-          : (f.type === 'image' ? photoEntryLabel(photo, frame.seg) : '');
+        const shotLabel = glowFrame
+          ? glowLensLabel(glowFrame.lens)
+          : shot
+            ? (device ? `${SCREENSHOT_COPY.J1} · ${device}` : SCREENSHOT_COPY.J1)
+            : (f.type === 'image' ? photoEntryLabel(photo, frame.seg) : '');
         const modalImgCapClass = photo && photo.library_copy ? ' class="tr-modal-img-cap-512"' : '';
         const modalCanvasCapClass = photo && photo.library_copy ? 'loading tr-modal-img-cap-512' : 'loading';
         const hasPrev = index > 0 || hasNeighbour(-1);
@@ -8303,7 +9189,7 @@
           <div class="tr-modal-center">
             <div class="tr-modal-header">
               ${shotLabel ? `<span class="tr-modal-badge">${escapeHtml(shotLabel)}</span>` : ''}
-              ${f.time && frame.seg !== openSegment ? `<span class="tr-modal-badge">${escapeHtml(f.time)}</span>` : ''}
+              ${f.time && (glowFrame || frame.seg !== openSegment) ? `<span class="tr-modal-badge">${escapeHtml(f.time)}</span>` : ''}
               ${monitorPos ? `<span class="tr-modal-badge tr-modal-badge-monitor">${monitorPos}</span>` : ''}
               ${category ? `<span class="tr-modal-badge tr-modal-badge-category">${escapeHtml(category)}</span>` : ''}
               <button class="tr-modal-close" title="${window.JournalI18n.renderHtml('journal.window.transcripts.tooltip.close.esc')}" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.accessible.name.close')}">&times;</button>
@@ -8509,6 +9395,11 @@
       imageOnlySegments(segments).forEach(seg => {
         kindOf(addSegmentIndicator('image', parseTime(seg.start), parseTime(seg.end), 1, [seg.stream], 'analyzed', seg.think, seg), 'other');
       });
+      glowOnlySegments(segments).forEach(seg => {
+        const state = seg.data_state?.glow || 'analyzed';
+        const reason = modalityReasonCode(seg, 'glow');
+        kindOf(addSegmentIndicator('glow', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], state, seg.think, seg, reason), 'transcripts');
+      });
     }
 
     // The key above the rails names only the kinds this day draws, on either
@@ -8518,7 +9409,7 @@
       if (!legend) return;
       const drawn = new Set(allSegments.filter(seg => !isDateOnlyImport(seg))
         .map(seg => isBlueskyStream(seg.stream) ? 'social' : pillKind(seg)));
-      for (const kind of ['audio', 'screen', 'browser', 'image', 'social']) {
+      for (const kind of ['audio', 'screen', 'browser', 'image', 'social', 'glow']) {
         if (segmentsLane.querySelector('.tr-seg-' + kind)) drawn.add(kind);
       }
       if (Array.from(segmentsLane.querySelectorAll('.tr-seg-markdown')).some(el => !el.classList.contains('tr-seg-social'))) drawn.add('markdown');
@@ -8560,7 +9451,7 @@
 
     // The newest thing a device captured today. Imports, written messages and
     // what an agent wrote are not a device capturing.
-    const CAPTURED_TYPES = ['audio', 'screen', 'browser', 'desktop_activity', 'image'];
+    const CAPTURED_TYPES = ['audio', 'screen', 'browser', 'desktop_activity', 'image', 'glow'];
     function latestCapture(segments) {
       let latest = null;
       for (const seg of segments) {
@@ -9043,6 +9934,7 @@
     // What an item is, for the switch: spoken, written, a conversation the
     // journal can't place, or something else (screen, notes, photos…).
     function showKind(seg) {
+      if (isGlowSegment(seg)) return 'transcripts';
       const kind = conversationKind(seg);
       if (kind) return kind;
       if (seg.item) return seg.item.kind === 'transcripts' ? 'transcripts' : 'other';
@@ -9250,7 +10142,7 @@
           if (stream) showSegmentInTrash(stream, segKey);
           return;
         }
-        const wantedTab = tabIdFromHash || 'transcript';
+        const wantedTab = tabIdFromHash || defaultTabForSegment(seg);
         const samePair = selectedSegment
           && selectedSegment.key === seg.key
           && selectedSegment.stream === seg.stream;
@@ -9457,6 +10349,106 @@
     }
 
     const TRASH_COPY = transcriptTrashCopy();
+    const GLOW_TRASH_COPY = {
+      moveTitle: window.JournalI18n.render('journal.window.transcripts.glow.delete.title'),
+      eraseTitle: window.JournalI18n.render('journal.window.transcripts.glow.delete.erase.title'),
+      learningMove: {
+        both: window.JournalI18n.render('journal.window.transcripts.glow.delete.learning.note.both'),
+        voice: window.JournalI18n.render('journal.window.transcripts.glow.delete.learning.note.voice'),
+        face: window.JournalI18n.render('journal.window.transcripts.glow.delete.learning.note.face'),
+      },
+      learningErase: {
+        both: window.JournalI18n.render('journal.window.transcripts.glow.delete.erase.learning.note.both'),
+        voice: window.JournalI18n.render('journal.window.transcripts.glow.delete.erase.learning.note.voice'),
+        face: window.JournalI18n.render('journal.window.transcripts.glow.delete.erase.learning.note.face'),
+      },
+    };
+    let dialogGlowDetails = { status: 'idle', map: new Map() };
+
+    function glowDetailForDialog(seg) {
+      if (isOpenSegment(seg) && isGlowDetail(segmentData)) return segmentData;
+      return dialogGlowDetails.map.get(segmentChoiceId(seg)) || null;
+    }
+
+    function isGlowDialogBlocked(segs) {
+      return Boolean(
+        Array.isArray(segs)
+        && segs.some(isGlowSegment)
+        && (dialogGlowDetails.status === 'loading' || dialogGlowDetails.status === 'failed')
+      );
+    }
+
+    function readDialogGlowDetails(segs) {
+      dialogGlowDetails = { status: 'idle', map: new Map() };
+      const glowSegs = (segs || []).filter(isGlowSegment);
+      if (glowSegs.length === 0) return;
+      const missing = glowSegs.filter(seg => !(isOpenSegment(seg) && isGlowDetail(segmentData)));
+      if (missing.length === 0) {
+        dialogGlowDetails = { status: 'ready', map: new Map() };
+        return;
+      }
+      const asked = segs;
+      dialogGlowDetails = { status: 'loading', map: new Map() };
+      Promise.all(missing.map(seg => dayFetch(`/app/transcripts/api/segment/${day}/${seg.stream}/${seg.key}`)
+        .then(resp => (resp.ok ? resp.json() : null))
+        .then(data => (isGlowDetail(data) ? [segmentChoiceId(seg), data] : null))
+        .catch(() => null)))
+        .then(results => {
+          if (deleteDialogSegs !== asked || deleteSegmentModal.style.display === 'none') return;
+          if (results.some(entry => entry === null)) {
+            dialogGlowDetails = { status: 'failed', map: new Map() };
+          } else {
+            const map = new Map();
+            results.forEach(([id, data]) => map.set(id, data));
+            dialogGlowDetails = { status: 'ready', map };
+          }
+          renderDeleteStep(deleteSegmentModalBody.dataset.step || 'move');
+        });
+    }
+
+    function glowDialogNodes(segs, step) {
+      const glowSegs = (segs || []).filter(isGlowSegment);
+      if (glowSegs.length === 0) return { blocked: false, nodes: [] };
+      if (dialogGlowDetails.status === 'loading') {
+        return {
+          blocked: true,
+          nodes: [deleteDialogElement('p', 'tr-delete-glow-status', STRETCH_COPY.checking)],
+        };
+      }
+      if (dialogGlowDetails.status === 'failed') {
+        const box = deleteDialogElement('div', 'tr-delete-glow-failed');
+        box.append(deleteDialogElement('p', 'tr-delete-glow-status', STRETCH_COPY.failed));
+        const retryBtn = deleteDialogElement('button', 'btn-secondary tr-delete-glow-retry', STRETCH_COPY.retry);
+        retryBtn.type = 'button';
+        retryBtn.addEventListener('click', () => {
+          if (!deleteDialogSegs) return;
+          readDialogGlowDetails(deleteDialogSegs);
+          renderDeleteStep(deleteSegmentModalBody.dataset.step || 'move');
+        });
+        box.append(retryBtn);
+        return { blocked: true, nodes: [box] };
+      }
+      let taughtVoice = false;
+      let taughtFace = false;
+      glowSegs.forEach(seg => {
+        const detail = glowDetailForDialog(seg);
+        if (detail?.taught_voice === true) taughtVoice = true;
+        if (detail?.taught_face === true) taughtFace = true;
+      });
+      const noteKey = (taughtVoice && taughtFace) ? 'both' : taughtVoice ? 'voice' : taughtFace ? 'face' : null;
+      if (!noteKey) return { blocked: false, nodes: [] };
+      const table = step === 'erase' ? GLOW_TRASH_COPY.learningErase : GLOW_TRASH_COPY.learningMove;
+      return {
+        blocked: false,
+        nodes: [deleteDialogElement('p', 'tr-delete-glow-learning', table[noteKey])],
+      };
+    }
+
+    function syncDeleteGlowButtons(blocked) {
+      deleteSegmentModalConfirm.disabled = blocked;
+      deleteSegmentModalErase.disabled = blocked;
+      deleteSegmentModalEraseConfirm.disabled = blocked;
+    }
 
     deleteSegmentModalErase.textContent = TRASH_COPY.buttons.eraseNow;
     deleteSegmentModalCancel.textContent = TRASH_COPY.buttons.cancel;
@@ -9476,6 +10468,17 @@
     // Where the page knows a segment's kinds it lists only what it holds, and a
     // photo's is its photo; otherwise audio, screen frames and a transcript.
     function segmentKinds(seg) {
+      if (isGlowSegment(seg)) {
+        const detail = glowDetailForDialog(seg);
+        if (!detail) return { glow: true };
+        const items = Array.isArray(detail.glow?.items) ? detail.glow.items : [];
+        return {
+          glow: true,
+          audio: Boolean(detail.parts?.audio) || items.some(item => item && item.modality === 'voice'),
+          cameraFrames: Boolean(detail.parts?.camera_frames) || items.some(item => item && item.modality === 'frame'),
+          typedWords: Boolean(detail.parts?.typed_words) || items.some(item => item && item.modality === 'typed'),
+        };
+      }
       if (isFolderSegment(seg)) {
         const result = { folderActivity: true };
         const fKinds = Array.isArray(seg.folder?.kinds) ? seg.folder.kinds : [];
@@ -9522,6 +10525,8 @@
         ...(any('screenshots') ? ['screenshots'] : []),
         ...(any('photos') ? ['photos'] : []),
         ...(any('audio') ? ['audio'] : []),
+        ...(any('cameraFrames') ? ['cameraFrames'] : []),
+        ...(any('typedWords') ? ['typedWords'] : []),
         ...(any('screen') ? ['screen'] : []),
         ...(any('photo') ? ['photo'] : []),
         ...(any('screenshot') ? ['screenshot'] : []),
@@ -9638,7 +10643,10 @@
       const holdsLoc = Boolean(ownData?.holds_location);
       const erasing = step === 'erase';
 
-      deleteSegmentModalTitle.textContent = copy.title;
+      const isGlowSeg = isGlowSegment(seg);
+      deleteSegmentModalTitle.textContent = isGlowSeg
+        ? (erasing ? GLOW_TRASH_COPY.eraseTitle : GLOW_TRASH_COPY.moveTitle)
+        : copy.title;
       deleteSegmentModalHeader.classList.toggle('danger', erasing);
       deleteSegmentModalBody.className = erasing ? 'delete-warning' : 'trash-dlg-note';
       deleteSegmentModalBody.dataset.step = step;
@@ -9646,7 +10654,7 @@
       deleteSegmentModalEraseFoot.hidden = !erasing;
 
       const meta = deleteDialogElement('p', 'tr-delete-segment-meta trash-dlg-meta');
-      const streamName = deleteDialogElement('strong', null, importItemLabel(seg) || humanizeStreamName(seg.stream));
+      const streamName = deleteDialogElement('strong', null, isGlowSeg ? glowHeaderTitle(seg) : (importItemLabel(seg) || humanizeStreamName(seg.stream)));
       streamName.setAttribute('title', seg.stream);
       const dayLabel = isDateOnlyImport(seg) ? window.JournalFormat.filedDay(day) : window.JournalFormat.day(day).toLowerCase();
       const dayName = deleteDialogElement('strong', null, dayLabel);
@@ -9657,6 +10665,7 @@
       const parts = isLocRow ? ['location'] : segmentParts([seg], holdsLoc);
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach(part => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part])));
+      const glowInfo = glowDialogNodes([seg], step);
 
       deleteSegmentModalBody.replaceChildren();
       deleteSegmentModalBody.append(
@@ -9668,6 +10677,7 @@
           : []),
         deleteDialogElement('p', 'tr-delete-lead', copy.lead),
         list,
+        ...glowInfo.nodes,
         deleteDialogElement('p', 'tr-delete-stays', copy.stays),
         deleteDialogElement('p', 'tr-delete-found', copy.found),
         ...(isPhotosLibraryStream(seg.stream)
@@ -9680,6 +10690,7 @@
           ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
+      syncDeleteGlowButtons(glowInfo.blocked);
       const totalBytes = (ownData?.media_sizes?.audio || 0) + (ownData?.media_sizes?.screen || 0);
       if (!erasing && !isLocRow && totalBytes > 0) {
         deleteSegmentModalBody.append(deleteDialogElement('p', 'tr-delete-segment-size trash-dlg-size', copy.size({ size: formatSize(totalBytes) })));
@@ -9739,17 +10750,21 @@
 
       deleteDialogSegs = segs;
       readDialogImports(segs);
+      readDialogGlowDetails(segs);
       renderDeleteStep('move');
       deleteModalReturnFocus = document.activeElement;
       deleteModalPrevOverflow = document.body.style.overflow;
       deleteSegmentModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
-      // The reversible act takes the focus.
-      deleteSegmentModalConfirm.focus();
+      // The reversible act takes the focus; when blocked pending glow detail,
+      // focus Cancel so focus never lands on a disabled button.
+      if (deleteSegmentModalConfirm.disabled) deleteSegmentModalCancel.focus();
+      else deleteSegmentModalConfirm.focus();
     }
 
     function showEraseSegmentStep() {
       if ((!deleteDialogSegs && !stretchDialog) || deleteSegmentModal.style.display === 'none') return;
+      if (isGlowDialogBlocked(deleteDialogSegs)) return;
       renderDeleteStep('erase');
       deleteSegmentModalBack.focus();
     }
@@ -9766,10 +10781,12 @@
       deleteSegmentModal.style.display = 'none';
       deleteSegmentModalBody.replaceChildren();
       deleteDialogSegs = null;
+      dialogGlowDetails = { status: 'idle', map: new Map() };
       if (stretchDialog) clearTimeout(stretchDialog.timer);
       stretchDialog = null;
       deleteSegmentModalConfirm.disabled = false;
       deleteSegmentModalErase.disabled = false;
+      deleteSegmentModalEraseConfirm.disabled = false;
       document.body.style.overflow = deleteModalPrevOverflow;
       deleteModalPrevOverflow = '';
       if (restoreFocus && deleteModalReturnFocus && document.contains(deleteModalReturnFocus)) {
@@ -9794,7 +10811,7 @@
         return;
       }
       const segs = deleteDialogSegs;
-      if (!segs) return;
+      if (!segs || isGlowDialogBlocked(segs)) return;
 
       closeDeleteSegmentModal(false);
       if (segPick.on) await performPickDelete(segs, erase);
@@ -10549,7 +11566,7 @@
       const line = deleteDialogElement('span', 'removal-line');
       line.append(
         deleteDialogElement('span', 'removal-what removal-time', segPickRange(seg)),
-        deleteDialogElement('span', 'removal-qual', importItemLabel(seg) || humanizeStreamName(seg.stream)),
+        deleteDialogElement('span', 'removal-qual', isGlowSegment(seg) ? glowHeaderTitle(seg) : (importItemLabel(seg) || humanizeStreamName(seg.stream))),
       );
       body.append(line);
       const note = segPick.notes.get(id);
@@ -10659,7 +11676,7 @@
       const shown = deleteDialogElement('ul', 'trash-set-list');
       segs.slice(0, 5).forEach((seg) => {
         const item = deleteDialogElement('li');
-        item.append(deleteDialogElement('strong', null, segPickRange(seg)), deleteDialogElement('span', null, ` · ${importItemLabel(seg) || humanizeStreamName(seg.stream)}`));
+        item.append(deleteDialogElement('strong', null, segPickRange(seg)), deleteDialogElement('span', null, ` · ${isGlowSegment(seg) ? glowHeaderTitle(seg) : (importItemLabel(seg) || humanizeStreamName(seg.stream))}`));
         shown.append(item);
       });
       if (segs.length > 5) shown.append(deleteDialogElement('li', 'trash-set-more', renderTranscriptCopy(copy.more, { n: segs.length - 5 })));
@@ -10668,6 +11685,7 @@
       const parts = segmentParts(segs, holdsLoc);
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach((part) => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part])));
+      const glowInfo = glowDialogNodes(segs, step);
 
       deleteSegmentModalBody.replaceChildren(
         meta,
@@ -10679,6 +11697,7 @@
           : []),
         deleteDialogElement('p', 'tr-delete-lead', erasing ? copy.eraseLead : copy.moveLead),
         list,
+        ...glowInfo.nodes,
         deleteDialogElement('p', 'tr-delete-stays', erasing ? copy.eraseStays : copy.moveStays),
         deleteDialogElement('p', 'tr-delete-found', erasing ? copy.eraseFound : copy.moveFound),
         ...(segs.some((seg) => isPhotosLibraryStream(seg.stream))
@@ -10691,6 +11710,7 @@
           ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
+      syncDeleteGlowButtons(glowInfo.blocked);
       const sizes = segs.map(knownSegmentBytes);
       const total = sizes.every((bytes) => bytes !== null) ? sizes.reduce((sum, bytes) => sum + bytes, 0) : 0;
       if (!erasing && total > 0) {

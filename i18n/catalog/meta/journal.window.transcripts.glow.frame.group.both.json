@@ -1,0 +1,30 @@
+{
+  "description": "Collapsed burst summary for consecutive camera frames from both front and rear cameras inside a glow. $frames is the frame count.",
+  "context": "Journal window, transcripts view. Collapsed mixed-lens camera frame burst header.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "frames_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "frames",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "bfcad1f0d91ef7aa93ab1f8d7cf5d617817b75cd1278a5851568169f5d134a21",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "frames_quantity",
+    "type": "cardinal"
+  }
+}

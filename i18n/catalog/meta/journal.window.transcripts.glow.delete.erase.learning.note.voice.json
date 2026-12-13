@@ -1,0 +1,16 @@
+{
+  "description": "Contribution-gated note on the permanent erase confirmation step when a glow taught voice recognition.",
+  "context": "Journal window, transcripts view. Erase-now modal biometric learning note (voice only).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "75949df8fc6445b0af479a844564806b7839f5bb22f9787909dfacb239a9efa0",
+  "max_length": 220,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

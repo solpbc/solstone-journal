@@ -1,0 +1,21 @@
+{
+  "description": "Player heading for one voice clip in a multi-clip glow. $time is the clip's start clock time.",
+  "context": "Journal window, transcripts view. Audio tab player heading for a glow clip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cf5412f8a5c07187a3f909bb99b71ad99448f84db9d008bb0ce236d3386b9b8e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

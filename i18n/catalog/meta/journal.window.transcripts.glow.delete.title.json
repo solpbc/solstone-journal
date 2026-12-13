@@ -1,0 +1,16 @@
+{
+  "description": "Modal heading when confirming moving a single glow to the trash.",
+  "context": "Journal window, transcripts view. Single-glow delete modal heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "64ff5929c9cc08fd5380985bde360686dd7cdc21da3ef8c24413a0810d672a93",
+  "max_length": 60,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

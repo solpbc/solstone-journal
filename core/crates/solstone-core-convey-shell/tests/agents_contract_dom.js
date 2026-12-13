@@ -2321,6 +2321,96 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(saved.categories.includes('calendar') && !saved.categories.includes('body'), `everyday categories saved: ${JSON.stringify(saved.categories)}`);
   });
 
+  await test('glows permission orders right after messages when registered, responds to presets and save, and stays absent when off', async () => {
+    const i18n = journalContext({}).JournalI18n;
+    const glowsLabel = i18n.render('journal.window.agents.permission.kind.glows.label');
+    const glowsDesc = i18n.render('journal.window.agents.permission.kind.glows.description');
+
+    // Negative twin (glow-dev OFF): default permissionKinds omits glows completely.
+    {
+      let savedOff = null;
+      const { answers } = living({ local_door: DOOR_ON }, {
+        'PUT /app/agents/api/connections/oauth/g1/permission': (_box, _u, opts) => { savedOff = JSON.parse(opts.body); return { ok: true }; },
+      });
+      const pOff = await boot(env, '/app/agents/', { answers });
+      await goTo(pOff, 'oauth:g1');
+      assert.strictEqual(pOff.q('input[name="category"][value="glows"]'), null, 'glows checkbox absent when glow-dev is off');
+      pOff.press(pOff.q('[data-perm-preset="everything"]'));
+      await settle();
+      await keyPress(pOff, pOff.q('[data-save-permission="oauth:g1"]'));
+      assert.ok(!savedOff.categories.includes('glows'), 'everything preset omits glows when glow-dev is off');
+    }
+
+    // Positive case (glow-dev ON): permission_kinds includes messages + glows with catalog copy.
+    const kindsWithGlows = [
+      ...permissionKinds,
+      {
+        word: 'messages',
+        label: i18n.render('journal.window.agents.permission.kind.messages.label'),
+        description: i18n.render('journal.window.agents.permission.kind.messages.description'),
+        checked_by_default: false,
+        option_of: null,
+        group: 'sensitive',
+      },
+      {
+        word: 'glows',
+        label: glowsLabel,
+        description: glowsDesc,
+        checked_by_default: false,
+        option_of: null,
+        group: 'sensitive',
+      },
+    ];
+    let savedOn = null;
+    const { answers } = living({
+      local_door: DOOR_ON,
+      permission_kinds: kindsWithGlows,
+      connections: [{
+        kind: 'oauth',
+        id: 'g1',
+        key: 'oauth:g1',
+        name: 'Claude',
+        door: 'local',
+        created_at: '2026-09-24T12:00:00Z',
+        permission: { read: { scope: { kind: 'whole_journal' }, categories: ['transcripts', 'glows'] } },
+        requests_this_week: 1,
+        last_request_at: null,
+        activity_complete: true,
+      }],
+    }, {
+      'PUT /app/agents/api/connections/oauth/g1/permission': (_box, _u, opts) => { savedOn = JSON.parse(opts.body); return { ok: true }; },
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    await goTo(p, 'oauth:g1');
+
+    // permissionLine() renders the localized catalog label for glows.
+    assert.ok(p.main.textContent.includes(glowsLabel), 'permission summary prints localized glows label');
+
+    // Ordering inside the sensitive group places glows right after messages and before screen_text.
+    const sensitiveGroup = p.qa('.kind-checks')[1];
+    assert.ok(sensitiveGroup, 'sensitive kind-checks group present');
+    const orderedWords = sensitiveGroup.querySelectorAll('input[name="category"]').map((el) => el.value);
+    const msgIdx = orderedWords.indexOf('messages');
+    const glowIdx = orderedWords.indexOf('glows');
+    const screenIdx = orderedWords.indexOf('screen_text');
+    assert.ok(msgIdx >= 0 && glowIdx === msgIdx + 1 && screenIdx > glowIdx, `sensitive order: ${JSON.stringify(orderedWords)}`);
+
+    // Preset "everyday" unchecks glows; Save transmits updated categories without glows.
+    p.press(p.q('[data-perm-preset="everyday"]'));
+    await settle();
+    assert.strictEqual(p.q('input[name="category"][value="glows"]').checked, false, 'everyday unchecks glows');
+    await keyPress(p, p.q('[data-save-permission="oauth:g1"]'));
+    assert.ok(!savedOn.categories.includes('glows'), 'save after everyday omits glows');
+
+    // Reopen connection if save returned home; preset "everything" checks glows and Save includes it.
+    if (!p.q('[data-perm-preset="everything"]')) await goTo(p, 'oauth:g1');
+    p.press(p.q('[data-perm-preset="everything"]'));
+    await settle();
+    assert.strictEqual(p.q('input[name="category"][value="glows"]').checked, true, 'everything checks glows');
+    await keyPress(p, p.q('[data-save-permission="oauth:g1"]'));
+    assert.ok(savedOn.categories.includes('glows'), 'save after everything includes glows');
+  });
+
   return cases;
 };
 

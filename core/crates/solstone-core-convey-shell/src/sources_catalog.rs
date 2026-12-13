@@ -44,7 +44,7 @@ const CATALOG_VERSION: u32 = 1;
 const OWN_CAPTURE_SOURCES: [&str; 3] = ["", "mobile", "mobile-segment"];
 
 /// Canonical display ordering for active device source slugs.
-const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 12] = [
+const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 13] = [
     "audio",
     "screen",
     "location",
@@ -57,6 +57,7 @@ const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 12] = [
     "obsidian",
     "screenshots",
     "folders",
+    "glow",
 ];
 
 #[derive(Clone, Copy)]
@@ -733,14 +734,16 @@ fn build_device_sources(
             "active_on": active_on,
         })
     });
-    #[cfg(feature="glow-dev")]
-    let sources=sources.chain(std::iter::once(json!({
-        "slug":"glow",
-        "name":"glow",
-        "description":"a private space you open in the solstone app to speak or type into your journal, and show what's around you on phone or tablet.",
-        "icon":"sparkles","platforms":["ios","ipados","android","macos","windows","linux"],
-        "scope_label":text(locale,"journal.window.sources.catalog.scope.all.apps"),
-        "synonyms":[], "active_on":active_by_source.get("glow").cloned().unwrap_or_default()
+    #[cfg(feature = "glow-dev")]
+    let sources = sources.chain(std::iter::once(json!({
+        "slug": "glow",
+        "name": text(locale, "journal.window.sources.catalog.device.glow.name"),
+        "description": text(locale, "journal.window.sources.catalog.device.glow.desc"),
+        "icon": "sun",
+        "platforms": ["ios", "ipados", "android", "macos", "windows", "linux"],
+        "scope_label": text(locale, "journal.window.sources.catalog.scope.all.apps"),
+        "synonyms": ["voice", "camera", "notes", "thoughts"],
+        "active_on": active_by_source.get("glow").cloned().unwrap_or_default(),
     })));
     sources.collect()
 }
@@ -1579,5 +1582,96 @@ mod tests {
         .unwrap();
         let off = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
         assert_eq!(off["waiting"]["repairs_count"], 0);
+    }
+
+    #[test]
+    fn catalog_glow_device_source_is_localized_ordered_and_feature_gated() {
+        let journal = fresh_journal();
+        let now = jiff::Timestamp::from_second(1_796_400_000).expect("timestamp");
+        let cid = "sha256:3333333333333333333333333333333333333333333333333333333333333333";
+        let link = journal.path().join("link");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(
+            link.join("authorized_clients.json"),
+            serde_json::to_vec(&json!([{
+                "fingerprint": cid,
+                "device_label": "my iphone",
+                "paired_at": "2026-08-13T00:00:00Z",
+                "instance_id": "ios-inst",
+                "role": "observer",
+                "network": "home",
+                "kind": "cert"
+            }]))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            link.join("devices.json"),
+            serde_json::to_vec(&json!({
+                cid: {
+                    "last_seen_at": "2026-12-04T10:00:00Z",
+                    "sources": {
+                        "aaa_custom": { "last_accepted_ingest_at": "2026-12-04T09:50:00Z" },
+                        "glow": { "last_accepted_ingest_at": "2026-12-04T09:52:00Z" }
+                    }
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let payload = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        let device_sources = payload["device_sources"].as_array().unwrap();
+        let glow_card = device_sources.iter().find(|s| s["slug"] == "glow");
+        let device = payload["devices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|d| d["client_id"] == cid)
+            .expect("device entry");
+        let active_sources: Vec<&str> = device["active_sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+
+        if cfg!(feature = "glow-dev") {
+            let card = glow_card.expect("glow device_source card present when glow-dev is enabled");
+            assert_eq!(
+                card["name"].as_str(),
+                Some(
+                    super::text(ENGLISH, "journal.window.sources.catalog.device.glow.name")
+                        .as_str()
+                )
+            );
+            assert_eq!(
+                card["description"].as_str(),
+                Some(
+                    super::text(ENGLISH, "journal.window.sources.catalog.device.glow.desc")
+                        .as_str()
+                )
+            );
+            let synonyms: Vec<&str> = card["synonyms"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(Value::as_str)
+                .collect();
+            assert!(
+                !synonyms.is_empty(),
+                "glow synonyms populated for discovery search"
+            );
+            assert!(synonyms.contains(&"voice") && synonyms.contains(&"thoughts"));
+            assert_eq!(card["active_on"], json!([cid]));
+            // Canonical order places glow ahead of unlisted keys like aaa_custom.
+            assert_eq!(active_sources, vec!["glow", "aaa_custom"]);
+        } else {
+            assert!(
+                glow_card.is_none(),
+                "glow card omitted when glow-dev is off"
+            );
+            assert_eq!(active_sources, vec!["aaa_custom"]);
+        }
     }
 }

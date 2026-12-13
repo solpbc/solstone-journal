@@ -1,0 +1,16 @@
+{
+  "description": "Action link label to open a matched glow from journal search results.",
+  "context": "Journal window, search results action link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6e8be3c9e3621adefb34691d28e5a5378363675efaf11947efd070726abca9aa",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

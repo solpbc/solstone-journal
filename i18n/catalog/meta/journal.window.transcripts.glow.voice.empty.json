@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when transcription found no speech in a voice clip.",
+  "context": "Journal window, transcripts view. Empty voice clip state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "449d5dc10efda518c52a0e1e96c06cae52bb2df47719e61b2493e70f0df13301",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

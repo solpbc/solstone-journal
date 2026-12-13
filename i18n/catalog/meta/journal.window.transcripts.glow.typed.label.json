@@ -1,0 +1,16 @@
+{
+  "description": "Micro-heading above a typed thought block inside a glow.",
+  "context": "Journal window, transcripts view. Micro-heading for typed words in a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23ce0e06ad132dc1a2fb0a00e7b80aeff71d0b813127e75024d3891bcf2e487b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

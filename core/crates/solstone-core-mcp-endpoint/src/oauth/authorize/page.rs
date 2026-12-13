@@ -28,6 +28,7 @@ const EVERYDAY_ORDER: &[&str] = &[
 
 const SENSITIVE_ORDER: &[&str] = &[
     "messages",
+    "glows",
     "screen_text",
     "body",
     "places",

@@ -1,0 +1,16 @@
+{
+  "description": "Accessible dialog label for the fullscreen lightbox when viewing a glow's camera frames.",
+  "context": "Journal window, transcripts view. Lightbox modal aria-label for glow camera frames.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9fbca8255325f854ea25720afa475ed68a39694ce404c7f52ec95fd26a2fa112",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

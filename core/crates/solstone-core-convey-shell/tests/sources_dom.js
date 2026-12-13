@@ -1989,6 +1989,64 @@ test('Bluesky sync row covers steady, multi-account, syncing, paused, off, unava
   assert.strictEqual(waitRow.querySelector('a').getAttribute('href'), '/app/sources/bluesky');
 });
 
+test('glow device source renders in NAMED order ahead of unlisted keys, omits null ingest, and matches discovery synonyms', () => {
+  const glowLabel = globalThis.JournalI18n.render('journal.window.sources.source.or.date.unit.label.glow');
+  const root = render({
+    clients: ok([
+      client('pocket', {
+        last_accepted_ingest_at: iso(NOW - 3 * MIN),
+        source_delivery: {
+          aaa_custom: at(NOW - 10 * MIN),
+          glow: at(NOW - 3 * MIN),
+        },
+      }),
+      client('desk', {
+        last_accepted_ingest_at: iso(NOW - 20 * MIN),
+        source_delivery: {
+          audio: at(NOW - 20 * MIN),
+          glow: { state: 'current', last_accepted_ingest_at: null },
+        },
+      }),
+    ]),
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [],
+        categories: [],
+        importers: [],
+        devices: [{ client_id: 'c1', label: 'pocket', active_sources: ['glow'] }],
+        device_sources: [{
+          slug: 'glow',
+          name: globalThis.JournalI18n.render('journal.window.sources.catalog.device.glow.name'),
+          description: globalThis.JournalI18n.render('journal.window.sources.catalog.device.glow.desc'),
+          scope_label: globalThis.JournalI18n.render('journal.window.sources.catalog.scope.all.apps'),
+          synonyms: ['voice', 'camera', 'notes', 'thoughts'],
+          active_on: ['c1'],
+        }],
+      },
+    },
+  });
+
+  // Active glow row is ordered via NAMED ahead of alphabetically earlier unlisted key aaa_custom.
+  const pocketRows = deviceRowLabels(root, 'pocket');
+  assert.deepStrictEqual(pocketRows, [glowLabel, 'aaa custom']);
+  assert.strictEqual(cell(root, glowLabel, 'pocket'), '3 min ago');
+
+  // Device with last_accepted_ingest_at: null omits the glow row completely.
+  assert.strictEqual(cell(root, glowLabel, 'desk'), undefined);
+
+  // Discovery search matches glow by synonym.
+  const band = root.querySelector('#add');
+  const search = band.querySelector('.sources-discovery-search');
+  search.value = 'thoughts';
+  (search.listeners.input || []).forEach((fn) => fn());
+  const glowCard = band.querySelector('[data-discovery-slug="glow"]');
+  assert.notStrictEqual(glowCard, null, 'discovery search finds glow via synonyms');
+  assert.ok(glowCard.textContent.includes('pocket'));
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

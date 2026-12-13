@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when a voice clip does not have a transcript yet.",
+  "context": "Journal window, transcripts view. Pending voice clip state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa4f9f76984ea2f053b81b3965c3eaff26d2667c9280dec8ee2169e7cb35eeb6",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

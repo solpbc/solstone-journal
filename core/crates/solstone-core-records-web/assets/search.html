@@ -75,7 +75,27 @@
   const k=hit&&hit.social_item&&hit.social_item.item_kind;
   return k==='repost'||k==='like';
  }
+ function isGlowHit(hit){
+  return Boolean(hit&&typeof hit.glow_url==='string'&&hit.glow_url.startsWith('/app/transcripts/'));
+ }
+ function glowModalityKey(modality){
+  switch(String(modality||'')){
+   case 'typed':return 'journal.window.search.glow.modality.typed';
+   case 'rear':return 'journal.window.search.glow.modality.rear';
+   case 'front':return 'journal.window.search.glow.modality.front';
+   default:return null;
+  }
+ }
+ function glowDeviceLabel(label){
+  return String(label||'').replace(/\s*·\s*glow$/i,'').trim();
+ }
+ function glowShortTime(value){
+  const s=String(value||'').trim();
+  const m=/^(\d{2}:\d{2})(?::\d{2})?$/.exec(s);
+  return m?m[1]:s;
+ }
  function sourceLink(hit){
+  if(isGlowHit(hit))return hit.glow_url;
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return '/app/entities/#'+encodeURIComponent(path.slice('entity_search:'.length));
   const social=/^(?:chronicle\/)?(\d{8})\/(import\.bluesky\.[^/]+)\/([^/]+)\/(?:social_transcript\.md|items\/[^/]+\/[^/]+|social_[^/]+\.jsonl)$/.exec(path);
@@ -91,6 +111,7 @@
   return null;
  }
  function sourceLabel(hit){
+  if(isGlowHit(hit))return window.JournalI18n.render('journal.window.search.glow.open');
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return window.JournalI18n.render('journal.window.search.link.entity');
   if(/(?:^|\/)location\.md$/.test(path))return window.JournalI18n.render('journal.window.search.link.map');
@@ -108,13 +129,18 @@
   if(speaker)speaker=new DOMParser().parseFromString(speaker,'text/html').body.textContent;
   return {speaker,text};
  }
+ function highlightExcerpt(value){
+  const doc=new DOMParser().parseFromString(String(value||''),'text/html');const out=document.createDocumentFragment();
+  function append(n,parent){if(n.nodeType===3){parent.append(document.createTextNode(n.textContent));return;}if(n.nodeType!==1)return;const dest=n.tagName==='STRONG'?node('mark'):parent;if(dest!==parent)parent.append(dest);for(const child of n.childNodes)append(child,dest);}
+  for(const child of doc.body.childNodes)append(child,out);return out;
+ }
  function excerpt(value){
   // The API returns escaped excerpts with strong tags. Keep only text and that emphasis.
   const line=speakerLine(value);
-  const doc=new DOMParser().parseFromString(line.text,'text/html');const out=document.createDocumentFragment();
+  const out=document.createDocumentFragment();
   if(line.speaker)out.append(node('strong','search-speaker',line.speaker+':'),' ');
-  function append(n,parent){if(n.nodeType===3){parent.append(document.createTextNode(n.textContent));return;}if(n.nodeType!==1)return;const dest=n.tagName==='STRONG'?node('mark'):parent;if(dest!==parent)parent.append(dest);for(const child of n.childNodes)append(child,dest);}
-  for(const child of doc.body.childNodes)append(child,out);return out;
+  out.append(highlightExcerpt(line.text));
+  return out;
  }
  // G2-B04: a stored agent output is a JSON record, and the excerpt used to be
  // that record — braces, keys, the raw model id and a millisecond epoch, with
@@ -170,6 +196,40 @@
  }
  function renderHit(hit,dayHref){
   const card=node('article','search-result');const meta=node('div','search-meta');
+  if(isGlowHit(hit)){
+   const i18n=window.JournalI18n;
+   const modality=String(hit.modality||'');
+   card.setAttribute('data-glow-modality',modality);
+   const rawStream=String(hit.stream||'').trim();
+   const device=glowDeviceLabel(rawStream&&window.JournalFormat?window.JournalFormat.stream(rawStream):rawStream);
+   meta.append(node('span','',hit.agent_label||i18n.render('journal.window.search.glow.label')));
+   const modKey=glowModalityKey(modality);
+   if(modKey)meta.append(node('span','',i18n.render(modKey)));
+   if(device){
+    const streamSpan=node('span','',device);
+    if(rawStream)streamSpan.setAttribute('title',rawStream);
+    meta.append(streamSpan);
+   }
+   if(hit.time){
+    const fullTime=String(hit.time).trim();
+    const timeSpan=node('span','search-citation',glowShortTime(fullTime));
+    timeSpan.setAttribute('title',fullTime);
+    meta.append(timeSpan);
+   }
+   card.append(meta);
+   const text=node('p','search-excerpt');
+   if(modality==='voice'){
+    text.append(node('strong','search-speaker',i18n.render('journal.window.search.message.you')+':'),' ');
+   }
+   text.append(highlightExcerpt(hit.text));
+   card.append(text);
+   const actions=node('div','search-actions');
+   const a=node('a','search-link',sourceLabel(hit));
+   a.href=sourceLink(hit);
+   actions.append(a);
+   card.append(actions);
+   return card;
+  }
   const social=hit.social_item&&typeof hit.social_item==='object'?hit.social_item:null;
   if(social)card.setAttribute('data-social-kind',String(social.item_kind||'post'));
   const conversation=hit.conversation_item;

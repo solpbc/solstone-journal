@@ -1,0 +1,16 @@
+{
+  "description": "Per-device source row label for glow in the journal's sources view.",
+  "context": "Journal window, sources view. Per-device source list row label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df38a9ae7ba79c867fdeca87e056b8c61c041e896b064ab230a5a79a85d52655",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -426,7 +426,7 @@ fn search_response_with_index_in(
                     }
                 }
                 if hit.metadata.path.ends_with("/glow.json"){
-                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query)?;
+                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query,locale)?;
                 }
                 if let Some((creation_label, origin)) = memory {
                     hit_obj["creation_label"] = Value::String(creation_label);
@@ -458,7 +458,7 @@ fn search_response_with_index_in(
     axum::Json(body).into_response()
 }
 
-fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str) -> Option<()> {
+fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) -> Option<()> {
     let mut parts = path.trim_start_matches("chronicle/").split('/');
     let (day, stream, key) = (parts.next()?, parts.next()?, parts.next()?);
     if !solstone_core_format::GLOW_ENABLED
@@ -479,7 +479,7 @@ fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str) -> Option<()> 
         "front" | "rear" => channel,
         _ => return None,
     };
-    hit["agent_label"] = json!("glow");
+    hit["agent_label"] = json!(text(locale, "journal.window.search.glow.label"));
     hit["modality"] = json!(modality);
     hit["time"] = json!(clock);
     hit["at_ms"] = json!(offset.parse::<u64>().ok()?);
@@ -494,25 +494,40 @@ fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str) -> Option<()> 
 
 #[test]
 fn glow_search_owner_hit() {
-    if !solstone_core_format::GLOW_ENABLED {
-        return;
-    }
     let mut hit = json!({});
-    glow_hit(
+    let result = glow_hit(
         &mut hit,
         "20261212/phone_glow/235958_7/glow.json",
         "[glow 00:00:02 +4000ms owner typed] café <script>",
         "café",
-    )
-    .unwrap();
+        ENGLISH,
+    );
+    if !solstone_core_format::GLOW_ENABLED {
+        assert!(
+            result.is_none(),
+            "glow_hit must return None when glow-dev is off"
+        );
+        return;
+    }
+    result.unwrap();
+    assert_eq!(
+        hit["agent_label"],
+        text(ENGLISH, "journal.window.search.glow.label")
+    );
     assert_eq!(
         hit["glow_url"],
         "/app/transcripts/20261212?stream=phone_glow#235958_7"
     );
     assert_eq!(hit["modality"], "typed");
     assert_eq!(hit["time"], "00:00:02");
-    let text = hit["text"].as_str().unwrap();
-    assert!(!text.contains("owner typed") && !text.contains("<script>") && text.contains("café"));
+    assert_eq!(hit["at_ms"], 4000);
+    assert!(hit["record"].is_null());
+    let text_val = hit["text"].as_str().unwrap();
+    assert!(
+        !text_val.contains("owner typed")
+            && !text_val.contains("<script>")
+            && text_val.contains("café")
+    );
 }
 
 fn owner_memory_descriptor(

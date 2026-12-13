@@ -31189,3 +31189,90 @@ journal.window.map.device.from.photo = { $quantity ->
 }
 
 journal.window.map.window.explanation.from.a.photo = from a photo
+
+journal.window.agents.permission.kind.glows.label = glows
+
+journal.window.agents.permission.kind.glows.description = spoken words, typed thoughts and descriptions of camera frames from your glows, plus summaries and details your journal made from them when those other permissions are also on. original audio and camera frames aren't included.
+
+journal.window.search.glow.label = glow
+
+journal.window.search.glow.modality.typed = typed
+
+journal.window.search.glow.modality.rear = rear camera
+
+journal.window.search.glow.modality.front = front camera
+
+journal.window.search.glow.open = open glow
+
+journal.window.sources.source.or.date.unit.label.glow = glow
+
+journal.window.sources.catalog.device.glow.name = glow
+
+journal.window.sources.catalog.device.glow.desc = a private space you open in the solstone app to speak or type into your journal, and show what's around you on phone or tablet.
+
+journal.window.transcripts.glow.label = glow
+
+journal.window.transcripts.glow.heading = glow · { $device }
+
+journal.window.transcripts.glow.tab.frames = camera frames
+
+journal.window.transcripts.glow.speaker.you = you
+
+journal.window.transcripts.glow.typed.label = typed
+
+journal.window.transcripts.glow.frame.rear = rear camera
+
+journal.window.transcripts.glow.frame.front = front camera
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · 1 frame
+       *[other] { $lens } · { $frames } frames
+}
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] front and rear cameras · 1 frame
+       *[other] front and rear cameras · { $frames } frames
+}
+
+journal.window.transcripts.glow.frame.viewer.label = camera frame viewer
+
+journal.window.transcripts.glow.voice.pending = voice clip not transcribed yet
+
+journal.window.transcripts.glow.voice.empty = no speech found in this clip
+
+journal.window.transcripts.glow.voice.failed = couldn't transcribe this clip
+
+journal.window.transcripts.glow.frame.pending = camera frame not described yet
+
+journal.window.transcripts.glow.frame.empty = no details described for this frame
+
+journal.window.transcripts.glow.frame.failed = couldn't describe this camera frame
+
+journal.window.transcripts.glow.audio.clip.at = voice clip · { $time }
+
+journal.window.transcripts.glow.audio.expired = original audio isn't available
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] original camera frame isn't available
+       *[other] original camera frames aren't available
+}
+
+journal.window.transcripts.glow.delete.title = delete glow
+
+journal.window.transcripts.glow.delete.erase.title = erase this glow now
+
+journal.window.transcripts.glow.delete.part.frames = camera frames
+
+journal.window.transcripts.glow.delete.part.typed = typed words
+
+journal.window.transcripts.glow.delete.learning.note.both = moving this glow to trash also removes what it taught your journal about your voice and face. restoring it brings everything back.
+
+journal.window.transcripts.glow.delete.learning.note.voice = moving this glow to trash also removes what it taught your journal about your voice. restoring it brings everything back.
+
+journal.window.transcripts.glow.delete.learning.note.face = moving this glow to trash also removes what it taught your journal about your face. restoring it brings everything back.
+
+journal.window.transcripts.glow.delete.erase.learning.note.both = erasing this glow also removes what it taught your journal about your voice and face.
+
+journal.window.transcripts.glow.delete.erase.learning.note.voice = erasing this glow also removes what it taught your journal about your voice.
+
+journal.window.transcripts.glow.delete.erase.learning.note.face = erasing this glow also removes what it taught your journal about your face.

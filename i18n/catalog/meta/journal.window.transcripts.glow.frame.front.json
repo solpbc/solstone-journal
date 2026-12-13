@@ -1,0 +1,16 @@
+{
+  "description": "Lens label for a front camera frame inside a glow timeline and frame viewer.",
+  "context": "Journal window, transcripts view. Front camera frame lens label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f36c08496904e80bcbf48f0c4db0cc959a8e5257591b87283f21142699a74182",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

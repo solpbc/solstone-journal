@@ -586,7 +586,7 @@ function createTranscriptsDOM(options = {}) {
   // until the day draws that kind.
   const legend = doc.createElement('div');
   legend.id = 'trLegend';
-  for (const kind of ['audio', 'screen', 'both', 'markdown', 'social', 'browser', 'image', 'sleep', 'workout']) {
+  for (const kind of ['audio', 'screen', 'both', 'glow', 'markdown', 'social', 'browser', 'image', 'sleep', 'workout']) {
     const item = doc.createElement('span');
     item.setAttribute('data-legend-kind', kind);
     item.hidden = true;
@@ -1070,6 +1070,15 @@ async function createEnvironment(
               status: 200,
               json: async () => ({
                 chunks: payloadOverride?.chunks ?? [],
+                kind: payloadOverride?.kind,
+                segment_key: payloadOverride?.segment_key,
+                stream: payloadOverride?.stream,
+                day: payloadOverride?.day,
+                glow: payloadOverride?.glow,
+                parts: payloadOverride?.parts,
+                taught_voice: payloadOverride?.taught_voice,
+                taught_face: payloadOverride?.taught_face,
+                trash: payloadOverride?.trash,
                 audio_file: payloadOverride?.audio_file,
                 image_files: payloadOverride?.image_files,
                 md_files: payloadOverride?.md_files,
@@ -6996,4 +7005,638 @@ test('Bluesky day-view filter separates writing vs reactions and Trash modals sh
   env.doc.getElementById('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
   assert.ok(modalBody.textContent.includes(expectedNote), 'single erase modal shows social trash note');
   env.doc.getElementById('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+});
+
+test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-segment tab routing, and civil glowItemClock', async () => {
+  // 1. Negative twin: day without glow keeps [data-legend-kind="glow"] hidden.
+  const noGlowEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, [
+    { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: { audio: 'analyzed' } },
+  ]);
+  assert.ok(!shownKinds(noGlowEnv.doc).includes('glow'), 'non-glow day keeps glow legend hidden');
+
+  // 2. Day with voice+frame glow, typing-only glow, and ordinary audio segment.
+  const segs = [
+    { key: '110000_60', stream: 'room', start: '11:00', end: '11:01', types: ['audio'], data_state: { audio: 'analyzed' } },
+    { key: '111500_45', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '112000_20', stream: 'mac_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
+    audioRanges: [{ start: '11:00', end: '11:01', streams: ['room'], state: 'analyzed' }],
+    journalFormat: seededJournalFormat(
+      { room: 'Room Mic', phone_glow: 'Pocket Phone · glow', mac_glow: 'Desk Mac' },
+      { room: { what: 'audio', imported: false }, phone_glow: { what: null, imported: false }, mac_glow: { what: null, imported: false } },
+    ),
+  });
+  const i18n = env.window.JournalI18n;
+  const glowLabel = i18n.render('journal.window.transcripts.glow.label');
+
+  // Legend unhides glow; day rail places glow in col 0; zoom rail renders .tr-zoom-pill-glow (never mislabeled screen).
+  assert.ok(shownKinds(env.doc).includes('glow'), 'glow day unhides glow legend item');
+  const dayGlowBlocks = env.doc.getElementById('trSegments').querySelectorAll('.tr-seg-glow');
+  assert.strictEqual(dayGlowBlocks.length, 2);
+  assert.ok(dayGlowBlocks.every((el) => el.classList.contains('tr-seg-col-0')));
+
+  const zoomPills = getZoomPills(env.doc);
+  const glowPill = zoomPills.find((p) => p.dataset.key === '111500_45');
+  assert.ok(glowPill && glowPill.classList.contains('tr-zoom-pill-glow'));
+  assert.ok(!glowPill.title.toLowerCase().includes('screen'), `glow pill must never fall through to screen: ${glowPill.title}`);
+  assert.ok(glowPill.title.includes(glowLabel), `glow pill title names glow: ${glowPill.title}`);
+
+  // Open ordinary audio segment first, then switch to glow -> tab must NOT carry 'transcript' across segments!
+  zoomPills.find((p) => p.dataset.key === '110000_60').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { chunks: [{ type: 'audio', time: '11:00:00', text: 'hi' }] });
+  assert.ok(env.window.location.hash.endsWith('/transcript'));
+
+  glowPill.dispatchEvent({ type: 'click' });
+  assert.ok(env.window.location.hash.endsWith('/glow'), `switching to glow sets default glow hash: ${env.window.location.hash}`);
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_45',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: true },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-1',
+      opened_at: '2026-12-10T23:59:58.5+09:00',
+      duration_ms: 10000,
+      items: [
+        { modality: 'voice', owner: true, at_ms: 4000, text: 'midnight wrap', audio_url: '/a.gwav', seek_ms: 0, state: 'analyzed' },
+        { modality: 'frame', lens: 'rear', at_ms: 5000, description: 'street lamp', image_url: '/f.gframe', state: 'analyzed' },
+      ],
+    },
+  });
+
+  // Header strips trailing " · glow", keeps raw stream in title.
+  const titleEl = env.doc.querySelector('.tr-title');
+  assert.strictEqual(titleEl.textContent, i18n.render('journal.window.transcripts.glow.heading', [['device', 'Pocket Phone']]));
+  assert.strictEqual(titleEl.title, 'phone_glow');
+
+  // Civil opened_at 23:59:58.5 + 4000ms -> 00:00:02 regardless of timezone.
+  const times = env.doc.getElementById('trPanel').querySelectorAll('.tr-entry-time').map((el) => el.textContent);
+  assert.strictEqual(times[0], '00:00:02');
+  assert.strictEqual(times[1], '00:00:03');
+
+  // Voice + frame glow shows 3 tabs: glow, audio, frames.
+  const tabs = env.doc.getElementById('trTabs');
+  assert.ok(tabs.classList.contains('visible'));
+  assert.deepStrictEqual(tabs.querySelectorAll('.tr-tab').map((b) => b.dataset.tab), ['glow', 'audio', 'frames']);
+
+  // Switching to typing-only glow hides #trTabs and drops role=tabpanel / aria-labelledby on pane.
+  getZoomPills(env.doc).find((p) => p.dataset.key === '112000_20').dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '112000_20',
+    kind: 'glow',
+    stream: 'mac_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: false, camera_frames: false, typed_words: true },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-2',
+      opened_at: '2026-12-10T11:20:00.000-07:00',
+      duration_ms: 5000,
+      items: [{ modality: 'typed', owner: true, at_ms: 5000, text: 'quiet thought' }],
+    },
+  });
+  assert.strictEqual(tabs.classList.contains('visible'), false, 'typing-only glow hides tab bar');
+  const typingPane = env.doc.getElementById('trPanel').querySelector('.tr-tab-pane');
+  assert.strictEqual(typingPane.getAttribute('role'), null);
+  assert.strictEqual(typingPane.getAttribute('aria-labelledby'), null);
+
+  // Switching back to ordinary audio segment defaults to transcript (not glow).
+  getZoomPills(env.doc).find((p) => p.dataset.key === '110000_60').dispatchEvent({ type: 'click' });
+  assert.ok(env.window.location.hash.endsWith('/transcript'));
+});
+
+test('glow unified timeline renders non-editable owner chip, typed block, inline frames, single/mixed bursts with summaries & expired tiles, live-media pending states, and empty state', async () => {
+  const segs = [
+    { key: '111500_60', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '112000_10', stream: 'phone_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'empty' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+  const i18n = env.window.JournalI18n;
+
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_60',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: true },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-timeline',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 60000,
+      items: [
+        // 1. Analyzed spoken line
+        { modality: 'voice', owner: true, at_ms: 0, text: 'hello garden', audio_url: '/clip1.gwav', seek_ms: 0, state: 'analyzed' },
+        // 2. Pending voice clip WITH live audio_url stays playable
+        { modality: 'voice', owner: true, at_ms: 2000, audio_url: '/clip1.gwav', seek_ms: 2000, state: 'pending' },
+        // 3. Inline run of 2 frames (<=3 stays inline; second has failed analysis + live image_url -> still viewable!)
+        { modality: 'frame', lens: 'rear', at_ms: 3000, description: 'oak tree', image_url: '/f1.gframe', state: 'analyzed' },
+        { modality: 'frame', lens: 'front', at_ms: 4000, image_url: '/f2.gframe', state: 'failed' },
+        // 4. Typed block
+        { modality: 'typed', owner: true, at_ms: 5000, text: 'line one\nline two' },
+        // 5. Mixed burst of 5 frames (>=4 collapses), including an expired frame (image_url: null) preserving its description
+        { modality: 'frame', lens: 'rear', at_ms: 6000, description: 'porch steps', image_url: '/b1.gframe', state: 'analyzed' },
+        { modality: 'frame', lens: 'front', at_ms: 7000, description: 'smiling face', image_url: '/b2.gframe', state: 'analyzed' },
+        { modality: 'frame', lens: 'rear', at_ms: 8000, description: 'expired description kept', image_url: null, state: 'analyzed' },
+        { modality: 'frame', lens: 'rear', at_ms: 9000, description: 'cedar deck', image_url: '/b4.gframe', state: 'analyzed' },
+        { modality: 'frame', lens: 'rear', at_ms: 10000, description: 'garden gate', image_url: '/b5.gframe', state: 'analyzed' },
+        // 6. Typed separator then single-lens 4-frame burst with all-pending descriptions -> honest pending summary inline
+        { modality: 'typed', owner: true, at_ms: 11000, text: 'divider' },
+        { modality: 'frame', lens: 'rear', at_ms: 12000, image_url: '/p1.gframe', state: 'pending' },
+        { modality: 'frame', lens: 'rear', at_ms: 13000, image_url: '/p2.gframe', state: 'pending' },
+        { modality: 'frame', lens: 'rear', at_ms: 14000, image_url: '/p3.gframe', state: 'pending' },
+        { modality: 'frame', lens: 'rear', at_ms: 15000, image_url: '/p4.gframe', state: 'pending' },
+      ],
+    },
+  });
+
+  const panel = env.doc.getElementById('trPanel');
+  const voiceEntries = panel.querySelectorAll('.tr-entry-glow-voice');
+  assert.strictEqual(voiceEntries.length, 2);
+  // Non-editable .tr-glow-you chip, zero speaker-picker buttons.
+  assert.strictEqual(voiceEntries[0].querySelector('.tr-glow-you').textContent, i18n.render('journal.window.transcripts.glow.speaker.you'));
+  assert.strictEqual(voiceEntries[0].querySelectorAll('button').length, 0);
+  assert.ok(voiceEntries[1].classList.contains('tr-glow-playable'), 'pending voice with live audio_url stays playable');
+  assert.ok(voiceEntries[1].textContent.includes(i18n.render('journal.window.transcripts.glow.voice.pending')));
+
+  // Inline frames (2 inline, second has live image button even with failed state)
+  const inlineFrames = panel.querySelectorAll('.tr-entry-glow-frame');
+  assert.strictEqual(inlineFrames.length, 2);
+  assert.ok(inlineFrames[1].querySelector('button.tr-entry-shot-open'), 'failed frame with live image_url stays clickable');
+  assert.ok(inlineFrames[1].textContent.includes(i18n.render('journal.window.transcripts.glow.frame.failed')));
+
+  // Typed block preserves text + micro-heading
+  const typedBlocks = panel.querySelectorAll('.tr-entry-glow-typed');
+  assert.strictEqual(typedBlocks.length, 2);
+  assert.strictEqual(typedBlocks[0].querySelector('.tr-glow-typed-label').textContent, i18n.render('journal.window.transcripts.glow.typed.label'));
+  assert.strictEqual(typedBlocks[0].querySelector('.tr-glow-typed-text').textContent, 'line one\nline two');
+
+  // Two collapsed bursts: mixed-lens 5-frame burst + single-lens 4-frame pending burst
+  const bursts = panel.querySelectorAll('.tr-glow-burst');
+  assert.strictEqual(bursts.length, 2);
+  assert.strictEqual(
+    bursts[0].querySelector('.tr-group-count').textContent,
+    i18n.render('journal.window.transcripts.glow.frame.group.both', [['frames_quantity', i18n.cardinalQuantity(5)], ['frames', '5']]),
+  );
+  assert.strictEqual(bursts[0].querySelector('.tr-glow-burst-summary').textContent, 'porch steps');
+  const expiredTiles = bursts[0].querySelectorAll('.tr-glow-burst-text-tile');
+  assert.strictEqual(expiredTiles.length, 1);
+  assert.ok(expiredTiles[0].textContent.includes('expired description kept'));
+  assert.strictEqual(expiredTiles[0].querySelectorAll('img').length, 0, 'expired burst tile renders zero broken <img>');
+
+  assert.strictEqual(
+    bursts[1].querySelector('.tr-group-count').textContent,
+    i18n.render('journal.window.transcripts.glow.frame.group', [
+      ['frames_quantity', i18n.cardinalQuantity(4)],
+      ['frames', '4'],
+      ['lens', i18n.render('journal.window.transcripts.glow.frame.rear')],
+    ]),
+  );
+  assert.strictEqual(bursts[1].querySelector('.tr-glow-burst-summary').textContent, i18n.render('journal.window.transcripts.glow.frame.pending'));
+
+  // Empty items segment renders SurfaceState.empty cleanly.
+  getZoomPills(env.doc)[1].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('empty', {
+    segment_key: '112000_10',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: false, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-empty', opened_at: '2026-12-10T11:20:00.000-07:00', duration_ms: 1000, items: [] },
+  });
+  assert.ok(panel.querySelector('.surface-state--empty'), 'empty glow items render empty state');
+});
+
+test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rejected play(), and renders per-clip players on audio tab', async () => {
+  const segs = [
+    { key: '111500_90', stream: 'phone_glow', start: '11:15', end: '11:17', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+  const i18n = env.window.JournalI18n;
+
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_90',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-audio',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 90000,
+      items: [
+        { modality: 'voice', owner: true, at_ms: 3000, text: 'clip one line', audio_url: '/clip-1.gwav', seek_ms: 3000, state: 'analyzed' },
+        { modality: 'voice', owner: true, at_ms: 72500, text: 'clip two line', audio_url: '/clip-2.gwav', seek_ms: 2500, state: 'analyzed' },
+      ],
+    },
+  });
+
+  const panel = env.doc.getElementById('trPanel');
+  const audioEl = panel.querySelector('audio');
+  assert.ok(audioEl);
+  let playCalls = 0;
+  audioEl.readyState = 0;
+  audioEl.currentTime = 0;
+  audioEl.load = () => { audioEl.readyState = 0; };
+  audioEl.play = () => { playCalls += 1; return Promise.reject(new Error('autoplay blocked')); };
+
+  // Rapid click line A -> line B before loadedmetadata fires: stale seek A must be cancelled!
+  const entries = panel.querySelectorAll('.tr-entry-glow-voice');
+  entries[0].dispatchEvent({ type: 'click' });
+  entries[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(audioEl.src, '/clip-2.gwav');
+  audioEl.readyState = 1;
+  audioEl.dispatchEvent({ type: 'loadedmetadata' });
+  await new Promise(setImmediate);
+  assert.strictEqual(audioEl.currentTime, 2.5, 'only the latest seek applies when loadedmetadata resolves');
+  assert.strictEqual(playCalls, 1, 'superseded click never fires play()');
+
+  // Switching tabs while loadedmetadata is pending must NOT trigger ghost playback when loadedmetadata arrives!
+  audioEl.readyState = 0;
+  entries[0].dispatchEvent({ type: 'click' });
+  const audioTab = env.doc.getElementById('trTabs').querySelector('[data-tab="audio"]');
+  audioTab.dispatchEvent({ type: 'click' });
+  audioEl.readyState = 1;
+  audioEl.dispatchEvent({ type: 'loadedmetadata' });
+  await new Promise(setImmediate);
+  assert.strictEqual(playCalls, 1, 'late loadedmetadata on inactive tab never starts ghost playback');
+
+  // Audio tab renders one player per distinct clip with audio.clip.at labels.
+  const audioPane = panel.querySelector('#tr-tabpanel-audio');
+  const players = audioPane.querySelectorAll('.tr-audio-player');
+  assert.strictEqual(players.length, 2);
+  assert.strictEqual(
+    players[0].querySelector('.tr-audio-player-label').textContent,
+    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', '11:15:00']]),
+  );
+  assert.strictEqual(
+    players[1].querySelector('.tr-audio-player-label').textContent,
+    i18n.render('journal.window.transcripts.glow.audio.clip.at', [['time', '11:16:10']]),
+  );
+});
+
+test('glow lightbox pre-populates on direct #key/frames deep-link and never crosses into adjacent screen segments', async () => {
+  const segs = [
+    { key: '110000_60', stream: 'desk', start: '11:00', end: '11:01', types: ['screen'], data_state: { screen: 'analyzed' } },
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '113000_60', stream: 'desk', start: '11:30', end: '11:31', types: ['screen'], data_state: { screen: 'analyzed' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210?stream=phone_glow#111500_30/frames', 'analyzed', false, segs, {
+    audioRanges: [],
+    screenRanges: [{ start: '11:00', end: '11:31', streams: ['desk'], state: 'analyzed' }],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone', desk: 'Mac' }, { phone_glow: { what: null, imported: false }, desk: { what: 'screen', imported: false } }),
+  });
+  const i18n = env.window.JournalI18n;
+
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: false, camera_frames: true, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-frames',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 30000,
+      items: [
+        { modality: 'frame', lens: 'rear', at_ms: 1000, description: 'first view', image_url: '/f1.gframe', state: 'analyzed' },
+        { modality: 'frame', lens: 'front', at_ms: 5000, description: 'second view', image_url: '/f2.gframe', state: 'analyzed' },
+      ],
+    },
+  });
+
+  const framesPane = env.doc.getElementById('trPanel').querySelector('#tr-tabpanel-frames');
+  assert.ok(framesPane && framesPane.classList.contains('active'), 'direct deep-link activates frames tab');
+  const cards = framesPane.querySelectorAll('.tr-glow-frame-card-btn');
+  assert.strictEqual(cards.length, 2);
+
+  // Open lightbox from frames tab (allScreenFrames must already be populated before activateTab!).
+  cards[0].dispatchEvent({ type: 'click' });
+  const modal = env.doc.getElementById('trImageModal');
+  assert.ok(modal, 'lightbox opens directly from #key/frames deep-link');
+  assert.strictEqual(modal.getAttribute('aria-label'), i18n.render('journal.window.transcripts.glow.frame.viewer.label'));
+  assert.ok(modal.textContent.includes(i18n.render('journal.window.transcripts.glow.frame.rear')));
+  assert.ok(modal.textContent.includes('11:15:01'));
+  assert.ok(modal.textContent.includes('first view'));
+
+  const requestsBeforeStep = env.requested.length;
+  // ArrowLeft at first frame must NOT fetch or cross into prior screen segment.
+  env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowLeft' });
+  await new Promise(setImmediate);
+  assert.strictEqual(env.requested.length, requestsBeforeStep, 'ArrowLeft at glow start never fetches neighbor');
+  assert.ok(modal.textContent.includes('first view'));
+
+  // ArrowRight steps to frame 2, then second ArrowRight must NOT fetch or cross into next screen segment.
+  env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowRight' });
+  await new Promise(setImmediate);
+  assert.ok(modal.textContent.includes('second view'));
+  assert.ok(modal.textContent.includes(i18n.render('journal.window.transcripts.glow.frame.front')));
+  assert.ok(modal.textContent.includes('11:15:05'));
+
+  env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowRight' });
+  await new Promise(setImmediate);
+  assert.strictEqual(env.requested.length, requestsBeforeStep, 'ArrowRight at glow end never fetches neighbor');
+  assert.ok(modal.textContent.includes('second view'));
+
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.strictEqual(env.doc.getElementById('trImageModal'), null, 'Escape closes lightbox');
+});
+
+test('pending glow polling updates pane without interrupting audio, preserves burst expansion, and settles rails without clobbering to available', async () => {
+  const segs = [
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, segs, {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const makeItems = (voiceEntries, fState) => [
+    ...voiceEntries,
+    { modality: 'frame', lens: 'rear', at_ms: 5000, image_url: '/f1.gframe', state: fState, description: fState === 'analyzed' ? 'done 1' : undefined },
+    { modality: 'frame', lens: 'rear', at_ms: 6000, image_url: '/f2.gframe', state: fState, description: fState === 'analyzed' ? 'done 2' : undefined },
+    { modality: 'frame', lens: 'rear', at_ms: 7000, image_url: '/f3.gframe', state: fState, description: fState === 'analyzed' ? 'done 3' : undefined },
+    { modality: 'frame', lens: 'rear', at_ms: 8000, image_url: '/f4.gframe', state: fState, description: fState === 'analyzed' ? 'done 4' : undefined },
+  ];
+  await env.releasePendingSegmentGets('pending', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-poll',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 30000,
+      items: makeItems([{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/clip.gwav', seek_ms: 0, state: 'pending' }], 'pending'),
+    },
+  });
+
+  const panel = env.doc.getElementById('trPanel');
+  const originalAudio = panel.querySelector('audio');
+  originalAudio.paused = false;
+  // Expand the burst before polling fires.
+  panel.querySelector('.tr-glow-burst-header').dispatchEvent({ type: 'click' });
+  assert.ok(panel.querySelector('.tr-glow-burst').classList.contains('expanded'));
+
+  // Poll 1: preceding pending voice clip expands into TWO analyzed utterances (shifting array index!),
+  //         frames still pending, server sends data_state: { glow: "available" }.
+  assert.strictEqual(env.intervals.size, 1, 'pending glow starts poller');
+  const [pollFn] = [...env.intervals.values()];
+  const poll1 = pollFn();
+  await env.releasePendingSegmentGets('pending', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-poll',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 30000,
+      items: makeItems([
+        { modality: 'voice', owner: true, at_ms: 0, text: 'fresh words', audio_url: '/clip.gwav', seek_ms: 0, state: 'analyzed' },
+        { modality: 'voice', owner: true, at_ms: 2000, text: 'second utterance', audio_url: '/clip.gwav', seek_ms: 2000, state: 'analyzed' },
+      ], 'pending'),
+    },
+  });
+  await poll1;
+  assert.strictEqual(panel.querySelector('audio'), originalAudio, 'audio element survives in-place item update');
+  assert.strictEqual(originalAudio.paused, false, 'playing audio is not stopped by poll');
+  assert.ok(panel.textContent.includes('fresh words'));
+  assert.ok(panel.textContent.includes('second utterance'));
+  assert.ok(panel.querySelector('.tr-glow-burst').classList.contains('expanded'), 'burst expansion survives index shift when earlier clip expands');
+  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), 'rail stays pending while items are pending (not clobbered by available)');
+
+  // Poll 2: all items settled -> poller stops and rail updates from pending to analyzed.
+  const poll2 = pollFn();
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: {
+      id: 'g-poll',
+      opened_at: '2026-12-10T11:15:00.000-07:00',
+      duration_ms: 30000,
+      items: makeItems([
+        { modality: 'voice', owner: true, at_ms: 0, text: 'fresh words', audio_url: '/clip.gwav', seek_ms: 0, state: 'analyzed' },
+        { modality: 'voice', owner: true, at_ms: 2000, text: 'second utterance', audio_url: '/clip.gwav', seek_ms: 2000, state: 'analyzed' },
+      ], 'analyzed'),
+    },
+  });
+  await poll2;
+  assert.strictEqual(env.intervals.size, 0, 'poller stops once no glow item is pending');
+  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), false, 'rail clears pending state once settled');
+  assert.strictEqual(panel.querySelector('audio'), originalAudio, 'audio element still uninterrupted on settle');
+
+  // 404 during pending glow poll also stops the poller cleanly.
+  const env404 = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
+  ], {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+  getZoomPills(env404.doc)[0].dispatchEvent({ type: 'click' });
+  await env404.releasePendingSegmentGets('pending', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-404', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/c.gwav', seek_ms: 0, state: 'pending' }] },
+  });
+  assert.strictEqual(env404.intervals.size, 1);
+  const [poll404] = [...env404.intervals.values()];
+  const p404 = poll404();
+  env404.segmentGetRequests.filter((r) => !r.fulfilled && !r.aborted).pop().resolveStatus(404, { error: 'gone' });
+  await p404;
+  assert.strictEqual(env404.intervals.size, 0, '404 during pending glow poll stops poller');
+});
+
+test('glow delete and erase modals handle single open glow, omitted learning note, Select-mode async fetch, failure retry, and import-fetch races', async () => {
+  const segs = [
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '112000_30', stream: 'phone_glow', start: '11:20', end: '11:21', kind: 'glow', types: ['glow'], data_state: { glow: 'analyzed' } },
+    { key: '113000_60', stream: 'room', start: '11:30', end: '11:31', types: ['audio'], data_state: { audio: 'analyzed' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
+    audioRanges: [{ start: '11:30', end: '11:31', streams: ['room'], state: 'analyzed' }],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone', room: 'Room Mic' }, { phone_glow: { what: null, imported: false }, room: { what: 'audio', imported: false } }),
+  });
+  const i18n = env.window.JournalI18n;
+  const $ = (id) => env.doc.getElementById(id);
+
+  // 1. Single open glow with taught_voice + taught_face -> dynamic parts + move/erase learning notes.
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: true, typed_words: true },
+    taught_voice: true,
+    taught_face: true,
+    glow: { id: 'g-1', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'typed', owner: true, at_ms: 0, text: 'hi' }] },
+  });
+  $('trDeleteBtn').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trDeleteSegmentModalTitle').textContent, i18n.render('journal.window.transcripts.glow.delete.title'));
+  assert.ok($('trDeleteSegmentModalBody').textContent.includes(i18n.render('journal.window.transcripts.glow.heading', [['device', 'iPhone']])));
+  const partTexts = $('trDeleteSegmentModalBody').querySelectorAll('.tr-delete-segment-list li').map((li) => li.textContent);
+  assert.ok(partTexts.includes(TRASH_COPY.parts.audio));
+  assert.ok(partTexts.includes(TRASH_COPY.parts.cameraFrames));
+  assert.ok(partTexts.includes(TRASH_COPY.parts.typedWords));
+  assert.ok(partTexts.includes(TRASH_COPY.parts.analysis));
+  assert.ok(!partTexts.includes(TRASH_COPY.parts.screen), 'glow delete never lists screen frames');
+  assert.strictEqual(
+    $('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning').textContent,
+    i18n.render('journal.window.transcripts.glow.delete.learning.note.both'),
+  );
+  $('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trDeleteSegmentModalTitle').textContent, i18n.render('journal.window.transcripts.glow.delete.erase.title'));
+  assert.strictEqual(
+    $('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning').textContent,
+    i18n.render('journal.window.transcripts.glow.delete.erase.learning.note.both'),
+  );
+  $('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+
+  // 2. Single open glow with taught_voice: false && taught_face: false omits learning note completely.
+  getZoomPills(env.doc)[1].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    segment_key: '112000_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: false, camera_frames: false, typed_words: true },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-2', opened_at: '2026-12-10T11:20:00.000-07:00', duration_ms: 30000, items: [{ modality: 'typed', owner: true, at_ms: 0, text: 'typed only' }] },
+  });
+  $('trDeleteBtn').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning'), null, 'learning note omitted when neither taught');
+  $('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
+
+  // 3. Select-mode multi-select containing an UNSELECTED glow (key 111500_30) + audio segment (113000_60):
+  //    blocks all 3 action buttons while loading, survives concurrent readDialogImports re-render, focuses Cancel, and handles failure + retry!
+  let resolveImportsPost;
+  const raceEnv = await createEnvironment('https://journal.example/app/transcripts/20261210', 'analyzed', false, segs, {
+    audioRanges: [{ start: '11:30', end: '11:31', streams: ['room'], state: 'analyzed' }],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone', room: 'Room Mic' }, { phone_glow: { what: null, imported: false }, room: { what: 'audio', imported: false } }),
+    postResponse: (record) => {
+      if (record.url === '/app/transcripts/api/segments/imports') {
+        return new Promise((resolve) => { resolveImportsPost = resolve; });
+      }
+      return { status: 200, body: { ok: true } };
+    },
+  });
+  const r$ = (id) => raceEnv.doc.getElementById(id);
+  r$('trSelectBtn').dispatchEvent({ type: 'click' });
+  const pickRows = r$('trPickList').querySelectorAll('label.trash-row');
+  assert.ok(pickRows[0].textContent.includes(i18n.render('journal.window.transcripts.glow.heading', [['device', 'iPhone']])));
+  const box0 = pickRows[0].querySelector('input');
+  box0.checked = true;
+  box0.dispatchEvent({ type: 'change' });
+  const box2 = pickRows[2].querySelector('input');
+  box2.checked = true;
+  box2.dispatchEvent({ type: 'change' });
+  r$('trPickDelete').dispatchEvent({ type: 'click' });
+
+  // Async glow fetch is now in flight -> all 3 destructive buttons disabled, focus on Cancel.
+  assert.strictEqual(r$('trDeleteSegmentModalConfirm').disabled, true);
+  assert.strictEqual(r$('trDeleteSegmentModalErase').disabled, true);
+  assert.strictEqual(r$('trDeleteSegmentModalEraseConfirm').disabled, true);
+  assert.strictEqual(raceEnv.doc.activeElement, r$('trDeleteSegmentModalCancel'), 'focus lands on Cancel while confirm is disabled');
+  assert.ok(r$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-status'));
+
+  // Resolve concurrent readDialogImports while glow fetch is STILL in flight -> loading status & disabled buttons MUST survive re-render!
+  resolveImportsPost({ status: 200, body: { imports: [] } });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  assert.strictEqual(r$('trDeleteSegmentModalConfirm').disabled, true, 'imports re-render must not re-enable confirm while glow detail is loading');
+  assert.strictEqual(r$('trDeleteSegmentModalErase').disabled, true);
+  assert.strictEqual(r$('trDeleteSegmentModalEraseConfirm').disabled, true);
+  assert.ok(r$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-status'));
+
+  // Fail the in-flight glow detail fetch -> stays fail-closed with retry button.
+  const failedReq = raceEnv.segmentGetRequests.filter((r) => !r.fulfilled && !r.aborted).pop();
+  failedReq.resolveStatus(500, { error: 'boom' });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  assert.strictEqual(r$('trDeleteSegmentModalConfirm').disabled, true, 'failed glow detail fetch stays fail-closed');
+  assert.strictEqual(r$('trDeleteSegmentModalErase').disabled, true);
+  assert.strictEqual(r$('trDeleteSegmentModalEraseConfirm').disabled, true);
+  const retryBtn = r$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-retry');
+  assert.ok(retryBtn, 'failed fetch renders retry control');
+
+  // Click retry and resolve with taught_voice: true -> unlocks buttons and renders voice learning note!
+  retryBtn.dispatchEvent({ type: 'click' });
+  const retryReq = raceEnv.segmentGetRequests.filter((r) => !r.fulfilled && !r.aborted).pop();
+  retryReq.resolve('analyzed', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'available' },
+    parts: { audio: true, camera_frames: false, typed_words: true },
+    taught_voice: true,
+    taught_face: false,
+    glow: { id: 'g-1', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, text: 'hi', audio_url: '/a.gwav', seek_ms: 0, state: 'analyzed' }] },
+  });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  assert.strictEqual(r$('trDeleteSegmentModalConfirm').disabled, false);
+  assert.strictEqual(r$('trDeleteSegmentModalErase').disabled, false);
+  assert.strictEqual(r$('trDeleteSegmentModalEraseConfirm').disabled, false);
+  assert.strictEqual(
+    r$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning').textContent,
+    i18n.render('journal.window.transcripts.glow.delete.learning.note.voice'),
+  );
+  r$('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+  assert.strictEqual(
+    r$('trDeleteSegmentModalBody').querySelector('.tr-delete-glow-learning').textContent,
+    i18n.render('journal.window.transcripts.glow.delete.erase.learning.note.voice'),
+  );
+  r$('trDeleteSegmentModalCancel').dispatchEvent({ type: 'click' });
 });

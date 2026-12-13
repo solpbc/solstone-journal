@@ -1,0 +1,26 @@
+{
+  "description": "Notice inside a glow when original camera frame files are not present on disk while descriptions remain.",
+  "context": "Journal window, transcripts view. Unavailable original camera frames note inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "frames_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "6d222f9e14420594c85db11fb85bf01795ac1d1a098d36dfccb8dd2dedc85bc2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "frames_quantity",
+    "type": "cardinal"
+  }
+}

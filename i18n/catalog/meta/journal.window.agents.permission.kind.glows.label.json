@@ -1,0 +1,16 @@
+{
+  "description": "Consent permission label for glows in the journal's agents view and OAuth authorization page.",
+  "context": "Journal window, agents view and OAuth authorization. Permission kind label for glows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e6cfb1dead223faa8f9b3d1009bfa4e8c927b59965520bb71cdf11bebd17d5fb",
+  "max_length": 60,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

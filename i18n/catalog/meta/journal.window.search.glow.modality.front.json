@@ -1,0 +1,16 @@
+{
+  "description": "Modality label for a front camera frame glow hit in journal search results.",
+  "context": "Journal window, search results card metadata for a front camera glow entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f36c08496904e80bcbf48f0c4db0cc959a8e5257591b87283f21142699a74182",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

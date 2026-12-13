@@ -1,0 +1,16 @@
+{
+  "description": "Contribution-gated note in the move-to-trash confirmation modal when a glow taught voice recognition.",
+  "context": "Journal window, transcripts view. Move-to-trash modal biometric learning note (voice only).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "584f55730fcce1a76843a4fa7374b06c85b86441801bb7cd3da3e627206fb9e9",
+  "max_length": 260,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

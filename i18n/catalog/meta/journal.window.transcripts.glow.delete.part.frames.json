@@ -1,0 +1,16 @@
+{
+  "description": "Bullet item in the delete confirmation modal listing camera frames held by a glow.",
+  "context": "Journal window, transcripts view. Delete confirmation part label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04ea5f5b70f5eb97306a9905852e57761caad6dc08d3d381eb5c668df176f353",
+  "max_length": 60,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

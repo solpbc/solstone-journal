@@ -1,0 +1,16 @@
+{
+  "description": "Modality label for a typed glow hit in journal search results.",
+  "context": "Journal window, search results card metadata for a typed glow entry.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23ce0e06ad132dc1a2fb0a00e7b80aeff71d0b813127e75024d3891bcf2e487b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

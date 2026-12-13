@@ -1,0 +1,16 @@
+{
+  "description": "Lens label for a rear camera frame inside a glow timeline and frame viewer.",
+  "context": "Journal window, transcripts view. Rear camera frame lens label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21b06fda8fa9c7bacb69d0e5f7f7e186f47008a3436df726d6ca820b9f34d25b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when transcribing a voice clip failed.",
+  "context": "Journal window, transcripts view. Failed voice clip state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b8b1a3abe7d51960f52f84f2b6f436d44c272b755ca2a1d112b96abea98132cf",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

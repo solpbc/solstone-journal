@@ -67,8 +67,6 @@ pub struct KindSpec {
 pub struct PermissionCopy {
     pub label_id: &'static str,
     pub description_id: &'static str,
-    pub fallback_label: Option<&'static str>,
-    pub fallback_description: Option<&'static str>,
 }
 
 impl PermissionCopy {
@@ -76,37 +74,15 @@ impl PermissionCopy {
         Self {
             label_id,
             description_id,
-            fallback_label: None,
-            fallback_description: None,
-        }
-    }
-
-    pub const fn with_fallback(
-        label_id: &'static str,
-        description_id: &'static str,
-        fallback_label: &'static str,
-        fallback_description: &'static str,
-    ) -> Self {
-        Self {
-            label_id,
-            description_id,
-            fallback_label: Some(fallback_label),
-            fallback_description: Some(fallback_description),
         }
     }
 
     pub fn render_label(&self, lookup: impl FnOnce(&str) -> String) -> String {
-        match self.fallback_label {
-            Some(label) => label.to_owned(),
-            None => lookup(self.label_id),
-        }
+        lookup(self.label_id)
     }
 
     pub fn render_description(&self, lookup: impl FnOnce(&str) -> String) -> String {
-        match self.fallback_description {
-            Some(description) => description.to_owned(),
-            None => lookup(self.description_id),
-        }
+        lookup(self.description_id)
     }
 }
 
@@ -115,11 +91,9 @@ const GLOWS_KIND: KindSpec = KindSpec {
     stored_word: "glows",
     permission: Some(AdmittedCategory::Glows),
     query_alias: Some("Glows"),
-    permission_copy: Some(PermissionCopy::with_fallback(
-        "journal.permissions.glows.label",
-        "journal.permissions.glows.desc",
-        "glows",
-        "spoken words, typed thoughts and descriptions of camera frames from your glows, plus summaries and details your journal made from them when those other permissions are also on. original audio and camera frames aren't included.",
+    permission_copy: Some(PermissionCopy::catalog(
+        "journal.window.agents.permission.kind.glows.label",
+        "journal.window.agents.permission.kind.glows.description",
     )),
     checked_by_default: false,
 };
@@ -1288,5 +1262,41 @@ mod tests {
         }
         // Places stays unchecked by default.
         assert!(!default_permission_words().any(|word| word == "places"));
+    }
+
+    #[test]
+    fn glows_kind_uses_catalog_copy_and_gates_kinds_registration() {
+        let spec = AdmittedCategory::Glows.kind_spec();
+        assert_eq!(spec.stored_word, "glows");
+        assert!(!spec.checked_by_default);
+        assert_eq!(spec.permission_group(), PermissionGroup::Sensitive);
+        let copy = spec.permission_copy.expect("glows has catalog copy");
+        assert_eq!(
+            copy.label_id,
+            "journal.window.agents.permission.kind.glows.label"
+        );
+        assert_eq!(
+            copy.description_id,
+            "journal.window.agents.permission.kind.glows.description"
+        );
+        assert_eq!(
+            copy.render_label(|id| format!("resolved:{id}")),
+            "resolved:journal.window.agents.permission.kind.glows.label"
+        );
+        assert_eq!(
+            copy.render_description(|id| format!("resolved:{id}")),
+            "resolved:journal.window.agents.permission.kind.glows.description"
+        );
+        assert_eq!(
+            permission_kinds().any(|k| k.stored_word == "glows"),
+            cfg!(feature = "glow-dev")
+        );
+        assert!(!default_permission_words().any(|word| word == "glows"));
+        assert_eq!(
+            everything_permission_words()
+                .iter()
+                .any(|word| word == "glows"),
+            cfg!(feature = "glow-dev")
+        );
     }
 }

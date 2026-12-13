@@ -1,0 +1,16 @@
+{
+  "description": "Label for glow in the transcripts day rail legend, tab bar, and timeline tooltips.",
+  "context": "Journal window, transcripts view. Short modality label for glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df38a9ae7ba79c867fdeca87e056b8c61c041e896b064ab230a5a79a85d52655",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

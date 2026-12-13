@@ -3238,4 +3238,229 @@ mod tests {
             "legacy bare places must pre-select names on reconnect: {confirm_html}"
         );
     }
+
+    #[tokio::test(start_paused = true)]
+    async fn consent_places_glows_after_messages_and_gates_behind_feature() {
+        use crate::permissions::{PermissionStore, ReadPermission, ReadScope};
+        use solstone_core_window_catalog as catalog;
+
+        let dir = tempfile::TempDir::new_in(crate::test_scratch()).unwrap();
+        let oauth = runtime(&dir);
+        let pairing = oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let get = get_with(&oauth, FakeIo::ok("GlowAgent"), &authorize_query(&[])).await;
+        assert_eq!(get.status, 200);
+        let tx = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&tx),
+                query_value_encode(&pairing.code),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let page = body_text(&step2);
+
+        let messages_label = super::html_escape(&catalog::text(
+            "en-US",
+            "journal.window.agents.permission.kind.messages.label",
+        ));
+        let glows_label = super::html_escape(&catalog::text(
+            "en-US",
+            "journal.window.agents.permission.kind.glows.label",
+        ));
+        let glows_desc = super::html_escape(&catalog::text(
+            "en-US",
+            "journal.window.agents.permission.kind.glows.description",
+        ));
+        let screen_label = super::html_escape(&catalog::text(
+            "en-US",
+            "journal.window.agents.permission.kind.screen.text.label",
+        ));
+
+        if cfg!(feature = "glow-dev") {
+            let everyday_off_msg = format!(r#"<s>{messages_label}</s>"#);
+            let everyday_off_glow = format!(r#"<s>{glows_label}</s>"#);
+            let everyday_off_screen = format!(r#"<s>{screen_label}</s>"#);
+            let msg_off_idx = page.find(&everyday_off_msg).expect("everyday messages off");
+            let glow_off_idx = page.find(&everyday_off_glow).expect("everyday glows off");
+            let screen_off_idx = page
+                .find(&everyday_off_screen)
+                .expect("everyday screen off");
+            assert!(
+                msg_off_idx < glow_off_idx && glow_off_idx < screen_off_idx,
+                "everyday receipt places glows between messages and screen_text"
+            );
+
+            let on_msg = format!(r#"<span>{messages_label}</span></span>"#);
+            let on_glow = format!(r#"<span>{glows_label}</span></span>"#);
+            let on_screen = format!(r#"<span>{screen_label}</span></span>"#);
+            let msg_on_idx = page.find(&on_msg).expect("everything messages on");
+            let glow_on_idx = page.find(&on_glow).expect("everything glows on");
+            let screen_on_idx = page.find(&on_screen).expect("everything screen on");
+            assert!(
+                msg_on_idx < glow_on_idx && glow_on_idx < screen_on_idx,
+                "everything receipt places glows between messages and screen_text"
+            );
+
+            let cb_msg = page
+                .find(r#"name="category" value="messages""#)
+                .expect("messages checkbox");
+            let cb_glow = page
+                .find(r#"name="category" value="glows">"#)
+                .expect("glows unchecked checkbox");
+            let cb_screen = page
+                .find(r#"name="category" value="screen_text""#)
+                .expect("screen checkbox");
+            assert!(
+                cb_msg < cb_glow && cb_glow < cb_screen,
+                "custom checkboxes place glows between messages and screen_text"
+            );
+            assert!(
+                page.contains(&glows_desc),
+                "glows checkbox renders catalog description"
+            );
+        } else {
+            assert!(
+                !page.contains(r#"value="glows""#),
+                "glows absent when glow-dev is off"
+            );
+            assert!(
+                !page.contains(&glows_desc),
+                "glows description absent when glow-dev is off"
+            );
+        }
+
+        // Complete a pre-glow "everything" grant (explicitly omitting glows) and verify Confirm reconnect.
+        let verified_tx = hidden_transaction_id(&page);
+        let post = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&preset=custom&all_facets=1&category=transcripts&category=messages&category=screen_text",
+                query_value_encode(&verified_tx),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(post.status, 302);
+        let location = header(&post, "Location").unwrap();
+        let pairs = super::parse_urlencoded_pairs(super::query_from_target(location)).unwrap();
+        let code = super::field(&pairs, "code").unwrap().to_owned();
+        let client_id = oauth.store.list_clients().unwrap()[0].client_id.clone();
+        let tokens = oauth
+            .store
+            .redeem_authorization_code(
+                &code,
+                &client_id,
+                REDIRECT,
+                oauth.binding().canonical(),
+                "pkce-verifier",
+                &oauth.binding(),
+            )
+            .unwrap();
+        let key = format!("oauth:{}", tokens.token_id);
+
+        // Seed a legacy pre-glow "everything" set without "glows".
+        let legacy_categories: Vec<String> =
+            solstone_core_format::content::kinds::everything_permission_words()
+                .into_iter()
+                .filter(|w| w != "glows")
+                .collect();
+        PermissionStore::open(&oauth.journal_root)
+            .set_permission(
+                &key,
+                ReadPermission {
+                    categories: legacy_categories,
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+
+        let targeted = oauth
+            .store
+            .generate_pairing_code_with_door_and_reconnect("relay", Some(key.clone()))
+            .unwrap();
+        let get2 = get_with(&oauth, FakeIo::ok("GlowAgent"), &authorize_query(&[])).await;
+        let tx2 = hidden_transaction_id(&body_text(&get2));
+        let confirm = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}&reconnect=1",
+                query_value_encode(&tx2),
+                query_value_encode(&targeted.code),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(confirm.status, 200);
+        let confirm_html = body_text(&confirm);
+        if cfg!(feature = "glow-dev") {
+            let cb_msg = confirm_html
+                .find(r#"name="category" value="messages""#)
+                .expect("confirm messages checkbox");
+            let cb_glow = confirm_html
+                .find(r#"name="category" value="glows">"#)
+                .expect("confirm glows unchecked checkbox");
+            let cb_screen = confirm_html
+                .find(r#"name="category" value="screen_text""#)
+                .expect("confirm screen checkbox");
+            assert!(
+                cb_msg < cb_glow && cb_glow < cb_screen,
+                "confirm edit drawer places glows between messages and screen_text"
+            );
+            assert!(!confirm_html.contains(r#"value="glows" checked"#));
+        } else {
+            assert!(!confirm_html.contains(r#"value="glows""#));
+        }
+
+        // Confirming reconnect submits the pre-checked Confirm form inputs from confirm_html
+        // and redeems the authorization code, proving the persisted grant keeps legacy
+        // permissions without silently adding glows.
+        let confirm_tx = hidden_transaction_id(&confirm_html);
+        let mut confirm_fields = vec![
+            format!("transaction_id={}", query_value_encode(&confirm_tx)),
+            "all_facets=1".to_owned(),
+            "places_precision=full".to_owned(),
+        ];
+        for spec in solstone_core_format::content::kinds::permission_kinds() {
+            let needle = format!(r#"name="category" value="{}" checked"#, spec.stored_word);
+            if confirm_html.contains(&needle) {
+                confirm_fields.push(format!("category={}", query_value_encode(spec.stored_word)));
+            }
+        }
+        let confirm_post = post_authorize(&post_request(&confirm_fields.join("&")), SOURCE, &oauth);
+        assert_eq!(confirm_post.status, 302);
+        let confirm_location = header(&confirm_post, "Location").unwrap();
+        let confirm_pairs =
+            super::parse_urlencoded_pairs(super::query_from_target(confirm_location)).unwrap();
+        let confirm_code = super::field(&confirm_pairs, "code").unwrap().to_owned();
+        let tokens2 = oauth
+            .store
+            .redeem_authorization_code(
+                &confirm_code,
+                &client_id,
+                REDIRECT,
+                oauth.binding().canonical(),
+                "pkce-verifier",
+                &oauth.binding(),
+            )
+            .unwrap();
+        let after_key = format!("oauth:{}", tokens2.token_id);
+        let after = PermissionStore::open(&oauth.journal_root)
+            .get_permission(&after_key)
+            .unwrap()
+            .unwrap()
+            .read
+            .unwrap();
+        assert!(
+            after.categories.iter().any(|w| w == "messages"),
+            "reconnect confirmation keeps legacy categories"
+        );
+        assert!(
+            !after.categories.iter().any(|w| w == "glows"),
+            "reconnect confirmation must not silently add glows"
+        );
+    }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Description of glow under device sources in the sources discovery catalog.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "076dc305bf9c54bbb93b4e06fabc204e74e532d5d88e44f627f2eab64ceccd15",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

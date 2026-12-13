@@ -484,6 +484,127 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
   assert.strictEqual(repostCard.querySelectorAll('.search-social-external').length, 0, 'javascript: URL must not render as external link');
 });
 
+test('glow search hits render modality-appropriate meta, speaker prefix only on voice, short time, open glow link, and omit stored-entry disclosure', () => {
+  const env = seededSearch();
+  const i18n = env.window.JournalI18n;
+  env.window.JournalFormat.installStreamLabels({
+    status: 'complete',
+    labels: {
+      glow_dev_1: 'My Glow Phone',
+      glow_dev_2: 'Desk Mac · glow',
+    },
+    says: {
+      glow_dev_1: { what: null, imported: false },
+      glow_dev_2: { what: null, imported: false },
+    },
+  });
+
+  // 1. Voice hit: omits modality badge, keeps glow label even when device label contains "glow",
+  //    prepends .search-speaker, trims HH:MM:SS to HH:MM (full time in title), ignores hit.ts duplicate,
+  //    links to hit.glow_url, and omits raw stored-entry button/pre.
+  const voiceCard = env.window.renderHit({
+    day: '20261212',
+    stream: 'glow_dev_1',
+    segment: '091422_38',
+    path: '20261212/glow_dev_1/091422_38/glow.json',
+    idx: 0,
+    entry_id: 42,
+    ts: 1797066862,
+    agent: 'glow',
+    agent_label: i18n.render('journal.window.search.glow.label'),
+    modality: 'voice',
+    time: '09:14:22',
+    at_ms: 0,
+    glow_url: '/app/transcripts/20261212?stream=glow_dev_1#091422_38',
+    text: 'the <strong>porch</strong> light is on',
+    record: null,
+  }, '/app/transcripts/20261212');
+  assert.strictEqual(voiceCard.getAttribute('data-glow-modality'), 'voice');
+  const voiceSpans = voiceCard.querySelector('.search-meta').querySelectorAll('span');
+  const voiceMeta = voiceSpans.map((s) => s.textContent);
+  assert.deepStrictEqual(voiceMeta, [
+    i18n.render('journal.window.search.glow.label'),
+    'My Glow Phone',
+    '09:14',
+  ]);
+  assert.strictEqual(voiceSpans[1].getAttribute('title'), 'glow_dev_1');
+  assert.strictEqual(voiceSpans[2].getAttribute('title'), '09:14:22');
+  const voiceSpeakers = voiceCard.querySelectorAll('.search-speaker');
+  assert.strictEqual(voiceSpeakers.length, 1);
+  assert.strictEqual(voiceSpeakers[0].textContent, i18n.render('journal.window.search.message.you') + ':');
+  const voiceLinks = voiceCard.querySelectorAll('a');
+  assert.strictEqual(voiceLinks.length, 1);
+  assert.strictEqual(voiceLinks[0].href, '/app/transcripts/20261212?stream=glow_dev_1#091422_38');
+  assert.strictEqual(voiceLinks[0].textContent, i18n.render('journal.window.search.glow.open'));
+  assert.strictEqual(voiceCard.querySelectorAll('button').length, 0);
+  assert.strictEqual(voiceCard.querySelectorAll('pre').length, 0);
+
+  // 2. Typed hit starting with markdown bold colon must NOT dress up as .search-speaker,
+  //    strips trailing " · glow" from stream label, and includes typed modality span.
+  const typedCard = env.window.renderHit({
+    day: '20261212',
+    stream: 'glow_dev_2',
+    segment: '091422_38',
+    path: '20261212/glow_dev_2/091422_38/glow.json',
+    idx: 1,
+    entry_id: 43,
+    agent_label: i18n.render('journal.window.search.glow.label'),
+    modality: 'typed',
+    time: '09:15:04',
+    at_ms: 42000,
+    glow_url: '/app/transcripts/20261212?stream=glow_dev_2#091422_38',
+    text: '**note:** buy <strong>tea</strong>',
+    record: null,
+  }, '/app/transcripts/20261212');
+  assert.strictEqual(typedCard.getAttribute('data-glow-modality'), 'typed');
+  const typedMeta = typedCard.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
+  assert.deepStrictEqual(typedMeta, [
+    i18n.render('journal.window.search.glow.label'),
+    i18n.render('journal.window.search.glow.modality.typed'),
+    'Desk Mac',
+    '09:15',
+  ]);
+  assert.strictEqual(typedCard.querySelectorAll('.search-speaker').length, 0, 'typed hit must never render .search-speaker');
+
+  // 3. Rear and front camera frame hits show their localized modality spans and zero .search-speaker.
+  for (const [modality, key] of [
+    ['rear', 'journal.window.search.glow.modality.rear'],
+    ['front', 'journal.window.search.glow.modality.front'],
+  ]) {
+    const frameCard = env.window.renderHit({
+      day: '20261212',
+      stream: 'glow_dev_2',
+      segment: '091422_38',
+      path: '20261212/glow_dev_2/091422_38/glow.json',
+      idx: 2,
+      entry_id: 44,
+      agent_label: i18n.render('journal.window.search.glow.label'),
+      modality,
+      time: '09:15:30',
+      at_ms: 68000,
+      glow_url: '/app/transcripts/20261212?stream=glow_dev_2#091422_38',
+      text: '**scene:** <strong>cedar</strong> table',
+      record: null,
+    }, '/app/transcripts/20261212');
+    assert.strictEqual(frameCard.getAttribute('data-glow-modality'), modality);
+    const frameMeta = frameCard.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
+    assert.ok(frameMeta.includes(i18n.render(key)), frameMeta.join(' | '));
+    assert.strictEqual(frameCard.querySelectorAll('.search-speaker').length, 0);
+  }
+
+  // 4. Negative twin: non-glow hit with path + entry_id still renders the raw stored-entry button/pre.
+  const regularCard = env.window.renderHit({
+    day: '20261212',
+    stream: 'audio_dev',
+    path: '20261212/audio_dev/090000_60/audio.jsonl',
+    idx: 0,
+    entry_id: 99,
+    text: 'ordinary <strong>audio</strong> hit',
+  }, '/app/transcripts/20261212');
+  assert.strictEqual(regularCard.querySelectorAll('button').length, 1);
+  assert.strictEqual(regularCard.querySelectorAll('pre').length, 1);
+});
+
 require('./search_contract_dom.js')({ manifestDir, searchHtml, dateFormatSource, test: asyncTest })
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((err) => { console.error(err); process.exit(1); });

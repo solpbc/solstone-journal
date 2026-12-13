@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when a camera frame does not have a description yet.",
+  "context": "Journal window, transcripts view. Pending camera frame state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "98c26a929e02f4004796541edd89b8db5125513a587b1ea32a7b1a90be964100",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

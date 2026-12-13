@@ -1,0 +1,16 @@
+{
+  "description": "Modal heading on the permanent erase confirmation step for a single glow.",
+  "context": "Journal window, transcripts view. Single-glow erase-now modal heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45d54fc62a0abf11d78f3b4cc6688cd07a443ca934d0c7110812083fa5d30483",
+  "max_length": 80,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

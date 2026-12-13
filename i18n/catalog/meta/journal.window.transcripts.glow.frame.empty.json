@@ -1,0 +1,16 @@
+{
+  "description": "Status line inside a glow when a camera frame produced no description details.",
+  "context": "Journal window, transcripts view. Empty camera frame state inside a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "370f9f1989a67494c9a428b607bfbd44f4d46eda5be6bfbd51b3245768276eb9",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

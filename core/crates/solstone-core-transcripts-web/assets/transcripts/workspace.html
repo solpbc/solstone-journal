@@ -26,12 +26,20 @@
   --tr-pages: var(--hairline-2);
   --tr-sleep: var(--ink-soft);
   --tr-workout: var(--danger);
+  --tr-glow: color-mix(in srgb, var(--gold) 32%, var(--paper));
+}
+
+@media (prefers-color-scheme: dark) {
+  .tr-wrap {
+    --tr-glow: color-mix(in srgb, var(--orange) 26%, var(--paper));
+  }
 }
 
 /* Which kind a block is: its edge colour, and how strongly it fills. The
    blocks on both rails and the key's swatches take their colour from this. */
 .tr-seg-audio, .tr-zoom-pill-audio, .tr-legend-audio { --tr-kind: var(--tr-audio); }
 .tr-seg-screen, .tr-zoom-pill-screen, .tr-legend-screen { --tr-kind: var(--tr-screen); }
+.tr-seg-glow, .tr-zoom-pill-glow, .tr-legend-glow { --tr-kind: var(--orange-ink); --tr-kind-fill: var(--tr-glow); color: var(--ink); }
 .tr-seg-markdown, .tr-zoom-pill-markdown, .tr-legend-markdown { --tr-kind: var(--tr-import); --tr-kind-mix: 32%; }
 .tr-seg-image, .tr-zoom-pill-image, .tr-legend-image { --tr-kind: var(--tr-photo); --tr-kind-mix: 36%; }
 .tr-seg-browser, .tr-zoom-pill-browser, .tr-legend-browser { --tr-kind: var(--tr-pages); --tr-kind-fill: var(--cream-bright); }
@@ -45,6 +53,9 @@
 .tr-seg, .tr-zoom-pill, .tr-body-event, .tr-legend-dot {
   background: var(--tr-kind-fill, color-mix(in srgb, var(--tr-kind) var(--tr-kind-mix, 60%), transparent));
   border: 1px solid var(--tr-kind);
+}
+.tr-seg-glow, .tr-zoom-pill-glow, .tr-legend-glow {
+  border-width: 1.5px;
 }
 
 /* The key: one line above both rails, naming the kinds this day draws. */
@@ -331,6 +342,10 @@
 .tr-seg-image {
   min-height: 4px;
   border-radius: 2px;
+}
+
+.tr-seg-glow {
+  min-height: 4px;
 }
 
 .tr-body-events {
@@ -4209,6 +4224,285 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 @media (max-width: 700px) {
   .tr-social-card { padding: 14px; }
 }
+
+/* Glow modality rail pill and reading pane */
+.tr-zoom-pill-glow {
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.tr-zoom-pill-glow svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+@container (max-width: 24px) {
+  .tr-zoom-pill-glow svg {
+    display: none;
+  }
+}
+
+.tr-glow-you {
+  display: inline-block;
+  background: var(--orange-wash);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 8px;
+  vertical-align: baseline;
+}
+
+.tr-entry-glow-voice {
+  min-height: 44px;
+  align-items: flex-start;
+}
+
+.tr-entry-glow-voice.tr-glow-playable {
+  cursor: pointer;
+}
+
+.tr-entry-glow-voice:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tr-entry-glow-typed {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--cream-bright);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--orange-ink);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  cursor: default;
+}
+
+.tr-glow-typed-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tr-glow-typed-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+
+.tr-glow-typed-text {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  max-width: 70ch;
+}
+
+.tr-entry-glow-frame .tr-entry-content {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.tr-entry-glow-frame .tr-entry-shot-open {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: min(100%, 240px);
+}
+
+.tr-entry-glow-frame .tr-entry-shot {
+  max-height: 180px;
+}
+
+.tr-entry-glow-frame .tr-entry-desc {
+  flex: 1 1 220px;
+  min-width: min(100%, 220px);
+}
+
+.tr-glow-burst {
+  border-left: 3px solid var(--orange-ink);
+}
+
+.tr-glow-burst-header {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+
+.tr-glow-burst-thumb {
+  width: 48px;
+  height: 36px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--hairline);
+  background: var(--cream-bright);
+  flex-shrink: 0;
+}
+
+.tr-glow-burst-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tr-glow-burst-head-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.tr-glow-burst-summary {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+.tr-glow-burst-item {
+  min-height: 44px;
+  padding: 0;
+  background: var(--paper);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tr-glow-burst-text-tile {
+  padding: 8px 10px;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tr-glow-burst-text-tile-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-glow-burst-text-tile-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.tr-glow-frames-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.tr-glow-frame-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tr-glow-frame-card-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.tr-glow-frame-card-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.tr-glow-frame-card-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: var(--cream-bright);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tr-glow-frame-card-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tr-glow-frame-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-glow-frame-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.tr-glow-state-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 4px 0;
+}
+
+.tr-delete-glow-learning,
+.tr-delete-glow-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.tr-delete-glow-retry {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
 </style>
 
 <div class="tr-wrap">
@@ -4226,6 +4520,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     <span class="tr-legend-item" data-legend-kind="audio" hidden><span class="tr-legend-dot tr-legend-audio" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.audio}}</span>
     <span class="tr-legend-item" data-legend-kind="screen" hidden><span class="tr-legend-dot tr-legend-screen" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.screen}}</span>
     <span class="tr-legend-item" data-legend-kind="both" hidden><span class="tr-legend-dot tr-legend-both" aria-hidden="true"></span>{{journal.window.transcripts.kind.audio.and.screen}}</span>
+    <span class="tr-legend-item" data-legend-kind="glow" hidden><span class="tr-legend-dot tr-legend-glow" aria-hidden="true"></span>{{journal.window.transcripts.glow.label}}</span>
     <span class="tr-legend-item" data-legend-kind="social" hidden><span class="tr-legend-dot tr-legend-markdown" aria-hidden="true"></span>{{journal.window.sources.bluesky.name}}</span>
     <span class="tr-legend-item" data-legend-kind="markdown" hidden><span class="tr-legend-dot tr-legend-markdown" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.import}}</span>
     <span class="tr-legend-item" data-legend-kind="browser" hidden><span class="tr-legend-dot tr-legend-browser" aria-hidden="true"></span>{{journal.window.transcripts.kind.pages}}</span>

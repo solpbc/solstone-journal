@@ -1,0 +1,16 @@
+{
+  "description": "Consent permission description for glows in the journal's agents view and OAuth authorization page.",
+  "context": "Journal window, agents view and OAuth authorization. Consent description for glows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e44e2ec278ed5b1dd710eb2677e36848a4fe0b3599094850f5f6721a7b28e5a",
+  "max_length": 400,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Reading pane heading for an open glow. $device is the device label such as \"your iphone\".",
+  "context": "Journal window, transcripts view. Reading pane heading for a glow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f7fd4d5e4b092801ff7de5f6f467f6d60f8bfc4bfe371c1bdfa34c905ef9b8f5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
