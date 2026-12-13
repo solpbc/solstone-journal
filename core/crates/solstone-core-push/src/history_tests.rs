@@ -644,10 +644,10 @@ async fn fixture_cases_drive_the_real_router() {
                     case["name"]
                 );
             }
-            if viewed_at.is_none() {
-                if let Some(seen) = current["viewed_at"].as_str() {
-                    viewed_at = Some(seen.to_owned());
-                }
+            if viewed_at.is_none()
+                && let Some(seen) = current["viewed_at"].as_str()
+            {
+                viewed_at = Some(seen.to_owned());
             }
             if step.get("expect_alert").is_some() || step.get("expect_op").is_some() {
                 // Catch-up forces alert false, so the stored change is the
