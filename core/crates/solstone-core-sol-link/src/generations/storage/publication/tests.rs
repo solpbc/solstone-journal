@@ -685,3 +685,5 @@ fn legacy_issuance_and_retirement_recover_on_the_same_side_as_protected_bytes() 
         }
     }
 }
+
+pub(in crate::generations::storage) mod decisions;

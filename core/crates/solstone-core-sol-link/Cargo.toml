@@ -30,6 +30,7 @@ host = [
     "dep:nix",
     "dep:rcgen",
     "dep:ring",
+    "dep:spl-home",
     "dep:sha2",
     "dep:solstone-core-auth-flow",
     "dep:solstone-core-check",
@@ -75,6 +76,7 @@ solstone-core-ingest-contract = { workspace = true }
 solstone-core-sol-client = { workspace = true }
 solstone-core-thinking-copy = { workspace = true, optional = true }
 spl-core = { workspace = true }
+spl-home = { workspace = true, optional = true }
 spl-transport = { workspace = true }
 time = { version = "0.3.54", features = ["parsing"], optional = true }
 tokio = { workspace = true, features = [

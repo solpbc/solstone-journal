@@ -482,3 +482,10 @@ fn invalid_private_key_debug_does_not_include_input_bytes() {
 
 #[path = "../view_tests.rs"]
 mod view_tests;
+
+#[tokio::test]
+async fn selected_leg_is_registered_inside_both_guards() {
+    let fixture = Fixture::new();
+    let home = fixture.initialized();
+    tx::tests::decisions::file_decision(&home, || home.clock.try_lock().is_err()).await;
+}

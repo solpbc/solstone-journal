@@ -7762,6 +7762,7 @@ dependencies = [
  "solstone-core-sol-client",
  "solstone-core-thinking-copy",
  "spl-core",
+ "spl-home",
  "spl-transport",
  "time",
  "tokio",

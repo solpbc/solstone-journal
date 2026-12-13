@@ -104,6 +104,10 @@ impl HomeClock {
         self.binding == Some(roots)
     }
 
+    pub(super) fn current_view(&self, jid: Id, view: &ProofView) -> bool {
+        jid == view.jid && self.latest.state().1.ptr_eq(&Arc::downgrade(&view.rows))
+    }
+
     pub(in crate::generations::storage) fn screen(
         &mut self,
         jid: Id,

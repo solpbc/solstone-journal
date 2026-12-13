@@ -7529,6 +7529,7 @@ dependencies = [
  "solstone-core-sol-client-cli",
  "solstone-core-thinking-copy",
  "spl-core",
+ "spl-home",
  "spl-transport",
  "tempfile",
  "time",

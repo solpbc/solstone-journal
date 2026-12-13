@@ -9,6 +9,7 @@ use spl_core::proof::{Auth, Refusal, Verified};
 use std::sync::Arc;
 pub(super) use view::Watermark;
 
+pub mod admission;
 mod view;
 pub use view::{ProofView, start_view};
 
@@ -441,4 +442,4 @@ pub fn revoke(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<R
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
