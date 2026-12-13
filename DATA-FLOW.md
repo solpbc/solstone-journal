@@ -20,6 +20,16 @@ if you connect a hosted provider, each model request contains that task's prompt
 - it goes **straight from your machine to the provider**. the request does not pass through a sol pbc server. sol pbc is never in the middle and never sees the request, the content, or the response.
 - it uses **your own sign-in or key**. for API keys, you create the key in the provider's own developer console; for a ChatGPT plan, you sign in directly with OpenAI. in both cases your journal stores the credential locally and calls the provider's API directly (`api.openai.com` for both OpenAI options). the relationship is between you and the provider.
 
+## how glow words are chosen
+
+your journal picks words to show in glow as part of its daily work, even if you've never opened glow or connected a device that supports it.
+
+when there's relevant material, your journal asks the model you chose for thinking to update the list. the request can include earlier glow words, their categories and scores, and how many days each word came up. it can include your name and text about people, places, conversations, calendar events and your health. it can also include words you spoke or typed in a glow and descriptions of photos and glow camera frames.
+
+if you chose a hosted provider, that text goes to the provider. on a quiet day, older words can fade without a model request.
+
+connected agents can't read the list or its history. the glows permission covers what you said or typed in a glow and descriptions of its camera frames.
+
 ## what does not go to sol pbc automatically
 
 **a support report stays local until you choose to send it.** "report this" and the support page build a draft on your machine from only the journal version, your operating system name and version, the app and route you were on, an error code when there is one, and recent error lines you can edit or delete. continuing opens `support.solstone.app` with that draft in the URL fragment, which browsers do not send to the server; the first network request that contains the report is the one you make from the website after its form is open. the journal does not register you with support, poll for tickets, or contact the support service in the background.
