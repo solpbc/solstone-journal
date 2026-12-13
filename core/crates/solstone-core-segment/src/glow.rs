@@ -199,8 +199,17 @@ pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
     fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
 }
 
-/// A timed line of validated text, independent of original-media retention.
+/// Camera attribution from the same bytes used for the projection.
+#[derive(Clone)]
+pub struct FrameEvidence {
+    pub path: PathBuf,
+    pub digest: String,
+    pub header: serde_json::Map<String, Value>,
+    pub row: serde_json::Map<String, Value>,
+}
+
 pub struct Line {
+    pub frame: Option<FrameEvidence>,
     pub channel: &'static str,
     pub text: String,
     pub at_ms: u64,
@@ -225,36 +234,41 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
         .ok()?
         .as_millisecond();
     let mut result = Vec::new();
-    let mut add = |at: u64, channel: &'static str, mut text: &str| {
-        if at > g.duration_ms || text.trim().is_empty() {
-            return;
-        }
-        let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
-            solstone_core_format::content::screen_text::screen_text_clock(
-                key,
-                start.rem_euclid(1000) + at as i64,
-            )
-        }) else {
-            return;
+    let mut add =
+        |at: u64, channel: &'static str, mut text: &str, frame: Option<&FrameEvidence>| {
+            if at > g.duration_ms || text.trim().is_empty() {
+                return;
+            }
+            let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
+                solstone_core_format::content::screen_text::screen_text_clock(
+                    key,
+                    start.rem_euclid(1000) + at as i64,
+                )
+            }) else {
+                return;
+            };
+            while !text.is_empty() {
+                let split = text.floor_char_boundary(8192);
+                let (part, rest) = text.split_at(split);
+                text = rest;
+                result.push(Line {
+                    frame: frame.cloned(),
+                    channel,
+                    text: part.to_owned(),
+                    at_ms: at,
+                    time_ms: start.saturating_add(at as i64),
+                    clock: clock.clone(),
+                });
+            }
         };
-        while !text.is_empty() {
-            let split = text.floor_char_boundary(8192);
-            let (part, rest) = text.split_at(split);
-            text = rest;
-            result.push(Line {
-                channel,
-                text: part.to_owned(),
-                at_ms: at,
-                time_ms: start.saturating_add(at as i64),
-                clock: clock.clone(),
-            });
-        }
-    };
     if let Some(at) = g.text_at_ms {
-        add(at, "owner typed", &g.text)
+        add(at, "owner typed", &g.text, None)
     }
     for m in &g.media {
-        let Some(data) = private_file(&dir.join(&m.file), "gtext").and_then(|p| read(&p)) else {
+        let Some(path) = private_file(&dir.join(&m.file), "gtext") else {
+            continue;
+        };
+        let Some(data) = read(&path) else {
             continue;
         };
         let mut rows = data.split(|b| *b == b'\n');
@@ -277,7 +291,18 @@ pub fn lines(dir: &Path) -> Option<Vec<Line>> {
         for row in rows.filter_map(|b| serde_json::from_slice::<Value>(b).ok()) {
             if let Some(text) = row["text"].as_str() {
                 let offset = if m.kind == "voice" { seek_ms(&row) } else { 0 };
-                add(m.at_ms.saturating_add(offset), channel, text)
+                let frame = (m.kind != "voice").then(|| FrameEvidence {
+                    path: path.clone(),
+                    digest: format!("{:x}", Sha256::digest(&data)),
+                    header: header.as_object().expect("validated header").clone(),
+                    row: row.as_object().expect("text row").clone(),
+                });
+                add(
+                    m.at_ms.saturating_add(offset),
+                    channel,
+                    text,
+                    frame.as_ref(),
+                )
             }
         }
     }

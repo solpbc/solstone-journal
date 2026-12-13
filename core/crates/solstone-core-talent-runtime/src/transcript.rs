@@ -625,6 +625,14 @@ mod tests {
         )
         .unwrap();
         let span = load_transcript(root,json!({"day":"20260903","span":["090000_300"],"activity":{"stream":"device_glow"},"sources":sources}).as_object().unwrap()).unwrap();
+        let frame = daily
+            .sources
+            .iter()
+            .flatten()
+            .find(|source| source.file == "glow-1.gtext")
+            .unwrap();
+        assert!(daily.text[frame.rendered_range.clone()].contains("rosewood"));
+        assert_eq!(frame.records[0]["raw"], "glow-1.gframe");
         assert!(daily.text.contains("otherstream"));
         assert!(!span.text.contains("otherstream"));
         for text in [daily.text, span.text, load()] {

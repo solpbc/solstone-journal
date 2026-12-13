@@ -569,7 +569,14 @@ impl Evidence {
         let mut cuts = Vec::new();
         let mut shown = Vec::new();
         for source in prepared.entry_sources.iter().flatten() {
-            if !solstone_core_transcripts::is_seen_input(&source.file) {
+            let glow_frame = source.file.ends_with(".gtext")
+                && source.records.first().is_some_and(|header| {
+                    header
+                        .get("raw")
+                        .and_then(Value::as_str)
+                        .is_some_and(|raw| raw.ends_with(".gframe"))
+                });
+            if !glow_frame && !solstone_core_transcripts::is_seen_input(&source.file) {
                 continue;
             }
             let range = source.rendered_range.start.saturating_add(shift)
@@ -1220,6 +1227,35 @@ mod tests {
                 ("Cifka", "visible", "screen"),
                 ("Suda", "visible", "screen"),
                 ("Grace Hopper", "attendee", "screen"),
+            ])
+        );
+    }
+
+    #[test]
+    fn glow_camera_only_name_is_visible_even_beside_spoken_names() {
+        let mut frame = source("glow-1.gtext", &["Ada Lovelace and Cifka"]);
+        frame
+            .0
+            .as_mut()
+            .unwrap()
+            .records
+            .push(json!({"raw":"glow-1.gframe"}).as_object().unwrap().clone());
+        let mixed = sense(
+            1,
+            1,
+            vec![(None, "[glow owner spoke] Ada sent the draft"), frame],
+        );
+        assert_eq!(
+            roles(
+                &mixed,
+                vec![
+                    with_role("Ada Lovelace", "mentioned", "voice"),
+                    with_role("Cifka", "mentioned", "voice")
+                ]
+            ),
+            triples(&[
+                ("Ada Lovelace", "mentioned", "voice"),
+                ("Cifka", "visible", "screen")
             ])
         );
     }

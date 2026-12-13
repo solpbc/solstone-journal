@@ -1168,7 +1168,7 @@ fn process_segment(
             return entries;
         };
         for line in lines {
-            let camera = matches!(line.channel, "front" | "rear");
+            let camera = line.frame.is_some();
             if (camera && !sources.percepts) || (!camera && !sources.transcripts) {
                 continue;
             }
@@ -1181,6 +1181,26 @@ fn process_segment(
                 stream.clone(),
                 None,
             );
+            if let Some(frame) = line.frame {
+                item.source = Some(EntrySource {
+                    conversation_medium: None,
+                    file: frame
+                        .path
+                        .file_name()
+                        .expect("validated frame")
+                        .to_string_lossy()
+                        .into_owned(),
+                    path: frame.path,
+                    sha256: frame.digest,
+                    rendered_range: 0..0,
+                    stream: stream.clone(),
+                    records: vec![frame.header, frame.row.clone()],
+                    unparsed_lines: 0,
+                    chunks: vec![(item.content.clone(), frame.row)],
+                    chunk_offsets: vec![0],
+                    voice_named: BTreeSet::new(),
+                });
+            }
             item.timestamp = start
                 .checked_add(SignedDuration::from_millis(line.at_ms as i64))
                 .unwrap_or(start);
