@@ -3409,7 +3409,7 @@ journal.window.import.status.stage.storage = 检查已保存的状态
 
 journal.window.import.status.stage.timeout = 已超时
 
-journal.window.import.status.status.unavailable = 没有数据
+journal.window.import.status.status.unavailable = 状态不可用
 
 journal.window.import.status.stopped = 已停止
 
@@ -3761,7 +3761,7 @@ journal.window.import.visible.text.start.import = 开始导入
 
 journal.window.import.visible.text.starting = 正在启动
 
-journal.window.import.visible.text.status.unavailable = 没有数据
+journal.window.import.visible.text.status.unavailable = 状态不可用
 
 journal.window.import.visible.text.still.working = 仍在进行…
 
