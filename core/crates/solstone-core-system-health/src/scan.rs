@@ -298,6 +298,193 @@ pub(crate) fn detect_data_state(
     )
 }
 
+fn gtext_has_nonempty_text(output: &Path) -> bool {
+    let Ok(contents) = fs::read_to_string(output) else {
+        return false;
+    };
+    contents
+        .lines()
+        .skip(1)
+        .filter_map(|row| serde_json::from_str::<Value>(row).ok())
+        .any(|row| {
+            row.get("text")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.trim().is_empty())
+        })
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OutputStat {
+    Missing,
+    Regular,
+    NonRegular,
+    Error,
+}
+
+fn classify_output_stat(meta: std::io::Result<fs::Metadata>) -> OutputStat {
+    match meta {
+        Ok(meta) if meta.file_type().is_file() => OutputStat::Regular,
+        Ok(_) => OutputStat::NonRegular,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => OutputStat::Missing,
+        Err(_) => OutputStat::Error,
+    }
+}
+
+fn resolve_glow_item_with_regular_raw(
+    segment_path: &Path,
+    output: &Path,
+    output_stat: OutputStat,
+    handler: &str,
+    raw_len: u64,
+    now: Timestamp,
+) -> DataState {
+    match output_stat {
+        OutputStat::NonRegular => return DataState::FailedFinal,
+        OutputStat::Error => return DataState::Failed,
+        OutputStat::Missing | OutputStat::Regular => {}
+    }
+    let output_is_regular = output_stat == OutputStat::Regular;
+    let record = if output_is_regular {
+        read_processing_record_header(output)
+    } else {
+        None
+    };
+    if evaluate_terminal_proof(record.as_ref(), handler, raw_len) == TerminalProofOutcome::Held {
+        if record
+            .as_ref()
+            .and_then(|r| r.get("state"))
+            .and_then(Value::as_str)
+            == Some(vocab::STATE_EMPTY)
+        {
+            return DataState::Empty;
+        }
+        return if gtext_has_nonempty_text(output) {
+            DataState::Analyzed
+        } else {
+            DataState::FailedFinal
+        };
+    }
+    let matching_failed = record.as_ref().filter(|row| {
+        row.get("schema").and_then(Value::as_str) == Some(vocab::SCHEMA)
+            && row.get("handler").and_then(Value::as_str) == Some(handler)
+            && row.get("state").and_then(Value::as_str) == Some(vocab::STATE_FAILED)
+            && row.get("input_size").and_then(Value::as_u64) == Some(raw_len)
+    });
+    derive_modality_state(
+        segment_path,
+        "glow",
+        false,
+        output_is_regular,
+        true,
+        matching_failed,
+        now,
+    )
+}
+
+/// Processing state for one Glow media input inside `segment_path`.
+///
+/// Inspects both raw input and `.gtext` output without following symlinks.
+/// When the raw input is absent (`NotFound`, e.g. after retention expiry) or
+/// non-regular (e.g. a symlink), any missing, malformed, or failed reading
+/// resolves to terminal `DataState::FailedFinal` because Sense has no source
+/// file left to run. Transient metadata read errors on a present raw input or
+/// its `.gtext` output resolve to retryable `DataState::Failed`.
+pub fn glow_item_data_state(
+    segment_path: &Path,
+    item: &solstone_core_segment::glow::Media,
+    now: Timestamp,
+) -> DataState {
+    let raw = segment_path.join(&item.file);
+    let output = solstone_core_segment::glow::output(&raw);
+    let handler = if item.kind == "voice" {
+        vocab::HANDLER_TRANSCRIBE
+    } else {
+        vocab::HANDLER_DEPICT
+    };
+    let output_stat = classify_output_stat(fs::symlink_metadata(&output));
+    match fs::symlink_metadata(&raw) {
+        Ok(metadata) if metadata.file_type().is_file() => resolve_glow_item_with_regular_raw(
+            segment_path,
+            &output,
+            output_stat,
+            handler,
+            metadata.len(),
+            now,
+        ),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            if output_stat != OutputStat::Regular {
+                return DataState::FailedFinal;
+            }
+            let record = read_processing_record_header(&output);
+            let valid_state = record.as_ref().and_then(|row| {
+                (row.get("schema").and_then(Value::as_str) == Some(vocab::SCHEMA)
+                    && row.get("handler").and_then(Value::as_str) == Some(handler))
+                .then(|| row.get("state").and_then(Value::as_str))
+                .flatten()
+            });
+            match valid_state {
+                Some(vocab::STATE_ANALYZED) if gtext_has_nonempty_text(&output) => {
+                    DataState::Analyzed
+                }
+                Some(vocab::STATE_EMPTY) => DataState::Empty,
+                _ => DataState::FailedFinal,
+            }
+        }
+        Ok(_) => DataState::FailedFinal,
+        Err(_) => DataState::Failed,
+    }
+}
+
+/// Fold already-derived per-item Glow media states into one segment-level
+/// `DataState` order-independently using the standard precedence
+/// (`Failed > Analyzing > Pending > FailedFinal > Analyzed > Empty`).
+///
+/// Typing-only Glows (`glow.media.is_empty()` or empty `item_states`) and
+/// Glows with typed text alongside all-empty media settle as
+/// `DataState::Analyzed`.
+pub fn fold_glow_item_states(
+    glow: &solstone_core_segment::glow::Glow,
+    item_states: &[DataState],
+) -> DataState {
+    if glow.media.is_empty() || item_states.is_empty() {
+        return DataState::Analyzed;
+    }
+    for candidate in [
+        DataState::Failed,
+        DataState::Analyzing,
+        DataState::Pending,
+        DataState::FailedFinal,
+        DataState::Analyzed,
+        DataState::Empty,
+    ] {
+        if item_states.contains(&candidate) {
+            if candidate == DataState::Empty && !glow.text.is_empty() {
+                return DataState::Analyzed;
+            }
+            return candidate;
+        }
+    }
+    DataState::Analyzed
+}
+
+/// Segment-level processing state for a Glow, shared by day scanning and
+/// segment detail reads.
+pub fn glow_data_state(
+    segment_path: &Path,
+    glow: &solstone_core_segment::glow::Glow,
+    now: Timestamp,
+) -> DataState {
+    if glow.media.is_empty() {
+        return DataState::Analyzed;
+    }
+    let states: Vec<DataState> = glow
+        .media
+        .iter()
+        .map(|item| glow_item_data_state(segment_path, item, now))
+        .collect();
+    fold_glow_item_states(glow, &states)
+}
+
 pub(crate) fn detect_data_state_in(
     journal: Option<&Path>,
     segment_path: &Path,
@@ -305,40 +492,7 @@ pub(crate) fn detect_data_state_in(
     now: Timestamp,
 ) -> Result<(DataStateMap, BTreeMap<String, Option<i64>>), HealthError> {
     if let Some(glow) = solstone_core_segment::glow::load(segment_path) {
-        let mut state = DataState::Analyzed;
-        for item in glow.media {
-            let raw = segment_path.join(item.file);
-            let Ok(metadata) = fs::metadata(&raw) else {
-                // Retention may legitimately have removed this original.
-                continue;
-            };
-            let output = solstone_core_segment::glow::output(&raw);
-            let record = read_processing_record_header(&output);
-            let handler = if item.kind == "voice" {
-                vocab::HANDLER_TRANSCRIBE
-            } else {
-                vocab::HANDLER_DEPICT
-            };
-            if evaluate_terminal_proof(record.as_ref(), handler, metadata.len())
-                == TerminalProofOutcome::Held
-            {
-                continue;
-            }
-            state = derive_modality_state(
-                segment_path,
-                "glow",
-                false,
-                output.is_file(),
-                true,
-                record.as_ref().filter(|row| {
-                    row["state"] == vocab::STATE_FAILED && row["input_size"] == metadata.len()
-                }),
-                now,
-            );
-            if state != DataState::FailedFinal {
-                break;
-            }
-        }
+        let state = glow_data_state(segment_path, &glow, now);
         return Ok((
             DataStateMap(BTreeMap::from([(
                 "glow".to_owned(),
@@ -1892,6 +2046,430 @@ mod tests {
                 .contains_key("desktop_activity")
         );
         assert!(segments_multi[0].data_state.0.contains_key("screen"));
+    }
+
+    #[test]
+    fn glow_data_state_covers_all_states_order_independence_missing_raw_and_symlinks() {
+        use crate::completion::segment_fully_sensed;
+        use serde_json::json;
+        use solstone_core_segment::glow::Glow;
+
+        let now = Timestamp::now();
+        let make_glow = |text: &str, media: serde_json::Value| -> Glow {
+            serde_json::from_value(json!({
+                "source": "glow",
+                "owner": true,
+                "id": "12345678-abcd-4abc-8def-113456789012",
+                "opened_at": "2026-12-12T09:00:00.000-07:00",
+                "duration_ms": 5000,
+                "text": text,
+                "typing_ms": [],
+                "text_at_ms": null,
+                "media": media,
+            }))
+            .unwrap()
+        };
+        let write_gtext =
+            |dir: &Path, name: &str, record: serde_json::Value, body: Option<&str>| {
+                let header = json!({ "_solstone_processing": record });
+                let content = match body {
+                    Some(row) => format!("{header}\n{row}\n"),
+                    None => format!("{header}\n"),
+                };
+                fs::write(dir.join(name), content).unwrap();
+            };
+        let as_map = |state: DataState| {
+            DataStateMap(BTreeMap::from([(
+                "glow".to_owned(),
+                state.as_str().to_owned(),
+            )]))
+        };
+
+        // 1. Typing-only glow -> Analyzed.
+        let dir = tempfile::tempdir().unwrap();
+        let typing_only = make_glow("quiet thought", json!([]));
+        assert_eq!(
+            glow_data_state(dir.path(), &typing_only, now),
+            DataState::Analyzed
+        );
+
+        // 2. Unprocessed raw -> Pending; active marker -> Analyzing; corrupt/stale marker -> Failed.
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("glow-0.gwav"), b"raw-audio").unwrap();
+        let single = make_glow(
+            "",
+            json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::Pending
+        );
+
+        fs::write(dir.path().join(".analyzing_glow"), b"{}").unwrap();
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::Analyzing
+        );
+        let stale_now = now + jiff::SignedDuration::from_hours(3);
+        assert_eq!(
+            glow_data_state(dir.path(), &single, stale_now),
+            DataState::Failed
+        );
+
+        fs::write(dir.path().join(".analyzing_glow"), b"{corrupt").unwrap();
+        assert_eq!(glow_data_state(dir.path(), &single, now), DataState::Failed);
+        assert_eq!(
+            glow_item_data_state(dir.path(), &single.media[0], now),
+            DataState::Failed
+        );
+        fs::remove_file(dir.path().join(".analyzing_glow")).unwrap();
+
+        // 3. Retryable failure -> Failed; exhausted failure -> FailedFinal.
+        let raw_len = b"raw-audio".len() as u64;
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "decode_transient",
+                "attempts": 1,
+                "input_size": raw_len,
+            }),
+            None,
+        );
+        assert_eq!(glow_data_state(dir.path(), &single, now), DataState::Failed);
+
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "decode_transient",
+                "attempts": 3,
+                "input_size": raw_len,
+            }),
+            None,
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::FailedFinal
+        );
+
+        // 4. Stale failed .gtext (wrong input_size) -> Pending.
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "decode_transient",
+                "attempts": 3,
+                "input_size": raw_len + 1,
+            }),
+            None,
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::Pending
+        );
+
+        // 5. Header-only STATE_ANALYZED .gtext with zero non-empty text rows -> FailedFinal.
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": raw_len,
+            }),
+            None,
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::FailedFinal
+        );
+
+        // 6. Valid analyzed .gtext -> Analyzed; empty media without text -> Empty; with text -> Analyzed.
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": raw_len,
+            }),
+            Some(r#"{"text":"spoken"}"#),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &single, now),
+            DataState::Analyzed
+        );
+
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_EMPTY,
+                "input_size": raw_len,
+            }),
+            None,
+        );
+        assert_eq!(glow_data_state(dir.path(), &single, now), DataState::Empty);
+        let empty_media_with_text = make_glow(
+            "typed note",
+            json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &empty_media_with_text, now),
+            DataState::Analyzed
+        );
+
+        // 7. Order independence across multi-item combinations.
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("glow-0.gwav"), b"pending-raw").unwrap();
+        fs::write(dir.path().join("glow-1.gframe"), b"failed-raw").unwrap();
+        fs::write(dir.path().join("glow-2.gframe"), b"final-raw").unwrap();
+        fs::write(dir.path().join("glow-3.gframe"), b"ok-raw").unwrap();
+        write_gtext(
+            dir.path(),
+            "glow-1.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_DEPICT,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "decode_transient",
+                "attempts": 1,
+                "input_size": b"failed-raw".len() as u64,
+            }),
+            None,
+        );
+        write_gtext(
+            dir.path(),
+            "glow-2.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_DEPICT,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "corrupt_input",
+                "attempts": 1,
+                "input_size": b"final-raw".len() as u64,
+            }),
+            None,
+        );
+        write_gtext(
+            dir.path(),
+            "glow-3.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_DEPICT,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": b"ok-raw".len() as u64,
+            }),
+            Some(r#"{"text":"cedar"}"#),
+        );
+        let item_pending = json!({"kind": "voice", "file": "glow-0.gwav", "at_ms": 0});
+        let item_failed = json!({"kind": "rear", "file": "glow-1.gframe", "at_ms": 100});
+        let item_final = json!({"kind": "rear", "file": "glow-2.gframe", "at_ms": 200});
+        let item_ok = json!({"kind": "rear", "file": "glow-3.gframe", "at_ms": 300});
+
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_pending.clone(), item_failed.clone()])),
+                now
+            ),
+            DataState::Failed
+        );
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_failed, item_pending.clone()])),
+                now
+            ),
+            DataState::Failed
+        );
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_final.clone(), item_pending.clone()])),
+                now
+            ),
+            DataState::Pending
+        );
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_pending, item_final.clone()])),
+                now
+            ),
+            DataState::Pending
+        );
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_final.clone(), item_ok.clone()])),
+                now
+            ),
+            DataState::FailedFinal
+        );
+        assert_eq!(
+            glow_data_state(
+                dir.path(),
+                &make_glow("", json!([item_ok, item_final])),
+                now
+            ),
+            DataState::FailedFinal
+        );
+
+        // 8. Missing raw (retention expiry): valid analyzed -> Analyzed; failed/absent/mismatched -> FailedFinal (terminal!).
+        let dir = tempfile::tempdir().unwrap();
+        let missing_voice = make_glow(
+            "",
+            json!([{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}]),
+        );
+        // Absent raw + absent .gtext -> FailedFinal + terminal for completion.
+        let s = glow_data_state(dir.path(), &missing_voice, now);
+        assert_eq!(s, DataState::FailedFinal);
+        assert!(segment_fully_sensed(&as_map(s)));
+
+        // Absent raw + non-exhausted STATE_FAILED .gtext -> FailedFinal (cannot retry without raw).
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_FAILED,
+                "reason_code": "decode_transient",
+                "attempts": 1,
+                "input_size": 10,
+            }),
+            None,
+        );
+        let s = glow_data_state(dir.path(), &missing_voice, now);
+        assert_eq!(s, DataState::FailedFinal);
+        assert!(segment_fully_sensed(&as_map(s)));
+
+        // Absent raw + handler-mismatched analyzed .gtext -> FailedFinal.
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_DEPICT,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": 10,
+            }),
+            Some(r#"{"text":"wrong handler"}"#),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &missing_voice, now),
+            DataState::FailedFinal
+        );
+
+        // Absent raw + valid analyzed .gtext -> Analyzed.
+        write_gtext(
+            dir.path(),
+            "glow-0.gtext",
+            json!({
+                "schema": vocab::SCHEMA,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "state": vocab::STATE_ANALYZED,
+                "input_size": 10,
+            }),
+            Some(r#"{"text":"retained reading"}"#),
+        );
+        assert_eq!(
+            glow_data_state(dir.path(), &missing_voice, now),
+            DataState::Analyzed
+        );
+
+        // 9. Symlinked raw or symlinked .gtext -> FailedFinal (never follows symlinks).
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let outside = tempfile::tempdir().unwrap();
+            let target_raw = outside.path().join("outside.gwav");
+            let target_text = outside.path().join("outside.gtext");
+            fs::write(&target_raw, b"outside").unwrap();
+            write_gtext(
+                outside.path(),
+                "outside.gtext",
+                json!({
+                    "schema": vocab::SCHEMA,
+                    "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_ANALYZED,
+                    "input_size": b"outside".len() as u64,
+                }),
+                Some(r#"{"text":"escaped"}"#),
+            );
+
+            let dir_sym_raw = tempfile::tempdir().unwrap();
+            symlink(&target_raw, dir_sym_raw.path().join("glow-0.gwav")).unwrap();
+            write_gtext(
+                dir_sym_raw.path(),
+                "glow-0.gtext",
+                json!({
+                    "schema": vocab::SCHEMA,
+                    "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_ANALYZED,
+                    "input_size": b"outside".len() as u64,
+                }),
+                Some(r#"{"text":"ignored"}"#),
+            );
+            let s = glow_data_state(dir_sym_raw.path(), &missing_voice, now);
+            assert_eq!(s, DataState::FailedFinal);
+            assert!(segment_fully_sensed(&as_map(s)));
+
+            let dir_sym_text = tempfile::tempdir().unwrap();
+            fs::write(dir_sym_text.path().join("glow-0.gwav"), b"outside").unwrap();
+            symlink(&target_text, dir_sym_text.path().join("glow-0.gtext")).unwrap();
+            let s = glow_data_state(dir_sym_text.path(), &missing_voice, now);
+            assert_eq!(s, DataState::FailedFinal);
+            assert!(segment_fully_sensed(&as_map(s)));
+        }
+
+        // 10. Non-NotFound I/O error on .gtext when raw is a regular file returns retryable Failed
+        // (not terminal FailedFinal), while NonRegular returns terminal FailedFinal.
+        let dir = tempfile::tempdir().unwrap();
+        let out_path = dir.path().join("glow-0.gtext");
+        assert_eq!(
+            classify_output_stat(Err(std::io::Error::from(
+                std::io::ErrorKind::PermissionDenied
+            ))),
+            OutputStat::Error
+        );
+        assert_eq!(
+            resolve_glow_item_with_regular_raw(
+                dir.path(),
+                &out_path,
+                OutputStat::Error,
+                vocab::HANDLER_TRANSCRIBE,
+                9,
+                now,
+            ),
+            DataState::Failed
+        );
+        assert_eq!(
+            resolve_glow_item_with_regular_raw(
+                dir.path(),
+                &out_path,
+                OutputStat::NonRegular,
+                vocab::HANDLER_TRANSCRIBE,
+                9,
+                now,
+            ),
+            DataState::FailedFinal
+        );
     }
 }
 

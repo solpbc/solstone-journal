@@ -471,5 +471,250 @@ mod enabled {
         assert_eq!(send(&app, basis(CID_B), "finish", finish).await.0, 200);
         assert_eq!(send(&app, basis(CID_B), "finish", finish).await.0, 200);
         assert_eq!(spy.calls.load(Ordering::SeqCst), 2);
+        let metas = spy.metas.lock().unwrap();
+        assert_eq!(metas.len(), 2);
+        for meta in metas.iter() {
+            assert_eq!(
+                meta.get("utc_offset_seconds"),
+                Some(&json!(-25200)),
+                "initial and crash-recovery replay notices must carry utc_offset_seconds: {meta:?}"
+            );
+        }
+    }
+
+    fn set_owner_timezone(root: &Path, tz: &str) {
+        let cfg_dir = root.join("config");
+        std::fs::create_dir_all(&cfg_dir).unwrap();
+        std::fs::write(
+            cfg_dir.join("journal.json"),
+            json!({ "identity": { "timezone": tz } }).to_string(),
+        )
+        .unwrap();
+    }
+
+    async fn ingest_typed_with_offset(
+        root: &Path,
+        spy: Arc<SpyNotifier>,
+        id: &str,
+        opened_at: &str,
+    ) -> (String, String) {
+        let app = app(root, spy);
+        let case = &cases()["cases"][0];
+        let mut part_val: Value =
+            serde_json::from_str(case["parts"][0]["body"].as_str().unwrap()).unwrap();
+        part_val["id"] = json!(id);
+        let part_body = part_val.to_string();
+        let part_hash = format!(
+            "{:x}",
+            sha2::Sha256::digest(sha2::Sha256::digest(part_body.as_bytes()))
+        );
+        let mut finish_val: Value =
+            serde_json::from_str(case["finish"]["body"].as_str().unwrap()).unwrap();
+        finish_val["id"] = json!(id);
+        finish_val["opened_at"] = json!(opened_at);
+        finish_val["parts_sha256"] = json!(part_hash);
+        let finish_body = finish_val.to_string();
+        assert_eq!(send(&app, basis(CID_A), "part", &part_body).await.0, 201);
+        assert_eq!(send(&app, basis(CID_A), "finish", &finish_body).await.0, 201);
+        let stream = solstone_core_segment::lookup_stream(root, CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let receipt: Value = serde_json::from_slice(
+            &std::fs::read(root.join("config/glow/received").join(id)).unwrap(),
+        )
+        .unwrap();
+        (stream, receipt["key"].as_str().unwrap().to_owned())
+    }
+
+    async fn get_transcripts_json(root: &Path, path: &str) -> Value {
+        let owner = solstone_core_transcripts_web::router(
+            root.to_path_buf(),
+            solstone_core_transcripts_web::Clock::system(),
+            || axum::response::Response::new(Body::empty()),
+        );
+        let req = Request::builder()
+            .uri(format!("/app/transcripts/api/{path}"))
+            .body(Body::empty())
+            .unwrap();
+        let resp = owner.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        serde_json::from_slice(&to_bytes(resp.into_body(), 524288).await.unwrap()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn glow_capture_zone_propagates_from_ingest_to_day_and_detail_with_utc_twins() {
+        // 1. Matching vs differing owner timezone on -07:00 capture.
+        let dir = root();
+        set_owner_timezone(dir.path(), "America/Denver");
+        let spy = SpyNotifier::succeeding();
+        let (stream, key) = ingest_typed_with_offset(
+            dir.path(),
+            spy.clone(),
+            "db54e2b0-708d-4074-bab8-fd5578e77190",
+            "2026-12-12T23:59:58.000-07:00",
+        )
+        .await;
+        assert_eq!(
+            spy.metas.lock().unwrap()[0].get("utc_offset_seconds"),
+            Some(&json!(-25200))
+        );
+        let seg_dir = dir.path().join("chronicle/20261212").join(&stream).join(&key);
+        assert_eq!(
+            solstone_core_callosum::read_reported_zone(dir.path(), &seg_dir),
+            Some(solstone_core_callosum::ReportedZone {
+                tz: None,
+                utc_offset_seconds: Some(-25200),
+            })
+        );
+        let day_same = get_transcripts_json(dir.path(), "day/20261212").await;
+        assert!(
+            day_same.get("zones").is_none(),
+            "matching owner zone must omit day zones: {day_same}"
+        );
+        let detail_same =
+            get_transcripts_json(dir.path(), &format!("segment/20261212/{stream}/{key}")).await;
+        assert_eq!(
+            detail_same["capture_zone"],
+            json!({
+                "tz": null,
+                "utc_offset_seconds": -25200,
+                "label": "UTC-7",
+                "differs": false,
+            })
+        );
+        // Day/detail data_state parity on typing-only glow.
+        assert_eq!(day_same["segments"][0]["data_state"], json!({"glow": "analyzed"}));
+        assert_eq!(detail_same["data_state"], json!({"glow": "analyzed"}));
+
+        // Flip owner timezone to Asia/Tokyo -> day zones + detail capture_zone both show differs: true.
+        set_owner_timezone(dir.path(), "Asia/Tokyo");
+        let day_diff = get_transcripts_json(dir.path(), "day/20261212").await;
+        assert_eq!(
+            day_diff["zones"],
+            json!({
+                "zones": [{"label": "UTC-7", "place": false}],
+                "all": true,
+            })
+        );
+        let detail_diff =
+            get_transcripts_json(dir.path(), &format!("segment/20261212/{stream}/{key}")).await;
+        assert_eq!(
+            detail_diff["capture_zone"],
+            json!({
+                "tz": null,
+                "utc_offset_seconds": -25200,
+                "label": "UTC-7",
+                "differs": true,
+            })
+        );
+
+        // 2. Positive UTC+0 twin (+00:00 against America/Denver).
+        let dir_utc = root();
+        set_owner_timezone(dir_utc.path(), "America/Denver");
+        let spy_utc = SpyNotifier::succeeding();
+        let (stream_u, key_u) = ingest_typed_with_offset(
+            dir_utc.path(),
+            spy_utc.clone(),
+            "db54e2b0-708d-4074-bab8-fd5578e77191",
+            "2026-12-12T12:00:00.000+00:00",
+        )
+        .await;
+        assert_eq!(
+            spy_utc.metas.lock().unwrap()[0].get("utc_offset_seconds"),
+            Some(&json!(0))
+        );
+        let detail_utc = get_transcripts_json(
+            dir_utc.path(),
+            &format!("segment/20261212/{stream_u}/{key_u}"),
+        )
+        .await;
+        assert_eq!(
+            detail_utc["capture_zone"],
+            json!({
+                "tz": null,
+                "utc_offset_seconds": 0,
+                "label": "UTC",
+                "differs": true,
+            })
+        );
+
+        // 3. Negative twins: RFC 3339 -00:00 (unknown local offset) and +19:00 (>18h).
+        for (id, opened_at) in [
+            (
+                "db54e2b0-708d-4074-bab8-fd5578e77192",
+                "2026-12-12T12:00:00.000-00:00",
+            ),
+            (
+                "db54e2b0-708d-4074-bab8-fd5578e77193",
+                "2026-12-12T12:00:00.000+19:00",
+            ),
+        ] {
+            let dir_neg = root();
+            set_owner_timezone(dir_neg.path(), "America/Denver");
+            let spy_neg = SpyNotifier::succeeding();
+            let (s_neg, k_neg) =
+                ingest_typed_with_offset(dir_neg.path(), spy_neg.clone(), id, opened_at).await;
+            assert!(
+                spy_neg.metas.lock().unwrap()[0]
+                    .get("utc_offset_seconds")
+                    .is_none(),
+                "{opened_at} must not populate utc_offset_seconds"
+            );
+            let seg = dir_neg.path().join("chronicle/20261212").join(&s_neg).join(&k_neg);
+            assert_eq!(
+                solstone_core_callosum::read_reported_zone(dir_neg.path(), &seg),
+                None,
+                "{opened_at} must produce None reported zone"
+            );
+            let detail_neg = get_transcripts_json(
+                dir_neg.path(),
+                &format!("segment/20261212/{s_neg}/{k_neg}"),
+            )
+            .await;
+            assert!(
+                detail_neg["capture_zone"].is_null(),
+                "{opened_at} must emit null capture_zone: {detail_neg}"
+            );
+        }
+
+        // 4. Day/detail data_state parity on a mixed media glow (pending -> analyzed).
+        let dir_mix = root();
+        set_owner_timezone(dir_mix.path(), "America/Denver");
+        let app_mix = app(dir_mix.path(), SpyNotifier::succeeding());
+        let mix_case = &cases()["cases"][1];
+        for part in mix_case["parts"].as_array().unwrap() {
+            assert_eq!(
+                send(&app_mix, basis(CID_A), "part", part["body"].as_str().unwrap())
+                    .await
+                    .0,
+                201
+            );
+        }
+        assert_eq!(
+            send(
+                &app_mix,
+                basis(CID_A),
+                "finish",
+                mix_case["finish"]["body"].as_str().unwrap(),
+            )
+            .await
+            .0,
+            201
+        );
+        let mix_stream = solstone_core_segment::lookup_stream(dir_mix.path(), CID_A, "glow")
+            .unwrap()
+            .unwrap();
+        let mix_key = "235958_5";
+        let day_pending = get_transcripts_json(dir_mix.path(), "day/20261212").await;
+        let detail_pending = get_transcripts_json(
+            dir_mix.path(),
+            &format!("segment/20261212/{mix_stream}/{mix_key}"),
+        )
+        .await;
+        assert_eq!(
+            day_pending["segments"][0]["data_state"],
+            json!({"glow": "pending"})
+        );
+        assert_eq!(detail_pending["data_state"], json!({"glow": "pending"}));
     }
 }

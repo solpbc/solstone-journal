@@ -49,6 +49,7 @@ pub enum WhatWord {
     Screenshots,
     Photos,
     Folder,
+    Glow,
 }
 
 impl WhatWord {
@@ -63,6 +64,7 @@ impl WhatWord {
             Self::Screenshots => "screenshots",
             Self::Photos => "photos",
             Self::Folder => "folder",
+            Self::Glow => "glow",
         }
     }
 }
@@ -191,6 +193,12 @@ pub fn load_stream_labels(journal: &Path) -> StreamLabelTable {
 
     let mut rows = Vec::with_capacity(records.len());
     for (stem, record) in records {
+        if !solstone_core_format::GLOW_ENABLED
+            && record.cid.is_some()
+            && record.source.as_deref() == Some("glow")
+        {
+            continue;
+        }
         let (part, owner_named) =
             classify_record_with_origin(&stem, &record, &descriptions, &ledger_clients);
         let folder_name = record
@@ -411,6 +419,10 @@ fn classify_bound_source(
         source if solstone_core_format::folder::is_folder_source_name(source) => {
             let device_word = resolve_platform_device_word(record, description, ledger_entry);
             (device_word, Some(WhatWord::Folder))
+        }
+        "glow" if solstone_core_format::GLOW_ENABLED => {
+            let device_word = resolve_platform_device_word(record, description, ledger_entry);
+            (device_word, Some(WhatWord::Glow))
         }
         // An empty source is what ingest stores when a client names none: the
         // device's own recording, with nothing read about what it recorded.
@@ -738,6 +750,16 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
     }
 }
 
+fn is_glow_row(row: &StreamLabelRow) -> bool {
+    matches!(
+        row.part,
+        ProvenancePart::Bound {
+            what: Some(WhatWord::Glow),
+            ..
+        }
+    )
+}
+
 /// Labels for an agent: the owner's words, free of any stream name.
 ///
 /// Unified import sources (`imported file`, `Obsidian`, `Evernote`, `PDF`)
@@ -747,56 +769,91 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
 /// collapse into `"your device (1)/(2)"`. Other streams that would still read
 /// alike are numbered in the order they were created (`"your mac · audio (2)"`).
 /// An auto-reported or unbound client name that contains a stream name is
-/// dropped. A failed table yields no labels.
+/// dropped. Glow rows are partitioned from non-Glow peer, stem-name, and
+/// ordinal pools so unpermitted agents cannot infer Glow existence from any
+/// non-Glow stream's label. A failed table yields no labels.
 pub fn agent_stream_labels(table: &StreamLabelTable) -> BTreeMap<String, String> {
     if table.status == LabelTableStatus::Failed {
         return BTreeMap::new();
     }
-    let names: Vec<String> = table
+    let all_names: Vec<String> = table
         .rows
         .iter()
         .map(|row| row.name.to_lowercase())
         .collect();
-    let mut rows: Vec<(&StreamLabelRow, String, bool)> = table
+    let non_glow_names: Vec<String> = table
         .rows
         .iter()
-        .map(|row| {
-            let parenthetical = compute_parenthetical(row, &table.rows).filter(|identity| {
-                // Explicit owner-set labels are the owner's own words and must
-                // not be discarded merely because an English word happens to
-                // match another stream stem; auto-reported/unbound names are
-                // still filtered so host/stream names never leak to an agent.
-                if row.owner_named {
-                    return true;
-                }
-                let identity = identity.to_lowercase();
-                !names.iter().any(|name| identity.contains(name.as_str()))
-            });
-            let (label, shared) = agent_provenance_label(row, parenthetical);
-            (row, label, shared)
-        })
+        .filter(|row| !is_glow_row(row))
+        .map(|row| row.name.to_lowercase())
         .collect();
-    rows.sort_by(|(a, _, _), (b, _, _)| a.created_at.cmp(&b.created_at).then(a.name.cmp(&b.name)));
 
-    let mut counts: BTreeMap<String, usize> = BTreeMap::new();
-    for (_, label, shared) in &rows {
-        if !shared {
-            *counts.entry(label.clone()).or_default() += 1;
+    let mut non_glow_entries: Vec<(&StreamLabelRow, String, bool)> = Vec::new();
+    let mut glow_entries: Vec<(&StreamLabelRow, String, bool)> = Vec::new();
+    for row in &table.rows {
+        let glow = is_glow_row(row);
+        let name_pool = if glow {
+            all_names.as_slice()
+        } else {
+            non_glow_names.as_slice()
+        };
+        let parenthetical =
+            compute_parenthetical_where(row, &table.rows, |other| glow || !is_glow_row(other))
+                .filter(|identity| {
+                    // Explicit owner-set labels are the owner's own words and must
+                    // not be discarded merely because an English word happens to
+                    // match another stream stem; auto-reported/unbound names are
+                    // still filtered so host/stream names never leak to an agent.
+                    if row.owner_named {
+                        return true;
+                    }
+                    let identity = identity.to_lowercase();
+                    !name_pool
+                        .iter()
+                        .any(|name| identity.contains(name.as_str()))
+                });
+        let (label, shared) = agent_provenance_label(row, parenthetical);
+        if glow {
+            glow_entries.push((row, label, shared));
+        } else {
+            non_glow_entries.push((row, label, shared));
         }
     }
-    let mut seen: BTreeMap<String, usize> = BTreeMap::new();
-    rows.into_iter()
-        .map(|(row, label, shared)| {
-            let label = if !shared && counts.get(&label).copied().unwrap_or(0) > 1 {
-                let ordinal = seen.entry(label.clone()).or_default();
-                *ordinal += 1;
-                format!("{label} ({ordinal})")
-            } else {
-                label
-            };
-            (row.name.clone(), label)
-        })
-        .collect()
+
+    let number_partition =
+        |mut rows: Vec<(&StreamLabelRow, String, bool)>| -> Vec<(String, String)> {
+            rows.sort_by(|(a, _, _), (b, _, _)| {
+                a.created_at.cmp(&b.created_at).then(a.name.cmp(&b.name))
+            });
+            let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+            for (_, label, shared) in &rows {
+                if !shared {
+                    *counts.entry(label.clone()).or_default() += 1;
+                }
+            }
+            let mut seen: BTreeMap<String, usize> = BTreeMap::new();
+            rows.into_iter()
+                .map(|(row, label, shared)| {
+                    let label = if !shared && counts.get(&label).copied().unwrap_or(0) > 1 {
+                        let ordinal = seen.entry(label.clone()).or_default();
+                        *ordinal += 1;
+                        format!("{label} ({ordinal})")
+                    } else {
+                        label
+                    };
+                    (row.name.clone(), label)
+                })
+                .collect()
+        };
+
+    let mut result = BTreeMap::new();
+    for (name, label) in number_partition(non_glow_entries) {
+        result.insert(name, label);
+    }
+    for (name, label) in number_partition(glow_entries) {
+        result.insert(name, label);
+    }
+    result
 }
 
 /// What a label says, as parts a page can compare without reading its words:
@@ -847,7 +904,15 @@ fn is_safe_identity(identity: &str) -> bool {
 
 fn compute_parenthetical<'a>(
     row: &'a StreamLabelRow,
-    all_rows: &'a [StreamLabelRow],
+    all_rows: &[StreamLabelRow],
+) -> Option<&'a str> {
+    compute_parenthetical_where(row, all_rows, |_| true)
+}
+
+fn compute_parenthetical_where<'a>(
+    row: &'a StreamLabelRow,
+    all_rows: &[StreamLabelRow],
+    include_peer: impl Fn(&StreamLabelRow) -> bool,
 ) -> Option<&'a str> {
     let group = row.part.device_group()?;
     let identity = row.part.identity()?;
@@ -863,7 +928,8 @@ fn compute_parenthetical<'a>(
     }
 
     let has_differentiating_peer = all_rows.iter().any(|other| {
-        other.name != row.name
+        include_peer(other)
+            && other.name != row.name
             && other.part.device_group() == Some(group)
             && other
                 .part
@@ -2770,5 +2836,550 @@ mod tests {
                 imported: false,
             }
         );
+    }
+
+    #[test]
+    fn bound_glow_streams_resolve_device_words_when_enabled_and_stay_dark_when_disabled() {
+        let root = make_journal();
+        describe_with_owner(
+            root.path(),
+            &[
+                (
+                    "sha256:iphone",
+                    None,
+                    Some("Pocket"),
+                    Some("ios"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:ipad",
+                    None,
+                    Some("Slate"),
+                    Some("ipados"),
+                    Some("tablet"),
+                ),
+                (
+                    "sha256:mac",
+                    None,
+                    Some("Desk"),
+                    Some("macos"),
+                    Some("laptop"),
+                ),
+                (
+                    "sha256:linux",
+                    None,
+                    Some("Box"),
+                    Some("linux"),
+                    Some("desktop"),
+                ),
+                (
+                    "sha256:android_phone",
+                    None,
+                    Some("Pixel"),
+                    Some("android"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:android_tablet",
+                    None,
+                    Some("Tab"),
+                    Some("android"),
+                    Some("tablet"),
+                ),
+                ("sha256:named", Some("Pocket Recorder"), None, None, None),
+                ("sha256:generic", None, None, None, None),
+            ],
+        );
+        let cases = [
+            (
+                "s_iphone",
+                "sha256:iphone",
+                Some(DeviceWord::Iphone),
+                "your iphone · glow",
+            ),
+            (
+                "s_ipad",
+                "sha256:ipad",
+                Some(DeviceWord::Ipad),
+                "your ipad · glow",
+            ),
+            (
+                "s_mac",
+                "sha256:mac",
+                Some(DeviceWord::Mac),
+                "your mac · glow",
+            ),
+            (
+                "s_linux",
+                "sha256:linux",
+                Some(DeviceWord::Computer),
+                "your computer · glow",
+            ),
+            (
+                "s_aphone",
+                "sha256:android_phone",
+                Some(DeviceWord::Phone),
+                "your phone · glow",
+            ),
+            (
+                "s_atablet",
+                "sha256:android_tablet",
+                Some(DeviceWord::Tablet),
+                "your tablet · glow",
+            ),
+            ("s_named", "sha256:named", None, "Pocket Recorder · glow"),
+            ("s_generic", "sha256:generic", None, "your device · glow"),
+        ];
+        for (stream, cid, _, _) in cases {
+            write_stream(
+                root.path(),
+                stream,
+                "observer",
+                Some(cid),
+                Some("glow"),
+                None,
+            );
+        }
+
+        let table = load_stream_labels(root.path());
+        if !solstone_core_format::GLOW_ENABLED {
+            assert!(
+                table.rows.is_empty(),
+                "bound glow streams must stay excluded when glow-dev is disabled"
+            );
+            return;
+        }
+
+        let labels = rendered_stream_labels(&table).unwrap();
+        let says = rendered_stream_says(&table).unwrap();
+        for (stream, _, expected_device, expected_label) in cases {
+            assert_eq!(
+                resolve_stream_label(&table, stream).device_word(),
+                expected_device,
+                "device_word mismatch for {stream}"
+            );
+            assert_eq!(
+                labels[stream], expected_label,
+                "label mismatch for {stream}"
+            );
+            assert_eq!(
+                says[stream],
+                StreamLabelSays {
+                    what: Some("glow"),
+                    imported: false,
+                },
+                "says mismatch for {stream}"
+            );
+        }
+    }
+
+    #[test]
+    fn agent_stream_labels_isolate_glow_from_all_three_non_glow_leak_channels() {
+        // Non-glow baseline covering all three channels:
+        // (a) single iPhone with mobile stream ("your iphone"),
+        // (b) single iPhone "Personal" with audio ("your iphone · audio"),
+        // (c) two differentiating Android phones where one carries an
+        //     auto-reported name containing the Glow stream stem "glow_alpha",
+        // (d) Mac watched folder literally named "glow" ("your mac · glow").
+        let base_rows = vec![
+            StreamLabelRow {
+                name: "iphone_personal_mobile".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Iphone),
+                    what: None,
+                    identity: Some("Personal".into()),
+                },
+                created_at: 1,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "iphone_personal_audio".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Iphone),
+                    what: Some(WhatWord::Audio),
+                    identity: Some("Personal".into()),
+                },
+                created_at: 2,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "phone_one".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Phone),
+                    what: Some(WhatWord::Audio),
+                    identity: Some("glow_alpha_dev".into()),
+                },
+                created_at: 3,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "phone_two".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Phone),
+                    what: Some(WhatWord::Audio),
+                    identity: Some("OtherPhone".into()),
+                },
+                created_at: 4,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "mac_folder_glow".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Mac),
+                    what: Some(WhatWord::Folder),
+                    identity: Some("Desk".into()),
+                },
+                created_at: 5,
+                owner_named: false,
+                folder_name: Some("glow".into()),
+            },
+        ];
+
+        let baseline_table = StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: base_rows.clone(),
+        };
+        let baseline = agent_stream_labels(&baseline_table);
+        assert_eq!(baseline["iphone_personal_mobile"], "your iphone");
+        assert_eq!(baseline["iphone_personal_audio"], "your iphone · audio");
+        assert_eq!(baseline["phone_one"], "your phone (glow_alpha_dev) · audio");
+        assert_eq!(baseline["phone_two"], "your phone (OtherPhone) · audio");
+        assert_eq!(baseline["mac_folder_glow"], "your mac · glow");
+
+        // Add Glow streams spanning every channel:
+        // - same iPhone ("Personal") Glow
+        // - second iPhone ("Work") Glow-only peer
+        // - Glow stream whose stem is "glow_alpha" (substring of phone_one's identity)
+        // - Mac Glow rendering "your mac · glow" (same text as mac_folder_glow)
+        let mut with_glow_rows = base_rows.clone();
+        with_glow_rows.extend([
+            StreamLabelRow {
+                name: "iphone_personal_glow".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Iphone),
+                    what: Some(WhatWord::Glow),
+                    identity: Some("Personal".into()),
+                },
+                created_at: 10,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "iphone_work_glow".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Iphone),
+                    what: Some(WhatWord::Glow),
+                    identity: Some("Work".into()),
+                },
+                created_at: 11,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "glow_alpha".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Tablet),
+                    what: Some(WhatWord::Glow),
+                    identity: Some("Slate".into()),
+                },
+                created_at: 12,
+                owner_named: false,
+                folder_name: None,
+            },
+            StreamLabelRow {
+                name: "mac_glow".into(),
+                part: ProvenancePart::Bound {
+                    device: Some(DeviceWord::Mac),
+                    what: Some(WhatWord::Glow),
+                    identity: Some("Desk".into()),
+                },
+                created_at: 13,
+                owner_named: false,
+                folder_name: None,
+            },
+        ]);
+
+        let with_glow = agent_stream_labels(&StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: with_glow_rows,
+        });
+
+        // Positive invariant: every non-Glow stream label is byte-for-byte identical.
+        for (stream, expected) in &baseline {
+            assert_eq!(
+                with_glow.get(stream),
+                Some(expected),
+                "non-Glow stream {stream} changed when Glow rows were added"
+            );
+        }
+        // Permitted-agent Glow labels still distinguish devices cleanly.
+        assert_eq!(
+            with_glow["iphone_personal_glow"],
+            "your iphone (Personal) · glow"
+        );
+        assert_eq!(with_glow["iphone_work_glow"], "your iphone (Work) · glow");
+        assert_eq!(with_glow["mac_glow"], "your mac · glow");
+
+        // Negative control twin 1 (peer parenthetical channel): replacing
+        // iPhone "Work"'s Glow with a non-Glow WhatWord::Camera mutates
+        // iPhone "Personal"'s ordinary labels.
+        let mut twin_peer = base_rows.clone();
+        twin_peer.push(StreamLabelRow {
+            name: "iphone_work_cam".into(),
+            part: ProvenancePart::Bound {
+                device: Some(DeviceWord::Iphone),
+                what: Some(WhatWord::Camera),
+                identity: Some("Work".into()),
+            },
+            created_at: 11,
+            owner_named: false,
+            folder_name: None,
+        });
+        let twin_peer_labels = agent_stream_labels(&StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: twin_peer,
+        });
+        assert_eq!(
+            twin_peer_labels["iphone_personal_audio"],
+            "your iphone (Personal) · audio"
+        );
+
+        // Negative control twin 2 (auto-reported stem filter channel):
+        // adding a non-Glow stream named "glow_alpha" strips phone_one's
+        // auto-reported parenthetical.
+        let mut twin_stem = base_rows.clone();
+        twin_stem.push(StreamLabelRow {
+            name: "glow_alpha".into(),
+            part: ProvenancePart::Bound {
+                device: Some(DeviceWord::Tablet),
+                what: Some(WhatWord::Camera),
+                identity: Some("Slate".into()),
+            },
+            created_at: 12,
+            owner_named: false,
+            folder_name: None,
+        });
+        let twin_stem_labels = agent_stream_labels(&StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: twin_stem,
+        });
+        assert_eq!(twin_stem_labels["phone_one"], "your phone · audio");
+
+        // Negative control twin 3 (ordinal collision channel): adding a second
+        // non-Glow watched folder literally named "glow" renumbers
+        // mac_folder_glow to "(1)".
+        let mut twin_ordinal = base_rows;
+        twin_ordinal.push(StreamLabelRow {
+            name: "mac_folder_glow_2".into(),
+            part: ProvenancePart::Bound {
+                device: Some(DeviceWord::Mac),
+                what: Some(WhatWord::Folder),
+                identity: Some("Desk".into()),
+            },
+            created_at: 13,
+            owner_named: false,
+            folder_name: Some("glow".into()),
+        });
+        let twin_ordinal_labels = agent_stream_labels(&StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: twin_ordinal,
+        });
+        assert_eq!(
+            twin_ordinal_labels["mac_folder_glow"],
+            "your mac · glow (1)"
+        );
+    }
+
+    #[test]
+    fn agent_stream_labels_disambiguate_unnamed_glow_devices_without_affecting_ordinary_streams() {
+        let table = StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: vec![
+                StreamLabelRow {
+                    name: "iphone_a_mobile".into(),
+                    part: ProvenancePart::Bound {
+                        device: Some(DeviceWord::Iphone),
+                        what: None,
+                        identity: None,
+                    },
+                    created_at: 1,
+                    owner_named: false,
+                    folder_name: None,
+                },
+                StreamLabelRow {
+                    name: "iphone_a_glow".into(),
+                    part: ProvenancePart::Bound {
+                        device: Some(DeviceWord::Iphone),
+                        what: Some(WhatWord::Glow),
+                        identity: None,
+                    },
+                    created_at: 2,
+                    owner_named: false,
+                    folder_name: None,
+                },
+                StreamLabelRow {
+                    name: "iphone_b_glow".into(),
+                    part: ProvenancePart::Bound {
+                        device: Some(DeviceWord::Iphone),
+                        what: Some(WhatWord::Glow),
+                        identity: None,
+                    },
+                    created_at: 3,
+                    owner_named: false,
+                    folder_name: None,
+                },
+            ],
+        };
+        let agent = agent_stream_labels(&table);
+        assert_eq!(agent["iphone_a_mobile"], "your iphone");
+        assert_eq!(agent["iphone_a_glow"], "your iphone · glow (1)");
+        assert_eq!(agent["iphone_b_glow"], "your iphone · glow (2)");
+    }
+
+    #[test]
+    fn on_disk_glow_streams_preserve_non_glow_agent_labels_end_to_end() {
+        let root = make_journal();
+        let folder_source = solstone_core_format::folder::folder_stream_source("glow-dir");
+        write_file(
+            root.path(),
+            "config/folders/0123456789abcdef0123456789abcdef/folder.json",
+            r#"{"v":1,"id":"glow-dir","name":"glow","kinds":["other"]}"#,
+        );
+        describe_with_owner(
+            root.path(),
+            &[
+                (
+                    "sha256:iphone_a",
+                    None,
+                    Some("Personal"),
+                    Some("ios"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:iphone_b",
+                    None,
+                    Some("Work"),
+                    Some("ios"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:phone_1",
+                    None,
+                    Some("glow_alpha_dev"),
+                    Some("android"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:phone_2",
+                    None,
+                    Some("OtherPhone"),
+                    Some("android"),
+                    Some("phone"),
+                ),
+                (
+                    "sha256:mac",
+                    None,
+                    Some("Desk"),
+                    Some("macos"),
+                    Some("laptop"),
+                ),
+                (
+                    "sha256:tablet",
+                    None,
+                    Some("Slate"),
+                    Some("android"),
+                    Some("tablet"),
+                ),
+            ],
+        );
+        write_stream(
+            root.path(),
+            "iphone_a_mobile",
+            "observer",
+            Some("sha256:iphone_a"),
+            Some("mobile"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "iphone_a_audio",
+            "observer",
+            Some("sha256:iphone_a"),
+            Some("audio"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "phone_1",
+            "observer",
+            Some("sha256:phone_1"),
+            Some("audio"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "phone_2",
+            "observer",
+            Some("sha256:phone_2"),
+            Some("audio"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "mac_folder_glow",
+            "observer",
+            Some("sha256:mac"),
+            Some(&folder_source),
+            None,
+        );
+
+        let before = agent_stream_labels(&load_stream_labels(root.path()));
+
+        // Add bound Glow streams on disk covering all three channels.
+        write_stream(
+            root.path(),
+            "iphone_b_glow",
+            "observer",
+            Some("sha256:iphone_b"),
+            Some("glow"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "glow_alpha",
+            "observer",
+            Some("sha256:tablet"),
+            Some("glow"),
+            None,
+        );
+        write_stream(
+            root.path(),
+            "mac_glow",
+            "observer",
+            Some("sha256:mac"),
+            Some("glow"),
+            None,
+        );
+
+        let table = load_stream_labels(root.path());
+        let after = agent_stream_labels(&table);
+        for (stream, expected) in &before {
+            assert_eq!(after.get(stream), Some(expected), "stream {stream} drifted");
+        }
+        if solstone_core_format::GLOW_ENABLED {
+            assert_eq!(after["iphone_b_glow"], "your iphone (Work) · glow");
+            assert_eq!(after["mac_glow"], "your mac · glow");
+            let owner = rendered_stream_labels(&table).unwrap();
+            assert_eq!(owner["iphone_b_glow"], "your iphone (Work) · glow");
+            assert_eq!(owner["mac_glow"], "your mac · glow");
+        } else {
+            assert!(!after.contains_key("iphone_b_glow"));
+            assert!(!after.contains_key("glow_alpha"));
+            assert!(!after.contains_key("mac_glow"));
+        }
     }
 }

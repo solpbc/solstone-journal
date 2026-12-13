@@ -151,7 +151,7 @@ pub(crate) fn prepare_day(
             .map(|(s, _)| s.key.as_str()),
     );
     attach_think_to_segments(journal_root, day, &mut segments)?;
-    attach_processing_reason_codes(journal_root, day, &mut segments);
+    attach_processing_reason_codes(journal_root, day, now, &mut segments);
     attach_folder_summaries(journal_root, day, &mut segments);
     attach_social_summaries(journal_root, day, &mut segments);
     Ok(PreparedDay {

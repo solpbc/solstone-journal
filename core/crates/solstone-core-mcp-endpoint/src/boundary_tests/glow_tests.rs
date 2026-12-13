@@ -168,3 +168,127 @@ fn glow_tools_only_return_the_three_text_projections() {
         }
     }
 }
+
+#[test]
+fn glow_differing_capture_zone_reads_ingest_utc_offset() {
+    let journal = tempfile::tempdir_in(crate::test_scratch()).unwrap();
+    let root = journal.path();
+    let winter_day = "20261212";
+    let dir = root
+        .join("chronicle")
+        .join(winter_day)
+        .join(DEVICE)
+        .join(SEGMENT);
+    fs::create_dir_all(&dir).unwrap();
+    let glow_bytes = json!({
+        "id": ID,
+        "source": "glow",
+        "owner": true,
+        "opened_at": "2026-12-12T09:00:00.000-07:00",
+        "duration_ms": 4000,
+        "text": "winter capture note",
+        "text_at_ms": 1000,
+        "typing_ms": [[0, 1000]],
+        "media": [],
+    })
+    .to_string();
+    fs::write(dir.join("glow.json"), &glow_bytes).unwrap();
+    let received_dir = root.join("config/glow/received");
+    fs::create_dir_all(&received_dir).unwrap();
+    fs::write(
+        received_dir.join(ID),
+        json!({
+            "day": winter_day,
+            "key": SEGMENT,
+            "stream": DEVICE,
+            "done": true,
+            "cid": "cid",
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let event = json!({
+        "record_type": "device_ingest",
+        "record_version": 1,
+        "outcome": "accepted",
+        "protocol_version": 3,
+        "cid": "cid",
+        "source": "glow",
+        "stream": DEVICE,
+        "day": winter_day,
+        "segment": SEGMENT,
+        "files": [{
+            "submitted": "glow.json",
+            "written": "glow.json",
+            "size": glow_bytes.len(),
+            "sha256": format!("{:x}", Sha256::digest(glow_bytes.as_bytes())),
+        }],
+        "meta": {"utc_offset_seconds": -25200},
+    });
+    fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+    let segment =
+        solstone_core_journal_io::Segment::resolve_exact(root, winter_day, DEVICE, SEGMENT)
+            .unwrap()
+            .unwrap();
+
+    let tokyo = solstone_core_time::zone("Asia/Tokyo").unwrap();
+    assert_eq!(
+        crate::dispatch::differing_capture_zone(root, &tokyo, winter_day, SEGMENT, &segment),
+        Some(json!({
+            "tz": null,
+            "utc_offset_seconds": -25200,
+            "label": "UTC-7",
+        }))
+    );
+
+    let denver = solstone_core_time::zone("America/Denver").unwrap();
+    assert_eq!(
+        crate::dispatch::differing_capture_zone(root, &denver, winter_day, SEGMENT, &segment),
+        None
+    );
+
+    // Pin the end-to-end MCP list_transcripts + get_transcript wire contract for Glow capture_zone.
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant(root, vec!["glows"]);
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        json!({"identity": {"timezone": "Asia/Tokyo"}}).to_string(),
+    )
+    .unwrap();
+    let listed = probe(&journal, "list_transcripts", json!({"day": winter_day})).unwrap();
+    assert_eq!(listed["transcripts"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        listed["transcripts"][0]["capture_zone"],
+        json!({
+            "tz": null,
+            "utc_offset_seconds": -25200,
+            "label": "UTC-7",
+        })
+    );
+    let reference = listed["transcripts"][0]["reference"].clone();
+    let fetched = probe(&journal, "get_transcript", json!({"reference": reference})).unwrap();
+    assert_eq!(
+        fetched["capture_zone"],
+        json!({
+            "tz": null,
+            "utc_offset_seconds": -25200,
+            "label": "UTC-7",
+        })
+    );
+
+    fs::write(
+        root.join("config/journal.json"),
+        json!({"identity": {"timezone": "America/Denver"}}).to_string(),
+    )
+    .unwrap();
+    let listed_home = probe(&journal, "list_transcripts", json!({"day": winter_day})).unwrap();
+    assert!(listed_home["transcripts"][0].get("capture_zone").is_none());
+    let fetched_home = probe(
+        &journal,
+        "get_transcript",
+        json!({"reference": listed_home["transcripts"][0]["reference"]}),
+    )
+    .unwrap();
+    assert!(fetched_home.get("capture_zone").is_none());
+}

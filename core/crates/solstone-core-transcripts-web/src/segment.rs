@@ -224,7 +224,9 @@ fn prepare_segment_localized_with(
         ));
     }
     if let Some(glow) = solstone_core_segment::glow::load(&dir) {
-        return Ok(crate::glow::detail(&dir, day, stream, key, &glow));
+        return Ok(crate::glow::detail(
+            root, &dir, day, stream, key, &glow, now,
+        ));
     }
     let markdown_only = markdown_only(&dir, stream);
     let zone = solstone_core_journal_config::owner_zone(root);

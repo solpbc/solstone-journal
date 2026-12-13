@@ -87,6 +87,28 @@ impl Finish {
             self.duration_ms.div_ceil(1000).max(1) + collision
         )
     }
+    /// Signed UTC offset in seconds reported by `opened_at`, or `None` for
+    /// RFC 3339 `-00:00` (unknown local offset) or offsets outside +/-18 hours.
+    pub fn utc_offset_seconds(&self) -> Option<i32> {
+        const MAX_OFFSET_SECONDS: i32 = 18 * 3600;
+        if self.opened_at.ends_with("-00:00") {
+            return None;
+        }
+        let secs = OffsetDateTime::parse(&self.opened_at, &Rfc3339)
+            .ok()?
+            .offset()
+            .whole_seconds();
+        (-MAX_OFFSET_SECONDS..=MAX_OFFSET_SECONDS)
+            .contains(&secs)
+            .then_some(secs)
+    }
+    pub fn zone_meta(&self) -> serde_json::Map<String, serde_json::Value> {
+        let mut meta = serde_json::Map::new();
+        if let Some(offset) = self.utc_offset_seconds() {
+            meta.insert("utc_offset_seconds".to_owned(), serde_json::json!(offset));
+        }
+        meta
+    }
 }
 impl Part {
     pub fn parse(bytes: &[u8]) -> Result<Self> {

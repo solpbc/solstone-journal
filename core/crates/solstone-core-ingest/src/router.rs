@@ -2075,6 +2075,7 @@ mod tests {
         calls: AtomicUsize,
         fail_next: AtomicBool,
         notices: Mutex<Vec<SpyNotice>>,
+        metas: Mutex<Vec<Map<String, Value>>>,
     }
 
     #[derive(Debug, Eq, PartialEq)]
@@ -2090,6 +2091,7 @@ mod tests {
                 calls: AtomicUsize::new(0),
                 fail_next: AtomicBool::new(false),
                 notices: Mutex::new(Vec::new()),
+                metas: Mutex::new(Vec::new()),
             })
         }
 
@@ -2098,6 +2100,7 @@ mod tests {
                 calls: AtomicUsize::new(0),
                 fail_next: AtomicBool::new(true),
                 notices: Mutex::new(Vec::new()),
+                metas: Mutex::new(Vec::new()),
             })
         }
     }
@@ -2113,6 +2116,7 @@ mod tests {
                 cid: notice.cid.to_owned(),
                 source: notice.source.to_owned(),
             });
+            self.metas.lock().unwrap().push(notice.meta.clone());
             if self.fail_next.swap(false, Ordering::SeqCst) {
                 Err(Box::new(std::io::Error::other("bus unavailable")))
             } else {

@@ -3352,7 +3352,13 @@
           }
           renderLoadedSegmentData(data, requestedTabId);
           if (isGlowDetail(data)) {
-            const hasPending = (data.glow?.items || []).some(item => item && item.state === 'pending');
+            if (data.data_state?.glow) {
+              applySegmentDataState(data.data_state, data.processing_reason_code);
+            }
+            const glowState = data.data_state?.glow;
+            const hasPending = glowState === 'pending'
+              || glowState === 'analyzing'
+              || (data.glow?.items || []).some(item => item && item.state === 'pending');
             if (hasPending) {
               startAnalyzePoller(['glow']);
             }
@@ -5480,20 +5486,26 @@
       analyzePollModalities.clear();
     }
 
-    function updateSelectedSegmentDataState(dataState) {
+    function updateSelectedSegmentDataState(dataState, reasonCodes = null) {
       if (!selectedSegment) return;
       selectedSegment.data_state = { ...(selectedSegment.data_state || {}), ...dataState };
+      if (reasonCodes && typeof reasonCodes === 'object') {
+        selectedSegment.processing_reason_code = { ...(selectedSegment.processing_reason_code || {}), ...reasonCodes };
+      }
       const matchingSegment = allSegments.find(
         seg => seg.key === selectedSegment.key && seg.stream === selectedSegment.stream
       );
       if (matchingSegment) {
         matchingSegment.data_state = { ...(matchingSegment.data_state || {}), ...dataState };
+        if (reasonCodes && typeof reasonCodes === 'object') {
+          matchingSegment.processing_reason_code = { ...(matchingSegment.processing_reason_code || {}), ...reasonCodes };
+        }
       }
     }
 
-    function applySegmentDataState(dataState) {
+    function applySegmentDataState(dataState, reasonCodes = null) {
       if (!dataState) return;
-      updateSelectedSegmentDataState(dataState);
+      updateSelectedSegmentDataState(dataState, reasonCodes);
       buildZoomSegments();
       refreshSegmentIndicators();
     }
@@ -5594,7 +5606,10 @@
           }
           if (isGlowDetail(data)) {
             const items = Array.isArray(data.glow?.items) ? data.glow.items : [];
-            const stillPending = items.some(item => item && item.state === 'pending');
+            const glowState = data.data_state?.glow;
+            const stillPending = glowState === 'pending'
+              || glowState === 'analyzing'
+              || items.some(item => item && item.state === 'pending');
             const nextJson = JSON.stringify(items);
             segmentData = data;
             allScreenFrames = buildGlowFrameChunks(data);
@@ -5604,19 +5619,18 @@
               if (tabPanes.audio) renderGlowAudioTab(data, tabPanes.audio);
               if (tabPanes.frames) renderGlowFramesTab(data, tabPanes.frames);
             }
+            if (data.data_state?.glow) {
+              applySegmentDataState(data.data_state, data.processing_reason_code);
+            }
             if (!stillPending) {
-              const hasFailed = items.some(item => item && item.state === 'failed');
-              const hasAnalyzed = items.some(item => item && (item.state === 'analyzed' || item.modality === 'typed'));
-              const settled = hasFailed ? 'failed' : (hasAnalyzed ? 'analyzed' : 'empty');
               stopAnalyzePoller();
-              applySegmentDataState({ glow: settled });
             }
             return;
           }
         }
         const dataState = data.data_state || {};
         segmentData = data;
-        applySegmentDataState(dataState);
+        applySegmentDataState(dataState, data.processing_reason_code);
 
         const watched = [...analyzePollModalities];
         const complete = watched.every(modality => (

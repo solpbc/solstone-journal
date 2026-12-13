@@ -7054,7 +7054,7 @@ test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: true, typed_words: true },
     taught_voice: false,
     taught_face: false,
@@ -7091,7 +7091,7 @@ test('glow rails, legend visibility twin, header, tabs, typing-only hide, cross-
     kind: 'glow',
     stream: 'mac_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: false, camera_frames: false, typed_words: true },
     taught_voice: false,
     taught_face: false,
@@ -7129,7 +7129,7 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'failed' },
     parts: { audio: true, camera_frames: true, typed_words: true },
     taught_voice: false,
     taught_face: false,
@@ -7214,7 +7214,7 @@ test('glow unified timeline renders non-editable owner chip, typed block, inline
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'empty' },
     parts: { audio: false, camera_frames: false, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7239,7 +7239,7 @@ test('glow multi-clip audio cancels stale loadedmetadata seek races, handles rej
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: false, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7316,7 +7316,7 @@ test('glow lightbox pre-populates on direct #key/frames deep-link and never cros
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: false, camera_frames: true, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7368,7 +7368,7 @@ test('glow lightbox pre-populates on direct #key/frames deep-link and never cros
   assert.strictEqual(env.doc.getElementById('trImageModal'), null, 'Escape closes lightbox');
 });
 
-test('pending glow polling updates pane without interrupting audio, preserves burst expansion, and settles rails without clobbering to available', async () => {
+test('pending glow polling updates pane without interrupting audio, preserves burst expansion, applies real data_state transitions, and preserves failed_final', async () => {
   const segs = [
     { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
   ];
@@ -7376,6 +7376,7 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
     audioRanges: [],
     journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
   });
+  const i18n = env.window.JournalI18n;
 
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
   const makeItems = (voiceEntries, fState) => [
@@ -7390,7 +7391,7 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'pending' },
     parts: { audio: true, camera_frames: true, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7410,16 +7411,16 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   assert.ok(panel.querySelector('.tr-glow-burst').classList.contains('expanded'));
 
   // Poll 1: preceding pending voice clip expands into TWO analyzed utterances (shifting array index!),
-  //         frames still pending, server sends data_state: { glow: "available" }.
+  //         frames still pending, server sends real data_state: { glow: "analyzing" }.
   assert.strictEqual(env.intervals.size, 1, 'pending glow starts poller');
   const [pollFn] = [...env.intervals.values()];
   const poll1 = pollFn();
-  await env.releasePendingSegmentGets('pending', {
+  await env.releasePendingSegmentGets('analyzing', {
     segment_key: '111500_30',
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzing' },
     parts: { audio: true, camera_frames: true, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7439,16 +7440,18 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
   assert.ok(panel.textContent.includes('fresh words'));
   assert.ok(panel.textContent.includes('second utterance'));
   assert.ok(panel.querySelector('.tr-glow-burst').classList.contains('expanded'), 'burst expansion survives index shift when earlier clip expands');
-  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), 'rail stays pending while items are pending (not clobbered by available)');
+  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-analyzing'), 'rail transitions from pending to analyzing mid-poll');
+  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), false);
+  assert.strictEqual(env.intervals.size, 1, 'poller stays active while analyzing');
 
-  // Poll 2: all items settled -> poller stops and rail updates from pending to analyzed.
+  // Poll 2: all items settled -> poller stops and rail updates from analyzing to analyzed.
   const poll2 = pollFn();
   await env.releasePendingSegmentGets('analyzed', {
     segment_key: '111500_30',
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: true, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7463,9 +7466,90 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
     },
   });
   await poll2;
-  assert.strictEqual(env.intervals.size, 0, 'poller stops once no glow item is pending');
+  assert.strictEqual(env.intervals.size, 0, 'poller stops once glow settles to analyzed');
   assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-pending'), false, 'rail clears pending state once settled');
+  assert.strictEqual(getZoomPills(env.doc)[0].classList.contains('tr-zoom-pill-analyzing'), false, 'rail clears analyzing state once settled');
   assert.strictEqual(panel.querySelector('audio'), originalAudio, 'audio element still uninterrupted on settle');
+
+  // Pending -> failed_final with processing_reason_code: { glow: 'corrupt_input' } delivered only on
+  // the poll preserves failed_final (never downgraded to retryable failed) and stops poller.
+  const envFinal = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
+  ], {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+  getZoomPills(envFinal.doc)[0].dispatchEvent({ type: 'click' });
+  await envFinal.releasePendingSegmentGets('pending', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'pending' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-final', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/c.gwav', seek_ms: 0, state: 'pending' }] },
+  });
+  assert.strictEqual(envFinal.intervals.size, 1);
+  const [pollFinal] = [...envFinal.intervals.values()];
+  const pFinal = pollFinal();
+  await envFinal.releasePendingSegmentGets('failed_final', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'failed_final' },
+    processing_reason_code: { glow: 'corrupt_input' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-final', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/c.gwav', seek_ms: 0, state: 'failed' }] },
+  });
+  await pFinal;
+  assert.strictEqual(envFinal.intervals.size, 0, 'poller stops on failed_final');
+  const finalPill = getZoomPills(envFinal.doc)[0];
+  const expectedFailedFinalLabel = i18n.render('journal.window.transcripts.analysis.state.failed.final');
+  assert.ok(finalPill.classList.contains('tr-zoom-pill-failed'), 'failed_final renders failed rail pill');
+  assert.ok(finalPill.title.includes(expectedFailedFinalLabel), `failed_final title preserves failed.final copy: ${finalPill.title}`);
+  assert.ok(finalPill.getAttribute('aria-label').includes(expectedFailedFinalLabel), `failed_final aria-label preserves failed.final copy: ${finalPill.getAttribute('aria-label')}`);
+
+  // Pending -> terminal failed with failed items stops polling immediately.
+  const envFailed = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
+    { key: '111500_30', stream: 'phone_glow', start: '11:15', end: '11:16', kind: 'glow', types: ['glow'], data_state: { glow: 'pending' } },
+  ], {
+    audioRanges: [],
+    journalFormat: seededJournalFormat({ phone_glow: 'iPhone' }, { phone_glow: { what: null, imported: false } }),
+  });
+  getZoomPills(envFailed.doc)[0].dispatchEvent({ type: 'click' });
+  await envFailed.releasePendingSegmentGets('pending', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'pending' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-failed', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/c.gwav', seek_ms: 0, state: 'pending' }] },
+  });
+  assert.strictEqual(envFailed.intervals.size, 1);
+  const [pollFailed] = [...envFailed.intervals.values()];
+  const pFailed = pollFailed();
+  await envFailed.releasePendingSegmentGets('failed', {
+    segment_key: '111500_30',
+    kind: 'glow',
+    stream: 'phone_glow',
+    day: '20261210',
+    data_state: { glow: 'failed' },
+    parts: { audio: true, camera_frames: false, typed_words: false },
+    taught_voice: false,
+    taught_face: false,
+    glow: { id: 'g-failed', opened_at: '2026-12-10T11:15:00.000-07:00', duration_ms: 30000, items: [{ modality: 'voice', owner: true, at_ms: 0, audio_url: '/c.gwav', seek_ms: 0, state: 'failed' }] },
+  });
+  await pFailed;
+  assert.strictEqual(envFailed.intervals.size, 0, 'poller stops immediately when glow settles to failed with failed items');
+  assert.ok(getZoomPills(envFailed.doc)[0].classList.contains('tr-zoom-pill-failed'));
 
   // 404 during pending glow poll also stops the poller cleanly.
   const env404 = await createEnvironment('https://journal.example/app/transcripts/20261210', 'pending', false, [
@@ -7480,7 +7564,7 @@ test('pending glow polling updates pane without interrupting audio, preserves bu
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'pending' },
     parts: { audio: true, camera_frames: false, typed_words: false },
     taught_voice: false,
     taught_face: false,
@@ -7514,7 +7598,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: true, typed_words: true },
     taught_voice: true,
     taught_face: true,
@@ -7548,7 +7632,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: false, camera_frames: false, typed_words: true },
     taught_voice: false,
     taught_face: false,
@@ -7618,7 +7702,7 @@ test('glow delete and erase modals handle single open glow, omitted learning not
     kind: 'glow',
     stream: 'phone_glow',
     day: '20261210',
-    data_state: { glow: 'available' },
+    data_state: { glow: 'analyzed' },
     parts: { audio: true, camera_frames: false, typed_words: true },
     taught_voice: true,
     taught_face: false,

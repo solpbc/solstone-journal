@@ -216,6 +216,7 @@ pub(super) fn accept(
         }
     }
     let stage = who.join(&end.id);
+    let meta = end.zone_meta();
     let mut receipt = match prior {
         Some(r) if r.published(root)? => r,
         _ => {
@@ -231,7 +232,7 @@ pub(super) fn accept(
             if exists(&stage.join(end.parts.to_string()))? {
                 return Err(Conflict);
             }
-            publish(root, cid, &stage, &end, hash, &path)?
+            publish(root, cid, &stage, &end, hash, &path, &meta)?
         }
     };
     let target = receipt.target(root)?;
@@ -283,7 +284,7 @@ pub(super) fn accept(
             stream: &receipt.stream,
             segment: &receipt.key,
             files: &receipt.files,
-            meta: &Default::default(),
+            meta: &meta,
         })
         .map_err(|_| Unavailable)?;
     receipt.done = true;
@@ -342,6 +343,7 @@ fn publish(
     end: &Finish,
     hash: String,
     path: &Path,
+    meta: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<Receipt> {
     let (stream, key, token) = reserve(root, cid, end)?;
     let mut r = Receipt {
@@ -410,7 +412,7 @@ fn publish(
         day: r.day.clone(),
         segment: r.key.clone(),
         files: descriptors,
-        meta: Default::default(),
+        meta: meta.clone(),
         extra: Default::default(),
     };
     append_durable_event(temp.path(), &DurableEvent::DeviceIngest(event))

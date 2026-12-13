@@ -176,16 +176,17 @@ pub(crate) fn normalize_markdown_only_segments(
     }
 }
 
-/// Read the processing record's reason for each recording or screen whose
+/// Read the processing record's reason for each recording, screen, or glow whose
 /// state an owner sees as settled without a transcript. Only those segments'
 /// sidecar headers are read, a bounded first row each.
 pub(crate) fn attach_processing_reason_codes(
     journal_root: &Path,
     day: &str,
+    now: jiff::Timestamp,
     segments: &mut [TranscriptSegment],
 ) {
     for segment in segments {
-        let modalities = ["audio", "screen"]
+        let modalities = ["audio", "screen", "glow"]
             .into_iter()
             .filter(|modality| {
                 segment
@@ -203,22 +204,41 @@ pub(crate) fn attach_processing_reason_codes(
             &segment.stream,
             &segment.key,
         );
-        let Ok(entries) = std::fs::read_dir(&directory) else {
-            continue;
-        };
-        let mut paths = entries
-            .filter_map(Result::ok)
-            .map(|entry| entry.path())
-            .collect::<Vec<_>>();
-        paths.sort();
+        let mut sorted_paths: Option<Vec<std::path::PathBuf>> = None;
         for modality in modalities {
-            let code = paths
-                .iter()
-                .filter(|path| sidecar_of(modality, path))
-                .filter_map(|path| {
-                    solstone_core_processing_record::read_processing_record_header(path)
+            let code = if modality == "glow" {
+                solstone_core_segment::glow::load(&directory).and_then(|glow| {
+                    let item_states: Vec<solstone_core_system_health::DataState> = glow
+                        .media
+                        .iter()
+                        .map(|item| {
+                            solstone_core_system_health::glow_item_data_state(&directory, item, now)
+                        })
+                        .collect();
+                    let folded =
+                        solstone_core_system_health::fold_glow_item_states(&glow, &item_states);
+                    crate::glow::processing_reason_code(&directory, &glow, folded, &item_states)
                 })
-                .find_map(|record| crate::segment::record_reason_code(&record));
+            } else {
+                let paths = sorted_paths.get_or_insert_with(|| {
+                    let Ok(entries) = std::fs::read_dir(&directory) else {
+                        return Vec::new();
+                    };
+                    let mut paths = entries
+                        .filter_map(Result::ok)
+                        .map(|entry| entry.path())
+                        .collect::<Vec<_>>();
+                    paths.sort();
+                    paths
+                });
+                paths
+                    .iter()
+                    .filter(|path| sidecar_of(modality, path))
+                    .filter_map(|path| {
+                        solstone_core_processing_record::read_processing_record_header(path)
+                    })
+                    .find_map(|record| crate::segment::record_reason_code(&record))
+            };
             if let Some(code) = code {
                 segment
                     .processing_reason_code
