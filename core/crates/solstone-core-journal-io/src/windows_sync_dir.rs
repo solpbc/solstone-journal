@@ -410,10 +410,19 @@ pub fn list_with_identities(
     directory: &WindowsFlatDirectory,
     maximum: usize,
 ) -> Result<Option<Vec<IdentifiedEntry>>, FlatDirectoryError> {
+    list_matching_with_identities(directory, maximum, |_| true)
+}
+
+/// Preserve full IDs for selected names only. Count all names against the bound.
+pub fn list_matching_with_identities(
+    directory: &WindowsFlatDirectory,
+    maximum: usize,
+    include: impl Fn(&OsStr) -> bool,
+) -> Result<Option<Vec<IdentifiedEntry>>, FlatDirectoryError> {
     list_windows_flat_directory_checked_with_identities(
         directory,
         maximum,
-        |_| true,
+        include,
         UnmatchedEntryPolicy::Skip,
     )
 }
@@ -795,6 +804,92 @@ pub fn read_windows_observed_file_bounded(
     name: &OsStr,
     limit: usize,
 ) -> Result<Option<FileObservation>, FlatDirectoryError> {
+    Ok(read_with_handle(directory, name, limit)?.map(|(observation, _)| observation))
+}
+
+/// Keep the actual read handle alive while checking a group of related files.
+pub struct RetainedRead {
+    file: File,
+    identity: WindowsFileIdentity,
+    observation: FileObservation,
+}
+
+impl RetainedRead {
+    pub fn bytes(&self) -> &[u8] {
+        &self.observation.bytes
+    }
+
+    /// Keep this guard through verification of every related file.
+    pub fn verify_and_hold(
+        &self,
+        directory: &WindowsFlatDirectory,
+    ) -> Result<File, FlatDirectoryError> {
+        let name = &self.observation.entry.name;
+        let path = directory.diagnostic_entry(name);
+        directory.revalidate()?;
+        let guard = nt_create_relative_share_read(
+            directory.directory.as_raw_handle(),
+            name,
+            FILE_READ_ATTRIBUTES | FILE_READ_DATA | SYNCHRONIZE,
+            FILE_OPEN,
+            FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT,
+        )
+        .map_err(|source| FlatDirectoryError::Io {
+            operation: "hold committed identity file for verification",
+            path: path.clone(),
+            source,
+        })?;
+        validate_windows_regular_handle(guard.as_raw_handle(), &path)?;
+        if entry_identity(guard.as_raw_handle(), &path)? != self.identity {
+            return Err(FlatDirectoryError::IdentityChanged { path });
+        }
+        let current = read_single_link_file(directory, name)?
+            .ok_or_else(|| FlatDirectoryError::IdentityChanged { path: path.clone() })?;
+        if current.identity != self.identity || current.observation != self.observation {
+            return Err(FlatDirectoryError::IdentityChanged { path });
+        }
+        single_link(&self.file, &path)?;
+        Ok(File::from(guard))
+    }
+}
+
+fn single_link(file: &File, path: &Path) -> Result<(), FlatDirectoryError> {
+    let links = file_link_count(file.as_raw_handle()).map_err(|source| FlatDirectoryError::Io {
+        operation: "check retained file link count",
+        path: path.to_owned(),
+        source,
+    })?;
+    if links != 1 {
+        return Err(FlatDirectoryError::IdentityChanged {
+            path: path.to_owned(),
+        });
+    }
+    Ok(())
+}
+
+/// Read a single-link leaf and retain its full identity for verification.
+pub fn read_single_link_file(
+    directory: &WindowsFlatDirectory,
+    name: &OsStr,
+) -> Result<Option<RetainedRead>, FlatDirectoryError> {
+    let Some((observation, file)) = read_with_handle(directory, name, usize::MAX)? else {
+        return Ok(None);
+    };
+    let path = directory.diagnostic_entry(name);
+    single_link(&file, &path)?;
+    let identity = entry_identity(file.as_raw_handle(), &path)?;
+    Ok(Some(RetainedRead {
+        file,
+        identity,
+        observation,
+    }))
+}
+
+fn read_with_handle(
+    directory: &WindowsFlatDirectory,
+    name: &OsStr,
+    limit: usize,
+) -> Result<Option<(FileObservation, File)>, FlatDirectoryError> {
     let name = validate_portable_name(name)?;
     directory.revalidate()?;
     let path = directory.diagnostic_entry(&name);
@@ -848,7 +943,7 @@ pub fn read_windows_observed_file_bounded(
         });
     }
     directory.revalidate()?;
-    Ok(Some(FileObservation { entry, bytes }))
+    Ok(Some((FileObservation { entry, bytes }, file)))
 }
 
 fn open_windows_flat_directory(

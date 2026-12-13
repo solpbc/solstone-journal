@@ -465,3 +465,16 @@ fn prepared_purge_fences_expired_handle_before_opening_credentials() {
         })
         .unwrap();
 }
+
+#[test]
+fn invalid_private_key_debug_does_not_include_input_bytes() {
+    let f = Fixture::new();
+    let invalid = b"fixture-secret\xff";
+    fs::write(f.journal.join("link/ca/private.pem"), invalid).unwrap();
+    let root = retained(&f.journal, false).unwrap();
+    let error = load_committed_identity_bound(&root).err().unwrap();
+    let shown = format!("{error:?} {error}");
+    assert!(!shown.contains("fixture-secret"));
+    assert!(!shown.contains(&format!("{invalid:?}")));
+    assert!(!shown.contains("FromUtf8Error"));
+}

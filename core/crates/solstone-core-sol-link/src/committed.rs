@@ -7,6 +7,11 @@
 //! provisioning bundle uses `link/ca/state.json`. This module accepts either
 //! layout without entering the provisioning flow or writing journal state.
 
+#[cfg(windows)]
+mod windows;
+#[cfg(windows)]
+pub(crate) use windows::load_committed_identity_bound;
+
 use std::error::Error;
 #[cfg(unix)]
 use std::ffi::OsStr;
@@ -243,10 +248,10 @@ pub fn load_committed_identity_bound(
                 source,
             }
         })?;
-    let private_key_pem = String::from_utf8(private_key_bytes).map_err(|source| {
+    let private_key_pem = String::from_utf8(private_key_bytes).map_err(|_| {
         CommittedIdentityError::PrivateKeyRead {
             path: private_key_path.clone(),
-            source: io::Error::new(io::ErrorKind::InvalidData, source),
+            source: io::Error::from(io::ErrorKind::InvalidData),
         }
     })?;
     let primary_state_path = link_path.join("state.json");

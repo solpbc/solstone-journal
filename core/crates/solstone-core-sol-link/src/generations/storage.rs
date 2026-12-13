@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Paired local records. Only the protected file is in the journal.
+//! Paired local records. Only protected bytes enter the encrypted journal backup.
 //! Loading a backup without its local history is a different operation.
 
 use super::*;
@@ -12,6 +12,29 @@ use x509_parser::{certification_request::X509CertificationRequest, prelude::From
 pub mod publication;
 #[cfg(unix)]
 pub mod unix;
+#[cfg(windows)]
+pub mod windows;
+
+enum Binding {
+    New,
+    History,
+    Both,
+}
+
+fn candidate(name: &str) -> bool {
+    if !solstone_core_journal_io::is_publication_candidate_name(std::ffi::OsStr::new(name)) {
+        return false;
+    }
+    let Some((pid, seq)) = name
+        .strip_prefix(".tmp_")
+        .and_then(|s| s.strip_suffix(".tmp"))
+        .and_then(|s| s.split_once('_'))
+    else {
+        return false;
+    };
+    pid.parse::<u32>().is_ok_and(|n| n.to_string() == pid)
+        && seq.parse::<u64>().is_ok_and(|n| n.to_string() == seq)
+}
 
 const VERSION: u8 = 1;
 const BAD: Denied = Denied::Unavailable;

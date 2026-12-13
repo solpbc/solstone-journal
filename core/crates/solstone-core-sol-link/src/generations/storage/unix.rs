@@ -5,7 +5,7 @@
 //! root, restore exclusion, and the outer authorization transaction.
 
 use super::{
-    BAD, Id, Result,
+    BAD, Binding, Id, Result, candidate,
     publication::{HomeClock, LockedRecords, Publication},
 };
 use crate::committed::load_committed_identity_bound;
@@ -257,12 +257,6 @@ impl Held {
     }
 }
 
-enum Binding {
-    New,
-    History,
-    Both,
-}
-
 pub struct UnixRecords<'a> {
     home: &'a HomeFiles,
     guard: BoundParentLock,
@@ -367,21 +361,6 @@ impl UnixRecords<'_> {
         }
         Publication::Durable
     }
-}
-
-fn candidate(name: &str) -> bool {
-    if !io::is_publication_candidate_name(OsStr::new(name)) {
-        return false;
-    }
-    let Some((pid, seq)) = name
-        .strip_prefix(".tmp_")
-        .and_then(|s| s.strip_suffix(".tmp"))
-        .and_then(|s| s.split_once('_'))
-    else {
-        return false;
-    };
-    pid.parse::<u32>().is_ok_and(|n| n.to_string() == pid)
-        && seq.parse::<u64>().is_ok_and(|n| n.to_string() == seq)
 }
 
 impl LockedRecords for UnixRecords<'_> {
