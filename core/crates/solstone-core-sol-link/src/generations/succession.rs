@@ -13,7 +13,8 @@ pub(super) struct Rekey {
 impl Generations {
     pub(super) fn fresh_cid(&self, cid: Cid) -> Result<()> {
         let h = &self.history;
-        if h.removed.contains(&cid)
+        if h.confirmed.as_ref().is_some_and(|set| set.contains(&cid))
+            || h.removed.contains(&cid)
             || h.rows.values().any(|row| row.cid == cid)
             || h.rekeys.contains_key(&cid)
             || h.rekeys.values().any(|r| r.issuer == cid)
@@ -25,20 +26,26 @@ impl Generations {
         Ok(())
     }
 
-    /// The operation journal must identify an exact replay before reuse.
-    /// Recording an issuance never resets a subsequent source choice.
+    /// The issuer has just signed a new certificate and checked the
+    /// ledger under the same authorization guard. Never call on import.
+    pub(super) fn legacy_pair(&mut self, cid: Cid) -> Result<()> {
+        self.fresh_cid(cid)?;
+        self.history.issued(cid);
+        Ok(())
+    }
+
     pub fn legacy_issue(&mut self, issuer: Cid, child: Cid) -> Result<()> {
-        if issuer == child || !self.permits_legacy(issuer) || !self.permits_legacy(child) {
+        if issuer == child || !self.permits_legacy(issuer) {
             return Err(Denied::Ineligible);
         }
         if let Some(previous) = self.history.rekeys.get(&child) {
-            return if previous.issuer == issuer {
+            return if previous.issuer == issuer && self.permits_legacy(child) {
                 Ok(())
             } else {
                 Err(Denied::Collision)
             };
         }
-        self.fresh_cid(child)?;
+        self.legacy_pair(child)?;
         self.history.rekeys.insert(
             child,
             Rekey {
@@ -47,6 +54,17 @@ impl Generations {
             },
         );
         Ok(())
+    }
+
+    pub(crate) fn may_choose(&self, cid: Cid, keyed: bool) -> bool {
+        if keyed {
+            self.history
+                .rows
+                .values()
+                .any(|r| r.cid == cid && r.phase == Phase::Active)
+        } else {
+            self.permits_legacy(cid)
+        }
     }
 
     /// Supply the actual retirement selected by the authorized source
@@ -199,7 +217,8 @@ impl Lineage {
                 Phase::Retired(Retirement::Replaced, _) | Phase::Purged(Retirement::Replaced, _)
             );
             if self.successors.contains_key(&row.cid) {
-                if row.floor || (!replaced && row.phase != Phase::Unknown) {
+                if row.floor || (!replaced && !matches!(row.phase, Phase::Unknown | Phase::Omitted))
+                {
                     return Err(bad);
                 }
             } else if replaced && !row.floor {

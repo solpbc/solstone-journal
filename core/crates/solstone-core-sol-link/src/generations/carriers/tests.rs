@@ -238,3 +238,45 @@ async fn started_reader_can_drain_after_disconnect_but_cannot_deliver() {
     assert_eq!(task.await, None);
     assert!(drained.get());
 }
+
+#[test]
+fn cancelled_writer_outlives_lease_and_can_be_waited_again() {
+    let r = Registry::default();
+    let (lease, _rx) = r.generation(FIRST).unwrap();
+    let work = lease.work();
+    let held = work.writer().unwrap();
+    drop(r.retire(&Removal {
+        certificates: [X].into(),
+        generations: [A].into(),
+    }));
+    assert!(work.writer().is_none());
+    drop(lease);
+    assert!(!r.wait_writers(X, std::time::Instant::now()));
+    assert!(r.wait_writers(Y, std::time::Instant::now()));
+    std::thread::scope(|scope| {
+        let (ready, started) = std::sync::mpsc::channel();
+        let (tx, done) = std::sync::mpsc::channel();
+        for _ in 0..2 {
+            let (ready, tx, registry) = (ready.clone(), tx.clone(), &r);
+            scope.spawn(move || {
+                ready.send(()).unwrap();
+                let deadline = std::time::Instant::now() + LIMIT;
+                let drained = registry.wait_writers(X, deadline);
+                tx.send(drained && std::time::Instant::now() < deadline)
+                    .unwrap();
+            });
+        }
+        for _ in 0..2 {
+            started.recv_timeout(LIMIT).unwrap();
+        }
+        assert_eq!(
+            done.recv_timeout(Duration::from_millis(50)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+        );
+        drop(held);
+        for _ in 0..2 {
+            assert!(done.recv_timeout(LIMIT).unwrap());
+        }
+    });
+    assert!(r.wait_writers(X, std::time::Instant::now()));
+}

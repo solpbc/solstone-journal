@@ -688,3 +688,143 @@ async fn stale_leg_still_advances_replacement_view_past_expiry() {
     assert_eq!(before, (store.begins, store.writes));
     assert!(p.checked.is_empty() && p.registered.is_empty());
 }
+
+fn detached(reason: Retirement, survivor: bool) -> Memory {
+    use restore_import::{Backup, Binding, Row, Snapshot};
+    let mut old = crate::generations::tests::active();
+    old.revoke(X, 12).unwrap();
+    if survivor {
+        old.migrate(B, Y, keys(33)).unwrap();
+        old.promote(B, 12).unwrap();
+    }
+    let mut file: KeyFile = parse(&old.records().unwrap().protected).unwrap();
+    let Entry::Tombstone { reason: r, .. } = &mut file.entries[0].1 else {
+        panic!()
+    };
+    *r = reason;
+    let source = encode(&file).unwrap();
+    let ledger = if survivor {
+        vec![Row { cid: Y, digest: Y }]
+    } else {
+        Vec::new()
+    };
+    let snapshot = Snapshot {
+        history: restore_import::History::Absent,
+        binding: Binding {
+            jid: JOURNAL,
+            operation: [1; 32],
+            snapshot: [2; 32],
+            revision: [3; 32],
+        },
+        backup: Backup::Protected(&source),
+        ledger: &ledger,
+        attested: &|_| true,
+    };
+    let import = snapshot
+        .review()
+        .unwrap()
+        .apply(&snapshot, if survivor { Some(&[Y]) } else { None }, 12)
+        .unwrap();
+    let mut memory = Memory::default();
+    let history = HistoryFile::read(JOURNAL, &import.records.history).unwrap();
+    memory.write_history(&Manifest::Committed(history).bytes().unwrap());
+    memory.write_protected(&import.records.protected);
+    memory.crash(false);
+    memory
+}
+
+#[tokio::test]
+async fn detached_proofs_can_only_produce_revoked_or_unknown() {
+    for reason in [Retirement::Replaced, Retirement::Revoked] {
+        let mut store = detached(reason, false);
+        let view = start_view(&mut store, 12).unwrap();
+        let mut policy = Policy::default();
+        for kind in [Move, Traffic] {
+            let (leg, peer) = attempt(A, kind, &keys(8), false).await;
+            peer.check(
+                decide(&mut store, &view, leg, &mut policy),
+                1,
+                Outcome::Revoked(A),
+            )
+            .await;
+            let (leg, peer) = attempt(A, kind, &keys(10), false).await;
+            let before = store.begins;
+            peer.check(
+                decide(&mut store, &view, leg, &mut policy),
+                2,
+                Outcome::Retry,
+            )
+            .await;
+            assert_eq!(store.begins, before);
+        }
+        assert!(policy.checked.is_empty() && policy.registered.is_empty());
+    }
+}
+
+#[tokio::test]
+async fn detached_expiry_late_in_a_locked_decision_fences_until_retry() {
+    let mut store = detached(Retirement::Revoked, true);
+    let view = start_view(&mut store, 12).unwrap();
+    let mut policy = Policy::default();
+    store.fail(2, Publication::Unpublished);
+    let (leg, peer) = attempt(B, Traffic, &keys(33), false).await;
+    let mut times = [RETENTION + 11, RETENTION + 12].into_iter();
+    let reply = locked(
+        &mut store,
+        &view,
+        leg,
+        MuxLimits::default(),
+        &mut policy,
+        || Ok(times.next().unwrap()),
+    )
+    .unwrap();
+    peer.check(reply, 3, Outcome::Retry).await;
+    assert!(store.clock.fenced.contains(&A));
+    let (leg, peer) = attempt(A, Move, &keys(8), false).await;
+    peer.check(
+        decide(&mut store, &view, leg, &mut policy),
+        2,
+        Outcome::Retry,
+    )
+    .await;
+    store.crash(false);
+    let view = start_view(&mut store, 1).unwrap();
+    let (leg, peer) = attempt(B, Traffic, &keys(33), false).await;
+    peer.check(
+        decide(&mut store, &view, leg, &mut policy),
+        0,
+        Outcome::Traffic(B),
+    )
+    .await;
+    let file: KeyFile = parse(store.protected.stable.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        file.entries.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
+        vec![B]
+    );
+    assert!(issue(&mut store, A, [23; 32], 12).is_err());
+}
+
+#[test]
+fn detached_only_never_means_uninitialized() {
+    let mut store = detached(Retirement::Replaced, false);
+    store.fail(1, Publication::Unpublished);
+    assert!(start_view(&mut store, RETENTION + 12).is_err());
+    assert!(store.clock.fenced.contains(&A));
+    start_view(&mut store, 12).unwrap();
+    let bytes = store.history.stable.as_deref().unwrap();
+    let Manifest::Committed(h) = Manifest::read(JOURNAL, bytes).unwrap() else {
+        panic!()
+    };
+    assert!(h.rows.is_empty() && h.detached.len() == 1);
+    assert!(matches!(
+        h.detached[0].1,
+        Phase::Purged(Retirement::Replaced, 12)
+    ));
+    let invalid = Manifest::Prepared {
+        previous: None,
+        proposed: h,
+    }
+    .bytes()
+    .unwrap();
+    assert!(Manifest::read(JOURNAL, &invalid).is_err());
+}

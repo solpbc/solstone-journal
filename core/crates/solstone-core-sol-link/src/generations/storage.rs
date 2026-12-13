@@ -10,6 +10,7 @@ use rustls::pki_types::CertificateSigningRequestDer;
 use x509_parser::{certification_request::X509CertificationRequest, prelude::FromDer};
 
 pub mod publication;
+pub mod restore_import;
 #[cfg(unix)]
 pub mod unix;
 #[cfg(windows)]
@@ -48,6 +49,10 @@ struct HistoryFile {
     digest: [u8; 32],
     observed: u64,
     rows: Vec<(Id, Record)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    detached: Vec<(Id, Phase)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    confirmed: Option<BTreeSet<Cid>>,
     removed: Vec<Cid>,
     rekeys: Vec<(Cid, Rekey)>,
     successors: Vec<(Cid, Cid)>,
@@ -136,9 +141,10 @@ impl HistoryFile {
 }
 
 impl Entry {
-    fn from_secret(row: &Record, secret: &Secret) -> Result<Self> {
+    fn from_secret(history: &Lineage, id: Id, secret: &Secret) -> Result<Self> {
         match secret {
             Secret::Live(keys, receipt) => {
+                let row = history.rows.get(&id).ok_or(BAD)?;
                 let replay = if let Some(receipt) = receipt {
                     let parent = row.origin.as_ref().ok_or(BAD)?.parent;
                     let (request, response) = receipt.protected_wires(parent).ok_or(BAD)?;
@@ -160,7 +166,7 @@ impl Entry {
                 })
             }
             Secret::Retired(keys) => {
-                let Phase::Retired(reason, at) = row.phase else {
+                let Phase::Retired(reason, at) = history.phase(id).ok_or(BAD)? else {
                     return Err(BAD);
                 };
                 Ok(Self::Tombstone {
@@ -176,7 +182,7 @@ impl Entry {
         }
     }
 
-    fn into_secret(self, id: Id, row: &Record) -> Result<Secret> {
+    fn into_secret(self, id: Id, history: &Lineage) -> Result<Secret> {
         match self {
             Self::Live {
                 cid,
@@ -186,6 +192,7 @@ impl Entry {
                 mig,
                 replay,
             } => {
+                let row = history.rows.get(&id).ok_or(BAD)?;
                 if row.phase != phase
                     || row.cid != cid
                     || row.floor != floor
@@ -209,7 +216,7 @@ impl Entry {
                 rt,
                 rm,
             } => {
-                if row.phase != Phase::Retired(reason, at)
+                if history.phase(id) != Some(Phase::Retired(reason, at))
                     || at.checked_add(RETENTION) != Some(expires)
                 {
                     return Err(BAD);
@@ -258,8 +265,7 @@ impl Generations {
         SystemRandom::new().fill(&mut revision).map_err(|_| BAD)?;
         let mut entries = Vec::with_capacity(self.keys.len());
         for (&id, secret) in &self.keys {
-            let row = self.history.rows.get(&id).ok_or(BAD)?;
-            entries.push((id, Entry::from_secret(row, secret)?));
+            entries.push((id, Entry::from_secret(&self.history, id, secret)?));
         }
         let protected = encode(&KeyFile {
             version: VERSION,
@@ -279,6 +285,13 @@ impl Generations {
                 .iter()
                 .map(|(&id, &row)| (id, row))
                 .collect(),
+            detached: self
+                .history
+                .detached
+                .iter()
+                .map(|(&id, &phase)| (id, phase))
+                .collect(),
+            confirmed: self.history.confirmed.clone(),
             removed: self.history.removed.iter().copied().collect(),
             rekeys: self.history.rekeys.iter().map(|(&c, &r)| (c, r)).collect(),
             successors: self
@@ -309,6 +322,12 @@ impl Generations {
                 return Err(BAD);
             }
         }
+        for (id, phase) in history.detached {
+            if state.history.detached.insert(id, phase).is_some() {
+                return Err(BAD);
+            }
+        }
+        state.history.confirmed = history.confirmed;
         for cid in history.removed {
             if !state.history.removed.insert(cid) {
                 return Err(BAD);
@@ -325,8 +344,7 @@ impl Generations {
             }
         }
         for (id, entry) in file.entries {
-            let row = state.history.rows.get(&id).ok_or(BAD)?;
-            let secret = entry.into_secret(id, row)?;
+            let secret = entry.into_secret(id, &state.history)?;
             if state.keys.insert(id, secret).is_some() {
                 return Err(BAD);
             }
@@ -338,6 +356,17 @@ impl Generations {
 
     fn validate(&self) -> Result<()> {
         self.history.validate_succession()?;
+        for (&id, &phase) in &self.history.detached {
+            let (Phase::Retired(_, at) | Phase::Purged(_, at)) = phase else {
+                return Err(BAD);
+            };
+            if at.checked_add(RETENTION).is_none()
+                || self.history.rows.contains_key(&id)
+                || matches!(phase, Phase::Retired(..)) != self.keys.contains_key(&id)
+            {
+                return Err(BAD);
+            }
+        }
         let mut current = BTreeSet::new();
         let mut operations = BTreeSet::new();
         let mut promoted = BTreeSet::new();
@@ -349,12 +378,17 @@ impl Generations {
         for (&id, row) in &self.history.rows {
             let required = !matches!(
                 row.phase,
-                Phase::Unknown | Phase::Issued | Phase::Purged(..)
+                Phase::Unknown | Phase::Omitted | Phase::Issued | Phase::Purged(..)
             );
             if required != self.keys.contains_key(&id) {
                 return Err(BAD);
             }
             let removed = self.history.removed.contains(&row.cid);
+            if !self.history.allowed(row.cid)
+                && !matches!(row.phase, Phase::Omitted | Phase::Unknown)
+            {
+                return Err(BAD);
+            }
             // Only superseded pending migrations can share a certificate.
             if row.phase == Phase::Unknown && !row.floor {
                 superseded.insert(row.cid);
@@ -370,7 +404,7 @@ impl Generations {
                     || parent.origin.is_some_and(|relation| !relation.promoted)
                     || !matches!(
                         parent.phase,
-                        Phase::Active | Phase::Retired(..) | Phase::Purged(..)
+                        Phase::Active | Phase::Omitted | Phase::Retired(..) | Phase::Purged(..)
                     )
                     || (self.history.removed.contains(&parent.cid) && !removed)
                 {
@@ -379,7 +413,7 @@ impl Generations {
                 if origin.promoted {
                     if !matches!(
                         row.phase,
-                        Phase::Active | Phase::Retired(..) | Phase::Purged(..)
+                        Phase::Active | Phase::Omitted | Phase::Retired(..) | Phase::Purged(..)
                     ) || !promoted.insert(origin.parent)
                     {
                         return Err(BAD);
@@ -400,7 +434,11 @@ impl Generations {
                 }
             } else if matches!(
                 row.phase,
-                Phase::Migrating | Phase::Active | Phase::Retired(..) | Phase::Purged(..)
+                Phase::Migrating
+                    | Phase::Active
+                    | Phase::Omitted
+                    | Phase::Retired(..)
+                    | Phase::Purged(..)
             ) {
                 migration_roots.insert(row.cid);
             }

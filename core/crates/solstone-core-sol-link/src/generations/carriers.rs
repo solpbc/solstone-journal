@@ -9,7 +9,7 @@ use spl_home::LegacyStop;
 use std::{
     collections::BTreeMap,
     sync::{
-        Arc, Mutex,
+        Arc, Condvar, Mutex, Weak,
         atomic::{AtomicBool, Ordering},
     },
 };
@@ -42,11 +42,31 @@ impl Entry {
 }
 
 #[derive(Default)]
+struct Jobs {
+    active: Mutex<usize>,
+    ended: Condvar,
+}
+
+#[must_use]
+pub struct Writer(Arc<Jobs>);
+
+impl Drop for Writer {
+    fn drop(&mut self) {
+        let mut active = self.0.active.lock().unwrap_or_else(|e| e.into_inner());
+        *active -= 1;
+        if *active == 0 {
+            self.0.ended.notify_all();
+        }
+    }
+}
+
+#[derive(Default)]
 struct Book {
     stopped: bool,
     legacy_off: bool,
     next: u64,
     entries: BTreeMap<u64, Entry>,
+    writers: BTreeMap<Cid, Weak<Jobs>>,
 }
 
 /// Keep one across network rebinds. Use a fresh registry after replacement.
@@ -65,12 +85,23 @@ pub struct Lease {
 
 #[derive(Clone)]
 pub struct Work {
+    writers: Arc<Jobs>,
     connected: Arc<AtomicBool>,
     live: Arc<AtomicBool>,
     cancelled: watch::Receiver<()>,
 }
 
 impl Work {
+    /// Hold inside a blocking job, including after its waiting stream exits.
+    pub fn writer(&self) -> Option<Writer> {
+        let mut count = self.writers.active.lock().ok()?;
+        if !self.live() {
+            return None;
+        }
+        *count = count.checked_add(1)?;
+        Some(Writer(self.writers.clone()))
+    }
+
     pub fn live(&self) -> bool {
         self.connected.load(Ordering::Acquire) && self.live.load(Ordering::Acquire)
     }
@@ -159,6 +190,19 @@ impl Registry {
         if book.stopped || (book.legacy_off && matches!(peer, Peer::Legacy(_))) {
             return None;
         }
+        book.writers.retain(|_, w| w.strong_count() != 0);
+        let cid = match peer {
+            Peer::Generation(identity) => Some(identity.cid),
+            Peer::Legacy(cid) => cid,
+        };
+        let writers = cid
+            .map(|cid| {
+                let entry = book.writers.entry(cid).or_default();
+                let lock = entry.upgrade().unwrap_or_default();
+                *entry = Arc::downgrade(&lock);
+                lock
+            })
+            .unwrap_or_default();
         let slot = book.next;
         book.next = slot.checked_add(1)?;
         let live = Arc::new(AtomicBool::new(true));
@@ -180,11 +224,34 @@ impl Registry {
             book: self.0.clone(),
             slot,
             work: Work {
+                writers,
                 connected: Arc::new(AtomicBool::new(true)),
                 live,
                 cancelled,
             },
             _ended: done,
+        })
+    }
+
+    /// Use only after retire, with all publication and ledger locks released.
+    /// A queued writer will now see a cancelled work handle. Wait for any that
+    /// already passed the check, including jobs whose carrier has gone away.
+    pub fn wait_writers(&self, cid: Cid, deadline: std::time::Instant) -> bool {
+        let writers = match self.0.lock() {
+            Ok(book) => book.writers.get(&cid).and_then(Weak::upgrade),
+            Err(_) => return false,
+        };
+        writers.is_none_or(|w| {
+            let Ok(count) = w.active.lock() else {
+                return false;
+            };
+            w.ended
+                .wait_timeout_while(
+                    count,
+                    deadline.saturating_duration_since(std::time::Instant::now()),
+                    |n| *n != 0,
+                )
+                .is_ok_and(|(count, _)| *count == 0)
         })
     }
 
