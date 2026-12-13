@@ -596,14 +596,16 @@ impl PipeWorkers {
         Ok(workers)
     }
 
-    fn collect<C: ChildControl>(
+    fn collect_with_cancel<C: ChildControl>(
         mut self,
         child: &mut C,
         initial_failure: Option<String>,
         render: &dyn Fn(Diagnostic) -> String,
-    ) -> PipeReport {
+        cancelled: Option<&dyn Fn() -> bool>,
+    ) -> (PipeReport, bool) {
         let mut report = PipeReport::new();
         let mut terminated = initial_failure.is_some();
+        let mut cancelled_by_caller = false;
         if let Some(failure) = initial_failure {
             report.failures.push(failure);
             report
@@ -611,12 +613,33 @@ impl PipeWorkers {
                 .extend(terminate_if_running(child, &mut report.status, render));
         }
         let expected = self.handles.len();
-        for _ in 0..expected {
-            let failure = match self.receiver.recv() {
+        let mut received = 0usize;
+        while received < expected {
+            let next = if let Some(is_cancelled) = cancelled {
+                if !terminated && is_cancelled() {
+                    report
+                        .failures
+                        .extend(terminate_if_running(child, &mut report.status, render));
+                    terminated = true;
+                    cancelled_by_caller = true;
+                }
+                match self
+                    .receiver
+                    .recv_timeout(std::time::Duration::from_millis(50))
+                {
+                    Ok(completion) => Ok(completion),
+                    Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                    Err(mpsc::RecvTimeoutError::Disconnected) => {
+                        Err("channel disconnected".to_owned())
+                    }
+                }
+            } else {
+                self.receiver.recv().map_err(|error| error.to_string())
+            };
+            received += 1;
+            let failure = match next {
                 Ok(completion) => report.apply(completion, terminated, render),
-                Err(error) => Some(render(Diagnostic::Completion {
-                    detail: error.to_string(),
-                })),
+                Err(detail) => Some(render(Diagnostic::Completion { detail })),
             };
             if let Some(failure) = failure {
                 report.failures.push(failure);
@@ -658,7 +681,7 @@ impl PipeWorkers {
                 }
             }
         }
-        report
+        (report, cancelled_by_caller)
     }
 }
 
@@ -801,6 +824,25 @@ impl OneShotClient {
     }
 
     pub fn execute(&self, request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+        self.execute_internal(request, None)
+    }
+
+    pub fn execute_cancellable(
+        &self,
+        request: &GenerateRequest,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<GenerateResponse, ClientError> {
+        self.execute_internal(request, Some(cancelled))
+    }
+
+    fn execute_internal(
+        &self,
+        request: &GenerateRequest,
+        cancelled: Option<&dyn Fn() -> bool>,
+    ) -> Result<GenerateResponse, ClientError> {
+        if cancelled.is_some_and(|is_cancelled| is_cancelled()) {
+            return Ok(GenerateResponse::Cancelled);
+        }
         let render = self.render_diagnostic.as_ref();
         let input = encode_one_shot_request_with(request, render).map_err(ClientError::Decode)?;
         let mut command = Command::new(&self.executable);
@@ -845,21 +887,42 @@ impl OneShotClient {
             ));
         };
         match PipeWorkers::spawn(stdin, stdout, stderr, input.into_bytes(), render) {
-            Ok(workers) => execute_with_workers(&mut child, workers, None, render),
-            Err((primary, workers)) => {
-                execute_with_workers(&mut child, workers, Some(primary), render)
+            Ok(workers) => {
+                execute_with_workers_cancellable(&mut child, workers, None, render, cancelled)
             }
+            Err((primary, workers)) => execute_with_workers_cancellable(
+                &mut child,
+                workers,
+                Some(primary),
+                render,
+                cancelled,
+            ),
         }
     }
 }
 
+#[cfg(test)]
 fn execute_with_workers<C: ChildControl>(
     child: &mut C,
     workers: PipeWorkers,
     initial_failure: Option<String>,
     render: &dyn Fn(Diagnostic) -> String,
 ) -> Result<GenerateResponse, ClientError> {
-    let mut report = workers.collect(child, initial_failure, render);
+    execute_with_workers_cancellable(child, workers, initial_failure, render, None)
+}
+
+fn execute_with_workers_cancellable<C: ChildControl>(
+    child: &mut C,
+    workers: PipeWorkers,
+    initial_failure: Option<String>,
+    render: &dyn Fn(Diagnostic) -> String,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<GenerateResponse, ClientError> {
+    let (mut report, cancelled_by_caller) =
+        workers.collect_with_cancel(child, initial_failure, render, cancelled);
+    if cancelled_by_caller {
+        return Ok(GenerateResponse::Cancelled);
+    }
     if !report.failures.is_empty() {
         let primary = report.failures.remove(0);
         return Err(ClientError::ProcessIo(Box::new(ProcessFailure {
@@ -1289,5 +1352,98 @@ mod tests {
         assert!(failure.status.is_some());
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
         assert!(child.terminated);
+    }
+
+    #[test]
+    fn execute_with_workers_cancellable_terminates_child_and_returns_cancelled() {
+        struct FakeChild {
+            release: std::sync::Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
+            terminated: bool,
+        }
+
+        impl ChildControl for FakeChild {
+            fn try_wait_status(&mut self) -> io::Result<Option<ChildStatus>> {
+                Ok(self.terminated.then_some(ChildStatus {
+                    exit_code: None,
+                    signal: Some(9),
+                }))
+            }
+
+            fn terminate(&mut self) -> io::Result<()> {
+                self.terminated = true;
+                let (released, wake) = &*self.release;
+                *released.lock().expect("release lock") = true;
+                wake.notify_all();
+                Ok(())
+            }
+
+            fn wait_status(&mut self) -> io::Result<ChildStatus> {
+                Ok(ChildStatus {
+                    exit_code: None,
+                    signal: Some(9),
+                })
+            }
+        }
+
+        let release =
+            std::sync::Arc::new((std::sync::Mutex::new(false), std::sync::Condvar::new()));
+        let stdout_release = release.clone();
+        let stderr_release = release.clone();
+        let workers = match PipeWorkers::spawn_tasks(
+            move || Ok(StdinWrite::Complete),
+            move || {
+                let (released, wake) = &*stdout_release;
+                let mut released = released.lock().expect("release lock");
+                while !*released {
+                    released = wake.wait(released).expect("release wait");
+                }
+                StreamCollection {
+                    captured: CapturedStream::empty(),
+                    error: None,
+                }
+            },
+            move || {
+                let (released, wake) = &*stderr_release;
+                let mut released = released.lock().expect("release lock");
+                while !*released {
+                    released = wake.wait(released).expect("release wait");
+                }
+                StreamCollection {
+                    captured: CapturedStream::empty(),
+                    error: None,
+                }
+            },
+            &String::from,
+        ) {
+            Ok(workers) => workers,
+            Err((error, _)) => panic!("fixture workers start: {error}"),
+        };
+
+        let mut child = FakeChild {
+            release,
+            terminated: false,
+        };
+        let cancel_flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let trigger = cancel_flag.clone();
+        let flipper = thread::spawn(move || {
+            thread::sleep(std::time::Duration::from_millis(60));
+            trigger.store(true, std::sync::atomic::Ordering::Release);
+        });
+
+        let started = std::time::Instant::now();
+        let cancelled = || cancel_flag.load(std::sync::atomic::Ordering::Acquire);
+        let response = execute_with_workers_cancellable(
+            &mut child,
+            workers,
+            None,
+            &String::from,
+            Some(&cancelled),
+        )
+        .expect("cancellation must return Ok(Cancelled)");
+        flipper.join().expect("flipper join");
+
+        assert_eq!(response, GenerateResponse::Cancelled);
+        assert!(child.terminated);
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
     }
 }

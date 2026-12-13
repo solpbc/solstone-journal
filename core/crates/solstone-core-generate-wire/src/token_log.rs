@@ -68,6 +68,9 @@ pub fn record_usage(
 }
 
 fn record_usage_at(record: UsageRecord<'_>, now: Timestamp) -> io::Result<()> {
+    if record.context == crate::PRIVATE_GLOW_WORDS_CONTEXT {
+        return Ok(());
+    }
     let mut entry = serde_json::Map::from_iter([
         (
             "timestamp".into(),
@@ -288,5 +291,25 @@ mod tests {
         assert!(!utc_path.exists(), "must not write to UTC day file");
 
         fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn private_glow_words_context_skips_direct_token_log_write() {
+        let directory = crate::validation::isolated_journal_dir("token-private-glow-words");
+        let now = "2026-12-12T12:00:00Z".parse::<Timestamp>().unwrap();
+        let usage = json!({"input_tokens": 120, "output_tokens": 45, "total_tokens": 165});
+        record_generate_usage_at(
+            &directory,
+            "model",
+            crate::PRIVATE_GLOW_WORDS_CONTEXT,
+            &usage,
+            now,
+        )
+        .unwrap();
+        assert!(
+            !directory.join("tokens").exists(),
+            "private glow_words context must never write token log files"
+        );
+        let _ = fs::remove_dir_all(directory);
     }
 }

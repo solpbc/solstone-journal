@@ -14,7 +14,7 @@ autobins = false
 workspace = true
 
 [features]
-glow-dev = []
+glow-dev = ["solstone-core-talent-runtime/glow-dev", "solstone-core-format/glow-dev", "solstone-core-ingest/glow-dev"]
 full-tests = []
 default = []
 test-hooks = []
@@ -60,9 +60,11 @@ solstone-core-transcripts.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "time"] }
 
 [dev-dependencies]
+solstone-core-convey-http.workspace = true
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-removals.workspace = true
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
+solstone-core-sol-link = { workspace = true, features = ["host"] }
 solstone-core-cortex.workspace = true
 solstone-core-journal-config-write.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }

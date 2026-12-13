@@ -600,7 +600,7 @@ fn run_with_phase_process(
         day_scoped.failed += 1;
         merge_mode_result(&mut total, failed_phase("daily_completion_input", error));
     }
-    maybe_finalize_completion(
+    let _day_completed = maybe_finalize_completion(
         context,
         log,
         CompletionScope {
@@ -615,7 +615,29 @@ fn run_with_phase_process(
         &mut total,
         |journal, now_ms, fields| helpers::emit(journal, now_ms, "daily_complete", fields),
     );
+    #[cfg(feature = "glow-dev")]
+    maybe_refresh_glow_words_after_daily(context, _day_completed);
     Ok(total)
+}
+
+#[cfg(feature = "glow-dev")]
+fn maybe_refresh_glow_words_after_daily(context: &ThinkContext, day_completed: bool) {
+    if !day_completed || context.rebuild.is_some() {
+        return;
+    }
+    let now = jiff::Timestamp::from_millisecond(context.event_now_ms())
+        .unwrap_or_else(|_| jiff::Timestamp::now());
+    if crate::glow_words::refresh_after_daily(
+        &context.journal,
+        &context.day,
+        now,
+        std::sync::Arc::clone(&context.cancel_checkpoint),
+        &|| context.checkpoint(),
+    )
+    .is_err()
+    {
+        log::warn!("daily glow words deferred");
+    }
 }
 
 pub(crate) fn validate_rebuild(context: &ThinkContext) -> Result<(), String> {
@@ -1444,10 +1466,10 @@ fn maybe_finalize_completion(
     day_scoped: DayScopedOutcome,
     total: &mut ModeResult,
     emit: impl FnOnce(&std::path::Path, i64, Map<String, Value>) -> bool,
-) {
+) -> bool {
     if scope.scoped_stream {
         log_completion_fold(log, context, false, true, daily, segment_blockers);
-        return;
+        return false;
     }
     // Corpus-scoped phase failures are deliberately absent from this gate: a
     // day whose own evidence was processed is complete even while a whole-
@@ -1508,20 +1530,20 @@ fn maybe_finalize_completion(
                 .push(crate::dispatch::RunFailure::projected(source, terminal));
         }
         log_completion_fold(log, context, false, false, daily, segment_blockers);
-        return;
+        return false;
     }
     let capped_units = match capped_unit_payload(context, daily) {
         Ok(units) => units,
         Err(error) => {
             merge_mode_result(total, failed_phase("daily_completion_input", error));
             log_completion_fold(log, context, false, false, daily, segment_blockers);
-            return;
+            return false;
         }
     };
     if let Err(error) = context.checkpoint() {
         merge_mode_result(total, failed_phase("daily_completion", error));
         log_completion_fold(log, context, false, false, daily, segment_blockers);
-        return;
+        return false;
     }
     match publish_daily_marker_if_current(
         &context.journal,
@@ -1550,9 +1572,15 @@ fn maybe_finalize_completion(
                 fields.insert("capped_daily_units".to_owned(), Value::Array(capped_units));
             }
             let _ = emit(&context.journal, context.now_ms, fields);
+            true
         }
-        Ok(PublishOutcome::AlreadyCurrent(_) | PublishOutcome::Superseded(_)) => {
+        Ok(PublishOutcome::AlreadyCurrent(_)) => {
             log_completion_fold(log, context, false, false, daily, segment_blockers);
+            true
+        }
+        Ok(PublishOutcome::Superseded(_)) => {
+            log_completion_fold(log, context, false, false, daily, segment_blockers);
+            false
         }
         Ok(PublishOutcome::InputChanged(_)) => {
             merge_mode_result(
@@ -1566,10 +1594,12 @@ fn maybe_finalize_completion(
                 ),
             );
             log_completion_fold(log, context, false, false, daily, segment_blockers);
+            false
         }
         Err(error) => {
             merge_mode_result(total, failed_phase("daily_marker", error));
             log_completion_fold(log, context, false, false, daily, segment_blockers);
+            false
         }
     }
 }
@@ -2851,6 +2881,159 @@ mod tests {
         );
         assert_eq!(marker_generation(clear_journal.path()), Some(1));
         assert_eq!(clear_total.failed, 0);
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn skipped_daily_and_rebuild_do_not_tend_glow_words_until_unblocked_completion() {
+        use solstone_core_generate::{GenerateRequest, GenerateResponse, GeneratedResponse};
+        use solstone_core_talent_runtime::glow_words::store::{
+            WordsState, current_path, state_path,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let setup_day = |root: &std::path::Path| {
+            fs::create_dir_all(root.join("config")).unwrap();
+            fs::write(
+                root.join("config/journal.json"),
+                r#"{"providers":{"active":{"provider":"openai","model":"test-model"}},"identity":{"name":"Samantha Lee","timezone":"America/Denver"}}"#,
+            )
+            .unwrap();
+            let facet = root.join("facets/personal");
+            fs::create_dir_all(facet.join("experiences")).unwrap();
+            fs::write(facet.join("facet.json"), r#"{"title":"Personal"}"#).unwrap();
+            let exp = serde_json::json!({
+                "id": "exp_day",
+                "primary_facet": "personal",
+                "anchor_day": DAY,
+                "started_at": "2026-08-13T10:00:00-06:00",
+                "ended_at": "2026-08-13T11:00:00-06:00",
+                "title": "Morning coffee",
+                "summary": "Shared cedar coffee with Maya."
+            });
+            fs::write(
+                facet.join(format!("experiences/{DAY}.jsonl")),
+                format!("{exp}\n"),
+            )
+            .unwrap();
+        };
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_ref = Arc::clone(&calls);
+        let _guard =
+            crate::glow_words::install_test_executor(Arc::new(move |_: &GenerateRequest| {
+                calls_ref.fetch_add(1, Ordering::SeqCst);
+                Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                    id: None,
+                    text: serde_json::json!({
+                        "words": [{"word": "maya", "importance": "high", "kind": "person"}],
+                        "refine": [],
+                        "drop": []
+                    })
+                    .to_string(),
+                    model: "test-model".to_owned(),
+                    usage: serde_json::json!({}),
+                    finish_reason: "stop".to_owned(),
+                    thinking: None,
+                    schema_validation: None,
+                    input_budget: None,
+                    request_budget: None,
+                    inference: None,
+                    hints_applied: Vec::new(),
+                })))
+            }));
+
+        let next_day_ms: i64 = "2026-08-14T15:00:00Z"
+            .parse::<jiff::Timestamp>()
+            .unwrap()
+            .as_millisecond();
+
+        // 1. Blocked daily (daily skipped with SKIP_BLOCKED, daily_result.failed == 0, day_scoped.unfinished > 0):
+        //    0 glow_words calls, words-state.json untouched.
+        let blocked_journal = tempdir().unwrap();
+        let blocked_context =
+            context(blocked_journal.path()).with_event_clock(Arc::new(move || next_day_ms));
+        setup_day(blocked_journal.path());
+        bump_stream_marker(blocked_journal.path(), DAY).unwrap();
+        let mut blocked_log = log(blocked_journal.path());
+        let (mut blocked_total, blocked_day_scoped, _) = policy_run(
+            &blocked_context,
+            &mut blocked_log,
+            blocked_repair(),
+            succeeded_phase,
+        );
+        let blocked_completed = maybe_finalize_completion(
+            &blocked_context,
+            &mut blocked_log,
+            completion_scope(blocked_journal.path(), 1),
+            &complete_daily(),
+            &BTreeSet::from([blocker("090000_300")]),
+            Some((0, 1)),
+            blocked_day_scoped,
+            &mut blocked_total,
+            |_, _, _| true,
+        );
+        assert!(!blocked_completed);
+        maybe_refresh_glow_words_after_daily(&blocked_context, blocked_completed);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(!state_path(blocked_journal.path()).exists());
+
+        // 2. Rebuild run even when day completes: 0 glow_words calls, words-state.json untouched.
+        let rebuild_journal = tempdir().unwrap();
+        let mut rebuild_context =
+            context(rebuild_journal.path()).with_event_clock(Arc::new(move || next_day_ms));
+        setup_day(rebuild_journal.path());
+        bump_stream_marker(rebuild_journal.path(), DAY).unwrap();
+        let request =
+            solstone_core_system::work_intent::register(rebuild_journal.path(), DAY, true).unwrap();
+        let root_id = JournalRoot::open(rebuild_journal.path()).unwrap();
+        let lease = solstone_core_system::work_intent::begin_rebuild(
+            rebuild_journal.path(),
+            DAY,
+            &request.id,
+            &root_id.identity().observation_id(),
+        )
+        .unwrap();
+        rebuild_context.rebuild = Some(Arc::new(lease));
+        maybe_refresh_glow_words_after_daily(&rebuild_context, true);
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(!state_path(rebuild_journal.path()).exists());
+
+        // 3. Unblocked completion on yesterday: uses event_now_ms (even when
+        //    startup `context.now_ms` is earlier), tends glow_words once, and
+        //    updates words-state.json.
+        let clear_journal = tempdir().unwrap();
+        let clear_context =
+            context(clear_journal.path()).with_event_clock(Arc::new(move || next_day_ms));
+        setup_day(clear_journal.path());
+        bump_stream_marker(clear_journal.path(), DAY).unwrap();
+        let mut clear_log = log(clear_journal.path());
+        let (mut clear_total, clear_day_scoped, _) = policy_run(
+            &clear_context,
+            &mut clear_log,
+            succeeded_repair(),
+            succeeded_phase,
+        );
+        let clear_completed = maybe_finalize_completion(
+            &clear_context,
+            &mut clear_log,
+            completion_scope(clear_journal.path(), 1),
+            &complete_daily(),
+            &BTreeSet::new(),
+            Some((1, 0)),
+            clear_day_scoped,
+            &mut clear_total,
+            |_, _, _| true,
+        );
+        assert!(clear_completed);
+        maybe_refresh_glow_words_after_daily(&clear_context, clear_completed);
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        let state: WordsState =
+            serde_json::from_slice(&fs::read(state_path(clear_journal.path())).unwrap()).unwrap();
+        assert_eq!(state.last_tended_day.as_deref(), Some(DAY));
+        let words: Vec<String> =
+            serde_json::from_slice(&fs::read(current_path(clear_journal.path())).unwrap()).unwrap();
+        assert_eq!(words, vec!["maya"]);
     }
 
     #[test]

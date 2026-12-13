@@ -412,6 +412,7 @@ fn respond_config_with_packaged(
                         ))
                     } else {
                         let schema_validation = apply_schema_validation(
+                            &request.context,
                             &mut success.text,
                             request.json_schema.as_ref(),
                         );
@@ -548,6 +549,7 @@ fn respond_config_with_packaged(
                         ))
                     } else {
                         let schema_validation = apply_schema_validation(
+                            &request.context,
                             &mut success.text,
                             request.json_schema.as_ref(),
                         );
@@ -602,6 +604,7 @@ fn respond_config_with_packaged(
                         ))
                     } else {
                         let schema_validation = apply_schema_validation(
+                            &request.context,
                             &mut success.text,
                             request.json_schema.as_ref(),
                         );
@@ -656,6 +659,7 @@ fn respond_config_with_packaged(
                         ))
                     } else {
                         let schema_validation = apply_schema_validation(
+                            &request.context,
                             &mut success.text,
                             request.json_schema.as_ref(),
                         );
@@ -712,6 +716,7 @@ fn respond_config_with_packaged(
                         ))
                     } else {
                         let schema_validation = apply_schema_validation(
+                            &request.context,
                             &mut success.text,
                             request.json_schema.as_ref(),
                         );
@@ -819,8 +824,11 @@ fn endpoint_result_response(
                     ),
                 ))
             } else {
-                let schema_validation =
-                    apply_schema_validation(&mut success.text, request.json_schema.as_ref());
+                let schema_validation = apply_schema_validation(
+                    &request.context,
+                    &mut success.text,
+                    request.json_schema.as_ref(),
+                );
                 let response = endpoint_generated_response(request, success, schema_validation)?;
                 Ok(solstone_core_generate::GenerateResponse::Generated(
                     Box::new(response),
@@ -1010,11 +1018,26 @@ fn google_generated_response(
     })
 }
 
-fn apply_schema_validation(text: &mut String, schema: Option<&Value>) -> Option<Value> {
+fn apply_schema_validation(
+    context: &str,
+    text: &mut String,
+    schema: Option<&Value>,
+) -> Option<Value> {
+    apply_schema_validation_with_sink(context, text, schema, &mut |line| eprintln!("{line}"))
+}
+
+fn apply_schema_validation_with_sink(
+    context: &str,
+    text: &mut String,
+    schema: Option<&Value>,
+    emit_line: &mut dyn FnMut(&str),
+) -> Option<Value> {
     schema.map(|schema| {
         let result = crate::validate_schema_with_annotations(text, schema);
         *text = result.text;
-        log_schema_validation(&result.validation);
+        if context != crate::PRIVATE_GLOW_WORDS_CONTEXT {
+            log_schema_validation_to(&result.validation, emit_line);
+        }
         result.validation
     })
 }
@@ -1028,7 +1051,7 @@ fn apply_schema_validation(text: &mut String, schema: Option<&Value>) -> Option<
 /// contract-level assertions passed and only the diagnostic disappeared. ⛔ On
 /// stderr, never stdout — a line on stdout would corrupt the response stream,
 /// which is what the test guarding this is named for.
-fn log_schema_validation(validation: &Value) {
+fn log_schema_validation_to(validation: &Value, emit_line: &mut dyn FnMut(&str)) {
     let Some(errors) = validation.get("errors").and_then(Value::as_array) else {
         return;
     };
@@ -1039,7 +1062,9 @@ fn log_schema_validation(validation: &Value) {
             .and_then(Value::as_str)
             .unwrap_or("");
         let message = error.get("message").and_then(Value::as_str).unwrap_or("");
-        eprintln!("schema_validation: {path}: {constraint}: {message}");
+        emit_line(&format!(
+            "schema_validation: {path}: {constraint}: {message}"
+        ));
     }
 }
 
@@ -2084,5 +2109,59 @@ mod tests {
             );
             assert!(broker_user.contains("Thai (th)"));
         }
+    }
+
+    #[test]
+    fn private_glow_words_suppresses_schema_validation_stderr_logging() {
+        let schema = json!({
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["words"],
+            "properties": {
+                "words": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["word", "kind"],
+                        "properties": {
+                            "word": {"type": "string"},
+                            "kind": {"type": "string", "enum": ["moment"]}
+                        }
+                    }
+                }
+            }
+        });
+        let bad_payload =
+            r#"{"words":[{"word":"cedar-porch-sentinel","kind":"invalid-kind-sentinel"}]}"#;
+
+        let mut private_text = bad_payload.to_owned();
+        let mut private_lines = Vec::new();
+        let private_validation = apply_schema_validation_with_sink(
+            crate::PRIVATE_GLOW_WORDS_CONTEXT,
+            &mut private_text,
+            Some(&schema),
+            &mut |line| private_lines.push(line.to_owned()),
+        )
+        .expect("validation result returned");
+        assert_eq!(private_validation["valid"], json!(false));
+        assert!(
+            private_lines.is_empty(),
+            "private glow_words must emit zero schema_validation log lines, got: {private_lines:?}"
+        );
+
+        let mut normal_text = bad_payload.to_owned();
+        let mut normal_lines = Vec::new();
+        let normal_validation = apply_schema_validation_with_sink(
+            "sense",
+            &mut normal_text,
+            Some(&schema),
+            &mut |line| normal_lines.push(line.to_owned()),
+        )
+        .expect("validation result returned");
+        assert_eq!(normal_validation["valid"], json!(false));
+        assert!(
+            !normal_lines.is_empty(),
+            "normal context must still emit schema_validation lines"
+        );
     }
 }

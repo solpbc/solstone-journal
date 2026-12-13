@@ -10,6 +10,7 @@ publish = false
 workspace = true
 
 [features]
+glow-dev = ["solstone-core-format/glow-dev"]
 full-tests = []
 test-hooks = []
 

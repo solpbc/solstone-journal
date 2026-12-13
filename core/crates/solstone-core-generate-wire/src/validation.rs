@@ -15,6 +15,9 @@ pub use crate::token_log::usage_for_log;
 use crate::token_log::record_generate_usage;
 
 const MAX_SAFE_FINISH_REASON_LENGTH: usize = 64;
+/// Generate context reserved for the private Glow words talent. Its token usage
+/// and unfinished answers are excluded from journal logs.
+pub const PRIVATE_GLOW_WORDS_CONTEXT: &str = "glow_words";
 
 /// A successfully parsed provider completion.
 ///
@@ -68,7 +71,8 @@ pub struct ProviderResultAssessment {
 }
 
 pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAssessment {
-    let token_log_error = if has_usage(view.usage) {
+    let private_glow_words = view.context == PRIVATE_GLOW_WORDS_CONTEXT;
+    let token_log_error = if !private_glow_words && has_usage(view.usage) {
         record_generate_usage(
             view.journal_path,
             view.model,
@@ -114,17 +118,19 @@ pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAss
         _ => None,
     };
     let capture_error = match unfinished {
-        Some(finish_reason) if !blank => crate::incomplete_answer::record_incomplete_answer(
-            &crate::incomplete_answer::IncompleteAnswer {
-                journal_path: view.journal_path,
-                context: view.context,
-                model: view.model,
-                finish_reason: finish_reason.as_str(),
-                usage: view.usage,
-                text: view.text,
-            },
-        )
-        .err(),
+        Some(finish_reason) if !blank && !private_glow_words => {
+            crate::incomplete_answer::record_incomplete_answer(
+                &crate::incomplete_answer::IncompleteAnswer {
+                    journal_path: view.journal_path,
+                    context: view.context,
+                    model: view.model,
+                    finish_reason: finish_reason.as_str(),
+                    usage: view.usage,
+                    text: view.text,
+                },
+            )
+            .err()
+        }
         _ => None,
     };
     if let Some(error) = &capture_error {
@@ -532,6 +538,43 @@ mod tests {
             assess_provider_result(view(&journal, "", "tool_calls", &usage)).failure,
             None
         );
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn private_glow_words_context_writes_no_token_log_or_incomplete_answer() {
+        let journal = temp_journal();
+        let usage = json!({"input_tokens": 120, "output_tokens": 45});
+        let mut private_view = json_view(
+            &journal,
+            "{\"words\": [{\"word\": \"cedar-porch-sentinel\"",
+            "max_tokens",
+            &usage,
+        );
+        private_view.context = PRIVATE_GLOW_WORDS_CONTEXT;
+        let assessment = assess_provider_result(private_view);
+        assert_eq!(
+            assessment.failure,
+            Some(ValidationFailure::IncompleteJson {
+                finish_reason: SanitizedFinishReason::MaxTokens,
+            })
+        );
+        assert!(assessment.token_log_error.is_none());
+        assert!(assessment.capture_error.is_none());
+        assert!(!journal.join("tokens").exists());
+        assert!(incomplete_answer_lines(&journal).is_empty());
+
+        let mut normal_view = json_view(&journal, "{\"partial\": ", "max_tokens", &usage);
+        normal_view.context = "sense";
+        let normal_assessment = assess_provider_result(normal_view);
+        assert_eq!(
+            normal_assessment.failure,
+            Some(ValidationFailure::IncompleteJson {
+                finish_reason: SanitizedFinishReason::MaxTokens,
+            })
+        );
+        assert_eq!(crate::token_log::token_log_files(&journal).len(), 1);
+        assert_eq!(incomplete_answer_lines(&journal).len(), 1);
         let _ = fs::remove_dir_all(journal);
     }
 }

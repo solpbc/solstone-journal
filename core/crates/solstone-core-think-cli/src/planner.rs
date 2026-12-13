@@ -386,6 +386,8 @@ impl WorkDiscovery {
                 }
                 let mut initial = true;
                 let mut history_walk = HistoryWalk::default();
+                #[cfg(feature = "glow-dev")]
+                let mut glow_worker = crate::glow_words::GlowWordsWorker::default();
                 loop {
                     if worker_stop.load(Ordering::Acquire) || checkpoint().is_err() {
                         return;
@@ -437,6 +439,22 @@ impl WorkDiscovery {
                     .is_err()
                     {
                         log::warn!("history consolidation panicked");
+                    }
+                    #[cfg(feature = "glow-dev")]
+                    if automatic
+                        && !worker_stop.load(Ordering::Acquire)
+                        && checkpoint().is_ok()
+                        && std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            glow_worker.after_discovery_pass(
+                                &journal,
+                                jiff::Timestamp::now(),
+                                &worker_stop,
+                                &checkpoint,
+                            );
+                        }))
+                        .is_err()
+                    {
+                        log::warn!("daily glow words panicked");
                     }
                     if worker_stop.load(Ordering::Acquire) || checkpoint().is_err() {
                         return;
@@ -2701,12 +2719,6 @@ fn reconcile_pass_with_roots(
     };
     checkpoint()?;
     let pass_started = Instant::now();
-    // A quiet journal still needs today's list. Historical work has its own clock.
-    #[cfg(feature = "glow-dev")]
-    if automatic && crate::glow_words::refresh(journal, jiff::Timestamp::now(), checkpoint).is_err()
-    {
-        log::warn!("daily glow words deferred");
-    }
     // One small reporting snapshot, before this pass publishes its progress.
     // No day or segment is read again to obtain the rate baseline.
     let (last_history, last_current, last_holds) =

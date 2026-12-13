@@ -1,0 +1,50 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["words", "refine", "drop"],
+  "properties": {
+    "words": {
+      "type": "array",
+      "description": "Personal, contextual, meaningful, peaceful lowercase words or short 2-word phrases grounded in today's context.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "importance", "kind"],
+        "properties": {
+          "word": {
+            "type": "string",
+            "description": "Short lowercase word or 2-word phrase (1 to 48 UTF-16 code units; 3 words only for a proper place name)."
+          },
+          "importance": {
+            "type": "string",
+            "enum": ["medium", "high", "low"],
+            "description": "high = enduring personal anchor or today's Glow; medium = meaningful today-level item; low = cozy passing texture."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["theme", "moment", "person", "place", "health"],
+            "description": "Semantic category for balanced tending and evaluation."
+          }
+        }
+      }
+    },
+    "refine": {
+      "type": "array",
+      "description": "Spelling/ASR fixes or duplicate merges for words already on the previous list.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" }
+        }
+      }
+    },
+    "drop": {
+      "type": "array",
+      "description": "ONLY unmistakable stress/system noise already on the previous list (invoices, deadlines, build IDs, bugs). Leave empty [] for ordinary past memories.",
+      "items": { "type": "string" }
+    }
+  }
+}

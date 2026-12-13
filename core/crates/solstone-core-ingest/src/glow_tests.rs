@@ -150,6 +150,16 @@ mod enabled {
         let (status, b) = send(&app, basis(CID_A), "bundle", "").await;
         assert_eq!(status, 200);
         assert_eq!(b["words"], json!([]));
+        // Sibling words-state.json without config/glow/words/ still serves [].
+        std::fs::create_dir_all(dir.path().join("config/glow")).unwrap();
+        std::fs::write(
+            dir.path().join("config/glow/words-state.json"),
+            r#"{"version":1,"last_outcome":"refused"}"#,
+        )
+        .unwrap();
+        let (status, b_state) = send(&app, basis(CID_A), "bundle", "").await;
+        assert_eq!(status, 200);
+        assert_eq!(b_state["words"], json!([]));
         let wire: Value = serde_json::from_str(include_str!(
             "../../../../docs/openapi/client-ingest-contract/projection.openapi.json"
         ))

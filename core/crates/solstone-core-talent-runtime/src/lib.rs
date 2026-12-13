@@ -29,6 +29,8 @@ pub mod documents;
 pub mod entities;
 pub mod experiences;
 mod floor_reading;
+#[cfg(feature = "glow-dev")]
+pub mod glow_words;
 mod import_facet;
 pub mod morning_briefing;
 pub mod owner_actors;

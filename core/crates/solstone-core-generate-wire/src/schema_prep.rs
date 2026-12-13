@@ -328,6 +328,7 @@ mod tests {
             root.join("core/crates/solstone-core-describe-categories/assets/categories"),
             root.join("core/crates/solstone-core-import/src/text_assets"),
             root.join("core/crates/solstone-core-import-sources/src"),
+            root.join("core/crates/solstone-core-talent-runtime/src/glow_words"),
         ];
         for app in std::fs::read_dir(root.join("core/payload/solstone/apps"))
             .expect("apps directory")
@@ -354,6 +355,12 @@ mod tests {
     fn every_shipped_model_output_schema_is_accepted_by_anthropic_structured_output() {
         let files = shipped_model_output_schemas();
         assert!(files.len() >= 20, "found only {} schemas", files.len());
+        assert!(
+            files.iter().any(|path| {
+                path.file_name().and_then(|name| name.to_str()) == Some("glow_words.schema.json")
+            }),
+            "expected glow_words.schema.json in shipped_model_output_schemas()"
+        );
         let mut violations = Vec::new();
         for path in &files {
             let schema: Value =
