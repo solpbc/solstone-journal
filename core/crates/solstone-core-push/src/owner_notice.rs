@@ -46,6 +46,9 @@ pub enum Transition {
     Cleared,
     /// No active episode had this key; nothing was sent.
     AlreadyClear,
+    /// The history file could not be read, so nothing was sent and the episode
+    /// file was left unchanged.
+    Unavailable,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -115,24 +118,13 @@ pub(crate) fn raise_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) -> Transition {
-    let changed = update(journal, |state| {
-        if state.active.contains_key(key) {
-            return false;
-        }
-        state.active.insert(
-            key.to_owned(),
-            ActiveEpisode {
-                since: format_notification_at(now),
-            },
-        );
-        true
-    });
-    match changed {
-        Some(true) => {
+    match crate::history::remember_raise(journal, key, text, now) {
+        crate::history::RaiseMemory::Fresh => {
             push(journal, portal, key, text, now, transport);
             Transition::Raised
         }
-        _ => Transition::AlreadyActive,
+        crate::history::RaiseMemory::Duplicate => Transition::AlreadyActive,
+        crate::history::RaiseMemory::Unavailable => Transition::Unavailable,
     }
 }
 
@@ -144,16 +136,88 @@ pub(crate) fn clear_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) -> Transition {
-    let changed = update(journal, |state| state.active.remove(key).is_some());
-    match changed {
-        Some(true) => {
-            if let Some(text) = text {
-                push(journal, portal, key, text, now, transport);
-            }
-            Transition::Cleared
-        }
-        _ => Transition::AlreadyClear,
+    let cleared = crate::history::remember_clear(journal, key, text, now);
+    if cleared.unavailable {
+        return Transition::Unavailable;
     }
+    if !cleared.happened {
+        return Transition::AlreadyClear;
+    }
+    if let Some(text) = cleared.recovery {
+        push(journal, portal, key, &text, now, transport);
+    }
+    Transition::Cleared
+}
+
+/// `Some(true)` when `key` is active. `None` when the episode file cannot be read.
+pub(crate) fn episode_contains(journal: &Path, key: &str) -> Option<bool> {
+    let _ = fs::create_dir_all(journal.join("health"));
+    let _lock = hold_lock(
+        lock_path(journal),
+        LockOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..LockOptions::default()
+        },
+    )
+    .ok()?;
+    match fs::read(state_path(journal)) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Some(false),
+        Err(_) => None,
+        Ok(bytes) => Some(
+            serde_json::from_slice::<State>(&bytes)
+                .unwrap_or_default()
+                .active
+                .contains_key(key),
+        ),
+    }
+}
+
+/// Record `key` as active. `Some(false)` when it already was.
+pub(crate) fn activate_episode(journal: &Path, key: &str, now: OffsetDateTime) -> Option<bool> {
+    update(journal, |state| {
+        if state.active.contains_key(key) {
+            return false;
+        }
+        state.active.insert(
+            key.to_owned(),
+            ActiveEpisode {
+                since: format_notification_at(now),
+            },
+        );
+        true
+    })
+}
+
+/// Remove `key`. `Some(Some(since))` when it was active, `Some(None)` when it
+/// was not, and `None` when the file could not be updated.
+pub(crate) fn deactivate_episode(journal: &Path, key: &str) -> Option<Option<String>> {
+    let mut removed_since = None;
+    let wrote = update(journal, |state| {
+        removed_since = state.active.remove(key).map(|episode| episode.since);
+        removed_since.is_some()
+    })?;
+    if wrote {
+        Some(removed_since)
+    } else {
+        Some(None)
+    }
+}
+
+/// Put `key` back after a history write failed. `since` is the value the
+/// episode had before it was removed.
+pub(crate) fn restore_episode(journal: &Path, key: &str, since: &str) -> Option<bool> {
+    update(journal, |state| {
+        if state.active.contains_key(key) {
+            return false;
+        }
+        state.active.insert(
+            key.to_owned(),
+            ActiveEpisode {
+                since: since.to_owned(),
+            },
+        );
+        true
+    })
 }
 
 /// Read, change and write the episode record under its lock. `None` means the
@@ -213,7 +277,7 @@ fn push(
 }
 
 /// The push kind is the key's family, the part before the first `:`.
-fn kind_for(key: &str) -> &str {
+pub(crate) fn kind_for(key: &str) -> &str {
     key.split(':').next().unwrap_or(key)
 }
 

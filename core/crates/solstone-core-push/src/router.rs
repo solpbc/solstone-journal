@@ -33,11 +33,11 @@ const REGISTER_BODY_LIMIT: usize = 1024 * 1024;
 const DISPATCH_BATCH_SIZE: usize = 16;
 
 #[derive(Clone)]
-struct PushState {
-    registry: PushRegistry,
-    journal_root: PathBuf,
-    portal_base: String,
-    transport: Arc<dyn RelayTransport>,
+pub(crate) struct PushState {
+    pub(crate) registry: PushRegistry,
+    pub(crate) journal_root: PathBuf,
+    pub(crate) portal_base: String,
+    pub(crate) transport: Arc<dyn RelayTransport>,
 }
 
 /// Build the public push API routes for one journal root using the default Ureq transport.
@@ -61,6 +61,30 @@ pub(crate) fn api_router_with_transport(
         .route("/api/push/status", get(push_status))
         .route("/api/push/test", post(push_test))
         .route("/api/push/vapid-key", get(push_vapid_key))
+        .route(
+            "/api/notifications",
+            get(crate::history::list_notifications),
+        )
+        .route(
+            "/api/notifications/changes",
+            get(crate::history::changes_notifications),
+        )
+        .route(
+            "/api/notifications/batch",
+            post(crate::history::batch_notifications),
+        )
+        .route(
+            "/api/notifications/{id}/view",
+            post(crate::history::view_notification),
+        )
+        .route(
+            "/api/notifications/{id}/read",
+            post(crate::history::read_notification),
+        )
+        .route(
+            "/api/notifications/{id}",
+            get(crate::history::detail_notification).delete(crate::history::delete_notification),
+        )
         .with_state(PushState {
             registry: PushRegistry::new(&journal_root),
             journal_root,
@@ -259,6 +283,64 @@ pub(crate) struct DeliveredItem {
     pub device_hash: String,
 }
 
+#[cfg(test)]
+#[derive(Default)]
+pub(crate) struct DeliveryProbe {
+    pub opens: std::sync::Mutex<Vec<Option<String>>>,
+    pub calls: std::sync::atomic::AtomicUsize,
+    pub no_recipient: std::sync::atomic::AtomicUsize,
+    pub journal: std::sync::Mutex<Option<PathBuf>>,
+    pub file_ready: std::sync::atomic::AtomicBool,
+}
+
+#[cfg(test)]
+thread_local! {
+    static DELIVERY_PROBE: std::cell::RefCell<Option<std::sync::Arc<DeliveryProbe>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+pub(crate) fn install_delivery_probe(probe: Option<std::sync::Arc<DeliveryProbe>>) {
+    DELIVERY_PROBE.with(|cell| *cell.borrow_mut() = probe);
+}
+
+#[cfg(test)]
+fn note_delivery_open(open: &Option<String>) {
+    DELIVERY_PROBE.with(|cell| {
+        let Some(probe) = cell.borrow().as_ref().cloned() else {
+            return;
+        };
+        probe
+            .calls
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if let Ok(mut opens) = probe.opens.lock() {
+            opens.push(open.clone());
+        }
+        if let Ok(journal) = probe.journal.lock()
+            && let Some(journal) = journal.as_ref()
+        {
+            let ready = std::fs::read(journal.join("health/notifications.json"))
+                .map(|bytes| !bytes.is_empty())
+                .unwrap_or(false);
+            probe
+                .file_ready
+                .store(ready, std::sync::atomic::Ordering::SeqCst);
+        }
+    });
+}
+
+#[cfg(test)]
+fn note_delivery_no_recipient() {
+    DELIVERY_PROBE.with(|cell| {
+        let Some(probe) = cell.borrow().as_ref().cloned() else {
+            return;
+        };
+        probe
+            .no_recipient
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    });
+}
+
 pub(crate) fn deliver_notification(
     journal_root: &Path,
     portal_base: &str,
@@ -267,6 +349,8 @@ pub(crate) fn deliver_notification(
     transport: &dyn RelayTransport,
     only_failed: Option<&HashSet<String>>,
 ) -> DeliveryOutcome {
+    #[cfg(test)]
+    note_delivery_open(&notification.open);
     let registry = PushRegistry::new(journal_root);
     let (loaded_devices, grants) = match registry.read_devices_locked() {
         Ok(res) => res,
@@ -274,6 +358,8 @@ pub(crate) fn deliver_notification(
     };
 
     if loaded_devices.is_empty() {
+        #[cfg(test)]
+        note_delivery_no_recipient();
         return DeliveryOutcome::Refused(Refused::NoRecipient);
     }
 

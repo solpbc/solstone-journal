@@ -1,0 +1,1097 @@
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Barrier};
+use std::time::Duration;
+
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode, header};
+use serde_json::{Value, json};
+use solstone_core_convey_http::identity::{AccessBasis, Carrier, LinkedDeviceCid};
+use tempfile::TempDir;
+use time::{Duration as TimeSpan, OffsetDateTime};
+use tower::ServiceExt;
+
+use super::{TestingRow, changes_parked, testing_insert};
+use crate::envelope::format_notification_at;
+use crate::owner_notice::{NoticeText, Transition, raise_with_transport};
+use crate::relay::{RelayFault, RelayReply, RelayTransport};
+use crate::router::{DeliveryProbe, api_router, install_delivery_probe};
+use crate::weekly::observe_with_transport;
+
+const FIXTURE: &str = include_str!("../../../../contracts/notifications/v1-cases.json");
+
+static OPERATION_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+struct QuietRelay;
+
+impl RelayTransport for QuietRelay {
+    fn post_json(
+        &self,
+        _url: &str,
+        _body: &[u8],
+        _bearer_token: Option<&str>,
+    ) -> Result<RelayReply, RelayFault> {
+        Ok(RelayReply {
+            status: 200,
+            body: Vec::new(),
+        })
+    }
+
+    fn post_bytes(
+        &self,
+        _url: &str,
+        _headers: &[(&str, &str)],
+        _body: &[u8],
+    ) -> Result<u16, RelayFault> {
+        Ok(201)
+    }
+}
+
+fn journal() -> TempDir {
+    TempDir::new_in("/var/tmp").expect("journal")
+}
+
+fn text(title: &str, body: &str, open: &str) -> NoticeText {
+    NoticeText {
+        title: title.to_owned(),
+        body: body.to_owned(),
+        open: Some(open.to_owned()),
+    }
+}
+
+fn localhost() -> AccessBasis {
+    AccessBasis::Localhost
+}
+
+fn linked() -> AccessBasis {
+    AccessBasis::LinkedDevice {
+        carrier: Carrier::Direct,
+        cid: LinkedDeviceCid::try_from(
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        )
+        .expect("cid"),
+        leaf_spki: vec![0x30, 0x00],
+    }
+}
+
+async fn call(
+    app: &axum::Router,
+    method: &str,
+    uri: &str,
+    basis: Option<AccessBasis>,
+    body: Option<Value>,
+) -> (StatusCode, Value, Option<String>) {
+    let request = Request::builder().method(method).uri(uri);
+    let mut request = if let Some(body) = body {
+        request
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request")
+    } else {
+        request.body(Body::empty()).expect("request")
+    };
+    if let Some(basis) = basis {
+        request.extensions_mut().insert(basis);
+    }
+    let response = app.clone().oneshot(request).await.expect("response");
+    let status = response.status();
+    let cache = response
+        .headers()
+        .get(header::CACHE_CONTROL)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned);
+    let bytes = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("body");
+    let value = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+    };
+    (status, value, cache)
+}
+
+fn raise(root: &std::path::Path, key: &str, title: &str, body: &str, open: &str) -> Transition {
+    raise_with_transport(
+        root,
+        "https://portal.test",
+        key,
+        &text(title, body, open),
+        OffsetDateTime::UNIX_EPOCH,
+        &QuietRelay,
+    )
+}
+
+async fn park_changes(
+    app: &axum::Router,
+    journal: &std::path::Path,
+    generation: &str,
+) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
+    let before = changes_parked(journal);
+    let app_wait = app.clone();
+    let generation = generation.to_owned();
+    let waiting = tokio::spawn(async move {
+        call(
+            &app_wait,
+            "GET",
+            &format!("/api/notifications/changes?generation={generation}&since=0&wait=25"),
+            Some(localhost()),
+            None,
+        )
+        .await
+    });
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while changes_parked(journal) == before {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("changes wait parked");
+    waiting
+}
+
+fn assert_live_then_catch_up(changed: &Value, caught: &Value, id: &str) {
+    assert_eq!(changed["protocol_version"], 1);
+    assert_eq!(changed["reset"], false);
+    let live = changed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .expect("live row");
+    assert_eq!(live["op"], "upsert");
+    assert_eq!(live["alert"], true);
+    assert_eq!(caught["reset"], false);
+    let same = caught["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .expect("catch-up row");
+    assert_eq!(same["alert"], false);
+}
+
+#[tokio::test]
+async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
+    let root = journal();
+    let probe = Arc::new(DeliveryProbe {
+        journal: std::sync::Mutex::new(Some(root.path().to_path_buf())),
+        ..DeliveryProbe::default()
+    });
+    install_delivery_probe(Some(probe.clone()));
+    let open = "/app/settings";
+    let title = "disk is full";
+    let body = "free some space";
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, listed, cache) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cache.as_deref(), Some("no-store"));
+    assert_eq!(listed["protocol_version"], 1);
+    assert_eq!(listed["revision"], 0);
+    assert!(listed["items"].as_array().unwrap().is_empty());
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let waiting = park_changes(&app, root.path(), &generation).await;
+    assert_eq!(
+        raise(root.path(), "disk_low:journal", title, body, open),
+        Transition::Raised
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        probe.opens.lock().expect("opens").as_slice(),
+        &[Some(open.to_owned())]
+    );
+    assert!(probe.file_ready.load(Ordering::SeqCst));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(root.path().join("health/notifications.json"))
+            .expect("history")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600);
+    }
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let (status, stored, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(stored["items"][0]["title"], title);
+    assert_eq!(stored["items"][0]["body"], body);
+    assert_eq!(stored["items"][0]["target"], open);
+    assert_eq!(stored["items"][0]["state"], "active");
+    let id = stored["items"][0]["id"].as_str().unwrap();
+    assert_eq!(id.len(), 32);
+    let (status, caught, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_live_then_catch_up(&changed, &caught, id);
+    assert_eq!(
+        raise(root.path(), "disk_low:journal", title, body, open),
+        Transition::AlreadyActive
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    install_delivery_probe(None);
+}
+
+#[tokio::test]
+async fn a_due_week_is_stored_before_no_recipient_delivery() {
+    let root = journal();
+    std::fs::create_dir_all(root.path().join("config")).unwrap();
+    std::fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Phoenix"}}"#,
+    )
+    .unwrap();
+    let day = "20260809";
+    let week_dir = root.path().join("reflections/weekly");
+    std::fs::create_dir_all(&week_dir).unwrap();
+    std::fs::write(
+        week_dir.join(format!("{day}.json")),
+        r#"{"version":1,"memories":[{"id":"mem-0"}]}"#,
+    )
+    .unwrap();
+    let probe = Arc::new(DeliveryProbe {
+        journal: std::sync::Mutex::new(Some(root.path().to_path_buf())),
+        ..DeliveryProbe::default()
+    });
+    install_delivery_probe(Some(probe.clone()));
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let waiting = park_changes(&app, root.path(), &generation).await;
+    let now = OffsetDateTime::new_utc(
+        OffsetDateTime::now_utc().date(),
+        time::Time::from_hms(21, 0, 0).expect("time"),
+    );
+    observe_with_transport(
+        root.path(),
+        "https://portal.test",
+        "weekly_reflection",
+        day,
+        now,
+        &QuietRelay,
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
+    let open = format!("/app/home/week/{day}");
+    assert_eq!(
+        probe.opens.lock().expect("opens").as_slice(),
+        &[Some(open.clone())]
+    );
+    assert!(probe.file_ready.load(Ordering::SeqCst));
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let (_, stored, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(stored["items"].as_array().unwrap().len(), 1);
+    assert_eq!(stored["items"][0]["title"], "your week is ready");
+    assert_eq!(stored["items"][0]["body"], "");
+    assert_eq!(stored["items"][0]["target"], open);
+    assert_eq!(stored["items"][0]["state"], "event");
+    let id = stored["items"][0]["id"].as_str().unwrap();
+    let (_, caught, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_live_then_catch_up(&changed, &caught, id);
+    install_delivery_probe(None);
+}
+
+#[tokio::test]
+async fn corrupt_history_is_not_replaced_and_does_not_mark_the_episode() {
+    let root = journal();
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    let episode = root.path().join("health/owner-notices.json");
+    std::fs::write(&episode, br#"{"version":1,"active":{}}"#).unwrap();
+    let before = std::fs::read(&episode).unwrap();
+    std::fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:journal",
+            "disk is full",
+            "free some space",
+            "/app/settings"
+        ),
+        Transition::Unavailable
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(std::fs::read(&episode).unwrap(), before);
+    assert_eq!(
+        std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+        b"{"
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, body, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["reason_code"], "notifications_unavailable");
+    install_delivery_probe(None);
+}
+
+#[test]
+fn old_episode_keys_are_not_rewritten_into_history() {
+    let root = journal();
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    std::fs::write(
+        root.path().join("health/owner-notices.json"),
+        br#"{"version":1,"active":{"disk_low:old":{"since":"2026-01-01T00:00:00Z"}}}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        raise(root.path(), "disk_low:old", "old", "words", "/app/settings"),
+        Transition::AlreadyActive
+    );
+    assert!(!root.path().join("health/notifications.json").exists());
+    assert_eq!(
+        raise(root.path(), "disk_low:new", "new", "words", "/app/settings"),
+        Transition::Raised
+    );
+    let history: Value = serde_json::from_slice(
+        &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(history["items"].as_array().unwrap().len(), 1);
+    assert_eq!(history["items"][0]["title"], "new");
+    let episode: Value = serde_json::from_slice(
+        &std::fs::read(root.path().join("health/owner-notices.json")).unwrap(),
+    )
+    .unwrap();
+    let mut keys: Vec<_> = episode.as_object().unwrap().keys().cloned().collect();
+    keys.sort();
+    assert_eq!(keys, ["active", "version"]);
+    for entry in episode["active"].as_object().unwrap().values() {
+        let mut entry_keys: Vec<_> = entry.as_object().unwrap().keys().cloned().collect();
+        entry_keys.sort();
+        assert_eq!(entry_keys, ["since"]);
+    }
+}
+
+#[tokio::test]
+async fn read_state_resolution_and_deletion_stay_distinct() {
+    let root = journal();
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:journal",
+            "disk is full",
+            "free some space",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = &listed["items"][0];
+    let id = item["id"].as_str().unwrap();
+    let generation = listed["generation"].as_str().unwrap();
+    let body = json!({
+        "protocol_version": 1,
+        "generation": generation,
+        "operation_id": "a".repeat(32),
+        "revision": item["revision"],
+        "attention_revision": item["attention_revision"],
+        "read": true
+    });
+    let (status, updated, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id}/read"),
+        Some(localhost()),
+        Some(body),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(updated["protocol_version"], 1);
+    assert_eq!(updated["item"]["read"], true);
+    assert_eq!(updated["item"]["viewed_at"], Value::Null);
+    assert_eq!(updated["item"]["state"], "active");
+    assert_eq!(
+        crate::owner_notice::clear_with_transport(
+            root.path(),
+            "https://portal.test",
+            "disk_low:journal",
+            Some(&text(
+                "space is free",
+                "the disk recovered",
+                "/app/settings"
+            )),
+            OffsetDateTime::now_utc(),
+            &QuietRelay,
+        ),
+        Transition::Cleared
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
+    let (_, after, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let rows = after["items"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    let original = rows
+        .iter()
+        .find(|row| row["title"] == "disk is full")
+        .unwrap();
+    assert_eq!(original["state"], "resolved");
+    assert_eq!(original["read"], true);
+    let recovery = rows
+        .iter()
+        .find(|row| row["title"] == "space is free")
+        .unwrap();
+    assert_eq!(recovery["state"], "event");
+    let (status, feed, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(feed["items"].as_array().unwrap().iter().any(|change| {
+        change["id"] == original["id"] && change["op"] == "cancel" && change["alert"] == false
+    }));
+    assert_eq!(original["id"], id);
+    install_delivery_probe(None);
+}
+
+#[tokio::test]
+async fn deleting_history_does_not_let_the_episode_raise_again() {
+    let root = journal();
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:journal",
+            "disk is full",
+            "free some space",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = &listed["items"][0];
+    let (status, _, _) = call(
+        &app,
+        "DELETE",
+        &format!("/api/notifications/{}", item["id"].as_str().unwrap()),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": listed["generation"],
+            "operation_id": "b".repeat(32),
+            "revision": item["revision"],
+            "attention_revision": item["attention_revision"]
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:journal",
+            "disk is full",
+            "again",
+            "/app/settings"
+        ),
+        Transition::AlreadyActive
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    let episode: Value = serde_json::from_slice(
+        &std::fs::read(root.path().join("health/owner-notices.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(episode["active"]["disk_low:journal"].is_object());
+    install_delivery_probe(None);
+}
+
+#[tokio::test]
+async fn fixture_cases_drive_the_real_router() {
+    let root = journal();
+    let fixture: Value = serde_json::from_str(FIXTURE).unwrap();
+    let app = api_router(root.path(), "https://portal.test");
+    for case in fixture["cases"].as_array().unwrap() {
+        let key = case["key"].as_str().unwrap();
+        assert_eq!(
+            raise(
+                root.path(),
+                key,
+                case["title"].as_str().unwrap(),
+                case["body"].as_str().unwrap(),
+                case["target"].as_str().unwrap(),
+            ),
+            Transition::Raised,
+            "{}",
+            case["name"]
+        );
+        let (_, listed, _) = call(
+            &app,
+            "GET",
+            "/api/notifications?limit=50",
+            Some(localhost()),
+            None,
+        )
+        .await;
+        let item = listed["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["title"] == case["title"])
+            .unwrap()
+            .clone();
+        let mut current = item;
+        let generation = listed["generation"].as_str().unwrap().to_owned();
+        let mut sent: Vec<Value> = Vec::new();
+        let mut viewed_at: Option<String> = None;
+        for step in case["steps"].as_array().unwrap() {
+            let request = if step["do"] == "replay" {
+                sent[step["step"].as_u64().unwrap() as usize].clone()
+            } else {
+                let revision = current["revision"].as_u64().unwrap() as i64
+                    + step["revision_delta"].as_i64().unwrap_or(0);
+                let attention = current["attention_revision"].as_u64().unwrap() as i64
+                    + step["attention_delta"].as_i64().unwrap_or(0);
+                let mut body = json!({
+                    "protocol_version": 1,
+                    "generation": generation,
+                    "operation_id": format!(
+                        "{:032x}",
+                        OPERATION_IDS.fetch_add(1, Ordering::SeqCst)
+                    ),
+                    "revision": revision,
+                    "attention_revision": attention,
+                });
+                if step["do"] == "read" {
+                    body["read"] = step["read"].clone();
+                }
+                body
+            };
+            let id = current["id"].as_str().unwrap();
+            let path = match step["do"].as_str().unwrap() {
+                "read" => format!("/api/notifications/{id}/read"),
+                "replay" => {
+                    if sent[step["step"].as_u64().unwrap() as usize]
+                        .get("read")
+                        .is_some()
+                    {
+                        format!("/api/notifications/{id}/read")
+                    } else {
+                        format!("/api/notifications/{id}/view")
+                    }
+                }
+                _ => format!("/api/notifications/{id}/view"),
+            };
+            let (status, response, _) = call(
+                &app,
+                "POST",
+                &path,
+                Some(localhost()),
+                Some(request.clone()),
+            )
+            .await;
+            assert_eq!(
+                status.as_u16(),
+                step["expect_status"].as_u64().unwrap() as u16,
+                "{} {}",
+                case["name"],
+                step
+            );
+            if status == StatusCode::OK {
+                if let Some(item) = response.get("item").filter(|item| item.is_object()) {
+                    if let Some(seen) = item["viewed_at"].as_str() {
+                        viewed_at = Some(seen.to_owned());
+                    }
+                    current = item.clone();
+                }
+            } else {
+                let (_, again, _) = call(
+                    &app,
+                    "GET",
+                    &format!("/api/notifications/{id}"),
+                    Some(localhost()),
+                    None,
+                )
+                .await;
+                if again["item"].is_object() {
+                    current = again["item"].clone();
+                }
+            }
+            if let Some(expect_read) = step.get("expect_read") {
+                assert_eq!(&current["read"], expect_read, "{}", case["name"]);
+            }
+            if let Some(expect_viewed) = step.get("expect_viewed") {
+                assert_eq!(
+                    current["viewed_at"].is_string(),
+                    expect_viewed.as_bool().unwrap()
+                );
+            }
+            if step["expect_viewed_same"] == true {
+                assert_eq!(current["viewed_at"].as_str(), viewed_at.as_deref());
+            }
+            if let Some(expect_alert) = step.get("expect_alert") {
+                // Catch-up forces alert false, so the stored change is the
+                // record that a live wait would surface.
+                let stored: Value = serde_json::from_slice(
+                    &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+                )
+                .unwrap();
+                let change = stored["changes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .rev()
+                    .find(|change| change["id"] == current["id"])
+                    .unwrap();
+                assert_eq!(&change["alert"], expect_alert, "{}", case["name"]);
+            }
+            if step["do"] != "replay" {
+                sent.push(request);
+            }
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn two_overlapping_views_keep_the_first_view_time() {
+    let root = journal();
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:race",
+            "disk is full",
+            "free some space",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = listed["items"][0].clone();
+    let barrier = Arc::new(Barrier::new(2));
+    let mut handles = Vec::new();
+    for index in 0..2 {
+        let app = app.clone();
+        let barrier = barrier.clone();
+        let item = item.clone();
+        let generation = listed["generation"].clone();
+        handles.push(tokio::spawn(async move {
+            barrier.wait();
+            call(
+                &app,
+                "POST",
+                &format!("/api/notifications/{}/view", item["id"].as_str().unwrap()),
+                Some(localhost()),
+                Some(json!({
+                    "protocol_version": 1,
+                    "generation": generation,
+                    "operation_id": format!("{:032x}", index + 3),
+                    "revision": item["revision"],
+                    "attention_revision": item["attention_revision"]
+                })),
+            )
+            .await
+        }));
+    }
+    let mut viewed = Vec::new();
+    for handle in handles {
+        let (status, body, _) = handle.await.unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["item"]["read"], true);
+        viewed.push(body["item"]["viewed_at"].as_str().unwrap().to_owned());
+    }
+    assert_eq!(viewed[0], viewed[1]);
+}
+
+#[tokio::test]
+async fn list_pages_newest_first_and_rejects_writes_that_do_not_apply() {
+    let root = journal();
+    let base = OffsetDateTime::now_utc();
+    let mut oldest = String::new();
+    for index in 0..30 {
+        let at = format_notification_at(base.saturating_sub(TimeSpan::seconds(29 - index)));
+        let title = format!("notice {index}");
+        let id = testing_insert(
+            root.path(),
+            TestingRow {
+                kind: "disk",
+                title: &title,
+                body: "body",
+                target: Some("/app/home"),
+                state: "event",
+                created_at: &at,
+                resolved_at: None,
+                read: false,
+            },
+        );
+        if index == 0 {
+            oldest = id;
+        }
+    }
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, page, cache) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cache.as_deref(), Some("no-store"));
+    assert_eq!(page["protocol_version"], 1);
+    assert_eq!(page["total"], 30);
+    assert_eq!(page["items"].as_array().unwrap().len(), 25);
+    assert!(page["cursor"].is_string());
+    assert_eq!(page["items"][0]["title"], "notice 29");
+    let cursor = page["cursor"].as_str().unwrap();
+    let (status, rest, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications?cursor={cursor}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(rest["items"].as_array().unwrap().len(), 5);
+    assert!(rest["cursor"].is_null());
+    let (status, detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{oldest}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(detail["protocol_version"], 1);
+    assert_eq!(detail["item"]["title"], "notice 0");
+    let generation = page["generation"].as_str().unwrap();
+    let before = std::fs::read(root.path().join("health/notifications.json")).unwrap();
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{oldest}/view"),
+        Some(localhost()),
+        Some(json!("not json")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{oldest}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 2,
+            "generation": generation,
+            "operation_id": "c".repeat(32),
+            "revision": 1,
+            "attention_revision": 1
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
+    let (status, _, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{oldest}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "nope",
+            "revision": 1,
+            "attention_revision": 1
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{oldest}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": "not-the-file",
+            "operation_id": "d".repeat(32),
+            "revision": 1,
+            "attention_revision": 1
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(
+        std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+        before
+    );
+    let mut writes = Vec::new();
+    for index in 0..26 {
+        writes.push(json!({
+            "op": "delete",
+            "id": oldest,
+            "operation_id": format!("{:032x}", index + 10),
+            "revision": 1,
+            "attention_revision": 1
+        }));
+    }
+    let (status, _, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/batch",
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "writes": writes
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+        before
+    );
+    let (status, _, _) = call(
+        &app,
+        "GET",
+        "/api/notifications/changes?generation=x&since=0&wait=26",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn basis_gates_the_notice_body() {
+    let root = journal();
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:journal",
+            "secret title",
+            "secret body",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    for basis in [Some(localhost()), Some(linked())] {
+        let (status, body, _) = call(&app, "GET", "/api/notifications", basis, None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["items"][0]["title"], "secret title");
+    }
+    for basis in [
+        None,
+        Some(AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        }),
+    ] {
+        let (status, body, _) = call(&app, "GET", "/api/notifications", basis, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "forbidden");
+        assert!(!body.to_string().contains("secret title"));
+    }
+}
+
+#[tokio::test]
+async fn test_rows_are_not_unread_and_push_test_writes_no_history() {
+    let root = journal();
+    let at = format_notification_at(OffsetDateTime::now_utc());
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "real",
+            body: "body",
+            target: Some("/app/home"),
+            state: "event",
+            created_at: &at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "test",
+            title: "synthetic",
+            body: "body",
+            target: None,
+            state: "event",
+            created_at: &at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(
+        &app,
+        "GET",
+        "/api/notifications?unread=1",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(listed["unread_total"], 1);
+    assert_eq!(listed["items"].as_array().unwrap().len(), 1);
+    assert_eq!(listed["items"][0]["title"], "real");
+    let _ = call(&app, "POST", "/api/push/test", Some(localhost()), None).await;
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(listed["items"].as_array().unwrap().len(), 2);
+}
+
+#[tokio::test]
+async fn retention_follows_resolution_and_compaction_resets_the_feed() {
+    let root = journal();
+    let now = OffsetDateTime::now_utc();
+    let days = |count| format_notification_at(now.saturating_sub(TimeSpan::days(count)));
+    let created_old = days(100);
+    let resolved_today = days(0);
+    let resolved_long_ago = days(91);
+    let event_old = days(91);
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "resolved today",
+            body: "body",
+            target: Some("/app/home"),
+            state: "resolved",
+            created_at: &created_old,
+            resolved_at: Some(&resolved_today),
+            read: false,
+        },
+    );
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "resolved long ago",
+            body: "body",
+            target: Some("/app/home"),
+            state: "resolved",
+            created_at: &created_old,
+            resolved_at: Some(&resolved_long_ago),
+            read: true,
+        },
+    );
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "still active",
+            body: "body",
+            target: Some("/app/home"),
+            state: "active",
+            created_at: &created_old,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "old event",
+            body: "body",
+            target: None,
+            state: "event",
+            created_at: &event_old,
+            resolved_at: None,
+            read: true,
+        },
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(
+        &app,
+        "GET",
+        "/api/notifications?limit=50",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    let titles: Vec<_> = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["title"].as_str().unwrap().to_owned())
+        .collect();
+    assert!(titles.contains(&"resolved today".to_owned()), "{titles:?}");
+    assert!(titles.contains(&"still active".to_owned()), "{titles:?}");
+    assert!(!titles.iter().any(|title| title == "resolved long ago"));
+    assert!(!titles.iter().any(|title| title == "old event"));
+
+    let fresh = journal();
+    for index in 0..33 {
+        let title = format!("row {index}");
+        let at = format_notification_at(now.saturating_sub(TimeSpan::seconds(index)));
+        testing_insert(
+            fresh.path(),
+            TestingRow {
+                kind: "disk",
+                title: &title,
+                body: "body",
+                target: None,
+                state: "event",
+                created_at: &at,
+                resolved_at: None,
+                read: true,
+            },
+        );
+    }
+    let stored: Value = serde_json::from_slice(
+        &std::fs::read(fresh.path().join("health/notifications.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(stored["changes"].as_array().unwrap().len() <= 32);
+    assert!(stored["changes_floor"].as_u64().unwrap() > 0);
+    let app = api_router(fresh.path(), "https://portal.test");
+    let generation = stored["generation"].as_str().unwrap();
+    let (status, feed, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(feed["reset"], true);
+    assert!(
+        feed["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|item| item["alert"] != true)
+    );
+}
+
+#[test]
+fn a_weekly_record_still_rejects_an_unknown_field() {
+    let mut value = serde_json::to_value(crate::weekly::WeeklyHeadsUpRecord {
+        version: 1,
+        week: "20260809".to_owned(),
+        state: crate::weekly::OnceState::Pending,
+        due: "2026-08-16T16:00:00Z".to_owned(),
+        reselect: false,
+        failed: Vec::new(),
+    })
+    .unwrap();
+    value
+        .as_object_mut()
+        .unwrap()
+        .insert("extra".to_owned(), json!(1));
+    assert!(serde_json::from_value::<crate::weekly::WeeklyHeadsUpRecord>(value).is_err());
+}

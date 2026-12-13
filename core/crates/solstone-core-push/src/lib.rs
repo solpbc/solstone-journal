@@ -12,6 +12,7 @@
 mod capability;
 mod endpoint;
 pub mod envelope;
+mod history;
 mod model;
 pub mod owner_notice;
 mod relay;
@@ -23,5 +24,6 @@ mod vapid;
 mod web_push;
 pub mod weekly;
 
+pub use history::{notification_listener_count, notifications_changed};
 pub use router::api_router;
 pub use store::{PushStoreError, remove_cid_registrations};

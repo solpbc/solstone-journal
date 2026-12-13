@@ -4301,6 +4301,88 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn read_only_notification_reads_are_mounted_and_versioned() {
+        use solstone_core_convey_http::identity::AccessBasis;
+
+        let journal = established_temp_journal();
+        let text = solstone_core_push::owner_notice::NoticeText {
+            title: "read only title".to_owned(),
+            body: "kept".to_owned(),
+            open: Some("/app/settings".to_owned()),
+        };
+        assert_eq!(
+            solstone_core_push::owner_notice::raise(
+                journal.path(),
+                "https://portal.test",
+                "disk_low:journal",
+                &text,
+                time::OffsetDateTime::UNIX_EPOCH,
+            ),
+            solstone_core_push::owner_notice::Transition::Raised
+        );
+        let app = read_only_router(journal.path().to_path_buf(), None, Vec::new());
+        let get = |path: String| {
+            let app = app.clone();
+            async move {
+                let mut request = Request::get(&path)
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap();
+                request.extensions_mut().insert(AccessBasis::Localhost);
+                let response = app.oneshot(request).await.unwrap();
+                let status = response.status();
+                let body: Value = serde_json::from_slice(
+                    &to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+                )
+                .unwrap();
+                (status, body)
+            }
+        };
+        let (status, listed) = get("/api/notifications".to_owned()).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(listed["protocol_version"], 1);
+        assert_eq!(listed["items"][0]["title"], "read only title");
+        let id = listed["items"][0]["id"].as_str().unwrap().to_owned();
+        let generation = listed["generation"].as_str().unwrap().to_owned();
+        let (status, detail) = get(format!("/api/notifications/{id}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(detail["protocol_version"], 1);
+        assert_eq!(detail["item"]["title"], "read only title");
+        let (status, changes) = get(format!(
+            "/api/notifications/changes?generation={generation}&since=0&wait=0"
+        ))
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(changes["protocol_version"], 1);
+        for (method, path) in [
+            ("POST", "/api/notifications/batch".to_owned()),
+            ("DELETE", format!("/api/notifications/{id}")),
+        ] {
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri(&path)
+                        .header(header::HOST, "localhost")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::METHOD_NOT_ALLOWED,
+                "{method}"
+            );
+            let body: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            assert_eq!(body["reason_code"], "read_only", "{method}");
+        }
+    }
+
+    #[tokio::test]
     async fn read_only_fixed_clock_propagates_across_shell_and_mounted_apps() {
         let journal = established_temp_journal();
         solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "", "", None)

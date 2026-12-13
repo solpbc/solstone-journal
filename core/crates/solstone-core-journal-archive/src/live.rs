@@ -68,6 +68,7 @@ pub(crate) fn is_live_snapshottable_metadata(member: &str) -> bool {
             | "health/cortex-use-id.json"
             | "health/owner-asks.json"
             | "health/owner-notices.json"
+            | "health/notifications.json"
             | "health/maintenance/daily_schedule.json"
     ) {
         return true;
@@ -164,6 +165,17 @@ pub(crate) fn is_live_append_only_jsonl(member: &str) -> bool {
 )]
 mod tests {
     use std::collections::BTreeSet;
+
+    #[test]
+    fn notifications_history_is_live_snapshottable_metadata() {
+        assert!(super::is_live_snapshottable_metadata(
+            "health/notifications.json"
+        ));
+        assert!(super::is_live_snapshottable_metadata(
+            "health/owner-notices.json"
+        ));
+    }
+
     use std::fs::{self, OpenOptions};
     use std::io::{Read, Write};
     use std::path::{Path, PathBuf};

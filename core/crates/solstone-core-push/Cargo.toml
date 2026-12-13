@@ -28,7 +28,7 @@ solstone-core-journal-io = { workspace = true }
 solstone-core-sol-link = { workspace = true, features = ["host"] }
 solstone-core-time = { workspace = true }
 time = { version = "0.3.54", features = ["formatting", "parsing"] }
-tokio = { workspace = true, features = ["rt"] }
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
 ureq.workspace = true
 
 [dev-dependencies]

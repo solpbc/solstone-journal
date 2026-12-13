@@ -167,6 +167,7 @@ struct Heartbeating<S> {
     hello: Option<Event>,
     inner: S,
     heartbeat: Pin<Box<dyn Future<Output = Event> + Send>>,
+    notes: Pin<Box<dyn Future<Output = Event> + Send>>,
     period: Duration,
     changed: Arc<tokio::sync::Notify>,
     done: bool,
@@ -190,12 +191,36 @@ impl<S> Heartbeating<S> {
             hello: Some(hello),
             inner,
             heartbeat: next_heartbeat(period, journal.clone(), changed.clone()),
+            notes: next_notification(journal.clone()),
             period,
             changed,
             done: false,
             journal,
         }
     }
+}
+
+fn next_notification(journal: Option<PathBuf>) -> Pin<Box<dyn Future<Output = Event> + Send>> {
+    // Stamp the wait when the future is built, not when it is first polled,
+    // so a commit before the next poll is still delivered.
+    let wait = journal
+        .as_deref()
+        .map(solstone_core_push::notifications_changed);
+    Box::pin(async move {
+        let Some(wait) = wait else {
+            std::future::pending().await
+        };
+        let (generation, revision) = wait.await;
+        Event::default()
+            .event("changed")
+            .json_data(json!({
+                "tract": "notifications",
+                "event": "changed",
+                "generation": generation,
+                "revision": revision,
+            }))
+            .expect("JSON notification change")
+    })
 }
 
 fn next_heartbeat(
@@ -256,6 +281,10 @@ where
         if let Poll::Ready(event) = self.heartbeat.as_mut().poll(cx) {
             self.heartbeat =
                 next_heartbeat(self.period, self.journal.clone(), self.changed.clone());
+            return Poll::Ready(Some(Ok(event)));
+        }
+        if let Poll::Ready(event) = self.notes.as_mut().poll(cx) {
+            self.notes = next_notification(self.journal.clone());
             return Poll::Ready(Some(Ok(event)));
         }
         match Pin::new(&mut self.inner).poll_next(cx) {
@@ -663,6 +692,64 @@ mod tests {
         assert!(wire.contains("event: continuity\n"));
         assert!(wire.contains("\"state\":\"stopped\""));
     }
+    #[tokio::test]
+    async fn a_stored_notice_wakes_both_streams_without_its_words() {
+        let title = "sse private title";
+        for (kind, read_only) in [("events", false), ("read-only", true)] {
+            let dir = tempfile::tempdir().unwrap();
+            let journal = dir.path().to_path_buf();
+            let response = if read_only {
+                read_only_events(journal.clone(), Arc::new(tokio::sync::Notify::new())).await
+            } else {
+                events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await
+            };
+            let mut body = response.into_body().into_data_stream();
+            let hello = read_wire(&mut body, "\n\n").await;
+            assert!(hello.starts_with("event: hello\n"), "{kind} {hello}");
+            assert!(!hello.contains("event: changed"), "{kind} {hello}");
+            let before = solstone_core_push::notification_listener_count(&journal);
+            let reader = tokio::spawn(async move { read_wire(&mut body, "event: changed").await });
+            tokio::time::timeout(Duration::from_secs(2), async {
+                while solstone_core_push::notification_listener_count(&journal) == before {
+                    tokio::task::yield_now().await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("{kind} notes waiter did not arm"));
+            let text = solstone_core_push::owner_notice::NoticeText {
+                title: title.to_owned(),
+                body: "sse private body".to_owned(),
+                open: Some("/app/settings".to_owned()),
+            };
+            assert_eq!(
+                solstone_core_push::owner_notice::raise(
+                    &journal,
+                    "https://portal.test",
+                    "disk_low:sse",
+                    &text,
+                    time::OffsetDateTime::UNIX_EPOCH,
+                ),
+                solstone_core_push::owner_notice::Transition::Raised
+            );
+            let wire = reader.await.expect("reader");
+            assert!(
+                !wire.contains("event: heartbeat"),
+                "{kind} woke through the heartbeat: {wire}"
+            );
+            let changed = frames(&wire)
+                .into_iter()
+                .find(|(event, _)| *event == Some("changed"))
+                .unwrap_or_else(|| panic!("{kind} missing changed: {wire}"));
+            assert_eq!(changed.1["tract"], "notifications");
+            assert_eq!(changed.1["event"], "changed");
+            assert!(changed.1["generation"].is_string(), "{kind} {wire}");
+            assert!(changed.1["revision"].is_number(), "{kind} {wire}");
+            let encoded = changed.1.to_string();
+            assert!(!encoded.contains(title), "{kind} {encoded}");
+            assert!(!encoded.contains("sse private body"), "{kind} {encoded}");
+        }
+    }
+
     #[cfg(feature = "full-tests")]
     #[tokio::test]
     async fn stop_during_prefix_handoff_is_terminal_and_cannot_certify_replacement() {

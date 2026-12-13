@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "name": "view marks read once and a replay keeps the later explicit read",
+      "key": "disk_low:journal",
+      "title": "disk is full",
+      "body": "free some space",
+      "target": "/app/settings",
+      "steps": [
+        {
+          "do": "view",
+          "expect_status": 200,
+          "expect_read": true,
+          "expect_viewed": true
+        },
+        {
+          "do": "view",
+          "expect_status": 200,
+          "expect_viewed_same": true
+        },
+        {
+          "do": "read",
+          "read": false,
+          "expect_status": 200,
+          "expect_read": false,
+          "expect_viewed_same": true,
+          "expect_alert": false
+        },
+        {
+          "do": "replay",
+          "step": 0,
+          "expect_status": 200,
+          "expect_read": false
+        }
+      ]
+    },
+    {
+      "name": "explicit read does not invent a view time",
+      "key": "access:one",
+      "title": "a device asked to connect",
+      "body": "review it",
+      "target": "/app/settings",
+      "steps": [
+        {
+          "do": "read",
+          "read": true,
+          "expect_status": 200,
+          "expect_read": true,
+          "expect_viewed": false
+        }
+      ]
+    },
+    {
+      "name": "a stale content revision conflicts",
+      "key": "disk_low:other",
+      "title": "t",
+      "body": "b",
+      "target": "/app/home",
+      "steps": [
+        {
+          "do": "view",
+          "revision_delta": 9,
+          "expect_status": 409
+        }
+      ]
+    },
+    {
+      "name": "a stale explicit read conflicts",
+      "key": "disk_low:stale",
+      "title": "t",
+      "body": "b",
+      "target": "/app/home",
+      "steps": [
+        {
+          "do": "view",
+          "expect_status": 200
+        },
+        {
+          "do": "read",
+          "read": false,
+          "attention_delta": -1,
+          "expect_status": 409,
+          "expect_read": true
+        }
+      ]
+    }
+  ]
+}
