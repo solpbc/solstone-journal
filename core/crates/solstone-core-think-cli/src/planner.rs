@@ -574,6 +574,16 @@ struct DayWork {
     daily_current: bool,
     history: HistoryDay,
     observed_talent_retries: Vec<String>,
+    /// Whether each held step listed on the day still has a retry left or
+    /// under way.
+    retry_left: BTreeMap<String, bool>,
+}
+
+/// Note whether a held step has a retry left or under way. Once a retry has
+/// taken its permission, none is left until it finishes, so count it here.
+/// A step noted twice keeps a retry either noting found.
+fn note_retry_left(retry_left: &mut BTreeMap<String, bool>, id: &str, left: bool) {
+    *retry_left.entry(id.to_owned()).or_default() |= left;
 }
 
 #[derive(Default)]
@@ -834,6 +844,7 @@ fn raw_retries(
     policy: WorkPolicy,
     capped: &BTreeSet<solstone_core_system_health::TerminalUnit>,
     permanently_held: &mut bool,
+    retry_left: &mut BTreeMap<String, bool>,
     report: &mut WorkInventory,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Vec<DiscoveredTask>, String> {
@@ -918,6 +929,7 @@ fn raw_retries(
             band: p.band,
             reason: record.reason.clone(),
         });
+        note_retry_left(retry_left, &id, grant.is_some() || record.attempt.is_some());
         let Some(grant) = grant else {
             *permanently_held = true;
             continue;
@@ -944,6 +956,7 @@ fn daily_retries(
     ready: bool,
     ask: crate::owner_asks::DayAsk,
     permanently_held: &mut BTreeSet<String>,
+    retry_left: &mut BTreeMap<String, bool>,
     report: &mut WorkInventory,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Vec<DiscoveredTask>, String> {
@@ -985,6 +998,7 @@ fn daily_retries(
             band: p.band,
             reason: record.reason.clone(),
         });
+        note_retry_left(retry_left, &id, grant.is_some() || record.attempt.is_some());
         let Some(grant) = grant else {
             permanently_held.insert(id);
             continue;
@@ -1017,6 +1031,7 @@ fn talent_retries(
     policy: WorkPolicy,
     ask: crate::owner_asks::DayAsk,
     permanently_held_activities: &mut u64,
+    retry_left: &mut BTreeMap<String, bool>,
     report: &mut WorkInventory,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Vec<DiscoveredTask>, String> {
@@ -1119,6 +1134,12 @@ fn talent_retries(
         if matches!(record.unit, Unit::Activity { .. }) {
             report.band(p.band).activities_owed += 1;
         }
+        // A step whose input can't be read keeps a retry: nothing proves it spent.
+        note_retry_left(
+            retry_left,
+            &id,
+            grant.is_some() || input.is_none() || record.attempt.is_some(),
+        );
         let Some(grant) = grant else {
             if matches!(record.unit, Unit::Activity { .. }) {
                 *permanently_held_activities += 1;
@@ -1356,6 +1377,7 @@ fn inspect_day_with_capabilities(
         daily_current: false,
         history: HistoryDay::default(),
         observed_talent_retries: Vec::new(),
+        retry_left: BTreeMap::new(),
     };
     if intent.is_some_and(|intent| intent.owner_stopped) {
         work.history.owed = 1;
@@ -1501,6 +1523,7 @@ fn inspect_day_with_capabilities(
             policy,
             &failures.value.capped,
             &mut permanently_held,
+            &mut work.retry_left,
             report,
             checkpoint,
         )?);
@@ -1712,6 +1735,7 @@ fn inspect_day_with_capabilities(
             prerequisites_ready && !closing && !sources.ask.holds,
             sources.ask,
             &mut permanently_held_daily,
+            &mut work.retry_left,
             report,
             checkpoint,
         )?);
@@ -1886,9 +1910,9 @@ fn queue_daily(
             .push(format!("{day}: unsupported daily evidence contract"));
     }
     report.band(p.band).daily_units_owed += owed;
-    work.daily_current = coverage.state.is_current()
-        && prerequisites_ready
-        && !report.holds.iter().any(|hold| hold.retry_unit.is_some());
+    // A held step on the day also keeps it from counting as fulfilled; the
+    // pass checks that once every step on the day is listed.
+    work.daily_current = coverage.state.is_current() && prerequisites_ready;
     if coverage.state == CoverageState::Unreadable {
         return Err("daily coverage is unreadable".into());
     }
@@ -2999,6 +3023,7 @@ fn reconcile_pass_with_roots(
         let mut history_day = HistoryDay::default();
         let mut day_candidates = Vec::new();
         let mut observed_talent_retries = Vec::new();
+        let mut retry_left = BTreeMap::new();
         match inspect_day_with_capabilities(
             journal,
             &day,
@@ -3105,6 +3130,7 @@ fn reconcile_pass_with_roots(
                         }
                     }
                 }
+                retry_left.append(&mut work.retry_left);
                 fulfilled_segments.extend(work.completed_segments);
                 if work.daily_current {
                     fulfilled_days.insert(day.clone());
@@ -3114,12 +3140,15 @@ fn reconcile_pass_with_roots(
             Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
         }
         let mut permanent_activities = 0;
+        // Records the work-retry listing could not read, from any day.
+        let mut listed_errors = Vec::new();
         let ordinary_work = !intents
             .get(&day)
             .is_some_and(|intent| intent.from_scratch || intent.owner_stopped);
         if ordinary_work {
             let (fresh_held, fresh_pending) = if owner_wakeup {
                 let (listed_held, listed_pending, errors) = work_retry::list_with_pending(journal);
+                listed_errors.clone_from(&errors);
                 day_report.unreadable.extend(errors);
                 let held_day = listed_held
                     .into_iter()
@@ -3160,6 +3189,7 @@ fn reconcile_pass_with_roots(
                 policy,
                 asks.day(&day),
                 &mut permanent_activities,
+                &mut retry_left,
                 &mut day_report,
                 checkpoint,
             ) {
@@ -3198,6 +3228,27 @@ fn reconcile_pass_with_roots(
                 Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
             }
         }
+        // An ordinary ask has done what it can once the day is current and no
+        // held step left on it has a retry: unreadable media whose input is
+        // unchanged, an owner retry already spent, no declared fix. Such a
+        // step waits for new input, not for the ask, as history counts it.
+        // Anything the pass could not read on the day may still hold a retry.
+        // A work-retry record the listing could not read is journal-wide, and
+        // a step whose record can't be read has no retry to give.
+        let held_steps = day_report
+            .holds
+            .iter()
+            .filter_map(|hold| hold.retry_unit.as_ref())
+            .collect::<Vec<_>>();
+        let ask_done = fulfilled_days.contains(&day)
+            && (held_steps.is_empty()
+                || (day_report
+                    .unreadable
+                    .iter()
+                    .all(|error| listed_errors.contains(error))
+                    && held_steps
+                        .iter()
+                        .all(|id| retry_left.get(*id) == Some(&false))));
         if day_report
             .holds
             .iter()
@@ -3205,7 +3256,7 @@ fn reconcile_pass_with_roots(
         {
             fulfilled_days.remove(&day);
         }
-        if fulfilled_days.contains(&day)
+        if ask_done
             && !activities.iter().any(|a| a.day == day)
             && let Some(intent) = intents.get(&day).filter(|intent| !intent.from_scratch)
         {
@@ -4832,6 +4883,7 @@ mod tests {
                 local,
                 &BTreeSet::new(),
                 &mut false,
+                &mut BTreeMap::new(),
                 &mut report,
                 &|| Ok(()),
             )
@@ -4852,6 +4904,7 @@ mod tests {
                         own_keys,
                         &BTreeSet::new(),
                         &mut false,
+                        &mut BTreeMap::new(),
                         &mut report,
                         &|| Ok(())
                     )
@@ -4870,6 +4923,7 @@ mod tests {
                     confidential,
                     &BTreeSet::new(),
                     &mut false,
+                    &mut BTreeMap::new(),
                     &mut report,
                     &|| Ok(()),
                 )
@@ -4888,6 +4942,7 @@ mod tests {
                     own_keys,
                     &BTreeSet::new(),
                     &mut false,
+                    &mut BTreeMap::new(),
                     &mut WorkInventory::default(),
                     &|| Ok(()),
                 )
@@ -8190,6 +8245,7 @@ mod tests {
             WorkPolicy::read(root.path()).unwrap(),
             crate::owner_asks::DayAsk::default(),
             &mut perm_activities,
+            &mut BTreeMap::new(),
             &mut report,
             &|| Ok(()),
         )

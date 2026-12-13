@@ -1574,3 +1574,99 @@ fn a_correction_never_waives_the_days_retry_wait() {
     owner_ask::record(root.path(), &day, &[], true, 1_000_001).unwrap();
     assert!(daily_for(&plan(root.path(), &queue), &day));
 }
+
+/// A recording whose transcription failed for good with `reason`.
+#[cfg(feature = "full-tests")]
+fn failed_recording(root: &Path, day: &str, key: &str, reason: &str) -> PathBuf {
+    let segment = root.join("chronicle").join(day).join("notes").join(key);
+    std::fs::create_dir_all(&segment).unwrap();
+    std::fs::write(segment.join("audio.wav"), "a recording").unwrap();
+    let header = serde_json::json!({"raw": "audio.wav", "_solstone_processing": {
+        "schema": "solstone.processing.v1", "handler": "transcribe",
+        "state": "failed", "reason_code": reason, "attempts": 3
+    }});
+    std::fs::write(segment.join("audio.jsonl"), format!("{header}\n")).unwrap();
+    segment.join("audio.wav")
+}
+
+#[cfg(feature = "full-tests")]
+#[test]
+fn an_ordinary_ask_ends_when_its_day_is_left_only_with_steps_it_cannot_retry() {
+    // No declared fix covers `no_audio_stream`, so unchanged media has no retry
+    // left. `corrupt_input` still has its declared fix's one retry, and
+    // `analysis_failed` takes one from the owner's ask.
+    for reason in ["no_audio_stream", "corrupt_input", "analysis_failed"] {
+        let root = journal();
+        let day = days_ago(90);
+        let _ = solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None);
+        // Both segments sensed and published, as the owner's were; one
+        // recording's transcription failed for good.
+        thought(root.path(), &day, &["090000_300", "100000_300"]);
+        let source = failed_recording(root.path(), &day, "100000_300", reason);
+        published(root.path(), &day, &["090000_300", "100000_300"]);
+        let current = briefing(root.path(), &day).evidence_revision;
+        accept_briefing(
+            root.path(),
+            &day,
+            &current,
+            1,
+            solstone_core_journal_io::DailyUnitStatus::CommittedNoOutput,
+        );
+        assert!(!briefing(root.path(), &day).state.is_owed());
+        // A damaged retry record elsewhere in the journal is reported, and
+        // holds no ask on this day.
+        let damaged = root.path().join("health/work-retry");
+        std::fs::create_dir_all(&damaged).unwrap();
+        std::fs::write(damaged.join(format!("{}.json", "0".repeat(64))), "{").unwrap();
+        work_intent::register(root.path(), &day, false).unwrap();
+        let queue = queue(root.path());
+        let retry = format!("supervisor-retry-raw-{day}-");
+        let retried = |plan: &[(String, WorkBand)]| plan.iter().any(|(r, _)| r.starts_with(&retry));
+        let offered = plan(root.path(), &queue);
+        assert!(
+            inventory(root.path())
+                .holds
+                .iter()
+                .any(|hold| hold.day == day && hold.retry_unit.is_some()),
+            "{reason}"
+        );
+        assert!(!inventory(root.path()).unreadable.is_empty());
+        let asked = work_intent::read(root.path()).unwrap().contains_key(&day);
+        if reason == "no_audio_stream" {
+            // Retrying unchanged media can't help, so the ask has nothing left.
+            assert!(!retried(&offered), "{offered:?}");
+            assert!(!asked, "the ask stays queued on a step it cannot retry");
+            // The step still waits for new input, ask or no ask.
+            std::fs::write(&source, "a replaced recording").unwrap();
+            assert!(retried(&plan(root.path(), &queue)));
+        } else {
+            // The step has one more try, so the ask waits for that.
+            assert!(retried(&offered), "{offered:?}");
+            assert!(asked);
+            let output = source.with_extension("jsonl");
+            let context = work_retry::raw::context_for_output(root.path(), &output, "transcribe")
+                .unwrap()
+                .unwrap();
+            let attempt =
+                work_retry::raw::consume_context(root.path(), &output, "transcribe", &context)
+                    .unwrap()
+                    .unwrap();
+            // While that try runs, the ask still waits for it.
+            assert!(!retried(&plan(root.path(), &queue)));
+            assert!(work_intent::read(root.path()).unwrap().contains_key(&day));
+            // It failed again: nothing is left to try, so the ask ends and the
+            // step stays set aside.
+            let unit =
+                work_retry::raw::unit_for_output(root.path(), &output, "transcribe").unwrap();
+            work_retry::finish(root.path(), &unit, &attempt, Some(reason)).unwrap();
+            assert!(!retried(&plan(root.path(), &queue)));
+            assert!(!work_intent::read(root.path()).unwrap().contains_key(&day));
+            assert!(
+                inventory(root.path())
+                    .holds
+                    .iter()
+                    .any(|hold| hold.day == day && hold.retry_unit.is_some())
+            );
+        }
+    }
+}
