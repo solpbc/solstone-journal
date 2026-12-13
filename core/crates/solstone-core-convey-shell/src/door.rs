@@ -58,6 +58,8 @@ use crate::relay_admission::{RelayAdmissionClaim, RelayAdmissionRegistry, RelayN
 use crate::session::{SessionState, classify_session};
 use crate::{DoorOutcome, DoorWithheldReason};
 
+#[cfg(test)]
+mod preauth;
 mod recovery;
 
 const MAX_CONCURRENT_STREAMS: usize = 16;
