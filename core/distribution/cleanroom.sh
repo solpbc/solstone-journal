@@ -112,6 +112,29 @@ setup_fixture_journal() {
 	}
 }
 
+wait_for_supervisor_first_index() {
+	rung=$1
+	journal=$2
+	attempt=0
+	while :; do
+		if ! kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
+			cat "$journal/supervisor.log" >&2 || true
+			refuse "$rung supervisor exited before first index finished"
+		fi
+		if solstone journal indexer -q CLEANROOM_SENTINEL_260817 --day 20200101 --stream default --limit 10 \
+			>"$journal/first-index.out" 2>"$journal/first-index.err" &&
+			grep -Fx 'Total: 2 chunks' "$journal/first-index.out" >/dev/null; then
+			return 0
+		fi
+		attempt=$((attempt + 1))
+		if [ "$attempt" -ge 30 ]; then
+			cat "$journal/first-index.out" "$journal/first-index.err" "$journal/supervisor.log" >&2 || true
+			refuse "$rung supervisor did not finish initial index within 30s"
+		fi
+		sleep 1
+	done
+}
+
 fresh_journal_loop() {
 	rung=$1
 	journal=/journal
@@ -135,9 +158,17 @@ fresh_journal_loop() {
 		|| refuse "$rung did not prove an initially absent index"
 	setup_fixture_journal "$journal"
 	start_supervisor yes
-	solstone journal segment verify 20200101/default/120000_001 --json >"$journal/verify.json"
-	! grep -F '"passed": false' "$journal/verify.json" >/dev/null \
-		|| refuse "$rung segment verification failed"
+	wait_for_supervisor_first_index "$rung" "$journal"
+	if ! solstone journal segment verify 20200101/default/120000_001 --json \
+		>"$journal/verify.json" 2>"$journal/verify.err"; then
+		cat "$journal/verify.json" "$journal/verify.err" "$journal/supervisor.log" >&2 || true
+		refuse "$rung segment verification failed"
+	fi
+	if grep -F '"passed": false' "$journal/verify.json" >/dev/null ||
+		grep -F '"unverified": true' "$journal/verify.json" >/dev/null; then
+		cat "$journal/verify.json" "$journal/supervisor.log" >&2 || true
+		refuse "$rung segment verification failed"
+	fi
 	solstone journal indexer --rescan
 	solstone journal indexer -q CLEANROOM_SENTINEL_260817 --day 20200101 --stream default --limit 10 \
 		>"$journal/query.out"

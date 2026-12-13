@@ -523,9 +523,11 @@ mod tests {
 
 // Windows verifies the complete package before the DLL/API probe. On a SHA-less
 // Broadwell guest, the signed 2.0.27 helper read 1.38 GB in 16.1-19.1 seconds
-// (2026-09-30). Allow that verified bootstrap while keeping the helper bounded.
+// (2026-09-30), and cold post-install Windows Defender / I/O contention can push
+// that past 30 seconds. Allow 60 seconds while staying strictly below setup's
+// Windows doctor silence bound (90 seconds) so a real hang still reports cleanly.
 #[cfg(windows)]
-pub const VAD_RUNTIME_PROBE_TIMEOUT: Duration = Duration::from_secs(30);
+pub const VAD_RUNTIME_PROBE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[cfg(windows)]
 pub fn probe_vad_runtime_in(binary: &Path, timeout: Duration, locale: &str) -> VadRuntimeStatus {

@@ -10,7 +10,7 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use crate::setup_events::{SetupProgress, parse_line};
+use crate::setup_events::{SetupProgress, SetupStreamState};
 use crate::status::ServiceStatus;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -184,18 +184,10 @@ pub fn setup(
         }
         text
     });
-    let mut failure = None;
-    let mut models_failure = None;
+    let mut stream = SetupStreamState::default();
     if let Some(stdout) = child.stdout.take() {
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-            if let Some(event) = parse_line(&line) {
-                if let SetupProgress::StepFailed { step, message } = &event {
-                    if step == "install_models" {
-                        models_failure = Some(message.clone());
-                    } else {
-                        failure = Some(message.clone());
-                    }
-                }
+            if let Some(event) = stream.push_line(&line) {
                 progress(event);
             }
         }
@@ -208,9 +200,10 @@ pub fn setup(
         return Ok(None);
     }
     if status.code() == Some(MODELS_ONLY_FAILED) {
-        return Ok(Some(models_failure.unwrap_or_default()));
+        return Ok(Some(stream.models_failure.unwrap_or_default()));
     }
-    Err(failure
+    Err(stream
+        .failure
         .filter(|message| !message.is_empty())
         .or_else(|| {
             stderr

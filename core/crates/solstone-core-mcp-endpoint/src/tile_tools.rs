@@ -107,13 +107,13 @@ fn manifest_schema_prop() -> Value {
         "type": "object",
         "description": "top-level fields to set last. include name for a new tile. omitted fields stay unchanged.",
         "properties": {
-            "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-            "short_name": { "type": "string", "minLength": 1, "maxLength": 40 },
-            "description": { "type": "string", "maxLength": 300 },
-            "theme_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
-            "background_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "1-100 characters" },
+            "short_name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "1-40 characters" },
+            "description": { "type": "string", "maxLength": 300, "description": "up to 300 characters" },
+            "theme_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "description": "hex color (#RGB or #RRGGBB)" },
+            "background_color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "description": "hex color (#RGB or #RRGGBB)" },
             "protocols": { "type": "object" },
-            "prev": { "type": "string", "minLength": 59, "maxLength": 59 },
+            "prev": { "type": "string", "minLength": 59, "maxLength": 59, "description": "59-character CID" },
             "sizing": {
                 "type": "object",
                 "properties": {
@@ -129,9 +129,9 @@ fn manifest_schema_prop() -> Value {
                     "type": "object",
                     "required": ["src"],
                     "properties": {
-                        "src": { "type": "string", "minLength": 1, "maxLength": 512 },
-                        "sizes": { "type": "string", "maxLength": 64 },
-                        "purpose": { "type": "string", "maxLength": 64 }
+                        "src": { "type": "string", "minLength": 1, "maxLength": 512, "description": "1-512 characters" },
+                        "sizes": { "type": "string", "maxLength": 64, "description": "up to 64 characters" },
+                        "purpose": { "type": "string", "maxLength": 64, "description": "up to 64 characters" }
                     },
                     "additionalProperties": false
                 }
@@ -150,8 +150,8 @@ fn resources_schema_prop() -> Value {
             "type": "object",
             "required": ["path", "content_type"],
             "properties": {
-                "path": { "type": "string", "minLength": 1, "maxLength": 512, "description": "leading-slash path using only ASCII letters, digits, slashes, dots, underscores, hyphens, and tildes, with no trailing slash except '/'" },
-                "content_type": { "type": "string", "minLength": 1, "maxLength": 4096 },
+                "path": { "type": "string", "minLength": 1, "maxLength": 512, "description": "leading-slash path up to 512 bytes using only ASCII letters, digits, slashes, dots, underscores, hyphens, and tildes, with no trailing slash except '/'" },
+                "content_type": { "type": "string", "minLength": 1, "maxLength": 4096, "description": "MIME type (1-4096 bytes)" },
                 "content": { "type": "string" },
                 "content_base64": { "type": "string" },
                 "headers": {
@@ -174,7 +174,7 @@ pub(crate) fn read_schema(_: &SchemaContext<'_>) -> Value {
         "start_line":{"type":"integer","minimum":1,"description":"first line of UTF-8 text, counting from 1"},
         "line_count":{"type":"integer","minimum":1},
         "offset":{"type":"integer","minimum":0,"description":"byte position from 0 or next_offset, instead of a line range"},
-        "max_bytes":{"type":"integer","minimum":1,"maximum":131072,"default":65536},
+        "max_bytes":{"type":"integer","minimum":1,"maximum":131072,"default":65536,"description":"maximum bytes to return (default 65536)"},
         "encoding":{"type":"string","enum":["utf8","base64"],"description":"defaults to utf8 for text and base64 otherwise"}
     }})
 }
@@ -183,11 +183,11 @@ pub(crate) fn edit_schema(_: &SchemaContext<'_>) -> Value {
         "tile_id":{"type":"string"},
         "base_manifest_cid":{"type":"string","description":"pending CID from read_tiles if present, otherwise the active CID"},
         "fork_from":{"type":"object","additionalProperties":false,"required":["tile_id","manifest_cid"],"properties":{"tile_id":{"type":"string"},"manifest_cid":{"type":"string"}}},
-        "operation_id":{"type":"string","pattern":"^[a-zA-Z0-9._:-]{1,128}$","description":"required to save. reuse it only to retry the same edit"},
+        "operation_id":{"type":"string","pattern":"^[a-zA-Z0-9._:-]{1,128}$","description":"1-128 ASCII letters, digits, ., _, :, or -. required to save. reuse it only to retry the same edit"},
         "resources":resources_schema_prop(),
         "delete_paths":{"type":"array","maxItems":MAX_RESOURCE_COUNT,"items":{"type":"string"}},
         "patches":{"type":"array","maxItems":MAX_RESOURCE_COUNT,"description":"applied in order after file replacements. old_text must match exactly once in the UTF-8 file.",
-            "items":{"type":"object","additionalProperties":false,"required":["path","old_text","new_text"],"properties":{"path":{"type":"string"},"old_text":{"type":"string","minLength":1},"new_text":{"type":"string"}}}},
+            "items":{"type":"object","additionalProperties":false,"required":["path","old_text","new_text"],"properties":{"path":{"type":"string"},"old_text":{"type":"string","minLength":1,"description":"non-empty UTF-8 substring to replace"},"new_text":{"type":"string"}}}},
         "manifest":manifest_schema_prop(),
         "car_base64":{"type":"string","description":"a whole .tile archive instead of a fork or file and manifest changes"},
         "dry_run":{"type":"boolean","description":"validate without saving"}
