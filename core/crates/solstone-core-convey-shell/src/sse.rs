@@ -229,8 +229,10 @@ fn next_notification(journal: Option<PathBuf>, after: Option<u64>) -> NoteWait {
 }
 
 #[cfg(test)]
-static REARM_HOOK: std::sync::Mutex<Option<(PathBuf, Box<dyn FnOnce() + Send>)>> =
-    std::sync::Mutex::new(None);
+type RearmAction = Box<dyn FnOnce() + Send>;
+
+#[cfg(test)]
+static REARM_HOOK: std::sync::Mutex<Option<(PathBuf, RearmAction)>> = std::sync::Mutex::new(None);
 
 #[cfg(test)]
 fn run_rearm_hook(journal: &Option<PathBuf>) {
