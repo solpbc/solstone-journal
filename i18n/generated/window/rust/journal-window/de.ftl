@@ -1100,7 +1100,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e666
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e6661636574732e6c6162656c = Zusammenfassungen
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6465736372697074696f6e = spoken words, typed thoughts and descriptions of camera frames from your glows, plus summaries and details your journal made from them when those other permissions are also on. original audio and camera frames aren't included.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6465736372697074696f6e = spoken words, typed thoughts and descriptions of camera frames from your glows. original audio and camera frames aren't included. summaries and entities that draw on your glows follow their own permissions, even when glows is off.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6c6162656c = glows
 
