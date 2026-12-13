@@ -687,3 +687,32 @@ fn legacy_issuance_and_retirement_recover_on_the_same_side_as_protected_bytes() 
 }
 
 pub(in crate::generations::storage) mod decisions;
+
+mod explicit_removal;
+
+#[test]
+fn empty_legacy_confirmation_is_never_first_upgrade() {
+    use restore_import::{Backup, Binding, History, Row, Snapshot};
+    let ledger = [Row { cid: X, digest: Y }];
+    let s = Snapshot {
+        binding: Binding {
+            jid: JOURNAL,
+            operation: [1; 32],
+            snapshot: [2; 32],
+            revision: [3; 32],
+        },
+        history: History::Absent,
+        backup: Backup::VerifiedLegacy,
+        ledger: &ledger,
+        attested: &|_| true,
+    };
+    let plan = s.review().unwrap().apply(&s, Some(&[]), 1).unwrap();
+    let h = HistoryFile::read(JOURNAL, &plan.records.history).unwrap();
+    let prepared = Manifest::Prepared {
+        previous: None,
+        proposed: h,
+    }
+    .bytes()
+    .unwrap();
+    assert!(Manifest::read(JOURNAL, &prepared).is_err());
+}

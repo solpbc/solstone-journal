@@ -15,7 +15,7 @@ mod succession;
 pub use storage::unix::HomeFiles;
 #[cfg(windows)]
 pub use storage::windows::HomeFiles;
-pub use storage::{Records, publication};
+pub use storage::{Records, publication, restore_import};
 use succession::Rekey;
 
 use spl_core::{
@@ -54,11 +54,15 @@ enum Phase {
     Moving(u64),
     Active,
     Unknown,
+    Omitted,
     Retired(Retirement, u64),
     Purged(Retirement, u64),
 }
 
 impl Phase {
+    fn cleanup_due(self, now: u64) -> bool {
+        self.expired(now) || matches!(self,Self::Retired(_,at) if now.saturating_sub(at)>=RETENTION)
+    }
     fn expired(self, now: u64) -> bool {
         matches!(self,Self::Provisional(until)|Self::Moving(until) if now>=until)
     }
@@ -85,9 +89,31 @@ struct Record {
 #[derive(Default)]
 struct Lineage {
     rows: BTreeMap<Id, Record>,
+    // A backup carries retirement by key id, with no certificate or parent.
+    detached: BTreeMap<Id, Phase>,
+    // None only on the original home. Empty is a durable owner decision.
+    confirmed: Option<BTreeSet<Cid>>,
     removed: BTreeSet<Cid>,
     rekeys: BTreeMap<Cid, Rekey>,
     successors: BTreeMap<Cid, Cid>,
+}
+
+impl Lineage {
+    fn allowed(&self, cid: Cid) -> bool {
+        self.confirmed.as_ref().is_none_or(|set| set.contains(&cid))
+    }
+    fn issued(&mut self, cid: Cid) {
+        if let Some(set) = &mut self.confirmed {
+            set.insert(cid);
+        }
+    }
+
+    fn phase(&self, id: Id) -> Option<Phase> {
+        self.rows
+            .get(&id)
+            .map(|r| r.phase)
+            .or_else(|| self.detached.get(&id).copied())
+    }
 }
 
 enum Secret {
@@ -130,6 +156,7 @@ pub enum Promotion {
 }
 
 /// Cancel carriers and issuance for the affected identities.
+#[derive(PartialEq, Eq)]
 pub struct Removal {
     pub generations: BTreeSet<Id>,
     pub certificates: BTreeSet<Cid>,
@@ -155,13 +182,17 @@ impl Generations {
 
     /// A negative filter only. The live authorization ledger must also admit.
     pub fn permits_legacy(&self, cid: Cid) -> bool {
-        !self.history.removed.contains(&cid)
+        self.history.allowed(cid)
+            && !self.history.removed.contains(&cid)
             && !self.history.successors.contains_key(&cid)
             && !self.history.rows.values().any(|r| r.cid == cid && r.floor)
     }
 
     fn unused(&self, id: Id) -> Result<()> {
-        if self.history.rows.contains_key(&id) || self.keys.contains_key(&id) {
+        if self.history.rows.contains_key(&id)
+            || self.history.detached.contains_key(&id)
+            || self.keys.contains_key(&id)
+        {
             return Err(Denied::Collision);
         }
         Ok(())
@@ -176,6 +207,7 @@ impl Generations {
     /// with legacy cids in the authorization ledger.
     pub fn issue(&mut self, id: Id, cid: Cid) -> Result<Issued> {
         self.new_leaf(id, cid)?;
+        self.history.issued(cid);
         self.history.rows.insert(
             id,
             Record {
@@ -219,7 +251,10 @@ impl Generations {
             return Err(Denied::Ineligible);
         }
         for (old, row) in &mut self.history.rows {
-            if row.cid == cid && row.phase == Phase::Migrating {
+            if row.cid == cid
+                && !row.floor
+                && matches!(row.phase, Phase::Migrating | Phase::Omitted)
+            {
                 row.phase = Phase::Unknown;
                 self.keys.remove(old);
             }
@@ -239,18 +274,23 @@ impl Generations {
 
     /// Apply eligibility before verification even when cleanup is delayed.
     pub fn lookup(&self, id: Id, kind: ProofKind, now: u64) -> Lookup<'_> {
-        let Some(record) = self.history.rows.get(&id) else {
+        let Some(phase) = self.history.phase(id) else {
             return Lookup::Unknown;
         };
-        match (record.phase, self.keys.get(&id)) {
+        match (phase, self.keys.get(&id)) {
             (Phase::Retired(_, at), Some(Secret::Retired(keys)))
                 if now.saturating_sub(at) < RETENTION =>
             {
                 Lookup::Retired(id, keys)
             }
-            (Phase::Issued | Phase::Unknown | Phase::Retired(..) | Phase::Purged(..), _) => {
-                Lookup::Unknown
-            }
+            (
+                Phase::Issued
+                | Phase::Unknown
+                | Phase::Omitted
+                | Phase::Retired(..)
+                | Phase::Purged(..),
+                _,
+            ) => Lookup::Unknown,
             (phase, _)
                 if phase.expired(now) || (kind == ProofKind::Move && phase != Phase::Active) =>
             {
@@ -334,6 +374,7 @@ impl Generations {
                 self.keys.remove(old);
             }
         }
+        self.history.issued(cid);
         self.keys
             .insert(id, Secret::Live(keys, Some(Box::new(receipt))));
         self.history.rows.insert(
@@ -400,17 +441,27 @@ impl Generations {
     /// Explicit owner action only. Walk permanent links even when the
     /// ancestor's replacement tombstone is no longer present.
     pub fn revoke(&mut self, cid: Cid, now: u64) -> Result<Removal> {
+        let affected = self.affected(self.history.descendants(cid));
+        self.revoke_set(&affected, now)?;
+        Ok(affected)
+    }
+
+    fn revoke_set(&mut self, affected: &Removal, now: u64) -> Result<()> {
         let Removal {
             certificates,
             generations,
-        } = self.affected(self.history.descendants(cid));
+        } = affected;
         let mut prepared = Vec::new();
-        for &id in &generations {
+        for &id in generations {
             let phase = self.history.rows[&id].phase;
             if !phase.expired(now)
                 && !matches!(
                     phase,
-                    Phase::Issued | Phase::Unknown | Phase::Retired(..) | Phase::Purged(..)
+                    Phase::Issued
+                        | Phase::Unknown
+                        | Phase::Omitted
+                        | Phase::Retired(..)
+                        | Phase::Purged(..)
                 )
             {
                 prepared.push((id, self.tombstone(id, now)?));
@@ -425,21 +476,26 @@ impl Generations {
                 .expect("prepared generation")
                 .phase = Phase::Retired(Retirement::Revoked, now);
         }
-        for id in &generations {
+        for id in generations {
             let row = self.history.rows.get_mut(id).expect("known generation");
             if row.phase == Phase::Issued {
                 row.phase = Phase::Unknown;
             }
         }
-        self.history.removed.extend(&certificates);
-        Ok(Removal {
-            generations,
-            certificates,
-        })
+        self.history.removed.extend(certificates);
+        Ok(())
     }
 
     /// Purge protected bytes. Keep only keyless history after expiry.
     pub fn expire(&mut self, now: u64) {
+        for (id, phase) in &mut self.history.detached {
+            if let Phase::Retired(reason, at) = *phase
+                && phase.cleanup_due(now)
+            {
+                *phase = Phase::Purged(reason, at);
+                self.keys.remove(id);
+            }
+        }
         for (id, row) in &mut self.history.rows {
             if row.phase.expired(now) {
                 row.phase = Phase::Unknown;

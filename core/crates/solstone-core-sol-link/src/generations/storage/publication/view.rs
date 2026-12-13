@@ -65,6 +65,32 @@ pub fn start_view(store: &mut impl LockedRecords, now: u64) -> Result<ProofView>
     Ok(view)
 }
 
+/// Serialize the last legacy check and registration with any promotion.
+/// A superseded service cannot rebind a newer view or admit on its behalf.
+pub fn inspect_legacy<T>(
+    store: &mut impl LockedRecords,
+    view: &ProofView,
+    now: u64,
+    read: impl FnOnce(&Generations) -> T,
+) -> Result<T> {
+    current(store, view, now)?;
+    inspect(store, now, |home, _| Ok(read(home)))
+}
+
+pub(super) fn current(store: &mut impl LockedRecords, view: &ProofView, now: u64) -> Result<()> {
+    let roots = store.view_roots();
+    let jid = store.jid();
+    let clock = store.clock();
+    clock.observe(now);
+    if clock.binding != roots
+        || !clock.current_view(jid, view)
+        || view.rows.lock().map_err(|_| BAD)?.is_none()
+    {
+        return Err(BAD);
+    }
+    Ok(())
+}
+
 impl HomeClock {
     // All access is ordered clock then view. The service can never hold
     // the view across a callback, file operation or await.
@@ -82,6 +108,10 @@ impl HomeClock {
         // Keep only proof-bearing rows. Forget duplicate metadata and
         // receipts immediately, including the operation and CSR.
         home.expire(state.0);
+        home.history.confirmed = None;
+        home.history
+            .detached
+            .retain(|id, _| home.keys.contains_key(id));
         home.history.removed.clear();
         home.history.rekeys.clear();
         home.history.successors.clear();

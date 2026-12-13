@@ -10,8 +10,9 @@ use std::sync::Arc;
 pub(super) use view::Watermark;
 
 pub mod admission;
+pub mod explicit;
 mod view;
-pub use view::{ProofView, start_view};
+pub use view::{ProofView, inspect_legacy, start_view};
 
 /// One per journal for the entire process, shared across lock renewals.
 #[derive(Default)]
@@ -83,7 +84,7 @@ pub trait LockedRecords {
 enum Manifest {
     Committed(HistoryFile),
     Prepared {
-        previous: Option<HistoryFile>,
+        previous: Option<Box<HistoryFile>>,
         proposed: HistoryFile,
     },
 }
@@ -112,6 +113,8 @@ impl Manifest {
                         }
                         None => {
                             proposed.rows.is_empty()
+                                && proposed.detached.is_empty()
+                                && proposed.confirmed.is_none()
                                 && proposed.removed.is_empty()
                                 && proposed.rekeys.is_empty()
                                 && proposed.successors.is_empty()
@@ -159,7 +162,10 @@ fn publish(
     Generations::load_records(jid, &records, now).map_err(|_| Failure::NoWrite)?;
     let mut proposed = HistoryFile::read(jid, &records.history).map_err(|_| Failure::NoWrite)?;
     proposed.observed = now;
-    let prepare = Manifest::Prepared { previous, proposed };
+    let prepare = Manifest::Prepared {
+        previous: previous.map(Box::new),
+        proposed,
+    };
     let bytes = prepare.bytes().map_err(|_| Failure::NoWrite)?;
     Manifest::read(jid, &bytes).map_err(|_| Failure::NoWrite)?;
     // No protected publication has been attempted. Even a surviving
@@ -180,10 +186,13 @@ fn publish(
 
 fn fence_expired(clock: &mut HomeClock, history: &HistoryFile, now: u64) -> bool {
     let mut cleanup = false;
-    for (id, row) in &history.rows {
-        if row.phase.expired(now)
-            || matches!(row.phase, Phase::Retired(_,at) if now.saturating_sub(at)>=RETENTION)
-        {
+    for (id, phase) in history
+        .rows
+        .iter()
+        .map(|(id, r)| (id, r.phase))
+        .chain(history.detached.iter().map(|(id, p)| (id, *p)))
+    {
+        if phase.cleanup_due(now) {
             clock.fenced.insert(*id);
             cleanup = true;
         }
@@ -276,7 +285,7 @@ fn recover(
                 // An observed expiry is irreversible. Never finalize the
                 // old half in between retries, even on clock rewind.
                 previous.observed = proposed.observed;
-                previous
+                *previous
             } else {
                 return Err(BAD);
             };
@@ -415,6 +424,10 @@ pub fn promote(store: &mut impl LockedRecords, id: Id, now: u64) -> Operation<Pr
     }
     store.clock().refresh(home);
     Ok(result)
+}
+
+pub fn legacy_pair(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<()> {
+    change(store, now, |home, _| home.legacy_pair(cid))
 }
 
 pub fn legacy_issue(
