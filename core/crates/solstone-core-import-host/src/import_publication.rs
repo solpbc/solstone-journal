@@ -9,9 +9,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use solstone_core_import::ImportError;
 use solstone_core_import::metadata::{
-    AttemptFacts, AttemptRead, AttemptState, IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON,
-    hold_import_lock, read_attempt_facts, read_provenance, record_completed_attempt_unlocked,
-    record_completed_attempt_with_input_failures_unlocked, record_unconfirmed_attempt_unlocked,
+    AttemptFacts, AttemptFailureStage, AttemptRead, AttemptState, IMPORT_FAILED_REASON,
+    IMPORT_UNCONFIRMED_REASON, hold_import_lock, read_attempt_facts, read_provenance,
+    record_completed_attempt_unlocked, record_completed_attempt_with_input_failures_unlocked,
+    record_unconfirmed_attempt_unlocked,
 };
 use solstone_core_import::publish::{
     CreatedSegment, NativePublicationOperations, PublicationInput, PublicationOperations,
@@ -81,8 +82,14 @@ type RecordCompletedFn<'a> = &'a dyn Fn(
     Option<u64>,
     Option<String>,
 ) -> Result<AttemptFacts, ImportError>;
-type RecordUnconfirmedFn<'a> =
-    &'a dyn Fn(&Path, &str, u64, u64, Option<String>) -> Result<AttemptFacts, ImportError>;
+type RecordUnconfirmedFn<'a> = &'a dyn Fn(
+    &Path,
+    &str,
+    u64,
+    u64,
+    Option<String>,
+    Option<AttemptFailureStage>,
+) -> Result<AttemptFacts, ImportError>;
 
 /// Test seams for terminal import publication and attempt recording.
 #[derive(Default)]
@@ -244,6 +251,7 @@ fn finish_import_attempt_inner(
                 generation,
                 finished_at_ms,
                 Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                Some(AttemptFailureStage::Interrupted),
             ),
             None => record_unconfirmed_attempt_unlocked(
                 journal,
@@ -251,6 +259,7 @@ fn finish_import_attempt_inner(
                 generation,
                 finished_at_ms,
                 Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                Some(AttemptFailureStage::Interrupted),
             ),
         },
         ImportTerminalInput::Success(_) if !publication_failed => match seams.record_completed_fn {
@@ -276,13 +285,21 @@ fn finish_import_attempt_inner(
         }
         ImportTerminalInput::Success(_) | ImportTerminalInput::Partial(..) => {
             match seams.record_unconfirmed_fn {
-                Some(custom) => custom(journal, import_id, generation, finished_at_ms, None),
+                Some(custom) => custom(
+                    journal,
+                    import_id,
+                    generation,
+                    finished_at_ms,
+                    None,
+                    Some(AttemptFailureStage::Publication),
+                ),
                 None => record_unconfirmed_attempt_unlocked(
                     journal,
                     import_id,
                     generation,
                     finished_at_ms,
                     None,
+                    Some(AttemptFailureStage::Publication),
                 ),
             }
         }
@@ -293,6 +310,7 @@ fn finish_import_attempt_inner(
                 generation,
                 finished_at_ms,
                 Some(IMPORT_FAILED_REASON.to_owned()),
+                Some(AttemptFailureStage::Execution),
             ),
             None => record_unconfirmed_attempt_unlocked(
                 journal,
@@ -300,6 +318,7 @@ fn finish_import_attempt_inner(
                 generation,
                 finished_at_ms,
                 Some(IMPORT_FAILED_REASON.to_owned()),
+                Some(AttemptFailureStage::Execution),
             ),
         },
     };

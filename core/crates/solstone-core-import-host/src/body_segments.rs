@@ -35,8 +35,8 @@ use solstone_core_format::content::body_records::{
     BodyRow, RowKind, decode_rows, parse_source_time,
 };
 use solstone_core_import::metadata::{
-    AttemptRead, AttemptState, hold_import_lock, read_attempt_facts, read_provenance,
-    record_continued_attempt_unlocked, record_unconfirmed_attempt_unlocked,
+    AttemptFailureStage, AttemptRead, AttemptState, hold_import_lock, read_attempt_facts,
+    read_provenance, record_continued_attempt_unlocked, record_unconfirmed_attempt_unlocked,
 };
 use solstone_core_import::oura_http::OuraHttp;
 use solstone_core_import::publish::{
@@ -1972,6 +1972,7 @@ fn close_attempt_unlocked(journal: &Path, import_id: &str) {
             facts.generation,
             now_ms(),
             Some("replaced by a later import before it finished".to_owned()),
+            Some(AttemptFailureStage::Interrupted),
         );
     }
 }

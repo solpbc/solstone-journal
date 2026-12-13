@@ -91,10 +91,11 @@ pub use detect::{
     ResolutionOutcome, ResolutionSeams, ResolvedSource, SkipReason,
 };
 pub use events::{
-    EnrichmentReady, EventEmitter, FileImported, ImporterCompleted, ImporterError, ImporterStarted,
-    ImporterStatus, ObservedSegment, ObservingMeta, ObservingSegment, emit_enrichment_ready,
-    emit_file_imported, emit_importer_completed, emit_importer_error, emit_importer_started,
-    emit_importer_status, emit_observe_observed, emit_observe_observing, emit_supervisor_drain,
+    EnrichmentReady, EventEmitter, FileImported, ImporterCompleted, ImporterError,
+    ImporterErrorStatus, ImporterStarted, ImporterStatus, ObservedSegment, ObservingMeta,
+    ObservingSegment, emit_enrichment_ready, emit_file_imported, emit_importer_completed,
+    emit_importer_error, emit_importer_started, emit_importer_status, emit_observe_observed,
+    emit_observe_observing, emit_supervisor_drain,
 };
 pub use folder_admit::{
     AdmittedFolder, FOLDER_COPY_AGGREGATE_BUFFER_BYTES, FOLDER_COPY_BUFFER_BYTES,
@@ -105,15 +106,16 @@ pub use folder_admit::{
 pub use force_notice::{flush_force_notice, flush_force_notice_then, force_day_notice};
 pub use heartbeat::{HeartbeatExit, ImportHeartbeat};
 pub use metadata::{
-    AttemptFacts, AttemptHolder, AttemptRead, AttemptState, BODY_FACET_METADATA, FIRST_SAVED_AT_MS,
-    IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON, ImportMetadata, RUNNING_ATTEMPT_BOUND_MS,
-    StagedEntityList, StagedEntityRecord, admit_running_attempt, attempt_holder, get_attempt_facts,
-    hold_import_lock, import_time_ms, journal_archive_result_metadata, queued_task_ms,
-    read_attempt_facts, read_import_metadata, read_provenance, record_completed_attempt,
-    record_completed_attempt_unlocked, record_completed_attempt_with_input_failures_unlocked,
-    record_import_results_unlocked, record_queued_task, record_running_attempt,
-    record_unconfirmed_attempt, record_unconfirmed_attempt_unlocked, refuse_if_live_running,
-    release_attempt, resume_running_attempt, settle_exited_import, write_import_metadata,
+    AttemptFacts, AttemptFailureStage, AttemptHolder, AttemptRead, AttemptState,
+    BODY_FACET_METADATA, FIRST_SAVED_AT_MS, IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON,
+    ImportMetadata, RUNNING_ATTEMPT_BOUND_MS, StagedEntityList, StagedEntityRecord,
+    admit_running_attempt, attempt_holder, get_attempt_facts, hold_import_lock, import_time_ms,
+    journal_archive_result_metadata, queued_task_ms, read_attempt_facts, read_import_metadata,
+    read_provenance, record_completed_attempt, record_completed_attempt_unlocked,
+    record_completed_attempt_with_input_failures_unlocked, record_import_results_unlocked,
+    record_queued_task, record_running_attempt, record_unconfirmed_attempt,
+    record_unconfirmed_attempt_unlocked, refuse_if_live_running, release_attempt,
+    resume_running_attempt, settle_exited_generation, settle_exited_import, write_import_metadata,
 };
 pub use projection::{
     ImportProjection, MAX_PROJECTED_STAGED_ENTITIES, ProjectedStagedEntities, ProjectionStatus,

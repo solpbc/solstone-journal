@@ -5277,6 +5277,207 @@ function runOutcomeStagesAndDetailCards() {
   cases += 1;
 }
 
+function runLiveSseOutcomeStatusAndRetryTransitions() {
+  const workspace = scriptFromWorkspace();
+  const context = makeContext({ console });
+  installRealEscapeHtml(context);
+  const copy = context.__journalCopy;
+  context.window.location = { hash: '#progress/20261213_200001' };
+  context.window.JournalFormat = { dayFull: (value) => String(value) };
+  context.clearPendingImport = () => {};
+  context.trackPendingImport = () => {};
+  context.IMPORT_ROW_EVENTS = new Set(['started', 'status', 'completed', 'error']);
+  context.importGenerationFloor = {};
+  vm.runInContext([
+    'const sourceIconSvgByName = {};',
+    'const sourceMetadataByName = {};',
+    'const importPick = { on: false, ids: new Set(), notes: new Map() };',
+    'let importsCache = [];',
+    'const IMPORT_DELETE_COPY = createImportDeleteCopy();',
+    'let currentGuideSource = null;',
+  ].join('\n'), context);
+  vm.runInContext(`const STAGE_NAMES = ${arrowBody(workspace, 'const STAGE_NAMES =')};`, context);
+  for (const name of [
+    'humanStageName', 'renderSourceDisplay', 'formatImportStats', 'sourceLabel', 'bodyStateLabel',
+    'renderImportRow', 'formatStatValue', 'formatProgressStats', 'renderProgressStats', 'getImportById',
+    'isTerminalState', 'statusElapsedDetail', 'formatElapsed', 'formatDateRange',
+    'showProgressView', 'refreshInlineProgress', 'updateImportRow',
+  ]) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
+
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const makeRow = () => {
+    const statusCell = new Element();
+    const rowEl = new Element();
+    rowEl.querySelector = (sel) => (sel === '.status-cell' ? statusCell : null);
+    return { rowEl, statusCell };
+  };
+
+  // 1. Live SSE error carrying status='unconfirmed', stage='finalization' updates both row and progress view.
+  const idUnconf = '20261213_200001';
+  const rowUnconf = makeRow();
+  const guideSteps = new Element();
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idUnconf) ? rowUnconf.rowEl : null),
+  };
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idUnconf)}, { import_id: ${JSON.stringify(idUnconf)}, event: 'started', stage: 'execution', source_type: 'document', source_display: 'Document', generation: 1 });`,
+    context
+  );
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idUnconf)}, { import_id: ${JSON.stringify(idUnconf)}, event: 'error', status: 'unconfirmed', stage: 'finalization', error: "this import couldn't be confirmed as finished.", generation: 1 });`,
+    context
+  );
+  assert.ok(rowUnconf.statusCell.innerHTML.includes(esc(copy.render('journal.window.import.visible.text.unconfirmed'))));
+  assert.ok(rowUnconf.statusCell.innerHTML.includes(esc(copy.render('journal.window.import.status.unconfirmed.line.finalization'))));
+  assert.ok(!rowUnconf.statusCell.innerHTML.includes(esc(copy.render('journal.window.import.status.text.failed'))));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.unconfirmed'))));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.unconfirmed.line.finalization'))));
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.failed.line.execution'))));
+
+  // 2. Retry reset: gen 2 started (no status field) clears gen 1 unconfirmed status and keeps source identity.
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idUnconf)}, { import_id: ${JSON.stringify(idUnconf)}, event: 'started', stage: 'execution', generation: 2 });`,
+    context
+  );
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.unconfirmed'))), 'gen 2 started clears gen 1 unconfirmed');
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))), 'gen 2 started clears failed');
+  assert.strictEqual(context.importEvents[idUnconf].source_display, 'Document', 'gen 2 preserves source_display identity');
+  assert.strictEqual(context.importEvents[idUnconf].status, undefined, 'gen 2 drops prior status');
+
+  // 3. Gen 2 live error with stage='' must not fall back to gen 1 stale importInfo.error_stage='publication'.
+  vm.runInContext(
+    `importsCache = [{ timestamp: ${JSON.stringify(idUnconf)}, status: 'failed', error_stage: 'publication', source_type: 'document' }];`,
+    context
+  );
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idUnconf)}, { import_id: ${JSON.stringify(idUnconf)}, event: 'error', status: 'unconfirmed', stage: '', error: "this import couldn't be confirmed as finished.", generation: 2 });`,
+    context
+  );
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.unconfirmed'))));
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.unconfirmed.line.publication'))), 'empty stage must not pull stale importInfo.error_stage');
+
+  // 4. Live SSE error carrying status='unavailable', stage='storage' renders unavailable in row & progress view.
+  const idUnavail = '20261213_200002';
+  const rowUnavail = makeRow();
+  context.window.location.hash = `#progress/${idUnavail}`;
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idUnavail) ? rowUnavail.rowEl : null),
+  };
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idUnavail)}, { import_id: ${JSON.stringify(idUnavail)}, event: 'error', status: 'unavailable', stage: 'storage', error: 'import status unavailable', generation: 1 });`,
+    context
+  );
+  assert.ok(rowUnavail.statusCell.innerHTML.includes(esc(copy.render('journal.window.import.visible.text.status.unavailable'))));
+  assert.ok(rowUnavail.statusCell.innerHTML.includes(esc(copy.render('journal.window.import.status.unavailable.line.storage'))));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.status.unavailable'))));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.unavailable.line.storage'))));
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+
+  // 5. Same-gen authoritative reconcile with error_stage: null (no stage field) after started(execution)
+  // does not leak stale 'execution' into showProgressView; subsequent live error with stage='publication'
+  // clears stale error_stage; and same-gen status='success' clears stale event='error' and stage.
+  const idRecon = '20261213_200003';
+  const rowRecon = makeRow();
+  context.window.location.hash = `#progress/${idRecon}`;
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idRecon) ? rowRecon.rowEl : null),
+  };
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRecon)}, { import_id: ${JSON.stringify(idRecon)}, event: 'started', stage: 'execution', generation: 1 });`,
+    context
+  );
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRecon)}, { import_id: ${JSON.stringify(idRecon)}, event: 'error', status: 'failed', error: 'import failed', error_stage: null, generation: 1 }, { authoritative: true });`,
+    context
+  );
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.failed.line.execution'))), 'error_stage: null must not leak earlier started stage');
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRecon)}, { import_id: ${JSON.stringify(idRecon)}, event: 'error', status: 'failed', stage: 'publication', error: 'import failed', generation: 1 });`,
+    context
+  );
+  assert.strictEqual(context.importEvents[idRecon].error_stage, undefined, 'same-gen live error with stage clears stale error_stage');
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.failed.line.publication'))), 'same-gen live error stage must not be shadowed by stale error_stage: null');
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRecon)}, { import_id: ${JSON.stringify(idRecon)}, status: 'success', generation: 1 }, { authoritative: true });`,
+    context
+  );
+  assert.strictEqual(context.importEvents[idRecon].event, undefined, 'same-gen status=success clears stale event=error');
+  assert.strictEqual(context.importEvents[idRecon].stage, undefined, 'same-gen status=success clears stale stage');
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.recordings.saved'))));
+
+  // 6. Retry after gen 1 failed also resets cleanly on gen 2 started.
+  const idRetryFailed = '20261213_200004';
+  const rowRetryFailed = makeRow();
+  context.window.location.hash = `#progress/${idRetryFailed}`;
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idRetryFailed) ? rowRetryFailed.rowEl : null),
+  };
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRetryFailed)}, { import_id: ${JSON.stringify(idRetryFailed)}, event: 'error', status: 'failed', stage: 'publication', error: 'import failed', generation: 1 });`,
+    context
+  );
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idRetryFailed)}, { import_id: ${JSON.stringify(idRetryFailed)}, event: 'started', stage: 'execution', generation: 2 });`,
+    context
+  );
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+
+  // 7. Omitted-status negative twins after a running reconcile (same generation):
+  // legacy event='error' (stage='publication') still renders failed, and Apple Health
+  // event='error' (stage='stopped') still renders body-stopped instead of staying stuck running.
+  const idLegacy = '20261213_200005';
+  const rowLegacy = makeRow();
+  context.window.location.hash = `#progress/${idLegacy}`;
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idLegacy) ? rowLegacy.rowEl : null),
+  };
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idLegacy)}, { import_id: ${JSON.stringify(idLegacy)}, event: 'status', status: 'running', generation: 1 }, { authoritative: true });`,
+    context
+  );
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idLegacy)}, { import_id: ${JSON.stringify(idLegacy)}, event: 'error', stage: 'publication', error: 'import failed', generation: 1 });`,
+    context
+  );
+  assert.strictEqual(context.importEvents[idLegacy].status, undefined, 'omitted-status error must clear stale running status');
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.status.failed.line.publication'))));
+
+  const idApple = '20261213_200006';
+  const rowApple = makeRow();
+  context.window.location.hash = `#progress/${idApple}`;
+  context.document = {
+    getElementById: (id) => (id === 'guideSteps' ? guideSteps : null),
+    querySelector: (sel) => (sel.includes(idApple) ? rowApple.rowEl : null),
+  };
+  vm.runInContext(`importsCache = [{ timestamp: ${JSON.stringify(idApple)}, source_hint: 'apple_health' }];`, context);
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idApple)}, { import_id: ${JSON.stringify(idApple)}, event: 'status', status: 'running', generation: 1 }, { authoritative: true });`,
+    context
+  );
+  vm.runInContext(
+    `updateImportRow(${JSON.stringify(idApple)}, { import_id: ${JSON.stringify(idApple)}, event: 'error', stage: 'stopped', error: 'it stopped before it finished.', generation: 1 });`,
+    context
+  );
+  assert.strictEqual(context.importEvents[idApple].status, undefined, 'Apple Health omitted-status error must clear stale running status');
+  assert.ok(rowApple.statusCell.innerHTML.includes('it stopped before it finished.'));
+  assert.ok(guideSteps.innerHTML.includes('it stopped before it finished.'));
+  assert.ok(guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.body.label.stopped'))), 'Apple Health stopped error after running reconcile must render stopped state');
+  assert.ok(!guideSteps.innerHTML.includes(esc(copy.render('journal.window.import.import.view.import.failed'))));
+
+  cases += 1;
+}
+
 Promise.resolve()
   .then(runArchivePreviewUsesMemberMetrics)
   .then(runArchiveCountsKeepSavedAndProcessedDistinct)
@@ -5370,6 +5571,7 @@ Promise.resolve()
   .then(runFinishReceiptRendersOnLeadsCard)
   .then(runLeadsCardBrowseByKindLinkRules)
   .then(runOutcomeStagesAndDetailCards)
+  .then(runLiveSseOutcomeStatusAndRetryTransitions)
   .then(() => console.log(`DOM CASES: ${cases} passed`))
   .catch((error) => {
     console.error(error.stack || error);

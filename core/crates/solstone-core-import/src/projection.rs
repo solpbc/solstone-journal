@@ -12,9 +12,9 @@ use serde_json::{Map, Value};
 use solstone_core_journal_io::path_lexists;
 
 use crate::metadata::{
-    AttemptFacts, AttemptHolder, AttemptRead, AttemptState, IMPORT_FAILED_REASON,
-    IMPORT_UNCONFIRMED_REASON, StagedEntityList, StagedEntityRecord, attempt_holder,
-    queued_task_ms, read_attempt_facts, read_provenance,
+    AttemptFacts, AttemptFailureStage, AttemptHolder, AttemptRead, AttemptState,
+    IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON, StagedEntityList, StagedEntityRecord,
+    attempt_holder, queued_task_ms, read_attempt_facts, read_provenance,
 };
 use crate::publish::{PublicationRecord, PublicationStatus};
 
@@ -1191,17 +1191,36 @@ fn derive_status_and_errors(
                 // A producer that knew the import had failed says so with the fixed reason;
                 // anything else (an interruption, a completion it could not record, text an
                 // earlier build stored) is unconfirmed, and the stored text is never shown.
+                let recorded_stage = att
+                    .failure_stage
+                    .as_deref()
+                    .and_then(AttemptFailureStage::from_stored);
                 if att.failure_reason.as_deref() == Some(IMPORT_FAILED_REASON) {
+                    let stage = match recorded_stage {
+                        Some(
+                            stage @ (AttemptFailureStage::Execution
+                            | AttemptFailureStage::Publication),
+                        ) => stage,
+                        _ => AttemptFailureStage::Execution,
+                    };
                     return (
                         ProjectionStatus::Failed,
                         Some(IMPORT_FAILED_REASON.to_owned()),
-                        Some("execution".to_owned()),
+                        Some(stage.as_str().to_owned()),
                     );
                 }
+                let stage = match recorded_stage {
+                    Some(
+                        stage @ (AttemptFailureStage::Publication
+                        | AttemptFailureStage::Finalization
+                        | AttemptFailureStage::Interrupted),
+                    ) => stage,
+                    _ => AttemptFailureStage::Finalization,
+                };
                 (
                     ProjectionStatus::Unconfirmed,
                     Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
-                    Some("finalization".to_owned()),
+                    Some(stage.as_str().to_owned()),
                 )
             }
             AttemptState::Completed => {
@@ -2546,5 +2565,199 @@ mod tests {
         let after_crash = project_import_result(journal, import_id);
         assert_eq!(after_crash.status, ProjectionStatus::Failed);
         assert_eq!(after_crash.error_stage.as_deref(), Some("publication"));
+    }
+
+    #[test]
+    fn attempt_failure_stage_compat_allowlists_and_unknown_fallback() {
+        let dir = tempdir().unwrap();
+        let journal = dir.path();
+
+        let write_raw_attempt = |id: &str, attempt: serde_json::Value| {
+            let import_dir = journal.join("imports").join(id);
+            fs::create_dir_all(&import_dir).unwrap();
+            let meta = serde_json::json!({
+                "original_filename": "doc.pdf",
+                "source_hint": "document",
+                "attempt": attempt,
+            });
+            fs::write(
+                import_dir.join("import.json"),
+                serde_json::to_vec(&meta).unwrap(),
+            )
+            .unwrap();
+        };
+
+        // Pre-change legacy JSON without `failure_stage` keeps existing defaults.
+        write_raw_attempt(
+            "20261213_010001",
+            serde_json::json!({
+                "attempt_id": "20261213_010001:1",
+                "generation": 1,
+                "state": "unconfirmed",
+                "started_at_ms": 1_000,
+                "failure_reason": IMPORT_FAILED_REASON,
+            }),
+        );
+        let legacy_failed = project_import_result(journal, "20261213_010001");
+        assert_eq!(legacy_failed.status, ProjectionStatus::Failed);
+        assert_eq!(legacy_failed.error_stage.as_deref(), Some("execution"));
+
+        write_raw_attempt(
+            "20261213_010002",
+            serde_json::json!({
+                "attempt_id": "20261213_010002:1",
+                "generation": 1,
+                "state": "unconfirmed",
+                "started_at_ms": 1_000,
+            }),
+        );
+        let legacy_unconfirmed = project_import_result(journal, "20261213_010002");
+        assert_eq!(legacy_unconfirmed.status, ProjectionStatus::Unconfirmed);
+        assert_eq!(
+            legacy_unconfirmed.error_stage.as_deref(),
+            Some("finalization")
+        );
+
+        // Forward-compat unknown or diagnostic `failure_stage` stays Present (never Malformed/Unavailable)
+        // and falls back to the status default without leaking the raw string.
+        let unknown_raw = "/private/journal/imports/future_stage_xyz";
+        write_raw_attempt(
+            "20261213_010003",
+            serde_json::json!({
+                "attempt_id": "20261213_010003:1",
+                "generation": 1,
+                "state": "unconfirmed",
+                "started_at_ms": 1_000,
+                "failure_reason": IMPORT_FAILED_REASON,
+                "failure_stage": unknown_raw,
+            }),
+        );
+        let meta = crate::read_import_metadata(journal, "20261213_010003").unwrap();
+        assert!(matches!(read_attempt_facts(&meta), AttemptRead::Present(_)));
+        let unknown_failed = project_import_result(journal, "20261213_010003");
+        assert_eq!(unknown_failed.status, ProjectionStatus::Failed);
+        assert_eq!(unknown_failed.error_stage.as_deref(), Some("execution"));
+
+        write_raw_attempt(
+            "20261213_010004",
+            serde_json::json!({
+                "attempt_id": "20261213_010004:1",
+                "generation": 1,
+                "state": "unconfirmed",
+                "started_at_ms": 1_000,
+                "failure_reason": IMPORT_UNCONFIRMED_REASON,
+                "failure_stage": "future_stage_v9",
+            }),
+        );
+        let unknown_unconfirmed = project_import_result(journal, "20261213_010004");
+        assert_eq!(unknown_unconfirmed.status, ProjectionStatus::Unconfirmed);
+        assert_eq!(
+            unknown_unconfirmed.error_stage.as_deref(),
+            Some("finalization")
+        );
+
+        // Disallowed pairings fall back to the status default.
+        for (id, reason, stage, expected_status, expected_stage) in [
+            (
+                "20261213_010005",
+                Some(IMPORT_FAILED_REASON),
+                "interrupted",
+                ProjectionStatus::Failed,
+                "execution",
+            ),
+            (
+                "20261213_010006",
+                Some(IMPORT_FAILED_REASON),
+                "finalization",
+                ProjectionStatus::Failed,
+                "execution",
+            ),
+            (
+                "20261213_010007",
+                Some(IMPORT_UNCONFIRMED_REASON),
+                "execution",
+                ProjectionStatus::Unconfirmed,
+                "finalization",
+            ),
+            // Allowed pairings project accurately.
+            (
+                "20261213_010008",
+                Some(IMPORT_FAILED_REASON),
+                "publication",
+                ProjectionStatus::Failed,
+                "publication",
+            ),
+            (
+                "20261213_010009",
+                Some(IMPORT_UNCONFIRMED_REASON),
+                "publication",
+                ProjectionStatus::Unconfirmed,
+                "publication",
+            ),
+            (
+                "20261213_010010",
+                Some(IMPORT_UNCONFIRMED_REASON),
+                "interrupted",
+                ProjectionStatus::Unconfirmed,
+                "interrupted",
+            ),
+            (
+                "20261213_010011",
+                Some(IMPORT_UNCONFIRMED_REASON),
+                "finalization",
+                ProjectionStatus::Unconfirmed,
+                "finalization",
+            ),
+        ] {
+            write_raw_attempt(
+                id,
+                serde_json::json!({
+                    "attempt_id": format!("{id}:1"),
+                    "generation": 1,
+                    "state": "unconfirmed",
+                    "started_at_ms": 1_000,
+                    "failure_reason": reason,
+                    "failure_stage": stage,
+                }),
+            );
+            let proj = project_import_result(journal, id);
+            assert_eq!(proj.status, expected_status, "{id}");
+            assert_eq!(proj.error_stage.as_deref(), Some(expected_stage), "{id}");
+        }
+    }
+
+    #[test]
+    fn non_finalization_unconfirmed_audio_attempt_does_not_heal_as_stopped_wait() {
+        for stage in ["publication", "interrupted"] {
+            let dir = tempdir().unwrap();
+            let finished = now_ms();
+            let segment = stalled_audio_import(dir.path(), "import.audio", finished);
+            // Set explicit failure_stage while keeping failure_reason: None and PublicationStatus::Success.
+            let meta_path = dir
+                .path()
+                .join("imports")
+                .join(STALLED_ID)
+                .join("import.json");
+            let mut metadata: serde_json::Value =
+                serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+            metadata["attempt"]["failure_stage"] = serde_json::json!(stage);
+            fs::write(&meta_path, serde_json::to_vec(&metadata).unwrap()).unwrap();
+            write_processing_record(
+                &segment,
+                serde_json::json!({
+                    "schema": "solstone.processing.v1",
+                    "state": "analyzed",
+                    "handler": "transcribe",
+                    "input_size": 5
+                }),
+            );
+            let projection = status_at(dir.path(), finished + 1_000);
+            assert_eq!(
+                projection.status,
+                ProjectionStatus::Unconfirmed,
+                "stage {stage} must not heal via reconcile_stopped_audio_wait"
+            );
+            assert_eq!(projection.error_stage.as_deref(), Some(stage));
+        }
     }
 }

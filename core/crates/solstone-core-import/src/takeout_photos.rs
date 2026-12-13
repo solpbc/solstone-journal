@@ -49,8 +49,15 @@ pub struct PhotoImport {
 impl Drop for PhotoImport {
     fn drop(&mut self) {
         if let Some(generation) = self.generation
-            && metadata::record_unconfirmed_attempt(&self.root, &self.id, generation, now(), None)
-                .is_err()
+            && metadata::record_unconfirmed_attempt(
+                &self.root,
+                &self.id,
+                generation,
+                now(),
+                None,
+                Some(metadata::AttemptFailureStage::Interrupted),
+            )
+            .is_err()
         {
             metadata::release_attempt(&self.root, &self.id);
         }
@@ -321,4 +328,31 @@ pub(crate) fn references(dir: &Path) -> Result<Vec<PhotoSegmentCoordinate>, Stri
         .filter_map(|e| e.coordinate)
         .filter(|c| c.stream == solstone_core_segment::PHOTOS_SOURCE)
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{ProjectionStatus, project_import_result};
+
+    #[test]
+    fn dropping_unfinished_photo_import_projects_unconfirmed_interrupted() {
+        let temp = tempfile::tempdir().unwrap();
+        let selection = ReviewedSelection {
+            range: "all".to_owned(),
+            anchor: 0,
+            digest: "sha256:test".to_owned(),
+            total: 2,
+        };
+        let import_id = {
+            let import = PhotoImport::open(temp.path(), "run-drop-test", &selection, None)
+                .unwrap()
+                .expect("opened photo import");
+            import.id().to_owned()
+        };
+
+        let projection = project_import_result(temp.path(), &import_id);
+        assert_eq!(projection.status, ProjectionStatus::Unconfirmed);
+        assert_eq!(projection.error_stage.as_deref(), Some("interrupted"));
+    }
 }

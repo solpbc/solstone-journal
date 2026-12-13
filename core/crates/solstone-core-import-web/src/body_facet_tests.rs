@@ -491,8 +491,15 @@ async fn an_apple_import_that_has_run_is_never_started_again_but_a_finished_one_
     let facts =
         solstone_core_import::admit_running_attempt(root.path(), &id, 1, Some("apple_health"))
             .unwrap();
-    solstone_core_import::record_unconfirmed_attempt(root.path(), &id, facts.generation, 2, None)
-        .unwrap();
+    solstone_core_import::record_unconfirmed_attempt(
+        root.path(),
+        &id,
+        facts.generation,
+        2,
+        None,
+        None,
+    )
+    .unwrap();
     solstone_core_import::metadata::release_attempt(root.path(), &id);
     let before = fs::read(root.path().join("imports").join(&id).join("import.json")).unwrap();
     let (status, body) = post_start(root.path(), &id, &path).await;

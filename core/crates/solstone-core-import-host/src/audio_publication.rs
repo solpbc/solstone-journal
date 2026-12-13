@@ -13,8 +13,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use solstone_core_import::ImportError;
 use solstone_core_import::metadata::{
-    AttemptState, IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON, get_attempt_facts,
-    hold_import_lock, read_provenance, record_completed_attempt_unlocked,
+    AttemptFailureStage, AttemptState, IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON,
+    get_attempt_facts, hold_import_lock, read_provenance, record_completed_attempt_unlocked,
     record_completed_attempt_with_input_failures_unlocked, record_unconfirmed_attempt_unlocked,
 };
 use solstone_core_import::publish::{
@@ -169,6 +169,7 @@ pub fn finish_audio_attempt(
             generation,
             finished_at_ms,
             Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+            Some(AttemptFailureStage::Interrupted),
         );
         return;
     }
@@ -214,44 +215,51 @@ pub fn finish_audio_attempt(
         .as_millis() as u64;
 
     // A publication record that could not be written outranks a clean producer run.
-    let terminal = if publication_failed {
-        Terminal::Unconfirmed
+    let _ = if publication_failed {
+        record_unconfirmed_attempt_unlocked(
+            journal,
+            import_id,
+            generation,
+            finished_at_ms,
+            Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+            Some(AttemptFailureStage::Publication),
+        )
     } else {
-        terminal
-    };
-
-    let _ = match terminal {
-        Terminal::Failed => record_unconfirmed_attempt_unlocked(
-            journal,
-            import_id,
-            generation,
-            finished_at_ms,
-            Some(IMPORT_FAILED_REASON.to_owned()),
-        ),
-        Terminal::Unconfirmed => record_unconfirmed_attempt_unlocked(
-            journal,
-            import_id,
-            generation,
-            finished_at_ms,
-            None,
-        ),
-        Terminal::Succeeded { dropped } if dropped > 0 => {
-            record_completed_attempt_with_input_failures_unlocked(
+        match terminal {
+            Terminal::Failed => record_unconfirmed_attempt_unlocked(
+                journal,
+                import_id,
+                generation,
+                finished_at_ms,
+                Some(IMPORT_FAILED_REASON.to_owned()),
+                Some(AttemptFailureStage::Execution),
+            ),
+            Terminal::Unconfirmed => record_unconfirmed_attempt_unlocked(
                 journal,
                 import_id,
                 generation,
                 finished_at_ms,
                 None,
-                dropped,
-            )
+                None,
+            ),
+            Terminal::Succeeded { dropped } if dropped > 0 => {
+                record_completed_attempt_with_input_failures_unlocked(
+                    journal,
+                    import_id,
+                    generation,
+                    finished_at_ms,
+                    None,
+                    dropped,
+                )
+            }
+            Terminal::Succeeded { .. } => record_completed_attempt_unlocked(
+                journal,
+                import_id,
+                generation,
+                finished_at_ms,
+                None,
+                None,
+            ),
         }
-        Terminal::Succeeded { .. } => record_completed_attempt_unlocked(
-            journal,
-            import_id,
-            generation,
-            finished_at_ms,
-            None,
-            None,
-        ),
     };
 }

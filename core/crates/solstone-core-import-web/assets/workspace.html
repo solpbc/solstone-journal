@@ -4918,7 +4918,52 @@ function updateImportRow(importId, eventData, options = {}) {
     cleanEventData = Object.fromEntries(
       Object.entries(eventData).filter(([_, v]) => v !== undefined && (incomingTerminal || v !== null))
     );
-    importEvents[importId] = { ...(existing || {}), ...cleanEventData };
+    const isNewerGeneration = typeof currGen === 'number' && typeof newGen === 'number' && newGen > currGen;
+    const isNonErrorUpdate = cleanEventData.event === 'started'
+      || cleanEventData.event === 'status'
+      || cleanEventData.event === 'completed'
+      || cleanEventData.status === 'running'
+      || cleanEventData.status === 'success';
+    const isTerminalSuccess = cleanEventData.event === 'completed' || cleanEventData.status === 'success';
+    const base = isNewerGeneration
+      ? Object.fromEntries(
+          ['source_type', 'source_display', 'input_file', 'file_type']
+            .filter((key) => existing && existing[key] !== undefined)
+            .map((key) => [key, existing[key]])
+        )
+      : { ...(existing || {}) };
+    if (!isNewerGeneration && isNonErrorUpdate) {
+      delete base.status;
+      delete base.error;
+      delete base.error_stage;
+      delete base.body_state;
+      delete base.body_words;
+      if (isTerminalSuccess) {
+        delete base.stage;
+      }
+      if (!Object.prototype.hasOwnProperty.call(cleanEventData, 'event')) {
+        delete base.event;
+      }
+    }
+    if (!isNewerGeneration && cleanEventData.event === 'error') {
+      if (!Object.prototype.hasOwnProperty.call(cleanEventData, 'status')) {
+        delete base.status;
+      }
+      if (
+        Object.prototype.hasOwnProperty.call(cleanEventData, 'stage')
+        && !Object.prototype.hasOwnProperty.call(cleanEventData, 'error_stage')
+      ) {
+        delete base.error_stage;
+      }
+    }
+    if (
+      !isNewerGeneration
+      && Object.prototype.hasOwnProperty.call(cleanEventData, 'error_stage')
+      && !Object.prototype.hasOwnProperty.call(cleanEventData, 'stage')
+    ) {
+      delete base.stage;
+    }
+    importEvents[importId] = { ...base, ...cleanEventData };
     if (IMPORT_ROW_EVENTS.has(eventData.event)) {
       if (eventData.fromStall && (eventData.event === 'status' || eventData.status === 'running') && !isTerminalState(eventData.event || eventData.status)) {
         importEvents[importId].stalled = true;
@@ -4961,7 +5006,11 @@ function updateImportRow(importId, eventData, options = {}) {
   let gapDetail = eventData.has_gaps ? `<div class="progress-gap-chip" style="margin-top:2px; font-size:0.8em; color:var(--warn-ink);">${window.JournalI18n.renderHtml('journal.window.import.visible.text.contains.gaps')}</div>` : '';
 
   const isBodyOutcome = Boolean(eventData.body_state || eventData.body_words);
-  const effectiveErrorStage = isBodyOutcome ? null : (eventData.error_stage || (eventData.event === 'error' ? eventData.stage : null));
+  const effectiveErrorStage = isBodyOutcome
+    ? null
+    : Object.prototype.hasOwnProperty.call(eventData, 'error_stage')
+      ? (eventData.error_stage || null)
+      : (eventData.event === 'error' ? (eventData.stage || null) : null);
 
   if (status === 'unconfirmed') {
     if (statusCell) {
@@ -7819,9 +7868,20 @@ function showProgressView(importId, eventData = null) {
     ? currentEvent.status === 'unavailable'
     : importInfo?.status === 'unavailable';
   const isFailed = currentEvent
-    ? currentEvent.event === 'error' || currentEvent.status === 'failed'
+    ? (currentEvent.status ? currentEvent.status === 'failed' : currentEvent.event === 'error')
     : importInfo?.status === 'failed';
   const isStalled = Boolean(currentEvent?.stalled);
+  const resolveOutcomeStage = () => {
+    if (currentEvent) {
+      if (Object.prototype.hasOwnProperty.call(currentEvent, 'error_stage')) {
+        return currentEvent.error_stage || null;
+      }
+      if (currentEvent.event === 'error') {
+        return currentEvent.stage || null;
+      }
+    }
+    return importInfo?.error_stage || null;
+  };
 
   // An Apple Health import ends as its row reads, in the row's own words.
   const bodyState = currentEvent?.body_state || importInfo?.body_state || null;
@@ -7939,7 +7999,7 @@ function showProgressView(importId, eventData = null) {
     const browseBtn = hasVerifiedOutputs ? `
       <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.what.was.imported')}</a>
     ` : '';
-    const unconfirmedStage = currentEvent?.error_stage || importInfo?.error_stage || null;
+    const unconfirmedStage = resolveOutcomeStage();
     const unconfirmedDetail = unconfirmedStage ? formatImportOutcomeDetail('unconfirmed', null, unconfirmedStage) : '';
     const unconfirmedNext = stageOutcomeNextKey('unconfirmed', unconfirmedStage);
     completionHtml = `
@@ -7959,7 +8019,7 @@ function showProgressView(importId, eventData = null) {
     // error text. Escaping it makes it safe to put in the page; it does not make
     // it owner copy. The panel says what we can stand behind, the way the detail
     // drawer does with its own fixed line.
-    const unavailableStage = currentEvent?.error_stage || importInfo?.error_stage || null;
+    const unavailableStage = resolveOutcomeStage();
     const unavailableDetail = unavailableStage ? formatImportOutcomeDetail('unavailable', null, unavailableStage) : '';
     const unavailableNext = stageOutcomeNextKey('unavailable', unavailableStage);
     completionHtml = `
@@ -7974,7 +8034,7 @@ function showProgressView(importId, eventData = null) {
       </div>
     `;
   } else if (isFailed) {
-    const failedStage = currentEvent?.error_stage || (currentEvent?.event === 'error' ? currentEvent?.stage : null) || importInfo?.error_stage || null;
+    const failedStage = resolveOutcomeStage();
     const rawError = currentEvent?.error || importInfo?.error || null;
     const summaryText = formatImportOutcomeDetail('failed', rawError, failedStage);
     const nextKey = stageOutcomeNextKey('failed', failedStage);

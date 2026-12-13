@@ -2235,6 +2235,7 @@ pub(crate) mod tests {
             facts.generation,
             2_000,
             Some(solstone_core_import::IMPORT_UNCONFIRMED_REASON.to_owned()),
+            Some(solstone_core_import::AttemptFailureStage::Publication),
         )
         .unwrap();
 

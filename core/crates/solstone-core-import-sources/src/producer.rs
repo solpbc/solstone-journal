@@ -9,13 +9,14 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use solstone_core_generate::{ClientError, GenerateRequest, GenerateResponse};
 use solstone_core_import::RegistrySource;
 use solstone_core_import::events::{
-    EventEmitter, ImporterCompleted, ImporterError, ImporterStarted, emit_importer_completed,
-    emit_importer_error, emit_importer_started,
+    EventEmitter, ImporterCompleted, ImporterError, ImporterErrorStatus, ImporterStarted,
+    emit_importer_completed, emit_importer_error, emit_importer_started,
 };
 use solstone_core_import::heartbeat::{HeartbeatExit, ImportHeartbeat};
 use solstone_core_import::metadata::{
-    AttemptState, IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON, admit_running_attempt,
-    get_attempt_facts, read_provenance, record_completed_attempt_unlocked,
+    AttemptFailureStage, AttemptRead, AttemptState, IMPORT_FAILED_REASON,
+    IMPORT_UNCONFIRMED_REASON, admit_running_attempt, get_attempt_facts, read_attempt_facts,
+    read_provenance, record_completed_attempt_unlocked,
     record_completed_attempt_with_input_failures_unlocked, record_unconfirmed_attempt,
     record_unconfirmed_attempt_unlocked,
 };
@@ -24,7 +25,10 @@ use solstone_core_import::publish::{
     publish_with_operations,
 };
 
-use crate::document::{self, DocumentImportRequest, DocumentModelClient, PdfWorker};
+use crate::document::{
+    self, DocumentImportRequest, DocumentInstallOutcome, DocumentModelClient, DocumentStep4Failure,
+    PdfWorker,
+};
 use crate::image::{self, DescriptionOutcome, WireClient};
 
 /// Null wire client for non-vision execution paths or tests.
@@ -162,6 +166,87 @@ fn resolve_unbound_import_id(request: &NativeProducerRequest<'_>) -> Result<Stri
     Ok(bound.import_id.as_str().to_owned())
 }
 
+fn emit_pre_publication_abort_event(
+    emitter: &EventEmitter<'_>,
+    import_id: &str,
+    generation: u64,
+    attempt_id: &str,
+    provenance: &Result<
+        Option<solstone_core_import::ImportMetadata>,
+        solstone_core_import::ImportError,
+    >,
+) {
+    match provenance
+        .as_ref()
+        .ok()
+        .and_then(|opt| opt.as_ref())
+        .map(read_attempt_facts)
+    {
+        Some(AttemptRead::Present(facts)) => {
+            if facts.generation > generation
+                || (facts.generation == generation && facts.state == AttemptState::Completed)
+            {
+                return;
+            }
+            if facts.generation == generation
+                && facts.state == AttemptState::Unconfirmed
+                && facts.failure_reason.as_deref() == Some(IMPORT_FAILED_REASON)
+            {
+                let stage = match facts
+                    .failure_stage
+                    .as_deref()
+                    .and_then(AttemptFailureStage::from_stored)
+                {
+                    Some(AttemptFailureStage::Publication) => "publication",
+                    _ => "execution",
+                };
+                emit_importer_error(
+                    emitter,
+                    &ImporterError {
+                        import_id: import_id.to_owned(),
+                        status: Some(ImporterErrorStatus::Failed),
+                        stage: stage.to_owned(),
+                        error: IMPORT_FAILED_REASON.to_owned(),
+                        duration_ms: 0,
+                        partial_outputs: vec![],
+                        generation: Some(generation),
+                        attempt_id: Some(attempt_id.to_owned()),
+                    },
+                );
+                return;
+            }
+            emit_importer_error(
+                emitter,
+                &ImporterError {
+                    import_id: import_id.to_owned(),
+                    status: Some(ImporterErrorStatus::Unconfirmed),
+                    stage: "interrupted".to_owned(),
+                    error: IMPORT_UNCONFIRMED_REASON.to_owned(),
+                    duration_ms: 0,
+                    partial_outputs: vec![],
+                    generation: Some(generation),
+                    attempt_id: Some(attempt_id.to_owned()),
+                },
+            );
+        }
+        None | Some(AttemptRead::Absent | AttemptRead::Malformed) => {
+            emit_importer_error(
+                emitter,
+                &ImporterError {
+                    import_id: import_id.to_owned(),
+                    status: Some(ImporterErrorStatus::Unavailable),
+                    stage: "storage".to_owned(),
+                    error: "import status unavailable".to_owned(),
+                    duration_ms: 0,
+                    partial_outputs: vec![],
+                    generation: Some(generation),
+                    attempt_id: Some(attempt_id.to_owned()),
+                },
+            );
+        }
+    }
+}
+
 pub fn run_native_producer(
     request: NativeProducerRequest<'_>,
     wire: &dyn WireClient,
@@ -198,14 +283,24 @@ pub fn run_native_producer(
 
     // Step 1: Ensure running attempt is admitted and matches expected generation (fail closed)
     let (generation, attempt_id) = {
-        let metadata = read_provenance(request.journal_root, request.import_id)
+        let provenance_res = read_provenance(request.journal_root, request.import_id);
+        let existing = provenance_res
+            .as_ref()
             .ok()
-            .flatten();
-        let existing = metadata.as_ref().and_then(get_attempt_facts);
+            .and_then(|opt| opt.as_ref())
+            .and_then(get_attempt_facts);
         if let Some(expected) = request.expected_generation {
             let Some(f) =
                 existing.filter(|f| f.state == AttemptState::Running && f.generation == expected)
             else {
+                let emitter = EventEmitter::new(request.journal_root, None);
+                emit_pre_publication_abort_event(
+                    &emitter,
+                    request.import_id,
+                    expected,
+                    &format!("{}:{expected}", request.import_id),
+                    &provenance_res,
+                );
                 return Err(NativeProducerError::AttemptInitFailed {
                     detail: format!(
                         "running attempt generation mismatch for {}: expected generation {}",
@@ -348,14 +443,16 @@ pub fn run_native_producer(
                                     generation,
                                     finished_at_ms,
                                     Some(IMPORT_FAILED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Execution),
                                 );
                                 return heartbeat.finish_then(|| {
                                     emit_importer_error(
                                         &emitter,
                                         &ImporterError {
                                             import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Failed),
                                             stage: "execution".to_owned(),
-                                            error: "import failed".to_owned(),
+                                            error: IMPORT_FAILED_REASON.to_owned(),
                                             duration_ms,
                                             partial_outputs: vec![],
                                             generation: Some(generation),
@@ -381,14 +478,16 @@ pub fn run_native_producer(
                                 generation,
                                 finished_at_ms,
                                 Some(IMPORT_FAILED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Execution),
                             );
                             return heartbeat.finish_then(|| {
                                 emit_importer_error(
                                     &emitter,
                                     &ImporterError {
                                         import_id: request.import_id.to_owned(),
+                                        status: Some(ImporterErrorStatus::Failed),
                                         stage: "execution".to_owned(),
-                                        error: "import failed".to_owned(),
+                                        error: IMPORT_FAILED_REASON.to_owned(),
                                         duration_ms,
                                         partial_outputs: vec![],
                                         generation: Some(generation),
@@ -424,20 +523,35 @@ pub fn run_native_producer(
                             .as_millis() as u64;
                         let duration_ms = finished_at_ms.saturating_sub(started_at_ms);
                         let err_msg = prep.hard_failures.join("; ");
+                        if !solstone_core_import::work_continues() {
+                            let _ = record_unconfirmed_attempt(
+                                request.journal_root,
+                                request.import_id,
+                                generation,
+                                finished_at_ms,
+                                Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Interrupted),
+                            );
+                            return heartbeat.finish_then(|| {
+                                Err(NativeProducerError::SourceFailed { detail: err_msg })
+                            });
+                        }
                         let _ = record_unconfirmed_attempt(
                             request.journal_root,
                             request.import_id,
                             generation,
                             finished_at_ms,
                             Some(IMPORT_FAILED_REASON.to_owned()),
+                            Some(AttemptFailureStage::Execution),
                         );
                         return heartbeat.finish_then(|| {
                             emit_importer_error(
                                 &emitter,
                                 &ImporterError {
                                     import_id: request.import_id.to_owned(),
+                                    status: Some(ImporterErrorStatus::Failed),
                                     stage: "execution".to_owned(),
-                                    error: "import failed".to_owned(),
+                                    error: IMPORT_FAILED_REASON.to_owned(),
                                     duration_ms,
                                     partial_outputs: vec![],
                                     generation: Some(generation),
@@ -468,29 +582,26 @@ pub fn run_native_producer(
             })?;
 
             // Check generation under lock
-            let current_facts = read_provenance(request.journal_root, request.import_id)
+            let provenance_res = read_provenance(request.journal_root, request.import_id);
+            let current_facts = provenance_res
+                .as_ref()
                 .ok()
-                .flatten()
-                .and_then(|m| get_attempt_facts(&m));
+                .and_then(|opt| opt.as_ref())
+                .and_then(get_attempt_facts);
             if current_facts.as_ref().map(|f| (f.generation, f.state))
                 != Some((generation, AttemptState::Running))
             {
-                // Interrupted or superseded by newer generation! Do NOT write publication record or imported.json.
+                // Interrupted, superseded, or unreadable: do NOT write publication record or imported.json.
                 return heartbeat.finish_then(|| {
-                    emit_importer_error(
+                    emit_pre_publication_abort_event(
                         &emitter,
-                        &ImporterError {
-                            import_id: request.import_id.to_owned(),
-                            stage: "publication".to_owned(),
-                            error: "this import couldn't be confirmed as finished.".to_owned(),
-                            duration_ms: 0,
-                            partial_outputs: vec![],
-                            generation: Some(generation),
-                            attempt_id: Some(attempt_id.clone()),
-                        },
+                        request.import_id,
+                        generation,
+                        &attempt_id,
+                        &provenance_res,
                     );
                     Err(NativeProducerError::PublicationFailed {
-                        detail: "this import couldn't be confirmed as finished.".to_owned(),
+                        detail: IMPORT_UNCONFIRMED_REASON.to_owned(),
                     })
                 });
             }
@@ -545,6 +656,7 @@ pub fn run_native_producer(
                                                         generation,
                                                         finished_at_ms,
                                                         Some(IMPORT_FAILED_REASON.to_owned()),
+                                                        Some(AttemptFailureStage::Execution),
                                                     );
                                                     return heartbeat.finish_then(|| {
                                                         emit_importer_error(
@@ -553,8 +665,12 @@ pub fn run_native_producer(
                                                                 import_id: request
                                                                     .import_id
                                                                     .to_owned(),
+                                                                status: Some(
+                                                                    ImporterErrorStatus::Failed,
+                                                                ),
                                                                 stage: "execution".to_owned(),
-                                                                error: "import failed".to_owned(),
+                                                                error: IMPORT_FAILED_REASON
+                                                                    .to_owned(),
                                                                 duration_ms,
                                                                 partial_outputs: vec![],
                                                                 generation: Some(generation),
@@ -578,31 +694,28 @@ pub fn run_native_producer(
                                                 detail: format!("the import is busy: {error}"),
                                             },
                                         )?;
-                                        let rechecked = read_provenance(
+                                        let rechecked_res = read_provenance(
                                             request.journal_root,
                                             request.import_id,
-                                        )
-                                        .ok()
-                                        .flatten()
-                                        .and_then(|m| get_attempt_facts(&m));
+                                        );
+                                        let rechecked = rechecked_res
+                                            .as_ref()
+                                            .ok()
+                                            .and_then(|opt| opt.as_ref())
+                                            .and_then(get_attempt_facts);
                                         if rechecked.as_ref().map(|f| (f.generation, f.state))
                                             != Some((generation, AttemptState::Running))
                                         {
                                             return heartbeat.finish_then(|| {
-                                                emit_importer_error(
+                                                emit_pre_publication_abort_event(
                                                     &emitter,
-                                                    &ImporterError {
-                                                        import_id: request.import_id.to_owned(),
-                                                        stage: "publication".to_owned(),
-                                                        error: "this import couldn't be confirmed as finished.".to_owned(),
-                                                        duration_ms: 0,
-                                                        partial_outputs: vec![],
-                                                        generation: Some(generation),
-                                                        attempt_id: Some(attempt_id.clone()),
-                                                    },
+                                                    request.import_id,
+                                                    generation,
+                                                    &attempt_id,
+                                                    &rechecked_res,
                                                 );
                                                 Err(NativeProducerError::PublicationFailed {
-                                                    detail: "this import couldn't be confirmed as finished.".to_owned(),
+                                                    detail: IMPORT_UNCONFIRMED_REASON.to_owned(),
                                                 })
                                             });
                                         }
@@ -643,6 +756,11 @@ pub fn run_native_producer(
                                     }
                                     .to_owned(),
                                 ),
+                                Some(if stopped {
+                                    AttemptFailureStage::Interrupted
+                                } else {
+                                    AttemptFailureStage::Publication
+                                }),
                             );
                             return heartbeat.finish_then(|| {
                                 if !stopped {
@@ -650,8 +768,9 @@ pub fn run_native_producer(
                                         &emitter,
                                         &ImporterError {
                                             import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Failed),
                                             stage: "publication".to_owned(),
-                                            error: "import failed".to_owned(),
+                                            error: IMPORT_FAILED_REASON.to_owned(),
                                             duration_ms,
                                             partial_outputs: vec![],
                                             generation: Some(generation),
@@ -724,6 +843,7 @@ pub fn run_native_producer(
                                 generation,
                                 finished_at_ms,
                                 Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Interrupted),
                             );
                             heartbeat.finish_then(|| {
                                 Err(NativeProducerError::PublicationFailed {
@@ -746,14 +866,16 @@ pub fn run_native_producer(
                                     generation,
                                     finished_at_ms,
                                     Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Finalization),
                                 );
                                 return heartbeat.finish_then(|| {
                                     emit_importer_error(
                                         &emitter,
                                         &ImporterError {
                                             import_id: request.import_id.to_owned(),
-                                            stage: "publication".to_owned(),
-                                            error: "import failed".to_owned(),
+                                            status: Some(ImporterErrorStatus::Unconfirmed),
+                                            stage: "finalization".to_owned(),
+                                            error: IMPORT_UNCONFIRMED_REASON.to_owned(),
                                             duration_ms,
                                             partial_outputs: vec![],
                                             generation: Some(generation),
@@ -826,21 +948,23 @@ pub fn run_native_producer(
                                 })
                             })
                         }
-                        _ => {
+                        Ok(_) => {
                             let _ = record_unconfirmed_attempt_unlocked(
                                 request.journal_root,
                                 request.import_id,
                                 generation,
                                 finished_at_ms,
                                 Some(IMPORT_FAILED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Publication),
                             );
                             heartbeat.finish_then(|| {
                                 emit_importer_error(
                                     &emitter,
                                     &ImporterError {
                                         import_id: request.import_id.to_owned(),
+                                        status: Some(ImporterErrorStatus::Failed),
                                         stage: "publication".to_owned(),
-                                        error: "import failed".to_owned(),
+                                        error: IMPORT_FAILED_REASON.to_owned(),
                                         duration_ms,
                                         partial_outputs: vec![],
                                         generation: Some(generation),
@@ -849,6 +973,34 @@ pub fn run_native_producer(
                                 );
                                 Err(NativeProducerError::PublicationFailed {
                                     detail: "one or more publication operations failed".to_owned(),
+                                })
+                            })
+                        }
+                        Err(pub_err) => {
+                            let _ = record_unconfirmed_attempt_unlocked(
+                                request.journal_root,
+                                request.import_id,
+                                generation,
+                                finished_at_ms,
+                                Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Publication),
+                            );
+                            heartbeat.finish_then(|| {
+                                emit_importer_error(
+                                    &emitter,
+                                    &ImporterError {
+                                        import_id: request.import_id.to_owned(),
+                                        status: Some(ImporterErrorStatus::Unconfirmed),
+                                        stage: "publication".to_owned(),
+                                        error: IMPORT_UNCONFIRMED_REASON.to_owned(),
+                                        duration_ms,
+                                        partial_outputs: vec![],
+                                        generation: Some(generation),
+                                        attempt_id: Some(attempt_id.clone()),
+                                    },
+                                );
+                                Err(NativeProducerError::PublicationFailed {
+                                    detail: pub_err.to_string(),
                                 })
                             })
                         }
@@ -876,7 +1028,10 @@ pub fn run_native_producer(
                             .map(|f| f.generation == generation)
                             .unwrap_or(false)
                     };
-                    let import_res = document::install_and_publish_document(
+                    let DocumentInstallOutcome {
+                        result: import_res,
+                        step4_failure,
+                    } = document::install_and_publish_document_outcome(
                         &prep_doc,
                         &doc_req,
                         publication,
@@ -896,7 +1051,8 @@ pub fn run_native_producer(
 
                     let is_success = import_res.entries_written > 0
                         && import_res.hard_failures.is_empty()
-                        && proj.entries_written == Some(import_res.entries_written);
+                        && proj.entries_written == Some(import_res.entries_written)
+                        && step4_failure.is_none();
 
                     if is_success {
                         // Inputs that failed while others imported are recorded on the attempt, so a
@@ -927,14 +1083,16 @@ pub fn run_native_producer(
                                 generation,
                                 finished_at_ms,
                                 Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Finalization),
                             );
                             return heartbeat.finish_then(|| {
                                 emit_importer_error(
                                     &emitter,
                                     &ImporterError {
                                         import_id: request.import_id.to_owned(),
-                                        stage: "publication".to_owned(),
-                                        error: "import failed".to_owned(),
+                                        status: Some(ImporterErrorStatus::Unconfirmed),
+                                        stage: "finalization".to_owned(),
+                                        error: IMPORT_UNCONFIRMED_REASON.to_owned(),
                                         duration_ms,
                                         partial_outputs: vec![],
                                         generation: Some(generation),
@@ -1026,52 +1184,133 @@ pub fn run_native_producer(
                                 errors: import_res.errors,
                             })
                         })
-                    } else if !solstone_core_import::work_continues() {
-                        let _ = record_unconfirmed_attempt_unlocked(
-                            request.journal_root,
-                            request.import_id,
-                            generation,
-                            finished_at_ms,
-                            Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
-                        );
-                        heartbeat.finish_then(|| {
-                            Err(NativeProducerError::SourceFailed {
-                                detail: if import_res.hard_failures.is_empty() {
-                                    "the document import produced no entries".to_owned()
-                                } else {
-                                    import_res.hard_failures.join("; ")
-                                },
-                            })
-                        })
                     } else {
-                        let _ = record_unconfirmed_attempt_unlocked(
-                            request.journal_root,
-                            request.import_id,
-                            generation,
-                            finished_at_ms,
-                            Some(IMPORT_FAILED_REASON.to_owned()),
-                        );
-                        heartbeat.finish_then(|| {
-                            emit_importer_error(
-                                &emitter,
-                                &ImporterError {
-                                    import_id: request.import_id.to_owned(),
-                                    stage: "execution".to_owned(),
-                                    error: "import failed".to_owned(),
-                                    duration_ms,
-                                    partial_outputs: vec![],
-                                    generation: Some(generation),
-                                    attempt_id: Some(attempt_id.clone()),
-                                },
-                            );
-                            Err(NativeProducerError::SourceFailed {
-                                detail: if import_res.hard_failures.is_empty() {
-                                    "the document import produced no entries".to_owned()
-                                } else {
-                                    import_res.hard_failures.join("; ")
-                                },
-                            })
-                        })
+                        let detail = if import_res.hard_failures.is_empty() {
+                            "the document import produced no entries".to_owned()
+                        } else {
+                            import_res.hard_failures.join("; ")
+                        };
+                        match step4_failure {
+                            Some(DocumentStep4Failure::Interrupted) => {
+                                let _ = record_unconfirmed_attempt_unlocked(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Interrupted),
+                                );
+                                heartbeat.finish_then(|| {
+                                    Err(NativeProducerError::SourceFailed { detail })
+                                })
+                            }
+                            Some(DocumentStep4Failure::PublicationUnconfirmed) => {
+                                let _ = record_unconfirmed_attempt_unlocked(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Publication),
+                                );
+                                heartbeat.finish_then(|| {
+                                    emit_importer_error(
+                                        &emitter,
+                                        &ImporterError {
+                                            import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Unconfirmed),
+                                            stage: "publication".to_owned(),
+                                            error: IMPORT_UNCONFIRMED_REASON.to_owned(),
+                                            duration_ms,
+                                            partial_outputs: vec![],
+                                            generation: Some(generation),
+                                            attempt_id: Some(attempt_id.clone()),
+                                        },
+                                    );
+                                    Err(NativeProducerError::PublicationFailed { detail })
+                                })
+                            }
+                            Some(DocumentStep4Failure::PublicationFailed) => {
+                                let _ = record_unconfirmed_attempt_unlocked(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_FAILED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Publication),
+                                );
+                                heartbeat.finish_then(|| {
+                                    emit_importer_error(
+                                        &emitter,
+                                        &ImporterError {
+                                            import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Failed),
+                                            stage: "publication".to_owned(),
+                                            error: IMPORT_FAILED_REASON.to_owned(),
+                                            duration_ms,
+                                            partial_outputs: vec![],
+                                            generation: Some(generation),
+                                            attempt_id: Some(attempt_id.clone()),
+                                        },
+                                    );
+                                    Err(NativeProducerError::PublicationFailed { detail })
+                                })
+                            }
+                            None if import_res.entries_written > 0
+                                && import_res.hard_failures.is_empty() =>
+                            {
+                                let _ = record_unconfirmed_attempt_unlocked(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Publication),
+                                );
+                                heartbeat.finish_then(|| {
+                                    emit_importer_error(
+                                        &emitter,
+                                        &ImporterError {
+                                            import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Unconfirmed),
+                                            stage: "publication".to_owned(),
+                                            error: IMPORT_UNCONFIRMED_REASON.to_owned(),
+                                            duration_ms,
+                                            partial_outputs: vec![],
+                                            generation: Some(generation),
+                                            attempt_id: Some(attempt_id.clone()),
+                                        },
+                                    );
+                                    Err(NativeProducerError::PublicationFailed { detail })
+                                })
+                            }
+                            None => {
+                                let _ = record_unconfirmed_attempt_unlocked(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_FAILED_REASON.to_owned()),
+                                    Some(AttemptFailureStage::Execution),
+                                );
+                                heartbeat.finish_then(|| {
+                                    emit_importer_error(
+                                        &emitter,
+                                        &ImporterError {
+                                            import_id: request.import_id.to_owned(),
+                                            status: Some(ImporterErrorStatus::Failed),
+                                            stage: "execution".to_owned(),
+                                            error: IMPORT_FAILED_REASON.to_owned(),
+                                            duration_ms,
+                                            partial_outputs: vec![],
+                                            generation: Some(generation),
+                                            attempt_id: Some(attempt_id.clone()),
+                                        },
+                                    );
+                                    Err(NativeProducerError::SourceFailed { detail })
+                                })
+                            }
+                        }
                     }
                 }
             }
@@ -1120,12 +1359,12 @@ mod tests {
         0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
     ];
 
-    struct FakePdfWorker {
+    pub(super) struct FakePdfWorker {
         payload: document::PdfPayload,
     }
 
     impl FakePdfWorker {
-        fn new(payload: document::PdfPayload) -> Self {
+        pub(super) fn new(payload: document::PdfPayload) -> Self {
             Self { payload }
         }
     }
@@ -1302,6 +1541,7 @@ mod tests {
             "{projection:?}"
         );
         assert_eq!(projection.error.as_deref(), Some("import failed"));
+        assert_eq!(projection.error_stage.as_deref(), Some("publication"));
         let shown = format!("{:?} {:?}", projection.error, projection.error_stage);
         assert!(!shown.contains("forced health marker failure"), "{shown}");
         assert!(!shown.contains(root.to_str().unwrap()), "{shown}");
@@ -2280,10 +2520,8 @@ mod tests {
         );
 
         let proj2 = solstone_core_import::project_import_result(root, id);
-        assert_ne!(
-            proj2.status,
-            solstone_core_import::ProjectionStatus::Success
-        );
+        assert_eq!(proj2.status, solstone_core_import::ProjectionStatus::Failed);
+        assert_eq!(proj2.error_stage.as_deref(), Some("publication"));
     }
 
     #[test]
@@ -2866,6 +3104,428 @@ mod tests {
             assert!(!text.contains("secret description"), "{}", path.display());
         }
     }
+
+    pub(super) struct StopOnFirstMarkerOps {
+        pub(super) stop: solstone_core_import::WorkStop,
+    }
+
+    impl PublicationOperations for StopOnFirstMarkerOps {
+        fn advance_stream(
+            &self,
+            journal: &Path,
+            segment: &CreatedSegment,
+        ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+            solstone_core_import::NativePublicationOperations.advance_stream(journal, segment)
+        }
+
+        fn enqueue_path(&self, journal: &Path, path: &Path) -> Result<QueueFileOutcome, String> {
+            solstone_core_import::NativePublicationOperations.enqueue_path(journal, path)
+        }
+
+        fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+            let res = solstone_core_import::NativePublicationOperations
+                .touch_stream_health_marker(journal, day);
+            self.stop.request();
+            res
+        }
+
+        fn emit_observed(
+            &self,
+            journal: &Path,
+            revision: Option<&str>,
+            day: &str,
+            segment: &str,
+            stream: &str,
+        ) {
+            solstone_core_import::NativePublicationOperations
+                .emit_observed(journal, revision, day, segment, stream);
+        }
+
+        fn emit_enrichment_ready(
+            &self,
+            journal: &Path,
+            revision: Option<&str>,
+            import_id: &str,
+            importer: &str,
+            days: &[String],
+            entries_written: u64,
+        ) {
+            solstone_core_import::NativePublicationOperations.emit_enrichment_ready(
+                journal,
+                revision,
+                import_id,
+                importer,
+                days,
+                entries_written,
+            );
+        }
+
+        fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+            solstone_core_import::NativePublicationOperations.emit_drain(journal, revision, day);
+        }
+    }
+
+    struct StopDuringAdvanceOps {
+        stop: solstone_core_import::WorkStop,
+        fail_enqueue: bool,
+    }
+
+    impl PublicationOperations for StopDuringAdvanceOps {
+        fn advance_stream(
+            &self,
+            journal: &Path,
+            segment: &CreatedSegment,
+        ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+            self.stop.request();
+            solstone_core_import::NativePublicationOperations.advance_stream(journal, segment)
+        }
+
+        fn enqueue_path(&self, journal: &Path, path: &Path) -> Result<QueueFileOutcome, String> {
+            if self.fail_enqueue {
+                Err("forced enqueue failure".to_owned())
+            } else {
+                solstone_core_import::NativePublicationOperations.enqueue_path(journal, path)
+            }
+        }
+
+        fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+            solstone_core_import::NativePublicationOperations
+                .touch_stream_health_marker(journal, day)
+        }
+
+        fn emit_observed(
+            &self,
+            journal: &Path,
+            revision: Option<&str>,
+            day: &str,
+            segment: &str,
+            stream: &str,
+        ) {
+            solstone_core_import::NativePublicationOperations
+                .emit_observed(journal, revision, day, segment, stream);
+        }
+
+        fn emit_enrichment_ready(
+            &self,
+            journal: &Path,
+            revision: Option<&str>,
+            import_id: &str,
+            importer: &str,
+            days: &[String],
+            entries_written: u64,
+        ) {
+            solstone_core_import::NativePublicationOperations.emit_enrichment_ready(
+                journal,
+                revision,
+                import_id,
+                importer,
+                days,
+                entries_written,
+            );
+        }
+
+        fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+            solstone_core_import::NativePublicationOperations.emit_drain(journal, revision, day);
+        }
+    }
+
+    fn sample_pdf_payload() -> document::PdfPayload {
+        let text = "Document body text with plenty of words for extraction and indexing.";
+        document::PdfPayload {
+            schema: "sol-pdf/1".to_owned(),
+            engine: "test".to_owned(),
+            page_count: 1,
+            pages: vec![document::PdfPage {
+                index: 0,
+                chars: text.len(),
+                text: Some(text.to_owned()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn record_write_failure_projects_unconfirmed_publication_for_image_and_document() {
+        // Image: obstruct imported.json with a directory so write_publication_record fails
+        // after advance_stream/enqueue_path already mutated the journal.
+        let img_temp = tempfile::Builder::new()
+            .prefix("test-img-recwrite-")
+            .tempdir()
+            .unwrap();
+        let img_root = img_temp.path();
+        let img_path = img_root.join("photo.png");
+        fs::write(&img_path, TINY_PNG).unwrap();
+        let img_id = "20261213_020001";
+        let img_dir = img_root.join("imports").join(img_id);
+        let img_hook_dir = img_dir.clone();
+        let img_res = run_native_producer(
+            NativeProducerRequest {
+                journal_root: img_root,
+                source_path: &img_path,
+                import_id: img_id,
+                source: RegistrySource::Image,
+                revision: None,
+                password: None,
+                owner_timestamp: None,
+                fallback_timestamp: Some(img_id),
+                force: false,
+                expected_generation: None,
+                heartbeat_interval: None,
+                before_publication: Some(std::sync::Arc::new(move || {
+                    fs::create_dir_all(img_hook_dir.join("imported.json")).unwrap();
+                })),
+            },
+            &NullWireClient,
+            &NullPdfWorker,
+            &crate::NullDocumentModelClient,
+            &solstone_core_import::NativePublicationOperations,
+        );
+        assert!(img_res.is_err());
+        fs::remove_dir(img_dir.join("imported.json")).unwrap();
+        let img_proj = solstone_core_import::project_import_result(img_root, img_id);
+        assert_eq!(
+            img_proj.status,
+            solstone_core_import::ProjectionStatus::Unconfirmed
+        );
+        assert_eq!(img_proj.error.as_deref(), Some(IMPORT_UNCONFIRMED_REASON));
+        assert_eq!(img_proj.error_stage.as_deref(), Some("publication"));
+
+        // Document: same RecordWrite failure leaves durable Unconfirmed / publication.
+        let doc_temp = tempfile::Builder::new()
+            .prefix("test-doc-recwrite-")
+            .tempdir()
+            .unwrap();
+        let doc_root = doc_temp.path();
+        let pdf_path = doc_root.join("scan.pdf");
+        fs::write(&pdf_path, b"%PDF-1.4 valid test pdf").unwrap();
+        let doc_id = "20261213_020002";
+        let doc_dir = doc_root.join("imports").join(doc_id);
+        let doc_hook_dir = doc_dir.clone();
+        let doc_res = run_native_producer(
+            NativeProducerRequest {
+                journal_root: doc_root,
+                source_path: &pdf_path,
+                import_id: doc_id,
+                source: RegistrySource::Document,
+                revision: None,
+                password: None,
+                owner_timestamp: None,
+                fallback_timestamp: Some(doc_id),
+                force: false,
+                expected_generation: None,
+                heartbeat_interval: None,
+                before_publication: Some(std::sync::Arc::new(move || {
+                    fs::create_dir_all(doc_hook_dir.join("imported.json")).unwrap();
+                })),
+            },
+            &NullWireClient,
+            &FakePdfWorker::new(sample_pdf_payload()),
+            &crate::NullDocumentModelClient,
+            &solstone_core_import::NativePublicationOperations,
+        );
+        assert!(doc_res.is_err());
+        fs::remove_dir(doc_dir.join("imported.json")).unwrap();
+        let doc_proj = solstone_core_import::project_import_result(doc_root, doc_id);
+        assert_eq!(
+            doc_proj.status,
+            solstone_core_import::ProjectionStatus::Unconfirmed
+        );
+        assert_eq!(doc_proj.error.as_deref(), Some(IMPORT_UNCONFIRMED_REASON));
+        assert_eq!(doc_proj.error_stage.as_deref(), Some("publication"));
+    }
+
+    #[test]
+    fn document_step3_and_step4_cancellation_and_post_admission_commit_semantics() {
+        // 1. Step 3 cancellation with zero items prepared projects Unconfirmed / interrupted.
+        {
+            let temp = tempfile::Builder::new()
+                .prefix("test-doc-step3-cancel-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            let pdf_path = root.join("doc.pdf");
+            fs::write(&pdf_path, b"%PDF-1.4 valid test pdf").unwrap();
+            let id = "20261213_020101";
+            let stop = solstone_core_import::WorkStop::new();
+            stop.request();
+            let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+            let res = run_native_producer(
+                NativeProducerRequest {
+                    journal_root: root,
+                    source_path: &pdf_path,
+                    import_id: id,
+                    source: RegistrySource::Document,
+                    revision: None,
+                    password: None,
+                    owner_timestamp: None,
+                    fallback_timestamp: Some(id),
+                    force: false,
+                    expected_generation: None,
+                    heartbeat_interval: None,
+                    before_publication: None,
+                },
+                &NullWireClient,
+                &FakePdfWorker::new(sample_pdf_payload()),
+                &crate::NullDocumentModelClient,
+                &solstone_core_import::NativePublicationOperations,
+            );
+            assert!(res.is_err());
+            let proj = solstone_core_import::project_import_result(root, id);
+            assert_eq!(
+                proj.status,
+                solstone_core_import::ProjectionStatus::Unconfirmed
+            );
+            assert_eq!(proj.error_stage.as_deref(), Some("interrupted"));
+        }
+
+        // 2. Step 4 mid-loop cancellation after item 1 installed must NOT mark Completed.
+        {
+            let temp = tempfile::Builder::new()
+                .prefix("test-doc-midloop-cancel-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            let folder = root.join("batch");
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(folder.join("a.pdf"), b"%PDF-1.4 file one").unwrap();
+            fs::write(folder.join("b.pdf"), b"%PDF-1.4 file two").unwrap();
+            let id = "20261213_020102";
+            solstone_core_import::originals::set_preference(root, "document", true).unwrap();
+            let stop = solstone_core_import::WorkStop::new();
+            let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+            let ops = StopOnFirstMarkerOps { stop: stop.clone() };
+            let res = run_native_producer(
+                NativeProducerRequest {
+                    journal_root: root,
+                    source_path: &folder,
+                    import_id: id,
+                    source: RegistrySource::Document,
+                    revision: None,
+                    password: None,
+                    owner_timestamp: None,
+                    fallback_timestamp: Some(id),
+                    force: false,
+                    expected_generation: None,
+                    heartbeat_interval: None,
+                    before_publication: None,
+                },
+                &NullWireClient,
+                &FakePdfWorker::new(sample_pdf_payload()),
+                &crate::NullDocumentModelClient,
+                &ops,
+            );
+            assert!(res.is_err());
+            let proj = solstone_core_import::project_import_result(root, id);
+            assert_eq!(
+                proj.status,
+                solstone_core_import::ProjectionStatus::Unconfirmed
+            );
+            assert_eq!(proj.error_stage.as_deref(), Some("interrupted"));
+        }
+
+        // 3. Post-admission negative twins: stop arriving during publish_with_operations
+        // preserves committed Success and committed Failure outcomes.
+        for (id, fail_enqueue, expected_status, expected_stage) in [
+            (
+                "20261213_020103",
+                false,
+                solstone_core_import::ProjectionStatus::Success,
+                None,
+            ),
+            (
+                "20261213_020104",
+                true,
+                solstone_core_import::ProjectionStatus::Failed,
+                Some("publication"),
+            ),
+        ] {
+            let temp = tempfile::Builder::new()
+                .prefix("test-doc-post-admit-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            let pdf_path = root.join("doc.pdf");
+            fs::write(&pdf_path, b"%PDF-1.4 valid test pdf").unwrap();
+            let stop = solstone_core_import::WorkStop::new();
+            let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+            let ops = StopDuringAdvanceOps {
+                stop: stop.clone(),
+                fail_enqueue,
+            };
+            let res = run_native_producer(
+                NativeProducerRequest {
+                    journal_root: root,
+                    source_path: &pdf_path,
+                    import_id: id,
+                    source: RegistrySource::Document,
+                    revision: None,
+                    password: None,
+                    owner_timestamp: None,
+                    fallback_timestamp: Some(id),
+                    force: false,
+                    expected_generation: None,
+                    heartbeat_interval: None,
+                    before_publication: None,
+                },
+                &NullWireClient,
+                &FakePdfWorker::new(sample_pdf_payload()),
+                &crate::NullDocumentModelClient,
+                &ops,
+            );
+            assert_eq!(res.is_ok(), !fail_enqueue, "{id}: {res:?}");
+            let proj = solstone_core_import::project_import_result(root, id);
+            assert_eq!(proj.status, expected_status, "{id}");
+            assert_eq!(proj.error_stage.as_deref(), expected_stage, "{id}");
+            if fail_enqueue {
+                let meta = solstone_core_import::read_import_metadata(root, id).unwrap();
+                let facts = solstone_core_import::get_attempt_facts(&meta).unwrap();
+                assert_eq!(facts.state, AttemptState::Unconfirmed, "{id}");
+                assert_eq!(
+                    facts.failure_reason.as_deref(),
+                    Some(IMPORT_FAILED_REASON),
+                    "{id}"
+                );
+                assert_eq!(facts.failure_stage.as_deref(), Some("publication"), "{id}");
+            }
+        }
+
+        // 4. Empty document folder still projects Failed / execution.
+        {
+            let temp = tempfile::Builder::new()
+                .prefix("test-doc-empty-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            let empty_dir = root.join("empty");
+            fs::create_dir_all(&empty_dir).unwrap();
+            let id = "20261213_020105";
+            let res = run_native_producer(
+                NativeProducerRequest {
+                    journal_root: root,
+                    source_path: &empty_dir,
+                    import_id: id,
+                    source: RegistrySource::Document,
+                    revision: None,
+                    password: None,
+                    owner_timestamp: None,
+                    fallback_timestamp: Some(id),
+                    force: false,
+                    expected_generation: None,
+                    heartbeat_interval: None,
+                    before_publication: None,
+                },
+                &NullWireClient,
+                &FakePdfWorker::new(sample_pdf_payload()),
+                &crate::NullDocumentModelClient,
+                &solstone_core_import::NativePublicationOperations,
+            );
+            assert!(res.is_err());
+            let proj = solstone_core_import::project_import_result(root, id);
+            assert_eq!(proj.status, solstone_core_import::ProjectionStatus::Failed);
+            assert_eq!(proj.error_stage.as_deref(), Some("execution"));
+        }
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -2883,8 +3543,13 @@ mod heartbeat_wire {
 
         use serde_json::Value;
         use solstone_core_generate::{ClientError, GenerateRequest, GenerateResponse};
+        use solstone_core_import::QueueFileOutcome;
+        use solstone_core_import::publish::CreatedSegment;
+        use solstone_core_segment::{StreamAdvance, UnboundStreamAdvanceError};
 
-        use super::super::tests::{FailingPublicationOps, TINY_PNG};
+        use super::super::tests::{
+            FailingPublicationOps, FakePdfWorker, StopOnFirstMarkerOps, TINY_PNG,
+        };
         use super::super::*;
 
         struct BlockingWireClient {
@@ -3368,6 +4033,872 @@ mod heartbeat_wire {
                 .cloned()
                 .expect("completed event for attached import");
             assert_eq!(completed["stream"].as_str(), Some("photos"));
+        }
+
+        struct EnqueueFailingPublicationOps;
+
+        impl PublicationOperations for EnqueueFailingPublicationOps {
+            fn advance_stream(
+                &self,
+                journal: &Path,
+                segment: &CreatedSegment,
+            ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+                solstone_core_import::NativePublicationOperations.advance_stream(journal, segment)
+            }
+
+            fn enqueue_path(
+                &self,
+                _journal: &Path,
+                _path: &Path,
+            ) -> Result<QueueFileOutcome, String> {
+                Err("forced enqueue failure".to_owned())
+            }
+
+            fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+                solstone_core_import::NativePublicationOperations
+                    .touch_stream_health_marker(journal, day)
+            }
+
+            fn emit_observed(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                day: &str,
+                segment: &str,
+                stream: &str,
+            ) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_observed(journal, revision, day, segment, stream);
+            }
+
+            fn emit_enrichment_ready(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                import_id: &str,
+                importer: &str,
+                days: &[String],
+                entries_written: u64,
+            ) {
+                solstone_core_import::NativePublicationOperations.emit_enrichment_ready(
+                    journal,
+                    revision,
+                    import_id,
+                    importer,
+                    days,
+                    entries_written,
+                );
+            }
+
+            fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_drain(journal, revision, day);
+            }
+        }
+
+        struct FailCompletionOnDrainOps {
+            import_id: String,
+        }
+
+        impl PublicationOperations for FailCompletionOnDrainOps {
+            fn advance_stream(
+                &self,
+                journal: &Path,
+                segment: &CreatedSegment,
+            ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+                solstone_core_import::NativePublicationOperations.advance_stream(journal, segment)
+            }
+
+            fn enqueue_path(
+                &self,
+                journal: &Path,
+                path: &Path,
+            ) -> Result<QueueFileOutcome, String> {
+                solstone_core_import::NativePublicationOperations.enqueue_path(journal, path)
+            }
+
+            fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+                solstone_core_import::NativePublicationOperations
+                    .touch_stream_health_marker(journal, day)
+            }
+
+            fn emit_observed(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                day: &str,
+                segment: &str,
+                stream: &str,
+            ) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_observed(journal, revision, day, segment, stream);
+            }
+
+            fn emit_enrichment_ready(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                import_id: &str,
+                importer: &str,
+                days: &[String],
+                entries_written: u64,
+            ) {
+                solstone_core_import::NativePublicationOperations.emit_enrichment_ready(
+                    journal,
+                    revision,
+                    import_id,
+                    importer,
+                    days,
+                    entries_written,
+                );
+            }
+
+            fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_drain(journal, revision, day);
+                let _ = record_unconfirmed_attempt_unlocked(
+                    journal,
+                    &self.import_id,
+                    1,
+                    1_700_000_000_000,
+                    Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                    Some(AttemptFailureStage::Finalization),
+                );
+            }
+        }
+
+        struct SupersedeDuringAdvanceOps {
+            import_id: String,
+        }
+
+        impl PublicationOperations for SupersedeDuringAdvanceOps {
+            fn advance_stream(
+                &self,
+                journal: &Path,
+                segment: &CreatedSegment,
+            ) -> Result<StreamAdvance, UnboundStreamAdvanceError> {
+                let res = solstone_core_import::NativePublicationOperations
+                    .advance_stream(journal, segment);
+                let meta_path = journal
+                    .join("imports")
+                    .join(&self.import_id)
+                    .join("import.json");
+                let mut meta: Value =
+                    serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+                if let Some(attempt) = meta.get_mut("attempt").and_then(Value::as_object_mut) {
+                    attempt.insert("generation".to_owned(), serde_json::json!(2));
+                    attempt.insert(
+                        "attempt_id".to_owned(),
+                        serde_json::json!(format!("{}:2", self.import_id)),
+                    );
+                    attempt.insert("state".to_owned(), serde_json::json!("running"));
+                    attempt.remove("finished_at_ms");
+                    attempt.remove("failure_reason");
+                    attempt.remove("failure_stage");
+                }
+                fs::write(&meta_path, serde_json::to_vec(&meta).unwrap()).unwrap();
+                res
+            }
+
+            fn enqueue_path(
+                &self,
+                journal: &Path,
+                path: &Path,
+            ) -> Result<QueueFileOutcome, String> {
+                solstone_core_import::NativePublicationOperations.enqueue_path(journal, path)
+            }
+
+            fn touch_stream_health_marker(&self, journal: &Path, day: &str) -> Result<(), String> {
+                solstone_core_import::NativePublicationOperations
+                    .touch_stream_health_marker(journal, day)
+            }
+
+            fn emit_observed(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                day: &str,
+                segment: &str,
+                stream: &str,
+            ) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_observed(journal, revision, day, segment, stream);
+            }
+
+            fn emit_enrichment_ready(
+                &self,
+                journal: &Path,
+                revision: Option<&str>,
+                import_id: &str,
+                importer: &str,
+                days: &[String],
+                entries_written: u64,
+            ) {
+                solstone_core_import::NativePublicationOperations.emit_enrichment_ready(
+                    journal,
+                    revision,
+                    import_id,
+                    importer,
+                    days,
+                    entries_written,
+                );
+            }
+
+            fn emit_drain(&self, journal: &Path, revision: Option<&str>, day: &str) {
+                solstone_core_import::NativePublicationOperations
+                    .emit_drain(journal, revision, day);
+            }
+        }
+
+        fn wire_pdf_payload() -> document::PdfPayload {
+            let text = "Document body text with plenty of words for extraction and indexing.";
+            document::PdfPayload {
+                schema: "sol-pdf/1".to_owned(),
+                engine: "test".to_owned(),
+                page_count: 1,
+                pages: vec![document::PdfPage {
+                    index: 0,
+                    chars: text.len(),
+                    text: Some(text.to_owned()),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }
+        }
+
+        fn error_events_for(events: &Arc<Mutex<Vec<Value>>>, import_id: &str) -> Vec<Value> {
+            events
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|e| {
+                    e["tract"] == "importer" && e["event"] == "error" && e["import_id"] == import_id
+                })
+                .cloned()
+                .collect()
+        }
+
+        #[test]
+        fn wire_publish_failure_vs_record_write_and_finalization_errors_carry_truthful_status() {
+            let temp = tempfile::Builder::new()
+                .prefix("test-wire-pub-status-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            fs::create_dir_all(root.join("health")).unwrap();
+            let stop_flag = Arc::new(AtomicBool::new(false));
+            let events = Arc::new(Mutex::new(Vec::new()));
+            start_callosum_listener(
+                root.join("health/callosum.sock"),
+                Arc::clone(&stop_flag),
+                Arc::clone(&events),
+            );
+
+            let img_path = root.join("photo.png");
+            fs::write(&img_path, TINY_PNG).unwrap();
+            let make_pdf = |id: &str| {
+                let p = root.join(format!("doc_{id}.pdf"));
+                fs::write(&p, format!("%PDF-1.4 valid test pdf {id}")).unwrap();
+                p
+            };
+
+            // 1. Ok(PublicationStatus::Failure) -> SSE status "failed", stage "publication" (image & doc).
+            for (id, source, src_path) in [
+                ("20261213_030001", RegistrySource::Image, img_path.clone()),
+                (
+                    "20261213_030002",
+                    RegistrySource::Document,
+                    make_pdf("20261213_030002"),
+                ),
+            ] {
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &src_path,
+                        import_id: id,
+                        source,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &EnqueueFailingPublicationOps,
+                );
+                assert!(res.is_err(), "{id}");
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Failed,
+                    "{id}"
+                );
+                assert_eq!(proj.error_stage.as_deref(), Some("publication"), "{id}");
+            }
+
+            // 2. Err(RecordWrite) -> SSE status "unconfirmed", stage "publication" (image & doc).
+            for (id, source, src_path) in [
+                ("20261213_030003", RegistrySource::Image, img_path.clone()),
+                (
+                    "20261213_030004",
+                    RegistrySource::Document,
+                    make_pdf("20261213_030004"),
+                ),
+            ] {
+                let import_dir = root.join("imports").join(id);
+                let hook_dir = import_dir.clone();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &src_path,
+                        import_id: id,
+                        source,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: Some(Arc::new(move || {
+                            fs::create_dir_all(hook_dir.join("imported.json")).unwrap();
+                        })),
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err(), "{id}");
+                fs::remove_dir(import_dir.join("imported.json")).unwrap();
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Unconfirmed,
+                    "{id}"
+                );
+                assert_eq!(proj.error_stage.as_deref(), Some("publication"), "{id}");
+            }
+
+            // 3. record_completed_attempt* Err after PublicationStatus::Success -> SSE unconfirmed/finalization (image & doc).
+            for (id, source, src_path) in [
+                ("20261213_030005", RegistrySource::Image, img_path.clone()),
+                (
+                    "20261213_030006",
+                    RegistrySource::Document,
+                    make_pdf("20261213_030006"),
+                ),
+            ] {
+                let ops = FailCompletionOnDrainOps {
+                    import_id: id.to_owned(),
+                };
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &src_path,
+                        import_id: id,
+                        source,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &ops,
+                );
+                assert!(res.is_err(), "{id}");
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Unconfirmed,
+                    "{id}"
+                );
+                assert_eq!(proj.error_stage.as_deref(), Some("finalization"), "{id}");
+            }
+
+            // 4. Document manifest write failure (.fail_manifest_write) -> SSE failed/publication.
+            {
+                let id = "20261213_030007";
+                let pdf_path = make_pdf(id);
+                let hook_dir = root.join("imports").join(id);
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &pdf_path,
+                        import_id: id,
+                        source: RegistrySource::Document,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: Some(Arc::new(move || {
+                            fs::write(hook_dir.join(".fail_manifest_write"), b"1").unwrap();
+                        })),
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Failed,
+                    "{id}"
+                );
+                assert_eq!(proj.error_stage.as_deref(), Some("publication"), "{id}");
+            }
+
+            // 5. Document install marker failure (install_hard_failed) -> durable & SSE failed/publication.
+            {
+                let id = "20261213_030008";
+                let pdf_path = make_pdf(id);
+                solstone_core_import::originals::set_preference(root, "document", true).unwrap();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &pdf_path,
+                        import_id: id,
+                        source: RegistrySource::Document,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &FailingPublicationOps,
+                );
+                assert!(res.is_err());
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Failed,
+                    "{id}"
+                );
+                assert_eq!(proj.error.as_deref(), Some(IMPORT_FAILED_REASON), "{id}");
+                assert_eq!(proj.error_stage.as_deref(), Some("publication"), "{id}");
+            }
+
+            std::thread::sleep(Duration::from_millis(80));
+            stop_flag.store(true, Ordering::Relaxed);
+
+            for (id, expected_status, expected_stage, expected_error) in [
+                (
+                    "20261213_030001",
+                    "failed",
+                    "publication",
+                    IMPORT_FAILED_REASON,
+                ),
+                (
+                    "20261213_030002",
+                    "failed",
+                    "publication",
+                    IMPORT_FAILED_REASON,
+                ),
+                (
+                    "20261213_030003",
+                    "unconfirmed",
+                    "publication",
+                    IMPORT_UNCONFIRMED_REASON,
+                ),
+                (
+                    "20261213_030004",
+                    "unconfirmed",
+                    "publication",
+                    IMPORT_UNCONFIRMED_REASON,
+                ),
+                (
+                    "20261213_030005",
+                    "unconfirmed",
+                    "finalization",
+                    IMPORT_UNCONFIRMED_REASON,
+                ),
+                (
+                    "20261213_030006",
+                    "unconfirmed",
+                    "finalization",
+                    IMPORT_UNCONFIRMED_REASON,
+                ),
+                (
+                    "20261213_030007",
+                    "failed",
+                    "publication",
+                    IMPORT_FAILED_REASON,
+                ),
+                (
+                    "20261213_030008",
+                    "failed",
+                    "publication",
+                    IMPORT_FAILED_REASON,
+                ),
+            ] {
+                let errs = error_events_for(&events, id);
+                assert_eq!(errs.len(), 1, "{id}: expected 1 error event, got {errs:?}");
+                assert_eq!(errs[0]["status"].as_str(), Some(expected_status), "{id}");
+                assert_eq!(errs[0]["stage"].as_str(), Some(expected_stage), "{id}");
+                assert_eq!(errs[0]["error"].as_str(), Some(expected_error), "{id}");
+            }
+        }
+
+        #[test]
+        fn wire_pre_publication_and_step1_abort_events_match_durable_state() {
+            let temp = tempfile::Builder::new()
+                .prefix("test-wire-prepub-abort-")
+                .tempdir()
+                .unwrap();
+            let root = temp.path();
+            fs::create_dir_all(root.join("health")).unwrap();
+            let stop_flag = Arc::new(AtomicBool::new(false));
+            let events = Arc::new(Mutex::new(Vec::new()));
+            start_callosum_listener(
+                root.join("health/callosum.sock"),
+                Arc::clone(&stop_flag),
+                Arc::clone(&events),
+            );
+
+            let img_path = root.join("photo.png");
+            fs::write(&img_path, TINY_PNG).unwrap();
+
+            // 1. Pre-Step-4 interrupted (same gen settled Unconfirmed) -> SSE unconfirmed/interrupted.
+            {
+                let id = "20261213_030101";
+                let root_hook = root.to_path_buf();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: Some(Arc::new(move || {
+                            record_unconfirmed_attempt(
+                                &root_hook,
+                                id,
+                                1,
+                                1_700_000_000_000,
+                                Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+                                Some(AttemptFailureStage::Interrupted),
+                            )
+                            .unwrap();
+                        })),
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+            }
+
+            // 2. Pre-Step-4 corrupt import.json -> SSE unavailable/storage.
+            {
+                let id = "20261213_030102";
+                let root_hook = root.to_path_buf();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: Some(Arc::new(move || {
+                            fs::write(
+                                root_hook.join("imports").join(id).join("import.json"),
+                                b"{corrupt",
+                            )
+                            .unwrap();
+                        })),
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+            }
+
+            // 3. Pre-Step-4 superseded by gen 2 -> zero importer/error events.
+            {
+                let id = "20261213_030103";
+                let root_hook = root.to_path_buf();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: Some(Arc::new(move || {
+                            admit_running_attempt(&root_hook, id, 1_700_000_005_000, Some("image"))
+                                .unwrap();
+                        })),
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+                solstone_core_import::release_attempt(root, id);
+            }
+
+            // 4. Step 1 expected_generation mismatch: corrupt import.json -> unavailable/storage;
+            // externally settled Failed -> failed/publication; superseded -> zero events.
+            {
+                let id = "20261213_030104";
+                let dir = root.join("imports").join(id);
+                fs::create_dir_all(&dir).unwrap();
+                fs::write(dir.join("import.json"), b"{corrupt").unwrap();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: Some(1),
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+            }
+            {
+                let id = "20261213_030105";
+                admit_running_attempt(root, id, 1_700_000_000_000, Some("image")).unwrap();
+                record_unconfirmed_attempt(
+                    root,
+                    id,
+                    1,
+                    1_700_000_001_000,
+                    Some(IMPORT_FAILED_REASON.to_owned()),
+                    Some(AttemptFailureStage::Publication),
+                )
+                .unwrap();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: Some(1),
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+            }
+            {
+                let id = "20261213_030106";
+                admit_running_attempt(root, id, 1_700_000_000_000, Some("image")).unwrap();
+                admit_running_attempt(root, id, 1_700_000_005_000, Some("image")).unwrap();
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &img_path,
+                        import_id: id,
+                        source: RegistrySource::Image,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: Some(1),
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &NullPdfWorker,
+                    &crate::NullDocumentModelClient,
+                    &solstone_core_import::NativePublicationOperations,
+                );
+                assert!(res.is_err());
+                solstone_core_import::release_attempt(root, id);
+            }
+
+            // 5. Document Step 4 PublishError::NotAdmitted (stop arrives during item 1 install
+            // so the loop completes without setting interrupted, then publish_with_operations
+            // refuses admission) -> Unconfirmed/interrupted, no imported.json, zero SSE error.
+            {
+                let id = "20261213_030107";
+                let pdf_not_admitted = root.join("doc_030107.pdf");
+                fs::write(&pdf_not_admitted, b"%PDF-1.4 valid test pdf 030107").unwrap();
+                solstone_core_import::originals::set_preference(root, "document", true).unwrap();
+                let stop = solstone_core_import::WorkStop::new();
+                let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+                let ops = StopOnFirstMarkerOps { stop: stop.clone() };
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &pdf_not_admitted,
+                        import_id: id,
+                        source: RegistrySource::Document,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &ops,
+                );
+                assert!(res.is_err());
+                assert!(
+                    !root.join("imports").join(id).join("imported.json").exists(),
+                    "NotAdmitted must not write imported.json"
+                );
+                let proj = solstone_core_import::project_import_result(root, id);
+                assert_eq!(
+                    proj.status,
+                    solstone_core_import::ProjectionStatus::Unconfirmed
+                );
+                assert_eq!(proj.error_stage.as_deref(), Some("interrupted"));
+            }
+
+            // 6. Document Step 4 PublishError::Superseded (generation 2 takes over during
+            // advance_stream before may_write_record) -> gen 2 stays Running, no imported.json,
+            // zero SSE error.
+            {
+                let id = "20261213_030108";
+                let pdf_superseded = root.join("doc_030108.pdf");
+                fs::write(&pdf_superseded, b"%PDF-1.4 valid test pdf 030108").unwrap();
+                let ops = SupersedeDuringAdvanceOps {
+                    import_id: id.to_owned(),
+                };
+                let res = run_native_producer(
+                    NativeProducerRequest {
+                        journal_root: root,
+                        source_path: &pdf_superseded,
+                        import_id: id,
+                        source: RegistrySource::Document,
+                        revision: None,
+                        password: None,
+                        owner_timestamp: None,
+                        fallback_timestamp: Some(id),
+                        force: false,
+                        expected_generation: None,
+                        heartbeat_interval: None,
+                        before_publication: None,
+                    },
+                    &NullWireClient,
+                    &FakePdfWorker::new(wire_pdf_payload()),
+                    &crate::NullDocumentModelClient,
+                    &ops,
+                );
+                assert!(res.is_err());
+                assert!(
+                    !root.join("imports").join(id).join("imported.json").exists(),
+                    "Superseded must not write imported.json"
+                );
+                let meta = solstone_core_import::read_import_metadata(root, id).unwrap();
+                let facts = solstone_core_import::get_attempt_facts(&meta).unwrap();
+                assert_eq!(facts.generation, 2);
+                assert_eq!(facts.state, AttemptState::Running);
+            }
+
+            std::thread::sleep(Duration::from_millis(80));
+            stop_flag.store(true, Ordering::Relaxed);
+
+            let e1 = error_events_for(&events, "20261213_030101");
+            assert_eq!(e1.len(), 1, "{e1:?}");
+            assert_eq!(e1[0]["status"].as_str(), Some("unconfirmed"));
+            assert_eq!(e1[0]["stage"].as_str(), Some("interrupted"));
+            assert_eq!(e1[0]["error"].as_str(), Some(IMPORT_UNCONFIRMED_REASON));
+
+            let e2 = error_events_for(&events, "20261213_030102");
+            assert_eq!(e2.len(), 1, "{e2:?}");
+            assert_eq!(e2[0]["status"].as_str(), Some("unavailable"));
+            assert_eq!(e2[0]["stage"].as_str(), Some("storage"));
+            assert_eq!(e2[0]["error"].as_str(), Some("import status unavailable"));
+
+            assert!(
+                error_events_for(&events, "20261213_030103").is_empty(),
+                "superseded pre-step-4 must stay silent"
+            );
+
+            let e4 = error_events_for(&events, "20261213_030104");
+            assert_eq!(e4.len(), 1, "{e4:?}");
+            assert_eq!(e4[0]["status"].as_str(), Some("unavailable"));
+            assert_eq!(e4[0]["stage"].as_str(), Some("storage"));
+
+            let e5 = error_events_for(&events, "20261213_030105");
+            assert_eq!(e5.len(), 1, "{e5:?}");
+            assert_eq!(e5[0]["status"].as_str(), Some("failed"));
+            assert_eq!(e5[0]["stage"].as_str(), Some("publication"));
+
+            assert!(
+                error_events_for(&events, "20261213_030106").is_empty(),
+                "superseded step-1 must stay silent"
+            );
+            assert!(
+                error_events_for(&events, "20261213_030107").is_empty(),
+                "NotAdmitted doc step-4 must stay silent"
+            );
+            assert!(
+                error_events_for(&events, "20261213_030108").is_empty(),
+                "Superseded doc step-4 must stay silent"
+            );
         }
     }
 }

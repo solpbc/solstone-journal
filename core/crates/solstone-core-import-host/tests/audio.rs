@@ -1550,6 +1550,7 @@ async fn an_aborted_import_reads_failed_and_publishes_nothing() {
         ProjectionStatus::Failed,
         "an abort is a definitive failure, not an unconfirmed one"
     );
+    assert_eq!(projection.error_stage.as_deref(), Some("execution"));
 }
 
 /// A row with no attempt keeps the landed legacy rule, unchanged.
@@ -2575,4 +2576,89 @@ async fn mid_loop_rollback_of_reclaimed_folder_empties_contents_and_keeps_folder
         .unwrap()
         .unwrap();
     assert!(record.created_segments.is_empty());
+}
+
+#[tokio::test]
+async fn audio_publication_failure_keeps_raw_original_and_stop_projects_interrupted() {
+    // 1. Failed publication record write -> Unconfirmed / publication, and audio_originals::finish
+    // keeps the raw original on disk rather than releasing it.
+    {
+        let temp = TempDir::new().unwrap();
+        let source = temp.path().join("source.m4a");
+        fs::write(&source, b"source").unwrap();
+        let req = request(&temp, "20261213_050001");
+        let generation = admit(&req);
+        let mut meta =
+            solstone_core_import::read_import_metadata(&req.journal_root, &req.import_id).unwrap();
+        solstone_core_import::originals::record_new_import(&mut meta);
+        solstone_core_import::write_import_metadata(&req.journal_root, &req.import_id, &meta)
+            .unwrap();
+        solstone_core_import::originals::capture_choice(&req.journal_root, &req.import_id, "audio")
+            .unwrap();
+        assert_eq!(
+            solstone_core_import::originals::captured_choice(&req.journal_root, &req.import_id),
+            Some(false)
+        );
+        let outcome =
+            fake_import(req.clone(), 120.0, None, Rc::new(RefCell::new(Vec::new()))).await;
+        let created_out = created(outcome.as_ref().unwrap());
+        let raw_chunk = created_out.files_created[0].clone();
+        assert!(raw_chunk.is_file(), "chunk written before publication");
+        write_analyzed_processing_record(&raw_chunk.with_extension("jsonl"));
+
+        // Obstruct imported.json so publish_with_operations returns Err after mutating journal,
+        // then clear the obstruction to read the recorded attempt with no imported.json on disk.
+        let imported_obstruction = req
+            .journal_root
+            .join("imports")
+            .join(&req.import_id)
+            .join("imported.json");
+        fs::create_dir_all(&imported_obstruction).unwrap();
+        finish_audio_attempt(&req.journal_root, &req.import_id, generation, &outcome);
+        fs::remove_dir(&imported_obstruction).unwrap();
+
+        let projection = project_import_result(&req.journal_root, &req.import_id);
+        assert_eq!(projection.status, ProjectionStatus::Unconfirmed);
+        assert_eq!(projection.error_stage.as_deref(), Some("publication"));
+
+        solstone_core_import::audio_originals::plan(
+            &req.journal_root,
+            &req.import_id,
+            generation,
+            &source,
+            &[(raw_chunk.clone(), 0)],
+        )
+        .unwrap();
+        assert!(
+            solstone_core_import::read_import_metadata(&req.journal_root, &req.import_id)
+                .unwrap()
+                .get("audio_originals_v1")
+                .is_none(),
+            "audio_originals::plan must reject non-stalled Unconfirmed/publication attempt at eligible()"
+        );
+        solstone_core_import::audio_originals::finish(&req.journal_root, &req.import_id).unwrap();
+        assert!(
+            raw_chunk.is_file(),
+            "audio_originals::finish must not release raw audio when publication write failed"
+        );
+    }
+
+    // 2. !work_continues() at finish_audio_attempt -> Unconfirmed / interrupted.
+    {
+        let temp = TempDir::new().unwrap();
+        fs::write(temp.path().join("source.m4a"), b"source").unwrap();
+        let req = request(&temp, "20261213_050002");
+        let generation = admit(&req);
+        let outcome =
+            fake_import(req.clone(), 120.0, None, Rc::new(RefCell::new(Vec::new()))).await;
+        let stop = solstone_core_import::WorkStop::new();
+        stop.request();
+        {
+            let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+            finish_audio_attempt(&req.journal_root, &req.import_id, generation, &outcome);
+        }
+        let projection = project_import_result(&req.journal_root, &req.import_id);
+        assert_eq!(projection.status, ProjectionStatus::Unconfirmed);
+        assert_eq!(projection.error_stage.as_deref(), Some("interrupted"));
+    }
 }

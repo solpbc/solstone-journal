@@ -41,6 +41,38 @@ pub const IMPORT_FAILED_REASON: &str = "import failed";
 /// The only reason an attempt records when its outcome could not be established.
 pub const IMPORT_UNCONFIRMED_REASON: &str = "this import couldn't be confirmed as finished.";
 
+/// Stage at which an import attempt stopped or failed, recorded in `import.json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AttemptFailureStage {
+    Execution,
+    Publication,
+    Finalization,
+    Interrupted,
+}
+
+impl AttemptFailureStage {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Execution => "execution",
+            Self::Publication => "publication",
+            Self::Finalization => "finalization",
+            Self::Interrupted => "interrupted",
+        }
+    }
+
+    #[must_use]
+    pub fn from_stored(raw: &str) -> Option<Self> {
+        match raw.trim() {
+            "execution" => Some(Self::Execution),
+            "publication" => Some(Self::Publication),
+            "finalization" => Some(Self::Finalization),
+            "interrupted" => Some(Self::Interrupted),
+            _ => None,
+        }
+    }
+}
+
 /// Authoritative attempt facts stored in `imports/<id>/import.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AttemptFacts {
@@ -54,6 +86,10 @@ pub struct AttemptFacts {
     pub duration_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failure_reason: Option<String>,
+    /// Stage recorded by the writer when an attempt ended without completing.
+    /// Kept as an open string on disk so unknown future values never mark the attempt malformed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub failure_stage: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unavailable_description: Option<String>,
     /// Inputs of a multi-input import that could not be imported while the rest were.
@@ -362,6 +398,7 @@ fn admit_held_attempt(
         finished_at_ms: None,
         duration_ms: None,
         failure_reason: None,
+        failure_stage: None,
         unavailable_description: None,
         input_failures: None,
         continued_by: None,
@@ -498,6 +535,7 @@ pub fn record_unconfirmed_attempt_unlocked(
     expected_generation: u64,
     finished_at_ms: u64,
     failure_reason: Option<String>,
+    failure_stage: Option<AttemptFailureStage>,
 ) -> Result<AttemptFacts, ImportError> {
     record_unconfirmed_or_continued_unlocked(
         journal_root,
@@ -505,6 +543,7 @@ pub fn record_unconfirmed_attempt_unlocked(
         expected_generation,
         finished_at_ms,
         failure_reason,
+        failure_stage,
         None,
     )
 }
@@ -531,6 +570,7 @@ pub fn record_continued_attempt_unlocked(
         expected_generation,
         finished_at_ms,
         Some("replaced by a later import before it finished".to_owned()),
+        Some(AttemptFailureStage::Interrupted),
         Some(successor),
     )
 }
@@ -541,6 +581,7 @@ fn record_unconfirmed_or_continued_unlocked(
     expected_generation: u64,
     finished_at_ms: u64,
     failure_reason: Option<String>,
+    failure_stage: Option<AttemptFailureStage>,
     successor: Option<&str>,
 ) -> Result<AttemptFacts, ImportError> {
     let mut metadata = read_import_metadata(journal_root, import_id)?;
@@ -565,6 +606,7 @@ fn record_unconfirmed_or_continued_unlocked(
         facts.finished_at_ms = Some(finished_at_ms);
         facts.duration_ms = duration;
         facts.failure_reason = failure_reason;
+        facts.failure_stage = failure_stage.map(|stage| stage.as_str().to_owned());
     }
     if let Some(successor) = successor {
         facts.continued_by = Some(successor.to_owned());
@@ -588,6 +630,7 @@ pub fn record_unconfirmed_attempt(
     expected_generation: u64,
     finished_at_ms: u64,
     failure_reason: Option<String>,
+    failure_stage: Option<AttemptFailureStage>,
 ) -> Result<AttemptFacts, ImportError> {
     let _lock = hold_import_lock(journal_root, import_id)?;
     record_unconfirmed_attempt_unlocked(
@@ -596,7 +639,85 @@ pub fn record_unconfirmed_attempt(
         expected_generation,
         finished_at_ms,
         failure_reason,
+        failure_stage,
     )
+}
+
+/// Settle an exited in-process attempt only if `expected_generation` is still the active
+/// running attempt. Always releases this process's attempt holder unless a different generation
+/// now owns the import, so a superseded worker never clobbers or unlocks its successor and an
+/// unreadable or unwritable `import.json` never leaks the holder until process restart.
+pub fn settle_exited_generation(
+    journal_root: &Path,
+    import_id: &str,
+    expected_generation: u64,
+    exit_code: i32,
+    finished_at_ms: u64,
+) -> Result<bool, ImportError> {
+    settle_exited_generation_with(
+        journal_root,
+        import_id,
+        expected_generation,
+        exit_code,
+        finished_at_ms,
+        record_unconfirmed_attempt_unlocked,
+    )
+}
+
+fn settle_exited_generation_with<F>(
+    journal_root: &Path,
+    import_id: &str,
+    expected_generation: u64,
+    exit_code: i32,
+    finished_at_ms: u64,
+    record_unconfirmed: F,
+) -> Result<bool, ImportError>
+where
+    F: FnOnce(
+        &Path,
+        &str,
+        u64,
+        u64,
+        Option<String>,
+        Option<AttemptFailureStage>,
+    ) -> Result<AttemptFacts, ImportError>,
+{
+    let _lock = hold_import_lock(journal_root, import_id)?;
+    let metadata = match read_provenance(journal_root, import_id) {
+        Ok(Some(metadata)) => metadata,
+        Ok(None) => {
+            release_attempt(journal_root, import_id);
+            return Ok(false);
+        }
+        Err(err) => {
+            release_attempt(journal_root, import_id);
+            return Err(err);
+        }
+    };
+    match read_attempt_facts(&metadata) {
+        AttemptRead::Present(facts) if facts.generation != expected_generation => Ok(false),
+        AttemptRead::Present(facts) if facts.state == AttemptState::Running => {
+            let failure_reason = (exit_code != 0).then(|| IMPORT_FAILED_REASON.to_owned());
+            match record_unconfirmed(
+                journal_root,
+                import_id,
+                expected_generation,
+                finished_at_ms,
+                failure_reason,
+                None,
+            ) {
+                Ok(_) => Ok(true),
+                Err(err) => {
+                    release_attempt(journal_root, import_id);
+                    Err(err)
+                }
+            }
+        }
+        AttemptRead::Present(_) | AttemptRead::Absent | AttemptRead::Malformed => {
+            release_attempt(journal_root, import_id);
+            Ok(false)
+        }
+    }
 }
 
 /// Settle an import whose importer process has exited while its record still reads running.
@@ -630,6 +751,7 @@ pub fn settle_exited_import(
                 facts.generation,
                 finished_at_ms,
                 failure_reason,
+                None,
             )?;
             return Ok(true);
         }
@@ -651,6 +773,7 @@ pub fn settle_exited_import(
         finished_at_ms: Some(finished_at_ms),
         duration_ms: Some(finished_at_ms.saturating_sub(started_at_ms)),
         failure_reason,
+        failure_stage: None,
         unavailable_description: None,
         input_failures: None,
         continued_by: None,
@@ -966,11 +1089,19 @@ mod tests {
         assert_eq!(facts2.generation, 2);
         assert_eq!(facts2.attempt_id, format!("{id}:2"));
 
-        let unconfirmed =
-            record_unconfirmed_attempt(root, id, 2, 2600, Some("disk error".to_owned())).unwrap();
+        let unconfirmed = record_unconfirmed_attempt(
+            root,
+            id,
+            2,
+            2600,
+            Some("disk error".to_owned()),
+            Some(AttemptFailureStage::Publication),
+        )
+        .unwrap();
         assert_eq!(unconfirmed.state, AttemptState::Unconfirmed);
         assert_eq!(unconfirmed.generation, 2);
         assert_eq!(unconfirmed.failure_reason.as_deref(), Some("disk error"));
+        assert_eq!(unconfirmed.failure_stage.as_deref(), Some("publication"));
     }
 
     fn now_ms() -> u64 {
@@ -1089,6 +1220,7 @@ mod tests {
             facts.generation,
             now_ms(),
             Some(IMPORT_FAILED_REASON.to_owned()),
+            Some(AttemptFailureStage::Execution),
         )
         .unwrap();
         let before = fs::read(import_metadata_path(root, id).unwrap()).unwrap();
@@ -1213,5 +1345,101 @@ mod tests {
             current_meta.get("user_note"),
             Some(&serde_json::json!("stale-write"))
         );
+    }
+
+    #[test]
+    fn record_continued_attempt_sets_interrupted_on_running_and_preserves_existing_stage() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+
+        let running_id = "20260408_151000";
+        let successor = "20260408_151500";
+        admit_running_attempt(root, running_id, 1000, None).unwrap();
+        {
+            let _lock = hold_import_lock(root, running_id).unwrap();
+            let facts =
+                record_continued_attempt_unlocked(root, running_id, 1, 2000, successor).unwrap();
+            assert_eq!(facts.failure_stage.as_deref(), Some("interrupted"));
+            assert_eq!(facts.continued_by.as_deref(), Some(successor));
+        }
+
+        let stopped_id = "20260408_152000";
+        admit_running_attempt(root, stopped_id, 1000, None).unwrap();
+        record_unconfirmed_attempt(
+            root,
+            stopped_id,
+            1,
+            1500,
+            Some(IMPORT_UNCONFIRMED_REASON.to_owned()),
+            Some(AttemptFailureStage::Publication),
+        )
+        .unwrap();
+        {
+            let _lock = hold_import_lock(root, stopped_id).unwrap();
+            let continued =
+                record_continued_attempt_unlocked(root, stopped_id, 1, 2000, successor).unwrap();
+            assert_eq!(continued.failure_stage.as_deref(), Some("publication"));
+            assert_eq!(continued.continued_by.as_deref(), Some(successor));
+        }
+    }
+
+    #[test]
+    fn settle_exited_generation_protects_successor_and_releases_holder_on_corrupt_or_write_error() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+
+        // Superseded generation 1 must neither settle generation 2 nor release its holder.
+        let superseded = "20260408_153000";
+        let g1 = admit_running_attempt(root, superseded, now_ms(), None).unwrap();
+        let g2 = admit_running_attempt(root, superseded, now_ms(), None).unwrap();
+        assert_eq!(g1.generation, 1);
+        assert_eq!(g2.generation, 2);
+        assert_eq!(attempt_holder(root, superseded), AttemptHolder::Held);
+
+        let changed = settle_exited_generation(root, superseded, 1, 1, now_ms()).unwrap();
+        assert!(!changed, "superseded generation must not settle successor");
+        assert_eq!(attempt_holder(root, superseded), AttemptHolder::Held);
+        let facts = get_attempt_facts(&read_import_metadata(root, superseded).unwrap()).unwrap();
+        assert_eq!(facts.generation, 2);
+        assert_eq!(facts.state, AttemptState::Running);
+        release_attempt(root, superseded);
+
+        // Corrupt import.json still releases the process holder on error.
+        let corrupt = "20260408_153100";
+        let c = admit_running_attempt(root, corrupt, now_ms(), None).unwrap();
+        assert_eq!(attempt_holder(root, corrupt), AttemptHolder::Held);
+        fs::write(import_metadata_path(root, corrupt).unwrap(), b"{not json").unwrap();
+        let err = settle_exited_generation(root, corrupt, c.generation, 0, now_ms()).unwrap_err();
+        assert!(matches!(err, ImportError::MetadataCorrupt { .. }));
+        assert_ne!(attempt_holder(root, corrupt), AttemptHolder::Held);
+
+        // Missing import.json also releases the process holder cleanly.
+        let missing = "20260408_153200";
+        let m = admit_running_attempt(root, missing, now_ms(), None).unwrap();
+        assert_eq!(attempt_holder(root, missing), AttemptHolder::Held);
+        fs::remove_file(import_metadata_path(root, missing).unwrap()).unwrap();
+        assert!(!settle_exited_generation(root, missing, m.generation, 0, now_ms()).unwrap());
+        assert_ne!(attempt_holder(root, missing), AttemptHolder::Held);
+
+        // A failed terminal write for the active generation releases the holder too.
+        let write_fail = "20260408_153300";
+        let w = admit_running_attempt(root, write_fail, now_ms(), None).unwrap();
+        assert_eq!(attempt_holder(root, write_fail), AttemptHolder::Held);
+        let err = settle_exited_generation_with(
+            root,
+            write_fail,
+            w.generation,
+            1,
+            now_ms(),
+            |_, _, _, _, _, _| {
+                Err(ImportError::MetadataWriteFailed {
+                    path: root.join("imports").join(write_fail).join("import.json"),
+                    message: "simulated write error".to_owned(),
+                })
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(err, ImportError::MetadataWriteFailed { .. }));
+        assert_ne!(attempt_holder(root, write_fail), AttemptHolder::Held);
     }
 }

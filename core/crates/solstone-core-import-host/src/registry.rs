@@ -2965,8 +2965,15 @@ fn run_image(
 pub type RecordCompletedAttemptFn<'a> = dyn Fn(&Path, &str, u64, u64, Option<u64>, Option<String>) -> Result<AttemptFacts, ImportError>
     + 'a;
 
-pub type RecordUnconfirmedAttemptFn<'a> =
-    dyn Fn(&Path, &str, u64, u64, Option<String>) -> Result<AttemptFacts, ImportError> + 'a;
+pub type RecordUnconfirmedAttemptFn<'a> = dyn Fn(
+        &Path,
+        &str,
+        u64,
+        u64,
+        Option<String>,
+        Option<solstone_core_import::AttemptFailureStage>,
+    ) -> Result<AttemptFacts, ImportError>
+    + 'a;
 
 pub struct ArchiveTerminalSeams<'a> {
     pub after_admit: Option<&'a (dyn Fn() + 'a)>,
@@ -3178,6 +3185,7 @@ fn run_archive_with_seams(
                     facts.generation,
                     finished_at_ms,
                     Some(solstone_core_import::IMPORT_UNCONFIRMED_REASON.to_owned()),
+                    Some(solstone_core_import::AttemptFailureStage::Publication),
                 );
                 if let Err(err) = rec {
                     return failure(format!(
@@ -3195,11 +3203,15 @@ fn run_archive_with_seams(
             }
         },
         Err(error) => {
-            let reason = match error.mutation_state() {
-                MergeMutationState::NotMutated => solstone_core_import::IMPORT_FAILED_REASON,
-                MergeMutationState::MayHaveMutated | MergeMutationState::Unknown => {
-                    solstone_core_import::IMPORT_UNCONFIRMED_REASON
-                }
+            let (reason, stage) = match error.mutation_state() {
+                MergeMutationState::NotMutated => (
+                    solstone_core_import::IMPORT_FAILED_REASON,
+                    solstone_core_import::AttemptFailureStage::Execution,
+                ),
+                MergeMutationState::MayHaveMutated | MergeMutationState::Unknown => (
+                    solstone_core_import::IMPORT_UNCONFIRMED_REASON,
+                    solstone_core_import::AttemptFailureStage::Publication,
+                ),
             };
             let rec = (seams.record_unconfirmed)(
                 journal,
@@ -3207,6 +3219,7 @@ fn run_archive_with_seams(
                 facts.generation,
                 finished_at_ms,
                 Some(reason.to_owned()),
+                Some(stage),
             );
             if let Err(err) = rec {
                 return failure(format!(
@@ -4862,6 +4875,7 @@ mod tests {
             proj.status,
             solstone_core_import::ProjectionStatus::Unconfirmed
         );
+        assert_eq!(proj.error_stage.as_deref(), Some("publication"));
     }
 
     #[test]
@@ -4896,6 +4910,7 @@ mod tests {
 
         let proj = solstone_core_import::project_import_result(journal.path(), "20260809_090000");
         assert_eq!(proj.status, solstone_core_import::ProjectionStatus::Failed);
+        assert_eq!(proj.error_stage.as_deref(), Some("execution"));
 
         let after_snapshot = journal_family_snapshot(journal.path());
         assert_eq!(
@@ -4971,6 +4986,7 @@ mod tests {
             proj.status,
             solstone_core_import::ProjectionStatus::Unconfirmed
         );
+        assert_eq!(proj.error_stage.as_deref(), Some("publication"));
     }
 
     #[test]
@@ -5626,7 +5642,12 @@ mod tests {
         let dispatch = archive_dispatch(&archive, import_id);
 
         let stubbed_record_unconfirmed =
-            |path: &Path, _t: &str, _g: u64, _f: u64, _e: Option<String>| {
+            |path: &Path,
+             _t: &str,
+             _g: u64,
+             _f: u64,
+             _e: Option<String>,
+             _s: Option<solstone_core_import::AttemptFailureStage>| {
                 Err(solstone_core_import::ImportError::LockFailed {
                     path: path.to_path_buf(),
                     message: "mock lock failed".into(),

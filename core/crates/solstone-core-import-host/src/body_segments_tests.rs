@@ -1127,6 +1127,13 @@ fn another_export_after_a_stop_publishes_the_old_half_day_and_starts_fresh() {
         AttemptState::Running,
         "the old import was closed"
     );
+    assert_eq!(facts.failure_stage.as_deref(), Some("interrupted"));
+    let old_proj = solstone_core_import::project_import_result(root, "20261104_120000");
+    assert_eq!(
+        old_proj.status,
+        solstone_core_import::ProjectionStatus::Unconfirmed
+    );
+    assert_eq!(old_proj.error_stage.as_deref(), Some("interrupted"));
     // The half-done day's rows name the old import, so its record says so.
     let listing =
         fs::read_to_string(root.join("imports/20261104_120000/body-touched.jsonl")).unwrap();

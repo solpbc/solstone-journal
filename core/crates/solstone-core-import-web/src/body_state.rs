@@ -421,6 +421,7 @@ mod tests {
                 facts.generation,
                 started + 1,
                 Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+                None,
             )
             .unwrap();
         }

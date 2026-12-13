@@ -1916,28 +1916,59 @@ pub fn install_document_segments(
     Ok(created)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DocumentStep4Failure {
+    PublicationFailed,
+    PublicationUnconfirmed,
+    Interrupted,
+}
+
+pub(crate) struct DocumentInstallOutcome {
+    pub(crate) result: ImportResult,
+    pub(crate) step4_failure: Option<DocumentStep4Failure>,
+}
+
 pub fn install_and_publish_document(
     prepared_import: &PreparedDocumentImport,
     request: &DocumentImportRequest<'_>,
     publication: &dyn PublicationOperations,
     may_write_record: Option<&dyn Fn() -> bool>,
 ) -> ImportResult {
+    install_and_publish_document_outcome(prepared_import, request, publication, may_write_record)
+        .result
+}
+
+pub(crate) fn install_and_publish_document_outcome(
+    prepared_import: &PreparedDocumentImport,
+    request: &DocumentImportRequest<'_>,
+    publication: &dyn PublicationOperations,
+    may_write_record: Option<&dyn Fn() -> bool>,
+) -> DocumentInstallOutcome {
     let keep =
         solstone_core_import::originals::captured_choice(request.journal_root, request.import_id);
     if prepared_import.items.is_empty()
         && prepared_import.hard_failures.is_empty()
         && prepared_import.errors.is_empty()
     {
-        return empty_result("No documents found to import");
+        return DocumentInstallOutcome {
+            result: empty_result("No documents found to import"),
+            step4_failure: None,
+        };
     }
     let mut files_created = Vec::new();
     let mut errors = prepared_import.errors.clone();
     let mut hard_failures = prepared_import.hard_failures.clone();
     let mut created_segments = Vec::new();
     let mut manifest_entries = Vec::new();
+    let mut interrupted = false;
+    let mut install_any_failed = false;
+    let mut install_hard_failed = false;
+    let mut manifest_failed = false;
+    let mut publish_outcome: Option<DocumentStep4Failure> = None;
 
     for item in &prepared_import.items {
         if !solstone_core_import::work_continues() {
+            interrupted = true;
             break;
         }
         let complete = item.prepared.extraction_complete();
@@ -1952,11 +1983,13 @@ pub fn install_and_publish_document(
         ) {
             Ok(transcript) => files_created.push(transcript),
             Err(error) => {
+                install_any_failed = true;
                 let failure = format!(
                     "{}: document import failed ({error})",
                     display_name(&item.source)
                 );
                 if error.is_marker_failure() {
+                    install_hard_failed = true;
                     hard_failures.push(failure.clone());
                 }
                 errors.push(failure);
@@ -1991,53 +2024,79 @@ pub fn install_and_publish_document(
         }));
     }
 
-    if !manifest_entries.is_empty()
-        && let Err(error) = write_document_content_manifest(request.import_dir, &manifest_entries)
-    {
-        let failure = format!("document content manifest: {error}");
-        errors.push(failure.clone());
-        hard_failures.push(failure);
-    }
-    if !created_segments.is_empty() {
-        let paths = files_created.iter().map(PathBuf::from).collect::<Vec<_>>();
-        match publish_with_operations(
-            PublicationInput {
-                journal: request.journal_root,
-                import_dir: Some(request.import_dir),
-                import_id: request.import_id,
-                importer: "document",
-                revision: request.revision,
-                segments: &created_segments,
-                files_created: &paths,
-                index_only: &[],
-                may_write_record,
-            },
-            publication,
-        ) {
-            Ok(record) if record.status == PublicationStatus::Failure => {
-                let failure =
-                    "document publication failed (one or more publication operations failed)"
-                        .to_owned();
-                errors.push(failure.clone());
-                hard_failures.push(failure);
-            }
-            Ok(_) => {}
-            Err(error) => {
-                let failure = if matches!(
-                    error,
-                    solstone_core_import::publish::PublishError::NotAdmitted
-                        | solstone_core_import::publish::PublishError::Superseded
-                ) {
-                    "document publication failed (one or more publication operations failed)"
-                        .to_owned()
-                } else {
-                    format!("document publication failed ({error})")
-                };
-                errors.push(failure.clone());
-                hard_failures.push(failure);
+    if !interrupted {
+        if !manifest_entries.is_empty()
+            && let Err(error) =
+                write_document_content_manifest(request.import_dir, &manifest_entries)
+        {
+            manifest_failed = true;
+            let failure = format!("document content manifest: {error}");
+            errors.push(failure.clone());
+            hard_failures.push(failure);
+        }
+        if !created_segments.is_empty() {
+            let paths = files_created.iter().map(PathBuf::from).collect::<Vec<_>>();
+            match publish_with_operations(
+                PublicationInput {
+                    journal: request.journal_root,
+                    import_dir: Some(request.import_dir),
+                    import_id: request.import_id,
+                    importer: "document",
+                    revision: request.revision,
+                    segments: &created_segments,
+                    files_created: &paths,
+                    index_only: &[],
+                    may_write_record,
+                },
+                publication,
+            ) {
+                Ok(record) if record.status == PublicationStatus::Failure => {
+                    publish_outcome = Some(DocumentStep4Failure::PublicationFailed);
+                    let failure =
+                        "document publication failed (one or more publication operations failed)"
+                            .to_owned();
+                    errors.push(failure.clone());
+                    hard_failures.push(failure);
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    let failure = if matches!(
+                        error,
+                        solstone_core_import::publish::PublishError::NotAdmitted
+                            | solstone_core_import::publish::PublishError::Superseded
+                    ) {
+                        publish_outcome = Some(DocumentStep4Failure::Interrupted);
+                        "document publication failed (one or more publication operations failed)"
+                            .to_owned()
+                    } else {
+                        publish_outcome = Some(DocumentStep4Failure::PublicationUnconfirmed);
+                        format!("document publication failed ({error})")
+                    };
+                    errors.push(failure.clone());
+                    hard_failures.push(failure);
+                }
             }
         }
     }
+    let step4_failure =
+        if matches!(publish_outcome, Some(DocumentStep4Failure::Interrupted)) || interrupted {
+            Some(DocumentStep4Failure::Interrupted)
+        } else if matches!(
+            publish_outcome,
+            Some(DocumentStep4Failure::PublicationUnconfirmed)
+        ) {
+            Some(DocumentStep4Failure::PublicationUnconfirmed)
+        } else if matches!(
+            publish_outcome,
+            Some(DocumentStep4Failure::PublicationFailed)
+        ) || manifest_failed
+            || install_hard_failed
+            || (install_any_failed && created_segments.is_empty())
+        {
+            Some(DocumentStep4Failure::PublicationFailed)
+        } else {
+            None
+        };
     let days = created_segments
         .iter()
         .map(|segment| segment.day.clone())
@@ -2055,36 +2114,39 @@ pub fn install_and_publish_document(
         "journal.cli.importer.count.segment",
         created_segments.len() as u64,
     );
-    ImportResult {
-        entries_written: u64::try_from(created_segments.len()).expect("segment count fits u64"),
-        entities_seeded: 0,
-        files_created,
-        errors,
-        summary: solstone_core_cli_copy::display_for(
-            locale,
-            "journal.cli.importer.summary.document",
-            [
-                ("documents", &documents),
-                ("days", &day_label),
-                ("segments", &segments),
-            ],
-        ),
-        hard_failures,
-        segments: (!created_segments.is_empty()).then(|| {
-            created_segments
-                .iter()
-                .map(|segment| (segment.day.clone(), segment.segment.clone()))
-                .collect()
-        }),
-        date_range: date_range(
-            &prepared_import.timestamps,
-            &solstone_core_journal_config::owner_zone(request.journal_root),
-        ),
-        merge_summary: None,
-        principal_collision: None,
-        merge_log_path: None,
-        merge_staging_path: None,
-        raw_retention: None,
+    DocumentInstallOutcome {
+        result: ImportResult {
+            entries_written: u64::try_from(created_segments.len()).expect("segment count fits u64"),
+            entities_seeded: 0,
+            files_created,
+            errors,
+            summary: solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.importer.summary.document",
+                [
+                    ("documents", &documents),
+                    ("days", &day_label),
+                    ("segments", &segments),
+                ],
+            ),
+            hard_failures,
+            segments: (!created_segments.is_empty()).then(|| {
+                created_segments
+                    .iter()
+                    .map(|segment| (segment.day.clone(), segment.segment.clone()))
+                    .collect()
+            }),
+            date_range: date_range(
+                &prepared_import.timestamps,
+                &solstone_core_journal_config::owner_zone(request.journal_root),
+            ),
+            merge_summary: None,
+            principal_collision: None,
+            merge_log_path: None,
+            merge_staging_path: None,
+            raw_retention: None,
+        },
+        step4_failure,
     }
 }
 

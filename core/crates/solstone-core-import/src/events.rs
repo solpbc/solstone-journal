@@ -145,9 +145,29 @@ pub struct ImporterCompleted {
     pub errors: Vec<String>,
 }
 
+/// Owner-visible outcome status carried on a live `importer/error` event.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ImporterErrorStatus {
+    Failed,
+    Unconfirmed,
+    Unavailable,
+}
+
+impl ImporterErrorStatus {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Failed => "failed",
+            Self::Unconfirmed => "unconfirmed",
+            Self::Unavailable => "unavailable",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ImporterError {
     pub import_id: String,
+    pub status: Option<ImporterErrorStatus>,
     pub stage: String,
     pub error: String,
     pub duration_ms: u64,
@@ -376,6 +396,9 @@ pub(crate) fn importer_error_fields(value: &ImporterError) -> Map<String, Value>
         "duration_ms": value.duration_ms,
         "partial_outputs": value.partial_outputs,
     }));
+    if let Some(status) = value.status {
+        fields.insert("status".to_owned(), json!(status.as_str()));
+    }
     if let Some(generation_val) = value.generation {
         fields.insert("generation".to_owned(), json!(generation_val));
     }
@@ -573,17 +596,35 @@ mod tests {
             .map(|arr| arr.len()),
             Some(1)
         );
-        assert!(
-            !importer_error_fields(&ImporterError {
+        let no_status = importer_error_fields(&ImporterError {
+            import_id: "id".to_owned(),
+            status: None,
+            stage: "importing".to_owned(),
+            error: "failed".to_owned(),
+            duration_ms: 1,
+            partial_outputs: vec![],
+            generation: Some(1),
+            attempt_id: Some("id:1".to_owned()),
+        });
+        assert!(!no_status.is_empty());
+        assert!(!no_status.contains_key("status"));
+
+        for (status, expected) in [
+            (ImporterErrorStatus::Failed, "failed"),
+            (ImporterErrorStatus::Unconfirmed, "unconfirmed"),
+            (ImporterErrorStatus::Unavailable, "unavailable"),
+        ] {
+            let fields = importer_error_fields(&ImporterError {
                 import_id: "id".to_owned(),
-                stage: "importing".to_owned(),
-                error: "failed".to_owned(),
+                status: Some(status),
+                stage: "finalization".to_owned(),
+                error: "err".to_owned(),
                 duration_ms: 1,
                 partial_outputs: vec![],
                 generation: Some(1),
                 attempt_id: Some("id:1".to_owned()),
-            })
-            .is_empty()
-        );
+            });
+            assert_eq!(fields.get("status").and_then(Value::as_str), Some(expected));
+        }
     }
 }

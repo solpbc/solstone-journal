@@ -956,6 +956,10 @@ async fn ac4_1_publication_write_fail_leaves_unconfirmed_on_routes() {
         row.get("status").and_then(Value::as_str),
         Some("unconfirmed")
     );
+    assert_eq!(
+        row.get("error_stage").and_then(Value::as_str),
+        Some("publication")
+    );
 
     let app = solstone_core_import_web::routes(journal.clone());
     let (detail_status, detail_json) = oneshot_detail(app, import_id).await;
@@ -963,6 +967,10 @@ async fn ac4_1_publication_write_fail_leaves_unconfirmed_on_routes() {
     assert_eq!(
         detail_json.get("status").and_then(Value::as_str),
         Some("unconfirmed")
+    );
+    assert_eq!(
+        detail_json.get("error_stage").and_then(Value::as_str),
+        Some("publication")
     );
 }
 
@@ -1649,4 +1657,53 @@ async fn ac8_red_proof_injected_attempt_write_failure_returns_attempt_write_erro
         matches!(result, Err(ImportFinishError::AttemptWrite)),
         "injected attempt record write failure must return Err(ImportFinishError::AttemptWrite)"
     );
+}
+
+#[tokio::test]
+async fn import_publication_stopped_projects_unconfirmed_interrupted_and_failed_projects_execution()
+{
+    let temp = TempDir::new().unwrap();
+    let journal = temp.path().join("journal");
+    fs::create_dir_all(&journal).unwrap();
+
+    // Stopped -> Unconfirmed / interrupted
+    let stopped_id = "20261213_040001";
+    let stopped_gen = admit_running_attempt(&journal, stopped_id, now_ms(), None)
+        .unwrap()
+        .generation;
+    let stop = solstone_core_import::WorkStop::new();
+    stop.request();
+    {
+        let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+        let res = finish_import_attempt(
+            &journal,
+            stopped_id,
+            stopped_gen,
+            "text",
+            ImportTerminalInput::Success(&[]),
+        )
+        .unwrap();
+        assert_eq!(res, ImportFinish::Applied);
+    }
+    let stopped_proj = project_import_result(&journal, stopped_id);
+    assert_eq!(stopped_proj.status, ProjectionStatus::Unconfirmed);
+    assert_eq!(stopped_proj.error_stage.as_deref(), Some("interrupted"));
+
+    // Failed -> Failed / execution
+    let failed_id = "20261213_040002";
+    let failed_gen = admit_running_attempt(&journal, failed_id, now_ms(), None)
+        .unwrap()
+        .generation;
+    let res = finish_import_attempt(
+        &journal,
+        failed_id,
+        failed_gen,
+        "text",
+        ImportTerminalInput::Failed(&[]),
+    )
+    .unwrap();
+    assert_eq!(res, ImportFinish::Applied);
+    let failed_proj = project_import_result(&journal, failed_id);
+    assert_eq!(failed_proj.status, ProjectionStatus::Failed);
+    assert_eq!(failed_proj.error_stage.as_deref(), Some("execution"));
 }

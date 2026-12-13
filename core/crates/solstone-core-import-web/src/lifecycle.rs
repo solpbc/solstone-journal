@@ -3153,7 +3153,7 @@ fn settle_on_exit(watch: TaskWatch, root: PathBuf, task_id: &str, timestamp: &st
         };
         let _ = tokio::task::spawn_blocking(move || {
             settle_exit_record(&root, &timestamp, exit_code, apple);
-            announce_exit(&root, &timestamp);
+            announce_exit(&root, &timestamp, None);
         })
         .await;
     });
@@ -3196,14 +3196,22 @@ fn settle_exit_record(root: &Path, timestamp: &str, exit_code: i32, apple: bool)
     );
 }
 
-fn announce_exit(root: &Path, timestamp: &str) {
+fn announce_exit(root: &Path, timestamp: &str, fallback_generation: Option<u64>) {
     discard_terminal_strava_download(root, timestamp);
     let emitter = solstone_core_import::EventEmitter::new(root, None);
     match exit_event_for(root, timestamp) {
         Some(ExitEvent::Completed(value)) => {
             solstone_core_import::emit_importer_completed(&emitter, &value);
         }
-        Some(ExitEvent::Error(value)) => {
+        Some(ExitEvent::Error(mut value)) => {
+            if value.generation.is_none()
+                && let Some(generation) = fallback_generation
+            {
+                value.generation = Some(generation);
+                if value.attempt_id.is_none() {
+                    value.attempt_id = Some(format!("{timestamp}:{generation}"));
+                }
+            }
             solstone_core_import::emit_importer_error(&emitter, &value);
         }
         None => {}
@@ -3221,8 +3229,11 @@ pub(crate) fn exit_event_for(root: &Path, timestamp: &str) -> Option<ExitEvent> 
         // says what didn't, so the page isn't told it failed.
         Some(("partly_saved", _)) => Some(completed_event(timestamp, &projection)),
         Some((state, words)) if state != "saved" => {
+            // Keep `status: None` so the workspace renders Apple Health's body-state label
+            // from `stage` rather than taking the generic unconfirmed/unavailable branch.
             Some(ExitEvent::Error(solstone_core_import::ImporterError {
                 import_id: timestamp.to_owned(),
+                status: None,
                 stage: state.to_owned(),
                 error: words,
                 duration_ms: projection.duration_ms.unwrap_or_default(),
@@ -3242,31 +3253,37 @@ fn exit_event(
     import_id: &str,
     projection: &solstone_core_import::ImportProjection,
 ) -> Option<ExitEvent> {
-    use solstone_core_import::ProjectionStatus;
+    use solstone_core_import::{ImporterErrorStatus, ProjectionStatus};
     let duration_ms = projection.duration_ms.unwrap_or_default();
-    match projection.status {
-        ProjectionStatus::Running | ProjectionStatus::Pending => None,
-        ProjectionStatus::Success => Some(completed_event(import_id, projection)),
-        ProjectionStatus::Failed
-        | ProjectionStatus::Unavailable
-        | ProjectionStatus::Unconfirmed => {
-            Some(ExitEvent::Error(solstone_core_import::ImporterError {
-                import_id: import_id.to_owned(),
-                stage: projection
-                    .error_stage
-                    .clone()
-                    .unwrap_or_else(|| "execution".to_owned()),
-                error: projection
-                    .error
-                    .clone()
-                    .unwrap_or_else(|| solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
-                duration_ms,
-                partial_outputs: vec![],
-                generation: projection.generation,
-                attempt_id: projection.attempt_id.clone(),
-            }))
-        }
-    }
+    let (status, default_error) = match projection.status {
+        ProjectionStatus::Running | ProjectionStatus::Pending => return None,
+        ProjectionStatus::Success => return Some(completed_event(import_id, projection)),
+        ProjectionStatus::Failed => (
+            ImporterErrorStatus::Failed,
+            solstone_core_import::IMPORT_FAILED_REASON,
+        ),
+        ProjectionStatus::Unconfirmed => (
+            ImporterErrorStatus::Unconfirmed,
+            solstone_core_import::IMPORT_UNCONFIRMED_REASON,
+        ),
+        ProjectionStatus::Unavailable => (
+            ImporterErrorStatus::Unavailable,
+            "import status unavailable",
+        ),
+    };
+    Some(ExitEvent::Error(solstone_core_import::ImporterError {
+        import_id: import_id.to_owned(),
+        status: Some(status),
+        stage: projection.error_stage.clone().unwrap_or_default(),
+        error: projection
+            .error
+            .clone()
+            .unwrap_or_else(|| default_error.to_owned()),
+        duration_ms,
+        partial_outputs: vec![],
+        generation: projection.generation,
+        attempt_id: projection.attempt_id.clone(),
+    }))
 }
 
 /// The event for an import that finished, whatever its row reads beside it.
@@ -3805,7 +3822,7 @@ fn spawn_inprocess_import(
     generation: u64,
 ) {
     let (producer_root, producer_id) = (root.clone(), import_id.clone());
-    run_to_end(root, import_id, move || {
+    run_to_end(root, import_id, generation, move || {
         run_inprocess_import(
             &producer_root,
             &source_path,
@@ -3819,21 +3836,27 @@ fn spawn_inprocess_import(
 
 /// Run an admitted in-process attempt on its own thread; the attempt ends with the thread. A
 /// producer that recorded its end is left alone. One that panicked, or returned without
-/// recording an end, is settled here rather than reading running until the web restarts.
+/// recording an end, is settled here for its own generation rather than reading running until
+/// the web restarts or interfering with a superseding generation.
 fn run_to_end(
     root: PathBuf,
     import_id: String,
+    generation: u64,
     run: impl FnOnce() + Send + 'static,
 ) -> thread::JoinHandle<()> {
     thread::spawn(move || {
         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
-        let _ = solstone_core_import::settle_exited_import(
+        let settled = solstone_core_import::settle_exited_generation(
             &root,
             &import_id,
+            generation,
             i32::from(run.is_err()),
             u64::try_from(now_ms()).unwrap_or_default(),
-        );
-        solstone_core_import::release_attempt(&root, &import_id);
+        )
+        .unwrap_or(false);
+        if settled {
+            announce_exit(&root, &import_id, Some(generation));
+        }
     })
 }
 
@@ -3899,6 +3922,7 @@ fn run_inprocess_import(
         Ok(metadata) => metadata,
         Err(error) => {
             log::warn!("import {import_id}: {error}");
+            announce_exit(root, import_id, Some(generation));
             return;
         }
     };
@@ -3918,14 +3942,18 @@ fn run_inprocess_import(
         )
     {
         log::warn!("import {import_id}: {error}");
-        if let Err(record_error) = solstone_core_import::record_unconfirmed_attempt(
+        match solstone_core_import::record_unconfirmed_attempt(
             root,
             import_id,
             generation,
             now_ms() as u64,
             Some("the source or settings changed; preview again before importing".to_owned()),
+            None,
         ) {
-            log::warn!("import {import_id}: could not record preview refusal: {record_error}");
+            Ok(_) => announce_exit(root, import_id, Some(generation)),
+            Err(record_error) => {
+                log::warn!("import {import_id}: could not record preview refusal: {record_error}");
+            }
         }
         return;
     }
@@ -4001,12 +4029,14 @@ fn run_inprocess_import(
                         generation,
                         finished_at_ms,
                         Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+                        Some(solstone_core_import::AttemptFailureStage::Execution),
                     );
                     let emitter = solstone_core_import::events::EventEmitter::new(root, None);
                     solstone_core_import::events::emit_importer_error(
                         &emitter,
                         &solstone_core_import::events::ImporterError {
                             import_id: import_id.to_owned(),
+                            status: Some(solstone_core_import::events::ImporterErrorStatus::Failed),
                             stage: "execution".to_owned(),
                             error: solstone_core_import::IMPORT_FAILED_REASON.to_owned(),
                             duration_ms: 0,
@@ -4054,20 +4084,8 @@ fn run_inprocess_import(
         }
     };
 
-    if let Err(_err) = res {
-        let emitter = solstone_core_import::events::EventEmitter::new(root, None);
-        solstone_core_import::events::emit_importer_error(
-            &emitter,
-            &solstone_core_import::events::ImporterError {
-                import_id: import_id.to_owned(),
-                stage: "execution".to_owned(),
-                error: "import failed".to_owned(),
-                duration_ms: 0,
-                partial_outputs: vec![],
-                generation: Some(generation),
-                attempt_id: Some(format!("{import_id}:{generation}")),
-            },
-        );
+    if let Err(err) = res {
+        log::warn!("import {import_id}: {err}");
     }
 }
 
@@ -5563,6 +5581,7 @@ mod tests {
             attempt.generation,
             now + 1,
             Some(reason.to_owned()),
+            None,
         )
         .unwrap();
         assert_eq!(
@@ -5666,7 +5685,7 @@ mod tests {
                 id,
                 Value::Object(metadata(path.display().to_string(), "hash")),
             );
-            solstone_core_import::admit_running_attempt(
+            let attempt = solstone_core_import::admit_running_attempt(
                 root.path(),
                 id,
                 super::now_ms() as u64,
@@ -5674,9 +5693,14 @@ mod tests {
             )
             .unwrap();
             assert_eq!(projected(root.path(), id), Running, "{id}");
-            super::run_to_end(root.path().to_path_buf(), id.to_owned(), move || {
-                assert!(!panics, "the producer panicked");
-            })
+            super::run_to_end(
+                root.path().to_path_buf(),
+                id.to_owned(),
+                attempt.generation,
+                move || {
+                    assert!(!panics, "the producer panicked");
+                },
+            )
             .join()
             .unwrap();
             assert_eq!(projected(root.path(), id), ended, "{id}");
@@ -5735,6 +5759,7 @@ mod tests {
             first.generation,
             now - 4000,
             Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+            None,
         )
         .unwrap();
         assert_eq!(projected(root.path(), "ts"), Failed);
@@ -6464,9 +6489,10 @@ mod tests {
             attempt.generation,
             super::now_ms() as u64,
             Some("preflight failed".to_owned()),
+            None,
         )
         .unwrap();
-        super::announce_exit(root.path(), id);
+        super::announce_exit(root.path(), id, None);
         assert!(!source.exists());
         assert!(!copy.exists());
         assert!(directory.join("import.json").exists());
@@ -6570,6 +6596,7 @@ mod tests {
             "20261011_120000",
             attempt.generation,
             now,
+            None,
             None,
         )
         .unwrap();
@@ -7656,6 +7683,7 @@ mod tests {
             first.generation,
             now - 4000,
             Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+            None,
         )
         .unwrap();
         let send_count1 = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -7894,6 +7922,7 @@ mod tests {
             first.generation,
             now - 40_000,
             Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+            None,
         )
         .unwrap();
 
@@ -8087,6 +8116,7 @@ mod tests {
             attempt.generation,
             now - 40_000,
             Some(solstone_core_import::IMPORT_FAILED_REASON.to_owned()),
+            None,
         )
         .unwrap();
         solstone_core_import::record_queued_task(root2.path(), &id2, "prior_task_id").unwrap();
@@ -9290,5 +9320,559 @@ mod tests {
             assert_eq!(found["source_hint"], hint);
         }
         assert!(staged_by_source_hash(root.path(), &hash, Some("gemini")).is_none());
+    }
+
+    #[test]
+    fn exit_event_preserves_status_empty_stage_and_apple_body_omits_status() {
+        use solstone_core_import::{
+            IMPORT_FAILED_REASON, IMPORT_UNCONFIRMED_REASON, ImporterErrorStatus, ProjectionStatus,
+        };
+
+        let make_proj =
+            |status: ProjectionStatus, error: Option<&str>, error_stage: Option<&str>| {
+                let mut proj = solstone_core_import::project_import_result(
+                    std::path::Path::new("/nonexistent"),
+                    "20261213_060000",
+                );
+                proj.status = status;
+                proj.error = error.map(ToOwned::to_owned);
+                proj.error_stage = error_stage.map(ToOwned::to_owned);
+                proj.generation = Some(2);
+                proj.attempt_id = Some("20261213_060000:2".to_owned());
+                proj
+            };
+
+        for (status, err_in, stage_in, expected_status, expected_stage, expected_error) in [
+            (
+                ProjectionStatus::Failed,
+                None,
+                None,
+                ImporterErrorStatus::Failed,
+                "",
+                IMPORT_FAILED_REASON,
+            ),
+            (
+                ProjectionStatus::Failed,
+                Some(IMPORT_FAILED_REASON),
+                Some("publication"),
+                ImporterErrorStatus::Failed,
+                "publication",
+                IMPORT_FAILED_REASON,
+            ),
+            (
+                ProjectionStatus::Unconfirmed,
+                None,
+                Some("finalization"),
+                ImporterErrorStatus::Unconfirmed,
+                "finalization",
+                IMPORT_UNCONFIRMED_REASON,
+            ),
+            (
+                ProjectionStatus::Unconfirmed,
+                None,
+                None,
+                ImporterErrorStatus::Unconfirmed,
+                "",
+                IMPORT_UNCONFIRMED_REASON,
+            ),
+            (
+                ProjectionStatus::Unavailable,
+                None,
+                Some("storage"),
+                ImporterErrorStatus::Unavailable,
+                "storage",
+                "import status unavailable",
+            ),
+            (
+                ProjectionStatus::Unavailable,
+                None,
+                None,
+                ImporterErrorStatus::Unavailable,
+                "",
+                "import status unavailable",
+            ),
+        ] {
+            let proj = make_proj(status, err_in, stage_in);
+            let Some(ExitEvent::Error(ev)) = exit_event("20261213_060000", &proj) else {
+                panic!("expected ExitEvent::Error for {status:?}");
+            };
+            assert_eq!(ev.status, Some(expected_status), "{status:?}");
+            assert_eq!(ev.stage, expected_stage, "{status:?}");
+            assert_eq!(ev.error, expected_error, "{status:?}");
+        }
+
+        // Apple Health body exit event omits `status` so workspace.html uses bodyStateLabel(stage).
+        let root = TempDir::new().unwrap();
+        let apple_id = "20261213_060001";
+        let dir = root.path().join("imports").join(apple_id);
+        fs::create_dir_all(&dir).unwrap();
+        let upload = dir.join("export.zip");
+        fs::write(&upload, b"zip").unwrap();
+        write_import_metadata(
+            root.path(),
+            apple_id,
+            json!({
+                "source_hint": "apple_health",
+                "file_path": upload,
+                "original_filename": "export.zip",
+            })
+            .as_object()
+            .unwrap(),
+        )
+        .unwrap();
+        solstone_core_import_sources::body_status::record(root.path(), apple_id, "facet", 1);
+        let Some(ExitEvent::Error(apple_ev)) = super::exit_event_for(root.path(), apple_id) else {
+            panic!("expected Apple Health body exit error event");
+        };
+        assert_eq!(apple_ev.status, None);
+        assert_ne!(apple_ev.stage, "saved");
+    }
+
+    #[cfg(feature = "full-tests")]
+    async fn start_callosum_recorder(
+        root: &std::path::Path,
+    ) -> (
+        solstone_core_callosum::CallosumSocketServer,
+        tokio::sync::mpsc::UnboundedReceiver<solstone_core_callosum::CallosumEnvelope>,
+        tokio::task::JoinHandle<()>,
+    ) {
+        use solstone_core_callosum::{
+            CallosumConnectionPhase, CallosumReceiveEvent, CallosumSocketConnection,
+            CallosumSocketServer,
+        };
+        let sock = root.join("health").join("callosum.sock");
+        let server = CallosumSocketServer::bind(sock.clone()).await.unwrap();
+        let mut conn = CallosumSocketConnection::new(sock, serde_json::Map::new());
+        conn.start();
+        while !matches!(
+            conn.next_event().await,
+            Some(CallosumReceiveEvent::Continuity {
+                phase: CallosumConnectionPhase::Connected,
+                ..
+            })
+        ) {}
+        let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+        let handle = tokio::spawn(async move {
+            while let Some(ev) = conn.next_event().await {
+                if let CallosumReceiveEvent::Envelope { envelope, .. } = ev {
+                    let _ = tx.send(envelope);
+                }
+            }
+        });
+        (server, rx, handle)
+    }
+
+    #[cfg(feature = "full-tests")]
+    async fn collect_importer_events(
+        rx: &mut tokio::sync::mpsc::UnboundedReceiver<solstone_core_callosum::CallosumEnvelope>,
+    ) -> Vec<solstone_core_callosum::CallosumEnvelope> {
+        tokio::time::sleep(Duration::from_millis(80)).await;
+        let mut out = Vec::new();
+        while let Ok(ev) = rx.try_recv() {
+            if ev.tract == "importer" {
+                out.push(ev);
+            }
+        }
+        out
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[tokio::test]
+    async fn inprocess_step4_failure_and_cleanup_error_do_not_clobber_sse() {
+        let root = TempDir::new().unwrap();
+        #[cfg(windows)]
+        let _namespace = solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(
+            root.path().join("health").join("callosum.sock"),
+        );
+        let (server, mut rx, reader) = start_callosum_recorder(root.path()).await;
+
+        // 1. Step 4 manifest failure emits ONE importer/error (publication), never a second execution error.
+        {
+            let id = "20261213_061001";
+            let dir = root.path().join("imports").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            let note = dir.join("note.html");
+            fs::write(
+                &note,
+                "<html><body><p>A plain document with enough words to import cleanly into the journal.</p></body></html>",
+            )
+            .unwrap();
+            // Obstruct content_manifest.jsonl with a non-empty directory so Step 4 manifest write fails
+            // across crates and platforms without relying on cfg(test) hooks in another crate.
+            fs::create_dir_all(dir.join("content_manifest.jsonl")).unwrap();
+            fs::write(dir.join("content_manifest.jsonl/blocker"), b"1").unwrap();
+            write_import_metadata(
+                root.path(),
+                id,
+                json!({
+                    "original_filename": "note.html",
+                    "file_path": note,
+                    "source_hint": "document",
+                })
+                .as_object()
+                .unwrap(),
+            )
+            .unwrap();
+            let attempt = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            let r = root.path().to_path_buf();
+            let src = note.clone();
+            let id_owned = id.to_owned();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r.clone(), id_owned.clone(), attempt.generation, move || {
+                    super::run_inprocess_import(
+                        &r,
+                        &src,
+                        &id_owned,
+                        solstone_core_import::RegistrySource::Document,
+                        false,
+                        attempt.generation,
+                    );
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            let events = collect_importer_events(&mut rx).await;
+            let errs: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                .collect();
+            assert_eq!(errs.len(), 1, "expected 1 error event, got {errs:?}");
+            assert_eq!(errs[0].extra["status"], "failed");
+            assert_eq!(errs[0].extra["stage"], "publication");
+        }
+
+        // 2. Post-completion upload cleanup error emits only importer/completed and zero importer/error.
+        {
+            let id = "20261213_061002";
+            let dir = root.path().join("imports").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            let note = dir.join("note.html");
+            fs::write(
+                &note,
+                "<html><body><p>A second plain document whose upload fingerprint mismatches on cleanup.</p></body></html>",
+            )
+            .unwrap();
+            write_import_metadata(
+                root.path(),
+                id,
+                json!({
+                    "original_filename": "note.html",
+                    "file_path": note,
+                    "source_hint": "document",
+                    "originals_policy_v1": true,
+                    "staged_original_v1": "note.html",
+                    "source_hash": "0".repeat(64),
+                })
+                .as_object()
+                .unwrap(),
+            )
+            .unwrap();
+            let attempt = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            let r = root.path().to_path_buf();
+            let src = note.clone();
+            let id_owned = id.to_owned();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r.clone(), id_owned.clone(), attempt.generation, move || {
+                    super::run_inprocess_import(
+                        &r,
+                        &src,
+                        &id_owned,
+                        solstone_core_import::RegistrySource::Document,
+                        false,
+                        attempt.generation,
+                    );
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            let events = collect_importer_events(&mut rx).await;
+            let completed: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "completed" && e.extra["import_id"] == id)
+                .collect();
+            let errs: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                .collect();
+            assert_eq!(completed.len(), 1, "expected completed event: {events:?}");
+            assert!(
+                errs.is_empty(),
+                "cleanup failure after completion must emit zero error events: {errs:?}"
+            );
+            assert_eq!(
+                solstone_core_import::project_import_result(root.path(), id).status,
+                solstone_core_import::ProjectionStatus::Success
+            );
+        }
+
+        reader.abort();
+        server.stop().await;
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[tokio::test]
+    async fn run_to_end_and_inprocess_early_exits_announce_accurately_and_guard_generations() {
+        use solstone_core_import::{AttemptHolder, ProjectionStatus, attempt_holder};
+
+        let root = TempDir::new().unwrap();
+        #[cfg(windows)]
+        let _namespace = solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(
+            root.path().join("health").join("callosum.sock"),
+        );
+        let (server, mut rx, reader) = start_callosum_recorder(root.path()).await;
+
+        // 1. Panic announces Failed; unhandled early return announces Unconfirmed.
+        for (id, panics, expected_status, expected_wire) in [
+            ("20261213_062001", true, ProjectionStatus::Failed, "failed"),
+            (
+                "20261213_062002",
+                false,
+                ProjectionStatus::Unconfirmed,
+                "unconfirmed",
+            ),
+        ] {
+            let path = root.path().join(format!("imports/{id}/scan.pdf"));
+            staged(
+                root.path(),
+                id,
+                Value::Object(metadata(path.display().to_string(), "hash")),
+            );
+            let attempt = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            let r = root.path().to_path_buf();
+            let id_owned = id.to_owned();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r, id_owned, attempt.generation, move || {
+                    assert!(!panics, "simulated panic");
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            assert_eq!(projected(root.path(), id), expected_status, "{id}");
+            let events = collect_importer_events(&mut rx).await;
+            let errs: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                .collect();
+            assert_eq!(errs.len(), 1, "{id}: {errs:?}");
+            assert_eq!(errs[0].extra["status"], expected_wire, "{id}");
+            assert_eq!(errs[0].extra["generation"], 1, "{id}");
+        }
+
+        // 2. Superseded gen 1 exiting (return or panic) leaves gen 2 Running, Held, and silent.
+        for (id, panics) in [("20261213_062003", false), ("20261213_062004", true)] {
+            let path = root.path().join(format!("imports/{id}/scan.pdf"));
+            staged(
+                root.path(),
+                id,
+                Value::Object(metadata(path.display().to_string(), "hash")),
+            );
+            let g1 = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            let g2 = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            assert_eq!((g1.generation, g2.generation), (1, 2));
+            let r = root.path().to_path_buf();
+            let id_owned = id.to_owned();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r, id_owned, g1.generation, move || {
+                    assert!(!panics, "superseded panic");
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            assert_eq!(
+                projected(root.path(), id),
+                ProjectionStatus::Running,
+                "{id}"
+            );
+            assert_eq!(attempt_holder(root.path(), id), AttemptHolder::Held, "{id}");
+            let events = collect_importer_events(&mut rx).await;
+            assert!(
+                events
+                    .iter()
+                    .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                    .count()
+                    == 0,
+                "superseded gen 1 must not emit error over active gen 2"
+            );
+            solstone_core_import::release_attempt(root.path(), id);
+        }
+
+        // 3. Unreadable import.json inside run_to_end + run_inprocess_import announces
+        // Unavailable/storage with fallback generation and releases the holder.
+        {
+            let id = "20261213_062005";
+            let path = root.path().join(format!("imports/{id}/note.txt"));
+            staged(
+                root.path(),
+                id,
+                Value::Object(metadata(path.display().to_string(), "hash")),
+            );
+            let _g1 = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            let g2 = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            fs::write(
+                root.path().join("imports").join(id).join("import.json"),
+                b"{corrupt",
+            )
+            .unwrap();
+            let r = root.path().to_path_buf();
+            let id_owned = id.to_owned();
+            let src = path.clone();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r.clone(), id_owned.clone(), g2.generation, move || {
+                    super::run_inprocess_import(
+                        &r,
+                        &src,
+                        &id_owned,
+                        solstone_core_import::RegistrySource::Document,
+                        false,
+                        g2.generation,
+                    );
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            assert_ne!(
+                attempt_holder(root.path(), id),
+                AttemptHolder::Held,
+                "corrupt import.json exit must release holder"
+            );
+            let events = collect_importer_events(&mut rx).await;
+            let errs: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                .collect();
+            assert_eq!(errs.len(), 1, "{errs:?}");
+            assert_eq!(errs[0].extra["status"], "unavailable");
+            assert_eq!(errs[0].extra["stage"], "storage");
+            assert_eq!(errs[0].extra["generation"], 2);
+        }
+
+        // 4. Preview refusal announces Unconfirmed when active, and stays silent when superseded.
+        for (id, supersede) in [("20261213_062006", false), ("20261213_062007", true)] {
+            let dir = root.path().join("imports").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            let note = dir.join("note.txt");
+            fs::write(&note, "hello preview world").unwrap();
+            write_import_metadata(
+                root.path(),
+                id,
+                json!({
+                    "original_filename": "note.txt",
+                    "file_path": note,
+                    "source_hint": "document",
+                    "preview": { "token": "bad-token-that-fails-verify" },
+                })
+                .as_object()
+                .unwrap(),
+            )
+            .unwrap();
+            let g1 = solstone_core_import::admit_running_attempt(
+                root.path(),
+                id,
+                super::now_ms() as u64,
+                Some("document"),
+            )
+            .unwrap();
+            if supersede {
+                solstone_core_import::admit_running_attempt(
+                    root.path(),
+                    id,
+                    super::now_ms() as u64,
+                    Some("document"),
+                )
+                .unwrap();
+            }
+            let r = root.path().to_path_buf();
+            let id_owned = id.to_owned();
+            let src = note.clone();
+            tokio::task::spawn_blocking(move || {
+                super::run_to_end(r.clone(), id_owned.clone(), g1.generation, move || {
+                    super::run_inprocess_import(
+                        &r,
+                        &src,
+                        &id_owned,
+                        solstone_core_import::RegistrySource::Document,
+                        false,
+                        g1.generation,
+                    );
+                })
+                .join()
+                .unwrap();
+            })
+            .await
+            .unwrap();
+            let events = collect_importer_events(&mut rx).await;
+            let errs: Vec<_> = events
+                .iter()
+                .filter(|e| e.event == "error" && e.extra["import_id"] == id)
+                .collect();
+            if supersede {
+                assert_eq!(projected(root.path(), id), ProjectionStatus::Running);
+                assert!(
+                    errs.is_empty(),
+                    "superseded preview refusal must stay silent: {errs:?}"
+                );
+                solstone_core_import::release_attempt(root.path(), id);
+            } else {
+                assert_eq!(projected(root.path(), id), ProjectionStatus::Unconfirmed);
+                assert_eq!(errs.len(), 1, "{errs:?}");
+                assert_eq!(errs[0].extra["status"], "unconfirmed");
+                assert_eq!(errs[0].extra["generation"], 1);
+            }
+        }
+
+        reader.abort();
+        server.stop().await;
     }
 }

@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the tiles view, the browser notice no longer mentions checking for updates, unpinning says "unpinned" instead of "removed", and file and address prompts use plain wording.
 - on the body view, the empty state now points directly to Oura and Garmin in the sources view when running on a computer, instead of a command-line guide.
 - on the speakers view, the known voices sort menu aligns cleanly inside the card margin, voice details stay hidden until measured, and empty voice-quality groups read more clearly.
+- when an image or document import ran into trouble while saving to your journal, or when an import's outcome couldn't be confirmed, the imports view could show it as failed while processing the file. it now keeps failed, unconfirmed, and unavailable statuses separate as the import finishes and when you check it later, and reports when saving was the step that failed.
 
 ## [2.0.109] - 2026-12-13
 
