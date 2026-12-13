@@ -192,6 +192,10 @@ call :run_exact_library "solstone-core-journal-io" "lease::bound_lease_tests::ch
 call :run_exact_library "solstone-core-journal-io" "lease::bound_lease_tests::checked_bound_lease_root_replacement_after_check_receives_no_lease" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-io" "media::activity_carrier::tests::abandoned_stage_retirement_removes_only_empty_or_its_download" "full-tests" || exit /b 1
 call :run_suite "solstone-core-journal-io" "lib" "" "full-tests" "relative_tests --test-threads=1" || exit /b 1
+call :run_exact_library "solstone-core-journal-io" "windows_sync_dir::windows_reparse_tests::checked_listing_returns_surviving_unselected_junction_as_other" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-journal-io" "windows_sync_dir::windows_reparse_tests::checked_listing_refuses_unselected_junction_disappearance" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-journal-io" "windows_sync_dir::windows_reparse_tests::checked_listing_refuses_unselected_junction_replaced_by_regular_file" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-journal-io" "windows_sync_dir::windows_reparse_tests::checked_listing_refuses_unselected_regular_file_replaced_by_junction" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-journal-io" "locking::existing_read_lock_tests::existing_read_lock_creates_nothing_and_excludes_the_authority_writer" "full-tests,test-hooks" || exit /b 1
 
 echo === native backup page cleanup ownership ===

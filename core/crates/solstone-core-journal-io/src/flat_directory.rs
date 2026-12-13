@@ -17,7 +17,9 @@ use nix::sys::stat::{FileStat, Mode, SFlag, fstat, fstatat};
 use crate::errors::{FlatDirectoryError, PathError};
 use crate::journal_root::{JournalEntryKind, JournalRoot, JournalRootError, ObjectIdentity};
 use crate::name_admission::{NameAdmissionReason, check_portable_component};
-use crate::observation::{FileObservation, FlatDirectoryEntry, NativeMtime, same_entry_metadata};
+use crate::observation::{
+    FileObservation, FlatDirectoryEntry, NativeMtime, UnmatchedEntryPolicy, same_entry_metadata,
+};
 use crate::paths::create_directory_bound;
 
 const DIRECTORY_FLAGS: OFlag = OFlag::O_RDONLY
@@ -41,6 +43,7 @@ pub(crate) enum FlatDirectoryTestPrimitive {
 #[cfg(test)]
 struct FlatDirectoryTestHook {
     primitive: FlatDirectoryTestPrimitive,
+    entry_name: Option<OsString>,
     callback: Box<dyn FnOnce()>,
 }
 
@@ -52,8 +55,45 @@ thread_local! {
 }
 
 #[cfg(test)]
+struct FlatDirectoryHookReset;
+
+#[cfg(test)]
+impl Drop for FlatDirectoryHookReset {
+    fn drop(&mut self) {
+        FLAT_DIRECTORY_TEST_HOOK.with(|hook| {
+            let _ = hook.borrow_mut().take();
+        });
+    }
+}
+
+#[cfg(test)]
 pub(crate) fn run_with_flat_directory_hook<T>(
     primitive: FlatDirectoryTestPrimitive,
+    callback: impl FnOnce() + 'static,
+    op: impl FnOnce() -> T,
+) -> (T, bool) {
+    run_with_flat_directory_hook_filtered(primitive, None, callback, op)
+}
+
+#[cfg(test)]
+pub(crate) fn run_with_flat_directory_entry_hook<T>(
+    primitive: FlatDirectoryTestPrimitive,
+    entry_name: impl AsRef<OsStr>,
+    callback: impl FnOnce() + 'static,
+    op: impl FnOnce() -> T,
+) -> (T, bool) {
+    run_with_flat_directory_hook_filtered(
+        primitive,
+        Some(entry_name.as_ref().to_os_string()),
+        callback,
+        op,
+    )
+}
+
+#[cfg(test)]
+fn run_with_flat_directory_hook_filtered<T>(
+    primitive: FlatDirectoryTestPrimitive,
+    entry_name: Option<OsString>,
     callback: impl FnOnce() + 'static,
     op: impl FnOnce() -> T,
 ) -> (T, bool) {
@@ -64,22 +104,27 @@ pub(crate) fn run_with_flat_directory_hook<T>(
         );
         *hook.borrow_mut() = Some(FlatDirectoryTestHook {
             primitive,
+            entry_name,
             callback: Box::new(callback),
         });
     });
+    let _reset = FlatDirectoryHookReset;
     let result = op();
     let callback = FLAT_DIRECTORY_TEST_HOOK.with(|hook| hook.borrow_mut().take());
     (result, callback.is_none())
 }
 
 #[cfg(test)]
-fn flat_directory_test_hook(primitive: FlatDirectoryTestPrimitive) {
+fn flat_directory_test_hook(primitive: FlatDirectoryTestPrimitive, entry_name: Option<&OsStr>) {
     let callback = FLAT_DIRECTORY_TEST_HOOK.with(|hook| {
         let mut hook = hook.borrow_mut();
-        if hook
-            .as_ref()
-            .is_some_and(|candidate| candidate.primitive == primitive)
-        {
+        if hook.as_ref().is_some_and(|candidate| {
+            candidate.primitive == primitive
+                && candidate
+                    .entry_name
+                    .as_deref()
+                    .is_none_or(|target| entry_name == Some(target))
+        }) {
             hook.take().map(|hook| hook.callback)
         } else {
             None
@@ -91,7 +136,7 @@ fn flat_directory_test_hook(primitive: FlatDirectoryTestPrimitive) {
 }
 
 #[cfg(not(test))]
-fn flat_directory_test_hook(_primitive: FlatDirectoryTestPrimitive) {}
+fn flat_directory_test_hook(_primitive: FlatDirectoryTestPrimitive, _entry_name: Option<&OsStr>) {}
 
 /// An acquired directory descriptor for direct-entry operations only.
 pub struct FlatDirectory {
@@ -128,7 +173,7 @@ impl FlatDirectory {
     ) -> Result<File, FlatDirectoryError> {
         validate_normal_name(&expected.name)?;
         self.revalidate()?;
-        flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeObservedFileOpen);
+        flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeObservedFileOpen, None);
         let path = self.diagnostic_entry(&expected.name);
         let fd = openat(self, expected.name.as_os_str(), FILE_FLAGS, Mode::empty())
             .map_err(|error| errno_error("open streaming observed file", path.clone(), error))?;
@@ -562,12 +607,58 @@ pub(crate) fn visit_flat_directory_matching(
     directory.revalidate()
 }
 
+fn tolerate_unmatched_disappearance(
+    selected: bool,
+    unmatched: UnmatchedEntryPolicy,
+    listed_type: Option<nix::dir::Type>,
+) -> bool {
+    !selected
+        && matches!(
+            unmatched,
+            UnmatchedEntryPolicy::InspectToleratingDisappearance
+        )
+        && matches!(
+            listed_type,
+            Some(nix::dir::Type::File | nix::dir::Type::Directory)
+        )
+}
+
+fn refuse_nonregular_replacement(
+    unmatched: UnmatchedEntryPolicy,
+    listed_type: Option<nix::dir::Type>,
+    observed_kind: JournalEntryKind,
+) -> bool {
+    matches!(
+        unmatched,
+        UnmatchedEntryPolicy::InspectToleratingDisappearance
+    ) && matches!(
+        listed_type,
+        Some(entry_type)
+            if !matches!(entry_type, nix::dir::Type::File | nix::dir::Type::Directory)
+    ) && matches!(
+        observed_kind,
+        JournalEntryKind::RegularFile | JournalEntryKind::Directory
+    )
+}
+
 /// Select names before inspecting their metadata. The bound still counts every
 /// listed name, and selected entries retain the strict disappearance refusal.
-pub(crate) fn list_flat_directory_matching(
+pub fn list_flat_directory_matching(
     directory: &FlatDirectory,
     maximum: usize,
     include: impl Fn(&OsStr) -> bool,
+) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
+    list_flat_directory_checked(directory, maximum, include, UnmatchedEntryPolicy::Skip)
+}
+
+/// List direct entries under an explicit policy for entries not matched by
+/// `strict`. The bound counts every listed name, and matched entries always
+/// fail closed on concurrent disappearance.
+pub fn list_flat_directory_checked(
+    directory: &FlatDirectory,
+    maximum: usize,
+    strict: impl Fn(&OsStr) -> bool,
+    unmatched: UnmatchedEntryPolicy,
 ) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
     directory.revalidate()?;
     let mut opened = nix::dir::Dir::openat(directory, ".", DIRECTORY_FLAGS, Mode::empty())
@@ -597,17 +688,33 @@ pub(crate) fn list_flat_directory_matching(
         }
         listed_count += 1;
         let name = OsString::from_vec(bytes.to_vec());
-        flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeEntrySelection);
-        if !include(&name) {
+        flat_directory_test_hook(
+            FlatDirectoryTestPrimitive::BeforeEntrySelection,
+            Some(&name),
+        );
+        let selected = strict(&name);
+        if !selected && matches!(unmatched, UnmatchedEntryPolicy::Skip) {
             continue;
         }
-        flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeEntryStat);
-        let entry = stat_entry(directory, &name)?.ok_or_else(|| {
-            FlatDirectoryError::EnumerationChanged {
-                path: directory.diagnostic_entry(&name),
+        flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeEntryStat, Some(&name));
+        match stat_entry(directory, &name)? {
+            Some(entry) => {
+                if refuse_nonregular_replacement(unmatched, listed.file_type(), entry.kind) {
+                    return Err(FlatDirectoryError::EnumerationChanged {
+                        path: directory.diagnostic_entry(&name),
+                    });
+                }
+                entries.push(entry);
             }
-        })?;
-        entries.push(entry);
+            None => {
+                if tolerate_unmatched_disappearance(selected, unmatched, listed.file_type()) {
+                    continue;
+                }
+                return Err(FlatDirectoryError::EnumerationChanged {
+                    path: directory.diagnostic_entry(&name),
+                });
+            }
+        }
     }
     entries.sort_by(|left, right| left.name.as_bytes().cmp(right.name.as_bytes()));
     Ok(Some(entries))
@@ -765,7 +872,7 @@ fn read_observed_file_from_parent(
     revalidate: impl Fn() -> Result<(), FlatDirectoryError>,
 ) -> Result<Option<FileObservation>, FlatDirectoryError> {
     revalidate()?;
-    flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeObservedFileOpen);
+    flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeObservedFileOpen, None);
     let fd = match openat(parent, name, FILE_FLAGS, Mode::empty()) {
         Ok(fd) => fd,
         Err(Errno::ENOENT) => return Ok(None),
@@ -778,7 +885,7 @@ fn read_observed_file_from_parent(
     if entry.kind != JournalEntryKind::RegularFile {
         return Err(FlatDirectoryError::NotRegular { path });
     }
-    flat_directory_test_hook(FlatDirectoryTestPrimitive::AfterObservedFileStat);
+    flat_directory_test_hook(FlatDirectoryTestPrimitive::AfterObservedFileStat, None);
     #[cfg(feature = "test-hooks")]
     crate::read_test_hook::opened(&path);
     if (entry.size as u128) > (maximum as u128) {
@@ -949,7 +1056,7 @@ fn open_verified_child_directory(
             });
         }
     }
-    flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeDescendantOpen);
+    flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeDescendantOpen, None);
     let directory = match openat(parent, name, DIRECTORY_FLAGS, Mode::empty()) {
         Ok(fd) => fd,
         Err(Errno::ELOOP) => {
@@ -1371,6 +1478,231 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn unmatched_disappearance_and_replacement_helpers_fail_closed_on_unknown_and_nonregular() {
+        use nix::dir::Type;
+
+        for listed_type in [Some(Type::File), Some(Type::Directory)] {
+            assert!(tolerate_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                listed_type,
+            ));
+            assert!(!tolerate_unmatched_disappearance(
+                true,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                listed_type,
+            ));
+            assert!(!tolerate_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::Skip,
+                listed_type,
+            ));
+            assert!(!refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                listed_type,
+                JournalEntryKind::RegularFile,
+            ));
+            assert!(!refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                listed_type,
+                JournalEntryKind::Directory,
+            ));
+        }
+
+        // Unknown `d_type` (`DT_UNKNOWN` -> `None`) must always fail closed.
+        assert!(!tolerate_unmatched_disappearance(
+            false,
+            UnmatchedEntryPolicy::InspectToleratingDisappearance,
+            None,
+        ));
+        assert!(!refuse_nonregular_replacement(
+            UnmatchedEntryPolicy::InspectToleratingDisappearance,
+            None,
+            JournalEntryKind::RegularFile,
+        ));
+
+        for nonregular in [
+            Some(Type::Symlink),
+            Some(Type::Fifo),
+            Some(Type::Socket),
+            Some(Type::CharacterDevice),
+            Some(Type::BlockDevice),
+        ] {
+            assert!(!tolerate_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                nonregular,
+            ));
+            assert!(refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                nonregular,
+                JournalEntryKind::RegularFile,
+            ));
+            assert!(refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                nonregular,
+                JournalEntryKind::Directory,
+            ));
+            assert!(!refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                nonregular,
+                JournalEntryKind::Symlink,
+            ));
+            assert!(!refuse_nonregular_replacement(
+                UnmatchedEntryPolicy::Skip,
+                nonregular,
+                JournalEntryKind::RegularFile,
+            ));
+        }
+    }
+
+    #[test]
+    fn filtered_listing_tolerates_excluded_disappearance_and_refuses_selected_disappearance() {
+        let (temporary, _root, flat) = root_and_flat();
+        let keep = temporary.path().join("flat/keep.json");
+        let scratch = temporary.path().join("flat/scratch.tmp");
+        fs::write(&keep, b"keep").unwrap();
+        fs::write(&scratch, b"tmp").unwrap();
+
+        let scratch_to_remove = scratch.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntrySelection,
+            OsStr::new("scratch.tmp"),
+            move || fs::remove_file(&scratch_to_remove).unwrap(),
+            || list_flat_directory_matching(&flat, 8, |name| name == OsStr::new("keep.json")),
+        );
+        assert!(fired);
+        let entries = result.unwrap().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "keep.json");
+
+        let keep_to_remove = keep.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("keep.json"),
+            move || fs::remove_file(&keep_to_remove).unwrap(),
+            || list_flat_directory_matching(&flat, 8, |name| name == OsStr::new("keep.json")),
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+    }
+
+    #[test]
+    fn checked_listing_tolerates_unselected_regular_disappearance_and_refuses_selected_or_symlink()
+    {
+        let (temporary, _root, flat) = root_and_flat();
+        let keep = temporary.path().join("flat/screen.jsonl");
+        let scratch = temporary.path().join("flat/scratch.tmp");
+        fs::write(&keep, b"screen").unwrap();
+        fs::write(&scratch, b"tmp").unwrap();
+
+        // 1. Unselected regular file unlinked at BeforeEntryStat is skipped cleanly.
+        let scratch_to_remove = scratch.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("scratch.tmp"),
+            move || fs::remove_file(&scratch_to_remove).unwrap(),
+            || {
+                list_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        let entries = result.unwrap().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "screen.jsonl");
+
+        // 2. Selected entry unlinked at BeforeEntryStat still fails closed.
+        let keep_to_remove = keep.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("screen.jsonl"),
+            move || fs::remove_file(&keep_to_remove).unwrap(),
+            || {
+                list_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+
+        // 3. Surviving unselected symlink is still returned with Symlink kind so callers refuse it.
+        let alias = temporary.path().join("flat/alias");
+        symlink("missing", &alias).unwrap();
+        let entries = list_flat_directory_checked(
+            &flat,
+            8,
+            |name| name == OsStr::new("screen.jsonl"),
+            UnmatchedEntryPolicy::InspectToleratingDisappearance,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "alias");
+        assert_eq!(entries[0].kind, JournalEntryKind::Symlink);
+
+        // 4. Unselected symlink unlinked at BeforeEntryStat fails closed.
+        let alias_to_remove = alias.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("alias"),
+            move || fs::remove_file(&alias_to_remove).unwrap(),
+            || {
+                list_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+
+        // 5. Unselected symlink swapped for a regular file at BeforeEntryStat fails closed.
+        symlink("missing", &alias).unwrap();
+        let alias_to_replace = alias.clone();
+        let (result, fired) = run_with_flat_directory_entry_hook(
+            FlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("alias"),
+            move || {
+                fs::remove_file(&alias_to_replace).unwrap();
+                fs::write(&alias_to_replace, b"now-regular").unwrap();
+            },
+            || {
+                list_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
     }
 
     #[test]

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 #[cfg(unix)]
 use solstone_core_journal_io::{
-    FlatDirectory as BoundDir, list_flat_directory as list_bound_dir,
+    FlatDirectory as BoundDir, list_flat_directory_matching as list_bound_dir_matching,
     open_flat_directory_bound as open_bound_dir,
 };
 use solstone_core_journal_io::{
@@ -19,7 +19,8 @@ use solstone_core_journal_io::{
 };
 #[cfg(windows)]
 use solstone_core_journal_io::{
-    WindowsFlatDirectory as BoundDir, list_windows_flat_directory as list_bound_dir,
+    WindowsFlatDirectory as BoundDir,
+    list_windows_flat_directory_matching as list_bound_dir_matching,
     open_windows_flat_directory_bound as open_bound_dir,
 };
 
@@ -521,6 +522,74 @@ fn is_prior_documents_json_name(file: &str) -> bool {
     folded == "DOCUMENTS.JSON" || folded.starts_with("DOCUMENTS.JSON.")
 }
 
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum DocumentsAbsentHookStage {
+    AfterSegmentList,
+    AfterTalentsList,
+}
+
+#[cfg(test)]
+type DocumentsAbsentHook = Box<dyn FnMut(DocumentsAbsentHookStage)>;
+
+#[cfg(test)]
+std::thread_local! {
+    static TEST_DOCUMENTS_ABSENT_HOOK: std::cell::RefCell<Option<DocumentsAbsentHook>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn fire_documents_absent_hook(stage: DocumentsAbsentHookStage) {
+    TEST_DOCUMENTS_ABSENT_HOOK.with(|slot| {
+        if let Some(callback) = slot.borrow_mut().as_mut() {
+            callback(stage);
+        }
+    });
+}
+
+fn scan_segment_talents(directory: &BoundDir) -> Result<Option<FlatDirectoryEntry>, String> {
+    let entries: Vec<FlatDirectoryEntry> =
+        list_bound_dir_matching(directory, FLAT_DIR_LIST_BUDGET, |entry_name| {
+            entry_name
+                .to_str()
+                .is_none_or(|spelling| spelling.to_uppercase() == "TALENTS")
+        })
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| "segment directory inventory exceeds budget".to_owned())?;
+
+    let mut canonical = None;
+    for entry in entries {
+        let spelling = entry
+            .name
+            .to_str()
+            .ok_or_else(|| "segment directory entry name is not UTF-8".to_owned())?;
+        if spelling != "talents" {
+            return Err("non-canonical talents directory spelling".into());
+        }
+        if canonical.replace(entry).is_some() {
+            return Err("segment directory inventory changed".into());
+        }
+    }
+    Ok(canonical)
+}
+
+fn scan_prior_documents_outputs(directory: &BoundDir) -> Result<Vec<FlatDirectoryEntry>, String> {
+    let entries: Vec<FlatDirectoryEntry> =
+        list_bound_dir_matching(directory, FLAT_DIR_LIST_BUDGET, |entry_name| {
+            entry_name.to_str().is_none_or(is_prior_documents_json_name)
+        })
+        .map_err(|error| error.to_string())?
+        .ok_or_else(|| "talents directory inventory exceeds budget".to_owned())?;
+
+    for entry in &entries {
+        entry
+            .name
+            .to_str()
+            .ok_or_else(|| "talent output name is not UTF-8".to_owned())?;
+    }
+    Ok(entries)
+}
+
 /// Confirm prior `documents` JSON output is absent under `root`, mirroring
 /// `conditional_segment::output_absent` (no-follow bound traversal, 1024-entry
 /// cap, UTF-8 checks, non-canonical `TALENTS` refusal, Unicode case-folding on
@@ -547,45 +616,26 @@ fn documents_output_absent(root: &JournalRoot, unit: &Unit) -> Result<bool, Stri
         root.revalidate().map_err(|error| error.to_string())?;
         return Ok(true);
     };
-    let entries: Vec<FlatDirectoryEntry> = list_bound_dir(&directory, FLAT_DIR_LIST_BUDGET)
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "segment directory inventory exceeds budget".to_owned())?;
-
-    for entry in &entries {
-        let spelling = entry
-            .name
-            .to_str()
-            .ok_or_else(|| "segment directory entry name is not UTF-8".to_owned())?;
-        if spelling.to_uppercase() == "TALENTS" && spelling != "talents" {
-            return Err("non-canonical talents directory spelling".into());
-        }
-    }
+    let talents_entry = scan_segment_talents(&directory)?;
+    #[cfg(test)]
+    fire_documents_absent_hook(DocumentsAbsentHookStage::AfterSegmentList);
 
     let mut absent = true;
-    let talent_directory = if let Some(entry) = entries.iter().find(|entry| entry.name == "talents")
-    {
+    let talent_directory = if let Some(entry) = talents_entry {
         if entry.kind != JournalEntryKind::Directory {
             return Err("talents entry is not a directory".into());
         }
         let child = open_bound_dir(&directory, &entry.name, &segment_diag)
             .map_err(|error| error.to_string())?
             .ok_or_else(|| "talents directory disappeared".to_owned())?;
-        if !child.matches_entry(entry) {
+        if !child.matches_entry(&entry) {
             return Err("talents directory changed".into());
         }
-        let children = list_bound_dir(&child, FLAT_DIR_LIST_BUDGET)
-            .map_err(|error| error.to_string())?
-            .ok_or_else(|| "talents directory inventory exceeds budget".to_owned())?;
-        for child_entry in &children {
-            let file = child_entry
-                .name
-                .to_str()
-                .ok_or_else(|| "talent output name is not UTF-8".to_owned())?;
-            if is_prior_documents_json_name(file) {
-                absent = false;
-            }
-        }
-        Some((child, children))
+        let matching_children = scan_prior_documents_outputs(&child)?;
+        absent = matching_children.is_empty();
+        #[cfg(test)]
+        fire_documents_absent_hook(DocumentsAbsentHookStage::AfterTalentsList);
+        Some((child, matching_children))
     } else {
         None
     };
@@ -593,35 +643,34 @@ fn documents_output_absent(root: &JournalRoot, unit: &Unit) -> Result<bool, Stri
     let Some((rebound, _)) = open_relative_bound(root, &components)? else {
         return Err("segment directory disappeared".into());
     };
-    if dir_identity(&directory) != dir_identity(&rebound)
-        || list_bound_dir(&directory, FLAT_DIR_LIST_BUDGET)
-            .map_err(|error| error.to_string())?
-            .as_ref()
-            != Some(&entries)
-        || list_bound_dir(&rebound, FLAT_DIR_LIST_BUDGET)
-            .map_err(|error| error.to_string())?
-            .as_ref()
-            != Some(&entries)
-    {
+    if dir_identity(&directory) != dir_identity(&rebound) {
+        return Err("segment directory inventory changed".into());
+    }
+    let dir_talents = scan_segment_talents(&directory)?;
+    let rebound_talents = scan_segment_talents(&rebound)?;
+    let talents_stable = match &talent_directory {
+        Some((child, _)) => {
+            matches!(&dir_talents, Some(entry) if child.matches_entry(entry))
+                && matches!(&rebound_talents, Some(entry) if child.matches_entry(entry))
+        }
+        None => dir_talents.is_none() && rebound_talents.is_none(),
+    };
+    if !talents_stable {
         return Err("segment directory inventory changed".into());
     }
 
-    if let Some((child, children)) = talent_directory {
+    if let Some((child, matching_children)) = talent_directory {
         let mut talent_components = components.clone();
         talent_components.push("talents");
         let Some((current, _)) = open_relative_bound(root, &talent_components)? else {
             return Err("talents directory disappeared".into());
         };
-        if dir_identity(&child) != dir_identity(&current)
-            || list_bound_dir(&child, FLAT_DIR_LIST_BUDGET)
-                .map_err(|error| error.to_string())?
-                .as_ref()
-                != Some(&children)
-            || list_bound_dir(&current, FLAT_DIR_LIST_BUDGET)
-                .map_err(|error| error.to_string())?
-                .as_ref()
-                != Some(&children)
-        {
+        if dir_identity(&child) != dir_identity(&current) {
+            return Err("talents directory inventory changed".into());
+        }
+        let current_from_child = scan_prior_documents_outputs(&child)?;
+        let current_from_rebound = scan_prior_documents_outputs(&current)?;
+        if current_from_child != matching_children || current_from_rebound != matching_children {
             return Err("talents directory inventory changed".into());
         }
     }
@@ -2031,5 +2080,455 @@ mod tests {
         assert!(detection_path.is_file());
         let after = read(journal, &detection_id).unwrap().unwrap();
         assert!(after.is_pending_transient_retry());
+    }
+
+    fn run_with_documents_absent_hook<T>(
+        target_stage: DocumentsAbsentHookStage,
+        mut callback: impl FnMut() + 'static,
+        op: impl FnOnce() -> T,
+    ) -> (T, usize) {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                TEST_DOCUMENTS_ABSENT_HOOK.with(|slot| *slot.borrow_mut() = None);
+            }
+        }
+        let hits = Arc::new(AtomicUsize::new(0));
+        let counter = hits.clone();
+        TEST_DOCUMENTS_ABSENT_HOOK.with(|slot| {
+            assert!(
+                slot.borrow().is_none(),
+                "documents_output_absent hook already active"
+            );
+            *slot.borrow_mut() = Some(Box::new(move |stage| {
+                if stage == target_stage {
+                    counter.fetch_add(1, Ordering::SeqCst);
+                    callback();
+                }
+            }));
+        });
+        let _reset = Reset;
+        let out = op();
+        (out, hits.load(Ordering::SeqCst))
+    }
+
+    fn class2_fixture(
+        day: &str,
+        stream: &str,
+        segment: &str,
+        direct: bool,
+    ) -> (tempfile::TempDir, Unit, PathBuf, PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        let unit = docs_unit(day, stream, segment, direct);
+        let seg_dir = if direct {
+            journal.join("chronicle").join(day).join(segment)
+        } else {
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(stream)
+                .join(segment)
+        };
+        fs::create_dir_all(seg_dir.join("talents")).unwrap();
+        let record = make_record(
+            unit.clone(),
+            false,
+            "talent_unfinished",
+            2,
+            Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+        );
+        let record_path = write_record(journal, &record);
+        (root, unit, seg_dir, record_path)
+    }
+
+    #[test]
+    fn documents_output_absent_and_retire_tolerate_benign_concurrent_sibling_churn() {
+        for (stage, mode) in [
+            (DocumentsAbsentHookStage::AfterSegmentList, "segment_churn"),
+            (
+                DocumentsAbsentHookStage::AfterTalentsList,
+                "in_place_sibling",
+            ),
+            (DocumentsAbsentHookStage::AfterTalentsList, "talents_churn"),
+        ] {
+            for has_prior in [false, true] {
+                // 1. Direct documents_output_absent assertion.
+                let (root, unit, seg_dir, _rec_path) =
+                    class2_fixture("20260120", "desktop", "100000_60", false);
+                let talents = seg_dir.join("talents");
+                let existing_sibling = talents.join("sense.json");
+                fs::write(&existing_sibling, b"v1").unwrap();
+                let removable_sibling = talents.join("publication.json.tmp");
+                fs::write(&removable_sibling, b"tmp").unwrap();
+                if has_prior {
+                    fs::write(talents.join("documents.json"), b"{}").unwrap();
+                }
+                let journal_root = JournalRoot::open(root.path()).unwrap();
+                let seg_clone = seg_dir.clone();
+                let tal_clone = talents.clone();
+                let sibling_clone = existing_sibling.clone();
+                let removable_clone = removable_sibling.clone();
+                let (direct_result, hits) = run_with_documents_absent_hook(
+                    stage,
+                    move || match mode {
+                        "segment_churn" => {
+                            fs::write(
+                                seg_clone.join("events.jsonl"),
+                                b"{\"event\":\"talent_started\"}\n",
+                            )
+                            .unwrap();
+                            fs::write(tal_clone.join("publication.json"), b"{\"ok\":true}")
+                                .unwrap();
+                        }
+                        "in_place_sibling" => {
+                            fs::write(&sibling_clone, b"v2-longer-sense-payload").unwrap();
+                        }
+                        "talents_churn" => {
+                            fs::write(
+                                seg_clone.join("events.jsonl"),
+                                b"{\"event\":\"talent_finished\"}\n",
+                            )
+                            .unwrap();
+                            fs::remove_file(&removable_clone).unwrap();
+                            fs::write(tal_clone.join("publication.json"), b"{\"ok\":true}")
+                                .unwrap();
+                        }
+                        _ => unreachable!(),
+                    },
+                    || documents_output_absent(&journal_root, &unit),
+                );
+                assert_eq!(hits, 1, "{mode}/has_prior={has_prior}");
+                assert_eq!(
+                    direct_result,
+                    Ok(!has_prior),
+                    "{mode}/has_prior={has_prior}"
+                );
+
+                // 2. End-to-end retire_inert_at_checked assertion.
+                let (root, _unit, seg_dir, rec_path) =
+                    class2_fixture("20260120", "desktop", "100001_60", false);
+                let talents = seg_dir.join("talents");
+                let existing_sibling = talents.join("sense.json");
+                fs::write(&existing_sibling, b"v1").unwrap();
+                let removable_sibling = talents.join("publication.json.tmp");
+                fs::write(&removable_sibling, b"tmp").unwrap();
+                if has_prior {
+                    fs::write(talents.join("documents.json"), b"{}").unwrap();
+                }
+                let seg_clone = seg_dir.clone();
+                let tal_clone = talents.clone();
+                let sibling_clone = existing_sibling.clone();
+                let removable_clone = removable_sibling.clone();
+                let (report, hits) = run_with_documents_absent_hook(
+                    stage,
+                    move || match mode {
+                        "segment_churn" => {
+                            fs::write(
+                                seg_clone.join("events.jsonl"),
+                                b"{\"event\":\"talent_started\"}\n",
+                            )
+                            .unwrap();
+                            fs::write(tal_clone.join("publication.json"), b"{\"ok\":true}")
+                                .unwrap();
+                        }
+                        "in_place_sibling" => {
+                            fs::write(&sibling_clone, b"v2-longer-sense-payload").unwrap();
+                        }
+                        "talents_churn" => {
+                            fs::write(
+                                seg_clone.join("events.jsonl"),
+                                b"{\"event\":\"talent_finished\"}\n",
+                            )
+                            .unwrap();
+                            fs::remove_file(&removable_clone).unwrap();
+                            fs::write(tal_clone.join("publication.json"), b"{\"ok\":true}")
+                                .unwrap();
+                        }
+                        _ => unreachable!(),
+                    },
+                    || retire_inert_at_checked(root.path(), BASE_NOW_MS, &|| Ok(())).unwrap(),
+                );
+                assert_eq!(hits, 1, "e2e {mode}/has_prior={has_prior}");
+                assert_eq!(
+                    report.unreadable, 0,
+                    "e2e {mode}/has_prior={has_prior}: {report:?}"
+                );
+                assert_eq!(report.remove_errors, 0, "e2e {mode}/has_prior={has_prior}");
+                if has_prior {
+                    assert_eq!(report.records_removed, 0, "e2e {mode}/has_prior=true");
+                    assert!(rec_path.is_file());
+                } else {
+                    assert_eq!(report.records_removed, 1, "e2e {mode}/has_prior=false");
+                    assert!(!rec_path.exists());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn documents_output_absent_and_retire_refuse_adversarial_mutations() {
+        // Helper: run one adversarial case against retire_inert_at_checked and assert
+        // hook fired once, record was preserved, and report.unreadable == 1.
+        let assert_refused = |label: &str,
+                              stage: DocumentsAbsentHookStage,
+                              setup: &dyn Fn(&Path),
+                              mutate: Box<dyn Fn(&Path) -> bool>| {
+            let (root, _unit, seg_dir, rec_path) =
+                class2_fixture("20260121", "desktop", "110000_60", false);
+            setup(&seg_dir);
+            let seg_clone = seg_dir.clone();
+            let skipped = Arc::new(AtomicBool::new(false));
+            let skipped_clone = skipped.clone();
+            let (report, hits) = run_with_documents_absent_hook(
+                stage,
+                move || {
+                    if !mutate(&seg_clone) {
+                        skipped_clone.store(true, Ordering::SeqCst);
+                    }
+                },
+                || retire_inert_at_checked(root.path(), BASE_NOW_MS, &|| Ok(())).unwrap(),
+            );
+            assert_eq!(hits, 1, "{label}");
+            if !skipped.load(Ordering::SeqCst) {
+                assert_eq!(report.records_removed, 0, "{label}: {report:?}");
+                assert_eq!(report.unreadable, 1, "{label}: {report:?}");
+                assert!(rec_path.is_file(), "{label}: record must be preserved");
+            }
+        };
+
+        // --- AfterSegmentList adversarial cases ---
+        assert_refused(
+            "after_segment: talents created when previously absent",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|seg| fs::remove_dir_all(seg.join("talents")).unwrap(),
+            Box::new(|seg| {
+                fs::create_dir(seg.join("talents")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_segment: segment replaced",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| {
+                let moved = seg.with_file_name("moved_seg");
+                fs::rename(seg, &moved).unwrap();
+                fs::create_dir(seg).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_segment: talents replaced",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| {
+                let talents = seg.join("talents");
+                fs::rename(&talents, seg.join("moved_talents")).unwrap();
+                fs::create_dir(&talents).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_segment: coexisting long-s talents",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| {
+                fs::create_dir(seg.join("talent\u{017f}")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_segment: in-place rename talents -> TALENTS",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| {
+                fs::rename(seg.join("talents"), seg.join("TALENTS")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_segment: coexisting TALENTS on case-sensitive FS",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| match fs::create_dir(seg.join("TALENTS")) {
+                Ok(()) => true,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
+                Err(error) => panic!("{error}"),
+            }),
+        );
+        assert_refused(
+            "after_segment: >1024 overflow in segment",
+            DocumentsAbsentHookStage::AfterSegmentList,
+            &|_| {},
+            Box::new(|seg| {
+                for idx in 0..1026 {
+                    fs::write(seg.join(format!("pad_{idx:04}.txt")), b"x").unwrap();
+                }
+                true
+            }),
+        );
+
+        // --- AfterTalentsList adversarial cases ---
+        for created in ["documents.json", "DOCUMENTS.JSON", "document\u{017f}.json"] {
+            let created_owned = created.to_owned();
+            assert_refused(
+                &format!("after_talents: created {created}"),
+                DocumentsAbsentHookStage::AfterTalentsList,
+                &|_| {},
+                Box::new(move |seg| {
+                    fs::write(seg.join("talents").join(&created_owned), b"{}").unwrap();
+                    true
+                }),
+            );
+        }
+        assert_refused(
+            "after_talents: deleted existing documents.json",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|seg| fs::write(seg.join("talents/documents.json"), b"v1").unwrap(),
+            Box::new(|seg| {
+                fs::remove_file(seg.join("talents/documents.json")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: modified existing documents.json (different size)",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|seg| fs::write(seg.join("talents/documents.json"), b"v1").unwrap(),
+            Box::new(|seg| {
+                fs::write(seg.join("talents/documents.json"), b"v2-longer-documents").unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: segment replaced",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                let moved = seg.with_file_name("moved_seg_talents");
+                match fs::rename(seg, &moved) {
+                    Ok(()) => {
+                        fs::create_dir(seg).unwrap();
+                        true
+                    }
+                    // Windows NTFS forbids renaming an ancestor while a live handle stays
+                    // open on descendant `talents/`.
+                    Err(error)
+                        if cfg!(windows)
+                            && error.kind() == std::io::ErrorKind::PermissionDenied =>
+                    {
+                        false
+                    }
+                    Err(error) => panic!("{error}"),
+                }
+            }),
+        );
+        assert_refused(
+            "after_talents: talents replaced",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                let talents = seg.join("talents");
+                fs::rename(&talents, seg.join("moved_talents")).unwrap();
+                fs::create_dir(&talents).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: coexisting long-s talents",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                fs::create_dir(seg.join("talent\u{017f}")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: in-place rename talents -> TALENTS",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                fs::rename(seg.join("talents"), seg.join("TALENTS")).unwrap();
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: coexisting TALENTS on case-sensitive FS",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| match fs::create_dir(seg.join("TALENTS")) {
+                Ok(()) => true,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
+                Err(error) => panic!("{error}"),
+            }),
+        );
+        assert_refused(
+            "after_talents: >1024 overflow in segment",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                for idx in 0..1026 {
+                    fs::write(seg.join(format!("pad_{idx:04}.txt")), b"x").unwrap();
+                }
+                true
+            }),
+        );
+        assert_refused(
+            "after_talents: >1024 overflow in talents",
+            DocumentsAbsentHookStage::AfterTalentsList,
+            &|_| {},
+            Box::new(|seg| {
+                let talents = seg.join("talents");
+                for idx in 0..1026 {
+                    fs::write(talents.join(format!("pad_{idx:04}.txt")), b"x").unwrap();
+                }
+                true
+            }),
+        );
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            for (label, stage, in_talents) in [
+                (
+                    "after_segment: non-UTF-8 in segment",
+                    DocumentsAbsentHookStage::AfterSegmentList,
+                    false,
+                ),
+                (
+                    "after_talents: non-UTF-8 in segment",
+                    DocumentsAbsentHookStage::AfterTalentsList,
+                    false,
+                ),
+                (
+                    "after_talents: non-UTF-8 in talents",
+                    DocumentsAbsentHookStage::AfterTalentsList,
+                    true,
+                ),
+            ] {
+                assert_refused(
+                    label,
+                    stage,
+                    &|_| {},
+                    Box::new(move |seg| {
+                        let target = if in_talents {
+                            seg.join("talents")
+                        } else {
+                            seg.to_path_buf()
+                        };
+                        match fs::write(target.join(OsStr::from_bytes(b"bad\xff")), b"x") {
+                            Ok(()) => true,
+                            Err(error)
+                                if cfg!(target_os = "macos")
+                                    && error.raw_os_error() == Some(92) =>
+                            {
+                                false
+                            }
+                            Err(error) => panic!("{error}"),
+                        }
+                    }),
+                );
+            }
+        }
     }
 }

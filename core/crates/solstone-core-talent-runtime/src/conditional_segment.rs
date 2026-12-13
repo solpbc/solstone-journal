@@ -261,20 +261,57 @@ pub fn is_prior_output(request: &Map<String, Value>, name: &str, file: &str) -> 
     })
 }
 
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum OutputAbsentHookStage {
+    AfterSegmentList,
+    AfterTalentsList,
+}
+
+#[cfg(test)]
+type OutputAbsentHook = Box<dyn FnMut(OutputAbsentHookStage)>;
+
+#[cfg(test)]
+thread_local! {
+    static TEST_OUTPUT_ABSENT_HOOK: std::cell::RefCell<Option<OutputAbsentHook>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn fire_output_absent_hook(stage: OutputAbsentHookStage) {
+    TEST_OUTPUT_ABSENT_HOOK.with(|slot| {
+        if let Some(callback) = slot.borrow_mut().as_mut() {
+            callback(stage);
+        }
+    });
+}
+
 fn output_absent(
     journal: &std::path::Path,
     segment: &Segment,
     request: &Map<String, Value>,
     name: &str,
 ) -> Result<bool, String> {
+    output_absent_with_hooks(journal, segment, request, name, || {}, || {})
+}
+
+fn output_absent_with_hooks(
+    journal: &std::path::Path,
+    segment: &Segment,
+    request: &Map<String, Value>,
+    name: &str,
+    after_segment_list: impl FnOnce(),
+    after_talents_list: impl FnOnce(),
+) -> Result<bool, String> {
     #[cfg(unix)]
     use solstone_core_journal_io::{
-        FlatDirectory as Directory, list_flat_directory as list, open_flat_directory_bound as open,
+        FlatDirectory as Directory, list_flat_directory_matching as list_matching,
+        open_flat_directory_bound as open,
     };
-    use solstone_core_journal_io::{JournalEntryKind, JournalRoot};
+    use solstone_core_journal_io::{FlatDirectoryEntry, JournalEntryKind, JournalRoot};
     #[cfg(windows)]
     use solstone_core_journal_io::{
-        WindowsFlatDirectory as Directory, list_windows_flat_directory as list,
+        WindowsFlatDirectory as Directory, list_windows_flat_directory_matching as list_matching,
         open_windows_flat_directory_bound as open,
     };
     fn acquire(root: &JournalRoot, relative: &std::path::Path) -> Result<Directory, String> {
@@ -307,67 +344,109 @@ fn output_absent(
             dir.object_identity()
         }
     }
+    fn scan_segment_talents(directory: &Directory) -> Result<Option<FlatDirectoryEntry>, String> {
+        let entries = list_matching(directory, 1024, |entry_name| {
+            entry_name
+                .to_str()
+                .is_none_or(|spelling| spelling.to_uppercase() == "TALENTS")
+        })
+        .map_err(|e| e.to_string())?
+        .ok_or("conditional output inventory exceeds budget")?;
+        // Native case aliases must never become proof that the canonical owner
+        // directory is absent. Refuse noncanonical spellings on every platform.
+        let mut canonical = None;
+        for entry in entries {
+            let spelling = entry
+                .name
+                .to_str()
+                .ok_or("conditional directory name is not UTF-8")?;
+            if spelling != "talents" {
+                return Err("conditional output directory spelling needs reconciliation".into());
+            }
+            if canonical.replace(entry).is_some() {
+                return Err("conditional output parent changed".into());
+            }
+        }
+        Ok(canonical)
+    }
+    fn scan_prior_outputs(
+        directory: &Directory,
+        request: &Map<String, Value>,
+        name: &str,
+    ) -> Result<Vec<FlatDirectoryEntry>, String> {
+        let entries = list_matching(directory, 1024, |entry_name| {
+            entry_name
+                .to_str()
+                .is_none_or(|file| is_prior_output(request, name, file))
+        })
+        .map_err(|e| e.to_string())?
+        .ok_or("conditional output inventory exceeds budget")?;
+        for entry in &entries {
+            entry
+                .name
+                .to_str()
+                .ok_or("conditional output name is not UTF-8")?;
+        }
+        Ok(entries)
+    }
+
     let root = JournalRoot::open(journal).map_err(|e| e.to_string())?;
     let relative = segment
         .path()
         .strip_prefix(journal)
         .map_err(|e| e.to_string())?;
     let directory = acquire(&root, relative)?;
-    let entries = list(&directory, 1024)
-        .map_err(|e| e.to_string())?
-        .ok_or("conditional output inventory exceeds budget")?;
-    // Native case aliases must never become proof that the canonical owner
-    // directory is absent. Refuse noncanonical spellings on every platform.
-    for entry in &entries {
-        let spelling = entry
-            .name
-            .to_str()
-            .ok_or("conditional directory name is not UTF-8")?;
-        if spelling.to_uppercase() == "TALENTS" && spelling != "talents" {
-            return Err("conditional output directory spelling needs reconciliation".into());
-        }
-    }
+    let talents_entry = scan_segment_talents(&directory)?;
+    after_segment_list();
+    #[cfg(test)]
+    fire_output_absent_hook(OutputAbsentHookStage::AfterSegmentList);
+
     let mut absent = true;
-    let talent_directory = if let Some(entry) = entries.iter().find(|entry| entry.name == "talents")
-    {
+    let talent_directory = if let Some(entry) = talents_entry {
         if entry.kind != JournalEntryKind::Directory {
             return Err("conditional output parent is not a directory".into());
         }
         let child = open(&directory, &entry.name, segment.path())
             .map_err(|e| e.to_string())?
             .ok_or("conditional output parent disappeared")?;
-        if !child.matches_entry(entry) {
+        if !child.matches_entry(&entry) {
             return Err("conditional output parent changed".into());
         }
-        let children = list(&child, 1024)
-            .map_err(|e| e.to_string())?
-            .ok_or("conditional output inventory exceeds budget")?;
-        for entry in &children {
-            let file = entry
-                .name
-                .to_str()
-                .ok_or("conditional output name is not UTF-8")?;
-            if is_prior_output(request, name, file) {
-                absent = false;
-            }
-        }
-        Some((child, children))
+        let matching_children = scan_prior_outputs(&child, request, name)?;
+        absent = matching_children.is_empty();
+        after_talents_list();
+        #[cfg(test)]
+        fire_output_absent_hook(OutputAbsentHookStage::AfterTalentsList);
+        Some((child, matching_children))
     } else {
         None
     };
+
     let rebound = acquire(&root, relative)?;
-    if identity(&directory) != identity(&rebound)
-        || list(&directory, 1024).map_err(|e| e.to_string())?.as_ref() != Some(&entries)
-        || list(&rebound, 1024).map_err(|e| e.to_string())?.as_ref() != Some(&entries)
-    {
+    if identity(&directory) != identity(&rebound) {
         return Err("conditional output parent changed".into());
     }
-    if let Some((child, children)) = talent_directory {
+    let dir_talents = scan_segment_talents(&directory)?;
+    let rebound_talents = scan_segment_talents(&rebound)?;
+    let talents_stable = match &talent_directory {
+        Some((child, _)) => {
+            matches!(&dir_talents, Some(entry) if child.matches_entry(entry))
+                && matches!(&rebound_talents, Some(entry) if child.matches_entry(entry))
+        }
+        None => dir_talents.is_none() && rebound_talents.is_none(),
+    };
+    if !talents_stable {
+        return Err("conditional output parent changed".into());
+    }
+
+    if let Some((child, matching_children)) = talent_directory {
         let current = acquire(&root, &relative.join("talents"))?;
-        if identity(&child) != identity(&current)
-            || list(&child, 1024).map_err(|e| e.to_string())?.as_ref() != Some(&children)
-            || list(&current, 1024).map_err(|e| e.to_string())?.as_ref() != Some(&children)
-        {
+        if identity(&child) != identity(&current) {
+            return Err("conditional output inventory changed".into());
+        }
+        let current_from_child = scan_prior_outputs(&child, request, name)?;
+        let current_from_rebound = scan_prior_outputs(&current, request, name)?;
+        if current_from_child != matching_children || current_from_rebound != matching_children {
             return Err("conditional output inventory changed".into());
         }
     }
@@ -1399,5 +1478,590 @@ mod tests {
                 .unwrap();
         assert_eq!(detected.len(), 1);
         assert_eq!(detected[0]["name"], "Ada Lovelace");
+    }
+
+    fn run_with_output_absent_hook<T>(
+        mut callback: impl FnMut(OutputAbsentHookStage) + 'static,
+        op: impl FnOnce() -> T,
+    ) -> (T, usize, usize) {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                TEST_OUTPUT_ABSENT_HOOK.with(|slot| *slot.borrow_mut() = None);
+            }
+        }
+        let seg_hits = std::sync::Arc::new(AtomicUsize::new(0));
+        let tal_hits = std::sync::Arc::new(AtomicUsize::new(0));
+        let seg_counter = seg_hits.clone();
+        let tal_counter = tal_hits.clone();
+        TEST_OUTPUT_ABSENT_HOOK.with(|slot| {
+            assert!(slot.borrow().is_none(), "output_absent hook already active");
+            *slot.borrow_mut() = Some(Box::new(move |stage| {
+                match stage {
+                    OutputAbsentHookStage::AfterSegmentList => {
+                        seg_counter.fetch_add(1, Ordering::SeqCst);
+                    }
+                    OutputAbsentHookStage::AfterTalentsList => {
+                        tal_counter.fetch_add(1, Ordering::SeqCst);
+                    }
+                }
+                callback(stage);
+            }));
+        });
+        let _reset = Reset;
+        let out = op();
+        (
+            out,
+            seg_hits.load(Ordering::SeqCst),
+            tal_hits.load(Ordering::SeqCst),
+        )
+    }
+
+    fn resolve_fixture_segment(context: &ExecutionContext, stream: &str) -> Segment {
+        Segment::resolve_exact(&context.journal, "20260101", stream, "090000_60")
+            .unwrap()
+            .unwrap()
+    }
+
+    #[test]
+    fn output_absent_tolerates_benign_concurrent_sibling_churn_across_windows() {
+        for (name, stream, prior_file) in [
+            ("entities:detection", "notes", "_entities_detection.json"),
+            (
+                "entities:detection",
+                solstone_core_journal_io::DEFAULT_STREAM,
+                "_entities_detection.json",
+            ),
+            ("documents", "notes", "documents.json"),
+            (
+                "documents",
+                solstone_core_journal_io::DEFAULT_STREAM,
+                "documents.json",
+            ),
+            ("screen", "notes", "screen.json"),
+            (
+                "screen",
+                solstone_core_journal_io::DEFAULT_STREAM,
+                "screen.json",
+            ),
+        ] {
+            for has_prior in [false, true] {
+                // Window 1: after_segment_list — events.jsonl append, unrelated segment file,
+                // and sibling write inside talents/ (which bumps talents/ directory mtime).
+                let (_root, _paths, context, request) = fixture(name, stream);
+                let segment = resolve_fixture_segment(&context, stream);
+                let talents = segment.path().join("talents");
+                if has_prior {
+                    fs::write(talents.join(prior_file), b"{}").unwrap();
+                }
+                let seg_path = segment.path().to_path_buf();
+                let mut seg_fired = false;
+                let mut tal_fired = false;
+                let result = output_absent_with_hooks(
+                    &context.journal,
+                    &segment,
+                    &request,
+                    name,
+                    || {
+                        seg_fired = true;
+                        fs::write(
+                            seg_path.join("events.jsonl"),
+                            b"{\"event\":\"talent_started\"}\n",
+                        )
+                        .unwrap();
+                        fs::write(seg_path.join(".depict.tmp"), b"scratch").unwrap();
+                        fs::write(talents.join("publication.json"), b"{\"ok\":true}").unwrap();
+                    },
+                    || {
+                        tal_fired = true;
+                    },
+                );
+                assert!(seg_fired && tal_fired, "{name}/{stream}/{has_prior}");
+                assert_eq!(result, Ok(!has_prior), "{name}/{stream}/{has_prior}");
+
+                // Window 2a: after_talents_list — in-place modification (different byte length)
+                // of an existing sibling file in talents/ (talents/ dir mtime stays unchanged,
+                // isolating talents/ pass-2 narrowing).
+                let (_root, _paths, context, request) = fixture(name, stream);
+                let segment = resolve_fixture_segment(&context, stream);
+                let talents = segment.path().join("talents");
+                let existing_sibling = talents.join("publication.json");
+                fs::write(&existing_sibling, b"v1").unwrap();
+                if has_prior {
+                    fs::write(talents.join(prior_file), b"{}").unwrap();
+                }
+                let mut seg_fired = false;
+                let mut tal_fired = false;
+                let result = output_absent_with_hooks(
+                    &context.journal,
+                    &segment,
+                    &request,
+                    name,
+                    || {
+                        seg_fired = true;
+                    },
+                    || {
+                        tal_fired = true;
+                        fs::write(&existing_sibling, b"v2-longer-sibling-payload").unwrap();
+                    },
+                );
+                assert!(seg_fired && tal_fired, "{name}/{stream}/{has_prior}");
+                assert_eq!(result, Ok(!has_prior), "{name}/{stream}/{has_prior}");
+
+                // Window 2b: after_talents_list — create/replace/remove sibling files in talents/
+                // alongside appending events.jsonl.
+                let (_root, _paths, context, request) = fixture(name, stream);
+                let segment = resolve_fixture_segment(&context, stream);
+                let talents = segment.path().join("talents");
+                let removable_sibling = talents.join("activity.md.display.lock");
+                fs::write(&removable_sibling, b"lock").unwrap();
+                if has_prior {
+                    fs::write(talents.join(prior_file), b"{}").unwrap();
+                }
+                let seg_path = segment.path().to_path_buf();
+                let mut seg_fired = false;
+                let mut tal_fired = false;
+                let result = output_absent_with_hooks(
+                    &context.journal,
+                    &segment,
+                    &request,
+                    name,
+                    || {
+                        seg_fired = true;
+                    },
+                    || {
+                        tal_fired = true;
+                        fs::write(
+                            seg_path.join("events.jsonl"),
+                            b"{\"event\":\"talent_finished\"}\n",
+                        )
+                        .unwrap();
+                        fs::remove_file(&removable_sibling).unwrap();
+                        let sibling_name = if name == "documents" {
+                            "publication.json"
+                        } else {
+                            "documents.json"
+                        };
+                        let sibling_tmp = talents.join(format!(".{sibling_name}.tmp"));
+                        fs::write(&sibling_tmp, b"{\"tmp\":true}").unwrap();
+                        fs::rename(&sibling_tmp, talents.join(sibling_name)).unwrap();
+                    },
+                );
+                assert!(seg_fired && tal_fired, "{name}/{stream}/{has_prior}");
+                assert_eq!(result, Ok(!has_prior), "{name}/{stream}/{has_prior}");
+            }
+        }
+    }
+
+    #[test]
+    fn entities_detection_run_skips_cleanly_without_hold_under_concurrent_segment_churn() {
+        use solstone_core_system::work_retry;
+
+        let (_root, paths, context, request) = fixture("entities:detection", "notes");
+        let segment = resolve_fixture_segment(&context, "notes");
+        let seg_path = segment.path().to_path_buf();
+        let talents = seg_path.join("talents");
+        let existing_sibling = talents.join("publication.json");
+        fs::write(&existing_sibling, b"v0").unwrap();
+        let tick = std::sync::Arc::new(AtomicUsize::new(0));
+        let tick_for_hook = tick.clone();
+
+        let ((outcome, _events, calls), seg_hits, tal_hits) = run_with_output_absent_hook(
+            move |stage| {
+                let n = tick_for_hook.fetch_add(1, Ordering::SeqCst) + 1;
+                match stage {
+                    OutputAbsentHookStage::AfterSegmentList => {
+                        let events = seg_path.join("events.jsonl");
+                        let mut body = fs::read_to_string(&events).unwrap_or_default();
+                        body.push_str(&format!("{{\"event\":\"talent_started\",\"n\":{n}}}\n"));
+                        fs::write(&events, body).unwrap();
+                        fs::write(
+                            talents.join(format!("sibling_{n}.json")),
+                            format!("{{\"n\":{n}}}"),
+                        )
+                        .unwrap();
+                    }
+                    OutputAbsentHookStage::AfterTalentsList => {
+                        fs::write(
+                            &existing_sibling,
+                            format!("updated-sibling-payload-{n}-{}", "x".repeat(n * 4)),
+                        )
+                        .unwrap();
+                    }
+                }
+            },
+            || run(&request, &paths, &context),
+        );
+
+        // execute_request invokes output_absent during prepare and validate_skip.
+        assert_eq!(
+            seg_hits, 2,
+            "expected output_absent segment hook on both passes"
+        );
+        assert_eq!(
+            tal_hits, 2,
+            "expected output_absent talents hook on both passes"
+        );
+        assert_eq!(calls, 0);
+        assert!(
+            matches!(
+                outcome,
+                RuntimeOutcome::Skipped { .. } | RuntimeOutcome::PrepareSkipped { .. }
+            ),
+            "expected clean skip under benign concurrent churn, got {outcome:?}"
+        );
+        let unit: work_retry::Unit = serde_json::from_value(request["_work_unit"].clone()).unwrap();
+        assert_eq!(
+            work_retry::read(&context.journal, &unit.id().unwrap()).unwrap(),
+            None,
+            "clean skip under benign concurrent churn must not write a work_retry hold"
+        );
+    }
+
+    #[test]
+    fn output_absent_refuses_adversarial_mutations_in_both_windows() {
+        // --- AfterSegmentList adversarial window ---
+        // 1. Replacing <segment>/ fails closed.
+        {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {
+                    fired = true;
+                    let moved = seg_path.with_file_name("moved_segment");
+                    fs::rename(&seg_path, &moved).unwrap();
+                    fs::create_dir(&seg_path).unwrap();
+                },
+                || {},
+            );
+            assert!(fired);
+            assert!(result.is_err());
+        }
+
+        // 2. Replacing <segment>/talents/ with a new directory inode fails closed.
+        {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let talents = seg_path.join("talents");
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {
+                    fired = true;
+                    fs::rename(&talents, seg_path.join("moved_talents")).unwrap();
+                    fs::create_dir(&talents).unwrap();
+                },
+                || {},
+            );
+            assert!(fired);
+            assert!(result.is_err());
+        }
+
+        // 3. Creating <segment>/talents/ when absent on pass 1 fails closed.
+        {
+            let (_root, _paths, context, request) = fixture("documents", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let talents = segment.path().join("talents");
+            fs::remove_dir_all(&talents).unwrap();
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "documents",
+                || {
+                    fired = true;
+                    fs::create_dir(&talents).unwrap();
+                },
+                || {},
+            );
+            assert!(fired);
+            assert!(result.is_err());
+        }
+
+        // 4. Non-canonical talents alias in AfterSegmentList: coexisting `talent\u{017f}` (all FS),
+        //    in-place rename `talents` -> `TALENTS` (all FS), and coexisting `TALENTS` (case-sensitive FS).
+        for mode in ["long_s", "rename_upper", "coexist_upper"] {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let talents = seg_path.join("talents");
+            let mut fired = false;
+            let mut skipped_case_insensitive = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {
+                    fired = true;
+                    match mode {
+                        "long_s" => fs::create_dir(seg_path.join("talent\u{017f}")).unwrap(),
+                        "rename_upper" => fs::rename(&talents, seg_path.join("TALENTS")).unwrap(),
+                        "coexist_upper" => match fs::create_dir(seg_path.join("TALENTS")) {
+                            Ok(()) => {}
+                            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                                skipped_case_insensitive = true;
+                            }
+                            Err(error) => panic!("{error}"),
+                        },
+                        _ => unreachable!(),
+                    }
+                },
+                || {},
+            );
+            assert!(fired, "{mode}");
+            if !skipped_case_insensitive {
+                assert!(result.is_err(), "{mode}: expected Err, got {result:?}");
+            }
+        }
+
+        // 5. Exceeding >1024 unrelated entries in <segment>/ during AfterSegmentList fails closed.
+        {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {
+                    fired = true;
+                    for idx in 0..1026 {
+                        fs::write(seg_path.join(format!("pad_{idx:04}.txt")), b"x").unwrap();
+                    }
+                },
+                || {},
+            );
+            assert!(fired);
+            assert!(result.is_err());
+        }
+
+        // --- AfterTalentsList adversarial window ---
+        // 6. Creating this talent's own prior output fails closed.
+        for (name, created) in [
+            ("entities:detection", "_entities_detection.json"),
+            ("entities:detection", "DETECTION_OUTCOME.JSON"),
+            ("documents", "documents.json"),
+            ("screen", "screen.json.lock"),
+        ] {
+            let (_root, _paths, context, request) = fixture(name, "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let talents = segment.path().join("talents");
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                name,
+                || {},
+                || {
+                    fired = true;
+                    fs::write(talents.join(created), b"{}").unwrap();
+                },
+            );
+            assert!(fired, "{name}/{created}");
+            assert!(result.is_err(), "{name}/{created}: {result:?}");
+        }
+
+        // 7. Deleting or modifying (different byte length) an existing prior output fails closed.
+        for modify in [false, true] {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let prior = segment.path().join("talents/_entities_detection.json");
+            fs::write(&prior, b"v1").unwrap();
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {},
+                || {
+                    fired = true;
+                    if modify {
+                        fs::write(&prior, b"v2-longer-prior-output").unwrap();
+                    } else {
+                        fs::remove_file(&prior).unwrap();
+                    }
+                },
+            );
+            assert!(fired, "modify={modify}");
+            assert!(result.is_err(), "modify={modify}: {result:?}");
+        }
+
+        // 8. Replacing <segment>/ or <segment>/talents/ during AfterTalentsList fails closed.
+        for replace_segment in [true, false] {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let talents = seg_path.join("talents");
+            let mut fired = false;
+            let mut prevented_by_os = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {},
+                || {
+                    fired = true;
+                    if replace_segment {
+                        let moved = seg_path.with_file_name("moved_seg_2");
+                        match fs::rename(&seg_path, &moved) {
+                            Ok(()) => fs::create_dir(&seg_path).unwrap(),
+                            // Windows NTFS forbids renaming an ancestor while a live handle
+                            // stays open on descendant `talents/`.
+                            Err(error)
+                                if cfg!(windows)
+                                    && error.kind() == std::io::ErrorKind::PermissionDenied =>
+                            {
+                                prevented_by_os = true;
+                            }
+                            Err(error) => panic!("{error}"),
+                        }
+                    } else {
+                        fs::rename(&talents, seg_path.join("moved_talents")).unwrap();
+                        fs::create_dir(&talents).unwrap();
+                    }
+                },
+            );
+            assert!(fired, "replace_segment={replace_segment}");
+            if !prevented_by_os {
+                assert!(result.is_err(), "replace_segment={replace_segment}");
+            }
+        }
+
+        // 9. Non-canonical talents alias in AfterTalentsList fails closed across all platforms.
+        for mode in ["long_s", "rename_upper", "coexist_upper"] {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let seg_path = segment.path().to_path_buf();
+            let talents = seg_path.join("talents");
+            let mut fired = false;
+            let mut skipped_case_insensitive = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {},
+                || {
+                    fired = true;
+                    match mode {
+                        "long_s" => fs::create_dir(seg_path.join("talent\u{017f}")).unwrap(),
+                        "rename_upper" => fs::rename(&talents, seg_path.join("TALENTS")).unwrap(),
+                        "coexist_upper" => match fs::create_dir(seg_path.join("TALENTS")) {
+                            Ok(()) => {}
+                            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                                skipped_case_insensitive = true;
+                            }
+                            Err(error) => panic!("{error}"),
+                        },
+                        _ => unreachable!(),
+                    }
+                },
+            );
+            assert!(fired, "{mode}");
+            if !skipped_case_insensitive {
+                assert!(result.is_err(), "{mode}: expected Err, got {result:?}");
+            }
+        }
+
+        // 10. Exceeding >1024 unrelated entries in <segment>/ or <segment>/talents/ during AfterTalentsList.
+        for in_talents in [false, true] {
+            let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+            let segment = resolve_fixture_segment(&context, "notes");
+            let target_dir = if in_talents {
+                segment.path().join("talents")
+            } else {
+                segment.path().to_path_buf()
+            };
+            let mut fired = false;
+            let result = output_absent_with_hooks(
+                &context.journal,
+                &segment,
+                &request,
+                "entities:detection",
+                || {},
+                || {
+                    fired = true;
+                    for idx in 0..1026 {
+                        fs::write(target_dir.join(format!("pad_{idx:04}.txt")), b"x").unwrap();
+                    }
+                },
+            );
+            assert!(fired, "in_talents={in_talents}");
+            assert!(result.is_err(), "in_talents={in_talents}");
+        }
+
+        // 11. Non-UTF-8 entries added during AfterSegmentList or AfterTalentsList (Unix).
+        #[cfg(unix)]
+        {
+            use std::ffi::OsStr;
+            use std::os::unix::ffi::OsStrExt;
+            let invalid = OsStr::from_bytes(b"bad\xff");
+            for (stage, in_talents) in [(0, false), (1, false), (1, true)] {
+                let (_root, _paths, context, request) = fixture("entities:detection", "notes");
+                let segment = resolve_fixture_segment(&context, "notes");
+                let target_dir = if in_talents {
+                    segment.path().join("talents")
+                } else {
+                    segment.path().to_path_buf()
+                };
+                let mut fired = false;
+                let mut skipped_apfs = false;
+                let plant = || {
+                    fired = true;
+                    match fs::write(target_dir.join(invalid), b"x") {
+                        Ok(()) => {}
+                        Err(error)
+                            if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) =>
+                        {
+                            skipped_apfs = true;
+                        }
+                        Err(error) => panic!("{error}"),
+                    }
+                };
+                let result = if stage == 0 {
+                    output_absent_with_hooks(
+                        &context.journal,
+                        &segment,
+                        &request,
+                        "entities:detection",
+                        plant,
+                        || {},
+                    )
+                } else {
+                    output_absent_with_hooks(
+                        &context.journal,
+                        &segment,
+                        &request,
+                        "entities:detection",
+                        || {},
+                        plant,
+                    )
+                };
+                assert!(fired, "stage={stage} in_talents={in_talents}");
+                if !skipped_apfs {
+                    assert!(
+                        result.is_err(),
+                        "stage={stage} in_talents={in_talents}: {result:?}"
+                    );
+                }
+            }
+        }
     }
 }

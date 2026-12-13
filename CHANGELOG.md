@@ -9,6 +9,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - in a large journal, the daily speaker suggestions check could time out before finishing. it now checks matching voices and saves updates in one pass.
+- background thinking could stop with an error on a recording when two checks ran on it at the same time and one had nothing new to add. it now finishes cleanly instead of setting that check aside.
 
 ## [2.0.109] - 2026-12-13
 

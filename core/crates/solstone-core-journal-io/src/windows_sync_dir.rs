@@ -36,7 +36,9 @@ use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
 use crate::errors::FlatDirectoryError;
 use crate::journal_root::JournalEntryKind;
 use crate::name_admission::{NameAdmissionReason, check_portable_component};
-use crate::observation::{FileObservation, FlatDirectoryEntry, NativeMtime, same_entry_metadata};
+use crate::observation::{
+    FileObservation, FlatDirectoryEntry, NativeMtime, UnmatchedEntryPolicy, same_entry_metadata,
+};
 use crate::windows_identity::{WindowsFileIdentity, file_identity, file_link_count};
 use crate::windows_ntcreate::{
     nt_create_relative, nt_create_relative_exact, nt_create_relative_share_read,
@@ -45,6 +47,90 @@ use crate::windows_ntcreate::{
 const DIRECTORY_BUFFER_BYTES: usize = 64 * 1024;
 const WINDOWS_TO_UNIX_EPOCH_100NS: i128 = 116_444_736_000_000_000;
 const HUNDRED_NANOSECONDS_PER_SECOND: i128 = 10_000_000;
+
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum WindowsFlatDirectoryTestPrimitive {
+    BeforeEntrySelection,
+    BeforeEntryStat,
+}
+
+#[cfg(test)]
+struct WindowsFlatDirectoryTestHook {
+    primitive: WindowsFlatDirectoryTestPrimitive,
+    entry_name: Option<OsString>,
+    callback: Box<dyn FnOnce()>,
+}
+
+#[cfg(test)]
+thread_local! {
+    static WINDOWS_FLAT_DIRECTORY_TEST_HOOK: std::cell::RefCell<Option<WindowsFlatDirectoryTestHook>> = const {
+        std::cell::RefCell::new(None)
+    };
+}
+
+#[cfg(test)]
+struct WindowsFlatDirectoryHookReset;
+
+#[cfg(test)]
+impl Drop for WindowsFlatDirectoryHookReset {
+    fn drop(&mut self) {
+        WINDOWS_FLAT_DIRECTORY_TEST_HOOK.with(|hook| {
+            let _ = hook.borrow_mut().take();
+        });
+    }
+}
+
+#[cfg(test)]
+fn run_with_windows_flat_directory_entry_hook<T>(
+    primitive: WindowsFlatDirectoryTestPrimitive,
+    entry_name: impl AsRef<OsStr>,
+    callback: impl FnOnce() + 'static,
+    op: impl FnOnce() -> T,
+) -> (T, bool) {
+    WINDOWS_FLAT_DIRECTORY_TEST_HOOK.with(|hook| {
+        assert!(
+            hook.borrow().is_none(),
+            "windows flat-directory test hook is already active"
+        );
+        *hook.borrow_mut() = Some(WindowsFlatDirectoryTestHook {
+            primitive,
+            entry_name: Some(entry_name.as_ref().to_os_string()),
+            callback: Box::new(callback),
+        });
+    });
+    let _reset = WindowsFlatDirectoryHookReset;
+    let result = op();
+    let callback = WINDOWS_FLAT_DIRECTORY_TEST_HOOK.with(|hook| hook.borrow_mut().take());
+    (result, callback.is_none())
+}
+
+#[cfg(test)]
+fn windows_flat_directory_test_hook(
+    primitive: WindowsFlatDirectoryTestPrimitive,
+    entry_name: &OsStr,
+) {
+    let callback = WINDOWS_FLAT_DIRECTORY_TEST_HOOK.with(|hook| {
+        let mut hook = hook.borrow_mut();
+        if hook.as_ref().is_some_and(|candidate| {
+            candidate.primitive == primitive
+                && candidate
+                    .entry_name
+                    .as_deref()
+                    .is_none_or(|target| target == entry_name)
+        }) {
+            hook.take().map(|hook| hook.callback)
+        } else {
+            None
+        }
+    });
+    if let Some(callback) = callback {
+        callback();
+    }
+}
+
+#[cfg(not(test))]
+fn windows_flat_directory_test_hook(_primitive: (), _entry_name: &OsStr) {}
 
 /// An acquired Windows directory for direct-entry operations only.
 pub struct WindowsFlatDirectory {
@@ -262,6 +348,49 @@ pub fn create_or_open_windows_append_file_bound(
     Ok(File::from(handle))
 }
 
+fn tolerate_windows_unmatched_disappearance(
+    selected: bool,
+    unmatched: UnmatchedEntryPolicy,
+    listed_attributes: u32,
+) -> bool {
+    !selected
+        && matches!(
+            unmatched,
+            UnmatchedEntryPolicy::InspectToleratingDisappearance
+        )
+        && (listed_attributes & FILE_ATTRIBUTE_REPARSE_POINT == 0)
+}
+
+fn tolerate_windows_unmatched_replacement(
+    selected: bool,
+    unmatched: UnmatchedEntryPolicy,
+    listed_attributes: u32,
+    observed_kind: JournalEntryKind,
+) -> bool {
+    !selected
+        && matches!(
+            unmatched,
+            UnmatchedEntryPolicy::InspectToleratingDisappearance
+        )
+        && (listed_attributes & FILE_ATTRIBUTE_REPARSE_POINT == 0)
+        && matches!(
+            observed_kind,
+            JournalEntryKind::RegularFile | JournalEntryKind::Directory
+        )
+}
+
+fn is_windows_not_found(error: &FlatDirectoryError) -> bool {
+    matches!(
+        error,
+        FlatDirectoryError::Io { source, .. }
+            if matches!(
+                source.raw_os_error(),
+                Some(code)
+                    if code == ERROR_FILE_NOT_FOUND as i32 || code == ERROR_PATH_NOT_FOUND as i32
+            )
+    )
+}
+
 /// List direct entries, returning `None` instead of a partial list above `maximum`.
 pub fn list_windows_flat_directory(
     directory: &WindowsFlatDirectory,
@@ -281,30 +410,108 @@ pub fn list_with_identities(
     directory: &WindowsFlatDirectory,
     maximum: usize,
 ) -> Result<Option<Vec<IdentifiedEntry>>, FlatDirectoryError> {
+    list_windows_flat_directory_checked_with_identities(
+        directory,
+        maximum,
+        |_| true,
+        UnmatchedEntryPolicy::Skip,
+    )
+}
+
+/// Select names before inspecting their metadata. The bound still counts every
+/// listed name, and selected entries retain the strict disappearance refusal.
+pub fn list_windows_flat_directory_matching(
+    directory: &WindowsFlatDirectory,
+    maximum: usize,
+    include: impl Fn(&OsStr) -> bool,
+) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
+    list_windows_flat_directory_checked(directory, maximum, include, UnmatchedEntryPolicy::Skip)
+}
+
+/// List direct entries under an explicit policy for entries not matched by
+/// `strict`. The bound counts every listed name, and matched entries always
+/// fail closed on concurrent disappearance or replacement.
+pub fn list_windows_flat_directory_checked(
+    directory: &WindowsFlatDirectory,
+    maximum: usize,
+    strict: impl Fn(&OsStr) -> bool,
+    unmatched: UnmatchedEntryPolicy,
+) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
+    Ok(
+        list_windows_flat_directory_checked_with_identities(directory, maximum, strict, unmatched)?
+            .map(|v| v.into_iter().map(|e| e.entry).collect()),
+    )
+}
+
+fn list_windows_flat_directory_checked_with_identities(
+    directory: &WindowsFlatDirectory,
+    maximum: usize,
+    strict: impl Fn(&OsStr) -> bool,
+    unmatched: UnmatchedEntryPolicy,
+) -> Result<Option<Vec<IdentifiedEntry>>, FlatDirectoryError> {
     directory.revalidate()?;
-    let listed = list_directory(
+    let Some(listed) = list_directory_bounded_with_encoding(
         directory.directory.as_raw_handle(),
         &directory.diagnostic_path,
+        maximum,
         false,
-    )?;
+    )?
+    else {
+        return Ok(None);
+    };
     let mut entries = Vec::new();
     for listed in listed {
-        if entries.len() == maximum {
-            return Ok(None);
+        #[cfg(test)]
+        windows_flat_directory_test_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntrySelection,
+            &listed.name,
+        );
+        #[cfg(not(test))]
+        windows_flat_directory_test_hook((), &listed.name);
+        let selected = strict(&listed.name);
+        if !selected && matches!(unmatched, UnmatchedEntryPolicy::Skip) {
+            continue;
         }
+        #[cfg(test)]
+        windows_flat_directory_test_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            &listed.name,
+        );
+        #[cfg(not(test))]
+        windows_flat_directory_test_hook((), &listed.name);
         let name = validate_portable_name(&listed.name)?;
         let path = directory.diagnostic_entry(&name);
-        let handle = open_relative(
+        let handle = match open_relative(
             directory.directory.as_raw_handle(),
             &name,
             FILE_READ_ATTRIBUTES,
             0,
             &path,
             FILE_OPEN,
-        )?;
+        ) {
+            Ok(handle) => handle,
+            Err(error) if is_windows_not_found(&error) => {
+                if tolerate_windows_unmatched_disappearance(
+                    selected,
+                    unmatched,
+                    listed.file_attributes,
+                ) {
+                    continue;
+                }
+                return Err(FlatDirectoryError::EnumerationChanged { path });
+            }
+            Err(error) => return Err(error),
+        };
         let entry = entry_from_handle(name, handle.as_raw_handle(), &path)?;
         let identity = entry_identity(handle.as_raw_handle(), &path)?;
-        if identity.file_id() != listed.file_id {
+        if identity.file_id() != listed.file_id
+            && !tolerate_windows_unmatched_replacement(
+                selected,
+                unmatched,
+                listed.file_attributes,
+                entry.kind,
+            )
+        {
             return Err(FlatDirectoryError::EnumerationChanged { path });
         }
         entries.push(IdentifiedEntry { entry, identity });
@@ -788,6 +995,15 @@ pub(crate) fn list_directory_bounded(
     path: &Path,
     maximum: usize,
 ) -> Result<Option<Vec<ListedEntry>>, FlatDirectoryError> {
+    list_directory_bounded_with_encoding(directory, path, maximum, true)
+}
+
+fn list_directory_bounded_with_encoding(
+    directory: std::os::windows::io::RawHandle,
+    path: &Path,
+    maximum: usize,
+    native: bool,
+) -> Result<Option<Vec<ListedEntry>>, FlatDirectoryError> {
     let mut buffer = vec![0u8; DIRECTORY_BUFFER_BYTES];
     let mut entries = Vec::new();
     let mut restart = true;
@@ -817,8 +1033,13 @@ pub(crate) fn list_directory_bounded(
             if used == 0 || used > buffer.len() {
                 return Err(invalid_listing(path));
             }
-            if !parse_directory_buffer_bounded(&buffer[..used], path, &mut entries, true, maximum)?
-            {
+            if !parse_directory_buffer_bounded(
+                &buffer[..used],
+                path,
+                &mut entries,
+                native,
+                maximum,
+            )? {
                 return Ok(None);
             }
             continue;
@@ -830,7 +1051,11 @@ pub(crate) fn list_directory_bounded(
             return Ok(Some(entries));
         }
         return Err(FlatDirectoryError::Io {
-            operation: "list bounded native directory",
+            operation: if native {
+                "list bounded native directory"
+            } else {
+                "list flat directory"
+            },
             path: path.to_path_buf(),
             source: io::Error::from_raw_os_error(error as i32),
         });
@@ -1315,5 +1540,431 @@ mod observed_removal_tests {
         assert!(!file.exists());
         // Nothing left to remove.
         assert!(remove_windows_observed_file_bounded(&directory, name, &observed, 1024).is_err());
+    }
+}
+
+#[cfg(test)]
+mod filtered_listing_tests {
+    use super::*;
+    use crate::windows_identity::windows_file_identity;
+
+    fn root_and_flat() -> (tempfile::TempDir, crate::JournalRoot, WindowsFlatDirectory) {
+        let temp = tempfile::tempdir().unwrap();
+        let root = crate::JournalRoot::open(temp.path()).unwrap();
+        std::fs::create_dir(temp.path().join("flat")).unwrap();
+        let directory = open_windows_flat_directory_bound(&root, OsStr::new("flat"), temp.path())
+            .unwrap()
+            .unwrap();
+        (temp, root, directory)
+    }
+
+    fn replace_with_distinct_file_id(target: &Path, staged: &Path, contents: &[u8]) {
+        let before = {
+            let file = File::open(target).unwrap();
+            windows_file_identity(&file).unwrap().file_id()
+        };
+        std::fs::write(staged, contents).unwrap();
+        std::fs::remove_file(target).unwrap();
+        std::fs::rename(staged, target).unwrap();
+        let after = {
+            let file = File::open(target).unwrap();
+            windows_file_identity(&file).unwrap().file_id()
+        };
+        assert_ne!(before, after, "replacement must produce a distinct file_id");
+    }
+
+    #[test]
+    fn windows_unmatched_policy_helpers_fail_closed_on_reparse_and_nonregular() {
+        for attributes in [0u32, FILE_ATTRIBUTE_DIRECTORY] {
+            assert!(tolerate_windows_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                attributes,
+            ));
+            assert!(!tolerate_windows_unmatched_disappearance(
+                true,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                attributes,
+            ));
+            assert!(!tolerate_windows_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::Skip,
+                attributes,
+            ));
+            for kind in [JournalEntryKind::RegularFile, JournalEntryKind::Directory] {
+                assert!(tolerate_windows_unmatched_replacement(
+                    false,
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                    attributes,
+                    kind,
+                ));
+                assert!(!tolerate_windows_unmatched_replacement(
+                    true,
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                    attributes,
+                    kind,
+                ));
+                assert!(!tolerate_windows_unmatched_replacement(
+                    false,
+                    UnmatchedEntryPolicy::Skip,
+                    attributes,
+                    kind,
+                ));
+            }
+            for nonregular in [JournalEntryKind::Other, JournalEntryKind::Symlink] {
+                assert!(!tolerate_windows_unmatched_replacement(
+                    false,
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                    attributes,
+                    nonregular,
+                ));
+            }
+        }
+
+        for reparse in [
+            FILE_ATTRIBUTE_REPARSE_POINT,
+            FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY,
+        ] {
+            assert!(!tolerate_windows_unmatched_disappearance(
+                false,
+                UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                reparse,
+            ));
+            for kind in [
+                JournalEntryKind::RegularFile,
+                JournalEntryKind::Directory,
+                JournalEntryKind::Other,
+                JournalEntryKind::Symlink,
+            ] {
+                assert!(!tolerate_windows_unmatched_replacement(
+                    false,
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                    reparse,
+                    kind,
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn filtered_windows_listing_enforces_bound_and_handles_disappearance_and_replacement() {
+        let (temp, _root, flat) = root_and_flat();
+        let keep = temp.path().join("flat/keep.json");
+        let scratch = temp.path().join("flat/scratch.tmp");
+        std::fs::write(&keep, b"keep").unwrap();
+        std::fs::write(&scratch, b"tmp").unwrap();
+
+        // Bound counts every listed name, including excluded names.
+        assert_eq!(
+            list_windows_flat_directory_matching(&flat, 1, |_| false).unwrap(),
+            None
+        );
+        let matched =
+            list_windows_flat_directory_matching(&flat, 2, |name| name == OsStr::new("keep.json"))
+                .unwrap()
+                .unwrap();
+        assert_eq!(matched.len(), 1);
+        assert_eq!(matched[0].name, "keep.json");
+
+        // Excluded entry unlinked at BeforeEntrySelection is ignored cleanly.
+        let scratch_to_remove = scratch.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntrySelection,
+            OsStr::new("scratch.tmp"),
+            move || std::fs::remove_file(&scratch_to_remove).unwrap(),
+            || {
+                list_windows_flat_directory_matching(&flat, 8, |name| {
+                    name == OsStr::new("keep.json")
+                })
+            },
+        );
+        assert!(fired);
+        let entries = result.unwrap().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "keep.json");
+
+        // Selected entry replaced with a distinct file_id at BeforeEntryStat fails closed.
+        let keep_to_replace = keep.clone();
+        let staged = temp.path().join("staged-keep.json");
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("keep.json"),
+            move || replace_with_distinct_file_id(&keep_to_replace, &staged, b"replaced-keep"),
+            || {
+                list_windows_flat_directory_matching(&flat, 8, |name| {
+                    name == OsStr::new("keep.json")
+                })
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+
+        // Selected entry unlinked at BeforeEntryStat fails closed.
+        let keep_to_remove = keep.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("keep.json"),
+            move || std::fs::remove_file(&keep_to_remove).unwrap(),
+            || {
+                list_windows_flat_directory_matching(&flat, 8, |name| {
+                    name == OsStr::new("keep.json")
+                })
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+    }
+
+    #[test]
+    fn checked_windows_listing_tolerates_unselected_regular_churn_and_refuses_selected_churn() {
+        let (temp, _root, flat) = root_and_flat();
+        let keep = temp.path().join("flat/screen.jsonl");
+        let scratch = temp.path().join("flat/scratch.tmp");
+        std::fs::write(&keep, b"screen").unwrap();
+        std::fs::write(&scratch, b"tmp").unwrap();
+
+        // 1. Unselected regular file replaced with a distinct file_id at BeforeEntryStat is tolerated.
+        let scratch_to_replace = scratch.clone();
+        let staged = temp.path().join("staged-scratch.tmp");
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("scratch.tmp"),
+            move || {
+                replace_with_distinct_file_id(&scratch_to_replace, &staged, b"replaced-scratch")
+            },
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        let entries = result.unwrap().unwrap();
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].name, "scratch.tmp");
+        assert_eq!(entries[0].kind, JournalEntryKind::RegularFile);
+        assert_eq!(entries[1].name, "screen.jsonl");
+
+        // 2. Unselected regular file unlinked at BeforeEntryStat is skipped cleanly.
+        let scratch_to_remove = scratch.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("scratch.tmp"),
+            move || std::fs::remove_file(&scratch_to_remove).unwrap(),
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        let entries = result.unwrap().unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "screen.jsonl");
+
+        // 3. Selected entry replaced with a distinct file_id at BeforeEntryStat fails closed.
+        let keep_to_replace = keep.clone();
+        let staged = temp.path().join("staged-screen.jsonl");
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("screen.jsonl"),
+            move || replace_with_distinct_file_id(&keep_to_replace, &staged, b"replaced-screen"),
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+
+        // 4. Selected entry unlinked at BeforeEntryStat fails closed.
+        let keep_to_remove = keep.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("screen.jsonl"),
+            move || std::fs::remove_file(&keep_to_remove).unwrap(),
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod windows_reparse_tests {
+    use std::process::Command;
+
+    use super::*;
+
+    fn root_and_flat() -> (tempfile::TempDir, crate::JournalRoot, WindowsFlatDirectory) {
+        let temp = tempfile::tempdir().unwrap();
+        let root = crate::JournalRoot::open(temp.path()).unwrap();
+        std::fs::create_dir(temp.path().join("flat")).unwrap();
+        let directory = open_windows_flat_directory_bound(&root, OsStr::new("flat"), temp.path())
+            .unwrap()
+            .unwrap();
+        (temp, root, directory)
+    }
+
+    fn create_directory_junction(link: &Path, target: &Path) {
+        let output = Command::new("cmd")
+            .args(["/d", "/c", "mklink", "/J"])
+            .arg(link)
+            .arg(target)
+            .output()
+            .expect("launch cmd.exe for directory junction fixture");
+        assert!(
+            output.status.success(),
+            "create directory junction {} -> {}: status={} stdout={} stderr={}",
+            link.display(),
+            target.display(),
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr),
+        );
+    }
+
+    #[test]
+    fn checked_listing_returns_surviving_unselected_junction_as_other() {
+        let (temp, _root, flat) = root_and_flat();
+        let target = temp.path().join("outside");
+        std::fs::create_dir(&target).unwrap();
+        let alias = temp.path().join("flat").join("alias");
+        create_directory_junction(&alias, &target);
+
+        let entries = list_windows_flat_directory_checked(
+            &flat,
+            8,
+            |name| name == OsStr::new("screen.jsonl"),
+            UnmatchedEntryPolicy::InspectToleratingDisappearance,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].name, "alias");
+        assert_eq!(entries[0].kind, JournalEntryKind::Other);
+    }
+
+    #[test]
+    fn checked_listing_refuses_unselected_junction_disappearance() {
+        let (temp, _root, flat) = root_and_flat();
+        let target = temp.path().join("outside");
+        std::fs::create_dir(&target).unwrap();
+        let alias = temp.path().join("flat").join("alias");
+        create_directory_junction(&alias, &target);
+
+        let alias_to_remove = alias.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("alias"),
+            move || std::fs::remove_dir(&alias_to_remove).unwrap(),
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+    }
+
+    #[test]
+    fn checked_listing_refuses_unselected_junction_replaced_by_regular_file() {
+        let (temp, _root, flat) = root_and_flat();
+        let target = temp.path().join("outside");
+        std::fs::create_dir(&target).unwrap();
+        let alias = temp.path().join("flat").join("alias");
+        create_directory_junction(&alias, &target);
+
+        let alias_to_replace = alias.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("alias"),
+            move || {
+                std::fs::remove_dir(&alias_to_replace).unwrap();
+                std::fs::write(&alias_to_replace, b"now-regular").unwrap();
+            },
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
+    }
+
+    #[test]
+    fn checked_listing_refuses_unselected_regular_file_replaced_by_junction() {
+        let (temp, _root, flat) = root_and_flat();
+        let target = temp.path().join("outside");
+        std::fs::create_dir(&target).unwrap();
+        let alias = temp.path().join("flat").join("alias");
+        std::fs::write(&alias, b"was-regular").unwrap();
+
+        let alias_to_replace = alias.clone();
+        let target_for_link = target.clone();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            OsStr::new("alias"),
+            move || {
+                std::fs::remove_file(&alias_to_replace).unwrap();
+                create_directory_junction(&alias_to_replace, &target_for_link);
+            },
+            || {
+                list_windows_flat_directory_checked(
+                    &flat,
+                    8,
+                    |name| name == OsStr::new("screen.jsonl"),
+                    UnmatchedEntryPolicy::InspectToleratingDisappearance,
+                )
+            },
+        );
+        assert!(fired);
+        assert!(matches!(
+            result,
+            Err(FlatDirectoryError::EnumerationChanged { .. })
+        ));
     }
 }

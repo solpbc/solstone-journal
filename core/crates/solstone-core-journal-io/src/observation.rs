@@ -33,6 +33,20 @@ pub struct FlatDirectoryEntry {
     pub mtime: NativeMtime,
 }
 
+/// How bounded flat-directory listing handles entries not matched by the
+/// caller's strict selection predicate.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum UnmatchedEntryPolicy {
+    /// Count unmatched names toward the entry bound, skip metadata reads, and
+    /// omit them from the returned entries.
+    Skip,
+    /// Inspect and return unmatched entries so callers can verify their names
+    /// and kinds, while tolerating concurrent disappearance (and, on Windows,
+    /// regular/directory replacement) only when enumeration affirmatively
+    /// identified an ordinary file or directory.
+    InspectToleratingDisappearance,
+}
+
 /// Complete stable observation of a direct regular-file entry.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FileObservation {
