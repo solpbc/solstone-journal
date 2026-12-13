@@ -116,6 +116,9 @@ fn discover_tracks(
         .flatten()
         .ok_or(DispatchError::Tool(ToolError::FileUnreadable))?;
 
+    if entries.iter().any(|entry| entry.name == "glow.json") {
+        return Ok(BTreeMap::new());
+    }
     let mut direct_files: Vec<String> = Vec::new();
     let mut sidecar_files: Vec<(String, String)> = Vec::new();
     for entry in &entries {

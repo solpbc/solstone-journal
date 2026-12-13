@@ -219,7 +219,10 @@ pub fn load_centroid_of_admitted_owner(
 ) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
     let path = owner_centroid_file(journal_root, principal_entity_id)
         .map_err(OwnerCentroidError::EntityPath)?;
-    load_centroid_at(path)
+    Ok(crate::glow::with_glows(
+        journal_root,
+        load_centroid_at(path)?,
+    ))
 }
 
 /// [`load_centroid_of_admitted_owner`] for a caller whose read of the
@@ -230,7 +233,10 @@ pub fn load_centroid_of_admitted_owner_in(
 ) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
     let path = owner_centroid_file_in(journal_root, owner_entity_dir)
         .map_err(OwnerCentroidError::EntityPath)?;
-    load_centroid_at(path)
+    Ok(crate::glow::with_glows(
+        journal_root,
+        load_centroid_at(path)?,
+    ))
 }
 
 fn load_centroid_at(path: PathBuf) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
@@ -368,7 +374,7 @@ pub fn rebuild_owner_centroid(
         });
     }
     let _lock = hold_lock(&path, LockOptions::default())?;
-    let Some(incumbent) = load_owner_centroid(journal_root, principal_entity_id)? else {
+    let Some(incumbent) = load_centroid_at(path.clone())? else {
         return Ok(OwnerCentroidRebuildOutcome::Refused {
             reason: "no_owner_centroid".to_owned(),
         });
@@ -545,7 +551,9 @@ fn write_and_verify(
 ) -> Result<(), OwnerCentroidWriteError> {
     let bytes = write_archive(members)?;
     atomic_replace(path, &bytes, AtomicWriteOptions::default())?;
-    load_owner_centroid(journal_root, principal_entity_id)?.ok_or_else(|| {
+    require_admitted_owner_target(journal_root, principal_entity_id)
+        .map_err(write_admission_failure)?;
+    load_centroid_at(path.to_owned())?.ok_or_else(|| {
         OwnerCentroidWriteError::Invalid("owner centroid disappeared after write".to_owned())
     })?;
     Ok(())

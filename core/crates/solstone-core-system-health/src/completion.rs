@@ -20,6 +20,11 @@ pub fn segment_fully_sensed(data_state: &DataStateMap) -> bool {
 }
 
 pub fn segment_requires_processing(segment: &SegmentInput) -> bool {
+    // Media workers and the private text index finish a Glow. Analyzed
+    // material has no obligation to publish ordinary shared summaries.
+    if segment.data_state.0.len() == 1 && segment.data_state.0.contains_key("glow") {
+        return !segment_fully_sensed(&segment.data_state);
+    }
     segment.data_state.0.is_empty()
         || segment
             .data_state
@@ -257,6 +262,24 @@ mod tests {
     use crate::{FilesystemHealthLogSource, lookup_segment_progress, read_segment_progress};
 
     const DAY: &str = "20261002";
+
+    #[test]
+    fn glow_requires_media_but_no_shared_summary() {
+        for (state, required) in [
+            ("pending", true),
+            ("failed", true),
+            ("analyzed", false),
+            ("empty", false),
+            ("failed_final", false),
+        ] {
+            let segment = crate::SegmentInput {
+                key: "090000_300".into(),
+                stream: "device_glow".into(),
+                data_state: crate::DataStateMap([("glow".into(), state.into())].into()),
+            };
+            assert_eq!(super::segment_requires_processing(&segment), required);
+        }
+    }
 
     fn progress_after(lines: &[&str]) -> Option<crate::SegmentProgress> {
         let root = tempfile::tempdir().unwrap();

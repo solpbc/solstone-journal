@@ -3676,6 +3676,7 @@ fn group_offset_populates_when_present_and_none_when_absent() {
         counts: false,
         order: Order::Relevance,
         body_owner_words: false,
+        glow_owner_text: false,
     };
     let response = owner_index
         .search(&request, jiff::civil::date(2026, 1, 1))

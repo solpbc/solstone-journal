@@ -135,7 +135,13 @@ impl Unit {
                 component(stream)
                     && component(segment)
                     && component(output)
-                    && output.ends_with(".jsonl")
+                    && (output.ends_with(".jsonl")
+                        || (solstone_core_segment::glow::ENABLED
+                            && output.ends_with(".gtext")
+                            && matches!(handler.as_str(), "transcribe" | "depict")
+                            && solstone_core_segment::glow::is_input(
+                                &std::path::Path::new(output).with_extension("gwav"),
+                            )))
                     && matches!(handler.as_str(), "describe" | "depict" | "transcribe")
             }
             Self::Segment {

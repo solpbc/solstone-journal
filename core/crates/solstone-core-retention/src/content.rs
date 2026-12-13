@@ -104,6 +104,15 @@ pub struct ClosedHandlerSet;
 
 impl HandlerRegistry for ClosedHandlerSet {
     fn expected_handler(&self, name: &ContentName) -> Option<&str> {
+        if solstone_core_segment::glow::ENABLED
+            && solstone_core_segment::glow::is_input(std::path::Path::new(name.as_str()))
+        {
+            return match name.extension()?.as_str() {
+                "gwav" => Some("transcribe"),
+                "gframe" => Some("depict"),
+                _ => None,
+            };
+        }
         solstone_core_processing_record::expected_handler(&name.extension()?)
     }
 }
@@ -119,6 +128,9 @@ pub struct JournalMedia;
 
 impl MediaClassifier for JournalMedia {
     fn is_owner_media(&self, name: &ContentName) -> bool {
+        if solstone_core_segment::glow::is_input(std::path::Path::new(name.as_str())) {
+            return true;
+        }
         name.extension().is_some_and(|extension| {
             solstone_core_processing_record::is_media_extension(&extension)
         })

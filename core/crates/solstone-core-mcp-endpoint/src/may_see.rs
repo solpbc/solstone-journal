@@ -417,6 +417,18 @@ pub(crate) fn segment_shown_within(
     name: &str,
     segment: &Segment,
 ) -> Option<(BTreeSet<String>, Vec<String>)> {
+    if segment
+        .path()
+        .join("glow.json")
+        .try_exists()
+        .unwrap_or(true)
+        && (!boundary
+            .categories()
+            .contains(&solstone_core_indexer_query::AdmittedCategory::Glows)
+            || solstone_core_segment::glow::load(segment.path()).is_none())
+    {
+        return None;
+    }
     if solstone_core_format::content::segment_items::social_stream(stream)
         && !boundary
             .categories()
@@ -476,6 +488,18 @@ pub(crate) fn segment_sense_entities_within(
     name: &str,
     segment: &Segment,
 ) -> Vec<String> {
+    if segment
+        .path()
+        .join("glow.json")
+        .try_exists()
+        .unwrap_or(true)
+        && (!facets_boundary
+            .categories()
+            .contains(&solstone_core_indexer_query::AdmittedCategory::Glows)
+            || solstone_core_segment::glow::load(segment.path()).is_none())
+    {
+        return Vec::new();
+    }
     if !facets_boundary
         .categories()
         .contains(&solstone_core_indexer_query::AdmittedCategory::Facets)

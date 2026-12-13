@@ -610,6 +610,7 @@ fn source_delivery_json(journal: &std::path::Path, client: &ClientAssessment) ->
         client
             .source_delivery
             .iter()
+            .filter(|(source, _)| cfg!(feature = "glow-dev") || source.as_str() != "glow")
             .map(|(source, row)| {
                 let mut value = json!({
                     "state": source_delivery_state(row.state),

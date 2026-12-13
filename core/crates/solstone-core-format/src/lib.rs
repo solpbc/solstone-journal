@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+pub const GLOW_ENABLED: bool = cfg!(feature = "glow-dev");
 pub mod agent_memory;
 pub mod attachment;
 pub mod audio_archive;

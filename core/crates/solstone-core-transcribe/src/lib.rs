@@ -469,7 +469,7 @@ fn single_file_result_in(
 }
 
 fn failed_transcription_line(locale: &str, audio_path: &Path) -> String {
-    let output = audio_path.with_extension("jsonl");
+    let output = solstone_core_segment::glow::output(audio_path);
     let record = solstone_core_processing_record::read_processing_record_header(&output);
     let reason = record
         .as_ref()

@@ -575,6 +575,7 @@ fn canonical_device_source_slug(raw_key: &str, platform: &str) -> Option<String>
         return None;
     }
     let normalized = match trimmed.as_str() {
+        "glow" if !cfg!(feature = "glow-dev") => return None,
         "audio" => "audio",
         "screen" => "screen",
         "location" => "location",
@@ -719,22 +720,29 @@ fn build_device_sources(
     locale: &str,
     active_by_source: &BTreeMap<String, Vec<String>>,
 ) -> Vec<Value> {
-    DEVICE_SOURCES
-        .iter()
-        .map(|spec| {
-            let active_on = active_by_source.get(spec.slug).cloned().unwrap_or_default();
-            json!({
-                "slug": spec.slug,
-                "name": text(locale, spec.name_key),
-                "description": text(locale, spec.desc_key),
-                "icon": spec.icon,
-                "platforms": spec.platforms,
-                "scope_label": text(locale, spec.scope_key),
-                "synonyms": spec.synonyms,
-                "active_on": active_on,
-            })
+    let sources = DEVICE_SOURCES.iter().map(|spec| {
+        let active_on = active_by_source.get(spec.slug).cloned().unwrap_or_default();
+        json!({
+            "slug": spec.slug,
+            "name": text(locale, spec.name_key),
+            "description": text(locale, spec.desc_key),
+            "icon": spec.icon,
+            "platforms": spec.platforms,
+            "scope_label": text(locale, spec.scope_key),
+            "synonyms": spec.synonyms,
+            "active_on": active_on,
         })
-        .collect()
+    });
+    #[cfg(feature="glow-dev")]
+    let sources=sources.chain(std::iter::once(json!({
+        "slug":"glow",
+        "name":"glow",
+        "description":"a private space you open in the solstone app to speak or type into your journal, and show what's around you on phone or tablet.",
+        "icon":"sparkles","platforms":["ios","ipados","android","macos","windows","linux"],
+        "scope_label":text(locale,"journal.window.sources.catalog.scope.all.apps"),
+        "synonyms":[], "active_on":active_by_source.get("glow").cloned().unwrap_or_default()
+    })));
+    sources.collect()
 }
 
 #[cfg(test)]

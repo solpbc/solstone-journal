@@ -469,7 +469,7 @@ pub fn capture_offload_offers(
                     .iter()
                     .filter(|selection| selection_path(selection) == segment.relative)
                     .flat_map(|selection| selection.names.iter())
-                    .map(|name| absolute.join(name).with_extension("jsonl")),
+                    .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
             )?;
             commits.push(commit);
         }
@@ -872,7 +872,7 @@ fn preflight_verification(
                 .iter()
                 .filter(|selection| selection_path(selection) == segment.relative)
                 .flat_map(|selection| &selection.names)
-                .map(|name| absolute.join(name).with_extension("jsonl")),
+                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
         )?;
         if observed
             .groups
@@ -1029,7 +1029,7 @@ fn publish_with_approval(
                 .iter()
                 .filter(|selection| selection_path(selection) == segment.relative)
                 .flat_map(|selection| &selection.names)
-                .map(|name| absolute.join(name).with_extension("jsonl")),
+                .map(|name| solstone_core_segment::glow::output(absolute.join(name))),
         )?;
         if observed
             .groups

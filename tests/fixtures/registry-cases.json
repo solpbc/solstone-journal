@@ -888,5 +888,10 @@
     "path": "20260107/import.email/120000_60/att_0000000000000000000000000000000000000000000000000000000000000005.pdf",
     "pattern": "*/import.email/*/att_*",
     "condition": "Path"
+  },
+  {
+    "path": "20260107/device_glow/120000_3/glow.json",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/glow.json",
+    "condition": "Path"
   }
 ]

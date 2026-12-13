@@ -238,6 +238,7 @@ fn search_response_with_index_in(
         counts: false,
         order: Default::default(),
         body_owner_words: true,
+        glow_owner_text: true,
     };
     let reference = today(journal_root);
     // Possible names are found by the canonical name they label, and only
@@ -424,6 +425,9 @@ fn search_response_with_index_in(
                         hit_obj["time"] = Value::String(time);
                     }
                 }
+                if hit.metadata.path.ends_with("/glow.json"){
+                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query)?;
+                }
                 if let Some((creation_label, origin)) = memory {
                     hit_obj["creation_label"] = Value::String(creation_label);
                     hit_obj["origin"] = origin;
@@ -452,6 +456,63 @@ fn search_response_with_index_in(
         body["rebuilding"] = Value::Bool(true);
     }
     axum::Json(body).into_response()
+}
+
+fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str) -> Option<()> {
+    let mut parts = path.trim_start_matches("chronicle/").split('/');
+    let (day, stream, key) = (parts.next()?, parts.next()?, parts.next()?);
+    if !solstone_core_format::GLOW_ENABLED
+        || parts.next()? != "glow.json"
+        || parts.next().is_some()
+        || !stream
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    {
+        return None;
+    }
+    let (prefix, content) = line.strip_prefix("[glow ")?.split_once("] ")?;
+    let (clock, rest) = prefix.split_once(" +")?;
+    let (offset, channel) = rest.split_once("ms ")?;
+    let modality = match channel {
+        "owner spoke" => "voice",
+        "owner typed" => "typed",
+        "front" | "rear" => channel,
+        _ => return None,
+    };
+    hit["agent_label"] = json!("glow");
+    hit["modality"] = json!(modality);
+    hit["time"] = json!(clock);
+    hit["at_ms"] = json!(offset.parse::<u64>().ok()?);
+    hit["segment"] = json!(key);
+    hit["stream"] = json!(stream);
+    hit["glow_url"] = json!(format!("/app/transcripts/{day}?stream={stream}#{key}"));
+    hit["text"] = json!(excerpt_html(content, None, query).0);
+    hit["record"] = Value::Null;
+    hit.as_object_mut()?.remove("minute");
+    Some(())
+}
+
+#[test]
+fn glow_search_owner_hit() {
+    if !solstone_core_format::GLOW_ENABLED {
+        return;
+    }
+    let mut hit = json!({});
+    glow_hit(
+        &mut hit,
+        "20261212/phone_glow/235958_7/glow.json",
+        "[glow 00:00:02 +4000ms owner typed] café <script>",
+        "café",
+    )
+    .unwrap();
+    assert_eq!(
+        hit["glow_url"],
+        "/app/transcripts/20261212?stream=phone_glow#235958_7"
+    );
+    assert_eq!(hit["modality"], "typed");
+    assert_eq!(hit["time"], "00:00:02");
+    let text = hit["text"].as_str().unwrap();
+    assert!(!text.contains("owner typed") && !text.contains("<script>") && text.contains("café"));
 }
 
 fn owner_memory_descriptor(

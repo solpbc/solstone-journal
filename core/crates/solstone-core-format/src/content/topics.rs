@@ -44,7 +44,8 @@ pub fn parse_kinds<'a>(
     words
         .into_iter()
         .map(|word| {
-            AdmittedCategory::from_stored_word(word).filter(|kind| POSSIBLE_INPUTS.contains(kind))
+            AdmittedCategory::from_stored_word(word)
+                .filter(|kind| POSSIBLE_INPUTS.contains(kind) || *kind == AdmittedCategory::Glows)
         })
         .collect()
 }
@@ -116,7 +117,17 @@ impl TopicDocument {
             });
         // Each social stream holds one record and its media. All topic inputs
         // on that stream belong to the same source permission.
-        let kinds = if super::segment_items::social_path(path) {
+        let kinds = if journal
+            .join("chronicle")
+            .join(segment)
+            .join("glow.json")
+            .try_exists()
+            .unwrap_or(true)
+        {
+            let mut required = kinds.unwrap_or_else(|| POSSIBLE_INPUTS.iter().copied().collect());
+            required.insert(AdmittedCategory::Glows);
+            Some(required)
+        } else if super::segment_items::social_path(path) {
             Some([AdmittedCategory::Social].into())
         } else {
             kinds

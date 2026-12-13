@@ -122,6 +122,7 @@ fn history(
                 }
                 continue;
             }
+            "glow" if cfg!(feature = "glow-dev") => "glow",
             "tmux" => "terminal",
             "browser" => {
                 if use_safari {
@@ -142,9 +143,10 @@ fn history(
 
 fn resolve(declaration: Option<&Declaration>, mut observed: History) -> Vec<KnownSource> {
     if let Some(decl) = declaration {
-        return decl
+        let mut sources: Vec<_> = decl
             .sources
             .iter()
+            .filter(|s| s.source != "glow" || cfg!(feature = "glow-dev"))
             .map(|s| KnownSource {
                 source: s.source.clone(),
                 detail: s.detail.clone(),
@@ -154,6 +156,17 @@ fn resolve(declaration: Option<&Declaration>, mut observed: History) -> Vec<Know
                 declared_at: Some(decl.declared_at.clone()),
             })
             .collect();
+        if let Some(stamp) = observed.remove(&("glow".to_owned(), None)) {
+            sources.push(KnownSource {
+                source: "glow".to_owned(),
+                detail: None,
+                state: None,
+                origin: "observed",
+                last_synced_at: Some(stamp),
+                declared_at: None,
+            });
+        }
+        return sources;
     }
     observed
         .into_iter()

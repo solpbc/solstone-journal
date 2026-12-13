@@ -238,6 +238,9 @@ pub fn resolve_file(
     };
 
     let Some(record) = sidecar.record.as_ref() else {
+        if solstone_core_segment::glow::is_input(std::path::Path::new(name.as_str())) {
+            return held("camera or microphone input requires a processing record");
+        }
         // Read old. Analysis rows are real evidence the media was consumed, and
         // pre-record journals have nothing else. Tagged so a receipt can say so.
         return if sidecar.has_analysis_row {

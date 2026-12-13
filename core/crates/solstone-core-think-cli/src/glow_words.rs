@@ -208,12 +208,9 @@ fn select(
                 remaining -= size;
                 let text = fs::read_to_string(path)?;
                 if glow {
-                    let manifest: serde_json::Value = serde_json::from_str(&text)?;
-                    if manifest["source"] == "glow"
-                        && manifest["owner"] == true
-                        && let Some(text) = manifest["text"].as_str()
-                    {
-                        words.add(text, weight);
+                    let _: serde_json::Value = serde_json::from_str(&text)?;
+                    if let Some(manifest) = solstone_core_segment::glow::load(segment.path()) {
+                        words.add(&manifest.text, weight);
                     }
                 } else if family == Some(Family::BodyRecords) {
                     for row in body_records::decode_rows(&text)? {
@@ -274,7 +271,7 @@ mod tests {
         refresh(root, now, &|| Ok(())).unwrap();
         let saved = fs::read(&words).unwrap();
         let list: Vec<String> = serde_json::from_slice(&saved).unwrap();
-        assert_eq!(list, ["maya", "café", "sleep"]);
+        assert_eq!(list, ["sleep"]); // unreceipted manifest cannot seed a list
         fs::write(&path, "{").unwrap();
         refresh(root, now, &|| Err("must skip".into())).unwrap();
         assert!(refresh(root, next, &|| Ok(())).is_err());

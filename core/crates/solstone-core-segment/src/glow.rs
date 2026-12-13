@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Published device recordings. The durable device event binds the manifest
+//! and each input by digest. The receipt binds its ID to this segment.
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+pub const ENABLED: bool = solstone_core_format::GLOW_ENABLED;
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Media {
+    pub file: String,
+    pub kind: String,
+    pub at_ms: u64,
+    pub samples: Option<u64>,
+}
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Glow {
+    pub id: String,
+    pub source: String,
+    pub owner: bool,
+    pub opened_at: String,
+    pub duration_ms: u64,
+    pub text: String,
+    pub text_at_ms: Option<u64>,
+    pub typing_ms: Vec<[u64; 2]>,
+    pub media: Vec<Media>,
+}
+fn read(path: &Path) -> Option<Vec<u8>> {
+    fs::symlink_metadata(path)
+        .ok()?
+        .is_file()
+        .then(|| fs::read(path).ok())?
+}
+fn hash(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+fn matches_file(event: &Value, name: &str, bytes: &[u8]) -> bool {
+    event["files"]
+        .as_array()
+        .and_then(|files| files.iter().find(|f| f["written"] == name))
+        .is_some_and(|file| file["size"] == bytes.len() as u64 && file["sha256"] == hash(bytes))
+}
+fn publication(dir: &Path) -> Option<(Glow, Value)> {
+    if !ENABLED || !dir.join("glow.json").is_file() {
+        return None;
+    }
+    let stream = dir.parent()?;
+    let day = stream.parent()?;
+    let chronicle = day.parent()?;
+    if chronicle.file_name()? != "chronicle"
+        || [dir, stream, day, chronicle]
+            .iter()
+            .any(|d| !fs::symlink_metadata(d).is_ok_and(|m| m.is_dir()))
+        || crate::owner_deleted(dir).ok()?
+    {
+        return None;
+    }
+    let bytes = read(&dir.join("glow.json"))?;
+    let glow: Glow = serde_json::from_slice(&bytes).ok()?;
+    if !glow.owner
+        || glow.source != "glow"
+        || glow.id.len() != 36
+        || !glow.id.bytes().all(|c| c.is_ascii_hexdigit() || c == b'-')
+    {
+        return None;
+    }
+    let receipt: Value = serde_json::from_slice(&read(
+        &chronicle
+            .parent()?
+            .join("config/glow/received")
+            .join(&glow.id),
+    )?)
+    .ok()?;
+    if (receipt["done"] != true && receipt["ready"] != true)
+        || receipt["day"] != day.file_name()?.to_str()?
+        || receipt["stream"] != stream.file_name()?.to_str()?
+        || receipt["key"] != dir.file_name()?.to_str()?
+    {
+        return None;
+    }
+    let events = read(&dir.join("events.jsonl"))?;
+    let event = events
+        .split(|b| *b == b'\n')
+        .filter_map(|line| serde_json::from_slice::<Value>(line).ok())
+        .find(|row| {
+            row["record_type"] == "device_ingest"
+                && row["source"] == "glow"
+                && row["cid"] == receipt["cid"]
+                && row["segment"] == receipt["key"]
+                && row["day"] == receipt["day"]
+                && row["stream"] == receipt["stream"]
+                && matches_file(row, "glow.json", &bytes)
+        })?;
+    if glow.media.iter().any(|m| {
+        !is_input(Path::new(&m.file))
+            || Path::new(&m.file)
+                .file_name()
+                .is_none_or(|name| name != m.file.as_str())
+    }) {
+        return None;
+    }
+    Some((glow, event))
+}
+pub fn load(dir: &Path) -> Option<Glow> {
+    publication(dir).map(|(g, _)| g)
+}
+
+pub fn is_input(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    let Some((stem, ext)) = name.rsplit_once('.') else {
+        return false;
+    };
+    matches!(ext, "gwav" | "gframe")
+        && stem
+            .strip_prefix("glow-")
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+pub fn input(path: &Path) -> Option<Media> {
+    original(path).map(|(item, _)| item)
+}
+pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
+    if !is_input(path) {
+        return None;
+    }
+    let name = path.file_name()?.to_str()?;
+    let (glow, event) = publication(path.parent()?)?;
+    let item = glow.media.into_iter().find(|item| item.file == name)?;
+    let bytes = read(path)?;
+    if !matches_file(&event, name, &bytes) {
+        return None;
+    }
+    Some((item, bytes))
+}
+pub fn handler(path: &Path) -> Option<&'static str> {
+    match input(path)?.kind.as_str() {
+        "voice" => Some("transcribe"),
+        "front" | "rear" => Some("depict"),
+        _ => None,
+    }
+}
+/// The ordinary JSONL reader also admits arbitrary basenames by transcriber
+/// header. Keep this output outside that vocabulary even after downgrade.
+pub fn output(path: impl AsRef<Path>) -> PathBuf {
+    let path = path.as_ref();
+    path.with_extension(if is_input(path) { "gtext" } else { "jsonl" })
+}
+
+/// Enumerate by durable receipt. Never follow a receipt outside this journal.
+/// The live manifest, not an acknowledgement, determines membership.
+pub fn live(root: &Path) -> impl Iterator<Item = (PathBuf, Glow)> + '_ {
+    let mut receipts = if ENABLED {
+        fs::read_dir(root.join("config/glow/received"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .collect::<Vec<_>>()
+    } else {
+        vec![]
+    };
+    receipts.sort();
+    receipts.into_iter().filter_map(move |p| {
+        let r: Value = serde_json::from_slice(&read(&p)?).ok()?;
+        let mut dir = root.join("chronicle");
+        for key in ["day", "stream", "key"] {
+            let s = r[key].as_str()?;
+            if Path::new(s).file_name()?.to_str()? != s || s.contains(['/', '\\', ':']) {
+                return None;
+            }
+            dir.push(s);
+        }
+        let glow = load(&dir)?;
+        (glow.id == p.file_name()?.to_str()?).then_some((dir, glow))
+    })
+}
+
+pub fn seek_ms(row: &Value) -> u64 {
+    row["timing"]["start"]
+        .as_f64()
+        .map_or(0, |s| (s * 1000.).round() as u64)
+}
+
+/// Only regular, segment-local private derivatives can be evidence.
+pub fn private_file(raw: &Path, ext: &str) -> Option<PathBuf> {
+    if !is_input(raw) || !matches!(ext, "gfaces" | "gnpz" | "gtext") {
+        return None;
+    }
+    let p = raw.with_extension(ext);
+    fs::symlink_metadata(&p).ok()?.is_file().then_some(p)
+}
+
+/// Project text only, independently of original-media retention. The payload
+/// never includes a path, a URL, biometric data, or any recognizer metadata.
+pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChunk>> {
+    use solstone_core_format::content::{IndexChunk, OccurrenceTimeMs};
+    let g = load(dir)?;
+    let start = g
+        .opened_at
+        .parse::<jiff::Timestamp>()
+        .ok()?
+        .as_millisecond();
+    let mut result = Vec::new();
+    let mut add = |at: u64, channel: &str, mut text: &str| {
+        if at > g.duration_ms || text.trim().is_empty() {
+            return;
+        }
+        let Some(clock) = dir.file_name().and_then(|s| s.to_str()).and_then(|key| {
+            solstone_core_format::content::screen_text::screen_text_clock(
+                key,
+                start.rem_euclid(1000) + at as i64,
+            )
+        }) else {
+            return;
+        };
+        while !text.is_empty() {
+            let split = text.floor_char_boundary(8192);
+            let (part, rest) = text.split_at(split);
+            text = rest;
+            result.push(IndexChunk {
+                content: format!("[glow {clock} +{at}ms {channel}] {part}"),
+                occurrence_time_ms: Some(OccurrenceTimeMs(start.saturating_add(at as i64))),
+                group_offset_ms: Some(at as i64),
+                source: None,
+            });
+        }
+    };
+    if let Some(at) = g.text_at_ms {
+        add(at, "owner typed", &g.text)
+    }
+    for m in &g.media {
+        let Some(data) = private_file(&dir.join(&m.file), "gtext").and_then(|p| read(&p)) else {
+            continue;
+        };
+        let mut rows = data.split(|b| *b == b'\n');
+        let Some(header) = rows
+            .next()
+            .and_then(|b| serde_json::from_slice::<Value>(b).ok())
+        else {
+            continue;
+        };
+        let proof = &header["_solstone_processing"];
+        if proof["state"] != "analyzed" || header["raw"] != m.file {
+            continue;
+        }
+        let channel = match m.kind.as_str() {
+            "voice" if proof["handler"] == "transcribe" => "owner spoke",
+            "front" | "rear" if proof["handler"] == "depict" => &m.kind,
+            _ => continue,
+        };
+        for row in rows.filter_map(|b| serde_json::from_slice::<Value>(b).ok()) {
+            if let Some(text) = row["text"].as_str() {
+                let offset = if m.kind == "voice" { seek_ms(&row) } else { 0 };
+                add(m.at_ms.saturating_add(offset), channel, text)
+            }
+        }
+    }
+    result.sort_by_key(|c| c.group_offset_ms);
+    Some(result)
+}

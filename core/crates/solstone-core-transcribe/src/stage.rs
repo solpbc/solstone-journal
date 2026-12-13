@@ -421,12 +421,15 @@ fn same_held_attempt(
     let Some(context) = retry else {
         return Ok(false);
     };
-    resume_held_attempt(journal_path, &audio_path.with_extension("jsonl"), context).map_err(
-        |detail| TranscribeError::ProcessingClaim {
-            path: audio_path.to_path_buf(),
-            detail: detail.into(),
-        },
+    resume_held_attempt(
+        journal_path,
+        &solstone_core_segment::glow::output(audio_path),
+        context,
     )
+    .map_err(|detail| TranscribeError::ProcessingClaim {
+        path: audio_path.to_path_buf(),
+        detail: detail.into(),
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -528,7 +531,7 @@ pub(crate) fn process_one_with_speech_runtime(
     // duplicate cannot run inference before losing an exclusive publication race.
     // This kernel lock is released on process death; the sidecar is never removed.
     // Allow an ordinary Sense transcription's 45-minute execution budget to finish.
-    let output = audio_path.with_extension("jsonl");
+    let output = solstone_core_segment::glow::output(audio_path);
     let claim = OutputClaims::acquire(
         [output.clone()],
         LockOptions {
@@ -753,7 +756,7 @@ pub(crate) fn process_one_with_speech_runtime(
         } else {
             let admitted = solstone_core_system::work_retry::raw::consume_from_environment(
                 journal_path,
-                &audio_path.with_extension("jsonl"),
+                &solstone_core_segment::glow::output(audio_path),
                 solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
             )
             .map_err(|detail| TranscribeError::ProcessingClaim {
@@ -888,7 +891,7 @@ pub(crate) fn process_one_with_speech_runtime(
             }
             finish_context_output(
                 journal_path,
-                &facts.path.with_extension("jsonl"),
+                &solstone_core_segment::glow::output(&facts.path),
                 context_attempt.as_ref(),
                 audio_path,
                 &checkpoint,
@@ -1038,7 +1041,7 @@ pub(crate) fn process_one_with_speech_runtime(
                     }
                     finish_context_output(
                         journal_path,
-                        &facts.path.with_extension("jsonl"),
+                        &solstone_core_segment::glow::output(&facts.path),
                         context_attempt.as_ref(),
                         audio_path,
                         &checkpoint,
@@ -1157,7 +1160,7 @@ pub(crate) fn process_one_with_speech_runtime(
             .withdraw_demand_after_publish(journal_path, speech_runtime);
         finish_context_output(
             journal_path,
-            &facts.path.with_extension("jsonl"),
+            &solstone_core_segment::glow::output(&facts.path),
             context_attempt.as_ref(),
             audio_path,
             &checkpoint,
@@ -1497,7 +1500,7 @@ pub(crate) fn process_one_with_speech_runtime(
             }
             finish_context_output(
                 journal_path,
-                &facts.path.with_extension("jsonl"),
+                &solstone_core_segment::glow::output(&facts.path),
                 context_attempt.as_ref(),
                 audio_path,
                 &checkpoint,
@@ -1565,7 +1568,7 @@ pub(crate) fn process_one_with_speech_runtime(
             .withdraw_demand_after_publish(journal_path, speech_runtime);
         finish_context_output(
             journal_path,
-            &facts.path.with_extension("jsonl"),
+            &solstone_core_segment::glow::output(&facts.path),
             context_attempt.as_ref(),
             audio_path,
             &checkpoint,
@@ -1746,7 +1749,12 @@ pub(crate) fn process_one_with_speech_runtime(
         .guard()
         .remove_intent_after_publish(journal_path, intent_lock);
     drop(observation);
-    if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &jsonl_path) {
+    let index_path = if jsonl_path.extension().is_some_and(|s| s == "gtext") {
+        jsonl_path.with_file_name("glow.json")
+    } else {
+        jsonl_path.clone()
+    };
+    if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &index_path) {
         log::warn!(
             target: "solstone::transcribe",
             "search index update not queued for {}: {error}",
@@ -2857,8 +2865,12 @@ pub(crate) fn emit_event(
 ) {
     let observer = std::env::var("OBSERVER_NAME").ok();
     let input = journal_relative(journal_path, audio_path);
-    let output = (outcome == TranscribedOutcome::Transcribed)
-        .then(|| journal_relative(journal_path, &audio_path.with_extension("jsonl")));
+    let output = (outcome == TranscribedOutcome::Transcribed).then(|| {
+        journal_relative(
+            journal_path,
+            &solstone_core_segment::glow::output(audio_path),
+        )
+    });
     let event = build_transcribed_event(TranscribedEvent {
         outcome,
         input: &input,
@@ -2948,6 +2960,9 @@ pub(crate) fn base_time_us_of_day(path: &Path) -> u64 {
         })
         .unwrap_or(0);
 
+    if let Some(item) = solstone_core_segment::glow::input(path) {
+        return base.saturating_add(item.at_ms.saturating_mul(1000));
+    }
     let offset_us = (|| -> Option<u64> {
         let parent = path.parent()?;
         let file_name = path.file_name()?.to_str()?;
@@ -3159,7 +3174,7 @@ pub(crate) fn finish_voice_only_deletion(
     {
         return;
     }
-    let jsonl = facts.path.with_extension("jsonl");
+    let jsonl = solstone_core_segment::glow::output(&facts.path);
     match finish_owner_voice_deletion(journal_path, &jsonl, claim, commit, jiff::Timestamp::now()) {
         outcome @ (OwnerVoiceDeletion::Deleted | OwnerVoiceDeletion::DeletedUnrecorded) => {
             if outcome == OwnerVoiceDeletion::DeletedUnrecorded {
@@ -3199,8 +3214,12 @@ pub(crate) fn merge_record_extra(processing: &mut Value, extra: &Map<String, Val
 
 pub(crate) fn transcript_paths(audio_path: &Path) -> (PathBuf, PathBuf) {
     (
-        audio_path.with_extension("jsonl"),
-        audio_path.with_extension("npz"),
+        solstone_core_segment::glow::output(audio_path),
+        audio_path.with_extension(if solstone_core_segment::glow::is_input(audio_path) {
+            "gnpz"
+        } else {
+            "npz"
+        }),
     )
 }
 

@@ -111,6 +111,8 @@ struct Receipt {
     parts: Vec<String>,
     finish: String,
     files: Vec<String>,
+    #[serde(default)]
+    ready: bool,
     done: bool,
 }
 fn load(path: &Path) -> io::Result<Option<Receipt>> {
@@ -250,7 +252,6 @@ pub(super) fn accept(
         "glow",
     )
     .map_err(|_| Unavailable)?;
-    bump_stream_marker(root, &receipt.day).map_err(|_| Unavailable)?;
     AuthorizationLedger::new(root)
         .record_accepted_ingest(
             cid,
@@ -262,6 +263,17 @@ pub(super) fn accept(
             Some("glow"),
         )
         .map_err(|_| Unavailable)?;
+    // A listener may open the segment before notify returns. Publication is
+    // complete. Notification and the final device ACK can still be owed.
+    receipt.ready = true;
+    receipt.save(&path)?;
+    if let Err(error) = solstone_core_indexer_todo::enqueue_path(
+        root,
+        &receipt.target(root)?.path().join("glow.json"),
+    ) {
+        log::warn!("glow index update not queued: {error}");
+    }
+    bump_stream_marker(root, &receipt.day).map_err(|_| Unavailable)?;
     state
         .notifier
         .notify(&IngestNotice {
@@ -340,6 +352,7 @@ fn publish(
         finish: hash,
         parts: vec![],
         files: vec![],
+        ready: false,
         done: false,
     };
     let target = r.target(root)?;

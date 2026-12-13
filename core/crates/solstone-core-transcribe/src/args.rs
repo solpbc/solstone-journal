@@ -353,7 +353,9 @@ where
         .extension()
         .map(|extension| format!(".{}", extension.to_string_lossy().to_ascii_lowercase()))
         .unwrap_or_default();
-    if !SUPPORTED_AUDIO_FORMATS.contains(&extension.as_str()) {
+    if !SUPPORTED_AUDIO_FORMATS.contains(&extension.as_str())
+        && solstone_core_segment::glow::handler(&resolved) != Some("transcribe")
+    {
         return Err(usage(solstone_core_cli_copy::display_for(
             locale,
             "journal.cli.transcribe.audio.format",
@@ -407,7 +409,7 @@ fn already_processed(
     if redo {
         return false;
     }
-    let jsonl = audio_path.with_extension("jsonl");
+    let jsonl = solstone_core_segment::glow::output(audio_path);
     if !jsonl.exists() {
         return false;
     }

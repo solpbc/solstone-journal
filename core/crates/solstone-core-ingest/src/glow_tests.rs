@@ -181,6 +181,42 @@ mod enabled {
             list
         );
     }
+    #[track_caller]
+    fn probe(root: &std::path::Path, text: &str, visible: bool) {
+        use solstone_core_indexer_query::{
+            ConnectionBoundary, ConnectionScope, Order, OwnerBoundary, SearchRequest, search,
+            search_connection,
+        };
+        let day = jiff::civil::date(2026, 12, 12);
+        let mut request = SearchRequest::new(text, Order::Relevance);
+        request.counts = true;
+        let evidence = search(root, OwnerBoundary, &request, day).unwrap();
+        assert!(
+            evidence.results.is_empty() && evidence.total == Some(0),
+            "{evidence:?}"
+        );
+        request.glow_owner_text = true;
+        let hits = search(root, OwnerBoundary, &request, day).unwrap();
+        assert_eq!(!hits.results.is_empty(), visible, "owner {text} {hits:?}");
+        let req = serde_json::from_value(json!({"query":text,"limit":10})).unwrap();
+        for (categories, ok) in [
+            (vec!["transcripts", "photos"], false),
+            (vec!["glows"], visible),
+        ] {
+            let boundary = ConnectionBoundary::from_category_tokens(
+                categories.clone(),
+                ConnectionScope::WholeJournal,
+            )
+            .unwrap();
+            let response = search_connection(root, &boundary, &req, day).unwrap();
+            assert_eq!(
+                !response.results.is_empty(),
+                ok,
+                "{text} {categories:?} {response:?}"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn glow_wire_replays_after_repair_and_removal() {
         for case in cases()["cases"].as_array().unwrap() {
@@ -223,10 +259,187 @@ mod enabled {
                     } else {
                         "235958_5"
                     };
-                    let path = day.join(stream).join(key);
+                    let owner = solstone_core_transcripts_web::router(
+                        dir.path().into(),
+                        solstone_core_transcripts_web::Clock::system(),
+                        || axum::response::Response::new(Body::empty()),
+                    );
+                    for (url, field) in [
+                        ("day/20261212".to_string(), "segments"),
+                        (format!("segment/20261212/{stream}/{key}"), "glow"),
+                    ] {
+                        let req = Request::builder()
+                            .uri(format!("/app/transcripts/api/{url}"))
+                            .body(Body::empty())
+                            .unwrap();
+                        let resp = owner.clone().oneshot(req).await.unwrap();
+                        assert_eq!(resp.status(), StatusCode::OK);
+                        let view: Value = serde_json::from_slice(
+                            &to_bytes(resp.into_body(), 524288).await.unwrap(),
+                        )
+                        .unwrap();
+                        if field == "segments" {
+                            assert_eq!(view["segments"][0]["types"], json!(["glow"]), "{view}");
+                        } else {
+                            assert!(view["glow"]["items"].as_array().unwrap().iter().any(
+                                |row| row["text"] == "café"
+                                    && row["at_ms"] == 20
+                                    && row["owner"] == true
+                            ));
+                        }
+                    }
+                    let path = day.join(&stream).join(key);
                     let saved: Value =
                         serde_json::from_slice(&std::fs::read(path.join("glow.json")).unwrap())
                             .unwrap();
+                    let manifest = solstone_core_segment::glow::load(&path).unwrap();
+                    assert_eq!(manifest.text, "café");
+                    let root = dir.path();
+                    let independent = day.join("import.test/070000_1");
+                    std::fs::create_dir_all(&independent).unwrap();
+                    let independent = independent.join("imported.md");
+                    std::fs::write(&independent, "independentkumquat").unwrap();
+                    solstone_core_indexer_todo::enqueue_path(root, &independent).unwrap();
+                    assert_eq!(
+                        solstone_core_indexer_store::todo::drain(root, Default::default())
+                            .unwrap()
+                            .failed,
+                        0
+                    );
+                    probe(root, "café", true);
+                    for m in &manifest.media {
+                        let (handler, word) = match m.kind.as_str() {
+                            "voice" => ("transcribe", "larkspur"),
+                            "front" => ("depict", "snapdragon"),
+                            _ => ("depict", "marigold"),
+                        };
+                        let header = json!({"raw":m.file,"_solstone_processing":{"handler":handler,"state":"analyzed"}});
+                        let row = json!({"text":word,"timing":{"start":0.001}});
+                        std::fs::write(
+                            path.join(&m.file).with_extension("gtext"),
+                            format!("{header}\n{row}\n"),
+                        )
+                        .unwrap();
+                        solstone_core_indexer_todo::enqueue_path(root, &path.join("glow.json"))
+                            .unwrap();
+                        assert_eq!(
+                            solstone_core_indexer_store::todo::drain(root, Default::default())
+                                .unwrap()
+                                .failed,
+                            0
+                        );
+                        probe(root, word, true);
+                    }
+                    let segment = solstone_core_journal_io::paths::Segment::resolve_exact(
+                        root, "20261212", &stream, key,
+                    )
+                    .unwrap()
+                    .unwrap();
+                    use solstone_core_format::content::AdmittedCategory as Permission;
+                    for allowed in [false, true] {
+                        let mut categories = std::collections::BTreeSet::from([
+                            Permission::Transcripts,
+                            Permission::Photos,
+                        ]);
+                        if allowed {
+                            categories.insert(Permission::Glows);
+                        }
+                        let result=solstone_core_transcripts::read_segment_transcript_page_with_permissions(&segment,None,None,None,&Default::default(),Some(&categories));
+                        assert_eq!(result.is_ok(), allowed, "{result:?}");
+                        if let Ok(page) = result {
+                            assert_eq!(page.content_kinds, ["glows"]);
+                            assert!(
+                                page.entries
+                                    .iter()
+                                    .any(|e| e.text.contains("owner typed] café"))
+                            );
+                            assert!(page.entries.iter().all(|e| !e.text.contains("glow-")));
+                        }
+                    }
+                    let neighbours =
+                        ["235957_1", "235959_1"].map(|k| day.join("device_audio").join(k));
+                    for n in &neighbours {
+                        std::fs::create_dir_all(n).unwrap();
+                        std::fs::write(n.join("audio.flac"), b"neighbour").unwrap();
+                    }
+                    let resp = owner
+                        .clone()
+                        .oneshot(
+                            Request::builder()
+                                .method("DELETE")
+                                .uri(format!(
+                                    "/app/transcripts/api/segment/20261212/{stream}/{key}"
+                                ))
+                                .body(Body::empty())
+                                .unwrap(),
+                        )
+                        .await
+                        .unwrap();
+                    let status = resp.status();
+                    let result: Value =
+                        serde_json::from_slice(&to_bytes(resp.into_body(), 524288).await.unwrap())
+                            .unwrap();
+                    assert_eq!(status, StatusCode::OK, "{result}");
+                    assert!(solstone_core_segment::glow::load(&path).is_none());
+                    assert!(!path.join("glow.json").exists());
+                    probe(root, "café", false);
+                    let hits = solstone_core_indexer_query::search(
+                        root,
+                        solstone_core_indexer_query::OwnerBoundary,
+                        &solstone_core_indexer_query::SearchRequest::new(
+                            "independentkumquat",
+                            solstone_core_indexer_query::Order::Relevance,
+                        ),
+                        jiff::civil::date(2026, 12, 12),
+                    )
+                    .unwrap();
+                    assert_eq!(hits.results.len(), 1);
+                    let index = solstone_core_indexer_store::RetentionIndex::new(root);
+                    let made = solstone_core_import::made_from::MadeFromIt::new();
+                    let recordings =
+                        solstone_core_retention::recording_trash::Recordings::new(&index, &made);
+                    solstone_core_trash::attach(
+                        root,
+                        &[&recordings],
+                        result["trash"]["id"].as_str().unwrap(),
+                        solstone_core_removals::Action::Recover,
+                        solstone_core_removals::Surface::Web {
+                            page: solstone_core_removals::Page::Settings,
+                        },
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        solstone_core_segment::glow::load(&path).unwrap().id,
+                        manifest.id
+                    );
+                    for n in &neighbours {
+                        assert_eq!(std::fs::read(n.join("audio.flac")).unwrap(), b"neighbour")
+                    }
+                    assert_eq!(
+                        solstone_core_indexer_store::todo::drain(root, Default::default())
+                            .unwrap()
+                            .failed,
+                        0
+                    );
+                    probe(root, "café", true);
+                    if let Some(media) = manifest.media.first() {
+                        let audio = path.join(&media.file);
+                        assert_eq!(
+                            solstone_core_segment::glow::handler(&audio),
+                            Some("transcribe")
+                        );
+                        let mut bad = std::fs::read(&audio).unwrap();
+                        bad[44] ^= 1;
+                        std::fs::write(&audio, bad).unwrap();
+                        assert!(solstone_core_segment::glow::handler(&audio).is_none());
+                    }
+                    std::fs::write(
+                        path.join("glow.json"),
+                        saved.to_string().replace("café", "cafè"),
+                    )
+                    .unwrap();
+                    assert!(solstone_core_segment::glow::load(&path).is_none());
+                    probe(root, "café", false);
                     assert_eq!(saved["text"], "café");
                     assert_eq!(saved["text_at_ms"], 20);
                     assert_eq!(saved["owner"], true);

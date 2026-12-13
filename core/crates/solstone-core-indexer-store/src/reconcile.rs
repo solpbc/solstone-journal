@@ -175,7 +175,7 @@ fn stored_classification(
 }
 
 fn static_category(value: &str) -> Option<&'static str> {
-    ["transcripts", "entities", "facets", "screen_text"]
+    ["transcripts", "entities", "facets", "screen_text", "glows"]
         .into_iter()
         .find(|name| *name == value)
 }

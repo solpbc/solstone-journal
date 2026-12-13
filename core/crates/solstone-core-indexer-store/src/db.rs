@@ -127,7 +127,7 @@ eligible INTEGER NOT NULL CHECK (eligible IN (0, 1)),
 unclassified INTEGER NOT NULL CHECK (unclassified IN (0, 1)),
 CHECK (
     (eligible = 1 AND unclassified = 0
-     AND category IN ('transcripts', 'entities', 'facets', 'screen_text')
+     AND category IN ('transcripts', 'entities', 'facets', 'screen_text','glows')
      AND basis IN ('facet_owned', 'segment_assigned', 'journal_wide'))
     OR (eligible = 0 AND unclassified = 0 AND category IS NULL AND basis IS NULL)
     OR (eligible = 0 AND unclassified = 1 AND category IS NULL AND basis IS NULL)
@@ -823,7 +823,9 @@ pub(crate) fn migrate_chunk_classification_screen_text(
     let Some(sql) = sql else {
         return Ok(());
     };
-    if sql.contains("'screen_text'") {
+    if sql.contains("'screen_text'")
+        && (!solstone_core_format::GLOW_ENABLED || sql.contains("'glows'"))
+    {
         return Ok(());
     }
 

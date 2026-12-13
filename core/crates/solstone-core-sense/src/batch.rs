@@ -621,7 +621,7 @@ pub fn scan_unprocessed(
             if !matches_modality(&path, modality_filter) {
                 continue;
             }
-            let output = path.with_extension("jsonl");
+            let output = solstone_core_segment::glow::output(&path);
             if modality_filter == Some(ReprocessKind::Image) {
                 if output.exists() {
                     continue;
@@ -1570,6 +1570,14 @@ fn matches_modality(path: &Path, modality: Option<ReprocessKind>) -> bool {
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or_default();
+    if let Some(handler) = solstone_core_segment::glow::handler(path) {
+        return match modality {
+            Some(ReprocessKind::Audio) => handler == "transcribe",
+            Some(ReprocessKind::Image) => handler == "depict",
+            Some(ReprocessKind::Screen) => false,
+            Some(ReprocessKind::All) | None => true,
+        };
+    }
     let screenshot = is_screenshot(path);
     match modality {
         Some(ReprocessKind::Audio) => media_kind(extension) == Some(MediaKind::Audio),
@@ -1591,6 +1599,9 @@ fn is_screenshot(path: &Path) -> bool {
 }
 
 fn handler_for_path(path: &Path) -> Option<&'static str> {
+    if solstone_core_segment::glow::is_input(path) {
+        return solstone_core_segment::glow::handler(path);
+    }
     if is_screenshot(path) {
         return Some("describe");
     }

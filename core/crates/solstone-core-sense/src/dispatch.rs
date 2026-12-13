@@ -2112,7 +2112,9 @@ fn should_hold_admitted_file(
 
 /// The file's processing record as it stood before its handler ran.
 fn record_before(file: &Path) -> Option<Value> {
-    solstone_core_processing_record::read_processing_record_header(&file.with_extension("jsonl"))
+    solstone_core_processing_record::read_processing_record_header(
+        &solstone_core_segment::glow::output(file),
+    )
 }
 
 /// A handler run that failed on its file and, in this run, left the file a
@@ -2120,12 +2122,14 @@ fn record_before(file: &Path) -> Option<Value> {
 /// again and thinking reads it as sensed, so the batch does not fail for it.
 /// An unchanged record says nothing about this run.
 fn settled_by_final_failure(file: &Path, handler: &str, before: Option<&Value>) -> bool {
-    solstone_core_processing_record::read_processing_record_header(&file.with_extension("jsonl"))
-        .is_some_and(|record| {
-            record.get("handler").and_then(Value::as_str) == Some(handler)
-                && solstone_core_processing_record::is_failure_exhausted(&record)
-                && before != Some(&record)
-        })
+    solstone_core_processing_record::read_processing_record_header(
+        &solstone_core_segment::glow::output(file),
+    )
+    .is_some_and(|record| {
+        record.get("handler").and_then(Value::as_str) == Some(handler)
+            && solstone_core_processing_record::is_failure_exhausted(&record)
+            && before != Some(&record)
+    })
 }
 
 /// Exit zero cannot finish a file that the ordinary scanner would admit again.
@@ -2156,7 +2160,7 @@ fn unfinished_output_detail(file: &Path, handler: &str) -> Option<Diagnostic> {
                 )
             });
     }
-    let output = file.with_extension("jsonl");
+    let output = solstone_core_segment::glow::output(file);
     match std::fs::metadata(&output) {
         Ok(metadata) if metadata.is_file() => {}
         Ok(_) => {
@@ -2530,7 +2534,7 @@ mod tests {
     fn zero_exit_cannot_hide_retryable_or_exhausted_failed_output() {
         let root = tempfile::tempdir().unwrap();
         let raw = root.path().join("audio.flac");
-        let output = raw.with_extension("jsonl");
+        let output = solstone_core_segment::glow::output(&raw);
         for attempts in [1, 3] {
             std::fs::write(&output, format!("{}\n", serde_json::json!({"_solstone_processing": {
                 "state":"failed", "handler":"transcribe", "reason_code":"decode_transient", "attempts":attempts

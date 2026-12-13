@@ -201,6 +201,68 @@ pub enum SegmentTranscriptReadError {
     RecordTooLarge,
 }
 
+fn glow_page(
+    dir: &Path,
+    cursor: Option<&SegmentTranscriptCursor>,
+    permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
+) -> Result<SegmentTranscriptPage, SegmentTranscriptReadError> {
+    use SegmentTranscriptReadError as Error;
+    if !permissions
+        .is_some_and(|p| p.contains(&solstone_core_format::content::AdmittedCategory::Glows))
+    {
+        return Err(Error::NoPermittedFiles);
+    }
+    let rows = solstone_core_segment::glow::chunks(dir)
+        .filter(|r| !r.is_empty())
+        .ok_or(Error::NoPermittedFiles)?;
+    let mut digest = DefaultHasher::new();
+    for r in &rows {
+        r.content.hash(&mut digest);
+    }
+    let version = SegmentTranscriptVersion(digest.finish());
+    let mut i = 0;
+    if let Some(c) = cursor {
+        if c.version != version {
+            return Err(Error::Changed);
+        }
+        if c.source_index != 0 || c.message.is_some() || c.byte_offset >= rows.len() as u64 {
+            return Err(Error::InvalidCursor);
+        }
+        i = c.byte_offset as usize;
+    }
+    let mut entries = Vec::new();
+    let mut bytes = 0;
+    for row in rows.iter().skip(i) {
+        bytes += row.content.len();
+        if entries.len() >= MAX_TRANSCRIPT_PAGE_ITEMS || bytes > MAX_TRANSCRIPT_PAGE_BYTES {
+            break;
+        }
+        entries.push(SegmentTranscriptEntry {
+            speaker_candidate: None,
+            turn_part: None,
+            text: row.content.clone(),
+            channel: "Glow",
+        });
+        i += 1;
+    }
+    let next = (i < rows.len()).then_some(SegmentTranscriptCursor {
+        source_index: 0,
+        byte_offset: i as u64,
+        statement_ordinal: 0,
+        message: None,
+        version: version.clone(),
+    });
+    Ok(SegmentTranscriptPage {
+        entry_content_kinds: vec![Some("glows"); entries.len()],
+        entries,
+        next,
+        version,
+        untimed: false,
+        content_kinds: vec!["glows"],
+        unresolved_conversation: false,
+    })
+}
+
 fn peek_untimed(path: &Path) -> bool {
     let Ok(file) = File::open(path) else {
         return false;
@@ -308,6 +370,9 @@ pub fn read_segment_transcript_page_with_body_policy(
     permissions: Option<&BTreeSet<solstone_core_format::content::AdmittedCategory>>,
     body_policy: Option<&BodyReadPolicy<'_>>,
 ) -> Result<SegmentTranscriptPage, SegmentTranscriptReadError> {
+    if segment.path().join("glow.json").is_file() {
+        return glow_page(segment.path(), cursor, permissions);
+    }
     let PermittedFiles {
         paths: files,
         media,
@@ -606,6 +671,19 @@ pub fn permitted_segment_files_for_summary(
         AdmittedCategory, conversation::ConversationMedium, kinds::segment_file_permission,
     };
 
+    if segment.path().join("glow.json").is_file() {
+        let files = if permissions.contains(&AdmittedCategory::Glows)
+            && solstone_core_segment::glow::chunks(segment.path()).is_some_and(|c| !c.is_empty())
+        {
+            vec![PermittedSummaryFile {
+                path: segment.path().join("glow.json"),
+                kind: SummaryFileKind::Kind(AdmittedCategory::Glows),
+            }]
+        } else {
+            vec![]
+        };
+        return Ok((files, false));
+    }
     let files = transcript_files(segment.path())?;
     let origin = segment_origin(segment.path());
     let mut permitted = Vec::new();
@@ -645,6 +723,10 @@ pub fn segment_has_permitted_files(
     segment: &Segment,
     permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
 ) -> bool {
+    if segment.path().join("glow.json").is_file() {
+        return permissions.contains(&solstone_core_format::content::AdmittedCategory::Glows)
+            && solstone_core_segment::glow::chunks(segment.path()).is_some_and(|r| !r.is_empty());
+    }
     permitted_transcript_files(segment, Some(permissions))
         .is_ok_and(|files| !files.paths.is_empty() || !files.content_kinds.is_empty())
 }
@@ -657,6 +739,9 @@ pub fn segment_withheld_kinds(
     permissions: &BTreeSet<solstone_core_format::content::AdmittedCategory>,
 ) -> BTreeSet<solstone_core_format::content::AdmittedCategory> {
     use solstone_core_format::content::kinds::segment_file_permission;
+    if segment.path().join("glow.json").is_file() {
+        return BTreeSet::new();
+    }
     let Ok(files) = transcript_files(segment.path()) else {
         return BTreeSet::new();
     };

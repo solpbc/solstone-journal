@@ -180,7 +180,32 @@ pub fn load_meeting_face_index_among(
         .find(|(e, _, _)| e.is_principal())
         .and_then(|(_, faces, _)| panel::owner_centroid(faces));
 
+    let principal = roster
+        .iter()
+        .filter(|(_, e)| e.is_principal() && crate::is_admissible_person(e))
+        .collect::<Vec<_>>();
     let mut targets = Vec::new();
+    let mut owner_centroid = owner_centroid;
+    if let [(_, owner)] = principal.as_slice() {
+        let flags = derived
+            .rules
+            .entities
+            .get(&owner.id)
+            .copied()
+            .unwrap_or_default();
+        if !flags.contested && !flags.exclusivity_drop {
+            owner_centroid = super::glow::with_glows(journal, &mut encoder, owner_centroid);
+            if !pools.contains_key(&owner.id)
+                && let Some(c) = owner_centroid.as_ref()
+            {
+                targets.push(MeetingFaceTarget {
+                    entity_id: owner.id.clone(),
+                    is_principal: true,
+                    centroid: c.clone(),
+                });
+            }
+        }
+    }
     for (id, (entity, faces, state)) in &pools {
         let cross_flags = derived.rules.entities.get(id).copied().unwrap_or_default();
         if cross_flags.contested || cross_flags.exclusivity_drop {
