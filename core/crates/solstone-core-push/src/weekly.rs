@@ -271,7 +271,10 @@ pub(crate) fn observe_with_transport(
     if now < due_time {
         return;
     }
-    send_due_week(journal, portal, &path, &initial_record, day, now, transport);
+    // Poll claims this week for itself. The create-file claim has to be gone
+    // before that, or the already-due send never starts.
+    drop(_claim);
+    deliver_due_record(journal, portal, &path, now, transport);
 }
 
 pub fn poll(journal: &Path, portal: &str, now: OffsetDateTime) {
@@ -358,58 +361,23 @@ fn deliver_due_record(
         mark_done(path, &record);
         return;
     }
-    if record.state == OnceState::Retry {
-        let due_end = due_dt.checked_add(time::Duration::hours(1));
-        if due_end.is_none_or(|due_end| now >= due_end) {
-            if let Some((id, _)) = history::pending_for_week(journal, &record.week) {
+    match history::week_choice(journal, &record.week, now) {
+        history::WeekChoice::Unreadable | history::WeekChoice::Wait(_) => {}
+        history::WeekChoice::Close(pending_id) => {
+            if let Some(id) = pending_id {
                 history::cancel_send(journal, &id, now);
             }
+            // One history row, and no recipient lookup. A deleted episode stays deleted.
+            let _ = history::ensure_weekly(journal, &record.week, now);
             mark_done(path, &record);
-            return;
+        }
+        history::WeekChoice::Send(id) => {
+            if history::ensure_weekly(journal, &record.week, now).is_err() {
+                return;
+            }
+            settle_week(journal, portal, path, &record, &id, now, transport);
         }
     }
-    send_due_week(journal, portal, path, &record, &record.week, now, transport);
-}
-
-fn send_due_week(
-    journal: &Path,
-    portal: &str,
-    path: &Path,
-    record: &WeeklyHeadsUpRecord,
-    day: &str,
-    now: OffsetDateTime,
-    transport: &dyn RelayTransport,
-) {
-    // A corrupt history file stays pending so a later read can still finish it.
-    if !history::history_readable(journal) {
-        return;
-    }
-    let Some((pending_id, _)) = history::pending_for_week(journal, day) else {
-        // No credentials were stored at observe. Do not choose recipients now,
-        // and do not write a history row that a deletion already removed.
-        // An unreadable registry still records the week once, with no send.
-        if record.state != OnceState::Retry
-            && matches!(
-                delivery::weekly_snapshot(journal),
-                RecipientSnapshot::Unreadable
-            )
-        {
-            mark_done(path, record);
-            let _ = history::ensure_weekly(journal, day, now);
-            return;
-        }
-        mark_done(path, record);
-        return;
-    };
-    if !history::pending_can_send(journal, &pending_id, now) {
-        history::cancel_send(journal, &pending_id, now);
-        mark_done(path, record);
-        return;
-    }
-    let Ok(id) = history::ensure_weekly(journal, day, now) else {
-        return;
-    };
-    settle_week(journal, portal, path, record, &id, now, transport);
 }
 
 fn settle_week(
@@ -519,22 +487,29 @@ fn weekly_next_due(journal: &Path, now: OffsetDateTime) -> Option<OffsetDateTime
         if record.state == OnceState::Done {
             continue;
         }
-        if !history::weekly_pending_wakes(journal, &record.week, now) {
-            continue;
-        }
-
-        let Some(due_dt) = parse_notification_at(&record.due) else {
+        let Some(file_due) = parse_notification_at(&record.due) else {
             continue;
         };
-        if record.state == OnceState::Retry && !record.reselect {
-            let Some(end) = due_dt.checked_add(time::Duration::hours(1)) else {
-                continue;
-            };
-            if now >= end {
-                continue;
+        let wake = if record.reselect {
+            Some(file_due)
+        } else {
+            match history::week_choice(journal, &record.week, now) {
+                // A past due plus a file that cannot be read would sleep zero and
+                // poll again at once. Wait out the same hour a weekly retry uses.
+                history::WeekChoice::Unreadable => {
+                    if now < file_due {
+                        Some(file_due)
+                    } else {
+                        now.checked_add(time::Duration::hours(1))
+                    }
+                }
+                history::WeekChoice::Wait(instant) => Some(instant),
+                history::WeekChoice::Send(_) | history::WeekChoice::Close(_) => Some(file_due),
             }
-        }
-
+        };
+        let Some(due_dt) = wake else {
+            continue;
+        };
         match earliest {
             Some(current) if due_dt < current => earliest = Some(due_dt),
             None => earliest = Some(due_dt),

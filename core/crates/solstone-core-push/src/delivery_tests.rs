@@ -918,6 +918,76 @@ fn weekly_crash_bytes_send_one_recovery_and_the_next_image_sends_none() {
 }
 
 #[test]
+fn lead_legacy_pending_keeps_history_without_reselecting() {
+    let root = journal();
+    let now = utc(2026, 8, 16, 21, 30, 0);
+    week_file(root.path(), "20260809");
+    write_week_row(
+        root.path(),
+        "20260809",
+        &stamp(now, 0),
+        OnceState::Pending,
+        false,
+    );
+    write_ios(root.path(), CID, TOKEN);
+    let relay = Relay::new(root.path(), Kind::Sent);
+    poll_with_transport(root.path(), "https://portal.test", now, &relay);
+    assert!(relay.dispatches.lock().unwrap().is_empty());
+    assert_eq!(item_count(root.path()), 1);
+}
+
+#[test]
+fn lead_retry_saved_before_week_update_survives_restart() {
+    let root = journal();
+    let now = utc(2026, 8, 16, 21, 30, 0);
+    write_ios(root.path(), CID, TOKEN);
+    week_file(root.path(), "20260809");
+    let relay = Relay::new(root.path(), Kind::DispatchTimeout);
+    observe_with_transport(
+        root.path(),
+        "https://portal.test",
+        "weekly_reflection",
+        "20260809",
+        now,
+        &relay,
+    );
+    assert_eq!(pending_len(root.path()), 1);
+    write_week_row(
+        root.path(),
+        "20260809",
+        &stamp(now, 0),
+        OnceState::Pending,
+        false,
+    );
+    poll_with_transport(root.path(), "https://portal.test", now, &relay);
+    assert_eq!(relay.dispatches.lock().unwrap().len(), 1);
+    poll_with_transport(
+        root.path(),
+        "https://portal.test",
+        utc(2026, 8, 16, 22, 0, 0),
+        &relay,
+    );
+    assert_eq!(relay.dispatches.lock().unwrap().len(), 2);
+}
+
+#[test]
+fn lead_corrupt_history_never_wakes_immediately_forever() {
+    let root = journal();
+    let now = utc(2026, 8, 16, 21, 30, 0);
+    write_week_row(
+        root.path(),
+        "20260809",
+        &stamp(now, 0),
+        OnceState::Pending,
+        false,
+    );
+    fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
+    let relay = Relay::new(root.path(), Kind::Sent);
+    poll_with_transport(root.path(), "https://portal.test", now, &relay);
+    assert!(next_due(root.path(), now).is_none_or(|due| due > now));
+}
+
+#[test]
 fn a_finished_week_restored_to_pending_does_not_send_to_a_later_device() {
     let now = utc(2026, 8, 16, 19, 0, 0);
     for afterwards in ["kept", "unread", "deleted"] {

@@ -827,40 +827,22 @@ pub(crate) fn notice_copy(journal: &Path, id: &str) -> Option<NoticeCopy> {
     })
 }
 
-pub(crate) fn history_readable(journal: &Path) -> bool {
-    lock_history(journal).is_ok()
+/// What one poll of a week may do, from a single read of the history file.
+/// The same answer is what `next_due` waits for.
+pub(crate) enum WeekChoice {
+    /// The history file cannot be parsed. Leave it, and leave the week file.
+    Unreadable,
+    /// A scheduled attempt is not due yet. Do not send and do not erase it.
+    Wait(OffsetDateTime),
+    /// Send the stored attempt. The string is the pending id.
+    Send(String),
+    /// No send. Drop this pending id when it is `Some`, record the week once, and finish.
+    Close(Option<String>),
 }
 
-pub(crate) fn pending_for_week(journal: &Path, week: &str) -> Option<(String, Vec<String>)> {
-    let locked = lock_history(journal).ok()?;
-    locked
-        .store
-        .pending
-        .iter()
-        .find(|pending| pending.week.as_deref() == Some(week))
-        .map(|pending| (pending.id.clone(), pending.hashes.clone()))
-}
-
-pub(crate) fn pending_can_send(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+pub(crate) fn week_choice(journal: &Path, week: &str, now: OffsetDateTime) -> WeekChoice {
     let Ok(locked) = lock_history(journal) else {
-        return false;
-    };
-    let Some(index) = locked
-        .store
-        .pending
-        .iter()
-        .position(|pending| pending.id == id)
-    else {
-        return false;
-    };
-    pending_ready(&locked.store, index, now)
-}
-
-/// `false` only when a weekly snapshot is stored and this poll would not send it.
-/// No snapshot still wakes, so the poll can close the week without choosing recipients.
-pub(crate) fn weekly_pending_wakes(journal: &Path, week: &str, now: OffsetDateTime) -> bool {
-    let Ok(locked) = lock_history(journal) else {
-        return true;
+        return WeekChoice::Unreadable;
     };
     let Some(index) = locked
         .store
@@ -868,9 +850,14 @@ pub(crate) fn weekly_pending_wakes(journal: &Path, week: &str, now: OffsetDateTi
         .iter()
         .position(|pending| pending.week.as_deref() == Some(week))
     else {
-        return true;
+        return WeekChoice::Close(None);
     };
-    send_instant(&locked.store, index, now).is_some()
+    let id = locked.store.pending[index].id.clone();
+    match send_instant(&locked.store, index, now) {
+        Some(instant) if now < instant => WeekChoice::Wait(instant),
+        Some(_) => WeekChoice::Send(id),
+        None => WeekChoice::Close(Some(id)),
+    }
 }
 
 pub(crate) fn sweep_owner_pending(journal: &Path, now: OffsetDateTime) {
