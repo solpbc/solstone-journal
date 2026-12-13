@@ -2672,19 +2672,19 @@ journal.cli.importer.size.recordings.across = { $recordings } { $days } అం�
 journal.cli.importer.size.skipped = { $count } దాటవేయబడ్డాయి
 
 journal.cli.importer.size.listed.moves = { $quantity ->
-    [one] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 వ్యాయామం ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతుంది
-   *[other] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామాలు ఈ ఇంపోర్ట్ ఫాసెట్‌కు { $from } నుండి తరలుతాయి
+    [one] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న 1 వ్యాయామం ఈ దిగుమతి ఫాసెట్‌కు { $from } నుండి తరలుతుంది
+   *[other] కార్యకలాపాల పేజీలో ఇప్పటికే జాబితాలో ఉన్న { $count } వ్యాయామాలు ఈ దిగుమతి ఫాసెట్‌కు { $from } నుండి తరలుతాయి
 }
 
-journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh }. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. ఈ --force ఇంపోర్ట్ { $planned } తేదీని వాడుతుంది. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
+journal.cli.importer.force.day.notice = గమనిక: ఈ ఫైల్ తేదీ { $fresh }. మునుపటి దిగుమతి { $stored } తేదీని వాడింది. ఈ --force దిగుమతి { $planned } తేదీని వాడుతుంది. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
 
-journal.cli.importer.embedded.body.refusal = Apple Health ఎక్స్‌పోర్ట్‌లను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ ఇంపోర్ట్ చేస్తుంది. ఇక్కడ ఏమీ ఇంపోర్ట్ కాలేదు.
+journal.cli.importer.embedded.body.refusal = Apple Health ఎగుమతులను, Oura డేటాను కంప్యూటర్‌లోని జర్నల్ దిగుమతి చేస్తుంది. ఇక్కడ ఏమీ దిగుమతి కాలేదు.
 
-journal.cli.importer.notes.folder.retired = నోట్‌ల ఫోల్డర్‌ను ఇక ఇంపోర్ట్ చేయలేరు. Obsidian వాల్ట్‌ను మీ జర్నల్‌లోకి తీసుకురావాలంటే, అది ఉన్న కంప్యూటర్‌లో solstone యాప్‌లో దాన్ని ఆన్ చేయండి
+journal.cli.importer.notes.folder.retired = నోట్‌ల ఫోల్డర్‌ను ఇక దిగుమతి చేయలేరు. Obsidian వాల్ట్‌ను మీ జర్నల్‌లోకి తీసుకురావాలంటే, అది ఉన్న కంప్యూటర్‌లో solstone యాప్‌లో దాన్ని ఆన్ చేయండి
 
 journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
-journal.cli.importer.help.summary = జర్నల్‌లోకి మీడియా ఫైల్‌ను ఇంపోర్ట్ చేయండి
+journal.cli.importer.help.summary = జర్నల్‌లోకి మీడియా ఫైల్‌ను దిగుమతి చేయండి
 
 journal.cli.importer.help.positional.header = స్థాన ఆర్గ్యుమెంట్‌లు:
 
@@ -2696,37 +2696,37 @@ journal.cli.importer.help.opt.help = { $indent }-h, --help            ఈ సహ
 
 journal.cli.importer.help.opt.timestamp = { $indent }సాధారణ .txt/.md ఫైల్‌లకు --timestamp YYYYMMDD_HHMMSS వాడండి లేదా 2025-11-02T01:30:00-07:00 వంటి ఆఫ్‌సెట్‌తో తేదీ, సమయం ఇవ్వండి. గుర్తించిన టైమ్‌స్టాంప్‌ను వాడటానికి --auto ఎంచుకోండి.
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను లేదా ఈ శరీర డేటా ఇంపోర్ట్‌ను FACET కింద ఫైల్ చేయండి,
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         ఈ ఆడియో లేదా వచన ఫైల్‌ను లేదా ఈ శరీర డేటా దిగుమతిని FACET కింద ఫైల్ చేయండి,
 
 journal.cli.importer.help.opt.facet.line2 = { $indent }మీ జర్నల్ ఎంచుకోవడానికి బదులు, మీ మ్యూట్ కాని ఫాసెట్‌లలో ఒకదాన్ని వాడండి
 
-journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీర డేటా ఇంపోర్ట్‌కు: మీ జర్నల్ గుర్తుంచుకున్న ఫాసెట్ లేదా ఏ ఫాసెట్‌ లేకుండా)
+journal.cli.importer.help.opt.facet.line3 = { $indent }(శరీర డేటా దిగుమతికి: మీ జర్నల్ గుర్తుంచుకున్న ఫాసెట్ లేదా ఏ ఫాసెట్‌ లేకుండా)
 
-journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            ఈ శరీర డేటా ఇంపోర్ట్‌ను ఏ ఫాసెట్‌కూ కేటాయించదు,
+journal.cli.importer.help.opt.no.facet.line1 = { $indent }--no-facet            ఈ శరీర డేటా దిగుమతిని ఏ ఫాసెట్‌కూ కేటాయించదు,
 
 journal.cli.importer.help.opt.no.facet.line2 = { $indent }సేవ్ చేసిన డిఫాల్ట్ ఫాసెట్ ఏదైనా సరే
 
-journal.cli.importer.help.opt.source = { $indent }--source SOURCE       ఈ ఫార్మాట్‌లకు సోర్స్‌ను పేర్కొనడం తప్పనిసరి (ics, చాట్ ఎక్స్‌పోర్ట్, చిత్రం, PDF)
+journal.cli.importer.help.opt.source = { $indent }--source SOURCE       ఈ ఫార్మాట్‌లకు సోర్స్‌ను పేర్కొనడం తప్పనిసరి (ics, చాట్ ఎగుమతి, చిత్రం, PDF)
 
-journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ ఇంపోర్ట్ చేయండి. రికార్డింగ్ పాత సెగ్మెంట్‌లు అలాగే ఉంటాయి. అందుకే రికార్డింగ్ రెండుసార్లు ఉంటుంది. శరీర డేటా మూలాలు వేరే ఇంపోర్ట్‌ను సృష్టిస్తాయి
+journal.cli.importer.help.opt.force = { $indent }--force               మళ్ళీ దిగుమతి చేయండి. రికార్డింగ్ పాత సెగ్మెంట్‌లు అలాగే ఉంటాయి. అందుకే రికార్డింగ్ రెండుసార్లు ఉంటుంది. శరీర డేటా మూలాలు వేరే దిగుమతిని సృష్టిస్తాయి
 
 journal.cli.importer.help.opt.auto = { $indent }--auto [AUTO]         గుర్తించిన టైమ్‌స్టాంప్‌ను వాడండి. AUTO ఒక సూచన, ఫైల్ పాత్ కాదు
 
-journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             జర్నల్‌లో రాయకుండా ఏమి ఇంపోర్ట్ అవుతుందో చూపండి
+journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             జర్నల్‌లో రాయకుండా ఏమి దిగుమతి అవుతుందో చూపండి
 
-journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   ఈ రన్ సున్నితమైన శరీరం ఇంపోర్టర్ అవుట్‌పుట్‌ను సేవ్ చేయవచ్చని నిర్ధారించండి
+journal.cli.importer.help.opt.confirm.body = { $indent }--confirm-body-save   ఈ రన్ సున్నితమైన శరీరం దిగుమతి సాధనం అవుట్‌పుట్‌ను సేవ్ చేయవచ్చని నిర్ధారించండి
 
 journal.cli.importer.help.opt.deterministic.line1 = { $indent }--deterministic-only  ఫైల్ నుంచి తేదీ చదవడం సాధ్యం కాకపోతే దాన్ని దాటవేయండి (exit 0)
 
 journal.cli.importer.help.opt.deterministic.line2 = { $indent }విఫలమవ్వడానికి బదులు
 
-journal.cli.importer.help.opt.backends = { $indent }--backends            సింక్ అయ్యే ఇంపోర్టర్ backend‌లను జాబితా చేయండి
+journal.cli.importer.help.opt.backends = { $indent }--backends            సింక్ అయ్యే దిగుమతి సాధనాల backendలను జాబితా చేయండి
 
-journal.cli.importer.help.opt.save = { $indent }--save                --sync తో: కొత్త ఫైల్‌లను డౌన్‌లోడ్ చేసి ఇంపోర్ట్ చేస్తుంది (డిఫాల్ట్ డ్రై-రన్)
+journal.cli.importer.help.opt.save = { $indent }--save                --sync తో: కొత్త ఫైల్‌లను డౌన్‌లోడ్ చేసి దిగుమతి చేస్తుంది (డిఫాల్ట్ డ్రై-రన్)
 
-journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      అందుబాటులో ఉన్న ఫైల్ ఇంపోర్టర్‌ల జాబితా
+journal.cli.importer.help.opt.list.importers = { $indent }--list-importers      అందుబాటులో ఉన్న ఫైల్ దిగుమతి సాధనాల జాబితా
 
-journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus రికార్డింగ్‌ల ఫోల్డర్‌ను లేదా JSON మానిఫెస్ట్‌ను ఇంపోర్ట్ చేయండి
+journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Ogg Opus రికార్డింగ్‌ల ఫోల్డర్‌ను లేదా JSON మానిఫెస్ట్‌ను దిగుమతి చేయండి
 
 journal.cli.importer.help.opt.audio.archive.line2 = { $indent }ఫోల్డర్: Limitless ఫైల్ పేర్లు, --source-zone అవసరం.
 
@@ -2762,21 +2762,21 @@ journal.cli.importer.help.opt.verbose = { $indent }-v, --verbose         వి�
 
 journal.cli.importer.help.opt.debug = { $indent }-d, --debug            డీబగ్ లాగ్ ఎనేబుల్ చేయండి
 
-journal.cli.importer.list.header = ఫైల్ ఇంపోర్టర్‌లు:
+journal.cli.importer.list.header = ఫైల్ దిగుమతి సాధనాలు:
 
-journal.cli.importer.list.desc.ics = ICS క్యాలెండర్ ఫైల్‌లు లేదా Google Calendar ఎక్స్‌పోర్ట్ ZIP నుండి ఈవెంట్‌లను ఇంపోర్ట్ చేయండి
+journal.cli.importer.list.desc.ics = ICS క్యాలెండర్ ఫైల్‌లు లేదా Google Calendar ఎగుమతి ZIP నుండి ఈవెంట్‌లను దిగుమతి చేయండి
 
-journal.cli.importer.list.desc.claude = Claude చాట్ ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+journal.cli.importer.list.desc.claude = Claude చాట్ ఎగుమతి నుండి సంభాషణలను దిగుమతి చేయండి
 
-journal.cli.importer.list.desc.chatgpt = ChatGPT ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+journal.cli.importer.list.desc.chatgpt = ChatGPT ఎగుమతి నుండి సంభాషణలను దిగుమతి చేయండి
 
-journal.cli.importer.list.desc.gemini = Google Takeout Gemini లేదా Bard ఎక్స్‌పోర్ట్ నుండి సంభాషణలను ఇంపోర్ట్ చేయండి
+journal.cli.importer.list.desc.gemini = Google Takeout Gemini లేదా Bard ఎగుమతి నుండి సంభాషణలను దిగుమతి చేయండి
 
-journal.cli.importer.list.desc.document = డాక్యుమెంట్‌లను ఇంపోర్ట్ చేసి, సహాయక ప్రాసెస్ ద్వారా వచనాన్ని, రాస్టర్ చిత్రాలను వెలికితీయండి
+journal.cli.importer.list.desc.document = డాక్యుమెంట్‌లను దిగుమతి చేసి, సహాయక ప్రాసెస్ ద్వారా వచనాన్ని, రాస్టర్ చిత్రాలను వెలికితీయండి
 
-journal.cli.importer.list.desc.image = ఒక చిత్రాన్ని ఇంపోర్ట్ చేసి, అందులో ఉన్నదాన్ని విజన్ మోడల్‌తో వివరించండి
+journal.cli.importer.list.desc.image = ఒక చిత్రాన్ని దిగుమతి చేసి, అందులో ఉన్నదాన్ని విజన్ మోడల్‌తో వివరించండి
 
-journal.cli.importer.list.desc.journal.archive = ఎక్స్‌పోర్ట్ చేసిన జర్నల్ ఆర్కైవ్‌ను ప్రస్తుత జర్నల్‌లోకి జత చేయండి
+journal.cli.importer.list.desc.journal.archive = ఎగుమతి చేసిన జర్నల్ ఆర్కైవ్‌ను ప్రస్తుత జర్నల్‌లోకి జత చేయండి
 
 journal.cli.importer.list.desc.apple.health = జర్నల్‌లో రాయకుండా Apple Health export.xml డేటా ప్రివ్యూ
 
@@ -2784,21 +2784,21 @@ journal.cli.importer.list.desc.oura = Oura API v2 JSON డాక్యుమె�
 
 journal.cli.importer.list.desc.strava = Strava డౌన్‌లోడ్ నుండి వ్యాయామాలు (దాని activities.csv మాత్రమే చదవబడుతుంది)
 
-journal.cli.importer.list.desc.evernote = Evernote ఎక్స్‌పోర్ట్ నుండి నోట్‌లు
+journal.cli.importer.list.desc.evernote = Evernote ఎగుమతి నుండి నోట్‌లు
 
 journal.cli.importer.backends.header = సింక్ అయ్యే backend‌లు:
 
-journal.cli.importer.skipped.already = ఇంపోర్ట్ దాటవేయబడింది: ఈ ఫైల్ ఇప్పటికే ఇంపోర్ట్ అయింది; మళ్ళీ ఇంపోర్ట్ చేయడానికి --force ఉపయోగించండి
+journal.cli.importer.skipped.already = దిగుమతి దాటవేయబడింది: ఈ ఫైల్ ఇప్పటికే దిగుమతి అయింది; మళ్ళీ దిగుమతి చేయడానికి --force ఉపయోగించండి
 
-journal.cli.importer.skipped.no.date = ఇంపోర్ట్ దాటవేసింది: ఫైల్‌లో తేదీని చదవలేకపోయింది; --timestamp YYYYMMDD_HHMMSS తో తేదీని ఇవ్వండి
+journal.cli.importer.skipped.no.date = దిగుమతి దాటవేసింది: ఫైల్‌లో తేదీని చదవలేకపోయింది; --timestamp YYYYMMDD_HHMMSS తో తేదీని ఇవ్వండి
 
-journal.cli.importer.skipped.confirm.date = ఇంపోర్ట్ దాటవేయబడింది: ఫైల్ తేదీని నిర్ధారించాలి; --timestamp లేదా --auto తో మళ్ళీ రన్ చేయండి
+journal.cli.importer.skipped.confirm.date = దిగుమతి దాటవేయబడింది: ఫైల్ తేదీని నిర్ధారించాలి; --timestamp లేదా --auto తో మళ్ళీ రన్ చేయండి
 
 journal.cli.importer.timestamp.confirm = గుర్తించిన టైమ్‌స్టాంప్ { $timestamp }; --timestamp { $timestamp } లేదా --auto తో మళ్ళీ రన్ చేయండి
 
-journal.cli.importer.generic.text.complete = జెనరిక్ వచన ఇంపోర్ట్ పూర్తయింది: segments={ $segments }
+journal.cli.importer.generic.text.complete = జెనరిక్ వచన దిగుమతి పూర్తయింది: segments={ $segments }
 
-journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో మాట్లాడిన వంతుల సమయాలు దొరకలేదు. అందుకే ప్రతి పంక్తినీ ఉన్నట్టే, ఇంపోర్ట్ ప్రారంభ సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది.
+journal.cli.importer.generic.text.untimed.line1 = ఈ ఫైల్‌లో మాట్లాడిన వంతుల సమయాలు దొరకలేదు. అందుకే ప్రతి పంక్తినీ ఉన్నట్టే, దిగుమతి ప్రారంభ సమయానికి ఒకే సెగ్మెంట్‌గా చేర్చింది.
 
 journal.cli.importer.generic.text.untimed.line2 = మీ ట్రాన్స్క్రిప్ట్‌లు జర్నల్ ఇంకా చదవని విధంగా సమయాలను గుర్తిస్తే, దాన్ని చేర్చమని మమ్మల్ని అడగండి: { $url }
 
@@ -2808,11 +2808,11 @@ journal.cli.importer.plaud.preview.complete = Plaud సింక్ ప్రి
 
 journal.cli.importer.source.preview = { $source } ప్రివ్యూ: date_range={ $start }..{ $end } items={ $items } entities={ $entities } summary={ $summary }
 
-journal.cli.importer.source.complete = { $source } ఇంపోర్ట్ పూర్తయింది: entries_written={ $entries } files_created={ $files } errors={ $errors } summary={ $summary }
+journal.cli.importer.source.complete = { $source } దిగుమతి పూర్తయింది: entries_written={ $entries } files_created={ $files } errors={ $errors } summary={ $summary }
 
-journal.cli.importer.source.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $detail }
+journal.cli.importer.source.failed = { $source } దిగుమతి విఫలమైంది: { $detail }
 
-journal.cli.importer.source.archive.complete = { $source } ఇంపోర్ట్ పూర్తయింది: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
+journal.cli.importer.source.archive.complete = { $source } దిగుమతి పూర్తయింది: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
 
 journal.cli.importer.body.zones.under.hour = { $source } నుంచి వచ్చిన ఒక గంటలోపు డేటా తప్పు సమయంలో కనిపించవచ్చు. ఈ జర్నల్ { $source } కోసం ఉంచిన టైమ్‌జోన్‌లో కాకుండా, వేరే టైమ్‌జోన్‌లో ఆ డేటా సేవ్ అయింది.
 
@@ -2826,9 +2826,9 @@ journal.cli.importer.body.days.hidden = { $quantity ->
    *[other] ఆర్కైవ్‌లో { $count } రోజుల శరీర డేటా దాచబడ్డాయి, అందుకే ఈ జర్నల్‌లో కూడా అవి దాచబడ్డాయి.
 }
 
-journal.cli.importer.source.archive.already.present = { $source } ఇంపోర్ట్ ఏదీ జత చేయలేదు: ఆర్కైవ్ కంటెంట్ ఇప్పటికే ఉంది
+journal.cli.importer.source.archive.already.present = { $source } దిగుమతి ఏదీ జత చేయలేదు: ఆర్కైవ్ కంటెంట్ ఇప్పటికే ఉంది
 
-journal.cli.importer.source.archive.incomplete = { $source } ఇంపోర్ట్ పూర్తి కాలేదు: { $detail }
+journal.cli.importer.source.archive.incomplete = { $source } దిగుమతి పూర్తి కాలేదు: { $detail }
 
 journal.cli.importer.plaud.begin.invalid.redirect = చెల్లని Plaud కాల్‌బ్యాక్ రీడైరెక్ట్ URI
 
@@ -2840,7 +2840,7 @@ journal.cli.importer.plaud.failure.token.refused = సైన్-ఇన్ గడ
 
 journal.cli.importer.plaud.failure.catalogue = కేటలాగ్‌ను పొందలేకపోయింది
 
-journal.cli.importer.plaud.failure.manifest = ఇంపోర్ట్ సరిపోలిక విఫలమైంది
+journal.cli.importer.plaud.failure.manifest = దిగుమతి సరిపోలిక విఫలమైంది
 
 journal.cli.importer.plaud.failure.temporary.url = డౌన్‌లోడ్ URL పొందలేకపోయింది
 
@@ -2848,7 +2848,7 @@ journal.cli.importer.plaud.failure.audio.not.ready = ఆడియో డౌన�
 
 journal.cli.importer.plaud.failure.download = డౌన్‌లోడ్ విఫలమైంది
 
-journal.cli.importer.plaud.failure.pipeline = ఇంపోర్ట్ విఫలమైంది
+journal.cli.importer.plaud.failure.pipeline = దిగుమతి విఫలమైంది
 
 journal.cli.importer.plaud.sync.missing.credential = Plaud క్రెడెన్షియల్స్ కాన్ఫిగర్ చేయలేదు
 
@@ -2920,15 +2920,15 @@ journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
 journal.cli.importer.body.facet.save.failed = మీ సమాధానం సేవ్ చేయలేకపోయింది: { $error }
 
-journal.cli.importer.body.apple.whole = Apple Health ఇంపోర్ట్ ఎప్పుడూ ఎక్స్‌పోర్ట్ మొత్తాన్ని చదువుతుంది, అందుకే అది --date-from, --date-to లేదా --force తీసుకోదు. ఏమీ సేవ్ కాలేదు; వాటి లేకుండా మళ్ళీ రన్ చేయండి.
+journal.cli.importer.body.apple.whole = Apple Health దిగుమతి ఎప్పుడూ ఎగుమతి మొత్తాన్ని చదువుతుంది, అందుకే అది --date-from, --date-to లేదా --force తీసుకోదు. ఏమీ సేవ్ కాలేదు; వాటి లేకుండా మళ్ళీ రన్ చేయండి.
 
-journal.cli.importer.body.apple.already.ran = ఈ ఇంపోర్ట్ ఇప్పటికే జరిగింది. ఏమీ ఇంపోర్ట్ కాలేదు. Apple Health కార్డు నుంచి కొత్తది ప్రారంభించండి.
+journal.cli.importer.body.apple.already.ran = ఈ దిగుమతి ఇప్పటికే జరిగింది. ఏమీ దిగుమతి కాలేదు. Apple Health కార్డు నుంచి కొత్తది ప్రారంభించండి.
 
-journal.cli.importer.body.apple.card.only = --import-id Apple Health ఎక్స్‌పోర్ట్‌ను దాని కార్డు నుండి సేవ్ చేయడానికి మాత్రమే, అందుకే ఏమీ తీసుకురాలేదు.
+journal.cli.importer.body.apple.card.only = --import-id Apple Health ఎగుమతిని దాని కార్డు నుండి సేవ్ చేయడానికి మాత్రమే, అందుకే ఏమీ తీసుకురాలేదు.
 
-journal.cli.importer.body.apple.unknown.import = --import-id ఏ ఇంపోర్ట్‌ను సూచించదు, అందుకే ఏమీ తీసుకురాలేదు.
+journal.cli.importer.body.apple.unknown.import = --import-id ఏ దిగుమతిని సూచించదు, అందుకే ఏమీ తీసుకురాలేదు.
 
-journal.cli.importer.body.apple.wrong.export = ఆ ఇంపోర్ట్ ఈ ఎక్స్‌పోర్ట్‌ను ఉంచదు, అందుకే ఏమీ తీసుకురాలేదు.
+journal.cli.importer.body.apple.wrong.export = ఆ దిగుమతి ఈ ఎగుమతిని ఉంచదు, అందుకే ఏమీ తీసుకురాలేదు.
 
 journal.cli.importer.body.apple.reads.workouts = వ్యాయామాలు
 
@@ -2942,9 +2942,9 @@ journal.cli.importer.body.apple.reads.daily = అడుగులు, దూర�
 
 journal.cli.importer.body.apple.reads.logged = ఆహారం, లక్షణాలు లాంటి నమోదు చేసిన ఎంట్రీలు
 
-journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎక్స్‌పోర్ట్‌లా ఉంది. సేవ్ చేస్తే ఈ డేటా చదవబడుతుంది: { $head }, { $tail }.
+journal.cli.importer.body.apple.preview.intro = ఇది Apple Health ఎగుమతులా ఉంది. సేవ్ చేస్తే ఈ డేటా చదవబడుతుంది: { $head }, { $tail }.
 
-journal.cli.importer.body.apple.preview.span = ఈ ఎక్స్‌పోర్ట్ { $first } నుంచి { $last } వరకు ఉంది: { $workouts }, నిద్ర దశలను కలిపి లెక్కించిన { $nights }, { $mindful }, { $readings }, { $daily }, { $logged }.
+journal.cli.importer.body.apple.preview.span = ఈ ఎగుమతి { $first } నుంచి { $last } వరకు ఉంది: { $workouts }, నిద్ర దశలను కలిపి లెక్కించిన { $nights }, { $mindful }, { $readings }, { $daily }, { $logged }.
 
 journal.cli.importer.body.apple.preview.moves = { $quantity ->
     [one] అవును అంటే మరో ఫాసెట్ కింద ఇప్పటికే జాబితాలో ఉన్న 1 నమోదు వరకు తరలించవచ్చు.
@@ -2961,9 +2961,9 @@ journal.cli.importer.body.oura.date.to.needs.from = --date-to తో పాట�
 
 journal.cli.importer.body.oura.range.future = ఆ పరిధి ఈ రోజును దాటుతుంది, Oura వద్ద అక్కడ ఇంకా ఏమీ లేదు. ఏమీ చదవలేదు.
 
-journal.cli.importer.error.preview.failed = ఇంపోర్ట్ ప్రివ్యూ చూడలేకపోయింది: { $error }
+journal.cli.importer.error.preview.failed = దిగుమతి ప్రివ్యూ చూడలేకపోయింది: { $error }
 
-journal.cli.importer.error.stopped = ఇంపోర్ట్ ఆగింది
+journal.cli.importer.error.stopped = దిగుమతి ఆగింది
 
 journal.cli.importer.connect.unknown.backend = తెలియని కనెక్ట్ backend: { $backend }
 
@@ -2979,45 +2979,45 @@ journal.cli.importer.sync.unknown.backend = తెలియని సింక�
 
 journal.cli.importer.sync.available = అందుబాటులో ఉన్న backend‌లు: { $backends }
 
-journal.cli.importer.error.zone.changed.preview = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; ఇంపోర్ట్ చేయడానికి ముందు మళ్ళీ ప్రివ్యూ చూడండి
+journal.cli.importer.error.zone.changed.preview = ప్రివ్యూ తర్వాత టైమ్‌జోన్ మారింది; దిగుమతి చేయడానికి ముందు మళ్ళీ ప్రివ్యూ చూడండి
 
 journal.cli.importer.error.no.facet.conflict = ఆర్గ్యుమెంట్ --no-facet: ఆర్గ్యుమెంట్ --facet తో అనుమతి లేదు
 
-journal.cli.importer.error.facets.unreadable = మీ ఫాసెట్‌లను చదవలేకపోయింది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు: { $error }
+journal.cli.importer.error.facets.unreadable = మీ ఫాసెట్‌లను చదవలేకపోయింది, అందుకే ఏమీ దిగుమతి కాలేదు: { $error }
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ కాని ఫాసెట్‌లలో లేదు. ఏమీ ఇంపోర్ట్ కాలేదు. మీ మ్యూట్ కాని ఫాసెట్‌లు: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" మీ మ్యూట్ కాని ఫాసెట్‌లలో లేదు. ఏమీ దిగుమతి కాలేదు. మీ మ్యూట్ కాని ఫాసెట్‌లు: { $enabled }
 
-journal.cli.importer.error.facet.scope = --facet ఆడియో ఫైల్‌కు, సాదా వచన ఫైల్‌కు లేదా శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
+journal.cli.importer.error.facet.scope = --facet ఆడియో ఫైల్‌కు, సాదా వచన ఫైల్‌కు లేదా శరీరం దిగుమతికి మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ దిగుమతి కాలేదు; దీన్ని లేకుండా దిగుమతి చేయండి
 
-journal.cli.importer.error.no.facet.scope = --no-facet శరీరం ఇంపోర్ట్‌కు మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ ఇంపోర్ట్ కాలేదు; దీన్ని లేకుండా ఇంపోర్ట్ చేయండి
+journal.cli.importer.error.no.facet.scope = --no-facet శరీరం దిగుమతికి మాత్రమే వర్తిస్తుంది, అందుకే ఏమీ దిగుమతి కాలేదు; దీన్ని లేకుండా దిగుమతి చేయండి
 
 journal.cli.importer.error.timestamp.format.offset = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS అయి ఉండాలి, లేదా ఆఫ్‌సెట్‌తో తేదీ, సమయం, ఉదాహరణకు 2025-11-02T01:30:00-07:00
 
 journal.cli.importer.error.timestamp.format = టైమ్‌స్టాంప్ YYYYMMDD_HHMMSS ఫార్మాట్‌లో ఉండాలి
 
-journal.cli.importer.audio.failed = ఆడియో ఇంపోర్ట్ విఫలమైంది: { $error }
+journal.cli.importer.audio.failed = ఆడియో దిగుమతి విఫలమైంది: { $error }
 
-journal.cli.importer.audio.runtime.failed = ఆడియో ఇంపోర్ట్ రన్‌టైమ్ విఫలమైంది: { $error }
+journal.cli.importer.audio.runtime.failed = ఆడియో దిగుమతి రన్‌టైమ్ విఫలమైంది: { $error }
 
-journal.cli.importer.audio.manifest.failed = ఆడియో ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది, కానీ ఈ ఫైల్ ఇంపోర్ట్ అయిందని గుర్తు పెట్టలేకపోయింది, అందుకే మళ్ళీ ఇంపోర్ట్ చేస్తే అది రెండోసారి చేరుతుంది: { $error }
+journal.cli.importer.audio.manifest.failed = ఆడియో దిగుమతి మీ జర్నల్‌లో సేవ్ అయింది, కానీ ఈ ఫైల్ దిగుమతి అయిందని గుర్తు పెట్టలేకపోయింది, అందుకే మళ్ళీ దిగుమతి చేస్తే అది రెండోసారి చేరుతుంది: { $error }
 
-journal.cli.importer.audio.processing.failed = ఆడియో ఇంపోర్ట్ ప్రాసెసింగ్ విఫలమైంది: { $segments }
+journal.cli.importer.audio.processing.failed = ఆడియో దిగుమతి ప్రాసెసింగ్ విఫలమైంది: { $segments }
 
-journal.cli.importer.audio.processing.stalled = ఇంపోర్టర్ వేచి ఉండటం ఆపినప్పుడు ఆడియో ఇంపోర్ట్ ఇంకా ప్రాసెస్ అవుతోంది: { $segments }
+journal.cli.importer.audio.processing.stalled = దిగుమతి సాధనం వేచి ఉండటం ఆపినప్పుడు ఆడియో దిగుమతి ఇంకా ప్రాసెస్ అవుతోంది: { $segments }
 
-journal.cli.importer.audio.complete = జెనరిక్ ఆడియో ఇంపోర్ట్ పూర్తయింది: { $outcome }
+journal.cli.importer.audio.complete = జెనరిక్ ఆడియో దిగుమతి పూర్తయింది: { $outcome }
 
 journal.cli.importer.audio.dropped.range = { $start } నుండి { $end } వరకు
 
-journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగాన్ని ఇంపోర్ట్ చేయడం సాధ్యం కాలేదు: ప్రారంభం నుంచి { $ranges } వద్ద. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి. ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే అవి రెండోసారి చేరతాయి.
+journal.cli.importer.audio.dropped.notice = ఈ రికార్డింగ్‌లో కొంత భాగాన్ని దిగుమతి చేయడం సాధ్యం కాలేదు: ప్రారంభం నుంచి { $ranges } వద్ద. మిగతా భాగాలు మీ జర్నల్‌లో ఉన్నాయి. ఫైల్‌ను మళ్ళీ దిగుమతి చేస్తే అవి రెండోసారి చేరతాయి.
 
-journal.cli.importer.text.failed = వచనం ఇంపోర్ట్ విఫలమైంది: { $error }
+journal.cli.importer.text.failed = వచనం దిగుమతి విఫలమైంది: { $error }
 
-journal.cli.importer.text.unconfirmed = వచన ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
+journal.cli.importer.text.unconfirmed = వచన దిగుమతి మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
 
-journal.cli.importer.error.unknown.source = తెలియని ఇంపోర్టర్ మూలం: { $source }
+journal.cli.importer.error.unknown.source = తెలియని దిగుమతి సాధనం మూలం: { $source }
 
-journal.cli.importer.error.apple.inspect = Apple Health ఎక్స్‌పోర్ట్ పరిశీలించలేకపోయింది; చెల్లే ఎక్స్‌పోర్ట్‌తో మళ్ళీ ప్రయత్నించండి
+journal.cli.importer.error.apple.inspect = Apple Health ఎగుమతి పరిశీలించలేకపోయింది; చెల్లే ఎగుమతితో మళ్ళీ ప్రయత్నించండి
 
 journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options] media [timestamp]
 
@@ -3031,7 +3031,7 @@ journal.cli.importer.arg.unrecognized = గుర్తించని ఆర్
 
 journal.cli.importer.arg.archive.identity.scope = --archive-identity --audio-archive తో మాత్రమే చెల్లుతుంది
 
-journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను లేదా శరీర డేటాను ఇంపోర్ట్ చేసేటప్పుడు మాత్రమే చెల్లుతుంది
+journal.cli.importer.arg.facet.scope = --facet ఒక ఆడియో లేదా వచన ఫైల్‌ను లేదా శరీర డేటాను దిగుమతి చేసేటప్పుడు మాత్రమే చెల్లుతుంది
 
 journal.cli.importer.arg.offset.limit.scope = గుర్తించని ఆర్గ్యుమెంట్‌లు: --offset/--limit --audio-archive-members తో మాత్రమే చెల్లుతాయి
 
@@ -3085,53 +3085,53 @@ journal.cli.importer.audio.archive.members.failed = ఆడియో ఆర్క
 
 journal.cli.importer.audio.archive.members.summary = ఆడియో ఆర్కైవ్ అంశాలు: run_id={ $run_id } offset={ $offset } count={ $count }
 
-journal.cli.importer.registry.preview.failed = ఇంపోర్ట్ ప్రివ్యూ విఫలమైంది: { $error }
+journal.cli.importer.registry.preview.failed = దిగుమతి ప్రివ్యూ విఫలమైంది: { $error }
 
-journal.cli.importer.registry.originals.choice.unreadable = అసలు ప్రతులను ఉంచే ఎంపికను చదవలేకపోయింది. ఇంపోర్ట్‌ను తిరిగి తెరిచి మళ్ళీ ప్రయత్నించండి.
+journal.cli.importer.registry.originals.choice.unreadable = అసలు ప్రతులను ఉంచే ఎంపికను చదవలేకపోయింది. దిగుమతిని తిరిగి తెరిచి మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.importer.registry.gemini.folder.unreadable = Gemini ఇంపోర్ట్ విఫలమైంది. సేవ్ అయిన ఎక్స్‌పోర్ట్ ఫోల్డర్‌ను చదవలేకపోయింది.
+journal.cli.importer.registry.gemini.folder.unreadable = Gemini దిగుమతి విఫలమైంది. సేవ్ అయిన ఎగుమతి ఫోల్డర్‌ను చదవలేకపోయింది.
 
-journal.cli.importer.registry.found.nothing = { $source } ఇంపోర్ట్ విఫలమైంది: ఇంపోర్ట్ చేయడానికి ఏమీ దొరకలేదు
+journal.cli.importer.registry.found.nothing = { $source } దిగుమతి విఫలమైంది: దిగుమతి చేయడానికి ఏమీ దొరకలేదు
 
 journal.cli.importer.registry.originals.keep.failed = అసలు ఫైల్ కాపీని ఉంచలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.cli.importer.registry.attempt.superseded = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $import_id }:{ $generation } స్థానంలో మరో ప్రయత్నం వచ్చింది
+journal.cli.importer.registry.attempt.superseded = { $source } దిగుమతి విఫలమైంది: ప్రయత్నం { $import_id }:{ $generation } స్థానంలో మరో ప్రయత్నం వచ్చింది
 
-journal.cli.importer.registry.unconfirmed = { $source } ఇంపోర్ట్ మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
+journal.cli.importer.registry.unconfirmed = { $source } దిగుమతి మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
 
 journal.cli.importer.registry.originals.cleanup.failed = మీ జర్నల్‌లో సేవ్ అయింది. అదనపు కాపీని తీసివేయలేకపోయింది.
 
-journal.cli.importer.registry.evernote.attachments.failed = Evernote ఇంపోర్ట్ విఫలమైంది. { $error }
+journal.cli.importer.registry.evernote.attachments.failed = Evernote దిగుమతి విఫలమైంది. { $error }
 
-journal.cli.importer.registry.summary.pdf = { $documents } ఇంపోర్ట్ అయ్యాయి
+journal.cli.importer.registry.summary.pdf = { $documents } దిగుమతి అయ్యాయి
 
-journal.cli.importer.registry.summary.image = 1 చిత్రం ఇంపోర్ట్ అయింది
+journal.cli.importer.registry.summary.image = 1 చిత్రం దిగుమతి అయింది
 
-journal.cli.importer.registry.archive.missing.provenance = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం { $attempt } కోసం ప్రావెనెన్స్ లేదు
+journal.cli.importer.registry.archive.missing.provenance = { $source } దిగుమతి విఫలమైంది: ప్రయత్నం { $attempt } కోసం ప్రావెనెన్స్ లేదు
 
-journal.cli.importer.registry.archive.missing.facts = { $source } ఇంపోర్ట్ విఫలమైంది: { $attempt } ప్రయత్నం వివరాలు లేవు
+journal.cli.importer.registry.archive.missing.facts = { $source } దిగుమతి విఫలమైంది: { $attempt } ప్రయత్నం వివరాలు లేవు
 
-journal.cli.importer.registry.archive.record.merge.failed = { $source } ఇంపోర్ట్ విఫలమైంది: జత ఫలితాలు నమోదు చేయలేకపోయింది: { $error }
+journal.cli.importer.registry.archive.record.merge.failed = { $source } దిగుమతి విఫలమైంది: జత ఫలితాలు నమోదు చేయలేకపోయింది: { $error }
 
-journal.cli.importer.registry.archive.record.completed.failed = { $source } ఇంపోర్ట్ విఫలమైంది: పూర్తయిన ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
+journal.cli.importer.registry.archive.record.completed.failed = { $source } దిగుమతి విఫలమైంది: పూర్తయిన ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
 
-journal.cli.importer.registry.archive.record.attempt.failed = { $source } ఇంపోర్ట్ విఫలమైంది: ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
+journal.cli.importer.registry.archive.record.attempt.failed = { $source } దిగుమతి విఫలమైంది: ప్రయత్నం నమోదు చేయలేకపోయింది: { $error }
 
-journal.cli.importer.registry.archive.error.and.record.failed = { $source } ఇంపోర్ట్ విఫలమైంది: { $error }; ప్రయత్నం నమోదు చేయలేకపోయింది: { $record_error }
+journal.cli.importer.registry.archive.error.and.record.failed = { $source } దిగుమతి విఫలమైంది: { $error }; ప్రయత్నం నమోదు చేయలేకపోయింది: { $record_error }
 
 journal.cli.importer.registry.strava.release.failed = తప్పు సమయంలో పెట్టిన వ్యాయామాలను విడుదల చేయలేకపోయింది
 
 journal.cli.importer.registry.strava.discard.failed = స్టేజ్ చేయబడిన Strava డౌన్‌లోడ్‌ను తీసివేయలేకపోయింది: { $error }
 
-journal.cli.importer.registry.strava.filing.failed = { $source } ఇంపోర్ట్ విఫలమైంది: వ్యాయామాలను ఫాసెట్‌కు కేటాయించలేకపోయింది: { $error }
+journal.cli.importer.registry.strava.filing.failed = { $source } దిగుమతి విఫలమైంది: వ్యాయామాలను ఫాసెట్‌కు కేటాయించలేకపోయింది: { $error }
 
-journal.cli.importer.summary.conversations = { $messages } ఇంపోర్ట్ అయ్యాయి { $conversations } నుండి { $days } అంతటా
+journal.cli.importer.summary.conversations = { $messages } దిగుమతి అయ్యాయి { $conversations } నుండి { $days } అంతటా
 
-journal.cli.importer.preview.chatgpt = { $messages } ChatGPT ఎక్స్‌పోర్ట్ నుండి
+journal.cli.importer.preview.chatgpt = { $messages } ChatGPT ఎగుమతి నుండి
 
-journal.cli.importer.preview.claude = { $messages } Claude చాట్ ఎక్స్‌పోర్ట్ నుండి
+journal.cli.importer.preview.claude = { $messages } Claude చాట్ ఎగుమతి నుండి
 
-journal.cli.importer.preview.gemini = { $messages } Gemini ఎక్స్‌పోర్ట్ నుండి
+journal.cli.importer.preview.gemini = { $messages } Gemini ఎగుమతి నుండి
 
 journal.cli.importer.preview.ics.none = ICS డేటా దొరకలేదు
 
@@ -3139,7 +3139,7 @@ journal.cli.importer.preview.ics.no.events = ICS డేటాలో ఈవెం
 
 journal.cli.importer.preview.ics.counts = { $events }, { $attendees }
 
-journal.cli.importer.summary.ics.base = { $events } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా
+journal.cli.importer.summary.ics.base = { $events } దిగుమతి అయ్యాయి { $days } అంతటా
 
 journal.cli.importer.summary.ics.reason.no.change = { $count } మార్పు టైమ్‌స్టాంప్ లేకుండా
 
@@ -3159,7 +3159,7 @@ journal.cli.importer.summary.ics.unexpandable.series = { $quantity ->
    *[other] ; { $count } పునరావృత శ్రేణులు వాటి మొదటి తేదీకి మాత్రమే జాబితాలో ఉన్నాయి
 }
 
-journal.cli.importer.summary.ics.over.limit = ; ఒక్కో ఇంపోర్ట్‌కు { $limit } తేదీల పరిమితి దాటడంతో { $count } వాటి తేదీల్లో కనిపించవు
+journal.cli.importer.summary.ics.over.limit = ; ఒక్కో దిగుమతికి { $limit } తేదీల పరిమితి దాటడంతో { $count } వాటి తేదీల్లో కనిపించవు
 
 journal.cli.importer.preview.document.none = డాక్యుమెంట్‌లు ఏవీ దొరకలేదు
 
@@ -3167,19 +3167,19 @@ journal.cli.importer.preview.document.counts = { $documents }, { $pages }
 
 journal.cli.importer.preview.document.unreadable = { $documents }, { $pages }; { $unreadable } చదవలేనవి ({ $failures })
 
-journal.cli.importer.summary.document = { $documents } ఇంపోర్ట్ అయ్యాయి { $days } అంతటా { $segments } లోకి
+journal.cli.importer.summary.document = { $documents } దిగుమతి అయ్యాయి { $days } అంతటా { $segments } లోకి
 
 journal.cli.importer.preview.image.one = 1 చిత్రం ({ $format }, { $width }×{ $height })
 
 journal.cli.importer.summary.image.none = చదవగలిగే చిత్రం దొరకలేదు
 
-journal.cli.importer.summary.archive = జర్నల్ ఎక్స్‌పోర్ట్: { $days }, { $entities }, { $facets } ({ $warnings })
+journal.cli.importer.summary.archive = జర్నల్ ఎగుమతి: { $days }, { $entities }, { $facets } ({ $warnings })
 
-journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
+journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి దిగుమతి { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
 
-journal.cli.importer.list.desc.apple.journal = Apple Journal ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు
+journal.cli.importer.list.desc.apple.journal = Apple Journal ఎగుమతి నుండి ఎంట్రీలు
 
-journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు, జోడింపులు
+journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ఎగుమతి నుండి ఎంట్రీలు, జోడింపులు
 
 journal.cli.importer.keep.description = Google Takeout ZIP నుండి Google Keep నోట్‌లను తీసుకురండి
 
@@ -3191,7 +3191,7 @@ journal.cli.importer.keep.trash = ట్రాష్‌లోని నోట్
 
 journal.cli.importer.keep.keep.attachments = జోడింపుల కాపీని ఉంచండి
 
-journal.cli.importer.keep.retention = ఈ ఎంపిక ఈ ఇంపోర్ట్‌లో చేర్చిన నోట్‌లలోని జోడింపులకు వర్తిస్తుంది. ZIP లోని ఇతర ఫైల్‌లను జర్నల్ ఈ ఇంపోర్ట్‌లో చేర్చదు.
+journal.cli.importer.keep.retention = ఈ ఎంపిక ఈ దిగుమతులో చేర్చిన నోట్‌లలోని జోడింపులకు వర్తిస్తుంది. ZIP లోని ఇతర ఫైల్‌లను జర్నల్ ఈ దిగుమతులో చేర్చదు.
 
 journal.cli.importer.keep.yes = అవును
 
@@ -3211,15 +3211,15 @@ journal.cli.importer.keep.partial = అందుబాటులో ఉన్న 
 
 journal.cli.importer.keep.already = మీ జర్నల్‌లో ఇప్పటికే ఉన్న నోట్‌లు: { $value }
 
-journal.cli.importer.keep.labels = ఈ ఎక్స్‌పోర్ట్‌లోని లేబుల్‌లు: { $value }
+journal.cli.importer.keep.labels = ఈ ఎగుమతులోని లేబుల్‌లు: { $value }
 
-journal.cli.importer.keep.other = ఈ ఇంపోర్ట్‌లో చేర్చని ఇతర ఫోల్డర్‌లు: { $value }
+journal.cli.importer.keep.other = ఈ దిగుమతులో చేర్చని ఇతర ఫోల్డర్‌లు: { $value }
 
-journal.cli.importer.keep.calendar = క్యాలెండర్‌లను తీసుకురావడానికి, క్యాలెండర్ ఇంపోర్ట్ ఎంచుకోండి.
+journal.cli.importer.keep.calendar = క్యాలెండర్‌లను తీసుకురావడానికి, క్యాలెండర్ దిగుమతి ఎంచుకోండి.
 
-journal.cli.importer.keep.stale = మీ ఇంపోర్ట్ మారింది. ప్రారంభించే ముందు దాన్ని మళ్ళీ సమీక్షించండి.
+journal.cli.importer.keep.stale = మీ దిగుమతి మారింది. ప్రారంభించే ముందు దాన్ని మళ్ళీ సమీక్షించండి.
 
-journal.cli.importer.keep.pending = ముందటి ఇంపోర్ట్ ఇంకా పూర్తవుతోంది. అది ముగిశాక మళ్ళీ ప్రయత్నించండి.
+journal.cli.importer.keep.pending = ముందటి దిగుమతి ఇంకా పూర్తవుతోంది. అది ముగిశాక మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.importer.keep.added = చేర్చిన నోట్‌లు, ఎంట్రీలు: { $value }
 
@@ -3229,7 +3229,7 @@ journal.cli.importer.keep.media.failed = { $value } ఫైల్‌ను చద
 
 journal.cli.importer.keep.additional = ఈ నోట్‌లలో కనిపించిన ఇతర వివరాలు: { $value }
 
-journal.cli.importer.blog.kept = మీ జర్నల్ మీ బ్లాగ్ ఎక్స్‌పోర్ట్ కాపీని ఉంచింది
+journal.cli.importer.blog.kept = మీ జర్నల్ మీ బ్లాగ్ ఎగుమతి కాపీని ఉంచింది
 
 journal.cli.importer.blog.platform = ఈ బ్లాగ్ ఎక్కడి నుండి వచ్చింది?
 
@@ -3245,7 +3245,7 @@ journal.cli.importer.blog.yes = అవును
 
 journal.cli.importer.blog.no = కాదు
 
-journal.cli.importer.blog.name = ఈ బ్లాగ్ పేరు (దాని ఇతర ఎక్స్‌పోర్ట్‌లకు కూడా ఇదే పేరు వాడండి)
+journal.cli.importer.blog.name = ఈ బ్లాగ్ పేరు (దాని ఇతర ఎగుమతులకు కూడా ఇదే పేరు వాడండి)
 
 journal.cli.importer.blog.zone = బ్లాగ్ వాడిన టైమ్‌జోన్
 
@@ -3277,7 +3277,7 @@ journal.cli.importer.blog.unplacedmedia = సరిపోయే పోస్ట�
 
 journal.cli.importer.blog.links = లింక్‌లుగా ఉంచిన మీడియా సూచనలు: { $value }
 
-journal.cli.importer.blog.orphans = ఈ ఎక్స్‌పోర్ట్‌లో సరిపోయే పోస్ట్ లేని రిప్లైలు: { $value }
+journal.cli.importer.blog.orphans = ఈ ఎగుమతులో సరిపోయే పోస్ట్ లేని రిప్లైలు: { $value }
 
 journal.cli.importer.blog.reply = రిప్లై
 
@@ -3299,7 +3299,7 @@ journal.cli.importer.blog.partial = పైన జాబితా చేసిన
 
 journal.cli.importer.blog.skipped = దాటవేసిన ఎంట్రీలు: { $value }
 
-journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
+journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎగుమతి నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
 
 journal.cli.client.network.pair.mark = మార్క్: { $mark }
 

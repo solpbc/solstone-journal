@@ -1430,7 +1430,7 @@ journal.cli.talent.hook.day.invalid = చెల్లని లేదా పా�
 
 journal.cli.talent.hook.day.missing = రోజు లేదు
 
-journal.cli.talent.hook.document.stream = డాక్యుమెంట్ ఇంపోర్ట్ సెగ్మెంట్ కాదు
+journal.cli.talent.hook.document.stream = డాక్యుమెంట్ దిగుమతి సెగ్మెంట్ కాదు
 
 journal.cli.talent.hook.entity.minimum = { $entity } కోసం ఎంటిటీ ప్యాకెట్ కనీసం { $count } అక్షరాలు; గరిష్ఠం { $maximum }
 
@@ -2671,7 +2671,7 @@ journal.cli.maintenance.missing.root = usage: { $syntax }{ $line_break }{ $comma
 
 journal.cli.maintenance.missing.run = usage: { $syntax }{ $line_break }{ $command }: లోపం: ఈ ఆర్గ్యుమెంట్‌లు తప్పనిసరి: { $argument }
 
-journal.cli.maintenance.retention.import.owed = ఇంపోర్ట్ అయిన ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
+journal.cli.maintenance.retention.import.owed = దిగుమతి అయిన ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 
 journal.cli.maintenance.retention.owed = మీ గొంతు ఉన్న అసలు ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 

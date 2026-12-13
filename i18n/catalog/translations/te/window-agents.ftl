@@ -694,15 +694,15 @@ journal.window.agents.permission.kind.audio.media.description = మీ జర్
 
 journal.window.agents.permission.kind.audio.media.label = ఆడియోను చేర్చండి
 
-journal.window.agents.permission.kind.body.description = Apple Health, Oura లేదా Strava వంటి యాప్‌లు మరియు పరికరాల నుండి ఇంపోర్ట్ చేసిన కొలతలు, నిద్ర, వ్యాయామాలు, మైండ్‌ఫుల్ సెషన్‌లు, మరియు ఆహారం లేదా లక్షణాలు వంటివి మీరు నమోదు చేసినవి, వాటి విలువలతో మరియు మీరు వాటిపై రాసిన నోట్‌లతో.
+journal.window.agents.permission.kind.body.description = Apple Health, Oura లేదా Strava వంటి యాప్‌లు మరియు పరికరాల నుండి దిగుమతి చేసిన కొలతలు, నిద్ర, వ్యాయామాలు, మైండ్‌ఫుల్ సెషన్‌లు, మరియు ఆహారం లేదా లక్షణాలు వంటివి మీరు నమోదు చేసినవి, వాటి విలువలతో మరియు మీరు వాటిపై రాసిన నోట్‌లతో.
 
 journal.window.agents.permission.kind.body.label = శరీరం
 
-journal.window.agents.permission.kind.calendar.description = మీరు కనెక్ట్ చేసిన లేదా ఇంపోర్ట్ చేసిన క్యాలెండర్‌ల నుండి ఈవెంట్‌లు.
+journal.window.agents.permission.kind.calendar.description = మీరు కనెక్ట్ చేసిన లేదా దిగుమతి చేసిన క్యాలెండర్‌ల నుండి ఈవెంట్‌లు.
 
 journal.window.agents.permission.kind.calendar.label = క్యాలెండర్
 
-journal.window.agents.permission.kind.documents.description = PDFలు మరియు Word ఫైళ్లు వంటి ఇంపోర్ట్ చేసిన డాక్యుమెంట్‌ల వచనం.
+journal.window.agents.permission.kind.documents.description = PDFలు మరియు Word ఫైళ్లు వంటి దిగుమతి చేసిన డాక్యుమెంట్‌ల వచనం.
 
 journal.window.agents.permission.kind.documents.label = డాక్యుమెంట్‌లు
 
@@ -716,15 +716,15 @@ journal.window.agents.permission.kind.facets.label = సారాంశాలు
 
 journal.window.agents.permission.kind.glows.description = మీ గ్లోల నుండి వచ్చిన మాట్లాడిన మాటలు, టైప్ చేసిన ఆలోచనలు, కెమెరా ఫ్రేమ్‌ల వివరణలు. అసలు ఆడియో, కెమెరా ఫ్రేమ్‌లు ఇందులో ఉండవు. గ్లోలు ఆఫ్‌లో ఉన్నా, మీ గ్లోలను ఆధారంగా చేసుకునే సారాంశాలు, ఎంటిటీలు వాటి సొంత అనుమతులను అనుసరిస్తాయి.
 journal.window.agents.permission.kind.glows.label = గ్లోలు
-journal.window.agents.permission.kind.messages.description = ఇంపోర్ట్ చేసిన చాట్‌లు, AI చాట్‌లు, మీరు ఉంచుకోవాలని ఎంచుకున్న ఇమెయిళ్లలో రాసి పంపిన మాటలు, వాటి నుంచి తీసిన వివరాలు. ఇమెయిల్ అటాచ్‌మెంట్‌ల పేర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి. వాటి కంటెంట్ ఇందులో ఉండదు. సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ గుర్తించలేకపోతే, దాన్ని చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు రెండింటికీ అనుమతి కావాలి.
+journal.window.agents.permission.kind.messages.description = దిగుమతి చేసిన చాట్‌లు, AI చాట్‌లు, మీరు ఉంచుకోవాలని ఎంచుకున్న ఇమెయిళ్లలో రాసి పంపిన మాటలు, వాటి నుంచి తీసిన వివరాలు. ఇమెయిల్ అటాచ్‌మెంట్‌ల పేర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి. వాటి కంటెంట్ ఇందులో ఉండదు. సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ గుర్తించలేకపోతే, దాన్ని చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు రెండింటికీ అనుమతి కావాలి.
 
 journal.window.agents.permission.kind.messages.label = సందేశాలు
 
-journal.window.agents.permission.kind.notes.description = మీరు ఇంపోర్ట్ చేసిన నోట్‌లు, హైలైట్‌లు మరియు ఇతర ఏజెంట్‌లు సేవ్ చేసిన నోట్‌లు.
+journal.window.agents.permission.kind.notes.description = మీరు దిగుమతి చేసిన నోట్‌లు, హైలైట్‌లు మరియు ఇతర ఏజెంట్‌లు సేవ్ చేసిన నోట్‌లు.
 
 journal.window.agents.permission.kind.notes.label = నోట్‌లు
 
-journal.window.agents.permission.kind.photos.description = మీరు ఇంపోర్ట్ చేసిన ఫోటోలు, చిత్రాలు మరియు వాటిలో మీ జర్నల్ వర్ణించినది రెండూ.
+journal.window.agents.permission.kind.photos.description = మీరు దిగుమతి చేసిన ఫోటోలు, చిత్రాలు మరియు వాటిలో మీ జర్నల్ వర్ణించినది రెండూ.
 
 journal.window.agents.permission.kind.photos.label = ఫోటోలు
 
@@ -1891,7 +1891,7 @@ journal.window.talent.pulse.gap.activity.missing = కార్యకలాప �
 
 journal.window.talent.pulse.gap.awareness.current = ప్రస్తుత అవగాహన సమాచారాన్ని చదవలేకపోయింది: { $error }
 
-journal.window.talent.pulse.gap.awareness.import = ఇంపోర్ట్ అవగాహన సమాచారాన్ని చదవలేకపోయింది: { $error }
+journal.window.talent.pulse.gap.awareness.import = దిగుమతి అవగాహన సమాచారాన్ని చదవలేకపోయింది: { $error }
 
 journal.window.talent.pulse.gap.day = పూర్తయిన యూనిట్‌లో మూల తేదీ లేదు
 

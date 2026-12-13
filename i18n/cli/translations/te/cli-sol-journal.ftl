@@ -601,7 +601,7 @@ journal.cli.journal.archive.encode.writer = చెల్లని ఆర్క�
 
 journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }మీ జర్నల్‌ను సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా { $token_zip }గా రూపొందించండి.{ $line_break }ప్రాసెసింగ్ లాగ్‌లు, మళ్లీ బిల్డ్ చేయగల ఇండెక్స్‌లు, కాష్‌లు, లాక్‌లు, తాత్కాలిక ఫైల్‌లు ఉండవు.{ $line_break }తేదీ ఫిల్టర్ ఉంటే ఎంచుకున్న రోజులే చేరతాయి.
 
-journal.cli.journal.archive.exports.unsafe = అసురక్షిత ఎక్స్‌పోర్ట్‌ల డైరెక్టరీ: { $path }
+journal.cli.journal.archive.exports.unsafe = అసురక్షిత ఎగుమతుల డైరెక్టరీ: { $path }
 
 journal.cli.journal.archive.fact.archive.output.contains.a.null.byte = ఆర్కైవ్ అవుట్‌పుట్‌లో నల్ బైట్ ఉంది
 
@@ -673,7 +673,7 @@ journal.cli.journal.archive.from.required = { $from_flag } కు { $token_yyyym
 
 journal.cli.journal.archive.import.ambiguities = { $token_entities_ambiguities_jsonl } వద్ద రకం సరిపోలేదు
 
-journal.cli.journal.archive.import.appeared = ఇంపోర్ట్ నడుస్తుండగా { $relative } కనిపించింది
+journal.cli.journal.archive.import.appeared = దిగుమతి నడుస్తుండగా { $relative } కనిపించింది
 
 journal.cli.journal.archive.import.busy = { $path } వద్ద ఆర్కైవ్ జత లాక్ బిజీగా ఉంది: { $detail }
 
@@ -705,11 +705,11 @@ journal.cli.journal.archive.import.facet = { $facet } కోసం ఫాసె�
 
 journal.cli.journal.archive.import.handling = { $path } ను నిర్వహిస్తుండగా: { $detail }
 
-journal.cli.journal.archive.import.hidden.archive = ఈ ఆర్కైవ్‌లో దాచిన రోజుల శరీర డేటాను చదవడం సాధ్యం కాలేదు. అందుకే ఈ ఆర్కైవ్‌ను ఇంపోర్ట్ చేయలేం
+journal.cli.journal.archive.import.hidden.archive = ఈ ఆర్కైవ్‌లో దాచిన రోజుల శరీర డేటాను చదవడం సాధ్యం కాలేదు. అందుకే ఈ ఆర్కైవ్‌ను దిగుమతి చేయలేం
 
 journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
 
-journal.cli.journal.archive.import.hidden.target = మీరు దాచిన శరీర డేటా రోజులు ఏవో ఈ జర్నల్ చదవలేకపోతోంది, కాబట్టి ఈ ఆర్కైవ్‌ను ఇంపోర్ట్ చేయలేం
+journal.cli.journal.archive.import.hidden.target = మీరు దాచిన శరీర డేటా రోజులు ఏవో ఈ జర్నల్ చదవలేకపోతోంది, కాబట్టి ఈ ఆర్కైవ్‌ను దిగుమతి చేయలేం
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
     [one] ఆర్కైవ్‌లో శరీర డేటా 1 రోజు దాచబడింది, కాబట్టి ఈ జర్నల్‌లో కూడా అది దాచబడి ఉంది; మీరు దాన్ని శరీరం పేజీలో మళ్ళీ చూపవచ్చు.
@@ -720,7 +720,7 @@ journal.cli.journal.archive.import.invalid = చెల్లని ఆర్క�
 
 journal.cli.journal.archive.import.kind = { $relative } వద్ద రకం సరిపోలేదు
 
-journal.cli.journal.archive.import.legacy = { $token_tgz } లేదా { $token_tar_gz } ఆర్కైవ్‌కు మద్దతు లేదు. అది పాత బదిలీ ఆర్కైవ్ అయితే, అది వచ్చిన జర్నల్ నుండి ఆ రోజును మళ్ళీ { $token_zip } గా ఎక్స్‌పోర్ట్ చేసి దాన్ని జత చేయండి, లేదా ఈ ఫైల్‌ను ముందున్న { $token_2_x } రిలీజ్‌లో కొత్త ఖాళీ జర్నల్‌లో జత చేసి, ఆ జర్నల్‌ను { $token_zip } గా ఎక్స్‌పోర్ట్ చేసి, ఆ { $token_zip } ను మీ జర్నల్‌లో జత చేయండి
+journal.cli.journal.archive.import.legacy = { $token_tgz } లేదా { $token_tar_gz } ఆర్కైవ్‌కు మద్దతు లేదు. అది పాత బదిలీ ఆర్కైవ్ అయితే, అది వచ్చిన జర్నల్ నుండి ఆ రోజును మళ్ళీ { $token_zip } గా ఎగుమతి చేసి దాన్ని జత చేయండి, లేదా ఈ ఫైల్‌ను ముందున్న { $token_2_x } రిలీజ్‌లో కొత్త ఖాళీ జర్నల్‌లో జత చేసి, ఆ జర్నల్‌ను { $token_zip } గా ఎగుమతి చేసి, ఆ { $token_zip } ను మీ జర్నల్‌లో జత చేయండి
 
 journal.cli.journal.archive.import.lock = { $path } వద్ద ఆర్కైవ్ జత లాక్ సాధ్యం కాలేదు: { $detail }
 
@@ -732,7 +732,7 @@ journal.cli.journal.archive.import.marker = ఆర్కైవ్ కంటె�
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
-journal.cli.journal.archive.import.merge = { $path } వద్ద ఇంపోర్ట్ జత సాధ్యం కాలేదు: { $detail }
+journal.cli.journal.archive.import.merge = { $path } వద్ద దిగుమతి జత సాధ్యం కాలేదు: { $detail }
 
 journal.cli.journal.archive.import.missing = ఆర్కైవ్ దొరకలేదు: { $path }
 
@@ -746,9 +746,9 @@ journal.cli.journal.archive.import.path.outside = { $path } జర్నల్�
 
 journal.cli.journal.archive.import.publish = ఆర్కైవ్ జత ఫలితాన్ని జర్నల్‌లో చేర్చడం సాధ్యం కాలేదు: { $detail }
 
-journal.cli.journal.archive.import.redirect.entity = ఈ జర్నల్ '{ $source_id }' ను '{ $survivor }' లోకి జత చేసింది, మరియు జతలను అన్‌డూ చేయడం సాధ్యం కాదు, కాబట్టి ఈ ఆర్కైవ్‌ను ఇంపోర్ట్ చేయలేం
+journal.cli.journal.archive.import.redirect.entity = ఈ జర్నల్ '{ $source_id }' ను '{ $survivor }' లోకి జత చేసింది, మరియు జతలను అన్‌డూ చేయడం సాధ్యం కాదు, కాబట్టి ఈ ఆర్కైవ్‌ను దిగుమతి చేయలేం
 
-journal.cli.journal.archive.import.redirect.facet = ఈ జర్నల్‌లో '{ $facet }' అనే పేరున్న ఫాసెట్ ఉండేది, అది మరొకదానిలోకి జత అయింది లేదా పేరు మార్చబడింది, ఆ పేరు ఇప్పుడు అక్కడికి వెళ్తుంది, కాబట్టి ఈ ఆర్కైవ్‌ను ఇంపోర్ట్ చేయలేం
+journal.cli.journal.archive.import.redirect.facet = ఈ జర్నల్‌లో '{ $facet }' అనే పేరున్న ఫాసెట్ ఉండేది, అది మరొకదానిలోకి జత అయింది లేదా పేరు మార్చబడింది, ఆ పేరు ఇప్పుడు అక్కడికి వెళ్తుంది, కాబట్టి ఈ ఆర్కైవ్‌ను దిగుమతి చేయలేం
 
 journal.cli.journal.archive.import.segment = { $path } వద్ద సెగ్మెంట్ జత సాధ్యం కాలేదు: { $detail }
 
@@ -764,7 +764,7 @@ journal.cli.journal.archive.import.stage = { $path } వద్ద స్టే�
 
 journal.cli.journal.archive.import.stage.changed = ఆర్కైవ్ స్టేజింగ్ పేరెంట్ మారింది
 
-journal.cli.journal.archive.import.stopped = ఇంపోర్ట్ ఆగింది
+journal.cli.journal.archive.import.stopped = దిగుమతి ఆగింది
 
 journal.cli.journal.archive.import.symlink = సింలింక్
 
@@ -826,7 +826,7 @@ journal.cli.journal.archive.out.required = { $out_flag } కు { $token_path } 
 
 journal.cli.journal.archive.output.parent = ఆర్కైవ్ అవుట్‌పుట్‌కు పేరెంట్ డైరెక్టరీ లేదు
 
-journal.cli.journal.archive.output.tree = అవుట్‌పుట్ ఎక్స్‌పోర్ట్ చేసిన { $family } ట్రీ లోపల ఉంది
+journal.cli.journal.archive.output.tree = అవుట్‌పుట్ ఎగుమతి చేసిన { $family } ట్రీ లోపల ఉంది
 
 journal.cli.journal.archive.preview = ఆర్కైవ్ జత (రోజులు: { $days }): చేర్చినవి: 0, దాటవేసినవి: { $skipped }, విఫలమైనవి: 0.
 
@@ -1012,7 +1012,7 @@ journal.cli.journal.archive.space.platform = ఈ ప్లాట్‌ఫామ�
 
 journal.cli.journal.archive.summary = ఆర్కైవ్ జత: చేర్చినవి: { $committed }, దాటవేసినవి: { $skipped }, విఫలమైనవి: { $failed }.
 
-journal.cli.journal.archive.target.changed = ఎక్స్‌పోర్ట్ సమయంలో ఆర్కైవ్ అవుట్‌పుట్ మార్గం మారింది: { $path }
+journal.cli.journal.archive.target.changed = ఎగుమతి సమయంలో ఆర్కైవ్ అవుట్‌పుట్ మార్గం మారింది: { $path }
 
 journal.cli.journal.archive.target.collision = ఆర్కైవ్ అవుట్‌పుట్ ఇప్పటికే ఉంది: { $path }
 
@@ -1547,7 +1547,7 @@ journal.cli.journal.indexer.calendar.segment = క్యాలెండర్ �
 
 journal.cli.journal.indexer.calendar.settings = { $path } లోని క్యాలెండర్ ఈవెంట్, సెట్టింగ్‌ల ఫైల్ చదవగలిగాక జాబితాలో ఉంటుంది: { $error }
 
-journal.cli.journal.indexer.calendar.source = క్యాలెండర్ నోట్‌లు క్యాలెండర్ ప్రవాహాల నుండి, క్యాలెండర్ ఇంపోర్ట్‌ల నుండి మాత్రమే చదవబడతాయి: { $rel }
+journal.cli.journal.indexer.calendar.source = క్యాలెండర్ నోట్‌లు క్యాలెండర్ ప్రవాహాల నుండి, క్యాలెండర్ దిగుమతుల నుండి మాత్రమే చదవబడతాయి: { $rel }
 
 journal.cli.journal.indexer.calendar.unlisted = { $path } లోని క్యాలెండర్ నోట్ జాబితాలో లేదు: { $reason }
 
@@ -2044,7 +2044,7 @@ journal.cli.sol.help.command.activities.unmute = ముందు దాచిన
 
 journal.cli.sol.help.command.activities.update = { $argv } ఫ్లాగ్ లేదా { $stdin } నుంచి వచ్చే { $json } ప్యాచ్‌తో ఒక కార్యకలాప నమోదును మార్చండి.
 
-journal.cli.sol.help.command.awareness.imports = ఇంపోర్ట్ ట్రాకింగ్ స్థితిని చదవండి లేదా అప్‌డేట్ చేయండి.
+journal.cli.sol.help.command.awareness.imports = దిగుమతి ట్రాకింగ్ స్థితిని చదవండి లేదా అప్‌డేట్ చేయండి.
 
 journal.cli.sol.help.command.awareness.log = రోజువారీ అవేర్‌నెస్ లాగ్‌కు ఒక ఎంట్రీని చేర్చండి.
 
@@ -2052,11 +2052,11 @@ journal.cli.sol.help.command.awareness.log.read = రోజువారీ అ�
 
 journal.cli.sol.help.command.awareness.status = ప్రస్తుత అవేర్‌నెస్ స్థితిని చూపండి.
 
-journal.cli.sol.help.command.body.day = ఒక రోజుకు సంబంధించిన ఇంపోర్ట్ చేసిన శరీర డేటాను చూపండి.
+journal.cli.sol.help.command.body.day = ఒక రోజుకు సంబంధించిన దిగుమతి చేసిన శరీర డేటాను చూపండి.
 
-journal.cli.sol.help.command.body.status = ఇంపోర్ట్ చేసిన శరీర డేటా స్థితిని చూపండి.
+journal.cli.sol.help.command.body.status = దిగుమతి చేసిన శరీర డేటా స్థితిని చూపండి.
 
-journal.cli.sol.help.command.body.window = నిర్ణీత సమయ వ్యవధికి ఇంపోర్ట్ చేసిన శరీర సందర్భాన్ని చూపండి.
+journal.cli.sol.help.command.body.window = నిర్ణీత సమయ వ్యవధికి దిగుమతి చేసిన శరీర సందర్భాన్ని చూపండి.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = నమోదైన ఎంటిటీ జత అభ్యర్థి ప్రివ్యూ చూడండి లేదా ఆ అభ్యర్థిని అంగీకరించండి.
 
@@ -2124,7 +2124,7 @@ journal.cli.sol.help.command.health.pipeline = ఇది { $pipeline_module }న
 
 journal.cli.sol.help.command.health.summary = ఒక రోజు జర్నల్-డేటా నమ్మక సంకేతాలను సారాంశం చేయండి.
 
-journal.cli.sol.help.command.import.top.level = జర్నల్ ద్వారా మీడియాను ఇంపోర్ట్ చేయండి
+journal.cli.sol.help.command.import.top.level = జర్నల్ ద్వారా మీడియాను దిగుమతి చేయండి
 
 journal.cli.sol.help.command.journal.agents = ఒక రోజు అందుబాటులో ఉన్న ఏజెంట్ అవుట్‌పుట్‌లను జాబితా చేయండి.
 
@@ -2144,9 +2144,9 @@ journal.cli.sol.help.command.journal.facet.update = ఫాసెట్ కాన
 
 journal.cli.sol.help.command.journal.facets = ఫాసెట్‌లను జాబితా చేయండి.
 
-journal.cli.sol.help.command.journal.import = ఒక ఇంపోర్ట్‌కు పూర్తి మెటాడేటా చూపండి.
+journal.cli.sol.help.command.journal.import = ఒక దిగుమతికి పూర్తి మెటాడేటా చూపండి.
 
-journal.cli.sol.help.command.journal.imports = మెటాడేటాతో ఇటీవలి ఇంపోర్ట్‌లను జాబితా చేయండి.
+journal.cli.sol.help.command.journal.imports = మెటాడేటాతో ఇటీవలి దిగుమతులను జాబితా చేయండి.
 
 journal.cli.sol.help.command.journal.read = ఏజెంట్ అవుట్‌పుట్‌లోని పూర్తి కంటెంట్‌ను చదవండి.
 
@@ -2256,7 +2256,7 @@ journal.cli.sol.help.command.speakers.identify.undo = కమిట్ చేస�
 
 journal.cli.sol.help.command.speakers.keep.separate.list = మాట్లాడిన వారిని విడిగా ఉంచే నియమాల సారాంశాన్ని చూపండి.
 
-journal.cli.sol.help.command.speakers.link.import = ఇంపోర్ట్‌లో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
+journal.cli.sol.help.command.speakers.link.import = దిగుమతులో పాల్గొన్న వారి పేరును ఉన్న ఎంటిటీపై ఇలా కూడా గా లింక్ చేయండి.
 
 journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
 
@@ -2278,7 +2278,7 @@ journal.cli.sol.help.command.speakers.repair.status = మాట్లాడి�
 
 journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి ‘ఇలా కూడా’ పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న ఇంపోర్ట్ సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }ఇంపోర్ట్ ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న దిగుమతి సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }దిగుమతి ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
 journal.cli.sol.help.command.speakers.sentences = ఒక మాట్లాడిన వారి సమీక్ష మూలానికి వాక్య ఐడిల జాబితా.
 
@@ -2457,7 +2457,7 @@ journal.cli.sol.call.body.days = రోజులు: { $days }
 
 journal.cli.sol.call.body.entries = ఎంట్రీలు: { $count }
 
-journal.cli.sol.call.body.imports = ఇంపోర్ట్‌లు: { $imported }
+journal.cli.sol.call.body.imports = దిగుమతులు: { $imported }
 
 journal.cli.sol.call.body.range = సమయ పరిధి: { $start } నుండి { $end } వరకు
 
@@ -3040,30 +3040,30 @@ journal.cli.sol.import.argument.unexpected = ఊహించని ఆర్గ�
 journal.cli.sol.import.argument.unknown = గుర్తించని ఆర్గ్యుమెంట్‌లు: { $token }
 
 journal.cli.sol.import.duplicate.entries = { $entries_quantity ->
-    [one] { $solstone_import }: { $date } న ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీ); దాటవేస్తోంది
-   *[other] { $solstone_import }: { $date } న ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది
+    [one] { $solstone_import }: { $date } న ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీ); దాటవేస్తోంది
+   *[other] { $solstone_import }: { $date } న ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది
     }
 
-journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: { $date } న ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal = { $solstone_import }: { $date } న ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది{ $line_break }
 
-journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: తెలియని తేదీన ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది{ $line_break }
+journal.cli.sol.import.duplicate.entries.literal.unknown = { $solstone_import }: తెలియని తేదీన ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది{ $line_break }
 
 journal.cli.sol.import.duplicate.entries.unknown = { $entries_quantity ->
-    [one] { $solstone_import }: తెలియని తేదీన ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీ); దాటవేస్తోంది
-   *[other] { $solstone_import }: తెలియని తేదీన ఇప్పటికే ఇంపోర్ట్ అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది
+    [one] { $solstone_import }: తెలియని తేదీన ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీ); దాటవేస్తోంది
+   *[other] { $solstone_import }: తెలియని తేదీన ఇప్పటికే దిగుమతి అయింది ({ $entries } ఎంట్రీలు); దాటవేస్తోంది
     }
 
-journal.cli.sol.import.duplicate.imported = { $solstone_import }: { $date } న ఇప్పటికే ఇంపోర్ట్ అయింది; దాటవేస్తోంది{ $line_break }
+journal.cli.sol.import.duplicate.imported = { $solstone_import }: { $date } న ఇప్పటికే దిగుమతి అయింది; దాటవేస్తోంది{ $line_break }
 
-journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: తెలియని తేదీన ఇప్పటికే ఇంపోర్ట్ అయింది; దాటవేస్తోంది{ $line_break }
+journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: తెలియని తేదీన ఇప్పటికే దిగుమతి అయింది; దాటవేస్తోంది{ $line_break }
 
-journal.cli.sol.import.duplicate.skipping = { $solstone_import }: నకలు ఇంపోర్ట్; దాటవేస్తోంది{ $line_break }
+journal.cli.sol.import.duplicate.skipping = { $solstone_import }: నకలు దిగుమతి; దాటవేస్తోంది{ $line_break }
 
 journal.cli.sol.import.duplicate.staged = { $solstone_import }: ఇప్పటికే { $import_id } గా స్టేజ్ చేయబడింది; దాటవేస్తోంది{ $line_break }
 
 journal.cli.sol.import.duplicate.staged.unknown = { $solstone_import }: ఇప్పటికే తెలియనిదిగా స్టేజ్ చేయబడింది; దాటవేస్తోంది{ $line_break }
 
-journal.cli.sol.import.help = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }
+journal.cli.sol.import.help = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా దిగుమతి చేయండి{ $line_break }
 
 journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` కు జర్నల్ హోస్ట్ అవసరం. ఇక్కడ `{ $timestamp }` వాడండి లేదా `{ $solstone_journal_importer }` రన్ చేయండి.
 
@@ -3071,13 +3071,13 @@ journal.cli.sol.import.host.option = `{ $option }` కు జర్నల్ హ
 
 journal.cli.sol.import.journal.unreachable = { $solstone_import }: జర్నల్‌తో కనెక్ట్ కాలేదు. '{ $solstone_journal_up }' తో స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.{ $line_break }
 
-journal.cli.sol.import.notice.failed = ఇంపోర్ట్ రోజు నోటీసు చూపలేకపోయింది: { $error }
+journal.cli.sol.import.notice.failed = దిగుమతి రోజు నోటీసు చూపలేకపోయింది: { $error }
 
 journal.cli.sol.import.queued = వరుసలో ప్రాసెసింగ్{ $line_break }
 
 journal.cli.sol.import.response.malformed = { $solstone_import }: జర్నల్ సమాధానం చదవలేకపోయింది{ $line_break }
 
-journal.cli.sol.import.size.failed = ఇంపోర్ట్ పరిమాణం చూపలేకపోయింది: { $error }
+journal.cli.sol.import.size.failed = దిగుమతి పరిమాణం చూపలేకపోయింది: { $error }
 
 journal.cli.sol.import.size.skipped = { $skipped } దాటవేయబడింది{ $line_break }
 
@@ -3092,7 +3092,7 @@ journal.cli.sol.import.size.total = { $recordings_quantity ->
     }
     }
 
-journal.cli.sol.import.stage.failed = { $solstone_import }: ఇంపోర్ట్‌ను స్టేజ్ చేయడం సాధ్యం కాలేదు: { $error }{ $line_break }
+journal.cli.sol.import.stage.failed = { $solstone_import }: దిగుమతిని స్టేజ్ చేయడం సాధ్యం కాలేదు: { $error }{ $line_break }
 
 journal.cli.sol.import.staged.failed = { $solstone_import }: { $staged_path } స్టేజ్ అయింది కానీ ప్రాసెసింగ్ వరుసలో పెట్టలేదు: { $error }{ $line_break }
 
@@ -3108,7 +3108,7 @@ journal.cli.sol.import.task.queued = వరుసలో ప్రాసెసి
 
 journal.cli.sol.import.task.started = ఇప్పటికే పని { $task_id } గా స్టార్ట్ అయింది{ $line_break }
 
-journal.cli.sol.import.usage.error = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా ఇంపోర్ట్ చేయండి{ $line_break }{ $solstone_import }: లోపం: { $error }{ $line_break }
+journal.cli.sol.import.usage.error = వాడే విధానం: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }జర్నల్ ద్వారా మీడియా దిగుమతి చేయండి{ $line_break }{ $solstone_import }: లోపం: { $error }{ $line_break }
 
 journal.cli.sol.journal.facet.delete.yes = లోపం: ఫాసెట్‌ను తొలగించడానికి { $yes } అవసరం.
 
@@ -3713,7 +3713,7 @@ journal.cli.sol.speakers.resolve.names.pairs.compared = పోల్చిన �
 
 journal.cli.sol.speakers.resolve.names.resolving.speaker.name.variants = మాట్లాడిన వారి పేరు వేరియంట్‌లు పరిష్కారం అవుతున్నాయి...
 
-journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = ఇంపోర్ట్ చేసిన సెగ్మెంట్‌ల నుంచి తొలి వాయిస్‌ప్రింట్‌లు తయారవుతున్నాయి...
+journal.cli.sol.speakers.seed.from.imports.seeding.voiceprints.from.import.segments = దిగుమతి చేసిన సెగ్మెంట్‌ల నుంచి తొలి వాయిస్‌ప్రింట్‌లు తయారవుతున్నాయి...
 
 journal.cli.sol.speakers.seed.from.imports.segments.with.speakers = మాట్లాడిన వారున్న సెగ్మెంట్‌లు: { $count }
 
@@ -3747,7 +3747,7 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] మొత్తం{ $spacing_14 }: { $files } ఫైల్‌లు ({ $bytes } B)
     }
 
-journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా మీ జర్నల్‌కు తరలించగల { $token_zip } తయారు చేయండి.{ $line_break }ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.{ $line_break }{ $flag_without_processed_media } వాడితే ప్రాసెస్ అయిన ఆడియో, వీడియో (ఇంపోర్ట్ చేసిన ఆడియోతో సహా) మినహాయించబడతాయి. ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, మీడియా కాని ఇంపోర్ట్‌లు, ఉంచిన అసలు ప్రతులు, ప్రాసెస్ కాని లేదా విఫలమైన మీడియా ఉంటాయి.{ $line_break }తేదీ ఫిల్టర్‌తో ఎంచుకున్న రోజులు మాత్రమే ఉంటాయి (సెట్టింగ్‌లు, క్రెడెన్షియల్స్, ఎంటిటీలు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు ఉండవు).
+journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా మీ జర్నల్ నుంచి తరలించగల { $token_zip } తయారు చేయండి.{ $line_break }ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.{ $line_break }{ $flag_without_processed_media } వాడితే ప్రాసెస్ అయిన ఆడియో, వీడియో (దిగుమతి చేసిన ఆడియోతో సహా) మినహాయించబడతాయి. ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, మీడియా కాని దిగుమతులు, ఉంచిన అసలు ప్రతులు, ప్రాసెస్ కాని లేదా విఫలమైన మీడియా ఉంటాయి.{ $line_break }తేదీ ఫిల్టర్‌తో ఎంచుకున్న రోజులు మాత్రమే ఉంటాయి (సెట్టింగ్‌లు, క్రెడెన్షియల్స్, ఎంటిటీలు, ఫాసెట్‌లు, దిగుమతులు ఉండవు).
 
 journal.cli.journal.archive.offload.note = 
     { $days ->
@@ -3765,14 +3765,14 @@ journal.cli.journal.archive.omitted.media =
 
 journal.cli.journal.archive.skipped.symlinks = 
     { $count ->
-        [one] గమనిక: { $count } సింలింక్ దాటవేయబడింది ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
-       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
+        [one] గమనిక: { $count } సింలింక్ దాటవేయబడింది ({ $paths }). ఎగుమతులు సింలింక్‌లను అనుసరించవు.
+       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }). ఎగుమతులు సింలింక్‌లను అనుసరించవు.
     }
 
 journal.cli.journal.archive.skipped.symlinks.more = 
     { $more ->
-        [one] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
-       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
+        [one] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎగుమతులు సింలింక్‌లను అనుసరించవు.
+       *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎగుమతులు సింలింక్‌లను అనుసరించవు.
     }
 
 journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ఈ జర్నల్ కోసం డాష్‌బోర్డ్ PIN క్లియర్ చేయండి.

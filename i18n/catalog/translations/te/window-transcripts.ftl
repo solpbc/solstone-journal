@@ -94,9 +94,9 @@ journal.window.health.accessible.name.thinking.loading = ఆలోచన: లో
 
 journal.window.health.action.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = భవిష్యత్ అప్‌డేట్‌లో దశ{ $slot1 }{ $stage }{ $slot2 }నుంచి మళ్ళీ ఇంపోర్ట్ చేయగలరు
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = భవిష్యత్ అప్‌డేట్‌లో దశ{ $slot1 }{ $stage }{ $slot2 }నుంచి మళ్ళీ దిగుమతి చేయగలరు
 
-journal.window.health.action.import.retry.will.be.available.in.a.future.update = భవిష్యత్ అప్‌డేట్‌లో మళ్ళీ ఇంపోర్ట్ చేయగలరు
+journal.window.health.action.import.retry.will.be.available.in.a.future.update = భవిష్యత్ అప్‌డేట్‌లో మళ్ళీ దిగుమతి చేయగలరు
 
 journal.window.health.action.missing.day = { $slot1 } లేదు
 
@@ -201,7 +201,7 @@ journal.window.health.button.label.check.again = మళ్ళీ సరిచూ
 
 journal.window.health.button.label.clear = క్లియర్ చేయండి
 
-journal.window.health.button.label.export = ఎక్స్‌పోర్ట్ చేయండి
+journal.window.health.button.label.export = ఎగుమతి చేయండి
 
 journal.window.health.button.label.follow = అనుసరించండి
 
@@ -330,9 +330,9 @@ journal.window.health.disclosure.label.inspection.details = పరిశీల�
 
 journal.window.health.disclosure.label.review.items.on.hold = నిలిపిన అంశాలను సమీక్షించండి
 
-journal.window.health.errors.advice.import = ఇంపోర్ట్ విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ ఇంపోర్టర్ లాగ్‌లు చూడండి{ $log_link_end }.
+journal.window.health.errors.advice.import = దిగుమతి విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ దిగుమతి సాధనం లాగ్‌లు చూడండి{ $log_link_end }.
 
-journal.window.health.errors.advice.import.stage = ఇంపోర్ట్ { $stage } వద్ద విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ ఇంపోర్టర్ లాగ్‌లు చూడండి{ $log_link_end }.
+journal.window.health.errors.advice.import.stage = దిగుమతి { $stage } వద్ద విఫలమైంది. మూల ఫైల్‌ను సరిచూడండి, మళ్ళీ ప్రయత్నించండి, లేదా { $log_link_start }ఫైల్ దిగుమతి సాధనం లాగ్‌లు చూడండి{ $log_link_end }.
 
 journal.window.health.errors.advice.service = సేవలో లోపం గుర్తించబడింది. వివరాల కోసం { $log_link_start }సిస్టమ్ మేనేజర్ లాగ్‌లు చూడండి{ $log_link_end }.
 
@@ -469,7 +469,7 @@ journal.window.health.history.unreadable.count = { $quantity ->
        *[other] { $count } రోజులను సరిచూడలేకపోయింది
     }
 
-journal.window.health.importer.open.import = ఇంపోర్ట్ తెరవండి
+journal.window.health.importer.open.import = దిగుమతి తెరవండి
 
 journal.window.health.integrity.action.check.from.start = మొదటి నుండి సరిచూడండి
 
@@ -509,7 +509,7 @@ journal.window.health.integrity.coverage.trigger = ఈ సరిచూపు ఏ
 
 journal.window.health.integrity.details.trigger = వివరాలు
 
-journal.window.health.integrity.finding.checksum.mismatch.body.import = ఉంచిన ఈ ఇంపోర్ట్ ఫైల్, అది వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ నుండి కాపీని రీస్టోర్ చేయండి లేదా మూల ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
+journal.window.health.integrity.finding.checksum.mismatch.body.import = ఉంచిన ఈ దిగుమతి ఫైల్, అది వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ నుండి కాపీని రీస్టోర్ చేయండి లేదా మూల ఫైల్‌ను మళ్ళీ దిగుమతి చేయండి.
 
 journal.window.health.integrity.finding.checksum.mismatch.body.segment = ఈ అసలు ఫైల్ వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి. లేకపోతే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనాన్ని అలాగే ఉంచి, మారిన ఫైల్‌ను ట్రాష్‌కు తరలించండి.
 
@@ -733,7 +733,7 @@ journal.window.health.integrity.link.open.day = తెరవండి: { $day }
 
 journal.window.health.integrity.link.open.facets = ఫాసెట్‌ల సెట్టింగ్‌లు తెరవండి
 
-journal.window.health.integrity.link.open.import = ఇంపోర్ట్ తెరవండి
+journal.window.health.integrity.link.open.import = దిగుమతి తెరవండి
 
 journal.window.health.integrity.link.open.storage = నిల్వ సెట్టింగ్‌లు తెరవండి
 
@@ -1069,7 +1069,7 @@ journal.window.health.service.names.convey.web.interface = వెబ్ ఇం�
 
 journal.window.health.service.names.cortex.model.runtime = మోడల్ రన్‌టైమ్
 
-journal.window.health.service.names.importer.file.importer = ఫైల్ ఇంపోర్టర్
+journal.window.health.service.names.importer.file.importer = ఫైల్ దిగుమతి సాధనం
 
 journal.window.health.service.names.observe.screen.audio = స్క్రీన్ & ఆడియో
 
@@ -1143,7 +1143,7 @@ journal.window.health.status.delivery.unknown = చేరవేత తెలి�
 
 journal.window.health.status.didn.t.finish = పూర్తి కాలేదు
 
-journal.window.health.status.didn.t.finish.importing = ఇంపోర్ట్ పూర్తి కాలేదు
+journal.window.health.status.didn.t.finish.importing = దిగుమతి పూర్తి కాలేదు
 
 journal.window.health.status.due.now = ఇప్పుడే చేయాల్సి ఉంది
 
@@ -1155,9 +1155,9 @@ journal.window.health.status.finishing.older.days = పాత రోజులు
 
 journal.window.health.status.idle = పని లేకుండా
 
-journal.window.health.status.import = ఇంపోర్ట్
+journal.window.health.status.import = దిగుమతి
 
-journal.window.health.status.imports = ఇంపోర్ట్‌లు
+journal.window.health.status.imports = దిగుమతులు
 
 journal.window.health.status.just.now = ఇప్పుడే
 
@@ -1275,7 +1275,7 @@ journal.window.health.thinking.tokens.today = { $quantity ->
 
 journal.window.health.time.legacy.age = { $duration } క్రితం
 
-journal.window.health.visible.text.active.imports = యాక్టివ్ ఇంపోర్ట్‌లు
+journal.window.health.visible.text.active.imports = యాక్టివ్ దిగుమతులు
 
 journal.window.health.visible.text.active.runs = యాక్టివ్ రన్‌లు
 
@@ -1577,7 +1577,7 @@ journal.window.health.work.allow.confirm.cancel = వేచి ఉండని�
 
 journal.window.health.work.allow.confirm.title = పాత పనిని ప్రాసెస్ చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను అనుమతించాలా?
 
-journal.window.health.work.backfill.heading = ఇంపోర్ట్‌లు, పాత చరిత్ర
+journal.window.health.work.backfill.heading = దిగుమతులు, పాత చరిత్ర
 
 journal.window.health.work.backfill.pause = పాజ్ చేయండి
 
@@ -2221,9 +2221,9 @@ journal.window.speakers.copy.owner.undo.fold.item2 = సేవ్ చేసి�
 
 journal.window.speakers.copy.owner.undo.fold.item3 = ఈ రోజు, గత 7 రోజుల కార్యకలాప వ్రాతలు వాటంతట అవే అప్‌డేట్ అవుతాయి. పాత రోజులను మళ్ళీ ప్రాసెస్ చేయకపోతే వాటి వ్రాతలు అలాగే ఉంటాయి.
 
-journal.window.speakers.copy.owner.undo.fold.item4 = ముందు ఎక్స్‌పోర్ట్ చేయాల్సిన అవసరం లేదు. ఇక్కడ ఏదీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లను తీసివేయదు. ఎక్స్‌పోర్ట్‌ను ఇంపోర్ట్ చేస్తే మీ జర్నల్‌కు చేర్చుతుంది. దాన్ని వెనక్కి తీసుకెళ్ళదు.
+journal.window.speakers.copy.owner.undo.fold.item4 = ముందు ఎగుమతి చేయాల్సిన అవసరం లేదు. ఇక్కడ ఏదీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లను తీసివేయదు. ఎగుమతిని దిగుమతి చేస్తే మీ జర్నల్‌కు చేర్చుతుంది. దాన్ని వెనక్కి తీసుకెళ్ళదు.
 
-journal.window.speakers.copy.owner.undo.fold.summary = పాత వ్రాతలు, ఊహించిన పేర్లు, ఎక్స్‌పోర్ట్‌లు
+journal.window.speakers.copy.owner.undo.fold.summary = పాత వ్రాతలు, ఊహించిన పేర్లు, ఎగుమతులు
 
 journal.window.speakers.copy.owner.undo.hold.note = ఇది పూర్తయ్యాక "నా గొంతును నేర్పండి" మళ్ళీ సిద్ధంగా ఉంటుంది. తీసివేత నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు.
 
@@ -3137,9 +3137,9 @@ journal.window.transcripts.consent.stretch.copy.audio.audio = ఆడియో
 
 journal.window.transcripts.consent.stretch.copy.body.body.data = శరీర డేటా
 
-journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s = ఇంకా పూర్తికాని ఇంపోర్ట్ నుంచి వచ్చే కంటెంట్ అంతా
+journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s = ఇంకా పూర్తికాని దిగుమతి నుంచి వచ్చే కంటెంట్ అంతా
 
-journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = మీరు ఇంపోర్ట్ చేసినవి
+journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = మీరు దిగుమతి చేసినవి
 
 journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = ఆ కాలానికి చెందినవి ఇప్పటికే ట్రాష్‌లో ఉంటే, వాటి తేదీ అలాగే ఉంటుంది
 
@@ -3189,9 +3189,9 @@ journal.window.transcripts.consent.trash.copy.audio.audio = ఆడియో
 
 journal.window.transcripts.consent.trash.copy.conversation.conversation = సంభాషణ
 
-journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్ అయితే, ఇంపోర్ట్, అది ఉంచిన ఏ ఫైల్ అయినా, ట్రాష్‌లో ఉన్న దాని సెగ్మెంట్‌లు ఏవైనా దానితో కలిసి తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్ అయితే, దిగుమతి, అది ఉంచిన ఏ ఫైల్ అయినా, ట్రాష్‌లో ఉన్న దాని సెగ్మెంట్‌లు ఏవైనా దానితో కలిసి తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = వీటిలో ఒక ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్‌లు ఉంటే, ఇంపోర్ట్, అది ఉంచిన ఏ ఫైల్ అయినా, ట్రాష్‌లో ఉన్న దాని సెగ్మెంట్‌లు ఏవైనా వాటితో కలిసి తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = వీటిలో ఒక దిగుమతి నుండి చివరి సెగ్మెంట్‌లు ఉంటే, దిగుమతి, అది ఉంచిన ఏ ఫైల్ అయినా, ట్రాష్‌లో ఉన్న దాని సెగ్మెంట్‌లు ఏవైనా వాటితో కలిసి తుడిచివేయబడతాయి.
 
 journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్‌ల సూచనలను తొలగిస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్‌ల నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు తుడిచివేయబడవు. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్‌ల ప్రస్తావన ఉండొచ్చు.
 
@@ -3213,19 +3213,19 @@ journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own 
 
 journal.window.transcripts.consent.trash.copy.location.location = లొకేషన్
 
-journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = దాని ఇంపోర్ట్ ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. వాటిని తీసివేయడానికి, ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = దాని దిగుమతి ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. వాటిని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
 journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = ట్రాష్‌లో ఉన్న వాటి అసలు మీడియా వాటితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ఆ ఇంపోర్ట్‌ల నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
+journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ఆ దిగుమతుల నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.consent.trash.copy.messages.message = సందేశం
 
 journal.window.transcripts.consent.trash.copy.messages.messages = సందేశాలు
 
-journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్ అయితే, ఇంపోర్ట్ మరియు అది ఉంచిన ఏ ఫైల్ అయినా దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్ అయితే, దిగుమతి మరియు అది ఉంచిన ఏ ఫైల్ అయినా దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
-journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = వీటిలో ఒక ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్‌లు ఉంటే, ఇంపోర్ట్ మరియు అది ఉంచిన ఏ ఫైల్ అయినా వాటితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = వీటిలో ఒక దిగుమతి నుండి చివరి సెగ్మెంట్‌లు ఉంటే, దిగుమతి మరియు అది ఉంచిన ఏ ఫైల్ అయినా వాటితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
 journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = గుర్తించిన ఎంటిటీలు కూడా ఆ సెగ్మెంట్‌ల సూచనలను తొలగిస్తాయి. తెలిసిన గొంతుల నుంచి ఆ సెగ్మెంట్‌ల నమూనాలు పోతాయి. మీరు చూసుకుంటున్న ఎంటిటీలు ఉంటాయి. వాటిపై మీ జర్నల్ రాసినదానిలో ఆ సెగ్మెంట్‌ల ప్రస్తావన ఉండొచ్చు.
 
@@ -3237,33 +3237,33 @@ journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.the
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ట్రాష్‌కు తరలించండి
 
-journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడుతుంది.
+journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2 = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తుంది.
+journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.variant2 = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తుంది.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
 journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = ట్రాష్‌లో ఉన్న దాని అసలు మీడియా దానితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 ఇంపోర్ట్ ఉంచిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, ఇంపోర్ట్ పేజీలో ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 దిగుమతి ఉంచిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దిగుమతిని తొలగించండి.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = అది వచ్చిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = అది వచ్చిన ఫైల్ మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
-journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = ట్రాష్‌లో ఉన్న ఆ ఇంపోర్ట్ మరో సెగ్మెంట్ దానితో కలిసి తుడిచివేయబడుతుంది.
+journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = ట్రాష్‌లో ఉన్న ఆ దిగుమతి మరో సెగ్మెంట్ దానితో కలిసి తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = ఇందులో 1 ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the = ఇందులో 1 దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = ఇందులో 1 ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.copy.one.this.includes.the.last.of.the.variant2 = ఇందులో 1 దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = ఇందులో 1 ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా తుడిచివేయబడుతుంది.
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the = ఇందులో 1 దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస కూడా తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = ఇందులో 1 ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తుంది.
+journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = ఇందులో 1 దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తుంది.
 
-journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = ఆ ఇంపోర్ట్ నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
+journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = ఆ దిగుమతి నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
 
-journal.window.transcripts.consent.trash.copy.openimport.open.the.import = ఇంపోర్ట్ తెరవండి
+journal.window.transcripts.consent.trash.copy.openimport.open.the.import = దిగుమతి తెరవండి
 
 journal.window.transcripts.consent.trash.copy.photo.photo = ఫోటో
 
@@ -3283,73 +3283,73 @@ journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = ఈ
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = ట్రాన్స్క్రిప్ట్
 
-journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = దాని ఇంపోర్ట్ ఉంచిన ఏ ఫైల్ అయినా మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = దాని దిగుమతి ఉంచిన ఏ ఫైల్ అయినా మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఏ ఫైల్ అయినా మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఏ ఫైల్ అయినా మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఏ ఫైల్ అయినా మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from.variant2 = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఏ ఫైల్ అయినా మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
 journal.window.transcripts.consent.trash.import.erase.files.count = { $retained_files_quantity ->
-        [one] అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
-       *[other] అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
+        [one] అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
+       *[other] అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
     }
 
-journal.window.transcripts.consent.trash.import.erase.named = అది { $import_name } నుండి చివరి సెగ్మెంట్, అందుకే ఆ ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.import.erase.named = అది { $import_name } నుండి చివరి సెగ్మెంట్, అందుకే ఆ ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
 
 journal.window.transcripts.consent.trash.import.move.files.count = { $retained_files_quantity ->
-        [one] అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
-       *[other] అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+        [one] అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+       *[other] అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన { $retained_files } ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
     }
 
-journal.window.transcripts.consent.trash.import.move.named = అది { $import_name } నుండి చివరి సెగ్మెంట్, అందుకే ఆ ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.import.move.named = అది { $import_name } నుండి చివరి సెగ్మెంట్, అందుకే ఆ ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
 
 journal.window.transcripts.consent.trash.import.pending.count = { $waiting_segments_quantity ->
-        [one] ట్రాష్‌లో ఉన్న ఆ ఇంపోర్ట్ మరో { $waiting_segments } సెగ్మెంట్ దానితో కలిసి తుడిచివేయబడుతుంది.
-       *[other] ట్రాష్‌లో ఉన్న ఆ ఇంపోర్ట్ మరో { $waiting_segments } సెగ్మెంట్‌లు దానితో కలిసి తుడిచివేయబడతాయి.
+        [one] ట్రాష్‌లో ఉన్న ఆ దిగుమతి మరో { $waiting_segments } సెగ్మెంట్ దానితో కలిసి తుడిచివేయబడుతుంది.
+       *[other] ట్రాష్‌లో ఉన్న ఆ దిగుమతి మరో { $waiting_segments } సెగ్మెంట్‌లు దానితో కలిసి తుడిచివేయబడతాయి.
     }
 
-journal.window.transcripts.consent.trash.import.set.erase.named = ఇందులో { $import_name } నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే ఆ ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
+journal.window.transcripts.consent.trash.import.set.erase.named = ఇందులో { $import_name } నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే ఆ ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
 
-journal.window.transcripts.consent.trash.import.set.move.named = ఇందులో { $import_name } నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే ఆ ఫైల్ మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
+journal.window.transcripts.consent.trash.import.set.move.named = ఇందులో { $import_name } నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే ఆ ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
 
 journal.window.transcripts.consent.trash.import.set.pending.count = { $waiting_segments_quantity ->
-        [one] ఆ ఇంపోర్ట్ నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
-       *[other] ఆ ఇంపోర్ట్ నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్‌లు కూడా తుడిచివేయబడతాయి.
+        [one] ఆ దిగుమతి నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
+       *[other] ఆ దిగుమతి నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్‌లు కూడా తుడిచివేయబడతాయి.
     }
 
-journal.window.transcripts.consent.trash.import.stay.named = { $import_name }, అది వచ్చిన ఫైల్, మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.import.stay.named = { $import_name }, అది వచ్చిన ఫైల్, మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
-        [one] ఇందులో { $imports } ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
-       *[other] ఇందులో { $imports } ఇంపోర్ట్‌ల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే అవి ఉంచిన ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో వాటి వరుసలు కూడా తుడిచివేయబడతాయి.
+        [one] ఇందులో { $imports } దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా తుడిచివేయబడతాయి.
+       *[other] ఇందులో { $imports } దిగుమతుల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే అవి ఉంచిన ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో వాటి వరుసలు కూడా తుడిచివేయబడతాయి.
     }
 
 journal.window.transcripts.consent.trash.imports.set.erase.without.files.count = { $imports_quantity ->
-        [one] ఇందులో { $imports } ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా తుడిచివేయబడుతుంది.
-       *[other] ఇందులో { $imports } ఇంపోర్ట్‌ల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే మీ ఇంపోర్ట్ చరిత్రలో వాటి వరుసలు కూడా తుడిచివేయబడతాయి.
+        [one] ఇందులో { $imports } దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస కూడా తుడిచివేయబడుతుంది.
+       *[other] ఇందులో { $imports } దిగుమతుల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే మీ దిగుమతి చరిత్రలో వాటి వరుసలు కూడా తుడిచివేయబడతాయి.
     }
 
 journal.window.transcripts.consent.trash.imports.set.move.count = { $imports_quantity ->
-        [one] ఇందులో { $imports } ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
-       *[other] ఇందులో { $imports } ఇంపోర్ట్‌ల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే అవి ఉంచిన ఫైళ్లు మరియు మీ ఇంపోర్ట్ చరిత్రలో వాటి వరుసలు కూడా ట్రాష్‌కు వెళ్తాయి.
+        [one] ఇందులో { $imports } దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే అది ఉంచిన ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తాయి.
+       *[other] ఇందులో { $imports } దిగుమతుల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే అవి ఉంచిన ఫైళ్లు మరియు మీ దిగుమతి చరిత్రలో వాటి వరుసలు కూడా ట్రాష్‌కు వెళ్తాయి.
     }
 
 journal.window.transcripts.consent.trash.imports.set.move.without.files.count = { $imports_quantity ->
-        [one] ఇందులో { $imports } ఇంపోర్ట్ నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ ఇంపోర్ట్ చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తుంది.
-       *[other] ఇందులో { $imports } ఇంపోర్ట్‌ల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే మీ ఇంపోర్ట్ చరిత్రలో వాటి వరుసలు కూడా ట్రాష్‌కు వెళ్తాయి.
+        [one] ఇందులో { $imports } దిగుమతి నుండి సెగ్మెంట్‌లలో చివరిది ఉంది, అందుకే మీ దిగుమతి చరిత్రలో దాని వరుస కూడా ట్రాష్‌కు వెళ్తుంది.
+       *[other] ఇందులో { $imports } దిగుమతుల నుండి సెగ్మెంట్‌లలో చివరివి ఉన్నాయి, అందుకే మీ దిగుమతి చరిత్రలో వాటి వరుసలు కూడా ట్రాష్‌కు వెళ్తాయి.
     }
 
 journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_segments_quantity ->
-        [one] ఆ ఇంపోర్ట్‌ల నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
-       *[other] ఆ ఇంపోర్ట్‌ల నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్‌లు కూడా తుడిచివేయబడతాయి.
+        [one] ఆ దిగుమతుల నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
+       *[other] ఆ దిగుమతుల నుండి ట్రాష్‌లో ఉన్న మరో { $waiting_segments } సెగ్మెంట్‌లు కూడా తుడిచివేయబడతాయి.
     }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-        [one] { $imports } ఇంపోర్ట్ ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. వాటిని తీసివేయడానికి, ఇంపోర్ట్ పేజీలో ఇంపోర్ట్‌ను తొలగించండి.
-       *[other] { $imports } ఇంపోర్ట్‌లు ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. ఒకదాన్ని తీసివేయడానికి, ఇంపోర్ట్ పేజీలో దాని ఇంపోర్ట్‌ను తొలగించండి.
+        [one] { $imports } దిగుమతి ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. వాటిని తీసివేయడానికి, దిగుమతి పేజీలో దిగుమతిని తొలగించండి.
+       *[other] { $imports } దిగుమతులు ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. ఒకదాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దాని దిగుమతిని తొలగించండి.
     }
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, ఇంపోర్ట్ పేజీలో దాని ఇంపోర్ట్‌ను తొలగించండి.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } మీ జర్నల్‌లో ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతి పేజీలో దాని దిగుమతిని తొలగించండి.
 
 journal.window.transcripts.consent.trash.media.size = ప్రస్తుత ముడి మీడియా పరిమాణం: { $media_size }
 
@@ -3691,7 +3691,7 @@ journal.window.transcripts.media.pending.duration = నిడివి{ $slot1 }
 
 journal.window.transcripts.media.pending.raw.media = ముడి మీడియా{ $slot1 }{ $value }
 
-journal.window.transcripts.media.removal.import = ఇంపోర్ట్ చేసినప్పుడు రికార్డింగ్‌ను ఉంచలేదు
+journal.window.transcripts.media.removal.import = దిగుమతి చేసినప్పుడు రికార్డింగ్‌ను ఉంచలేదు
 
 journal.window.transcripts.media.removal.missing.unrecorded.audio = ఈ సెగ్మెంట్ అసలు ఆడియో లేదు. దాన్ని తొలగించిన నమోదు లేదు.
 
@@ -3790,7 +3790,7 @@ journal.window.transcripts.owner.desc.something.went.wrong.loading.the.transcrip
 
 journal.window.transcripts.owner.desc.this.segment.has.no.audio.content = ఈ సెగ్మెంట్‌లో ఆడియో కంటెంట్ లేదు
 
-journal.window.transcripts.owner.desc.this.segment.has.no.imported.mentra = ఈ సెగ్మెంట్‌లో ఇంపోర్ట్ అయిన { $slot1 } టెలిమెట్రీ లేదు
+journal.window.transcripts.owner.desc.this.segment.has.no.imported.mentra = ఈ సెగ్మెంట్‌లో దిగుమతి అయిన { $slot1 } టెలిమెట్రీ లేదు
 
 journal.window.transcripts.owner.desc.this.segment.has.no.page.content = ఈ సెగ్మెంట్‌లో పేజీ కంటెంట్ లేదు
 
@@ -3844,7 +3844,7 @@ journal.window.transcripts.photo.copy.pending = ఈ ఫోటో ఇంకా �
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = ఈ ఫోటోను వివరించలేకపోయింది. ఫోటో మీ జర్నల్‌లో ఉంటుంది.
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = ఫోటోలో తేదీ లేదు · ఇంపోర్ట్ సమయాన్ని వాడింది
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = ఫోటోలో తేదీ లేదు · దిగుమతి సమయాన్ని వాడింది
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = ఫోటో వ్యూయర్
 
@@ -4273,7 +4273,7 @@ journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = అ
 
 journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = ఆ సమయం నుండి ఏదీ ట్రాష్‌కు వెళ్ళలేకపోయింది.
 
-journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = దానిలో కొంత ట్రాష్‌లో ఉన్న ఇంపోర్ట్ నుండి వచ్చింది. ముందు దాన్ని రీస్టోర్ చేయండి.
+journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = దానిలో కొంత ట్రాష్‌లో ఉన్న దిగుమతి నుండి వచ్చింది. ముందు దాన్ని రీస్టోర్ చేయండి.
 
 journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = కొంత తరలించలేకపోయింది, అది ఇంకా మీ జర్నల్‌లో ఉంది. మిగతాది తరలించడానికి ఈ కాలాన్ని మళ్ళీ తొలగించండి.
 
@@ -4356,11 +4356,11 @@ journal.window.transcripts.trash.copy.delete.delete = తొలగించం�
 
 journal.window.transcripts.trash.copy.done.done = పూర్తి
 
-journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it = ఇది ఇంకా ఇంపోర్ట్ అవుతోంది, కాబట్టి తుడిచివేయబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it = ఇది ఇంకా దిగుమతి అవుతోంది, కాబట్టి తుడిచివేయబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = ఇది తుడిచివేయబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా ఇంపోర్ట్ అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = ఇది ఇంకా దిగుమతి అవుతోంది, కాబట్టి తరలించబడలేదు. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = ఇది ఇప్పటికే మీ జర్నల్‌లోకి తిరిగి వచ్చి ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
@@ -4522,7 +4522,7 @@ journal.window.transcripts.visible.text.day.rhythm = రోజు లయ
 
 journal.window.transcripts.visible.text.detail = వివరం
 
-journal.window.transcripts.visible.text.import = ఇంపోర్ట్
+journal.window.transcripts.visible.text.import = దిగుమతి
 
 journal.window.transcripts.visible.text.loading.screen.entries = స్క్రీన్ ఎంట్రీలు లోడ్ అవుతున్నాయి…
 

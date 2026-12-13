@@ -1772,9 +1772,9 @@ journal.cli.host.heartbeat.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.hosted.service.hosted.service.admission.refused = హోస్ట్ చేసిన { $service } సర్వీస్ అంగీకారం నిరాకరించబడింది: { $error }
 
-journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = ఇంపోర్ట్ రోజు గమనికను చూపలేకపోయింది: { $error }{ $line_break }
+journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = దిగుమతి రోజు గమనికను చూపలేకపోయింది: { $error }{ $line_break }
 
-journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = ఇంపోర్ట్ పరిమాణాన్ని చూపలేకపోయింది: { $error }{ $line_break }
+journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = దిగుమతి పరిమాణాన్ని చూపలేకపోయింది: { $error }{ $line_break }
 
 journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeet assets: { $model } { $literal_4 } మోడల్ ({ $literal_3 }) { $literal_2 } నుండి డౌన్‌లోడ్ అవుతోంది. { $literal_1 } చూడండి.
 

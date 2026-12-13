@@ -680,9 +680,9 @@ journal.window.body.document.words.owner = మీ మాటల్లో: { $word
 
 journal.window.body.document.words.source = మూలం మాటల్లో: { $words }
 
-journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }ఇంపోర్ట్ పేజీ{ $import_link_end } లో తీసుకురండి.
+journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }దిగుమతి పేజీ{ $import_link_end } లో తీసుకురండి.
 
-journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, ఇంపోర్ట్ పేజీలో Apple Health ఎక్స్‌పోర్ట్‌ను లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం ఇంపోర్ట్‌ల గురించి చదవండి{ $docs_link_end }.
+journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి పేజీలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
 
 journal.window.body.error.day.detail = చెల్లని రోజు
 
@@ -729,9 +729,9 @@ journal.window.body.experience.fallback = అనుభవం
 
 journal.window.body.grid.empty = {$date}{ $slot1 }· ఇక్కడ ఏమీ లేదు
 
-journal.window.body.grid.held = {$date}{ $slot1 }· ముందటి ఇంపోర్ట్‌లో ఉంచబడింది
+journal.window.body.grid.held = {$date}{ $slot1 }· ముందటి దిగుమతులో ఉంచబడింది
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· ముందటి ఇంపోర్ట్ ఉంచుకున్న నెలలో
+journal.window.body.grid.held.month = {$date}{ $slot1 }· ముందటి దిగుమతి ఉంచుకున్న నెలలో
 
 journal.window.body.grid.hidden = {$date}{ $slot1 }· మీరు ఈ రోజు దాచారు
 
@@ -759,7 +759,7 @@ journal.window.body.hide.copy.hide.hide.this.day = ఈ రోజు దాచం
 
 journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = మీరు ఎంచుకున్న రోజు శరీర డేటాను దాచారు
 
-journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ఇది ఇంకా మీ జర్నల్‌లో ఉంది, మళ్ళీ ఇంపోర్ట్ చేసినా సింక్ చేసినా దాచబడి ఉంటుంది.
+journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = ఇది ఇంకా మీ జర్నల్‌లో ఉంది, మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా దాచబడి ఉంటుంది.
 
 journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = శోధన, కార్యకలాపాల పేజీ దీన్ని వదిలివేస్తాయి, కనెక్ట్ అయిన ఏజెంట్‌లు దీన్ని చేరలేవు. ఈ రోజు మొదలయ్యే రాత్రి, అర్ధరాత్రి తర్వాత కూడా, దీనితో పాటు దాచబడుతుంది.
 
@@ -771,7 +771,7 @@ journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = మీ జర్నల్ సమాధానం ఇవ్వలేదు
 
-journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = మళ్ళీ ఇంపోర్ట్ చేసినా సింక్ చేసినా ఇది దాచబడి ఉంటుంది.
+journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా ఇది దాచబడి ఉంటుంది.
 
 journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = శోధన, కనెక్ట్ అయిన ఏజెంట్‌లు దీన్ని ఇంకా కనుక్కోవచ్చు.
 
@@ -789,17 +789,17 @@ journal.window.body.hide.data.receipt = { $day } శరీర డేటా ద�
 
 journal.window.body.hide.previous.day.carryover = మీరు దాచిన రోజు { $hidden_day_link } నుండి వచ్చిన రాత్రి లేదా వ్యాయామం మిగతా భాగం కూడా ఇక్కడ దాచబడింది.
 
-journal.window.body.import.again.apple.health = తీసుకురావడానికి కొత్త Apple Health ఎక్స్‌పోర్ట్ నుండి మళ్ళీ ఇంపోర్ట్ చేయండి.
+journal.window.body.import.again.apple.health = తీసుకురావడానికి కొత్త Apple Health ఎగుమతి నుండి మళ్ళీ దిగుమతి చేయండి.
 
-journal.window.body.import.again.dexcom = Dexcom Clarity కు ఇప్పుడు ఇంపోర్టర్ లేదు, కాబట్టి అలాగే ఉంటుంది.
+journal.window.body.import.again.dexcom = Dexcom Clarity కు ఇప్పుడు దిగుమతి సాధనం లేదు, కాబట్టి అలాగే ఉంటుంది.
 
-journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura అకౌంట్ నుండి మళ్ళీ ఇంపోర్ట్ చేయండి.
+journal.window.body.import.again.oura = తీసుకురావడానికి మీ Oura అకౌంట్ నుండి మళ్ళీ దిగుమతి చేయండి.
 
-journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }ఇంపోర్ట్‌లో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
+journal.window.body.import.old.day = ఈ రోజు శరీర డేటా ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతులో ఉంది. ఇక్కడ దాన్ని చదవడం లేదు.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }నుండి{ $slot2 }{$span}, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు.{ $slot3 }{$action}
 
-journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }ఇంపోర్ట్{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
+journal.window.body.import.old.month = ముందటి{ $slot1 }{$source}{ $slot2 }దిగుమతి{ $slot3 }{$month} శరీర డేటాను ఉంచుకుంది, ఇక్కడ ఉంచబడింది కానీ చదవబడలేదు, కాబట్టి ఈ పేజీలో కనబడదు.{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
     [one] { $done_quantity ->
@@ -877,13 +877,13 @@ journal.window.body.message.it.s.still.in.your.journal = అది ఇంకా 
 
 journal.window.body.section.heading.counts = లెక్కలు
 
-journal.window.body.section.heading.earlier.imports.kept.but.not.read = ముందటి ఇంపోర్ట్‌లు, ఇక్కడ ఉంచబడ్డాయి కానీ చదవబడలేదు
+journal.window.body.section.heading.earlier.imports.kept.but.not.read = ముందటి దిగుమతులు, ఇక్కడ ఉంచబడ్డాయి కానీ చదవబడలేదు
 
 journal.window.body.section.heading.every.day.held = ఉంచబడిన ప్రతి రోజు
 
 journal.window.body.section.heading.for.this.date = ఈ తేదీకి
 
-journal.window.body.section.heading.imports = ఇంపోర్ట్‌లు
+journal.window.body.section.heading.imports = దిగుమతులు
 
 journal.window.body.section.heading.logged = నమోదు అయింది
 
@@ -967,7 +967,7 @@ journal.window.body.window.state.text.loading.body.data = శరీర డేట
 
 journal.window.body.window.state.text.loading.body.day = ఆ రోజు శరీర డేటా లోడ్ అవుతోంది…
 
-journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = Strava డౌన్‌లోడ్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే ఈ వ్యాయామం తిరిగి వస్తుంది. మీరు దాచిన రోజు మళ్ళీ ఇంపోర్ట్ చేసినా దాచబడి ఉంటుంది.
+journal.window.body.workout.copy.again.importing.a.strava.download.again.brings = Strava డౌన్‌లోడ్‌ను మళ్ళీ దిగుమతి చేస్తే ఈ వ్యాయామం తిరిగి వస్తుంది. మీరు దాచిన రోజు మళ్ళీ దిగుమతి చేసినా దాచబడి ఉంటుంది.
 
 journal.window.body.workout.copy.back.back = వెనుకకు
 
@@ -1145,7 +1145,7 @@ journal.window.chrome.view.status.document.title =
         [entities] ఎంటిటీలు - journal
         [health] స్థితి - journal
         [home] ఈ రోజు - journal
-        [import] ఇంపోర్ట్ - journal
+        [import] దిగుమతి - journal
         [map] మ్యాప్ - journal
         [more] మరిన్ని - journal
         [network] నెట్‌వర్క్ - journal
@@ -1500,7 +1500,7 @@ journal.window.dashboard.lock.forgot = మీ PIN మర్చిపోయార
 
 journal.window.dashboard.lock.heading = మీ జర్నల్ డాష్‌బోర్డ్ లాక్ అయి ఉంది
 
-journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ ఇంపోర్ట్ పేజీ తెరుచుకుంటుంది.
+journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ దిగుమతి పేజీ తెరుచుకుంటుంది.
 
 journal.window.dashboard.lock.memories = మీ జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
@@ -1607,7 +1607,7 @@ journal.window.home.attention.agent.errors.count = { $quantity ->
 
 journal.window.home.attention.heading = మీ కోసం వేచి ఉంది
 
-journal.window.home.attention.import.complete = ఇంపోర్ట్ పూర్తయింది.
+journal.window.home.attention.import.complete = దిగుమతి పూర్తయింది.
 
 journal.window.home.body.account.mindfulness = మైండ్‌ఫుల్‌నెస్
 
@@ -2848,7 +2848,7 @@ journal.window.items.count.pages =
        *[other] { $count } పేజీలు
     }
 
-journal.window.items.empty.action.import = ఇంపోర్ట్ తెరవండి
+journal.window.items.empty.action.import = దిగుమతి తెరవండి
 
 journal.window.items.empty.action.sources = మూలాలు తెరవండి
 
@@ -2856,7 +2856,7 @@ journal.window.items.empty.filter = ఇక్కడ ఏదీ ఆ ఫిల్�
 
 journal.window.items.empty.folder.kind.off = { $folder } ఫోల్డర్‌కు { $kind } ఆఫ్‌లో ఉన్నాయి. ఆ పరికరంలోని solstone యాప్‌లో ఈ ఫోల్డర్ కోసం వాటిని ఆన్ చేయండి.
 
-journal.window.items.empty.journal.body = మీ ఫోల్డర్‌లు, ఇంపోర్ట్‌లు, పరికరాల నుండి వచ్చిన డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు మీ జర్నల్‌లో చేరిన తర్వాత ఇక్కడ కనిపిస్తాయి.
+journal.window.items.empty.journal.body = మీ ఫోల్డర్‌లు, దిగుమతులు, పరికరాల నుండి వచ్చిన డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు మీ జర్నల్‌లో చేరిన తర్వాత ఇక్కడ కనిపిస్తాయి.
 
 journal.window.items.empty.journal.heading = రకం వారీగా చూడటానికి ఇంకా ఏమీ లేదు
 
@@ -2892,7 +2892,7 @@ journal.window.items.loading.detail = అంశం లోడ్ అవుతో�
 
 journal.window.items.notice.degraded = ప్రస్తుతం కొన్ని అంశాలను చదవలేకపోయింది, కాబట్టి ఈ జాబితా అసంపూర్ణంగా ఉండవచ్చు.
 
-journal.window.items.notice.scope.missing = ఆ ఫోల్డర్ లేదా ఇంపోర్ట్ ఇక జాబితాలో లేదు.
+journal.window.items.notice.scope.missing = ఆ ఫోల్డర్ లేదా దిగుమతి ఇక జాబితాలో లేదు.
 
 journal.window.items.reader.ai.description = మోడల్ రూపొందించిన వివరణ
 
@@ -2928,7 +2928,7 @@ journal.window.items.scope.all = అన్నీ
 
 journal.window.items.scope.group.folders = ఫోల్డర్‌లు
 
-journal.window.items.scope.group.imports = ఇంపోర్ట్‌లు
+journal.window.items.scope.group.imports = దిగుమతులు
 
 journal.window.items.scope.label = మూలం
 
@@ -2936,7 +2936,7 @@ journal.window.items.show.more = మరిన్ని చూపండి ({ $re
 
 journal.window.items.source.email = ఈమెయిల్
 
-journal.window.items.source.import = ఇంపోర్ట్
+journal.window.items.source.import = దిగుమతి
 
 journal.window.items.source.obsidian = Obsidian
 
@@ -2954,7 +2954,7 @@ journal.window.items.sub.devices = పరికరాలు
 
 journal.window.items.sub.folders = ఫోల్డర్‌లు
 
-journal.window.items.sub.imported = ఇంపోర్ట్ చేసినవి
+journal.window.items.sub.imported = దిగుమతి చేసినవి
 
 journal.window.items.sub.obsidian = Obsidian
 
@@ -2990,7 +2990,7 @@ journal.window.loading.health = స్థితి లోడ్ అవుతో�
 
 journal.window.loading.home = మీ రోజు లోడ్ అవుతోంది…
 
-journal.window.loading.import = ఇంపోర్ట్‌లు లోడ్ అవుతున్నాయి…
+journal.window.loading.import = దిగుమతులు లోడ్ అవుతున్నాయి…
 
 journal.window.loading.map = మ్యాప్ లోడ్ అవుతోంది…
 
@@ -3043,8 +3043,8 @@ journal.window.more.group.runs = అది ఎలా నడుస్తుంద
 journal.window.more.group.shape = మీరు చక్కబెట్టేవి
 
 journal.window.more.imports.count = { $quantity ->
-    [one] 1 ఇంపోర్ట్
-    *[other] { $count } ఇంపోర్ట్‌లు
+    [one] 1 దిగుమతి
+    *[other] { $count } దిగుమతులు
 }
 
 journal.window.more.items.count =
@@ -3065,7 +3065,7 @@ journal.window.more.pin.status.action.pin =
         [entities] సైడ్‌బార్‌కు ఎంటిటీలను పిన్ చేయండి
         [health] సైడ్‌బార్‌కు స్థితిని పిన్ చేయండి
         [home] సైడ్‌బార్‌కు ఈ రోజును పిన్ చేయండి
-        [import] సైడ్‌బార్‌కు ఇంపోర్ట్‌ను పిన్ చేయండి
+        [import] సైడ్‌బార్‌కు దిగుమతిని పిన్ చేయండి
         [map] సైడ్‌బార్‌కు మ్యాప్‌ను పిన్ చేయండి
         [more] సైడ్‌బార్‌కు మరిన్నిని పిన్ చేయండి
         [network] సైడ్‌బార్‌కు నెట్‌వర్క్‌ను పిన్ చేయండి
@@ -3091,7 +3091,7 @@ journal.window.more.pin.status.action.unpin =
         [entities] సైడ్‌బార్ నుండి ఎంటిటీల పిన్‌ను తీసివేయండి
         [health] సైడ్‌బార్ నుండి స్థితి పిన్‌ను తీసివేయండి
         [home] సైడ్‌బార్ నుండి ఈ రోజు పిన్‌ను తీసివేయండి
-        [import] సైడ్‌బార్ నుండి ఇంపోర్ట్ పిన్‌ను తీసివేయండి
+        [import] సైడ్‌బార్ నుండి దిగుమతి పిన్‌ను తీసివేయండి
         [map] సైడ్‌బార్ నుండి మ్యాప్ పిన్‌ను తీసివేయండి
         [more] సైడ్‌బార్ నుండి మరిన్ని పిన్‌ను తీసివేయండి
         [network] సైడ్‌బార్ నుండి నెట్‌వర్క్ పిన్‌ను తీసివేయండి
@@ -3152,9 +3152,9 @@ journal.window.pin.offer.body.text = ఇప్పుడు మీ జర్న�
 
 journal.window.pin.offer.experiences.text = ఇప్పుడు మీ జర్నల్‌లో అనుభవాలు ఉన్నాయి.
 
-journal.window.pin.offer.import.apple.text = మీ Apple Health ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
+journal.window.pin.offer.import.apple.text = మీ Apple Health ఎగుమతి శరీరం కింద ఎంట్రీలను చేర్చింది.
 
-journal.window.pin.offer.import.strava.text = మీ Strava ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
+journal.window.pin.offer.import.strava.text = మీ Strava ఎగుమతి శరీరం కింద ఎంట్రీలను చేర్చింది.
 
 journal.window.pin.offer.items.text = ఇప్పుడు మీ జర్నల్‌లో రకం వారీగా చూడటానికి అంశాలు ఉన్నాయి.
 
@@ -3220,9 +3220,9 @@ journal.window.search.agent.granola = granola
 
 journal.window.search.agent.image.transcript = చిత్రం ట్రాన్స్క్రిప్ట్
 
-journal.window.search.agent.import = ఇంపోర్ట్
+journal.window.search.agent.import = దిగుమతి
 
-journal.window.search.agent.imported = ఇంపోర్ట్ అయింది
+journal.window.search.agent.imported = దిగుమతి అయింది
 
 journal.window.search.agent.location = లొకేషన్
 
@@ -3619,7 +3619,7 @@ journal.window.shared.date.format.import.journal.archive = మరో జర్�
 
 journal.window.shared.date.format.import.obsidian = నోట్‌లు
 
-journal.window.shared.date.format.imported.source.label = { $source_name }{ $slot1 }· ఇంపోర్ట్ అయింది
+journal.window.shared.date.format.imported.source.label = { $source_name }{ $slot1 }· దిగుమతి అయింది
 
 journal.window.shared.date.format.lane.byo = మీ సొంత మోడల్
 
@@ -3848,7 +3848,7 @@ journal.window.shared.import.item.source.evernote = Evernote
 
 journal.window.shared.import.item.source.gemini = Gemini
 
-journal.window.shared.import.item.source.imported = ఇంపోర్ట్ నుంచి
+journal.window.shared.import.item.source.imported = దిగుమతి నుంచి
 
 journal.window.shared.import.item.source.obsidian = Obsidian
 
@@ -4322,7 +4322,7 @@ journal.window.view.body.description = నిద్ర, వ్యాయామా
 
 journal.window.view.body.label = శరీరం
 
-journal.window.view.body.source = మీరు ఇంపోర్ట్ చేసిన దాని నుండి
+journal.window.view.body.source = మీరు దిగుమతి చేసిన దాని నుండి
 
 journal.window.view.curation.description = మీ జర్నల్ సూచించే మార్పులను అంగీకరించండి లేదా దాటవేయండి
 
@@ -4350,7 +4350,7 @@ journal.window.view.experiences.source = మీ కార్యకలాపా�
 
 journal.window.view.export.description = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి
 
-journal.window.view.export.label = ఎక్స్‌పోర్ట్
+journal.window.view.export.label = ఎగుమతి
 
 journal.window.view.export.source = ప్రస్తుతం ఈ జర్నల్‌లో ఉన్నదంతా
 
@@ -4366,17 +4366,17 @@ journal.window.view.home.label = ఈ రోజు
 
 journal.window.view.home.source = అందులో ఉన్నదంతా ఆధారంగా మీ జర్నల్ రాసింది
 
-journal.window.view.import.description = చాట్‌లు, క్యాలెండర్‌లు, నోట్‌లు, ఆడియో, వ్యాయామాలు ఇంపోర్ట్ చేయండి
+journal.window.view.import.description = చాట్‌లు, క్యాలెండర్‌లు, నోట్‌లు, ఆడియో, వ్యాయామాలు దిగుమతి చేయండి
 
-journal.window.view.import.label = ఇంపోర్ట్
+journal.window.view.import.label = దిగుమతి
 
-journal.window.view.import.source = మీరు ఇంపోర్ట్ చేసే ఫైల్‌లు
+journal.window.view.import.source = మీరు దిగుమతి చేసే ఫైల్‌లు
 
 journal.window.view.items.description = మీ జర్నల్ అంతటా ఉన్న డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు
 
 journal.window.view.items.label = అంశాలు
 
-journal.window.view.items.source = మీ ఫోల్డర్‌లు, ఇంపోర్ట్‌లు, పరికరాల నుండి
+journal.window.view.items.source = మీ ఫోల్డర్‌లు, దిగుమతులు, పరికరాల నుండి
 
 journal.window.view.map.date.count = { $quantity ->
     [one] 1 నమోదు
@@ -4469,7 +4469,7 @@ journal.window.view.transcripts.description = క్షణక్షణం చె
 
 journal.window.view.transcripts.label = ట్రాన్స్క్రిప్ట్‌లు
 
-journal.window.view.transcripts.source = solstone యాప్ ద్వారా మీ మైక్రోఫోన్, స్క్రీన్ నుంచి, అలాగే ఇంపోర్ట్‌ల నుంచి
+journal.window.view.transcripts.source = solstone యాప్ ద్వారా మీ మైక్రోఫోన్, స్క్రీన్ నుంచి, అలాగే దిగుమతుల నుంచి
 
 journal.window.view.year.description = ఏడాది మొత్తం ఒకేసారి: ప్రతి రోజు, వారం వారీగా ప్రదేశాలు, పేర్లు
 

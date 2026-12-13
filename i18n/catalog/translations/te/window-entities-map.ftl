@@ -2543,7 +2543,7 @@ journal.window.facets.awareness.response.error.message.the.awareness.operation.i
 
 journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = మీ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు.
 
-journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర్ట్ జరుగుతోంది. మళ్ళీ ప్రయత్నించండి
+journal.window.facets.awareness.response.imports.busy.detail = దిగుమతులు జరుగుతున్నాయి. మళ్ళీ ప్రయత్నించండి
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో ఒక్కటే ఇవ్వండి
 
