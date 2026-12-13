@@ -630,6 +630,7 @@ journal.window.agents.pair.chatgpt.add.server = บน chatgpt.com ให้เ�
 
 journal.window.agents.pair.chatgpt.availability = เซิร์ฟเวอร์ MCP ที่เพิ่มในการตั้งค่าแอปเดสก์ท็อปของ ChatGPT ใช้ได้ใน Codex เท่านั้น
 
+journal.window.agents.pair.chatgpt.plugin.setup = บน chatgpt.com ให้เปิด { $plugins_start }Plugins{ $plugins_end } ค้นหา { $solstone_start }solstone{ $solstone_end } แล้วเลือก { $setup_start }Set up solstone{ $setup_end } ป้อนชื่อและคำอธิบายใดก็ได้ (จำเป็นต้องกรอกทั้งสองช่อง) เมื่อระบบขอ URL ของเซิร์ฟเวอร์ ให้วางที่อยู่ solstone.me ของคุณลงในช่อง { $address_start }address{ $address_end } ดำเนินการต่อ แล้วเชื่อมต่อ
 journal.window.agents.pair.claude.code.configure = เรียกใช้ { $command } { $copy_button } จากนั้นพิมพ์ { $menu_command } ใน Claude Code เลือก { $server } แล้วยืนยันตัวตน
 
 journal.window.agents.pair.code.expiry.clock = ใช้ได้ครั้งเดียว หมดอายุเวลา { $expiry_time }
@@ -690,6 +691,8 @@ journal.window.agents.permission.kind.facets.description = คำอธิบา
 
 journal.window.agents.permission.kind.facets.label = สรุป
 
+journal.window.agents.permission.kind.glows.description = คำพูด ความคิดที่พิมพ์ไว้ และคำอธิบายเฟรมจากกล้องใน glow ของคุณ ไม่รวมเสียงต้นฉบับและเฟรมจากกล้อง สรุปและเอนทิตีที่ใช้ข้อมูลจาก glow ของคุณจะเป็นไปตามสิทธิ์ของแต่ละประเภท แม้ glow จะปิดอยู่
+journal.window.agents.permission.kind.glows.label = glow
 journal.window.agents.permission.kind.messages.description = ข้อความที่เขียนและส่งในแชตและแชต AI ที่นำเข้า รวมถึงอีเมลที่คุณเลือกเก็บและรายละเอียดจากข้อความเหล่านั้น ที่นี่แสดงเฉพาะชื่อไฟล์แนบอีเมล ไม่รวมเนื้อหา หาก journal แยกไม่ได้ว่าบทสนทนาเป็นการพูดหรือการเขียน เอเจนต์ต้องมีสิทธิ์ทั้งข้อความถอดเสียงและข้อความจึงจะอ่านได้
 
 journal.window.agents.permission.kind.messages.label = ข้อความ
@@ -1626,7 +1629,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
     *[other] เพิ่มเมื่อ { $count } สัปดาห์ที่แล้ว
     }
 
-journal.window.network.delivery.failing = ส่งข้อมูลมีปัญหา
+journal.window.network.delivery.failing = การอัปโหลดถูกปฏิเสธ
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = กำลังเพิ่มข้อมูลใน journal ของคุณ
 
@@ -2210,7 +2213,7 @@ journal.window.sol.link.fit.tight.mac.gb = mac เครื่องนี้ม
 
 journal.window.stats.accessible.name.day.token.activity.rollup = สรุปการใช้โทเค็น 30 วัน
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = เปรียบเทียบการสร้างและการไตร่ตรอง
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = การแจกแจงกิจกรรมการคิด
 
 journal.window.stats.accessible.name.model.token.activity.table = ตารางการใช้โทเค็นแยกตามโมเดล
 
@@ -2432,9 +2435,9 @@ journal.window.stats.tokens.exact.ids = ID ของโมเดลแบบเ�
 
 journal.window.stats.tokens.index.error = ประวัติ 30 วันไม่พร้อมใช้งาน ยังดูวันที่เลือกได้
 
-journal.window.stats.tokens.kind.cogitate = การไตร่ตรอง
+journal.window.stats.tokens.kind.cogitate = รอบการคิด (รูปแบบเก่า)
 
-journal.window.stats.tokens.kind.generate = การสร้าง
+journal.window.stats.tokens.kind.generate = รอบการคิด
 
 journal.window.stats.tokens.model.single = วันนั้นใช้โมเดลเดียว{ $slot1 }{ $model }
 

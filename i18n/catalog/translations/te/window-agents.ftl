@@ -653,6 +653,7 @@ journal.window.agents.pair.chatgpt.add.server = chatgpt.comలో { $plugins_sta
 
 journal.window.agents.pair.chatgpt.availability = ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
 
+journal.window.agents.pair.chatgpt.plugin.setup = chatgpt.comలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $solstone_start }solstone{ $solstone_end } వెతికి, { $setup_start }Set up solstone{ $setup_end } ఎంచుకోండి. ఏదైనా పేరు, వివరణ ఎంటర్ చేయండి (రెండూ తప్పనిసరి). సర్వర్ URL అడిగినప్పుడు, మీ solstone.me చిరునామాను { $address_start }address{ $address_end } ఫీల్డ్‌లో పేస్ట్ చేయండి, కొనసాగించండి, కనెక్ట్ చేయండి.
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } రన్ చేయండి, తర్వాత Claude Codeలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయండి.
 
 journal.window.agents.pair.code.expiry.clock = ఒకసారి పని చేస్తుంది. { $expiry_time }కి గడువు ముగుస్తుంది.
@@ -713,6 +714,8 @@ journal.window.agents.permission.kind.facets.description = ఫాసెట్ �
 
 journal.window.agents.permission.kind.facets.label = సారాంశాలు
 
+journal.window.agents.permission.kind.glows.description = మీ గ్లోల నుండి వచ్చిన మాట్లాడిన మాటలు, టైప్ చేసిన ఆలోచనలు, కెమెరా ఫ్రేమ్‌ల వివరణలు. అసలు ఆడియో, కెమెరా ఫ్రేమ్‌లు ఇందులో ఉండవు. గ్లోలు ఆఫ్‌లో ఉన్నా, మీ గ్లోలను ఆధారంగా చేసుకునే సారాంశాలు, ఎంటిటీలు వాటి సొంత అనుమతులను అనుసరిస్తాయి.
+journal.window.agents.permission.kind.glows.label = గ్లోలు
 journal.window.agents.permission.kind.messages.description = ఇంపోర్ట్ చేసిన చాట్‌లు, AI చాట్‌లు, మీరు ఉంచుకోవాలని ఎంచుకున్న ఇమెయిళ్లలో రాసి పంపిన మాటలు, వాటి నుంచి తీసిన వివరాలు. ఇమెయిల్ అటాచ్‌మెంట్‌ల పేర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి. వాటి కంటెంట్ ఇందులో ఉండదు. సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ గుర్తించలేకపోతే, దాన్ని చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు రెండింటికీ అనుమతి కావాలి.
 
 journal.window.agents.permission.kind.messages.label = సందేశాలు
@@ -1576,7 +1579,7 @@ journal.window.sol.link.fit.tight.mac.gb = ఈ macలో { $gb } GB మెమర
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30 రోజుల టోకెన్ కార్యకలాపాల సారాంశం
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = జనరేషన్, ఆలోచన పోలిక
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = ఆలోచన కార్యకలాపాల విభజన
 
 journal.window.stats.accessible.name.model.token.activity.table = మోడల్ టోకెన్ కార్యకలాప పట్టిక
 
@@ -1805,9 +1808,9 @@ journal.window.stats.tokens.exact.ids = ఖచ్చితమైన మోడల
 
 journal.window.stats.tokens.index.error = 30 రోజుల చరిత్ర అందుబాటులో లేదు. ఎంచుకున్న రోజు ఇంకా అందుబాటులో ఉంది.
 
-journal.window.stats.tokens.kind.cogitate = ఆలోచన
+journal.window.stats.tokens.kind.cogitate = ఆలోచన రన్‌లు (పాత ఫార్మాట్)
 
-journal.window.stats.tokens.kind.generate = జనరేషన్
+journal.window.stats.tokens.kind.generate = ఆలోచన రన్‌లు
 
 journal.window.stats.tokens.model.single = ఈ రోజు ఒక మోడల్:{ $slot1 }{ $model }.
 

@@ -753,6 +753,11 @@ journal.window.health.integrity.link.open.storage = स्टोरेज की
 
 journal.window.health.integrity.loading = जर्नल की अखंडता की जाँच जारी है…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] रखरखाव का { $count } और आइटम दिखाएँ
+       *[other] रखरखाव के { $count } और आइटम दिखाएँ
+    }
+
 journal.window.health.integrity.meta.checked.days =
     { $quantity ->
         [one] { $total } दिन में से { $checked } की जाँच हुई · { $when }।
@@ -2476,6 +2481,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = नाम से आवाज़ ढूँढें
 
+journal.window.speakers.filter.clear = सभी वक्ता दिखाएँ
 journal.window.speakers.grid.all.named.count =
     { $quantity ->
         [one] 1 खंड, सभी के नाम हैं
@@ -2726,7 +2732,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = पहले जैसा करने के लिए सहेजी गई कोई आवाज़ नहीं है।
 
-journal.window.speakers.quality.buckets.empty = अभी कोई नहीं: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: अभी कोई नहीं
 
 journal.window.speakers.quality.progress.statements =
     { $count_quantity ->
@@ -3670,6 +3676,49 @@ journal.window.transcripts.folder.verb.renamed = नाम बदला गय�
 
 journal.window.transcripts.folder.verb.revised = संशोधित
 
+journal.window.transcripts.glow.audio.clip.at = वॉइस क्लिप · { $time }
+journal.window.transcripts.glow.audio.expired = मूल ऑडियो उपलब्ध नहीं है
+journal.window.transcripts.glow.delete.erase.learning.note.both = इस ग्लो को पूरी तरह मिटाने से वह भी हट जाता है जो इसने आपके जर्नल को आपकी आवाज़ और आपके चेहरे के बारे में सिखाया था।
+journal.window.transcripts.glow.delete.erase.learning.note.face = इस ग्लो को पूरी तरह मिटाने से वह भी हट जाता है जो इसने आपके जर्नल को आपके चेहरे के बारे में सिखाया था।
+journal.window.transcripts.glow.delete.erase.learning.note.voice = इस ग्लो को पूरी तरह मिटाने से वह भी हट जाता है जो इसने आपके जर्नल को आपकी आवाज़ के बारे में सिखाया था।
+journal.window.transcripts.glow.delete.erase.title = इस ग्लो को अभी पूरी तरह मिटाएँ
+journal.window.transcripts.glow.delete.learning.note.both = इस ग्लो को ट्रैश में भेजने से वह भी हट जाता है जो इसने आपके जर्नल को आपकी आवाज़ और आपके चेहरे के बारे में सिखाया था। इसे वापस लाने पर सब कुछ लौट आता है।
+journal.window.transcripts.glow.delete.learning.note.face = इस ग्लो को ट्रैश में भेजने से वह भी हट जाता है जो इसने आपके जर्नल को आपके चेहरे के बारे में सिखाया था। इसे वापस लाने पर सब कुछ लौट आता है।
+journal.window.transcripts.glow.delete.learning.note.voice = इस ग्लो को ट्रैश में भेजने से वह भी हट जाता है जो इसने आपके जर्नल को आपकी आवाज़ के बारे में सिखाया था। इसे वापस लाने पर सब कुछ लौट आता है।
+journal.window.transcripts.glow.delete.part.frames = कैमरा फ़्रेम
+journal.window.transcripts.glow.delete.part.typed = टाइप किए गए शब्द
+journal.window.transcripts.glow.delete.title = ग्लो मिटाएँ
+journal.window.transcripts.glow.frame.empty = इस फ़्रेम का कोई विवरण नहीं बना
+journal.window.transcripts.glow.frame.failed = इस कैमरा फ़्रेम का विवरण नहीं बन सका
+journal.window.transcripts.glow.frame.front = सामने का कैमरा
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · { $frames } फ़्रेम
+       *[other] { $lens } · { $frames } फ़्रेम
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] सामने और पीछे के कैमरे · { $frames } फ़्रेम
+       *[other] सामने और पीछे के कैमरे · { $frames } फ़्रेम
+    }
+
+journal.window.transcripts.glow.frame.pending = कैमरा फ़्रेम का विवरण अभी तक नहीं बना
+journal.window.transcripts.glow.frame.rear = पीछे का कैमरा
+journal.window.transcripts.glow.frame.viewer.label = कैमरा फ़्रेम व्यूअर
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] मूल कैमरा फ़्रेम उपलब्ध नहीं है
+       *[other] मूल कैमरा फ़्रेम उपलब्ध नहीं हैं
+    }
+
+journal.window.transcripts.glow.heading = ग्लो · { $device }
+journal.window.transcripts.glow.label = ग्लो
+journal.window.transcripts.glow.speaker.you = आप
+journal.window.transcripts.glow.tab.frames = कैमरा फ़्रेम
+journal.window.transcripts.glow.typed.label = टाइप किया गया
+journal.window.transcripts.glow.voice.empty = इस क्लिप में कोई बोली नहीं मिली
+journal.window.transcripts.glow.voice.failed = इस क्लिप की बोली टेक्स्ट में नहीं बदली जा सकी
+journal.window.transcripts.glow.voice.pending = वॉइस क्लिप की बोली अभी तक टेक्स्ट में नहीं बदली गई
 journal.window.transcripts.granola.copy.attendees.attendees = उपस्थित लोग
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = कैलेंडर इवेंट

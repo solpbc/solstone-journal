@@ -1355,7 +1355,7 @@ journal.window.export.mode.light.summary = 保留全部转写、摘要、实体�
 
 journal.window.export.mode.measuring = 正在测量…
 
-journal.window.export.mode.measuring.plus = 大约 { $size }
+journal.window.export.mode.measuring.plus = 目前已统计 { $size }…
 
 journal.window.export.mode.needs.space = 需要更多空间
 
@@ -3397,17 +3397,17 @@ journal.window.import.status.pending = 等待中
 
 journal.window.import.status.running = 正在运行
 
-journal.window.import.status.stage.execution = 执行
+journal.window.import.status.stage.execution = 处理文件
 
 journal.window.import.status.stage.finalization = 收尾
 
 journal.window.import.status.stage.interrupted = 已中断
 
-journal.window.import.status.stage.publication = 发布
+journal.window.import.status.stage.publication = 保存到你的 journal
 
-journal.window.import.status.stage.storage = 存储
+journal.window.import.status.stage.storage = 检查已保存的状态
 
-journal.window.import.status.stage.timeout = 超时
+journal.window.import.status.stage.timeout = 已超时
 
 journal.window.import.status.status.unavailable = 没有数据
 
@@ -4491,3 +4491,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] 扫描期间跳过了 { $display } 张不受支持格式的照片。
 }
 journal.window.import.takeoutphotos.updateerror = 连不上你的 journal，无法更新这次检查。重试。
+journal.window.import.status.stage.detect = 检查文件
+journal.window.import.status.stage.unknown = 处理
+journal.window.import.strings.stage.stage = 阶段
+journal.window.import.status.failed.line.execution = 处理文件时失败
+journal.window.import.status.failed.line.publication = 保存到你的 journal 时失败
+journal.window.import.status.unconfirmed.line.publication = 未能确认已保存到你的 journal
+journal.window.import.status.unconfirmed.line.finalization = 未能确认已完成
+journal.window.import.status.failed.line.timeout = 在完成前已超时
+journal.window.import.status.unconfirmed.line.timeout = 超时且未能确认
+journal.window.import.status.unconfirmed.line.interrupted = 在完成前已中断
+journal.window.import.status.unavailable.line.storage = 无法检查已保存的状态
+journal.window.import.status.failed.line.detect = 检查文件时失败
+journal.window.import.detail.failed.lead.execution = 这次导入在处理文件时失败了。
+journal.window.import.detail.failed.lead.publication = 这次导入在保存到你的 journal 时失败了。
+journal.window.import.detail.unconfirmed.lead.publication = 你的 journal 未能确认这次导入是否已保存完成。
+journal.window.import.detail.unconfirmed.lead.finalization = 你的 journal 未能确认这次导入是否已完成。
+journal.window.import.detail.failed.lead.timeout = 这次导入在完成前已超时。
+journal.window.import.detail.unconfirmed.lead.timeout = 这次导入在你的 journal 能确认它已完成前就已超时。
+journal.window.import.detail.unconfirmed.lead.interrupted = 这次导入在完成前被中断了。
+journal.window.import.detail.unavailable.lead.storage = 你的 journal 无法检查这次导入已保存的状态。
+journal.window.import.detail.failed.lead.detect = 这次导入在检查文件时失败了。
+journal.window.import.detail.failed.lead.generic = 这次导入在处理时失败了。
+journal.window.import.detail.outcome.next.execution = 检查文件能否正常打开且格式受支持，并在重新导入前检查你的 journal。
+journal.window.import.detail.outcome.next.detect = 检查文件能否正常打开且格式受支持，然后再尝试重新导入。
+journal.window.import.detail.outcome.next.publication.failed = 检查你的 journal 是否有可用空间，并在重新导入前检查这个文件里的内容是否已经存在。
+journal.window.import.detail.outcome.next.check.before.reimport = 在重新导入前，先检查你的 journal，看看这个文件里的内容是否已经存在。
+journal.window.import.detail.outcome.next.timeout = 在重试前，先检查你的 journal，看看这个文件里的内容是否已经存在。
+journal.window.import.detail.outcome.next.interrupted = 这次导入进行期间，你的 journal 可能重启过。在重新导入前，先检查这个文件里的内容是否已经存在。
+journal.window.import.detail.outcome.next.reload.or.check = 重新加载此页面，或检查你的 journal，看看这个文件里的内容是否已经存在。
+journal.window.import.detail.outcome.next.failed.generic = 检查这个文件和你的 journal，然后再尝试重新导入。
+journal.window.import.link.label.view.import.details = 查看导入详细信息

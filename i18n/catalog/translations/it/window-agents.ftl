@@ -618,6 +618,7 @@ journal.window.agents.pair.chatgpt.add.server = su chatgpt.com, apri { $plugins_
 
 journal.window.agents.pair.chatgpt.availability = un server MCP aggiunto nelle impostazioni dell'app desktop di ChatGPT funziona solo in Codex.
 
+journal.window.agents.pair.chatgpt.plugin.setup = su chatgpt.com, apri { $plugins_start }Plugins{ $plugins_end }, trova { $solstone_start }solstone{ $solstone_end } e scegli { $setup_start }Set up solstone{ $setup_end }. inserisci un nome e una descrizione qualsiasi (entrambi sono obbligatori). quando chiede un URL del server, incolla il tuo indirizzo solstone.me nel campo { $address_start }address{ $address_end }, continua e connettiti.
 journal.window.agents.pair.claude.code.configure = esegui { $command } { $copy_button } poi, in Claude Code, digita { $menu_command }, scegli { $server } e autenticati.
 
 journal.window.agents.pair.code.expiry.clock = funziona una volta. scade alle { $expiry_time }.
@@ -674,6 +675,8 @@ journal.window.agents.permission.kind.facets.description = descrizioni delle fac
 
 journal.window.agents.permission.kind.facets.label = riepiloghi
 
+journal.window.agents.permission.kind.glows.description = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivo.
+journal.window.agents.permission.kind.glows.label = glow
 journal.window.agents.permission.kind.messages.description = parole scritte e inviate in chat e chat di IA importate e nelle email che hai scelto di conservare, con i dettagli che se ne ricavano. degli allegati delle email compaiono solo i nomi, senza il contenuto. se il tuo diario non distingue una conversazione parlata da una scritta, l'agente ha bisogno di trascrizioni e messaggi per leggerla.
 
 journal.window.agents.permission.kind.messages.label = messaggi
@@ -1516,7 +1519,7 @@ journal.window.sol.link.capability.runtime.unavailable = l'app del diario non fo
 
 journal.window.stats.accessible.name.day.token.activity.rollup = riepilogo dell'attività dei token su 30 giorni
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = confronto tra generazione e ragionamento
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = ripartizione dell'attività di ragionamento
 
 journal.window.stats.accessible.name.model.token.activity.table = tabella dell'attività dei token del modello
 
@@ -1742,9 +1745,9 @@ journal.window.stats.tokens.exact.ids = id esatti dei modelli
 
 journal.window.stats.tokens.index.error = la cronologia di 30 giorni non è disponibile. il giorno selezionato è ancora disponibile.
 
-journal.window.stats.tokens.kind.cogitate = ragionamento
+journal.window.stats.tokens.kind.cogitate = esecuzioni di ragionamento (formato più vecchio)
 
-journal.window.stats.tokens.kind.generate = generazione
+journal.window.stats.tokens.kind.generate = esecuzioni di ragionamento
 
 journal.window.stats.tokens.model.single = un modello in questo giorno:{ $slot1 }{ $model }.
 

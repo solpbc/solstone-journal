@@ -306,6 +306,7 @@ journal.window.agents.pair.chatgpt.add.server = en chatgpt.com, abre { $plugins_
 
 journal.window.agents.pair.chatgpt.availability = un servidor MCP agregado en la configuración de la app de escritorio de ChatGPT solo funciona en Codex.
 
+journal.window.agents.pair.chatgpt.plugin.setup = en chatgpt.com, abre { $plugins_start }Plugins{ $plugins_end }, busca { $solstone_start }solstone{ $solstone_end } y elige { $setup_start }Set up solstone{ $setup_end }. ingresa cualquier nombre y descripción (ambos son obligatorios). cuando te pida una URL de servidor, pega tu dirección de solstone.me en el campo { $address_start }address{ $address_end }, continúa y conecta.
 journal.window.agents.pair.claude.code.configure = ejecuta { $command } { $copy_button } y luego, en Claude Code, escribe { $menu_command }, elige { $server } y autentícate.
 
 journal.window.agents.pair.code.expiry.clock = funciona una vez. vence a las { $expiry_time }.
@@ -338,6 +339,8 @@ journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }entró e
 
 journal.window.agents.paused.by.owner.details = pausaste{ $slot1 }{ $agent_name }{ $slot2 }el{ $slot3 }{ $pause_day }.
 
+journal.window.agents.permission.kind.glows.description = palabras dichas en voz alta, pensamientos escritos y descripciones de fotogramas de cámara de tus glows. no se incluyen el audio original ni los fotogramas de cámara originales. los resúmenes y las entidades que se basan en tus glows siguen sus propios permisos, incluso cuando glows está desactivado.
+journal.window.agents.permission.kind.glows.label = glows
 journal.window.agents.permission.whole.journal.categories = { $categories }{ $slot1 }en tu diario completo
 
 journal.window.agents.status.next.check.at = próxima revisión: { $check_time }.
@@ -2900,7 +2903,7 @@ journal.window.thinking.window.state.text.your.endpoint = tu endpoint
 
 journal.window.stats.accessible.name.day.token.activity.rollup = resumen de actividad de tokens de 30 días
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = comparación de generación y razonamiento
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = desglose de actividad de razonamiento
 
 journal.window.stats.accessible.name.model.token.activity.table = tabla de actividad de tokens por modelo
 
@@ -3052,9 +3055,9 @@ journal.window.stats.tokens.exact.ids = ids exactos de modelo
 
 journal.window.stats.tokens.index.error = el historial de 30 días no está disponible. el día seleccionado sigue disponible.
 
-journal.window.stats.tokens.kind.cogitate = razonamiento
+journal.window.stats.tokens.kind.cogitate = ejecuciones de razonamiento (formato anterior)
 
-journal.window.stats.tokens.kind.generate = generación
+journal.window.stats.tokens.kind.generate = ejecuciones de razonamiento
 
 journal.window.stats.tokens.model.single = un modelo este día:{ $slot1 }{ $model }.
 

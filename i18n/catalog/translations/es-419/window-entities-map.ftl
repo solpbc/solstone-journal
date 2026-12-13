@@ -414,9 +414,9 @@ journal.window.entities.detail.facets.count =
 
 journal.window.entities.detail.id.description = este nombre parece un ID.
 
-journal.window.entities.detail.last.mentioned.date = Última mención: { $day }
+journal.window.entities.detail.last.mentioned.date = última mención: { $day }
 
-journal.window.entities.detail.last.mentioned.full.day = Última mención: { $day }
+journal.window.entities.detail.last.mentioned.full.day = última mención: { $day }
 
 journal.window.entities.detected.hidden.heading = ocultos en { $facet_name }
 
@@ -1054,7 +1054,7 @@ journal.window.entities.tooltip.entity.type = tipo: { $entity_type }
 
 journal.window.entities.tooltip.facet.name = faceta: { $facet_name }
 
-journal.window.entities.tooltip.last.mentioned.full.day = Última mención: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = última mención: { $day }
 
 journal.window.entities.tooltip.last.mentioned.short.day = última mención { $day }
 
@@ -1354,6 +1354,7 @@ journal.window.facets.awareness.response.detail.unknown.section = no existe la s
 
 journal.window.facets.awareness.response.detail.unreadable.settings = no se pudo leer tu archivo de configuración en { $settings_path }. no se cambió tu configuración. repara el archivo o restaura { $slot3 } desde una copia de seguridad y luego vuelve a intentarlo.
 
+journal.window.facets.curation.ambiguity.batch.hint = marca solo los nombres que se refieren a la misma entrada antes de elegir.
 journal.window.facets.curation.ambiguity.choose.name = elegir { $candidate_name }
 
 journal.window.facets.curation.ambiguity.member.occurrences =
@@ -1736,6 +1737,7 @@ journal.window.map.count.visit =
        *[other] { $count } visitas
     }
 
+journal.window.map.date.short.year = { $day } de{ $slot1 }{ $month } de{ $slot2 }{ $year }
 journal.window.map.day.location.none = tu diario no tiene datos de ubicación del { $date }. la ubicación pudo estar en pausa o desactivada, o puede que el teléfono no se haya conectado con tu diario. tu diario no sabe cuál fue la causa.
 
 journal.window.map.device.detail.tier.balanced = nivel de detalle en la app de solstone: { $level_start }lugares + idas y venidas{ $level_end }.
@@ -1763,6 +1765,12 @@ journal.window.map.device.from.iphone.named = de tu iphone ({ $device_name })
 journal.window.map.device.from.phone = de tu teléfono
 
 journal.window.map.device.from.phone.named = de tu teléfono ({ $device_name })
+
+journal.window.map.device.from.photo = { $quantity ->
+        [one] de tu foto
+        [many] de tus fotos
+       *[other] de tus fotos
+    }
 
 journal.window.map.device.from.tablet = de tu tableta
 
@@ -4405,6 +4413,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = elige un área
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = cada barra es una visita que reportó tu teléfono.
 
+journal.window.map.window.explanation.from.a.photo = de una foto
 journal.window.map.window.explanation.hidden.from.the.map = oculto del mapa
 
 journal.window.map.window.explanation.in.the.chosen.area = en el área elegida
@@ -4503,9 +4512,9 @@ journal.window.entities.merge.evidence.name.variant = nombre parecido
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } se fusiona en { $target_name } · "{ $source_name }" se conserva como otro nombre
 
-journal.window.entities.detail.last.spoke.or.met.date = Última conversación o encuentro: { $day }
+journal.window.entities.detail.last.spoke.or.met.date = última conversación o encuentro: { $day }
 
-journal.window.entities.detail.last.message.date = Último mensaje: { $day }
+journal.window.entities.detail.last.message.date = último mensaje: { $day }
 
 journal.window.facets.activities.calendar.standalone.title = en tu calendario: { $meeting_title }
 

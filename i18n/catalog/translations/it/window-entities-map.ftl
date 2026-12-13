@@ -748,9 +748,9 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
 
 journal.window.entities.detail.id.description = questo nome sembra un ID.
 
-journal.window.entities.detail.last.mentioned.date = Ultima menzione: { $day }
+journal.window.entities.detail.last.mentioned.date = ultima menzione: { $day }
 
-journal.window.entities.detail.last.mentioned.full.day = Ultima menzione: { $day }
+journal.window.entities.detail.last.mentioned.full.day = ultima menzione: { $day }
 
 journal.window.entities.detected.hidden.heading = nascosto in { $facet_name }
 
@@ -1830,7 +1830,7 @@ journal.window.entities.tooltip.facet.name = faccetta: { $facet_name }
 
 journal.window.entities.tooltip.has.voiceprint = Ha un'impronta vocale
 
-journal.window.entities.tooltip.last.mentioned.full.day = Ultima menzione: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = ultima menzione: { $day }
 
 journal.window.entities.tooltip.last.mentioned.short.day = ultima menzione { $day }
 
@@ -2546,6 +2546,7 @@ journal.window.facets.awareness.response.imports.busy.detail = importazioni in c
 
 journal.window.facets.awareness.response.one.import.answer = scegli una sola opzione tra { $slot1 }
 
+journal.window.facets.curation.ambiguity.batch.hint = seleziona solo i nomi che si riferiscono allo stesso elemento prima di scegliere.
 journal.window.facets.curation.ambiguity.choose.name = scegli { $candidate_name }
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -3310,6 +3311,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday },{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $day }{ $slot1 }{ $month }{ $slot2 }{ $year }
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }a{ $slot2 }{ $last }
@@ -3347,6 +3349,12 @@ journal.window.map.device.from.iphone.named = dal tuo iphone ({ $device_name })
 journal.window.map.device.from.phone = dal tuo telefono
 
 journal.window.map.device.from.phone.named = dal tuo telefono ({ $device_name })
+
+journal.window.map.device.from.photo = { $quantity ->
+        [one] dalla tua foto
+        [many] dalle tue foto
+       *[other] dalle tue foto
+    }
 
 journal.window.map.device.from.tablet = dal tuo tablet
 
@@ -4167,6 +4175,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = scegli un'area
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ogni barra è una visita segnalata dal tuo telefono.
 
+journal.window.map.window.explanation.from.a.photo = da una foto
 journal.window.map.window.explanation.hidden.from.the.map = nascosto dalla mappa
 
 journal.window.map.window.explanation.in.the.chosen.area = nell'area scelta
@@ -4355,9 +4364,9 @@ journal.window.entities.merge.evidence.name.variant = nome simile
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } confluisce in { $target_name } · conserva "{ $source_name }" come altro nome
 
-journal.window.entities.detail.last.spoke.or.met.date = Ultima conversazione o incontro: { $day }
+journal.window.entities.detail.last.spoke.or.met.date = ultima conversazione o incontro: { $day }
 
-journal.window.entities.detail.last.message.date = Ultimo messaggio: { $day }
+journal.window.entities.detail.last.message.date = ultimo messaggio: { $day }
 
 journal.window.facets.activities.calendar.standalone.title = sul tuo calendario: { $meeting_title }
 

@@ -2318,6 +2318,7 @@ journal.window.facets.awareness.response.imports.busy.detail = กำลัง�
 
 journal.window.facets.awareness.response.one.import.answer = ระบุเพียงค่าเดียวจาก { $slot1 }
 
+journal.window.facets.curation.ambiguity.batch.hint = ทำเครื่องหมายเฉพาะชื่อที่หมายถึงรายการเดียวกันก่อนเลือก
 journal.window.facets.curation.ambiguity.choose.name = เลือก { $candidate_name }
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -3822,6 +3823,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday }{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $day }{ $slot1 }{ $month }{ $slot2 }{ $year }
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }ถึง{ $slot2 }{ $last }
@@ -3859,6 +3861,10 @@ journal.window.map.device.from.iphone.named = จาก iphone ของคุ�
 journal.window.map.device.from.phone = จากโทรศัพท์ของคุณ
 
 journal.window.map.device.from.phone.named = จากโทรศัพท์ของคุณ ({ $device_name })
+
+journal.window.map.device.from.photo = { $quantity ->
+       *[other] จากรูปภาพของคุณ
+    }
 
 journal.window.map.device.from.tablet = จากแท็บเล็ตของคุณ
 
@@ -4543,6 +4549,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = เลือ�
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = แต่ละแถบคือการแวะที่โทรศัพท์ของคุณรายงาน
 
+journal.window.map.window.explanation.from.a.photo = จากรูปภาพ
 journal.window.map.window.explanation.hidden.from.the.map = ซ่อนจากแผนที่
 
 journal.window.map.window.explanation.in.the.chosen.area = ในพื้นที่ที่เลือก

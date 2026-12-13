@@ -630,6 +630,7 @@ journal.window.agents.pair.chatgpt.add.server = 在 chatgpt.com 打开{ $plugins
 
 journal.window.agents.pair.chatgpt.availability = 在 ChatGPT 桌面应用的设置中添加的 MCP 服务器只能在 Codex 中使用。
 
+journal.window.agents.pair.chatgpt.plugin.setup = 在 chatgpt.com 打开 { $plugins_start }Plugins{ $plugins_end }，找到 { $solstone_start }solstone{ $solstone_end }，选择 { $setup_start }Set up solstone{ $setup_end }。输入任意名称和描述（两者均为必填）。当页面要求填写服务器 URL 时，把你的 solstone.me 地址粘贴到 { $address_start }address{ $address_end } 字段中，继续并连接。
 journal.window.agents.pair.claude.code.configure = 运行 { $command } { $copy_button }，然后在 Claude Code 里输入 { $menu_command }，选择 { $server } 并验证身份。
 
 journal.window.agents.pair.code.expiry.clock = 只能使用一次。{ $expiry_time } 到期。
@@ -690,6 +691,8 @@ journal.window.agents.permission.kind.facets.description = 分面描述、活动
 
 journal.window.agents.permission.kind.facets.label = 摘要
 
+journal.window.agents.permission.kind.glows.description = 你的 glow 里的口述文字、键入的想法和相机帧描述。不包含原始音频和相机帧。即使 glow 已关闭，根据你的 glow 生成的摘要和实体仍遵循各自的权限。
+journal.window.agents.permission.kind.glows.label = glow
 journal.window.agents.permission.kind.messages.description = 已导入的聊天和 AI 聊天中写下并发送的文字、你选择保留的电子邮件，以及从这些文字中提取的详细信息。这里只列出邮件附件的名称，不包含附件内容。如果你的 journal 无法判断一段对话来自语音还是文字，智能体需要同时获得转写和消息的读取权限才能读取这段对话。
 
 journal.window.agents.permission.kind.messages.label = 消息
@@ -1626,7 +1629,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
     *[other] { $count } 周前添加
 }
 
-journal.window.network.delivery.failing = 送达异常
+journal.window.network.delivery.failing = 已拒收上传
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = 正在添加到你的 journal
 
@@ -2210,7 +2213,7 @@ journal.window.sol.link.fit.tight.mac.gb = 这台 mac 有 { $gb } GB 内存。�
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30 天词元活动汇总
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = 生成与深思对比
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = 思考活动细分
 
 journal.window.stats.accessible.name.model.token.activity.table = 模型词元活动表
 
@@ -2432,9 +2435,9 @@ journal.window.stats.tokens.exact.ids = 确切模型 ID
 
 journal.window.stats.tokens.index.error = 30 天的历史不可用。所选的这一天仍然可用。
 
-journal.window.stats.tokens.kind.cogitate = 深思
+journal.window.stats.tokens.kind.cogitate = 思考运行（旧格式）
 
-journal.window.stats.tokens.kind.generate = 生成
+journal.window.stats.tokens.kind.generate = 思考运行
 
 journal.window.stats.tokens.model.single = 这一天有一个模型：{ $slot1 }{ $model }。
 

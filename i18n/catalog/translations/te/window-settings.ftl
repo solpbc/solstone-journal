@@ -228,7 +228,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
        *[other] { $count } వారాల క్రితం చేర్చబడ్డాయి
     }
 
-journal.window.network.delivery.failing = చేరవేత సమస్య
+journal.window.network.delivery.failing = అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = ఇప్పుడు మీ జర్నల్‌కు చేర్చుతోంది
 
@@ -4443,7 +4443,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = విస
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = డిస్‌కనెక్ట్ చేస్తే కొత్త సమావేశాలు ఇంపోర్ట్ కావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = సవరించడానికి డబుల్-క్లిక్ చేయండి, లేదా Enter నొక్కండి
+journal.window.settings.visible.text.double.click.or.press.enter.to = సవరించడానికి ఎంచుకోండి లేదా enter నొక్కండి
 
 journal.window.settings.visible.text.emoji = ఎమోజి
 
@@ -4477,7 +4477,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = మీ జర్న
 
 journal.window.settings.visible.text.facet = ఫాసెట్
 
-journal.window.settings.visible.text.facet.description.appearance.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజును ఫాసెట్‌ల వారీగా వర్గీకరిస్తుంది. సవరించడానికి డబుల్-క్లిక్ చేయండి లేదా enter నొక్కండి.
+journal.window.settings.visible.text.facet.description.appearance.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజును ఫాసెట్‌ల వారీగా వర్గీకరిస్తుంది. సవరించడానికి ఎంచుకోండి లేదా enter నొక్కండి.
 
 journal.window.settings.visible.text.facet.description.hint = ఈ ఫాసెట్‌కు ఏది చెందుతుందో, ఏది చెందదో మీ జర్నల్‌కు చెబుతుంది. దాంతో మీ రోజు కార్యకలాపాలను ఫాసెట్‌ల వారీగా వర్గీకరించగలదు.
 
@@ -4799,6 +4799,8 @@ journal.window.sources.catalog.device.camera.desc = మీ వెనుక క�
 
 journal.window.sources.catalog.device.folders.desc = మీరు ఎంచుకున్న ఫోల్డర్‌లలోని ఫైళ్లు
 
+journal.window.sources.catalog.device.glow.desc = మీ జర్నల్‌లో మాట్లాడటానికి లేదా టైప్ చేయడానికి, అలాగే ఫోన్ లేదా టాబ్లెట్‌లో మీ చుట్టూ ఉన్నదాన్ని చూపడానికి solstone యాప్‌లో మీరు తెరిచే ప్రైవేట్ స్థలం.
+journal.window.sources.catalog.device.glow.name = గ్లో
 journal.window.sources.catalog.device.location.desc = మీరు సందర్శించే ప్రదేశాలు
 
 journal.window.sources.catalog.device.obsidian.desc = మీ Obsidian వాల్ట్ నుండి నోట్‌లు
@@ -6394,6 +6396,7 @@ journal.window.sources.source.or.date.unit.label.camera = కెమెరా
 
 journal.window.sources.source.or.date.unit.label.folders = ఫోల్డర్‌లు
 
+journal.window.sources.source.or.date.unit.label.glow = గ్లో
 journal.window.sources.source.or.date.unit.label.location = లొకేషన్
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

@@ -3015,17 +3015,17 @@ journal.window.import.status.pending = in attesa
 
 journal.window.import.status.running = in esecuzione
 
-journal.window.import.status.stage.execution = Esecuzione
+journal.window.import.status.stage.execution = elaborazione del file
 
-journal.window.import.status.stage.finalization = Finalizzazione
+journal.window.import.status.stage.finalization = completamento
 
-journal.window.import.status.stage.interrupted = Interrotta
+journal.window.import.status.stage.interrupted = interrotta
 
-journal.window.import.status.stage.publication = Pubblicazione
+journal.window.import.status.stage.publication = salvataggio nel tuo diario
 
-journal.window.import.status.stage.storage = Spazio di archiviazione
+journal.window.import.status.stage.storage = controllo dello stato salvato
 
-journal.window.import.status.stage.timeout = Tempo scaduto
+journal.window.import.status.stage.timeout = tempo scaduto
 
 journal.window.import.status.status.unavailable = stato non disponibile
 
@@ -4233,7 +4233,7 @@ journal.window.export.mode.light.restore = non potrai riprodurre o rielaborare l
 
 journal.window.export.mode.measuring = misurazione…
 
-journal.window.export.mode.measuring.plus = circa { $size }
+journal.window.export.mode.measuring.plus = { $size } contati finora…
 
 journal.window.export.mode.savings = esclude { $size } di audio e video elaborati
 
@@ -5011,3 +5011,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] { $display } foto in formati non supportati sono state saltate durante la scansione.
 }
 journal.window.import.takeoutphotos.updateerror = non è stato possibile connettersi al tuo diario per aggiornare questa revisione. riprova.
+journal.window.import.status.stage.detect = controllo del file
+journal.window.import.status.stage.unknown = elaborazione
+journal.window.import.strings.stage.stage = fase
+journal.window.import.status.failed.line.execution = non riuscita durante l'elaborazione del file
+journal.window.import.status.failed.line.publication = non riuscita durante il salvataggio nel tuo diario
+journal.window.import.status.unconfirmed.line.publication = non è stato possibile confermare il salvataggio nel tuo diario
+journal.window.import.status.unconfirmed.line.finalization = non è stato possibile confermare il completamento
+journal.window.import.status.failed.line.timeout = tempo scaduto prima del completamento
+journal.window.import.status.unconfirmed.line.timeout = tempo scaduto senza conferma
+journal.window.import.status.unconfirmed.line.interrupted = interrotta prima del completamento
+journal.window.import.status.unavailable.line.storage = non è stato possibile controllare lo stato salvato
+journal.window.import.status.failed.line.detect = non riuscita durante il controllo del file
+journal.window.import.detail.failed.lead.execution = questa importazione non è riuscita durante l'elaborazione del file.
+journal.window.import.detail.failed.lead.publication = questa importazione non è riuscita durante il salvataggio nel tuo diario.
+journal.window.import.detail.unconfirmed.lead.publication = il tuo diario non ha potuto confermare che il salvataggio di questa importazione sia terminato.
+journal.window.import.detail.unconfirmed.lead.finalization = il tuo diario non ha potuto confermare che questa importazione sia terminata.
+journal.window.import.detail.failed.lead.timeout = il tempo di questa importazione è scaduto prima che finisse.
+journal.window.import.detail.unconfirmed.lead.timeout = il tempo per questa importazione è scaduto prima che il tuo diario potesse confermarne il completamento.
+journal.window.import.detail.unconfirmed.lead.interrupted = questa importazione è stata interrotta prima che finisse.
+journal.window.import.detail.unavailable.lead.storage = il tuo diario non ha potuto controllare lo stato salvato di questa importazione.
+journal.window.import.detail.failed.lead.detect = questa importazione non è riuscita durante il controllo del file.
+journal.window.import.detail.failed.lead.generic = questa importazione non è riuscita durante l'elaborazione.
+journal.window.import.detail.outcome.next.execution = controlla che il file si apra normalmente e sia in un formato supportato, e controlla il tuo diario prima di importarlo di nuovo.
+journal.window.import.detail.outcome.next.detect = controlla che il file si apra normalmente e sia in un formato supportato, poi prova a importarlo di nuovo.
+journal.window.import.detail.outcome.next.publication.failed = controlla che il tuo diario abbia spazio libero, e controlla se è già presente qualcosa di questo file prima di importarlo di nuovo.
+journal.window.import.detail.outcome.next.check.before.reimport = controlla nel tuo diario se è già presente qualcosa di questo file prima di importarlo di nuovo.
+journal.window.import.detail.outcome.next.timeout = controlla nel tuo diario se è già presente qualcosa di questo file prima di riprovare.
+journal.window.import.detail.outcome.next.interrupted = il tuo diario potrebbe essersi riavviato mentre questa importazione era in corso. controlla se è già presente qualcosa di questo file prima di importarlo di nuovo.
+journal.window.import.detail.outcome.next.reload.or.check = ricarica questa pagina, o controlla nel tuo diario se è già presente qualcosa di questo file.
+journal.window.import.detail.outcome.next.failed.generic = controlla il file e il tuo diario, poi prova a importarlo di nuovo.
+journal.window.import.link.label.view.import.details = vedi i dettagli dell'importazione

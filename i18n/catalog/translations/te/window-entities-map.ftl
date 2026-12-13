@@ -2547,6 +2547,7 @@ journal.window.facets.awareness.response.imports.busy.detail = ఇంపోర�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 }లో ఒక్కటే ఇవ్వండి
 
+journal.window.facets.curation.ambiguity.batch.hint = ఎంచుకునే ముందు ఒకే ఎంట్రీని సూచించే పేర్లను మాత్రమే టిక్ చేయండి.
 journal.window.facets.curation.ambiguity.choose.name = "{ $candidate_name }" పేరును ఎంచుకోండి
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -4145,6 +4146,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday },{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $day }{ $slot1 }{ $month },{ $slot2 }{ $year }
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }నుండి{ $slot2 }{ $last } వరకు
@@ -4182,6 +4184,11 @@ journal.window.map.device.from.iphone.named = మీ iphone ({ $device_name }) �
 journal.window.map.device.from.phone = మీ ఫోన్ నుండి
 
 journal.window.map.device.from.phone.named = మీ ఫోన్ ({ $device_name }) నుండి
+
+journal.window.map.device.from.photo = { $quantity ->
+        [one] మీ ఫోటో నుండి
+       *[other] మీ ఫోటోల నుండి
+    }
 
 journal.window.map.device.from.tablet = మీ టాబ్లెట్ నుండి
 
@@ -4946,6 +4953,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = మ్యా�
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ప్రతి బార్ మీ ఫోన్ నివేదించిన సందర్శన.
 
+journal.window.map.window.explanation.from.a.photo = ఫోటో నుండి
 journal.window.map.window.explanation.hidden.from.the.map = మ్యాప్ నుండి దాచబడింది
 
 journal.window.map.window.explanation.in.the.chosen.area = ఎంచుకున్న ప్రాంతంలో

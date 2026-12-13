@@ -1423,7 +1423,7 @@ journal.window.export.mode.light.summary = garde toutes les transcriptions, les 
 
 journal.window.export.mode.measuring = calcul de la taille…
 
-journal.window.export.mode.measuring.plus = environ { $size }
+journal.window.export.mode.measuring.plus = { $size } déjà comptés…
 
 journal.window.export.mode.needs.space = espace insuffisant
 
@@ -3765,17 +3765,17 @@ journal.window.import.status.pending = en attente
 
 journal.window.import.status.running = en cours
 
-journal.window.import.status.stage.execution = Exécution
+journal.window.import.status.stage.execution = traitement du fichier
 
-journal.window.import.status.stage.finalization = Finalisation
+journal.window.import.status.stage.finalization = finalisation
 
-journal.window.import.status.stage.interrupted = Interrompu
+journal.window.import.status.stage.interrupted = interrompu
 
-journal.window.import.status.stage.publication = Publication
+journal.window.import.status.stage.publication = enregistrement dans ton journal
 
-journal.window.import.status.stage.storage = Stockage
+journal.window.import.status.stage.storage = vérification de l’état enregistré
 
-journal.window.import.status.stage.timeout = Délai dépassé
+journal.window.import.status.stage.timeout = délai dépassé
 
 journal.window.import.status.status.unavailable = état indisponible
 
@@ -5009,3 +5009,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] { $display } photos dans des formats non pris en charge ont été ignorées pendant l’analyse.
 }
 journal.window.import.takeoutphotos.updateerror = impossible de joindre ton journal pour mettre à jour cet examen. réessaie.
+journal.window.import.status.stage.detect = vérification du fichier
+journal.window.import.status.stage.unknown = traitement
+journal.window.import.strings.stage.stage = étape
+journal.window.import.status.failed.line.execution = échec pendant le traitement du fichier
+journal.window.import.status.failed.line.publication = échec pendant l’enregistrement dans ton journal
+journal.window.import.status.unconfirmed.line.publication = impossible de confirmer l’enregistrement dans ton journal
+journal.window.import.status.unconfirmed.line.finalization = impossible de confirmer qu’elle est terminée
+journal.window.import.status.failed.line.timeout = délai dépassé avant la fin
+journal.window.import.status.unconfirmed.line.timeout = délai dépassé sans confirmation
+journal.window.import.status.unconfirmed.line.interrupted = interrompue avant la fin
+journal.window.import.status.unavailable.line.storage = impossible de vérifier l’état enregistré
+journal.window.import.status.failed.line.detect = échec pendant la vérification du fichier
+journal.window.import.detail.failed.lead.execution = cette importation a échoué pendant le traitement du fichier.
+journal.window.import.detail.failed.lead.publication = cette importation a échoué pendant l’enregistrement dans ton journal.
+journal.window.import.detail.unconfirmed.lead.publication = ton journal n’a pas pu confirmer que l’enregistrement de cette importation est terminé.
+journal.window.import.detail.unconfirmed.lead.finalization = ton journal n’a pas pu confirmer que cette importation est terminée.
+journal.window.import.detail.failed.lead.timeout = cette importation a dépassé le délai d’attente avant de se terminer.
+journal.window.import.detail.unconfirmed.lead.timeout = le délai d’attente de cette importation a été dépassé avant que ton journal puisse confirmer qu’elle est terminée.
+journal.window.import.detail.unconfirmed.lead.interrupted = cette importation a été interrompue avant la fin.
+journal.window.import.detail.unavailable.lead.storage = ton journal n’a pas pu vérifier l’état enregistré de cette importation.
+journal.window.import.detail.failed.lead.detect = cette importation a échoué pendant la vérification du fichier.
+journal.window.import.detail.failed.lead.generic = cette importation a échoué pendant le traitement.
+journal.window.import.detail.outcome.next.execution = vérifie que le fichier s’ouvre normalement et qu’il est dans un format pris en charge, et vérifie ton journal avant de l’importer à nouveau.
+journal.window.import.detail.outcome.next.detect = vérifie que le fichier s’ouvre normalement et qu’il est dans un format pris en charge, puis réessaie de l’importer.
+journal.window.import.detail.outcome.next.publication.failed = vérifie que ton journal dispose d’espace libre, et vérifie si quelque chose de ce fichier s’y trouve déjà avant de l’importer à nouveau.
+journal.window.import.detail.outcome.next.check.before.reimport = vérifie dans ton journal si quelque chose de ce fichier s’y trouve déjà avant de l’importer à nouveau.
+journal.window.import.detail.outcome.next.timeout = vérifie dans ton journal si quelque chose de ce fichier s’y trouve déjà avant de réessayer.
+journal.window.import.detail.outcome.next.interrupted = ton journal a peut-être redémarré pendant cette importation. vérifie si quelque chose de ce fichier s’y trouve déjà avant de l’importer à nouveau.
+journal.window.import.detail.outcome.next.reload.or.check = recharge cette page, ou vérifie dans ton journal si quelque chose de ce fichier s’y trouve déjà.
+journal.window.import.detail.outcome.next.failed.generic = vérifie le fichier et ton journal, puis réessaie de l’importer.
+journal.window.import.link.label.view.import.details = voir les détails de l’importation

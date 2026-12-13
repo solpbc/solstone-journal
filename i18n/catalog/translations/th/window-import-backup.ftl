@@ -1355,7 +1355,7 @@ journal.window.export.mode.light.summary = เก็บข้อความถ�
 
 journal.window.export.mode.measuring = กำลังวัดขนาด…
 
-journal.window.export.mode.measuring.plus = ประมาณ { $size }
+journal.window.export.mode.measuring.plus = นับได้แล้ว { $size }…
 
 journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
 
@@ -3397,15 +3397,15 @@ journal.window.import.status.pending = รอดำเนินการ
 
 journal.window.import.status.running = กำลังทำงาน
 
-journal.window.import.status.stage.execution = การดำเนินงาน
+journal.window.import.status.stage.execution = ประมวลผลไฟล์
 
 journal.window.import.status.stage.finalization = ขั้นตอนสุดท้าย
 
 journal.window.import.status.stage.interrupted = ถูกขัดจังหวะ
 
-journal.window.import.status.stage.publication = การเผยแพร่
+journal.window.import.status.stage.publication = บันทึกลงใน journal ของคุณ
 
-journal.window.import.status.stage.storage = การจัดเก็บ
+journal.window.import.status.stage.storage = ตรวจสอบสถานะที่บันทึกไว้
 
 journal.window.import.status.stage.timeout = หมดเวลารอ
 
@@ -4491,3 +4491,34 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] ข้ามรูปภาพในรูปแบบที่ไม่รองรับ { $display } รูประหว่างสแกน
 }
 journal.window.import.takeoutphotos.updateerror = เชื่อมต่อกับ journal ของคุณเพื่ออัปเดตการตรวจทานนี้ไม่ได้ ลองอีกครั้ง
+journal.window.import.status.stage.detect = ตรวจสอบไฟล์
+journal.window.import.status.stage.unknown = ประมวลผล
+journal.window.import.strings.stage.stage = ขั้นตอน
+journal.window.import.status.failed.line.execution = ไม่สำเร็จระหว่างประมวลผลไฟล์
+journal.window.import.status.failed.line.publication = ไม่สำเร็จระหว่างบันทึกลงใน journal ของคุณ
+journal.window.import.status.unconfirmed.line.publication = ยืนยันไม่ได้ว่าบันทึกลงใน journal ของคุณแล้ว
+journal.window.import.status.unconfirmed.line.finalization = ยืนยันไม่ได้ว่าเสร็จแล้ว
+journal.window.import.status.failed.line.timeout = หมดเวลารอก่อนเสร็จสิ้น
+journal.window.import.status.unconfirmed.line.timeout = หมดเวลารอโดยยังไม่ยืนยัน
+journal.window.import.status.unconfirmed.line.interrupted = ถูกขัดจังหวะก่อนเสร็จสิ้น
+journal.window.import.status.unavailable.line.storage = ตรวจสอบสถานะที่บันทึกไว้ไม่ได้
+journal.window.import.status.failed.line.detect = ไม่สำเร็จระหว่างตรวจสอบไฟล์
+journal.window.import.detail.failed.lead.execution = การนำเข้านี้ไม่สำเร็จระหว่างประมวลผลไฟล์
+journal.window.import.detail.failed.lead.publication = การนำเข้านี้ไม่สำเร็จระหว่างบันทึกลงใน journal ของคุณ
+journal.window.import.detail.unconfirmed.lead.publication = journal ของคุณยืนยันไม่ได้ว่าการนำเข้านี้บันทึกเสร็จแล้ว
+journal.window.import.detail.unconfirmed.lead.finalization = journal ของคุณยืนยันไม่ได้ว่าการนำเข้านี้เสร็จแล้ว
+journal.window.import.detail.failed.lead.timeout = การนำเข้านี้หมดเวลารอก่อนจะเสร็จสิ้น
+journal.window.import.detail.unconfirmed.lead.timeout = การนำเข้านี้หมดเวลารอก่อนที่ journal ของคุณจะยืนยันได้ว่าเสร็จแล้ว
+journal.window.import.detail.unconfirmed.lead.interrupted = การนำเข้านี้ถูกขัดจังหวะก่อนจะเสร็จสิ้น
+journal.window.import.detail.unavailable.lead.storage = journal ของคุณตรวจสอบสถานะที่บันทึกไว้ของการนำเข้านี้ไม่ได้
+journal.window.import.detail.failed.lead.detect = การนำเข้านี้ไม่สำเร็จระหว่างตรวจสอบไฟล์
+journal.window.import.detail.failed.lead.generic = การนำเข้านี้ไม่สำเร็จระหว่างประมวลผล
+journal.window.import.detail.outcome.next.execution = ตรวจสอบว่าไฟล์เปิดได้ตามปกติและเป็นรูปแบบที่รองรับ และตรวจสอบ journal ของคุณก่อนนำเข้าอีกครั้ง
+journal.window.import.detail.outcome.next.detect = ตรวจสอบว่าไฟล์เปิดได้ตามปกติและเป็นรูปแบบที่รองรับ แล้วลองนำเข้าอีกครั้ง
+journal.window.import.detail.outcome.next.publication.failed = ตรวจสอบว่า journal ของคุณมีพื้นที่ว่าง และตรวจสอบว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่ก่อนนำเข้าอีกครั้ง
+journal.window.import.detail.outcome.next.check.before.reimport = ตรวจสอบใน journal ของคุณว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่ก่อนนำเข้าอีกครั้ง
+journal.window.import.detail.outcome.next.timeout = ตรวจสอบใน journal ของคุณว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่ก่อนลองอีกครั้ง
+journal.window.import.detail.outcome.next.interrupted = journal ของคุณอาจเริ่มทำงานใหม่ระหว่างการนำเข้านี้ ตรวจสอบว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่ก่อนนำเข้าอีกครั้ง
+journal.window.import.detail.outcome.next.reload.or.check = โหลดหน้านี้ใหม่ หรือตรวจสอบใน journal ของคุณว่ามีข้อมูลจากไฟล์นี้อยู่แล้วหรือไม่
+journal.window.import.detail.outcome.next.failed.generic = ตรวจสอบไฟล์และ journal ของคุณ แล้วลองนำเข้าอีกครั้ง
+journal.window.import.link.label.view.import.details = ดูรายละเอียดการนำเข้า

@@ -2251,6 +2251,12 @@ journal.window.home.setup.phone.download = scarica solstone sul telefono da{ $sl
 
 journal.window.home.setup.speech.package.repair = ripara o reinstalla l'app del diario, poi riavvia il tuo diario.
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] 1 dispositivo in attesa del primo caricamento
+        [many] { $count } di dispositivi in attesa del primo caricamento
+       *[other] { $count } dispositivi in attesa del primo caricamento
+    }
+
 journal.window.home.text.backup.status.is.unavailable = lo stato del backup non è disponibile.
 
 journal.window.home.text.no.time.measured = nessun tempo misurato
@@ -2905,6 +2911,11 @@ journal.window.search.entry.reindexed = questo file è stato indicizzato di nuov
 
 journal.window.search.entry.stored.record = il registro salvato
 
+journal.window.search.glow.label = glow
+journal.window.search.glow.modality.front = fotocamera anteriore
+journal.window.search.glow.modality.rear = fotocamera posteriore
+journal.window.search.glow.modality.typed = digitato
+journal.window.search.glow.open = apri il glow
 journal.window.search.heading = cerca nel tuo diario
 
 journal.window.search.hit.names = nomi

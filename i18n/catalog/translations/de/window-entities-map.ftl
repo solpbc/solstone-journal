@@ -800,13 +800,13 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
 
 journal.window.entities.detail.id.description = dieser Name sieht aus wie eine ID.
 
-journal.window.entities.detail.last.mentioned.date = Zuletzt erwähnt: { $day }
+journal.window.entities.detail.last.mentioned.date = zuletzt erwähnt: { $day }
 
-journal.window.entities.detail.last.mentioned.full.day = Zuletzt erwähnt: { $day }
+journal.window.entities.detail.last.mentioned.full.day = zuletzt erwähnt: { $day }
 
-journal.window.entities.detail.last.message.date = Letzte Nachricht: { $day }
+journal.window.entities.detail.last.message.date = letzte Nachricht: { $day }
 
-journal.window.entities.detail.last.spoke.or.met.date = Zuletzt gesprochen oder getroffen: { $day }
+journal.window.entities.detail.last.spoke.or.met.date = zuletzt gesprochen oder getroffen: { $day }
 
 journal.window.entities.detected.hidden.heading = ausgeblendet in { $facet_name }
 
@@ -1792,7 +1792,7 @@ journal.window.entities.tooltip.facet.name = Facette: { $facet_name }
 
 journal.window.entities.tooltip.has.voiceprint = Stimmabdruck vorhanden
 
-journal.window.entities.tooltip.last.mentioned.full.day = Zuletzt erwähnt: { $day }
+journal.window.entities.tooltip.last.mentioned.full.day = zuletzt erwähnt: { $day }
 
 journal.window.entities.tooltip.last.mentioned.short.day = zuletzt erwähnt { $day }
 
@@ -2547,6 +2547,7 @@ journal.window.facets.awareness.response.imports.busy.detail = Import läuft. ve
 
 journal.window.facets.awareness.response.one.import.answer = genau eines von { $slot1 } angeben
 
+journal.window.facets.curation.ambiguity.batch.hint = hake nur die Namen an, die sich auf denselben Eintrag beziehen, bevor du wählst.
 journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } wählen
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -4144,6 +4145,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday },{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $day }.{ $slot1 }{ $month }{ $slot2 }{ $year }
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }bis{ $slot2 }{ $last }
@@ -4181,6 +4183,11 @@ journal.window.map.device.from.iphone.named = von deinem iPhone ({ $device_name 
 journal.window.map.device.from.phone = von deinem Telefon
 
 journal.window.map.device.from.phone.named = von deinem Telefon ({ $device_name })
+
+journal.window.map.device.from.photo = { $quantity ->
+        [one] aus deinem Foto
+       *[other] aus deinen Fotos
+    }
 
 journal.window.map.device.from.tablet = von deinem Tablet
 
@@ -4943,6 +4950,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = wähle einen B
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = jeder Balken ist ein Besuch, den dein Telefon gemeldet hat.
 
+journal.window.map.window.explanation.from.a.photo = aus einem Foto
 journal.window.map.window.explanation.hidden.from.the.map = von der Karte ausgeblendet
 
 journal.window.map.window.explanation.in.the.chosen.area = im gewählten Bereich

@@ -2367,6 +2367,11 @@ journal.window.home.status.device.quiet = { $device } · { $age } से कु�
 
 journal.window.home.status.device.turned.away = { $device } · अपलोड स्वीकार नहीं हुए
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
+       *[other] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
+    }
+
 journal.window.home.status.devices.none = अभी तक किसी डिवाइस की जोड़ी नहीं बनी है।
 
 journal.window.home.status.devices.pair = डिवाइस की जोड़ी बनाएँ
@@ -3303,6 +3308,11 @@ journal.window.search.entry.reindexed = आपकी खोज के बाद 
 
 journal.window.search.entry.stored.record = रखा गया रिकॉर्ड
 
+journal.window.search.glow.label = ग्लो
+journal.window.search.glow.modality.front = सामने का कैमरा
+journal.window.search.glow.modality.rear = पीछे का कैमरा
+journal.window.search.glow.modality.typed = टाइप किया गया
+journal.window.search.glow.open = ग्लो खोलें
 journal.window.search.heading = अपने जर्नल में खोजें
 
 journal.window.search.hit.names = नाम

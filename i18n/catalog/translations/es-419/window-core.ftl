@@ -802,6 +802,12 @@ journal.window.home.originals.selection.label = { $checkbox } seleccionar este e
 
 journal.window.home.security.unnamed.device = a la app de solstone en uno de tus dispositivos le falta un arreglo de seguridad. actualízala a { $version } o posterior.
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] 1 dispositivo en espera del primer envío
+        [many] { $count } de dispositivos en espera del primer envío
+       *[other] { $count } dispositivos en espera del primer envío
+    }
+
 journal.window.home.time.ago.day = { $quantity ->
     [one] hace { $count } día
     [many] hace { $count } días
@@ -970,6 +976,11 @@ journal.window.more.review.count = { $quantity ->
    *[other] { $count } para revisar
 }
 
+journal.window.search.glow.label = glow
+journal.window.search.glow.modality.front = cámara frontal
+journal.window.search.glow.modality.rear = cámara trasera
+journal.window.search.glow.modality.typed = escrito
+journal.window.search.glow.open = abrir glow
 journal.window.search.message.everyone = todos
 
 journal.window.search.message.meta = { $sender } a { $recipients }

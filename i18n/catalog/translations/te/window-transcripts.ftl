@@ -739,6 +739,11 @@ journal.window.health.integrity.link.open.storage = నిల్వ సెట్
 
 journal.window.health.integrity.loading = జర్నల్ సమగ్రతను సరిచూస్తోంది…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] మరో 1 మెయింటెనెన్స్ అంశాన్ని చూపండి
+       *[other] మరో { $count } మెయింటెనెన్స్ అంశాలను చూపండి
+    }
+
 journal.window.health.integrity.meta.checked.days =
     { $quantity ->
         [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది · { $when }.
@@ -2428,6 +2433,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = పేరుతో గొంతు వెతకండి
 
+journal.window.speakers.filter.clear = మాట్లాడిన వారందరినీ చూపండి
 journal.window.speakers.grid.all.named.count = { $quantity ->
         [one] 1 సెగ్మెంట్, అన్ని గొంతులకూ పేర్లు ఉన్నాయి
        *[other] { $count } సెగ్మెంట్‌లు, అన్ని గొంతులకూ పేర్లు ఉన్నాయి
@@ -2665,7 +2671,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = తీసివేయడానికి సేవ్ చేసిన గొంతు లేదు.
 
-journal.window.speakers.quality.buckets.empty = ఇప్పుడు ఏమీ లేదు: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: ఇప్పుడు ఏమీ లేదు
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } పొడవైన మాట
@@ -3563,6 +3569,49 @@ journal.window.transcripts.folder.verb.renamed = పేరు మార్చబ
 
 journal.window.transcripts.folder.verb.revised = సవరించబడింది
 
+journal.window.transcripts.glow.audio.clip.at = గొంతు క్లిప్ · { $time }
+journal.window.transcripts.glow.audio.expired = అసలు ఆడియో అందుబాటులో లేదు
+journal.window.transcripts.glow.delete.erase.learning.note.both = ఈ గ్లోను తుడిచివేస్తే, మీ గొంతు, ముఖం గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది.
+journal.window.transcripts.glow.delete.erase.learning.note.face = ఈ గ్లోను తుడిచివేస్తే, మీ ముఖం గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది.
+journal.window.transcripts.glow.delete.erase.learning.note.voice = ఈ గ్లోను తుడిచివేస్తే, మీ గొంతు గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది.
+journal.window.transcripts.glow.delete.erase.title = ఈ గ్లోను ఇప్పుడు తుడిచివేయండి
+journal.window.transcripts.glow.delete.learning.note.both = ఈ గ్లోను ట్రాష్‌కు తరలిస్తే, మీ గొంతు, ముఖం గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది. దాన్ని రీస్టోర్ చేస్తే అంతా తిరిగి వస్తుంది.
+journal.window.transcripts.glow.delete.learning.note.face = ఈ గ్లోను ట్రాష్‌కు తరలిస్తే, మీ ముఖం గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది. దాన్ని రీస్టోర్ చేస్తే అంతా తిరిగి వస్తుంది.
+journal.window.transcripts.glow.delete.learning.note.voice = ఈ గ్లోను ట్రాష్‌కు తరలిస్తే, మీ గొంతు గురించి ఇది మీ జర్నల్‌కు నేర్పినది కూడా తొలగిపోతుంది. దాన్ని రీస్టోర్ చేస్తే అంతా తిరిగి వస్తుంది.
+journal.window.transcripts.glow.delete.part.frames = కెమెరా ఫ్రేమ్‌లు
+journal.window.transcripts.glow.delete.part.typed = టైప్ చేసిన మాటలు
+journal.window.transcripts.glow.delete.title = గ్లోను తొలగించండి
+journal.window.transcripts.glow.frame.empty = ఈ ఫ్రేమ్‌కు వివరాలు ఏవీ వివరించలేదు
+journal.window.transcripts.glow.frame.failed = ఈ కెమెరా ఫ్రేమ్‌ను వివరించలేకపోయింది
+journal.window.transcripts.glow.frame.front = ముందు కెమెరా
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · 1 ఫ్రేమ్
+       *[other] { $lens } · { $frames } ఫ్రేమ్‌లు
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] ముందు, వెనుక కెమెరాలు · 1 ఫ్రేమ్
+       *[other] ముందు, వెనుక కెమెరాలు · { $frames } ఫ్రేమ్‌లు
+    }
+
+journal.window.transcripts.glow.frame.pending = కెమెరా ఫ్రేమ్‌ను ఇంకా వివరించలేదు
+journal.window.transcripts.glow.frame.rear = వెనుక కెమెరా
+journal.window.transcripts.glow.frame.viewer.label = కెమెరా ఫ్రేమ్ వ్యూయర్
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] అసలు కెమెరా ఫ్రేమ్ అందుబాటులో లేదు
+       *[other] అసలు కెమెరా ఫ్రేమ్‌లు అందుబాటులో లేవు
+    }
+
+journal.window.transcripts.glow.heading = గ్లో · { $device }
+journal.window.transcripts.glow.label = గ్లో
+journal.window.transcripts.glow.speaker.you = మీరు
+journal.window.transcripts.glow.tab.frames = కెమెరా ఫ్రేమ్‌లు
+journal.window.transcripts.glow.typed.label = టైప్ చేసినది
+journal.window.transcripts.glow.voice.empty = ఈ క్లిప్‌లో మాట ఏదీ కనబడలేదు
+journal.window.transcripts.glow.voice.failed = ఈ క్లిప్‌ను ట్రాన్స్క్రిప్ట్ చేయలేకపోయింది
+journal.window.transcripts.glow.voice.pending = గొంతు క్లిప్‌ను ఇంకా ట్రాన్స్క్రిప్ట్ చేయలేదు
 journal.window.transcripts.granola.copy.attendees.attendees = హాజరైన వారు
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = క్యాలెండర్ ఈవెంట్

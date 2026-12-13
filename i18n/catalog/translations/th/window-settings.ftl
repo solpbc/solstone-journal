@@ -3547,7 +3547,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = ปิด
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = การตัดการเชื่อมต่อจะหยุดนำเข้าการประชุมใหม่ การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = ดับเบิลคลิกหรือกด Enter เพื่อแก้ไข
+journal.window.settings.visible.text.double.click.or.press.enter.to = เลือกหรือกด Enter เพื่อแก้ไข
 
 journal.window.settings.visible.text.emoji = อีโมจิ
 
@@ -3581,7 +3581,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = ระบบทำ�
 
 journal.window.settings.visible.text.facet = facet
 
-journal.window.settings.visible.text.facet.description.appearance.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ ดับเบิลคลิกหรือกด Enter เพื่อแก้ไข
+journal.window.settings.visible.text.facet.description.appearance.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ เลือกหรือกด Enter เพื่อแก้ไข
 
 journal.window.settings.visible.text.facet.description.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ
 
@@ -3903,6 +3903,8 @@ journal.window.sources.catalog.device.camera.desc = รูปถ่ายเป�
 
 journal.window.sources.catalog.device.folders.desc = ไฟล์จากโฟลเดอร์ที่คุณเลือก
 
+journal.window.sources.catalog.device.glow.desc = พื้นที่ส่วนตัวที่คุณเปิดในแอป solstone เพื่อพูดหรือพิมพ์ลงใน journal ของคุณ และแสดงสิ่งรอบตัวบนโทรศัพท์หรือแท็บเล็ต
+journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.catalog.device.location.desc = สถานที่ที่คุณไป
 
 journal.window.sources.catalog.device.obsidian.desc = โน้ตจาก vault ของ Obsidian
@@ -5419,6 +5421,7 @@ journal.window.sources.source.or.date.unit.label.camera = กล้อง
 
 journal.window.sources.source.or.date.unit.label.folders = โฟลเดอร์
 
+journal.window.sources.source.or.date.unit.label.glow = glow
 journal.window.sources.source.or.date.unit.label.location = ตำแหน่ง
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

@@ -228,7 +228,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
        *[other] vor { $count } Wochen hinzugefügt
     }
 
-journal.window.network.delivery.failing = Zustellungsproblem
+journal.window.network.delivery.failing = Uploads abgewiesen
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = wird gerade in dein Journal übernommen
 
@@ -4427,7 +4427,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = deaktivie
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = das Trennen stoppt den Eingang neuer Besprechungen. Besprechungen, die schon in deinem Journal sind, bleiben.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = doppelklicken oder die Eingabetaste drücken zum Bearbeiten
+journal.window.settings.visible.text.double.click.or.press.enter.to = zum Bearbeiten auswählen oder die Eingabetaste drücken
 
 journal.window.settings.visible.text.emoji = Emoji
 
@@ -4461,7 +4461,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = das läuft am Speic
 
 journal.window.settings.visible.text.facet = Facette
 
-journal.window.settings.visible.text.facet.description.appearance.hint = zeigt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann. zum Bearbeiten doppelklicken oder die Eingabetaste drücken.
+journal.window.settings.visible.text.facet.description.appearance.hint = zeigt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann. zum Bearbeiten auswählen oder die Eingabetaste drücken.
 
 journal.window.settings.visible.text.facet.description.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann.
 
@@ -4783,6 +4783,8 @@ journal.window.sources.catalog.device.camera.desc = regelmäßige Fotos von dein
 
 journal.window.sources.catalog.device.folders.desc = Dateien aus von dir gewählten Ordnern
 
+journal.window.sources.catalog.device.glow.desc = ein privater Raum, den du in der solstone-App öffnest, um in dein Journal zu sprechen oder zu tippen und auf Telefon oder Tablet zu zeigen, was um dich herum ist.
+journal.window.sources.catalog.device.glow.name = Glow
 journal.window.sources.catalog.device.location.desc = Orte, die du besuchst
 
 journal.window.sources.catalog.device.obsidian.desc = Notizen aus deinem Obsidian-Vault
@@ -6403,6 +6405,7 @@ journal.window.sources.source.or.date.unit.label.camera = Kamera
 
 journal.window.sources.source.or.date.unit.label.folders = Ordner
 
+journal.window.sources.source.or.date.unit.label.glow = Glow
 journal.window.sources.source.or.date.unit.label.location = Ort
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

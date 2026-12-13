@@ -2202,6 +2202,10 @@ journal.window.home.status.device.quiet = { $device } · ไม่ได้ส�
 
 journal.window.home.status.device.turned.away = { $device } · การอัปโหลดถูกปฏิเสธ
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+       *[other] อุปกรณ์ { $count } เครื่องรอการอัปโหลดครั้งแรก
+    }
+
 journal.window.home.status.devices.none = ยังไม่มีอุปกรณ์ที่จับคู่
 
 journal.window.home.status.devices.pair = จับคู่อุปกรณ์
@@ -3094,6 +3098,11 @@ journal.window.search.entry.reindexed = ไฟล์นี้ถูกทำด�
 
 journal.window.search.entry.stored.record = รายการข้อมูลที่เก็บไว้
 
+journal.window.search.glow.label = glow
+journal.window.search.glow.modality.front = กล้องหน้า
+journal.window.search.glow.modality.rear = กล้องหลัง
+journal.window.search.glow.modality.typed = ข้อความที่พิมพ์
+journal.window.search.glow.open = เปิด glow
 journal.window.search.heading = ค้นหาใน journal ของคุณ
 
 journal.window.search.hit.names = ชื่อ
