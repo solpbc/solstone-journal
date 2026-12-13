@@ -1708,8 +1708,14 @@
         return;
       }
 
-      // 6. on (bringing_in / steady) & paused
-      if (topState === 'on' && substate === 'bringing_in') {
+      // 6. on (bringing_in / volume_offline / steady) & paused
+      if (topState === 'on' && substate === 'volume_offline') {
+        body.appendChild(frame.renderNotice(doc, {
+          text: dev
+            ? t('journal.window.sources.folders.photos.attn.volume.offline', [['device', dev]])
+            : t('journal.window.sources.folders.photos.attn.volume.offline.nodevice'),
+        }));
+      } else if (topState === 'on' && substate === 'bringing_in') {
         const done = Math.max(0, Number(counts.received || 0));
         const total = Math.max(0, Number(counts.selected || 0));
         body.appendChild(frame.text(doc, 'h2', 'ss-section-heading', t('journal.window.sources.folders.photos.bringing.heading')));

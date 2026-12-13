@@ -1312,16 +1312,31 @@ pub(crate) fn normalize_local_iso_for_import(raw: &str) -> String {
     trimmed.to_owned()
 }
 
+/// Filter a folder photo attention code to genuine owner-actionable faults only.
+///
+/// Unplugged external drives (`volume_offline`) and unknown/uninitialized access states
+/// (`not_determined`, `unavailable`, `unknown`) stay calm rather than alarming red.
+fn normalize_folder_attention_code(code: Option<&str>) -> Option<String> {
+    let trimmed = code.map(str::trim).filter(|s| !s.is_empty())?;
+    if matches!(
+        trimmed,
+        "volume_offline" | "unavailable" | "not_determined" | "unknown"
+    ) {
+        return None;
+    }
+    Some(trimmed.to_owned())
+}
+
 fn attention_for_folder_access(access_state: &str, explicit_code: Option<&str>) -> Option<String> {
     if let Some(code) = explicit_code.map(str::trim).filter(|s| !s.is_empty()) {
-        return Some(code.to_owned());
+        return normalize_folder_attention_code(Some(code));
     }
     match access_state {
-        "authorized" | "" => None,
+        "authorized" | "" | "unavailable" => None,
         "limited" => Some("access_limited".to_owned()),
         "denied" | "restricted" | "revoked" => Some("grant_lost".to_owned()),
-        "unavailable" => Some("volume_offline".to_owned()),
-        other => Some(other.to_owned()),
+        "missing" | "folder_missing" => Some("folder_missing".to_owned()),
+        _ => None,
     }
 }
 
@@ -2289,13 +2304,12 @@ pub fn folder_update_status(
             None
         };
     } else if req.attention_code.is_some() {
-        state.attention_code = req
-            .attention_code
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
-        state.attention_detail = req.attention_detail.clone();
+        state.attention_code = normalize_folder_attention_code(req.attention_code.as_deref());
+        state.attention_detail = if state.attention_code.is_some() {
+            req.attention_detail.clone()
+        } else {
+            None
+        };
     }
     if req.recognized_export.is_some() {
         state.recognized_export = req.recognized_export;
@@ -2332,12 +2346,7 @@ pub fn folder_update_status(
         dev.attention_code = attention_for_folder_access(&acc, req.attention_code.as_deref());
         dev.access_state = acc;
     } else if req.attention_code.is_some() {
-        dev.attention_code = req
-            .attention_code
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
+        dev.attention_code = normalize_folder_attention_code(req.attention_code.as_deref());
     }
     if let Some(cnt) = req.waiting_count {
         dev.waiting_count = cnt;
@@ -2747,7 +2756,10 @@ pub fn lease_folder_wanted_at(
     // Probe entity trust lock strictly outside collection lock.
     let pre_state = load_collection_state(journal, &collection)?;
     let others_enabled = pre_state.as_ref().is_some_and(|s| {
-        !s.paused && s.attention_code.is_none() && s.scan_complete && s.is_configured()
+        !s.paused
+            && normalize_folder_attention_code(s.attention_code.as_deref()).is_none()
+            && s.scan_complete
+            && s.is_configured()
     }) && others_face_check_ready_now(journal);
 
     let _lock = lock_collection(journal, &collection)?;
@@ -2773,7 +2785,7 @@ pub fn lease_folder_wanted_at(
 
     if state.paused
         || state.scan_active
-        || state.attention_code.is_some()
+        || normalize_folder_attention_code(state.attention_code.as_deref()).is_some()
         || !state.scan_complete
         || !state.is_configured()
     {
@@ -3009,7 +3021,10 @@ pub fn mark_folder_non_copy(
     let Some(state) = load_collection_state(journal, &report.collection)? else {
         return Ok("deferred");
     };
-    if state.paused || state.scan_active || !state.is_configured() || state.attention_code.is_some()
+    if state.paused
+        || state.scan_active
+        || !state.is_configured()
+        || normalize_folder_attention_code(state.attention_code.as_deref()).is_some()
     {
         return Ok("deferred");
     }
@@ -3445,7 +3460,13 @@ pub fn receive_collection_photo_copy(
             "photo collection setup is not complete".to_owned(),
         ));
     }
-    if state.attention_code.is_some() {
+    let has_attention = match req.collection {
+        PhotoCollectionRef::Folder { .. } => {
+            normalize_folder_attention_code(state.attention_code.as_deref()).is_some()
+        }
+        _ => state.attention_code.is_some(),
+    };
+    if has_attention {
         return Err(PhotoCopyError::SelectionPending(
             "photo collection needs attention".to_owned(),
         ));
@@ -4485,7 +4506,14 @@ pub fn folder_collection_dashboard_snapshot_at(
     );
     extra_kept_by_range.insert("none".to_owned(), extra_kept_none);
 
-    let (top_state, substate) = if let Some(ref code) = state.attention_code {
+    let effective_attention_code = normalize_folder_attention_code(state.attention_code.as_deref());
+    let volume_offline = state.attention_code.as_deref() == Some("volume_offline")
+        || devices_file
+            .devices
+            .values()
+            .any(|dev| dev.access_state == "unavailable");
+
+    let (top_state, substate) = if let Some(ref code) = effective_attention_code {
         (PhotoCollectionState::NeedsAttention, code.clone())
     } else if state.scan_active {
         (
@@ -4505,6 +4533,8 @@ pub fn folder_collection_dashboard_snapshot_at(
         (PhotoCollectionState::SettingUp, "choose".to_owned())
     } else if state.paused {
         (PhotoCollectionState::Paused, "paused".to_owned())
+    } else if volume_offline {
+        (PhotoCollectionState::On, "volume_offline".to_owned())
     } else if counts.waiting_on_device > 0 || counts.pending_analysis > 0 {
         (PhotoCollectionState::On, "bringing_in".to_owned())
     } else {
@@ -4541,7 +4571,7 @@ pub fn folder_collection_dashboard_snapshot_at(
                 connected,
                 access_state: dev.access_state.clone(),
                 waiting_on_device: dev.waiting_count.max(counts.waiting_on_device),
-                attention_code: dev.attention_code.clone(),
+                attention_code: normalize_folder_attention_code(dev.attention_code.as_deref()),
             }
         })
         .collect();
@@ -4591,7 +4621,7 @@ pub fn folder_collection_dashboard_snapshot_at(
         interpretation: state.interpretation,
         keep_originals: state.keep_originals,
         selection_revision: state.selection_revision,
-        attention: state.attention_code.map(|code| CollectionAttention {
+        attention: effective_attention_code.map(|code| CollectionAttention {
             code,
             detail: state.attention_detail,
         }),
@@ -4688,17 +4718,24 @@ pub fn list_folder_collection_statuses(
 /// (never `decisions.json`), acquires zero locks, ignores turned-off folders,
 /// ignores non-folder library collections, and ignores unpaired devices when
 /// `authorized_clients.json` is present.
+/// Return the `(device_cid, folder_id)` keys of watched-folder photo collections
+/// carrying an actionable `needs_attention` fault on an authorized device.
+///
+/// Strictly gated behind `folder_photos.enabled`, reads only `state.json`
+/// (never `decisions.json`), acquires zero locks, ignores turned-off folders,
+/// ignores non-folder library collections, and ignores unpaired devices when
+/// `authorized_clients.json` is present.
 #[must_use]
-pub fn folder_photos_needs_attention(journal: &Path) -> usize {
+pub fn folder_photos_attention_keys(journal: &Path) -> BTreeSet<(String, String)> {
+    let mut keys = BTreeSet::new();
     if !folder_photos_enabled(journal) {
-        return 0;
+        return keys;
     }
     let base = journal.join(COLLECTIONS_DIR_REL);
     let Ok(entries) = fs::read_dir(&base) else {
-        return 0;
+        return keys;
     };
     let authorized = read_authorized_client_cids(journal);
-    let mut count = 0usize;
     for entry in entries.flatten() {
         let Ok(ft) = entry.file_type() else {
             continue;
@@ -4711,7 +4748,11 @@ pub fn folder_photos_needs_attention(journal: &Path) -> usize {
         else {
             continue;
         };
-        let PhotoCollectionRef::Folder { ref device_cid, .. } = state.collection else {
+        let PhotoCollectionRef::Folder {
+            ref device_cid,
+            ref folder_id,
+        } = state.collection
+        else {
             continue;
         };
         if collection_turned_off_path(journal, &state.collection).is_file() {
@@ -4720,11 +4761,74 @@ pub fn folder_photos_needs_attention(journal: &Path) -> usize {
         if !is_client_authorized(authorized.as_ref(), device_cid) {
             continue;
         }
-        if state.attention_code.is_some() {
-            count += 1;
+        if normalize_folder_attention_code(state.attention_code.as_deref()).is_some() {
+            keys.insert((device_cid.clone(), folder_id.clone()));
         }
     }
-    count
+    keys
+}
+
+/// Return the `(device_cid, folder_id)` keys of all watched-folder photo collections
+/// present on an authorized device (active `state.json` or `.fld-*.turned_off.json`),
+/// strictly O(1)-per-folder without reading `decisions.json`, `candidates.json`, `wanted.json`,
+/// or opening SQLite.
+#[must_use]
+pub fn folder_photos_collection_keys(journal: &Path) -> BTreeSet<(String, String)> {
+    let mut keys = BTreeSet::new();
+    if !folder_photos_enabled(journal) {
+        return keys;
+    }
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    let Ok(entries) = fs::read_dir(&base) else {
+        return keys;
+    };
+    let authorized = read_authorized_client_cids(journal);
+    for entry in entries.flatten() {
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if ft.is_dir() {
+            let Ok(Some(state)) =
+                read_json_optional::<CollectionState>(&entry.path().join("state.json"))
+            else {
+                continue;
+            };
+            if let PhotoCollectionRef::Folder {
+                device_cid,
+                folder_id,
+            } = state.collection
+                && is_client_authorized(authorized.as_ref(), &device_cid)
+            {
+                keys.insert((device_cid, folder_id));
+            }
+            continue;
+        }
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if !(name_str.starts_with(".fld-") && name_str.ends_with(".turned_off.json")) {
+            continue;
+        }
+        let Ok(Some(marker)) = read_json_optional::<TurnedOffMarker>(&entry.path()) else {
+            continue;
+        };
+        if let Some(PhotoCollectionRef::Folder {
+            device_cid,
+            folder_id,
+        }) = marker.collection
+            && is_client_authorized(authorized.as_ref(), &device_cid)
+        {
+            keys.insert((device_cid, folder_id));
+        }
+    }
+    keys
+}
+
+/// Fast count of watched-folder photo collections in `needs_attention` for shell badge polling.
+#[must_use]
+pub fn folder_photos_needs_attention(journal: &Path) -> usize {
+    folder_photos_attention_keys(journal).len()
 }
 
 /// Whether a left-out decision reason can actually be overridden by

@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_import::{
     oura_connect::{OuraApp, OuraAuthorization, disconnect_oura},
-    oura_http::connection_status,
+    oura_http::{connection_status, read_sync_attention},
 };
 
 pub const OURA_AVAILABLE: bool = !cfg!(any(target_os = "ios", target_os = "android"));
@@ -37,15 +37,43 @@ struct Service {
     pending: Arc<Mutex<Option<Pending>>>,
 }
 
+pub fn needs_attention(root: &std::path::Path) -> bool {
+    OURA_AVAILABLE && catalog_status(root).state == crate::CatalogSyncState::Attention
+}
+
 pub fn catalog_status(root: &std::path::Path) -> crate::CatalogSyncStatus {
-    let state = match connection_status(root) {
-        Ok((_, true)) => crate::CatalogSyncState::Connected,
-        Ok(_) => crate::CatalogSyncState::Available,
-        Err(_) => crate::CatalogSyncState::Attention,
-    };
-    crate::CatalogSyncStatus {
-        state,
-        attention_code: None,
+    match connection_status(root) {
+        Ok((_, true)) => match read_sync_attention(root) {
+            Ok(Some(code)) => crate::CatalogSyncStatus {
+                state: crate::CatalogSyncState::Attention,
+                attention_code: Some(code),
+            },
+            Ok(None) => crate::CatalogSyncStatus {
+                state: crate::CatalogSyncState::Connected,
+                attention_code: None,
+            },
+            Err(_) => crate::CatalogSyncStatus {
+                state: crate::CatalogSyncState::Attention,
+                attention_code: Some("storage".to_owned()),
+            },
+        },
+        Ok(_) => crate::CatalogSyncStatus {
+            state: crate::CatalogSyncState::Available,
+            attention_code: None,
+        },
+        // A temporarily locked OS key store is transient (matching email sign-in handling).
+        Err(error) if error.stage() == "sign_in_unavailable" => crate::CatalogSyncStatus {
+            state: crate::CatalogSyncState::Connected,
+            attention_code: None,
+        },
+        Err(error) if error.stage() == "sign_in_storage" => crate::CatalogSyncStatus {
+            state: crate::CatalogSyncState::Attention,
+            attention_code: Some("storage".to_owned()),
+        },
+        Err(_) => crate::CatalogSyncStatus {
+            state: crate::CatalogSyncState::Available,
+            attention_code: None,
+        },
     }
 }
 
@@ -99,8 +127,26 @@ async fn status(
 ) -> Response {
     run(move || {
         owner(basis)?;
-        let (has_app, connected) = connection_status(&service.root).map_err(|_| storage())?;
-        Ok(json!({"has_app":has_app, "connected":connected}))
+        match connection_status(&service.root) {
+            Ok((has_app, connected)) => {
+                let attention_code = if connected {
+                    read_sync_attention(&service.root).map_err(|_| storage())?
+                } else {
+                    None
+                };
+                Ok(json!({
+                    "has_app": has_app,
+                    "connected": connected,
+                    "attention_code": attention_code,
+                }))
+            }
+            Err(error) if error.stage() == "sign_in_unavailable" => Ok(json!({
+                "has_app": true,
+                "connected": true,
+                "attention_code": Value::Null,
+            })),
+            Err(_) => Err(storage()),
+        }
     })
     .await
 }
@@ -346,5 +392,107 @@ mod tests {
                 .join(solstone_core_import::oura_http::SIGN_IN)
                 .exists()
         );
+    }
+
+    #[tokio::test]
+    async fn fresh_journal_stays_available_and_persisted_sync_attention_surfaces_and_clears() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+
+        // Fresh journal with no config/journal.json stays calm Available (never alarms).
+        assert_eq!(
+            catalog_status(root).state,
+            crate::CatalogSyncState::Available
+        );
+        assert!(!needs_attention(root));
+
+        // Connected Oura with persisted `auth` attention surfaces in catalog, badges, and API.
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "oura": {
+                    "client_id": "sample",
+                    "tokens": {
+                        "access_token": "tok-a",
+                        "refresh_token": "tok-r"
+                    }
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            catalog_status(root).state,
+            crate::CatalogSyncState::Connected
+        );
+        assert!(!needs_attention(root));
+
+        solstone_core_import::oura_http::record_sync_attention(root, "auth");
+        let attn = catalog_status(root);
+        assert_eq!(attn.state, crate::CatalogSyncState::Attention);
+        assert_eq!(attn.attention_code.as_deref(), Some("auth"));
+        assert_eq!(needs_attention(root), OURA_AVAILABLE);
+
+        let router = routes(root.to_owned());
+        let (code, body) = call(
+            &router,
+            AccessBasis::Localhost,
+            Method::GET,
+            "/app/settings/api/oura",
+            Value::Null,
+        )
+        .await;
+        if OURA_AVAILABLE {
+            assert_eq!(code, StatusCode::OK);
+            assert_eq!(body["connected"], true);
+            assert_eq!(body["attention_code"], "auth");
+        }
+
+        // Clearing attention (as on successful sync or reconnect) restores calm Connected.
+        solstone_core_import::oura_http::clear_sync_attention(root);
+        assert_eq!(
+            catalog_status(root).state,
+            crate::CatalogSyncState::Connected
+        );
+        assert!(!needs_attention(root));
+
+        // Corrupt `.oura-sync-state.json` surfaces storage attention instead of silent green.
+        std::fs::create_dir_all(root.join("imports")).unwrap();
+        std::fs::write(
+            root.join(solstone_core_import::oura_http::SYNC_STATE),
+            b"{corrupt",
+        )
+        .unwrap();
+        let corrupt = catalog_status(root);
+        assert_eq!(corrupt.state, crate::CatalogSyncState::Attention);
+        assert_eq!(corrupt.attention_code.as_deref(), Some("storage"));
+
+        // Unreadable `config/oura-sign-in.json` (I/O error -> `sign_in_storage`) surfaces storage attention + 503.
+        let bad_signin = tempfile::tempdir().unwrap();
+        let bad_root = bad_signin.path();
+        std::fs::create_dir_all(bad_root.join("config")).unwrap();
+        std::fs::write(
+            bad_root.join("config/journal.json"),
+            serde_json::to_vec(&json!({ "oura": { "client_id": "sample" } })).unwrap(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(bad_root.join(solstone_core_import::oura_http::SIGN_IN)).unwrap();
+        let bad_cat = catalog_status(bad_root);
+        assert_eq!(bad_cat.state, crate::CatalogSyncState::Attention);
+        assert_eq!(bad_cat.attention_code.as_deref(), Some("storage"));
+        let bad_router = routes(bad_root.to_owned());
+        let (bad_code, bad_body) = call(
+            &bad_router,
+            AccessBasis::Localhost,
+            Method::GET,
+            "/app/settings/api/oura",
+            Value::Null,
+        )
+        .await;
+        if OURA_AVAILABLE {
+            assert_eq!(bad_code, StatusCode::SERVICE_UNAVAILABLE);
+            assert_eq!(bad_body["error"], "storage");
+        }
     }
 }

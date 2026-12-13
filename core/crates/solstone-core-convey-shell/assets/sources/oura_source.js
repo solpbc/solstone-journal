@@ -45,8 +45,8 @@
       group.appendChild(input);
       return input;
     }
-    function button(parent, label, action) {
-      const btn = frame.text(doc, 'button', 'ss-btn', label, { type: 'button' });
+    function button(parent, label, action, primary = false) {
+      const btn = frame.text(doc, 'button', primary ? 'ss-btn pri' : 'ss-btn', label, { type: 'button' });
       btn.addEventListener('click', action);
       parent.appendChild(btn);
       return btn;
@@ -66,8 +66,8 @@
     async function release(id) {
       if (id) await request('/sign-in/' + encodeURIComponent(id), 'DELETE').catch(() => {});
     }
-    function signInButtons(body, label, start) {
-      button(body, label, () => start(false));
+    function signInButtons(body, label, start, primary = false) {
+      button(body, label, () => start(false), primary);
       const nav = global.navigator;
       const phoneOrTablet = /Android|iPad|iPhone|iPod/i.test(nav.userAgent) ||
         (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
@@ -75,10 +75,26 @@
         button(body, copy('manual'), () => start(true));
       }
     }
+    function attentionCopyKey(code) {
+      if (code === 'auth') return 'attention.auth';
+      if (code === 'membership') return 'attention.membership';
+      if (code === 'storage') return 'load';
+      return '';
+    }
     async function load(notice, editApp = false) {
       try { status = await request(''); } catch (_) { status = null; }
       if (ctx.disposed) return;
-      const body = screen(!status ? 'unavailable' : status.connected ? 'on' : 'ready_to_set_up');
+      const attentionCode = status && status.connected && typeof status.attention_code === 'string'
+        ? status.attention_code.trim()
+        : '';
+      const screenState = !status
+        ? 'unavailable'
+        : !status.connected
+          ? 'ready_to_set_up'
+          : attentionCode
+            ? 'needs_attention'
+            : 'on';
+      const body = screen(screenState);
       if (!reported && ctx.ready) { reported = true; ctx.ready(status ? 'content' : 'error'); }
       if (notice) message(body, notice);
       if (!status) {
@@ -86,17 +102,30 @@
         button(body, t('journal.window.sources.selective.action.try.again'), () => load());
         return;
       }
+      if (attentionCode && !editApp) {
+        const key = attentionCopyKey(attentionCode);
+        if (key) message(body, key);
+      }
       if (status.has_app && !editApp) {
         button(body, t('journal.window.settings.button.label.change'), () => load(null, true));
       }
       if (status.connected && !editApp) {
-        signInButtons(body, t('journal.window.settings.plaud.action.sign.in.again'), (manual) => signIn(null, manual));
+        signInButtons(
+          body,
+          t('journal.window.settings.plaud.action.sign.in.again'),
+          (manual) => signIn(null, manual),
+          attentionCode === 'auth',
+        );
         button(body, t('journal.window.sources.selective.action.disconnect'), () => {
           body.replaceChildren(frame.text(doc, 'p', 'ss-note', copy('disconnect')));
           button(body, t('journal.window.sources.selective.action.cancel'), () => load());
           const confirm = button(body, t('journal.window.sources.selective.action.disconnect'), async () => {
             confirm.disabled = true;
-            try { await request('', 'DELETE'); await load(); }
+            try {
+              await request('', 'DELETE');
+              if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+              await load();
+            }
             catch (_) { await load('load'); }
           });
         });
@@ -183,6 +212,9 @@
             });
           }),
         });
+        if (result.ok && frame && typeof frame.notifyBadgesRefresh === 'function') {
+          frame.notifyBadgesRefresh();
+        }
         if (!result.ok && !controller.signal.aborted && result.outcome !== 'cancelled') {
           notice = errorKey(result.reason || result.outcome);
         }

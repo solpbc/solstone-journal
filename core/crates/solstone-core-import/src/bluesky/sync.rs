@@ -89,11 +89,7 @@ pub fn account(root: &Path, did: &str) -> Result<()> {
     if let Err(error) = read {
         let phase = match error {
             Error::Changed | Error::Busy => return read,
-            Error::Response
-            | Error::Storage
-            | Error::Invalid
-            | Error::Account
-            | Error::Migration => "needs_attention",
+            Error::Storage | Error::Invalid | Error::Account => "needs_attention",
             _ => "retrying",
         };
         let retry = (error == Error::Limited).then(|| jiff::Timestamp::now().as_second() + 300);

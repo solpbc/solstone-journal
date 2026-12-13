@@ -1,0 +1,16 @@
+{
+  "description": "Attention sub-line on /app/sources/ when local storage fails while saving synced email.",
+  "context": "Journal window, sources view, syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9cb2823ec7e57636f34c41d7af29af11d7075a0c698e260eb6d09613e4a445ea",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

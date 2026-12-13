@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention alert when local storage fails while saving Bluesky items.",
+  "context": "Journal window, /app/sources/bluesky needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c39fbf04fb04d741a5b2938de184713bbe7ec9930332231985202eb2c0b5e621",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

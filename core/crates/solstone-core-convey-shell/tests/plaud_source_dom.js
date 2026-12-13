@@ -494,6 +494,20 @@ module.exports = async function plaudSourceCases(manifestDir) {
     await h2.settle();
     assert.strictEqual(h2.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
     h2.dispose();
+
+    // Disconnected Plaud with attention_code 'credentials_unreadable' falls back to dedicated credentials.unreadable key.
+    const h3 = makeHarness(manifestDir, (url) => {
+      if (url === PLAUD) {
+        return { status: 200, body: { connected: false, enabled: false, syncing: false, recordings: 1, attention: null, attention_code: 'credentials_unreadable' } };
+      }
+      if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: false } } };
+      if (url === KEEP_ORIGINALS) return { status: 200, body: { keep_originals: { plaud: false } } };
+      return { status: 200, body: {} };
+    });
+    await h3.settle();
+    assert.strictEqual(h3.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+    assert.ok(h3.root.textContent.includes(h3.win.JournalI18n.render('journal.window.settings.plaud.response.credentials.unreadable', [])));
+    h3.dispose();
   });
 
   return cases;

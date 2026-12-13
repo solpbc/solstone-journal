@@ -59,6 +59,15 @@ fn root() -> tempfile::TempDir {
     .unwrap();
     root
 }
+fn connected_root() -> tempfile::TempDir {
+    let root = root();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"identity":{"timezone":"America/Denver"},"granola":{"api_key":"test-granola-key"}}"#,
+    )
+    .unwrap();
+    root
+}
 fn now() -> jiff::Timestamp {
     instant("2026-11-02T10:00:00Z").unwrap()
 }
@@ -115,7 +124,7 @@ fn case_distinct_remote_ids_have_distinct_meetings_on_every_filesystem() {
 
 #[test]
 fn edits_replace_one_meeting_and_null_transcripts_preserve_it() {
-    let root = root();
+    let root = connected_root();
     run_once(root.path(), note(REV), REV).unwrap();
     let output = output(root.path());
     let first = fs::read(&output).unwrap();
@@ -144,17 +153,54 @@ fn edits_replace_one_meeting_and_null_transcripts_preserve_it() {
     );
     assert_eq!(fs::read(&output).unwrap(), prior);
     assert_eq!(state(root.path()).unwrap().watermark, watermark);
-    let attention = status(root.path()).unwrap();
-    assert!(attention["attention"].is_string());
-    assert_eq!(attention["attention_code"], "transcript");
+    // Transient missing-transcript failures do not raise red `needs_attention`.
+    let calm = status(root.path()).unwrap();
+    assert!(calm["attention"].is_null());
+    assert!(calm["attention_code"].is_null());
+    assert_eq!(catalog_summary(root.path()), (true, None));
+    assert!(!needs_attention(root.path()));
     // The edit stayed one meeting, and the failure kept it.
-    assert_eq!(attention["meetings"], 1);
+    assert_eq!(calm["meetings"], 1);
     let mut unchanged = Fake::new(vec![(200, page(revision))]);
     sync_with(root.path(), &mut unchanged, &mut good).unwrap();
     assert!(unchanged.replies.is_empty());
     let settled = status(root.path()).unwrap();
     assert!(settled["attention"].is_null());
     assert!(settled["attention_code"].is_null());
+}
+
+#[test]
+fn transient_errors_heal_legacy_state_and_preserve_prior_actionable_faults() {
+    let root = connected_root();
+    // Legacy journal with persisted transient error heals cleanly on read.
+    let mut legacy = state(root.path()).unwrap();
+    legacy.error = Some(Error::Unavailable.message().to_owned());
+    save(root.path(), &legacy).unwrap();
+    let healed = status(root.path()).unwrap();
+    assert!(healed["attention"].is_null());
+    assert!(healed["attention_code"].is_null());
+    assert_eq!(catalog_summary(root.path()), (true, None));
+    assert!(!needs_attention(root.path()));
+
+    // Actionable key fault surfaces and stays intact across a subsequent transient error.
+    let mut bad_key = Fake::new(vec![(401, json!({}))]);
+    assert_eq!(
+        sync_with(root.path(), &mut bad_key, &mut good),
+        Err(Error::Key)
+    );
+    let key_attn = status(root.path()).unwrap();
+    assert_eq!(key_attn["attention_code"], "key");
+    assert!(key_attn["attention"].is_string());
+    assert_eq!(catalog_summary(root.path()), (true, Some("key".to_owned())));
+
+    let mut transient = Fake::new(vec![(503, json!({}))]);
+    assert_eq!(
+        sync_with(root.path(), &mut transient, &mut good),
+        Err(Error::Unavailable)
+    );
+    let still_key = status(root.path()).unwrap();
+    assert_eq!(still_key["attention_code"], "key");
+    assert!(still_key["attention"].is_string());
 }
 #[test]
 fn a_failed_publication_retries_the_same_placement_and_remote_deletion_keeps_it() {

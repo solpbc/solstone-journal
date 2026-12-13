@@ -319,9 +319,10 @@ pub fn photos_needs_attention(journal: &Path) -> bool {
     if !photos_library_enabled(journal) || !holding_root(journal).is_dir() {
         return false;
     }
-    load_holding_state(journal)
-        .ok()
-        .is_some_and(|s| s.attention_reason.is_some())
+    match load_holding_state(journal) {
+        Ok(s) => s.attention_reason.is_some(),
+        Err(_) => true,
+    }
 }
 
 /// Lightweight read-only catalog state for `GET /app/sources/api/catalog`.
@@ -368,8 +369,8 @@ pub fn photos_catalog_status(journal: &Path) -> PhotosCatalogStatus {
     }
     let Ok(state) = load_holding_state(journal) else {
         return PhotosCatalogStatus {
-            state: PhotosCatalogState::Available,
-            attention_reason: None,
+            state: PhotosCatalogState::Attention,
+            attention_reason: Some("storage".to_owned()),
         };
     };
     if let Some(reason) = state.attention_reason {

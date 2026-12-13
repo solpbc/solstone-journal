@@ -1379,5 +1379,55 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     }
   });
 
+  await test('needs_attention maps storage fault and omits dead-end retry-sync on tls_untrusted_cert and password oauth_required', async () => {
+    const copy = journalContext({}).JournalI18n;
+
+    // 1. storage fault shows storage error copy + retry-sync.
+    const hStorage = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'gmail', account: 'owner@example.com', connected: true, syncing: false,
+            attention_reason: 'storage',
+            accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+            runs: [],
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hStorage.root.textContent.includes(copy.render('journal.window.sources.email.error.storage')));
+    assert.notStrictEqual(hStorage.root.querySelector('[data-email-action="retry-sync"]'), null);
+    hStorage.handle.dispose();
+
+    // 2. tls_untrusted_cert omits retry-sync and promotes disconnect to primary.
+    for (const reason of ['tls_untrusted_cert', 'auth_oauth_required']) {
+      const hDead = harness(manifestDir, async ({ url, method }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'imap', auth_mode: 'password', account: 'owner@mail.example',
+              connected: true, syncing: false, attention_reason: reason,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+              runs: [],
+            },
+          };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      });
+      await settle();
+      assert.strictEqual(hDead.root.querySelector('[data-email-action="retry-sync"]'), null, reason + ' omits dead-end retry-sync');
+      const disc = hDead.root.querySelector('[data-email-action="disconnect"]');
+      assert.notStrictEqual(disc, null, reason + ' keeps disconnect');
+      assert.ok(disc.className.includes('pri'), reason + ' promotes disconnect to primary');
+      hDead.handle.dispose();
+    }
+  });
+
   return cases;
 };

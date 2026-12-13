@@ -689,7 +689,13 @@
       const res = await apiRequest('/sync', 'POST', { did: acct.did });
       if (ended()) return;
       state.busy = false;
-      if (res && res.ok && res.body && res.body.accepted === false && res.body.phase === 'paused') {
+      if (!res || !res.ok) {
+        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
+        state.actionNotice = { tone: 'err', text: errorMessageFor(code, accountLabel(acct)) };
+        render();
+        return;
+      }
+      if (res.body && res.body.accepted === false && res.body.phase === 'paused') {
         state.actionNotice = { tone: '', text: t('journal.window.sources.bluesky.state.paused') };
         render();
         return;
@@ -1138,20 +1144,33 @@
       const errCode = acct.error && acct.error.code ? String(acct.error.code) : '';
 
       // Phase-specific status notices & progress
+      const isStorageAttn = errCode === 'storage';
+      const isHostAttn = errCode === 'pds_unreachable'
+        || errCode === 'offline'
+        || errCode === 'unreadable_records'
+        || errCode === 'host_migration_failed';
       if (!acct.connected || acct.phase === 'disconnected') {
         card.appendChild(frame.renderNotice(doc, { tone: '', text: t('journal.window.sources.bluesky.row.off') }));
       } else if (acct.phase === 'needs_attention') {
-        const isHost = errCode === 'pds_unreachable' || errCode === 'offline';
-        const attnText = isHost
-          ? t('journal.window.sources.bluesky.state.attn.host', [['pds', acct.pds || label]])
-          : t('journal.window.sources.bluesky.state.attn.account', [['account', label]]);
+        let attnText;
+        if (isStorageAttn) {
+          attnText = t('journal.window.sources.bluesky.state.attn.storage', [['account', label]]);
+        } else if (isHostAttn) {
+          attnText = t('journal.window.sources.bluesky.state.attn.host', [['pds', acct.pds || label]]);
+        } else {
+          attnText = t('journal.window.sources.bluesky.state.attn.account', [['account', label]]);
+        }
         card.appendChild(frame.renderNotice(doc, { tone: 'err', text: attnText }));
       } else if (acct.phase === 'paused' || acct.paused) {
         card.appendChild(frame.renderNotice(doc, { tone: '', text: t('journal.window.sources.bluesky.state.paused') }));
       } else if (acct.phase === 'retrying') {
         let retryText;
         if (errCode === 'rate_limited') {
-          const when = acct.retry_after ? frame.formatShortDate(acct.retry_after, timeZone) : '';
+          const when = acct.retry_after
+            ? (typeof frame.formatRetryTime === 'function'
+              ? frame.formatRetryTime(acct.retry_after, nowFn(), timeZone)
+              : frame.formatShortDate(acct.retry_after, timeZone))
+            : '';
           retryText = when
             ? t('journal.window.sources.bluesky.state.ratelimit', [['when', when]])
             : t('journal.window.sources.bluesky.state.ratelimit.plain');
@@ -1263,7 +1282,7 @@
         });
         act.appendChild(reconn);
       } else {
-        const needsVerify = acct.phase === 'needs_attention' && errCode !== 'pds_unreachable' && errCode !== 'offline';
+        const needsVerify = acct.phase === 'needs_attention' && !isStorageAttn && !isHostAttn;
         if (needsVerify) {
           const verifyBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.bluesky.action.verify'), {
             type: 'button',
@@ -1278,7 +1297,8 @@
           act.appendChild(verifyBtn);
         }
         if (!acct.paused && acct.phase !== 'syncing') {
-          const checkBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.bluesky.action.check'), {
+          const checkCls = acct.phase === 'needs_attention' && !needsVerify ? 'ss-btn pri' : 'ss-btn';
+          const checkBtn = frame.text(doc, 'button', checkCls, t('journal.window.sources.bluesky.action.check'), {
             type: 'button',
             'data-action': 'check-now',
           });

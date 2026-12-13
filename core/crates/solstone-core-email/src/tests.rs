@@ -1927,52 +1927,81 @@ fn syncs_that_keep_stopping_raise_attention_without_pausing_and_a_completed_sync
         )
     };
 
-    // One sync a blip stopped says nothing.
+    // Transient unreachable / server protocol blips keep Email calm `on` while scheduled syncs keep retrying.
     let once = faulted_sync(EmailError::Unreachable("connection dropped".into()));
     assert_eq!(once.attention_reason, None);
     assert_eq!(once.state, "on");
     assert!(!sync::needs_attention(root));
 
-    // A second in a row says so, and scheduled syncs keep running.
     let twice = faulted_sync(EmailError::Unreachable("connection dropped".into()));
-    assert_eq!(twice.attention_reason.as_deref(), Some("unreachable"));
-    assert_eq!(twice.state, "needs_attention");
-    assert!(sync::needs_attention(root));
+    assert_eq!(twice.attention_reason, None);
+    assert_eq!(twice.state, "on");
+    assert!(!sync::needs_attention(root));
     assert!(scheduled_sync_opens());
 
-    // A server that answers but refuses names the sync, not the connection.
     let refused = faulted_sync(EmailError::Protocol("NO [SERVERBUG] try later".into()));
-    assert_eq!(refused.attention_reason.as_deref(), Some("sync_incomplete"));
+    assert_eq!(refused.attention_reason, None);
+    assert_eq!(refused.state, "on");
+    assert!(!sync::needs_attention(root));
     assert!(scheduled_sync_opens());
 
-    // The next sync that completes clears it.
+    // A local Storage or Sqlite fault raised during `run_sync` immediately persists `"storage"` attention.
+    let storage_fault = faulted_sync(EmailError::Storage("disk full".into()));
+    assert_eq!(storage_fault.attention_reason.as_deref(), Some("storage"));
+    assert_eq!(storage_fault.state, "needs_attention");
+    assert!(sync::needs_attention(root));
+    assert!(!scheduled_sync_opens());
+
+    // Recover by updating password (also clears any accumulated transient `sync_fault` telemetry).
+    let (stream2, handle2) = mock_server(sample_mailbox_messages()).spawn();
+    let mut client2 =
+        ImapClient::from_stream(stream2, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::update_password(root, "abcd1234efgh5678", &mut client2).unwrap();
+    let _ = client2.logout();
+    let _ = handle2.join();
+    let st_after_pw = store::read_state(root).unwrap();
+    assert_eq!(st_after_pw.attention_reason, None);
+    assert_eq!(st_after_pw.failed_syncs, 0);
+    assert_eq!(st_after_pw.sync_fault, None);
+
+    // Sqlite faults during `run_sync` also persist `"storage"` attention, and updating password clears them.
+    let sqlite_fault = faulted_sync(EmailError::Sqlite(rusqlite::Error::InvalidQuery));
+    assert_eq!(sqlite_fault.attention_reason.as_deref(), Some("storage"));
+    assert_eq!(sqlite_fault.state, "needs_attention");
+    assert!(sync::needs_attention(root));
+    let (stream3, handle3) = mock_server(sample_mailbox_messages()).spawn();
+    let mut client3 =
+        ImapClient::from_stream(stream3, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::update_password(root, "abcd1234efgh5678", &mut client3).unwrap();
+    let _ = client3.logout();
+    let _ = handle3.join();
+
+    // Completing a sync keeps everything clean.
     let report = sync::run_sync(root, &mut source, now, &tz, SyncOptions::default()).unwrap();
     assert!(report.landed_messages > 0);
     let recovered = sync::status_snapshot(root, &tz).unwrap();
     assert_eq!(recovered.attention_reason, None);
     assert_eq!(recovered.state, "on");
     assert!(!sync::needs_attention(root));
+
+    // A Storage fault during top-level `run_header_scan` (the web-UI scan chokepoint)
+    // must also persist `"storage"` attention instead of silently landing in `scan_paused`.
+    *fault.lock().unwrap() = Some(EmailError::Storage("header cache disk full".into()));
+    sync::run_header_scan(root, &mut source, now, &tz, false).unwrap_err();
+    let scan_fault = sync::status_snapshot(root, &tz).unwrap();
+    assert_eq!(scan_fault.attention_reason.as_deref(), Some("storage"));
+    assert_eq!(scan_fault.state, "needs_attention");
+    assert!(sync::needs_attention(root));
+
     let _ = source.logout();
     let _ = handle.join();
 
-    // A sync that cannot open the mailbox counts the same way; an owner
-    // cancel or a sync already running does not count at all.
-    let unreachable = EmailError::Unreachable("no route to host".into());
-    sync::record_sync_failure(root, &unreachable).unwrap();
-    sync::record_sync_failure(root, &EmailError::Cancelled).unwrap();
-    sync::record_sync_failure(root, &EmailError::Busy).unwrap();
-    assert_eq!(
-        sync::status_snapshot(root, &tz).unwrap().attention_reason,
-        None
-    );
-    sync::record_sync_failure(root, &unreachable).unwrap();
-    assert_eq!(
-        sync::status_snapshot(root, &tz)
-            .unwrap()
-            .attention_reason
-            .as_deref(),
-        Some("unreachable")
-    );
+    // Corrupt `state.json` must surface Attention("storage") in catalog_summary & needs_attention, never green Connected.
+    std::fs::write(root.join("config/email/state.json"), b"{corrupt").unwrap();
+    let corrupt_summary = sync::catalog_summary(root);
+    assert_eq!(corrupt_summary.state, sync::EmailCatalogState::Attention);
+    assert_eq!(corrupt_summary.attention_reason.as_deref(), Some("storage"));
+    assert!(sync::needs_attention(root));
 }
 
 #[test]
@@ -2483,7 +2512,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         )
         .unwrap();
     }
-    assert!(sync::needs_attention(root));
+    assert!(!sync::needs_attention(root));
     assert!(!sync::file_history_needs_owner(root, &history()));
 
     // Simulate Sense settling id0 and id1 (with !keep_original unlinking raw), then simulate

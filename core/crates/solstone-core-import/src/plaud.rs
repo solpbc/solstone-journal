@@ -145,12 +145,21 @@ pub fn needs_attention(journal_root: &Path) -> bool {
 #[must_use]
 pub fn catalog_summary(journal_root: &Path) -> (bool, bool, Option<String>) {
     let (connected, cred_unreadable) = match load_credential_file(journal_root, &service_id()) {
-        LoadResult::Unreadable => (false, true),
+        LoadResult::Unreadable => {
+            if matches!(
+                solstone_core_sign_in_custody::load(journal_root, "config/plaud-sign-in.json"),
+                Ok(solstone_core_sign_in_custody::Loaded::Unavailable)
+            ) {
+                (true, false)
+            } else {
+                (false, true)
+            }
+        }
         LoadResult::Absent => (false, false),
         LoadResult::Present(doc) => (doc.tokens.is_some(), false),
     };
     if cred_unreadable {
-        return (false, false, Some("storage".to_owned()));
+        return (false, false, Some("credentials_unreadable".to_owned()));
     }
     if !connected {
         return (false, false, None);
@@ -177,7 +186,8 @@ pub fn catalog_summary(journal_root: &Path) -> (bool, bool, Option<String>) {
             .root()
             .get("last_error_code")
             .and_then(Value::as_str)
-            .filter(|code| !code.trim().is_empty())
+            .map(str::trim)
+            .filter(|code| is_actionable_attention_code(code))
             .map(str::to_owned),
     };
     (true, enabled, attention)
@@ -197,7 +207,16 @@ pub fn status(journal_root: &Path, syncing_hint: bool) -> PlaudStatus {
                 )
             }
             LoadResult::Absent => (false, None, false),
-            LoadResult::Unreadable => (false, None, true),
+            LoadResult::Unreadable => {
+                if matches!(
+                    solstone_core_sign_in_custody::load(journal_root, "config/plaud-sign-in.json"),
+                    Ok(solstone_core_sign_in_custody::Loaded::Unavailable)
+                ) {
+                    (true, None, false)
+                } else {
+                    (false, None, true)
+                }
+            }
         };
 
     let schedules_path = journal_root.join("config/schedules.json");
@@ -247,6 +266,8 @@ pub fn status(journal_root: &Path, syncing_hint: bool) -> PlaudStatus {
                 let attention_code = root
                     .get("last_error_code")
                     .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|code| is_actionable_attention_code(code))
                     .map(str::to_owned);
                 (count, last_sync, max_added, attention_code)
             }
@@ -255,7 +276,7 @@ pub fn status(journal_root: &Path, syncing_hint: bool) -> PlaudStatus {
         };
 
     let attention_code = if cred_unreadable {
-        Some("storage".to_owned())
+        Some("credentials_unreadable".to_owned())
     } else if connected {
         state_attention
     } else {
@@ -307,8 +328,34 @@ pub const fn attention_code_for_failure(kind: PlaudFailureKind) -> &'static str 
         PlaudFailureKind::AudioNotReady => "audio_not_ready",
         PlaudFailureKind::Download => "download",
         PlaudFailureKind::Catalogue | PlaudFailureKind::TemporaryUrl => "unavailable",
+        PlaudFailureKind::Storage => "storage",
         PlaudFailureKind::Manifest | PlaudFailureKind::Pipeline => "sync",
     }
+}
+
+/// Return the persisted attention code for owner-actionable Plaud failures only.
+///
+/// Normal server-side recording preparation (`AudioNotReady`) and transient remote
+/// failures (`Catalogue`, `TemporaryUrl`, `Download`) return `None` so they retry
+/// calmly without firing red `needs attention` alarms.
+#[must_use]
+pub const fn actionable_attention_code(kind: PlaudFailureKind) -> Option<&'static str> {
+    match kind {
+        PlaudFailureKind::TokenRefused => Some("auth"),
+        PlaudFailureKind::Storage => Some("storage"),
+        PlaudFailureKind::Manifest | PlaudFailureKind::Pipeline => Some("sync"),
+        PlaudFailureKind::AudioNotReady
+        | PlaudFailureKind::Catalogue
+        | PlaudFailureKind::TemporaryUrl
+        | PlaudFailureKind::Download => None,
+    }
+}
+
+/// Whether a persisted `last_error_code` represents a real owner-actionable fault.
+/// Filters out legacy transient codes (`audio_not_ready`, `unavailable`, `download`).
+#[must_use]
+pub fn is_actionable_attention_code(code: &str) -> bool {
+    matches!(code, "auth" | "storage" | "sync" | "credentials_unreadable")
 }
 
 /// Active interactive Plaud OAuth sign-in attempt.
@@ -1532,25 +1579,52 @@ impl PlaudMcpClient {
             derived_ext.as_deref(),
         ));
         let partial = destination.with_extension("part");
-        let written = fs::File::create(&partial)
-            .and_then(|mut out| {
-                std::io::copy(&mut response.into_body().into_reader(), &mut out)?;
-                out.sync_all()
-            })
-            .and_then(|()| fs::rename(&partial, &destination));
-        if written.is_err() {
-            let _ = fs::remove_file(&partial);
-            return Err(PlaudFailureKind::Download);
-        }
+        write_response_to_file(response.into_body().into_reader(), &partial, &destination)?;
         Ok(destination)
     }
 }
 
+fn write_response_to_file<R: std::io::Read>(
+    mut reader: R,
+    partial: &Path,
+    destination: &Path,
+) -> Result<(), PlaudFailureKind> {
+    use std::io::Write as _;
+
+    let write_res: Result<(), PlaudFailureKind> = (|| {
+        let mut out = fs::File::create(partial).map_err(|_| PlaudFailureKind::Storage)?;
+        let mut buf = [0u8; 32 * 1024];
+        loop {
+            let read = match reader.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => n,
+                Err(err) if err.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(_) => return Err(PlaudFailureKind::Download),
+            };
+            out.write_all(&buf[..read])
+                .map_err(|_| PlaudFailureKind::Storage)?;
+        }
+        out.sync_all().map_err(|_| PlaudFailureKind::Storage)?;
+        Ok(())
+    })();
+    // `out` is dropped before rename/remove so Windows never fails with ERROR_SHARING_VIOLATION.
+    if let Err(kind) = write_res {
+        let _ = fs::remove_file(partial);
+        return Err(kind);
+    }
+    if fs::rename(partial, destination).is_err() {
+        let _ = fs::remove_file(partial);
+        return Err(PlaudFailureKind::Storage);
+    }
+    Ok(())
+}
+
 fn map_credential_error(err: CredentialError) -> PlaudFailureKind {
     match err {
-        CredentialError::SignInRequired
-        | CredentialError::Refused(_)
-        | CredentialError::Storage(_) => PlaudFailureKind::TokenRefused,
+        CredentialError::SignInRequired | CredentialError::Refused(_) => {
+            PlaudFailureKind::TokenRefused
+        }
+        CredentialError::Storage(_) => PlaudFailureKind::Storage,
         _ => PlaudFailureKind::Catalogue,
     }
 }
@@ -1577,17 +1651,7 @@ impl PlaudDownload for PlaudMcpClient {
             return Err(PlaudFailureKind::Download);
         }
         let partial = destination.with_extension("part");
-        let written = fs::File::create(&partial)
-            .and_then(|mut out| {
-                std::io::copy(&mut response.into_body().into_reader(), &mut out)?;
-                out.sync_all()
-            })
-            .and_then(|()| fs::rename(&partial, destination));
-        if written.is_err() {
-            let _ = fs::remove_file(&partial);
-            return Err(PlaudFailureKind::Download);
-        }
-        Ok(())
+        write_response_to_file(response.into_body().into_reader(), &partial, destination)
     }
 
     fn download_for_file(
@@ -2114,5 +2178,146 @@ mod tests {
         assert_eq!(files[0].id, "of_00");
         assert_eq!(files[50].id, "of_50");
         assert_eq!(*seen_pages.lock().unwrap(), vec![1, 2]);
+    }
+
+    #[test]
+    fn actionable_classification_and_legacy_transient_healing() {
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::TokenRefused),
+            Some("auth")
+        );
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::Storage),
+            Some("storage")
+        );
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::Manifest),
+            Some("sync")
+        );
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::Pipeline),
+            Some("sync")
+        );
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::AudioNotReady),
+            None
+        );
+        assert_eq!(actionable_attention_code(PlaudFailureKind::Catalogue), None);
+        assert_eq!(
+            actionable_attention_code(PlaudFailureKind::TemporaryUrl),
+            None
+        );
+        assert_eq!(actionable_attention_code(PlaudFailureKind::Download), None);
+
+        assert_eq!(
+            map_credential_error(CredentialError::Storage("disk full".into())),
+            PlaudFailureKind::Storage
+        );
+        assert_eq!(
+            map_credential_error(CredentialError::SignInRequired),
+            PlaudFailureKind::TokenRefused
+        );
+
+        // Legacy persisted transient codes (`audio_not_ready`, `unavailable`, `download`) heal to None.
+        let root = tempfile::tempdir().unwrap();
+        seed_plaud_doc(root.path(), "tok", "ref", now_unix_secs() + 3600);
+        for transient in ["audio_not_ready", "unavailable", "download"] {
+            record_sync_attention(root.path(), Some(transient));
+            assert_eq!(catalog_summary(root.path()).2, None);
+            assert!(!needs_attention(root.path()));
+            assert_eq!(status(root.path(), false).attention_code, None);
+        }
+        record_sync_attention(root.path(), Some("auth"));
+        assert_eq!(catalog_summary(root.path()).2.as_deref(), Some("auth"));
+        assert!(needs_attention(root.path()));
+
+        // Corrupt sign-in file surfaces `credentials_unreadable` in both catalog_summary & status.
+        let corrupt_root = tempfile::tempdir().unwrap();
+        let sign_in_path = corrupt_root.path().join("config/plaud-sign-in.json");
+        fs::create_dir_all(sign_in_path.parent().unwrap()).unwrap();
+        fs::write(&sign_in_path, b"{not valid json").unwrap();
+        assert_eq!(
+            catalog_summary(corrupt_root.path()).2.as_deref(),
+            Some("credentials_unreadable")
+        );
+        assert!(needs_attention(corrupt_root.path()));
+        assert_eq!(
+            status(corrupt_root.path(), false).attention_code.as_deref(),
+            Some("credentials_unreadable")
+        );
+    }
+
+    #[test]
+    fn write_response_to_file_classifies_download_vs_storage_and_retries_eintr() {
+        struct FlakyReader {
+            chunks: Vec<std::io::Result<&'static [u8]>>,
+            idx: usize,
+        }
+        impl std::io::Read for FlakyReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.idx >= self.chunks.len() {
+                    return Ok(0);
+                }
+                let next = std::mem::replace(&mut self.chunks[self.idx], Ok(&[]));
+                self.idx += 1;
+                match next {
+                    Ok(bytes) => {
+                        buf[..bytes.len()].copy_from_slice(bytes);
+                        Ok(bytes.len())
+                    }
+                    Err(e) => Err(e),
+                }
+            }
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+
+        // 1. Success across EINTR retries: moves partial to destination and leaves no .part behind.
+        let ok_dest = dir.path().join("ok.opus");
+        let ok_part = ok_dest.with_extension("part");
+        let reader = FlakyReader {
+            chunks: vec![
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::Interrupted,
+                    "eintr",
+                )),
+                Ok(b"hello "),
+                Ok(b"plaud"),
+            ],
+            idx: 0,
+        };
+        write_response_to_file(reader, &ok_part, &ok_dest).unwrap();
+        assert_eq!(fs::read(&ok_dest).unwrap(), b"hello plaud");
+        assert!(!ok_part.exists());
+
+        // 2. Reader I/O error classifies as Download and removes .part file.
+        let dl_dest = dir.path().join("dl.opus");
+        let dl_part = dl_dest.with_extension("part");
+        let failing_reader = FlakyReader {
+            chunks: vec![
+                Ok(b"partial"),
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::ConnectionReset,
+                    "reset",
+                )),
+            ],
+            idx: 0,
+        };
+        assert_eq!(
+            write_response_to_file(failing_reader, &dl_part, &dl_dest),
+            Err(PlaudFailureKind::Download)
+        );
+        assert!(!dl_part.exists());
+        assert!(!dl_dest.exists());
+
+        // 3. Local storage failure (destination is a directory -> rename fails) classifies as Storage and removes .part.
+        let blocked_dest = dir.path().join("blocked-dir");
+        fs::create_dir(&blocked_dest).unwrap();
+        let blocked_part = dir.path().join("blocked.part");
+        assert_eq!(
+            write_response_to_file(&b"payload"[..], &blocked_part, &blocked_dest),
+            Err(PlaudFailureKind::Storage)
+        );
+        assert!(!blocked_part.exists());
     }
 }

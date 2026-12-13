@@ -248,9 +248,15 @@
       state.busy = 'check';
       state.actionError = '';
       paint();
-      await apiRequest(SYNC_API, 'POST');
+      const res = await apiRequest(SYNC_API, 'POST');
       if (ended()) return;
       state.busy = false;
+      if (!res || !res.ok) {
+        state.actionError = (res && res.body && res.body.error)
+          || t('journal.window.settings.granola.response.unavailable');
+        paint();
+        return;
+      }
       await fetchStatus(false);
     }
 

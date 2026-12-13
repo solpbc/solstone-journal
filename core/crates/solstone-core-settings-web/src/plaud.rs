@@ -63,6 +63,7 @@ const SYNC_WATCH_MAX_DURATION: Duration = Duration::from_secs(35 * 60);
 fn attention_text(locale: &str, code: &str) -> String {
     let id = match code {
         "auth" => "journal.window.settings.plaud.response.auth",
+        "credentials_unreadable" => "journal.window.settings.plaud.response.credentials.unreadable",
         "audio_not_ready" => "journal.window.settings.plaud.response.audio.not.ready",
         "download" => "journal.window.settings.plaud.response.download",
         "storage" | "sync" => "journal.window.settings.plaud.response.storage",

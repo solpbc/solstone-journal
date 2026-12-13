@@ -1023,6 +1023,52 @@ fn resolve_device_and_state(
     (device_id, last_added_at, resolved)
 }
 
+#[cfg(feature = "host")]
+pub(crate) fn non_photo_folders_needs_attention(journal: &Path) -> usize {
+    let Ok(states) = list_synced_folders(journal) else {
+        return 0;
+    };
+    if states.is_empty() {
+        return 0;
+    }
+    let link_ctx = read_device_link_context(journal);
+    let mut attention_folders = Vec::new();
+    for state in states {
+        let (device_id, last_added_at, folder_state) = resolve_device_and_state(&state, &link_ctx);
+        if folder_state == "needs_attention" {
+            attention_folders.push((device_id, last_added_at, state));
+        }
+    }
+    if attention_folders.is_empty() {
+        return 0;
+    }
+    let photo_keys = solstone_core_photos_library::folder_photos_attention_keys(journal);
+    let photo_collections = solstone_core_photos_library::folder_photos_collection_keys(journal);
+    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    for (device_id, last_added_at, state) in attention_folders {
+        let key = (device_id, state.id);
+        if photo_keys.contains(&key) {
+            continue;
+        }
+        // Photo-only folders with a photo collection are governed solely by `photo_status`
+        // (matching `paintFolders` and `collectWaitingItems` in `sources.js`).
+        let is_photo_only = photo_collections.contains(&key)
+            && state.event_count == 0
+            && last_added_at.is_none()
+            && (state.kinds.is_empty() || state.kinds.iter().all(|k| k == "photos"));
+        if is_photo_only {
+            continue;
+        }
+        seen.insert(key);
+    }
+    seen.len()
+}
+
+#[cfg(not(feature = "host"))]
+pub(crate) fn non_photo_folders_needs_attention(_journal: &Path) -> usize {
+    0
+}
+
 #[cfg(not(feature = "host"))]
 struct DeviceLinkContext {
     labels: BTreeMap<String, String>,

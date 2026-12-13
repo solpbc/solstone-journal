@@ -108,6 +108,25 @@ impl Error {
             .into_iter()
             .find(|error| error.message() == message)
     }
+    /// Whether this failure requires owner awareness or action rather than retrying calmly.
+    #[must_use]
+    pub const fn is_actionable(self) -> bool {
+        matches!(
+            self,
+            Self::InvalidKey | Self::Key | Self::Access | Self::Storage
+        )
+    }
+}
+
+/// Filter a persisted `state.error` message to owner-actionable faults only.
+/// Legacy transient messages (`Limited`, `Unavailable`, `Response`, `Transcript`, `Stopped`, `Busy`)
+/// heal to `None`; unrecognized older wording still surfaces.
+fn actionable_error_message(message: Option<&str>) -> Option<&str> {
+    let trimmed = message.map(str::trim).filter(|m| !m.is_empty())?;
+    if Error::from_message(trimmed).is_some_and(|error| !error.is_actionable()) {
+        return None;
+    }
+    Some(trimmed)
 }
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -261,15 +280,11 @@ pub fn catalog_summary(root: &Path) -> (bool, Option<String>) {
         return (false, None);
     };
     let attention = match state(root) {
-        Ok(state) => state
-            .error
-            .as_deref()
-            .filter(|message| !message.trim().is_empty())
-            .map(|message| {
-                Error::from_message(message)
-                    .map_or("unknown", Error::code)
-                    .to_owned()
-            }),
+        Ok(state) => actionable_error_message(state.error.as_deref()).map(|message| {
+            Error::from_message(message)
+                .map_or("unknown", Error::code)
+                .to_owned()
+        }),
         Err(_) => Some("storage".to_owned()),
     };
     (true, attention)
@@ -284,16 +299,14 @@ pub fn status(root: &Path) -> Result<Value, Error> {
         .values()
         .filter(|p| p.revision.is_some() && !p.removed && !p.legacy)
         .count();
+    let attention = actionable_error_message(state.error.as_deref());
     // An older wording names no kind; it still shows, with the generic action.
-    let code = state
-        .error
-        .as_deref()
-        .map(|message| Error::from_message(message).map_or("unknown", Error::code));
+    let code = attention.map(|message| Error::from_message(message).map_or("unknown", Error::code));
     Ok(json!({
         "connected": key(root)?.is_some(),
         "last_sync": state.last_sync,
         "last_added": state.last_added,
-        "attention": state.error,
+        "attention": attention,
         "attention_code": code,
         "meetings": meetings,
     }))
@@ -362,7 +375,11 @@ type Publisher<'a> = dyn FnMut(&Path, &str, &Placement, &Path) -> Result<(), Err
 fn sync_with(root: &Path, api: &mut dyn Api, publish: &mut Publisher<'_>) -> Result<(), Error> {
     let mut state = state(root)?;
     let result = run(root, api, &mut state, publish);
-    state.error = result.as_ref().err().map(|e| e.message().to_owned());
+    state.error = match &result {
+        Ok(()) => None,
+        Err(error) if error.is_actionable() => Some(error.message().to_owned()),
+        Err(_) => actionable_error_message(state.error.as_deref()).map(str::to_owned),
+    };
     save(root, &state)?;
     result
 }

@@ -234,7 +234,7 @@ test('folds stay on the device that named the key', () => {
   assert.strictEqual(cell(root, 'browsers', 'phone'), sources.relative(NOW - 5 * MIN, NOW, ZONE));
 });
 
-test('safari source maps into timestamp-only browsers cells without state words', () => {
+test('safari source maps into timestamp-only browsers cells and surfaces device attention without raw wire tokens', () => {
   const root = render(ok([
     client('phone', {
       last_accepted_ingest_at: iso(NOW - 4 * MIN),
@@ -251,8 +251,13 @@ test('safari source maps into timestamp-only browsers cells without state words'
   ]));
   assert.strictEqual(cell(root, 'browsers', 'phone'), sources.relative(NOW - 4 * MIN, NOW, ZONE));
   assert.strictEqual(rowLabels(root).indexOf('safari'), -1);
-  for (const stateWord of ['needs attention', 'needs_attention', 'paused', 'browser_record_invalid']) {
-    assert.strictEqual(root.textContent.includes(stateWord), false, stateWord);
+  const card = deviceBox(root, 'phone');
+  assert.ok(card.className.includes('is-attention'));
+  assert.strictEqual(card.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.ok(card.querySelector('.sources-device-attn').textContent.includes('browsers'));
+  assert.strictEqual(card.querySelector('.sources-device-manage').getAttribute('href'), '/app/network/');
+  for (const rawToken of ['needs_attention', 'paused', 'browser_record_invalid']) {
+    assert.strictEqual(root.textContent.includes(rawToken), false, rawToken);
   }
 });
 
@@ -1824,9 +1829,32 @@ test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus
               collection: { kind: 'folder', device_cid: cidA, folder_id: 'f-attn' },
               display_name: 'Drive Photos',
               state: 'needs_attention',
-              substate: 'volume_offline',
-              attention: { code: 'volume_offline', detail: 'raw detail must not leak' },
+              substate: 'grant_lost',
+              attention: { code: 'grant_lost', detail: 'raw detail must not leak' },
               counts: { in_journal: 4, selected: 4, received: 4, waiting_on_device: 0 },
+              history_estimates: {},
+              device_attention: [{ cid: cidA, name: 'Laptop A', connected: true }],
+            },
+          },
+          {
+            id: 'f-offline',
+            name: 'External Drive',
+            device_id: cidA,
+            device_label: 'Laptop A',
+            state: 'on',
+            facet: null,
+            kinds: ['photos'],
+            items_count: 0,
+            segments_count: 0,
+            last_added_at: null,
+            backfill_active: false,
+            photo_status: {
+              collection: { kind: 'folder', device_cid: cidA, folder_id: 'f-offline' },
+              display_name: 'External Drive',
+              state: 'on',
+              substate: 'volume_offline',
+              attention: null,
+              counts: { in_journal: 4, selected: 4, received: 4, waiting_on_device: 2 },
               history_estimates: {},
               device_attention: [{ cid: cidA, name: 'Laptop A', connected: true }],
             },
@@ -1850,7 +1878,7 @@ test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus
   assert.notStrictEqual(root.querySelector('[data-sync="photos"]'), null);
 
   const rows = root.querySelectorAll('.sources-folder-row');
-  assert.strictEqual(rows.length, 3);
+  assert.strictEqual(rows.length, 4);
 
   // Row 0: mixed folder on device A keeps counts + choose accent link with encoded sha256 device_cid.
   assert.strictEqual(rows[0].getAttribute('data-folder-id'), 'f-shared');
@@ -1879,6 +1907,24 @@ test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus
   const waitingFolder = root.querySelector('[data-focus-key="waiting-folder|sha256:1111aaaa|f-attn"]');
   assert.notStrictEqual(waitingFolder, null, 'waiting strip surfaces folder-photo repair');
   assert.strictEqual(waitingFolder.getAttribute('href'), '/app/sources/folders/f-attn?device_cid=sha256%3A1111aaaa');
+
+  // Row 3: unplugged external drive (state=on, substate=volume_offline) stays calm with zero red alarm or waiting-strip entry.
+  assert.strictEqual(rows[3].className.includes('is-attention'), false);
+  assert.strictEqual(rows[3].querySelector('.sources-folder-state').getAttribute('data-state'), 'on');
+  assert.strictEqual(rows[3].querySelector('.sources-folder-photos').className.includes('is-attention'), false);
+  assert.strictEqual(root.querySelector('[data-focus-key="waiting-folder|sha256:1111aaaa|f-offline"]'), null);
+  assert.strictEqual(root.querySelector('[data-focus-key="waiting-folder-decl|sha256:1111aaaa|f-offline"]'), null);
+
+  // Even when folder.state says needs_attention on an upgraded photo-only folder whose photo_status
+  // is calm on/volume_offline, both the folder row AND waiting strip honor photo_status calmly.
+  payload.folders.body.folders[3].state = 'needs_attention';
+  const { doc: docPO, root: rootPO } = documentFor();
+  sources.render(docPO, rootPO, payload, { now: NOW, timeZone: ZONE, layout: 'wide' });
+  const rowsPO = rootPO.querySelectorAll('.sources-folder-row');
+  assert.strictEqual(rowsPO[3].className.includes('is-attention'), false);
+  assert.strictEqual(rowsPO[3].querySelector('.sources-folder-state').getAttribute('data-state'), 'on');
+  assert.strictEqual(rootPO.querySelector('[data-waiting-id="waiting-folder-decl|sha256:1111aaaa|f-offline"]'), null);
+  payload.folders.body.folders[3].state = 'on';
 
   // Focus restoration on a link carrying a sha256:... device_cid re-focuses the exact control without CSS selector errors.
   linkB.focus();
@@ -2110,6 +2156,154 @@ test('devices sort newest-first including source-only activity, fold unused devi
   assert.ok(addBand.querySelector('[data-discovery-slug="plaud"]'), 'unconnected sync appears once in discovery');
 });
 
+test('source signal honesty: Oura attention, non-photo folder repair, degraded device card, photos restricted, email scan_paused/storage, plaud unreadable, and calm active-upload waiting strip', () => {
+  const t = (key, args) => globalThis.JournalI18n.render(key, args || []);
+
+  // 1. Oura auth attention + non-photo folder needs_attention + degraded device (incl. never-ingested failing device stays out of unused fold) + Photos restricted (access_state) + Email storage + Plaud credentials_unreadable.
+  const root = render({
+    clients: ok([
+      client('work mac', {
+        last_accepted_ingest_at: iso(NOW - 5 * MIN),
+        capture_state: 'degraded',
+        source_delivery: {
+          audio: { state: 'needs_attention', last_accepted_ingest_at: iso(NOW - 5 * MIN) },
+        },
+      }),
+      client('healthy phone', {
+        last_accepted_ingest_at: iso(NOW - 2 * MIN),
+        source_delivery: {
+          location: at(NOW - 2 * MIN),
+        },
+      }),
+      client('new failing tablet', {
+        last_accepted_ingest_at: null,
+        failing: true,
+      }),
+      client('idle ipad', {
+        last_accepted_ingest_at: null,
+      }),
+    ]),
+    plaud: {
+      status: 200,
+      body: { connected: false, enabled: false, syncing: false, recordings: 3, attention: 'unreadable', attention_code: 'credentials_unreadable' },
+    },
+    email: {
+      status: 200,
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'gmail',
+        account: 'owner@example.com', connected: true, syncing: false, attention_reason: 'storage',
+      },
+    },
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos', state: 'needs_attention', substate: 'access_restricted',
+        capable_device_kinds: ['iphone'],
+        devices: [{ cid: 'sha256:aaa', name: 'Pocket Phone', kind: 'iphone', access_state: 'restricted' }],
+        scan: {}, choice: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {},
+      },
+    },
+    folders: {
+      status: 200,
+      body: {
+        folders: [{
+          id: 'docs-1', name: 'Work Notes', device_id: 'sha256:dev1', device_label: 'work mac',
+          state: 'needs_attention', facet: null, kinds: ['notes'], items_count: 5, segments_count: 2,
+          last_added_at: iso(NOW - 10 * MIN), backfill_active: false,
+        }],
+      },
+    },
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 5, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [{
+          slug: 'oura', name: 'Oura', status: 'attention', attention_code: 'auth',
+          status_label: 'needs attention', href: '/app/sources/oura',
+        }],
+        categories: [], importers: [], devices: [], device_sources: [],
+      },
+    },
+  });
+
+  // Oura in waiting strip & sync row with auth copy + sign in again CTA.
+  const ouraWait = root.querySelector('[data-waiting-id="oura"]');
+  assert.notStrictEqual(ouraWait, null);
+  assert.ok(ouraWait.textContent.includes(t('journal.window.sources.oura.attention.auth')));
+  assert.strictEqual(ouraWait.querySelector('a').getAttribute('href'), '/app/sources/oura');
+  const ouraRow = root.querySelector('[data-sync="oura"]');
+  assert.strictEqual(ouraRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.strictEqual(ouraRow.querySelector('.ss-action-link').textContent, t('journal.window.sources.syncs.action.sign.in.again'));
+
+  // Non-photo folder needs_attention surfaces in waiting strip AND renders /app/network/ link on the folder row.
+  const folderWait = root.querySelector('[data-waiting-id="waiting-folder-decl|sha256:dev1|docs-1"]');
+  assert.notStrictEqual(folderWait, null);
+  assert.strictEqual(folderWait.querySelector('a').getAttribute('href'), '/app/network/');
+  const folderRow = root.querySelector('.sources-folder-row');
+  assert.strictEqual(folderRow.querySelector('.sources-folder-attn-row').querySelector('a').getAttribute('href'), '/app/network/');
+
+  // Degraded device card surfaces needs_attention pill, affected source copy, and /app/network/ link; healthy device stays calm; never-ingested failing device stays out of unused fold.
+  const badDev = deviceBox(root, 'work mac');
+  assert.ok(badDev.className.includes('is-attention'));
+  assert.strictEqual(badDev.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.strictEqual(badDev.querySelector('.sources-device-manage').getAttribute('href'), '/app/network/');
+  assert.ok(badDev.querySelector('.sources-device-attn').textContent.includes(t('journal.window.sources.source.or.date.unit.label.audio')));
+  const okDev = deviceBox(root, 'healthy phone');
+  assert.strictEqual(okDev.className.includes('is-attention'), false);
+  assert.strictEqual(okDev.querySelector('.sources-device-attn-row'), null);
+  const activeGridNames = root.querySelector('.sources-device-grid').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  assert.ok(activeGridNames.includes('new failing tablet'), 'failing never-ingested device stays promoted out of unused fold');
+  const unusedFoldNames = root.querySelector('.sources-devices-unused').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  assert.deepStrictEqual(unusedFoldNames, ['idle ipad']);
+
+  // Photos restricted reads d.access_state === 'restricted' and names the device.
+  const photosRow = root.querySelector('[data-sync="photos"]');
+  assert.ok(photosRow.textContent.includes(t('journal.window.sources.photos.attention.restricted', [['device', 'Pocket Phone']])));
+
+  // Email storage attention uses dedicated storage key.
+  const emailRow = root.querySelector('[data-sync="email"]');
+  assert.ok(emailRow.textContent.includes(t('journal.window.sources.email.row.attention.storage')));
+
+  // Plaud credentials_unreadable prompts sign in again.
+  const plaudRow = root.querySelector('[data-sync="plaud"]');
+  assert.strictEqual(plaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.strictEqual(plaudRow.querySelector('.ss-action-link').textContent, t('journal.window.sources.syncs.action.sign.in.again'));
+
+  // 2. Email scan_paused uses paused notice rather than "scanning headers".
+  const pausedRoot = render({
+    clients: ok([]),
+    email: {
+      status: 200,
+      body: {
+        source: 'email', state: 'setting_up', phase: 'scan_paused', provider: 'gmail',
+        account: 'owner@example.com', connected: true, syncing: false,
+        scan: { checked: 40, total: 100 },
+      },
+    },
+  });
+  const pausedEmailRow = pausedRoot.querySelector('[data-sync="email"]');
+  assert.ok(pausedEmailRow.textContent.includes(t('journal.window.sources.email.scan.paused.notice', [['checked', '40'], ['total', '100']])));
+
+  // 3. Waiting strip with ONLY active uploads uses neutral `.is-active-only` (never red alarm chrome).
+  const uploadOnly = render({
+    clients: ok([]),
+    imports: {
+      status: 200,
+      body: {
+        imports: [],
+        active_uploads: [{
+          upload_id: 'u-1', filename: 'export.zip', phase: 'sending',
+          bytes_received: 500, total_bytes: 1000, device_kind: 'mac',
+        }],
+      },
+    },
+  });
+  const waitingBand = uploadOnly.querySelector('.sources-waiting');
+  assert.notStrictEqual(waitingBand, null);
+  assert.ok(waitingBand.className.includes('is-active-only'), 'active-upload-only waiting strip uses neutral style');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {
@@ -2124,6 +2318,7 @@ test('devices sort newest-first including source-only activity, fold unused devi
   passed += await require(path.join(__dirname, 'plaud_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'garmin_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'bluesky_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'oura_source_dom.js'))(path.join(__dirname, '..'));
   console.log('DOM CASES: ' + passed + ' passed');
 })().catch((error) => {
   console.error(error);

@@ -1232,5 +1232,31 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     hUtc.dispose();
   });
 
+  await test('calm on + volume_offline renders neutral notice without needs_attention pill and keeps controls usable', async () => {
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 200,
+        body: baseSnap({
+          state: 'on',
+          substate: 'volume_offline',
+          attention: null,
+          counts: { in_journal: 12, selected: 14, received: 12, waiting_on_device: 2 },
+          dashboard: { device_label: 'Work Mac' },
+        }),
+      },
+      'GET /app/sources/api/folders/f-trips/photos/review': {
+        status: 200,
+        body: { candidates: [] },
+      },
+    });
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
+    assert.strictEqual(h.root.querySelector('.ss-notice.err'), null, 'volume_offline must not render red error notice');
+    assert.notStrictEqual(h.root.querySelector('.ss-notice'), null, 'volume_offline renders calm neutral notice');
+    assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.attn.volume.offline'));
+    assert.notStrictEqual(h.root.querySelector('[data-action="pause"]'), null, 'controls remain usable while drive is offline');
+    h.dispose();
+  });
+
   return cases;
 };

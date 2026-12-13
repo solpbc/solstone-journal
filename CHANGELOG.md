@@ -29,6 +29,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the body view, the empty state now points directly to Oura and Garmin in the sources view when running on a computer, instead of a command-line guide.
 - on the speakers view, the known voices sort menu aligns cleanly inside the card margin, voice details stay hidden until measured, and empty voice-quality groups read more clearly.
 - when an image or document import ran into trouble while saving to your journal, or when an import's outcome couldn't be confirmed, the imports view could show it as failed while processing the file. it now keeps failed, unconfirmed, and unavailable statuses separate as the import finishes and when you check it later, and reports when saving was the step that failed.
+- on the sources view, Plaud, Granola, Bluesky, Garmin, email, and folder photos no longer show red attention alerts for temporary network hiccups, rate limits, or offline external drives. real sign-in, membership, and storage problems for Oura and the other sources show up with what to do next. Bluesky rate limits show the clock time your journal will try again, and the "in progress" strip no longer shows a warning highlight when only uploads are running.
+- on the sources view, paired device cards now show when items aren't reaching your journal and link to the network view. folders needing attention appear in "waiting on you" and the sources badge. when a manual check in Granola, Garmin, or Bluesky can't start, the error shows inline instead of stopping silently.
 
 ## [2.0.109] - 2026-12-13
 

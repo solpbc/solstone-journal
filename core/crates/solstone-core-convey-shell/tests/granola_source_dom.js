@@ -329,5 +329,22 @@ module.exports = async function granolaSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('check now refusal surfaces inline error instead of failing silently', async () => {
+    const h = makeHarness(manifestDir, (url, method) => {
+      if (url === GRANOLA_SYNC && method === 'POST') {
+        return { status: 409, body: { error: 'sync busy right now' } };
+      }
+      return {
+        status: 200,
+        body: { connected: true, syncing: false, meetings: 3, last_sync: '2026-11-25T21:00:00Z', last_added: null, attention: null, attention_code: null },
+      };
+    });
+    await h.settle();
+    h.root.querySelector('[data-granola-action="check"]').click();
+    await h.settle();
+    assert.ok(h.root.textContent.includes('sync busy right now'));
+    h.dispose();
+  });
+
   return cases;
 };

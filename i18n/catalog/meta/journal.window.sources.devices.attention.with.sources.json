@@ -1,0 +1,21 @@
+{
+  "description": "Attention line on a paired device card on /app/sources/ naming the sources that need attention on that device.",
+  "context": "Journal window, sources view, devices band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sources",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ab4fff06596e2026add75727ba4e2ac44f861135568ada4e99fcac831ee83493",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

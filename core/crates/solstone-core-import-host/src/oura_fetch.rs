@@ -835,6 +835,9 @@ fn load_settings(journal: &Path) -> Result<OuraSettings, Fault> {
         "sign_in_unavailable" => Fault::Run(
             "the journal couldn't reach your computer's key store to open its Oura sign-in: run this again.".to_owned(),
         ),
+        "sign_in_storage" => Fault::Run(
+            "the journal couldn't read its saved Oura sign-in: check storage and try again.".to_owned(),
+        ),
         _ => Fault::Stop(OuraStop::Authorization),
     })
 }

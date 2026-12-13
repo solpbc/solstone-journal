@@ -140,6 +140,7 @@ impl EmailError {
             Self::ImapDisabled => Some("imap_disabled"),
             Self::TlsUntrustedCert { .. } => Some("tls_untrusted_cert"),
             Self::TlsFailed(_) => Some("tls_failed"),
+            Self::Storage(_) | Self::Sqlite(_) => Some("storage"),
             _ => None,
         }
     }

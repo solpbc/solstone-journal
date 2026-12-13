@@ -257,7 +257,6 @@ pub fn sync_garmin(
     }
 
     let now = request.clock.map_or_else(Timestamp::now, |clock| clock());
-    let now_iso = now.to_string();
 
     if garmin::key(journal)?.is_none() {
         return Err(Error::NotConnected);
@@ -287,14 +286,12 @@ pub fn sync_garmin(
 
     let zone = read_or_create_zone(journal, &GARMIN).map_err(|_| Error::Storage)?;
     let today = now.to_zoned_datetime(zone.clone()).date();
-    let scheduled = request.scheduled;
-
     let result = run_locked(journal, &api_key, &zone, today, now, &mut request);
     match result {
         Ok(outcome) => Ok(outcome),
         Err(error) => {
             if !matches!(error, Error::NotConnected | Error::Busy) {
-                let _ = garmin::record_sync_failure(journal, &now_iso, scheduled, error);
+                let _ = garmin::record_sync_failure(journal, error);
             }
             Err(error)
         }

@@ -373,9 +373,15 @@
       state.busy = 'check';
       state.actionError = '';
       paint();
-      await apiRequest(SYNC_API, 'POST');
+      const res = await apiRequest(SYNC_API, 'POST');
       if (ended()) return;
       state.busy = false;
+      if (!res || !res.ok) {
+        state.actionError = (res && res.body && res.body.error)
+          || t('journal.window.settings.garmin.response.unavailable');
+        paint();
+        return;
+      }
       await fetchStatus(false);
     }
 
@@ -900,11 +906,17 @@
         }
 
         if (!replacingKey) {
-          const replaceBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.settings.button.label.use.a.new.key'), {
-            type: 'button',
-            'data-garmin-action': 'replace',
-            'data-focus-id': 'garmin-replace',
-          });
+          const replaceBtn = frame.text(
+            doc,
+            'button',
+            showExpiring ? 'ss-btn pri' : 'ss-btn',
+            t('journal.window.settings.button.label.use.a.new.key'),
+            {
+              type: 'button',
+              'data-garmin-action': 'replace',
+              'data-focus-id': 'garmin-replace',
+            },
+          );
           if (state.busy) replaceBtn.setAttribute('aria-disabled', 'true');
           replaceBtn.addEventListener('click', () => {
             if (state.busy) return;

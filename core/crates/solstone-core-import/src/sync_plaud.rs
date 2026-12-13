@@ -47,6 +47,8 @@ pub enum PlaudFailureKind {
     /// Plaud returned `presigned_url: null` while audio finishes preparing; retry on next sync.
     AudioNotReady,
     Download,
+    /// Local storage or credential store write/read failure.
+    Storage,
     Pipeline,
 }
 
@@ -60,7 +62,7 @@ impl PlaudFailureKind {
             Self::TemporaryUrl => "journal.cli.importer.plaud.failure.temporary.url",
             Self::AudioNotReady => "journal.cli.importer.plaud.failure.audio.not.ready",
             Self::Download => "journal.cli.importer.plaud.failure.download",
-            Self::Pipeline => "journal.cli.importer.plaud.failure.pipeline",
+            Self::Storage | Self::Pipeline => "journal.cli.importer.plaud.failure.pipeline",
         };
         solstone_core_cli_copy::render_for(locale, id, &[])
     }
@@ -75,6 +77,7 @@ impl PlaudFailureKind {
                 "audio download link is not ready yet; will try again on next sync"
             }
             Self::Download => "download failed",
+            Self::Storage => "local storage error",
             Self::Pipeline => "import failed",
         }
     }
@@ -362,8 +365,10 @@ pub fn sync_plaud_save(
                     "last_error".to_owned(),
                     Value::String(kind.message().to_owned()),
                 );
-                if first_error_code.is_none() {
-                    first_error_code = Some(crate::plaud::attention_code_for_failure(kind));
+                if first_error_code.is_none()
+                    && let Some(code) = crate::plaud::actionable_attention_code(kind)
+                {
+                    first_error_code = Some(code);
                 }
                 errors.push(format!(
                     "{}: {}",
@@ -378,7 +383,7 @@ pub fn sync_plaud_save(
             .state
             .root_mut()
             .insert("last_error_code".to_owned(), Value::String(code.to_owned()));
-    } else if !stopped {
+    } else if !stopped || downloaded > 0 {
         catalogued.state.root_mut().remove("last_error_code");
     }
     seams

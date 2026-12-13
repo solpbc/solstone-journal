@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention error when local storage or SQLite fails while saving synced email.",
+  "context": "Journal window, /app/sources/email needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b91f08c0c27a8c7920aa433bac1b0d28986330e7b4e7457fb310c9b3020b2d5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

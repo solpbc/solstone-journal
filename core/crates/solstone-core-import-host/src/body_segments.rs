@@ -2283,11 +2283,32 @@ pub fn import_oura(
         comes_back: request.range.is_some() && !request.scheduled,
     };
     // A fetched run is known by what it asked; its pages' hash is set once fetched.
-    let outcome = run_segments(journal, &OURA, &run, &|| Ok((String::new(), String::new())))
-        .map_err(|error| match error {
-            RunError::Stop(stop) => OuraImportError::Stop(stop),
-            RunError::Failed(error) => OuraImportError::Failed(error),
-        })?;
+    let outcome = match run_segments(journal, &OURA, &run, &|| Ok((String::new(), String::new()))) {
+        Ok(outcome) => {
+            if request.auth == OuraAuth::Journal {
+                solstone_core_import::oura_http::clear_sync_attention(journal);
+            }
+            outcome
+        }
+        Err(RunError::Stop(stop)) => {
+            if request.auth == OuraAuth::Journal {
+                match stop {
+                    OuraStop::Authorization => {
+                        solstone_core_import::oura_http::record_sync_attention(journal, "auth");
+                    }
+                    OuraStop::Membership => {
+                        solstone_core_import::oura_http::record_sync_attention(
+                            journal,
+                            "membership",
+                        );
+                    }
+                    OuraStop::AnotherSync => {}
+                }
+            }
+            return Err(OuraImportError::Stop(stop));
+        }
+        Err(RunError::Failed(error)) => return Err(OuraImportError::Failed(error)),
+    };
     let coverage = read_coverage(journal).map_err(OuraImportError::Failed)?;
     Ok(OuraImportOutcome {
         import_id: outcome.import_id,

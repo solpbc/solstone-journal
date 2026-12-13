@@ -656,7 +656,10 @@
       // Attention notice (covers both connected faults and unreadable credential faults)
       if (showAttention) {
         const kids = [];
-        const reason = data.attention || t('journal.window.settings.plaud.response.storage');
+        const fallbackKey = data.attention_code === 'credentials_unreadable'
+          ? 'journal.window.settings.plaud.response.credentials.unreadable'
+          : 'journal.window.settings.plaud.response.storage';
+        const reason = data.attention || t(fallbackKey);
         kids.push(frame.text(doc, 'p', 'ss-notice-line', reason));
         kids.push(frame.text(
           doc,

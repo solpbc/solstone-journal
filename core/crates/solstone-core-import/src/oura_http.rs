@@ -21,7 +21,8 @@ use serde_json::{Map, Value, json};
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::{
-    FileLock, LockOptions, create_directory_with_mode, hold_lock, hold_or_reuse_lock,
+    AtomicWriteOptions, FileLock, LockOptions, atomic_replace, create_directory_with_mode,
+    hold_lock, hold_or_reuse_lock,
 };
 use solstone_core_sign_in_custody::Loaded;
 
@@ -176,6 +177,80 @@ pub fn hold_oura_lock(journal: &Path) -> Result<FileLock, BodyIngestError> {
 
 /// Oura's sign-in, kept through the journal's sign-in store.
 pub const SIGN_IN: &str = "config/oura-sign-in.json";
+/// Durable attention state for permanent Oura sync stops (`auth`, `membership`).
+/// Written atomically under `TOKEN_LOCK`; read lock-free.
+pub const SYNC_STATE: &str = "imports/.oura-sync-state.json";
+
+#[derive(Default, Serialize, Deserialize)]
+struct SyncAttentionState {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attention_code: Option<String>,
+}
+
+/// Read Oura's persisted sync attention code without taking any lock (safe on read-only trees).
+///
+/// Returns `Ok(None)` when absent or empty, `Ok(Some("auth" | "membership"))` for known
+/// actionable stops, and `Err` when the state file exists but is unreadable or corrupt.
+pub fn read_sync_attention(journal: &Path) -> Result<Option<String>, BodyIngestError> {
+    let path = journal.join(SYNC_STATE);
+    let bytes = match std::fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => {
+            return Err(failure(
+                BodyIngestErrorKind::Source,
+                "sync_state_unreadable",
+            ));
+        }
+    };
+    let parsed: SyncAttentionState = serde_json::from_slice(&bytes)
+        .map_err(|_| failure(BodyIngestErrorKind::Source, "sync_state_unreadable"))?;
+    Ok(parsed
+        .attention_code
+        .as_deref()
+        .map(str::trim)
+        .filter(|code| matches!(*code, "auth" | "membership"))
+        .map(str::to_owned))
+}
+
+fn write_sync_attention_locked(journal: &Path, code: &str) -> Result<(), BodyIngestError> {
+    if !matches!(code, "auth" | "membership") {
+        return Ok(());
+    }
+    create_directory_with_mode(&journal.join("imports"), 0o700)
+        .map_err(|_| failure(BodyIngestErrorKind::Publication, "sync_state_write"))?;
+    let bytes = serde_json::to_vec_pretty(&SyncAttentionState {
+        attention_code: Some(code.to_owned()),
+    })
+    .map_err(|_| failure(BodyIngestErrorKind::Publication, "sync_state_write"))?;
+    atomic_replace(
+        journal.join(SYNC_STATE),
+        &bytes,
+        AtomicWriteOptions { mode: Some(0o600) },
+    )
+    .map_err(|_| failure(BodyIngestErrorKind::Publication, "sync_state_write"))
+}
+
+pub(crate) fn clear_sync_attention_locked(journal: &Path) {
+    let _ = std::fs::remove_file(journal.join(SYNC_STATE));
+}
+
+/// Record a permanent Oura sync attention code (`"auth"` or `"membership"`) under `TOKEN_LOCK`.
+pub fn record_sync_attention(journal: &Path, code: &str) {
+    if let Ok(_lock) = hold_oura_lock(journal) {
+        let _ = write_sync_attention_locked(journal, code);
+    }
+}
+
+/// Clear any persisted Oura sync attention state under `TOKEN_LOCK`.
+pub fn clear_sync_attention(journal: &Path) {
+    if !journal.join(SYNC_STATE).exists() {
+        return;
+    }
+    if let Ok(_lock) = hold_oura_lock(journal) {
+        clear_sync_attention_locked(journal);
+    }
+}
 
 /// What the sign-in store keeps for Oura.
 #[derive(Default, Serialize, Deserialize)]
@@ -190,8 +265,10 @@ enum Stored {
     Held(SignIn),
     /// Nothing kept, or nothing this computer can open: connect again.
     Absent,
-    /// The key store can't be reached right now.
-    Unavailable,
+    /// The OS key store is temporarily locked or unreachable.
+    KeyStoreUnavailable,
+    /// Reading the sign-in file itself failed with an I/O or custody storage error.
+    StorageFailed,
 }
 
 fn load_sign_in(journal: &Path) -> Stored {
@@ -200,7 +277,8 @@ fn load_sign_in(journal: &Path) -> Stored {
             .map(Stored::Held)
             .unwrap_or(Stored::Absent),
         Ok(Loaded::Absent | Loaded::Unopenable) => Stored::Absent,
-        Ok(Loaded::Unavailable) | Err(_) => Stored::Unavailable,
+        Ok(Loaded::Unavailable) => Stored::KeyStoreUnavailable,
+        Err(_) => Stored::StorageFailed,
     }
 }
 
@@ -209,7 +287,7 @@ fn update_sign_in(journal: &Path, change: impl FnOnce(&mut SignIn)) -> Result<()
     let mut sign_in = match load_sign_in(journal) {
         Stored::Held(sign_in) => sign_in,
         Stored::Absent => SignIn::default(),
-        Stored::Unavailable => return Err(token_store()),
+        Stored::KeyStoreUnavailable | Stored::StorageFailed => return Err(token_store()),
     };
     change(&mut sign_in);
     let bytes = serde_json::to_vec_pretty(&sign_in).map_err(|_| token_store())?;
@@ -349,22 +427,36 @@ fn carry_over(journal: &Path) {
 pub fn connection_status(journal: &Path) -> Result<(bool, bool), BodyIngestError> {
     let section = match oura_section(journal) {
         Ok(section) => section,
-        Err(error) if error.stage() == "oura_config_missing" => return Ok((false, false)),
-        Err(error) => return Err(error),
-    };
-    let legacy = InConfig::of(&section);
-    let stored = match load_sign_in(journal) {
-        Stored::Held(value) => value,
-        Stored::Absent => SignIn::default(),
-        Stored::Unavailable if legacy.tokens.is_some() => SignIn::default(),
-        Stored::Unavailable => {
-            return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
+        Err(error)
+            if matches!(
+                error.stage(),
+                "journal_config_missing" | "oura_config_missing"
+            ) =>
+        {
+            return Ok((false, false));
         }
+        Err(error) => return Err(error),
     };
     let registered = section
         .get("client_id")
         .and_then(Value::as_str)
         .is_some_and(|id| !id.is_empty());
+    if !registered {
+        return Ok((false, false));
+    }
+    let legacy = InConfig::of(&section);
+    let stored = match load_sign_in(journal) {
+        Stored::Held(value) => value,
+        Stored::Absent => SignIn::default(),
+        Stored::KeyStoreUnavailable if legacy.tokens.is_some() => SignIn::default(),
+        Stored::KeyStoreUnavailable => {
+            return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
+        }
+        Stored::StorageFailed if legacy.tokens.is_some() => SignIn::default(),
+        Stored::StorageFailed => {
+            return Err(failure(BodyIngestErrorKind::Source, "sign_in_storage"));
+        }
+    };
     let tokens = stored.tokens.or(legacy.tokens);
     let connected = tokens.as_ref().is_some_and(|tokens| {
         ["access_token", "refresh_token"].iter().all(|key| {
@@ -389,9 +481,13 @@ pub fn settings(journal: &Path) -> Result<OuraSettings, BodyIngestError> {
     let stored = match load_sign_in(journal) {
         Stored::Held(sign_in) => sign_in,
         Stored::Absent => SignIn::default(),
-        Stored::Unavailable if in_config.tokens.is_some() => SignIn::default(),
-        Stored::Unavailable => {
+        Stored::KeyStoreUnavailable if in_config.tokens.is_some() => SignIn::default(),
+        Stored::KeyStoreUnavailable => {
             return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
+        }
+        Stored::StorageFailed if in_config.tokens.is_some() => SignIn::default(),
+        Stored::StorageFailed => {
+            return Err(failure(BodyIngestErrorKind::Source, "sign_in_storage"));
         }
     };
     let tokens = stored
@@ -481,6 +577,7 @@ pub(crate) fn keep_connection(
     )
     .map_err(|_| token_store())?;
     clear_held_renewal(journal);
+    clear_sync_attention_locked(journal);
     Ok(())
 }
 
@@ -504,6 +601,7 @@ pub(crate) fn forget_connection(journal: &Path) -> Result<(), BodyIngestError> {
     .map_err(|_| token_store())?;
     solstone_core_sign_in_custody::remove(journal, SIGN_IN).map_err(|_| token_store())?;
     clear_held_renewal(journal);
+    clear_sync_attention_locked(journal);
     Ok(())
 }
 
@@ -719,7 +817,7 @@ pub fn apply_held_renewal(journal: &Path) -> Result<(), BodyIngestError> {
     let mut sign_in = match load_sign_in(journal) {
         Stored::Held(sign_in) => sign_in,
         Stored::Absent => SignIn::default(),
-        Stored::Unavailable => return Ok(()),
+        Stored::KeyStoreUnavailable | Stored::StorageFailed => return Ok(()),
     };
     let current = sign_in
         .tokens
@@ -1071,5 +1169,49 @@ mod tests {
         assert!(!path.join(RENEWAL_HOLD).exists());
         assert!(config(path)["oura"].get("tokens").is_none());
         assert_eq!(settings(path).expect("after").refresh_token, "held-refresh");
+    }
+
+    #[test]
+    fn sync_attention_records_reads_and_clears_on_reconnect_and_disconnect() {
+        let dir = TempDir::new().expect("fresh journal");
+        let path = dir.path();
+
+        // Fresh journal with missing config/journal.json returns disconnected, not an error.
+        assert_eq!(connection_status(path).expect("fresh"), (false, false));
+        assert_eq!(read_sync_attention(path).expect("absent"), None);
+
+        // Record auth attention and verify reconnect (`keep_connection`) clears it.
+        record_sync_attention(path, "auth");
+        assert_eq!(
+            read_sync_attention(path).expect("auth").as_deref(),
+            Some("auth")
+        );
+        fs::create_dir_all(path.join("config")).unwrap();
+        fs::write(path.join("config/journal.json"), "{}").unwrap();
+        let lock = hold_oura_lock(path).expect("lock");
+        keep_connection(
+            path,
+            json!({"access_token": "a", "refresh_token": "r", "expires_at": 4102444800.0}),
+            Some(("cid".into(), "sec".into())),
+        )
+        .expect("keep_connection");
+        drop(lock);
+        assert_eq!(read_sync_attention(path).expect("cleared"), None);
+
+        // Record membership attention and verify disconnect (`forget_connection`) clears it.
+        record_sync_attention(path, "membership");
+        assert_eq!(
+            read_sync_attention(path).expect("membership").as_deref(),
+            Some("membership")
+        );
+        let lock = hold_oura_lock(path).expect("lock");
+        forget_connection(path).expect("forget_connection");
+        drop(lock);
+        assert_eq!(read_sync_attention(path).expect("cleared"), None);
+
+        // Corrupt sync state file returns Err instead of silently returning None.
+        fs::create_dir_all(path.join("imports")).unwrap();
+        fs::write(path.join(SYNC_STATE), b"{not-json").unwrap();
+        assert!(read_sync_attention(path).is_err());
     }
 }

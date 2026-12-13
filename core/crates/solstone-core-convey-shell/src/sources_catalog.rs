@@ -300,7 +300,8 @@ pub(crate) fn build_catalog_payload(
         .iter()
         .filter(|sync| sync["status"].as_str() == Some("attention"))
         .count()
-        + folder_photos_needs_attention(root);
+        + folder_photos_needs_attention(root)
+        + crate::folders_source::non_photo_folders_needs_attention(root);
     let staged_reviews =
         solstone_core_import_web::catalog_staged_reviews(root, import_route, locale);
     let active_uploads_count = solstone_core_import_web::active_uploads_count(root);
@@ -370,7 +371,8 @@ fn is_auth_attention_code(slug: &str, code: Option<&str>) -> bool {
                 || code.contains("token")
         }
         "granola" => matches!(code, "key" | "invalid_key" | "access"),
-        "plaud" => matches!(code, "auth"),
+        "plaud" => matches!(code, "auth" | "credentials_unreadable"),
+        "oura" => matches!(code, "auth"),
         "garmin" => matches!(code, "key" | "invalid_key" | "access"),
         _ => false,
     }
@@ -406,7 +408,7 @@ fn sync_entry(
     synonyms: &[&str],
     status: &CatalogSyncStatus,
 ) -> Value {
-    json!({
+    let mut entry = json!({
         "slug": slug,
         "name": text(locale, name_key),
         "description": text(locale, desc_key),
@@ -415,7 +417,13 @@ fn sync_entry(
         "status_label": sync_status_label(locale, slug, status),
         "href": format!("/app/sources/{slug}"),
         "synonyms": synonyms,
-    })
+    });
+    if let Some(code) = status.attention_code.as_deref()
+        && let Some(obj) = entry.as_object_mut()
+    {
+        obj.insert("attention_code".to_owned(), json!(code));
+    }
+    entry
 }
 
 fn build_syncs(
@@ -1559,6 +1567,7 @@ mod tests {
             },
         )
         .unwrap();
+        // Unplugged drive (`volume_offline`) stays calm and does not increment repairs_count.
         solstone_core_photos_library::folder_update_status(
             journal.path(),
             cid,
@@ -1566,6 +1575,22 @@ mod tests {
                 folder_id: "f-cat-attn".to_owned(),
                 access_state: Some("unavailable".to_owned()),
                 attention_code: Some("volume_offline".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .unwrap();
+        let offline = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        assert_eq!(offline["waiting"]["repairs_count"], 0);
+
+        // Genuine permission loss (`grant_lost`) increments repairs_count when enabled.
+        solstone_core_photos_library::folder_update_status(
+            journal.path(),
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "f-cat-attn".to_owned(),
+                access_state: Some("denied".to_owned()),
+                attention_code: Some("grant_lost".to_owned()),
                 ..Default::default()
             },
             store.as_ref(),
@@ -1582,6 +1607,84 @@ mod tests {
         .unwrap();
         let off = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
         assert_eq!(off["waiting"]["repairs_count"], 0);
+    }
+
+    #[cfg(feature = "host")]
+    #[test]
+    fn catalog_counts_non_photo_folder_attention_without_double_counting_photo_folders() {
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+
+        let journal = fresh_journal();
+        let root = journal.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+        let now = jiff::Timestamp::from_second(1_796_400_000).expect("timestamp");
+        let cid = "sha256:4444444444444444444444444444444444444444444444444444444444444444";
+        AuthorizationLedger::new(root)
+            .add(ClientEntry::new(
+                cid,
+                "studio",
+                "2026-11-20T00:00:00Z",
+                "inst-2",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        let folder_dir = root.join("config/folders/f-notes");
+        fs::create_dir_all(&folder_dir).unwrap();
+        fs::write(
+            folder_dir.join("folder.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "id": "notes-5555",
+                "name": "Notes",
+                "facet": null,
+                "kinds": ["notes"],
+                "devices": { cid: "2026-11-27T17:00:00Z" },
+                "last_synced_at": "2026-11-27T17:00:00Z",
+                "event_count": 1
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        source_declarations::replace(
+            root,
+            cid,
+            vec![Source {
+                source: "folder".to_owned(),
+                state: State::NeedsAttention,
+                detail: Some("notes-5555".to_owned()),
+            }],
+            "2026-11-27T17:05:00Z".to_owned(),
+        )
+        .unwrap();
+
+        let one = build_catalog_payload(root, None, ENGLISH, now, false);
+        assert_eq!(one["waiting"]["repairs_count"], 1);
+
+        // Adding photo-collection attention on the same folder still yields 1, not 2.
+        let store = solstone_core_photos_library::default_photo_receipt_store(root);
+        solstone_core_photos_library::folder_update_status(
+            root,
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "notes-5555".to_owned(),
+                display_name: Some("Notes".to_owned()),
+                device_name: Some("studio".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: Some("denied".to_owned()),
+                attention_code: Some("grant_lost".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .unwrap();
+        let deduped = build_catalog_payload(root, None, ENGLISH, now, false);
+        assert_eq!(deduped["waiting"]["repairs_count"], 1);
     }
 
     #[test]

@@ -347,7 +347,15 @@
   function blueskyShortAttentionReason(acct) {
     const label = blueskyAccountLabel(acct);
     const code = acct && acct.error && typeof acct.error.code === 'string' ? acct.error.code.trim() : '';
-    if (code === 'pds_unreachable' || code === 'offline') {
+    if (code === 'storage') {
+      return t('journal.window.sources.bluesky.state.attn.storage.short', [['account', label]]);
+    }
+    if (
+      code === 'pds_unreachable'
+      || code === 'offline'
+      || code === 'unreadable_records'
+      || code === 'host_migration_failed'
+    ) {
       return t('journal.window.sources.bluesky.state.attn.host.short', [['pds', (acct && acct.pds) || label]]);
     }
     return t('journal.window.sources.bluesky.state.attn.account.short', [['account', label]]);
@@ -397,6 +405,9 @@
       const attention = typeof data.attention === 'string' ? data.attention.trim() : '';
       if (attention !== '') return attention;
       const code = typeof data.attention_code === 'string' ? data.attention_code.trim() : '';
+      if (code === 'credentials_unreadable') {
+        return t('journal.window.settings.plaud.response.credentials.unreadable');
+      }
       if (code !== '') return t('journal.window.settings.plaud.response.storage');
       return '';
     }
@@ -512,6 +523,9 @@
     if (reason === 'sync_incomplete') {
       return t('journal.window.sources.email.row.attention.incomplete');
     }
+    if (reason === 'storage') {
+      return t('journal.window.sources.email.row.attention.storage');
+    }
     if (isOAuthReason) return t('journal.window.sources.email.imap.row.attention.oauth');
     if (isPasswordReason) {
       return isImapProvider
@@ -557,11 +571,24 @@
       || (data && data.attention_reason === 'smart_album_contract_failed');
     if (isAlbum) return t('journal.window.sources.photos.row.attention.album');
     const attnDevices = attentionPhotosDevices(data && data.devices, false);
+    const isRestricted = substate === 'access_restricted'
+      || (data && data.attention_reason === 'access_restricted')
+      || (
+        (substate === 'access_off' || (data && data.attention_reason === 'access_off'))
+        && attnDevices.length > 0
+        && attnDevices.every((d) => String((d && d.access_state) || '').toLowerCase() === 'restricted')
+      );
     const named = [];
     attnDevices.forEach((d) => {
       const n = d && typeof d.name === 'string' ? d.name.trim() : '';
       if (n && named.indexOf(n) === -1) named.push(n);
     });
+    if (isRestricted) {
+      if (attnDevices.length === 1 && named.length === 1) {
+        return t('journal.window.sources.photos.attention.restricted', [['device', named[0]]]);
+      }
+      return t('journal.window.sources.photos.attention.restricted.nodevice');
+    }
     if (attnDevices.length === 1 && named.length === 1) {
       const isMac = attnDevices[0]
         && typeof attnDevices[0].kind === 'string'
@@ -594,6 +621,21 @@
     header.appendChild(top);
     header.appendChild(text(doc, 'p', 'intake-switcher-lede', COPY.lede));
     return header;
+  }
+
+  function isPhotoOnlyFolder(folder) {
+    const ps = folder && folder.photo_status && typeof folder.photo_status === 'object'
+      ? folder.photo_status
+      : null;
+    if (!ps) return false;
+    const kinds = Array.isArray(folder.kinds) ? folder.kinds : [];
+    const itemsCount = Number(folder.items_count || 0);
+    const segmentsCount = Number(folder.segments_count || 0);
+    const addedMs = parseTime(folder.last_added_at);
+    return itemsCount === 0
+      && segmentsCount === 0
+      && addedMs === null
+      && (kinds.length === 0 || kinds.every((k) => k === 'photos'));
   }
 
   function collectWaitingItems(unpacked, opts) {
@@ -652,12 +694,36 @@
           id: 'plaud',
           title: t('journal.window.sources.waiting.repair.title', [['source', COPY.plaud]]),
           meta: attn,
-          actionLabel: pld.attention_code === 'auth'
+          actionLabel: pld.attention_code === 'auth' || pld.attention_code === 'credentials_unreadable'
             ? t('journal.window.sources.syncs.action.sign.in.again')
             : t('journal.window.sources.syncs.action.fix'),
           actionHref: PLAUD_HREF,
         });
       }
+    }
+    const ouraCatalog = !isPending(unpacked.catalog)
+      && !catalogFailed(unpacked.catalog)
+      && !catalogHidden(unpacked.catalog)
+      && Array.isArray(unpacked.catalog?.body?.syncs)
+      ? unpacked.catalog.body.syncs.find((s) => s && s.slug === 'oura')
+      : null;
+    if (ouraCatalog && ouraCatalog.status === 'attention') {
+      const ouraCode = typeof ouraCatalog.attention_code === 'string' ? ouraCatalog.attention_code.trim() : '';
+      const ouraMeta = ouraCode === 'auth'
+        ? t('journal.window.sources.oura.attention.auth')
+        : ouraCode === 'membership'
+          ? t('journal.window.sources.oura.attention.membership')
+          : String(ouraCatalog.status_label || '');
+      items.push({
+        kind: 'repair',
+        id: 'oura',
+        title: t('journal.window.sources.waiting.repair.title', [['source', ouraCatalog.name]]),
+        meta: ouraMeta,
+        actionLabel: ouraCode === 'auth'
+          ? t('journal.window.sources.syncs.action.sign.in.again')
+          : t('journal.window.sources.syncs.action.open', [['source', ouraCatalog.name]]),
+        actionHref: '/app/sources/oura',
+      });
     }
     if (!isPending(unpacked.garmin) && !garminHidden(unpacked.garmin) && !syncFailed(unpacked.garmin)) {
       const gmd = unpacked.garmin.body;
@@ -699,22 +765,39 @@
     }
     folderRowsFrom(unpacked.folders).forEach((folder) => {
       const ps = folder && folder.photo_status;
-      if (!ps || ps.state !== 'needs_attention') return;
-      const col = ps.collection || {};
-      const fid = String(folder.id || col.folder_id || '');
-      if (!fid) return;
-      const cid = String(folder.device_id || col.device_cid || '');
-      const devName = folderPhotoDeviceName(folder, ps);
-      const folderName = String(folder.name || ps.display_name || fid);
-      items.push({
-        kind: 'repair',
-        id: 'folder-photos',
-        focusKey: 'waiting-folder|' + cid + '|' + fid,
-        title: t('journal.window.sources.waiting.repair.title', [['source', folderName]]),
-        meta: folderPhotoRowAttentionText(ps, devName),
-        actionLabel: t('journal.window.sources.folders.photos.row.action.open'),
-        actionHref: folderPhotoHref(fid, cid),
-      });
+      if (ps && ps.state === 'needs_attention') {
+        const col = ps.collection || {};
+        const fid = String(folder.id || col.folder_id || '');
+        if (!fid) return;
+        const cid = String(folder.device_id || col.device_cid || '');
+        const devName = folderPhotoDeviceName(folder, ps);
+        const folderName = String(folder.name || ps.display_name || fid);
+        items.push({
+          kind: 'repair',
+          id: 'folder-photos',
+          focusKey: 'waiting-folder|' + cid + '|' + fid,
+          title: t('journal.window.sources.waiting.repair.title', [['source', folderName]]),
+          meta: folderPhotoRowAttentionText(ps, devName),
+          actionLabel: t('journal.window.sources.folders.photos.row.action.open'),
+          actionHref: folderPhotoHref(fid, cid),
+        });
+        return;
+      }
+      if (folder && folder.state === 'needs_attention' && !isPhotoOnlyFolder(folder)) {
+        const fid = String(folder.id || '');
+        const cid = String(folder.device_id || '');
+        const folderName = String(folder.name || fid || '');
+        const devLabel = String(folder.device_label || '').trim();
+        items.push({
+          kind: 'repair',
+          id: 'folder',
+          focusKey: 'waiting-folder-decl|' + cid + '|' + fid,
+          title: t('journal.window.sources.waiting.repair.title', [['source', folderName]]),
+          meta: t('journal.window.sources.folders.attention', [['device', devLabel || 'this device']]),
+          actionLabel: COPY.manage,
+          actionHref: NETWORK,
+        });
+      }
     });
 
     // 2. Waiting staged bulk imports (`imports[].needs_review`)
@@ -811,14 +894,19 @@
       return null;
     }
     const f = frame || global.SolSelectiveSync;
-    const section = el(doc, 'section', 'sources-waiting');
-    section.setAttribute('aria-labelledby', 'sources-waiting-title');
-
     const needsOwnerAction = collected.items.some((item) => (
       item.kind === 'repair'
       || item.kind === 'staged'
       || (item.kind === 'upload' && item.phase === 'paused')
     ));
+    const section = el(
+      doc,
+      'section',
+      !needsOwnerAction && !collected.importsErrored && collected.items.length > 0
+        ? 'sources-waiting is-active-only'
+        : 'sources-waiting',
+    );
+    section.setAttribute('aria-labelledby', 'sources-waiting-title');
     const headingKey = needsOwnerAction
       ? 'journal.window.sources.waiting.heading'
       : collected.items.length > 0
@@ -893,8 +981,36 @@
     return section;
   }
 
+  function deviceAttentionSources(client) {
+    const rows = delivery(client);
+    const labels = [];
+    NAMED.forEach((spec) => {
+      const hit = spec.keys.some((k) => rows[k] && rows[k].state === 'needs_attention');
+      if (hit && labels.indexOf(spec.label) === -1) labels.push(spec.label);
+    });
+    return labels;
+  }
+
+  function hasSourceDeliveryAttention(client) {
+    const rows = delivery(client);
+    return Object.keys(rows).some((k) => rows[k] && rows[k].state === 'needs_attention');
+  }
+
+  function deviceNeedsAttention(client) {
+    if (!client || typeof client !== 'object') return false;
+    return client.failing === true
+      || client.capture_state === 'degraded'
+      || Boolean(client.ingest_rejection)
+      || hasSourceDeliveryAttention(client);
+  }
+
   function paintDeviceCard(doc, client, opts, displayName) {
-    const card = el(doc, 'article', 'sources-card sources-device');
+    const isAttention = deviceNeedsAttention(client);
+    const card = el(
+      doc,
+      'article',
+      isAttention ? 'sources-card sources-device is-attention' : 'sources-card sources-device',
+    );
     const name = displayName || heading(client);
     card.setAttribute('data-device', name);
 
@@ -906,12 +1022,18 @@
     if (kind) idCol.appendChild(text(doc, 'span', 'sources-kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])));
     head.appendChild(idCol);
 
+    const metaCol = el(doc, 'div', 'sources-card-meta');
+    const f = frame || global.SolSelectiveSync;
+    if (isAttention && f && typeof f.renderStatePill === 'function') {
+      metaCol.appendChild(f.renderStatePill(doc, 'needs_attention'));
+    }
     const mark = headingTime(client, deviceRows);
     if (mark.kind === 'nothing') {
-      head.appendChild(text(doc, 'span', 'sources-none', COPY.nothing));
+      metaCol.appendChild(text(doc, 'span', 'sources-none', COPY.nothing));
     } else if (mark.kind === 'time') {
-      head.appendChild(text(doc, 'span', 'sources-device-time', relative(mark.ms, opts.now, opts.timeZone)));
+      metaCol.appendChild(text(doc, 'span', 'sources-device-time', relative(mark.ms, opts.now, opts.timeZone)));
     }
+    if (metaCol.children.length > 0) head.appendChild(metaCol);
     card.appendChild(head);
 
     if (deviceRows.length > 0) {
@@ -928,6 +1050,17 @@
       if (items.children.length > 0) {
         card.appendChild(items);
       }
+    }
+
+    if (isAttention) {
+      const attnRow = el(doc, 'div', 'sources-device-attn-row');
+      const affected = deviceAttentionSources(client);
+      const attnText = affected.length > 0
+        ? t('journal.window.sources.devices.attention.with.sources', [['sources', affected.join(', ')]])
+        : t('journal.window.sources.devices.attention');
+      attnRow.appendChild(text(doc, 'p', 'sources-device-attn', attnText));
+      attnRow.appendChild(link(doc, 'ss-action-link attn sources-device-manage', COPY.manage, NETWORK));
+      card.appendChild(attnRow);
     }
 
     const scopeNote = kind
@@ -978,8 +1111,8 @@
     clients.forEach((client, index) => {
       const deviceRows = rowsFor([client]);
       const latest = latestActivityMs(client, deviceRows);
-      if (latest !== null) {
-        withActivity.push({ client, ms: latest, index });
+      if (latest !== null || deviceNeedsAttention(client)) {
+        withActivity.push({ client, ms: latest !== null ? latest : -Infinity, index });
       } else {
         withoutActivity.push({ client, index });
       }
@@ -1120,12 +1253,20 @@
     if (phase === 'scanning' || phase === 'scan_paused') {
       const checked = Number(scan.checked || 0);
       const total = Number(scan.total || 0);
-      const statusText = total > 0
-        ? t('journal.window.sources.email.row.scanning', [
+      let statusText;
+      if (phase === 'scan_paused' && total > 0) {
+        statusText = t('journal.window.sources.email.scan.paused.notice', [
           ['checked', f.formatCount(checked)],
           ['total', f.formatCount(total)],
-        ])
-        : t('journal.window.sources.email.row.scanning.empty');
+        ]);
+      } else if (total > 0) {
+        statusText = t('journal.window.sources.email.row.scanning', [
+          ['checked', f.formatCount(checked)],
+          ['total', f.formatCount(total)],
+        ]);
+      } else {
+        statusText = t('journal.window.sources.email.row.scanning.empty');
+      }
       return f.renderSyncRow(doc, {
         id: 'email',
         name: COPY.email,
@@ -1618,7 +1759,7 @@
         subtitle,
         state: 'needs_attention',
         statusText: attn,
-        actionLabel: data.attention_code === 'auth'
+        actionLabel: data.attention_code === 'auth' || data.attention_code === 'credentials_unreadable'
           ? t('journal.window.sources.syncs.action.sign.in.again')
           : t('journal.window.sources.syncs.action.fix'),
         actionHref: PLAUD_HREF,
@@ -1924,11 +2065,32 @@
     ];
     const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
     if (oura) {
+      const ouraCode = typeof oura.attention_code === 'string' ? oura.attention_code.trim() : '';
+      const ouraState = oura.status === 'connected'
+        ? 'on'
+        : oura.status === 'attention'
+          ? 'needs_attention'
+          : oura.status === 'disconnected'
+            ? 'off'
+            : 'ready_to_set_up';
+      const ouraStatusText = oura.status === 'attention'
+        ? (ouraCode === 'auth'
+          ? t('journal.window.sources.oura.attention.auth')
+          : ouraCode === 'membership'
+            ? t('journal.window.sources.oura.attention.membership')
+            : oura.status_label)
+        : oura.status_label;
+      const ouraActionLabel = oura.status === 'attention' && ouraCode === 'auth'
+        ? t('journal.window.sources.syncs.action.sign.in.again')
+        : t('journal.window.sources.syncs.action.open', [['source', oura.name]]);
       candidates.push((frame || global.SolSelectiveSync).renderSyncRow(doc, {
-        id: 'oura', name: oura.name, statusText: oura.status_label,
-        state: oura.status === 'connected' ? 'on' : (oura.status === 'attention' ? 'needs_attention' : 'ready_to_set_up'),
-        actionLabel: t('journal.window.sources.syncs.action.open', [['source', oura.name]]),
+        id: 'oura',
+        name: oura.name,
+        statusText: ouraStatusText,
+        state: ouraState,
+        actionLabel: ouraActionLabel,
         actionHref: '/app/sources/oura',
+        actionTone: oura.status === 'attention' ? 'attn' : '',
       }));
     }
     const garminRow = paintGarminRow(doc, garminEntry, opts);
@@ -2065,6 +2227,11 @@
     if (st === 'off') {
       return t('journal.window.sources.folders.photos.row.off');
     }
+    if (sub === 'volume_offline') {
+      return deviceName
+        ? t('journal.window.sources.folders.photos.row.attn.volume.offline', [['device', deviceName]])
+        : t('journal.window.sources.folders.photos.row.attn.volume.offline.nodevice');
+    }
     if (sub === 'bringing_in') {
       const done = Number(counts.received || 0);
       const total = Number(counts.selected || 0);
@@ -2152,11 +2319,7 @@
       const itemsCount = Number(folder.items_count || 0);
       const segmentsCount = Number(folder.segments_count || 0);
       const addedMs = parseTime(folder.last_added_at);
-      const isPhotoOnly = Boolean(ps)
-        && itemsCount === 0
-        && segmentsCount === 0
-        && addedMs === null
-        && (kinds.length === 0 || kinds.every((k) => k === 'photos'));
+      const isPhotoOnly = isPhotoOnlyFolder(folder);
       const baseState = Object.prototype.hasOwnProperty.call(FOLDER_STATES, folder.state) ? folder.state : 'on';
       let state = baseState;
       if (isPhotoOnly && Object.prototype.hasOwnProperty.call(FOLDER_STATES, ps.state)) {
@@ -2270,7 +2433,10 @@
       }
 
       if (state === 'needs_attention' && !(ps && ps.state === 'needs_attention')) {
-        item.appendChild(text(doc, 'p', 'sources-folder-attn', t('journal.window.sources.folders.attention', [['device', deviceLabel || 'this device']])));
+        const attnRow = el(doc, 'div', 'sources-folder-attn-row');
+        attnRow.appendChild(text(doc, 'p', 'sources-folder-attn', t('journal.window.sources.folders.attention', [['device', deviceLabel || 'this device']])));
+        attnRow.appendChild(link(doc, 'ss-action-link attn sources-folder-manage', COPY.manage, NETWORK));
+        item.appendChild(attnRow);
       }
 
       list.appendChild(item);

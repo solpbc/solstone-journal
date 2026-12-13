@@ -542,5 +542,91 @@ module.exports = async function blueskySourceCases(manifestDir) {
     assert.strictEqual(env.root.querySelector('[data-modal="bluesky-disconnect"]'), null, 'dispose closes open modal');
   });
 
+  await test('needs_attention classifies storage vs account vs host cleanly, promotes check-now, formats retry clock, and surfaces checkAccountNow errors', async () => {
+    const env = makeEnv(manifestDir);
+    const baseNow = Date.parse('2026-12-11T16:00:00Z');
+    env.setNow(baseNow);
+    env.responders.push((url, method) => {
+      if (url === API && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            accounts: [
+              mkAccount({
+                did: 'did:plc:storage1',
+                handle: 'disk.example',
+                state: 'needs_attention',
+                phase: 'needs_attention',
+                error: { code: 'storage' },
+              }),
+              mkAccount({
+                did: 'did:plc:acct1',
+                handle: 'gone.example',
+                state: 'needs_attention',
+                phase: 'needs_attention',
+                error: { code: 'account_unavailable' },
+              }),
+              mkAccount({
+                did: 'did:plc:host1',
+                handle: 'host.example',
+                pds: 'https://pds.host.example',
+                state: 'needs_attention',
+                phase: 'needs_attention',
+                error: { code: 'host_migration_failed' },
+              }),
+              mkAccount({
+                did: 'did:plc:rate1',
+                handle: 'slow.example',
+                state: 'on',
+                phase: 'retrying',
+                error: { code: 'rate_limited' },
+                retry_after: '2026-12-11T16:45:00Z',
+              }),
+            ],
+          },
+        };
+      }
+      if (url === API + '/sync' && method === 'POST') {
+        return { status: 503, body: { error_code: 'network' } };
+      }
+      return undefined;
+    });
+
+    const { ctx } = env.makeCtx();
+    const view = env.mount(ctx);
+    await env.settle();
+
+    const cards = env.root.querySelectorAll('.bsky-account-card');
+    assert.strictEqual(cards.length, 4);
+
+    // Storage card: storage copy, NO verify-again button, primary check-now button.
+    assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.storage', [['account', '@disk.example']])));
+    assert.strictEqual(cards[0].querySelector('[data-action="verify-again"]'), null);
+    assert.ok(cards[0].querySelector('[data-action="check-now"]').className.includes('pri'));
+
+    // Account unavailable card: account copy + primary verify-again button.
+    assert.ok(cards[1].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.account', [['account', '@gone.example']])));
+    assert.notStrictEqual(cards[1].querySelector('[data-action="verify-again"]'), null);
+
+    // Host fault card: host copy, NO verify-again button, primary check-now button.
+    assert.ok(cards[2].textContent.includes(env.t('journal.window.sources.bluesky.state.attn.host', [['pds', 'https://pds.host.example']])));
+    assert.strictEqual(cards[2].querySelector('[data-action="verify-again"]'), null);
+    assert.ok(cards[2].querySelector('[data-action="check-now"]').className.includes('pri'));
+
+    // Rate-limited card uses clock time from formatRetryTime (not bare calendar date).
+    const sameDay = env.win.SolSelectiveSync.formatRetryTime('2026-12-11T16:45:00Z', baseNow, 'UTC');
+    assert.ok(sameDay.includes('4:45'), 'same-day retry formats clock time: ' + sameDay);
+    assert.ok(cards[3].textContent.includes(sameDay));
+    const nextDay = env.win.SolSelectiveSync.formatRetryTime('2026-12-12T09:05:00Z', baseNow, 'UTC');
+    assert.ok(nextDay.includes('9:05') && nextDay.includes('12'), 'cross-day retry includes date and clock time: ' + nextDay);
+
+    // Non-ok check-now surfaces actionNotice instead of dropping silently.
+    cards[0].querySelector('[data-action="check-now"]').click();
+    await env.settle();
+    assert.ok(env.root.textContent.includes(env.t('journal.window.sources.bluesky.err.network')));
+
+    view.dispose();
+  });
+
   return cases;
 };

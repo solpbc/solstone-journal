@@ -140,6 +140,25 @@
     }
   }
 
+  function formatRetryTime(iso, nowMs, timeZone) {
+    if (typeof iso !== 'string' || !iso.trim()) return '';
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return '';
+    const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const ref = typeof nowMs === 'number' && Number.isFinite(nowMs) ? nowMs : Date.now();
+    try {
+      const targetDay = ymd(ms, tz);
+      const nowDay = ymd(ref, tz);
+      const sameDay = targetDay.y === nowDay.y && targetDay.m === nowDay.m && targetDay.d === nowDay.d;
+      const opts = sameDay
+        ? { hour: 'numeric', minute: '2-digit', timeZone: tz }
+        : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz };
+      return new Intl.DateTimeFormat('en-US', opts).format(new Date(ms)).toLowerCase();
+    } catch (_) {
+      return formatShortDate(iso, timeZone);
+    }
+  }
+
   function formatShortDate(iso, timeZone) {
     if (typeof iso !== 'string' || !iso.trim()) return '';
     const ms = Date.parse(iso);
@@ -628,6 +647,7 @@
     hasUncoveredWidenRange,
     formatCount,
     formatShortDate,
+    formatRetryTime,
     formatDayKey,
     formatBytes,
     relativeTime,

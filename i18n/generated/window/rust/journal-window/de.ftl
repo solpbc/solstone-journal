@@ -19595,6 +19595,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e706c6175642e726573706f6e73652e6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e706c6175642e726573706f6e73652e63616c6c6261636b2e696e76616c6964 = das war nicht die Anmeldeadresse von { "Plaud" }. kopiere die vollständige Adresse aus deiner Browserleiste und versuch es noch einmal.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e706c6175642e726573706f6e73652e63726564656e7469616c732e756e7265616461626c65 = your journal couldn't read your saved { "Plaud" } sign-in. sign in again, or check your journal's storage.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e706c6175642e726573706f6e73652e646f776e6c6f6164 = das Herunterladen einer Aufnahme von { "Plaud" } ist nicht gelungen. prüfe später erneut, oder dein Journal wird es erneut versuchen, wenn der stündliche Abgleich an ist.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e706c6175642e726573706f6e73652e6e6f742e636f6e6e6563746564 = melde dich mit { "Plaud" } an, bevor du nach Aufnahmen prüfst.
@@ -23952,6 +23954,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6174746e2e686f73742e73686f7274 = { $pds } war bei den letzten Prüfungen nicht erreichbar.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6174746e2e73746f72616765 = your journal couldn't save new items from { $account }. check that your journal has free space. items already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6174746e2e73746f726167652e73686f7274 = couldn't save new items from { $account }. check that your journal has free space.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e67 = { $count } Medienanhänge konnten nicht vom Konto-Host abgerufen werden. die zugehörigen Beiträge bleiben in deinem Journal.
@@ -24111,6 +24117,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636f70792e706169722e706169722e612
 m6a6f75726e616c2e77696e646f772e736f75726365732e636f70792e72657472792e7472792e616761696e = erneut versuchen
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636f70792e7469746c652e736f7572636573 = Quellen
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e617474656e74696f6e = some items from this device aren't reaching your journal.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e617474656e74696f6e2e776974682e736f7572636573 = your journal is having trouble receiving { $sources } from this device.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e68656164696e67 = Geräte
 
@@ -24477,6 +24487,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e707265766
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e726174652e6c696d69746564 = dein E-Mail-Server hat die Anfragen deines Journals vorübergehend begrenzt. warte ein paar Minuten und versuche es erneut.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e73746f72616765 = your journal couldn't save what came from email. check that your journal has free space, then try again. messages already in your journal stay.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e73796e632e696e636f6d706c657465 = die letzten E-Mail-Abgleiche wurden vorzeitig beendet. dein Journal versucht es automatisch wieder. du kannst es auch jetzt erneut versuchen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6572726f722e746c732e6661696c6564 = zu diesem E-Mail-Server konnte keine sichere TLS-Verbindung hergestellt werden. prüfe Serveradresse, Port und Verbindungssicherheit und versuche es erneut.
@@ -24809,6 +24821,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e746
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e696e636f6d706c657465 = die letzten E-Mail-Abgleiche wurden nicht abgeschlossen. Dein Journal versucht es weiter.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e70617373776f7264 = Gmail akzeptiert dieses App-Passwort nicht mehr. Es kommt nichts Neues hinzu.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e73746f72616765 = couldn't save new mail. check that your journal has free space.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e726f772e617474656e74696f6e2e756e726561636861626c65 = Gmail war gerade nicht erreichbar. Es kommt nichts Neues hinzu.
 
@@ -25529,6 +25543,10 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6d6f6e7468732e6c6162656c2e6e6f766
 m6a6f75726e616c2e77696e646f772e736f75726365732e6d6f6e7468732e6c6162656c2e6f63746f626572 = Oktober
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6d6f6e7468732e6c6162656c2e73657074656d626572 = September
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6f7572612e617474656e74696f6e2e61757468 = Oura no longer accepts this sign-in. sign in again to carry on.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e6f7572612e617474656e74696f6e2e6d656d62657273686970 = Oura says this account has no active membership, so nothing new is coming in. renew your membership in Oura to carry on.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6f7572612e62757379 = eine andere Oura-Anmeldung ist offen. schließ sie ab oder versuch es in fünf Minuten noch einmal.
 

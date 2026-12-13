@@ -264,16 +264,12 @@ pub fn catalog_summary(root: &Path) -> EmailCatalogSummary {
         Ok(s) => s,
         Err(_) => {
             return EmailCatalogSummary {
-                state: EmailCatalogState::Connected,
-                attention_reason: None,
+                state: EmailCatalogState::Attention,
+                attention_reason: Some("storage".to_owned()),
             };
         }
     };
-    if let Some(reason) = state
-        .attention_reason
-        .clone()
-        .or_else(|| sync_fault_attention(&state).map(str::to_owned))
-    {
+    if let Some(reason) = state.attention_reason.clone() {
         return EmailCatalogSummary {
             state: EmailCatalogState::Attention,
             attention_reason: Some(reason),
@@ -304,22 +300,8 @@ pub fn file_history_needs_owner(root: &Path, state: &SourceState) -> bool {
             })
 }
 
-/// Syncs in a row that must stop on a fault before status says so. One sync
-/// that a blip stopped, and the next one finishes, never shows.
-const FAILED_SYNCS_BEFORE_ATTENTION: u32 = 2;
-
-/// Attention for syncs that keep stopping on a fault. Unlike a persisted
-/// `attention_reason`, it does not pause scheduled syncs: the next one that
-/// completes clears it.
-fn sync_fault_attention(state: &SourceState) -> Option<&str> {
-    if state.failed_syncs < FAILED_SYNCS_BEFORE_ATTENTION {
-        return None;
-    }
-    state.sync_fault.as_deref()
-}
-
-/// Record a sync that stopped on `err`: attention it asks for now, or one
-/// more fault in a row.
+/// Record a sync that stopped on `err`: persist attention for owner-actionable faults,
+/// or record transient retry telemetry without raising red `needs_attention`.
 pub fn record_sync_failure(root: &Path, err: &EmailError) -> Result<()> {
     if let Some(reason) = err.attention_reason() {
         return record_attention(root, reason);
@@ -342,10 +324,10 @@ fn clear_sync_faults(state: &mut SourceState) {
     state.sync_fault = None;
 }
 
-/// Count a sync that stopped on a fault, or reset the count once one completes.
+/// Record a sync that stopped on a fault, or reset the count once one completes.
 fn record_sync_outcome<T>(root: &Path, outcome: &Result<T>) {
     let recorded = match outcome {
-        Err(err) => count_sync_fault(root, err),
+        Err(err) => record_sync_failure(root, err),
         Ok(_) => store::read_state(root).and_then(|mut state| {
             if state.failed_syncs == 0 && state.sync_fault.is_none() {
                 return Ok(());
@@ -606,6 +588,7 @@ pub fn update_password(
 
     let mut state = store::read_state(root)?;
     state.attention_reason = None;
+    clear_sync_faults(&mut state);
     state.phase = if !state.scan_complete {
         if state.scan_paused {
             "scan_paused".to_owned()
@@ -681,16 +664,24 @@ pub fn run_header_scan_with_versions(
     rules_version: u32,
     stale_before_version: u32,
 ) -> Result<ScanReport> {
+    let _lock = if lock_held {
+        None
+    } else {
+        Some(store::hold_sync_lock(root)?)
+    };
     let out = run_header_scan_inner(
         root,
         source,
         now,
         zone,
-        lock_held,
+        true,
         rules_version,
         stale_before_version,
-    )?;
-    Ok(out.report)
+    );
+    if let Err(err) = &out {
+        let _ = record_sync_failure(root, err);
+    }
+    Ok(out?.report)
 }
 
 struct HeaderScanOutput {
@@ -1810,8 +1801,7 @@ pub fn status_snapshot_with_activity(
         Some(c) => state
             .attention_reason
             .clone()
-            .or_else(|| sign_in_attention(root, c.auth_mode).map(str::to_owned))
-            .or_else(|| sync_fault_attention(&state).map(str::to_owned)),
+            .or_else(|| sign_in_attention(root, c.auth_mode).map(str::to_owned)),
         None => None,
     };
 

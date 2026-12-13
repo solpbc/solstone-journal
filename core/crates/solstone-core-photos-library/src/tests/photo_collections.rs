@@ -1209,9 +1209,9 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
             display_name: None,
             device_name: None,
             device_kind: None,
-            access_state: Some("unavailable".to_owned()),
-            attention_code: Some("volume_offline".to_owned()),
-            attention_detail: Some("external drive unplugged".to_owned()),
+            access_state: Some("denied".to_owned()),
+            attention_code: Some("grant_lost".to_owned()),
+            attention_detail: Some("folder permission revoked".to_owned()),
             waiting_count: None,
             scan_paused: None,
             source_enabled: None,
@@ -1222,7 +1222,7 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
     .unwrap();
     assert_eq!(
         a2_stat.attention.as_ref().map(|a| a.code.as_str()),
-        Some("volume_offline")
+        Some("grant_lost")
     );
 
     folder_configure(
@@ -2851,19 +2851,84 @@ fn folder_dashboard_snapshot_duplicates_extra_kept_turned_off_and_badge_attentio
         "duplicate provenance must survive Received -> Landed"
     );
 
-    // Attention + badge gating + turned-off display_name preservation.
-    folder_update_status(
+    // Unplugged drive (`volume_offline`) stays calm `on` with `substate: "volume_offline"`
+    // even when photos are waiting on device, and never increments the attention badge.
+    let offline_both = folder_update_status(
         journal,
         cid_a,
         FolderStatusUpdateRequest {
             folder_id: fid.to_owned(),
             access_state: Some("unavailable".to_owned()),
             attention_code: Some("volume_offline".to_owned()),
+            waiting_count: Some(3),
             ..Default::default()
         },
         store.as_ref(),
     )
     .unwrap();
+    assert_eq!(offline_both.state, PhotoCollectionState::On);
+    assert_eq!(offline_both.substate, "volume_offline");
+    assert!(offline_both.attention.is_none());
+    assert!(
+        offline_both
+            .device_attention
+            .iter()
+            .all(|d| d.attention_code.is_none())
+    );
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    // Explicit `attention_code: Some("volume_offline")` without `access_state` also stays calm.
+    let offline_code_only = folder_update_status(
+        journal,
+        cid_a,
+        FolderStatusUpdateRequest {
+            folder_id: fid.to_owned(),
+            access_state: None,
+            attention_code: Some("volume_offline".to_owned()),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(offline_code_only.state, PhotoCollectionState::On);
+    assert!(offline_code_only.attention.is_none());
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    // Unknown/uninitialized access states stay calm instead of tripping a catch-all alarm.
+    let unknown_access = folder_update_status(
+        journal,
+        cid_a,
+        FolderStatusUpdateRequest {
+            folder_id: fid.to_owned(),
+            access_state: Some("not_determined".to_owned()),
+            attention_code: None,
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(unknown_access.state, PhotoCollectionState::On);
+    assert!(unknown_access.attention.is_none());
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    // Genuine permission loss (`grant_lost`) raises `needs_attention` + badge gating + turned-off display_name preservation.
+    let revoked = folder_update_status(
+        journal,
+        cid_a,
+        FolderStatusUpdateRequest {
+            folder_id: fid.to_owned(),
+            access_state: Some("denied".to_owned()),
+            attention_code: Some("grant_lost".to_owned()),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(revoked.state, PhotoCollectionState::NeedsAttention);
+    assert_eq!(
+        revoked.attention.as_ref().map(|a| a.code.as_str()),
+        Some("grant_lost")
+    );
     assert_eq!(folder_photos_needs_attention(journal), 1);
 
     // Corrupt decisions.json must NOT break O(1) badge check.
@@ -3232,4 +3297,165 @@ fn initial_range_conditional_lock_retry_no_reanchor_and_h_first() {
         vec!["post-t1"],
         "post-t1 (T1+60s) must remain eligible because retry did not re-anchor to T2; old-1 must stay excluded"
     );
+}
+
+#[test]
+fn corrupt_photos_holding_state_surfaces_storage_attention() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+
+    // Absent holding directory stays calm Available.
+    assert!(!photos_needs_attention(journal));
+    let absent = photos_catalog_status(journal);
+    assert_eq!(absent.state, PhotosCatalogState::Available);
+    assert_eq!(absent.attention_reason, None);
+
+    // Corrupt holding state.json must surface storage attention instead of silently failing calm.
+    let holding_dir = journal.join("config/photos-library");
+    fs::create_dir_all(&holding_dir).unwrap();
+    fs::write(holding_dir.join("state.json"), b"{not valid json").unwrap();
+
+    assert!(photos_needs_attention(journal));
+    let corrupt = photos_catalog_status(journal);
+    assert_eq!(corrupt.state, PhotosCatalogState::Attention);
+    assert_eq!(corrupt.attention_reason.as_deref(), Some("storage"));
+}
+
+#[test]
+fn legacy_volume_offline_state_json_bytes_heal_on_read() {
+    use solstone_core_format::photo_collection::{PhotoCollectionRef, PhotoCollectionState};
+
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config/journal.json"),
+        br#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    let cid = "sha256:7777777777777777777777777777777777777777777777777777777777777777";
+    let fid = "legacy-drive";
+    let col = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+    let make_cand = |id: &str, path: &str, instant: &str| FolderPhotoCandidate {
+        candidate_id: id.to_owned(),
+        item_id: format!("item-{id}"),
+        relative_path: path.to_owned(),
+        media_type: "photo".to_owned(),
+        origin_signal:
+            solstone_core_format::photo_collection::FolderOriginSignal::TrustedCameraFolder,
+        capture_time: CaptureTimeEvidence::ExactInstant {
+            instant: instant.to_owned(),
+            recorded_offset_seconds: Some(0),
+            precision: CaptureTimePrecision::Second,
+            provenance: CaptureTimeProvenance::EmbeddedExif,
+        },
+        availability: CloudAvailability::LocalAvailable,
+        file_bytes: Some(4096),
+        revision: Some("rev-1".to_owned()),
+        ..FolderPhotoCandidate::default()
+    };
+    let store = default_photo_receipt_store(journal);
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("s1".to_owned()),
+            activate: true,
+            display_name: Some("External Drive".to_owned()),
+            device_name: Some("Work Mac".to_owned()),
+            device_kind: Some("mac".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 1,
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        0,
+        vec![make_cand("p1", "p1.jpg", "2026-10-01T12:00:00Z")],
+        Some(1),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        Some(1),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            range: Some(RangeSpec::Preset("all".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // Inject literal pre-fix bytes with `"attention_code": "volume_offline"` directly on disk.
+    let col_dir = collection_root(journal, &col);
+    let state_path = col_dir.join("state.json");
+    let mut state_json: serde_json::Value =
+        serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+    state_json["attention_code"] = serde_json::json!("volume_offline");
+    state_json["attention_detail"] = serde_json::json!("drive unplugged");
+    fs::write(&state_path, serde_json::to_vec_pretty(&state_json).unwrap()).unwrap();
+
+    let devices_path = col_dir.join("devices.json");
+    let mut devices_json: serde_json::Value =
+        serde_json::from_slice(&fs::read(&devices_path).unwrap()).unwrap();
+    devices_json["devices"][cid]["access_state"] = serde_json::json!("unavailable");
+    devices_json["devices"][cid]["attention_code"] = serde_json::json!("volume_offline");
+    devices_json["devices"][cid]["waiting_count"] = serde_json::json!(1);
+    fs::write(
+        &devices_path,
+        serde_json::to_vec_pretty(&devices_json).unwrap(),
+    )
+    .unwrap();
+
+    // Read-side healing keeps it calm `On` / `volume_offline`, strips attention_code everywhere,
+    // keeps the shell badge count at 0, and lets operational leasing resume without requiring a rewrite.
+    let ro_store = read_only_photo_receipt_store(journal);
+    let (snap, _) = folder_collection_dashboard_snapshot(journal, &col, ro_store.as_ref()).unwrap();
+    assert_eq!(snap.state, PhotoCollectionState::On);
+    assert_eq!(snap.substate, "volume_offline");
+    assert!(snap.attention.is_none());
+    assert!(
+        snap.device_attention
+            .iter()
+            .all(|d| d.attention_code.is_none())
+    );
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    let leased = lease_folder_wanted_at(
+        journal,
+        cid,
+        fid,
+        10,
+        Some(300),
+        jiff::Timestamp::now(),
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(leased.wanted.len(), 1);
+    assert_eq!(leased.wanted[0].candidate_id, "p1");
 }

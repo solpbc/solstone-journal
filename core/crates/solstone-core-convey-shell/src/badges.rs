@@ -319,8 +319,11 @@ pub(crate) fn badges_payload_at_with_speech(
         usize::from(solstone_core_settings_web::bluesky_catalog_summary(root).2);
     let photos_attention = usize::from(solstone_core_photos_library::photos_needs_attention(root));
     let folder_photos_attention = solstone_core_photos_library::folder_photos_needs_attention(root);
+    let non_photo_folders_attention =
+        crate::folders_source::non_photo_folders_needs_attention(root);
     let granola_attention = usize::from(solstone_core_settings_web::granola_needs_attention(root));
     let plaud_attention = usize::from(solstone_core_settings_web::plaud_needs_attention(root));
+    let oura_attention = usize::from(solstone_core_settings_web::oura_needs_attention(root));
     let garmin_attention = usize::from(solstone_core_settings_web::garmin_needs_attention_at(
         root, now,
     ));
@@ -328,8 +331,10 @@ pub(crate) fn badges_payload_at_with_speech(
         + bluesky_attention
         + photos_attention
         + folder_photos_attention
+        + non_photo_folders_attention
         + granola_attention
         + plaud_attention
+        + oura_attention
         + garmin_attention;
     if sources_attention > 0 {
         issues += sources_attention;
@@ -993,8 +998,8 @@ mod tests {
                 display_name: Some("Trips".to_owned()),
                 device_name: Some("Laptop".to_owned()),
                 device_kind: Some("linux".to_owned()),
-                access_state: Some("unavailable".to_owned()),
-                attention_code: Some("volume_offline".to_owned()),
+                access_state: Some("denied".to_owned()),
+                attention_code: Some("grant_lost".to_owned()),
                 ..Default::default()
             },
             store.as_ref(),
@@ -1058,6 +1063,200 @@ mod tests {
         .expect("turn off");
         let after_off = read_badges(app).await;
         assert_eq!(after_off["sources"], 0);
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn shell_badges_counts_non_photo_folder_attention_without_double_counting_photo_folders()
+    {
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+
+        let parent = fs::canonicalize(std::env::temp_dir()).expect("temporary directory");
+        let dir = tempfile::TempDir::new_in(parent).expect("journal root");
+        let root = dir.path();
+        fs::create_dir_all(root.join("config")).expect("config dir");
+        let now = jiff::Timestamp::now();
+        fs::write(
+            root.join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": now.as_second() },
+                "folder_photos": { "enabled": true }
+            }))
+            .unwrap(),
+        )
+        .expect("journal config");
+        solstone_core_brain::begin_refresh(root, now, None, None, false, None)
+            .expect("initial none brain record");
+
+        let cid = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
+        AuthorizationLedger::new(root)
+            .add(ClientEntry::new(
+                cid,
+                "work laptop",
+                "2026-11-20T00:00:00Z",
+                "inst-1",
+                ClientRole::Roleless,
+            ))
+            .expect("authorize device");
+
+        let folder_dir = root.join("config/folders/f-docs");
+        fs::create_dir_all(&folder_dir).expect("folder dir");
+        fs::write(
+            folder_dir.join("folder.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "id": "docs-1111",
+                "name": "Docs",
+                "facet": null,
+                "kinds": ["notes", "documents"],
+                "devices": { cid: "2026-11-27T17:00:00Z" },
+                "last_synced_at": "2026-11-27T17:00:00Z",
+                "event_count": 2
+            }))
+            .unwrap(),
+        )
+        .expect("folder.json");
+
+        source_declarations::replace(
+            root,
+            cid,
+            vec![
+                Source {
+                    source: "folder".to_owned(),
+                    state: State::NeedsAttention,
+                    detail: Some("docs-1111".to_owned()),
+                },
+                // An undeclared/unsynced folder ID must NOT create a ghost badge.
+                Source {
+                    source: "folder".to_owned(),
+                    state: State::NeedsAttention,
+                    detail: Some("never-synced-9999".to_owned()),
+                },
+            ],
+            "2026-11-27T17:05:00Z".to_owned(),
+        )
+        .expect("replace declarations");
+
+        let app = crate::router(root.to_path_buf());
+        let mut req = Request::get("/api/shell/badges")
+            .body(Body::empty())
+            .expect("request");
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let resp = app.clone().oneshot(req).await.expect("response");
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body: Value = serde_json::from_slice(
+            &to_bytes(resp.into_body(), usize::MAX)
+                .await
+                .expect("body bytes"),
+        )
+        .expect("json");
+        assert_eq!(body["sources"], 1);
+
+        // If the same folder ALSO enters folder-photos attention, it still counts once (not 2).
+        let store = solstone_core_photos_library::default_photo_receipt_store(root);
+        solstone_core_photos_library::folder_update_status(
+            root,
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "docs-1111".to_owned(),
+                display_name: Some("Docs".to_owned()),
+                device_name: Some("work laptop".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: Some("denied".to_owned()),
+                attention_code: Some("grant_lost".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .expect("folder photo status");
+        let mut req2 = Request::get("/api/shell/badges")
+            .body(Body::empty())
+            .expect("request");
+        req2.extensions_mut().insert(AccessBasis::Localhost);
+        let resp2 = app.clone().oneshot(req2).await.expect("response");
+        let body2: Value = serde_json::from_slice(
+            &to_bytes(resp2.into_body(), usize::MAX)
+                .await
+                .expect("body bytes"),
+        )
+        .expect("json");
+        assert_eq!(body2["sources"], 1);
+
+        // An upgraded photo-only folder (event_count=0, last_added_at=None, kinds=["photos"])
+        // with a calm photo collection (even with corrupt decisions.json!) must NOT inflate the badge
+        // when its legacy folder declaration still reports NeedsAttention.
+        let po_dir = root.join("config/folders/f-po");
+        fs::create_dir_all(&po_dir).expect("photo-only folder dir");
+        fs::write(
+            po_dir.join("folder.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "id": "photos-only-7777",
+                "name": "Camera Drive",
+                "facet": null,
+                "kinds": ["photos"],
+                "devices": {},
+                "last_synced_at": null,
+                "event_count": 0
+            }))
+            .unwrap(),
+        )
+        .expect("photo-only folder.json");
+        solstone_core_photos_library::folder_update_status(
+            root,
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "photos-only-7777".to_owned(),
+                display_name: Some("Camera Drive".to_owned()),
+                device_name: Some("work laptop".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: Some("unavailable".to_owned()),
+                attention_code: Some("volume_offline".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .expect("calm offline photo collection");
+        let po_col = solstone_core_format::photo_collection::PhotoCollectionRef::Folder {
+            device_cid: cid.to_owned(),
+            folder_id: "photos-only-7777".to_owned(),
+        };
+        let po_sel_dir =
+            solstone_core_photos_library::collection_root(root, &po_col).join("selection");
+        fs::create_dir_all(&po_sel_dir).expect("po selection dir");
+        fs::write(po_sel_dir.join("decisions.json"), b"{corrupt").expect("corrupt po decisions");
+        source_declarations::replace(
+            root,
+            cid,
+            vec![
+                Source {
+                    source: "folder".to_owned(),
+                    state: State::NeedsAttention,
+                    detail: Some("docs-1111".to_owned()),
+                },
+                Source {
+                    source: "folder".to_owned(),
+                    state: State::NeedsAttention,
+                    detail: Some("photos-only-7777".to_owned()),
+                },
+            ],
+            "2026-11-27T17:10:00Z".to_owned(),
+        )
+        .expect("replace declarations with photo-only");
+
+        let mut req3 = Request::get("/api/shell/badges")
+            .body(Body::empty())
+            .expect("request");
+        req3.extensions_mut().insert(AccessBasis::Localhost);
+        let resp3 = app.oneshot(req3).await.expect("response");
+        let body3: Value = serde_json::from_slice(
+            &to_bytes(resp3.into_body(), usize::MAX)
+                .await
+                .expect("body bytes"),
+        )
+        .expect("json");
+        assert_eq!(body3["sources"], 1);
     }
 
     #[test]

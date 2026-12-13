@@ -2236,13 +2236,11 @@ pub(crate) fn run_plaud_with(
                 &outcome.state,
             ))),
             Err(error) => {
-                if let PlaudSyncError::Operation(kind) = &error {
-                    solstone_core_import::plaud::record_sync_attention(
-                        journal_path,
-                        Some(solstone_core_import::plaud::attention_code_for_failure(
-                            *kind,
-                        )),
-                    );
+                if let PlaudSyncError::Operation(kind) = &error
+                    && let Some(code) =
+                        solstone_core_import::plaud::actionable_attention_code(*kind)
+                {
+                    solstone_core_import::plaud::record_sync_attention(journal_path, Some(code));
                 }
                 failure(
                     "",
@@ -2266,13 +2264,10 @@ pub(crate) fn run_plaud_with(
             outcome.stopped,
         ),
         Err(error) => {
-            if let PlaudSyncError::Operation(kind) = &error {
-                solstone_core_import::plaud::record_sync_attention(
-                    journal_path,
-                    Some(solstone_core_import::plaud::attention_code_for_failure(
-                        *kind,
-                    )),
-                );
+            if let PlaudSyncError::Operation(kind) = &error
+                && let Some(code) = solstone_core_import::plaud::actionable_attention_code(*kind)
+            {
+                solstone_core_import::plaud::record_sync_attention(journal_path, Some(code));
             }
             failure(
                 "",

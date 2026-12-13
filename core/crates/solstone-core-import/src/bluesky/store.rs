@@ -286,17 +286,25 @@ pub fn status(root: &Path) -> Result<Value> {
         }
         counts.insert("removed_by_owner".into(), json!(row.get::<_, i64>(12)?));
         let connected: bool = row.get(2)?;
-        let phase: String = row.get(3)?;
+        let raw_phase: String = row.get(3)?;
+        let error: Option<String> = row.get(6)?;
         let paused: bool = row.get(11)?;
-        let active = phase == "syncing";
+        let active = raw_phase == "syncing";
+        // Heal legacy persisted transient host faults out of `needs_attention` on read.
+        let healed_phase =
+            if raw_phase == "needs_attention" && !is_actionable_error_code(error.as_deref()) {
+                "retrying"
+            } else {
+                raw_phase.as_str()
+            };
         let phase = if !connected {
             "disconnected"
         } else if paused {
             "paused"
-        } else if phase == "current" && count == 0 {
+        } else if healed_phase == "current" && count == 0 {
             "empty"
         } else {
-            &phase
+            healed_phase
         };
         let state = match phase {
             "disconnected" => "off",
@@ -304,7 +312,6 @@ pub fn status(root: &Path) -> Result<Value> {
             "paused" => "paused",
             _ => "on",
         };
-        let error: Option<String> = row.get(6)?;
         let retry: Option<i64> = row.get(8)?;
         let unsupported = unsupported
             .into_iter()
@@ -344,6 +351,13 @@ pub fn pause(root: &Path, did: &str, paused: bool) -> Result<()> {
     Ok(())
 }
 
+fn is_actionable_error_code(code: Option<&str>) -> bool {
+    !matches!(
+        code,
+        Some("unreadable_records" | "host_migration_failed" | "pds_unreachable" | "rate_limited")
+    )
+}
+
 pub enum CatalogState {
     Available,
     Connected,
@@ -358,7 +372,7 @@ pub fn catalog(root: &Path) -> Result<CatalogState> {
     // Every query stops at its first indexed match, independently of history size.
     Ok(db.query_row(
         "SELECT CASE
-      WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND phase='needs_attention') THEN 1
+      WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND phase='needs_attention' AND COALESCE(error,'') NOT IN ('unreadable_records','host_migration_failed','pds_unreachable','rate_limited')) THEN 1
       WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1 AND paused=0) THEN 2
       WHEN EXISTS(SELECT 1 FROM accounts WHERE connected=1) THEN 3
       WHEN EXISTS(SELECT 1 FROM accounts) THEN 4 ELSE 0 END",

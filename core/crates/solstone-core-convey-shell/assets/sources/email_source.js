@@ -426,6 +426,8 @@
           : t('journal.window.sources.email.error.unreachable');
       case 'sync_incomplete':
         return t('journal.window.sources.email.error.sync.incomplete');
+      case 'storage':
+        return t('journal.window.sources.email.error.storage');
       case 'gmail_sign_in_stopped':
         return t('journal.window.sources.email.gmail.stopped.alert');
       case 'invalid_input':
@@ -3229,9 +3231,8 @@
         return;
       }
 
-      // Non-password attention (IMAP blocked, web login, OAuth, TLS, rate limit, unreachable,
-      // syncs that keep stopping partway):
-      // distinct recovery notice + try again (NO password prompt)
+      // Non-password attention (IMAP blocked, web login, OAuth, TLS, storage):
+      // distinct recovery notice + honest primary action (no retry theater when retry cannot fix it).
       body.appendChild(frame.renderNotice(doc, {
         tone: 'err',
         text: mapErrorCode(reason, imapMode),
@@ -3239,19 +3240,30 @@
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       }
+      const retryCannotFix = reason === 'tls_untrusted_cert'
+        || reason === 'auth_oauth_required'
+        || reason === 'oauth_required';
       const actions = frame.el(doc, 'div', 'ss-act-row');
-      const retryBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.selective.action.try.again'), {
-        type: 'button',
-        'data-email-action': 'retry-sync',
-      });
-      if (state.busy) { retryBtn.disabled = true; retryBtn.setAttribute('disabled', 'disabled'); }
-      retryBtn.addEventListener('click', triggerSync);
-      actions.appendChild(retryBtn);
+      if (!retryCannotFix) {
+        const retryBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.selective.action.try.again'), {
+          type: 'button',
+          'data-email-action': 'retry-sync',
+        });
+        if (state.busy) { retryBtn.disabled = true; retryBtn.setAttribute('disabled', 'disabled'); }
+        retryBtn.addEventListener('click', triggerSync);
+        actions.appendChild(retryBtn);
+      }
 
-      const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
-        type: 'button',
-        'data-email-action': 'disconnect',
-      });
+      const discBtn = frame.text(
+        doc,
+        'button',
+        retryCannotFix ? 'ss-btn pri' : 'ss-btn quiet',
+        t('journal.window.sources.selective.action.disconnect'),
+        {
+          type: 'button',
+          'data-email-action': 'disconnect',
+        },
+      );
       discBtn.addEventListener('click', askDisconnect);
       actions.appendChild(discBtn);
       body.appendChild(actions);

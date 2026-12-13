@@ -57,7 +57,9 @@ mod keys;
 mod logs;
 mod oura;
 mod owner_voice;
-pub use oura::{OURA_AVAILABLE, catalog_status as oura_catalog_status};
+pub use oura::{
+    OURA_AVAILABLE, catalog_status as oura_catalog_status, needs_attention as oura_needs_attention,
+};
 mod plaud;
 pub use plaud::catalog_status as plaud_catalog_status;
 pub use plaud::needs_attention as plaud_needs_attention;

@@ -1,0 +1,21 @@
+{
+  "description": "Short needs-attention line on /app/sources/ when local storage fails while saving Bluesky items.",
+  "context": "Journal window, /app/sources/ Bluesky sync row and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e6bcc7163844e838cac86c5f7caa3814c93bbae5ebe848e41caa1030f3c6f59f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1664,8 +1664,24 @@ fn a_lapsed_membership_stops_the_run_and_writes_nothing() {
     )
     .unwrap_err();
     assert_eq!(error, OuraImportError::Stop(OuraStop::Membership));
+    assert_eq!(
+        solstone_core_import::oura_http::read_sync_attention(root).unwrap(),
+        Some("membership".to_owned())
+    );
     assert!(stored(root).is_empty());
     assert_eq!(coverage_file(root), Value::Null);
+
+    // A subsequent successful sync clears the persisted membership attention.
+    let healthy = Oura::new();
+    finished(
+        root,
+        &healthy,
+        &ask("20261104_121500", Some(("2026-01-01", "2026-01-10"))),
+    );
+    assert_eq!(
+        solstone_core_import::oura_http::read_sync_attention(root).unwrap(),
+        None
+    );
 }
 
 #[test]
@@ -1682,6 +1698,10 @@ fn a_401_after_the_one_refresh_is_the_authorization_stop_and_no_endpoint_reads_r
     )
     .unwrap_err();
     assert_eq!(error, OuraImportError::Stop(OuraStop::Authorization));
+    assert_eq!(
+        solstone_core_import::oura_http::read_sync_attention(root).unwrap(),
+        Some("auth".to_owned())
+    );
     assert_eq!(
         error.to_string(),
         "Oura's authorization needs renewing: connect Oura again."
@@ -2258,6 +2278,60 @@ fn mixed_partial_stop_with_zero_page_resume_and_legacy_wedged_state_self_heal() 
             json!([["2026-01-01", "2026-01-10"]])
         );
     }
+}
+
+#[test]
+fn oura_sign_in_storage_and_another_sync_never_persist_auth_attention() {
+    // 1. An I/O error reading `config/oura-sign-in.json` (`sign_in_storage`, simulated by a
+    //    directory at the sign-in path on a post-carryover journal with no legacy tokens)
+    //    must return Failed, NOT OuraStop::Authorization, and must NOT persist `"auth"`.
+    let journal = tempfile::tempdir().unwrap();
+    let root = journal.path();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        serde_json::to_vec(&json!({
+            "timezone": "America/Denver",
+            "oura": { "client_id": "sample" }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::create_dir_all(root.join(solstone_core_import::oura_http::SIGN_IN)).unwrap();
+    let oura = Oura::new();
+    let err = import(
+        root,
+        &oura,
+        &ask("20261104_120000", Some(("2026-01-01", "2026-01-10"))),
+    )
+    .unwrap_err();
+    assert!(
+        matches!(err, OuraImportError::Failed(_)),
+        "expected Failed for sign_in_storage, got {err:?}"
+    );
+    assert_eq!(
+        solstone_core_import::oura_http::read_sync_attention(root).unwrap(),
+        None
+    );
+
+    // 2. Concurrent `OuraStop::AnotherSync` (triggered when a refresh cannot acquire the token lock)
+    //    must NOT persist any sync attention.
+    let journal2 = connected("America/Denver");
+    let root2 = journal2.path();
+    let oura2 = Oura::new();
+    oura2.expire("access-0");
+    let _held = hold_oura_lock(root2).unwrap();
+    let err2 = import(
+        root2,
+        &oura2,
+        &ask("20261104_120000", Some(("2026-01-01", "2026-01-10"))),
+    )
+    .unwrap_err();
+    assert_eq!(err2, OuraImportError::Stop(OuraStop::AnotherSync));
+    assert_eq!(
+        solstone_core_import::oura_http::read_sync_attention(root2).unwrap(),
+        None
+    );
 }
 
 #[path = "body_segments_moves_tests.rs"]

@@ -294,7 +294,9 @@ module.exports = async function garminSourceCases(manifestDir) {
     await hExp.settle();
     assert.strictEqual(hExp.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
     assert.notStrictEqual(hExp.root.querySelector('[data-garmin-action="check"]'), null, 'key_expiring keeps check now');
-    assert.notStrictEqual(hExp.root.querySelector('[data-garmin-action="replace"]'), null);
+    const replaceBtn = hExp.root.querySelector('[data-garmin-action="replace"]');
+    assert.notStrictEqual(replaceBtn, null);
+    assert.ok(replaceBtn.className.includes('pri'), 'key_expiring promotes replace-key CTA to primary');
     hExp.dispose();
   });
 
@@ -411,6 +413,21 @@ module.exports = async function garminSourceCases(manifestDir) {
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
     assert.ok(h.badgeRefreshes() >= 1);
+    h.dispose();
+  });
+
+  await test('check now refusal surfaces inline error instead of failing silently', async () => {
+    const h = makeHarness(manifestDir, (url, method) => {
+      if (url === GARMIN_SYNC && method === 'POST') {
+        return { status: 409, body: { error: 'garmin check busy' } };
+      }
+      if (url === GARMIN_FACET) return { status: 200, body: { offer: { state: 'declined', facet: null } } };
+      return { status: 200, body: { ...GARMIN_BASE, connected: true, last_sync: '2026-11-25T21:00:00Z' } };
+    });
+    await h.settle();
+    h.root.querySelector('[data-garmin-action="check"]').click();
+    await h.settle();
+    assert.ok(h.root.textContent.includes('garmin check busy'));
     h.dispose();
   });
 

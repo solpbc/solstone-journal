@@ -1,0 +1,16 @@
+{
+  "description": "Oura attention message when Oura rejects the saved sign-in.",
+  "context": "Journal window, /app/sources/ and /app/sources/oura needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2fffc5534034bb4c4259fa58e715eb0470bbf7489af7323d2f41f861364249ad",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

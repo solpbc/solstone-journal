@@ -517,7 +517,10 @@ pub(crate) fn exchange_code<H: OAuthHttpClient + ?Sized>(
 fn parse_token_response(response: &HttpResponse) -> Result<ExchangedTokens> {
     if response.status == 400 || response.status == 401 {
         let code = extract_oauth_error_code(&response.body).unwrap_or_default();
-        if code == "invalid_grant" {
+        if matches!(
+            code.as_str(),
+            "invalid_grant" | "unauthorized_client" | "invalid_client"
+        ) {
             return Err(EmailError::GmailSignInStopped);
         }
         return Err(EmailError::Protocol("token exchange was refused".into()));
@@ -556,6 +559,54 @@ fn parse_token_response(response: &HttpResponse) -> Result<ExchangedTokens> {
     })
 }
 
+fn is_gmail_rate_limit_403(body: &[u8]) -> bool {
+    let Ok(parsed) = serde_json::from_slice::<Value>(body) else {
+        return false;
+    };
+    let Some(err) = parsed.get("error") else {
+        return false;
+    };
+    if err
+        .get("status")
+        .and_then(Value::as_str)
+        .is_some_and(|s| s == "RESOURCE_EXHAUSTED")
+    {
+        return true;
+    }
+    err.get("errors")
+        .and_then(Value::as_array)
+        .is_some_and(|items| {
+            items.iter().any(|item| {
+                item.get("reason")
+                    .and_then(Value::as_str)
+                    .is_some_and(|reason| {
+                        matches!(
+                            reason,
+                            "rateLimitExceeded"
+                                | "userRateLimitExceeded"
+                                | "dailyLimitExceeded"
+                                | "quotaExceeded"
+                        )
+                    })
+            })
+        })
+}
+
+fn classify_gmail_http_error(
+    status: u16,
+    body: &[u8],
+    rate_msg: &str,
+    protocol_msg: &str,
+) -> EmailError {
+    match status {
+        429 => EmailError::RateLimited(rate_msg.into()),
+        401 => EmailError::GmailSignInStopped,
+        403 if is_gmail_rate_limit_403(body) => EmailError::RateLimited(rate_msg.into()),
+        403 => EmailError::GmailSignInStopped,
+        _ => EmailError::Protocol(protocol_msg.into()),
+    }
+}
+
 pub(crate) fn fetch_profile_address<H: OAuthHttpClient + ?Sized>(
     http: &H,
     audit: &mut WireAudit,
@@ -564,7 +615,12 @@ pub(crate) fn fetch_profile_address<H: OAuthHttpClient + ?Sized>(
     let request = gmail_get("/gmail/v1/users/me/profile", access_token);
     let response = send_allowed(http, audit, request)?;
     if response.status != 200 {
-        return Err(EmailError::Protocol("gmail profile was refused".into()));
+        return Err(classify_gmail_http_error(
+            response.status,
+            &response.body,
+            "gmail limited profile check",
+            "gmail profile was refused",
+        ));
     }
     let body: Value = serde_json::from_slice(&response.body)
         .map_err(|_| EmailError::Protocol("gmail profile was not json".into()))?;
@@ -907,11 +963,13 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
                 path.push_str(&solstone_core_oauth::percent_encode(token));
             }
             let response = self.api_get(&path)?;
-            if response.status == 429 {
-                return Err(EmailError::RateLimited("gmail limited the list".into()));
-            }
             if response.status != 200 {
-                return Err(EmailError::Protocol("gmail list was refused".into()));
+                return Err(classify_gmail_http_error(
+                    response.status,
+                    &response.body,
+                    "gmail limited the list",
+                    "gmail list was refused",
+                ));
             }
             let body: Value = serde_json::from_slice(&response.body)
                 .map_err(|_| EmailError::Protocol("gmail list was not json".into()))?;
@@ -971,11 +1029,13 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         if response.status == 404 {
             return Ok(None);
         }
-        if response.status == 429 {
-            return Err(EmailError::RateLimited("gmail limited a read".into()));
-        }
         if response.status != 200 {
-            return Err(EmailError::Protocol("gmail message was refused".into()));
+            return Err(classify_gmail_http_error(
+                response.status,
+                &response.body,
+                "gmail limited a read",
+                "gmail message was refused",
+            ));
         }
         serde_json::from_slice(&response.body)
             .map(Some)
@@ -2214,5 +2274,31 @@ mod tests {
             found,
             "existing test message was not in the first listed page"
         );
+    }
+
+    #[test]
+    fn gmail_http_error_distinguishes_auth_revocation_from_rate_limits() {
+        let revoked_403 = br#"{"error":{"code":403,"status":"PERMISSION_DENIED","errors":[{"reason":"insufficientPermissions"}]}}"#;
+        assert!(matches!(
+            classify_gmail_http_error(403, revoked_403, "rate", "proto"),
+            EmailError::GmailSignInStopped
+        ));
+        let rate_403 = br#"{"error":{"code":403,"errors":[{"reason":"userRateLimitExceeded"}]}}"#;
+        assert!(matches!(
+            classify_gmail_http_error(403, rate_403, "rate", "proto"),
+            EmailError::RateLimited(_)
+        ));
+        assert!(matches!(
+            classify_gmail_http_error(401, b"{}", "rate", "proto"),
+            EmailError::GmailSignInStopped
+        ));
+        assert!(matches!(
+            classify_gmail_http_error(429, b"{}", "rate", "proto"),
+            EmailError::RateLimited(_)
+        ));
+        assert!(matches!(
+            classify_gmail_http_error(503, b"{}", "rate", "proto"),
+            EmailError::Protocol(_)
+        ));
     }
 }

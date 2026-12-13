@@ -21834,6 +21834,8 @@ journal.window.settings.plaud.response.download = couldn't download a recording 
 
 journal.window.settings.plaud.response.storage = your journal couldn't save what came from { $provider }. check that this computer has free space.
 
+journal.window.settings.plaud.response.credentials.unreadable = your journal couldn't read your saved { $provider } sign-in. sign in again, or check your journal's storage.
+
 journal.window.settings.plaud.response.busy = your journal is already checking { $provider }. try again when it finishes.
 
 journal.window.settings.plaud.response.not.connected = sign in with { $provider } before checking for recordings.
@@ -26033,6 +26035,8 @@ journal.window.sources.email.row.attention.unreachable = couldn't reach Gmail ri
 
 journal.window.sources.email.row.attention.incomplete = your last email syncs didn't finish. your journal keeps trying.
 
+journal.window.sources.email.row.attention.storage = couldn't save new mail. check that your journal has free space.
+
 journal.window.sources.email.row.fix = fix in email
 
 journal.window.sources.email.row.disconnected = { $quantity ->
@@ -26484,6 +26488,8 @@ journal.window.sources.email.error.tls.failed = couldn't establish a secure TLS 
 journal.window.sources.email.error.imap.unreachable = couldn't reach your mail server right now. check the server address, port, and internet connection, then try again.
 
 journal.window.sources.email.error.sync.incomplete = your last email syncs stopped before they finished. your journal keeps trying on its own, or you can try again now; messages already in your journal stay.
+
+journal.window.sources.email.error.storage = your journal couldn't save what came from email. check that your journal has free space, then try again. messages already in your journal stay.
 
 journal.window.sources.email.error.invalid.input = check what you entered and try again.
 
@@ -28833,6 +28839,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 
 journal.window.sources.devices.scope.generic = change what's shared in the solstone app on that device.
 
+journal.window.sources.devices.attention = some items from this device aren't reaching your journal.
+
+journal.window.sources.devices.attention.with.sources = your journal is having trouble receiving { $sources } from this device.
+
 journal.window.sources.waiting.heading = waiting on you
 
 journal.window.sources.waiting.heading.active = in progress
@@ -29192,6 +29202,10 @@ journal.window.sources.oura.failed = your journal couldn't connect to Oura. chec
 journal.window.sources.oura.load = your journal couldn't read your Oura connection.
 
 journal.window.sources.oura.disconnect = disconnect Oura? your journal will forget its sign-in and app details. the data already in your journal stays.
+
+journal.window.sources.oura.attention.auth = Oura no longer accepts this sign-in. sign in again to carry on.
+
+journal.window.sources.oura.attention.membership = Oura says this account has no active membership, so nothing new is coming in. renew your membership in Oura to carry on.
 
 journal.window.tiles.err.cidmismatch = this tile didn't match its checksum, so it wasn't added.
 
@@ -30970,6 +30984,8 @@ journal.window.sources.bluesky.state.attn.host = couldn't reach { $pds } across 
 journal.window.sources.bluesky.state.attn.host.short = couldn't reach { $pds } across recent checks.
 journal.window.sources.bluesky.state.attn.account = couldn't read public records for { $account } from its host. check that the account is active and reachable on its current host, or verify the account again. items already in your journal stay.
 journal.window.sources.bluesky.state.attn.account.short = couldn't read public records for { $account } from its host.
+journal.window.sources.bluesky.state.attn.storage = your journal couldn't save new items from { $account }. check that your journal has free space. items already in your journal stay.
+journal.window.sources.bluesky.state.attn.storage.short = couldn't save new items from { $account }. check that your journal has free space.
 journal.window.sources.bluesky.fact.in.journal = in your journal
 journal.window.sources.bluesky.fact.counts = posts ({ $posts }) · articles ({ $articles }) · reposts ({ $reposts }) · likes ({ $likes })
 journal.window.sources.bluesky.fact.bringing = bringing in

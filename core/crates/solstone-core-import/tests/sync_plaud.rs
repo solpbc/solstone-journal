@@ -1135,3 +1135,141 @@ fn stop_during_the_download_keeps_the_file_and_does_not_start_import() {
     assert_eq!(std::fs::read(&retained).unwrap(), b"retained-original");
     assert_eq!(writer.checkpoints.len(), 1);
 }
+
+#[test]
+fn transient_download_and_audio_not_ready_never_set_last_error_code_and_progress_clears_stale() {
+    struct AudioNotReadyDownloader;
+    impl PlaudDownload for AudioNotReadyDownloader {
+        fn temporary_url(&mut self, _: &str, file_id: &str) -> Result<String, PlaudFailureKind> {
+            if file_id == "not_ready" {
+                return Err(PlaudFailureKind::AudioNotReady);
+            }
+            Ok(format!("https://example.invalid/{file_id}"))
+        }
+        fn download(&mut self, _: &str, _: &Path) -> Result<(), PlaudFailureKind> {
+            Err(PlaudFailureKind::Download)
+        }
+    }
+
+    // 1. AudioNotReady and Download failures must leave `last_error_code` absent.
+    let tree = TempDir::new().unwrap();
+    let credential = Credential;
+    let clock = Clock;
+    let mut catalogue = Catalogue {
+        files: vec![
+            file("not_ready", 1_725_000_000_000.0, 60_000.0),
+            file("dl_fail", 1_726_000_000_000.0, 60_000.0),
+        ],
+        fail: false,
+    };
+    let matches = Matches(BTreeMap::new());
+    let mut writer = Writer::default();
+    let mut downloader = AudioNotReadyDownloader;
+    let mut pipeline = ImportedPipeline::default();
+    let mut seams = PlaudSaveSeams {
+        preview: PlaudPreviewSeams {
+            credential: &credential,
+            catalogue: &mut catalogue,
+            manifests: &matches,
+            clock: &clock,
+            state_writer: &mut writer,
+        },
+        download: &mut downloader,
+        pipeline: &mut pipeline,
+    };
+    let outcome = sync_plaud_save(
+        &PlaudSyncRequest::<SyncSaveRequest>::new(tree.path().to_path_buf()),
+        &mut seams,
+    )
+    .unwrap();
+    assert_eq!(outcome.downloaded, 0);
+    assert_eq!(outcome.errors.len(), 2);
+    assert!(
+        outcome.state.root().get("last_error_code").is_none(),
+        "transient AudioNotReady/Download errors must never write last_error_code"
+    );
+
+    // 2. When stale actionable `last_error_code` is present on disk, an interrupted run that
+    //    already imported >= 1 file clears `last_error_code`.
+    let tree2 = TempDir::new().unwrap();
+    let mut stale = SyncState::empty(BackendName::Plaud);
+    stale
+        .root_mut()
+        .insert("last_error_code".to_owned(), serde_json::json!("storage"));
+    let path2 = state_path(tree2.path(), BackendName::Plaud);
+    std::fs::create_dir_all(path2.parent().unwrap()).unwrap();
+    std::fs::write(&path2, serde_json::to_vec(stale.root()).unwrap()).unwrap();
+    let stop = solstone_core_import::WorkStop::new();
+    let _guard = solstone_core_import::WorkStopGuard::install(&stop);
+    let mut catalogue2 = Catalogue {
+        files: vec![
+            file("old", 1_725_000_000_000.0, 60_000.0),
+            file("new", 1_726_000_000_000.0, 60_000.0),
+        ],
+        fail: false,
+    };
+    let mut writer2 = Writer::default();
+    let mut downloader2 = Downloader::default();
+    let mut pipeline2 = StoppingPipeline {
+        stop: stop.clone(),
+        calls: RefCell::new(Vec::new()),
+    };
+    let mut seams2 = PlaudSaveSeams {
+        preview: PlaudPreviewSeams {
+            credential: &credential,
+            catalogue: &mut catalogue2,
+            manifests: &matches,
+            clock: &clock,
+            state_writer: &mut writer2,
+        },
+        download: &mut downloader2,
+        pipeline: &mut pipeline2,
+    };
+    let outcome2 = sync_plaud_save(
+        &PlaudSyncRequest::<SyncSaveRequest>::new(tree2.path().to_path_buf()),
+        &mut seams2,
+    )
+    .unwrap();
+    assert!(outcome2.stopped);
+    assert_eq!(outcome2.downloaded, 1);
+    assert!(
+        outcome2.state.root().get("last_error_code").is_none(),
+        "making download progress before stopping must clear stale last_error_code"
+    );
+
+    // 3. Negative twin: stopping before any file completes preserves the prior actionable code.
+    let tree3 = TempDir::new().unwrap();
+    let path3 = state_path(tree3.path(), BackendName::Plaud);
+    std::fs::create_dir_all(path3.parent().unwrap()).unwrap();
+    std::fs::write(&path3, serde_json::to_vec(stale.root()).unwrap()).unwrap();
+    let mut catalogue3 = Catalogue {
+        files: vec![file("new", 1_726_000_000_000.0, 60_000.0)],
+        fail: false,
+    };
+    let mut writer3 = Writer::default();
+    let mut downloader3 = Downloader::default();
+    let mut pipeline3 = ImportedPipeline::default();
+    let mut seams3 = PlaudSaveSeams {
+        preview: PlaudPreviewSeams {
+            credential: &credential,
+            catalogue: &mut catalogue3,
+            manifests: &matches,
+            clock: &clock,
+            state_writer: &mut writer3,
+        },
+        download: &mut downloader3,
+        pipeline: &mut pipeline3,
+    };
+    let outcome3 = sync_plaud_save(
+        &PlaudSyncRequest::<SyncSaveRequest>::new(tree3.path().to_path_buf()),
+        &mut seams3,
+    )
+    .unwrap();
+    assert!(outcome3.stopped);
+    assert_eq!(outcome3.downloaded, 0);
+    assert_eq!(
+        outcome3.state.root().get("last_error_code"),
+        Some(&serde_json::json!("storage")),
+        "stopping before any download completes must preserve prior actionable last_error_code"
+    );
+}

@@ -1132,3 +1132,50 @@ fn owner_preview_reads_settled_thumbnail_from_resolved_segment() {
         );
     }
 }
+
+#[test]
+fn legacy_transient_host_faults_heal_to_retrying_while_storage_stays_attention() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let identity = ResolvedIdentity {
+        did: "did:plc:healtest".into(),
+        handle: Some("heal.bsky.social".into()),
+        pds: "https://pds.example".into(),
+    };
+    let selection = Selection {
+        kinds: [Kind::Post].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &identity, selection).unwrap();
+    let db = store::open(root).unwrap();
+
+    for legacy_code in ["host_migration_failed", "unreadable_records"] {
+        db.execute(
+            "UPDATE accounts SET phase='needs_attention', error=? WHERE did=?",
+            rusqlite::params![legacy_code, identity.did],
+        )
+        .unwrap();
+        let snap = store::status(root).unwrap();
+        let acct = &snap["accounts"][0];
+        assert_eq!(acct["phase"], "retrying");
+        assert_eq!(acct["state"], "on");
+        assert!(matches!(
+            store::catalog(root).unwrap(),
+            store::CatalogState::Connected
+        ));
+    }
+
+    db.execute(
+        "UPDATE accounts SET phase='needs_attention', error='storage' WHERE did=?",
+        rusqlite::params![identity.did],
+    )
+    .unwrap();
+    let storage_snap = store::status(root).unwrap();
+    assert_eq!(storage_snap["accounts"][0]["phase"], "needs_attention");
+    assert_eq!(storage_snap["accounts"][0]["state"], "needs_attention");
+    assert!(matches!(
+        store::catalog(root).unwrap(),
+        store::CatalogState::Attention
+    ));
+}

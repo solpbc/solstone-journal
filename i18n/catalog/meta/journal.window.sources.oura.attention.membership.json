@@ -1,0 +1,16 @@
+{
+  "description": "Oura attention message when the Oura account has no active membership.",
+  "context": "Journal window, /app/sources/ and /app/sources/oura needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22e8068ed592f469a2a45cd551e42ad6187332777293f8d104fd0fda7f2c8e68",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

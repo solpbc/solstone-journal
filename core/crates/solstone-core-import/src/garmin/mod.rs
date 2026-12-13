@@ -49,8 +49,6 @@ const TOKEN_REFRESH_LEAD_SECS: i64 = 300;
 const KEY_EXPIRING_TTL_THRESHOLD_SECS: i64 = 82_800;
 /// Advisory warning window ahead of an owner-supplied `key_expires_on` date.
 const KEY_EXPIRY_WARNING_DAYS: i64 = 7;
-/// Suppress isolated transient hourly blips until this many consecutive hourly runs fail.
-pub const TRANSIENT_FAILURE_THRESHOLD: u32 = 3;
 /// Maximum stored run records in `imports/garmin-source.json`.
 const MAX_STORED_RUNS: usize = 500;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
@@ -134,7 +132,7 @@ impl Error {
         }
     }
 
-    /// Whether this failure is a transient blip suppressed on isolated hourly runs.
+    /// Whether this failure is a transient blip that resolves on its own without alarming.
     #[must_use]
     pub const fn is_transient(self) -> bool {
         matches!(
@@ -142,6 +140,20 @@ impl Error {
             Self::Limited | Self::Unavailable | Self::Response | Self::Stopped
         )
     }
+
+    /// Whether this failure requires owner awareness or action (`needs_attention`).
+    #[must_use]
+    pub const fn is_actionable(self) -> bool {
+        matches!(self, Self::Key | Self::Access | Self::Storage)
+    }
+}
+
+/// Filter persisted `attention_code` values to real actionable Garmin faults only.
+/// Allowlists `"key"`, `"access"`, and `"storage"`, healing legacy transient or
+/// non-actionable codes (`limited`, `unavailable`, `response`, `stopped`, `invalid_range`, etc.).
+fn actionable_persisted_attention(code: Option<&str>) -> Option<String> {
+    let trimmed = code.map(str::trim).filter(|c| !c.is_empty())?;
+    matches!(trimmed, "key" | "access" | "storage").then(|| trimmed.to_owned())
 }
 
 impl std::fmt::Display for Error {
@@ -560,26 +572,20 @@ pub fn record_sync_success(
     save_state(root, &state)
 }
 
-/// Record a failed sync attempt in `imports/garmin-source.json`, suppressing
-/// isolated transient hourly failures until [`TRANSIENT_FAILURE_THRESHOLD`].
-pub fn record_sync_failure(
-    root: &Path,
-    now_iso: &str,
-    scheduled: bool,
-    error: Error,
-) -> Result<(), Error> {
+/// Record a failed sync attempt in `imports/garmin-source.json`.
+///
+/// Only actionable faults (`Key`, `Access`, `Storage`) set `attention_code`; transient
+/// self-resolving blips increment `consecutive_failures` without firing red alarms.
+/// `last_sync` is intentionally left untouched on failure so an unsuccessful first sync
+/// does not prematurely turn Garmin green.
+pub fn record_sync_failure(root: &Path, error: Error) -> Result<(), Error> {
     let mut state = read_state(root).unwrap_or_default();
-    state.last_sync = Some(now_iso.to_owned());
-    if error == Error::Key || error == Error::Access || error == Error::Storage {
+    state.consecutive_failures = state.consecutive_failures.saturating_add(1);
+    if error.is_actionable() {
         state.attention_code = Some(error.code().to_owned());
-        state.consecutive_failures = state.consecutive_failures.saturating_add(1);
-    } else if error.is_transient() {
-        state.consecutive_failures = state.consecutive_failures.saturating_add(1);
-        if !scheduled || state.consecutive_failures >= TRANSIENT_FAILURE_THRESHOLD {
-            state.attention_code = Some(error.code().to_owned());
-        }
     } else {
-        state.attention_code = Some(error.code().to_owned());
+        // Clear any legacy non-actionable code while preserving an existing actionable code.
+        state.attention_code = actionable_persisted_attention(state.attention_code.as_deref());
     }
     save_state(root, &state)
 }
@@ -611,12 +617,8 @@ pub fn catalog_summary_at(
         Ok(state) => state,
         Err(_) => return Some((true, Some("storage".to_owned()))),
     };
-    if let Some(code) = state
-        .attention_code
-        .as_deref()
-        .filter(|code| !code.trim().is_empty())
-    {
-        return Some((true, Some(code.to_owned())));
+    if let Some(code) = actionable_persisted_attention(state.attention_code.as_deref()) {
+        return Some((true, Some(code)));
     }
     let expires_on = key_expires_on(root).ok().flatten();
     if is_key_expiring_soon_at(root, Some(&saved_key), expires_on.as_deref(), now) {
@@ -653,10 +655,11 @@ pub fn status(
             expires_on.as_deref(),
             Timestamp::now(),
         );
+    let persisted_attention = actionable_persisted_attention(state.attention_code.as_deref());
     let attention_code = if !connected {
         None
-    } else if state.attention_code.is_some() {
-        state.attention_code
+    } else if let Some(code) = persisted_attention {
+        Some(code)
     } else if key_expiring_soon {
         Some("key_expiring".to_owned())
     } else {
@@ -993,50 +996,59 @@ mod tests {
     }
 
     #[test]
-    fn transient_hourly_failures_suppress_until_third_consecutive_failure() {
+    fn transient_failures_stay_calm_and_do_not_forge_last_sync() {
         let root = tempfile::tempdir().unwrap();
         fs::create_dir_all(root.path().join("config")).unwrap();
         fs::write(root.path().join("config/journal.json"), "{}").unwrap();
         set_key(root.path(), Some("GCDC_secret_key"), None).unwrap();
 
-        record_sync_failure(
-            root.path(),
-            "2026-11-24T10:00:00Z",
-            true,
+        // Transient and non-actionable faults never set `last_sync` or `attention_code`.
+        for err in [
             Error::Unavailable,
-        )
-        .unwrap();
-        assert_eq!(read_state(root.path()).unwrap().attention_code, None);
+            Error::Limited,
+            Error::Response,
+            Error::Stopped,
+            Error::InvalidRange,
+            Error::Busy,
+        ] {
+            record_sync_failure(root.path(), err).unwrap();
+            let st = read_state(root.path()).unwrap();
+            assert_eq!(st.attention_code, None);
+            assert_eq!(st.last_sync, None);
+        }
+        let snap = status(root.path(), false, true).unwrap();
+        assert_eq!(snap.attention_code, None);
+        assert_eq!(snap.last_sync, None);
 
-        record_sync_failure(
-            root.path(),
-            "2026-11-24T11:00:00Z",
-            true,
-            Error::Unavailable,
-        )
-        .unwrap();
-        assert_eq!(read_state(root.path()).unwrap().attention_code, None);
+        // Legacy persisted transient or non-actionable attention codes heal on read.
+        for legacy_code in ["unavailable", "invalid_range"] {
+            let mut legacy = read_state(root.path()).unwrap();
+            legacy.attention_code = Some(legacy_code.to_owned());
+            save_state(root.path(), &legacy).unwrap();
+            let now = Timestamp::from_second(1_795_420_000).unwrap();
+            assert_eq!(
+                catalog_summary_at(root.path(), true, now),
+                Some((true, None))
+            );
+            assert_eq!(
+                status(root.path(), false, true).unwrap().attention_code,
+                None
+            );
+        }
 
-        record_sync_failure(
-            root.path(),
-            "2026-11-24T12:00:00Z",
-            true,
-            Error::Unavailable,
-        )
-        .unwrap();
-        assert_eq!(
-            read_state(root.path()).unwrap().attention_code.as_deref(),
-            Some("unavailable")
-        );
-
-        // A 401 key failure surfaces immediately even on the first failure.
+        // A 401 key failure surfaces immediately and stays intact across a transient blip.
         set_key(root.path(), Some("GCDC_secret_key_2"), None).unwrap();
-        record_sync_failure(root.path(), "2026-11-24T13:00:00Z", true, Error::Key).unwrap();
+        record_sync_failure(root.path(), Error::Key).unwrap();
         assert_eq!(
             read_state(root.path()).unwrap().attention_code.as_deref(),
             Some("key")
         );
         assert!(paused_for_key_error(root.path()));
+        record_sync_failure(root.path(), Error::Unavailable).unwrap();
+        assert_eq!(
+            read_state(root.path()).unwrap().attention_code.as_deref(),
+            Some("key")
+        );
     }
 
     #[test]
