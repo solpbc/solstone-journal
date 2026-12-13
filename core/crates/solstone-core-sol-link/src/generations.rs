@@ -9,6 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod storage;
+#[cfg(unix)]
+pub use storage::unix::HomeFiles;
 pub use storage::{Records, publication};
 
 use spl_core::{

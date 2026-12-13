@@ -10,6 +10,8 @@ use rustls::pki_types::CertificateSigningRequestDer;
 use x509_parser::{certification_request::X509CertificationRequest, prelude::FromDer};
 
 pub mod publication;
+#[cfg(unix)]
+pub mod unix;
 
 const VERSION: u8 = 1;
 const BAD: Denied = Denied::Unavailable;

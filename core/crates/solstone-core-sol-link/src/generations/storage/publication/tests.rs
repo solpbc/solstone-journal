@@ -89,10 +89,10 @@ impl LockedRecords for Memory {
     fn jid(&self) -> Id {
         JOURNAL
     }
-    fn history(&self) -> Result<Option<Vec<u8>>> {
+    fn history(&mut self) -> Result<Option<Vec<u8>>> {
         Ok(self.history.visible.clone())
     }
-    fn protected(&self) -> Result<Option<Vec<u8>>> {
+    fn protected(&mut self) -> Result<Option<Vec<u8>>> {
         if self.read_failed {
             return Err(BAD);
         }

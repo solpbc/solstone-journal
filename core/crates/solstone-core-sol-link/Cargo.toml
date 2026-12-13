@@ -27,6 +27,7 @@ host = [
     "dep:indexmap",
     "dep:log",
     "dep:libc",
+    "dep:nix",
     "dep:rcgen",
     "dep:ring",
     "dep:sha2",
@@ -87,6 +88,9 @@ tokio = { workspace = true, features = [
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["aws_lc_rs"] }
 ureq = { workspace = true, optional = true }
 x509-parser = { version = "0.16.0", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, optional = true }
 
 # Windows has no `getifaddrs`; local interface enumeration for direct pairing
 # goes through IP Helper's `GetAdaptersAddresses` instead.

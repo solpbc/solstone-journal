@@ -46,8 +46,10 @@ pub enum Publication {
 pub trait LockedRecords {
     fn jid(&self) -> Id;
     fn clock(&mut self) -> &mut HomeClock;
-    fn history(&self) -> Result<Option<Vec<u8>>>;
-    fn protected(&self) -> Result<Option<Vec<u8>>>;
+    /// Bind history before opening credentials so an interrupted purge
+    /// restores the expiry fence even if protected storage is unreadable.
+    fn history(&mut self) -> Result<Option<Vec<u8>>>;
+    fn protected(&mut self) -> Result<Option<Vec<u8>>>;
     fn write_history(&mut self, bytes: &[u8]) -> Publication;
     fn write_protected(&mut self, bytes: &[u8]) -> Publication;
     fn barrier(&mut self) -> Result<()>;
