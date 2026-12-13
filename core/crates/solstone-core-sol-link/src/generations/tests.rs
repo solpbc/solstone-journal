@@ -4,22 +4,22 @@
 use super::*;
 use spl_core::proof::{Auth, Outcome, Pending, Refusal, Verified};
 
-const JOURNAL: Id = [3; 16];
-const A: Id = [1; 16];
-const B: Id = [2; 16];
-const C: Id = [5; 16];
-const X: Cid = [4; 32];
-const Y: Cid = [6; 32];
+pub(super) const JOURNAL: Id = [3; 16];
+pub(super) const A: Id = [1; 16];
+pub(super) const B: Id = [2; 16];
+pub(super) const C: Id = [5; 16];
+pub(super) const X: Cid = [4; 32];
+pub(super) const Y: Cid = [6; 32];
 const KINDS: [ProofKind; 2] = [ProofKind::Traffic, ProofKind::Move];
 
-fn keys(seed: u8) -> Parents {
+pub(super) fn keys(seed: u8) -> Parents {
     Parents {
         dev: [seed; 32],
         mig: [seed + 1; 32],
     }
 }
 
-fn check(
+pub(super) fn check(
     home: &Generations,
     id: Id,
     parents: &Parents,
@@ -53,7 +53,7 @@ fn check(
     }
 }
 
-fn active() -> Generations {
+pub(super) fn active() -> Generations {
     let mut home = Generations::new(JOURNAL);
     let ticket = home.issue(A, X).unwrap();
     home.commit(ticket, keys(8), 10).unwrap();

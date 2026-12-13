@@ -4,8 +4,12 @@
 //! SPL/2 home transitions. The journal serializes a transaction with
 //! authorization, commits both stores and applies cancellations before ok.
 
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+
+mod storage;
+pub use storage::Records;
 
 use spl_core::{
     ca::sha256,
@@ -29,13 +33,13 @@ pub enum Denied {
 
 type Result<T> = std::result::Result<T, Denied>;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 enum Retirement {
     Revoked,
     Replaced,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 enum Phase {
     Issued,
     Provisional(u64),
@@ -44,6 +48,7 @@ enum Phase {
     Active,
     Unknown,
     Retired(Retirement, u64),
+    Purged(Retirement, u64),
 }
 
 impl Phase {
@@ -52,11 +57,16 @@ impl Phase {
     }
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Relation {
+    promoted: bool,
     parent: Id,
     operation_hash: [u8; 32],
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Record {
     cid: Cid,
     origin: Option<Relation>,
@@ -233,7 +243,9 @@ impl Generations {
             {
                 Lookup::Retired(id, keys)
             }
-            (Phase::Issued | Phase::Unknown | Phase::Retired(..), _) => Lookup::Unknown,
+            (Phase::Issued | Phase::Unknown | Phase::Retired(..) | Phase::Purged(..), _) => {
+                Lookup::Unknown
+            }
             (phase, _)
                 if phase.expired(now) || (kind == ProofKind::Move && phase != Phase::Active) =>
             {
@@ -304,6 +316,7 @@ impl Generations {
             .parents(&request, &self.active(parent)?.mig, &self.jid)
             .ok_or(Denied::Unavailable)?;
         let origin = Relation {
+            promoted: false,
             parent,
             operation_hash: operation_hash(parent, request.operation()),
         };
@@ -368,6 +381,9 @@ impl Generations {
             _ => return Err(Denied::Ineligible),
         };
         let row = self.history.rows.get_mut(&id).expect("checked generation");
+        if let Some(origin) = &mut row.origin {
+            origin.promoted = true;
+        }
         row.phase = Phase::Active;
         row.floor = true;
         if let Some(Secret::Live(_, replay)) = self.keys.get_mut(&id) {
@@ -402,7 +418,10 @@ impl Generations {
         for &id in &generations {
             let phase = self.history.rows[&id].phase;
             if !phase.expired(now)
-                && !matches!(phase, Phase::Issued | Phase::Unknown | Phase::Retired(..))
+                && !matches!(
+                    phase,
+                    Phase::Issued | Phase::Unknown | Phase::Retired(..) | Phase::Purged(..)
+                )
             {
                 prepared.push((id, self.tombstone(id, now)?));
             }
@@ -435,8 +454,10 @@ impl Generations {
             if row.phase.expired(now) {
                 row.phase = Phase::Unknown;
                 self.keys.remove(id);
-            } else if matches!(row.phase,Phase::Retired(_,at) if now.saturating_sub(at)>=RETENTION)
+            } else if let Phase::Retired(reason, at) = row.phase
+                && now.saturating_sub(at) >= RETENTION
             {
+                row.phase = Phase::Purged(reason, at);
                 self.keys.remove(id);
             }
         }
