@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.
+
 ### Fixed
 
 - when you asked your journal to process a day again, the request could stay queued for good if all that was left on the day was a recording it can't read. the request now finishes once nothing left on that day can be retried. if that recording changes, the journal still tries it again.

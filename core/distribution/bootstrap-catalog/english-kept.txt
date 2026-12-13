@@ -1,0 +1,191 @@
+${_name}: ${_detail}
+${_name}: ${REFUSAL_HINT}
+usage: install.sh [--prefix DIR] [--version VER] [--lane LANE] [--origin URL] [--archive FILE] [--sha256 FILE] [--release FILE] [--manifest FILE] [--minisig FILE] [--upgrade] [--prune] [--no-path] [--role ROLE] [--no-start]
+--prefix requires a value
+--version requires a value
+--lane requires a value
+--origin requires a value
+--archive requires a value
+--sha256 requires a value
+--release requires a value
+--manifest requires a value
+--minisig requires a value
+--role requires a value
+--pq-verifier requires a value
+--pq-trust requires a value
+--pq-offer requires a value
+--pq-state-dir requires a value
+--pq-verifier, --pq-trust, and --pq-offer must all be supplied together
+could not generate a route-lock owner token; retry after checking /dev/urandom
+could not generate a valid route-lock owner token; retry
+could not write route-lock ownership; retry
+could not write route-lock process identity; retry
+could not secure the route lock; retry
+could not secure route-lock ownership; retry
+could not secure route-lock process identity; retry
+query string
+userinfo
+${_scheme}://${_host}
+${_pcsp_flag} must be a non-empty single-line path
+${_pcsp_flag} must not start with '-'
+${_psif_label} is not a readable regular file
+cannot stage ${_psif_label}
+${_psif_label} is not a regular file
+cannot secure staged ${_psif_label}
+cannot measure ${_psif_label}
+${_psif_label} exceeds size limit
+cannot resolve working directory
+prefix failed root provenance check: ${PREFIX}
+trust state directory failed root safety check
+invalid --pq-state-dir under root execution
+verifier path must not be a symlink
+cannot resolve --pq-verifier
+verifier failed root provenance check
+installed verifier missing or invalid at $_candidate
+installed verifier failed capability probe at $_candidate
+target arch ${TARGET#linux-} does not match host ${_real_arch}
+cannot switch an existing ${ORIGIN_HOST} installation to ${ORIGIN}
+explicit --lane ${LANE} does not match installed lane ${RECEIPT_LANE}
+explicit ML-DSA-65 flags require an existing verified installation at ${PREFIX}
+cannot execute verifier from an unverified installation
+verifier is missing, invalid, or outside the active installation at ${INSTALLED_DEST}
+offline --archive over an installation with ML-DSA-65 verification enabled requires --pq-verifier, --pq-trust, and --pq-offer
+invalid trust state directory
+cannot resolve trust state directory
+invalid --pq-state-dir
+cannot resolve --pq-state-dir
+cannot create trust state directory
+trust bundle exceeds 1 MiB
+trust.cbor: ${_pq_msg}
+offer exceeds 128 KiB
+missing durable trust state directory
+${_rel_path}: staged file is not regular
+${_rel_path}: ${_pq_msg}
+active installation archive digest is not a readable regular file
+active installation archive digest is malformed
+active installation archive digest is malformed or does not match installed tree
+commit-offer: ${_co_msg}
+candidate verifier invalid during offer floor commit
+legacy verifiers cannot bypass an existing offline offer floor
+same-version replacement cannot establish offer order with legacy verifiers
+commit-offer: ${_co_cmsg}
+cannot determine canonical release version for verification
+sha256
+sha256 sidecar
+install minisign from https://jedisct1.github.io/minisign/
+sudo apt install %s
+sudo dnf install %s
+sudo dnf install epel-release && sudo dnf install minisign
+enable EPEL (https://docs.fedoraproject.org/en-US/epel/) and run sudo dnf install minisign
+sudo pacman -S %s
+sudo zypper install %s
+install %s from your distribution
+signed manifest member ${_member}
+manifest missing or not a regular file
+signature missing or not a regular file
+manifest signature
+local minisign at ${MINISIGN} failed root provenance check
+signed manifest digest for ${_name}
+redirect without Location
+too many redirects
+redirect with query string
+relative redirect
+redirect scheme change
+redirect authority change
+http ${_code}
+expected 5 legacy, 8/11 v1, or 12/15 v2 fields
+not key=value
+unexpected key ${_key}
+product
+version must be numeric MAJOR.MINOR.PATCH
+commit
+lock_sha256
+upgrade_epoch
+retention_window
+min_bootstrap_revision
+bootstrap_contract_version
+bootstrap_filename
+state_reader_min must be numeric MAJOR.MINOR.PATCH
+state_reader_max must be numeric MAJOR.MINOR.PATCH
+state_reader_min cannot exceed state_reader_max
+version must fall within state_reader range
+target
+archive-chain fields are macos-only
+archive_prebuild_input_sha256
+archive_delivery_contract_sha256
+archive_final_invocation_sha256
+unreadable archive
+case ":${PATH}:" in *":%s/current/bin:"*) ;; *) PATH="%s/current/bin${PATH:+:$PATH}" ;; esac
+export PATH
+  ssh -N -L %s:127.0.0.1:%s -L 7659:127.0.0.1:7659 YOUR_LOGIN@JOURNAL_COMPUTER
+current -> %s
+sudo apt upgrade solstone-journal
+sudo dnf upgrade solstone-journal
+installed destination provenance
+not a real version directory: $_dir
+unsafe version directory name
+missing release provenance: $_name
+missing archive provenance: $_name
+invalid archive provenance: $_name
+version directory does not match its archive provenance: $_name
+mixed upgrade epochs under versions/: $_name
+only a positively identified tree install can be pruned
+the current release has no supported retention policy
+retention_window=${_prune_window}
+adopted receipt-less tree cannot transition to role=cli; run 'solstone journal setup --clean-uninstall' then install with --role cli (clean-uninstall removes setup/service ownership without deleting journal records or the verified payload tree)
+legacy installation cannot transition to role=cli; run 'solstone journal setup --clean-uninstall' then install with --role cli (clean-uninstall removes setup/service ownership without deleting journal records or the verified payload tree)
+wrapper $_bin is not a regular file; leave the artifacts in place and include these diagnostic details in a support request
+wrapper $_bin remains bound to this prefix; run 'solstone journal setup --clean-uninstall' then install with --role cli (clean-uninstall removes setup/service ownership without deleting journal records or the verified payload tree)
+ambiguous or malformed wrapper at $_bin; leave the artifacts in place and include these diagnostic details in a support request
+systemd service $_systemd_svc remains bound to this prefix; run 'solstone journal setup --clean-uninstall' then install with --role cli (clean-uninstall removes setup/service ownership without deleting journal records or the verified payload tree)
+launchd unit $_launch_agent remains bound to this prefix; run 'solstone journal setup --clean-uninstall' then install with --role cli (clean-uninstall removes setup/service ownership without deleting journal records or the verified payload tree)
+missing or non-executable bin/solstone
+journal version command failed
+journal version mismatch: expected 'journal (solstone) ${_ver}', got '${_j_out}'
+bin/solstone --version failed
+bin/solstone version mismatch: expected 'solstone ${_ver}', got '${_s_out}'
+prior transaction was for role ${_marker_role}, but requested role is ${ROLE}
+prior transaction requested_no_start was ${_marker_no_start}, but requested no-start is ${NO_START}
+not a regular file: $_receipt
+exceeds 4096 bytes
+duplicate schema_version
+duplicate journal_version
+duplicate lane
+duplicate origin
+duplicate architecture
+duplicate installer_revision
+duplicate bootstrap_revision
+duplicate route
+duplicate signature_verification
+duplicate pq_verification
+duplicate role
+duplicate journal_state
+duplicate service_policy
+duplicate setup_status
+schema_version missing
+schema_version=${RECEIPT_SCHEMA}
+route=${RECEIPT_ROUTE}
+lane=${RECEIPT_LANE}
+role=${RECEIPT_ROLE}
+journal_state=${RECEIPT_JOURNAL_STATE}
+service_policy=${RECEIPT_SERVICE_POLICY}
+setup_status=${RECEIPT_SETUP_STATUS}
+invalid role/setup_status/service_policy combination: ${RECEIPT_ROLE}/${RECEIPT_SETUP_STATUS}/${RECEIPT_SERVICE_POLICY}
+pq_verification=${RECEIPT_PQ_VERIFIED}
+solstone journal
+${VERSION}${LANE}${_origin}${TARGET}${RELEASE_COMMIT}${_role}${_journal_state}${_service_policy}${_setup_status}
+receipt fields contain a newline
+cannot stage receipt
+could not stage receipt
+could not stage reverified receipt
+staged receipt is unavailable
+could not publish receipt
+$_dir/$_lib_target
+--prune must be used by itself (plus --prefix if needed)
+sha256 sidecar missing
+release sidecar missing
+manifest sidecar missing
+minisign sidecar missing
+could not extract the verified archive
+extract failed
+current flip failed

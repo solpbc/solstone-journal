@@ -86,6 +86,2136 @@ BOOTSTRAP_RECOVERS_SKIPPED=1
 # shellcheck disable=SC2034
 BOOTSTRAP_PLATFORM_TAKEOVER=1
 
+# Owner sentences for the selected language are data in the catalog below.
+# SOLSTONE_INSTALL_LANG is read once, then unset, so a later command never sees it.
+# BEGIN bootstrap runtime
+bootstrap_init_lang() {
+	_bs_tag=${SOLSTONE_INSTALL_LANG:-}
+	case "$_bs_tag" in
+	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr) ;;
+	*) _bs_tag=en-US ;;
+	esac
+	if [ "$_bs_tag" != en-US ]; then
+		if bootstrap_utf8_ok && bootstrap_stderr_tty; then
+			:
+		else
+			_bs_tag=en-US
+		fi
+	fi
+	BOOTSTRAP_LANG="$_bs_tag"
+	unset SOLSTONE_INSTALL_LANG
+}
+
+bootstrap_stderr_tty() {
+	if [ -t 2 ]; then
+		return 0
+	fi
+	return 1
+}
+
+bootstrap_utf8_ok() {
+	_bs_charmap=
+	if command -v locale >/dev/null 2>&1; then
+		_bs_charmap=$(locale charmap 2>/dev/null || true)
+		if [ "$_bs_charmap" = UTF-8 ]; then
+			return 0
+		fi
+		return 1
+	fi
+	case ${LC_ALL:-} in
+	*UTF-8*|*utf8*) return 0 ;;
+	esac
+	case ${LC_CTYPE:-} in
+	*UTF-8*|*utf8*) return 0 ;;
+	esac
+	case ${LANG:-} in
+	*UTF-8*|*utf8*) return 0 ;;
+	esac
+	return 1
+}
+
+bootstrap_count() {
+	_bs_count_src=$1
+	_bs_count_tok=$2
+	_bs_count_n=0
+	while :; do
+		case "$_bs_count_src" in
+		*"$_bs_count_tok"*)
+			_bs_count_n=$((_bs_count_n + 1))
+			_bs_count_src=${_bs_count_src#*"$_bs_count_tok"}
+			;;
+		*)
+			break
+			;;
+		esac
+	done
+	printf '%s' "$_bs_count_n"
+}
+
+bootstrap_ph_sig() {
+	_bs_sig_a=$(bootstrap_count "$1" '{1}')
+	_bs_sig_b=$(bootstrap_count "$1" '{2}')
+	_bs_sig_c=$(bootstrap_count "$1" '{3}')
+	printf '%s,%s,%s' "$_bs_sig_a" "$_bs_sig_b" "$_bs_sig_c"
+}
+
+bootstrap_fill() {
+	_bs_fill_src=$1
+	_bs_fill_a=${2-}
+	_bs_fill_b=${3-}
+	_bs_fill_c=${4-}
+	_bs_fill_out=
+	while :; do
+		_bs_pick=
+		_bs_rest=
+		case "$_bs_fill_src" in
+		*'{1}'*)
+			_bs_pick=1
+			_bs_rest=${_bs_fill_src#*'{1}'}
+			;;
+		esac
+		case "$_bs_fill_src" in
+		*'{2}'*)
+			_bs_try=${_bs_fill_src#*'{2}'}
+			if [ -z "$_bs_pick" ] || [ "${#_bs_try}" -gt "${#_bs_rest}" ]; then
+				_bs_pick=2
+				_bs_rest=$_bs_try
+			fi
+			;;
+		esac
+		case "$_bs_fill_src" in
+		*'{3}'*)
+			_bs_try=${_bs_fill_src#*'{3}'}
+			if [ -z "$_bs_pick" ] || [ "${#_bs_try}" -gt "${#_bs_rest}" ]; then
+				_bs_pick=3
+				_bs_rest=$_bs_try
+			fi
+			;;
+		esac
+		[ -n "$_bs_pick" ] || break
+		case "$_bs_pick" in
+		1) _bs_tok='{1}'; _bs_val=$_bs_fill_a ;;
+		2) _bs_tok='{2}'; _bs_val=$_bs_fill_b ;;
+		3) _bs_tok='{3}'; _bs_val=$_bs_fill_c ;;
+		esac
+		_bs_head=${_bs_fill_src%%"$_bs_tok"*}
+		_bs_fill_out="${_bs_fill_out}${_bs_head}${_bs_val}"
+		_bs_fill_src=$_bs_rest
+	done
+	_bs_fill_out="${_bs_fill_out}${_bs_fill_src}"
+	printf '%s' "$_bs_fill_out"
+}
+
+bootstrap_text() {
+	_bs_id=$1
+	shift
+	_bs_msg=
+	_bs_en=
+	if bootstrap_lookup "$BOOTSTRAP_LANG" "$_bs_id"; then
+		_bs_msg="$_bs_lookup"
+	fi
+	if bootstrap_lookup en-US "$_bs_id"; then
+		_bs_en="$_bs_lookup"
+	fi
+	if [ -z "$_bs_msg" ]; then
+		_bs_msg="$_bs_en"
+	fi
+	if [ -n "$_bs_en" ]; then
+		_bs_sig_msg=$(bootstrap_ph_sig "$_bs_msg")
+		_bs_sig_en=$(bootstrap_ph_sig "$_bs_en")
+		if [ "$_bs_sig_msg" != "$_bs_sig_en" ]; then
+			_bs_msg="$_bs_en"
+		fi
+	fi
+	case $# in
+	0) bootstrap_fill "$_bs_msg" ;;
+	1) bootstrap_fill "$_bs_msg" "$1" ;;
+	2) bootstrap_fill "$_bs_msg" "$1" "$2" ;;
+	*) bootstrap_fill "$_bs_msg" "$1" "$2" "$3" ;;
+	esac
+}
+
+bootstrap_line() {
+	_bs_stream=$1
+	shift
+	_bs_id=$1
+	shift
+	# Each line follows the stream it is printed on, so a redirected log stays English.
+	_bs_saved=$BOOTSTRAP_LANG
+	case "$_bs_stream" in
+	out) [ -t 1 ] || BOOTSTRAP_LANG=en-US ;;
+	err) [ -t 2 ] || BOOTSTRAP_LANG=en-US ;;
+	esac
+	_bs_rendered=$(bootstrap_text "$_bs_id" "$@") || _bs_rendered=
+	BOOTSTRAP_LANG="$_bs_saved"
+	case "$_bs_stream" in
+	out) printf '%s\n' "$_bs_rendered" ;;
+	err) printf '%s\n' "$_bs_rendered" >&2 ;;
+	esac
+}
+# END bootstrap runtime
+# BEGIN bootstrap catalog
+# generated; do not edit
+bootstrap_lookup() {
+	_bs_lookup=
+	case "$1:$2" in
+	en-US:installed)
+		_bs_lookup='installed {1} {2} at {3}'
+		;;
+	en-US:path-not-updated)
+		_bs_lookup='PATH not updated (--no-path)'
+		;;
+	en-US:path-updated)
+		_bs_lookup='PATH updated in {1}'
+		;;
+	en-US:use-terminal-file)
+		_bs_lookup='to use solstone in this terminal: . {1}'
+		;;
+	en-US:new-terminals)
+		_bs_lookup='new terminals find solstone. to use it in this one: . ~/.profile'
+		;;
+	en-US:use-terminal-profile)
+		_bs_lookup='to use solstone in this terminal: . ~/.profile'
+		;;
+	en-US:then-version)
+		_bs_lookup='then: {1} --version'
+		;;
+	en-US:finish-browser)
+		_bs_lookup='finish setup in the browser that just opened. if you close it, run: solstone journal open /init'
+		;;
+	en-US:finish-command)
+		_bs_lookup='finish setup: solstone journal open /init'
+		;;
+	en-US:browser-failed)
+		_bs_lookup='the browser could not open. run the command above.'
+		;;
+	en-US:forward-ports)
+		_bs_lookup='from another computer, forward the journal'\''s ports over SSH:'
+		;;
+	en-US:replace-login)
+		_bs_lookup='replace YOUR_LOGIN and JOURNAL_COMPUTER with this computer'\''s SSH login and address, and keep that terminal open.'
+		;;
+	en-US:print-url-init)
+		_bs_lookup='then run solstone journal open /init --print-url on this computer, and open the link it prints on the other computer within a minute.'
+		;;
+	en-US:next-app)
+		_bs_lookup='next: add the solstone app on this computer.'
+		;;
+	en-US:after-setup-gui)
+		_bs_lookup='after setup, run solstone journal open /app/network/ and choose pair a device to make its pairing link.'
+		;;
+	en-US:after-setup-headless)
+		_bs_lookup='after setup, run solstone journal open /app/network/ --print-url on this computer, open the link on the other computer within a minute, and choose pair a device to make its pairing link.'
+		;;
+	en-US:linux-app)
+		_bs_lookup='linux app setup: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	en-US:verified-installed)
+		_bs_lookup='verified installed {1} {2} at {3}'
+		;;
+	en-US:prune-left)
+		_bs_lookup='older versions were left in place: {1}'
+		;;
+	en-US:prune-one)
+		_bs_lookup='removed 1 older version; {1} and the two installed before it stay'
+		;;
+	en-US:prune-many)
+		_bs_lookup='removed {1} older versions; {2} and the two installed before it stay'
+		;;
+	en-US:prune-retained)
+		_bs_lookup='retained {1} version directories; current -> {2}'
+		;;
+	en-US:prune-retry)
+		_bs_lookup='current changed while pruning; retry'
+		;;
+	en-US:models-unfinished)
+		_bs_lookup='setup-failed: model installation did not finish; run {1}/bin/{2} install-models --variant auto, then rerun this same install.sh command to finish setup'
+		;;
+	en-US:setup-refused)
+		_bs_lookup='setup refused before mutation and the previous current target was restored; correct the refusal, then rerun this same install.sh command'
+		;;
+	en-US:setup-pending)
+		_bs_lookup='current remains on the candidate and its receipt marks setup pending; rerun this same install.sh command'
+		;;
+	en-US:receipt-pending)
+		_bs_lookup='setup completed but its receipt remains pending; rerun this same install.sh command'
+		;;
+	en-US:standalone-retired)
+		_bs_lookup='to install the journal, run: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. nothing was changed'
+		;;
+	en-US:package-route)
+		_bs_lookup='this install is owned by the package database; run: {1}'
+		;;
+	en-US:upgrade-missing)
+		_bs_lookup='no installed journal route was detected; run the documented install command without --upgrade'
+		;;
+	en-US:downgrade)
+		_bs_lookup='downgrades and rollbacks are not supported; updates move forward only ({1} < {2})'
+		;;
+	en-US:newer-release)
+		_bs_lookup='could not verify the installed files against the signed release. Install a newer release.'
+		;;
+	en-US:version-compare)
+		_bs_lookup='cannot compare {1} with {2}; reinstall the current version'
+		;;
+	en-US:home-unset)
+		_bs_lookup='HOME is unset'
+		;;
+	en-US:macos-app)
+		_bs_lookup='macos uses journal.app; install it with https://solstone.app/install.sh'
+		;;
+	en-US:os-name)
+		_bs_lookup='os={1}'
+		;;
+	en-US:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	en-US:prefix-not-dir)
+		_bs_lookup='the selected prefix is not a real directory; leave it untouched and choose another --prefix'
+		;;
+	en-US:prefix-dot-segments)
+		_bs_lookup='the selected prefix contains dot segments; choose a canonical --prefix'
+		;;
+	en-US:prefix-unwritable)
+		_bs_lookup='could not create the selected prefix; choose a writable --prefix'
+		;;
+	en-US:not-ours)
+		_bs_lookup='{1}/current, {1}/versions or {1}/install-receipt is not from a verified solstone-journal install, so nothing was changed. If any of them are left from an earlier install, move those aside and run this command again; otherwise choose a different --prefix'
+		;;
+	en-US:both-routes)
+		_bs_lookup='both tree and package routes are present; leave both untouched and choose one'
+		;;
+	en-US:version-not-dir)
+		_bs_lookup='the selected version path is not a real directory; leave it untouched and run solstone journal setup'
+		;;
+	en-US:version-provenance)
+		_bs_lookup='the selected version has incomplete provenance; leave it untouched and run solstone journal setup'
+		;;
+	en-US:lane-receipt)
+		_bs_lookup='the adopted tree has no lane receipt; rerun with --lane release, staging, or dev'
+		;;
+	en-US:lock-stale)
+		_bs_lookup='a stale route lock could not be removed; if no install.sh is running, remove {1} and retry'
+		;;
+	en-US:lock-acquired)
+		_bs_lookup='another install transaction acquired {1}; wait for it to finish, then retry'
+		;;
+	en-US:lock-held)
+		_bs_lookup='another install transaction may own {1}; wait for it to finish, or if no install.sh is running remove that exact lock directory and retry'
+		;;
+	en-US:path-changed)
+		_bs_lookup='the selected version path changed during installation; retry'
+		;;
+	en-US:path-changed-leave)
+		_bs_lookup='the selected version path changed during installation; leave it untouched and retry'
+		;;
+	en-US:versions-changed)
+		_bs_lookup='{1}/versions changed during installation; retry'
+		;;
+	en-US:unfinished-clear)
+		_bs_lookup='could not clear an unfinished earlier install from {1}/versions; retry'
+		;;
+	en-US:unknown-argument)
+		_bs_lookup='unknown argument {1}'
+		;;
+	en-US:installer-outdated)
+		_bs_lookup='this install.sh (revision {1}) is older than the release'\''s minimum installer revision ({2}); get the current installer: https://solstone.app/install.sh'
+		;;
+	en-US:flip-unrestored)
+		_bs_lookup='the current flip failed; the previous current target could not be restored; inspect {1}, then rerun this same install.sh command'
+		;;
+	en-US:setup-unrestored)
+		_bs_lookup='setup refused before mutation; the previous current target could not be restored; inspect {1}, then rerun this same install.sh command'
+		;;
+	en-US:adopted-tree-hint)
+		_bs_lookup='leave the existing tree untouched and run solstone journal setup; if it remains refused, choose a different --prefix'
+		;;
+	en-US:floor-still-running)
+		_bs_lookup='The current install is untouched and keeps running.'
+		;;
+	en-US:libc-undetermined)
+		_bs_lookup='the glibc version could not be determined, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: run the installer on a glibc-based linux such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release.'
+		;;
+	en-US:glibc-too-old)
+		_bs_lookup='this system has glibc {1}, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: move to a release that includes it, such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release, then run this command again.'
+		;;
+	en-US:cxx-missing)
+		_bs_lookup='libstdc++.so.6 was not found, and the journal needs the GCC 11 C++ runtime. Nothing was changed. To fix: install libstdc++6 (Debian, Ubuntu) or libstdc++ (Fedora, RHEL), then run this command again.'
+		;;
+	en-US:cxx-too-old)
+		_bs_lookup='the C++ runtime on this system (libstdc++.so.6) is older than GCC 11 (no GLIBCXX_3.4.29), and the journal needs GCC 11 or newer. Nothing was changed. To fix: update libstdc++6 (Debian, Ubuntu) or libstdc++ (Fedora, RHEL), then run this command again.'
+		;;
+	en-US:libgomp-missing)
+		_bs_lookup='libgomp.so.1 was not found, and the journal needs it. Nothing was changed. To fix: install libgomp1 (Debian, Ubuntu) or libgomp (Fedora, RHEL), then run this command again.'
+		;;
+	en-US:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 was not found, and the journal needs it. Nothing was changed. To fix: install libgcc-s1 (Debian, Ubuntu) or libgcc (Fedora, RHEL), then run this command again.'
+		;;
+	en-US:libz-missing)
+		_bs_lookup='libz.so.1 is missing; install that library'
+		;;
+	es-419:installed)
+		_bs_lookup='instalado {1} {2} en {3}'
+		;;
+	es-419:path-not-updated)
+		_bs_lookup='PATH no se actualizó (--no-path)'
+		;;
+	es-419:path-updated)
+		_bs_lookup='PATH se actualizó en {1}'
+		;;
+	es-419:use-terminal-file)
+		_bs_lookup='para usar solstone en esta terminal: . {1}'
+		;;
+	es-419:new-terminals)
+		_bs_lookup='las terminales nuevas encuentran solstone. para usarlo en esta: . ~/.profile'
+		;;
+	es-419:use-terminal-profile)
+		_bs_lookup='para usar solstone en esta terminal: . ~/.profile'
+		;;
+	es-419:then-version)
+		_bs_lookup='luego: {1} --version'
+		;;
+	es-419:finish-browser)
+		_bs_lookup='termina la configuración inicial en el navegador que acaba de abrirse. si lo cierras, ejecuta: solstone journal open /init'
+		;;
+	es-419:finish-command)
+		_bs_lookup='termina la configuración inicial: solstone journal open /init'
+		;;
+	es-419:browser-failed)
+		_bs_lookup='no se pudo abrir el navegador. ejecuta el comando de arriba.'
+		;;
+	es-419:forward-ports)
+		_bs_lookup='desde otra computadora, reenvía los puertos del journal por SSH:'
+		;;
+	es-419:replace-login)
+		_bs_lookup='reemplaza YOUR_LOGIN y JOURNAL_COMPUTER con el usuario SSH y la dirección de esta computadora, y deja esa terminal abierta.'
+		;;
+	es-419:print-url-init)
+		_bs_lookup='luego ejecuta solstone journal open /init --print-url en esta computadora, y abre el enlace que imprime en la otra computadora en menos de un minuto.'
+		;;
+	es-419:next-app)
+		_bs_lookup='siguiente: agrega la app de solstone en esta computadora.'
+		;;
+	es-419:after-setup-gui)
+		_bs_lookup='después de la configuración inicial, ejecuta solstone journal open /app/network/ y elige vincular un dispositivo para crear su enlace de vinculación.'
+		;;
+	es-419:after-setup-headless)
+		_bs_lookup='después de la configuración inicial, ejecuta solstone journal open /app/network/ --print-url en esta computadora, abre el enlace en la otra computadora en menos de un minuto y elige vincular un dispositivo para crear su enlace de vinculación.'
+		;;
+	es-419:linux-app)
+		_bs_lookup='configuración de la app de linux: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	es-419:verified-installed)
+		_bs_lookup='verificado e instalado {1} {2} en {3}'
+		;;
+	es-419:prune-left)
+		_bs_lookup='se dejaron las versiones anteriores en su lugar: {1}'
+		;;
+	es-419:prune-one)
+		_bs_lookup='se quitó 1 versión anterior; {1} y las dos instaladas antes se quedan'
+		;;
+	es-419:prune-many)
+		_bs_lookup='se quitaron {1} versiones anteriores; {2} y las dos instaladas antes se quedan'
+		;;
+	es-419:prune-retained)
+		_bs_lookup='se conservaron {1} directorios de versiones; current -> {2}'
+		;;
+	es-419:prune-retry)
+		_bs_lookup='current cambió mientras se quitaban versiones; vuelve a intentarlo'
+		;;
+	es-419:models-unfinished)
+		_bs_lookup='falló la configuración inicial: la instalación del modelo no terminó; ejecuta {1}/bin/{2} install-models --variant auto y luego vuelve a ejecutar este mismo comando install.sh para terminar la configuración inicial'
+		;;
+	es-419:setup-refused)
+		_bs_lookup='se rechazó la configuración inicial antes de modificar y se restauró el destino current anterior; corrige el rechazo y luego vuelve a ejecutar este mismo comando install.sh'
+		;;
+	es-419:setup-pending)
+		_bs_lookup='current sigue en el candidato y su recibo marca la configuración inicial como pendiente; vuelve a ejecutar este mismo comando install.sh'
+		;;
+	es-419:receipt-pending)
+		_bs_lookup='la configuración inicial se completó, pero su recibo sigue pendiente; vuelve a ejecutar este mismo comando install.sh'
+		;;
+	es-419:standalone-retired)
+		_bs_lookup='para instalar el journal, ejecuta: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. no se cambió nada'
+		;;
+	es-419:package-route)
+		_bs_lookup='esta instalación la gestiona la base de datos de paquetes; ejecuta: {1}'
+		;;
+	es-419:upgrade-missing)
+		_bs_lookup='no se detectó ninguna ruta de journal instalada; ejecuta el comando de instalación documentado sin --upgrade'
+		;;
+	es-419:downgrade)
+		_bs_lookup='las bajadas de versión y las reversiones no son compatibles; las actualizaciones solo van hacia adelante ({1} < {2})'
+		;;
+	es-419:newer-release)
+		_bs_lookup='no se pudieron verificar los archivos instalados con la versión firmada. Instala una versión más reciente.'
+		;;
+	es-419:version-compare)
+		_bs_lookup='no se puede comparar {1} con {2}; reinstala la versión actual'
+		;;
+	es-419:home-unset)
+		_bs_lookup='HOME no está definido'
+		;;
+	es-419:macos-app)
+		_bs_lookup='macos usa journal.app; instálala con https://solstone.app/install.sh'
+		;;
+	es-419:os-name)
+		_bs_lookup='os={1}'
+		;;
+	es-419:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	es-419:prefix-not-dir)
+		_bs_lookup='el prefijo seleccionado no es un directorio real; déjalo intacto y elige otro --prefix'
+		;;
+	es-419:prefix-dot-segments)
+		_bs_lookup='el prefijo seleccionado contiene segmentos de punto; elige un --prefix canónico'
+		;;
+	es-419:prefix-unwritable)
+		_bs_lookup='no se pudo crear el prefijo seleccionado; elige un --prefix escribible'
+		;;
+	es-419:not-ours)
+		_bs_lookup='{1}/current, {1}/versions o {1}/install-receipt no es de una instalación verificada de solstone-journal, así que no se cambió nada. Si quedaron de una instalación anterior, muévelos a un lado y vuelve a ejecutar este comando; si no, elige otro --prefix'
+		;;
+	es-419:both-routes)
+		_bs_lookup='están presentes la ruta de árbol y la de paquetes; deja ambas intactas y elige una'
+		;;
+	es-419:version-not-dir)
+		_bs_lookup='la ruta de la versión seleccionada no es un directorio real; déjala intacta y ejecuta solstone journal setup'
+		;;
+	es-419:version-provenance)
+		_bs_lookup='la versión seleccionada tiene procedencia incompleta; déjala intacta y ejecuta solstone journal setup'
+		;;
+	es-419:lane-receipt)
+		_bs_lookup='el árbol adoptado no tiene recibo de lane; vuelve a ejecutar con --lane release, staging o dev'
+		;;
+	es-419:lock-stale)
+		_bs_lookup='no se pudo quitar un bloqueo de ruta obsoleto; si no hay un install.sh en ejecución, quita {1} y vuelve a intentarlo'
+		;;
+	es-419:lock-acquired)
+		_bs_lookup='otra transacción de instalación adquirió {1}; espera a que termine y luego vuelve a intentarlo'
+		;;
+	es-419:lock-held)
+		_bs_lookup='puede que otra transacción de instalación tenga {1}; espera a que termine o, si no hay un install.sh en ejecución, quita exactamente ese directorio de bloqueo y vuelve a intentarlo'
+		;;
+	es-419:path-changed)
+		_bs_lookup='la ruta de la versión seleccionada cambió durante la instalación; vuelve a intentarlo'
+		;;
+	es-419:path-changed-leave)
+		_bs_lookup='la ruta de la versión seleccionada cambió durante la instalación; déjala intacta y vuelve a intentarlo'
+		;;
+	es-419:versions-changed)
+		_bs_lookup='{1}/versions cambió durante la instalación; vuelve a intentarlo'
+		;;
+	es-419:unfinished-clear)
+		_bs_lookup='no se pudo quitar una instalación anterior sin terminar de {1}/versions; vuelve a intentarlo'
+		;;
+	es-419:unknown-argument)
+		_bs_lookup='argumento desconocido {1}'
+		;;
+	es-419:installer-outdated)
+		_bs_lookup='este install.sh (revisión {1}) es anterior a la revisión mínima del instalador de la versión ({2}); obtén el instalador actual: https://solstone.app/install.sh'
+		;;
+	es-419:flip-unrestored)
+		_bs_lookup='el cambio de current falló; no se pudo restaurar el destino current anterior; revisa {1} y luego vuelve a ejecutar este mismo comando install.sh'
+		;;
+	es-419:setup-unrestored)
+		_bs_lookup='se rechazó la configuración inicial antes de modificar; no se pudo restaurar el destino current anterior; revisa {1} y luego vuelve a ejecutar este mismo comando install.sh'
+		;;
+	es-419:adopted-tree-hint)
+		_bs_lookup='deja el árbol existente intacto y ejecuta solstone journal setup; si sigue rechazado, elige otro --prefix'
+		;;
+	es-419:floor-still-running)
+		_bs_lookup='La instalación actual está intacta y sigue en ejecución.'
+		;;
+	es-419:libc-undetermined)
+		_bs_lookup='no se pudo determinar la versión de glibc, y el journal necesita glibc 2.34 o más reciente. No se cambió nada. Para resolverlo: ejecuta el instalador en un linux basado en glibc, como Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 o cualquier versión más reciente.'
+		;;
+	es-419:glibc-too-old)
+		_bs_lookup='este sistema tiene glibc {1}, y el journal necesita glibc 2.34 o más reciente. No se cambió nada. Para resolverlo: pasa a una versión que lo incluya, como Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 o cualquier versión más reciente, y luego vuelve a ejecutar este comando.'
+		;;
+	es-419:cxx-missing)
+		_bs_lookup='no se encontró libstdc++.so.6, y el journal necesita el entorno de ejecución de C++ de GCC 11. No se cambió nada. Para resolverlo: instala libstdc++6 (Debian, Ubuntu) o libstdc++ (Fedora, RHEL) y luego vuelve a ejecutar este comando.'
+		;;
+	es-419:cxx-too-old)
+		_bs_lookup='el entorno de ejecución de C++ de este sistema (libstdc++.so.6) es anterior a GCC 11 (no GLIBCXX_3.4.29), y el journal necesita GCC 11 o más reciente. No se cambió nada. Para resolverlo: actualiza libstdc++6 (Debian, Ubuntu) o libstdc++ (Fedora, RHEL) y luego vuelve a ejecutar este comando.'
+		;;
+	es-419:libgomp-missing)
+		_bs_lookup='no se encontró libgomp.so.1, y el journal lo necesita. No se cambió nada. Para resolverlo: instala libgomp1 (Debian, Ubuntu) o libgomp (Fedora, RHEL) y luego vuelve a ejecutar este comando.'
+		;;
+	es-419:libgcc-missing)
+		_bs_lookup='no se encontró libgcc_s.so.1, y el journal lo necesita. No se cambió nada. Para resolverlo: instala libgcc-s1 (Debian, Ubuntu) o libgcc (Fedora, RHEL) y luego vuelve a ejecutar este comando.'
+		;;
+	es-419:libz-missing)
+		_bs_lookup='falta libz.so.1; instala esa biblioteca'
+		;;
+	de:installed)
+		_bs_lookup='installiert {1} {2} in {3}'
+		;;
+	de:path-not-updated)
+		_bs_lookup='PATH nicht aktualisiert (--no-path)'
+		;;
+	de:path-updated)
+		_bs_lookup='PATH aktualisiert in {1}'
+		;;
+	de:use-terminal-file)
+		_bs_lookup='um solstone in diesem Terminal zu nutzen: . {1}'
+		;;
+	de:new-terminals)
+		_bs_lookup='neue Terminals finden solstone. um es in diesem Terminal zu nutzen: . ~/.profile'
+		;;
+	de:use-terminal-profile)
+		_bs_lookup='um solstone in diesem Terminal zu nutzen: . ~/.profile'
+		;;
+	de:then-version)
+		_bs_lookup='dann: {1} --version'
+		;;
+	de:finish-browser)
+		_bs_lookup='schließe die Ersteinrichtung in dem Browser ab, der gerade geöffnet wurde. wenn du ihn schließt, führe aus: solstone journal open /init'
+		;;
+	de:finish-command)
+		_bs_lookup='Ersteinrichtung abschließen: solstone journal open /init'
+		;;
+	de:browser-failed)
+		_bs_lookup='der Browser konnte nicht geöffnet werden. führe den Befehl oben aus.'
+		;;
+	de:forward-ports)
+		_bs_lookup='von einem anderen Computer leite die Ports von journal über SSH weiter:'
+		;;
+	de:replace-login)
+		_bs_lookup='ersetze YOUR_LOGIN und JOURNAL_COMPUTER durch den SSH-Anmeldenamen und die Adresse dieses Computers und lass das Terminal offen.'
+		;;
+	de:print-url-init)
+		_bs_lookup='führe dann solstone journal open /init --print-url auf diesem Computer aus und öffne den Link, den es ausgibt, auf dem anderen Computer innerhalb einer Minute.'
+		;;
+	de:next-app)
+		_bs_lookup='als Nächstes: füge die solstone-App auf diesem Computer hinzu.'
+		;;
+	de:after-setup-gui)
+		_bs_lookup='nach der Ersteinrichtung führe solstone journal open /app/network/ aus und wähle Gerät koppeln, um seinen Kopplungslink zu erzeugen.'
+		;;
+	de:after-setup-headless)
+		_bs_lookup='nach der Ersteinrichtung führe solstone journal open /app/network/ --print-url auf diesem Computer aus, öffne den Link auf dem anderen Computer innerhalb einer Minute und wähle Gerät koppeln, um seinen Kopplungslink zu erzeugen.'
+		;;
+	de:linux-app)
+		_bs_lookup='Einrichtung der linux-App: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	de:verified-installed)
+		_bs_lookup='überprüft installiert {1} {2} in {3}'
+		;;
+	de:prune-left)
+		_bs_lookup='ältere Versionen wurden belassen: {1}'
+		;;
+	de:prune-one)
+		_bs_lookup='1 ältere Version entfernt; {1} und die zwei Versionen davor bleiben'
+		;;
+	de:prune-many)
+		_bs_lookup='{1} ältere Versionen entfernt; {2} und die zwei Versionen davor bleiben'
+		;;
+	de:prune-retained)
+		_bs_lookup='{1} Versionsverzeichnisse behalten; current -> {2}'
+		;;
+	de:prune-retry)
+		_bs_lookup='current hat sich beim Aufräumen geändert; versuch es erneut'
+		;;
+	de:models-unfinished)
+		_bs_lookup='Ersteinrichtung fehlgeschlagen: die Modellinstallation wurde nicht abgeschlossen; führe {1}/bin/{2} install-models --variant auto aus und führe dann denselben install.sh-Befehl erneut aus, um die Ersteinrichtung abzuschließen'
+		;;
+	de:setup-refused)
+		_bs_lookup='die Ersteinrichtung wurde vor der Änderung abgelehnt und das vorherige Ziel des Links auf die aktuelle Version wurde wiederhergestellt; behebe die Ablehnung und führe dann denselben install.sh-Befehl erneut aus'
+		;;
+	de:setup-pending)
+		_bs_lookup='der Link auf die aktuelle Version zeigt weiter auf den Kandidaten, und sein Beleg vermerkt die Ersteinrichtung als ausstehend; führe denselben install.sh-Befehl erneut aus'
+		;;
+	de:receipt-pending)
+		_bs_lookup='die Ersteinrichtung ist abgeschlossen, aber ihr Beleg bleibt ausstehend; führe denselben install.sh-Befehl erneut aus'
+		;;
+	de:standalone-retired)
+		_bs_lookup='um das journal zu installieren, führe aus: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. nichts wurde geändert'
+		;;
+	de:package-route)
+		_bs_lookup='diese Installation gehört der Paketdatenbank; führe aus: {1}'
+		;;
+	de:upgrade-missing)
+		_bs_lookup='es wurde keine installierte Route von journal erkannt; führe den dokumentierten Installationsbefehl ohne --upgrade aus'
+		;;
+	de:downgrade)
+		_bs_lookup='Herabstufungen und Zurückrollen werden nicht unterstützt; Aktualisierungen gehen nur vorwärts ({1} < {2})'
+		;;
+	de:newer-release)
+		_bs_lookup='die installierten Dateien konnten nicht anhand des signierten Releases überprüft werden. Installiere ein neueres Release.'
+		;;
+	de:version-compare)
+		_bs_lookup='{1} lässt sich nicht mit {2} vergleichen; installiere die aktuelle Version neu'
+		;;
+	de:home-unset)
+		_bs_lookup='HOME ist nicht gesetzt'
+		;;
+	de:macos-app)
+		_bs_lookup='macOS nutzt journal.app; installiere es mit https://solstone.app/install.sh'
+		;;
+	de:os-name)
+		_bs_lookup='os={1}'
+		;;
+	de:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	de:prefix-not-dir)
+		_bs_lookup='das ausgewählte Präfix ist kein echtes Verzeichnis; lass es unangetastet und wähle ein anderes --prefix'
+		;;
+	de:prefix-dot-segments)
+		_bs_lookup='das ausgewählte Präfix enthält Punktsegmente; wähle ein kanonisches --prefix'
+		;;
+	de:prefix-unwritable)
+		_bs_lookup='das ausgewählte Präfix konnte nicht angelegt werden; wähle ein beschreibbares --prefix'
+		;;
+	de:not-ours)
+		_bs_lookup='{1}/current, {1}/versions oder {1}/install-receipt stammt nicht aus einer überprüften solstone-journal-Installation, daher wurde nichts geändert. Wenn welche von einer früheren Installation übrig sind, schiebe sie beiseite und führe diesen Befehl erneut aus; sonst wähle ein anderes --prefix'
+		;;
+	de:both-routes)
+		_bs_lookup='Baumroute und Paketroute sind beide vorhanden; lass beide unangetastet und wähle eine'
+		;;
+	de:version-not-dir)
+		_bs_lookup='der ausgewählte Versionspfad ist kein echtes Verzeichnis; lass ihn unangetastet und führe solstone journal setup aus'
+		;;
+	de:version-provenance)
+		_bs_lookup='die ausgewählte Version hat eine unvollständige Provenienz; lass sie unangetastet und führe solstone journal setup aus'
+		;;
+	de:lane-receipt)
+		_bs_lookup='der übernommene Baum hat keinen Lane-Beleg; führe erneut mit --lane release, staging oder dev aus'
+		;;
+	de:lock-stale)
+		_bs_lookup='eine veraltete Routensperre konnte nicht entfernt werden; wenn kein install.sh läuft, entferne {1} und versuch es erneut'
+		;;
+	de:lock-acquired)
+		_bs_lookup='eine andere Installationstransaktion hat {1} belegt; warte, bis sie fertig ist, und versuch es dann erneut'
+		;;
+	de:lock-held)
+		_bs_lookup='{1} gehört vielleicht einer anderen Installationstransaktion; warte, bis sie fertig ist, oder, wenn kein install.sh läuft, entferne genau dieses Sperrverzeichnis und versuch es erneut'
+		;;
+	de:path-changed)
+		_bs_lookup='der ausgewählte Versionspfad hat sich während der Installation geändert; versuch es erneut'
+		;;
+	de:path-changed-leave)
+		_bs_lookup='der ausgewählte Versionspfad hat sich während der Installation geändert; lass ihn unangetastet und versuch es erneut'
+		;;
+	de:versions-changed)
+		_bs_lookup='{1}/versions hat sich während der Installation geändert; versuch es erneut'
+		;;
+	de:unfinished-clear)
+		_bs_lookup='eine unabgeschlossene frühere Installation konnte nicht aus {1}/versions entfernt werden; versuch es erneut'
+		;;
+	de:unknown-argument)
+		_bs_lookup='unbekanntes Argument {1}'
+		;;
+	de:installer-outdated)
+		_bs_lookup='dieses install.sh (Revision {1}) ist älter als die Mindestrevision des Installationsprogramms für das Release ({2}); hol das aktuelle Installationsprogramm: https://solstone.app/install.sh'
+		;;
+	de:flip-unrestored)
+		_bs_lookup='das Umschalten des Links auf die aktuelle Version ist fehlgeschlagen; das vorherige Ziel konnte nicht wiederhergestellt werden; prüfe {1} und führe dann denselben install.sh-Befehl erneut aus'
+		;;
+	de:setup-unrestored)
+		_bs_lookup='die Ersteinrichtung wurde vor der Änderung abgelehnt; das vorherige Ziel des Links auf die aktuelle Version konnte nicht wiederhergestellt werden; prüfe {1} und führe dann denselben install.sh-Befehl erneut aus'
+		;;
+	de:adopted-tree-hint)
+		_bs_lookup='lass den vorhandenen Baum unangetastet und führe solstone journal setup aus; wenn es weiter abgelehnt wird, wähle ein anderes --prefix'
+		;;
+	de:floor-still-running)
+		_bs_lookup='Die aktuelle Installation ist unangetastet und läuft weiter.'
+		;;
+	de:libc-undetermined)
+		_bs_lookup='die glibc-Version konnte nicht ermittelt werden, und das journal braucht glibc 2.34 oder neuer. Nichts wurde geändert. Zum Beheben: führe das Installationsprogramm auf einem glibc-basierten linux wie Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 oder jedem neueren Release aus.'
+		;;
+	de:glibc-too-old)
+		_bs_lookup='dieses System hat glibc {1}, und das journal braucht glibc 2.34 oder neuer. Nichts wurde geändert. Zum Beheben: wechsle zu einem Release, das sie enthält, wie Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 oder jedem neueren Release, und führe dann diesen Befehl erneut aus.'
+		;;
+	de:cxx-missing)
+		_bs_lookup='libstdc++.so.6 wurde nicht gefunden, und das journal braucht die C++-Laufzeit von GCC 11. Nichts wurde geändert. Zum Beheben: installiere libstdc++6 (Debian, Ubuntu) oder libstdc++ (Fedora, RHEL) und führe dann diesen Befehl erneut aus.'
+		;;
+	de:cxx-too-old)
+		_bs_lookup='die C++-Laufzeit auf diesem System (libstdc++.so.6) ist älter als GCC 11 (kein GLIBCXX_3.4.29), und das journal braucht GCC 11 oder neuer. Nichts wurde geändert. Zum Beheben: aktualisiere libstdc++6 (Debian, Ubuntu) oder libstdc++ (Fedora, RHEL) und führe dann diesen Befehl erneut aus.'
+		;;
+	de:libgomp-missing)
+		_bs_lookup='libgomp.so.1 wurde nicht gefunden, und das journal braucht sie. Nichts wurde geändert. Zum Beheben: installiere libgomp1 (Debian, Ubuntu) oder libgomp (Fedora, RHEL) und führe dann diesen Befehl erneut aus.'
+		;;
+	de:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 wurde nicht gefunden, und das journal braucht sie. Nichts wurde geändert. Zum Beheben: installiere libgcc-s1 (Debian, Ubuntu) oder libgcc (Fedora, RHEL) und führe dann diesen Befehl erneut aus.'
+		;;
+	de:libz-missing)
+		_bs_lookup='libz.so.1 fehlt; installiere diese Bibliothek'
+		;;
+	it:installed)
+		_bs_lookup='installato {1} {2} in {3}'
+		;;
+	it:path-not-updated)
+		_bs_lookup='PATH non aggiornato (--no-path)'
+		;;
+	it:path-updated)
+		_bs_lookup='PATH aggiornato in {1}'
+		;;
+	it:use-terminal-file)
+		_bs_lookup='per usare solstone in questo terminale: . {1}'
+		;;
+	it:new-terminals)
+		_bs_lookup='i nuovi terminali trovano solstone. per usarlo in questo: . ~/.profile'
+		;;
+	it:use-terminal-profile)
+		_bs_lookup='per usare solstone in questo terminale: . ~/.profile'
+		;;
+	it:then-version)
+		_bs_lookup='poi: {1} --version'
+		;;
+	it:finish-browser)
+		_bs_lookup='finisci la configurazione nel browser che si è appena aperto. se lo chiudi, esegui: solstone journal open /init'
+		;;
+	it:finish-command)
+		_bs_lookup='finisci la configurazione: solstone journal open /init'
+		;;
+	it:browser-failed)
+		_bs_lookup='non è stato possibile aprire il browser. esegui il comando qui sopra.'
+		;;
+	it:forward-ports)
+		_bs_lookup='da un altro computer, inoltra le porte di journal tramite SSH:'
+		;;
+	it:replace-login)
+		_bs_lookup='sostituisci YOUR_LOGIN e JOURNAL_COMPUTER con il login SSH e l'\''indirizzo di questo computer, e tieni aperto quel terminale.'
+		;;
+	it:print-url-init)
+		_bs_lookup='poi esegui solstone journal open /init --print-url su questo computer e apri sull'\''altro computer, entro un minuto, il link che stampa.'
+		;;
+	it:next-app)
+		_bs_lookup='poi: aggiungi l'\''app di solstone su questo computer.'
+		;;
+	it:after-setup-gui)
+		_bs_lookup='dopo la configurazione, esegui solstone journal open /app/network/ e scegli abbina un dispositivo per creare il suo link di abbinamento.'
+		;;
+	it:after-setup-headless)
+		_bs_lookup='dopo la configurazione, esegui solstone journal open /app/network/ --print-url su questo computer, apri il link sull'\''altro computer entro un minuto e scegli abbina un dispositivo per creare il suo link di abbinamento.'
+		;;
+	it:linux-app)
+		_bs_lookup='configurazione dell'\''app linux: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	it:verified-installed)
+		_bs_lookup='installato e verificato {1} {2} in {3}'
+		;;
+	it:prune-left)
+		_bs_lookup='le versioni più vecchie sono state lasciate al loro posto: {1}'
+		;;
+	it:prune-one)
+		_bs_lookup='rimossa 1 versione più vecchia; {1} e le due installate prima di essa restano'
+		;;
+	it:prune-many)
+		_bs_lookup='rimosse {1} versioni più vecchie; {2} e le due installate prima di essa restano'
+		;;
+	it:prune-retained)
+		_bs_lookup='conservate {1} directory di versione; current -> {2}'
+		;;
+	it:prune-retry)
+		_bs_lookup='current è cambiato durante la rimozione delle versioni precedenti; riprova'
+		;;
+	it:models-unfinished)
+		_bs_lookup='setup-failed: l'\''installazione del modello non è terminata; esegui {1}/bin/{2} install-models --variant auto, poi esegui di nuovo questo stesso comando install.sh per finire la configurazione'
+		;;
+	it:setup-refused)
+		_bs_lookup='la configurazione ha rifiutato prima della modifica e la destinazione precedente di current è stata ripristinata; correggi il rifiuto, poi esegui di nuovo questo stesso comando install.sh'
+		;;
+	it:setup-pending)
+		_bs_lookup='current resta sul candidato e la sua ricevuta segna la configurazione come in sospeso; esegui di nuovo questo stesso comando install.sh'
+		;;
+	it:receipt-pending)
+		_bs_lookup='la configurazione è completata ma la sua ricevuta resta in sospeso; esegui di nuovo questo stesso comando install.sh'
+		;;
+	it:standalone-retired)
+		_bs_lookup='per installare il journal, esegui: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. non è stato modificato nulla'
+		;;
+	it:package-route)
+		_bs_lookup='questa installazione è gestita dal database dei pacchetti; esegui: {1}'
+		;;
+	it:upgrade-missing)
+		_bs_lookup='non è stata rilevata nessuna via di journal installata; esegui il comando di installazione documentato senza --upgrade'
+		;;
+	it:downgrade)
+		_bs_lookup='non sono supportati i passaggi a versioni precedenti né i ripristini; gli aggiornamenti vanno solo in avanti ({1} < {2})'
+		;;
+	it:newer-release)
+		_bs_lookup='non è stato possibile verificare i file installati rispetto alla release firmata. Installa una release più recente.'
+		;;
+	it:version-compare)
+		_bs_lookup='non è possibile confrontare {1} con {2}; reinstalla la versione corrente'
+		;;
+	it:home-unset)
+		_bs_lookup='HOME non è impostata'
+		;;
+	it:macos-app)
+		_bs_lookup='macos usa journal.app; installala con https://solstone.app/install.sh'
+		;;
+	it:os-name)
+		_bs_lookup='os={1}'
+		;;
+	it:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	it:prefix-not-dir)
+		_bs_lookup='il prefisso scelto non è una directory reale; lascialo com'\''è e scegli un altro --prefix'
+		;;
+	it:prefix-dot-segments)
+		_bs_lookup='il prefisso scelto contiene segmenti '\''.'\'' o '\''..'\''; scegli un --prefix canonico'
+		;;
+	it:prefix-unwritable)
+		_bs_lookup='non è stato possibile creare il prefisso scelto; scegli un --prefix scrivibile'
+		;;
+	it:not-ours)
+		_bs_lookup='{1}/current, {1}/versions o {1}/install-receipt non viene da un'\''installazione verificata di solstone-journal, quindi non è stato modificato nulla. Se alcuni restano da un'\''installazione precedente, spostali da parte ed esegui di nuovo questo comando; altrimenti scegli un --prefix diverso'
+		;;
+	it:both-routes)
+		_bs_lookup='sono presenti sia la via ad albero sia quella a pacchetto; lasciale entrambe come sono e scegline una'
+		;;
+	it:version-not-dir)
+		_bs_lookup='il percorso della versione scelta non è una directory reale; lascialo com'\''è ed esegui solstone journal setup'
+		;;
+	it:version-provenance)
+		_bs_lookup='la versione scelta ha una provenienza incompleta; lasciala com'\''è ed esegui solstone journal setup'
+		;;
+	it:lane-receipt)
+		_bs_lookup='l'\''albero preso in carico non ha una ricevuta del canale; esegui di nuovo con --lane release, staging o dev'
+		;;
+	it:lock-stale)
+		_bs_lookup='non è stato possibile rimuovere un blocco della via obsoleto; se nessun install.sh è in esecuzione, rimuovi {1} e riprova'
+		;;
+	it:lock-acquired)
+		_bs_lookup='un'\''altra transazione di installazione ha acquisito {1}; aspetta che finisca, poi riprova'
+		;;
+	it:lock-held)
+		_bs_lookup='un'\''altra transazione di installazione potrebbe avere {1}; aspetta che finisca oppure, se nessun install.sh è in esecuzione, rimuovi proprio quella directory del blocco e riprova'
+		;;
+	it:path-changed)
+		_bs_lookup='il percorso della versione scelta è cambiato durante l'\''installazione; riprova'
+		;;
+	it:path-changed-leave)
+		_bs_lookup='il percorso della versione scelta è cambiato durante l'\''installazione; lascialo com'\''è e riprova'
+		;;
+	it:versions-changed)
+		_bs_lookup='{1}/versions è cambiato durante l'\''installazione; riprova'
+		;;
+	it:unfinished-clear)
+		_bs_lookup='non è stato possibile rimuovere un'\''installazione precedente non completata da {1}/versions; riprova'
+		;;
+	it:unknown-argument)
+		_bs_lookup='argomento sconosciuto {1}'
+		;;
+	it:installer-outdated)
+		_bs_lookup='questo install.sh (revisione {1}) è più vecchio della revisione minima del programma di installazione della release ({2}); prendi il programma di installazione attuale: https://solstone.app/install.sh'
+		;;
+	it:flip-unrestored)
+		_bs_lookup='il cambio del link current non è riuscito; non è stato possibile ripristinare la destinazione precedente di current; controlla {1}, poi esegui di nuovo questo stesso comando install.sh'
+		;;
+	it:setup-unrestored)
+		_bs_lookup='la configurazione ha rifiutato prima della modifica; non è stato possibile ripristinare la destinazione precedente di current; controlla {1}, poi esegui di nuovo questo stesso comando install.sh'
+		;;
+	it:adopted-tree-hint)
+		_bs_lookup='lascia l'\''albero esistente com'\''è ed esegui solstone journal setup; se resta rifiutato, scegli un --prefix diverso'
+		;;
+	it:floor-still-running)
+		_bs_lookup='L'\''installazione corrente non è stata toccata e continua a funzionare.'
+		;;
+	it:libc-undetermined)
+		_bs_lookup='non è stato possibile determinare la versione di glibc, e il journal richiede glibc 2.34 o successivo. Non è stato modificato nulla. Per correggere: esegui il programma di installazione su un linux basato su glibc come Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 o qualsiasi release più recente.'
+		;;
+	it:glibc-too-old)
+		_bs_lookup='questo sistema ha glibc {1}, e il journal richiede glibc 2.34 o successivo. Non è stato modificato nulla. Per correggere: passa a una release che lo include, come Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 o qualsiasi release più recente, poi esegui di nuovo questo comando.'
+		;;
+	it:cxx-missing)
+		_bs_lookup='libstdc++.so.6 non è stato trovato, e il journal richiede il runtime C++ di GCC 11. Non è stato modificato nulla. Per correggere: installa libstdc++6 (Debian, Ubuntu) o libstdc++ (Fedora, RHEL), poi esegui di nuovo questo comando.'
+		;;
+	it:cxx-too-old)
+		_bs_lookup='il runtime C++ su questo sistema (libstdc++.so.6) è più vecchio di GCC 11 (senza GLIBCXX_3.4.29), e il journal richiede GCC 11 o successivo. Non è stato modificato nulla. Per correggere: aggiorna libstdc++6 (Debian, Ubuntu) o libstdc++ (Fedora, RHEL), poi esegui di nuovo questo comando.'
+		;;
+	it:libgomp-missing)
+		_bs_lookup='libgomp.so.1 non è stato trovato, e il journal lo richiede. Non è stato modificato nulla. Per correggere: installa libgomp1 (Debian, Ubuntu) o libgomp (Fedora, RHEL), poi esegui di nuovo questo comando.'
+		;;
+	it:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 non è stato trovato, e il journal lo richiede. Non è stato modificato nulla. Per correggere: installa libgcc-s1 (Debian, Ubuntu) o libgcc (Fedora, RHEL), poi esegui di nuovo questo comando.'
+		;;
+	it:libz-missing)
+		_bs_lookup='libz.so.1 manca; installa quella libreria'
+		;;
+	te:installed)
+		_bs_lookup='{1} {2}, {3} వద్ద ఇన్‌స్టాల్ అయింది'
+		;;
+	te:path-not-updated)
+		_bs_lookup='PATH అప్‌డేట్ కాలేదు (--no-path)'
+		;;
+	te:path-updated)
+		_bs_lookup='PATH {1} లో అప్‌డేట్ అయింది'
+		;;
+	te:use-terminal-file)
+		_bs_lookup='ఈ టర్మినల్‌లో solstone వాడటానికి: . {1}'
+		;;
+	te:new-terminals)
+		_bs_lookup='కొత్త టర్మినల్‌లు solstone ను కనుగొంటాయి. ఈ టర్మినల్‌లో వాడటానికి: . ~/.profile'
+		;;
+	te:use-terminal-profile)
+		_bs_lookup='ఈ టర్మినల్‌లో solstone వాడటానికి: . ~/.profile'
+		;;
+	te:then-version)
+		_bs_lookup='తర్వాత: {1} --version'
+		;;
+	te:finish-browser)
+		_bs_lookup='ఇప్పుడే తెరిచిన బ్రౌజర్‌లో సెటప్ పూర్తి చేయండి. దాన్ని మూసివేస్తే, నడపండి: solstone journal open /init'
+		;;
+	te:finish-command)
+		_bs_lookup='సెటప్ పూర్తి చేయండి: solstone journal open /init'
+		;;
+	te:browser-failed)
+		_bs_lookup='బ్రౌజర్ తెరవలేకపోయింది. పైన ఉన్న కమాండ్ నడపండి.'
+		;;
+	te:forward-ports)
+		_bs_lookup='మరో కంప్యూటర్ నుండి, journal పోర్ట్‌లను SSH మీదుగా ఫార్వర్డ్ చేయండి:'
+		;;
+	te:replace-login)
+		_bs_lookup='YOUR_LOGIN, JOURNAL_COMPUTER స్థానాల్లో ఈ కంప్యూటర్ SSH లాగిన్ పేరు, చిరునామా పెట్టండి. ఆ టర్మినల్‌ను తెరిచి ఉంచండి.'
+		;;
+	te:print-url-init)
+		_bs_lookup='తర్వాత ఈ కంప్యూటర్‌లో solstone journal open /init --print-url నడపండి. కమాండ్ చూపించే లింక్‌ను ఒక నిమిషంలోపు మరో కంప్యూటర్‌లో తెరవండి.'
+		;;
+	te:next-app)
+		_bs_lookup='తర్వాత: ఈ కంప్యూటర్‌లో solstone యాప్‌ను చేర్చండి'
+		;;
+	te:after-setup-gui)
+		_bs_lookup='సెటప్ తర్వాత solstone journal open /app/network/ నడపండి. పెయిరింగ్ లింక్ సృష్టించడానికి "ఒక పరికరాన్ని పెయిరింగ్ చేయండి" ఎంచుకోండి.'
+		;;
+	te:after-setup-headless)
+		_bs_lookup='సెటప్ తర్వాత ఈ కంప్యూటర్‌లో solstone journal open /app/network/ --print-url నడపండి. ఒక నిమిషంలో మరో కంప్యూటర్‌లో లింక్ తెరిచి, పెయిరింగ్ లింక్ సృష్టించడానికి "ఒక పరికరాన్ని పెయిరింగ్ చేయండి" ఎంచుకోండి.'
+		;;
+	te:linux-app)
+		_bs_lookup='linux యాప్ సెటప్: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	te:verified-installed)
+		_bs_lookup='{1} {2}, {3} వద్ద ధృవీకరించి ఇన్‌స్టాల్ అయింది'
+		;;
+	te:prune-left)
+		_bs_lookup='పాత వెర్షన్‌లు అలాగే ఉంచబడ్డాయి: {1}'
+		;;
+	te:prune-one)
+		_bs_lookup='1 పాత వెర్షన్ తీసివేయబడింది; {1} మరియు దానికి ముందు ఇన్‌స్టాల్ అయిన రెండు ఉంటాయి'
+		;;
+	te:prune-many)
+		_bs_lookup='{1} పాత వెర్షన్‌లు తీసివేయబడ్డాయి; {2} మరియు దానికి ముందు ఇన్‌స్టాల్ అయిన రెండు ఉంటాయి'
+		;;
+	te:prune-retained)
+		_bs_lookup='{1} వెర్షన్ డైరెక్టరీలు ఉంచబడ్డాయి; current -> {2}'
+		;;
+	te:prune-retry)
+		_bs_lookup='పాత వెర్షన్‌లు తీసేటప్పుడు current మారింది; మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:models-unfinished)
+		_bs_lookup='సెటప్ విఫలమైంది: మోడల్ ఇన్‌స్టాల్ పూర్తి కాలేదు; {1}/bin/{2} install-models --variant auto నడపండి, తర్వాత సెటప్ పూర్తి చేయడానికి ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:setup-refused)
+		_bs_lookup='సెటప్ మార్పుకు ముందు తిరస్కరించింది, మునుపటి current లక్ష్యం తిరిగి పెట్టబడింది; తిరస్కారాన్ని సరిదిద్ది, ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:setup-pending)
+		_bs_lookup='current అభ్యర్థిపైనే ఉంది, దాని రిసీప్ట్ సెటప్‌ను పెండింగ్‌గా గుర్తించింది; ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:receipt-pending)
+		_bs_lookup='సెటప్ పూర్తయింది, కానీ దాని రిసీప్ట్ ఇంకా పెండింగ్‌లో ఉంది; ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:standalone-retired)
+		_bs_lookup='journal ను ఇన్‌స్టాల్ చేయడానికి, నడపండి: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. ఏమీ మార్చబడలేదు'
+		;;
+	te:package-route)
+		_bs_lookup='ఈ ఇన్‌స్టాల్ ప్యాకేజీ డేటాబేస్ యాజమాన్యంలో ఉంది; నడపండి: {1}'
+		;;
+	te:upgrade-missing)
+		_bs_lookup='ఇన్‌స్టాల్ అయిన journal మార్గం కనబడలేదు; --upgrade లేకుండా డాక్యుమెంట్ చేసిన ఇన్‌స్టాల్ కమాండ్‌ను నడపండి'
+		;;
+	te:downgrade)
+		_bs_lookup='డౌన్‌గ్రేడ్‌లు, రోల్‌బ్యాక్‌లకు మద్దతు లేదు; అప్‌డేట్‌లు ముందుకు మాత్రమే వెళ్తాయి ({1} < {2})'
+		;;
+	te:newer-release)
+		_bs_lookup='ఇన్‌స్టాల్ అయిన ఫైల్స్‌ను సంతకం చేసిన రిలీజ్‌తో ధృవీకరించలేకపోయింది. కొత్త రిలీజ్ ఇన్‌స్టాల్ చేయండి.'
+		;;
+	te:version-compare)
+		_bs_lookup='{1} ను {2} తో పోల్చలేం; ప్రస్తుత వెర్షన్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి'
+		;;
+	te:home-unset)
+		_bs_lookup='HOME సెట్ కాలేదు'
+		;;
+	te:macos-app)
+		_bs_lookup='macos journal.app వాడుతుంది; దీనితో ఇన్‌స్టాల్ చేయండి: https://solstone.app/install.sh'
+		;;
+	te:os-name)
+		_bs_lookup='os={1}'
+		;;
+	te:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	te:prefix-not-dir)
+		_bs_lookup='ఎంచుకున్న ప్రిఫిక్స్ నిజమైన డైరెక్టరీ కాదు; దాన్ని అలాగే వదిలి, మరో --prefix ఎంచుకోండి'
+		;;
+	te:prefix-dot-segments)
+		_bs_lookup='ఎంచుకున్న ప్రిఫిక్స్‌లో డాట్ సెగ్మెంట్‌లు ఉన్నాయి; కానానికల్ --prefix ఎంచుకోండి'
+		;;
+	te:prefix-unwritable)
+		_bs_lookup='ఎంచుకున్న ప్రిఫిక్స్‌ను సృష్టించలేకపోయింది; రాయదగిన --prefix ఎంచుకోండి'
+		;;
+	te:not-ours)
+		_bs_lookup='{1}/current, {1}/versions లేదా {1}/install-receipt ధృవీకరించిన solstone-journal ఇన్‌స్టాల్ నుండి కాదు, కాబట్టి ఏమీ మార్చబడలేదు. అవి మునుపటి ఇన్‌స్టాల్ నుండి మిగిలి ఉంటే, వాటిని పక్కకు జరపండి, ఈ కమాండ్‌ను మళ్ళీ నడపండి; లేకపోతే మరో --prefix ఎంచుకోండి'
+		;;
+	te:both-routes)
+		_bs_lookup='ట్రీ మార్గం, ప్యాకేజీ మార్గం రెండూ ఉన్నాయి; రెండింటినీ అలాగే వదిలి ఒకటి ఎంచుకోండి'
+		;;
+	te:version-not-dir)
+		_bs_lookup='ఎంచుకున్న వెర్షన్ పాత్ నిజమైన డైరెక్టరీ కాదు; దాన్ని అలాగే వదిలి solstone journal setup నడపండి'
+		;;
+	te:version-provenance)
+		_bs_lookup='ఎంచుకున్న వెర్షన్ ప్రొవెనెన్స్ పూర్తి కాదు; దాన్ని అలాగే వదిలి solstone journal setup నడపండి'
+		;;
+	te:lane-receipt)
+		_bs_lookup='స్వీకరించిన ట్రీకి లేన్ రిసీప్ట్ లేదు; --lane release, staging, లేదా dev తో మళ్ళీ నడపండి'
+		;;
+	te:lock-stale)
+		_bs_lookup='పాత మార్గం లాక్‌ను తీసివేయలేకపోయింది; install.sh ఏదీ నడవకపోతే, {1} తీసివేసి మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:lock-acquired)
+		_bs_lookup='మరో ఇన్‌స్టాల్ లావాదేవీ {1} ను తీసుకుంది; అది పూర్తయ్యే వరకు వేచి, మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:lock-held)
+		_bs_lookup='మరో ఇన్‌స్టాల్ లావాదేవీ {1} ను కలిగి ఉండవచ్చు; అది పూర్తయ్యే వరకు వేచి ఉండండి, లేదా install.sh ఏదీ నడవకపోతే అదే లాక్ డైరెక్టరీని తీసివేసి మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:path-changed)
+		_bs_lookup='ఇన్‌స్టాల్ సమయంలో ఎంచుకున్న వెర్షన్ పాత్ మారింది; మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:path-changed-leave)
+		_bs_lookup='ఇన్‌స్టాల్ సమయంలో ఎంచుకున్న వెర్షన్ పాత్ మారింది; దాన్ని అలాగే వదిలి మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:versions-changed)
+		_bs_lookup='ఇన్‌స్టాల్ సమయంలో {1}/versions మారింది; మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:unfinished-clear)
+		_bs_lookup='{1}/versions నుండి పూర్తి కాని మునుపటి ఇన్‌స్టాల్‌ను తీసివేయలేకపోయింది; మళ్ళీ ప్రయత్నించండి'
+		;;
+	te:unknown-argument)
+		_bs_lookup='తెలియని ఆర్గ్యుమెంట్: {1}'
+		;;
+	te:installer-outdated)
+		_bs_lookup='ఈ install.sh (రివిజన్ {1}) రిలీజ్ యొక్క కనిష్ఠ ఇన్‌స్టాలర్ రివిజన్ ({2}) కంటే పాతది; ప్రస్తుత ఇన్‌స్టాలర్‌ను తెచ్చుకోండి: https://solstone.app/install.sh'
+		;;
+	te:flip-unrestored)
+		_bs_lookup='current ఫ్లిప్ విఫలమైంది; మునుపటి current లక్ష్యాన్ని తిరిగి పెట్టలేకపోయింది; {1} ను పరిశీలించండి, తర్వాత ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:setup-unrestored)
+		_bs_lookup='సెటప్ మార్పుకు ముందు తిరస్కరించింది; మునుపటి current లక్ష్యాన్ని తిరిగి పెట్టలేకపోయింది; {1} ను పరిశీలించండి, తర్వాత ఇదే install.sh కమాండ్‌ను మళ్ళీ నడపండి'
+		;;
+	te:adopted-tree-hint)
+		_bs_lookup='ఉన్న ట్రీని అలాగే వదిలి solstone journal setup నడపండి; అది తిరస్కరించబడుతూనే ఉంటే, మరో --prefix ఎంచుకోండి'
+		;;
+	te:floor-still-running)
+		_bs_lookup='ప్రస్తుత ఇన్‌స్టాల్ అలాగే ఉంది, నడుస్తూనే ఉంది.'
+		;;
+	te:libc-undetermined)
+		_bs_lookup='glibc వెర్షన్ తెలుసుకోలేకపోయింది, journal కు glibc 2.34 లేదా ఆ తర్వాతిది అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: glibc ఆధారిత linux లో ఇన్‌స్టాలర్‌ను నడపండి, ఉదాహరణకు Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 లేదా ఆ తర్వాతి ఏ రిలీజ్ అయినా.'
+		;;
+	te:glibc-too-old)
+		_bs_lookup='ఈ సిస్టమ్‌లో glibc {1} ఉంది, journal కు glibc 2.34 లేదా ఆ తర్వాతిది అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: అది ఉన్న రిలీజ్‌కు వెళ్లండి, ఉదాహరణకు Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 లేదా ఆ తర్వాతి ఏ రిలీజ్ అయినా, తర్వాత ఈ కమాండ్‌ను మళ్ళీ నడపండి.'
+		;;
+	te:cxx-missing)
+		_bs_lookup='libstdc++.so.6 కనబడలేదు, journal కు GCC 11 C++ రన్‌టైమ్ అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: libstdc++6 (Debian, Ubuntu) లేదా libstdc++ (Fedora, RHEL) ఇన్‌స్టాల్ చేసి, ఈ కమాండ్‌ను మళ్ళీ నడపండి.'
+		;;
+	te:cxx-too-old)
+		_bs_lookup='ఈ సిస్టమ్‌లోని C++ రన్‌టైమ్ (libstdc++.so.6) GCC 11 కంటే పాతది (GLIBCXX_3.4.29 లేదు), journal కు GCC 11 లేదా ఆ తర్వాతిది అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: libstdc++6 (Debian, Ubuntu) లేదా libstdc++ (Fedora, RHEL) అప్‌డేట్ చేసి, ఈ కమాండ్‌ను మళ్ళీ నడపండి.'
+		;;
+	te:libgomp-missing)
+		_bs_lookup='libgomp.so.1 కనబడలేదు, journal కు అది అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: libgomp1 (Debian, Ubuntu) లేదా libgomp (Fedora, RHEL) ఇన్‌స్టాల్ చేసి, ఈ కమాండ్‌ను మళ్ళీ నడపండి.'
+		;;
+	te:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 కనబడలేదు, journal కు అది అవసరం. ఏమీ మార్చబడలేదు. సరిచేయడానికి: libgcc-s1 (Debian, Ubuntu) లేదా libgcc (Fedora, RHEL) ఇన్‌స్టాల్ చేసి, ఈ కమాండ్‌ను మళ్ళీ నడపండి.'
+		;;
+	te:libz-missing)
+		_bs_lookup='libz.so.1 లేదు; ఆ లైబ్రరీని ఇన్‌స్టాల్ చేయండి'
+		;;
+	th:installed)
+		_bs_lookup='ติดตั้ง {1} {2} ไว้ที่ {3}'
+		;;
+	th:path-not-updated)
+		_bs_lookup='ไม่ได้อัปเดต PATH (--no-path)'
+		;;
+	th:path-updated)
+		_bs_lookup='อัปเดต PATH ใน {1} แล้ว'
+		;;
+	th:use-terminal-file)
+		_bs_lookup='ใช้ solstone ในเทอร์มินัลนี้: . {1}'
+		;;
+	th:new-terminals)
+		_bs_lookup='เทอร์มินัลใหม่จะพบ solstone หากต้องการใช้ในเทอร์มินัลนี้: . ~/.profile'
+		;;
+	th:use-terminal-profile)
+		_bs_lookup='ใช้ solstone ในเทอร์มินัลนี้: . ~/.profile'
+		;;
+	th:then-version)
+		_bs_lookup='จากนั้น: {1} --version'
+		;;
+	th:finish-browser)
+		_bs_lookup='ตั้งค่าให้เสร็จในเบราว์เซอร์ที่เพิ่งเปิดขึ้นมา หากปิดไปแล้ว ให้รัน: solstone journal open /init'
+		;;
+	th:finish-command)
+		_bs_lookup='ตั้งค่าให้เสร็จ: solstone journal open /init'
+		;;
+	th:browser-failed)
+		_bs_lookup='เปิดเบราว์เซอร์ไม่ได้ ให้รันคำสั่งด้านบน'
+		;;
+	th:forward-ports)
+		_bs_lookup='จากอีกเครื่องหนึ่ง ให้ส่งต่อพอร์ตของ journal ผ่าน SSH:'
+		;;
+	th:replace-login)
+		_bs_lookup='แทนที่ YOUR_LOGIN และ JOURNAL_COMPUTER ด้วยข้อมูลเข้าสู่ระบบ SSH และที่อยู่ของเครื่องนี้ แล้วเปิดเทอร์มินัลนั้นค้างไว้'
+		;;
+	th:print-url-init)
+		_bs_lookup='จากนั้นรัน solstone journal open /init --print-url บนเครื่องนี้ แล้วเปิดลิงก์ที่แสดงบนอีกเครื่องภายใน 1 นาที'
+		;;
+	th:next-app)
+		_bs_lookup='ต่อไป: เพิ่มแอป solstone บนเครื่องนี้'
+		;;
+	th:after-setup-gui)
+		_bs_lookup='หลังตั้งค่า ให้รัน solstone journal open /app/network/ แล้วเลือก "จับคู่อุปกรณ์" เพื่อสร้างลิงก์จับคู่'
+		;;
+	th:after-setup-headless)
+		_bs_lookup='หลังตั้งค่า ให้รัน solstone journal open /app/network/ --print-url บนเครื่องนี้ เปิดลิงก์บนอีกเครื่องภายใน 1 นาที แล้วเลือก "จับคู่อุปกรณ์" เพื่อสร้างลิงก์จับคู่'
+		;;
+	th:linux-app)
+		_bs_lookup='การตั้งค่าแอป linux: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	th:verified-installed)
+		_bs_lookup='ยืนยันแล้วว่าติดตั้ง {1} {2} ไว้ที่ {3}'
+		;;
+	th:prune-left)
+		_bs_lookup='คงเวอร์ชันที่เก่ากว่าไว้ที่เดิม: {1}'
+		;;
+	th:prune-one)
+		_bs_lookup='นำเวอร์ชันที่เก่ากว่าออก 1 รายการ ส่วน {1} และสองรายการที่ติดตั้งก่อนหน้านั้นยังคงอยู่'
+		;;
+	th:prune-many)
+		_bs_lookup='นำเวอร์ชันที่เก่ากว่าออก {1} รายการ ส่วน {2} และสองรายการที่ติดตั้งก่อนหน้านั้นยังคงอยู่'
+		;;
+	th:prune-retained)
+		_bs_lookup='เก็บไดเรกทอรีเวอร์ชันไว้ {1} รายการ current -> {2}'
+		;;
+	th:prune-retry)
+		_bs_lookup='current เปลี่ยนระหว่างลบเวอร์ชันเก่า ให้ลองอีกครั้ง'
+		;;
+	th:models-unfinished)
+		_bs_lookup='setup-failed: ติดตั้งโมเดลไม่เสร็จ ให้รัน {1}/bin/{2} install-models --variant auto แล้วรันคำสั่ง install.sh เดิมอีกครั้งเพื่อตั้งค่าให้เสร็จ'
+		;;
+	th:setup-refused)
+		_bs_lookup='ตั้งค่าถูกปฏิเสธก่อนมีการเปลี่ยนแปลง และกู้เป้าหมายปัจจุบันก่อนหน้ากลับมาแล้ว ให้แก้สาเหตุที่ถูกปฏิเสธ แล้วรันคำสั่ง install.sh เดิมอีกครั้ง'
+		;;
+	th:setup-pending)
+		_bs_lookup='ตัวชี้รุ่นปัจจุบันยังอยู่ที่ตัวเลือก และหลักฐานการติดตั้งระบุว่าการตั้งค่ายังรอดำเนินการ ให้รันคำสั่ง install.sh เดิมอีกครั้ง'
+		;;
+	th:receipt-pending)
+		_bs_lookup='ตั้งค่าเสร็จแล้ว แต่หลักฐานการติดตั้งยังรอดำเนินการ ให้รันคำสั่ง install.sh เดิมอีกครั้ง'
+		;;
+	th:standalone-retired)
+		_bs_lookup='หากต้องการติดตั้ง journal ให้รัน: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1} ไม่มีการเปลี่ยนแปลงใด ๆ'
+		;;
+	th:package-route)
+		_bs_lookup='ฐานข้อมูลแพ็กเกจเป็นเจ้าของการติดตั้งนี้ ให้รัน: {1}'
+		;;
+	th:upgrade-missing)
+		_bs_lookup='ไม่พบช่องทางของ journal ที่ติดตั้งไว้ ให้รันคำสั่งติดตั้งตามเอกสารโดยไม่ใส่ --upgrade'
+		;;
+	th:downgrade)
+		_bs_lookup='ไม่รองรับการดาวน์เกรดและการย้อนกลับ อัปเดตไปข้างหน้าเท่านั้น ({1} < {2})'
+		;;
+	th:newer-release)
+		_bs_lookup='ยืนยันไฟล์ที่ติดตั้งแล้วกับรุ่นที่ลงลายเซ็นไว้ไม่ได้ ให้ติดตั้งรุ่นที่ใหม่กว่า'
+		;;
+	th:version-compare)
+		_bs_lookup='เทียบ {1} กับ {2} ไม่ได้ ให้ติดตั้งเวอร์ชันปัจจุบันอีกครั้ง'
+		;;
+	th:home-unset)
+		_bs_lookup='ไม่ได้กำหนด HOME'
+		;;
+	th:macos-app)
+		_bs_lookup='macos ใช้ journal.app ให้ติดตั้งด้วย https://solstone.app/install.sh'
+		;;
+	th:os-name)
+		_bs_lookup='os={1}'
+		;;
+	th:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	th:prefix-not-dir)
+		_bs_lookup='พาธนำหน้าการติดตั้งที่เลือกไม่ใช่ไดเรกทอรีจริง ให้ปล่อยไว้ตามเดิม แล้วเลือก --prefix อื่น'
+		;;
+	th:prefix-dot-segments)
+		_bs_lookup='พาธนำหน้าการติดตั้งที่เลือกมีส่วน . หรือ .. ให้เลือก --prefix ที่เป็นพาธมาตรฐาน'
+		;;
+	th:prefix-unwritable)
+		_bs_lookup='สร้างพาธนำหน้าการติดตั้งที่เลือกไม่ได้ ให้เลือก --prefix ที่เขียนได้'
+		;;
+	th:not-ours)
+		_bs_lookup='{1}/current, {1}/versions หรือ {1}/install-receipt ไม่ได้มาจากการติดตั้ง solstone-journal ที่ยืนยันแล้ว จึงไม่มีการเปลี่ยนแปลงใด ๆ หากรายการใดเหลือจากการติดตั้งก่อนหน้า ให้ย้ายออกไปไว้ต่างหากแล้วรันคำสั่งนี้อีกครั้ง ไม่เช่นนั้นให้เลือก --prefix อื่น'
+		;;
+	th:both-routes)
+		_bs_lookup='มีทั้งช่องทางติดตั้งตามโครงสร้างไดเรกทอรีและช่องทางติดตั้งแบบแพ็กเกจ ให้ปล่อยทั้งสองไว้ตามเดิม แล้วเลือกอย่างใดอย่างหนึ่ง'
+		;;
+	th:version-not-dir)
+		_bs_lookup='พาธเวอร์ชันที่เลือกไม่ใช่ไดเรกทอรีจริง ให้ปล่อยไว้ตามเดิมแล้วรัน solstone journal setup'
+		;;
+	th:version-provenance)
+		_bs_lookup='เวอร์ชันที่เลือกมีข้อมูลที่มาไม่ครบ ให้ปล่อยไว้ตามเดิมแล้วรัน solstone journal setup'
+		;;
+	th:lane-receipt)
+		_bs_lookup='โครงสร้างไดเรกทอรีที่รับช่วงมาไม่มีหลักฐานช่องทาง ให้รันอีกครั้งพร้อม --lane release, staging หรือ dev'
+		;;
+	th:lock-stale)
+		_bs_lookup='นำล็อกช่องทางที่ค้างอยู่ออกไม่ได้ หากไม่มี install.sh กำลังทำงานอยู่ ให้นำ {1} ออกแล้วลองอีกครั้ง'
+		;;
+	th:lock-acquired)
+		_bs_lookup='ธุรกรรมการติดตั้งอื่นได้รับ {1} แล้ว ให้รอจนเสร็จแล้วลองอีกครั้ง'
+		;;
+	th:lock-held)
+		_bs_lookup='ธุรกรรมการติดตั้งอื่นอาจเป็นเจ้าของ {1} ให้รอจนเสร็จ หรือหากไม่มี install.sh กำลังทำงานอยู่ ให้นำไดเรกทอรีล็อกนั้นออกตามตำแหน่งนั้นแล้วลองอีกครั้ง'
+		;;
+	th:path-changed)
+		_bs_lookup='พาธเวอร์ชันที่เลือกเปลี่ยนระหว่างติดตั้ง ให้ลองอีกครั้ง'
+		;;
+	th:path-changed-leave)
+		_bs_lookup='พาธเวอร์ชันที่เลือกเปลี่ยนระหว่างติดตั้ง ให้ปล่อยไว้ตามเดิมแล้วลองอีกครั้ง'
+		;;
+	th:versions-changed)
+		_bs_lookup='{1}/versions เปลี่ยนระหว่างติดตั้ง ให้ลองอีกครั้ง'
+		;;
+	th:unfinished-clear)
+		_bs_lookup='ล้างการติดตั้งก่อนหน้าที่ไม่เสร็จออกจาก {1}/versions ไม่ได้ ให้ลองอีกครั้ง'
+		;;
+	th:unknown-argument)
+		_bs_lookup='ไม่รู้จักอาร์กิวเมนต์: {1}'
+		;;
+	th:installer-outdated)
+		_bs_lookup='install.sh นี้ (รุ่น {1}) เก่ากว่ารุ่นต่ำสุดของตัวติดตั้งของรุ่นที่เผยแพร่ ({2}) ให้ใช้ตัวติดตั้งปัจจุบัน: https://solstone.app/install.sh'
+		;;
+	th:flip-unrestored)
+		_bs_lookup='สลับเป้าหมายปัจจุบันไม่สำเร็จ กู้เป้าหมายปัจจุบันก่อนหน้าไม่ได้ ให้ตรวจ {1} แล้วรันคำสั่ง install.sh เดิมอีกครั้ง'
+		;;
+	th:setup-unrestored)
+		_bs_lookup='ตั้งค่าถูกปฏิเสธก่อนมีการเปลี่ยนแปลง กู้เป้าหมายปัจจุบันก่อนหน้าไม่ได้ ให้ตรวจ {1} แล้วรันคำสั่ง install.sh เดิมอีกครั้ง'
+		;;
+	th:adopted-tree-hint)
+		_bs_lookup='ปล่อยโครงสร้างไดเรกทอรีที่มีอยู่ไว้ตามเดิม แล้วรัน solstone journal setup หากยังถูกปฏิเสธ ให้เลือก --prefix อื่น'
+		;;
+	th:floor-still-running)
+		_bs_lookup='การติดตั้งปัจจุบันไม่ถูกเปลี่ยนแปลง และยังทำงานอยู่'
+		;;
+	th:libc-undetermined)
+		_bs_lookup='ระบุเวอร์ชัน glibc ไม่ได้ และ journal ต้องใช้ glibc 2.34 ขึ้นไป ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: รันตัวติดตั้งบน linux ที่ใช้ glibc เช่น Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 หรือรุ่นที่ใหม่กว่า'
+		;;
+	th:glibc-too-old)
+		_bs_lookup='ระบบนี้มี glibc {1} และ journal ต้องใช้ glibc 2.34 ขึ้นไป ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: ย้ายไปรุ่นที่มี glibc 2.34 ขึ้นไป เช่น Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 หรือรุ่นที่ใหม่กว่า แล้วรันคำสั่งนี้อีกครั้ง'
+		;;
+	th:cxx-missing)
+		_bs_lookup='ไม่พบ libstdc++.so.6 และ journal ต้องใช้รันไทม์ C++ ของ GCC 11 ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: ติดตั้ง libstdc++6 (Debian, Ubuntu) หรือ libstdc++ (Fedora, RHEL) แล้วรันคำสั่งนี้อีกครั้ง'
+		;;
+	th:cxx-too-old)
+		_bs_lookup='รันไทม์ C++ บนระบบนี้ (libstdc++.so.6) เก่ากว่า GCC 11 (ไม่มี GLIBCXX_3.4.29) และ journal ต้องใช้ GCC 11 ขึ้นไป ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: อัปเดต libstdc++6 (Debian, Ubuntu) หรือ libstdc++ (Fedora, RHEL) แล้วรันคำสั่งนี้อีกครั้ง'
+		;;
+	th:libgomp-missing)
+		_bs_lookup='ไม่พบ libgomp.so.1 และ journal ต้องใช้ไลบรารีนี้ ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: ติดตั้ง libgomp1 (Debian, Ubuntu) หรือ libgomp (Fedora, RHEL) แล้วรันคำสั่งนี้อีกครั้ง'
+		;;
+	th:libgcc-missing)
+		_bs_lookup='ไม่พบ libgcc_s.so.1 และ journal ต้องใช้ไลบรารีนี้ ไม่มีการเปลี่ยนแปลงใด ๆ วิธีแก้: ติดตั้ง libgcc-s1 (Debian, Ubuntu) หรือ libgcc (Fedora, RHEL) แล้วรันคำสั่งนี้อีกครั้ง'
+		;;
+	th:libz-missing)
+		_bs_lookup='ขาด libz.so.1 ให้ติดตั้งไลบรารีนั้น'
+		;;
+	hi:installed)
+		_bs_lookup='{1} {2} {3} पर इंस्टॉल हुआ'
+		;;
+	hi:path-not-updated)
+		_bs_lookup='PATH अपडेट नहीं हुआ (--no-path)'
+		;;
+	hi:path-updated)
+		_bs_lookup='PATH {1} में अपडेट हुआ'
+		;;
+	hi:use-terminal-file)
+		_bs_lookup='इस टर्मिनल में solstone इस्तेमाल करने के लिए: . {1}'
+		;;
+	hi:new-terminals)
+		_bs_lookup='नए टर्मिनल solstone ढूँढ़ लेते हैं। इस टर्मिनल में इस्तेमाल करने के लिए: . ~/.profile'
+		;;
+	hi:use-terminal-profile)
+		_bs_lookup='इस टर्मिनल में solstone इस्तेमाल करने के लिए: . ~/.profile'
+		;;
+	hi:then-version)
+		_bs_lookup='फिर: {1} --version'
+		;;
+	hi:finish-browser)
+		_bs_lookup='अभी खुले ब्राउज़र में सेटअप पूरा करें। उसे बंद कर दें तो यह चलाएँ: solstone journal open /init'
+		;;
+	hi:finish-command)
+		_bs_lookup='सेटअप पूरा करें: solstone journal open /init'
+		;;
+	hi:browser-failed)
+		_bs_lookup='ब्राउज़र नहीं खुल सका। ऊपर का कमांड चलाएँ।'
+		;;
+	hi:forward-ports)
+		_bs_lookup='दूसरे कंप्यूटर से SSH के ज़रिए journal के पोर्ट फ़ॉरवर्ड करें:'
+		;;
+	hi:replace-login)
+		_bs_lookup='YOUR_LOGIN और JOURNAL_COMPUTER की जगह इस कंप्यूटर का SSH लॉगिन और पता डालें। उस टर्मिनल को खुला रखें।'
+		;;
+	hi:print-url-init)
+		_bs_lookup='फिर इस कंप्यूटर पर solstone journal open /init --print-url चलाएँ और उससे दिखाया गया लिंक एक मिनट के अंदर दूसरे कंप्यूटर पर खोलें।'
+		;;
+	hi:next-app)
+		_bs_lookup='अब: इस कंप्यूटर पर solstone ऐप जोड़ें।'
+		;;
+	hi:after-setup-gui)
+		_bs_lookup='सेटअप के बाद solstone journal open /app/network/ चलाएँ और जोड़ी का लिंक बनाने के लिए "डिवाइस की जोड़ी बनाएँ" चुनें।'
+		;;
+	hi:after-setup-headless)
+		_bs_lookup='सेटअप के बाद इस कंप्यूटर पर solstone journal open /app/network/ --print-url चलाएँ। एक मिनट के अंदर दूसरे कंप्यूटर पर लिंक खोलें और जोड़ी का लिंक बनाने के लिए "डिवाइस की जोड़ी बनाएँ" चुनें।'
+		;;
+	hi:linux-app)
+		_bs_lookup='linux ऐप सेटअप: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	hi:verified-installed)
+		_bs_lookup='{1} {2} {3} पर सत्यापित इंस्टॉल हुआ'
+		;;
+	hi:prune-left)
+		_bs_lookup='पुराने वर्शन वहीं छोड़ दिए गए: {1}'
+		;;
+	hi:prune-one)
+		_bs_lookup='1 पुराना वर्शन हटाया गया; {1} और उससे पहले इंस्टॉल हुए दो रहेंगे'
+		;;
+	hi:prune-many)
+		_bs_lookup='{1} पुराने वर्शन हटाए गए; {2} और उससे पहले इंस्टॉल हुए दो रहेंगे'
+		;;
+	hi:prune-retained)
+		_bs_lookup='{1} वर्शन डायरेक्टरी रखी गईं; current -> {2}'
+		;;
+	hi:prune-retry)
+		_bs_lookup='प्रून के दौरान current बदल गया; फिर कोशिश करें'
+		;;
+	hi:models-unfinished)
+		_bs_lookup='सेटअप-विफल: मॉडल इंस्टॉलेशन पूरा नहीं हुआ; {1}/bin/{2} install-models --variant auto चलाएँ, फिर सेटअप पूरा करने के लिए यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:setup-refused)
+		_bs_lookup='सेटअप ने कोई बदलाव करने से पहले मना किया और पिछला current लक्ष्य बहाल हो गया; मना करने का कारण ठीक करें, फिर यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:setup-pending)
+		_bs_lookup='current प्रस्तावित पर ही है और उसका रिकॉर्ड सेटअप को लंबित बताता है; यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:receipt-pending)
+		_bs_lookup='सेटअप पूरा हो गया, लेकिन उसका रिकॉर्ड अब भी लंबित है; यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:standalone-retired)
+		_bs_lookup='journal इंस्टॉल करने के लिए चलाएँ: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}। कुछ नहीं बदला गया।'
+		;;
+	hi:package-route)
+		_bs_lookup='यह इंस्टॉल पैकेज डेटाबेस के प्रबंधन में है; चलाएँ: {1}'
+		;;
+	hi:upgrade-missing)
+		_bs_lookup='कोई इंस्टॉल किया गया journal रूट नहीं मिला; दस्तावेज़ वाला इंस्टॉल कमांड --upgrade के बिना चलाएँ'
+		;;
+	hi:downgrade)
+		_bs_lookup='डाउनग्रेड और रोलबैक समर्थित नहीं हैं; अपडेट सिर्फ़ आगे बढ़ते हैं ({1} < {2})'
+		;;
+	hi:newer-release)
+		_bs_lookup='इंस्टॉल की गई फ़ाइलों का हस्ताक्षरित रिलीज़ से सत्यापन नहीं हो सका। नई रिलीज़ इंस्टॉल करें।'
+		;;
+	hi:version-compare)
+		_bs_lookup='{1} की तुलना {2} से नहीं हो सकती; मौजूदा वर्शन दोबारा इंस्टॉल करें'
+		;;
+	hi:home-unset)
+		_bs_lookup='HOME सेट नहीं है'
+		;;
+	hi:macos-app)
+		_bs_lookup='macos journal.app इस्तेमाल करता है; इसे https://solstone.app/install.sh से इंस्टॉल करें'
+		;;
+	hi:os-name)
+		_bs_lookup='os={1}'
+		;;
+	hi:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	hi:prefix-not-dir)
+		_bs_lookup='चुना गया प्रीफ़िक्स असली डायरेक्टरी नहीं है; उसे बिना बदले छोड़ें और दूसरा --prefix चुनें'
+		;;
+	hi:prefix-dot-segments)
+		_bs_lookup='चुने गए प्रीफ़िक्स में डॉट खंड हैं; मानक रूप वाला --prefix चुनें'
+		;;
+	hi:prefix-unwritable)
+		_bs_lookup='चुना गया प्रीफ़िक्स बन नहीं सका; लिखने योग्य --prefix चुनें'
+		;;
+	hi:not-ours)
+		_bs_lookup='{1}/current, {1}/versions या {1}/install-receipt सत्यापित solstone-journal इंस्टॉल से नहीं हैं, इसलिए कुछ नहीं बदला गया। अगर इनमें से कोई पहले के इंस्टॉल से बचा हो, तो उन्हें अलग रखें और यह कमांड दोबारा चलाएँ; नहीं तो दूसरा --prefix चुनें।'
+		;;
+	hi:both-routes)
+		_bs_lookup='ट्री और पैकेज, दोनों रूट मौजूद हैं; दोनों को बिना बदले छोड़ें और एक चुनें'
+		;;
+	hi:version-not-dir)
+		_bs_lookup='चुना गया वर्शन पाथ असली डायरेक्टरी नहीं है; उसे बिना बदले छोड़ें और solstone journal setup चलाएँ'
+		;;
+	hi:version-provenance)
+		_bs_lookup='चुने गए वर्शन की स्रोत-जानकारी अधूरी है; उसे बिना बदले छोड़ें और solstone journal setup चलाएँ'
+		;;
+	hi:lane-receipt)
+		_bs_lookup='अपनाए गए ट्री में चैनल का रिकॉर्ड नहीं है; --lane release, staging, या dev के साथ दोबारा चलाएँ'
+		;;
+	hi:lock-stale)
+		_bs_lookup='पुराना रूट लॉक हटाया नहीं जा सका; अगर कोई install.sh नहीं चल रहा, तो {1} हटाएँ और फिर कोशिश करें'
+		;;
+	hi:lock-acquired)
+		_bs_lookup='दूसरे इंस्टॉल लेन-देन ने {1} ले लिया; उसके पूरा होने तक इंतज़ार करें, फिर कोशिश करें'
+		;;
+	hi:lock-held)
+		_bs_lookup='{1} किसी दूसरे इंस्टॉल लेन-देन के पास हो सकता है; उसके पूरा होने तक इंतज़ार करें, या अगर कोई install.sh नहीं चल रहा तो ठीक वही लॉक डायरेक्टरी हटाएँ और फिर कोशिश करें'
+		;;
+	hi:path-changed)
+		_bs_lookup='इंस्टॉलेशन के दौरान चुना गया वर्शन पाथ बदल गया; फिर कोशिश करें'
+		;;
+	hi:path-changed-leave)
+		_bs_lookup='इंस्टॉलेशन के दौरान चुना गया वर्शन पाथ बदल गया; उसे बिना बदले छोड़ें और फिर कोशिश करें'
+		;;
+	hi:versions-changed)
+		_bs_lookup='इंस्टॉलेशन के दौरान {1}/versions बदल गया; फिर कोशिश करें'
+		;;
+	hi:unfinished-clear)
+		_bs_lookup='{1}/versions से पहले का अधूरा इंस्टॉल साफ़ नहीं हो सका; फिर कोशिश करें'
+		;;
+	hi:unknown-argument)
+		_bs_lookup='अज्ञात आर्ग्युमेंट: {1}'
+		;;
+	hi:installer-outdated)
+		_bs_lookup='यह install.sh (रिविज़न {1}) रिलीज़ के न्यूनतम इंस्टॉलर रिविज़न ({2}) से पुराना है; मौजूदा इंस्टॉलर लें: https://solstone.app/install.sh'
+		;;
+	hi:flip-unrestored)
+		_bs_lookup='current फ़्लिप विफल रहा; पिछला current लक्ष्य बहाल नहीं हो सका; {1} की जाँच करें, फिर यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:setup-unrestored)
+		_bs_lookup='सेटअप ने कोई बदलाव करने से पहले मना किया; पिछला current लक्ष्य बहाल नहीं हो सका; {1} की जाँच करें, फिर यही install.sh कमांड दोबारा चलाएँ'
+		;;
+	hi:adopted-tree-hint)
+		_bs_lookup='मौजूदा ट्री को बिना बदले छोड़ें और solstone journal setup चलाएँ; अगर फिर भी मना रहे, तो दूसरा --prefix चुनें'
+		;;
+	hi:floor-still-running)
+		_bs_lookup='मौजूदा इंस्टॉल अछूता है और चलता रहता है।'
+		;;
+	hi:libc-undetermined)
+		_bs_lookup='glibc का वर्शन पता नहीं चला, और journal को glibc 2.34 या नया वर्शन चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: glibc पर आधारित linux पर इंस्टॉलर चलाएँ, जैसे Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 या कोई भी नई रिलीज़।'
+		;;
+	hi:glibc-too-old)
+		_bs_lookup='इस सिस्टम में glibc {1} है, और journal को glibc 2.34 या नया वर्शन चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: ऐसी रिलीज़ पर जाएँ जिसमें यह हो, जैसे Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 या कोई भी नई रिलीज़, फिर यह कमांड दोबारा चलाएँ।'
+		;;
+	hi:cxx-missing)
+		_bs_lookup='libstdc++.so.6 नहीं मिला, और journal को GCC 11 का C++ रनटाइम चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: libstdc++6 (Debian, Ubuntu) या libstdc++ (Fedora, RHEL) इंस्टॉल करें, फिर यह कमांड दोबारा चलाएँ।'
+		;;
+	hi:cxx-too-old)
+		_bs_lookup='इस सिस्टम का C++ रनटाइम (libstdc++.so.6) GCC 11 से पुराना है (GLIBCXX_3.4.29 नहीं है), और journal को GCC 11 या नया चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: libstdc++6 (Debian, Ubuntu) या libstdc++ (Fedora, RHEL) अपडेट करें, फिर यह कमांड दोबारा चलाएँ।'
+		;;
+	hi:libgomp-missing)
+		_bs_lookup='libgomp.so.1 नहीं मिला, और journal को यह चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: libgomp1 (Debian, Ubuntu) या libgomp (Fedora, RHEL) इंस्टॉल करें, फिर यह कमांड दोबारा चलाएँ।'
+		;;
+	hi:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 नहीं मिला, और journal को यह चाहिए। कुछ नहीं बदला गया। ठीक करने के लिए: libgcc-s1 (Debian, Ubuntu) या libgcc (Fedora, RHEL) इंस्टॉल करें, फिर यह कमांड दोबारा चलाएँ।'
+		;;
+	hi:libz-missing)
+		_bs_lookup='libz.so.1 मौजूद नहीं है; वह लाइब्रेरी इंस्टॉल करें'
+		;;
+	my:installed)
+		_bs_lookup='{3} တွင် {1} {2} ထည့်သွင်းပြီး။'
+		;;
+	my:path-not-updated)
+		_bs_lookup='PATH ကို မပြင်ထားပါ (--no-path)။'
+		;;
+	my:path-updated)
+		_bs_lookup='{1} တွင် PATH ကို ပြင်ပြီး။'
+		;;
+	my:use-terminal-file)
+		_bs_lookup='ဤတာမီနယ်တွင် solstone သုံးရန် — . {1}'
+		;;
+	my:new-terminals)
+		_bs_lookup='တာမီနယ်အသစ်များက solstone ကို ရှာတွေ့သည်။ ဤတာမီနယ်တွင် သုံးရန် — . ~/.profile'
+		;;
+	my:use-terminal-profile)
+		_bs_lookup='ဤတာမီနယ်တွင် solstone သုံးရန် — . ~/.profile'
+		;;
+	my:then-version)
+		_bs_lookup='ပြီးလျှင် — {1} --version'
+		;;
+	my:finish-browser)
+		_bs_lookup='ခုနက ဖွင့်လာသော ဘရောက်ဇာတွင် ကနဦး စီစဉ်သတ်မှတ်မှုကို အပြီးသတ်ပါ။ ပိတ်လိုက်လျှင် solstone journal open /init ကို သုံးပါ။'
+		;;
+	my:finish-command)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှု အပြီးသတ်ရန် — solstone journal open /init'
+		;;
+	my:browser-failed)
+		_bs_lookup='ဘရောက်ဇာ ဖွင့်မရပါ။ အထက်ပါ ကွန်မန်းကို သုံးပါ။'
+		;;
+	my:forward-ports)
+		_bs_lookup='အခြားကွန်ပျူတာမှ journal ၏ ပေါ့တ်များကို SSH မှတစ်ဆင့် လွှဲပို့ပါ —'
+		;;
+	my:replace-login)
+		_bs_lookup='YOUR_LOGIN နှင့် JOURNAL_COMPUTER နေရာတွင် ဤကွန်ပျူတာ၏ SSH ဝင်ရောက်မည့်အမည်နှင့် လိပ်စာကို အစားထိုးပြီး ထိုတာမီနယ်ကို ဖွင့်ထားပါ။'
+		;;
+	my:print-url-init)
+		_bs_lookup='ပြီးလျှင် ဤကွန်ပျူတာတွင် solstone journal open /init --print-url ကို သုံးပါ။ ပြပေးသည့် လင့်ခ်ကို တစ်မိနစ်အတွင်း အခြားကွန်ပျူတာတွင် ဖွင့်ပါ။'
+		;;
+	my:next-app)
+		_bs_lookup='နောက်တစ်ဆင့် — ဤကွန်ပျူတာတွင် solstone အက်ပ်ကို ထည့်သွင်းပါ။'
+		;;
+	my:after-setup-gui)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်ပြီးလျှင် solstone journal open /app/network/ ကို သုံးပြီး တွဲချိတ်လင့်ခ် ပြုလုပ်ရန် စက် တွဲချိတ် ကို ရွေးပါ။'
+		;;
+	my:after-setup-headless)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်ပြီးလျှင် ဤကွန်ပျူတာတွင် solstone journal open /app/network/ --print-url ကို သုံးပါ။ တစ်မိနစ်အတွင်း အခြားကွန်ပျူတာတွင် လင့်ခ်ကို ဖွင့်ပြီး တွဲချိတ်လင့်ခ် ပြုလုပ်ရန် စက် တွဲချိတ် ကို ရွေးပါ။'
+		;;
+	my:linux-app)
+		_bs_lookup='linux အက်ပ် စီစဉ်သတ်မှတ်မှု — https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	my:verified-installed)
+		_bs_lookup='{3} တွင် {1} {2} ကို စစ်ဆေးအတည်ပြုပြီး ထည့်သွင်းထားသည်။'
+		;;
+	my:prune-left)
+		_bs_lookup='ဗားရှင်းအဟောင်းများကို နေရာတွင် ချန်ထားသည် — {1}'
+		;;
+	my:prune-one)
+		_bs_lookup='ဗားရှင်းအဟောင်း 1 ခု ဖယ်ရှားပြီး။ {1} နှင့် ၎င်းမတိုင်မီ ထည့်သွင်းထားသော နှစ်ခု ကျန်သည်။'
+		;;
+	my:prune-many)
+		_bs_lookup='ဗားရှင်းအဟောင်း {1} ခု ဖယ်ရှားပြီး။ {2} နှင့် ၎င်းမတိုင်မီ ထည့်သွင်းထားသော နှစ်ခု ကျန်သည်။'
+		;;
+	my:prune-retained)
+		_bs_lookup='ဗားရှင်း ဖိုင်လမ်းညွှန် {1} ခုကို ဆက်သိမ်းထားသည်။ current -> {2}'
+		;;
+	my:prune-retry)
+		_bs_lookup='ဖယ်ရှားနေစဉ် current ပြောင်းသွားသည်။ ထပ်စမ်းပါ။'
+		;;
+	my:models-unfinished)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင် — မော်ဒယ် ထည့်သွင်းမှု မပြီးပါ။ {1}/bin/{2} install-models --variant auto ကို သုံးပါ။ ပြီးလျှင် ကနဦး စီစဉ်သတ်မှတ်မှု အပြီးသတ်ရန် ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:setup-refused)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှုက မပြောင်းမီ ငြင်းခဲ့ပြီး ယခင် လက်ရှိနေရာညွှန်းကို ပြန်ထားပြီး။ ငြင်းရသည့် အကြောင်းကို ပြင်ပြီး ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:setup-pending)
+		_bs_lookup='current သည် ရွေးထားသော ဗားရှင်းတွင် ဆက်ရှိပြီး ၎င်း၏ ထည့်သွင်းမှုမှတ်တမ်းက ကနဦး စီစဉ်သတ်မှတ်မှုကို စောင့်ဆိုင်းနေသည်ဟု မှတ်ထားသည်။ ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:receipt-pending)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးသော်လည်း ၎င်း၏ ထည့်သွင်းမှုမှတ်တမ်း စောင့်ဆိုင်းနေဆဲ။ ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:standalone-retired)
+		_bs_lookup='journal ထည့်သွင်းရန် သုံးပါ — curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}။ ဘာကိုမျှ မပြောင်းထားပါ။'
+		;;
+	my:package-route)
+		_bs_lookup='ဤထည့်သွင်းမှုကို ပက်ကေ့ချ် ဒေတာဘေ့စ်က ပိုင်ဆိုင်သည်။ သုံးပါ — {1}'
+		;;
+	my:upgrade-missing)
+		_bs_lookup='ထည့်သွင်းထားသော journal လမ်းကြောင်း မတွေ့ပါ။ --upgrade မပါဘဲ ဖော်ပြထားသော ထည့်သွင်းရေး ကွန်မန်းကို သုံးပါ။'
+		;;
+	my:downgrade)
+		_bs_lookup='အဆင့်နှိမ့်ခြင်းနှင့် ပြန်ပြောင်းခြင်းကို မပံ့ပိုးပါ။ အပ်ဒိတ်သည် ရှေ့သို့သာ ရွေ့သည် ({1} < {2})။'
+		;;
+	my:newer-release)
+		_bs_lookup='ထည့်သွင်းထားသော ဖိုင်များကို လက်မှတ်ထိုးထားသည့် ဖြန့်ချိမှုနှင့် တိုက်စစ်အတည်ပြုမရပါ။ ဖြန့်ချိမှုအသစ်ကို ထည့်သွင်းပါ။'
+		;;
+	my:version-compare)
+		_bs_lookup='{1} ကို {2} နှင့် နှိုင်းယှဉ်မရပါ။ လက်ရှိ ဗားရှင်းကို ပြန်ထည့်သွင်းပါ။'
+		;;
+	my:home-unset)
+		_bs_lookup='HOME ကို မသတ်မှတ်ထားပါ။'
+		;;
+	my:macos-app)
+		_bs_lookup='macos သည် journal.app ကို သုံးသည်။ https://solstone.app/install.sh ဖြင့် ထည့်သွင်းပါ။'
+		;;
+	my:os-name)
+		_bs_lookup='os={1}'
+		;;
+	my:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	my:prefix-not-dir)
+		_bs_lookup='ရွေးထားသော ထည့်သွင်းရာနေရာသည် ဖိုင်လမ်းညွှန် အစစ် မဟုတ်ပါ။ မထိဘဲထားပြီး အခြား --prefix ကို ရွေးပါ။'
+		;;
+	my:prefix-dot-segments)
+		_bs_lookup='ရွေးထားသော ထည့်သွင်းရာနေရာတွင် . သို့မဟုတ် .. အပိုင်း ပါသည်။ စံပုံစံ --prefix ကို ရွေးပါ။'
+		;;
+	my:prefix-unwritable)
+		_bs_lookup='ရွေးထားသော ထည့်သွင်းရာနေရာကို ဖန်တီးမရပါ။ ရေးနိုင်သော --prefix ကို ရွေးပါ။'
+		;;
+	my:not-ours)
+		_bs_lookup='{1}/current၊ {1}/versions သို့မဟုတ် {1}/install-receipt သည် စစ်ဆေးအတည်ပြုပြီးသော solstone-journal ထည့်သွင်းမှုမှ မဟုတ်သဖြင့် ဘာကိုမျှ မပြောင်းထားပါ။ ယခင် ထည့်သွင်းမှုမှ ကျန်ခဲ့လျှင် ယင်းတို့ကို ဘေးဖယ် ရွှေ့ပြီး ဤကွန်မန်းကို ထပ်သုံးပါ။ မဟုတ်လျှင် အခြား --prefix ကို ရွေးပါ။'
+		;;
+	my:both-routes)
+		_bs_lookup='ဖိုင်အဆင့်ဆင့် လမ်းကြောင်းနှင့် ပက်ကေ့ချ် လမ်းကြောင်း နှစ်ခုလုံး ရှိသည်။ နှစ်ခုလုံးကို မထိဘဲထားပြီး တစ်ခုကို ရွေးပါ။'
+		;;
+	my:version-not-dir)
+		_bs_lookup='ရွေးထားသော ဗားရှင်း လမ်းကြောင်းသည် ဖိုင်လမ်းညွှန် အစစ် မဟုတ်ပါ။ မထိဘဲထားပြီး solstone journal setup ကို သုံးပါ။'
+		;;
+	my:version-provenance)
+		_bs_lookup='ရွေးထားသော ဗားရှင်းတွင် အရင်းအမြစ် အထောက်အထား မပြည့်စုံပါ။ မထိဘဲထားပြီး solstone journal setup ကို သုံးပါ။'
+		;;
+	my:lane-receipt)
+		_bs_lookup='လွှဲယူထားသော ဖိုင်အဆင့်ဆင့်တွင် လမ်းကြောင်း ထည့်သွင်းမှုမှတ်တမ်း မရှိပါ။ --lane release၊ staging သို့မဟုတ် dev ဖြင့် ထပ်သုံးပါ။'
+		;;
+	my:lock-stale)
+		_bs_lookup='ကျန်ရစ်နေသော လမ်းကြောင်း သော့ကို ဖယ်ရှားမရပါ။ install.sh မလည်ပတ်နေလျှင် {1} ကို ဖယ်ရှားပြီး ထပ်စမ်းပါ။'
+		;;
+	my:lock-acquired)
+		_bs_lookup='အခြား ထည့်သွင်းမှု လုပ်ငန်းစဉ်က {1} ကို ရယူထားသည်။ ပြီးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။'
+		;;
+	my:lock-held)
+		_bs_lookup='အခြား ထည့်သွင်းမှု လုပ်ငန်းစဉ်က {1} ကို ပိုင်ထားနိုင်သည်။ ပြီးသည်အထိ စောင့်ပါ။ install.sh မလည်ပတ်နေလျှင် ထိုသော့ ဖိုင်လမ်းညွှန်ကိုသာ ဖယ်ရှားပြီး ထပ်စမ်းပါ။'
+		;;
+	my:path-changed)
+		_bs_lookup='ထည့်သွင်းနေစဉ် ရွေးထားသော ဗားရှင်း လမ်းကြောင်း ပြောင်းသွားသည်။ ထပ်စမ်းပါ။'
+		;;
+	my:path-changed-leave)
+		_bs_lookup='ထည့်သွင်းနေစဉ် ရွေးထားသော ဗားရှင်း လမ်းကြောင်း ပြောင်းသွားသည်။ မထိဘဲထားပြီး ထပ်စမ်းပါ။'
+		;;
+	my:versions-changed)
+		_bs_lookup='ထည့်သွင်းနေစဉ် {1}/versions ပြောင်းသွားသည်။ ထပ်စမ်းပါ။'
+		;;
+	my:unfinished-clear)
+		_bs_lookup='{1}/versions မှ မပြီးသေးသော ယခင် ထည့်သွင်းမှုကို ရှင်းမရပါ။ ထပ်စမ်းပါ။'
+		;;
+	my:unknown-argument)
+		_bs_lookup='အသိအမှတ်မပြုသည့် ကွန်မန်း ထည့်တန်ဖိုး — {1}'
+		;;
+	my:installer-outdated)
+		_bs_lookup='ဤ install.sh (ပြင်ဆင်ချက်အဆင့် {1}) သည် ဖြန့်ချိမှု၏ အနည်းဆုံး ထည့်သွင်းရေးပရိုဂရမ် ပြင်ဆင်ချက်အဆင့် ({2}) ထက် ဟောင်းနေသည်။ လက်ရှိ ထည့်သွင်းရေးပရိုဂရမ်ကို ယူပါ — https://solstone.app/install.sh'
+		;;
+	my:flip-unrestored)
+		_bs_lookup='current ပြောင်းခြင်း မအောင်မြင်ပါ။ ယခင် လက်ရှိနေရာညွှန်းကို ပြန်ထားမရပါ။ {1} ကို စစ်ဆေးပြီး ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:setup-unrestored)
+		_bs_lookup='ကနဦး စီစဉ်သတ်မှတ်မှုက မပြောင်းမီ ငြင်းခဲ့သည်။ ယခင် လက်ရှိနေရာညွှန်းကို ပြန်ထားမရပါ။ {1} ကို စစ်ဆေးပြီး ဤ install.sh ကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:adopted-tree-hint)
+		_bs_lookup='ရှိပြီးသား ဖိုင်အဆင့်ဆင့်ကို မထိဘဲထားပြီး solstone journal setup ကို သုံးပါ။ ဆက်ငြင်းနေလျှင် အခြား --prefix ကို ရွေးပါ။'
+		;;
+	my:floor-still-running)
+		_bs_lookup='လက်ရှိ ထည့်သွင်းမှုကို မထိထားပါ။ ဆက်လည်ပတ်နေသည်။'
+		;;
+	my:libc-undetermined)
+		_bs_lookup='glibc ဗားရှင်းကို မသိရပါ။ journal အတွက် glibc 2.34 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: Ubuntu 22.04၊ Debian 12၊ RHEL 9၊ Fedora 35 သို့မဟုတ် ထို့ထက် နောက်ပိုင်း ဖြန့်ချိမှု ကဲ့သို့သော glibc အခြေပြု linux တွင် ထည့်သွင်းရေးပရိုဂရမ်ကို သုံးပါ။'
+		;;
+	my:glibc-too-old)
+		_bs_lookup='ဤစနစ်တွင် glibc {1} ရှိသည်။ journal အတွက် glibc 2.34 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: ၎င်းပါသည့် ဖြန့်ချိမှုသို့ ပြောင်းပါ (Ubuntu 22.04၊ Debian 12၊ RHEL 9၊ Fedora 35 သို့မဟုတ် ထို့ထက် နောက်ပိုင်း ဖြန့်ချိမှု)။ ပြီးလျှင် ဤကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:cxx-missing)
+		_bs_lookup='libstdc++.so.6 ကို ရှာမတွေ့ပါ။ journal အတွက် GCC 11 C++ လည်ပတ်ပတ်ဝန်းကျင် လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: libstdc++6 (Debian၊ Ubuntu) သို့မဟုတ် libstdc++ (Fedora၊ RHEL) ကို ထည့်သွင်းပြီး ဤကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:cxx-too-old)
+		_bs_lookup='ဤစနစ်၏ C++ လည်ပတ်ပတ်ဝန်းကျင် (libstdc++.so.6) သည် GCC 11 ထက် ဟောင်းနေသည် (GLIBCXX_3.4.29 မရှိ)။ journal အတွက် GCC 11 သို့မဟုတ် နောက်ပိုင်းဗားရှင်း လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: libstdc++6 (Debian၊ Ubuntu) သို့မဟုတ် libstdc++ (Fedora၊ RHEL) ကို အပ်ဒိတ်လုပ်ပြီး ဤကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:libgomp-missing)
+		_bs_lookup='libgomp.so.1 ကို ရှာမတွေ့ပါ။ journal အတွက် ၎င်း လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: libgomp1 (Debian၊ Ubuntu) သို့မဟုတ် libgomp (Fedora၊ RHEL) ကို ထည့်သွင်းပြီး ဤကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 ကို ရှာမတွေ့ပါ။ journal အတွက် ၎င်း လိုသည်။ ဘာကိုမျှ မပြောင်းထားပါ။ ပြင်ဆင်ရန်: libgcc-s1 (Debian၊ Ubuntu) သို့မဟုတ် libgcc (Fedora၊ RHEL) ကို ထည့်သွင်းပြီး ဤကွန်မန်းကို ထပ်သုံးပါ။'
+		;;
+	my:libz-missing)
+		_bs_lookup='libz.so.1 မရှိပါ။ ထိုလိုက်ဘရရီကို ထည့်သွင်းပါ။'
+		;;
+	zh-Hans:installed)
+		_bs_lookup='已安装 {1} {2}，位于 {3}'
+		;;
+	zh-Hans:path-not-updated)
+		_bs_lookup='PATH 未更新（--no-path）'
+		;;
+	zh-Hans:path-updated)
+		_bs_lookup='PATH 已在 {1} 中更新'
+		;;
+	zh-Hans:use-terminal-file)
+		_bs_lookup='要在此终端中使用 solstone：. {1}'
+		;;
+	zh-Hans:new-terminals)
+		_bs_lookup='新终端会找到 solstone。要在此终端中使用它：. ~/.profile'
+		;;
+	zh-Hans:use-terminal-profile)
+		_bs_lookup='要在此终端中使用 solstone：. ~/.profile'
+		;;
+	zh-Hans:then-version)
+		_bs_lookup='然后：{1} --version'
+		;;
+	zh-Hans:finish-browser)
+		_bs_lookup='在刚打开的浏览器里完成设置。如果把它关了，运行：solstone journal open /init'
+		;;
+	zh-Hans:finish-command)
+		_bs_lookup='完成设置：solstone journal open /init'
+		;;
+	zh-Hans:browser-failed)
+		_bs_lookup='浏览器打不开。运行上方的命令。'
+		;;
+	zh-Hans:forward-ports)
+		_bs_lookup='从另一台电脑，通过 SSH 转发 journal 的端口：'
+		;;
+	zh-Hans:replace-login)
+		_bs_lookup='把 YOUR_LOGIN 和 JOURNAL_COMPUTER 换成这台电脑的 SSH 登录名和地址，并保持该终端打开。'
+		;;
+	zh-Hans:print-url-init)
+		_bs_lookup='然后在这台电脑上运行 solstone journal open /init --print-url，并在一分钟内到另一台电脑上打开它打印出的链接。'
+		;;
+	zh-Hans:next-app)
+		_bs_lookup='接下来：在这台电脑上添加 solstone 应用。'
+		;;
+	zh-Hans:after-setup-gui)
+		_bs_lookup='设置完成后，运行 solstone journal open /app/network/，并选择配对设备来生成它的配对链接。'
+		;;
+	zh-Hans:after-setup-headless)
+		_bs_lookup='设置完成后，在这台电脑上运行 solstone journal open /app/network/ --print-url，一分钟内在另一台电脑上打开该链接，并选择配对设备来生成它的配对链接。'
+		;;
+	zh-Hans:linux-app)
+		_bs_lookup='linux 应用设置：https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	zh-Hans:verified-installed)
+		_bs_lookup='已验证安装 {1} {2}，位于 {3}'
+		;;
+	zh-Hans:prune-left)
+		_bs_lookup='较旧版本已留在原处：{1}'
+		;;
+	zh-Hans:prune-one)
+		_bs_lookup='已移除 1 个较旧版本；{1} 以及在它之前安装的两个版本会保留'
+		;;
+	zh-Hans:prune-many)
+		_bs_lookup='已移除 {1} 个较旧版本；{2} 以及在它之前安装的两个版本会保留'
+		;;
+	zh-Hans:prune-retained)
+		_bs_lookup='已保留 {1} 个版本目录；current -> {2}'
+		;;
+	zh-Hans:prune-retry)
+		_bs_lookup='清理时 current 改变了；重试'
+		;;
+	zh-Hans:models-unfinished)
+		_bs_lookup='设置失败：模型安装没有完成；运行 {1}/bin/{2} install-models --variant auto，然后再次运行同一条 install.sh 命令以完成设置'
+		;;
+	zh-Hans:setup-refused)
+		_bs_lookup='设置在变更前被拒绝，先前的当前目标已恢复；纠正该拒绝，然后再次运行同一条 install.sh 命令'
+		;;
+	zh-Hans:setup-pending)
+		_bs_lookup='current 仍指向候选，其回执标明设置待处理；再次运行同一条 install.sh 命令'
+		;;
+	zh-Hans:receipt-pending)
+		_bs_lookup='设置已完成，但其回执仍为待处理；再次运行同一条 install.sh 命令'
+		;;
+	zh-Hans:standalone-retired)
+		_bs_lookup='要安装 journal，运行：curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}。没有做任何更改'
+		;;
+	zh-Hans:package-route)
+		_bs_lookup='此安装由软件包数据库持有；运行：{1}'
+		;;
+	zh-Hans:upgrade-missing)
+		_bs_lookup='未检测到已安装的 journal 路线；不带 --upgrade 运行文档中的安装命令'
+		;;
+	zh-Hans:downgrade)
+		_bs_lookup='不支持降级和回滚；只会向前更新（{1} < {2}）'
+		;;
+	zh-Hans:newer-release)
+		_bs_lookup='无法对照已签名的发布版本验证已安装的文件。安装较新的发布版本。'
+		;;
+	zh-Hans:version-compare)
+		_bs_lookup='无法比较 {1} 与 {2}；重新安装当前版本'
+		;;
+	zh-Hans:home-unset)
+		_bs_lookup='HOME 未设置'
+		;;
+	zh-Hans:macos-app)
+		_bs_lookup='macOS 使用 journal.app；用 https://solstone.app/install.sh 安装它'
+		;;
+	zh-Hans:os-name)
+		_bs_lookup='os={1}'
+		;;
+	zh-Hans:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	zh-Hans:prefix-not-dir)
+		_bs_lookup='所选前缀不是真实目录；不要改动它，并另选一个 --prefix'
+		;;
+	zh-Hans:prefix-dot-segments)
+		_bs_lookup='所选前缀包含点号段；选择一个规范的 --prefix'
+		;;
+	zh-Hans:prefix-unwritable)
+		_bs_lookup='无法创建所选前缀；选择一个可写的 --prefix'
+		;;
+	zh-Hans:not-ours)
+		_bs_lookup='{1}/current、{1}/versions 或 {1}/install-receipt 不是来自已验证的 solstone-journal 安装，因此没有做任何更改。如果其中有早期安装留下的，把那些移开后再运行此命令；否则另选一个 --prefix'
+		;;
+	zh-Hans:both-routes)
+		_bs_lookup='目录树路线和软件包路线都存在；两者都不要改动，选一个'
+		;;
+	zh-Hans:version-not-dir)
+		_bs_lookup='所选版本路径不是真实目录；不要改动它，并运行 solstone journal setup'
+		;;
+	zh-Hans:version-provenance)
+		_bs_lookup='所选版本的来源信息不完整；不要改动它，并运行 solstone journal setup'
+		;;
+	zh-Hans:lane-receipt)
+		_bs_lookup='已接管的目录树没有通道回执；用 --lane release、staging 或 dev 重新运行'
+		;;
+	zh-Hans:lock-stale)
+		_bs_lookup='无法移除过期的路线锁；如果没有 install.sh 在运行，移除 {1} 后重试'
+		;;
+	zh-Hans:lock-acquired)
+		_bs_lookup='另一个安装事务已取得 {1}；等它结束后再重试'
+		;;
+	zh-Hans:lock-held)
+		_bs_lookup='另一个安装事务可能持有 {1}；等它结束，或者如果没有 install.sh 在运行，移除该锁目录本身后重试'
+		;;
+	zh-Hans:path-changed)
+		_bs_lookup='所选版本路径在安装期间改变了；重试'
+		;;
+	zh-Hans:path-changed-leave)
+		_bs_lookup='所选版本路径在安装期间改变了；不要改动它，然后重试'
+		;;
+	zh-Hans:versions-changed)
+		_bs_lookup='{1}/versions 在安装期间改变了；重试'
+		;;
+	zh-Hans:unfinished-clear)
+		_bs_lookup='无法从 {1}/versions 清除未完成的早期安装；重试'
+		;;
+	zh-Hans:unknown-argument)
+		_bs_lookup='未知参数：{1}'
+		;;
+	zh-Hans:installer-outdated)
+		_bs_lookup='此 install.sh（修订号 {1}）早于该发布的最低安装程序修订号（{2}）；获取当前安装程序：https://solstone.app/install.sh'
+		;;
+	zh-Hans:flip-unrestored)
+		_bs_lookup='切换 current 失败；无法恢复先前的当前目标；检查 {1}，然后再次运行同一条 install.sh 命令'
+		;;
+	zh-Hans:setup-unrestored)
+		_bs_lookup='设置在变更前被拒绝；无法恢复先前的当前目标；检查 {1}，然后再次运行同一条 install.sh 命令'
+		;;
+	zh-Hans:adopted-tree-hint)
+		_bs_lookup='不要改动现有目录树，并运行 solstone journal setup；如果仍被拒绝，另选一个 --prefix'
+		;;
+	zh-Hans:floor-still-running)
+		_bs_lookup='当前安装未被改动，并且仍在运行。'
+		;;
+	zh-Hans:libc-undetermined)
+		_bs_lookup='无法确定 glibc 版本，journal 需要 glibc 2.34 或更高版本。未做任何更改。要修复：在基于 glibc 的 linux 上运行安装程序，例如 Ubuntu 22.04、Debian 12、RHEL 9、Fedora 35 或任何更新的发布版本。'
+		;;
+	zh-Hans:glibc-too-old)
+		_bs_lookup='此系统的 glibc 为 {1}，journal 需要 glibc 2.34 或更高版本。未做任何更改。要修复：换到包含它的发布版本，例如 Ubuntu 22.04、Debian 12、RHEL 9、Fedora 35 或任何更新的发布版本，然后再次运行此命令。'
+		;;
+	zh-Hans:cxx-missing)
+		_bs_lookup='未找到 libstdc++.so.6，journal 需要 GCC 11 的 C++ 运行时。未做任何更改。要修复：安装 libstdc++6（Debian、Ubuntu）或 libstdc++（Fedora、RHEL），然后再次运行此命令。'
+		;;
+	zh-Hans:cxx-too-old)
+		_bs_lookup='此系统的 C++ 运行时（libstdc++.so.6）早于 GCC 11（没有 GLIBCXX_3.4.29），journal 需要 GCC 11 或更高版本。未做任何更改。要修复：更新 libstdc++6（Debian、Ubuntu）或 libstdc++（Fedora、RHEL），然后再次运行此命令。'
+		;;
+	zh-Hans:libgomp-missing)
+		_bs_lookup='未找到 libgomp.so.1，journal 需要它。未做任何更改。要修复：安装 libgomp1（Debian、Ubuntu）或 libgomp（Fedora、RHEL），然后再次运行此命令。'
+		;;
+	zh-Hans:libgcc-missing)
+		_bs_lookup='未找到 libgcc_s.so.1，journal 需要它。未做任何更改。要修复：安装 libgcc-s1（Debian、Ubuntu）或 libgcc（Fedora、RHEL），然后再次运行此命令。'
+		;;
+	zh-Hans:libz-missing)
+		_bs_lookup='libz.so.1 缺失；安装该库'
+		;;
+	fr:installed)
+		_bs_lookup='installé {1} {2} dans {3}'
+		;;
+	fr:path-not-updated)
+		_bs_lookup='PATH non mis à jour (--no-path)'
+		;;
+	fr:path-updated)
+		_bs_lookup='PATH mis à jour dans {1}'
+		;;
+	fr:use-terminal-file)
+		_bs_lookup='pour utiliser solstone dans ce terminal : . {1}'
+		;;
+	fr:new-terminals)
+		_bs_lookup='les nouveaux terminaux trouvent solstone. pour l’utiliser dans celui-ci : . ~/.profile'
+		;;
+	fr:use-terminal-profile)
+		_bs_lookup='pour utiliser solstone dans ce terminal : . ~/.profile'
+		;;
+	fr:then-version)
+		_bs_lookup='puis : {1} --version'
+		;;
+	fr:finish-browser)
+		_bs_lookup='termine la configuration dans le navigateur qui vient de s’ouvrir. si tu le fermes, exécute : solstone journal open /init'
+		;;
+	fr:finish-command)
+		_bs_lookup='termine la configuration : solstone journal open /init'
+		;;
+	fr:browser-failed)
+		_bs_lookup='le navigateur n’a pas pu s’ouvrir. exécute la commande ci-dessus.'
+		;;
+	fr:forward-ports)
+		_bs_lookup='depuis un autre ordinateur, redirige les ports du journal via SSH :'
+		;;
+	fr:replace-login)
+		_bs_lookup='remplace YOUR_LOGIN et JOURNAL_COMPUTER par l’identifiant SSH et l’adresse de cet ordinateur, puis laisse le terminal ouvert.'
+		;;
+	fr:print-url-init)
+		_bs_lookup='exécute ensuite solstone journal open /init --print-url sur cet ordinateur et ouvre le lien affiché sur l’autre ordinateur dans la minute.'
+		;;
+	fr:next-app)
+		_bs_lookup='ensuite : ajoute l’app solstone sur cet ordinateur'
+		;;
+	fr:after-setup-gui)
+		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ et choisis "associer un appareil" pour créer le lien d’association.'
+		;;
+	fr:after-setup-headless)
+		_bs_lookup='après la configuration, exécute solstone journal open /app/network/ --print-url sur cet ordinateur, ouvre le lien sur l’autre ordinateur dans la minute, puis choisis "associer un appareil" pour créer le lien d’association.'
+		;;
+	fr:linux-app)
+		_bs_lookup='configuration de l’app linux : https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	fr:verified-installed)
+		_bs_lookup='vérifié, installé {1} {2} dans {3}'
+		;;
+	fr:prune-left)
+		_bs_lookup='des versions plus anciennes ont été laissées en place : {1}'
+		;;
+	fr:prune-one)
+		_bs_lookup='1 version plus ancienne retirée ; {1} et les deux installées avant elle restent'
+		;;
+	fr:prune-many)
+		_bs_lookup='{1} versions plus anciennes retirées ; {2} et les deux installées avant elle restent'
+		;;
+	fr:prune-retained)
+		_bs_lookup='{1} répertoires de version conservés ; current -> {2}'
+		;;
+	fr:prune-retry)
+		_bs_lookup='current a changé pendant la suppression des anciennes versions ; réessaie'
+		;;
+	fr:models-unfinished)
+		_bs_lookup='échec de la configuration : l’installation du modèle n’a pas abouti ; exécute {1}/bin/{2} install-models --variant auto, puis relance cette même commande install.sh pour terminer la configuration'
+		;;
+	fr:setup-refused)
+		_bs_lookup='la configuration a été refusée avant toute modification et la cible précédente de current a été restaurée ; corrige la cause du refus, puis relance cette même commande install.sh'
+		;;
+	fr:setup-pending)
+		_bs_lookup='current reste sur le candidat et son reçu indique une configuration en attente ; relance cette même commande install.sh'
+		;;
+	fr:receipt-pending)
+		_bs_lookup='la configuration est terminée, mais son reçu reste en attente ; relance cette même commande install.sh'
+		;;
+	fr:standalone-retired)
+		_bs_lookup='pour installer le journal, exécute : curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. rien n’a changé'
+		;;
+	fr:package-route)
+		_bs_lookup='cette installation est gérée par la base de données des paquets ; exécute : {1}'
+		;;
+	fr:upgrade-missing)
+		_bs_lookup='aucun mode d’installation du journal n’a été détecté ; exécute la commande d’installation documentée sans --upgrade'
+		;;
+	fr:downgrade)
+		_bs_lookup='les rétrogradations et les retours en arrière ne sont pas pris en charge ; les mises à jour vont seulement vers l’avant ({1} < {2})'
+		;;
+	fr:newer-release)
+		_bs_lookup='impossible de vérifier les fichiers installés par rapport à la version signée. Installe une version plus récente.'
+		;;
+	fr:version-compare)
+		_bs_lookup='impossible de comparer {1} avec {2} ; réinstalle la version actuelle'
+		;;
+	fr:home-unset)
+		_bs_lookup='HOME n’est pas défini'
+		;;
+	fr:macos-app)
+		_bs_lookup='macos utilise journal.app ; installe-le avec https://solstone.app/install.sh'
+		;;
+	fr:os-name)
+		_bs_lookup='os={1}'
+		;;
+	fr:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	fr:prefix-not-dir)
+		_bs_lookup='le préfixe sélectionné n’est pas un vrai répertoire ; laisse-le intact et choisis un autre --prefix'
+		;;
+	fr:prefix-dot-segments)
+		_bs_lookup='le préfixe sélectionné contient des segments "." ou ".." ; choisis un --prefix canonique'
+		;;
+	fr:prefix-unwritable)
+		_bs_lookup='impossible de créer le préfixe sélectionné ; choisis un --prefix accessible en écriture'
+		;;
+	fr:not-ours)
+		_bs_lookup='{1}/current, {1}/versions ou {1}/install-receipt ne provient pas d’une installation solstone-journal vérifiée, donc rien n’a changé. Si certains proviennent d’une installation antérieure, mets-les de côté et relance cette commande ; sinon, choisis un --prefix différent'
+		;;
+	fr:both-routes)
+		_bs_lookup='les deux modes, arborescence et paquet, sont présents ; laisse les deux intacts et choisis-en un'
+		;;
+	fr:version-not-dir)
+		_bs_lookup='le chemin de version sélectionné n’est pas un vrai répertoire ; laisse-le intact et exécute solstone journal setup'
+		;;
+	fr:version-provenance)
+		_bs_lookup='la version sélectionnée a une provenance incomplète ; laisse-la intacte et exécute solstone journal setup'
+		;;
+	fr:lane-receipt)
+		_bs_lookup='l’arborescence adoptée n’a pas de reçu de canal ; relance avec --lane release, staging ou dev'
+		;;
+	fr:lock-stale)
+		_bs_lookup='un verrou d’installation périmé n’a pas pu être retiré ; si aucun install.sh n’est en cours, supprime {1} et réessaie'
+		;;
+	fr:lock-acquired)
+		_bs_lookup='une autre transaction d’installation a pris {1} ; attends qu’elle finisse, puis réessaie'
+		;;
+	fr:lock-held)
+		_bs_lookup='une autre transaction d’installation détient peut-être {1} ; attends qu’elle finisse, ou si aucun install.sh n’est en cours, supprime exactement ce répertoire de verrou et réessaie'
+		;;
+	fr:path-changed)
+		_bs_lookup='le chemin de version sélectionné a changé pendant l’installation ; réessaie'
+		;;
+	fr:path-changed-leave)
+		_bs_lookup='le chemin de version sélectionné a changé pendant l’installation ; laisse-le intact et réessaie'
+		;;
+	fr:versions-changed)
+		_bs_lookup='{1}/versions a changé pendant l’installation ; réessaie'
+		;;
+	fr:unfinished-clear)
+		_bs_lookup='impossible de supprimer une installation antérieure inachevée de {1}/versions ; réessaie'
+		;;
+	fr:unknown-argument)
+		_bs_lookup='argument inconnu {1}'
+		;;
+	fr:installer-outdated)
+		_bs_lookup='cet install.sh (révision {1}) est antérieur à la révision minimale de l’installateur exigée par la version ({2}) ; récupère l’installateur actuel : https://solstone.app/install.sh'
+		;;
+	fr:flip-unrestored)
+		_bs_lookup='le basculement de current a échoué ; la cible précédente de current n’a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
+		;;
+	fr:setup-unrestored)
+		_bs_lookup='la configuration a été refusée avant toute modification ; la cible précédente de current n’a pas pu être restaurée ; examine {1}, puis relance cette même commande install.sh'
+		;;
+	fr:adopted-tree-hint)
+		_bs_lookup='laisse l’arborescence existante intacte et exécute solstone journal setup ; si le refus demeure, choisis un --prefix différent'
+		;;
+	fr:floor-still-running)
+		_bs_lookup='L’installation actuelle n’a pas été modifiée et continue de fonctionner.'
+		;;
+	fr:libc-undetermined)
+		_bs_lookup='la version de glibc n’a pas pu être déterminée, et le journal nécessite glibc 2.34 ou plus récent. Rien n’a changé. Pour corriger : exécute l’installateur sur un linux basé sur glibc, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente.'
+		;;
+	fr:glibc-too-old)
+		_bs_lookup='ce système a glibc {1}, et le journal nécessite glibc 2.34 ou plus récent. Rien n’a changé. Pour corriger : passe à une version qui l’inclut, comme Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 ou toute version plus récente, puis relance cette commande.'
+		;;
+	fr:cxx-missing)
+		_bs_lookup='libstdc++.so.6 est introuvable, et le journal nécessite l’environnement d’exécution C++ de GCC 11. Rien n’a changé. Pour corriger : installe libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
+		;;
+	fr:cxx-too-old)
+		_bs_lookup='l’environnement d’exécution C++ de ce système (libstdc++.so.6) est antérieur à GCC 11 (sans GLIBCXX_3.4.29), et le journal nécessite GCC 11 ou plus récent. Rien n’a changé. Pour corriger : mets à jour libstdc++6 (Debian, Ubuntu) ou libstdc++ (Fedora, RHEL), puis relance cette commande.'
+		;;
+	fr:libgomp-missing)
+		_bs_lookup='libgomp.so.1 est introuvable, et le journal en a besoin. Rien n’a changé. Pour corriger : installe libgomp1 (Debian, Ubuntu) ou libgomp (Fedora, RHEL), puis relance cette commande.'
+		;;
+	fr:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 est introuvable, et le journal en a besoin. Rien n’a changé. Pour corriger : installe libgcc-s1 (Debian, Ubuntu) ou libgcc (Fedora, RHEL), puis relance cette commande.'
+		;;
+	fr:libz-missing)
+		_bs_lookup='libz.so.1 manque ; installe cette bibliothèque'
+		;;
+	*)
+		return 1
+		;;
+	esac
+}
+# END bootstrap catalog
+
 refuse() {
 	_name=$1
 	shift
@@ -393,7 +2523,7 @@ parse_args() {
 			exit 0
 			;;
 		*)
-			refuse release-invalid "unknown argument $1"
+			refuse release-invalid "$(bootstrap_text unknown-argument "$1")"
 			;;
 		esac
 	done
@@ -414,7 +2544,7 @@ parse_args() {
 
 	HOME=${HOME:-}
 	if [ -z "$HOME" ]; then
-		refuse unsupported-platform "HOME is unset"
+		refuse unsupported-platform "$(bootstrap_text home-unset)"
 	fi
 	HOME=$(strip_trailing_slashes "$HOME")
 	if [ -z "$PREFIX" ]; then
@@ -451,22 +2581,22 @@ detect_target() {
 		case ${_arch_lc} in
 		x86_64 | amd64) TARGET=linux-x86_64 ;;
 		aarch64 | arm64) TARGET=linux-aarch64 ;;
-		*) refuse unsupported-platform "arch=${_arch}" ;;
+		*) refuse unsupported-platform "$(bootstrap_text arch-name "$_arch")" ;;
 		esac
 		;;
 	darwin)
-		refuse unsupported-platform "macos uses journal.app; install it with https://solstone.app/install.sh"
+		refuse unsupported-platform "$(bootstrap_text macos-app)"
 		;;
-	*) refuse unsupported-platform "os=${_os}" ;;
+	*) refuse unsupported-platform "$(bootstrap_text os-name "$_os")" ;;
 	esac
 }
 
 acquire_route_lock() {
 	if [ -e "$PREFIX" ] || [ -L "$PREFIX" ]; then
 		[ -d "$PREFIX" ] && [ ! -L "$PREFIX" ] \
-			|| refuse route-unknown "the selected prefix is not a real directory; leave it untouched and choose another --prefix"
+			|| refuse route-unknown "$(bootstrap_text prefix-not-dir)"
 	else
-		mkdir -p "$PREFIX" || refuse route-unknown "could not create the selected prefix; choose a writable --prefix"
+		mkdir -p "$PREFIX" || refuse route-unknown "$(bootstrap_text prefix-unwritable)"
 		PREFIX_CREATED=1
 	fi
 	ROUTE_LOCK_TOKEN=$(LC_ALL=C od -An -tx1 -N16 /dev/urandom | tr -d ' \n') \
@@ -482,16 +2612,16 @@ acquire_route_lock() {
 			rmdir -- "$ROUTE_LOCK" 2>/dev/null \
 				|| {
 					umask "$_old_umask"
-					refuse route-busy "a stale route lock could not be removed; if no install.sh is running, remove $ROUTE_LOCK and retry"
+					refuse route-busy "$(bootstrap_text lock-stale "$ROUTE_LOCK")"
 				}
 			mkdir "$ROUTE_LOCK" 2>/dev/null \
 				|| {
 					umask "$_old_umask"
-					refuse route-busy "another install transaction acquired $ROUTE_LOCK; wait for it to finish, then retry"
+					refuse route-busy "$(bootstrap_text lock-acquired "$ROUTE_LOCK")"
 				}
 		else
 			umask "$_old_umask"
-			refuse route-busy "another install transaction may own $ROUTE_LOCK; wait for it to finish, or if no install.sh is running remove that exact lock directory and retry"
+			refuse route-busy "$(bootstrap_text lock-held "$ROUTE_LOCK")"
 		fi
 	fi
 	ROUTE_LOCK_HELD=1
@@ -975,9 +3105,9 @@ preflight_root_provenance() {
 	esac
 	PREFIX=$(strip_trailing_slashes "$PREFIX")
 	! pq_path_has_dot_segments "$PREFIX" \
-		|| refuse route-unknown "the selected prefix contains dot segments; choose a canonical --prefix"
+		|| refuse route-unknown "$(bootstrap_text prefix-dot-segments)"
 	[ ! -L "$PREFIX" ] \
-		|| refuse route-unknown "the selected prefix is not a real directory; leave it untouched and choose another --prefix"
+		|| refuse route-unknown "$(bootstrap_text prefix-not-dir)"
 	_prp_data=$(owner_auth_data_dir)
 	_prp_strict_pq="$PQ_REQUIRED"
 	if [ -n "$_prp_data" ]; then
@@ -1134,7 +3264,7 @@ prepare_pq_context() {
 	case $_real_arch in
 	x86_64 | amd64) _real_arch=x86_64 ;;
 	aarch64 | arm64) _real_arch=aarch64 ;;
-	*) refuse unsupported-platform "arch=${_real_arch}" ;;
+	*) refuse unsupported-platform "$(bootstrap_text arch-name "$_real_arch")" ;;
 	esac
 	if [ "${TARGET#linux-}" != "$_real_arch" ]; then
 		refuse pq-invalid-args "target arch ${TARGET#linux-} does not match host ${_real_arch}"
@@ -1148,7 +3278,7 @@ prepare_pq_context() {
 		;;
 	esac
 	if [ "$LANE" = unknown ]; then
-		refuse lane-unknown "the adopted tree has no lane receipt; rerun with --lane release, staging, or dev"
+		refuse lane-unknown "$(bootstrap_text lane-receipt)"
 	fi
 	if [ "$ROUTE" = tree ] && [ "${RECEIPT_FOUND:-0}" -eq 1 ]; then
 		case ${RECEIPT_LANE:-} in
@@ -1773,7 +3903,7 @@ EOF
 	fi
 	if [ "$BOOTSTRAP_REVISION" -lt "$_min_bootstrap" ]; then
 		REFUSAL_HINT=
-		refuse installer-outdated "this install.sh (revision ${BOOTSTRAP_REVISION}) is older than the release's minimum installer revision (${_min_bootstrap}); get the current installer: https://solstone.app/install.sh"
+		refuse installer-outdated "$(bootstrap_text installer-outdated "$BOOTSTRAP_REVISION" "$_min_bootstrap")"
 	fi
 	RELEASE_VERSION=$_version
 	RELEASE_COMMIT=$_commit
@@ -1893,10 +4023,9 @@ restore_previous_current() {
 }
 
 refuse_after_rollback_failure() {
-	_reason=$1
 	publish_signal_receipt || true
 	SETUP_TRANSACTION_ACTIVE=0
-	refuse setup-failed "${_reason}; the previous current target could not be restored; inspect ${CURRENT}, then rerun this same install.sh command"
+	refuse setup-failed "$1"
 }
 
 # ~/.profile is read only by login shells: a new terminal window on most
@@ -1994,51 +4123,51 @@ finish_journal_install() {
 	fi
 	if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
 		if run_journal_at "$CURRENT" "$VERSION" open /init </dev/null >/dev/null 2>&1; then
-			printf 'finish setup in the browser that just opened. if you close it, run: solstone journal open /init\n'
+			bootstrap_line out finish-browser
 		else
-			printf 'finish setup: solstone journal open /init\n'
-			printf 'the browser could not open. run the command above.\n'
+			bootstrap_line out finish-command
+			bootstrap_line out browser-failed
 		fi
 	else
-		printf 'finish setup: solstone journal open /init\n'
+		bootstrap_line out finish-command
 		if [ -n "$_handoff_port" ]; then
 			# The agent door is 7659 because convey status does not report it.
-			printf "from another computer, forward the journal's ports over SSH:\n"
+			bootstrap_line out forward-ports
 			printf '  ssh -N -L %s:127.0.0.1:%s -L 7659:127.0.0.1:7659 YOUR_LOGIN@JOURNAL_COMPUTER\n' "$_handoff_port" "$_handoff_port"
-			printf 'replace YOUR_LOGIN and JOURNAL_COMPUTER with this computer\047s SSH login and address, and keep that terminal open.\n'
-			printf 'then run solstone journal open /init --print-url on this computer, and open the link it prints on the other computer within a minute.\n'
+			bootstrap_line out replace-login
+			bootstrap_line out print-url-init
 		fi
 	fi
-	printf 'next: add the solstone app on this computer.\n'
+	bootstrap_line out next-app
 	if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-		printf 'after setup, run solstone journal open /app/network/ and choose pair a device to make its pairing link.\n'
+		bootstrap_line out after-setup-gui
 	else
-		printf 'after setup, run solstone journal open /app/network/ --print-url on this computer, open the link on the other computer within a minute, and choose pair a device to make its pairing link.\n'
+		bootstrap_line out after-setup-headless
 	fi
-	printf 'linux app setup: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md\n'
+	bootstrap_line out linux-app
 }
 
 report_success() {
 	_prefix=$1
-	printf 'installed %s %s at %s\n' "$PRODUCT" "$VERSION" "$_prefix"
+	bootstrap_line out installed "$PRODUCT" "$VERSION" "$_prefix"
 	printf 'lane=%s\n' "$LANE"
 	printf 'current -> %s\n' "$(readlink "$_prefix/current")"
 	if [ "$NO_PATH" -eq 1 ]; then
-		printf 'PATH not updated (--no-path)\n'
+		bootstrap_line out path-not-updated
 	elif [ -n "${SOLSTONE_PROFILE:-}" ]; then
-		printf 'PATH updated in %s\n' "$SOLSTONE_PROFILE"
-		printf 'to use solstone in this terminal: . %s\n' "$SOLSTONE_PROFILE"
+		bootstrap_line out path-updated "$SOLSTONE_PROFILE"
+		bootstrap_line out use-terminal-file "$SOLSTONE_PROFILE"
 	else
-		printf 'PATH updated in %s\n' "${PROFILE_WRITTEN:-~/.profile}"
+		bootstrap_line out path-updated "${PROFILE_WRITTEN:-~/.profile}"
 		# A cli install with no shell rc file has only ~/.profile, which a new
 		# terminal window does not read.
 		if [ "$ROLE" = journal ] || [ "$PROFILE_RC" -eq 1 ]; then
-			printf 'new terminals find solstone. to use it in this one: . ~/.profile\n'
+			bootstrap_line out new-terminals
 		else
-			printf 'to use solstone in this terminal: . ~/.profile\n'
+			bootstrap_line out use-terminal-profile
 		fi
 	fi
-	printf 'then: %s --version\n' "$(journal_command_for_version "$VERSION")"
+	bootstrap_line out then-version "$(journal_command_for_version "$VERSION")"
 	finish_journal_install
 }
 
@@ -2077,7 +4206,7 @@ positive_tree_release() {
 	*-"$_digest12") _installed_version=${_entry%"-$_digest12"} ;;
 	*) return 1 ;;
 	esac
-	REFUSAL_HINT="leave the existing tree untouched and run solstone journal setup; if it remains refused, choose a different --prefix"
+	REFUSAL_HINT=$(bootstrap_text adopted-tree-hint)
 	validate_release "$(cat "$_dest/.release")" "$_installed_version" "$TARGET"
 	REFUSAL_HINT=
 	INSTALLED_VERSION=$RELEASE_VERSION
@@ -2129,11 +4258,11 @@ validate_installed_destination() {
 	_digest=$2
 	_release_text=$3
 	if [ ! -d "$_dest" ] || [ -L "$_dest" ]; then
-		refuse route-unknown "the selected version path is not a real directory; leave it untouched and run solstone journal setup"
+		refuse route-unknown "$(bootstrap_text version-not-dir)"
 	fi
 	if [ ! -f "$_dest/.release" ] || [ -L "$_dest/.release" ] \
 		|| [ ! -f "$_dest/.archive-sha256" ] || [ -L "$_dest/.archive-sha256" ]; then
-		refuse route-unknown "the selected version has incomplete provenance; leave it untouched and run solstone journal setup"
+		refuse route-unknown "$(bootstrap_text version-provenance)"
 	fi
 	[ "$(cat "$_dest/.archive-sha256")" = "$_digest" ] \
 		|| refuse digest-mismatch "installed destination provenance"
@@ -2196,7 +4325,7 @@ prune_after_install() {
 	) 2>"$WORK/prune.err"; then
 		return 0
 	fi
-	printf 'older versions were left in place: %s\n' "$(tail -n 1 "$WORK/prune.err")"
+	bootstrap_line out prune-left "$(tail -n 1 "$WORK/prune.err")"
 }
 
 # prune_versions [after-install DEST EPOCH WINDOW]: with no arguments, --prune
@@ -2229,10 +4358,10 @@ prune_versions() {
 		# Every candidate was positively identified above, and the current
 		# directory is excluded by exact path before this destructive step.
 		_live_link=$(readlink "$PREFIX/current") \
-			|| refuse prune-unsafe "current changed while pruning; retry"
+			|| refuse prune-unsafe "$(bootstrap_text prune-retry)"
 		_live_current=$PREFIX/$_live_link
 		[ "$_candidate" != "$_live_current" ] \
-			|| refuse prune-unsafe "current changed while pruning; retry"
+			|| refuse prune-unsafe "$(bootstrap_text prune-retry)"
 		version_dir_in_use "$_candidate" && continue
 		rm -rf -- "$_candidate"
 		_removed=$((_removed + 1))
@@ -2241,13 +4370,13 @@ prune_versions() {
 	if [ "$_prune_mode" = after-install ]; then
 		case $_removed in
 		0) ;;
-		1) printf 'removed 1 older version; %s and the two installed before it stay\n' "$VERSION" ;;
-		*) printf 'removed %s older versions; %s and the two installed before it stay\n' "$_removed" "$VERSION" ;;
+		1) bootstrap_line out prune-one "$VERSION" ;;
+		*) bootstrap_line out prune-many "$_removed" "$VERSION" ;;
 		esac
 		return 0
 	fi
 	_count=$(find "$PREFIX/versions" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
-	printf 'retained %s version directories; current -> %s\n' \
+	bootstrap_line out prune-retained \
 		"$_count" "$(readlink "$PREFIX/current")"
 }
 DEST_IS_INTERRUPTED_CLI_RETRY=0
@@ -2555,8 +4684,8 @@ detect_existing_route() {
 		_tree_shape=1
 	fi
 	if [ "$_tree_shape" -eq 1 ]; then
-		positive_tree_release || refuse route-unknown "$PREFIX/current, $PREFIX/versions or $PREFIX/install-receipt is not from a verified solstone-journal install, so nothing was changed. If any of them are left from an earlier install, move those aside and run this command again; otherwise choose a different --prefix"
-		[ "$_package_present" -eq 0 ] || refuse route-unknown "both tree and package routes are present; leave both untouched and choose one"
+		positive_tree_release || refuse route-unknown "$(bootstrap_text not-ours "$PREFIX")"
+		[ "$_package_present" -eq 0 ] || refuse route-unknown "$(bootstrap_text both-routes)"
 		ROUTE=tree
 		if [ -e "$PREFIX/install-receipt" ] || [ -L "$PREFIX/install-receipt" ]; then
 			RECEIPT_FOUND=1
@@ -2571,15 +4700,15 @@ detect_existing_route() {
 		fi
 	elif [ "$_package_present" -eq 1 ]; then
 		ROUTE=package
-		refuse package-route "this install is owned by the package database; run: ${_package_command}"
+		refuse package-route "$(bootstrap_text package-route "$_package_command")"
 	elif [ "$UPGRADE" -eq 1 ]; then
-		refuse upgrade-not-installed "no installed journal route was detected; run the documented install command without --upgrade"
+		refuse upgrade-not-installed "$(bootstrap_text upgrade-missing)"
 	fi
 	# Run by itself with its default prefix, this installer only updates a
 	# journal it installed before. New installs come from the main installer,
 	# which runs this one with a prefix of its own.
 	if [ "$ROUTE" = fresh ] && [ "$PREFIX_EXPLICIT" -eq 0 ] && [ -z "$ARCHIVE" ]; then
-		refuse standalone-retired "to install the journal, run: curl -fsSL https://solstone.app/install.sh | sh -s -- --components ${ROLE}. nothing was changed"
+		refuse standalone-retired "$(bootstrap_text standalone-retired "$ROLE")"
 	fi
 	case $LANE in
 	release | staging | dev | unknown) ;;
@@ -2587,7 +4716,7 @@ detect_existing_route() {
 	esac
 	[ "$PRUNE" -eq 0 ] || return 0
 	if [ "$LANE" = unknown ] && [ -z "$ARCHIVE" ]; then
-		refuse lane-unknown "the adopted tree has no lane receipt; rerun with --lane release, staging, or dev"
+		refuse lane-unknown "$(bootstrap_text lane-receipt)"
 	fi
 }
 
@@ -2771,7 +4900,7 @@ refuse_floor() {
 	_rf_name=$1
 	_rf_detail=$2
 	if [ "${UPGRADE:-0}" -eq 1 ]; then
-		_rf_detail="${_rf_detail} The current install is untouched and keeps running."
+		_rf_detail="${_rf_detail} $(bootstrap_text floor-still-running)"
 	fi
 	refuse "$_rf_name" "$_rf_detail"
 }
@@ -2790,11 +4919,11 @@ require_linux_floor() {
 
 	if [ -n "${SOLSTONE_UNAME_S:-}" ] || [ -n "${SOLSTONE_OS_RELEASE:-}" ]; then
 		if [ -z "${SOLSTONE_LIBC_VERSION:-}" ]; then
-			refuse_floor libc-undetermined "the glibc version could not be determined, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: run the installer on a glibc-based linux such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release."
+			refuse_floor libc-undetermined "$(bootstrap_text libc-undetermined)"
 		fi
 		case $SOLSTONE_LIBC_VERSION in
 		*[!0-9.]* | .* | *. | *..* | "")
-			refuse_floor libc-undetermined "the glibc version could not be determined, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: run the installer on a glibc-based linux such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release."
+			refuse_floor libc-undetermined "$(bootstrap_text libc-undetermined)"
 			;;
 		esac
 		_libc_version=$SOLSTONE_LIBC_VERSION
@@ -2818,11 +4947,11 @@ require_linux_floor() {
 		_raw_libc=$(getconf GNU_LIBC_VERSION 2>/dev/null || true)
 		_libc_version=${_raw_libc##* }
 		if [ -z "$_libc_version" ]; then
-			refuse_floor libc-undetermined "the glibc version could not be determined, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: run the installer on a glibc-based linux such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release."
+			refuse_floor libc-undetermined "$(bootstrap_text libc-undetermined)"
 		fi
 		case $_libc_version in
 		*[!0-9.]* | .* | *. | *..* | "")
-			refuse_floor libc-undetermined "the glibc version could not be determined, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: run the installer on a glibc-based linux such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release."
+			refuse_floor libc-undetermined "$(bootstrap_text libc-undetermined)"
 			;;
 		esac
 
@@ -2846,30 +4975,30 @@ require_linux_floor() {
 	fi
 
 	if ! compare_dotted_ge "$_libc_version" "2.34"; then
-		refuse_floor glibc-too-old "this system has glibc ${_libc_version}, and the journal needs glibc 2.34 or newer. Nothing was changed. To fix: move to a release that includes it, such as Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 or any newer release, then run this command again."
+		refuse_floor glibc-too-old "$(bootstrap_text glibc-too-old "$_libc_version")"
 	fi
 
 	if [ "$_libstdcxx_symbols" = "missing" ]; then
-		refuse_floor cxx-runtime-missing "libstdc++.so.6 was not found, and the journal needs the GCC 11 C++ runtime. Nothing was changed. To fix: install libstdc++6 (Debian, Ubuntu) or libstdc++ (Fedora, RHEL), then run this command again."
+		refuse_floor cxx-runtime-missing "$(bootstrap_text cxx-missing)"
 	fi
 
 	case $_libstdcxx_symbols in
 	*" GLIBCXX_3.4.29 "*) ;;
 	*)
-		refuse_floor cxx-runtime-too-old "the C++ runtime on this system (libstdc++.so.6) is older than GCC 11 (no GLIBCXX_3.4.29), and the journal needs GCC 11 or newer. Nothing was changed. To fix: update libstdc++6 (Debian, Ubuntu) or libstdc++ (Fedora, RHEL), then run this command again."
+		refuse_floor cxx-runtime-too-old "$(bootstrap_text cxx-too-old)"
 		;;
 	esac
 
 	if [ "$_has_libgomp" -ne 1 ]; then
-		refuse_floor runtime-library-missing "libgomp.so.1 was not found, and the journal needs it. Nothing was changed. To fix: install libgomp1 (Debian, Ubuntu) or libgomp (Fedora, RHEL), then run this command again."
+		refuse_floor runtime-library-missing "$(bootstrap_text libgomp-missing)"
 	fi
 
 	if [ "$_has_libgcc_s" -ne 1 ]; then
-		refuse_floor runtime-library-missing "libgcc_s.so.1 was not found, and the journal needs it. Nothing was changed. To fix: install libgcc-s1 (Debian, Ubuntu) or libgcc (Fedora, RHEL), then run this command again."
+		refuse_floor runtime-library-missing "$(bootstrap_text libgcc-missing)"
 	fi
 
 	if [ "$_has_libz" -ne 1 ]; then
-		refuse_floor runtime-library-missing "libz.so.1 is missing; install that library"
+		refuse_floor runtime-library-missing "$(bootstrap_text libz-missing)"
 	fi
 }
 
@@ -2878,6 +5007,7 @@ main() {
 		PATH="$TRUSTED_ROOT_PATH"
 		export PATH
 	fi
+	bootstrap_init_lang
 	parse_args "$@"
 	detect_target
 	require_linux_floor
@@ -3012,9 +5142,9 @@ scan_archive "$WORK/tree.tar.gz"
 # unfinished install; this run holds the route lock, so clear it and start over.
 if [ "$ROUTE" = fresh ] && { [ -e "$PREFIX/versions" ] || [ -L "$PREFIX/versions" ]; }; then
 	versions_hold_only_unfinished_installs \
-		|| refuse route-busy "$PREFIX/versions changed during installation; retry"
+		|| refuse route-busy "$(bootstrap_text versions-changed "$PREFIX")"
 	rm -rf -- "$PREFIX/versions" \
-		|| refuse route-busy "could not clear an unfinished earlier install from $PREFIX/versions; retry"
+		|| refuse route-busy "$(bootstrap_text unfinished-clear "$PREFIX")"
 fi
 mkdir -p "$PREFIX/versions"
 DEST=$PREFIX/versions/${VERSION}-${DIGEST12}
@@ -3037,7 +5167,7 @@ if [ -e "$DEST" ] || [ -L "$DEST" ]; then
 			cp -- "$_marker" "$_checked_tree/${_marker##*/}"
 		done
 		diff -qr --no-dereference -- "$_checked_tree" "$DEST" >/dev/null 2>&1 \
-			|| refuse candidate-invalid "could not verify the installed files against the signed release. Install a newer release."
+			|| refuse candidate-invalid "$(bootstrap_text newer-release)"
 	fi
 fi
 
@@ -3048,11 +5178,11 @@ if [ "$ROUTE" = tree ] && [ "$VERSION" != "$INSTALLED_VERSION" ]; then
 	else
 		_version_order=$?
 		[ "$_version_order" -eq 1 ] \
-			|| refuse version-order-unknown "cannot compare ${VERSION} with ${INSTALLED_VERSION}; reinstall the current version"
+			|| refuse version-order-unknown "$(bootstrap_text version-compare "$VERSION" "$INSTALLED_VERSION")"
 	fi
 fi
 if [ "$DOWNGRADE" -eq 1 ]; then
-	refuse downgrade-refused "downgrades and rollbacks are not supported; updates move forward only (${VERSION} < ${INSTALLED_VERSION})"
+	refuse downgrade-refused "$(bootstrap_text downgrade "$VERSION" "$INSTALLED_VERSION")"
 fi
 
 # A version directory is named `${VERSION}-${DIGEST12}`, so it is already
@@ -3081,7 +5211,7 @@ if [ -e "$DEST" ] && [ -L "$CURRENT" ]; then
 			case "$INSTALLED_SETUP_STATUS" in
 			complete | not-applicable)
 				record_reverified_install
-				printf 'verified installed %s %s at %s\n' "$PRODUCT" "$VERSION" "$PREFIX"
+				bootstrap_line out verified-installed "$PRODUCT" "$VERSION" "$PREFIX"
 				exit 0
 				;;
 			esac
@@ -3171,7 +5301,7 @@ else
 			rm -rf -- "$DEST_NESTED_PARTIAL"
 		fi
 		DEST_MOVE_PENDING=0
-		refuse route-busy "the selected version path changed during installation; retry"
+		refuse route-busy "$(bootstrap_text path-changed)"
 	fi
 	if ! destination_is_transaction_owned; then
 		if path_is_transaction_owned "$DEST_NESTED_PARTIAL" "$DEST_NESTED_MARKER"; then
@@ -3179,7 +5309,7 @@ else
 		fi
 		PARTIAL=
 		DEST_MOVE_PENDING=0
-		refuse route-busy "the selected version path changed during installation; leave it untouched and retry"
+		refuse route-busy "$(bootstrap_text path-changed-leave)"
 	fi
 	DEST_CREATED=1
 	DEST_MOVE_PENDING=0
@@ -3193,7 +5323,7 @@ if [ "$ROLE" = cli ]; then
 	stage_receipt "$PREFIX" "not-applicable" "cli" "none" "$_final_journal_state"
 	if ! flip_current "$PREFIX" "$DEST"; then
 		if ! restore_previous_current; then
-			refuse_after_rollback_failure "the current flip failed"
+			refuse_after_rollback_failure "$(bootstrap_text flip-unrestored "$CURRENT")"
 		fi
 		refuse release-invalid "current flip failed"
 	fi
@@ -3213,7 +5343,7 @@ stage_receipt "$PREFIX" "pending" "journal" "none" "$_init_journal_state"
 SETUP_TRANSACTION_ACTIVE=1
 if ! flip_current "$PREFIX" "$DEST"; then
 	if ! restore_previous_current; then
-		refuse_after_rollback_failure "the current flip failed"
+		refuse_after_rollback_failure "$(bootstrap_text flip-unrestored "$CURRENT")"
 	fi
 	SETUP_TRANSACTION_ACTIVE=0
 	refuse release-invalid "current flip failed"
@@ -3225,26 +5355,26 @@ else
 	case $_setup_status in
 	1 | 2)
 		if ! restore_previous_current; then
-			refuse_after_rollback_failure "setup refused before mutation"
+			refuse_after_rollback_failure "$(bootstrap_text setup-unrestored "$CURRENT")"
 		fi
 		SETUP_TRANSACTION_ACTIVE=0
-		refuse setup-failed "setup refused before mutation and the previous current target was restored; correct the refusal, then rerun this same install.sh command"
+		refuse setup-failed "$(bootstrap_text setup-refused)"
 		;;
 	esac
 	publish_receipt "$PREFIX"
 	SETUP_TRANSACTION_ACTIVE=0
 	if [ "$_setup_status" -eq 80 ]; then
-		printf 'setup-failed: model installation did not finish; run %s/bin/%s install-models --variant auto, then rerun this same install.sh command to finish setup\n' "$CURRENT" "$(journal_command_for_version "$VERSION")" >&2
+		bootstrap_line err models-unfinished "$CURRENT" "$(journal_command_for_version "$VERSION")"
 		exit 80
 	fi
-	refuse setup-failed "current remains on the candidate and its receipt marks setup pending; rerun this same install.sh command"
+	refuse setup-failed "$(bootstrap_text setup-pending)"
 fi
 _final_service_policy=start
 [ "$NO_START" -eq 0 ] || _final_service_policy=no-start
 if ! mark_receipt_complete "$PREFIX" "$_final_service_policy"; then
 	publish_receipt "$PREFIX"
 	SETUP_TRANSACTION_ACTIVE=0
-	refuse receipt-invalid "setup completed but its receipt remains pending; rerun this same install.sh command"
+	refuse receipt-invalid "$(bootstrap_text receipt-pending)"
 fi
 publish_receipt "$PREFIX"
 rm -f -- "$DEST"/.install-transaction-*

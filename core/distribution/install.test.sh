@@ -4474,5 +4474,33 @@ else
 fi
 chmod 0755 "$RLM_LOCAL_MINISIGN"
 
+# Language catalog. Real installs and refusals run on a pty.
+_cat_out=$BASE/catalog-driver.out
+_cat_status=0
+python3 -B "$ROOT/core/distribution/bootstrap-catalog/catalog_test.py" \
+	--root "$ROOT" \
+	--base "$BASE" \
+	--install "$INSTALL" \
+	--bootstrap "$TEST_BOOTSTRAP" \
+	--archive "$ARCHIVE" \
+	--sha "$SHA" \
+	--release "$REL" \
+	--rlm-trusted "$RLM_TRUSTED" \
+	--target "$TARGET" \
+	--secret "$TEST_SECRET" \
+	--minisign "$(command -v minisign)" \
+	>"$_cat_out" 2>"$BASE/catalog-driver.err" || _cat_status=$?
+while IFS= read -r _cat_line; do
+	case $_cat_line in
+	ok\ *) pass "${_cat_line#ok }" ;;
+	FAIL\ *) fail "${_cat_line#FAIL }" ;;
+	*) fail "catalog driver: $_cat_line" ;;
+	esac
+done <"$_cat_out"
+if [ "$_cat_status" -ne 0 ]; then
+	fail "catalog driver exited $_cat_status"
+	cat "$BASE/catalog-driver.err" >&2
+fi
+
 say "passed=$PASSES failed=$FAILS"
 [ "$FAILS" -eq 0 ]

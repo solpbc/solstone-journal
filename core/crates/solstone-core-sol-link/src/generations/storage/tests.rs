@@ -6,7 +6,7 @@ use super::*;
 use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256};
 use spl_core::proof::Outcome;
 
-fn signed(op: u8) -> (MoveRequest, Vec<u8>) {
+pub(super) fn signed(op: u8) -> (MoveRequest, Vec<u8>) {
     let key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
     let csr = CertificateParams::new(Vec::<String>::new())
         .unwrap()
@@ -60,7 +60,7 @@ fn independently_assembled_issued_credential_is_excluded_permanently() {
     let id = json(&A);
     let cid = json(&X);
     let payload = format!(
-        r#"{{"version":1,"jid":{jid},"revision":{revision},"digest":{digest},"rows":[[{id},{{"cid":{cid},"origin":null,"floor":true,"phase":"Issued"}}]],"removed":[]}}"#
+        r#"{{"version":1,"jid":{jid},"revision":{revision},"digest":{digest},"observed":0,"rows":[[{id},{{"cid":{cid},"origin":null,"floor":true,"phase":"Issued"}}]],"removed":[]}}"#
     );
     let checksum = json(&sha256(payload.as_bytes()));
     let history = format!("[{checksum},{payload}]").into_bytes();
