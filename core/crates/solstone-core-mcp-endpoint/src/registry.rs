@@ -599,11 +599,7 @@ pub(crate) fn advertised_tools_list_with_options(
             #[cfg(not(feature = "social-memory-dev"))]
             let description = entry.description;
             let canonical_schema = (entry.input_schema)(&context);
-            let input_schema = if entry.tool_name.is_tile() {
-                canonical_schema
-            } else {
-                project_wire_input_schema(canonical_schema)
-            };
+            let input_schema = project_wire_input_schema(canonical_schema);
             json!({
                 "name": entry.wire_name,
                 "description": description,
@@ -2487,6 +2483,20 @@ mod tests {
 
         #[cfg(feature = "tiles-dev")]
         {
+            // Non-vacuous check: canonical tile schemas hold all 4 wire-stripped keywords
+            // before projection and keep non-empty descriptions wherever one is stripped.
+            let mut tile_canonical_hits = BTreeSet::new();
+            for entry in TOOLS.iter().filter(|e| e.tool_name.is_tile()) {
+                let canonical = (entry.input_schema)(&ctx);
+                collect_schema_node_keywords(&canonical, &mut tile_canonical_hits);
+            }
+            for key in WIRE_STRIPPED_SCHEMA_KEYWORDS {
+                assert!(
+                    tile_canonical_hits.contains(*key),
+                    "canonical tile schemas missing expected keyword {key}"
+                );
+            }
+
             let mixed_list = advertised_tools_list_with_options(&decision, &facets, true);
             let mixed_tools = mixed_list["tools"].as_array().unwrap();
             assert_eq!(mixed_tools.len(), 15);
@@ -2494,18 +2504,60 @@ mod tests {
                 let wire_name = tool["name"].as_str().unwrap();
                 let entry = TOOLS.iter().find(|e| e.wire_name == wire_name).unwrap();
                 let canonical = (entry.input_schema)(&ctx);
+                let wire = &tool["inputSchema"];
+                let mut wire_hits = BTreeSet::new();
+                collect_schema_node_keywords(wire, &mut wire_hits);
+                assert!(
+                    wire_hits.is_empty(),
+                    "{wire_name} leaked wire-stripped keywords in mixed tiles-dev list: {wire_hits:?}"
+                );
+                assert_non_stripped_fields_equal(&canonical, wire, wire_name);
+                assert_eq!(
+                    project_wire_input_schema(wire.clone()),
+                    *wire,
+                    "{wire_name} projection must be idempotent"
+                );
                 if entry.tool_name.is_tile() {
-                    assert_eq!(
-                        tool["inputSchema"], canonical,
-                        "tiles-dev tool {wire_name} must stay unprojected"
-                    );
-                } else {
-                    let mut wire_hits = BTreeSet::new();
-                    collect_schema_node_keywords(&tool["inputSchema"], &mut wire_hits);
-                    assert!(
-                        wire_hits.is_empty(),
-                        "{wire_name} leaked wire-stripped keywords in mixed tiles-dev list"
-                    );
+                    fn assert_stripped_nodes_described(
+                        canonical: &Value,
+                        wire: &Value,
+                        path: &str,
+                    ) {
+                        if let (Some(c_map), Some(w_map)) =
+                            (canonical.as_object(), wire.as_object())
+                        {
+                            let had_stripped = WIRE_STRIPPED_SCHEMA_KEYWORDS
+                                .iter()
+                                .any(|k| c_map.contains_key(*k));
+                            if had_stripped {
+                                let desc = w_map
+                                    .get("description")
+                                    .and_then(Value::as_str)
+                                    .map(str::trim)
+                                    .unwrap_or("");
+                                assert!(
+                                    !desc.is_empty(),
+                                    "{path} lost wire-stripped keyword(s) without a wire description"
+                                );
+                            }
+                            if let (Some(cp), Some(wp)) = (
+                                c_map.get("properties").and_then(Value::as_object),
+                                w_map.get("properties").and_then(Value::as_object),
+                            ) {
+                                for (k, cv) in cp {
+                                    assert_stripped_nodes_described(
+                                        cv,
+                                        &wp[k],
+                                        &format!("{path}.{k}"),
+                                    );
+                                }
+                            }
+                            if let (Some(ci), Some(wi)) = (c_map.get("items"), w_map.get("items")) {
+                                assert_stripped_nodes_described(ci, wi, &format!("{path}[]"));
+                            }
+                        }
+                    }
+                    assert_stripped_nodes_described(&canonical, wire, wire_name);
                 }
             }
         }

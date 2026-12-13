@@ -76,12 +76,12 @@ const CONTINUE_AFTER_FAILURE: [StepName; 3] = [
 // hashes a large signed member, so setup bounds doctor by how long it goes
 // without output rather than by its total time. Windows doctor reads about
 // 1 GB of signed package, most of it the speech model, and its isolated VAD
-// helper verifies the package again. Fast disks finish in seconds; slow ones
-// have taken longer than a minute while still moving. A SHA-less Broadwell
-// guest took 16.1-19.1 seconds for the helper alone (2026-09-30), so the
-// Windows silence bound keeps room for one verified helper plus cold startup.
+// helper verifies the package again (bounded by a 60s probe timeout). Fast
+// disks finish in seconds; slow or Defender-contended ones have crossed 30s
+// while still moving. Keep 90s on Windows so the 60s VAD probe always reports
+// its own check failure before setup's silence bound fires.
 #[cfg(windows)]
-const DOCTOR_SILENCE_SECONDS: u64 = 60;
+const DOCTOR_SILENCE_SECONDS: u64 = 90;
 #[cfg(not(windows))]
 const DOCTOR_SILENCE_SECONDS: u64 = 30;
 /// Readiness that keeps reporting progress is still stopped after this long.
@@ -1779,6 +1779,7 @@ fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecuti
     if context.jsonl() {
         let mut completed = None;
         let mut advisories = Vec::new();
+        let mut failed_checks = Vec::new();
         for line in output.stdout.lines() {
             let stripped = line.trim();
             if stripped.is_empty() {
@@ -1802,25 +1803,48 @@ fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecuti
             context.forward_line(line);
             if event == "doctor.completed" {
                 completed = Some(value);
-            } else if event == "check.completed"
-                && value.get("severity").and_then(Value::as_str) == Some("advisory")
-                && matches!(
-                    value.get("status").and_then(Value::as_str),
-                    Some("warning" | "failed")
-                )
-            {
-                let text = value
-                    .get("detail")
-                    .and_then(Value::as_str)
-                    .or_else(|| value.get("name").and_then(Value::as_str))
-                    .unwrap_or("")
-                    .to_owned();
-                let fix_hint = value
-                    .get("fix")
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_owned();
-                advisories.push((text, fix_hint));
+            } else if event == "check.completed" {
+                let severity = value.get("severity").and_then(Value::as_str);
+                let status = value.get("status").and_then(Value::as_str);
+                let exec_error = execution_error_text(value.get("execution_error"));
+                if exec_error.is_some()
+                    || (severity != Some("advisory") && status == Some("failed"))
+                {
+                    let name = value
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .unwrap_or("");
+                    let detail = value
+                        .get("detail")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(str::to_owned)
+                        .or_else(|| exec_error.filter(|s| !s.is_empty()))
+                        .unwrap_or_default();
+                    let fix_hint = value
+                        .get("fix")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .unwrap_or("");
+                    failed_checks.push((name.to_owned(), detail, fix_hint.to_owned()));
+                } else if severity == Some("advisory")
+                    && matches!(status, Some("warning" | "failed"))
+                {
+                    let text = value
+                        .get("detail")
+                        .and_then(Value::as_str)
+                        .or_else(|| value.get("name").and_then(Value::as_str))
+                        .unwrap_or("")
+                        .to_owned();
+                    let fix_hint = value
+                        .get("fix")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_owned();
+                    advisories.push((text, fix_hint));
+                }
             }
         }
         let Some(completed) = completed else {
@@ -1831,12 +1855,13 @@ fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecuti
                 StepError {
                     code: ErrorCode::DoctorJsonlIncomplete,
                     message: SetupText::message("journal.setup.doctor.incomplete", []),
-                    details: output.stderr.into(),
+                    details: tail(&output.stderr).into(),
                     exit_code: output.exit_code.max(1),
                 },
             ));
         };
         if completed.get("status").and_then(Value::as_str) == Some("failed") {
+            let details = format_failed_doctor_checks(&failed_checks, &output.stderr);
             return Ok(StepResult::failed(
                 StepName::Doctor,
                 Vec::new(),
@@ -1844,7 +1869,7 @@ fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecuti
                 StepError {
                     code: ErrorCode::DoctorFailed,
                     message: SetupText::message("journal.setup.doctor.failed.status", []),
-                    details: output.stderr.into(),
+                    details: details.into(),
                     exit_code: output.exit_code.max(1),
                 },
             ));
@@ -1891,6 +1916,69 @@ fn step_doctor(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecuti
         Vec::new(),
         now,
     ))
+}
+
+fn execution_error_text(value: Option<&Value>) -> Option<String> {
+    match value? {
+        Value::Null => None,
+        Value::Object(obj) => {
+            let text = obj
+                .get("message")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .or_else(|| {
+                    obj.get("type")
+                        .and_then(Value::as_str)
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                })
+                .unwrap_or("");
+            Some(text.to_owned())
+        }
+        Value::String(text) => {
+            let trimmed = text.trim();
+            (!trimmed.is_empty()).then(|| trimmed.to_owned())
+        }
+        other => Some(other.to_string()),
+    }
+}
+
+fn format_failed_doctor_checks(failed: &[(String, String, String)], stderr: &str) -> String {
+    let mut entries = Vec::new();
+    for (name, detail, fix) in failed {
+        let mut entry = match (name.is_empty(), detail.is_empty()) {
+            (false, false) => format!("{name}: {detail}"),
+            (false, true) => name.clone(),
+            (true, false) => detail.clone(),
+            (true, true) => continue,
+        };
+        if !fix.is_empty() {
+            entry.push_str(&format!(" ({fix})"));
+        }
+        entries.push(entry);
+    }
+    let summary = entries.join("; ");
+    let stderr_trimmed = stderr.trim();
+    match (summary.is_empty(), stderr_trimmed.is_empty()) {
+        (true, true) => String::new(),
+        (false, true) => head_within(&summary, DETAILS_LIMIT).to_owned(),
+        (true, false) => tail_within(stderr_trimmed, DETAILS_LIMIT).to_owned(),
+        (false, false) => {
+            let summary_bounded = head_within(&summary, DETAILS_LIMIT);
+            let remaining = DETAILS_LIMIT.saturating_sub(summary_bounded.len() + 1);
+            if remaining == 0 {
+                summary_bounded.to_owned()
+            } else {
+                let stderr_tail = tail_within(stderr_trimmed, remaining);
+                if stderr_tail.is_empty() {
+                    summary_bounded.to_owned()
+                } else {
+                    format!("{summary_bounded}\n{stderr_tail}")
+                }
+            }
+        }
+    }
 }
 
 fn emit_doctor_warning(context: &mut SetupContext<'_>, text: &str, fix_hint: &str) {
@@ -2959,13 +3047,29 @@ fn first_line(value: &str) -> Option<String> {
         .find(|line| !line.is_empty())
         .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
 }
-fn tail(value: &str) -> String {
-    const LIMIT: usize = 8192;
-    if value.len() <= LIMIT {
-        value.to_owned()
-    } else {
-        String::from_utf8_lossy(&value.as_bytes()[value.len() - LIMIT..]).into_owned()
+const DETAILS_LIMIT: usize = 8192;
+fn head_within(value: &str, limit: usize) -> &str {
+    if value.len() <= limit {
+        return value;
     }
+    let mut end = limit;
+    while end > 0 && !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    &value[..end]
+}
+fn tail_within(value: &str, limit: usize) -> &str {
+    if value.len() <= limit {
+        return value;
+    }
+    let mut start = value.len() - limit;
+    while start < value.len() && !value.is_char_boundary(start) {
+        start += 1;
+    }
+    &value[start..]
+}
+fn tail(value: &str) -> String {
+    tail_within(value, DETAILS_LIMIT).to_owned()
 }
 fn mode_name(mode: SetupMode) -> &'static str {
     match mode {
@@ -5760,6 +5864,163 @@ mod tests {
         assert_eq!(
             error.details.render(solstone_core_window_catalog::ENGLISH),
             report
+        );
+    }
+
+    #[test]
+    fn doctor_jsonl_records_failed_blocker_and_advisory_execution_errors_in_details() {
+        let (args, resolved, root, home) = fixture("doctor-jsonl-fail", &["--jsonl"]);
+        let stdout = concat!(
+            "{\"event\":\"doctor.started\"}\n",
+            "{\"event\":\"check.completed\",\"name\":\"disk_space\",\"severity\":\"advisory\",\"status\":\"warning\",\"detail\":\"disk low\",\"fix\":\"free space\",\"execution_error\":null}\n",
+            "{\"event\":\"check.completed\",\"name\":\"optional_helper\",\"severity\":\"advisory\",\"status\":\"failed\",\"detail\":\"optional helper unavailable\",\"fix\":\"\",\"execution_error\":null}\n",
+            "{\"event\":\"check.completed\",\"name\":\"vad_runtime_ready\",\"severity\":\"blocker\",\"status\":\"failed\",\"detail\":\"VAD runtime probe timed out after 60s\",\"fix\":\"restart the journal\",\"execution_error\":null}\n",
+            "{\"event\":\"doctor.completed\",\"status\":\"failed\"}\n"
+        );
+        let mut runner = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: stdout.into(),
+            stderr: format!("{DOCTOR_PROGRESS_PREFIX}0.1s checking vad_runtime_ready\n"),
+            timed_out: false,
+        })]);
+        let mut prompt = Prompt(false);
+        let result = step_doctor(&mut context(
+            &args,
+            &resolved,
+            &root,
+            &home,
+            &mut runner,
+            &mut prompt,
+            None,
+        ))
+        .unwrap();
+        let Some(StepErrorPayload::Failure(error)) = &result.error else {
+            panic!("doctor did not fail: {result:?}");
+        };
+        assert_eq!(error.code, ErrorCode::DoctorFailed);
+        let details = error.details.render(solstone_core_window_catalog::ENGLISH);
+        assert_eq!(
+            details,
+            "vad_runtime_ready: VAD runtime probe timed out after 60s (restart the journal)"
+        );
+        assert!(!details.contains("disk_space"));
+        assert!(!details.contains("optional_helper"));
+
+        // Advisory check with real wire-shape execution_error JSON object is a blocking
+        // failure, and its summary survives even when stderr exceeds 8 KiB.
+        let (args2, resolved2, root2, home2) = fixture("doctor-jsonl-exec-err", &["--jsonl"]);
+        let stdout2 = concat!(
+            "{\"event\":\"check.completed\",\"name\":\"default_stt_ready\",\"severity\":\"advisory\",\"status\":\"failed\",\"detail\":\"\",\"fix\":\"\",\"execution_error\":{\"type\":\"panic\",\"message\":\"runner panicked\"}}\n",
+            "{\"event\":\"doctor.completed\",\"status\":\"failed\"}\n"
+        );
+        let mut runner2 = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: stdout2.into(),
+            stderr: "x".repeat(10_000),
+            timed_out: false,
+        })]);
+        let mut prompt2 = Prompt(false);
+        let result2 = step_doctor(&mut context(
+            &args2,
+            &resolved2,
+            &root2,
+            &home2,
+            &mut runner2,
+            &mut prompt2,
+            None,
+        ))
+        .unwrap();
+        let Some(StepErrorPayload::Failure(error2)) = &result2.error else {
+            panic!("doctor did not fail: {result2:?}");
+        };
+        let details2 = error2.details.render(solstone_core_window_catalog::ENGLISH);
+        assert!(details2.len() <= 8192, "details must stay bounded");
+        assert!(
+            details2.starts_with("default_stt_ready: runner panicked\n"),
+            "failed check summary must survive >8 KiB stderr: {details2}"
+        );
+        assert!(details2.contains('x'));
+
+        // Advisory execution_error with blank detail + empty stderr records check name and error message.
+        let mut runner3 = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: stdout2.into(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt3 = Prompt(false);
+        let result3 = step_doctor(&mut context(
+            &args2,
+            &resolved2,
+            &root2,
+            &home2,
+            &mut runner3,
+            &mut prompt3,
+            None,
+        ))
+        .unwrap();
+        let Some(StepErrorPayload::Failure(error3)) = &result3.error else {
+            panic!("doctor did not fail: {result3:?}");
+        };
+        assert_eq!(
+            error3.details.render(solstone_core_window_catalog::ENGLISH),
+            "default_stt_ready: runner panicked"
+        );
+
+        // Advisory execution_error with populated detail prefers detail over execution_error.message.
+        let stdout4 = concat!(
+            "{\"event\":\"check.completed\",\"name\":\"default_stt_ready\",\"severity\":\"advisory\",\"status\":\"failed\",\"detail\":\"speech check could not finish\",\"fix\":\"try again\",\"execution_error\":{\"type\":\"timeout\",\"message\":\"raw timeout\"}}\n",
+            "{\"event\":\"doctor.completed\",\"status\":\"failed\"}\n"
+        );
+        let mut runner4 = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: stdout4.into(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt4 = Prompt(false);
+        let result4 = step_doctor(&mut context(
+            &args2,
+            &resolved2,
+            &root2,
+            &home2,
+            &mut runner4,
+            &mut prompt4,
+            None,
+        ))
+        .unwrap();
+        let Some(StepErrorPayload::Failure(error4)) = &result4.error else {
+            panic!("doctor did not fail: {result4:?}");
+        };
+        assert_eq!(
+            error4.details.render(solstone_core_window_catalog::ENGLISH),
+            "default_stt_ready: speech check could not finish (try again)"
+        );
+
+        // doctor.completed failed with no check.completed lines and empty stderr yields empty details.
+        let mut runner5 = FakeRunner::new(vec![Ok(CommandOutput {
+            exit_code: 1,
+            stdout: "{\"event\":\"doctor.completed\",\"status\":\"failed\"}\n".into(),
+            stderr: String::new(),
+            timed_out: false,
+        })]);
+        let mut prompt5 = Prompt(false);
+        let result5 = step_doctor(&mut context(
+            &args2,
+            &resolved2,
+            &root2,
+            &home2,
+            &mut runner5,
+            &mut prompt5,
+            None,
+        ))
+        .unwrap();
+        let Some(StepErrorPayload::Failure(error5)) = &result5.error else {
+            panic!("doctor did not fail: {result5:?}");
+        };
+        assert_eq!(
+            error5.details.render(solstone_core_window_catalog::ENGLISH),
+            ""
         );
     }
 
