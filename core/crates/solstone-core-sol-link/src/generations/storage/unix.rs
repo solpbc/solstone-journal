@@ -29,7 +29,8 @@ const KEYS: &str = "credentials";
 const HISTORY: &str = "history";
 const PRIVATE: &str = "spl2";
 
-type Clocks = BTreeMap<Id, Arc<Mutex<HomeClock>>>;
+type Watermark = Arc<super::publication::Watermark>;
+type Clocks = BTreeMap<Id, (Arc<Mutex<HomeClock>>, Watermark)>;
 static CLOCKS: OnceLock<Mutex<Clocks>> = OnceLock::new();
 
 /// Calls use the admitted roots and the jid derived from the committed CA.
@@ -39,6 +40,7 @@ pub struct HomeFiles {
     external: JournalRoot,
     jid: Id,
     name: String,
+    watermark: Watermark,
     clock: Arc<Mutex<HomeClock>>,
 }
 
@@ -117,12 +119,16 @@ impl HomeFiles {
             return Err(BAD);
         }
         let name = jid.iter().map(|b| format!("{b:02x}")).collect::<String>();
-        let clock = CLOCKS
+        let (clock, watermark) = CLOCKS
             .get_or_init(Mutex::default)
             .lock()
             .map_err(|_| BAD)?
             .entry(jid)
-            .or_default()
+            .or_insert_with(|| {
+                let state = HomeClock::default();
+                let watermark = state.watermark();
+                (Arc::new(Mutex::new(state)), watermark)
+            })
             .clone();
         let home = Self {
             root,
@@ -130,6 +136,7 @@ impl HomeFiles {
             jid,
             name,
             clock,
+            watermark,
         };
         home.check_identity()?;
         Ok(home)
@@ -156,6 +163,30 @@ impl HomeFiles {
             return Err(BAD);
         }
         Ok(link)
+    }
+
+    /// Pure device-tag screen. Verify again from disk before every verdict.
+    pub fn screen(
+        &self,
+        view: &super::publication::ProofView,
+        now: u64,
+        auth: &spl_core::proof::Auth,
+    ) -> std::result::Result<(), spl_core::proof::Refusal> {
+        // Observe even a rejected request while a durable operation is busy.
+        self.watermark.advance(now);
+        let mut guard = self
+            .clock
+            .try_lock()
+            .map_err(|_| spl_core::proof::Refusal::Unavailable)?;
+        let clock = &mut guard;
+        if !clock.matches_roots(self.view_roots()) {
+            return Err(spl_core::proof::Refusal::Unavailable);
+        }
+        clock.screen(self.jid, view, now, auth)
+    }
+
+    fn view_roots(&self) -> [io::ObjectIdentity; 2] {
+        [self.root.identity(), self.external.identity()]
     }
 
     /// Explicit bootstrap authority is supplied only after installation
@@ -366,6 +397,9 @@ impl UnixRecords<'_> {
 impl LockedRecords for UnixRecords<'_> {
     fn jid(&self) -> Id {
         self.home.jid
+    }
+    fn view_roots(&self) -> Option<[io::ObjectIdentity; 2]> {
+        Some(self.home.view_roots())
     }
     fn clock(&mut self) -> &mut HomeClock {
         self.clock

@@ -6,19 +6,40 @@
 
 use super::*;
 use spl_core::proof::{Auth, Refusal, Verified};
+use std::sync::Arc;
+pub(super) use view::Watermark;
+
+mod view;
+pub use view::{ProofView, start_view};
 
 /// One per journal for the entire process, shared across lock renewals.
-#[cfg_attr(test, derive(Clone))]
 #[derive(Default)]
 pub struct HomeClock {
-    latest: u64,
+    latest: Arc<Watermark>,
+    binding: Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
     fenced: BTreeSet<Id>,
 }
 
+#[cfg(test)]
+impl Clone for HomeClock {
+    fn clone(&self) -> Self {
+        Self {
+            latest: Arc::new(Watermark::at(self.latest())),
+            fenced: self.fenced.clone(),
+            ..Default::default()
+        }
+    }
+}
+
 impl HomeClock {
-    fn observe(&mut self, now: u64) -> u64 {
-        self.latest = self.latest.max(now);
-        self.latest
+    pub(super) fn watermark(&self) -> Arc<Watermark> {
+        self.latest.clone()
+    }
+    fn latest(&self) -> u64 {
+        self.latest.state().0
+    }
+    fn observe(&self, now: u64) -> u64 {
+        self.latest.advance(now)
     }
 }
 
@@ -45,6 +66,7 @@ pub enum Publication {
 /// and their directories durable before releasing a recovered choice.
 pub trait LockedRecords {
     fn jid(&self) -> Id;
+    fn view_roots(&self) -> Option<[solstone_core_journal_io::ObjectIdentity; 2]>;
     fn clock(&mut self) -> &mut HomeClock;
     /// Bind history before opening credentials so an interrupted purge
     /// restores the expiry fence even if protected storage is unreadable.
@@ -90,6 +112,8 @@ impl Manifest {
                         None => {
                             proposed.rows.is_empty()
                                 && proposed.removed.is_empty()
+                                && proposed.rekeys.is_empty()
+                                && proposed.successors.is_empty()
                                 && proposed.digest == sha256(&empty_keys(proposed)?)
                         }
                     }
@@ -170,7 +194,13 @@ fn recover(
     store: &mut impl LockedRecords,
     now: u64,
     bootstrap: bool,
-) -> Result<(HistoryFile, Generations)> {
+) -> Result<(HistoryFile, Generations, u64)> {
+    let roots = store.view_roots();
+    let clock = store.clock();
+    clock.invalidate();
+    if clock.binding != roots {
+        clock.latest.state().1 = Default::default();
+    }
     let now = store.clock().observe(now);
     let jid = store.jid();
     let manifest = store
@@ -195,7 +225,7 @@ fn recover(
         (None, None) if bootstrap => {
             let home = Generations::new(jid);
             let h = publish(store, None, &home, now).map_err(|_| BAD)?;
-            return Ok((h, home));
+            return Ok((h, home, now));
         }
         (
             Some(Manifest::Prepared {
@@ -204,7 +234,7 @@ fn recover(
             }),
             protected,
         ) if bootstrap => {
-            proposed.observed = store.clock().latest;
+            proposed.observed = store.clock().latest();
             let bytes = match protected {
                 Some(bytes) => bytes,
                 None => {
@@ -259,25 +289,39 @@ fn recover(
         protected,
     };
     let observed = store.clock().observe(h.observed);
-    let home = Generations::load_records(jid, &records, observed)?;
-    let cleanup = fence_expired(store.clock(), &h, observed);
+    let mut home = Generations::load_records(jid, &records, observed)?;
     // A visible commit can still be the result of an uncertain final rename.
-    store.barrier()?;
-    let h = if cleanup {
-        publish(store, Some(h), &home, observed).map_err(|_| BAD)?
-    } else if prepared {
-        h.observed = observed;
-        finish(store, h)?
-    } else {
-        h
-    };
-    store.clock().fenced.clear();
-    Ok((h, home))
+    if let Err(error) = store.barrier() {
+        let now = store.clock().latest();
+        fence_expired(store.clock(), &h, now);
+        return Err(error);
+    }
+    let mut prepared = prepared;
+    loop {
+        // A busy screen can advance time during a barrier or cleanup write.
+        // Hand off the clock and the state together. Each retry removes at
+        // least one expired row or finishes the single outstanding prepare.
+        let now = store.clock().latest();
+        let cleanup = fence_expired(store.clock(), &h, now);
+        if cleanup {
+            home.expire(now);
+            h = publish(store, Some(h), &home, now).map_err(|_| BAD)?;
+        } else if prepared {
+            h.observed = now;
+            h = finish(store, h)?;
+        } else {
+            store.clock().fenced.clear();
+            return Ok((h, home, now));
+        }
+        prepared = false;
+    }
 }
 
 /// Reserved for a verified fresh installation or first upgrade, never restore.
 pub fn initialize(store: &mut impl LockedRecords, now: u64) -> Result<()> {
-    recover(store, now, true).map(|_| ())
+    let (_, home, _) = recover(store, now, true)?;
+    store.clock().refresh(home);
+    Ok(())
 }
 
 /// Admission checks run under the same lock after recovery and durable cleanup.
@@ -286,8 +330,10 @@ pub fn inspect<T>(
     now: u64,
     read: impl FnOnce(&Generations, u64) -> Result<T>,
 ) -> Result<T> {
-    let (_, home) = recover(store, now, false)?;
-    read(&home, store.clock().latest)
+    let (_, home, now) = recover(store, now, false)?;
+    let result = read(&home, now);
+    store.clock().refresh(home);
+    result
 }
 
 /// Verify only. Authorization, promotion and cancellation remain with
@@ -299,7 +345,11 @@ pub fn verify(
 ) -> std::result::Result<Verified, Refusal> {
     let (id, kind) = auth.lookup();
     let row = match recover(store, now, false) {
-        Ok((_, home)) => return auth.verify(home.lookup(id, kind, store.clock().latest)),
+        Ok((_, home, now)) => {
+            let result = auth.verify(home.lookup(id, kind, now));
+            store.clock().refresh(home);
+            return result;
+        }
         Err(_) if store.clock().fenced.contains(&id) => Lookup::Unknown,
         Err(_) => Lookup::Unavailable,
     };
@@ -312,10 +362,10 @@ fn change<T>(
     now: u64,
     apply: impl FnOnce(&mut Generations, u64) -> Result<T>,
 ) -> Operation<T> {
-    let (h, mut home) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
-    let now = store.clock().latest;
+    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
     let result = apply(&mut home, now).map_err(Failure::Refused)?;
     publish(store, Some(h), &home, now)?;
+    store.clock().refresh(home);
     Ok(result)
 }
 
@@ -357,13 +407,33 @@ pub fn stage_move(
 }
 
 pub fn promote(store: &mut impl LockedRecords, id: Id, now: u64) -> Operation<Promotion> {
-    let (h, mut home) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
-    let now = store.clock().latest;
+    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::NoWrite)?;
     let result = home.promote(id, now).map_err(Failure::Refused)?;
     if result != Promotion::Existing {
         publish(store, Some(h), &home, now)?;
     }
+    store.clock().refresh(home);
     Ok(result)
+}
+
+pub fn legacy_issue(
+    store: &mut impl LockedRecords,
+    issuer: Cid,
+    child: Cid,
+    now: u64,
+) -> Operation<()> {
+    change(store, now, |home, _| home.legacy_issue(issuer, child))
+}
+
+pub fn legacy_choice(
+    store: &mut impl LockedRecords,
+    chooser: Cid,
+    retired: Option<Cid>,
+    now: u64,
+) -> Operation<Removal> {
+    change(store, now, |home, now| {
+        home.legacy_choice(chooser, retired, now)
+    })
 }
 
 pub fn revoke(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<Removal> {

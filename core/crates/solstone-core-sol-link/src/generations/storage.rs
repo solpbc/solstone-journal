@@ -49,6 +49,8 @@ struct HistoryFile {
     observed: u64,
     rows: Vec<(Id, Record)>,
     removed: Vec<Cid>,
+    rekeys: Vec<(Cid, Rekey)>,
+    successors: Vec<(Cid, Cid)>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -278,6 +280,13 @@ impl Generations {
                 .map(|(&id, &row)| (id, row))
                 .collect(),
             removed: self.history.removed.iter().copied().collect(),
+            rekeys: self.history.rekeys.iter().map(|(&c, &r)| (c, r)).collect(),
+            successors: self
+                .history
+                .successors
+                .iter()
+                .map(|(&c, &r)| (c, r))
+                .collect(),
         }
         .checked_bytes()?;
         Ok(Records { history, protected })
@@ -305,6 +314,16 @@ impl Generations {
                 return Err(BAD);
             }
         }
+        for (cid, rekey) in history.rekeys {
+            if state.history.rekeys.insert(cid, rekey).is_some() {
+                return Err(BAD);
+            }
+        }
+        for (cid, successor) in history.successors {
+            if state.history.successors.insert(cid, successor).is_some() {
+                return Err(BAD);
+            }
+        }
         for (id, entry) in file.entries {
             let row = state.history.rows.get(&id).ok_or(BAD)?;
             let secret = entry.into_secret(id, row)?;
@@ -318,6 +337,7 @@ impl Generations {
     }
 
     fn validate(&self) -> Result<()> {
+        self.history.validate_succession()?;
         let mut current = BTreeSet::new();
         let mut operations = BTreeSet::new();
         let mut promoted = BTreeSet::new();
@@ -393,12 +413,11 @@ impl Generations {
                     return Err(BAD);
                 }
                 Phase::Retired(reason, at) | Phase::Purged(reason, at) => {
-                    if reason == Retirement::Replaced {
+                    if reason == Retirement::Replaced && row.floor {
                         replaced.insert(id);
                     }
                     if at.checked_add(RETENTION).is_none()
                         || (reason == Retirement::Revoked && !removed)
-                        || (reason == Retirement::Replaced && !row.floor)
                     {
                         return Err(BAD);
                     }
@@ -425,7 +444,7 @@ impl Generations {
             }
             visited.append(&mut path);
         }
-        // Every replacement has exactly one promoted child, even when
+        // Every MOVE replacement has exactly one promoted child, even when
         // revoked or purged. Superseded migrations never stand alone.
         if promoted != replaced || !superseded.is_subset(&migration_roots) {
             return Err(BAD);

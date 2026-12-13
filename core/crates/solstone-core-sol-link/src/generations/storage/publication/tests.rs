@@ -34,8 +34,10 @@ struct Memory {
     history: File,
     protected: File,
     writes: usize,
+    begins: usize,
     fault: Option<(usize, Publication)>,
     barrier_failed: bool,
+    advance_at_barrier: Option<u64>,
     read_failed: bool,
 }
 
@@ -86,10 +88,14 @@ impl LockedRecords for Memory {
     fn clock(&mut self) -> &mut HomeClock {
         &mut self.clock
     }
+    fn view_roots(&self) -> Option<[solstone_core_journal_io::ObjectIdentity; 2]> {
+        None
+    }
     fn jid(&self) -> Id {
         JOURNAL
     }
     fn history(&mut self) -> Result<Option<Vec<u8>>> {
+        self.begins += 1;
         Ok(self.history.visible.clone())
     }
     fn protected(&mut self) -> Result<Option<Vec<u8>>> {
@@ -107,6 +113,9 @@ impl LockedRecords for Memory {
         self.protected.write(bytes, outcome)
     }
     fn barrier(&mut self) -> Result<()> {
+        if let Some(now) = self.advance_at_barrier.take() {
+            self.clock.watermark().advance(now);
+        }
         if self.barrier_failed {
             return Err(BAD);
         }
@@ -598,6 +607,81 @@ fn recovery_failure_keeps_prepared_cleanup_fenced_across_restart() {
                 Err(Refusal::Unknown)
             ));
             assert!(verify(&mut store, 13, auth(B)).is_ok());
+        }
+    }
+}
+
+mod screening;
+
+#[test]
+fn graph_only_prepare_is_never_a_fresh_namespace() {
+    for issuance in [true, false] {
+        let mut h = Generations::new(JOURNAL);
+        if issuance {
+            h.legacy_issue(X, Y).unwrap();
+        } else {
+            h.legacy_choice(Y, Some(X), 1).unwrap();
+        }
+        let proposed = HistoryFile::read(JOURNAL, &h.records().unwrap().history).unwrap();
+        let bytes = Manifest::Prepared {
+            previous: None,
+            proposed,
+        }
+        .bytes()
+        .unwrap();
+        assert!(Manifest::read(JOURNAL, &bytes).is_err());
+    }
+}
+
+#[test]
+fn legacy_issuance_and_retirement_recover_on_the_same_side_as_protected_bytes() {
+    for n in 1..=3 {
+        for outcome in [Publication::Unpublished, Publication::Uncertain] {
+            for survives in [false, true] {
+                let committed = n == 3 || (n == 2 && outcome == Publication::Uncertain && survives);
+                let mut store = Memory::ready();
+                store.fail(n, outcome);
+                assert!(legacy_issue(&mut store, X, Y, 2).is_err());
+                store.crash(survives);
+                inspect(&mut store, 3, |h, _| {
+                    assert_eq!(h.history.rekeys.contains_key(&Y), committed);
+                    Ok(())
+                })
+                .unwrap();
+                legacy_issue(&mut store, X, Y, 4).unwrap();
+                migrate(&mut store, A, X, keys(10), 5).unwrap();
+                migrate(&mut store, B, X, keys(12), 6).unwrap();
+                store.fail(n, outcome);
+                assert!(legacy_choice(&mut store, Y, Some(X), 7).is_err());
+                store.crash(survives);
+                inspect(&mut store, 8, |h, _| {
+                    assert_eq!(h.history.rekeys[&Y].pending, !committed);
+                    assert_eq!(h.permits_legacy(X), !committed);
+                    assert_eq!(
+                        matches!(h.lookup(B, ProofKind::Traffic, 8), Lookup::Retired(..)),
+                        committed
+                    );
+                    Ok(())
+                })
+                .unwrap();
+                for now in [9, 10] {
+                    let removal = legacy_choice(&mut store, Y, Some(X), now).unwrap();
+                    assert_eq!(removal.certificates, BTreeSet::from([X]));
+                    assert_eq!(removal.generations, BTreeSet::from([A, B]));
+                    store.crash(false);
+                }
+                inspect(&mut store, 11, |h, _| {
+                    assert!(
+                        h.history.rows[&B].phase
+                            == Phase::Retired(Retirement::Replaced, if committed { 7 } else { 9 })
+                    );
+                    Ok(())
+                })
+                .unwrap();
+                let removal = revoke(&mut store, X, 12).unwrap();
+                assert_eq!(removal.certificates, BTreeSet::from([X, Y]));
+                assert_eq!(removal.generations, BTreeSet::from([A, B]));
+            }
         }
     }
 }

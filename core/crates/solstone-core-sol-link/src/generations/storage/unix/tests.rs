@@ -441,6 +441,7 @@ fn prepared_purge_fences_expired_handle_before_opening_credentials() {
     .unwrap();
     let mut restarted = f.home();
     restarted.clock = Arc::default();
+    restarted.watermark = restarted.clock.lock().unwrap().watermark();
     mode(&f.keys(), 0o644);
     restarted
         .with_lock(false, |store| {
@@ -478,3 +479,6 @@ fn invalid_private_key_debug_does_not_include_input_bytes() {
     assert!(!shown.contains(&format!("{invalid:?}")));
     assert!(!shown.contains("FromUtf8Error"));
 }
+
+#[path = "../view_tests.rs"]
+mod view_tests;

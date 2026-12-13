@@ -9,11 +9,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod storage;
+mod succession;
 #[cfg(unix)]
 pub use storage::unix::HomeFiles;
 #[cfg(windows)]
 pub use storage::windows::HomeFiles;
 pub use storage::{Records, publication};
+use succession::Rekey;
 
 use spl_core::{
     ca::sha256,
@@ -83,6 +85,8 @@ struct Record {
 struct Lineage {
     rows: BTreeMap<Id, Record>,
     removed: BTreeSet<Cid>,
+    rekeys: BTreeMap<Cid, Rekey>,
+    successors: BTreeMap<Cid, Cid>,
 }
 
 enum Secret {
@@ -151,6 +155,7 @@ impl Generations {
     /// A negative filter only. The live authorization ledger must also admit.
     pub fn permits_legacy(&self, cid: Cid) -> bool {
         !self.history.removed.contains(&cid)
+            && !self.history.successors.contains_key(&cid)
             && !self.history.rows.values().any(|r| r.cid == cid && r.floor)
     }
 
@@ -163,12 +168,7 @@ impl Generations {
 
     fn new_leaf(&self, id: Id, cid: Cid) -> Result<()> {
         self.unused(id)?;
-        if self.history.removed.contains(&cid)
-            || self.history.rows.values().any(|row| row.cid == cid)
-        {
-            return Err(Denied::Collision);
-        }
-        Ok(())
+        self.fresh_cid(cid)
     }
 
     /// Commit before returning the leaf. The caller also rejects collisions
@@ -399,25 +399,10 @@ impl Generations {
     /// Explicit owner action only. Walk permanent links even when the
     /// ancestor's replacement tombstone is no longer present.
     pub fn revoke(&mut self, cid: Cid, now: u64) -> Result<Removal> {
-        let mut certificates = BTreeSet::from([cid]);
-        let mut generations = BTreeSet::new();
-        loop {
-            let before = generations.len();
-            for (&id, row) in &self.history.rows {
-                if row.cid == cid
-                    || row
-                        .origin
-                        .as_ref()
-                        .is_some_and(|r| generations.contains(&r.parent))
-                {
-                    generations.insert(id);
-                    certificates.insert(row.cid);
-                }
-            }
-            if generations.len() == before {
-                break;
-            }
-        }
+        let Removal {
+            certificates,
+            generations,
+        } = self.affected(self.history.descendants(cid));
         let mut prepared = Vec::new();
         for &id in &generations {
             let phase = self.history.rows[&id].phase;

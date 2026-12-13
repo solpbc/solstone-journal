@@ -405,6 +405,7 @@ fn prepared_purge_fences_expired_handle_before_opening_credentials() {
     .unwrap();
     let mut restarted = f.home();
     restarted.clock = Arc::default();
+    restarted.watermark = restarted.clock.lock().unwrap().watermark();
     let exclusive = fs::OpenOptions::new()
         .read(true)
         .share_mode(0)
@@ -545,3 +546,6 @@ fn final_identity_read_prevents_displacement_of_every_held_leaf() {
         assert!(hit.get());
     }
 }
+
+#[path = "../view_tests.rs"]
+mod view_tests;

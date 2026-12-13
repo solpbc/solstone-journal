@@ -60,7 +60,7 @@ fn independently_assembled_issued_credential_is_excluded_permanently() {
     let id = json(&A);
     let cid = json(&X);
     let payload = format!(
-        r#"{{"version":1,"jid":{jid},"revision":{revision},"digest":{digest},"observed":0,"rows":[[{id},{{"cid":{cid},"origin":null,"floor":true,"phase":"Issued"}}]],"removed":[]}}"#
+        r#"{{"version":1,"jid":{jid},"revision":{revision},"digest":{digest},"observed":0,"rows":[[{id},{{"cid":{cid},"origin":null,"floor":true,"phase":"Issued"}}]],"removed":[],"rekeys":[],"successors":[]}}"#
     );
     let checksum = json(&sha256(payload.as_bytes()));
     let history = format!("[{checksum},{payload}]").into_bytes();
@@ -417,4 +417,217 @@ fn unpromoted_move_cannot_become_a_parent_even_after_revocation() {
             h.rows[1].1.origin.as_mut().unwrap().parent = C
         });
     }
+}
+
+const Z: Cid = [9; 32];
+
+#[test]
+fn undecided_child_follows_issuer_until_owner_keeps_both() {
+    let mut h = Generations::new(JOURNAL);
+    assert!(h.legacy_issue(X, X).is_err());
+    h.legacy_issue(X, Y).unwrap();
+    h.legacy_issue(X, Y).unwrap();
+    assert!(h.legacy_issue(Z, Y).is_err());
+    assert!(h.issue(A, X).is_err() && h.issue(A, Y).is_err());
+    assert!(h.legacy_choice(Y, Some(Y), 1).is_err());
+    let mut other = reload(&h, 2);
+    let removed = other.revoke(X, 3).unwrap();
+    assert_eq!(removed.certificates, BTreeSet::from([X, Y]));
+    assert!(other.legacy_choice(Y, None, 4).is_err());
+    assert!(other.legacy_issue(X, Y).is_err());
+    assert!(!reload(&other, 5).permits_legacy(Y));
+
+    let kept = h.legacy_choice(Y, None, 3).unwrap();
+    assert!(kept.generations.is_empty() && kept.certificates.is_empty());
+    h.legacy_issue(X, Y).unwrap();
+    let mut both = reload(&h, 4);
+    assert_eq!(both.revoke(X, 5).unwrap().certificates, BTreeSet::from([X]));
+    assert!(reload(&both, 6).permits_legacy(Y));
+    h.legacy_choice(Y, Some(X), 5).unwrap();
+    assert!(!h.permits_legacy(X));
+    assert!(h.legacy_issue(X, Y).is_err());
+    assert!(h.legacy_choice(Z, Some(X), 6).is_err());
+    assert_eq!(
+        reload(&h, 7).revoke(X, 7).unwrap().certificates,
+        BTreeSet::from([X, Y])
+    );
+}
+
+#[test]
+fn replacement_retires_only_selected_pending_migration_without_floor_transfer() {
+    let mut h = Generations::new(JOURNAL);
+    h.legacy_issue(X, Y).unwrap();
+    h.migrate(A, Z, keys(11)).unwrap();
+    h.migrate(B, Z, keys(15)).unwrap();
+    assert!(h.legacy_choice(Y, Some(Z), u64::MAX).is_err());
+    assert!(h.permits_legacy(Z));
+    for now in [6, 7, 6 + RETENTION] {
+        h = reload(&h, now);
+        let effect = h.legacy_choice(Y, Some(Z), now).unwrap();
+        assert_eq!(effect.certificates, BTreeSet::from([Z]));
+        assert_eq!(effect.generations, BTreeSet::from([A, B]));
+        assert!(!h.permits_legacy(Z) && h.permits_legacy(X) && h.permits_legacy(Y));
+        assert!(h.promote(B, now).is_err() && h.migrate(C, Z, keys(22)).is_err());
+        assert!(!h.history.rows[&B].floor);
+        assert!(matches!(
+            h.history.rows[&B].phase,
+            Phase::Retired(Retirement::Replaced, 6) | Phase::Purged(Retirement::Replaced, 6)
+        ));
+        for kind in [ProofKind::Traffic, ProofKind::Move] {
+            check(&h, A, &keys(11), kind, now, Outcome::Retry);
+            check(
+                &h,
+                B,
+                &keys(15),
+                kind,
+                now,
+                if now < 6 + RETENTION {
+                    Outcome::Revoked(B)
+                } else {
+                    Outcome::Retry
+                },
+            );
+        }
+    }
+    let mut independent = reload(&h, RETENTION + 9);
+    assert_eq!(
+        independent.revoke(X, RETENTION + 9).unwrap().certificates,
+        BTreeSet::from([X])
+    );
+    assert!(independent.permits_legacy(Y));
+    assert_eq!(
+        h.revoke(Z, RETENTION + 10).unwrap().certificates,
+        BTreeSet::from([Y, Z])
+    );
+    let h = reload(&h, RETENTION + 11);
+    assert!(h.permits_legacy(X) && !h.permits_legacy(Y));
+    assert!(matches!(
+        h.history.rows[&B].phase,
+        Phase::Purged(Retirement::Replaced, 6)
+    ));
+}
+
+#[test]
+fn enforced_target_including_pending_move_refused_but_promoted_chooser_keeps_source_choice() {
+    let mut h = Generations::new(JOURNAL);
+    h.legacy_issue(X, Y).unwrap();
+    h.migrate(A, Y, keys(16)).unwrap();
+    h.promote(A, 7).unwrap();
+    assert!(h.legacy_choice(Z, Some(Y), 8).is_err());
+    assert!(h.legacy_issue(Y, Z).is_err() && h.legacy_issue(X, Y).is_err());
+    let (request, leaf) = signed(16);
+    let cid = sha256(&leaf);
+    h.stage_move(A, request, B, [21; 32], &leaf, 9).unwrap();
+    assert!(h.legacy_choice(Z, Some(Y), 10).is_err());
+    assert!(h.legacy_choice(Z, Some(cid), 10).is_err());
+    h.legacy_choice(Y, Some(X), 11).unwrap();
+    h = reload(&h, 12);
+    h.promote(B, 12).unwrap();
+    assert!(h.legacy_choice(Y, Some(Z), 13).is_err());
+    h = reload(&h, 12 + RETENTION);
+    let removed = h.revoke(X, 13 + RETENTION).unwrap();
+    assert_eq!(removed.generations, BTreeSet::from([A, B]));
+    assert_eq!(removed.certificates, BTreeSet::from([X, Y, cid]));
+    assert!(reload(&h, 14 + RETENTION).permits_legacy(Z));
+}
+
+#[test]
+fn pending_and_replacement_cycle_ends_at_visited_cid_without_touching_issuer() {
+    let mut h = Generations::new(JOURNAL);
+    h.legacy_issue(X, Y).unwrap();
+    h.legacy_issue(Y, Z).unwrap();
+    h.legacy_choice(Y, Some(Z), 2).unwrap();
+    assert!(!h.permits_legacy(Z));
+    assert!(h.permits_legacy(Y));
+    for root in [Y, Z] {
+        let mut reopened = reload(&h, 3);
+        assert_eq!(
+            reopened.revoke(root, 4).unwrap().certificates,
+            BTreeSet::from([Y, Z])
+        );
+        assert!(reload(&reopened, 5).permits_legacy(X));
+    }
+}
+
+#[test]
+fn pre_upgrade_choice_records_retirement_without_manufacturing_an_issuer() {
+    let mut h = Generations::new(JOURNAL);
+    h.legacy_choice(Y, Some(X), 4).unwrap();
+    h.legacy_choice(Y, Some(Z), 5).unwrap();
+    h = reload(&h, 6);
+    assert!(h.history.rekeys.is_empty());
+    assert!(h.issue(A, Y).is_err() && h.legacy_issue([29; 32], Y).is_err());
+    assert_eq!(h.revoke(Y, 7).unwrap().certificates, BTreeSet::from([Y]));
+    assert_eq!(h.revoke(X, 8).unwrap().certificates, BTreeSet::from([X, Y]));
+    assert!(!reload(&h, 9).permits_legacy(Z));
+}
+
+#[test]
+fn corruption_cannot_orphan_retirement_or_loosen_removal() {
+    let mut h = Generations::new(JOURNAL);
+    h.legacy_issue(X, Y).unwrap();
+    h.migrate(A, Z, keys(22)).unwrap();
+    h.legacy_choice(Y, Some(Z), 2).unwrap();
+    let records = h.records().unwrap();
+    let body: serde_json::Value = serde_json::from_slice(&records.protected).unwrap();
+    for key in ["rekeys", "successors", "removed"] {
+        assert!(body.get(key).is_none());
+    }
+    rewrite(&h, |f, _| f.rekeys.push(f.rekeys[0]));
+    rewrite(&h, |f, _| f.successors.push(f.successors[0]));
+    rewrite(&h, |f, _| f.successors.clear());
+    rewrite(&h, |f, _| f.successors[0].1 = Z);
+    rewrite(&h, |f, _| f.rekeys[0].1.pending = true);
+    rewrite(&h, |f, _| {
+        f.rekeys.push((
+            X,
+            Rekey {
+                issuer: Y,
+                pending: false,
+            },
+        ))
+    });
+    rewrite(&h, |f, _| f.rows[0].1.floor = true);
+    rewrite(&h, |f, _| f.removed.push(Z));
+    rewrite(&active(), |f, _| f.successors.push((X, Y)));
+    let mut pending = Generations::new(JOURNAL);
+    pending.legacy_issue(X, Y).unwrap();
+    rewrite(&pending, |f, _| f.removed.push(X));
+}
+
+#[test]
+fn replacement_requires_a_chooser_that_could_have_been_admitted() {
+    let mut h = Generations::new(JOURNAL);
+    let ticket = h.issue(A, X).unwrap();
+    let contradict = |f: &mut HistoryFile, _: &mut KeyFile| f.successors.push((Z, X));
+    rewrite(&h, contradict);
+    h.commit(ticket, keys(9), 4).unwrap();
+    rewrite(&h, contradict);
+    let expired = reload(&h, 4 + PROVISIONAL);
+    rewrite(&expired, contradict);
+    h.promote(A, 5).unwrap();
+    let (request, leaf) = signed(41);
+    let cid = sha256(&leaf);
+    h.stage_move(A, request, B, [23; 32], &leaf, 6).unwrap();
+    let premature = |f: &mut HistoryFile, _: &mut KeyFile| f.successors.push((Y, cid));
+    rewrite(&h, premature);
+    rewrite(&reload(&h, 6 + PROVISIONAL), premature);
+    let mut revoked = reload(&h, 7);
+    revoked.revoke(cid, 8).unwrap();
+    rewrite(&revoked, premature);
+    rewrite(&reload(&revoked, 8 + RETENTION), premature);
+
+    h.legacy_choice(X, Some(Z), 7).unwrap();
+    h.promote(B, 8).unwrap();
+    h.legacy_choice(cid, Some(Y), 9).unwrap();
+    let mut reopened = reload(&h, 10);
+    assert_eq!(
+        reopened.revoke(Z, 11).unwrap().certificates,
+        BTreeSet::from([Z, X, cid])
+    );
+    let mut purged = reload(&reopened, 11 + RETENTION);
+    assert_eq!(
+        purged.revoke(Y, 12 + RETENTION).unwrap().certificates,
+        BTreeSet::from([Y, cid])
+    );
 }
