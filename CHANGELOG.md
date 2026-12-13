@@ -6,9 +6,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.109] - 2026-12-13
+
 ### Added
 
-- you can find your glows on the day you made them. your journal uses them in summaries your agents may read, even if you haven't shared the glows themselves.
+- with the solstone app on linux, you can open a glow, a space to speak or type into your journal, and find it on the day you made it. your journal also uses your glows in summaries and entities, and agents can read those without being allowed to read the glows themselves, which is a separate permission that starts off.
 - you can now upload a .tile file in the tiles view or ask a connected agent to make a tile for you. by default, each connected agent can read the files in any tile and suggest tiles and updates. you choose which suggestions to add. you can turn off tile suggestions for each connection in the agents view.
 
 ### Fixed
@@ -20,15 +22,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - your journal now keeps its recovery key when you turn off backups or another copy of your journal takes over backups.
 - when reporting an error from the journal dashboard without specific error details, the report now uses "dashboard error" instead of an internal name.
 - on the agents page, the ChatGPT plugin setup steps in "connect an agent" now match ChatGPT's setup screens on chatgpt.com: choosing "Set up solstone", entering a required name and description, and pasting your solstone.me address into the server URL's address field instead of a "journal URL".
-- on year, switching to threads now reads only the selected year instead of scanning your whole journal history, and an error keeps the year and view controls visible so you can switch back to days.
-- on today, the integrity check status now sits below the attention list with an info marker instead of an alert ring, so the attention count matches the rows beneath it, and review counts in "ready to shape" use thousands separators.
-- on map, multi-year place spans now include the year, photo-based visits on place pages and in month view are labeled "from a photo" with a single clock time instead of a phone visit, and day view says "from your photos" when more than one photo appears. the month scale bar stays clear of town labels, day maps pull in the nearest town when no town sits inside a tight area, top navigation marks day, month, and places when you're on them, and "why these words" shows an arrow so it's clear you can open it.
-- on import, past import detail pages now use the same centered layout as the main import view, show an unavailable status once, format dates clearly, and label created files with their day. when an import has a long internal device ID, import history shows where it came from instead and aligns dates with filenames; quick import drops step numbers from the file-drop and paste boxes; and import guides link back to imports and put spaces between listed file extensions.
-- on export, the full-copy option now says "counted so far" while sizing is still running instead of showing a partial figure as "about".
-- in settings, every item in trash now has a direct recover button alongside bulk selection. facet detail pages keep "local access" in the sidebar and open name and description for editing with a single click or tap. on about, copy buttons use a quieter button style; on profile, "save time zone" stays on one line; on storage, "list originals to review" moves up with original media; and short tabs size to their content instead of stretching into blank space.
-- on entities, opening the list and deleting an entity no longer load the list twice at once, and the delete dialog keeps its footer buttons neatly aligned.
-- on support, "make a report" and "track requests" now line up and match the rest of the dashboard, and the cancel button in "review this report" matches the dialog.
-- on experiences, the desktop layout now centers inside a readable width; on speakers, "pick a day" aligns with the centered card and known-voice sample counts use thousands separators; and opening a page no longer draws an outline around the whole page or its heading.
+- on the year view, switching to threads now reads only the selected year, and an error keeps the year and view controls visible so you can switch back to days.
+- on the today view, the integrity check status now sits below the attention list with an info marker instead of an alert ring, so the attention count matches the rows beneath it, and review counts in "ready to shape" use commas in large numbers.
+- on the map view, place date ranges that cross years now include the year. photo-based visits on place pages and in the month view are labeled "from a photo" with a single clock time. the day view says "from your photos" when more than one photo appears. top navigation marks day, month, and places when you're on them, and "why these words" shows an arrow so it's clear you can open it.
+- on the import view, past import detail pages now sit in a centered, readable-width column and label created files with their day. when an import has a long internal device ID, import history shows where it came from instead. quick import drops step numbers from the file-drop and paste boxes. import guides link back to imports.
+- on the export view, the full-copy option now says "counted so far" while it is still working out the size instead of showing a partial figure as "about".
+- in settings, every item in trash now has a direct recover button alongside bulk selection.
+- on the experiences view, the desktop layout now centers inside a readable width, and opening a page no longer draws an outline around the whole page or its heading.
 
 ## [2.0.108] - 2026-12-12
 
