@@ -1,0 +1,16 @@
+{
+  "description": "Helper description under the free space floor field in backup media offload settings.",
+  "context": "Journal window, backup view. Explains the minimum free drive space setting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2e68ff70868b5f9a34104a90e57015975485e61e40bcff4e49ee27d25363496",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

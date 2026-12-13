@@ -155,6 +155,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"] {
   margin-left: var(--app-rail-width);
 }
 
+#main-content:has([data-convey-active-dialog], [data-convey-active-dialog-host]) {
+  z-index: auto;
+}
+
 body.has-managed-dialog .workspace {
   view-transition-name: none;
 }
@@ -258,8 +262,9 @@ body.has-managed-dialog .workspace {
   padding: 3px 8px;
   margin: 0 -8px;
   border-radius: 4px;
-  color: inherit;
-  text-decoration: none;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-size: 13px;
   transition: background 0.15s ease;
 }

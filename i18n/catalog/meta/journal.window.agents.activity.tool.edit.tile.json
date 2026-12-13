@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the edit_tile agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7da6d53465850cac560b3deb9e0ad3803f9487352f7a0487f6b667562eb89527",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

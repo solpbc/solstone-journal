@@ -16,6 +16,18 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in a large journal, the daily speaker suggestions check could time out before finishing. it now checks matching voices and saves updates in one pass.
 - background thinking could stop with an error on a recording when two checks ran on it at the same time and one had nothing new to add. it now finishes cleanly instead of setting that check aside.
 - failed imports now explain which step stopped and what to check next, instead of showing labels like execution or publication.
+- on tablets, the activities view now uses a single-column timeline with a bottom detail sheet so overlapping blocks stay readable, and the import view switches to a two-column card grid so badges don't wrap onto three lines.
+- on the today view, expanding the list of devices awaiting their first upload now stays open across live refreshes, and today and yesterday share the same time casing and activity header layout.
+- on the thinking view, pending backlog days in runs now collapse behind a summary instead of pushing runs off the screen. when confidential processing is active, the local and your own model cards no longer show as using a custom endpoint. thoughts per hour now mentions tapping bars and lays out its four summary cards in a balanced two-by-two grid on tablets.
+- on the agents view, recent activity now shows plain counts with a single note when only part of the history was checked instead of "at least 0", maps tool names into plain labels, and keeps date filters paired.
+- on touch tablets, buttons and links across the status, agents, backup, and today views are easier to tap, and links beside removal actions in the integrity section are underlined and spaced apart.
+- on the status view, paired devices that have been quiet for under two hours are shown as quiet instead of offline and no longer trigger the top warning banner. service and active-run names replace internal labels, services take the full row width in system vitals, the integrity badge stays hidden while loading, and large counts use commas.
+- on the backup view, the heading no longer sits on a stray white strip, the export link is underlined, media-offload limits include short descriptions, and unavailable offload estimates stay hidden while media offload is off.
+- on the sources view, active devices now sort first with unused devices tucked into a collapsible section, duplicate device names are distinguished on device cards, unconnected syncs appear once instead of repeating in two sections, and the search placeholder fits cleanly on tablets.
+- dialogs opened from the tiles and agents views now dim the left navigation rail along with the rest of the window.
+- on the tiles view, the browser notice no longer mentions checking for updates, unpinning says "unpinned" instead of "removed", and file and address prompts use plain wording.
+- on the body view, the empty state now points directly to Oura and Garmin in the sources view when running on a computer, instead of a command-line guide.
+- on the speakers view, the known voices sort menu aligns cleanly inside the card margin, voice details stay hidden until measured, and empty voice-quality groups read more clearly.
 
 ## [2.0.109] - 2026-12-13
 

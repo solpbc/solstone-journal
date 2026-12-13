@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the get_week agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e7ab707a26b5815c7b80ffb46670f1849f4216b258546f6cf5698638eeb65f94",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

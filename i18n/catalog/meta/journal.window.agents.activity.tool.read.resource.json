@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the read_resource agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "95885ca2cb5f5051408282cfd51fc0fa1d2d5d22eac34fe59739d7f1298c3dbf",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

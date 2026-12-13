@@ -223,6 +223,15 @@
     return { kind: 'omit' };
   }
 
+  function latestActivityMs(client, rows) {
+    let best = parseTime(client && client.last_accepted_ingest_at);
+    rows.forEach((row) => {
+      const time = sourceTime(client, row);
+      if (time !== null && (best === null || time > best)) best = time;
+    });
+    return best;
+  }
+
   function ymd(ms, timeZone) {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: timeZone,
@@ -884,9 +893,9 @@
     return section;
   }
 
-  function paintDeviceCard(doc, client, opts) {
+  function paintDeviceCard(doc, client, opts, displayName) {
     const card = el(doc, 'article', 'sources-card sources-device');
-    const name = heading(client);
+    const name = displayName || heading(client);
     card.setAttribute('data-device', name);
 
     const deviceRows = rowsFor([client]);
@@ -964,11 +973,77 @@
       return band;
     }
 
-    const grid = el(doc, 'div', 'sources-cards sources-device-grid');
-    clients.forEach((client) => {
-      grid.appendChild(paintDeviceCard(doc, client, opts));
+    const withActivity = [];
+    const withoutActivity = [];
+    clients.forEach((client, index) => {
+      const deviceRows = rowsFor([client]);
+      const latest = latestActivityMs(client, deviceRows);
+      if (latest !== null) {
+        withActivity.push({ client, ms: latest, index });
+      } else {
+        withoutActivity.push({ client, index });
+      }
     });
-    band.appendChild(grid);
+    withActivity.sort((a, b) => (b.ms - a.ms) || (a.index - b.index));
+
+    const ordered = withActivity.length > 0
+      ? withActivity.concat(withoutActivity)
+      : clients.map((client, index) => ({ client, index }));
+    const labelTotals = {};
+    ordered.forEach(({ client }) => {
+      const base = heading(client);
+      labelTotals[base] = (labelTotals[base] || 0) + 1;
+    });
+    const labelSeen = {};
+    const deviceLabelsById = {};
+    const labelFor = (client) => {
+      const base = heading(client);
+      let label = base;
+      if (labelTotals[base] > 1) {
+        labelSeen[base] = (labelSeen[base] || 0) + 1;
+        label = labelSeen[base] === 1 ? base : `${base} (${labelSeen[base]})`;
+      }
+      if (client && client.cid) deviceLabelsById[client.cid] = label;
+      return label;
+    };
+
+    if (withActivity.length > 0) {
+      const grid = el(doc, 'div', 'sources-cards sources-device-grid');
+      withActivity.forEach(({ client }) => {
+        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+      });
+      band.appendChild(grid);
+      if (withoutActivity.length > 0) {
+        const fold = el(doc, 'details', 'ss-fold sources-devices-unused');
+        if (opts && opts.unusedDevicesOpen) fold.open = true;
+        fold.addEventListener('toggle', () => {
+          if (opts) opts.unusedDevicesOpen = Boolean(fold.open);
+        });
+        const summary = text(
+          doc,
+          'summary',
+          null,
+          t('journal.window.sources.devices.unused.summary', [
+            ['quantity', cardinal(withoutActivity.length)],
+            ['count', String(withoutActivity.length)],
+          ]),
+        );
+        fold.appendChild(summary);
+        const unusedGrid = el(doc, 'div', 'sources-cards sources-device-grid');
+        withoutActivity.forEach(({ client }) => {
+          unusedGrid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+        });
+        fold.appendChild(unusedGrid);
+        band.appendChild(fold);
+      }
+    } else {
+      const grid = el(doc, 'div', 'sources-cards sources-device-grid');
+      clients.forEach((client) => {
+        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client)));
+      });
+      band.appendChild(grid);
+    }
+    if (opts) opts.deviceLabelsById = deviceLabelsById;
     return band;
   }
 
@@ -1833,7 +1908,50 @@
     });
   }
 
-  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, blueskyEntry, emailEntry, photosEntry, opts, catalog) {
+  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, blueskyEntry, emailEntry, photosEntry, opts, catalog, shownSyncSlugs) {
+    const catalogSyncSlugs = new Set(
+      catalog && !isPending(catalog) && catalog.status === 200 && catalog.body && Array.isArray(catalog.body.syncs)
+        ? catalog.body.syncs
+          .filter((sync) => sync && sync.slug && (sync.status === 'available' || sync.status === 'disconnected'))
+          .map((sync) => String(sync.slug).toLowerCase())
+        : [],
+    );
+    const candidates = [
+      paintPhotosRow(doc, photosEntry, opts),
+      paintEmailRow(doc, emailEntry, opts),
+      paintGranolaRow(doc, granolaEntry, opts),
+      paintPlaudRow(doc, plaudEntry, opts),
+    ];
+    const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
+    if (oura) {
+      candidates.push((frame || global.SolSelectiveSync).renderSyncRow(doc, {
+        id: 'oura', name: oura.name, statusText: oura.status_label,
+        state: oura.status === 'connected' ? 'on' : (oura.status === 'attention' ? 'needs_attention' : 'ready_to_set_up'),
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', oura.name]]),
+        actionHref: '/app/sources/oura',
+      }));
+    }
+    const garminRow = paintGarminRow(doc, garminEntry, opts);
+    if (garminRow) candidates.push(garminRow);
+    candidates.push(paintBlueskyRow(doc, blueskyEntry, opts));
+
+    const kept = [];
+    candidates.forEach((row) => {
+      if (!row) return;
+      const pill = typeof row.querySelector === 'function' ? row.querySelector('.ss-pill') : null;
+      const rowState = pill ? pill.getAttribute('data-state') : '';
+      const slug = String(row.getAttribute('data-sync') || '').toLowerCase();
+      if (rowState === 'ready_to_set_up' && catalogSyncSlugs.has(slug)) {
+        return;
+      }
+      kept.push(row);
+      if (shownSyncSlugs && slug) shownSyncSlugs.add(slug);
+    });
+
+    if (catalogSyncSlugs.size > 0 && kept.length === 0) {
+      return null;
+    }
+
     const section = el(doc, 'section', 'sources-syncs');
     section.setAttribute('aria-labelledby', 'sources-syncs-title');
 
@@ -1845,23 +1963,7 @@
     section.appendChild(head);
 
     const list = el(doc, 'ul', 'sources-sync-list');
-    list.appendChild(paintPhotosRow(doc, photosEntry, opts));
-    list.appendChild(paintEmailRow(doc, emailEntry, opts));
-    list.appendChild(paintGranolaRow(doc, granolaEntry, opts));
-    list.appendChild(paintPlaudRow(doc, plaudEntry, opts));
-    const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
-    if (oura) {
-      list.appendChild((frame || global.SolSelectiveSync).renderSyncRow(doc, {
-        id: 'oura', name: oura.name, statusText: oura.status_label,
-        state: oura.status === 'connected' ? 'on' : (oura.status === 'attention' ? 'needs_attention' : 'ready_to_set_up'),
-        actionLabel: t('journal.window.sources.syncs.action.open', [['source', oura.name]]),
-        actionHref: '/app/sources/oura',
-      }));
-    }
-    const garminRow = paintGarminRow(doc, garminEntry, opts);
-    if (garminRow) list.appendChild(garminRow);
-    list.appendChild(paintBlueskyRow(doc, blueskyEntry, opts));
-
+    kept.forEach((row) => list.appendChild(row));
     section.appendChild(list);
     return section;
   }
@@ -2217,9 +2319,31 @@
     const devices = Array.isArray(catalog.devices) ? catalog.devices : [];
     const deviceSources = Array.isArray(catalog.device_sources) ? catalog.device_sources : [];
     const deviceLabelById = {};
+    const paintedLabels = (opts && opts.deviceLabelsById) || {};
+    const fallbackDevices = devices.filter((dev) => dev && dev.client_id && !Object.hasOwn(paintedLabels, dev.client_id));
+    const labelTotals = {};
+    fallbackDevices.forEach((dev) => {
+      const base = String(dev.display_label || dev.label || dev.kind || '').trim();
+      if (base) labelTotals[base] = (labelTotals[base] || 0) + 1;
+    });
+    const labelSeen = {};
     devices.forEach((dev) => {
       if (dev && dev.client_id) {
-        deviceLabelById[dev.client_id] = String(dev.label || dev.kind || '').trim();
+        if (Object.hasOwn(paintedLabels, dev.client_id)) {
+          deviceLabelById[dev.client_id] = paintedLabels[dev.client_id];
+          return;
+        }
+        const base = String(dev.display_label || dev.label || dev.kind || '').trim();
+        if (!base) {
+          deviceLabelById[dev.client_id] = '';
+          return;
+        }
+        if (labelTotals[base] > 1) {
+          labelSeen[base] = (labelSeen[base] || 0) + 1;
+          deviceLabelById[dev.client_id] = labelSeen[base] === 1 ? base : `${base} (${labelSeen[base]})`;
+        } else {
+          deviceLabelById[dev.client_id] = base;
+        }
       }
     });
 
@@ -2251,7 +2375,9 @@
       renderedCount += 1;
     }
 
-    // 1. Journal syncs: unconnected by default (+ highlighted slug), connected + unconnected when searching.
+    // 1. Journal syncs: unconnected by default (+ highlighted slug), excluding
+    // any sync already shown in the top Syncs list so rows never repeat back-to-back.
+    const shownSyncSlugs = opts && opts.shownSyncSlugs instanceof Set ? opts.shownSyncSlugs : null;
     const visibleSyncs = syncs.filter((sync) => {
       if (!sync || !sync.slug) return false;
       const slugLower = String(sync.slug).toLowerCase();
@@ -2265,6 +2391,7 @@
         ]);
       }
       if (highlight && slugLower === highlight) return true;
+      if (shownSyncSlugs && shownSyncSlugs.has(slugLower)) return false;
       return sync.status === 'available' || sync.status === 'disconnected';
     });
 
@@ -2647,7 +2774,10 @@
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
-    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.bluesky, unpacked.email, unpacked.photos, opts, unpacked.catalog));
+    const shownSyncSlugs = new Set();
+    const syncsBand = paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.bluesky, unpacked.email, unpacked.photos, opts, unpacked.catalog, shownSyncSlugs);
+    if (syncsBand) root.appendChild(syncsBand);
+    if (opts) opts.shownSyncSlugs = shownSyncSlugs;
     const discoveryBand = paintDiscovery(doc, root, unpacked.catalog, opts);
     if (discoveryBand) root.appendChild(discoveryBand);
   }

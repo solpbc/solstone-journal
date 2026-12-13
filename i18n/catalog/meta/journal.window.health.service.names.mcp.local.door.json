@@ -1,0 +1,16 @@
+{
+  "description": "Service name for direct agent connection listeners in the journal status view.",
+  "context": "Journal window, status view. Service name in system vitals.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f168058b67f4297ea6c024809ff9aa74a17552680e14768d3cc4e0a421c3a5a0",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

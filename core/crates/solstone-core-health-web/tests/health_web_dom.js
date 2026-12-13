@@ -834,6 +834,18 @@ test('initial empty and malformed failed reads have a reachable unavailable dest
   }
 });
 
+test('paired device quiet under two hours stays calm without triggering a top-of-page alert', async () => {
+  const env = createDeviceEnvironment();
+  await env.load([{ ...device('phone'), capture_state: 'stale', capture_elapsed_ms: 11 * 60 * 1000, state: 'disconnected' }]);
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.ok(env.doc.querySelector('.registered-client-label.quiet'), 'briefly quiet device gets calm quiet badge');
+  assert.strictEqual(env.doc.querySelector('.registered-client-label.disconnected'), null);
+
+  await env.load([{ ...device('phone'), capture_state: 'offline', capture_elapsed_ms: 3 * 60 * 60 * 1000, state: 'disconnected' }]);
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICE_SILENT');
+  assert.ok(env.doc.querySelector('.registered-client-label.disconnected'));
+});
+
 test('unknown device knowledge cannot mute a diagnosed fault or fabricate a failure', async () => {
   const env = createDeviceEnvironment();
   await env.load([{ ...device('phone'), capture_state: 'unknown' }]);

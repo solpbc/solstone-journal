@@ -1137,9 +1137,16 @@
             det.appendChild(el(doc, 'div', null, pkg.description));
           }
           const kv = el(doc, 'div', 'tiles-detail-kv');
+          const addSep = () => {
+            const sep = el(doc, 'span', 'tiles-detail-sep', '·');
+            sep.setAttribute('aria-hidden', 'true');
+            kv.appendChild(sep);
+          };
           kv.appendChild(el(doc, 'span', null, t('journal.window.tiles.detail.version', [['cid', shortCid(pkg.manifest_cid)]])));
+          addSep();
           kv.appendChild(el(doc, 'span', null, formatBytes(pkg.total_bytes)));
           if (tile.origin && tile.origin.kind === 'atproto_record' && tile.origin.uri) {
+            addSep();
             kv.appendChild(el(doc, 'span', null, t('journal.window.tiles.detail.address', [['uri', String(tile.origin.uri)]])));
           }
           det.appendChild(kv);

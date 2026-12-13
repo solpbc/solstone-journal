@@ -2322,6 +2322,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function renderThinkingUpdatedDays(days) {
     const host = $('thinkingRunsUpdated');
     if (!host) return;
+    const prevOpen = Boolean(typeof host.querySelector === 'function' && host.querySelector('.thinking-runs-updated-fold')?.open);
     host.replaceChildren();
     // These are past days whose newest material the day's thinking hasn't
     // covered. The read can't tell a day waiting its turn from one that is held
@@ -2329,16 +2330,26 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const list = Array.isArray(days) ? days : [];
     host.hidden = list.length === 0;
     if (!list.length) return;
-    const label = document.createElement('span');
-    label.className = 'thinking-runs-updated-label';
-    label.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.thinking.hasn.t.caught.up.with');
-    host.appendChild(label);
+    const fold = document.createElement('details');
+    fold.className = 'thinking-runs-updated-fold';
+    if (prevOpen) fold.open = true;
+    const summary = document.createElement('summary');
+    summary.className = 'thinking-runs-updated-label';
+    summary.textContent = window.JournalI18n.render('journal.window.thinking.runs.updated.days.summary', [
+      ['quantity', window.JournalI18n.cardinalQuantity(list.length)],
+      ['count', list.length.toLocaleString(window.JournalI18n.formatLocale)],
+    ]);
+    fold.appendChild(summary);
+    const links = document.createElement('div');
+    links.className = 'thinking-runs-updated-list';
     list.forEach((day) => {
       const link = document.createElement('a');
       link.href = thinkingRunsHash(currentThinkingRunsRoute({kind: 'runs', day, talent: '', useId: ''}));
       link.textContent = window.JournalFormat.day(day);
-      host.appendChild(link);
+      links.appendChild(link);
     });
+    fold.appendChild(links);
+    host.appendChild(fold);
   }
 
   function loadThinkingUpdatedDays() {
@@ -2798,9 +2809,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return !!state.providers.local_override?.enabled;
   }
 
+  // Confidential processing writes local_override internally to route to the
+  // attested service. Sibling cards must not read that managed override as a
+  // user-configured custom endpoint.
+  function userEndpointConfigured() {
+    return localEndpointConfigured() && state.providers.active_lane?.lane !== 'confidential';
+  }
+
   function byoIsUsable() {
     if (state.providers.active?.provider === 'chatgpt') return true;
-    return configuredProviders().length > 0 || localEndpointConfigured();
+    return configuredProviders().length > 0 || userEndpointConfigured();
   }
 
   function selectedByoProvider() {
@@ -2811,9 +2829,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function defaultByoProvider() {
     const activeProvider = state.providers.active?.provider || '';
     if (activeProvider === 'chatgpt') return 'chatgpt';
-    if (localEndpointConfigured() && activeProvider === 'local') return 'local';
+    if (userEndpointConfigured() && activeProvider === 'local') return 'local';
     if (providerEnv[activeProvider]) return activeProvider;
-    if (localEndpointConfigured() && configuredProviders().length === 0) return 'local';
+    if (userEndpointConfigured() && configuredProviders().length === 0) return 'local';
     return configuredProviders()[0] || 'anthropic';
   }
 
@@ -2954,7 +2972,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function laneIsUsable(lane) {
     if (lane === 'byo') return byoIsUsable();
     if (lane === 'confidential') return confidentialProvenancePresent();
-    if (lane === 'local') return localIsReady() && !localEndpointConfigured();
+    if (lane === 'local') return localIsReady() && !userEndpointConfigured();
     return false;
   }
 
@@ -3515,6 +3533,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const capabilityUnknown = localCapabilityRefusedUnknown();
     const gpuBlocked = !capabilityBlocked && localIsGpuBlocked();
     const endpointOverride = localEndpointConfigured();
+    const userEndpointOverride = userEndpointConfigured();
+    const confidentialActive = state.providers.active_lane?.lane === 'confidential';
     const forkHintEl = $('forkHint');
     if (brain.kind !== 'none') {
       setText('forkHint', window.JournalI18n.render('journal.window.thinking.status.text.one.at.a.time.the.one'));
@@ -3533,7 +3553,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     $('localLaneStatus')?.removeAttribute('data-tone');
     if (localCard) {
       writeHidden(localCard, bundledLocalUnavailable() || (gpuBlocked && !localActive));
-      localCard.classList.toggle('greyed', endpointOverride);
+      localCard.classList.toggle('greyed', userEndpointOverride);
       writeAttr(localCard, 'aria-disabled', 'false');
     }
     if (capabilityBlocked) {
@@ -3570,12 +3590,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.copy.active'), 'hot');
         setText('localLaneDescription', localLane.description || '');
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.manage'));
-      } else if (endpointOverride) {
+      } else if (confidentialActive && endpointOverride) {
+        setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.status.off'));
+        setText('localLaneDescription', window.JournalI18n.render('journal.window.thinking.status.text.not.in.use.while.confidential.processing'));
+        setText('localLaneStatus', local.status === 'ready'
+          ? window.JournalI18n.render('journal.window.thinking.status.text.turn.on.local')
+          : window.JournalI18n.render('journal.window.thinking.status.text.set.up.the.bundled.model'));
+      } else if (userEndpointOverride) {
         setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.local.status.endpoint'));
-        const managed = state.providers.active_lane?.lane === 'confidential';
-        setText('localLaneDescription', managed
-          ? window.JournalI18n.render('journal.window.thinking.status.text.not.in.use.while.confidential.processing')
-          : window.JournalI18n.render('journal.window.thinking.status.text.not.in.use.while.your.own'));
+        setText('localLaneDescription', window.JournalI18n.render('journal.window.thinking.status.text.not.in.use.while.your.own'));
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.set.up.the.bundled.model'));
       } else if (gpuBlocked) {
         setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.copy.unavailable'), 'bad');
@@ -3658,7 +3681,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       } else {
         setText('byoLaneStatus', window.JournalI18n.render('journal.window.thinking.keys.in.use.manage', [['provider_name', String(providerLabel(byoProvider))]]));
       }
-    } else if (endpointOverride) {
+    } else if (userEndpointOverride) {
       setText('byoLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.manage.endpoint'));
     } else if (byoProvider === 'chatgpt') {
       const isConfigured = state.providers.provider_status?.chatgpt?.configured === true;
@@ -4249,7 +4272,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         tone: '',
       };
     }
-    if (localEndpointConfigured()) {
+    if (userEndpointConfigured()) {
       return {
         pill: window.JournalI18n.render('journal.window.thinking.local.status.endpoint'),
         title: window.JournalI18n.render('journal.window.thinking.section.heading.local'),
@@ -4544,7 +4567,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const localAvailable = !bundledLocalUnavailable()
       && !localCapabilityBlocked()
       && !localCapabilityRefusedUnknown()
-      && !localEndpointConfigured();
+      && !userEndpointConfigured();
     // A saved off-hours schedule still gates work after switching engines.
     const show = state.scheduleDraft && typeof state.schedule?.mode === 'string'
       && (localAvailable || state.schedule.mode === 'deferred');
@@ -4683,7 +4706,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function renderLocalEndpoint() {
-    const endpoint = state.providers.local_override || {};
+    const endpoint = userEndpointConfigured() ? (state.providers.local_override || {}) : {};
     renderEndpointField($('localEndpointUrl'), endpoint.endpoint_url || '');
     renderEndpointField($('localEndpointModel'), endpoint.served_model_id || '');
   }
@@ -6965,7 +6988,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     $('localEndpointSave')?.addEventListener('click', () => pressed('localEndpointSave', () => [laneControl('byo')], saveLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error')));
     // The chooser's endpoint button is where the owner was once the form goes.
-    const endpointIsActive = () => Boolean(state.providers?.local_override?.enabled)
+    const endpointIsActive = () => userEndpointConfigured()
       && (activeBrain().kind === 'byo' && activeBrain().provider === 'local' || activeBrain().kind === 'local');
     $('localEndpointClear')?.addEventListener('click', () => {
       if (isDisabledControl('localEndpointClear')) return;

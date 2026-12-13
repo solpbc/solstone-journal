@@ -75,7 +75,7 @@
   const attemptOutcomes = { ok: 'completed', error: 'failed', never: 'never-recorded', cleared_superseded: 'could-not-run' };
   const checkOutcomes = { ok: 'completed', error: 'failed', skipped: 'could-not-run' };
 
-  function resultText(result, verification = false) {
+  function resultText(result, verification = false, extraDetail = '') {
     const outcomes = verification ? checkOutcomes : attemptOutcomes;
     if (!record(result) || !Object.hasOwn(outcomes, result.status)) {
       return window.JournalI18n.render('journal.window.backup.status.outcome.unknown');
@@ -91,14 +91,15 @@
     if (verification && result.status === 'ok') {
       detail = verificationSubsetLine(result.checked_subset);
     }
+    const combinedDetail = [detail, extraDetail].filter(Boolean).join(' ');
     const at = date(result.time);
     const args = [['outcome', outcomes[result.status]]];
     if (at) args.push(['recorded_at', at]);
     const message = window.JournalI18n.render(
-      `journal.window.backup.status.check.result.date.${at ? 'known' : 'unknown'}.${detail ? 'sentence' : 'label'}`,
+      `journal.window.backup.status.check.result.date.${at ? 'known' : 'unknown'}.${combinedDetail ? 'sentence' : 'label'}`,
       args,
     );
-    return detail ? `${message} ${detail}` : message;
+    return combinedDetail ? `${message} ${combinedDetail}` : message;
   }
 
   function lastSuccessfulCopy(attempt) {
@@ -208,7 +209,7 @@
         ? operationText(operation, 'label') : window.JournalI18n.render('journal.window.backup.status.fact.none.reported')],
       [window.JournalI18n.render('journal.window.backup.status.fact.latest.attempt'), resultText(attempt)],
       [window.JournalI18n.render('journal.window.backup.status.fact.last.success'), success
-        ? `${resultText(success)} ${copySetupNote(snapshot.last_success_current_setup)}`
+        ? resultText(success, false, copySetupNote(snapshot.last_success_current_setup))
         : window.JournalI18n.render('journal.window.backup.status.outcome.unknown')],
       [window.JournalI18n.render('journal.window.backup.status.fact.last.check'), resultText(snapshot.last_verification, true)],
     ];

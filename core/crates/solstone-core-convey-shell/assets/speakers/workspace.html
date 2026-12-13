@@ -1438,9 +1438,10 @@
 
 .spk-overview-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
   margin-bottom: 16px;
 }
 
@@ -1891,11 +1892,19 @@
 .spk-overview-controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 260px;
 }
 
 .spk-overview-filter {
   min-height: 38px;
+  min-width: 0;
+  flex: 1 1 160px;
+  max-width: 240px;
   padding: 7px 10px;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
@@ -5525,13 +5534,20 @@ function runOverview(ctx, page) {
     const refreshedRow = refreshed === built
       ? ''
       : `<p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_REFRESHED_PREFIX)}: ${refreshed}</p>`;
+    const streamsRow = streams.length
+      ? `<p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_STREAMS_LABEL || '')}: ${streamsHtml}</p>`
+      : '';
+    const hasCohesion = meta.intra_cosine_p25 !== null && meta.intra_cosine_p25 !== undefined && !Number.isNaN(Number(meta.intra_cosine_p25));
+    const cohesionRow = hasCohesion
+      ? `<p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_COHESION_LABEL || '')}: ${cohesion(meta.intra_cosine_p25)}</p>`
+      : '';
     ownerPanel.innerHTML = `
       <strong>${escapeHtml(COPY.SPK_OVERVIEW_YOUR_VOICE_CONFIRMED || '')}</strong>
       ${COPY.SPK_OWNER_CONFIRMED_SUMMARY ? `<p class="spk-card-line">${escapeHtml(COPY.SPK_OWNER_CONFIRMED_SUMMARY)}</p>` : ''}
       ${relabelHtml(data.relabel)}
       <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_SAMPLES_LABEL || '')}: ${escapeHtml(ownerSamplesText(meta))}</p>
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_STREAMS_LABEL || '')}: ${streamsHtml}</p>
-      <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_COHESION_LABEL || '')}: ${cohesion(meta.intra_cosine_p25)}</p>
+      ${streamsRow}
+      ${cohesionRow}
       <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_BUILT_PREFIX || '')}: ${built}</p>
       ${refreshedRow}
       <div class="spk-owner-choose" id="spkOwnerConfirmedActions">

@@ -870,6 +870,7 @@ a.pulse-device-chip--failing {
   margin-bottom: 0.4rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
@@ -1392,6 +1393,24 @@ a.pulse-device-chip--failing {
     min-height: var(--touch-min, 44px);
   }
 
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .pulse-device-empty a,
+  .pulse-device-utilities a,
+  .pulse-shape-row a,
+  .pulse-waiting a,
+  .pulse-vitals-note,
+  .pulse-vitals-health-link,
+  .pulse-today-link {
+    min-height: var(--touch-min, 44px);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pulse-shape-row {
+    padding: 0;
+  }
 }
 
 @media (max-width: 480px) {

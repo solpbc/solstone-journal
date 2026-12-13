@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the get_entity agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "55572f11ac87a893f3eaaa92eb639fe8b1fb4815e3916ec5f45a5f85c8874ba3",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "3f557f390386024b7cc7c09dc1c776864f8891bb846b1a87fb6609ed50c03f8e",
+        "body_sha256": "7983e4f62f2f7d705d0987cb25bde04ffa2ae6fc95856f0f86993b9a6398454d",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1186,7 +1186,7 @@
             },
             {
               "accept": ".zip",
-              "description": "bring in your Google Keep notes, checklists and attachments",
+              "description": "bring in your Google Keep notes, checklists, attachments, and Blogger blogs from a Google Takeout export",
               "display_name": "Google Takeout",
               "has_guide": true,
               "icon": "book-open",
@@ -1554,7 +1554,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "3f557f390386024b7cc7c09dc1c776864f8891bb846b1a87fb6609ed50c03f8e",
+        "body_sha256": "7983e4f62f2f7d705d0987cb25bde04ffa2ae6fc95856f0f86993b9a6398454d",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2292,7 +2292,7 @@
             },
             {
               "accept": ".zip",
-              "description": "bring in your Google Keep notes, checklists and attachments",
+              "description": "bring in your Google Keep notes, checklists, attachments, and Blogger blogs from a Google Takeout export",
               "display_name": "Google Takeout",
               "has_guide": true,
               "icon": "book-open",

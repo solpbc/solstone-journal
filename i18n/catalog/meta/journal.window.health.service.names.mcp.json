@@ -1,0 +1,16 @@
+{
+  "description": "Service name for the solstone.me relay service in the journal status view.",
+  "context": "Journal window, status view. Service name in system vitals.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb469550768f055465b9d5ebe3f537b2c2a4c29ee2a467c5be92c78aa8555b1a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

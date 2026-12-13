@@ -973,11 +973,30 @@ async function test(name, body) {
     fields['a-tool'].value = 'get_week';
     await click({action: 'filter-activity'});
     assert(calls.some(call => call.url.startsWith('/app/agents/api/activity?tool=get_week') && call.method === 'GET'), 'filter asks for get_week');
-    has(view, '<option>get_week</option>');
+    has(view, 'value="get_week"');
+    lacks(view, '>get_week<');
+    lacks(view, '>get_transcript<');
+    lacks(view, 'used get_transcript');
     await click({activityIndex: '0'});
     has(view, 'href="/app/transcripts/20260308"');
     await click({activityIndex: '1'});
     has(view, 'href="/app/home/week/20260308"');
+  });
+
+  await test('partial activity shows plain counts with a single summary note instead of at-least prefixes', async () => {
+    const partial = {
+      entries: [
+        {agent_identity: 'test-agent', timestamp: '2026-09-24T12:01:30Z', tool: 'save_memory', outcome: 'stored', request: {arguments: {}}, result: {}},
+      ],
+      counts: {stored: 1, served: 0, refused: 0},
+      examination_complete: false,
+    };
+    const {view, click} = await boot(baseState({...door({listening: true})}), {activity: partial});
+    await click({route: 'activity'});
+    has(view, 'class="summary-note"');
+    lacks(view, 'at least 0');
+    lacks(view, '>save_memory<');
+    lacks(view, 'used save_memory');
   });
 
   await test('connect dialog open pairing states and code door attribute', async () => {

@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the suggest_correction agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f1f745298a35457fcdacb497c3bdab10753fc2b7ce9ba35127cf4e6c8a9e00b3",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
