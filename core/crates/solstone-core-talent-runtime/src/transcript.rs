@@ -599,7 +599,7 @@ mod tests {
             )
             .0
         };
-        assert!(load().contains("owner typed] moonroad"));
+        assert!(load().contains("owner typed] You: moonroad"));
         let write = |raw: &str, handler: &str, state: &str, text: &str| {
             let h = json!({"raw":raw,"_solstone_processing":{"state":state,"handler":handler}});
             fs::write(
@@ -636,9 +636,9 @@ mod tests {
         assert!(daily.text.contains("otherstream"));
         assert!(!span.text.contains("otherstream"));
         for text in [daily.text, span.text, load()] {
-            let voice = text.find("owner spoke] shadowfjord").unwrap();
+            let voice = text.find("owner spoke] You: shadowfjord").unwrap();
             let frame = text.find("rear] rosewood").unwrap();
-            let writing = text.find("owner typed] moonroad").unwrap();
+            let writing = text.find("owner typed] You: moonroad").unwrap();
             assert!(voice < frame && frame < writing);
         }
     }

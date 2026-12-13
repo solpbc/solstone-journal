@@ -1177,7 +1177,16 @@ fn process_segment(
                 end,
                 segment,
                 if camera { "glow_frame" } else { "glow" },
-                line.render(),
+                // Match the speaker label used by ordinary transcripts. A
+                // source name in this position can be mistaken for a person.
+                format!(
+                    "[{} +{}ms {}] {}{}",
+                    line.clock,
+                    line.at_ms,
+                    line.channel,
+                    if camera { "" } else { "You: " },
+                    line.text
+                ),
                 stream.clone(),
                 None,
             );
@@ -2753,8 +2762,8 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
                         serde_json::to_string(origin).expect("origin serializes")
                     ));
                 }
-                "glow" => lines.push("### Glow: the journal owner's own words (primary evidence, prefer over indirect accounts)".into()),
-                "glow_frame" => lines.push("### Glow camera observation".into()),
+                "glow" => lines.push("### The journal owner's own words (primary evidence, prefer over indirect accounts)".into()),
+                "glow_frame" => lines.push("### Camera observation".into()),
                 "spoken" => lines.push("### Transcript".into()),
                 "written" => lines.push("### Written Messages".into()),
                 "conversation" => lines.push("### Imported Conversation".into()),

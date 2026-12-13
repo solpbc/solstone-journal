@@ -214,7 +214,7 @@ pub struct Line {
     pub text: String,
     pub at_ms: u64,
     time_ms: i64,
-    clock: String,
+    pub clock: String,
 }
 
 impl Line {
