@@ -815,6 +815,66 @@ fn a_replaced_generation_sends_nothing_and_drops_pending() {
 }
 
 #[test]
+fn a_restored_due_week_does_not_ring() {
+    let day = "20260809";
+    let now = utc(2026, 8, 16, 22, 0, 0);
+    let due = stamp(now, 0);
+    for (label, state, with_pending) in [
+        ("pending-stale", OnceState::Pending, true),
+        ("retry-stale", OnceState::Retry, true),
+        ("pending-absent", OnceState::Pending, false),
+        ("retry-absent", OnceState::Retry, false),
+    ] {
+        let root = journal();
+        write_ios(root.path(), CID, TOKEN);
+        let id = crate::history::ensure_weekly(root.path(), day, now).unwrap();
+        assert_eq!(item_count(root.path()), 1, "{label}");
+        if with_pending {
+            testing_push_pending(
+                root.path(),
+                &id,
+                TestPending {
+                    hashes: selected(root.path()),
+                    starts: u8::from(state == OnceState::Retry),
+                    recorded: state == OnceState::Retry,
+                    due: due.clone(),
+                    occurrence_end: None,
+                    week: Some(day.to_owned()),
+                },
+                now,
+            );
+        }
+        let path = root.path().join("health/notifications.json");
+        let mut stored: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        if with_pending {
+            let embedded = stored["pending"][0]["generation"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            stored["generation"] = json!("0123456789abcdef0123456789abcdef");
+            assert_ne!(stored["generation"].as_str().unwrap(), embedded, "{label}");
+        } else {
+            stored["generation"] = json!("0123456789abcdef0123456789abcdef");
+        }
+        fs::write(&path, serde_json::to_vec(&stored).unwrap()).unwrap();
+        write_ios(root.path(), CID_2, TOKEN_2);
+        write_week_row(root.path(), day, &due, state, false);
+        let relay = Relay::new(root.path(), Kind::Sent);
+        poll_with_transport(root.path(), "https://portal.test", now, &relay);
+        assert!(relay.dispatches.lock().unwrap().is_empty(), "{label}");
+        assert_eq!(pending_len(root.path()), 0, "{label}");
+        assert_eq!(item_count(root.path()), 1, "{label}");
+        assert_eq!(
+            week_record(root.path(), day).state,
+            OnceState::Done,
+            "{label}"
+        );
+        assert_eq!(week_record(root.path(), day).due, due, "{label}");
+        assert_eq!(next_due(root.path(), now), None, "{label}");
+    }
+}
+
+#[test]
 fn weekly_snapshot_excludes_a_device_registered_after_observe() {
     let root = journal();
     write_ios(root.path(), CID, TOKEN);
