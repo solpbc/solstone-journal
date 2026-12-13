@@ -739,6 +739,11 @@ journal.window.health.integrity.link.open.storage = Speichereinstellungen öffne
 
 journal.window.health.integrity.loading = Journalintegrität wird geprüft…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] 1 weiteren Wartungspunkt anzeigen
+       *[other] { $count } weitere Wartungspunkte anzeigen
+    }
+
 journal.window.health.integrity.meta.checked.days =
     { $quantity ->
         [one] { $checked } von { $total } Tag geprüft · { $when }.
@@ -2430,6 +2435,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = Stimme nach Namen finden
 
+journal.window.speakers.filter.clear = alle Sprecher anzeigen
 journal.window.speakers.grid.all.named.count = { $quantity ->
         [one] 1 Segment, alle Stimmen benannt
        *[other] { $count } Segmente, alle Stimmen benannt
@@ -2667,7 +2673,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = es gibt keine gespeicherte Stimme, die entfernt werden kann.
 
-journal.window.speakers.quality.buckets.empty = derzeit keine: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: derzeit keine
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } längere Äußerung
@@ -3565,6 +3571,49 @@ journal.window.transcripts.folder.verb.renamed = umbenannt
 
 journal.window.transcripts.folder.verb.revised = überarbeitet
 
+journal.window.transcripts.glow.audio.clip.at = Sprachclip · { $time }
+journal.window.transcripts.glow.audio.expired = Originalaudio ist nicht verfügbar
+journal.window.transcripts.glow.delete.erase.learning.note.both = wenn du diesen Glow endgültig löschst, wird auch entfernt, was er deinem Journal über deine Stimme und dein Gesicht beigebracht hat.
+journal.window.transcripts.glow.delete.erase.learning.note.face = wenn du diesen Glow endgültig löschst, wird auch entfernt, was er deinem Journal über dein Gesicht beigebracht hat.
+journal.window.transcripts.glow.delete.erase.learning.note.voice = wenn du diesen Glow endgültig löschst, wird auch entfernt, was er deinem Journal über deine Stimme beigebracht hat.
+journal.window.transcripts.glow.delete.erase.title = diesen Glow jetzt endgültig löschen
+journal.window.transcripts.glow.delete.learning.note.both = wenn du diesen Glow in den Papierkorb verschiebst, wird auch entfernt, was er deinem Journal über deine Stimme und dein Gesicht beigebracht hat. wenn du ihn wiederherstellst, kommt alles zurück.
+journal.window.transcripts.glow.delete.learning.note.face = wenn du diesen Glow in den Papierkorb verschiebst, wird auch entfernt, was er deinem Journal über dein Gesicht beigebracht hat. wenn du ihn wiederherstellst, kommt alles zurück.
+journal.window.transcripts.glow.delete.learning.note.voice = wenn du diesen Glow in den Papierkorb verschiebst, wird auch entfernt, was er deinem Journal über deine Stimme beigebracht hat. wenn du ihn wiederherstellst, kommt alles zurück.
+journal.window.transcripts.glow.delete.part.frames = Kamerabilder
+journal.window.transcripts.glow.delete.part.typed = getippte Worte
+journal.window.transcripts.glow.delete.title = Glow löschen
+journal.window.transcripts.glow.frame.empty = keine Details für dieses Bild beschrieben
+journal.window.transcripts.glow.frame.failed = dieses Kamerabild konnte nicht beschrieben werden
+journal.window.transcripts.glow.frame.front = Frontkamera
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · 1 Bild
+       *[other] { $lens } · { $frames } Bilder
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] Front- und Rückkamera · 1 Bild
+       *[other] Front- und Rückkamera · { $frames } Bilder
+    }
+
+journal.window.transcripts.glow.frame.pending = Kamerabild noch nicht beschrieben
+journal.window.transcripts.glow.frame.rear = Rückkamera
+journal.window.transcripts.glow.frame.viewer.label = Kamerabild-Betrachter
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] Original-Kamerabild ist nicht verfügbar
+       *[other] Original-Kamerabilder sind nicht verfügbar
+    }
+
+journal.window.transcripts.glow.heading = Glow · { $device }
+journal.window.transcripts.glow.label = Glow
+journal.window.transcripts.glow.speaker.you = du
+journal.window.transcripts.glow.tab.frames = Kamerabilder
+journal.window.transcripts.glow.typed.label = getippt
+journal.window.transcripts.glow.voice.empty = nichts Gesprochenes in diesem Clip gefunden
+journal.window.transcripts.glow.voice.failed = dieser Clip konnte nicht transkribiert werden
+journal.window.transcripts.glow.voice.pending = Sprachclip noch nicht transkribiert
 journal.window.transcripts.granola.copy.attendees.attendees = Teilnehmende
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = Kalendertermin

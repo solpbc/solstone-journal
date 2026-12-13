@@ -2499,6 +2499,12 @@ journal.window.home.status.device.quiet = { $device } · calme depuis { $age }
 
 journal.window.home.status.device.turned.away = { $device } · envois refusés
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] { $count } appareil en attente du premier téléversement
+        [many] { $count } d’appareils en attente du premier téléversement
+       *[other] { $count } appareils en attente du premier téléversement
+    }
+
 journal.window.home.status.devices.none = aucun appareil n’est encore associé.
 
 journal.window.home.status.devices.pair = associer un appareil
@@ -3337,6 +3343,11 @@ journal.window.search.entry.reindexed = ce fichier a été réindexé après ta 
 
 journal.window.search.entry.stored.record = l’élément conservé
 
+journal.window.search.glow.label = lueur
+journal.window.search.glow.modality.front = caméra avant
+journal.window.search.glow.modality.rear = caméra arrière
+journal.window.search.glow.modality.typed = texte saisi
+journal.window.search.glow.open = ouvrir la lueur
 journal.window.search.heading = rechercher dans ton journal
 
 journal.window.search.hit.names = noms

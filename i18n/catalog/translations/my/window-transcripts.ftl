@@ -666,6 +666,10 @@ journal.window.health.integrity.link.open.storage = သိုလှောင်�
 
 journal.window.health.integrity.loading = ဂျာနယ် ပြည့်စုံမှန်ကန်မှုကို စစ်ဆေးနေသည်…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+       *[other] ပြုပြင်ထိန်းသိမ်းရန် နောက်ထပ် အချက် { $count } ခု ပြ
+    }
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
        *[other] ရက် { $total } ရက်အနက် { $checked } ရက် စစ်ဆေးပြီး · { $when }။
     }
@@ -2181,6 +2185,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = အမည်ဖြင့် အသံရှာ
 
+journal.window.speakers.filter.clear = ပြောသူအားလုံး ပြ
 journal.window.speakers.grid.all.named.count = { $quantity ->
        *[other] အပိုင်း { $count } ပိုင်း၊ အားလုံး အမည်တပ်ပြီး
     }
@@ -2385,7 +2390,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ပြန်ဖယ်ရှားရန် သိမ်းထားသည့် အသံ မရှိပါ။
 
-journal.window.speakers.quality.buckets.empty = ယခု မရှိပါ: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: ယခု မရှိပါ
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ပိုရှည်သော စကား { $count } ခု
@@ -3169,6 +3174,46 @@ journal.window.transcripts.folder.verb.renamed = အမည်ပြောင်�
 
 journal.window.transcripts.folder.verb.revised = ပြင်ဆင်ပြီး
 
+journal.window.transcripts.glow.audio.clip.at = အသံအပိုင်း · { $time }
+journal.window.transcripts.glow.audio.expired = မူရင်းအသံ မရနိုင်ပါ
+journal.window.transcripts.glow.delete.erase.learning.note.both = ဤ glow ကို အပြီးဖျက်လျှင် သင့်အသံနှင့် မျက်နှာအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။
+journal.window.transcripts.glow.delete.erase.learning.note.face = ဤ glow ကို အပြီးဖျက်လျှင် သင့်မျက်နှာအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။
+journal.window.transcripts.glow.delete.erase.learning.note.voice = ဤ glow ကို အပြီးဖျက်လျှင် သင့်အသံအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။
+journal.window.transcripts.glow.delete.erase.title = ဤ glow ကို ယခု အပြီးဖျက်
+journal.window.transcripts.glow.delete.learning.note.both = ဤ glow ကို အမှိုက်ပုံးသို့ ရွှေ့လျှင် သင့်အသံနှင့် မျက်နှာအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။ ပြန်ယူလျှင် အားလုံး ပြန်ရမည်။
+journal.window.transcripts.glow.delete.learning.note.face = ဤ glow ကို အမှိုက်ပုံးသို့ ရွှေ့လျှင် သင့်မျက်နှာအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။ ပြန်ယူလျှင် အားလုံး ပြန်ရမည်။
+journal.window.transcripts.glow.delete.learning.note.voice = ဤ glow ကို အမှိုက်ပုံးသို့ ရွှေ့လျှင် သင့်အသံအကြောင်း သင့်ဂျာနယ်ကို ၎င်းက သင်ပေးထားသည်များကိုပါ ဖယ်ရှားမည်။ ပြန်ယူလျှင် အားလုံး ပြန်ရမည်။
+journal.window.transcripts.glow.delete.part.frames = ကင်မရာပုံကွက်များ
+journal.window.transcripts.glow.delete.part.typed = ရိုက်ထည့်ထားသည့် စာများ
+journal.window.transcripts.glow.delete.title = glow ဖျက်
+journal.window.transcripts.glow.frame.empty = ဤပုံကွက်အတွက် ဖော်ပြထားသည့် အသေးစိတ် မရှိပါ
+journal.window.transcripts.glow.frame.failed = ဤကင်မရာပုံကွက်ကို ဖော်ပြ၍မရပါ
+journal.window.transcripts.glow.frame.front = အရှေ့ကင်မရာ
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+       *[other] { $lens } · ပုံကွက် { $frames } ကွက်
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+       *[other] အရှေ့နှင့် အနောက်ကင်မရာများ · ပုံကွက် { $frames } ကွက်
+    }
+
+journal.window.transcripts.glow.frame.pending = ကင်မရာပုံကွက်ကို မဖော်ပြရသေးပါ
+journal.window.transcripts.glow.frame.rear = အနောက်ကင်မရာ
+journal.window.transcripts.glow.frame.viewer.label = ကင်မရာပုံကွက် ကြည့်ရန်
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+       *[other] မူရင်း ကင်မရာပုံကွက် မရနိုင်ပါ
+    }
+
+journal.window.transcripts.glow.heading = glow · { $device }
+journal.window.transcripts.glow.label = glow
+journal.window.transcripts.glow.speaker.you = သင်
+journal.window.transcripts.glow.tab.frames = ကင်မရာပုံကွက်များ
+journal.window.transcripts.glow.typed.label = ရိုက်ထည့်ထားသည့် စာ
+journal.window.transcripts.glow.voice.empty = ဤအသံအပိုင်းတွင် စကားသံ မတွေ့ပါ
+journal.window.transcripts.glow.voice.failed = ဤအသံအပိုင်းကို စာသားပြောင်း၍မရပါ
+journal.window.transcripts.glow.voice.pending = အသံအပိုင်းကို စာသားမပြောင်းရသေးပါ
 journal.window.transcripts.granola.copy.attendees.attendees = တက်ရောက်သူများ
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = ပြက္ခဒိန် ဖြစ်ရပ်

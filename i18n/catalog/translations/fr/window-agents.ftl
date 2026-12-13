@@ -676,6 +676,7 @@ journal.window.agents.pair.chatgpt.add.server = sur chatgpt.com, ouvre { $plugin
 
 journal.window.agents.pair.chatgpt.availability = un serveur MCP ajouté dans les paramètres de l’app de bureau ChatGPT fonctionne uniquement dans Codex.
 
+journal.window.agents.pair.chatgpt.plugin.setup = sur chatgpt.com, ouvre { $plugins_start }Plugins{ $plugins_end }, trouve { $solstone_start }solstone{ $solstone_end }, puis choisis { $setup_start }Set up solstone{ $setup_end }. saisis un nom et une description de ton choix (les deux sont obligatoires). quand une URL de serveur est demandée, colle ton adresse solstone.me dans le champ { $address_start }address{ $address_end }, continue, puis lance la connexion.
 journal.window.agents.pair.claude.code.configure = exécute { $command } { $copy_button } puis, dans Claude Code, saisis { $menu_command }, choisis { $server } et authentifie-toi.
 
 journal.window.agents.pair.code.expiry.clock = fonctionne une seule fois. expire à { $expiry_time }.
@@ -736,6 +737,8 @@ journal.window.agents.permission.kind.facets.description = descriptions de facet
 
 journal.window.agents.permission.kind.facets.label = résumés
 
+journal.window.agents.permission.kind.glows.description = mots prononcés, pensées saisies et descriptions d’images de la caméra provenant de tes lueurs. l’audio d’origine et les images de la caméra ne sont pas inclus. les résumés et les entités qui s’appuient sur tes lueurs suivent leurs propres autorisations, même quand "lueurs" est désactivé.
+journal.window.agents.permission.kind.glows.label = lueurs
 journal.window.agents.permission.kind.messages.description = mots écrits et envoyés dans les chats et les chats avec une IA que tu as importés, et dans les e-mails que tu as choisi de garder, ainsi que les détails tirés de ces mots. seuls les noms des pièces jointes sont inclus. un agent a besoin des transcriptions et des messages pour lire une conversation si ton journal ignore si elle était orale ou écrite.
 
 journal.window.agents.permission.kind.messages.label = messages
@@ -1698,7 +1701,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
    *[other] ajouté il y a { $count } semaines
     }
 
-journal.window.network.delivery.failing = problème d’acheminement
+journal.window.network.delivery.failing = envois refusés
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = ajout à ton journal en cours
 
@@ -2286,7 +2289,7 @@ journal.window.sol.link.fit.tight.mac.gb = ce mac dispose de { $gb } Go de mém
 
 journal.window.stats.accessible.name.day.token.activity.rollup = utilisation des jetons sur 30 jours
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = comparaison entre génération et réflexion
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = répartition de l’activité de réflexion
 
 journal.window.stats.accessible.name.model.token.activity.table = tableau des jetons par modèle
 
@@ -2522,9 +2525,9 @@ journal.window.stats.tokens.exact.ids = identifiants exacts des modèles
 
 journal.window.stats.tokens.index.error = l’historique des 30 jours est indisponible. le jour sélectionné reste disponible.
 
-journal.window.stats.tokens.kind.cogitate = réflexion
+journal.window.stats.tokens.kind.cogitate = exécutions de réflexion (ancien format)
 
-journal.window.stats.tokens.kind.generate = génération
+journal.window.stats.tokens.kind.generate = exécutions de réflexion
 
 journal.window.stats.tokens.model.single = un modèle ce jour-là :{ $slot1 }{ $model }.
 

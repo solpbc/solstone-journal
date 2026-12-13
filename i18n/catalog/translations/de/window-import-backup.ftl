@@ -1394,7 +1394,7 @@ journal.window.export.mode.light.summary = behält alle Transkripte, Zusammenfas
 
 journal.window.export.mode.measuring = Größe wird ermittelt…
 
-journal.window.export.mode.measuring.plus = etwa { $size }
+journal.window.export.mode.measuring.plus = bisher { $size } gezählt…
 
 journal.window.export.mode.needs.space = braucht mehr Speicherplatz
 

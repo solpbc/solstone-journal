@@ -1423,7 +1423,7 @@ journal.window.export.mode.light.summary = garde toutes les transcriptions, les 
 
 journal.window.export.mode.measuring = calcul de la taille…
 
-journal.window.export.mode.measuring.plus = environ { $size }
+journal.window.export.mode.measuring.plus = { $size } déjà comptés…
 
 journal.window.export.mode.needs.space = espace insuffisant
 

@@ -1355,7 +1355,7 @@ journal.window.export.mode.light.summary = 保留全部转写、摘要、实体�
 
 journal.window.export.mode.measuring = 正在测量…
 
-journal.window.export.mode.measuring.plus = 大约 { $size }
+journal.window.export.mode.measuring.plus = 目前已统计 { $size }…
 
 journal.window.export.mode.needs.space = 需要更多空间
 

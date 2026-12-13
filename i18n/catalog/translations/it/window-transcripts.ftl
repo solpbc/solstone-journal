@@ -482,6 +482,12 @@ journal.window.health.history.unreadable.count = { $quantity ->
    *[other] non è stato possibile controllare { $count } giorni
 }
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] mostra 1 altro elemento di manutenzione
+        [many] mostra altri { $count } di elementi di manutenzione
+       *[other] mostra altri { $count } elementi di manutenzione
+    }
+
 journal.window.health.label.review.folder.privacy = rivedi la privacy della cartella
 
 journal.window.health.label.view.backup.details = vedi i dettagli del backup
@@ -1986,6 +1992,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = trova una voce per nome
 
+journal.window.speakers.filter.clear = mostra tutti i parlanti
 journal.window.speakers.grid.all.named.count = { $quantity ->
         [one] 1 segmento, tutte le voci hanno un nome
        [many] { $count } di segmenti, tutte le voci hanno un nome
@@ -2248,7 +2255,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da rimuovere.
 
-journal.window.speakers.quality.buckets.empty = niente in questo momento: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: niente in questo momento
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } frase più lunga
@@ -3088,6 +3095,52 @@ journal.window.transcripts.entry.possible.name = (possibile nome: { $entity_name
 
 journal.window.transcripts.field.label.segments.in.this.range = segmenti in questo intervallo
 
+journal.window.transcripts.glow.audio.clip.at = clip vocale · { $time }
+journal.window.transcripts.glow.audio.expired = l'audio originale non è disponibile
+journal.window.transcripts.glow.delete.erase.learning.note.both = cancellare questo glow rimuove anche ciò che ha insegnato al tuo diario sulla tua voce e sul tuo volto.
+journal.window.transcripts.glow.delete.erase.learning.note.face = cancellare questo glow rimuove anche ciò che ha insegnato al tuo diario sul tuo volto.
+journal.window.transcripts.glow.delete.erase.learning.note.voice = cancellare questo glow rimuove anche ciò che ha insegnato al tuo diario sulla tua voce.
+journal.window.transcripts.glow.delete.erase.title = cancella questo glow ora
+journal.window.transcripts.glow.delete.learning.note.both = spostare questo glow nel cestino rimuove anche ciò che ha insegnato al tuo diario sulla tua voce e sul tuo volto. ripristinandolo riavrai tutto.
+journal.window.transcripts.glow.delete.learning.note.face = spostare questo glow nel cestino rimuove anche ciò che ha insegnato al tuo diario sul tuo volto. ripristinandolo riavrai tutto.
+journal.window.transcripts.glow.delete.learning.note.voice = spostare questo glow nel cestino rimuove anche ciò che ha insegnato al tuo diario sulla tua voce. ripristinandolo riavrai tutto.
+journal.window.transcripts.glow.delete.part.frames = fotogrammi della fotocamera
+journal.window.transcripts.glow.delete.part.typed = parole digitate
+journal.window.transcripts.glow.delete.title = elimina il glow
+journal.window.transcripts.glow.frame.empty = nessun dettaglio descritto per questo fotogramma
+journal.window.transcripts.glow.frame.failed = non è stato possibile descrivere questo fotogramma della fotocamera
+journal.window.transcripts.glow.frame.front = fotocamera anteriore
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · 1 fotogramma
+        [many] { $lens } · { $frames } di fotogrammi
+       *[other] { $lens } · { $frames } fotogrammi
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] fotocamere anteriore e posteriore · 1 fotogramma
+        [many] fotocamere anteriore e posteriore · { $frames } di fotogrammi
+       *[other] fotocamere anteriore e posteriore · { $frames } fotogrammi
+    }
+
+journal.window.transcripts.glow.frame.pending = fotogramma della fotocamera non ancora descritto
+journal.window.transcripts.glow.frame.rear = fotocamera posteriore
+journal.window.transcripts.glow.frame.viewer.label = visualizzatore di fotogrammi della fotocamera
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] il fotogramma originale della fotocamera non è disponibile
+        [many] i fotogrammi originali della fotocamera non sono disponibili
+       *[other] i fotogrammi originali della fotocamera non sono disponibili
+    }
+
+journal.window.transcripts.glow.heading = glow · { $device }
+journal.window.transcripts.glow.label = glow
+journal.window.transcripts.glow.speaker.you = tu
+journal.window.transcripts.glow.tab.frames = fotogrammi della fotocamera
+journal.window.transcripts.glow.typed.label = digitato
+journal.window.transcripts.glow.voice.empty = nessun parlato trovato in questa clip
+journal.window.transcripts.glow.voice.failed = non è stato possibile trascrivere questa clip
+journal.window.transcripts.glow.voice.pending = clip vocale non ancora trascritta
 journal.window.transcripts.granola.copy.attendees.attendees = partecipanti
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = evento del calendario

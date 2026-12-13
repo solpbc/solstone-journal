@@ -666,6 +666,10 @@ journal.window.health.integrity.link.open.storage = เปิดการตั�
 
 journal.window.health.integrity.loading = กำลังตรวจสอบความสมบูรณ์ของ journal…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+       *[other] แสดงรายการบำรุงรักษาเพิ่มอีก { $count } รายการ
+    }
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
        *[other] ตรวจสอบแล้ว { $checked } จาก { $total } วัน · { $when }
     }
@@ -2176,6 +2180,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = ค้นหาเสียงตามชื่อ
 
+journal.window.speakers.filter.clear = แสดงผู้พูดทั้งหมด
 journal.window.speakers.grid.all.named.count = { $quantity ->
        *[other] { $count } ช่วง ตั้งชื่อครบแล้ว
     }
@@ -2380,7 +2385,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ไม่มีเสียงที่บันทึกไว้ให้เลิกทำ
 
-journal.window.speakers.quality.buckets.empty = ตอนนี้ไม่มี: { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }: ตอนนี้ไม่มี
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ข้อความยาว ๆ { $count } ข้อความ
@@ -3164,6 +3169,46 @@ journal.window.transcripts.folder.verb.renamed = เปลี่ยนชื่�
 
 journal.window.transcripts.folder.verb.revised = ปรับปรุงแล้ว
 
+journal.window.transcripts.glow.audio.clip.at = คลิปเสียง · { $time }
+journal.window.transcripts.glow.audio.expired = เสียงต้นฉบับไม่พร้อมใช้งาน
+journal.window.transcripts.glow.delete.erase.learning.note.both = การลบ glow นี้ถาวรจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับเสียงและใบหน้าของคุณออกด้วย
+journal.window.transcripts.glow.delete.erase.learning.note.face = การลบ glow นี้ถาวรจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับใบหน้าของคุณออกด้วย
+journal.window.transcripts.glow.delete.erase.learning.note.voice = การลบ glow นี้ถาวรจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับเสียงของคุณออกด้วย
+journal.window.transcripts.glow.delete.erase.title = ลบ glow นี้ถาวรตอนนี้
+journal.window.transcripts.glow.delete.learning.note.both = การย้าย glow นี้ไปถังขยะจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับเสียงและใบหน้าของคุณออกด้วย หากกู้คืน ทุกอย่างจะกลับมา
+journal.window.transcripts.glow.delete.learning.note.face = การย้าย glow นี้ไปถังขยะจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับใบหน้าของคุณออกด้วย หากกู้คืน ทุกอย่างจะกลับมา
+journal.window.transcripts.glow.delete.learning.note.voice = การย้าย glow นี้ไปถังขยะจะนำสิ่งที่ glow นี้สอน journal ของคุณเกี่ยวกับเสียงของคุณออกด้วย หากกู้คืน ทุกอย่างจะกลับมา
+journal.window.transcripts.glow.delete.part.frames = เฟรมจากกล้อง
+journal.window.transcripts.glow.delete.part.typed = ข้อความที่พิมพ์
+journal.window.transcripts.glow.delete.title = ลบ glow
+journal.window.transcripts.glow.frame.empty = ไม่มีรายละเอียดที่อธิบายสำหรับเฟรมนี้
+journal.window.transcripts.glow.frame.failed = อธิบายเฟรมจากกล้องนี้ไม่ได้
+journal.window.transcripts.glow.frame.front = กล้องหน้า
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+       *[other] { $lens } · { $frames } เฟรม
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+       *[other] กล้องหน้าและกล้องหลัง · { $frames } เฟรม
+    }
+
+journal.window.transcripts.glow.frame.pending = ยังไม่ได้อธิบายเฟรมจากกล้อง
+journal.window.transcripts.glow.frame.rear = กล้องหลัง
+journal.window.transcripts.glow.frame.viewer.label = ตัวดูเฟรมจากกล้อง
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+       *[other] เฟรมต้นฉบับจากกล้องไม่พร้อมใช้งาน
+    }
+
+journal.window.transcripts.glow.heading = glow · { $device }
+journal.window.transcripts.glow.label = glow
+journal.window.transcripts.glow.speaker.you = คุณ
+journal.window.transcripts.glow.tab.frames = เฟรมจากกล้อง
+journal.window.transcripts.glow.typed.label = ข้อความที่พิมพ์
+journal.window.transcripts.glow.voice.empty = ไม่พบคำพูดในคลิปนี้
+journal.window.transcripts.glow.voice.failed = ถอดเสียงจากคลิปนี้ไม่ได้
+journal.window.transcripts.glow.voice.pending = ยังไม่ได้ถอดเสียงจากคลิปเสียง
 journal.window.transcripts.granola.copy.attendees.attendees = ผู้เข้าร่วม
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = เหตุการณ์ในปฏิทิน

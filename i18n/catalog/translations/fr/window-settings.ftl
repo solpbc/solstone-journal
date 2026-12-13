@@ -4079,7 +4079,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = désactiv
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = la déconnexion arrête la réception de nouvelles réunions. celles déjà dans ton journal y restent.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = double-clique ou appuie sur Entrée pour modifier
+journal.window.settings.visible.text.double.click.or.press.enter.to = sélectionne ou appuie sur Entrée pour modifier
 
 journal.window.settings.visible.text.emoji = emoji
 
@@ -4113,7 +4113,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = cette recherche s�
 
 journal.window.settings.visible.text.facet = facette
 
-journal.window.settings.visible.text.facet.description.appearance.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes. double-clique ou appuie sur Entrée pour modifier.
+journal.window.settings.visible.text.facet.description.appearance.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes. sélectionne ou appuie sur Entrée pour modifier.
 
 journal.window.settings.visible.text.facet.description.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes.
 
@@ -4435,6 +4435,8 @@ journal.window.sources.catalog.device.camera.desc = photos périodiques de ton a
 
 journal.window.sources.catalog.device.folders.desc = fichiers des dossiers que tu choisis
 
+journal.window.sources.catalog.device.glow.desc = un espace privé que tu ouvres dans l’app solstone pour parler ou écrire dans ton journal, et montrer ce qui t’entoure sur téléphone ou tablette.
+journal.window.sources.catalog.device.glow.name = lueur
 journal.window.sources.catalog.device.location.desc = lieux que tu visites
 
 journal.window.sources.catalog.device.obsidian.desc = notes de ton coffre Obsidian
@@ -6055,6 +6057,7 @@ journal.window.sources.source.or.date.unit.label.camera = caméra
 
 journal.window.sources.source.or.date.unit.label.folders = dossiers
 
+journal.window.sources.source.or.date.unit.label.glow = lueur
 journal.window.sources.source.or.date.unit.label.location = localisation
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

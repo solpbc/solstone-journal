@@ -1392,7 +1392,7 @@ journal.window.export.mode.light.summary = बातचीत के सभी �
 
 journal.window.export.mode.measuring = आकार मापा जा रहा है…
 
-journal.window.export.mode.measuring.plus = लगभग { $size }
+journal.window.export.mode.measuring.plus = अब तक { $size } गिना गया…
 
 journal.window.export.mode.needs.space = और जगह चाहिए
 

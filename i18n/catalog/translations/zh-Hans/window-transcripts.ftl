@@ -666,6 +666,10 @@ journal.window.health.integrity.link.open.storage = 打开存储空间设置
 
 journal.window.health.integrity.loading = 正在检查 journal 完整性…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+       *[other] 再显示 { $count } 条维护项
+    }
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
     *[other] 已检查 { $checked } / { $total } 天 · { $when }。
 }
@@ -2176,6 +2180,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = 按名称查找声音
 
+journal.window.speakers.filter.clear = 显示所有说话人
 journal.window.speakers.grid.all.named.count = { $quantity ->
     *[other] { $count } 段，已全部命名
 }
@@ -2380,7 +2385,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 没有可撤销的已保存声音。
 
-journal.window.speakers.quality.buckets.empty = 目前没有：{ $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories }：目前没有
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     *[other] { $count } 句较长发言
@@ -3164,6 +3169,46 @@ journal.window.transcripts.folder.verb.renamed = 已重命名
 
 journal.window.transcripts.folder.verb.revised = 已修订
 
+journal.window.transcripts.glow.audio.clip.at = 语音片段 · { $time }
+journal.window.transcripts.glow.audio.expired = 原始音频不可用
+journal.window.transcripts.glow.delete.erase.learning.note.both = 抹掉这个 glow 也会移除你的 journal 从中学到的关于你声音和面容的内容。
+journal.window.transcripts.glow.delete.erase.learning.note.face = 抹掉这个 glow 也会移除你的 journal 从中学到的关于你面容的内容。
+journal.window.transcripts.glow.delete.erase.learning.note.voice = 抹掉这个 glow 也会移除你的 journal 从中学到的关于你声音的内容。
+journal.window.transcripts.glow.delete.erase.title = 立即抹掉这个 glow
+journal.window.transcripts.glow.delete.learning.note.both = 把这个 glow 移到回收站也会移除你的 journal 从中学到的关于你声音和面容的内容。恢复后一切都会还原。
+journal.window.transcripts.glow.delete.learning.note.face = 把这个 glow 移到回收站也会移除你的 journal 从中学到的关于你面容的内容。恢复后一切都会还原。
+journal.window.transcripts.glow.delete.learning.note.voice = 把这个 glow 移到回收站也会移除你的 journal 从中学到的关于你声音的内容。恢复后一切都会还原。
+journal.window.transcripts.glow.delete.part.frames = 相机帧
+journal.window.transcripts.glow.delete.part.typed = 键入的文字
+journal.window.transcripts.glow.delete.title = 删除 glow
+journal.window.transcripts.glow.frame.empty = 这一帧没有生成描述细节
+journal.window.transcripts.glow.frame.failed = 无法描述这个相机帧
+journal.window.transcripts.glow.frame.front = 前置摄像头
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+       *[other] { $lens } · { $frames } 帧
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+       *[other] 前后摄像头 · { $frames } 帧
+    }
+
+journal.window.transcripts.glow.frame.pending = 相机帧尚未描述
+journal.window.transcripts.glow.frame.rear = 后置摄像头
+journal.window.transcripts.glow.frame.viewer.label = 相机帧查看器
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+       *[other] 原始相机帧不可用
+    }
+
+journal.window.transcripts.glow.heading = glow · { $device }
+journal.window.transcripts.glow.label = glow
+journal.window.transcripts.glow.speaker.you = 你
+journal.window.transcripts.glow.tab.frames = 相机帧
+journal.window.transcripts.glow.typed.label = 键入
+journal.window.transcripts.glow.voice.empty = 这个片段中未检测到语音
+journal.window.transcripts.glow.voice.failed = 无法转写这个片段
+journal.window.transcripts.glow.voice.pending = 语音片段尚未转写
 journal.window.transcripts.granola.copy.attendees.attendees = 参与者
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = 日程

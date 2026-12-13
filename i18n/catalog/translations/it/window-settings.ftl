@@ -234,7 +234,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
    *[other] aggiunto { $count } settimane fa
     }
 
-journal.window.network.delivery.failing = problema di consegna
+journal.window.network.delivery.failing = caricamenti respinti
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = aggiunta al tuo diario in corso
 
@@ -3811,7 +3811,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = disattivo
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = se disconnetti il servizio, le nuove riunioni non vengono più importate. quelle già nel tuo diario restano.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = fai doppio clic o premi Invio per modificare
+journal.window.settings.visible.text.double.click.or.press.enter.to = seleziona o premi Invio per modificare
 
 journal.window.settings.visible.text.emoji = emoji
 
@@ -3829,7 +3829,7 @@ journal.window.settings.visible.text.errors = errori
 
 journal.window.settings.visible.text.facet = faccetta
 
-journal.window.settings.visible.text.facet.description.appearance.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette. fai doppio clic o premi invio per modificare.
+journal.window.settings.visible.text.facet.description.appearance.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette. seleziona o premi Invio per modificare.
 
 journal.window.settings.visible.text.facet.description.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette.
 
@@ -4117,6 +4117,8 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact deve ess
 
 journal.window.settings.vision.detail.unknown.category = Categoria sconosciuta:{ $slot1 }{ $name }
 
+journal.window.sources.catalog.device.glow.desc = uno spazio privato che apri nell'app di solstone per parlare o scrivere nel tuo diario, e mostrare ciò che hai intorno su telefono o tablet.
+journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.copy.empty.no.devices.are.paired.yet = nessun dispositivo è ancora abbinato.
 
 journal.window.sources.copy.error.this.didn.t.load = questo non si è caricato.
@@ -4167,6 +4169,7 @@ journal.window.sources.source.or.date.unit.label.calendar = calendario
 
 journal.window.sources.source.or.date.unit.label.camera = fotocamera
 
+journal.window.sources.source.or.date.unit.label.glow = glow
 journal.window.sources.source.or.date.unit.label.location = posizione
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

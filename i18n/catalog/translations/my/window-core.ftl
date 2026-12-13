@@ -2202,6 +2202,10 @@ journal.window.home.status.device.quiet = { $device } · မပို့သည�
 
 journal.window.home.status.device.turned.away = { $device } · ပို့ထားသည့် အချက်အလက်များကို လက်မခံပါ
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+       *[other] ပထမဆုံး ပေးပို့မှုကို စောင့်နေသည့် စက် { $count } လုံး
+    }
+
 journal.window.home.status.devices.none = စက်တစ်လုံးမျှ မတွဲချိတ်ရသေးပါ။
 
 journal.window.home.status.devices.pair = စက် တွဲချိတ်
@@ -3096,6 +3100,11 @@ journal.window.search.entry.reindexed = ရှာပြီးနောက် ဤ
 
 journal.window.search.entry.stored.record = သိမ်းထားသည့် အချက်အလက်
 
+journal.window.search.glow.label = glow
+journal.window.search.glow.modality.front = အရှေ့ကင်မရာ
+journal.window.search.glow.modality.rear = အနောက်ကင်မရာ
+journal.window.search.glow.modality.typed = ရိုက်ထည့်ထားသည့် စာ
+journal.window.search.glow.open = glow ဖွင့်
 journal.window.search.heading = ဂျာနယ်ထဲတွင် ရှာ
 
 journal.window.search.hit.names = အမည်များ

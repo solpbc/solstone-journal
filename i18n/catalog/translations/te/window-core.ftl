@@ -2393,6 +2393,11 @@ journal.window.home.status.device.quiet = { $device } · { $age } నుండ�
 
 journal.window.home.status.device.turned.away = { $device } · అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] 1 పరికరం మొదటి అప్‌లోడ్ కోసం వేచి ఉంది
+       *[other] { $count } పరికరాలు మొదటి అప్‌లోడ్ కోసం వేచి ఉన్నాయి
+    }
+
 journal.window.home.status.devices.none = ఇంకా పరికరాలు ఏవీ పెయిర్ కాలేదు.
 
 journal.window.home.status.devices.pair = పరికరాన్ని పెయిరింగ్ చేయండి
@@ -3335,6 +3340,11 @@ journal.window.search.entry.reindexed = మీ వెతకడం తర్వ�
 
 journal.window.search.entry.stored.record = నిల్వ చేసిన నమోదు
 
+journal.window.search.glow.label = గ్లో
+journal.window.search.glow.modality.front = ముందు కెమెరా
+journal.window.search.glow.modality.rear = వెనుక కెమెరా
+journal.window.search.glow.modality.typed = టైప్ చేసినది
+journal.window.search.glow.open = గ్లో తెరవండి
 journal.window.search.heading = మీ జర్నల్‌లో వెతకండి
 
 journal.window.search.hit.names = పేర్లు

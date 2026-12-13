@@ -1438,7 +1438,7 @@ journal.window.export.mode.light.summary = ప్రతి ట్రాన్స
 
 journal.window.export.mode.measuring = కొలుస్తోంది…
 
-journal.window.export.mode.measuring.plus = సుమారు { $size }
+journal.window.export.mode.measuring.plus = ఇప్పటివరకు { $size } లెక్కించింది…
 
 journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
 

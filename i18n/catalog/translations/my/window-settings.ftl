@@ -3570,7 +3570,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = လျစ
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = ချိတ်ဆက်မှု ဖြတ်လျှင် အစည်းအဝေးအသစ်များ ထပ်မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အစည်းအဝေးများ ဆက်ရှိမည်။
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် Enter ကို နှိပ်ပါ
+journal.window.settings.visible.text.double.click.or.press.enter.to = တည်းဖြတ်ရန် ရွေးပါ သို့မဟုတ် enter ကို နှိပ်ပါ
 
 journal.window.settings.visible.text.emoji = အီမိုဂျီ
 
@@ -3604,7 +3604,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = ဂျာနယ်�
 
 journal.window.settings.visible.text.facet = ကဏ္ဍ
 
-journal.window.settings.visible.text.facet.description.appearance.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် နှစ်ချက်နှိပ်ပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
+journal.window.settings.visible.text.facet.description.appearance.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။ တည်းဖြတ်ရန် ရွေးပါ သို့မဟုတ် enter ကို နှိပ်ပါ။
 
 journal.window.settings.visible.text.facet.description.hint = ဤနေရာနှင့် သက်ဆိုင်သည်၊ မသက်ဆိုင်သည်ကို ဂျာနယ်အား ဖော်ပြသဖြင့် တစ်နေ့တာကို ကဏ္ဍများကြား ခွဲထည့်နိုင်သည်။
 
@@ -3926,6 +3926,8 @@ journal.window.sources.catalog.device.camera.desc = အနောက်ကင်�
 
 journal.window.sources.catalog.device.folders.desc = ရွေးထားသည့် ဖိုင်တွဲများမှ ဖိုင်များ
 
+journal.window.sources.catalog.device.glow.desc = သင့်ဂျာနယ်ထဲသို့ စကားပြောရန် သို့မဟုတ် စာရိုက်ထည့်ရန်နှင့် ဖုန်း သို့မဟုတ် တက်ဘလက်တွင် သင့်ပတ်ဝန်းကျင်ကို ပြသရန် solstone အက်ပ်ထဲတွင် ဖွင့်သုံးသည့် သီးသန့်နေရာ။
+journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.catalog.device.location.desc = သွားရောက်သည့် နေရာများ
 
 journal.window.sources.catalog.device.obsidian.desc = Obsidian vault မှ မှတ်စုများ
@@ -5445,6 +5447,7 @@ journal.window.sources.source.or.date.unit.label.camera = ကင်မရာ
 
 journal.window.sources.source.or.date.unit.label.folders = ဖိုင်တွဲများ
 
+journal.window.sources.source.or.date.unit.label.glow = glow
 journal.window.sources.source.or.date.unit.label.location = တည်နေရာ
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

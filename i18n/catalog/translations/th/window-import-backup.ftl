@@ -1355,7 +1355,7 @@ journal.window.export.mode.light.summary = เก็บข้อความถ�
 
 journal.window.export.mode.measuring = กำลังวัดขนาด…
 
-journal.window.export.mode.measuring.plus = ประมาณ { $size }
+journal.window.export.mode.measuring.plus = นับได้แล้ว { $size }…
 
 journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
 

@@ -2318,6 +2318,7 @@ journal.window.facets.awareness.response.imports.busy.detail = 导入正忙；�
 
 journal.window.facets.awareness.response.one.import.answer = 只能提供其中一项：{ $slot1 }
 
+journal.window.facets.curation.ambiguity.batch.hint = 选择前，只勾选指向同一条目的名称。
 journal.window.facets.curation.ambiguity.choose.name = 选择 { $candidate_name }
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -3822,6 +3823,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday }，{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $year }年{ $slot1 }{ $month }{ $slot2 }{ $day }日
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }至{ $slot2 }{ $last }
@@ -3859,6 +3861,10 @@ journal.window.map.device.from.iphone.named = 来自你的 iphone（{ $device_na
 journal.window.map.device.from.phone = 来自你的手机
 
 journal.window.map.device.from.phone.named = 来自你的手机（{ $device_name }）
+
+journal.window.map.device.from.photo = { $quantity ->
+       *[other] 来自你的照片
+    }
 
 journal.window.map.device.from.tablet = 来自你的平板电脑
 
@@ -4543,6 +4549,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = 在地图上�
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = 每个条形是你的手机报告的一次经过。
 
+journal.window.map.window.explanation.from.a.photo = 来自照片
 journal.window.map.window.explanation.hidden.from.the.map = 已从地图上隐藏
 
 journal.window.map.window.explanation.in.the.chosen.area = 在所选区域里

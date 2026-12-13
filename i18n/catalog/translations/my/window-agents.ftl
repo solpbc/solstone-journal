@@ -630,6 +630,7 @@ journal.window.agents.pair.chatgpt.add.server = chatgpt.com တွင် { $plug
 
 journal.window.agents.pair.chatgpt.availability = ChatGPT ဒက်စတော့အက်ပ် ဆက်တင်များတွင် ထည့်ထားသည့် MCP ဆာဗာသည် Codex တွင်သာ အလုပ်လုပ်သည်။
 
+journal.window.agents.pair.chatgpt.plugin.setup = chatgpt.com တွင် { $plugins_start }Plugins{ $plugins_end } ကို ဖွင့်ပါ။ { $solstone_start }solstone{ $solstone_end } ကို ရှာပြီး { $setup_start }Set up solstone{ $setup_end } ကို ရွေးပါ။ မည်သည့် အမည်နှင့် ဖော်ပြချက်ကိုမဆို ထည့်ပါ (နှစ်ခုလုံး လိုအပ်သည်)။ ဆာဗာ URL တောင်းလာသည့်အခါ သင့် solstone.me လိပ်စာကို { $address_start }address{ $address_end } အကွက်ထဲ ကူးထည့်ပါ။ ထို့နောက် ဆက်လုပ်ပြီး ချိတ်ဆက်ပါ။
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } ကို လုပ်ဆောင်ပါ။ ပြီးလျှင် Claude Code တွင် { $menu_command } ကို ရိုက်ထည့်ပါ။ { $server } ကို ရွေးပြီး အထောက်အထား အတည်ပြုပါ။
 
 journal.window.agents.pair.code.expiry.clock = တစ်ကြိမ်သာ သုံးနိုင်သည်။ { $expiry_time } တွင် သက်တမ်းကုန်သည်။
@@ -690,6 +691,8 @@ journal.window.agents.permission.kind.facets.description = ကဏ္ဍဖော
 
 journal.window.agents.permission.kind.facets.label = အနှစ်ချုပ်များ
 
+journal.window.agents.permission.kind.glows.description = သင့် glows မှ ပြောထားသည့် စကားများ၊ ရိုက်ထည့်ထားသည့် အတွေးများနှင့် ကင်မရာပုံကွက် ဖော်ပြချက်များ။ မူရင်းအသံနှင့် ကင်မရာပုံကွက်များ မပါဝင်ပါ။ သင့် glows ကို အခြေခံထားသည့် အနှစ်ချုပ်များနှင့် မှတ်သားထားသည့် အရာများသည် glows ပိတ်ထားလျှင်ပင် ၎င်းတို့၏ ကိုယ်ပိုင် ခွင့်ပြုချက်များအတိုင်း လိုက်နာသည်။
+journal.window.agents.permission.kind.glows.label = glows
 journal.window.agents.permission.kind.messages.description = ထည့်သွင်းထားသည့် စကားဝိုင်း၊ AI စကားဝိုင်းနှင့် သိမ်းထားရန် ရွေးခဲ့သည့် အီးမေးလ်များမှ ရေးပို့ခဲ့သည့် စာသားနှင့် ထိုစာသားမှ ထုတ်ယူထားသည့် အချက်များ။ အီးမေးလ်တွဲဖိုင်များ၏ အမည်ကိုသာ ပြသည်။ အကြောင်းအရာ မပါပါ။ စကားပြောခဲ့ခြင်းလား၊ စာရေးခဲ့ခြင်းလား ဂျာနယ်က မခွဲနိုင်လျှင် အေးဂျင့်က စကားဝိုင်းကို ဖတ်ရန် အသံမှ ကူးထားသည့်စာနှင့် မက်ဆေ့ချ် နှစ်မျိုးစလုံး ဖတ်ခွင့် လိုသည်။
 
 journal.window.agents.permission.kind.messages.label = မက်ဆေ့ချ်များ
@@ -1626,7 +1629,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
    *[other] လွန်ခဲ့သည့် { $count } ပတ်က ထည့်ခဲ့သည်
     }
 
-journal.window.network.delivery.failing = ပေးပို့မှု ပြဿနာ
+journal.window.network.delivery.failing = ပေးပို့မှုများကို လက်မခံပါ
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = ယခု ဂျာနယ်ထဲ ထည့်နေသည်
 
@@ -2210,7 +2213,7 @@ journal.window.sol.link.fit.tight.mac.gb = ဤ mac တွင် မမ်မိ�
 
 journal.window.stats.accessible.name.day.token.activity.rollup = ရက် 30 စာ တိုကင် အသုံးပြုမှု အနှစ်ချုပ်
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = ထုတ်လုပ်မှုနှင့် စဉ်းစားမှု နှိုင်းယှဉ်ချက်
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = စဉ်းစားမှု လုပ်ဆောင်ချက် ခွဲခြမ်းဖော်ပြချက်
 
 journal.window.stats.accessible.name.model.token.activity.table = မော်ဒယ်အလိုက် တိုကင် အသုံးပြုမှုဇယား
 
@@ -2432,9 +2435,9 @@ journal.window.stats.tokens.exact.ids = မော်ဒယ် ID အတိအက
 
 journal.window.stats.tokens.index.error = ရက် 30 စာ မှတ်တမ်း မရနိုင်ပါ။ ရွေးထားသည့်ရက်ကို ကြည့်နိုင်သေးသည်။
 
-journal.window.stats.tokens.kind.cogitate = စဉ်းစားမှု
+journal.window.stats.tokens.kind.cogitate = စဉ်းစားမှု လုပ်ဆောင်မှုများ (ပုံစံဟောင်း)
 
-journal.window.stats.tokens.kind.generate = ထုတ်လုပ်မှု
+journal.window.stats.tokens.kind.generate = စဉ်းစားမှု လုပ်ဆောင်မှုများ
 
 journal.window.stats.tokens.model.single = ဤရက်၏ မော်ဒယ် တစ်ခုတည်း၊{ $slot1 }{ $model }။
 

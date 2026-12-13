@@ -4233,7 +4233,7 @@ journal.window.export.mode.light.restore = non potrai riprodurre o rielaborare l
 
 journal.window.export.mode.measuring = misurazione…
 
-journal.window.export.mode.measuring.plus = circa { $size }
+journal.window.export.mode.measuring.plus = { $size } contati finora…
 
 journal.window.export.mode.savings = esclude { $size } di audio e video elaborati
 

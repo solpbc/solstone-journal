@@ -3693,7 +3693,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = 已忽略
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 断开连接会停止接收新会议。已经在你的 journal 里的会议会保留。
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = 双击或按 Enter 键编辑
+journal.window.settings.visible.text.double.click.or.press.enter.to = 选择或按 Enter 键编辑
 
 journal.window.settings.visible.text.emoji = 表情符号
 
@@ -3727,7 +3727,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = 人脸匹配在 jou
 
 journal.window.settings.visible.text.facet = 分面
 
-journal.window.settings.visible.text.facet.description.appearance.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。双击或按 Enter 键编辑。
+journal.window.settings.visible.text.facet.description.appearance.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。选择或按 Enter 键编辑。
 
 journal.window.settings.visible.text.facet.description.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。
 
@@ -4049,6 +4049,8 @@ journal.window.sources.catalog.device.camera.desc = 后置摄像头定时拍摄�
 
 journal.window.sources.catalog.device.folders.desc = 来自你所选文件夹的文件
 
+journal.window.sources.catalog.device.glow.desc = 你在 solstone 应用中打开的私密空间，可以向你的 journal 口述或键入内容，在手机或平板电脑上还能展示你周围的一切。
+journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.catalog.device.location.desc = 你去过的地点
 
 journal.window.sources.catalog.device.obsidian.desc = 来自你的 Obsidian 仓库的笔记
@@ -5614,6 +5616,7 @@ journal.window.sources.source.or.date.unit.label.camera = 相机
 
 journal.window.sources.source.or.date.unit.label.folders = 文件夹
 
+journal.window.sources.source.or.date.unit.label.glow = glow
 journal.window.sources.source.or.date.unit.label.location = 位置
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

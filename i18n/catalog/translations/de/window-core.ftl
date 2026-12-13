@@ -2391,6 +2391,11 @@ journal.window.home.status.device.quiet = { $device } · seit { $age } ruhig
 
 journal.window.home.status.device.turned.away = { $device } · Uploads abgewiesen
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+        [one] 1 Gerät wartet auf den ersten Upload
+       *[other] { $count } Geräte warten auf den ersten Upload
+    }
+
 journal.window.home.status.devices.none = es sind noch keine Geräte gekoppelt.
 
 journal.window.home.status.devices.pair = Gerät koppeln
@@ -3331,6 +3336,11 @@ journal.window.search.entry.reindexed = diese Datei wurde nach deiner Suche erne
 
 journal.window.search.entry.stored.record = der gespeicherte Datensatz
 
+journal.window.search.glow.label = Glow
+journal.window.search.glow.modality.front = Frontkamera
+journal.window.search.glow.modality.rear = Rückkamera
+journal.window.search.glow.modality.typed = getippt
+journal.window.search.glow.open = Glow öffnen
 journal.window.search.heading = dein Journal durchsuchen
 
 journal.window.search.hit.names = Namen

@@ -653,6 +653,7 @@ journal.window.agents.pair.chatgpt.add.server = chatgpt.com पर { $plugins_st
 
 journal.window.agents.pair.chatgpt.availability = ChatGPT के डेस्कटॉप ऐप की सेटिंग्स में जोड़ा गया MCP सर्वर सिर्फ़ Codex में काम करता है।
 
+journal.window.agents.pair.chatgpt.plugin.setup = chatgpt.com पर { $plugins_start }Plugins{ $plugins_end } खोलें, { $solstone_start }solstone{ $solstone_end } ढूँढें और { $setup_start }Set up solstone{ $setup_end } चुनें। कोई भी नाम और विवरण डालें (दोनों ज़रूरी हैं)। जब सर्वर URL माँगा जाए, तो { $address_start }address{ $address_end } फ़ील्ड में अपना solstone.me पता पेस्ट करें, जारी रखें और कनेक्ट करें।
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } चलाएँ। फिर Claude Code में { $menu_command } टाइप करें, { $server } चुनें और अपनी पहचान सत्यापित करें।
 
 journal.window.agents.pair.code.expiry.clock = एक बार काम करता है। { $expiry_time } पर इसकी अवधि खत्म होगी।
@@ -713,6 +714,8 @@ journal.window.agents.permission.kind.facets.description = पहलुओं �
 
 journal.window.agents.permission.kind.facets.label = सार
 
+journal.window.agents.permission.kind.glows.description = आपके ग्लो के बोले गए शब्द, टाइप किए गए विचार और कैमरा फ़्रेम के विवरण। मूल ऑडियो और कैमरा फ़्रेम शामिल नहीं हैं। जो सार और पहचानी गई इकाइयाँ आपके ग्लो पर आधारित हैं, उन पर उनकी अपनी अनुमतियाँ लागू होती हैं, भले ही ग्लो बंद हो।
+journal.window.agents.permission.kind.glows.label = ग्लो
 journal.window.agents.permission.kind.messages.description = इंपोर्ट की गई चैट और AI चैट में लिखे और भेजे गए शब्द, वे ईमेल जिन्हें आपने रखना चुना, और इन शब्दों से निकले विवरण। ईमेल के अटैचमेंट के सिर्फ़ नाम दिखते हैं, अंदर की सामग्री शामिल नहीं है। अगर जर्नल पहचान नहीं पाए कि कोई बातचीत बोली गई थी या लिखी गई थी, तो उसे पढ़ने के लिए एजेंट को बातचीत का टेक्स्ट और संदेश, दोनों की अनुमति चाहिए।
 
 journal.window.agents.permission.kind.messages.label = संदेश
@@ -1662,7 +1665,7 @@ journal.window.network.delivery.elapsed.week = { $quantity ->
        *[other] { $count } हफ़्ते पहले जोड़ा गया
     }
 
-journal.window.network.delivery.failing = पहुँचाने में समस्या
+journal.window.network.delivery.failing = अपलोड स्वीकार नहीं हुए
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = अभी आपके जर्नल में जोड़ा जा रहा है
 
@@ -2248,7 +2251,7 @@ journal.window.sol.link.fit.tight.mac.gb = इस Mac में { $gb } GB म�
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30 दिनों की टोकन गतिविधि का सार
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = generate और cogitate की तुलना
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = विश्लेषण गतिविधि का विवरण
 
 journal.window.stats.accessible.name.model.token.activity.table = मॉडल के हिसाब से टोकन गतिविधि की तालिका
 
@@ -2477,9 +2480,9 @@ journal.window.stats.tokens.exact.ids = सटीक मॉडल ID
 
 journal.window.stats.tokens.index.error = 30 दिनों का इतिहास उपलब्ध नहीं है। चुना गया दिन अब भी उपलब्ध है।
 
-journal.window.stats.tokens.kind.cogitate = cogitate
+journal.window.stats.tokens.kind.cogitate = विश्लेषण रन (पुराना फ़ॉर्मैट)
 
-journal.window.stats.tokens.kind.generate = generate
+journal.window.stats.tokens.kind.generate = विश्लेषण रन
 
 journal.window.stats.tokens.model.single = इस दिन एक मॉडल:{ $slot1 }{ $model }।
 

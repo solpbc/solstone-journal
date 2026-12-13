@@ -653,6 +653,7 @@ journal.window.agents.pair.chatgpt.add.server = auf chatgpt.com, öffne { $plugi
 
 journal.window.agents.pair.chatgpt.availability = ein MCP-Server, den du in den Einstellungen der ChatGPT-Desktop-App hinzufügst, funktioniert nur in Codex.
 
+journal.window.agents.pair.chatgpt.plugin.setup = öffne auf chatgpt.com { $plugins_start }Plugins{ $plugins_end }, suche { $solstone_start }solstone{ $solstone_end } und wähle { $setup_start }Set up solstone{ $setup_end }. gib einen beliebigen Namen und eine beliebige Beschreibung ein (beides ist erforderlich). wenn nach einer Server-URL gefragt wird, füge deine solstone.me-Adresse in das Feld { $address_start }address{ $address_end } ein, fahre fort und stelle die Verbindung her.
 journal.window.agents.pair.claude.code.configure = führ { $command } { $copy_button } aus, tippe dann in Claude Code { $menu_command }, wähl { $server } und authentifiziere dich.
 
 journal.window.agents.pair.code.expiry.clock = gilt einmal. läuft um { $expiry_time } ab.
@@ -713,6 +714,8 @@ journal.window.agents.permission.kind.facets.description = Facettenbeschreibunge
 
 journal.window.agents.permission.kind.facets.label = Zusammenfassungen
 
+journal.window.agents.permission.kind.glows.description = gesprochene Worte, getippte Gedanken und Beschreibungen von Kamerabildern aus deinen Glows. Originalaudio und Kamerabilder sind nicht enthalten. Zusammenfassungen und Entitäten, die auf deine Glows zurückgreifen, folgen ihren eigenen Berechtigungen, auch wenn Glows aus ist.
+journal.window.agents.permission.kind.glows.label = Glows
 journal.window.agents.permission.kind.messages.description = geschriebener und gesendeter Text aus importierten Chats und KI-Chats sowie aus E-Mails, die du behalten wolltest, und daraus abgeleitete Details. von E-Mail-Anhängen werden hier nur die Namen angezeigt. ihre Inhalte sind ausgenommen. kann dein Journal nicht erkennen, ob ein Gespräch gesprochen oder geschrieben wurde, braucht ein Agent zum Lesen Zugriff auf Transkripte und Nachrichten.
 
 journal.window.agents.permission.kind.messages.label = Nachrichten
@@ -1576,7 +1579,7 @@ journal.window.sol.link.fit.tight.mac.gb = dieser Mac hat { $gb } GB Arbeitsspei
 
 journal.window.stats.accessible.name.day.token.activity.rollup = 30-Tage-Überblick der Token-Aktivität
 
-journal.window.stats.accessible.name.generate.and.cogitate.comparison = Vergleich: Generieren und Nachdenken
+journal.window.stats.accessible.name.generate.and.cogitate.comparison = Aufschlüsselung der Denkaktivität
 
 journal.window.stats.accessible.name.model.token.activity.table = Tabelle der Token-Aktivität je Modell
 
@@ -1805,9 +1808,9 @@ journal.window.stats.tokens.exact.ids = exakte Modell-IDs
 
 journal.window.stats.tokens.index.error = der 30-Tage-Verlauf ist nicht verfügbar. der gewählte Tag ist weiterhin verfügbar.
 
-journal.window.stats.tokens.kind.cogitate = Nachdenken
+journal.window.stats.tokens.kind.cogitate = Denkläufe (älteres Format)
 
-journal.window.stats.tokens.kind.generate = Generieren
+journal.window.stats.tokens.kind.generate = Denkläufe
 
 journal.window.stats.tokens.model.single = ein Modell an diesem Tag:{ $slot1 }{ $model }.
 

@@ -3865,7 +3865,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = नज़
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = कनेक्शन हटाने पर नई मीटिंग आना बंद हो जाती हैं। आपके जर्नल में पहले से मौजूद मीटिंग बनी रहती हैं।
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = बदलने के लिए डबल-क्लिक करें या Enter दबाएँ
+journal.window.settings.visible.text.double.click.or.press.enter.to = बदलने के लिए चुनें या Enter दबाएँ
 
 journal.window.settings.visible.text.emoji = इमोजी
 
@@ -3899,7 +3899,7 @@ journal.window.settings.visible.text.faces.photos.how.runs = यह वहीं
 
 journal.window.settings.visible.text.facet = पहलू
 
-journal.window.settings.visible.text.facet.description.appearance.hint = इससे आपका जर्नल समझता है कि यहाँ क्या आए और क्या नहीं, ताकि वह आपके दिन को पहलुओं में बाँट सके। बदलने के लिए डबल-क्लिक करें या Enter दबाएँ।
+journal.window.settings.visible.text.facet.description.appearance.hint = इससे आपका जर्नल समझता है कि यहाँ क्या आए और क्या नहीं, ताकि वह आपके दिन को पहलुओं में बाँट सके। बदलने के लिए चुनें या Enter दबाएँ।
 
 journal.window.settings.visible.text.facet.description.hint = इससे आपका जर्नल समझता है कि यहाँ क्या आए और क्या नहीं, ताकि वह आपके दिन को पहलुओं में बाँट सके।
 
@@ -4221,6 +4221,8 @@ journal.window.sources.catalog.device.camera.desc = आपके पिछले
 
 journal.window.sources.catalog.device.folders.desc = आपके चुने फ़ोल्डरों की फ़ाइलें
 
+journal.window.sources.catalog.device.glow.desc = एक निजी जगह जिसे आप solstone ऐप में खोलकर अपने जर्नल में बोल या टाइप कर सकते हैं, और फ़ोन या टैबलेट पर अपने आस-पास जो है वह दिखा सकते हैं।
+journal.window.sources.catalog.device.glow.name = ग्लो
 journal.window.sources.catalog.device.location.desc = वे जगहें जहाँ आप जाते हैं
 
 journal.window.sources.catalog.device.obsidian.desc = आपके Obsidian वॉल्ट के नोट
@@ -5841,6 +5843,7 @@ journal.window.sources.source.or.date.unit.label.camera = कैमरा
 
 journal.window.sources.source.or.date.unit.label.folders = फ़ोल्डर
 
+journal.window.sources.source.or.date.unit.label.glow = ग्लो
 journal.window.sources.source.or.date.unit.label.location = स्थान
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian

@@ -798,6 +798,12 @@ journal.window.health.integrity.link.open.storage = ouvrir les paramètres de st
 
 journal.window.health.integrity.loading = vérification de l’intégrité du journal…
 
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] afficher { $count } élément de maintenance supplémentaire
+        [many] afficher { $count } d’éléments de maintenance supplémentaires
+       *[other] afficher { $count } éléments de maintenance supplémentaires
+    }
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
     [one] vérification de { $checked } sur { $total } jour · { $when }.
     [many] vérification de { $checked } sur { $total } de jours · { $when }.
@@ -2665,6 +2671,7 @@ journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.c
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = rechercher une voix par son nom
 
+journal.window.speakers.filter.clear = afficher toutes les personnes qui parlent
 journal.window.speakers.grid.all.named.count = { $quantity ->
     [one] { $count } segment, toutes les voix sont nommées
     [many] { $count } de segments, toutes les voix sont nommées
@@ -2939,7 +2946,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = il n’y a pas de voix enregistrée à retirer.
 
-journal.window.speakers.quality.buckets.empty = aucun pour l’instant : { $empty_categories }
+journal.window.speakers.quality.buckets.empty = { $empty_categories } : aucun pour l’instant
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     [one] { $count } réplique plus longue
@@ -3955,6 +3962,52 @@ journal.window.transcripts.folder.verb.renamed = renommage
 
 journal.window.transcripts.folder.verb.revised = révision
 
+journal.window.transcripts.glow.audio.clip.at = extrait vocal · { $time }
+journal.window.transcripts.glow.audio.expired = l’audio d’origine n’est pas disponible
+journal.window.transcripts.glow.delete.erase.learning.note.both = effacer cette lueur retire aussi ce qu’elle a appris à ton journal sur ta voix et ton visage.
+journal.window.transcripts.glow.delete.erase.learning.note.face = effacer cette lueur retire aussi ce qu’elle a appris à ton journal sur ton visage.
+journal.window.transcripts.glow.delete.erase.learning.note.voice = effacer cette lueur retire aussi ce qu’elle a appris à ton journal sur ta voix.
+journal.window.transcripts.glow.delete.erase.title = effacer cette lueur maintenant
+journal.window.transcripts.glow.delete.learning.note.both = mettre cette lueur à la corbeille retire aussi ce qu’elle a appris à ton journal sur ta voix et ton visage. la restaurer rétablit tout.
+journal.window.transcripts.glow.delete.learning.note.face = mettre cette lueur à la corbeille retire aussi ce qu’elle a appris à ton journal sur ton visage. la restaurer rétablit tout.
+journal.window.transcripts.glow.delete.learning.note.voice = mettre cette lueur à la corbeille retire aussi ce qu’elle a appris à ton journal sur ta voix. la restaurer rétablit tout.
+journal.window.transcripts.glow.delete.part.frames = images de la caméra
+journal.window.transcripts.glow.delete.part.typed = mots saisis
+journal.window.transcripts.glow.delete.title = supprimer la lueur
+journal.window.transcripts.glow.frame.empty = aucun détail décrit pour cette image
+journal.window.transcripts.glow.frame.failed = impossible de décrire cette image de la caméra
+journal.window.transcripts.glow.frame.front = caméra avant
+
+journal.window.transcripts.glow.frame.group = { $frames_quantity ->
+        [one] { $lens } · { $frames } image
+        [many] { $lens } · { $frames } d’images
+       *[other] { $lens } · { $frames } images
+    }
+
+journal.window.transcripts.glow.frame.group.both = { $frames_quantity ->
+        [one] caméras avant et arrière · { $frames } image
+        [many] caméras avant et arrière · { $frames } d’images
+       *[other] caméras avant et arrière · { $frames } images
+    }
+
+journal.window.transcripts.glow.frame.pending = image de la caméra pas encore décrite
+journal.window.transcripts.glow.frame.rear = caméra arrière
+journal.window.transcripts.glow.frame.viewer.label = visionneuse d’images de la caméra
+
+journal.window.transcripts.glow.frames.expired = { $frames_quantity ->
+        [one] l’image d’origine de la caméra n’est pas disponible
+        [many] les images d’origine de la caméra ne sont pas disponibles
+       *[other] les images d’origine de la caméra ne sont pas disponibles
+    }
+
+journal.window.transcripts.glow.heading = lueur · { $device }
+journal.window.transcripts.glow.label = lueur
+journal.window.transcripts.glow.speaker.you = toi
+journal.window.transcripts.glow.tab.frames = images de la caméra
+journal.window.transcripts.glow.typed.label = texte saisi
+journal.window.transcripts.glow.voice.empty = aucune parole trouvée dans cet extrait
+journal.window.transcripts.glow.voice.failed = impossible de transcrire cet extrait
+journal.window.transcripts.glow.voice.pending = extrait vocal pas encore transcrit
 journal.window.transcripts.granola.copy.attendees.attendees = participants
 
 journal.window.transcripts.granola.copy.calendar.calendar.event = évènement du calendrier

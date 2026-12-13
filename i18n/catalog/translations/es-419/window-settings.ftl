@@ -1754,7 +1754,7 @@ journal.window.settings.trash.selection.count = { $quantity ->
 
 journal.window.settings.visible.text.emoji = emoji
 
-journal.window.settings.visible.text.facet.description.appearance.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas. haz doble clic o presiona enter para editar.
+journal.window.settings.visible.text.facet.description.appearance.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas. selecciona o presiona enter para editar.
 
 journal.window.settings.visible.text.facet.description.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas.
 
@@ -2070,7 +2070,7 @@ journal.window.network.delivery.connection.unavailable = conexión no disponible
 
 journal.window.network.delivery.earlier = agregado antes
 
-journal.window.network.delivery.failing = problema de entrega
+journal.window.network.delivery.failing = subidas rechazadas
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = agregando ahora a tu diario
 
@@ -2260,6 +2260,8 @@ journal.window.network.window.state.text.setting.up.your.private.network = confi
 
 journal.window.network.window.state.text.this.device = este dispositivo
 
+journal.window.sources.catalog.device.glow.desc = un espacio privado que abres en la app de solstone para hablar o escribir en tu diario, y mostrar lo que hay a tu alrededor en teléfono o tableta.
+journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.copy.empty.no.devices.are.paired.yet = todavía no hay dispositivos vinculados.
 
 journal.window.sources.copy.error.this.didn.t.load = esto no se cargó.
@@ -2314,6 +2316,7 @@ journal.window.sources.source.or.date.unit.label.calendar = calendario
 
 journal.window.sources.source.or.date.unit.label.camera = cámara
 
+journal.window.sources.source.or.date.unit.label.glow = glow
 journal.window.sources.source.or.date.unit.label.location = ubicación
 
 journal.window.sources.source.or.date.unit.label.obsidian = Obsidian
@@ -3933,7 +3936,7 @@ journal.window.settings.visible.text.disabled.for.ignored.categories = desactiva
 
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = si desconectas el servicio, dejan de importarse reuniones nuevas. las que ya están en tu diario se quedan.
 
-journal.window.settings.visible.text.double.click.or.press.enter.to = haz doble clic o presiona Enter para editar
+journal.window.settings.visible.text.double.click.or.press.enter.to = selecciona o presiona enter para editar
 
 journal.window.settings.visible.text.error = Error
 

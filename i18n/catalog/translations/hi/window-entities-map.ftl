@@ -2541,6 +2541,7 @@ journal.window.facets.awareness.response.imports.busy.detail = अभी इं�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 } में से ठीक एक दें
 
+journal.window.facets.curation.ambiguity.batch.hint = चुनने से पहले सिर्फ़ उन्हीं नामों पर टिक करें जो एक ही प्रविष्टि के हैं।
 journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } चुनें
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -4113,6 +4114,7 @@ journal.window.map.date.short.weekday = { $weekday }{ $slot1 }{ $date }
 
 journal.window.map.date.short.weekday.comma = { $weekday },{ $slot1 }{ $date }
 
+journal.window.map.date.short.year = { $day }{ $slot1 }{ $month }{ $slot2 }{ $year }
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }से{ $slot2 }{ $last }
@@ -4150,6 +4152,11 @@ journal.window.map.device.from.iphone.named = आपके iphone से ({ $dev
 journal.window.map.device.from.phone = आपके फ़ोन से
 
 journal.window.map.device.from.phone.named = आपके फ़ोन से ({ $device_name })
+
+journal.window.map.device.from.photo = { $quantity ->
+        [one] आपकी फ़ोटो से
+       *[other] आपकी फ़ोटो से
+    }
 
 journal.window.map.device.from.tablet = आपके टैबलेट से
 
@@ -4889,6 +4896,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = नक्श�
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = हर पट्टी किसी जगह जाने की वह रिपोर्ट है जो आपके फ़ोन ने दी।
 
+journal.window.map.window.explanation.from.a.photo = फ़ोटो से
 journal.window.map.window.explanation.hidden.from.the.map = नक्शे से छिपा
 
 journal.window.map.window.explanation.in.the.chosen.area = चुने गए इलाके में

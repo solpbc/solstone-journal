@@ -2338,6 +2338,10 @@ journal.window.home.status.device.quiet = { $device } · 已有 { $age } 未上�
 
 journal.window.home.status.device.turned.away = { $device } · 已拒收上传
 
+journal.window.home.status.devices.awaiting.count = { $quantity ->
+       *[other] { $count } 台设备等待首次上传
+    }
+
 journal.window.home.status.devices.none = 还没有已配对的设备。
 
 journal.window.home.status.devices.pair = 配对设备
@@ -3240,6 +3244,11 @@ journal.window.search.entry.reindexed = 这个文件在你搜索之后又被索�
 
 journal.window.search.entry.stored.record = 已保存的记录
 
+journal.window.search.glow.label = glow
+journal.window.search.glow.modality.front = 前置摄像头
+journal.window.search.glow.modality.rear = 后置摄像头
+journal.window.search.glow.modality.typed = 键入
+journal.window.search.glow.open = 打开 glow
 journal.window.search.heading = 搜索你的 journal
 
 journal.window.search.hit.names = 名称

@@ -2318,6 +2318,7 @@ journal.window.facets.awareness.response.imports.busy.detail = ထည့်သ�
 
 journal.window.facets.awareness.response.one.import.answer = { $slot1 } ထဲမှ တစ်ခုတည်းကို ပေးပါ
 
+journal.window.facets.curation.ambiguity.batch.hint = မရွေးမီ ထည့်သွင်းချက်တစ်ခုတည်းကို ရည်ညွှန်းသည့် အမည်များကိုသာ အမှန်ခြစ်ပါ။
 journal.window.facets.curation.ambiguity.choose.name = { $candidate_name } ကို ရွေး
 
 journal.window.facets.curation.ambiguity.member.occurrences = { $quantity ->
@@ -3822,6 +3823,7 @@ journal.window.map.date.short.weekday = { $date }{ $slot1 }{ $weekday }
 
 journal.window.map.date.short.weekday.comma = { $date }၊{ $slot1 }{ $weekday }
 
+journal.window.map.date.short.year = { $year }{ $slot2 }{ $month }{ $slot1 }{ $day } ရက်
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }မှ{ $slot2 }{ $last } အထိ
@@ -3859,6 +3861,10 @@ journal.window.map.device.from.iphone.named = iphone ({ $device_name }) မှ
 journal.window.map.device.from.phone = ဖုန်းမှ
 
 journal.window.map.device.from.phone.named = ဖုန်း ({ $device_name }) မှ
+
+journal.window.map.device.from.photo = { $quantity ->
+       *[other] သင့်ဓာတ်ပုံမှ
+    }
 
 journal.window.map.device.from.tablet = တက်ဘလက်မှ
 
@@ -4543,6 +4549,7 @@ journal.window.map.window.explanation.choose.an.area.on.the.map = မြေပ�
 
 journal.window.map.window.explanation.each.bar.is.a.visit.your = ဘားတစ်ခုစီက ဖုန်းမှ ပေးပို့သည့် သွားရောက်မှုတစ်ခုကို ပြသည်။
 
+journal.window.map.window.explanation.from.a.photo = ဓာတ်ပုံမှ
 journal.window.map.window.explanation.hidden.from.the.map = မြေပုံမှ ဖျောက်ထားသည်
 
 journal.window.map.window.explanation.in.the.chosen.area = ရွေးထားသည့် ဒေသထဲတွင်

@@ -1355,7 +1355,7 @@ journal.window.export.mode.light.summary = အသံမှ ကူးထားသ
 
 journal.window.export.mode.measuring = ပမာဏ တိုင်းနေသည်…
 
-journal.window.export.mode.measuring.plus = { $size } ခန့်
+journal.window.export.mode.measuring.plus = ယခုအထိ { $size } ရေတွက်ပြီး…
 
 journal.window.export.mode.needs.space = နေရာ ပိုလိုသည်
 
