@@ -8470,11 +8470,12 @@ dependencies = [
 [[package]]
 name = "spl-core"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
 dependencies = [
  "argon2 0.5.3",
  "base64 0.22.1",
  "hkdf 0.12.4",
+ "hmac 0.12.1",
  "indexmap",
  "p256",
  "serde",
@@ -8482,13 +8483,16 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "time",
+ "zeroize",
 ]
 
 [[package]]
 name = "spl-home"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
 dependencies = [
+ "getrandom 0.2.17",
+ "rcgen 0.13.2",
  "rustls",
  "spl-core",
  "thiserror 2.0.21",
@@ -8499,7 +8503,7 @@ dependencies = [
 [[package]]
 name = "spl-transport"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
