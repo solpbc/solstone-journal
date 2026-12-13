@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = 无法添加这张卡片。
 
 journal.window.tiles.add.file.button = 选择 .tile 文件
 
-journal.window.tiles.add.file.drop = 或把 .tile（CAR）文件拖到这里（内容最多 32 MiB，上传最多 34 MiB）。
+journal.window.tiles.add.file.drop = 或把 .tile（CAR）文件拖到这里（内容最多 4 MiB，上传最多 6 MiB）。
 
 journal.window.tiles.add.file.missing = 先选择一个 .tile 文件。
 
@@ -92,7 +92,7 @@ journal.window.tiles.add.file.submit = 添加卡片
 
 journal.window.tiles.add.file.submitting = 正在添加…
 
-journal.window.tiles.add.file.too.large = 该文件超过 34 MiB 上限。选一个更小的 .tile 文件。
+journal.window.tiles.add.file.too.large = 该文件超过 6 MiB 上限。选一个更小的 .tile 文件。
 
 journal.window.tiles.add.heading = 添加一张卡片
 

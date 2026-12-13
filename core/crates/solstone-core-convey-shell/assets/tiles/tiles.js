@@ -7,7 +7,7 @@
   const API_LIST = '/app/tiles/api/list';
   const API_IMPORT_FILE = '/app/tiles/api/import/file';
   const API_IMPORT_ATPROTO = '/app/tiles/api/import/atproto';
-  const MAX_CAR_UPLOAD_BYTES = 34 * 1024 * 1024;
+  const MAX_CAR_UPLOAD_BYTES = 6 * 1024 * 1024;
   const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
   const TILE_ID_RE = /^tl_[0-9a-f]{24}$/;
   const AT_URI_RE = /^at:\/\/([^/?#]+)\/ing\.dasl\.masl\/([^/?#]+)$/;
@@ -371,6 +371,9 @@
     function errorTextFrom(res, fallbackKey) {
       if (res && res.body && typeof res.body.error === 'string' && res.body.error.trim()) {
         return res.body.error;
+      }
+      if (res && res.status === 413) {
+        return t('journal.window.tiles.add.file.too.large');
       }
       return t(fallbackKey || 'journal.window.tiles.load.error.fallback');
     }

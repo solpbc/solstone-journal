@@ -460,13 +460,20 @@ test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismis
   assert.strictEqual(warning.textContent, env.win.JournalI18n.render('journal.window.settings.settings.feedback.cleanup.failed'));
 });
 
-test('raw CAR upload enforces 34 MiB pre-check, sends application/vnd.ipld.car, sanitizes filename, and displays CID mismatch inline', async () => {
+test('raw CAR upload enforces 6 MiB pre-check, sends application/vnd.ipld.car, sanitizes filename, handles 413 fallback, and displays CID mismatch inline', async () => {
   const calls = [];
   let mode = 'cid';
   const env = makeEnv({
     fetchImpl: (url, opts) => {
       calls.push({ url, method: opts.method, headers: opts.headers, body: opts.body });
       if (url === '/app/tiles/api/list') return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [] });
+      if (mode === 'plain413') {
+        return Promise.resolve({
+          ok: false,
+          status: 413,
+          text: () => Promise.resolve('length limit exceeded'),
+        });
+      }
       if (mode === 'cid') {
         return jsonResp(400, {
           reason_code: 'cid_mismatch',
@@ -481,15 +488,28 @@ test('raw CAR upload enforces 34 MiB pre-check, sends application/vnd.ipld.car, 
 
   env.root.querySelector('[data-action="open-add"]').click();
   const fileInput = env.modalRoot.querySelector('#tiles-file-input');
-  // Oversized file rejected client-side without fetch.
-  fileInput.files = [{ name: 'huge.tile', size: 34 * 1024 * 1024 + 1 }];
+  // Oversized file (> 6 MiB) rejected client-side without fetch.
+  fileInput.files = [{ name: 'huge.tile', size: 6 * 1024 * 1024 + 1 }];
   fileInput.fire('change');
   assert.strictEqual(env.modalRoot.querySelector('[data-add-error="file_too_large"]') !== null, true);
   env.modalRoot.querySelector('[data-action="submit-add"]').click();
   await flush();
   assert.strictEqual(calls.filter((c) => c.url.includes('/import/file')).length, 0);
 
+  // Exact 6 MiB boundary passes client pre-check and reaches fetch; plain-text 413 renders too-large copy.
+  mode = 'plain413';
+  const fileInputExact = env.modalRoot.querySelector('#tiles-file-input');
+  fileInputExact.files = [{ name: 'exact6m.tile', size: 6 * 1024 * 1024 }];
+  fileInputExact.fire('change');
+  assert.strictEqual(env.modalRoot.querySelector('[data-add-error="file_too_large"]'), null);
+  env.modalRoot.querySelector('[data-action="submit-add"]').click();
+  await flush(); await flush();
+  const err413 = env.modalRoot.querySelector('[data-add-error]');
+  assert(err413);
+  assert(err413.textContent.includes(env.win.JournalI18n.render('journal.window.tiles.add.file.too.large')));
+
   // Valid size CAR hitting CID mismatch renders error inline with raw CAR header (never multipart).
+  mode = 'cid';
   const rawFile = { name: 'c\u00e9d/bad.tile', size: 2048 };
   const fileInput2 = env.modalRoot.querySelector('#tiles-file-input');
   fileInput2.files = [rawFile];
@@ -500,9 +520,8 @@ test('raw CAR upload enforces 34 MiB pre-check, sends application/vnd.ipld.car, 
   env.modalRoot.querySelector('[data-action="submit-add"]').click();
   await flush(); await flush();
 
-  const upload = calls.find((c) => c.url.startsWith('/app/tiles/api/import/file'));
+  const upload = calls.find((c) => c.url === '/app/tiles/api/import/file?pin=true');
   assert(upload);
-  assert.strictEqual(upload.url, '/app/tiles/api/import/file?pin=true');
   assert.strictEqual(upload.headers['Content-Type'], 'application/vnd.ipld.car');
   assert.strictEqual(upload.headers['X-Tile-Filename'], 'cdbad.tile');
   assert.strictEqual(upload.body, rawFile);
@@ -722,8 +741,9 @@ test('read-only 405 disables mutating controls and open; corrupt registry render
   assert(errEnv.root.querySelector('[data-action="retry-load"]'));
 });
 
-test('details triggers update/check for ATProto and raw CAR update/file for owner files', async () => {
+test('details triggers update/check for ATProto and raw CAR update/file (with 6 MiB pre-check and 413 fallback) for owner files', async () => {
   const calls = [];
+  let updateMode = 'ok';
   const env = makeEnv({
     fetchImpl: (url, opts) => {
       calls.push({ url, method: opts.method, headers: opts.headers, body: opts.body });
@@ -731,7 +751,16 @@ test('details triggers update/check for ATProto and raw CAR update/file for owne
         return jsonResp(200, { pins_rev: 'r1', suggested: [], installed: [sampleInstalledAtproto(), sampleInstalledFile()] });
       }
       if (url.endsWith('/update/check')) return jsonResp(200, { updated: false, already_current: true });
-      if (url.endsWith('/update/file')) return jsonResp(200, { status: 'pending' });
+      if (url.endsWith('/update/file')) {
+        if (updateMode === 'plain413') {
+          return Promise.resolve({
+            ok: false,
+            status: 413,
+            text: () => Promise.resolve('length limit exceeded'),
+          });
+        }
+        return jsonResp(200, { status: 'pending' });
+      }
       return jsonResp(200, {});
     },
   });
@@ -744,14 +773,37 @@ test('details triggers update/check for ATProto and raw CAR update/file for owne
   assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.receipt.up.to.date"]'));
 
   env.root.querySelector('[data-action="details"][data-tile-id="tl_b20000000000000000000003"]').click();
+  // Oversized update file (> 6 MiB) is refused client-side without fetch and shows too-large receipt.
+  env.root.querySelector('[data-action="update-file"]').click();
+  const updOver = env.modalRoot.querySelector('[data-tiles-update-input]');
+  updOver.files = [{ name: 'huge-v2.tile', size: 6 * 1024 * 1024 + 1 }];
+  updOver.fire('change');
+  await flush();
+  assert.strictEqual(calls.filter((c) => c.url.endsWith('/update/file')).length, 0);
+  assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.add.file.too.large"]'));
+
+  // Exact 6 MiB boundary reaches fetch; plain-text 413 renders too-large receipt (not offline).
+  updateMode = 'plain413';
+  env.root.querySelector('[data-action="update-file"]').click();
+  const upd413 = env.modalRoot.querySelector('[data-tiles-update-input]');
+  upd413.files = [{ name: 'exact6m-v2.tile', size: 6 * 1024 * 1024 }];
+  upd413.fire('change');
+  await flush(); await flush();
+  assert.strictEqual(calls.filter((c) => c.url.endsWith('/update/file')).length, 1);
+  const receipt413 = env.root.querySelector('[data-tiles-receipt]');
+  assert(receipt413);
+  assert.strictEqual(receipt413.textContent, env.win.JournalI18n.render('journal.window.tiles.add.file.too.large'));
+
+  // Valid CAR update succeeds.
+  updateMode = 'ok';
   env.root.querySelector('[data-action="update-file"]').click();
   const updInput = env.modalRoot.querySelector('[data-tiles-update-input]');
   const carFile = { name: 'gib-v2.tile', size: 1024 };
   updInput.files = [carFile];
   updInput.fire('change');
   await flush(); await flush();
-  const upCall = calls.find((c) => c.url === '/app/tiles/api/tiles/tl_b20000000000000000000003/update/file');
-  assert(upCall && upCall.headers['Content-Type'] === 'application/vnd.ipld.car' && upCall.body === carFile);
+  const upCall = calls.find((c) => c.url === '/app/tiles/api/tiles/tl_b20000000000000000000003/update/file' && c.body === carFile);
+  assert(upCall && upCall.headers['Content-Type'] === 'application/vnd.ipld.car');
   assert(env.root.querySelector('[data-tiles-receipt="journal.window.tiles.update.file.loaded"]'));
 });
 

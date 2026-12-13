@@ -16,8 +16,8 @@ use crate::manifest::{
     validate_resource_path,
 };
 use crate::{
-    MAX_ASSET_BYTES, MAX_MCP_TOTAL_BYTES, MAX_RESOURCE_COUNT, RegistryStore, SourceFormat,
-    TileError, TilePackageMeta, TileReasonCode, ValidatedPackage,
+    MAX_ASSET_BYTES, MAX_RESOURCE_COUNT, MAX_TOTAL_BYTES, RegistryStore, SourceFormat, TileError,
+    TilePackageMeta, TileReasonCode, ValidatedPackage,
 };
 
 #[derive(Deserialize)]
@@ -99,15 +99,18 @@ impl Changes {
             let bytes = STANDARD
                 .decode(car)
                 .map_err(|_| invalid("invalid car_base64"))?;
-            return validate_car_package(&bytes, MAX_MCP_TOTAL_BYTES);
+            return validate_car_package(&bytes, MAX_TOTAL_BYTES);
         }
-        if self.resources.len() > MAX_RESOURCE_COUNT
-            || self.patches.len() > MAX_RESOURCE_COUNT
-            || self.delete_paths.len() > MAX_RESOURCE_COUNT
-        {
-            return Err(invalid(
-                "at most 256 resources, patches or deletions per edit",
+        if self.resources.len() > MAX_RESOURCE_COUNT {
+            return Err(TileError::new(
+                TileReasonCode::TooManyResources,
+                format!("tile has more than {MAX_RESOURCE_COUNT} resources"),
             ));
+        }
+        if self.patches.len() > MAX_RESOURCE_COUNT || self.delete_paths.len() > MAX_RESOURCE_COUNT {
+            return Err(invalid(&format!(
+                "at most {MAX_RESOURCE_COUNT} patches or deletions per edit"
+            )));
         }
         let mut top = BTreeMap::new();
         let mut files = BTreeMap::new();
@@ -145,6 +148,12 @@ impl Changes {
                     .map_err(|_| invalid("invalid content_base64"))?,
                 _ => return Err(invalid("supply exactly one of content or content_base64")),
             };
+            if data.len() > MAX_ASSET_BYTES {
+                return Err(TileError::new(
+                    TileReasonCode::AssetTooLarge,
+                    format!("resource {} exceeds {MAX_ASSET_BYTES} bytes", file.path),
+                ));
+            }
             let cid = dasl::raw_cid(&data);
             blocks.insert(cid, data);
             let mut entry = BTreeMap::from([
@@ -157,6 +166,12 @@ impl Changes {
                 }
             }
             files.insert(file.path, Ipld::Map(entry));
+        }
+        if files.len() > MAX_RESOURCE_COUNT {
+            return Err(TileError::new(
+                TileReasonCode::TooManyResources,
+                format!("tile has more than {MAX_RESOURCE_COUNT} resources"),
+            ));
         }
 
         // Group by path without changing the order of edits to that file.
@@ -193,7 +208,7 @@ impl Changes {
                     if text.len() > MAX_ASSET_BYTES {
                         return Err(TileError::new(
                             TileReasonCode::AssetTooLarge,
-                            "patched file exceeds the asset limit",
+                            format!("patched file exceeds {MAX_ASSET_BYTES} bytes"),
                         ));
                     }
                 }
@@ -207,14 +222,13 @@ impl Changes {
                 }
                 blocks.insert(cid, text.into_bytes());
             }
-            if used.insert(cid) {
-                total += blocks[&cid].len() as u64;
-                if total > MAX_MCP_TOTAL_BYTES {
-                    return Err(TileError::new(
-                        TileReasonCode::PackageTooLarge,
-                        "tile files exceed 4 MiB",
-                    ));
-                }
+            used.insert(cid);
+            total = total.saturating_add(blocks[&cid].len() as u64);
+            if total > MAX_TOTAL_BYTES {
+                return Err(TileError::new(
+                    TileReasonCode::PackageTooLarge,
+                    format!("total resource bytes across paths exceed {MAX_TOTAL_BYTES}"),
+                ));
             }
         }
         if !patches.is_empty() {
@@ -240,7 +254,7 @@ impl Changes {
             &manifest,
             blocks,
             SourceFormat::InlineMasl,
-            MAX_MCP_TOTAL_BYTES,
+            MAX_TOTAL_BYTES,
         )
     }
 }
@@ -267,7 +281,7 @@ mod tests {
             &manifest,
             BTreeMap::from([(cid, b"one".to_vec())]),
             SourceFormat::InlineMasl,
-            MAX_MCP_TOTAL_BYTES,
+            MAX_TOTAL_BYTES,
         )
         .unwrap();
         let base = store
@@ -300,43 +314,153 @@ mod tests {
         assert_eq!(changed.blobs.len(), 2);
     }
 
-    #[cfg(feature = "full-tests")]
     #[test]
-    fn fork_respects_the_mcp_limit_even_for_a_valid_owner_tile() {
-        use crate::manifest::{
-            InlineManifestInput, InlineResourceInput, build_inline_masl_package,
-        };
+    fn edit_and_fork_enforce_unified_count_asset_and_per_path_total_limits() {
+        const MAX_FILES: usize = 128;
+        const ONE_MIB: usize = 1024 * 1024;
+        const FOUR_MIB: u64 = 4 * 1024 * 1024;
+
         let tmp = tempfile::tempdir().unwrap();
         let store = RegistryStore::new(tmp.path());
-        let package = build_inline_masl_package(
-            InlineManifestInput {
-                name: "large".into(),
-                ..Default::default()
-            },
-            vec![InlineResourceInput {
-                path: "/".into(),
-                content_type: "text/html".into(),
-                bytes: vec![b'x'; MAX_MCP_TOTAL_BYTES as usize + 1],
-                headers: BTreeMap::new(),
-            }],
-            crate::MAX_TOTAL_BYTES,
-        )
+        let name_manifest = || {
+            let mut m = serde_json::Map::new();
+            m.insert("name".into(), json!("limits"));
+            Some(m)
+        };
+        let make_res = |path: &str, ct: &str, text: String| Resource {
+            path: path.into(),
+            content_type: ct.into(),
+            content: Some(text),
+            content_base64: None,
+            headers: BTreeMap::new(),
+        };
+
+        // Single-call 128 resources succeeds; 129 returns TooManyResources (not InvalidDrisl).
+        let mut res_128 = vec![make_res("/", "text/html", "<h1>ok</h1>".into())];
+        for i in 1..MAX_FILES {
+            res_128.push(make_res(&format!("/f{i}.txt"), "text/plain", "x".into()));
+        }
+        let ok_128 = Changes {
+            manifest: name_manifest(),
+            resources: res_128,
+            ..Changes::default()
+        }
+        .build(&store, None, false)
         .unwrap();
-        let tile = store
+        assert_eq!(ok_128.meta.resources.len(), MAX_FILES);
+        let base_128 = store
             .import_owner_package(
-                package,
+                ok_128,
                 TileOrigin::OwnerFile {
                     filename_hint: None,
                 },
                 false,
-                true,
+                false,
                 1,
             )
             .unwrap()
             .record;
-        let err = Changes::default()
-            .build(&store, Some(&tile.active), true)
-            .unwrap_err();
-        assert_eq!(err.code, TileReasonCode::PackageTooLarge);
+
+        let mut res_129 = vec![make_res("/", "text/html", "<h1>ok</h1>".into())];
+        for i in 1..=MAX_FILES {
+            res_129.push(make_res(&format!("/f{i}.txt"), "text/plain", "x".into()));
+        }
+        assert_eq!(
+            Changes {
+                manifest: name_manifest(),
+                resources: res_129,
+                ..Changes::default()
+            }
+            .build(&store, None, false)
+            .unwrap_err()
+            .code,
+            TileReasonCode::TooManyResources
+        );
+
+        // Adding 1 new file onto a 128-file base returns TooManyResources on both edit and fork.
+        assert_eq!(
+            Changes {
+                resources: vec![make_res("/extra.txt", "text/plain", "x".into())],
+                ..Changes::default()
+            }
+            .build(&store, Some(&base_128.active), false)
+            .unwrap_err()
+            .code,
+            TileReasonCode::TooManyResources
+        );
+        assert_eq!(
+            Changes {
+                resources: vec![make_res("/extra.txt", "text/plain", "x".into())],
+                ..Changes::default()
+            }
+            .build(&store, Some(&base_128.active), true)
+            .unwrap_err()
+            .code,
+            TileReasonCode::TooManyResources
+        );
+
+        // Single asset > 1 MiB returns AssetTooLarge.
+        assert_eq!(
+            Changes {
+                manifest: name_manifest(),
+                resources: vec![make_res("/", "text/html", "x".repeat(ONE_MIB + 1))],
+                ..Changes::default()
+            }
+            .build(&store, None, false)
+            .unwrap_err()
+            .code,
+            TileReasonCode::AssetTooLarge
+        );
+
+        // Repeated 1 MiB blob across 4 paths passes (4 MiB per-path, 1 MiB unique);
+        // adding a 5th path with the same blob fails with PackageTooLarge on create, edit, and fork.
+        let chunk = "a".repeat(ONE_MIB);
+        let ok_4 = Changes {
+            manifest: name_manifest(),
+            resources: vec![
+                make_res("/", "text/html", chunk.clone()),
+                make_res("/r1.txt", "text/plain", chunk.clone()),
+                make_res("/r2.txt", "text/plain", chunk.clone()),
+                make_res("/r3.txt", "text/plain", chunk.clone()),
+            ],
+            ..Changes::default()
+        }
+        .build(&store, None, false)
+        .unwrap();
+        assert_eq!(ok_4.meta.total_bytes, FOUR_MIB);
+        assert_eq!(ok_4.blobs.len(), 1);
+        let base_4 = store
+            .import_owner_package(
+                ok_4,
+                TileOrigin::OwnerFile {
+                    filename_hint: None,
+                },
+                false,
+                false,
+                2,
+            )
+            .unwrap()
+            .record;
+
+        assert_eq!(
+            Changes {
+                resources: vec![make_res("/r4.txt", "text/plain", chunk.clone())],
+                ..Changes::default()
+            }
+            .build(&store, Some(&base_4.active), false)
+            .unwrap_err()
+            .code,
+            TileReasonCode::PackageTooLarge
+        );
+        assert_eq!(
+            Changes {
+                resources: vec![make_res("/r4.txt", "text/plain", chunk)],
+                ..Changes::default()
+            }
+            .build(&store, Some(&base_4.active), true)
+            .unwrap_err()
+            .code,
+            TileReasonCode::PackageTooLarge
+        );
     }
 }

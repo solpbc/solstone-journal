@@ -695,3 +695,153 @@ fn package_markup_is_literal_in_the_text_channel() {
     assert_eq!(data["content"], html);
     assert_eq!(&serde_json::from_str::<Value>(text).unwrap(), data);
 }
+
+#[test]
+fn edit_tile_enforces_unified_limits_ascii_paths_and_read_tiles_omits_filename_hint() {
+    use solstone_core_tiles::manifest::{
+        InlineManifestInput, InlineResourceInput, build_inline_masl_package,
+    };
+    use solstone_core_tiles::{RegistryStore, TileOrigin};
+
+    const MAX_FILES: usize = 128;
+    const ONE_MIB: usize = 1024 * 1024;
+    const FOUR_MIB: u64 = 4 * 1024 * 1024;
+
+    let tmp = journal();
+    let dir = tmp.path();
+
+    // Import an owner file tile with a filename_hint and verify read_tiles omits it.
+    let pkg = build_inline_masl_package(
+        InlineManifestInput {
+            name: "Owner Tile".into(),
+            ..Default::default()
+        },
+        vec![InlineResourceInput {
+            path: "/".into(),
+            content_type: "text/html".into(),
+            headers: std::collections::BTreeMap::new(),
+            bytes: b"<!doctype html><h1>owner</h1>".to_vec(),
+        }],
+        FOUR_MIB,
+    )
+    .unwrap();
+    let owner_rec = RegistryStore::new(dir)
+        .import_owner_package(
+            pkg,
+            TileOrigin::OwnerFile {
+                filename_hint: Some("secret-upload-name.tile".into()),
+            },
+            false,
+            false,
+            1,
+        )
+        .unwrap()
+        .record;
+    let listed = read(dir, json!({}));
+    assert!(!listed.to_string().contains("filename_hint"));
+    assert!(!listed.to_string().contains("secret-upload-name"));
+    let detail = read(dir, json!({"tile_id": owner_rec.tile_id}));
+    assert!(!detail.to_string().contains("filename_hint"));
+    assert!(!detail.to_string().contains("secret-upload-name"));
+
+    // Non-ASCII path is refused with invalid_path.
+    let bad_path = call(
+        dir,
+        ALICE,
+        "edit_tile",
+        json!({
+            "dry_run": true,
+            "manifest": {"name": "BadPath"},
+            "resources": [
+                {"path": "/", "content_type": "text/html", "content": "<h1>hi</h1>"},
+                {"path": "/caf\u{00e9}.txt", "content_type": "text/plain", "content": "x"}
+            ]
+        }),
+    );
+    assert_eq!(bad_path["error"]["data"]["reason"], "invalid_path");
+
+    // 129 resources refused with too_many_resources.
+    let mut too_many =
+        vec![json!({"path": "/", "content_type": "text/html", "content": "<h1>hi</h1>"})];
+    for i in 1..=MAX_FILES {
+        too_many.push(
+            json!({"path": format!("/f{i}.txt"), "content_type": "text/plain", "content": "x"}),
+        );
+    }
+    let count_err = call(
+        dir,
+        ALICE,
+        "edit_tile",
+        json!({
+            "dry_run": true,
+            "manifest": {"name": "TooMany"},
+            "resources": too_many
+        }),
+    );
+    assert_eq!(count_err["error"]["data"]["reason"], "too_many_resources");
+
+    // Forking a 4 MiB repeated-CID base and adding one more path refuses with package_too_large.
+    let chunk = vec![b'a'; ONE_MIB];
+    let four_mib = build_inline_masl_package(
+        InlineManifestInput {
+            name: "FourMiB".into(),
+            ..Default::default()
+        },
+        vec![
+            InlineResourceInput {
+                path: "/".into(),
+                content_type: "text/html".into(),
+                headers: std::collections::BTreeMap::new(),
+                bytes: chunk.clone(),
+            },
+            InlineResourceInput {
+                path: "/a.bin".into(),
+                content_type: "application/octet-stream".into(),
+                headers: std::collections::BTreeMap::new(),
+                bytes: chunk.clone(),
+            },
+            InlineResourceInput {
+                path: "/b.bin".into(),
+                content_type: "application/octet-stream".into(),
+                headers: std::collections::BTreeMap::new(),
+                bytes: chunk.clone(),
+            },
+            InlineResourceInput {
+                path: "/c.bin".into(),
+                content_type: "application/octet-stream".into(),
+                headers: std::collections::BTreeMap::new(),
+                bytes: chunk,
+            },
+        ],
+        FOUR_MIB,
+    )
+    .unwrap();
+    let base_rec = RegistryStore::new(dir)
+        .import_owner_package(
+            four_mib,
+            TileOrigin::OwnerFile {
+                filename_hint: None,
+            },
+            false,
+            false,
+            2,
+        )
+        .unwrap()
+        .record;
+    let size_err = call(
+        dir,
+        ALICE,
+        "edit_tile",
+        json!({
+            "dry_run": true,
+            "fork_from": {
+                "tile_id": base_rec.tile_id,
+                "manifest_cid": base_rec.active.manifest_cid
+            },
+            "resources": [
+                {"path": "/extra.txt", "content_type": "text/plain", "content": "x"}
+            ]
+        }),
+    );
+    assert_eq!(size_err["error"]["data"]["reason"], "package_too_large");
+}

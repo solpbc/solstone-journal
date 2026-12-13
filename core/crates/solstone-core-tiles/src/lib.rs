@@ -26,17 +26,16 @@ pub mod store;
 
 /// Maximum canonical DRISL manifest size (`1 MiB`, matching all native hosts).
 pub const MAX_MANIFEST_BYTES: usize = 1_048_576;
-/// Maximum number of resource entries per tile (`256`, host intersection cap).
-pub const MAX_RESOURCE_COUNT: usize = 256;
-/// Maximum raw byte size of a single tile resource (`8 MiB`).
-pub const MAX_ASSET_BYTES: usize = 8 * 1024 * 1024;
-/// Maximum unique raw blob sum for an owner-imported tile (`32 MiB`).
-pub const MAX_TOTAL_BYTES: u64 = 32 * 1024 * 1024;
-/// HTTP upload body limit for `.tile` CAR v1 files (`34 MiB`), accommodating a
-/// `1 MiB` manifest, `32 MiB` of unique blobs, and `256` CAR block headers.
-pub const MAX_CAR_UPLOAD_BYTES: usize = 34 * 1024 * 1024;
-/// Maximum unique raw blob sum for an MCP agent-suggested tile (`4 MiB`).
-pub const MAX_MCP_TOTAL_BYTES: u64 = 4 * 1024 * 1024;
+/// Maximum number of resource entries per tile (`128`, unified across upload, ATProto, and MCP).
+pub const MAX_RESOURCE_COUNT: usize = 128;
+/// Maximum raw byte size of a single tile resource (`1 MiB`, unified across upload, ATProto, and MCP).
+pub const MAX_ASSET_BYTES: usize = 1024 * 1024;
+/// Maximum total resource bytes summed across every manifest path (`4 MiB`, unified across
+/// owner `.tile` upload, ATProto import, and MCP `edit_tile`).
+pub const MAX_TOTAL_BYTES: u64 = 4 * 1024 * 1024;
+/// HTTP upload body limit for `.tile` CAR v1 files (`6 MiB`), accommodating a
+/// `1 MiB` manifest, `4 MiB` of unique blobs, and `128` CAR block headers.
+pub const MAX_CAR_UPLOAD_BYTES: usize = 6 * 1024 * 1024;
 /// Maximum unapproved suggested tiles held per calling agent connection.
 pub const MAX_MCP_PENDING_PER_AGENT: usize = 20;
 /// Maximum tile saves (`edit_tile`) per agent per

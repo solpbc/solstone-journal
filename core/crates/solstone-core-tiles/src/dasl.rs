@@ -593,7 +593,8 @@ pub struct ParsedCar {
 }
 
 /// Parse and cryptographically verify a CAR v1 `.tile` byte slice under the
-/// given `max_total_bytes` unique raw blob budget.
+/// given `max_total_bytes` streaming unique-raw pre-check budget (full per-path
+/// total accounting runs in `validate_ipld_manifest_with_blobs`).
 pub fn parse_car_v1(bytes: &[u8], max_total_bytes: u64) -> Result<ParsedCar, TileError> {
     if bytes.is_empty() {
         return Err(TileError::new(
@@ -685,24 +686,11 @@ pub fn parse_car_v1(bytes: &[u8], max_total_bytes: u64) -> Result<ParsedCar, Til
                     "CAR block shorter than 36-byte DASL CID",
                 )
             })?;
-        let data_len = usize::try_from(data_len_u64).map_err(|_| {
-            TileError::new(TileReasonCode::AssetTooLarge, "CAR block length overflow")
-        })?;
-        if data_len > MAX_ASSET_BYTES {
-            return Err(TileError::new(
-                TileReasonCode::AssetTooLarge,
-                format!("resource exceeds {MAX_ASSET_BYTES} bytes"),
-            ));
-        }
-        let section_len = data_len + DASL_CID_BYTES;
-        let section_end = pos
-            .checked_add(section_len)
+        let cid_end = pos
+            .checked_add(DASL_CID_BYTES)
             .filter(|&e| e <= bytes.len())
             .ok_or_else(|| TileError::new(TileReasonCode::InvalidCar, "truncated CAR block"))?;
-        let cid_slice = &bytes[pos..pos + DASL_CID_BYTES];
-        let data_slice = &bytes[pos + DASL_CID_BYTES..section_end];
-        pos = section_end;
-
+        let cid_slice = &bytes[pos..cid_end];
         let declared_cid = DaslCid::from_bytes(cid_slice)?;
         if !seen_cids.insert(declared_cid) {
             return Err(TileError::new(
@@ -712,6 +700,22 @@ pub fn parse_car_v1(bytes: &[u8], max_total_bytes: u64) -> Result<ParsedCar, Til
         }
         match declared_cid.codec() {
             CidCodec::Raw => {
+                if data_len_u64 > MAX_ASSET_BYTES as u64 {
+                    return Err(TileError::new(
+                        TileReasonCode::AssetTooLarge,
+                        format!("resource exceeds {MAX_ASSET_BYTES} bytes"),
+                    ));
+                }
+                let data_len = data_len_u64 as usize;
+                let section_end = cid_end
+                    .checked_add(data_len)
+                    .filter(|&e| e <= bytes.len())
+                    .ok_or_else(|| {
+                        TileError::new(TileReasonCode::InvalidCar, "truncated CAR block")
+                    })?;
+                let data_slice = &bytes[cid_end..section_end];
+                pos = section_end;
+
                 running_raw_total = running_raw_total.saturating_add(data_len_u64);
                 if running_raw_total > max_total_bytes {
                     return Err(TileError::new(
@@ -738,12 +742,22 @@ pub fn parse_car_v1(bytes: &[u8], max_total_bytes: u64) -> Result<ParsedCar, Til
                         "unexpected DRISL block in CAR file",
                     ));
                 }
-                if data_len > MAX_MANIFEST_BYTES {
+                if data_len_u64 > MAX_MANIFEST_BYTES as u64 {
                     return Err(TileError::new(
                         TileReasonCode::PackageTooLarge,
                         format!("manifest block exceeds {MAX_MANIFEST_BYTES} bytes"),
                     ));
                 }
+                let data_len = data_len_u64 as usize;
+                let section_end = cid_end
+                    .checked_add(data_len)
+                    .filter(|&e| e <= bytes.len())
+                    .ok_or_else(|| {
+                        TileError::new(TileReasonCode::InvalidCar, "truncated CAR block")
+                    })?;
+                let data_slice = &bytes[cid_end..section_end];
+                pos = section_end;
+
                 let actual = drisl_cid(data_slice);
                 if actual != declared_cid {
                     return Err(TileError::new(
@@ -992,5 +1006,116 @@ mod tests {
             parse_car_v1(&short_sec, 1024 * 1024).unwrap_err().code,
             TileReasonCode::InvalidCar
         );
+    }
+
+    #[test]
+    fn parse_car_distinguishes_manifest_block_limit_from_raw_asset_limit() {
+        const ONE_MIB: usize = 1024 * 1024;
+        const FOUR_MIB: u64 = 4 * 1024 * 1024;
+
+        let html = b"<!doctype html><h1>ok</h1>".to_vec();
+        let html_cid = raw_cid(&html);
+
+        // Build a non-inline DRISL manifest block strictly larger than 1 MiB.
+        let mut big_manifest = BTreeMap::new();
+        big_manifest.insert("name".into(), Ipld::String("demo".into()));
+        big_manifest.insert("pad".into(), Ipld::Bytes(vec![b'p'; ONE_MIB + 1]));
+        let big_manifest_bytes = serde_ipld_dagcbor::to_vec(&Ipld::Map(big_manifest)).unwrap();
+        assert!(big_manifest_bytes.len() > ONE_MIB);
+        let big_manifest_cid = drisl_cid(&big_manifest_bytes);
+
+        let mut car_hdr = BTreeMap::new();
+        car_hdr.insert("version".into(), Ipld::Integer(1));
+        car_hdr.insert(
+            "roots".into(),
+            Ipld::List(vec![Ipld::Link(big_manifest_cid.to_ipld_cid())]),
+        );
+        let car_hdr_bytes = encode_drisl(&Ipld::Map(car_hdr)).unwrap();
+        let mut big_manifest_car = Vec::new();
+        write_uvarint(car_hdr_bytes.len() as u64, &mut big_manifest_car);
+        big_manifest_car.extend_from_slice(&car_hdr_bytes);
+        write_uvarint(
+            (DASL_CID_BYTES + big_manifest_bytes.len()) as u64,
+            &mut big_manifest_car,
+        );
+        big_manifest_car.extend_from_slice(big_manifest_cid.as_bytes());
+        big_manifest_car.extend_from_slice(&big_manifest_bytes);
+        let err = parse_car_v1(&big_manifest_car, FOUR_MIB).unwrap_err();
+        assert_eq!(err.code, TileReasonCode::PackageTooLarge);
+        assert!(
+            err.detail.contains("manifest block"),
+            "detail={}",
+            err.detail
+        );
+
+        // Raw asset block at exact 1 MiB passes; 1 MiB + 1 returns AssetTooLarge.
+        let exact = vec![b'a'; ONE_MIB];
+        let exact_cid = raw_cid(&exact);
+        let mut header = BTreeMap::new();
+        header.insert("version".into(), Ipld::Integer(1));
+        header.insert("roots".into(), Ipld::List(Vec::new()));
+        header.insert("name".into(), Ipld::String("demo".into()));
+        let mut root_res = BTreeMap::new();
+        root_res.insert("src".into(), Ipld::Link(exact_cid.to_ipld_cid()));
+        root_res.insert("content-type".into(), Ipld::String("text/html".into()));
+        let mut resources = BTreeMap::new();
+        resources.insert("/".into(), Ipld::Map(root_res));
+        header.insert("resources".into(), Ipld::Map(resources));
+        let header_bytes = encode_drisl(&Ipld::Map(header)).unwrap();
+        let ok_car = encode_car_v1_inline(&header_bytes, &BTreeMap::from([(exact_cid, exact)]));
+        assert!(parse_car_v1(&ok_car, FOUR_MIB).is_ok());
+
+        let over = vec![b'a'; ONE_MIB + 1];
+        let over_cid = raw_cid(&over);
+        let mut bad_car = Vec::new();
+        write_uvarint(header_bytes.len() as u64, &mut bad_car);
+        bad_car.extend_from_slice(&header_bytes);
+        write_uvarint((DASL_CID_BYTES + over.len()) as u64, &mut bad_car);
+        bad_car.extend_from_slice(over_cid.as_bytes());
+        bad_car.extend_from_slice(&over);
+        let raw_err = parse_car_v1(&bad_car, FOUR_MIB).unwrap_err();
+        assert_eq!(raw_err.code, TileReasonCode::AssetTooLarge);
+
+        // Non-inline DRISL manifest block at exact 1 MiB passes parse_car_v1.
+        let mut exact_manifest = BTreeMap::new();
+        exact_manifest.insert("name".into(), Ipld::String("demo".into()));
+        let mut exact_res = BTreeMap::new();
+        let mut root_entry = BTreeMap::new();
+        root_entry.insert("src".into(), Ipld::Link(html_cid.to_ipld_cid()));
+        root_entry.insert("content-type".into(), Ipld::String("text/html".into()));
+        exact_res.insert("/".into(), Ipld::Map(root_entry));
+        exact_manifest.insert("resources".into(), Ipld::Map(exact_res));
+        exact_manifest.insert("pad".into(), Ipld::Bytes(vec![b'p'; ONE_MIB - 512]));
+        let exact_manifest_bytes = encode_drisl(&Ipld::Map(exact_manifest.clone())).unwrap();
+        assert!(exact_manifest_bytes.len() <= ONE_MIB);
+        let pad_extra = ONE_MIB - exact_manifest_bytes.len();
+        exact_manifest.insert(
+            "pad".into(),
+            Ipld::Bytes(vec![b'p'; ONE_MIB - 512 + pad_extra]),
+        );
+        let exact_manifest_bytes = encode_drisl(&Ipld::Map(exact_manifest)).unwrap();
+        assert_eq!(exact_manifest_bytes.len(), ONE_MIB);
+        let exact_manifest_cid = drisl_cid(&exact_manifest_bytes);
+        let mut ok_hdr = BTreeMap::new();
+        ok_hdr.insert("version".into(), Ipld::Integer(1));
+        ok_hdr.insert(
+            "roots".into(),
+            Ipld::List(vec![Ipld::Link(exact_manifest_cid.to_ipld_cid())]),
+        );
+        let ok_hdr_bytes = encode_drisl(&Ipld::Map(ok_hdr)).unwrap();
+        let mut ok_noninline = Vec::new();
+        write_uvarint(ok_hdr_bytes.len() as u64, &mut ok_noninline);
+        ok_noninline.extend_from_slice(&ok_hdr_bytes);
+        write_uvarint(
+            (DASL_CID_BYTES + exact_manifest_bytes.len()) as u64,
+            &mut ok_noninline,
+        );
+        ok_noninline.extend_from_slice(exact_manifest_cid.as_bytes());
+        ok_noninline.extend_from_slice(&exact_manifest_bytes);
+        write_uvarint((DASL_CID_BYTES + html.len()) as u64, &mut ok_noninline);
+        ok_noninline.extend_from_slice(html_cid.as_bytes());
+        ok_noninline.extend_from_slice(&html);
+        let parsed_exact = parse_car_v1(&ok_noninline, FOUR_MIB).unwrap();
+        assert_eq!(parsed_exact.manifest_bytes.len(), ONE_MIB);
     }
 }

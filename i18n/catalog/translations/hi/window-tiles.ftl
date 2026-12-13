@@ -90,7 +90,7 @@ journal.window.tiles.add.error.heading = यह टाइल जोड़ी न
 
 journal.window.tiles.add.file.button = .tile फ़ाइल चुनें
 
-journal.window.tiles.add.file.drop = या यहाँ .tile (CAR) फ़ाइल छोड़ें (सामग्री 32 MiB तक, अपलोड 34 MiB)।
+journal.window.tiles.add.file.drop = या यहाँ .tile (CAR) फ़ाइल छोड़ें (सामग्री 4 MiB तक, अपलोड 6 MiB)।
 
 journal.window.tiles.add.file.missing = पहले एक .tile फ़ाइल चुनें।
 
@@ -100,7 +100,7 @@ journal.window.tiles.add.file.submit = टाइल जोड़ें
 
 journal.window.tiles.add.file.submitting = जोड़ी जा रही है…
 
-journal.window.tiles.add.file.too.large = यह फ़ाइल 34 MiB की सीमा से बड़ी है। छोटी .tile फ़ाइल चुनें।
+journal.window.tiles.add.file.too.large = यह फ़ाइल 6 MiB की सीमा से बड़ी है। छोटी .tile फ़ाइल चुनें।
 
 journal.window.tiles.add.heading = टाइल जोड़ें
 

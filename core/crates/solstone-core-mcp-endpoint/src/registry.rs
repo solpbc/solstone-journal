@@ -348,7 +348,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::EditTile,
         wire_name: "edit_tile",
         title: "suggest a tile or an update",
-        description: "create a tile with a manifest and resources, copy one with fork_from, or edit this connection's tile with tile_id and base_manifest_cid. edits replace a suggestion or the pending update. only the owner can put it into use. the JSON request body can be up to 200 KiB. the resulting tile can contain up to 4 MiB of unique files.",
+        description: "create a tile with a manifest and resources, copy one with fork_from, or edit this connection's tile with tile_id and base_manifest_cid. edits replace a suggestion or the pending update. only the owner can put it into use. the JSON request body can be up to 200 KiB. the resulting tile can have up to 128 files, 1 MiB per file, a 1 MiB manifest, and 4 MiB total across all paths.",
         input_schema: crate::tile_tools::edit_schema,
         requires: NOTHING,
         audit_name: solstone_core_mcp_audit::ToolName::EditTile,

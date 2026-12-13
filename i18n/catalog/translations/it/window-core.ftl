@@ -4988,7 +4988,7 @@ journal.window.tiles.add.error.heading = non è stato possibile aggiungere quest
 
 journal.window.tiles.add.file.button = scegli file .tile
 
-journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (CAR) (fino a 32 MiB di contenuto, 34 MiB in caricamento).
+journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (CAR) (fino a 4 MiB di contenuto, 6 MiB in caricamento).
 
 journal.window.tiles.add.file.missing = scegli prima un file .tile.
 
@@ -4998,7 +4998,7 @@ journal.window.tiles.add.file.submit = aggiungi riquadro
 
 journal.window.tiles.add.file.submitting = aggiunta in corso…
 
-journal.window.tiles.add.file.too.large = quel file supera il limite di 34 MiB. scegli un file .tile più piccolo.
+journal.window.tiles.add.file.too.large = quel file supera il limite di 6 MiB. scegli un file .tile più piccolo.
 
 journal.window.tiles.add.heading = aggiungi un riquadro
 

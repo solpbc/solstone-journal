@@ -327,7 +327,7 @@ pub fn fetch_public_tile_with(
             &[("did", identity.did.as_str()), ("cid", cid_str.as_str())],
         );
         // Allow +1 above expected_size up to MAX_ASSET_BYTES + 1 so exact
-        // 8 MiB blobs pass while 8 MiB + 1 trips BodyCap -> BlobSizeMismatch.
+        // 1 MiB blobs pass while 1 MiB + 1 trips BodyCap -> BlobSizeMismatch.
         let body_cap = usize::try_from(item.expected_size)
             .unwrap_or(MAX_ASSET_BYTES)
             .saturating_add(1)
@@ -718,6 +718,224 @@ mod tests {
             .code,
             TileReasonCode::SsrfBlocked
         );
+    }
+
+    #[test]
+    fn atproto_repeated_cid_enforces_per_path_total_before_any_blob_fetch() {
+        const MAX_FILES: usize = 128;
+        const ONE_MIB: usize = 1024 * 1024;
+        const FOUR_MIB: u64 = 4 * 1024 * 1024;
+
+        let did = "did:plc:abcdefghijklmnopqrstuvwx";
+        let plc = "https://plc.example.com";
+        let pds = "https://pds.example.com";
+        let blob = vec![b'a'; ONE_MIB];
+        let blob_cid = raw_cid(&blob).to_canonical_string();
+        let did_doc = serde_json::json!({
+            "id": did,
+            "alsoKnownAs": ["at://alice.example.com"],
+            "service": [{
+                "id": "#atproto_pds",
+                "type": "AtprotoPersonalDataServer",
+                "serviceEndpoint": pds
+            }]
+        });
+        let dns = StaticDns(BTreeMap::new());
+        let blob_url = xrpc_url(
+            pds,
+            "com.atproto.sync.getBlob",
+            &[("did", did), ("cid", &blob_cid)],
+        );
+
+        let build_record = |paths: &[String], cid_str: &str, declared_size: usize, rkey: &str| {
+            let mut resources = serde_json::Map::new();
+            for (idx, path) in paths.iter().enumerate() {
+                resources.insert(
+                    path.clone(),
+                    serde_json::json!({
+                        "src": {
+                            "$type": "blob",
+                            "ref": { "$link": cid_str },
+                            "mimeType": "application/octet-stream",
+                            "size": declared_size
+                        },
+                        "content-type": if idx == 0 { "text/html" } else { "application/octet-stream" }
+                    }),
+                );
+            }
+            let tile = serde_json::json!({
+                "name": "Repeat",
+                "resources": resources
+            });
+            let tile_drisl = encode_drisl(&atproto_json_to_ipld(&tile).unwrap()).unwrap();
+            let tile_cid = drisl_cid(&tile_drisl).to_canonical_string();
+            let value = serde_json::json!({
+                "$type": "ing.dasl.masl",
+                "cid": tile_cid,
+                "tile": tile,
+                "createdAt": "2026-12-12T00:00:00Z"
+            });
+            let value_drisl = encode_drisl(&atproto_json_to_ipld(&value).unwrap()).unwrap();
+            let record_cid = drisl_cid(&value_drisl).to_canonical_string();
+            serde_json::json!({
+                "uri": format!("at://{did}/ing.dasl.masl/{rkey}"),
+                "cid": record_cid,
+                "value": value
+            })
+        };
+
+        // 5 paths referencing 1 MiB blob == 5 MiB per-path (1 MiB unique) -> PackageTooLarge
+        // with ZERO getBlob HTTP requests.
+        let rkey_over = "repeat5";
+        let env_over = build_record(
+            &[
+                "/".into(),
+                "/a".into(),
+                "/b".into(),
+                "/c".into(),
+                "/d".into(),
+            ],
+            &blob_cid,
+            blob.len(),
+            rkey_over,
+        );
+        let rec_url_over = xrpc_url(
+            pds,
+            "com.atproto.repo.getRecord",
+            &[
+                ("repo", did),
+                ("collection", MASL_COLLECTION),
+                ("rkey", rkey_over),
+            ],
+        );
+        let mut http_over = MockHttp::new();
+        http_over.insert_ok(
+            format!("{plc}/{did}"),
+            serde_json::to_vec(&did_doc).unwrap(),
+        );
+        http_over.insert_ok(&rec_url_over, serde_json::to_vec(&env_over).unwrap());
+        http_over.insert_ok(&blob_url, blob.clone());
+        assert_eq!(
+            fetch_public_tile_with(
+                &http_over,
+                &dns,
+                &format!("at://{did}/ing.dasl.masl/{rkey_over}"),
+                plc,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::PackageTooLarge
+        );
+        assert_eq!(http_over.blob_calls.load(Ordering::SeqCst), 0);
+
+        // 4 paths referencing 1 MiB blob == 4 MiB per-path -> succeeds with 1 getBlob call.
+        let rkey_ok = "repeat4";
+        let env_ok = build_record(
+            &["/".into(), "/a".into(), "/b".into(), "/c".into()],
+            &blob_cid,
+            blob.len(),
+            rkey_ok,
+        );
+        let rec_url_ok = xrpc_url(
+            pds,
+            "com.atproto.repo.getRecord",
+            &[
+                ("repo", did),
+                ("collection", MASL_COLLECTION),
+                ("rkey", rkey_ok),
+            ],
+        );
+        let mut http_ok = MockHttp::new();
+        http_ok.insert_ok(
+            format!("{plc}/{did}"),
+            serde_json::to_vec(&did_doc).unwrap(),
+        );
+        http_ok.insert_ok(&rec_url_ok, serde_json::to_vec(&env_ok).unwrap());
+        http_ok.insert_ok(&blob_url, blob);
+        let fetched = fetch_public_tile_with(
+            &http_ok,
+            &dns,
+            &format!("at://{did}/ing.dasl.masl/{rkey_ok}"),
+            plc,
+            FOUR_MIB,
+        )
+        .expect("4 MiB per-path repeat passes");
+        assert_eq!(fetched.package.meta.total_bytes, FOUR_MIB);
+        assert_eq!(http_ok.blob_calls.load(Ordering::SeqCst), 1);
+
+        // 129 declared resources -> TooManyResources with ZERO getBlob calls.
+        let small = b"x";
+        let small_cid = raw_cid(small).to_canonical_string();
+        let mut paths_129 = vec!["/".to_owned()];
+        for i in 1..=MAX_FILES {
+            paths_129.push(format!("/f{i}.txt"));
+        }
+        let rkey_129 = "count129";
+        let env_129 = build_record(&paths_129, &small_cid, small.len(), rkey_129);
+        let rec_url_129 = xrpc_url(
+            pds,
+            "com.atproto.repo.getRecord",
+            &[
+                ("repo", did),
+                ("collection", MASL_COLLECTION),
+                ("rkey", rkey_129),
+            ],
+        );
+        let mut http_129 = MockHttp::new();
+        http_129.insert_ok(
+            format!("{plc}/{did}"),
+            serde_json::to_vec(&did_doc).unwrap(),
+        );
+        http_129.insert_ok(&rec_url_129, serde_json::to_vec(&env_129).unwrap());
+        assert_eq!(
+            fetch_public_tile_with(
+                &http_129,
+                &dns,
+                &format!("at://{did}/ing.dasl.masl/{rkey_129}"),
+                plc,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::TooManyResources
+        );
+        assert_eq!(http_129.blob_calls.load(Ordering::SeqCst), 0);
+
+        // Single resource declaring 1 MiB + 1 B -> AssetTooLarge with ZERO getBlob calls.
+        let rkey_big_asset = "assetover";
+        let env_big_asset = build_record(&["/".to_owned()], &blob_cid, ONE_MIB + 1, rkey_big_asset);
+        let rec_url_big_asset = xrpc_url(
+            pds,
+            "com.atproto.repo.getRecord",
+            &[
+                ("repo", did),
+                ("collection", MASL_COLLECTION),
+                ("rkey", rkey_big_asset),
+            ],
+        );
+        let mut http_big_asset = MockHttp::new();
+        http_big_asset.insert_ok(
+            format!("{plc}/{did}"),
+            serde_json::to_vec(&did_doc).unwrap(),
+        );
+        http_big_asset.insert_ok(
+            &rec_url_big_asset,
+            serde_json::to_vec(&env_big_asset).unwrap(),
+        );
+        assert_eq!(
+            fetch_public_tile_with(
+                &http_big_asset,
+                &dns,
+                &format!("at://{did}/ing.dasl.masl/{rkey_big_asset}"),
+                plc,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::AssetTooLarge
+        );
+        assert_eq!(http_big_asset.blob_calls.load(Ordering::SeqCst), 0);
     }
 
     #[cfg(feature = "full-tests")]

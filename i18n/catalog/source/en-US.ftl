@@ -29424,13 +29424,13 @@ journal.window.tiles.add.tab.address = public address
 
 journal.window.tiles.add.file.button = choose .tile file
 
-journal.window.tiles.add.file.drop = or drop a .tile (CAR) file here (up to 32 MiB of contents, 34 MiB upload).
+journal.window.tiles.add.file.drop = or drop a .tile (CAR) file here (up to 4 MiB of contents, 6 MiB upload).
 
 journal.window.tiles.add.file.selected = selected: { $filename } ({ $size })
 
 journal.window.tiles.add.file.missing = choose a .tile file first.
 
-journal.window.tiles.add.file.too.large = that file is over the 34 MiB limit. choose a smaller .tile file.
+journal.window.tiles.add.file.too.large = that file is over the 6 MiB limit. choose a smaller .tile file.
 
 journal.window.tiles.add.file.submit = add tile
 

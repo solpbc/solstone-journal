@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = เพิ่มไทล์นี้ไ
 
 journal.window.tiles.add.file.button = เลือกไฟล์ .tile
 
-journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile (CAR) ที่นี่ (เนื้อหาไม่เกิน 32 MiB และอัปโหลดไม่เกิน 34 MiB)
+journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile (CAR) ที่นี่ (เนื้อหาไม่เกิน 4 MiB และอัปโหลดไม่เกิน 6 MiB)
 
 journal.window.tiles.add.file.missing = เลือกไฟล์ .tile ก่อน
 
@@ -92,7 +92,7 @@ journal.window.tiles.add.file.submit = เพิ่มไทล์
 
 journal.window.tiles.add.file.submitting = กำลังเพิ่ม…
 
-journal.window.tiles.add.file.too.large = ไฟล์นั้นใหญ่เกินขีดจำกัด 34 MiB เลือกไฟล์ .tile ที่เล็กกว่า
+journal.window.tiles.add.file.too.large = ไฟล์นั้นใหญ่เกินขีดจำกัด 6 MiB เลือกไฟล์ .tile ที่เล็กกว่า
 
 journal.window.tiles.add.heading = เพิ่มไทล์
 

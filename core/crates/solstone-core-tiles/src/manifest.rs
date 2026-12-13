@@ -74,7 +74,8 @@ pub struct InlineResourceInput {
     pub bytes: Vec<u8>,
 }
 
-/// Validate a MASL bundle resource path.
+/// Validate a MASL bundle resource path (strict ASCII intersection of all
+/// native tile hosts: leading `/`, 1..=512 bytes, `[A-Za-z0-9/._~-]`).
 pub fn validate_resource_path(path: &str) -> Result<(), TileError> {
     if path.is_empty() || path.len() > MAX_PATH_BYTES || !path.starts_with('/') {
         return Err(TileError::new(
@@ -82,13 +83,13 @@ pub fn validate_resource_path(path: &str) -> Result<(), TileError> {
             "resource path must start with '/' and be 1..=512 bytes",
         ));
     }
-    if path
+    if !path
         .bytes()
-        .any(|b| b <= 0x1f || b == 0x7f || matches!(b, b'\\' | b'?' | b'#'))
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'_' | b'-' | b'~'))
     {
         return Err(TileError::new(
             TileReasonCode::InvalidPath,
-            "resource path contains forbidden characters",
+            format!("resource path '{path}' may use only ASCII [A-Za-z0-9/._~-]"),
         ));
     }
     if path.len() > 1 && path.ends_with('/') {
@@ -261,7 +262,7 @@ pub fn build_inline_masl_package(
     let mut seen_paths = BTreeSet::new();
     let mut raw_blocks: BTreeMap<DaslCid, Vec<u8>> = BTreeMap::new();
     let mut resources_ipld: BTreeMap<String, Ipld> = BTreeMap::new();
-    let mut unique_total: u64 = 0;
+    let mut total_bytes: u64 = 0;
 
     for item in resources_in {
         validate_resource_path(&item.path)?;
@@ -279,17 +280,16 @@ pub fn build_inline_masl_package(
         }
         validate_header_value("content-type", &item.content_type)?;
 
-        let cid = raw_cid(&item.bytes);
-        if let std::collections::btree_map::Entry::Vacant(slot) = raw_blocks.entry(cid) {
-            unique_total = unique_total.saturating_add(item.bytes.len() as u64);
-            if unique_total > max_total_bytes {
-                return Err(TileError::new(
-                    TileReasonCode::PackageTooLarge,
-                    format!("total unique resource bytes exceed {max_total_bytes}"),
-                ));
-            }
-            slot.insert(item.bytes);
+        total_bytes = total_bytes.saturating_add(item.bytes.len() as u64);
+        if total_bytes > max_total_bytes {
+            return Err(TileError::new(
+                TileReasonCode::PackageTooLarge,
+                format!("total resource bytes across paths exceed {max_total_bytes}"),
+            ));
         }
+
+        let cid = raw_cid(&item.bytes);
+        raw_blocks.entry(cid).or_insert(item.bytes);
 
         let mut entry = BTreeMap::new();
         entry.insert("src".to_owned(), Ipld::Link(cid.to_ipld_cid()));
@@ -451,15 +451,15 @@ pub(crate) fn extract_atproto_blob_plan(
             }
             Some(_) => {}
             None => {
-                total = total.saturating_add(size);
-                if total > max_total_bytes {
-                    return Err(TileError::new(
-                        TileReasonCode::PackageTooLarge,
-                        format!("declared unique blob bytes exceed {max_total_bytes}"),
-                    ));
-                }
                 by_cid.insert(cid, size);
             }
+        }
+        total = total.saturating_add(size);
+        if total > max_total_bytes {
+            return Err(TileError::new(
+                TileReasonCode::PackageTooLarge,
+                format!("declared resource bytes across paths exceed {max_total_bytes}"),
+            ));
         }
     }
     Ok(by_cid
@@ -626,14 +626,13 @@ pub fn validate_ipld_manifest_with_blobs(
                 format!("checksum mismatch on resource {path}"),
             ));
         }
-        if referenced_cids.insert(cid) {
-            total_bytes = total_bytes.saturating_add(blob.len() as u64);
-            if total_bytes > max_total_bytes {
-                return Err(TileError::new(
-                    TileReasonCode::PackageTooLarge,
-                    format!("total unique resource bytes exceed {max_total_bytes}"),
-                ));
-            }
+        referenced_cids.insert(cid);
+        total_bytes = total_bytes.saturating_add(blob.len() as u64);
+        if total_bytes > max_total_bytes {
+            return Err(TileError::new(
+                TileReasonCode::PackageTooLarge,
+                format!("total resource bytes across paths exceed {max_total_bytes}"),
+            ));
         }
 
         let mut content_type: Option<String> = None;
@@ -1028,9 +1027,15 @@ mod tests {
     }
 
     #[test]
-    fn path_validation_blocks_traversal_query_and_case_insensitive_reserved_prefix() {
+    fn path_validation_enforces_safe_ascii_subset_and_case_insensitive_reserved_prefix() {
         assert!(validate_resource_path("/").is_ok());
         assert!(validate_resource_path("/icon.png").is_ok());
+        assert!(validate_resource_path("/A_b-0.9~c/d.txt").is_ok());
+        let max_len_path = format!("/{}", "a".repeat(MAX_PATH_BYTES - 1));
+        assert_eq!(max_len_path.len(), MAX_PATH_BYTES);
+        assert!(validate_resource_path(&max_len_path).is_ok());
+
+        let too_long_path = format!("/{}", "a".repeat(MAX_PATH_BYTES));
         for bad in [
             "",
             "index.html",
@@ -1042,6 +1047,13 @@ mod tests {
             "/a?x=1",
             "/a#top",
             "/bad\npath",
+            "/%61",
+            "/%zz",
+            "/caf\u{00e9}.txt",
+            "/a b.txt",
+            "/a+b.txt",
+            "/a@b.txt",
+            too_long_path.as_str(),
         ] {
             assert_eq!(
                 validate_resource_path(bad).unwrap_err().code,
@@ -1060,6 +1072,268 @@ mod tests {
                 "reserved={reserved:?}"
             );
         }
+    }
+
+    #[test]
+    fn unified_size_and_count_limits_count_bytes_per_path_across_inline_and_car() {
+        const MAX_FILES: usize = 128;
+        const ONE_MIB: usize = 1024 * 1024;
+        const FOUR_MIB: u64 = 4 * 1024 * 1024;
+
+        // 128 resources pass; 129 fail with TooManyResources on both inline and CAR.
+        let mut res_128 = vec![minimal_resource("/", "text/html", b"<h1>ok</h1>")];
+        for i in 1..MAX_FILES {
+            res_128.push(minimal_resource(&format!("/f{i}.txt"), "text/plain", b"x"));
+        }
+        let (car_128, pkg_128) = encode_car_v1_from_inline(
+            InlineManifestInput {
+                name: "count128".into(),
+                ..Default::default()
+            },
+            res_128.clone(),
+        )
+        .unwrap();
+        assert_eq!(pkg_128.meta.resources.len(), MAX_FILES);
+        assert!(validate_car_package(&car_128, FOUR_MIB).is_ok());
+
+        let mut res_129 = res_128;
+        res_129.push(minimal_resource("/extra.txt", "text/plain", b"x"));
+        assert_eq!(
+            build_inline_masl_package(
+                InlineManifestInput {
+                    name: "count129".into(),
+                    ..Default::default()
+                },
+                res_129,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::TooManyResources
+        );
+
+        // Hand-craft a 129-resource CAR and confirm validate_car_package refuses TooManyResources.
+        let small = b"x".to_vec();
+        let small_cid = raw_cid(&small);
+        let mut car_129_res = BTreeMap::new();
+        for i in 0..=MAX_FILES {
+            let path = if i == 0 {
+                "/".to_owned()
+            } else {
+                format!("/f{i}.txt")
+            };
+            let ct = if i == 0 { "text/html" } else { "text/plain" };
+            let mut e = BTreeMap::new();
+            e.insert("src".into(), Ipld::Link(small_cid.to_ipld_cid()));
+            e.insert("content-type".into(), Ipld::String(ct.into()));
+            car_129_res.insert(path, Ipld::Map(e));
+        }
+        let mut hdr_129 = BTreeMap::new();
+        hdr_129.insert("version".into(), Ipld::Integer(1));
+        hdr_129.insert("roots".into(), Ipld::List(Vec::new()));
+        hdr_129.insert("name".into(), Ipld::String("count129-car".into()));
+        hdr_129.insert("resources".into(), Ipld::Map(car_129_res));
+        let hdr_129_bytes = encode_drisl(&Ipld::Map(hdr_129)).unwrap();
+        let car_129 = crate::dasl::encode_car_v1_inline(
+            &hdr_129_bytes,
+            &BTreeMap::from([(small_cid, small.clone())]),
+        );
+        assert_eq!(
+            validate_car_package(&car_129, FOUR_MIB).unwrap_err().code,
+            TileReasonCode::TooManyResources
+        );
+
+        // Single asset at 1 MiB passes; 1 MiB + 1 fails with AssetTooLarge.
+        let one_mib = vec![b'a'; ONE_MIB];
+        let (car_1m, _) = encode_car_v1_from_inline(
+            InlineManifestInput {
+                name: "one-mib".into(),
+                ..Default::default()
+            },
+            vec![minimal_resource("/", "text/html", &one_mib)],
+        )
+        .unwrap();
+        assert!(validate_car_package(&car_1m, FOUR_MIB).is_ok());
+        let over_1m = vec![b'a'; ONE_MIB + 1];
+        assert_eq!(
+            build_inline_masl_package(
+                InlineManifestInput {
+                    name: "over-1m".into(),
+                    ..Default::default()
+                },
+                vec![minimal_resource("/", "text/html", &over_1m)],
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::AssetTooLarge
+        );
+
+        // Repeated identical 1 MiB blob across 4 paths == 4 MiB per-path (passes);
+        // across 5 paths == 5 MiB per-path (1 MiB unique) -> PackageTooLarge in both inline & CAR.
+        let mut repeat_4 = vec![minimal_resource("/", "text/html", &one_mib)];
+        for i in 1..4 {
+            repeat_4.push(minimal_resource(
+                &format!("/r{i}.bin"),
+                "application/octet-stream",
+                &one_mib,
+            ));
+        }
+        let (car_r4, pkg_r4) = encode_car_v1_from_inline(
+            InlineManifestInput {
+                name: "repeat4".into(),
+                ..Default::default()
+            },
+            repeat_4.clone(),
+        )
+        .unwrap();
+        assert_eq!(pkg_r4.meta.total_bytes, FOUR_MIB);
+        assert_eq!(pkg_r4.blobs.len(), 1);
+        assert_eq!(
+            validate_car_package(&car_r4, FOUR_MIB)
+                .unwrap()
+                .meta
+                .total_bytes,
+            FOUR_MIB
+        );
+
+        let mut repeat_5 = repeat_4;
+        repeat_5.push(minimal_resource(
+            "/r4.bin",
+            "application/octet-stream",
+            &one_mib,
+        ));
+        assert_eq!(
+            build_inline_masl_package(
+                InlineManifestInput {
+                    name: "repeat5".into(),
+                    ..Default::default()
+                },
+                repeat_5,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::PackageTooLarge
+        );
+
+        // Hand-craft a CAR with 1 unique 1 MiB block referenced by 5 paths to verify
+        // validate_car_package refuses repeated-CID amplification even when unique bytes <= 4 MiB.
+        let cid = raw_cid(&one_mib);
+        let mut resources = BTreeMap::new();
+        for (idx, path) in ["/", "/a", "/b", "/c", "/d"].iter().enumerate() {
+            let mut e = BTreeMap::new();
+            e.insert("src".into(), Ipld::Link(cid.to_ipld_cid()));
+            e.insert(
+                "content-type".into(),
+                Ipld::String(
+                    if idx == 0 {
+                        "text/html"
+                    } else {
+                        "application/octet-stream"
+                    }
+                    .into(),
+                ),
+            );
+            resources.insert((*path).to_owned(), Ipld::Map(e));
+        }
+        let mut hdr = BTreeMap::new();
+        hdr.insert("version".into(), Ipld::Integer(1));
+        hdr.insert("roots".into(), Ipld::List(Vec::new()));
+        hdr.insert("name".into(), Ipld::String("repeat5-car".into()));
+        hdr.insert("resources".into(), Ipld::Map(resources));
+        let hdr_bytes = encode_drisl(&Ipld::Map(hdr)).unwrap();
+        let bad_car =
+            crate::dasl::encode_car_v1_inline(&hdr_bytes, &BTreeMap::from([(cid, one_mib)]));
+        assert_eq!(
+            validate_car_package(&bad_car, FOUR_MIB).unwrap_err().code,
+            TileReasonCode::PackageTooLarge
+        );
+
+        // Distinct blobs totaling 4 MiB pass; 4 MiB + 1 B fails on both inline and CAR.
+        let distinct_4: Vec<InlineResourceInput> = (0..4u8)
+            .map(|i| {
+                let path = if i == 0 {
+                    "/".to_owned()
+                } else {
+                    format!("/d{i}.bin")
+                };
+                let ct = if i == 0 {
+                    "text/html"
+                } else {
+                    "application/octet-stream"
+                };
+                minimal_resource(&path, ct, &vec![b'0' + i; ONE_MIB])
+            })
+            .collect();
+        assert_eq!(
+            build_inline_masl_package(
+                InlineManifestInput {
+                    name: "distinct4".into(),
+                    ..Default::default()
+                },
+                distinct_4.clone(),
+                FOUR_MIB,
+            )
+            .unwrap()
+            .meta
+            .total_bytes,
+            FOUR_MIB
+        );
+        let mut distinct_over = distinct_4;
+        distinct_over.push(minimal_resource("/extra.txt", "text/plain", b"x"));
+        assert_eq!(
+            build_inline_masl_package(
+                InlineManifestInput {
+                    name: "distinct-over".into(),
+                    ..Default::default()
+                },
+                distinct_over,
+                FOUR_MIB,
+            )
+            .unwrap_err()
+            .code,
+            TileReasonCode::PackageTooLarge
+        );
+
+        // Hand-craft a distinct 4 MiB + 1 B CAR and confirm validate_car_package refuses it.
+        let mut car_over_res = BTreeMap::new();
+        let mut car_over_blocks = BTreeMap::new();
+        for i in 0..4u8 {
+            let data = vec![b'0' + i; ONE_MIB];
+            let c = raw_cid(&data);
+            car_over_blocks.insert(c, data);
+            let path = if i == 0 {
+                "/".to_owned()
+            } else {
+                format!("/d{i}.bin")
+            };
+            let ct = if i == 0 {
+                "text/html"
+            } else {
+                "application/octet-stream"
+            };
+            let mut e = BTreeMap::new();
+            e.insert("src".into(), Ipld::Link(c.to_ipld_cid()));
+            e.insert("content-type".into(), Ipld::String(ct.into()));
+            car_over_res.insert(path, Ipld::Map(e));
+        }
+        car_over_blocks.insert(small_cid, small);
+        let mut extra_e = BTreeMap::new();
+        extra_e.insert("src".into(), Ipld::Link(small_cid.to_ipld_cid()));
+        extra_e.insert("content-type".into(), Ipld::String("text/plain".into()));
+        car_over_res.insert("/extra.txt".into(), Ipld::Map(extra_e));
+        let mut hdr_over = BTreeMap::new();
+        hdr_over.insert("version".into(), Ipld::Integer(1));
+        hdr_over.insert("roots".into(), Ipld::List(Vec::new()));
+        hdr_over.insert("name".into(), Ipld::String("distinct-over-car".into()));
+        hdr_over.insert("resources".into(), Ipld::Map(car_over_res));
+        let hdr_over_bytes = encode_drisl(&Ipld::Map(hdr_over)).unwrap();
+        let car_over = crate::dasl::encode_car_v1_inline(&hdr_over_bytes, &car_over_blocks);
+        assert_eq!(
+            validate_car_package(&car_over, FOUR_MIB).unwrap_err().code,
+            TileReasonCode::PackageTooLarge
+        );
     }
 
     #[test]

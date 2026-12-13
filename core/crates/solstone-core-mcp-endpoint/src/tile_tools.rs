@@ -28,7 +28,7 @@ use solstone_core_tiles::store::{
     AgentCaller, AgentEdit, AgentSaveError, AgentTarget, RegistryStore,
 };
 use solstone_core_tiles::{
-    TILES_DASHBOARD_PATH, TileError, TileOrigin, TileReasonCode, TileRecord,
+    MAX_RESOURCE_COUNT, TILES_DASHBOARD_PATH, TileError, TileOrigin, TileReasonCode, TileRecord,
 };
 
 use crate::http1::HttpResponse;
@@ -144,13 +144,13 @@ fn manifest_schema_prop() -> Value {
 fn resources_schema_prop() -> Value {
     json!({
         "type": "array",
-        "maxItems": 256,
+        "maxItems": MAX_RESOURCE_COUNT,
         "description": "files to add or replace after deletions. give content or content_base64 for each. the root path '/' needs text/html.",
         "items": {
             "type": "object",
             "required": ["path", "content_type"],
             "properties": {
-                "path": { "type": "string", "minLength": 1, "maxLength": 512 },
+                "path": { "type": "string", "minLength": 1, "maxLength": 512, "description": "leading-slash path using only ASCII letters, digits, slashes, dots, underscores, hyphens, and tildes, with no trailing slash except '/'" },
                 "content_type": { "type": "string", "minLength": 1, "maxLength": 4096 },
                 "content": { "type": "string" },
                 "content_base64": { "type": "string" },
@@ -185,8 +185,8 @@ pub(crate) fn edit_schema(_: &SchemaContext<'_>) -> Value {
         "fork_from":{"type":"object","additionalProperties":false,"required":["tile_id","manifest_cid"],"properties":{"tile_id":{"type":"string"},"manifest_cid":{"type":"string"}}},
         "operation_id":{"type":"string","pattern":"^[a-zA-Z0-9._:-]{1,128}$","description":"required to save. reuse it only to retry the same edit"},
         "resources":resources_schema_prop(),
-        "delete_paths":{"type":"array","maxItems":256,"items":{"type":"string"}},
-        "patches":{"type":"array","maxItems":256,"description":"applied in order after file replacements. old_text must match exactly once in the UTF-8 file.",
+        "delete_paths":{"type":"array","maxItems":MAX_RESOURCE_COUNT,"items":{"type":"string"}},
+        "patches":{"type":"array","maxItems":MAX_RESOURCE_COUNT,"description":"applied in order after file replacements. old_text must match exactly once in the UTF-8 file.",
             "items":{"type":"object","additionalProperties":false,"required":["path","old_text","new_text"],"properties":{"path":{"type":"string"},"old_text":{"type":"string","minLength":1},"new_text":{"type":"string"}}}},
         "manifest":manifest_schema_prop(),
         "car_base64":{"type":"string","description":"a whole .tile archive instead of a fork or file and manifest changes"},
@@ -452,7 +452,7 @@ impl Failure {
                     );
                 }
                 TileReasonCode::PackageTooLarge => {
-                    "this package exceeds the size limit. the owner can upload a .tile file at /app/tiles/ with up to 8 MiB per file and 32 MiB in total.".into()
+                    "this tile exceeds the size limit (up to 4 MiB total across all paths, 1 MiB per file, 1 MiB manifest, and 128 files).".into()
                 }
                 TileReasonCode::StoreUnavailable | TileReasonCode::RegistryCorrupt => {
                     "the tile library could not be read or saved".into()

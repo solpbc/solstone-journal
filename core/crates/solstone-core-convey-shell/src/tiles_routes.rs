@@ -2550,4 +2550,239 @@ mod tests {
                 .any(|c| c == "tiles")
         );
     }
+
+    #[tokio::test]
+    async fn upload_routes_enforce_six_mib_limit_and_internal_handles_only() {
+        use solstone_core_tiles::manifest::{
+            InlineManifestInput, InlineResourceInput, encode_car_v1_from_inline,
+        };
+
+        const ONE_MIB: usize = 1024 * 1024;
+        const FOUR_MIB: u64 = 4 * 1024 * 1024;
+        const SIX_MIB: usize = 6 * 1024 * 1024;
+
+        let tmp = setup_journal();
+        let app = crate::router(tmp.path().to_path_buf());
+
+        // 6 MiB + 1 B body rejected by DefaultBodyLimit on /import/file.
+        let over_import = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/import/file")
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .body(Body::from(vec![0u8; SIX_MIB + 1]))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(over_import.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+        // Positive twin: valid 4 MiB CAR (4 x 1 MiB distinct blobs) passes /import/file
+        // with a hostile upload filename and hostile manifest name.
+        let build_4m_car = |name: &str, seed: u8| {
+            let mut resources = Vec::new();
+            for i in 0..4u8 {
+                let path = if i == 0 {
+                    "/".to_owned()
+                } else {
+                    format!("/p{i}.bin")
+                };
+                let ct = if i == 0 {
+                    "text/html"
+                } else {
+                    "application/octet-stream"
+                };
+                resources.push(InlineResourceInput {
+                    path,
+                    content_type: ct.to_owned(),
+                    headers: std::collections::BTreeMap::new(),
+                    bytes: vec![seed.wrapping_add(i); ONE_MIB],
+                });
+            }
+            encode_car_v1_from_inline(
+                InlineManifestInput {
+                    name: name.to_owned(),
+                    ..Default::default()
+                },
+                resources,
+            )
+            .unwrap()
+        };
+
+        let (car_v1, pkg_v1) = build_4m_car("../evil %20 name", 0x41);
+        assert!(car_v1.len() <= SIX_MIB);
+        assert_eq!(pkg_v1.meta.total_bytes, FOUR_MIB);
+        let imp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/import/file?pin=true")
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .header("x-tile-filename", "../../my tile %20 file.tile")
+                    .body(Body::from(car_v1))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(imp.status(), StatusCode::CREATED);
+        let imp_json: Value =
+            serde_json::from_slice(&to_bytes(imp.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+        let tile_id = imp_json["tile"]["tile_id"].as_str().unwrap().to_owned();
+        let manifest_cid = imp_json["tile"]["active"]["manifest_cid"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let blob_cid = imp_json["tile"]["active"]["resources"][0]["cid"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+
+        // Write a per-tile store entry so tiles/stores/<tile_id>.json exists on disk too.
+        let open = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/sessions/open")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({ "tile_id": tile_id }).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(open.status(), StatusCode::OK);
+        let open_json: Value =
+            serde_json::from_slice(&to_bytes(open.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        let sid = open_json["session_id"].as_str().unwrap();
+        let put = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::put(format!("/app/tiles/api/sessions/{sid}/store?key=k"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({ "value": "v" }).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(put.status(), StatusCode::OK);
+
+        // Verify on-disk tree under tiles/ contains only internal handles (no user filename/name).
+        let mut rel_files = Vec::new();
+        let mut stack = vec![tmp.path().join("tiles")];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(&dir).unwrap() {
+                let entry = entry.unwrap();
+                let path = entry.path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else {
+                    rel_files.push(
+                        path.strip_prefix(tmp.path().join("tiles"))
+                            .unwrap()
+                            .to_string_lossy()
+                            .replace('\\', "/"),
+                    );
+                }
+            }
+        }
+        assert!(rel_files.iter().any(|p| p == "registry.json"));
+        assert!(
+            rel_files
+                .iter()
+                .any(|p| p == &format!("manifests/{manifest_cid}.cbor"))
+        );
+        assert!(rel_files.iter().any(|p| p == &format!("blobs/{blob_cid}")));
+        assert!(
+            rel_files
+                .iter()
+                .any(|p| p == &format!("stores/{tile_id}.json"))
+        );
+        for rel in &rel_files {
+            assert!(
+                !rel.contains("evil") && !rel.contains("my tile") && !rel.contains(".tile"),
+                "unexpected user-derived path on disk: {rel}"
+            );
+        }
+
+        // Synced pins & package descriptors omit filename_hint; blob download uses <cid>.bin.
+        let pins = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get("/app/tiles/api/pins")
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(pins.status(), StatusCode::OK);
+        let pins_text = String::from_utf8(
+            to_bytes(pins.into_body(), 1024 * 1024)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(!pins_text.contains("filename_hint"));
+        assert!(!pins_text.contains("my tile"));
+
+        let pkg_resp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!("/app/tiles/api/tiles/{tile_id}/package"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(pkg_resp.status(), StatusCode::OK);
+        let pkg_text = String::from_utf8(
+            to_bytes(pkg_resp.into_body(), 1024 * 1024)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(!pkg_text.contains("filename_hint"));
+
+        let blob_resp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!("/app/tiles/api/blobs/{blob_cid}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(blob_resp.status(), StatusCode::OK);
+        assert_eq!(
+            blob_resp
+                .headers()
+                .get(header::CONTENT_DISPOSITION)
+                .and_then(|v| v.to_str().ok()),
+            Some(format!("attachment; filename=\"{blob_cid}.bin\"").as_str())
+        );
+
+        // /update/file enforces the exact same 6 MiB body cap and accepts a valid 4 MiB update.
+        let over_update = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/tiles/{tile_id}/update/file"))
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .body(Body::from(vec![0u8; SIX_MIB + 1]))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(over_update.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+        let (car_v2, _) = build_4m_car("Updated 4M", 0x51);
+        let ok_update = app
+            .oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/tiles/{tile_id}/update/file"))
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .body(Body::from(car_v2))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(ok_update.status(), StatusCode::OK);
+    }
 }
