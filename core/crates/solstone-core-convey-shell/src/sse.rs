@@ -163,11 +163,13 @@ pub const RECONNECT_DELAY: Duration = Duration::from_secs(2);
 /// The live events, opened by one `hello` naming this build and carrying the
 /// browser's reconnect delay, with a named heartbeat at a steady interval. The heartbeat frame also carries the plain comment line older
 /// readers and intermediaries rely on. Ends when the live events end.
+type NoteWait = Pin<Box<dyn Future<Output = (Event, u64)> + Send>>;
+
 struct Heartbeating<S> {
     hello: Option<Event>,
     inner: S,
     heartbeat: Pin<Box<dyn Future<Output = Event> + Send>>,
-    notes: Pin<Box<dyn Future<Output = Event> + Send>>,
+    notes: NoteWait,
     period: Duration,
     changed: Arc<tokio::sync::Notify>,
     done: bool,
@@ -191,7 +193,7 @@ impl<S> Heartbeating<S> {
             hello: Some(hello),
             inner,
             heartbeat: next_heartbeat(period, journal.clone(), changed.clone()),
-            notes: next_notification(journal.clone()),
+            notes: next_notification(journal.clone(), None),
             period,
             changed,
             done: false,
@@ -200,18 +202,20 @@ impl<S> Heartbeating<S> {
     }
 }
 
-fn next_notification(journal: Option<PathBuf>) -> Pin<Box<dyn Future<Output = Event> + Send>> {
+fn next_notification(journal: Option<PathBuf>, after: Option<u64>) -> NoteWait {
     // Stamp the wait when the future is built, not when it is first polled,
-    // so a commit before the next poll is still delivered.
-    let wait = journal
-        .as_deref()
-        .map(solstone_core_push::notifications_changed);
+    // so a commit before the next poll is still delivered. A follow-up wait
+    // continues from the stamp the previous event observed.
+    let wait = journal.as_deref().map(|path| match after {
+        Some(stamp) => solstone_core_push::notifications_changed_after(path, stamp),
+        None => solstone_core_push::notifications_changed(path),
+    });
     Box::pin(async move {
         let Some(wait) = wait else {
             std::future::pending().await
         };
-        let (generation, revision) = wait.await;
-        Event::default()
+        let (generation, revision, stamp) = wait.await;
+        let event = Event::default()
             .event("changed")
             .json_data(json!({
                 "tract": "notifications",
@@ -219,8 +223,32 @@ fn next_notification(journal: Option<PathBuf>) -> Pin<Box<dyn Future<Output = Ev
                 "generation": generation,
                 "revision": revision,
             }))
-            .expect("JSON notification change")
+            .expect("JSON notification change");
+        (event, stamp)
     })
+}
+
+#[cfg(test)]
+static REARM_HOOK: std::sync::Mutex<Option<(PathBuf, Box<dyn FnOnce() + Send>)>> =
+    std::sync::Mutex::new(None);
+
+#[cfg(test)]
+fn run_rearm_hook(journal: &Option<PathBuf>) {
+    let taken = {
+        let mut hook = REARM_HOOK.lock().unwrap_or_else(|err| err.into_inner());
+        let matches = match (&*hook, journal) {
+            (Some((path, _)), Some(current)) => path == current,
+            _ => false,
+        };
+        if matches {
+            hook.take().map(|(_, hook)| hook)
+        } else {
+            None
+        }
+    };
+    if let Some(hook) = taken {
+        hook();
+    }
 }
 
 fn next_heartbeat(
@@ -283,8 +311,10 @@ where
                 next_heartbeat(self.period, self.journal.clone(), self.changed.clone());
             return Poll::Ready(Some(Ok(event)));
         }
-        if let Poll::Ready(event) = self.notes.as_mut().poll(cx) {
-            self.notes = next_notification(self.journal.clone());
+        if let Poll::Ready((event, stamp)) = self.notes.as_mut().poll(cx) {
+            #[cfg(test)]
+            run_rearm_hook(&self.journal);
+            self.notes = next_notification(self.journal.clone(), Some(stamp));
             return Poll::Ready(Some(Ok(event)));
         }
         match Pin::new(&mut self.inner).poll_next(cx) {
@@ -748,6 +778,101 @@ mod tests {
             assert!(!encoded.contains(title), "{kind} {encoded}");
             assert!(!encoded.contains("sse private body"), "{kind} {encoded}");
         }
+    }
+
+    struct ClearRearm;
+
+    impl Drop for ClearRearm {
+        fn drop(&mut self) {
+            let _ = super::REARM_HOOK
+                .lock()
+                .unwrap_or_else(|err| err.into_inner())
+                .take();
+        }
+    }
+
+    #[tokio::test]
+    async fn a_notice_committed_during_rearm_still_wakes_the_stream() {
+        let _clear = ClearRearm;
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().to_path_buf();
+        let response = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
+        let mut body = response.into_body().into_data_stream();
+        let hello = read_wire(&mut body, "\n\n").await;
+        assert!(hello.starts_with("event: hello\n"), "{hello}");
+        let before = solstone_core_push::notification_listener_count(&journal);
+        let journal_for_hook = journal.clone();
+        *super::REARM_HOOK
+            .lock()
+            .unwrap_or_else(|err| err.into_inner()) = Some((
+            journal.clone(),
+            Box::new(move || {
+                let text = solstone_core_push::owner_notice::NoticeText {
+                    title: "second notice".to_owned(),
+                    body: "landed in the gap".to_owned(),
+                    open: None,
+                };
+                assert_eq!(
+                    solstone_core_push::owner_notice::raise(
+                        &journal_for_hook,
+                        "https://portal.test",
+                        "disk_low:gap",
+                        &text,
+                        time::OffsetDateTime::UNIX_EPOCH,
+                    ),
+                    solstone_core_push::owner_notice::Transition::Raised
+                );
+            }),
+        ));
+        let reader = tokio::spawn(async move {
+            let mut wire = String::new();
+            tokio::time::timeout(Duration::from_secs(3), async {
+                while wire.matches("event: changed").count() < 2 {
+                    let chunk = body.next().await.expect("stream open").unwrap();
+                    wire.push_str(std::str::from_utf8(&chunk).unwrap());
+                }
+                wire
+            })
+            .await
+        });
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while solstone_core_push::notification_listener_count(&journal) == before {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .expect("notes waiter did not arm");
+        let text = solstone_core_push::owner_notice::NoticeText {
+            title: "first notice".to_owned(),
+            body: "opens the stream".to_owned(),
+            open: None,
+        };
+        assert_eq!(
+            solstone_core_push::owner_notice::raise(
+                &journal,
+                "https://portal.test",
+                "disk_low:first",
+                &text,
+                time::OffsetDateTime::UNIX_EPOCH,
+            ),
+            solstone_core_push::owner_notice::Transition::Raised
+        );
+        let wire = reader.await.expect("reader").expect("second changed frame");
+        let _ = super::REARM_HOOK
+            .lock()
+            .unwrap_or_else(|err| err.into_inner())
+            .take();
+        let changed: Vec<_> = frames(&wire)
+            .into_iter()
+            .filter(|(event, _)| *event == Some("changed"))
+            .collect();
+        assert_eq!(changed.len(), 2, "{wire}");
+        let first = changed[0].1["revision"].as_u64().unwrap();
+        let second = changed[1].1["revision"].as_u64().unwrap();
+        assert!(second > first, "{wire}");
+        assert!(!wire.contains("first notice"), "{wire}");
+        assert!(!wire.contains("second notice"), "{wire}");
+        assert!(!wire.contains("landed in the gap"), "{wire}");
     }
 
     #[cfg(feature = "full-tests")]

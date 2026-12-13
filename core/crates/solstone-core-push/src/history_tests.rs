@@ -609,11 +609,9 @@ async fn fixture_cases_drive_the_real_router() {
                 case["name"],
                 step
             );
+            let remembered_view = viewed_at.clone();
             if status == StatusCode::OK {
                 if let Some(item) = response.get("item").filter(|item| item.is_object()) {
-                    if let Some(seen) = item["viewed_at"].as_str() {
-                        viewed_at = Some(seen.to_owned());
-                    }
                     current = item.clone();
                 }
             } else {
@@ -639,7 +637,17 @@ async fn fixture_cases_drive_the_real_router() {
                 );
             }
             if step["expect_viewed_same"] == true {
-                assert_eq!(current["viewed_at"].as_str(), viewed_at.as_deref());
+                assert_eq!(
+                    current["viewed_at"].as_str(),
+                    remembered_view.as_deref(),
+                    "{}",
+                    case["name"]
+                );
+            }
+            if viewed_at.is_none() {
+                if let Some(seen) = current["viewed_at"].as_str() {
+                    viewed_at = Some(seen.to_owned());
+                }
             }
             if step.get("expect_alert").is_some() || step.get("expect_op").is_some() {
                 // Catch-up forces alert false, so the stored change is the
@@ -718,6 +726,115 @@ async fn two_overlapping_views_keep_the_first_view_time() {
         viewed.push(body["item"]["viewed_at"].as_str().unwrap().to_owned());
     }
     assert_eq!(viewed[0], viewed[1]);
+    let mut locked = super::lock_history(root.path()).expect("history");
+    let id = item["id"].as_str().unwrap().to_owned();
+    let stored = locked
+        .store
+        .items
+        .iter()
+        .find(|row| row.id == id)
+        .expect("row");
+    assert_eq!(stored.viewed_at.as_deref(), Some(viewed[0].as_str()));
+    let revision = stored.revision;
+    let attention = stored.attention_revision;
+    let seen = stored.viewed_at.clone().expect("viewed");
+    let later = OffsetDateTime::now_utc().saturating_add(TimeSpan::seconds(2));
+    assert_ne!(format_notification_at(later), seen);
+    assert!(matches!(
+        super::apply_write(
+            &mut locked.store,
+            &super::WriteRequest {
+                id: id.clone(),
+                operation_id: "e".repeat(32),
+                revision,
+                attention_revision: attention,
+                op: super::WriteOp::View,
+            },
+            later,
+        ),
+        super::WriteResult::Current
+    ));
+    let stored = locked
+        .store
+        .items
+        .iter()
+        .find(|row| row.id == id)
+        .expect("row");
+    assert_eq!(stored.viewed_at.as_deref(), Some(seen.as_str()));
+}
+
+#[test]
+fn a_view_one_second_later_keeps_the_first_view_time() {
+    let root = journal();
+    let created = format_notification_at(OffsetDateTime::now_utc());
+    let id = testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "seen once",
+            body: "body",
+            target: Some("/app/settings"),
+            state: "event",
+            created_at: &created,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    let mut locked = super::lock_history(root.path()).expect("history");
+    let stored = locked
+        .store
+        .items
+        .iter()
+        .find(|row| row.id == id)
+        .expect("row");
+    let revision = stored.revision;
+    let attention = stored.attention_revision;
+    let first = OffsetDateTime::UNIX_EPOCH.saturating_add(TimeSpan::seconds(1_700_000_000));
+    let later = first.saturating_add(TimeSpan::seconds(2));
+    let first_text = format_notification_at(first);
+    assert_ne!(first_text, format_notification_at(later));
+    assert!(matches!(
+        super::apply_write(
+            &mut locked.store,
+            &super::WriteRequest {
+                id: id.clone(),
+                operation_id: "c".repeat(32),
+                revision,
+                attention_revision: attention,
+                op: super::WriteOp::View,
+            },
+            first,
+        ),
+        super::WriteResult::Current
+    ));
+    let attention = locked
+        .store
+        .items
+        .iter()
+        .find(|row| row.id == id)
+        .expect("row")
+        .attention_revision;
+    assert!(matches!(
+        super::apply_write(
+            &mut locked.store,
+            &super::WriteRequest {
+                id: id.clone(),
+                operation_id: "d".repeat(32),
+                revision,
+                attention_revision: attention,
+                op: super::WriteOp::View,
+            },
+            later,
+        ),
+        super::WriteResult::Current
+    ));
+    let stored = locked
+        .store
+        .items
+        .iter()
+        .find(|row| row.id == id)
+        .expect("row");
+    assert_eq!(stored.viewed_at.as_deref(), Some(first_text.as_str()));
 }
 
 #[tokio::test]

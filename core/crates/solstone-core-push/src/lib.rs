@@ -24,6 +24,8 @@ mod vapid;
 mod web_push;
 pub mod weekly;
 
-pub use history::{notification_listener_count, notifications_changed};
+pub use history::{
+    notification_listener_count, notifications_changed, notifications_changed_after,
+};
 pub use router::api_router;
 pub use store::{PushStoreError, remove_cid_registrations};

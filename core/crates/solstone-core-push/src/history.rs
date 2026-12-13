@@ -806,13 +806,22 @@ fn slot_for(journal: &Path) -> Arc<Slot> {
         .clone()
 }
 
-fn snapshot(slot: &Slot) -> (String, u64) {
-    let generation = slot
-        .generation
-        .lock()
-        .unwrap_or_else(|err| err.into_inner())
-        .clone();
-    (generation, slot.revision.load(Ordering::SeqCst))
+fn observe(slot: &Slot) -> (String, u64, u64) {
+    // generation, revision, and stamp are written in that order. Re-read the
+    // stamp so a commit between the loads cannot pair an older revision with
+    // a newer stamp.
+    loop {
+        let stamp = slot.stamp.load(Ordering::SeqCst);
+        let generation = slot
+            .generation
+            .lock()
+            .unwrap_or_else(|err| err.into_inner())
+            .clone();
+        let revision = slot.revision.load(Ordering::SeqCst);
+        if slot.stamp.load(Ordering::SeqCst) == stamp {
+            return (generation, revision, stamp);
+        }
+    }
 }
 
 enum WaitPhase {
@@ -835,7 +844,7 @@ pub struct NotificationChanged {
 }
 
 impl std::future::Future for NotificationChanged {
-    type Output = (String, u64);
+    type Output = (String, u64, u64);
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
         let this = self.get_mut();
@@ -844,7 +853,7 @@ impl std::future::Future for NotificationChanged {
                 WaitPhase::Register => {
                     let waiter = Box::pin(this.slot.notify.clone().notified_owned());
                     if this.slot.stamp.load(Ordering::SeqCst) != this.stamp {
-                        return Poll::Ready(snapshot(&this.slot));
+                        return Poll::Ready(observe(&this.slot));
                     }
                     this.phase = WaitPhase::Armed {
                         waiter,
@@ -854,7 +863,7 @@ impl std::future::Future for NotificationChanged {
                 WaitPhase::Armed { waiter, listening } => match waiter.as_mut().poll(cx) {
                     Poll::Pending => {
                         if this.slot.stamp.load(Ordering::SeqCst) != this.stamp {
-                            return Poll::Ready(snapshot(&this.slot));
+                            return Poll::Ready(observe(&this.slot));
                         }
                         if !*listening {
                             this.slot.listeners.fetch_add(1, Ordering::SeqCst);
@@ -864,7 +873,7 @@ impl std::future::Future for NotificationChanged {
                     }
                     Poll::Ready(()) => {
                         if this.slot.stamp.load(Ordering::SeqCst) != this.stamp {
-                            return Poll::Ready(snapshot(&this.slot));
+                            return Poll::Ready(observe(&this.slot));
                         }
                         this.phase = WaitPhase::Register;
                     }
@@ -879,6 +888,19 @@ pub fn notifications_changed(journal: &Path) -> NotificationChanged {
     let stamp = slot.stamp.load(Ordering::SeqCst);
     NotificationChanged {
         slot,
+        phase: WaitPhase::Register,
+        stamp,
+    }
+}
+
+/// Wait for a commit strictly after `stamp`.
+///
+/// The next stream wait passes the stamp returned with the event it just
+/// delivered. Loading the live stamp instead would adopt a commit that landed
+/// in between and never surface it.
+pub fn notifications_changed_after(journal: &Path, stamp: u64) -> NotificationChanged {
+    NotificationChanged {
+        slot: slot_for(journal),
         phase: WaitPhase::Register,
         stamp,
     }
