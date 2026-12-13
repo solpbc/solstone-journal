@@ -699,8 +699,15 @@ pub fn atomic_replace_from_bound_stage_checked(
 #[cfg(windows)]
 #[path = "windows_atomic.rs"]
 mod windows_atomic;
+#[cfg(all(windows, test, feature = "full-tests"))]
+pub(crate) use windows_atomic::checkpoint as private_checkpoint;
 #[cfg(windows)]
-pub(crate) use windows_atomic::namespace_change_message;
+pub use windows_atomic::{
+    NtfsPublicationError, confirm_ntfs_record, publish_ntfs_record, remove_ntfs_stage,
+    replace_ntfs_observed,
+};
+#[cfg(windows)]
+pub(crate) use windows_atomic::{current_parent, local_ntfs, namespace_change_message};
 #[cfg(windows)]
 #[path = "windows_create_only.rs"]
 mod windows_create_only;

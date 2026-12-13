@@ -28,6 +28,28 @@ pub(crate) fn nt_rename_relative(
     name: &OsStr,
     replace: bool,
 ) -> io::Result<()> {
+    rename(parent, stage, name, replace, false)
+}
+
+/// Replace while the previous observation is retained with delete sharing.
+pub(crate) fn replace_observed(
+    parent: RawHandle,
+    stage: RawHandle,
+    name: &OsStr,
+) -> io::Result<()> {
+    rename(parent, stage, name, true, true)
+}
+
+fn rename(
+    parent: RawHandle,
+    stage: RawHandle,
+    name: &OsStr,
+    replace: bool,
+    observed: bool,
+) -> io::Result<()> {
+    use windows_sys::Wdk::Storage::FileSystem::{
+        FILE_RENAME_POSIX_SEMANTICS, FILE_RENAME_REPLACE_IF_EXISTS, FileRenameInformationEx,
+    };
     let wide: Vec<u16> = name.encode_wide().collect();
     let name_bytes = wide
         .len()
@@ -57,18 +79,18 @@ pub(crate) fn nt_rename_relative(
     #[allow(unsafe_code)]
     unsafe {
         let info = pointer.cast::<FILE_RENAME_INFORMATION>();
-        (*info).Anonymous.ReplaceIfExists = replace;
+        let class = if observed {
+            (*info).Anonymous.Flags = FILE_RENAME_POSIX_SEMANTICS | FILE_RENAME_REPLACE_IF_EXISTS;
+            FileRenameInformationEx
+        } else {
+            (*info).Anonymous.ReplaceIfExists = replace;
+            FileRenameInformation
+        };
         (*info).RootDirectory = parent as HANDLE;
         (*info).FileNameLength = name_bytes;
         std::ptr::copy_nonoverlapping(wide.as_ptr(), (*info).FileName.as_mut_ptr(), wide.len());
         let mut status = IO_STATUS_BLOCK::default();
-        let result = NtSetInformationFile(
-            stage,
-            &mut status,
-            pointer.cast(),
-            bytes,
-            FileRenameInformation,
-        );
+        let result = NtSetInformationFile(stage, &mut status, pointer.cast(), bytes, class);
         if result != STATUS_SUCCESS {
             Err(io::Error::from_raw_os_error(
                 RtlNtStatusToDosError(result) as i32
@@ -198,6 +220,29 @@ fn nt_create_relative_raw(
     object_attributes: u32,
     share_access: u32,
 ) -> io::Result<OwnedHandle> {
+    nt_create_secured(
+        parent,
+        name,
+        desired_access,
+        disposition,
+        options,
+        object_attributes,
+        share_access,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn nt_create_secured(
+    parent: RawHandle,
+    name: &OsStr,
+    desired_access: u32,
+    disposition: u32,
+    options: u32,
+    object_attributes: u32,
+    share_access: u32,
+    descriptor: Option<&crate::windows_custody::Descriptor>,
+) -> io::Result<OwnedHandle> {
     let wide = name.encode_wide().collect::<Vec<_>>();
     let byte_length = wide
         .len()
@@ -214,7 +259,7 @@ fn nt_create_relative_raw(
         RootDirectory: parent,
         ObjectName: &mut object_name,
         Attributes: object_attributes,
-        SecurityDescriptor: std::ptr::null(),
+        SecurityDescriptor: descriptor.map_or(std::ptr::null(), |d| d.raw().cast()),
         SecurityQualityOfService: std::ptr::null(),
     };
     let mut handle = INVALID_HANDLE_VALUE;

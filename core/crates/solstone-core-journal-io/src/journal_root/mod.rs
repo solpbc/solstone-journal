@@ -23,6 +23,8 @@ use nix::sys::stat::SFlag;
 mod unix;
 #[cfg(windows)]
 mod windows;
+#[cfg(windows)]
+pub(crate) use windows::reports_ntfs;
 
 use backend::Backend;
 

@@ -267,6 +267,20 @@ pub fn list_windows_flat_directory(
     directory: &WindowsFlatDirectory,
     maximum: usize,
 ) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
+    Ok(list_with_identities(directory, maximum)?.map(|v| v.into_iter().map(|e| e.entry).collect()))
+}
+
+/// One direct entry with the complete identity verified against the listing.
+pub struct IdentifiedEntry {
+    pub entry: FlatDirectoryEntry,
+    pub identity: WindowsFileIdentity,
+}
+
+/// Preserve the full IDs from enumeration for conditional removal.
+pub fn list_with_identities(
+    directory: &WindowsFlatDirectory,
+    maximum: usize,
+) -> Result<Option<Vec<IdentifiedEntry>>, FlatDirectoryError> {
     directory.revalidate()?;
     let listed = list_directory(
         directory.directory.as_raw_handle(),
@@ -289,13 +303,14 @@ pub fn list_windows_flat_directory(
             FILE_OPEN,
         )?;
         let entry = entry_from_handle(name, handle.as_raw_handle(), &path)?;
-        if entry_identity(handle.as_raw_handle(), &path)?.file_id() != listed.file_id {
+        let identity = entry_identity(handle.as_raw_handle(), &path)?;
+        if identity.file_id() != listed.file_id {
             return Err(FlatDirectoryError::EnumerationChanged { path });
         }
-        entries.push(entry);
+        entries.push(IdentifiedEntry { entry, identity });
     }
     directory.revalidate()?;
-    entries.sort_by(|left, right| left.name.cmp(&right.name));
+    entries.sort_by(|left, right| left.entry.name.cmp(&right.entry.name));
     Ok(Some(entries))
 }
 
@@ -664,6 +679,13 @@ fn open_windows_flat_directory(
         }
         Err(error) => return Err(error),
     };
+    bind_flat_directory(handle, diagnostic_path).map(Some)
+}
+
+pub(crate) fn bind_flat_directory(
+    handle: OwnedHandle,
+    diagnostic_path: PathBuf,
+) -> Result<WindowsFlatDirectory, FlatDirectoryError> {
     let attributes = attribute_tag(handle.as_raw_handle(), &diagnostic_path)?;
     if !is_directory(attributes) {
         return Err(FlatDirectoryError::NotDirectory {
@@ -676,11 +698,11 @@ fn open_windows_flat_directory(
         });
     }
     let identity = entry_identity(handle.as_raw_handle(), &diagnostic_path)?;
-    Ok(Some(WindowsFlatDirectory {
+    Ok(WindowsFlatDirectory {
         directory: handle,
         identity,
         diagnostic_path,
-    }))
+    })
 }
 
 fn open_regular_relative(

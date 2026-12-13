@@ -76,6 +76,8 @@ pub mod trash_asks;
 pub mod unix_peer;
 pub mod whole_journal_restore;
 #[cfg(windows)]
+pub mod windows_custody;
+#[cfg(windows)]
 mod windows_disk_space;
 #[cfg(windows)]
 mod windows_identity;
@@ -138,6 +140,11 @@ pub use atomic::{
 pub use atomic::{
     ExclusiveWriteError, atomic_replace_detailed_bound, atomic_replace_detailed_bound_checked,
     write_file_exclusive,
+};
+#[cfg(windows)]
+pub use atomic::{
+    NtfsPublicationError, confirm_ntfs_record, publish_ntfs_record, remove_ntfs_stage,
+    replace_ntfs_observed,
 };
 #[cfg(all(windows, feature = "test-hooks"))]
 pub use atomic::{

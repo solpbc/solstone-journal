@@ -43,6 +43,14 @@ use crate::windows_identity::{WindowsFileIdentity, file_identity};
 use crate::windows_ntcreate::{nt_create_relative, nt_rename_relative};
 use crate::windows_sync_dir::WindowsFlatDirectory;
 
+#[path = "windows_ntfs.rs"]
+mod ntfs;
+pub(crate) use ntfs::local_ntfs;
+pub use ntfs::{
+    NtfsPublicationError, confirm_ntfs_record, publish_ntfs_record, remove_ntfs_stage,
+    replace_ntfs_observed,
+};
+
 const MAX_PUBLICATION_ATTEMPTS: usize = 4;
 const PUBLICATION_RETRY_DELAY: Duration = Duration::from_millis(250);
 
@@ -142,6 +150,7 @@ pub(super) fn atomic_replace_detailed(
         contents,
         mode,
         publish_checkpoint,
+        None,
     )
 }
 
@@ -156,6 +165,7 @@ fn publish_relative(
     contents: &[u8],
     mode: u32,
     publish_checkpoint: &dyn Fn() -> Result<(), String>,
+    mut origin: Option<&mut Option<(OwnedHandle, WindowsFileIdentity)>>,
 ) -> Result<DetailedAtomicOutcome, DetailedAtomicError> {
     publish_checkpoint().map_err(|detail| {
         detailed_error(
@@ -174,7 +184,7 @@ fn publish_relative(
             io::Error::new(io::ErrorKind::Interrupted, detail),
         )
     })?;
-    let (stage_name, mut stage_writer) = allocate_stage(stages, destination_name)
+    let (stage_name, mut stage_writer) = allocate_stage(stages, destination_name, origin.is_some())
         .map_err(|source| detailed_error(path, "create stage", source))?;
     let stage_identity = match validate_regular_handle(stage_writer.as_raw_handle())
         .and_then(|()| file_identity(stage_writer.as_raw_handle()))
@@ -183,6 +193,7 @@ fn publish_relative(
         Err(source) => {
             return Err(cleanup_stage_handle_error(
                 path,
+                origin.is_some().then_some(stages),
                 stage_writer,
                 stage_name,
                 "validate stage",
@@ -194,7 +205,22 @@ fn publish_relative(
 
     let prepared = (|| -> io::Result<()> {
         checkpoint("write")?;
+        if origin.is_some() {
+            publish_checkpoint().map_err(|_| io::ErrorKind::PermissionDenied)?;
+            if !private_stage(
+                stages,
+                &stage_name,
+                stage_writer.as_raw_handle(),
+                stage_identity,
+            ) {
+                return Err(io::ErrorKind::PermissionDenied.into());
+            }
+        }
         stage_writer.write_all(contents)?;
+        #[cfg(all(test, feature = "full-tests"))]
+        if origin.is_some() {
+            crate::windows_custody::written(contents.len());
+        }
         pause_at("write");
         super::apply_mode(&stage_writer, mode)?;
         checkpoint("fsync-file")?;
@@ -212,6 +238,16 @@ fn publish_relative(
         Ok(())
     })();
     if let Err(source) = prepared {
+        if origin.is_some() {
+            return Err(cleanup_stage_handle_error(
+                path,
+                origin.is_some().then_some(stages),
+                stage_writer,
+                stage_name,
+                "prepare stage",
+                source,
+            ));
+        }
         drop(stage_writer);
         return Err(cleanup_stage_error(
             path,
@@ -222,36 +258,43 @@ fn publish_relative(
             source,
         ));
     }
-    drop(stage_writer);
-    checkpoint("close").map_err(|source| {
-        cleanup_stage_error(
-            path,
-            stages,
-            &stage_name,
-            stage_identity,
-            "close stage",
-            source,
-        )
-    })?;
-    pause_at("close");
-
-    let stage =
-        open_stage_for_publication(stages, &stage_name, stage_identity).map_err(|source| {
+    // A private stage denies delete and write sharing continuously through
+    // the rename. Reopen only for an independent name and custody check.
+    let stage = if origin.is_some() {
+        OwnedHandle::from(stage_writer)
+    } else {
+        drop(stage_writer);
+        checkpoint("close").map_err(|source| {
             cleanup_stage_error(
                 path,
                 stages,
                 &stage_name,
                 stage_identity,
-                "reopen stage",
+                "close stage",
                 source,
             )
         })?;
+        pause_at("close");
 
+        open_stage_for_publication(stages, &stage_name, stage_identity, false).map_err(
+            |source| {
+                cleanup_stage_error(
+                    path,
+                    stages,
+                    &stage_name,
+                    stage_identity,
+                    "reopen stage",
+                    source,
+                )
+            },
+        )?
+    };
     let mut stage = Some(stage);
     for attempt in 0..MAX_PUBLICATION_ATTEMPTS {
         if let Err(source) = checkpoint("before-publication-revalidation") {
             return Err(cleanup_stage_handle_error(
                 path,
+                origin.is_some().then_some(stages),
                 stage.take().expect("stage remains live before publication"),
                 stage_name,
                 "reverify before publication",
@@ -271,9 +314,11 @@ fn publish_relative(
             stage_identity,
             destination_name,
             initial_destination,
+            origin.is_some(),
         ) {
             return Err(cleanup_stage_handle_error(
                 path,
+                origin.is_some().then_some(stages),
                 stage.take().expect("stage remains live before publication"),
                 stage_name,
                 "reverify before publication",
@@ -284,6 +329,7 @@ fn publish_relative(
         if let Err(detail) = publish_checkpoint() {
             return Err(cleanup_stage_handle_error(
                 path,
+                origin.is_some().then_some(stages),
                 stage.take().expect("stage remains live before publication"),
                 stage_name,
                 "publish checkpoint",
@@ -296,7 +342,21 @@ fn publish_relative(
             stage_handle,
             &stage_name,
             destination_name,
-            publish_checkpoint,
+            origin.is_some(),
+            &|| {
+                publish_checkpoint()?;
+                if origin.is_some()
+                    && !private_stage(
+                        stages,
+                        &stage_name,
+                        stage_handle.as_raw_handle(),
+                        stage_identity,
+                    )
+                {
+                    return Err(String::new());
+                }
+                Ok(())
+            },
         ) {
             Ok(()) => break,
             Err(source)
@@ -308,11 +368,24 @@ fn publish_relative(
             Err(source) => {
                 return Err(cleanup_stage_handle_error(
                     path,
+                    origin.is_some().then_some(stages),
                     stage.take().expect("stage remains live before publication"),
                     stage_name,
                     "publish stage",
                     source,
                 ));
+            }
+        }
+    }
+    if let Some(receipt) = origin.take() {
+        let pin = open_stage_for_publication(parent, destination_name, stage_identity, true);
+        match pin {
+            Ok(held) => *receipt = Some((held, stage_identity)),
+            Err(observation) => {
+                return Ok(DetailedAtomicOutcome::PublishedParentPathUnverified {
+                    observation,
+                    sync_error: None,
+                });
             }
         }
     }
@@ -436,6 +509,7 @@ pub(super) fn atomic_replace_between(
         contents,
         mode,
         publish_checkpoint,
+        None,
     )
     .map_err(|error| {
         if is_parent_namespace_change(&error) {
@@ -453,6 +527,10 @@ fn normal_name(value: Option<&OsStr>) -> Option<&OsStr> {
         (Some(std::path::Component::Normal(component)), None) if component == value => Some(value),
         _ => None,
     }
+}
+
+pub(crate) fn current_parent(parent: &WindowsFlatDirectory) -> bool {
+    open_parent_no_follow(parent.diagnostic_path()).is_ok_and(|(_, id)| id == parent.identity())
 }
 
 fn open_parent_no_follow(path: &Path) -> io::Result<(OwnedHandle, WindowsFileIdentity)> {
@@ -503,7 +581,11 @@ fn inspect_relative_destination(
     }
 }
 
-fn allocate_stage(parent: &OwnedHandle, destination: &OsStr) -> io::Result<(OsString, File)> {
+fn allocate_stage(
+    parent: &OwnedHandle,
+    destination: &OsStr,
+    private: bool,
+) -> io::Result<(OsString, File)> {
     for _ in 0..100 {
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let stage_name = publication_candidate_name(
@@ -511,13 +593,23 @@ fn allocate_stage(parent: &OwnedHandle, destination: &OsStr) -> io::Result<(OsSt
             ATOMIC_CANDIDATE_MARKER,
             &[u128::from(std::process::id()), u128::from(sequence)],
         );
-        match nt_create_relative(
-            parent.as_raw_handle(),
-            &stage_name,
-            GENERIC_READ | GENERIC_WRITE | DELETE | SYNCHRONIZE,
-            FILE_CREATE,
-            FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT,
-        ) {
+        let opened = if private {
+            crate::windows_custody::create(
+                parent,
+                &stage_name,
+                GENERIC_READ | GENERIC_WRITE | DELETE,
+                false,
+            )
+        } else {
+            nt_create_relative(
+                parent.as_raw_handle(),
+                &stage_name,
+                GENERIC_READ | GENERIC_WRITE | DELETE | SYNCHRONIZE,
+                FILE_CREATE,
+                FILE_NON_DIRECTORY_FILE | FILE_OPEN_REPARSE_POINT | FILE_SYNCHRONOUS_IO_NONALERT,
+            )
+        };
+        match opened {
             Ok(handle) => return Ok((stage_name, File::from(handle))),
             Err(error) if error.raw_os_error() == Some(ERROR_FILE_EXISTS as i32) => continue,
             Err(error) => return Err(error),
@@ -532,15 +624,34 @@ fn allocate_stage(parent: &OwnedHandle, destination: &OsStr) -> io::Result<(OsSt
     ))
 }
 
+fn private_stage(
+    parent: &OwnedHandle,
+    name: &OsStr,
+    held: RawHandle,
+    id: WindowsFileIdentity,
+) -> bool {
+    crate::windows_custody::private_file(held)
+        && open_stage_for_publication(parent, name, id, true)
+            .is_ok_and(|current| crate::windows_custody::private_file(current.as_raw_handle()))
+}
+
 fn open_stage_for_publication(
     parent: &OwnedHandle,
     stage_name: &OsStr,
     expected_identity: WindowsFileIdentity,
+    private: bool,
 ) -> io::Result<OwnedHandle> {
     let handle = open_existing_relative(
         parent,
         stage_name,
-        DELETE | FILE_READ_ATTRIBUTES | FILE_READ_DATA | SYNCHRONIZE,
+        FILE_READ_ATTRIBUTES
+            | FILE_READ_DATA
+            | SYNCHRONIZE
+            | if private {
+                windows_sys::Win32::Storage::FileSystem::READ_CONTROL
+            } else {
+                DELETE
+            },
     )?;
     validate_regular_handle(handle.as_raw_handle())?;
     if file_identity(handle.as_raw_handle())? != expected_identity {
@@ -565,6 +676,7 @@ fn revalidate_before_publication(
     stage_identity: WindowsFileIdentity,
     destination_name: &OsStr,
     initial_destination: DestinationState,
+    private: bool,
 ) -> io::Result<()> {
     validate_directory_handle(parent.as_raw_handle())?;
     if file_identity(parent.as_raw_handle())? != parent_identity {
@@ -587,7 +699,7 @@ fn revalidate_before_publication(
             ),
         ));
     }
-    let reopened_stage = open_stage_for_publication(stages, stage_name, stage_identity)?;
+    let reopened_stage = open_stage_for_publication(stages, stage_name, stage_identity, private)?;
     drop(reopened_stage);
     if inspect_relative_destination(parent, destination_name)? != initial_destination {
         return Err(io::Error::other(
@@ -608,18 +720,27 @@ fn move_stage_to_destination(
     stage: &OwnedHandle,
     stage_name: &OsStr,
     destination_name: &OsStr,
+    observed: bool,
     publish_checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> io::Result<()> {
     checkpoint("rename")?;
     pause_at_terminal_move_receipt(parent_path, stage_name);
     publish_checkpoint().map_err(|detail| io::Error::new(io::ErrorKind::Interrupted, detail))?;
     checkpoint("authorized-rename")?;
-    let result = nt_rename_relative(
-        parent.as_raw_handle(),
-        stage.as_raw_handle(),
-        destination_name,
-        true,
-    );
+    let result = if observed {
+        crate::windows_ntcreate::replace_observed(
+            parent.as_raw_handle(),
+            stage.as_raw_handle(),
+            destination_name,
+        )
+    } else {
+        nt_rename_relative(
+            parent.as_raw_handle(),
+            stage.as_raw_handle(),
+            destination_name,
+            true,
+        )
+    };
     #[cfg(any(test, feature = "test-hooks"))]
     if result.is_ok()
         || result
@@ -655,9 +776,10 @@ fn observe_published_destination(
             "published destination identity changed before verification",
         ));
     }
-    let mut file = File::from(handle);
+    let file = File::from(handle);
     let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)?;
+    file.take(expected_contents.len() as u64 + 1)
+        .read_to_end(&mut bytes)?;
     if bytes != expected_contents {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
@@ -676,7 +798,7 @@ fn cleanup_stage_error(
     operation: &'static str,
     source: io::Error,
 ) -> DetailedAtomicError {
-    let cleanup = open_stage_for_publication(parent, stage_name, stage_identity)
+    let cleanup = open_stage_for_publication(parent, stage_name, stage_identity, false)
         .and_then(cleanup_stage_handle)
         .err();
     DetailedAtomicError {
@@ -690,12 +812,18 @@ fn cleanup_stage_error(
 
 fn cleanup_stage_handle_error(
     path: &Path,
-    stage: impl AsRawHandle,
+    private: Option<&OwnedHandle>,
+    stage: impl Into<OwnedHandle>,
     stage_name: OsString,
     operation: &'static str,
     source: io::Error,
 ) -> DetailedAtomicError {
-    let cleanup = cleanup_stage_handle(stage).err();
+    let handle = stage.into();
+    let cleanup = match private {
+        Some(parent) => ntfs::empty_and_remove(parent, &stage_name, handle),
+        None => cleanup_stage_handle(handle),
+    }
+    .err();
     DetailedAtomicError {
         path: path.to_path_buf(),
         operation,
@@ -805,9 +933,12 @@ fn flush_handle(handle: RawHandle) -> io::Result<()> {
     // SAFETY: `handle` remains valid for the synchronous FlushFileBuffers call.
     #[allow(unsafe_code)]
     let result = unsafe { FlushFileBuffers(handle) };
-    (result != 0)
+    let status = (result != 0)
         .then_some(())
-        .ok_or_else(io::Error::last_os_error)
+        .ok_or_else(io::Error::last_os_error);
+    #[cfg(all(test, feature = "full-tests"))]
+    ntfs::record_flush(handle, status.is_ok());
+    status
 }
 
 fn is_retryable_publication_error(error: &io::Error) -> bool {
@@ -965,7 +1096,7 @@ pub fn run_with_windows_detailed_atomic_barrier<T>(
 }
 
 /// Run `op` with injected Windows detailed-publication faults and one barrier callback.
-#[cfg(feature = "test-hooks")]
+#[cfg(any(feature = "test-hooks", all(test, feature = "full-tests")))]
 pub fn run_with_windows_detailed_atomic_faults_and_barrier<T>(
     faults: impl IntoIterator<Item = (&'static str, usize, i32)>,
     step: &'static str,
@@ -1061,7 +1192,7 @@ pub fn run_with_windows_detailed_atomic_faults_and_two_barriers<T>(
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
-pub(super) fn checkpoint(step: &'static str) -> io::Result<()> {
+pub(crate) fn checkpoint(step: &'static str) -> io::Result<()> {
     let (fault, barrier) = WINDOWS_PUBLICATION_TRACE.with(|trace| {
         let mut trace = trace.borrow_mut();
         let Some(state) = trace.as_mut() else {
@@ -1169,7 +1300,7 @@ mod tests {
         WindowsFlatDirectory, create_or_open_windows_flat_directory_bound,
     };
 
-    const LOCK_NAME: &str = ".bound-publication-test.lock";
+    pub(super) const LOCK_NAME: &str = ".bound-publication-test.lock";
     const DESTINATION_NAME: &str = "bound-publication-test.dat";
     const PUBLISHED_BYTES: &[u8] = b"bound publication record";
 
@@ -1183,7 +1314,7 @@ mod tests {
         .unwrap()
     }
 
-    fn bound_parent_fixture() -> (
+    pub(super) fn bound_parent_fixture() -> (
         TempDir,
         WindowsFlatDirectory,
         crate::locking::BoundParentLock,
@@ -1208,7 +1339,7 @@ mod tests {
         (temporary, parent, lock, parent_path)
     }
 
-    fn assert_directory_contains_only(directory: &Path, names: &[&str]) {
+    pub(super) fn assert_directory_contains_only(directory: &Path, names: &[&str]) {
         let mut found = fs::read_dir(directory)
             .unwrap()
             .map(|entry| entry.unwrap().file_name())

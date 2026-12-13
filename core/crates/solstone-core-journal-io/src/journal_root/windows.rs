@@ -958,6 +958,13 @@ fn file_id(
     })
 }
 
+pub(crate) fn reports_ntfs(path: &Path, handle: &OwnedHandle) -> bool {
+    matches!(
+        classify_filesystem(path, handle),
+        Ok(WindowsFilesystemKind::Ntfs)
+    )
+}
+
 fn classify_filesystem(
     root: &Path,
     handle: &OwnedHandle,

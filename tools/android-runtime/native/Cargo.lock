@@ -6999,6 +6999,7 @@ dependencies = [
  "solstone-core-cli-copy",
  "solstone-core-journal",
  "solstone-core-time",
+ "solstone-core-win-sid",
  "windows-sys 0.61.2",
 ]
 

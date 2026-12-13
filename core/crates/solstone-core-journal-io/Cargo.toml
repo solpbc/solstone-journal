@@ -22,7 +22,8 @@ libc = { workspace = true }
 nix = { workspace = true, features = ["dir", "fs"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { workspace = true }
+solstone-core-win-sid.workspace = true
+windows-sys = { workspace = true, features = ["Wdk_System_SystemServices", "Win32_Security_Authorization"] }
 
 [features]
 full-tests = []
