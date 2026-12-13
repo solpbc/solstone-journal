@@ -242,6 +242,10 @@ function testDegradedDeviceDetail() {
   vm.runInContext(staticSource('relative-time.js'), context, { filename: 'relative-time.js' });
   vm.runInContext([
     'const sinceDay = ms => window.JournalFormat.sinceDay(ms);',
+    'const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;',
+    functionSource(staticSource('status_pane.js'), 'captureAgeMs'),
+    functionSource(staticSource('status_pane.js'), 'isBrieflyQuietClient'),
+    functionSource(staticSource('status_pane.js'), 'effectiveCaptureStatus'),
     functionSource(staticSource('status_pane.js'), 'uploadsTurnedAway'),
     functionSource(staticSource('status_pane.js'), 'renderCaptureSection'),
   ].join('\n'), context);
