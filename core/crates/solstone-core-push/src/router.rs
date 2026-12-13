@@ -337,6 +337,90 @@ fn note_delivery_no_recipient() {
     });
 }
 
+#[derive(Debug)]
+pub(crate) enum RecipientSnapshot {
+    Selected(Vec<String>),
+    NoneRegistered,
+    Unreadable,
+}
+
+fn registration_hash(kind: &[u8], cid: &str, material: &str) -> String {
+    let mut hasher = sha2::Sha256::new();
+    sha2::Digest::update(&mut hasher, kind);
+    sha2::Digest::update(&mut hasher, cid.as_bytes());
+    sha2::Digest::update(&mut hasher, b"\0");
+    sha2::Digest::update(&mut hasher, material.as_bytes());
+    format!("{:x}", sha2::Digest::finalize(hasher))
+}
+
+/// Authorized registration hashes, or why none can be chosen. This is the
+/// commit snapshot. A later send intersects with whoever is still registered
+/// and never adds a hash.
+pub(crate) fn recipient_snapshot(journal_root: &Path) -> RecipientSnapshot {
+    let registry = PushRegistry::new(journal_root);
+    let (loaded_devices, _) = match registry.read_devices_locked() {
+        Ok(devices) => devices,
+        Err(_) => return RecipientSnapshot::Unreadable,
+    };
+    if loaded_devices.is_empty() {
+        return RecipientSnapshot::NoneRegistered;
+    }
+    let read_state = read_authorized_clients(&journal_root.join("link/authorized_clients.json"));
+    let authorized_cids: HashSet<String> = match read_state {
+        AuthorizedClientsRead::Unreadable
+        | AuthorizedClientsRead::Malformed
+        | AuthorizedClientsRead::DuplicateCid => return RecipientSnapshot::Unreadable,
+        AuthorizedClientsRead::Present(clients) => clients
+            .into_iter()
+            .map(|client| client.fingerprint)
+            .collect(),
+        _ => HashSet::new(),
+    };
+    let mut hashes = Vec::new();
+    for device in loaded_devices {
+        match device {
+            StoredDevice::Ios {
+                cid, device_token, ..
+            } if authorized_cids.contains(&cid) => {
+                hashes.push(registration_hash(b"ios\0", &cid, &device_token));
+            }
+            StoredDevice::Android { cid, endpoint, .. } if authorized_cids.contains(&cid) => {
+                hashes.push(registration_hash(b"android\0", &cid, &endpoint));
+            }
+            _ => {}
+        }
+    }
+    if hashes.is_empty() {
+        RecipientSnapshot::NoneRegistered
+    } else {
+        RecipientSnapshot::Selected(hashes)
+    }
+}
+
+pub(crate) fn reason_is_transient(reason: &str) -> bool {
+    matches!(
+        reason,
+        "relay_timeout"
+            | "relay_unreachable"
+            | "endpoint_timeout"
+            | "endpoint_unreachable"
+            | "relay_response_unverifiable"
+    ) || rejected_status_is_transient(reason)
+}
+
+fn rejected_status_is_transient(reason: &str) -> bool {
+    let rest = reason
+        .strip_prefix("relay_rejected_")
+        .or_else(|| reason.strip_prefix("endpoint_rejected_"));
+    let Some(rest) = rest else {
+        return false;
+    };
+    let Ok(status) = rest.parse::<u16>() else {
+        return false;
+    };
+    status == 408 || status == 429 || (500..600).contains(&status)
+}
+
 pub(crate) fn deliver_notification(
     journal_root: &Path,
     portal_base: &str,
@@ -400,12 +484,7 @@ pub(crate) fn deliver_notification(
                             &registered_at,
                         )
                     });
-                    let mut hasher = sha2::Sha256::new();
-                    sha2::Digest::update(&mut hasher, b"ios\0");
-                    sha2::Digest::update(&mut hasher, cid.as_bytes());
-                    sha2::Digest::update(&mut hasher, b"\0");
-                    sha2::Digest::update(&mut hasher, device_token.as_bytes());
-                    let device_hash = format!("{:x}", sha2::Digest::finalize(hasher));
+                    let device_hash = registration_hash(b"ios\0", &cid, &device_token);
 
                     if let Some(failed_set) = only_failed
                         && !failed_set.contains(&device_hash)
@@ -445,12 +524,7 @@ pub(crate) fn deliver_notification(
                             &registered_at,
                         )
                     });
-                    let mut hasher = sha2::Sha256::new();
-                    sha2::Digest::update(&mut hasher, b"android\0");
-                    sha2::Digest::update(&mut hasher, cid.as_bytes());
-                    sha2::Digest::update(&mut hasher, b"\0");
-                    sha2::Digest::update(&mut hasher, endpoint.as_bytes());
-                    let device_hash = format!("{:x}", sha2::Digest::finalize(hasher));
+                    let device_hash = registration_hash(b"android\0", &cid, &endpoint);
 
                     if let Some(failed_set) = only_failed
                         && !failed_set.contains(&device_hash)
@@ -855,7 +929,7 @@ fn obtain_relay_token_inner(
         return Err("relay_enrollment_rejected".to_owned());
     }
     if reply.status != 200 {
-        return Err("relay_refused".to_owned());
+        return Err(format!("relay_rejected_{}", reply.status));
     }
 
     let parsed: RelayEnrollmentResponse = match serde_json::from_slice(&reply.body) {
@@ -3421,7 +3495,7 @@ mod tests {
         for (enroll_reply, expected_reason) in [
             (Ok(RelayReply { status: 401, body: b"{}".to_vec() }), "relay_enrollment_rejected"),
             (Ok(RelayReply { status: 403, body: b"{}".to_vec() }), "relay_enrollment_rejected"),
-            (Ok(RelayReply { status: 500, body: b"{}".to_vec() }), "relay_refused"),
+            (Ok(RelayReply { status: 500, body: b"{}".to_vec() }), "relay_rejected_500"),
             (Ok(RelayReply { status: 200, body: serde_json::to_vec(&json!({"token": "", "token_type": "Bearer", "instance_id": "inst-1"})).unwrap() }), "relay_refused"),
             (Ok(RelayReply { status: 200, body: serde_json::to_vec(&json!({"token": "tok\r\n", "token_type": "Bearer", "instance_id": "inst-1"})).unwrap() }), "relay_refused"),
             (Ok(RelayReply { status: 200, body: serde_json::to_vec(&json!({"token": "valid-token", "token_type": "Basic", "instance_id": "inst-1"})).unwrap() }), "relay_refused"),

@@ -10,6 +10,7 @@
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
 mod capability;
+mod delivery;
 mod endpoint;
 pub mod envelope;
 mod history;

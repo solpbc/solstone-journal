@@ -82,6 +82,20 @@ struct Change {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
+struct PendingDelivery {
+    id: String,
+    generation: String,
+    hashes: Vec<String>,
+    starts: u8,
+    recorded: bool,
+    due: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    occurrence_end: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    week: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 struct Store {
     version: u32,
     generation: String,
@@ -92,6 +106,8 @@ struct Store {
     episodes: BTreeMap<String, String>,
     #[serde(default)]
     operations: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pending: Vec<PendingDelivery>,
 }
 
 impl Store {
@@ -105,6 +121,7 @@ impl Store {
             items: Vec::new(),
             episodes: BTreeMap::new(),
             operations: Vec::new(),
+            pending: Vec::new(),
         })
     }
 }
@@ -271,8 +288,13 @@ fn retain(store: &mut Store, now: OffsetDateTime) -> bool {
     }
     for id in &removed {
         note(store, id, "cancel", false);
+        drop_pending(store, id);
     }
     true
+}
+
+fn drop_pending(store: &mut Store, id: &str) {
+    store.pending.retain(|pending| pending.id != id);
 }
 
 fn unread_total(store: &Store) -> u64 {
@@ -306,9 +328,17 @@ fn push_item(store: &mut Store, item: Item, alert: bool) {
 }
 
 pub(crate) enum RaiseMemory {
-    Fresh,
+    Fresh { id: String },
     Duplicate,
     Unavailable,
+}
+
+#[derive(Clone)]
+pub(crate) struct DeliveryPlan {
+    pub hashes: Vec<String>,
+    pub due: String,
+    pub occurrence_end: Option<String>,
+    pub week: Option<String>,
 }
 
 pub(crate) fn remember_raise(
@@ -316,6 +346,7 @@ pub(crate) fn remember_raise(
     key: &str,
     text: &NoticeText,
     now: OffsetDateTime,
+    plan: Option<DeliveryPlan>,
 ) -> RaiseMemory {
     let Ok(mut locked) = lock_history(journal) else {
         return RaiseMemory::Unavailable;
@@ -351,7 +382,13 @@ pub(crate) fn remember_raise(
         },
         true,
     );
-    locked.store.episodes.insert(key.to_owned(), id);
+    locked.store.episodes.insert(key.to_owned(), id.clone());
+    if let Some(plan) = plan {
+        locked
+            .store
+            .pending
+            .push(pending_from(id.clone(), &locked.store.generation, plan));
+    }
     if persist(&mut locked, now).is_err() {
         return RaiseMemory::Unavailable;
     }
@@ -361,11 +398,25 @@ pub(crate) fn remember_raise(
     // row, so a later raise does not push again.
     let _ = owner_notice::activate_episode(journal, key, now);
     finish(locked);
-    RaiseMemory::Fresh
+    RaiseMemory::Fresh { id }
+}
+
+fn pending_from(id: String, generation: &str, plan: DeliveryPlan) -> PendingDelivery {
+    PendingDelivery {
+        id,
+        generation: generation.to_owned(),
+        hashes: plan.hashes,
+        starts: 0,
+        recorded: false,
+        due: plan.due,
+        occurrence_end: plan.occurrence_end,
+        week: plan.week,
+    }
 }
 
 pub(crate) struct ClearMemory {
     pub recovery: Option<NoticeText>,
+    pub recovery_id: Option<String>,
     pub happened: bool,
     pub unavailable: bool,
 }
@@ -375,9 +426,11 @@ pub(crate) fn remember_clear(
     key: &str,
     text: Option<&NoticeText>,
     now: OffsetDateTime,
+    plan: Option<DeliveryPlan>,
 ) -> ClearMemory {
     let unavailable = ClearMemory {
         recovery: None,
+        recovery_id: None,
         happened: false,
         unavailable: true,
     };
@@ -392,6 +445,7 @@ pub(crate) fn remember_clear(
     if !episode_active && !had_row {
         return ClearMemory {
             recovery: None,
+            recovery_id: None,
             happened: false,
             unavailable: false,
         };
@@ -419,8 +473,16 @@ pub(crate) fn remember_clear(
             item.revision = item.revision.saturating_add(1);
         }
         note(&mut locked.store, &id, "cancel", false);
+        drop_pending(&mut locked.store, &id);
     }
+    let recovery_id_kept = recovery_id.clone();
     let recovery = if let (Some(text), Some(id)) = (text, recovery_id) {
+        if let Some(plan) = plan {
+            locked
+                .store
+                .pending
+                .push(pending_from(id.clone(), &locked.store.generation, plan));
+        }
         push_item(
             &mut locked.store,
             Item {
@@ -457,9 +519,11 @@ pub(crate) fn remember_clear(
         }
         return unavailable;
     }
+    let recovery_id = recovery.as_ref().and(recovery_id_kept);
     finish(locked);
     ClearMemory {
         recovery,
+        recovery_id,
         happened: true,
         unavailable: false,
     }
@@ -467,17 +531,27 @@ pub(crate) fn remember_clear(
 
 /// Remember one weekly announcement. `Err` leaves the caller free to retry
 /// later and means nothing was handed to the transport.
-pub(crate) fn ensure_weekly(journal: &Path, day: &str, now: OffsetDateTime) -> Result<(), ()> {
+pub(crate) fn ensure_weekly(journal: &Path, day: &str, now: OffsetDateTime) -> Result<String, ()> {
     let mut locked = lock_history(journal)?;
     let dirty = retain(&mut locked.store, now);
     let key = format!("weekly:{day}");
-    if locked.store.episodes.contains_key(&key) {
+    if let Some(id) = locked.store.episodes.get(&key).cloned() {
         if dirty {
             save(locked, now)?;
         }
-        return Ok(());
+        return Ok(id);
     }
-    let id = random_hex()?;
+    let id = if let Some(id) = locked
+        .store
+        .pending
+        .iter()
+        .find(|pending| pending.week.as_deref() == Some(day))
+        .map(|pending| pending.id.clone())
+    {
+        id
+    } else {
+        random_hex()?
+    };
     push_item(
         &mut locked.store,
         Item {
@@ -496,9 +570,9 @@ pub(crate) fn ensure_weekly(journal: &Path, day: &str, now: OffsetDateTime) -> R
         },
         true,
     );
-    locked.store.episodes.insert(key, id);
+    locked.store.episodes.insert(key, id.clone());
     save(locked, now)?;
-    Ok(())
+    Ok(id)
 }
 
 pub(crate) struct WeeklyClaim {
@@ -519,6 +593,389 @@ impl Drop for WeeklyClaim {
     fn drop(&mut self) {
         let mut claims = claims().lock().unwrap_or_else(|err| err.into_inner());
         claims.remove(&self.key);
+    }
+}
+
+pub(crate) struct OccurrenceClaim {
+    key: String,
+}
+
+pub(crate) fn try_claim_occurrence(journal: &Path, id: &str) -> Option<OccurrenceClaim> {
+    let key = format!("{}|occurrence:{id}", journal.display());
+    let mut claims = claims().lock().unwrap_or_else(|err| err.into_inner());
+    if claims.insert(key.clone()) {
+        Some(OccurrenceClaim { key })
+    } else {
+        None
+    }
+}
+
+impl Drop for OccurrenceClaim {
+    fn drop(&mut self) {
+        let mut claims = claims().lock().unwrap_or_else(|err| err.into_inner());
+        claims.remove(&self.key);
+    }
+}
+
+pub(crate) enum Handoff {
+    Send { hashes: Vec<String>, starts: u8 },
+    Wait,
+    Stop,
+}
+
+pub(crate) enum Settled {
+    Done,
+    Busy,
+    Retry { due: String, hashes: Vec<String> },
+}
+
+pub(crate) fn stage_weekly(
+    journal: &Path,
+    week: &str,
+    hashes: Vec<String>,
+    due: &str,
+    now: OffsetDateTime,
+) -> Result<(), ()> {
+    let mut locked = lock_history(journal)?;
+    if locked
+        .store
+        .pending
+        .iter()
+        .any(|pending| pending.week.as_deref() == Some(week))
+        || locked
+            .store
+            .episodes
+            .contains_key(&format!("weekly:{week}"))
+    {
+        return Ok(());
+    }
+    let id = random_hex()?;
+    locked.store.pending.push(PendingDelivery {
+        id,
+        generation: locked.store.generation.clone(),
+        hashes,
+        starts: 0,
+        recorded: false,
+        due: due.to_owned(),
+        occurrence_end: None,
+        week: Some(week.to_owned()),
+    });
+    save(locked, now)
+}
+
+pub(crate) fn begin_send(journal: &Path, id: &str, now: OffsetDateTime) -> Handoff {
+    let Ok(mut locked) = lock_history(journal) else {
+        return Handoff::Stop;
+    };
+    sweep(&mut locked.store, now);
+    let Some(index) = locked
+        .store
+        .pending
+        .iter()
+        .position(|pending| pending.id == id)
+    else {
+        let _ = save(locked, now);
+        return Handoff::Stop;
+    };
+    if !pending_ready(&locked.store, index, now) {
+        let terminal = send_instant(&locked.store, index, now).is_none();
+        if terminal {
+            locked.store.pending.remove(index);
+        }
+        let _ = save(locked, now);
+        return if terminal {
+            Handoff::Stop
+        } else {
+            Handoff::Wait
+        };
+    }
+    locked.store.pending[index].starts = locked.store.pending[index].starts.saturating_add(1);
+    let hashes = locked.store.pending[index].hashes.clone();
+    let starts = locked.store.pending[index].starts;
+    if save(locked, now).is_err() {
+        return Handoff::Stop;
+    }
+    Handoff::Send { hashes, starts }
+}
+
+pub(crate) fn still_pending(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+    let Ok(locked) = lock_history(journal) else {
+        return false;
+    };
+    let Some(index) = locked
+        .store
+        .pending
+        .iter()
+        .position(|pending| pending.id == id)
+    else {
+        return false;
+    };
+    // The attempt was committed by `begin_send`, which already moved `starts`.
+    // A later poll uses `send_instant` to decide whether another attempt may
+    // start. This recheck only asks whether the committed one is still eligible.
+    let generation_ok = locked.store.pending[index].generation == locked.store.generation;
+    generation_ok && item_allows_send(&locked.store, index, now)
+}
+
+pub(crate) fn cancel_send(journal: &Path, id: &str, now: OffsetDateTime) {
+    let Ok(mut locked) = lock_history(journal) else {
+        return;
+    };
+    drop_pending(&mut locked.store, id);
+    let _ = save(locked, now);
+}
+
+pub(crate) fn finish_send(
+    journal: &Path,
+    id: &str,
+    starts: u8,
+    transient: Vec<String>,
+    next_due: Option<String>,
+    now: OffsetDateTime,
+) -> Settled {
+    let Ok(mut locked) = lock_history(journal) else {
+        return Settled::Done;
+    };
+    let mut scheduled = None;
+    if starts == 1
+        && !transient.is_empty()
+        && let Some(due) = next_due
+        && let Some(index) = locked
+            .store
+            .pending
+            .iter()
+            .position(|pending| pending.id == id)
+    {
+        {
+            let pending = &mut locked.store.pending[index];
+            pending.hashes = transient.clone();
+            pending.recorded = true;
+            pending.due = due.clone();
+        }
+        // A due that is already outside its window is not a wake.
+        if send_instant(&locked.store, index, now).is_some() {
+            scheduled = Some(due);
+        }
+    }
+    if let Some(due) = scheduled {
+        let _ = save(locked, now);
+        return Settled::Retry {
+            due,
+            hashes: transient,
+        };
+    }
+    drop_pending(&mut locked.store, id);
+    let _ = save(locked, now);
+    Settled::Done
+}
+
+pub(crate) fn earliest_owner_due(journal: &Path, now: OffsetDateTime) -> Option<OffsetDateTime> {
+    let Ok(mut locked) = lock_history(journal) else {
+        return None;
+    };
+    let removed = sweep(&mut locked.store, now);
+    let mut earliest = None;
+    for index in 0..locked.store.pending.len() {
+        if locked.store.pending[index].week.is_some() {
+            continue;
+        }
+        let Some(instant) = send_instant(&locked.store, index, now) else {
+            continue;
+        };
+        earliest = Some(match earliest {
+            Some(current) if current < instant => current,
+            _ => instant,
+        });
+    }
+    if removed {
+        let _ = save(locked, now);
+    }
+    earliest
+}
+
+pub(crate) fn due_owner_ids(journal: &Path, now: OffsetDateTime) -> Vec<String> {
+    let Ok(locked) = lock_history(journal) else {
+        return Vec::new();
+    };
+    let mut ids = Vec::new();
+    for index in 0..locked.store.pending.len() {
+        if locked.store.pending[index].week.is_some() {
+            continue;
+        }
+        if pending_ready(&locked.store, index, now) {
+            ids.push(locked.store.pending[index].id.clone());
+        }
+    }
+    ids
+}
+
+pub(crate) struct NoticeCopy {
+    pub kind: String,
+    pub title: String,
+    pub body: String,
+    pub target: Option<String>,
+}
+
+pub(crate) fn notice_copy(journal: &Path, id: &str) -> Option<NoticeCopy> {
+    let locked = lock_history(journal).ok()?;
+    let item = locked.store.items.iter().find(|item| item.id == id)?;
+    Some(NoticeCopy {
+        kind: item.kind.clone(),
+        title: item.title.clone(),
+        body: item.body.clone(),
+        target: item.target.clone(),
+    })
+}
+
+pub(crate) fn history_readable(journal: &Path) -> bool {
+    lock_history(journal).is_ok()
+}
+
+pub(crate) fn pending_for_week(journal: &Path, week: &str) -> Option<(String, Vec<String>)> {
+    let locked = lock_history(journal).ok()?;
+    locked
+        .store
+        .pending
+        .iter()
+        .find(|pending| pending.week.as_deref() == Some(week))
+        .map(|pending| (pending.id.clone(), pending.hashes.clone()))
+}
+
+pub(crate) fn pending_can_send(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+    let Ok(locked) = lock_history(journal) else {
+        return false;
+    };
+    let Some(index) = locked
+        .store
+        .pending
+        .iter()
+        .position(|pending| pending.id == id)
+    else {
+        return false;
+    };
+    pending_ready(&locked.store, index, now)
+}
+
+/// `false` only when a weekly snapshot is stored and this poll would not send it.
+/// No snapshot still wakes, so the poll can close the week without choosing recipients.
+pub(crate) fn weekly_pending_wakes(journal: &Path, week: &str, now: OffsetDateTime) -> bool {
+    let Ok(locked) = lock_history(journal) else {
+        return true;
+    };
+    let Some(index) = locked
+        .store
+        .pending
+        .iter()
+        .position(|pending| pending.week.as_deref() == Some(week))
+    else {
+        return true;
+    };
+    send_instant(&locked.store, index, now).is_some()
+}
+
+pub(crate) fn sweep_owner_pending(journal: &Path, now: OffsetDateTime) {
+    let Ok(mut locked) = lock_history(journal) else {
+        return;
+    };
+    if sweep(&mut locked.store, now) {
+        let _ = save(locked, now);
+    }
+}
+
+fn sweep(store: &mut Store, now: OffsetDateTime) -> bool {
+    let mut keep = Vec::with_capacity(store.pending.len());
+    for index in 0..store.pending.len() {
+        // A weekly snapshot stays until that week's poll. Dropping it here would
+        // make the week look like a first send and choose whoever is registered now.
+        let weekly = store.pending[index].week.is_some();
+        keep.push(weekly || send_instant(store, index, now).is_some());
+    }
+    let before = store.pending.len();
+    let mut index = 0;
+    store.pending.retain(|_| {
+        let sendable = keep[index];
+        index += 1;
+        sendable
+    });
+    store.pending.len() != before
+}
+
+fn pending_ready(store: &Store, index: usize, now: OffsetDateTime) -> bool {
+    send_instant(store, index, now).is_some_and(|instant| now >= instant)
+        && item_allows_send(store, index, now)
+}
+
+fn item_allows_send(store: &Store, index: usize, now: OffsetDateTime) -> bool {
+    let (id, pre_item) = match store.pending.get(index) {
+        Some(pending) => (pending.id.clone(), pending.week.is_some()),
+        None => return false,
+    };
+    match store.items.iter().find(|item| item.id == id) {
+        Some(item) => {
+            !item.read
+                && !matches!(item.state.as_str(), "withdrawn" | "resolved")
+                && !expired(item, now)
+        }
+        None => pre_item,
+    }
+}
+
+fn send_instant(store: &Store, index: usize, now: OffsetDateTime) -> Option<OffsetDateTime> {
+    let (generation_ok, starts, recorded, due_text, occurrence_end) = {
+        let pending = store.pending.get(index)?;
+        (
+            pending.generation == store.generation,
+            pending.starts,
+            pending.recorded,
+            pending.due.clone(),
+            pending.occurrence_end.clone(),
+        )
+    };
+    if !generation_ok || starts >= 2 || !item_allows_send(store, index, now) {
+        return None;
+    }
+    let due = crate::envelope::parse_notification_at(&due_text)?;
+    match (starts, recorded) {
+        // An owner occurrence that was never handed off still ends at its hour.
+        // A weekly snapshot has no hour, so a due from yesterday can still send.
+        (0, _) => match occurrence_end
+            .as_deref()
+            .and_then(crate::envelope::parse_notification_at)
+        {
+            Some(end) if now < end => Some(due),
+            Some(_) => None,
+            None => Some(due),
+        },
+        (1, false) => match occurrence_end
+            .as_deref()
+            .and_then(crate::envelope::parse_notification_at)
+        {
+            Some(end) if now < end => Some(due.min(now)),
+            Some(_) => None,
+            None => Some(due.min(now)),
+        },
+        (1, true) => {
+            let end = retry_window_end(occurrence_end.as_deref(), due)?;
+            if due >= end || now >= end {
+                None
+            } else {
+                Some(due)
+            }
+        }
+        _ => None,
+    }
+}
+
+fn retry_window_end(occurrence_end: Option<&str>, due: OffsetDateTime) -> Option<OffsetDateTime> {
+    let slot = if occurrence_end.is_some() {
+        time::Duration::minutes(5)
+    } else {
+        time::Duration::hours(1)
+    };
+    let slot_end = due.checked_add(slot)?;
+    match occurrence_end.and_then(crate::envelope::parse_notification_at) {
+        Some(occurrence_end) => Some(slot_end.min(occurrence_end)),
+        None => Some(slot_end),
     }
 }
 
@@ -563,6 +1020,90 @@ pub(crate) fn testing_insert(journal: &Path, row: TestingRow<'_>) -> String {
         .unwrap_or_else(OffsetDateTime::now_utc);
     save(locked, now).expect("save");
     id
+}
+
+#[cfg(test)]
+pub(crate) struct TestPending {
+    pub hashes: Vec<String>,
+    pub starts: u8,
+    pub recorded: bool,
+    pub due: String,
+    pub occurrence_end: Option<String>,
+    pub week: Option<String>,
+}
+
+#[cfg(test)]
+pub(crate) fn testing_push_pending(
+    journal: &Path,
+    id: &str,
+    pending: TestPending,
+    now: OffsetDateTime,
+) {
+    let mut locked = lock_history(journal).expect("history");
+    let generation = locked.store.generation.clone();
+    locked.store.pending.push(PendingDelivery {
+        id: id.to_owned(),
+        generation,
+        hashes: pending.hashes,
+        starts: pending.starts,
+        recorded: pending.recorded,
+        due: pending.due,
+        occurrence_end: pending.occurrence_end,
+        week: pending.week,
+    });
+    save(locked, now).expect("save");
+}
+
+#[cfg(test)]
+fn testing_write(journal: &Path, id: &str, op: WriteOp, now: OffsetDateTime) -> bool {
+    let Ok(mut locked) = lock_history(journal) else {
+        return false;
+    };
+    let Some(item) = locked.store.items.iter().find(|item| item.id == id) else {
+        return false;
+    };
+    let Ok(operation_id) = random_hex() else {
+        return false;
+    };
+    let write = WriteRequest {
+        id: id.to_owned(),
+        operation_id,
+        revision: item.revision,
+        attention_revision: item.attention_revision,
+        op,
+    };
+    let result = apply_write(&mut locked.store, &write, now);
+    let _ = save(locked, now);
+    matches!(result, WriteResult::Current)
+}
+
+#[cfg(test)]
+pub(crate) fn testing_mark_read(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+    testing_write(journal, id, WriteOp::Read { read: true }, now)
+}
+
+#[cfg(test)]
+pub(crate) fn testing_mark_unread(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+    testing_write(journal, id, WriteOp::Read { read: false }, now)
+}
+
+#[cfg(test)]
+pub(crate) fn testing_delete(journal: &Path, id: &str, now: OffsetDateTime) -> bool {
+    testing_write(journal, id, WriteOp::Delete, now)
+}
+
+#[cfg(test)]
+pub(crate) fn testing_set_state(journal: &Path, id: &str, state: &str, now: OffsetDateTime) {
+    let Ok(mut locked) = lock_history(journal) else {
+        return;
+    };
+    if let Some(item) = locked.store.items.iter_mut().find(|item| item.id == id) {
+        item.state = state.to_owned();
+        if matches!(state, "resolved" | "withdrawn") {
+            item.resolved_at = Some(format_notification_at(now));
+        }
+    }
+    let _ = save(locked, now);
 }
 
 enum WriteOp {
@@ -624,6 +1165,9 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
                     // already-read row only records the first view time.
                     let op = if became_read { "cancel" } else { "upsert" };
                     note(store, &id, op, false);
+                    if became_read {
+                        drop_pending(store, &id);
+                    }
                 }
             } else if write.attention_revision < stored_attention {
                 let item = &mut store.items[index];
@@ -649,6 +1193,9 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
                 let id = item.id.clone();
                 let op = if became_read { "cancel" } else { "upsert" };
                 note(store, &id, op, false);
+                if became_read {
+                    drop_pending(store, &id);
+                }
             }
         }
         WriteOp::Delete => {
@@ -658,6 +1205,7 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
             let id = store.items[index].id.clone();
             store.items.remove(index);
             note(store, &id, "cancel", false);
+            drop_pending(store, &id);
         }
     }
     remember_operation(store, &write.operation_id);

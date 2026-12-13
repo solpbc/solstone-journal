@@ -3,7 +3,6 @@
 
 //! Weekly heads-up notification qualification, scheduling, once-record state machine, and delivery.
 
-use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -19,9 +18,11 @@ use solstone_core_journal_io::{
 };
 use time::OffsetDateTime;
 
+use crate::delivery;
 use crate::envelope::{Notification, format_notification_at, parse_notification_at};
+use crate::history::{self, Settled};
 use crate::relay::{RelayTransport, UreqRelay};
-use crate::router::{DeliveryOutcome, Refused, deliver_notification};
+use crate::router::RecipientSnapshot;
 
 const OWNER_ONLY_MODE: u32 = 0o600;
 
@@ -225,7 +226,7 @@ pub(crate) fn observe_with_transport(
         version: 1,
         week: day.to_owned(),
         state: OnceState::Pending,
-        due: due_str,
+        due: due_str.clone(),
         reselect: false,
         failed: Vec::new(),
     };
@@ -251,106 +252,41 @@ pub(crate) fn observe_with_transport(
         Err(_) => return,
     }
 
+    drop(lock);
+    // The recipient set is chosen here, whether the week is already due or not.
+    // A later poll sends that set or closes the week. It does not look again.
+    match delivery::weekly_snapshot(journal) {
+        RecipientSnapshot::Unreadable => {
+            mark_done(&path, &initial_record);
+            let _ = history::ensure_weekly(journal, day, now);
+            return;
+        }
+        RecipientSnapshot::Selected(hashes) => {
+            let _ = history::stage_weekly(journal, day, hashes, &due_str, now);
+        }
+        RecipientSnapshot::NoneRegistered => {
+            let _ = history::stage_weekly(journal, day, Vec::new(), &due_str, now);
+        }
+    }
     if now < due_time {
         return;
     }
-    drop(lock);
-
-    if crate::history::ensure_weekly(journal, day, now).is_err() {
-        return;
-    }
-
-    let notification = Notification {
-        at: now,
-        kind: "weekly".to_owned(),
-        title: "your week is ready".to_owned(),
-        body: "".to_owned(),
-        open: Some(format!("/app/home/week/{day}")),
-    };
-    let outcome = deliver_notification(journal, portal, now, &notification, transport, None);
-    let _outcome_lock = match hold_lock(
-        lock_path(journal),
-        LockOptions {
-            mode: Some(OWNER_ONLY_MODE),
-            ..LockOptions::default()
-        },
-    ) {
-        Ok(lock) => lock,
-        Err(_) => return,
-    };
-    handle_delivery_outcome(journal, &path, &initial_record, outcome, now);
-}
-
-fn handle_delivery_outcome(
-    journal: &Path,
-    path: &Path,
-    current: &WeeklyHeadsUpRecord,
-    outcome: DeliveryOutcome,
-    now: OffsetDateTime,
-) {
-    let mut updated = current.clone();
-    match outcome {
-        DeliveryOutcome::Refused(Refused::NoRecipient) => {
-            updated.state = OnceState::Done;
-            let _ = write_json(
-                path,
-                &updated,
-                JsonWriteOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..JsonWriteOptions::default()
-                },
-            );
-        }
-        DeliveryOutcome::Refused(Refused::RegistryUnavailable(_))
-        | DeliveryOutcome::Refused(Refused::LedgerUnavailable) => {
-            updated.state = OnceState::Retry;
-            updated.reselect = true;
-            updated.failed = Vec::new();
-            updated.due = format_notification_at(retry_due(journal, now));
-            let _ = write_json(
-                path,
-                &updated,
-                JsonWriteOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..JsonWriteOptions::default()
-                },
-            );
-        }
-        DeliveryOutcome::Delivered(delivered_items) => {
-            if delivered_items.is_empty() {
-                updated.state = OnceState::Done;
-            } else {
-                let mut failed_hashes = Vec::new();
-                for item in delivered_items {
-                    if item.item.outcome == "failed" {
-                        failed_hashes.push(item.device_hash);
-                    }
-                }
-
-                if failed_hashes.is_empty() {
-                    updated.state = OnceState::Done;
-                } else {
-                    updated.state = OnceState::Retry;
-                    updated.reselect = false;
-                    updated.failed = failed_hashes;
-                    updated.due = format_notification_at(retry_due(journal, now));
-                }
-            }
-
-            let _ = write_json(
-                path,
-                &updated,
-                JsonWriteOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..JsonWriteOptions::default()
-                },
-            );
-        }
-    }
+    send_due_week(journal, portal, &path, &initial_record, day, now, transport);
 }
 
 pub fn poll(journal: &Path, portal: &str, now: OffsetDateTime) {
     poll_with_transport(journal, portal, now, &UreqRelay::default());
+}
+
+fn owner_notification(journal: &Path, id: &str, now: OffsetDateTime) -> Option<Notification> {
+    let item = history::notice_copy(journal, id)?;
+    Some(Notification {
+        at: now,
+        kind: item.kind,
+        title: item.title,
+        body: item.body,
+        open: item.target,
+    })
 }
 
 pub(crate) fn poll_with_transport(
@@ -359,6 +295,10 @@ pub(crate) fn poll_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) {
+    history::sweep_owner_pending(journal, now);
+    delivery::dispatch_due_owners(journal, portal, now, transport, &|id| {
+        owner_notification(journal, id, now)
+    });
     let dir = heads_up_dir(journal);
     let Ok(entries) = fs::read_dir(&dir) else {
         return;
@@ -414,59 +354,91 @@ fn deliver_due_record(
         return;
     }
     drop(_lock);
-    if crate::history::ensure_weekly(journal, &record.week, now).is_err() {
+    if record.reselect {
+        mark_done(path, &record);
         return;
     }
-    let notification = Notification {
-        at: now,
-        kind: "weekly".to_owned(),
-        title: "your week is ready".to_owned(),
-        body: "".to_owned(),
-        open: Some(format!("/app/home/week/{}", record.week)),
-    };
-    match record.state {
-        OnceState::Pending => {
-            let outcome =
-                deliver_notification(journal, portal, now, &notification, transport, None);
-            let _outcome_lock = match hold_lock(
-                lock_path(journal),
-                LockOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..LockOptions::default()
-                },
-            ) {
-                Ok(lock) => lock,
-                Err(_) => return,
-            };
-            handle_delivery_outcome(journal, path, &record, outcome, now);
+    if record.state == OnceState::Retry {
+        let due_end = due_dt.checked_add(time::Duration::hours(1));
+        if due_end.is_none_or(|due_end| now >= due_end) {
+            if let Some((id, _)) = history::pending_for_week(journal, &record.week) {
+                history::cancel_send(journal, &id, now);
+            }
+            mark_done(path, &record);
+            return;
         }
-        OnceState::Retry => {
-            let filter = if record.reselect {
-                None
-            } else {
-                let hash_set: HashSet<String> = record.failed.iter().cloned().collect();
-                Some(hash_set)
-            };
-            let _outcome = deliver_notification(
-                journal,
-                portal,
-                now,
-                &notification,
-                transport,
-                filter.as_ref(),
-            );
-            let _outcome_lock = match hold_lock(
-                lock_path(journal),
-                LockOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..LockOptions::default()
-                },
-            ) {
-                Ok(lock) => lock,
-                Err(_) => return,
-            };
+    }
+    send_due_week(journal, portal, path, &record, &record.week, now, transport);
+}
+
+fn send_due_week(
+    journal: &Path,
+    portal: &str,
+    path: &Path,
+    record: &WeeklyHeadsUpRecord,
+    day: &str,
+    now: OffsetDateTime,
+    transport: &dyn RelayTransport,
+) {
+    // A corrupt history file stays pending so a later read can still finish it.
+    if !history::history_readable(journal) {
+        return;
+    }
+    let Some((pending_id, _)) = history::pending_for_week(journal, day) else {
+        // No credentials were stored at observe. Do not choose recipients now,
+        // and do not write a history row that a deletion already removed.
+        // An unreadable registry still records the week once, with no send.
+        if record.state != OnceState::Retry
+            && matches!(
+                delivery::weekly_snapshot(journal),
+                RecipientSnapshot::Unreadable
+            )
+        {
+            mark_done(path, record);
+            let _ = history::ensure_weekly(journal, day, now);
+            return;
+        }
+        mark_done(path, record);
+        return;
+    };
+    if !history::pending_can_send(journal, &pending_id, now) {
+        history::cancel_send(journal, &pending_id, now);
+        mark_done(path, record);
+        return;
+    }
+    let Ok(id) = history::ensure_weekly(journal, day, now) else {
+        return;
+    };
+    settle_week(journal, portal, path, record, &id, now, transport);
+}
+
+fn settle_week(
+    journal: &Path,
+    portal: &str,
+    path: &Path,
+    record: &WeeklyHeadsUpRecord,
+    id: &str,
+    now: OffsetDateTime,
+    transport: &dyn RelayTransport,
+) {
+    let notification = weekly_notification(&record.week, now);
+    let settled = delivery::dispatch_id(
+        journal,
+        portal,
+        id,
+        &notification,
+        now,
+        transport,
+        Some(retry_due(journal, now)),
+    );
+    match settled {
+        Settled::Busy => {}
+        Settled::Retry { due, hashes } => {
             let mut updated = record.clone();
-            updated.state = OnceState::Done;
+            updated.state = OnceState::Retry;
+            updated.reselect = false;
+            updated.failed = hashes;
+            updated.due = due;
             let _ = write_json(
                 path,
                 &updated,
@@ -476,8 +448,32 @@ fn deliver_due_record(
                 },
             );
         }
-        OnceState::Done => {}
+        Settled::Done => mark_done(path, record),
     }
+}
+
+fn weekly_notification(day: &str, now: OffsetDateTime) -> Notification {
+    Notification {
+        at: now,
+        kind: "weekly".to_owned(),
+        title: "your week is ready".to_owned(),
+        body: String::new(),
+        open: Some(format!("/app/home/week/{day}")),
+    }
+}
+
+fn mark_done(path: &Path, record: &WeeklyHeadsUpRecord) {
+    let mut updated = record.clone();
+    updated.state = OnceState::Done;
+    updated.reselect = false;
+    let _ = write_json(
+        path,
+        &updated,
+        JsonWriteOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..JsonWriteOptions::default()
+        },
+    );
 }
 
 fn read_weekly_record(path: &Path) -> Option<WeeklyHeadsUpRecord> {
@@ -488,7 +484,18 @@ fn read_weekly_record(path: &Path) -> Option<WeeklyHeadsUpRecord> {
     serde_json::from_str(&content).ok()
 }
 
-pub fn next_due(journal: &Path, _now: OffsetDateTime) -> Option<OffsetDateTime> {
+pub fn next_due(journal: &Path, now: OffsetDateTime) -> Option<OffsetDateTime> {
+    let owner = history::earliest_owner_due(journal, now);
+    let weekly = weekly_next_due(journal, now);
+    match (owner, weekly) {
+        (Some(owner), Some(weekly)) => Some(owner.min(weekly)),
+        (Some(owner), None) => Some(owner),
+        (None, Some(weekly)) => Some(weekly),
+        (None, None) => None,
+    }
+}
+
+fn weekly_next_due(journal: &Path, now: OffsetDateTime) -> Option<OffsetDateTime> {
     let dir = heads_up_dir(journal);
     let Ok(entries) = fs::read_dir(dir) else {
         return None;
@@ -512,13 +519,26 @@ pub fn next_due(journal: &Path, _now: OffsetDateTime) -> Option<OffsetDateTime> 
         if record.state == OnceState::Done {
             continue;
         }
+        if !history::weekly_pending_wakes(journal, &record.week, now) {
+            continue;
+        }
 
-        if let Some(due_dt) = parse_notification_at(&record.due) {
-            match earliest {
-                Some(current) if due_dt < current => earliest = Some(due_dt),
-                None => earliest = Some(due_dt),
-                _ => {}
+        let Some(due_dt) = parse_notification_at(&record.due) else {
+            continue;
+        };
+        if record.state == OnceState::Retry && !record.reselect {
+            let Some(end) = due_dt.checked_add(time::Duration::hours(1)) else {
+                continue;
+            };
+            if now >= end {
+                continue;
             }
+        }
+
+        match earliest {
+            Some(current) if due_dt < current => earliest = Some(due_dt),
+            None => earliest = Some(due_dt),
+            _ => {}
         }
     }
 
@@ -1135,7 +1155,7 @@ mod tests {
         // First attempt: token1 fails, token2 sent
         let dispatch_resp1 = serde_json::json!({
             "results": [
-                { "token": token1, "outcome": "failed", "reason": "Unregistered" },
+                { "token": token1, "outcome": "failed", "reason": "relay_timeout" },
                 { "token": token2, "outcome": "sent" }
             ]
         });
@@ -1454,7 +1474,7 @@ mod tests {
     }
 
     #[test]
-    fn registry_directory_read_error_retries_with_reselect_and_sends_after_repair() {
+    fn registry_directory_read_error_marks_done_and_does_not_send_after_repair() {
         let root = setup_test_journal();
         let cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         let token = "0123456789abcdef";
@@ -1557,13 +1577,11 @@ mod tests {
         assert!(rec_path.exists());
         let rec: WeeklyHeadsUpRecord =
             serde_json::from_str(&fs::read_to_string(&rec_path).unwrap()).unwrap();
-        assert_eq!(rec.state, OnceState::Retry);
-        assert!(rec.reselect);
-        assert!(rec.failed.is_empty());
-        assert_eq!(rec.due, "2026-08-16T20:00:00Z"); // next hour
+        assert_eq!(rec.state, OnceState::Done);
+        assert!(!rec.reselect);
         assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(next_due(root.path(), now), None);
 
-        // Repair registry
         fs::remove_dir(root.path().join("config/push-registry.json")).unwrap();
         let reg = serde_json::json!({
             "version": 2,
@@ -1585,20 +1603,10 @@ mod tests {
         )
         .unwrap();
 
-        // Poll at due time (20:00:00Z)
-        let t_due = utc_dt(2026, 8, 16, 20, 0, 0);
-        poll_with_transport(root.path(), "https://portal.test", t_due, &transport);
-
-        let rec2: WeeklyHeadsUpRecord =
-            serde_json::from_str(&fs::read_to_string(&rec_path).unwrap()).unwrap();
-        assert_eq!(rec2.state, OnceState::Done);
-        let calls_after_send = transport.calls.load(Ordering::SeqCst);
-        assert!(calls_after_send > 0);
-
-        // Later poll at 21:00:00Z does not send
         let t_later = utc_dt(2026, 8, 16, 21, 0, 0);
         poll_with_transport(root.path(), "https://portal.test", t_later, &transport);
-        assert_eq!(transport.calls.load(Ordering::SeqCst), calls_after_send);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(next_due(root.path(), t_later), None);
     }
 
     #[test]
@@ -1785,7 +1793,19 @@ mod tests {
         )
         .unwrap();
         assert_eq!(record.state, OnceState::Pending);
-        assert!(history_value(root.path()).is_null());
+        let history = history_value(root.path());
+        assert!(
+            history["items"]
+                .as_array()
+                .map(|items| items.is_empty())
+                .unwrap_or(true)
+        );
+        assert!(
+            history["pending"]
+                .as_array()
+                .map(|pending| !pending.is_empty())
+                .unwrap_or(false)
+        );
         assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
         crate::router::install_delivery_probe(None);
     }
@@ -1845,7 +1865,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pending_row_already_stored_sends_once_more_without_a_new_alert() {
+    fn a_pending_row_without_stored_credentials_does_not_send() {
         let root = setup_test_journal();
         let day = "20260809";
         write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
@@ -1867,12 +1887,14 @@ mod tests {
             now,
             &MockTransport::new(200, vec![]),
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-        assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
+        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 0);
         let record: WeeklyHeadsUpRecord =
             serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
                 .unwrap();
         assert_eq!(record.state, OnceState::Done);
+        assert_eq!(record.due, "2026-08-16T16:00:00Z");
+        assert_eq!(next_due(root.path(), now), None);
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -1887,12 +1909,12 @@ mod tests {
             now,
             &MockTransport::new(200, vec![]),
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
         crate::router::install_delivery_probe(None);
     }
 
     #[test]
-    fn registry_refusal_retries_once_without_a_second_row_or_alert() {
+    fn registry_refusal_marks_done_without_a_second_row_or_alert() {
         let root = setup_test_journal();
         let day = "20260809";
         write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
@@ -1905,11 +1927,12 @@ mod tests {
             utc_dt(2026, 8, 16, 21, 30, 0),
             &MockTransport::new(200, vec![]),
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
         let record: WeeklyHeadsUpRecord =
             serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
                 .unwrap();
-        assert_eq!(record.state, OnceState::Retry);
+        assert_eq!(record.state, OnceState::Done);
+        assert!(!record.reselect);
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -1918,17 +1941,19 @@ mod tests {
             1
         );
         assert_eq!(alert_rows(root.path()), 1);
+        assert!(
+            history_value(root.path())["pending"]
+                .as_array()
+                .map(|pending| pending.is_empty())
+                .unwrap_or(true)
+        );
         poll_with_transport(
             root.path(),
             "https://portal.test",
             utc_dt(2026, 8, 16, 22, 0, 0),
             &MockTransport::new(200, vec![]),
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
-        let record: WeeklyHeadsUpRecord =
-            serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
-                .unwrap();
-        assert_eq!(record.state, OnceState::Done);
+        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -1937,13 +1962,6 @@ mod tests {
             1
         );
         assert_eq!(alert_rows(root.path()), 1);
-        poll_with_transport(
-            root.path(),
-            "https://portal.test",
-            utc_dt(2026, 8, 16, 23, 0, 0),
-            &MockTransport::new(200, vec![]),
-        );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
         crate::router::install_delivery_probe(None);
     }
 
@@ -1958,6 +1976,13 @@ mod tests {
         write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
         let cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         write_device_and_ledger(root.path(), cid, "0123456789abcdef", "2026-08-10T12:00:00Z");
+        let now = utc_dt(2026, 8, 16, 21, 0, 0);
+        let hashes = match crate::delivery::weekly_snapshot(root.path()) {
+            crate::router::RecipientSnapshot::Selected(hashes) => hashes,
+            other => panic!("expected a device snapshot, got {other:?}"),
+        };
+        crate::history::stage_weekly(root.path(), day, hashes, "2026-08-16T16:00:00Z", now)
+            .unwrap();
         let release = std::sync::Arc::new((Mutex::new(false), Condvar::new()));
         let _release_on_failure = Release(release.clone());
         let (entered_tx, entered_rx) = mpsc::channel();
@@ -1975,7 +2000,6 @@ mod tests {
             ..crate::router::DeliveryProbe::default()
         });
         let finished = std::sync::Arc::new(AtomicUsize::new(0));
-        let now = utc_dt(2026, 8, 16, 21, 0, 0);
         let mut handles = Vec::new();
         for _ in 0..2 {
             let transport = transport.clone();

@@ -8,10 +8,10 @@
 //! episodes are active, so a fact that is reported again while it lasts, or
 //! across a restart, notifies once. A notice that starts an episode is pushed,
 //! best effort, to the devices where the owner turned push on; the caller shows
-//! the same words in the journal. A failed push is not retried: the journal's
-//! own pages keep showing the fact.
+//! the same words in the journal. A transient push failure retries once. The
+//! journal's own pages keep showing the fact.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
 use time::OffsetDateTime;
 
+use crate::delivery::OwnerGate;
 use crate::envelope::{Notification, format_notification_at};
 use crate::relay::{RelayTransport, UreqRelay};
 use crate::router::deliver_notification;
@@ -118,9 +119,32 @@ pub(crate) fn raise_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) -> Transition {
-    match crate::history::remember_raise(journal, key, text, now) {
-        crate::history::RaiseMemory::Fresh => {
-            push(journal, portal, key, text, now, transport);
+    let gate = crate::delivery::owner_gate(journal, now);
+    let plan = match &gate {
+        OwnerGate::Ready(plan) => Some(plan.clone()),
+        OwnerGate::Empty | OwnerGate::Refused => None,
+    };
+    match crate::history::remember_raise(journal, key, text, now, plan) {
+        crate::history::RaiseMemory::Fresh { id } => {
+            let notification = notification_for(key, text, now);
+            match gate {
+                OwnerGate::Ready(_) => {
+                    let retry_due = now.checked_add(time::Duration::minutes(5));
+                    let _ = crate::delivery::dispatch_id(
+                        journal,
+                        portal,
+                        &id,
+                        &notification,
+                        now,
+                        transport,
+                        retry_due,
+                    );
+                }
+                OwnerGate::Empty => {
+                    deliver_without_recipients(journal, portal, now, &notification, transport);
+                }
+                OwnerGate::Refused => {}
+            }
             Transition::Raised
         }
         crate::history::RaiseMemory::Duplicate => Transition::AlreadyActive,
@@ -136,17 +160,63 @@ pub(crate) fn clear_with_transport(
     now: OffsetDateTime,
     transport: &dyn RelayTransport,
 ) -> Transition {
-    let cleared = crate::history::remember_clear(journal, key, text, now);
+    let gate = text.map(|_| crate::delivery::owner_gate(journal, now));
+    let plan = gate.as_ref().and_then(|gate| match gate {
+        OwnerGate::Ready(plan) => Some(plan.clone()),
+        OwnerGate::Empty | OwnerGate::Refused => None,
+    });
+    let cleared = crate::history::remember_clear(journal, key, text, now, plan);
     if cleared.unavailable {
         return Transition::Unavailable;
     }
     if !cleared.happened {
         return Transition::AlreadyClear;
     }
-    if let Some(text) = cleared.recovery {
-        push(journal, portal, key, &text, now, transport);
+    if let (Some(text), Some(id)) = (cleared.recovery, cleared.recovery_id) {
+        let notification = notification_for(key, &text, now);
+        match gate {
+            Some(OwnerGate::Ready(_)) => {
+                let retry_due = now.checked_add(time::Duration::minutes(5));
+                let _ = crate::delivery::dispatch_id(
+                    journal,
+                    portal,
+                    &id,
+                    &notification,
+                    now,
+                    transport,
+                    retry_due,
+                );
+            }
+            Some(OwnerGate::Empty) => {
+                deliver_without_recipients(journal, portal, now, &notification, transport);
+            }
+            Some(OwnerGate::Refused) | None => {}
+        }
     }
     Transition::Cleared
+}
+
+fn deliver_without_recipients(
+    journal: &Path,
+    portal: &str,
+    now: OffsetDateTime,
+    notification: &Notification,
+    transport: &dyn RelayTransport,
+) {
+    // An empty filter keeps the no-recipient result when nothing is registered,
+    // and does not select a device that registers after the snapshot.
+    let none = HashSet::<String>::new();
+    let _ = deliver_notification(journal, portal, now, notification, transport, Some(&none));
+}
+
+fn notification_for(key: &str, text: &NoticeText, now: OffsetDateTime) -> Notification {
+    Notification {
+        at: now,
+        kind: kind_for(key).to_owned(),
+        title: text.title.clone(),
+        body: text.body.clone(),
+        open: text.open.clone(),
+    }
 }
 
 /// `Some(true)` when `key` is active. `None` when the episode file cannot be read.
@@ -254,26 +324,6 @@ fn update(journal: &Path, change: impl FnOnce(&mut State) -> bool) -> Option<boo
     )
     .ok()?;
     Some(true)
-}
-
-fn push(
-    journal: &Path,
-    portal: &str,
-    key: &str,
-    text: &NoticeText,
-    now: OffsetDateTime,
-    transport: &dyn RelayTransport,
-) {
-    let notification = Notification {
-        at: now,
-        kind: kind_for(key).to_owned(),
-        title: text.title.clone(),
-        body: text.body.clone(),
-        open: text.open.clone(),
-    };
-    // Best effort: no recipient, a refused ledger or a relay fault leaves the
-    // journal's own pages as the record.
-    let _ = deliver_notification(journal, portal, now, &notification, transport, None);
 }
 
 /// The push kind is the key's family, the part before the first `:`.
