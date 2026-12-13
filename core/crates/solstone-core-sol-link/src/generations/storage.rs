@@ -9,6 +9,8 @@ use ring::rand::{SecureRandom, SystemRandom};
 use rustls::pki_types::CertificateSigningRequestDer;
 use x509_parser::{certification_request::X509CertificationRequest, prelude::FromDer};
 
+pub mod publication;
+
 const VERSION: u8 = 1;
 const BAD: Denied = Denied::Unavailable;
 
@@ -19,6 +21,7 @@ struct HistoryFile {
     jid: Id,
     revision: Id,
     digest: [u8; 32],
+    observed: u64,
     rows: Vec<(Id, Record)>,
     removed: Vec<Cid>,
 }
@@ -242,6 +245,7 @@ impl Generations {
             jid: self.jid,
             revision,
             digest: sha256(&protected),
+            observed: 0,
             rows: self
                 .history
                 .rows
@@ -284,7 +288,7 @@ impl Generations {
             }
         }
         state.validate()?;
-        state.expire(now);
+        state.expire(now.max(history.observed));
         Ok(state)
     }
 

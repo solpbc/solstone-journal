@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod storage;
-pub use storage::Records;
+pub use storage::{Records, publication};
 
 use spl_core::{
     ca::sha256,
