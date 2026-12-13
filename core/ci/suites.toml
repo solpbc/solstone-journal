@@ -5811,7 +5811,7 @@ platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "quick"
 default_full = true
-required_features = ["full-tests"]
+required_features = []
 runtime = "none"
 
 [[suites]]

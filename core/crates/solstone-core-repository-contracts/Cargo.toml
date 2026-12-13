@@ -44,9 +44,3 @@ tempfile = "3.24.0"
 
 [features]
 full-tests = []
-
-# Native job containment needs Windows process handles and full-tests; it
-# cannot run in the routine library harness or the POSIX policy harnesses.
-[[test]]
-name = "windows_process_tree"
-required-features = ["full-tests"]

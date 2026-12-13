@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Native process-tree containment, isolated by the full-tests Cargo feature.
+//! Native process-tree containment and Windows CI runner integration tests.
 
 #[cfg(windows)]
 use solstone_core_repository_contracts::windows_suite::{spawn_process_tree, wait_bounded};
