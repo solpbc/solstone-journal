@@ -258,7 +258,7 @@ pub(crate) fn observe_with_transport(
     match delivery::weekly_snapshot(journal) {
         RecipientSnapshot::Unreadable => {
             mark_done(&path, &initial_record);
-            let _ = history::ensure_weekly(journal, day, now);
+            let _ = history::ensure_weekly(journal, day, now, true);
             return;
         }
         RecipientSnapshot::Selected(hashes) => {
@@ -367,12 +367,12 @@ fn deliver_due_record(
             if let Some(id) = pending_id {
                 history::cancel_send(journal, &id, now);
             }
-            // One history row, and no recipient lookup. A deleted episode stays deleted.
-            let _ = history::ensure_weekly(journal, &record.week, now);
+            // One quiet history row, and no recipient lookup. A deleted episode stays deleted.
+            let _ = history::ensure_weekly(journal, &record.week, now, false);
             mark_done(path, &record);
         }
         history::WeekChoice::Send(id) => {
-            if history::ensure_weekly(journal, &record.week, now).is_err() {
+            if history::ensure_weekly(journal, &record.week, now, true).is_err() {
                 return;
             }
             settle_week(journal, portal, path, &record, &id, now, transport);
@@ -1844,7 +1844,8 @@ mod tests {
         let root = setup_test_journal();
         let day = "20260809";
         write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
-        crate::history::ensure_weekly(root.path(), day, utc_dt(2026, 8, 16, 21, 0, 0)).unwrap();
+        crate::history::ensure_weekly(root.path(), day, utc_dt(2026, 8, 16, 21, 0, 0), true)
+            .unwrap();
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -1915,7 +1916,7 @@ mod tests {
                 .len(),
             1
         );
-        assert_eq!(alert_rows(root.path()), 1);
+        assert_eq!(alert_rows(root.path()), 0);
         assert!(
             history_value(root.path())["pending"]
                 .as_array()
@@ -1936,7 +1937,7 @@ mod tests {
                 .len(),
             1
         );
-        assert_eq!(alert_rows(root.path()), 1);
+        assert_eq!(alert_rows(root.path()), 0);
         crate::router::install_delivery_probe(None);
     }
 

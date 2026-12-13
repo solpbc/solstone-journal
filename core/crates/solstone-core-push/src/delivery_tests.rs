@@ -827,7 +827,7 @@ fn a_restored_due_week_does_not_ring() {
     ] {
         let root = journal();
         write_ios(root.path(), CID, TOKEN);
-        let id = crate::history::ensure_weekly(root.path(), day, now).unwrap();
+        let id = crate::history::ensure_weekly(root.path(), day, now, true).unwrap();
         assert_eq!(item_count(root.path()), 1, "{label}");
         if with_pending {
             testing_push_pending(
@@ -872,6 +872,65 @@ fn a_restored_due_week_does_not_ring() {
         assert_eq!(week_record(root.path(), day).due, due, "{label}");
         assert_eq!(next_due(root.path(), now), None, "{label}");
     }
+}
+
+#[test]
+fn review_deferred_week_after_restore_must_not_request_live_alert() {
+    let root = journal();
+    write_ios(root.path(), CID, TOKEN);
+    week_file(root.path(), "20260809");
+    let relay = Relay::new(root.path(), Kind::Sent);
+    let early = utc(2026, 8, 16, 10, 15, 0);
+    observe_with_transport(
+        root.path(),
+        "https://portal.test",
+        "weekly_reflection",
+        "20260809",
+        early,
+        &relay,
+    );
+    let mut restored = history(root.path());
+    assert_eq!(pending_len(root.path()), 1);
+    assert_eq!(item_count(root.path()), 0);
+    restored["generation"] = json!("0123456789abcdef0123456789abcdef");
+    fs::write(
+        root.path().join("health/notifications.json"),
+        serde_json::to_vec(&restored).unwrap(),
+    )
+    .unwrap();
+    let due = utc(2026, 8, 16, 16, 0, 0);
+    poll_with_transport(root.path(), "https://portal.test", due, &relay);
+    assert!(relay.dispatches.lock().unwrap().is_empty());
+    assert_eq!(pending_len(root.path()), 0);
+    assert_eq!(next_due(root.path(), due), None);
+    assert_eq!(item_count(root.path()), 1);
+    assert_eq!(history(root.path())["items"][0]["read"], false);
+    assert_eq!(history(root.path())["changes"][0]["alert"], false);
+}
+
+#[test]
+fn a_fresh_week_with_no_phones_still_alerts() {
+    let root = journal();
+    week_file(root.path(), "20260809");
+    let relay = Relay::new(root.path(), Kind::Sent);
+    let early = utc(2026, 8, 16, 10, 15, 0);
+    observe_with_transport(
+        root.path(),
+        "https://portal.test",
+        "weekly_reflection",
+        "20260809",
+        early,
+        &relay,
+    );
+    assert_eq!(item_count(root.path()), 0);
+    assert_eq!(pending_len(root.path()), 1);
+    let due = utc(2026, 8, 16, 16, 0, 0);
+    poll_with_transport(root.path(), "https://portal.test", due, &relay);
+    assert!(relay.dispatches.lock().unwrap().is_empty());
+    assert_eq!(item_count(root.path()), 1);
+    assert_eq!(history(root.path())["items"][0]["read"], false);
+    assert_eq!(history(root.path())["changes"][0]["alert"], true);
+    assert_eq!(week_record(root.path(), "20260809").state, OnceState::Done);
 }
 
 #[test]

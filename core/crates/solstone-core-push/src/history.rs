@@ -529,9 +529,16 @@ pub(crate) fn remember_clear(
     }
 }
 
-/// Remember one weekly announcement. `Err` leaves the caller free to retry
-/// later and means nothing was handed to the transport.
-pub(crate) fn ensure_weekly(journal: &Path, day: &str, now: OffsetDateTime) -> Result<String, ()> {
+/// Remember one weekly announcement. `alert` is stored on the inserted change.
+/// An episode that already exists is left as it is, including its read state.
+/// `Err` leaves the caller free to retry later and means nothing was handed
+/// to the transport.
+pub(crate) fn ensure_weekly(
+    journal: &Path,
+    day: &str,
+    now: OffsetDateTime,
+    alert: bool,
+) -> Result<String, ()> {
     let mut locked = lock_history(journal)?;
     let dirty = retain(&mut locked.store, now);
     let key = format!("weekly:{day}");
@@ -568,7 +575,7 @@ pub(crate) fn ensure_weekly(journal: &Path, day: &str, now: OffsetDateTime) -> R
             attention_revision: 1,
             resolved_at: None,
         },
-        true,
+        alert,
     );
     locked.store.episodes.insert(key, id.clone());
     save(locked, now)?;
