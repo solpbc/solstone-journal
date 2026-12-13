@@ -104,7 +104,7 @@ pub fn voice_members(
     voice_id: i64,
     anchor: Option<&VoiceAnchor>,
 ) -> Result<VoiceLookup, VoiceMembersError> {
-    let candidates = CandidateTracker::new(journal).snapshot_candidates_locked()?;
+    let candidates = CandidateTracker::load_snapshot_locked(journal)?;
     let Some(voice) = candidates
         .iter()
         .find(|candidate| candidate.cand_id == voice_id)

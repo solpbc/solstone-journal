@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- in a large journal, the daily speaker suggestions check could time out before finishing. it now checks matching voices and saves updates in one pass.
+
 ## [2.0.109] - 2026-12-13
 
 ### Added

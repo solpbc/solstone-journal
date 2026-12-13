@@ -1096,8 +1096,7 @@ fn build_retro_plan(
     let Some(centroid) = mean_centroid(direct) else {
         return Ok(empty_retro_plan(planning_owner_entity_id));
     };
-    let mut tracker = CandidateTracker::new(root);
-    let candidates = tracker.snapshot_candidates_locked()?;
+    let candidates = CandidateTracker::load_snapshot_locked(root)?;
     let Some((candidate, score)) = best_matching_candidate(&candidates, &centroid)
         .filter(|(_, score)| *score >= MERGE_THRESHOLD)
     else {
@@ -1121,9 +1120,7 @@ fn build_voice_retro_plan(
     target: &str,
     planning_owner_entity_id: &str,
 ) -> Result<Value, IdentifyClusterError> {
-    let mut tracker = CandidateTracker::new(root);
-    let Some(candidate) = tracker
-        .snapshot_candidates_locked()?
+    let Some(candidate) = CandidateTracker::load_snapshot_locked(root)?
         .into_iter()
         .find(|candidate| candidate.cand_id == voice_id)
     else {

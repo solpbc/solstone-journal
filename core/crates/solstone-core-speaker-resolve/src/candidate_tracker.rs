@@ -12,7 +12,7 @@ use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
 use solstone_core_journal_io::{
     AtomicWriteOptions, LockError, LockOptions, SegmentLayout, atomic_replace, hold_lock,
-    lock_is_held,
+    hold_lock_checked, lock_is_held,
 };
 use solstone_core_time::{Precision, utc_z};
 use thiserror::Error;
@@ -213,6 +213,46 @@ pub fn trim_solo_cluster_indices(rows: &[Vec<f32>]) -> (Vec<usize>, Option<Vec<f
     (kept_indices, center)
 }
 
+#[cfg(test)]
+std::thread_local! {
+    static LOAD_TOLERANT_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static LOAD_STRICT_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+pub(crate) struct PoolLoadCountGuard {
+    prev_tolerant: usize,
+    prev_strict: usize,
+}
+
+#[cfg(test)]
+impl PoolLoadCountGuard {
+    pub(crate) fn new() -> Self {
+        let prev_tolerant = LOAD_TOLERANT_CALLS.with(|cell| cell.replace(0));
+        let prev_strict = LOAD_STRICT_CALLS.with(|cell| cell.replace(0));
+        Self {
+            prev_tolerant,
+            prev_strict,
+        }
+    }
+
+    pub(crate) fn tolerant_loads(&self) -> usize {
+        LOAD_TOLERANT_CALLS.with(std::cell::Cell::get)
+    }
+
+    pub(crate) fn strict_loads(&self) -> usize {
+        LOAD_STRICT_CALLS.with(std::cell::Cell::get)
+    }
+}
+
+#[cfg(test)]
+impl Drop for PoolLoadCountGuard {
+    fn drop(&mut self) {
+        LOAD_TOLERANT_CALLS.with(|cell| cell.set(self.prev_tolerant));
+        LOAD_STRICT_CALLS.with(|cell| cell.set(self.prev_strict));
+    }
+}
+
 pub struct CandidateTracker {
     store_path: PathBuf,
     candidates: BTreeMap<i64, CandidateProfile>,
@@ -220,13 +260,16 @@ pub struct CandidateTracker {
     pub consolidation_summary: Value,
 }
 impl CandidateTracker {
-    pub fn new(journal_root: &Path) -> Self {
-        let mut tracker = Self {
+    fn unloaded(journal_root: &Path) -> Self {
+        Self {
             store_path: journal_root.join("awareness/speaker_candidates.json"),
             candidates: BTreeMap::new(),
             next_id: 1,
             consolidation_summary: json!({"merge_count_total":0,"last_merge":null}),
-        };
+        }
+    }
+    pub fn new(journal_root: &Path) -> Self {
+        let mut tracker = Self::unloaded(journal_root);
         tracker.load_tolerant();
         tracker
     }
@@ -235,6 +278,8 @@ impl CandidateTracker {
         self.candidates.values().cloned().collect()
     }
     fn load_tolerant(&mut self) {
+        #[cfg(test)]
+        LOAD_TOLERANT_CALLS.with(|cell| cell.set(cell.get() + 1));
         let Ok(bytes) = fs::read(&self.store_path) else {
             return;
         };
@@ -276,6 +321,30 @@ impl CandidateTracker {
         let _lock = hold_lock(&self.store_path, LockOptions::default())?;
         self.load_strict()?;
         Ok(self.candidates())
+    }
+    /// Load a strict locked candidate snapshot once without an eager tolerant preload or clone.
+    pub fn load_snapshot_locked(
+        journal_root: &Path,
+    ) -> Result<Vec<CandidateProfile>, CandidateTrackerError> {
+        Self::load_snapshot_locked_checked(journal_root, &|| Ok(()))
+    }
+    /// Load a strict locked candidate snapshot with pre-lock and contended-lock cancellation.
+    pub fn load_snapshot_locked_checked(
+        journal_root: &Path,
+        checkpoint: &dyn Fn() -> Result<(), String>,
+    ) -> Result<Vec<CandidateProfile>, CandidateTrackerError> {
+        checkpoint().map_err(CandidateTrackerError::Cancelled)?;
+        let mut tracker = Self::unloaded(journal_root);
+        let _lock = match hold_lock_checked(&tracker.store_path, LockOptions::default(), checkpoint)
+        {
+            Ok(lock) => lock,
+            Err(error) => {
+                checkpoint().map_err(CandidateTrackerError::Cancelled)?;
+                return Err(error.into());
+            }
+        };
+        tracker.load_strict()?;
+        Ok(tracker.candidates.into_values().collect())
     }
     /// Process the embedding-derived clusters for one source segment.
     pub fn process_segment(
@@ -406,6 +475,8 @@ impl CandidateTracker {
         best
     }
     fn load_strict(&mut self) -> Result<bool, CandidateTrackerError> {
+        #[cfg(test)]
+        LOAD_STRICT_CALLS.with(|cell| cell.set(cell.get() + 1));
         // Every writer reloads here under the lock: it must not reuse the
         // constructor's snapshot after a failed reload or silently drop
         // malformed candidates before writing.
@@ -922,23 +993,30 @@ fn eligible(c: &CandidateProfile) -> bool {
         && c.status == "pending"
         && c.confirmed_entity.is_none()
 }
+fn is_confirmed_candidate(candidate: &CandidateProfile) -> bool {
+    candidate.status == "confirmed" || candidate.confirmed_entity.is_some()
+}
+pub(crate) fn candidate_eligible_for_pair_suggestion(candidate: &CandidateProfile) -> bool {
+    candidate.n_intervals >= CONSOLIDATE_MIN_INTERVALS && candidate.status != "rejected"
+}
+pub(crate) fn pair_eligible_before_score(
+    left: &CandidateProfile,
+    right: &CandidateProfile,
+) -> bool {
+    candidate_eligible_for_pair_suggestion(left)
+        && candidate_eligible_for_pair_suggestion(right)
+        && !(is_confirmed_candidate(left) && is_confirmed_candidate(right))
+}
 pub fn eligible_for_pair_suggestion(
     left: &CandidateProfile,
     right: &CandidateProfile,
     score: f32,
 ) -> bool {
-    if left.n_intervals < CONSOLIDATE_MIN_INTERVALS
-        || right.n_intervals < CONSOLIDATE_MIN_INTERVALS
-        || left.status == "rejected"
-        || right.status == "rejected"
-    {
+    if !pair_eligible_before_score(left, right) {
         return false;
     }
-    let lc = left.status == "confirmed" || left.confirmed_entity.is_some();
-    let rc = right.status == "confirmed" || right.confirmed_entity.is_some();
-    if lc && rc {
-        return false;
-    }
+    let lc = is_confirmed_candidate(left);
+    let rc = is_confirmed_candidate(right);
     (CONSOLIDATE_SUGGEST_MIN..CONSOLIDATE_MERGE_THRESHOLD).contains(&score)
         || (score >= CONSOLIDATE_MERGE_THRESHOLD && lc != rc)
 }
@@ -6507,5 +6585,172 @@ mod tests {
             width_error.render_cli(solstone_core_cli_copy::ENGLISH),
             width_error.to_string()
         );
+    }
+
+    #[test]
+    fn load_snapshot_locked_reads_strictly_once_and_handles_missing_and_malformed() {
+        let root = tempfile::Builder::new()
+            .prefix("solstone-load-snapshot-locked-")
+            .tempdir()
+            .unwrap();
+        let path = root.path().join("awareness/speaker_candidates.json");
+
+        // Missing file returns empty Vec with 1 strict load and 0 tolerant loads.
+        {
+            let counts = PoolLoadCountGuard::new();
+            let loaded = CandidateTracker::load_snapshot_locked(root.path()).unwrap();
+            assert!(loaded.is_empty());
+            assert_eq!(counts.strict_loads(), 1);
+            assert_eq!(counts.tolerant_loads(), 0);
+        }
+
+        // Valid file returns identical profiles to new().snapshot_candidates_locked(),
+        // performing 1 strict load and 0 tolerant loads.
+        fs::create_dir_all(root.path().join("awareness")).unwrap();
+        let data = json!({
+            "next_id": 3,
+            "candidates": [
+                {"cand_id": 2, "centroid": [0.0, 1.0], "n_intervals": 40, "status": "pending", "source_segments": []},
+                {"cand_id": 1, "centroid": [1.0, 0.0], "n_intervals": 35, "status": "confirmed", "confirmed_entity": "ent-1", "source_segments": []}
+            ],
+            "consolidation_summary": {"merge_count_total": 0, "last_merge": null}
+        });
+        fs::write(&path, data.to_string()).unwrap();
+
+        let expected = CandidateTracker::new(root.path())
+            .snapshot_candidates_locked()
+            .unwrap();
+        {
+            let counts = PoolLoadCountGuard::new();
+            let actual = CandidateTracker::load_snapshot_locked(root.path()).unwrap();
+            assert_eq!(actual, expected);
+            assert_eq!(counts.strict_loads(), 1);
+            assert_eq!(counts.tolerant_loads(), 0);
+        }
+
+        // Malformed file returns Err without altering the bytes on disk.
+        fs::write(&path, b"{bad").unwrap();
+        {
+            let counts = PoolLoadCountGuard::new();
+            assert!(CandidateTracker::load_snapshot_locked(root.path()).is_err());
+            assert_eq!(counts.strict_loads(), 1);
+            assert_eq!(counts.tolerant_loads(), 0);
+            assert_eq!(fs::read(&path).unwrap(), b"{bad");
+        }
+    }
+
+    #[test]
+    fn load_snapshot_locked_waits_for_active_writer_and_observes_committed_update() {
+        let root = tempfile::Builder::new()
+            .prefix("solstone-load-snapshot-contend-")
+            .tempdir()
+            .unwrap();
+        let path = root.path().join("awareness/speaker_candidates.json");
+        fs::create_dir_all(root.path().join("awareness")).unwrap();
+        let v1 = json!({
+            "next_id": 2,
+            "candidates": [
+                {"cand_id": 1, "centroid": [1.0, 0.0], "n_intervals": 30, "status": "pending", "source_segments": []}
+            ],
+            "consolidation_summary": {"merge_count_total": 0, "last_merge": null}
+        });
+        let v2 = json!({
+            "next_id": 3,
+            "candidates": [
+                {"cand_id": 1, "centroid": [1.0, 0.0], "n_intervals": 30, "status": "pending", "source_segments": []},
+                {"cand_id": 2, "centroid": [0.0, 1.0], "n_intervals": 45, "status": "pending", "source_segments": []}
+            ],
+            "consolidation_summary": {"merge_count_total": 0, "last_merge": null}
+        });
+        fs::write(&path, v1.to_string()).unwrap();
+
+        let (contending_tx, contending_rx) = std::sync::mpsc::channel();
+        let holder = hold_lock(&path, LockOptions::default()).unwrap();
+        let journal_root = root.path().to_path_buf();
+        let worker = std::thread::spawn(move || {
+            let calls = std::cell::Cell::new(0usize);
+            CandidateTracker::load_snapshot_locked_checked(&journal_root, &|| {
+                let n = calls.get() + 1;
+                calls.set(n);
+                // Calls 1..=4 occur even on an uncontended acquisition; call 5 proves
+                // the reader entered the retry loop after genuine lock contention.
+                if n == 5 {
+                    let _ = contending_tx.send(());
+                }
+                Ok(())
+            })
+        });
+
+        contending_rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("reader must contend on active lock");
+        fs::write(&path, v2.to_string()).unwrap();
+        drop(holder);
+
+        let loaded = worker.join().unwrap().unwrap();
+        assert_eq!(loaded.len(), 2);
+        assert_eq!(loaded[1].cand_id, 2);
+        assert_eq!(loaded[1].n_intervals, 45);
+    }
+
+    #[test]
+    fn load_snapshot_locked_checked_aborts_before_and_during_lock_contention_as_cancelled() {
+        let root = tempfile::Builder::new()
+            .prefix("solstone-load-snapshot-cancel-")
+            .tempdir()
+            .unwrap();
+
+        // Pre-lock cancellation does not create awareness/ or read the pool.
+        {
+            let counts = PoolLoadCountGuard::new();
+            let err = CandidateTracker::load_snapshot_locked_checked(root.path(), &|| {
+                Err("stopped".to_owned())
+            })
+            .unwrap_err();
+            assert!(
+                matches!(err, CandidateTrackerError::Cancelled(ref msg) if msg == "stopped"),
+                "expected Cancelled(\"stopped\"), got {err:?}"
+            );
+            assert_eq!(counts.strict_loads(), 0);
+            assert_eq!(counts.tolerant_loads(), 0);
+            assert!(!root.path().join("awareness").exists());
+        }
+
+        // Contended-lock cancellation maps hold_lock_checked's Interrupted error to Cancelled,
+        // never Lock, while the peer still holds the lock.
+        let path = root.path().join("awareness/speaker_candidates.json");
+        fs::create_dir_all(root.path().join("awareness")).unwrap();
+        fs::write(
+            &path,
+            json!({"next_id":1,"candidates":[],"consolidation_summary":{"merge_count_total":0,"last_merge":null}})
+                .to_string(),
+        )
+        .unwrap();
+        let _holder = hold_lock(&path, LockOptions::default()).unwrap();
+        let journal_root = root.path().to_path_buf();
+        let worker = std::thread::spawn(move || {
+            let counts = PoolLoadCountGuard::new();
+            let calls = std::cell::Cell::new(0usize);
+            let res = CandidateTracker::load_snapshot_locked_checked(&journal_root, &|| {
+                let n = calls.get() + 1;
+                calls.set(n);
+                // Calls 1..=4 occur even on an uncontended acquisition; call 5 is
+                // reachable only after genuine lock contention.
+                if n >= 5 {
+                    Err("stopped".to_owned())
+                } else {
+                    Ok(())
+                }
+            });
+            (res, counts.strict_loads(), counts.tolerant_loads())
+        });
+        let (res, strict, tolerant) = worker.join().unwrap();
+        let err = res.unwrap_err();
+        assert!(
+            matches!(err, CandidateTrackerError::Cancelled(ref msg) if msg == "stopped"),
+            "expected Cancelled(\"stopped\") on contention, got {err:?}"
+        );
+        assert_eq!(strict, 0);
+        assert_eq!(tolerant, 0);
     }
 }
