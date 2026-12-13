@@ -3782,6 +3782,69 @@ asyncCase('status_pane recovers on first connect when initial boot status or bad
   assert.strictEqual(harness.chrome.getBadge('home'), null, 'first connect after boot outage clears uncertain home badge');
 });
 
+asyncCase('status_pane treats devices quiet under two hours as active rather than silent', async () => {
+  const captureStates = [];
+  const recentIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const longQuietIso = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+  let payload = {
+    capture: { status: 'stale', clients: [{ name: 'Phone', status: 'stale', last_accepted_ingest_at: recentIso }] },
+    version: { current: '2.0.0' },
+    ok: true,
+  };
+  const harness = createHarness();
+  harness.window.fetch = (url) => {
+    const key = String(url);
+    if (key === '/api/system/status') {
+      return Promise.resolve({ ok: true, status: 200, json: async () => payload });
+    }
+    if (key === '/api/shell/badges') {
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({ home: { issues: 0, severity: null }, curation: 0, import: 0 }) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  harness.context.fetch = harness.window.fetch;
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  const connHandlers = [];
+  harness.window.appEvents = {
+    statusLabel: 'connected',
+    statusLabelMessage: '',
+    listen() {},
+    setCaptureStatus(state) { captureStates.push(state); },
+    onConnectionState(fn) { connHandlers.push(fn); return () => {}; },
+  };
+  harness.context.appEvents = harness.window.appEvents;
+  harness.window.setInterval = () => 0;
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'),
+    harness.context,
+    { filename: 'status_pane.js' },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(captureStates[captureStates.length - 1], 'active', 'briefly quiet device keeps capture status active');
+  connHandlers[0]({ connected: true, state: 'connected' });
+
+  payload = {
+    capture: { status: 'stale', clients: [{ name: 'Phone', status: 'stale', capture_elapsed_ms: 15 * 60 * 1000, source_delivery: { audio: { state: 'needs_attention' } } }] },
+    version: { current: '2.0.0' },
+    ok: true,
+  };
+  connHandlers[0]({ connected: false, state: 'disconnected' });
+  connHandlers[0]({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(captureStates[captureStates.length - 1], 'stale', 'source needing attention is never treated as briefly quiet');
+
+  payload = {
+    capture: { status: 'stale', clients: [{ name: 'Phone', status: 'stale', last_accepted_ingest_at: longQuietIso }] },
+    version: { current: '2.0.0' },
+    ok: true,
+  };
+  connHandlers[0]({ connected: false, state: 'disconnected' });
+  connHandlers[0]({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(captureStates[captureStates.length - 1], 'stale', 'device quiet over two hours stays stale');
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();

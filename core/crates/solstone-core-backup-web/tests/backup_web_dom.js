@@ -528,7 +528,7 @@ function createHarness(options = {}) {
       },
       onConnectionState(listener) {
         connectionListeners.add(listener);
-        listener({ connected: true });
+        listener({ connected: options.initialConnected !== false });
         return () => connectionListeners.delete(listener);
       },
     };
@@ -2716,6 +2716,75 @@ asyncCase('recovery key rotation asks before rotating and hosted key confirm ret
     assert.strictEqual(harness.destination.hidden, true, 'hosted post-rotate confirm never drops into BYO destination');
     assert.strictEqual(enableCalls, 0, 'hosted post-rotate confirm does not call BYO /app/backup/enable');
   }
+});
+
+asyncCase('initial connecting-to-connected transition does not duplicate cold status fetches', async () => {
+  const harness = createHarness({
+    realtime: true,
+    initialConnected: false,
+    statusQueue: [
+      { ...status(), enabled: false, mode: 'none', destination: { credentials_set: false }, recovery_key_confirmed: false },
+      { ...status(), enabled: false, mode: 'none', destination: { credentials_set: false }, recovery_key_confirmed: false },
+    ],
+    respond(call) {
+      if (call.url === '/app/backup/offload/status') {
+        return response({ success: true, offload: {}, days: [] });
+      }
+    },
+  });
+  await settle(32);
+  const initialStatus = harness.calls.filter((c) => c.url === '/app/backup/status').length;
+  const initialOffload = harness.calls.filter((c) => c.url === '/app/backup/offload/status').length;
+  assert.strictEqual(initialStatus, 1, 'cold load fetches backup status once');
+  assert.strictEqual(initialOffload, 1, 'cold load fetches offload status once');
+
+  harness.connection(true);
+  await settle(32);
+  assert.strictEqual(
+    harness.calls.filter((c) => c.url === '/app/backup/status').length,
+    1,
+    'first connect does not repeat initial backup status fetch',
+  );
+  assert.strictEqual(
+    harness.calls.filter((c) => c.url === '/app/backup/offload/status').length,
+    1,
+    'first connect does not repeat initial offload status fetch',
+  );
+
+  harness.connection(false);
+  harness.connection(true);
+  await settle(32);
+  assert.strictEqual(
+    harness.calls.filter((c) => c.url === '/app/backup/status').length,
+    2,
+    'reconnect after a disconnect refreshes backup status',
+  );
+});
+
+asyncCase('first connect recovers when cold initial status load failed while disconnected', async () => {
+  let statusAttempt = 0;
+  const harness = createHarness({
+    realtime: true,
+    initialConnected: false,
+    respond(call) {
+      if (call.url === '/app/backup/status') {
+        statusAttempt += 1;
+        if (statusAttempt === 1) {
+          return response({ error: 'offline' }, 503);
+        }
+        return response({ ...status(), enabled: false, mode: 'none', destination: { credentials_set: false }, recovery_key_confirmed: false });
+      }
+      if (call.url === '/app/backup/offload/status') {
+        return response({ success: true, offload: {}, days: [] });
+      }
+    },
+  });
+  await settle(32);
+  assert.strictEqual(statusAttempt, 1, 'initial cold load failed once');
+  harness.connection(true);
+  await settle(32);
+  assert.strictEqual(statusAttempt, 2, 'first connect recovers failed cold load');
+  assert.strictEqual(harness.root.querySelector('[data-backup-panel="intro"]').hidden, false, 'recovered status reveals backup view');
 });
 
 async function runAsyncCases() {

@@ -1390,11 +1390,10 @@ a.body-day-cell:focus-visible {
 
   function emptyImportInstructions() {
     const imports = bodyTextLink('/app/import/', '', 'body-link');
-    const docs = bodyTextLink('https://github.com/solpbc/solstone-journal/blob/main/docs/health_imports.md', '', 'body-link');
-    docs.target = '_blank';
-    docs.rel = 'noopener noreferrer';
+    const oura = bodyTextLink('/app/sources/oura', '', 'body-link');
+    const garmin = bodyTextLink('/app/sources/garmin', '', 'body-link');
     return bodyInlineHtml('journal.window.body.empty.workouts.import', [], {}, { import_link: imports }) + ' '
-      + bodyInlineHtml('journal.window.body.empty.workouts.import.resources', [], {}, { docs_link: docs });
+      + bodyInlineHtml('journal.window.body.empty.workouts.sources', [], {}, { oura_link: oura, garmin_link: garmin });
   }
 
   function renderEmptyDay(bodyDay, heldEarlier) {

@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the list_activities agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ce4aef4fd2ec815241a85b3dfe253738a67c53d056424aaad58e3a8ee12d365",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

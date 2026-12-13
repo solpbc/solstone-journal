@@ -2786,8 +2786,8 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } item set aside
-       *[other] { $count } items set aside
+        [one] { $count } older item set aside
+       *[other] { $count } older items set aside
     }
 
 journal.window.health.history.rate.hourly = about { $rate } an hour
@@ -7659,7 +7659,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = only an agent o
 
 journal.window.agents.visible.text.only.on.the.device.running.your = only on the device running your journal
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = only the first 100 matching requests are shown. these counts are minimums.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = showing up to the first 100 matching requests found so far. totals reflect only the requests shown.
 
 journal.window.agents.visible.text.paused = paused
 
@@ -14097,7 +14097,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = there's no saved voice to undo.
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: none right now
+journal.window.speakers.quality.buckets.empty = none right now: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } longer statement
@@ -15303,7 +15303,7 @@ journal.window.thinking.glance.byo.model = using { $model_name }. a key you adde
 
 journal.window.thinking.glance.byo.provider = your own key · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · last confirmed { $elapsed } ago
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · readiness checked { $elapsed } ago
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -16063,7 +16063,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = no 
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = not set up on your journal's computer yet.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = point at a bar, or select the chart and use the arrow keys.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = tap or point at a bar, or select the chart and use the arrow keys.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (local)
 
@@ -28690,7 +28690,7 @@ journal.window.import.day.one.saved = your journal couldn't tell where it had sa
 
 journal.window.import.day.one.version = your journal can read { $slot1 } { $slot2 } exports in format version 1.0.
 journal.window.import.keep.name = Google Takeout
-journal.window.import.keep.description = bring in your Google Keep notes, checklists and attachments
+journal.window.import.keep.description = bring in your Google Keep notes, checklists, attachments, and Blogger blogs from a Google Takeout export
 journal.window.import.keep.pick = choose your Google Takeout ZIP
 journal.window.import.keep.guide = in Google Takeout, select Keep and export it as a ZIP. choose the ZIP here. you can review which notes will come in and choose whether to keep copies of their attachments.
 
@@ -29117,7 +29117,7 @@ journal.window.sources.discovery.heading = add to your journal
 
 journal.window.sources.discovery.lede = connect a journal sync, drop a file, or browse one-time importers.
 
-journal.window.sources.discovery.search.placeholder = search syncs, importers, or device sources…
+journal.window.sources.discovery.search.placeholder = search syncs, importers, or devices…
 
 journal.window.sources.discovery.search.aria = search sources to add
 
@@ -29294,7 +29294,7 @@ journal.window.tiles.action.pinned = pinned on home
 
 journal.window.tiles.action.pin.aria = pin { $name } on home in the solstone app
 
-journal.window.tiles.action.unpin.aria = remove { $name } from home in the solstone app
+journal.window.tiles.action.unpin.aria = unpin { $name } from home in the solstone app
 
 journal.window.tiles.action.remove = remove
 
@@ -29386,7 +29386,7 @@ journal.window.tiles.detail.readonly = read-only. when opened in the solstone ap
 
 journal.window.tiles.receipt.pinned = pinned { $name } on home in the solstone app.
 
-journal.window.tiles.receipt.unpinned = removed { $name } from home.
+journal.window.tiles.receipt.unpinned = unpinned { $name } from home.
 
 journal.window.tiles.receipt.up.to.date = { $name } is already up to date.
 
@@ -29424,7 +29424,7 @@ journal.window.tiles.add.tab.address = public address
 
 journal.window.tiles.add.file.button = choose .tile file
 
-journal.window.tiles.add.file.drop = or drop a .tile (CAR) file here (up to 4 MiB of contents, 6 MiB upload).
+journal.window.tiles.add.file.drop = or drop a .tile file here (up to 4 MiB of contents, 6 MiB upload).
 
 journal.window.tiles.add.file.selected = selected: { $filename } ({ $size })
 
@@ -29440,9 +29440,9 @@ journal.window.tiles.add.address.label = public tile address
 
 journal.window.tiles.add.address.placeholder = at://handle/ing.dasl.masl/...
 
-journal.window.tiles.add.address.helper = paste an at:// address for an ing.dasl.masl record. your journal fetches that exact package once.
+journal.window.tiles.add.address.helper = paste a full public tile address, like at://handle/ing.dasl.masl/... your journal fetches that exact package once.
 
-journal.window.tiles.add.address.invalid = enter a public tile address starting with at:// and using the ing.dasl.masl collection.
+journal.window.tiles.add.address.invalid = enter a full public tile address, like at://handle/ing.dasl.masl/...
 
 journal.window.tiles.add.address.submit = fetch and add
 
@@ -29470,7 +29470,7 @@ journal.window.tiles.remove.receipt = removed { $name }. your memories weren't t
 
 journal.window.tiles.placeholder.browser.heading = tiles run in the solstone app, not in a web browser.
 
-journal.window.tiles.placeholder.browser.body = you can still see your tiles, pin or unpin them on home, check for updates, or remove them here.
+journal.window.tiles.placeholder.browser.body = you can still see your tiles, pin or unpin them on home, or remove them here.
 
 journal.window.tiles.placeholder.browser.open.mac = open in the solstone app
 
@@ -31338,3 +31338,57 @@ journal.window.import.detail.outcome.next.reload.or.check = reload this page, or
 journal.window.import.detail.outcome.next.failed.generic = check the file and your journal, then try importing it again.
 
 journal.window.import.link.label.view.import.details = view import details
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] thinking hasn't caught up with 1 day yet
+       *[other] thinking hasn't caught up with { $count } days yet
+    }
+
+journal.window.agents.activity.tool.save.memory = agent note save
+
+journal.window.agents.activity.tool.recall.memory = agent note recall
+
+journal.window.agents.activity.tool.list.facets = facet list
+
+journal.window.agents.activity.tool.search = journal search
+
+journal.window.agents.activity.tool.fetch = journal item read
+
+journal.window.agents.activity.tool.list.transcripts = transcript list
+
+journal.window.agents.activity.tool.get.transcript = transcript read
+
+journal.window.agents.activity.tool.list.entities = people and topics list
+
+journal.window.agents.activity.tool.get.entity = person or topic read
+
+journal.window.agents.activity.tool.list.activities = activity list
+
+journal.window.agents.activity.tool.get.activity.sources = activity sources read
+
+journal.window.agents.activity.tool.get.week = week overview
+
+journal.window.agents.activity.tool.suggest.correction = correction suggestion
+
+journal.window.agents.activity.tool.read.tiles = tile files read
+
+journal.window.agents.activity.tool.edit.tile = tile suggestion
+
+journal.window.agents.activity.tool.read.resource = media read
+
+journal.window.health.service.names.mcp = solstone.me relay
+
+journal.window.health.service.names.mcp.local.door = direct agent connections
+
+journal.window.health.integrity.maintenance.heading = maintenance
+
+journal.window.backup.copy.offload.help.budget.gb = maximum space on this computer for original media (audio, video, and screen frames) before older backed-up originals are listed for removal.
+
+journal.window.backup.copy.offload.help.floor.gb = minimum free space to keep on this drive.
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+        [one] 1 device awaiting first upload
+       *[other] { $count } devices awaiting first upload
+    }
+
+journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the import view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.

@@ -1,0 +1,30 @@
+{
+  "description": "Collapsible summary in thinking runs listing days still waiting to catch up.",
+  "context": "Journal window, thinking view. Disclosure summary above pending day links in recent runs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c33b7995d6847bc6780a6402827605c687c5678fa4e3b06e6d84e4614f7b7001",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

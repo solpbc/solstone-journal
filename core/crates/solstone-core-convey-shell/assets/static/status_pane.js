@@ -26,9 +26,36 @@ window.whenShellReady(() => {
     return label;
   }
 
+  // A paired device with no upload in the last 11–119 minutes is briefly quiet
+  // rather than silent; keep the shell indicator and status pane consistent
+  // with health.js so resting mobile devices don't look offline.
+  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
+
+  function isBrieflyQuietClient(client) {
+    if (!client || (client.status !== 'offline' && client.status !== 'stale')) return false;
+    if (client.failing === true || client.clock_skew) return false;
+    if (client.source_delivery && Object.values(client.source_delivery).some(row => row && row.state === 'needs_attention')) {
+      return false;
+    }
+    const elapsed = typeof client.capture_elapsed_ms === 'number' && Number.isFinite(client.capture_elapsed_ms) && client.capture_elapsed_ms >= 0
+      ? client.capture_elapsed_ms
+      : captureAgeMs(client.last_accepted_ingest_at);
+    return elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS;
+  }
+
+  function effectiveCaptureStatus(capture) {
+    const raw = capture?.status ?? 'unknown';
+    if (raw !== 'offline' && raw !== 'stale') return raw;
+    const clients = Array.isArray(capture?.clients) ? capture.clients : [];
+    if (!clients.length) return raw;
+    const silent = clients.filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client));
+    if (silent.length > 0) return raw;
+    return clients.some(client => client.status === 'active' || isBrieflyQuietClient(client)) ? 'active' : raw;
+  }
+
   function countSilentDevices(capture) {
     return (capture && Array.isArray(capture.clients) ? capture.clients : [])
-      .filter(client => client.status === 'offline' || client.status === 'stale')
+      .filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client))
       .length;
   }
 
@@ -356,10 +383,11 @@ window.whenShellReady(() => {
       .then(data => {
         if (seq !== systemStatusSeq) return;
         if (data) {
-          lastCaptureStatusForPane = data.capture?.status ?? 'unknown';
+          const captureStatus = effectiveCaptureStatus(data.capture);
+          lastCaptureStatusForPane = captureStatus;
           silentDeviceCount = countSilentDevices(data.capture);
           window.updateStatusLabel?.();
-          window.appEvents?.setCaptureStatus?.(data.capture?.status ?? 'unknown');
+          window.appEvents?.setCaptureStatus?.(captureStatus);
           syncHomeBadge();
           if (statusPaneOpen) {
             renderCaptureSection(data.capture);
@@ -394,7 +422,7 @@ window.whenShellReady(() => {
     if (!section || !text) return;
 
     section.style.display = '';
-	    const status = capture?.status;
+	    const status = effectiveCaptureStatus(capture);
 		    if (status === 'active') {
 		      text.style.color = 'var(--success-ink)';
 		    } else if (status === 'degraded') {
@@ -484,7 +512,7 @@ window.whenShellReady(() => {
   // nothing to act on, and the health glance now carries the same rollup.
   function silentDeviceSentence(capture) {
     const named = (capture && capture.clients ? capture.clients : [])
-      .filter(client => client.status === 'offline' || client.status === 'stale')
+      .filter(client => (client.status === 'offline' || client.status === 'stale') && !isBrieflyQuietClient(client))
       .map(client => ({
         name: String(client.name || '').trim(),
         ageMs: captureAgeMs(client.last_accepted_ingest_at)

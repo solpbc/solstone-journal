@@ -415,6 +415,7 @@
   let offloadRead = null;
   let offloadReadAgain = false;
   let initialStatusShown = false;
+  let initialLoadFailed = false;
   let disposed = false;
   const realtimeCleanup = [];
   let cleanupRequestRunning = false;
@@ -1795,6 +1796,10 @@
     const rawMedia = payload.raw_media || {};
     const backupOnly = payload.backup_only || {};
     const proposed = payload.proposed_release || {};
+    const showPlanEstimates = enabled || hasBackupOnlyMedia || proposed.available === true;
+    for (const sel of ['[data-offload-plan-proposed]', '[data-offload-plan-eligible]', '[data-offload-plan-projected]']) {
+      setElementHidden(sel, !showPlanEstimates);
+    }
     setText('[data-offload-raw-bytes]', formatBytes(rawMedia.complete === true ? rawMedia.total_bytes : null));
     setText('[data-offload-backup-only-bytes]', formatBytes(backupOnly.complete === true ? backupOnly.total_bytes : null));
     setText('[data-offload-proposed-bytes]', formatBytes(proposed.structural_bytes));
@@ -2237,15 +2242,21 @@
         || message.service === 'maintenance:backup:offload';
       if (offloadFinished) refreshChangedOffloadStatus();
     }));
+    let seenConnected = false;
     let reconnectNeeded = false;
     if (window.appEvents.onConnectionState) {
       realtimeCleanup.push(window.appEvents.onConnectionState(function (connection) {
         if (!workspaceCurrent()) { disposeRealtime(); return; }
-        if (!connection.connected) reconnectNeeded = true;
-        else if (reconnectNeeded) {
-          reconnectNeeded = false;
-          refreshChangedStatus();
-          refreshChangedOffloadStatus();
+        if (connection.connected) {
+          if (reconnectNeeded || initialLoadFailed) {
+            reconnectNeeded = false;
+            initialLoadFailed = false;
+            refreshChangedStatus();
+            refreshChangedOffloadStatus();
+          }
+          seenConnected = true;
+        } else if (seenConnected) {
+          reconnectNeeded = true;
         }
       }));
     }
@@ -3018,6 +3029,7 @@
     try {
       await refreshStatus();
     } catch (err) {
+      initialLoadFailed = true;
       if (window.logError) {
         window.logError(err, { context: 'backup initial status failed' });
       }

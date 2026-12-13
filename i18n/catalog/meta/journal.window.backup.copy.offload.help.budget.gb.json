@@ -1,0 +1,16 @@
+{
+  "description": "Helper description under the media space limit field in backup media offload settings.",
+  "context": "Journal window, backup view. Explains the local original media space budget.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a2a0b089bdddd0fdaf89144f29f863ef8c69bc397e37b5c4f47f90d2ebd7cc9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the list_transcripts agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df95c6c9490935e62d82ed3acc0bdb03ee52593bd1da0b70758e6a2bce69e013",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

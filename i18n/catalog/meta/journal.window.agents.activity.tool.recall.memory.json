@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the recall_memory agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "68a446f07385b5763898724f6ac9d7b4a8d99416b7529dee865ac1ae7c6d8fe4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

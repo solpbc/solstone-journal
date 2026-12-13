@@ -276,7 +276,7 @@
   .ss-back-link,
   .ss-inline-link,
   .ss-action-link {
-    color: var(--ink);
+    color: var(--orange-text-aa);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
@@ -328,7 +328,14 @@
   .sources-device-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
     gap: 12px;
+  }
+  .sources-devices-unused {
+    margin-top: 10px;
+  }
+  .sources-devices-unused > .sources-device-grid {
+    margin-top: 8px;
   }
   .sources-card {
     background: var(--cream-bright);
@@ -1886,9 +1893,15 @@
     flex: 1 1 240px;
     min-width: 0;
   }
+  .sources-none {
+    flex-basis: 100%;
+    font-size: 0.84rem;
+    color: var(--ink-faint);
+  }
   .sources-discovery-search {
-    flex: 1 1 220px;
-    max-width: 340px;
+    flex: 1 1 310px;
+    min-width: min(100%, 310px);
+    max-width: 380px;
     min-height: 44px;
     padding: 8px 14px;
     border-radius: 10px;

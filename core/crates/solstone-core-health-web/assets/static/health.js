@@ -1370,7 +1370,8 @@
       const range = inventory.oldest_day
         ? `${fmtDay(inventory.oldest_day)}–${fmtDay(inventory.newest_day)}`
         : window.JournalI18n.render('journal.window.health.status.no.recorded.days');
-      const args = [['checked', String(inventory.days_inspected)], ['total', String(inventory.days_total)],
+      const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
+      const args = [['checked', fmtInt(inventory.days_inspected)], ['total', fmtInt(inventory.days_total)],
         ['range', range], ['quantity', window.JournalI18n.cardinalQuantity(inventory.days_total)],
         ['checked_quantity', window.JournalI18n.cardinalQuantity(inventory.days_inspected)]];
       const freshness = !fresh ? 'stale' : inventory.complete ? 'complete' : 'incomplete';
@@ -1385,9 +1386,9 @@
       inventory.bands.forEach((band, i) => {
         if (backfillShown && i === 3) return;
         const row = document.createElement('li');
-        const args = [['band', names[i]], ['recordings_ready', String(band.segments_complete)],
-          ['recordings_left', String(band.segments_owed)], ['outputs_ready', String(band.daily_units_complete)],
-          ['outputs_left', String(band.daily_units_owed)],
+        const args = [['band', names[i]], ['recordings_ready', fmtInt(band.segments_complete)],
+          ['recordings_left', fmtInt(band.segments_owed)], ['outputs_ready', fmtInt(band.daily_units_complete)],
+          ['outputs_left', fmtInt(band.daily_units_owed)],
           ['recordings_ready_quantity', window.JournalI18n.cardinalQuantity(band.segments_complete)],
           ['recordings_left_quantity', window.JournalI18n.cardinalQuantity(band.segments_owed)],
           ['outputs_ready_quantity', window.JournalI18n.cardinalQuantity(band.daily_units_complete)],
@@ -2628,32 +2629,33 @@
       }
     }
 
+    const fmtInt = (value) => Number(value || 0).toLocaleString(window.JournalI18n.formatLocale);
     if (meta) {
       let metaText = '';
       if (norm.effectiveState === 'incomplete') {
         const remaining = Math.max(0, norm.daysTotal - norm.daysChecked);
         if (norm.daysUnreadable > 0 && remaining > 0) {
           metaText = window.JournalI18n.render('journal.window.health.integrity.meta.incomplete.both', [
-            ['checked', String(norm.daysChecked)],
-            ['total', String(norm.daysTotal)],
+            ['checked', fmtInt(norm.daysChecked)],
+            ['total', fmtInt(norm.daysTotal)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(norm.daysTotal)],
-            ['unreadable', String(norm.daysUnreadable)],
+            ['unreadable', fmtInt(norm.daysUnreadable)],
             ['quantity', window.JournalI18n.cardinalQuantity(norm.daysUnreadable)],
           ]);
         } else if (norm.daysUnreadable > 0) {
           metaText = window.JournalI18n.render('journal.window.health.integrity.meta.incomplete.unreadable', [
-            ['checked', String(norm.daysChecked)],
-            ['total', String(norm.daysTotal)],
+            ['checked', fmtInt(norm.daysChecked)],
+            ['total', fmtInt(norm.daysTotal)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(norm.daysTotal)],
-            ['unreadable', String(norm.daysUnreadable)],
+            ['unreadable', fmtInt(norm.daysUnreadable)],
             ['quantity', window.JournalI18n.cardinalQuantity(norm.daysUnreadable)],
           ]);
         } else {
           metaText = window.JournalI18n.render('journal.window.health.integrity.meta.incomplete.budget', [
-            ['checked', String(norm.daysChecked)],
-            ['total', String(norm.daysTotal)],
+            ['checked', fmtInt(norm.daysChecked)],
+            ['total', fmtInt(norm.daysTotal)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(norm.daysTotal)],
-            ['remaining', String(remaining)],
+            ['remaining', fmtInt(remaining)],
             ['quantity', window.JournalI18n.cardinalQuantity(remaining)],
           ]);
         }
@@ -2662,8 +2664,8 @@
           metaText = window.JournalI18n.render('journal.window.health.integrity.meta.checked.none', [['when', whenText]]);
         } else {
           metaText = window.JournalI18n.render('journal.window.health.integrity.meta.checked.days', [
-            ['checked', String(norm.daysChecked)],
-            ['total', String(norm.daysTotal)],
+            ['checked', fmtInt(norm.daysChecked)],
+            ['total', fmtInt(norm.daysTotal)],
             ['quantity', window.JournalI18n.cardinalQuantity(norm.daysTotal)],
             ['when', whenText],
           ]);
@@ -2684,17 +2686,17 @@
         const mismatches = csMismatches;
         if (cs.incomplete === true) {
           csText = window.JournalI18n.render('journal.window.health.integrity.scope.checksums.incomplete', [
-            ['verified', String(verified)],
-            ['total', String(total)],
+            ['verified', fmtInt(verified)],
+            ['total', fmtInt(total)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(total)],
             ['when', csWhen],
           ]);
         } else if (older > 0) {
           csText = window.JournalI18n.render('journal.window.health.integrity.scope.checksums.partial', [
-            ['verified', String(verified)],
-            ['total', String(total)],
+            ['verified', fmtInt(verified)],
+            ['total', fmtInt(total)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(total)],
-            ['older', String(older)],
+            ['older', fmtInt(older)],
             ['quantity', window.JournalI18n.cardinalQuantity(older)],
             ['when', csWhen],
           ]);
@@ -2704,14 +2706,14 @@
           ]);
         } else if (mismatches > 0 || verified < total) {
           csText = window.JournalI18n.render('journal.window.health.integrity.scope.checksums.mismatches', [
-            ['verified', String(verified)],
-            ['total', String(total)],
+            ['verified', fmtInt(verified)],
+            ['total', fmtInt(total)],
             ['total_quantity', window.JournalI18n.cardinalQuantity(total)],
             ['when', csWhen],
           ]);
         } else {
           csText = window.JournalI18n.render('journal.window.health.integrity.scope.checksums.full', [
-            ['verified', String(verified)],
+            ['verified', fmtInt(verified)],
             ['quantity', window.JournalI18n.cardinalQuantity(verified)],
             ['when', csWhen],
           ]);
@@ -2751,6 +2753,12 @@
       const MAINTENANCE_VISIBLE = 3;
       const shownMaintenance = maintenanceFindings.slice(0, MAINTENANCE_VISIBLE);
       const hiddenMaintenance = maintenanceFindings.slice(MAINTENANCE_VISIBLE);
+      if (urgentFindings.length > 0 && shownMaintenance.length > 0) {
+        const maintHead = document.createElement('h3');
+        maintHead.className = 'integrity-maintenance-heading';
+        maintHead.textContent = window.JournalI18n.render('journal.window.health.integrity.maintenance.heading');
+        findingsHost.appendChild(maintHead);
+      }
       for (const finding of shownMaintenance) {
         findingsHost.appendChild(renderIntegrityFindingRow(finding));
       }
@@ -2800,6 +2808,9 @@
     schedule: window.JournalI18n.render('journal.window.health.service.names.schedule.task.scheduler'),
     spl: window.JournalI18n.render('journal.window.health.service.names.spl.private.network'),
     parakeet: window.JournalI18n.render('journal.window.health.service.names.parakeet.transcription'),
+    mcp: window.JournalI18n.render('journal.window.health.service.names.mcp'),
+    mcp_local_door: window.JournalI18n.render('journal.window.health.service.names.mcp.local.door'),
+    'mcp-local-door': window.JournalI18n.render('journal.window.health.service.names.mcp.local.door'),
   };
 
   function serviceName(internal) {
@@ -3050,6 +3061,17 @@
 
   // The device-delivery half of the verdict. Returns null when device delivery
   // has nothing to say, so the caller falls through to the other signals.
+  // A paired device with no upload in the last 11–119 minutes is briefly quiet
+  // rather than broken; keep it out of top-of-page alarms and label it quiet.
+  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
+  function isBrieflyQuietClient(client) {
+    if (!client) return false;
+    if (client.capture_state !== 'offline' && client.capture_state !== 'stale') return false;
+    if (registeredClientNeedsAttention(client) || client.clock_skew) return false;
+    const elapsed = Number(client.capture_elapsed_ms);
+    return typeof client.capture_elapsed_ms === 'number' && Number.isFinite(elapsed) && elapsed >= 0 && elapsed < DEVICE_QUIET_GRACE_MS;
+  }
+
   function selectDeviceVerdict() {
     const clients = state.registeredClients;
     if (state.registeredClientsFailed) {
@@ -3079,7 +3101,7 @@
       };
     }
     const silent = clients
-      .filter(client => client.capture_state === 'offline' || client.capture_state === 'stale')
+      .filter(client => (client.capture_state === 'offline' || client.capture_state === 'stale') && !isBrieflyQuietClient(client))
       .sort(byQuietestFirst);
     if (silent.length === 1) {
       const age = registeredClientAge(silent[0]);
@@ -4860,10 +4882,12 @@
         qualEl.title = stream;
         row.appendChild(qualEl);
 
-        const modeEl = document.createElement('div');
-        modeEl.className = 'client-stream-mode';
-        modeEl.textContent = data.mode || '—';
-        row.appendChild(modeEl);
+        if (data.mode) {
+          const modeEl = document.createElement('div');
+          modeEl.className = 'client-stream-mode';
+          modeEl.textContent = data.mode;
+          row.appendChild(modeEl);
+        }
 
         if (stale) {
           const badgeEl = document.createElement('span');
@@ -5072,6 +5096,9 @@
       if (needsAttention) {
         stateClass = 'failing';
         labelText = window.JournalI18n.render('journal.window.health.status.uploads.rejected');
+      } else if (isBrieflyQuietClient(client)) {
+        stateClass = 'quiet';
+        labelText = window.JournalI18n.render('journal.window.health.status.quiet');
       } else if (client.capture_state === 'unknown') {
         labelText = window.JournalI18n.render('journal.window.health.status.delivery.unknown');
       }
@@ -5232,7 +5259,8 @@
                         (agent.event === 'tool_start' || agent.event === 'tool_end') ? window.JournalI18n.render('journal.window.health.status.working') : window.JournalI18n.render('journal.window.health.status.running.variant2');
       const elapsed = runningFor(Number(agent.elapsed_seconds) * 1000);
       card.children[0].querySelector('.activity-card-id-value').textContent = '…' + getAgentId(agent.use_id);
-      card.children[1].textContent = talentName(agent.name) || window.JournalI18n.render('journal.window.health.visible.text.default');
+      const runName = Object.hasOwn(SERVICE_NAMES, agent.name) ? SERVICE_NAMES[agent.name] : talentName(agent.name);
+      card.children[1].textContent = runName || window.JournalI18n.render('journal.window.health.visible.text.default');
       card.children[2].textContent = stateLabel;
       card.children[3].textContent = elapsed;
       card.children[4].textContent = agent.provider || window.JournalI18n.render('journal.window.health.visible.text.unknown');

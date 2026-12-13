@@ -248,6 +248,11 @@ async function main() {
     state,
     localCopy,
     localIsReady,
+    byoIsUsable,
+    defaultByoProvider,
+    laneIsUsable,
+    renderLocalEndpoint,
+    openLane,
     bind,
     bindThinkingSectionTabs,
     bindThinkingRuns,
@@ -758,8 +763,12 @@ async function main() {
   assert.strictEqual(updated.hidden, true, 'no days not caught up hides the row, label included');
   thinking.renderThinkingUpdatedDays(['20250101', '20250102']);
   assert.strictEqual(updated.hidden, false, 'days not caught up show the row');
-  assert.strictEqual(byClass(updated, 'thinking-runs-updated-label').length, 1, 'the row names what its days are');
-  assert.deepStrictEqual(byTag(updated, 'a').map((link) => link.href), ['#runs/20250101', '#runs/20250102'], 'each day links to its runs');
+  const updatedFold = oneByClass(updated, 'thinking-runs-updated-fold');
+  assert(updatedFold && updatedFold.tag === 'details', 'pending days fold into a disclosure');
+  assert.strictEqual(updatedFold.open, false, 'pending days disclosure starts collapsed');
+  assert.strictEqual(byClass(updatedFold, 'thinking-runs-updated-label').length, 1, 'the fold summary names what its days are');
+  const updatedList = oneByClass(updatedFold, 'thinking-runs-updated-list');
+  assert.deepStrictEqual(byTag(updatedList, 'a').map((link) => link.href), ['#runs/20250101', '#runs/20250102'], 'each day links to its runs');
   thinking.renderThinkingUpdatedDays([]);
   const savedProviders = thinking.state.providers;
   thinking.state.providers = {
@@ -2079,6 +2088,38 @@ async function main() {
   thinking.renderMainLanes();
   assert.strictEqual(laneLine.textContent, thinking.localUnreadyCopy(), 'installed and waiting keeps the waiting line');
   assert.strictEqual(Object.values(blocked).includes(laneLine.textContent), false, 'and does not read as blocked');
+  // Confidential processing writes a managed local_override; sibling cards and
+  // sub-views must not treat it as a user-configured custom endpoint.
+  thinking.state.providers = {
+    active_lane: {lane: 'confidential'},
+    active: {provider: 'local'},
+    local_override: {enabled: true, endpoint_url: 'http://127.0.0.1:41999', served_model_id: 'managed-confidential'},
+    provider_status: {local: {generate_ready: true, issues: [], selected: false}},
+  };
+  thinking.state.localAvailability = {available: true, reason_code: '', reason: ''};
+  thinking.state.install = {install_state: 'installed'};
+  const localEndpointUrlInput = make('localEndpointUrl');
+  localEndpointUrlInput.value = '';
+  thinking.renderMainLanes();
+  thinking.renderLocalEndpoint();
+  assert.strictEqual(nodes.get('lane-local').classList.contains('greyed'), false, 'confidential processing does not grey out the local card');
+  assert.notStrictEqual(
+    nodes.get('localLanePill').textContent,
+    window.JournalI18n.render('journal.window.thinking.local.status.endpoint'),
+    'confidential processing does not label local with the endpoint pill',
+  );
+  assert.notStrictEqual(
+    nodes.get('byoLaneStatus').textContent,
+    window.JournalI18n.render('journal.window.thinking.status.text.manage.endpoint'),
+    'confidential processing does not mark your own model as managing an endpoint',
+  );
+  assert.strictEqual(thinking.byoIsUsable(), false, 'managed confidential override does not make BYO usable');
+  assert.strictEqual(thinking.defaultByoProvider(), 'anthropic', 'managed confidential override does not default BYO to local endpoint');
+  assert.strictEqual(thinking.laneIsUsable('local'), true, 'local stays switchable when confidential is active and local is ready');
+  assert.notStrictEqual(thinking.localCopy().endpointOverride, true, 'local setup does not show endpoint override under confidential');
+  assert.strictEqual(thinking.localCopy().activate, true, 'local setup stays activatable under confidential');
+  assert.strictEqual(localEndpointUrlInput.value, '', 'managed confidential override URL does not prefill custom endpoint input');
+
   // Before availability arrives, an unselected local lane's readiness can carry
   // another lane's issues; the card is still checking.
   thinking.state.providers = {active_lane: {lane: 'confidential'}, provider_status: {local: {generate_ready: false, issues: ['spp_unreachable']}}};

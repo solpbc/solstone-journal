@@ -422,7 +422,8 @@
       const welcome = data.home_state === 'welcome';
       paintedSide = welcome ? null : (dayHasMaterial(data) ? 'today' : 'yesterday');
       selectedSide = paintedSide;
-      const cards = [renderVitalsHtml(data)];
+      const awaitingOpen = Boolean(document.querySelector('#pulse-vitals [data-home-devices-awaiting]')?.open);
+      const cards = [renderVitalsHtml(data, { awaitingOpen })];
       const shapeHtml = renderReadyToShapeHtml(data);
       if (shapeHtml) cards.push(shapeHtml);
       if (isGettingStartedVisible()) cards.push(renderGettingStartedHtml());
@@ -783,7 +784,7 @@
       });
     }
 
-    function renderDeviceStripHtml(pulse) {
+    function renderDeviceStripHtml(pulse, options = {}) {
       const capture = pulse?.capture_health;
       if (!isPlainObject(capture)) return '';
       const clients = Array.isArray(capture.clients) ? capture.clients.filter(isPlainObject) : [];
@@ -865,7 +866,7 @@
           + '</span>');
       });
       const awaitingHtml = awaitingChips.length > 0
-        ? '<details class="pulse-device-awaiting" data-home-devices-awaiting>'
+        ? '<details class="pulse-device-awaiting" data-home-devices-awaiting' + (options.awaitingOpen ? ' open' : '') + '>'
           + '<summary class="pulse-device-awaiting-summary">'
           + window.JournalI18n.renderHtml('journal.window.home.status.devices.awaiting.count', [
             ['quantity', window.JournalI18n.cardinalQuantity(awaitingChips.length)],
@@ -955,7 +956,7 @@
         + '</a></div>';
     }
 
-    function renderVitalsHtml(pulse) {
+    function renderVitalsHtml(pulse, options = {}) {
       const { glance: g, notes } = homeHealthGlance(pulse);
       const severity = g.severity || 'amber'; // 'neutral' is truthy; do not fold it into this fallback
       const faultRows = (g.issues || []).map(function (issue) {
@@ -984,7 +985,7 @@
         + window.JournalI18n.renderHtml('journal.window.view.status.label')
         + '</a>';
       if (hasCaptureHealth) {
-        html += renderDeviceStripHtml(pulse);
+        html += renderDeviceStripHtml(pulse, options);
       }
       // Not yet, and that's fine: a calm row on any verdict, never a chip and
       // never in the count (the day-0 rule).
@@ -1017,9 +1018,10 @@
     function renderVitals(pulse) {
       validatePulse(pulse);
       const current = document.getElementById('pulse-vitals');
+      const awaitingOpen = Boolean(current?.querySelector('[data-home-devices-awaiting]')?.open);
       const active = document.activeElement;
       const focusedHref = current?.contains(active) && active.tagName === 'A' ? active.getAttribute('href') : null;
-      const html = renderVitalsHtml(pulse);
+      const html = renderVitalsHtml(pulse, { awaitingOpen });
       if (current?.outerHTML !== html) {
         replaceHomeSurface('vitals', html, []);
         if (focusedHref) {
@@ -2224,8 +2226,7 @@
       const match = /^(\d{2}):(\d{2})$/.exec(String(hhmm || ''));
       if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
       return new Date(2000, 0, 1, Number(match[1]), Number(match[2]))
-        .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' })
-        .toLowerCase();
+        .toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
     }
 
     function writtenAtTime(generated) {

@@ -2047,6 +2047,69 @@ test('glow device source renders in NAMED order ahead of unlisted keys, omits nu
   assert.ok(glowCard.textContent.includes('pocket'));
 });
 
+test('devices sort newest-first including source-only activity, fold unused devices, disambiguate duplicate names, and deduplicate catalog syncs', () => {
+  const clients = [
+    client('Phone', { cid: 'c-unused', last_accepted_ingest_at: null }),
+    client('Phone', { cid: 'c-older', last_accepted_ingest_at: iso(NOW - 30 * MIN) }),
+    client('Laptop', { cid: 'c-source-only', last_accepted_ingest_at: null, source_delivery: { browser: at(NOW - 2 * MIN) } }),
+  ];
+  const root = render({
+    clients: ok(clients),
+    plaud: { status: 200, body: { connected: false, syncing: false } },
+    catalog: {
+      status: 200,
+      body: {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'plaud', name: 'Plaud', description: '', icon: 'mic', status: 'available', status_label: 'ready', href: '/app/sources/plaud', synonyms: [] },
+        ],
+        categories: [{ slug: 'all', label: 'all' }],
+        importers: [],
+        devices: [
+          { client_id: 'c-unused', display_label: 'Phone', kind: 'phone' },
+          { client_id: 'c-older', display_label: 'Phone', kind: 'phone' },
+        ],
+        devices_unavailable: false,
+        device_sources: [{
+          slug: 'audio',
+          name: 'Audio',
+          description: '',
+          scope_label: '',
+          synonyms: [],
+          active_on: ['c-older'],
+        }, {
+          slug: 'location',
+          name: 'Location',
+          description: '',
+          scope_label: '',
+          synonyms: [],
+          active_on: ['c-unused'],
+        }],
+      },
+    },
+  });
+
+  const activeGrid = root.querySelector('.sources-device-grid');
+  const activeNames = activeGrid.querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  assert.deepStrictEqual(activeNames, ['Laptop', 'Phone'], 'source-only newest device sorts ahead of older device');
+
+  const unusedFold = root.querySelector('.sources-devices-unused');
+  assert.ok(unusedFold && unusedFold.tagName === 'DETAILS', 'unused devices tuck into a collapsible details fold');
+  const unusedNames = unusedFold.querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  assert.deepStrictEqual(unusedNames, ['Phone (2)'], 'duplicate paired device names are disambiguated');
+
+  const addBand = root.querySelector('#add');
+  const audioDiscovery = addBand.querySelector('[data-discovery-slug="audio"]');
+  const locationDiscovery = addBand.querySelector('[data-discovery-slug="location"]');
+  assert.ok(audioDiscovery && audioDiscovery.textContent.includes('Phone') && !audioDiscovery.textContent.includes('Phone (2)'), 'active duplicate keeps Phone in discovery despite ledger order');
+  assert.ok(locationDiscovery && locationDiscovery.textContent.includes('Phone (2)'), 'unused duplicate keeps Phone (2) in discovery matching devices band');
+
+  const syncsBand = root.querySelector('.sources-syncs');
+  assert.strictEqual(syncsBand ? syncsBand.querySelector('[data-sync="plaud"]') : null, null, 'unconnected sync in catalog is omitted from top syncs list');
+  assert.ok(addBand.querySelector('[data-discovery-slug="plaud"]'), 'unconnected sync appears once in discovery');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

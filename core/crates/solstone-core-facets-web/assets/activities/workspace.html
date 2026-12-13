@@ -933,8 +933,9 @@
   justify-content: flex-start;
 }
 
-/* 700px Breakpoint */
-@media (max-width: 700px) {
+/* Narrow & tablet breakpoint — stack timeline and use bottom-sheet detail
+   whenever the workspace minus the side rail is too narrow for two legible columns. */
+@media (max-width: 960px) {
   .act-panel-title--correcting {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1009,10 +1010,10 @@
   .act-panel {
     position: fixed;
     top: auto;
-    bottom: var(--app-dock-height, 0px);
-    left: 0;
+    bottom: 0;
+    left: var(--app-rail-width, 0px);
     right: 0;
-    width: 100%;
+    width: auto;
     height: auto;
     max-height: 72vh;
     padding: 0;
@@ -1054,6 +1055,13 @@
     margin: 0;
     padding: 10px 16px 12px;
     background: var(--paper);
+  }
+}
+
+@media (max-width: 700px) {
+  .act-panel {
+    left: 0;
+    bottom: var(--app-dock-height, 0px);
   }
 }
 

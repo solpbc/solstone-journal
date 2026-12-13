@@ -1474,8 +1474,14 @@
     .thinking-workspace .pace-range { background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--ink-soft); cursor: pointer; font: inherit; min-height: 40px; padding: 6px 14px; }
     .thinking-workspace .pace-range[aria-pressed="true"] { background: var(--paper); border-color: var(--hairline-2); color: var(--ink); font-weight: 650; }
     .thinking-workspace .pace-range:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-    @media (max-width: 720px) { .thinking-workspace .pace-range { min-height: 44px; } }
+    @media (max-width: 900px), (pointer: coarse) { .thinking-workspace .pace-range { min-height: 44px; } }
     .thinking-workspace .pace-tiles { display: grid; gap: 12px; grid-template-columns: 1.4fr repeat(3, 1fr); }
+    @media (max-width: 960px) { .thinking-workspace .pace-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .thinking-workspace .thinking-runs-updated-fold { width: 100%; }
+    .thinking-workspace .thinking-runs-updated-fold > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--ink-soft); }
+    .thinking-workspace .thinking-runs-updated-list { display: flex; flex-wrap: wrap; gap: 6px 12px; max-height: 240px; overflow-y: auto; padding: 6px 0 4px; }
+    .thinking-workspace .thinking-runs-updated-list a { display: inline-flex; align-items: center; min-height: 36px; }
+    @media (max-width: 900px), (pointer: coarse) { .thinking-workspace .thinking-runs-updated-list a { min-height: 44px; } }
     .thinking-workspace .pace-tile { background: var(--paper); border: 1px solid var(--hairline); border-radius: 14px; display: grid; align-content: start; gap: 4px; padding: 14px 16px; }
     .thinking-workspace .pace-tile .micro { margin: 0; }
     .thinking-workspace .pace-value { color: var(--ink); font-size: 1.7rem; font-variant-numeric: tabular-nums; font-weight: 650; line-height: 1.1; }

@@ -9,7 +9,6 @@
 
 .backup-header {
   margin: 0 0 1rem;
-  background: var(--panel);
 }
 
 [data-backup-loading] {
@@ -31,7 +30,7 @@
 }
 
 .backup-general-status p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
-.backup-general-status a { display: inline-flex; align-items: center; min-height: 44px; }
+.backup-general-status a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.18em; }
 .backup-general-status [data-tone="attention"],
 .backup-general-status [data-tone="unavailable"] { color: var(--warn-ink); }
 
@@ -838,4 +837,27 @@
   margin-top: 1.1rem;
   padding-top: 1.1rem;
   border-top: 1px solid var(--hairline);
+}
+
+.backup-offload-field-help {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--ink-soft-paper);
+  font-weight: 400;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .backup-shell button,
+  .backup-shell input,
+  .backup-shell select,
+  .backup-shell summary {
+    min-height: 44px;
+  }
+
+  .backup-shell summary {
+    display: inline-flex;
+    align-items: center;
+  }
 }

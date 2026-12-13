@@ -1,0 +1,33 @@
+{
+  "description": "Body view empty state instructions pointing to Apple Health import and Oura/Garmin sources on a computer.",
+  "context": "Journal window, body view. Empty-state paragraph with links to Oura and Garmin setup in sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "oura_link_start",
+      "type": "string"
+    },
+    {
+      "name": "oura_link_end",
+      "type": "string"
+    },
+    {
+      "name": "garmin_link_start",
+      "type": "string"
+    },
+    {
+      "name": "garmin_link_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e6b2360aa373fb34891f9ea1b02d973373b6dcb4ed07936df6e6cc488396cba1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Plain label for the read_tiles agent tool in recent activity and tool filter.",
+  "context": "Journal window, agents view. Shown inside used/tried sentences and the activity tool filter.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "025ac283af84ee133a6f19d104ed3be59115d2413b427a5fd346b61c66695728",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
