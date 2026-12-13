@@ -31192,7 +31192,7 @@ journal.window.map.window.explanation.from.a.photo = from a photo
 
 journal.window.agents.permission.kind.glows.label = glows
 
-journal.window.agents.permission.kind.glows.description = spoken words, typed thoughts and descriptions of camera frames from your glows, plus summaries and details your journal made from them when those other permissions are also on. original audio and camera frames aren't included.
+journal.window.agents.permission.kind.glows.description = spoken words, typed thoughts and descriptions of camera frames from your glows. original audio and camera frames aren't included. summaries and entities that draw on your glows follow their own permissions, even when glows is off.
 
 journal.window.search.glow.label = glow
 
