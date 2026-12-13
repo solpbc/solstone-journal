@@ -4354,10 +4354,7 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(changes["protocol_version"], 1);
-        for (method, path) in [
-            ("POST", "/api/notifications/batch".to_owned()),
-            ("DELETE", format!("/api/notifications/{id}")),
-        ] {
+        for (method, path) in [("DELETE", format!("/api/notifications/{id}"))] {
             let response = app
                 .clone()
                 .oneshot(

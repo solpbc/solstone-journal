@@ -641,7 +641,7 @@ async fn fixture_cases_drive_the_real_router() {
             if step["expect_viewed_same"] == true {
                 assert_eq!(current["viewed_at"].as_str(), viewed_at.as_deref());
             }
-            if let Some(expect_alert) = step.get("expect_alert") {
+            if step.get("expect_alert").is_some() || step.get("expect_op").is_some() {
                 // Catch-up forces alert false, so the stored change is the
                 // record that a live wait would surface.
                 let stored: Value = serde_json::from_slice(
@@ -655,7 +655,12 @@ async fn fixture_cases_drive_the_real_router() {
                     .rev()
                     .find(|change| change["id"] == current["id"])
                     .unwrap();
-                assert_eq!(&change["alert"], expect_alert, "{}", case["name"]);
+                if let Some(expect_alert) = step.get("expect_alert") {
+                    assert_eq!(&change["alert"], expect_alert, "{}", case["name"]);
+                }
+                if let Some(expect_op) = step.get("expect_op") {
+                    assert_eq!(&change["op"], expect_op, "{}", case["name"]);
+                }
             }
             if step["do"] != "replay" {
                 sent.push(request);
@@ -831,33 +836,6 @@ async fn list_pages_newest_first_and_rejects_writes_that_do_not_apply() {
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(
-        std::fs::read(root.path().join("health/notifications.json")).unwrap(),
-        before
-    );
-    let mut writes = Vec::new();
-    for index in 0..26 {
-        writes.push(json!({
-            "op": "delete",
-            "id": oldest,
-            "operation_id": format!("{:032x}", index + 10),
-            "revision": 1,
-            "attention_revision": 1
-        }));
-    }
-    let (status, _, _) = call(
-        &app,
-        "POST",
-        "/api/notifications/batch",
-        Some(localhost()),
-        Some(json!({
-            "protocol_version": 1,
-            "generation": generation,
-            "writes": writes
-        })),
-    )
-    .await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(
         std::fs::read(root.path().join("health/notifications.json")).unwrap(),
         before
@@ -1076,6 +1054,191 @@ async fn retention_follows_resolution_and_compaction_resets_the_feed() {
             .iter()
             .all(|item| item["alert"] != true)
     );
+}
+
+#[tokio::test]
+async fn reading_cancels_a_late_view_keeps_unread_and_a_future_cursor_resets() {
+    let root = journal();
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:view",
+            "seen",
+            "body",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = listed["items"][0].clone();
+    let id = item["id"].as_str().unwrap().to_owned();
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let seen_at = listed["revision"].as_u64().unwrap();
+    let (status, viewed, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "e".repeat(32),
+            "revision": item["revision"],
+            "attention_revision": item["attention_revision"]
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(viewed["item"]["read"], true);
+    assert!(viewed["item"]["viewed_at"].is_string());
+    let (status, feed, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since={seen_at}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(feed["reset"], false);
+    let change = feed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|change| change["id"] == id)
+        .unwrap();
+    assert_eq!(change["op"], "cancel");
+    assert_eq!(change["alert"], false);
+    let (_, detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(detail["item"]["title"], "seen");
+    assert_eq!(detail["item"]["read"], true);
+
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:late",
+            "late",
+            "still unread",
+            "/app/home"
+        ),
+        Transition::Raised
+    );
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let late = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["title"] == "late")
+        .unwrap()
+        .clone();
+    let late_id = late["id"].as_str().unwrap().to_owned();
+    let original_attention = late["attention_revision"].clone();
+    let before_read = listed["revision"].as_u64().unwrap();
+    let (status, marked, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{late_id}/read"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "f".repeat(32),
+            "revision": late["revision"],
+            "attention_revision": original_attention,
+            "read": true
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(marked["item"]["read"], true);
+    assert!(marked["item"]["viewed_at"].is_null());
+    let (status, feed, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since={before_read}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(feed["reset"], false);
+    let change = feed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|change| change["id"] == late_id)
+        .unwrap();
+    assert_eq!(change["op"], "cancel");
+    assert_eq!(change["alert"], false);
+    let (status, unread, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{late_id}/read"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "1".repeat(32),
+            "revision": marked["item"]["revision"],
+            "attention_revision": marked["item"]["attention_revision"],
+            "read": false
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(unread["item"]["read"], false);
+    assert!(unread["item"]["viewed_at"].is_null());
+    let (status, late_view, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{late_id}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "2".repeat(32),
+            "revision": unread["item"]["revision"],
+            "attention_revision": original_attention
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(late_view["item"]["read"], false);
+    assert!(late_view["item"]["viewed_at"].is_string());
+    let current = late_view["revision"].as_u64().unwrap();
+    let (status, caught, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since={current}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(caught["reset"], false);
+    assert!(caught["items"].as_array().unwrap().is_empty());
+    let (status, ahead, _) = call(
+        &app,
+        "GET",
+        &format!(
+            "/api/notifications/changes?generation={generation}&since={}&wait=0",
+            current + 1
+        ),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(ahead["reset"], true);
+    assert!(ahead["items"].as_array().unwrap().is_empty());
 }
 
 #[test]

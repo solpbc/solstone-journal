@@ -70,10 +70,6 @@ pub(crate) fn api_router_with_transport(
             get(crate::history::changes_notifications),
         )
         .route(
-            "/api/notifications/batch",
-            post(crate::history::batch_notifications),
-        )
-        .route(
             "/api/notifications/{id}/view",
             post(crate::history::view_notification),
         )

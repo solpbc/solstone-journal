@@ -43,7 +43,6 @@ const STORE_VERSION: u32 = 1;
 const PROTOCOL_VERSION: u32 = 1;
 const CHANGE_CAP: usize = 32;
 const OPERATION_CAP: usize = 256;
-const BATCH_MAX: usize = 25;
 const BODY_LIMIT: usize = 64 * 1024;
 const PAGE_DEFAULT: usize = 25;
 const PAGE_MAX: usize = 50;
@@ -609,6 +608,7 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
             if write.attention_revision == stored_attention {
                 let item = &mut store.items[index];
                 let mut changed = false;
+                let became_read = !item.read;
                 if item.viewed_at.is_none() {
                     item.viewed_at = Some(format_notification_at(now));
                     changed = true;
@@ -620,7 +620,10 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
                 if changed {
                     item.attention_revision = item.attention_revision.saturating_add(1);
                     let id = item.id.clone();
-                    note(store, &id, "upsert", false);
+                    // Becoming read withdraws presentation. A later view of an
+                    // already-read row only records the first view time.
+                    let op = if became_read { "cancel" } else { "upsert" };
+                    note(store, &id, op, false);
                 }
             } else if write.attention_revision < stored_attention {
                 let item = &mut store.items[index];
@@ -640,10 +643,12 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
             }
             let item = &mut store.items[index];
             if item.read != read {
+                let became_read = read;
                 item.read = read;
                 item.attention_revision = item.attention_revision.saturating_add(1);
                 let id = item.id.clone();
-                note(store, &id, "upsert", false);
+                let op = if became_read { "cancel" } else { "upsert" };
+                note(store, &id, op, false);
             }
         }
         WriteOp::Delete => {
@@ -721,7 +726,9 @@ struct ChangeView {
 }
 
 fn change_view(store: &Store, since: u64, generation: &str, live_after: Option<u64>) -> ChangeView {
-    if generation != store.generation || since < store.changes_floor {
+    // A cursor past this file is a different history, such as a restore that
+    // replaced a longer log. An empty non-reset feed would look caught up.
+    if generation != store.generation || since < store.changes_floor || since > store.revision {
         return ChangeView {
             reset: true,
             items: Vec::new(),
@@ -1023,23 +1030,7 @@ fn require_generation(value: &Value) -> Result<String, Box<Response>> {
     }
 }
 
-fn parse_write(
-    value: &Value,
-    op: WriteOp,
-    require_id: bool,
-) -> Result<WriteRequest, Box<Response>> {
-    let id = value
-        .get("id")
-        .and_then(Value::as_str)
-        .unwrap_or("")
-        .to_owned();
-    if require_id && !valid_hex_id(&id) {
-        return Err(rejected(
-            "not_found",
-            "notification not found",
-            StatusCode::NOT_FOUND,
-        ));
-    }
+fn parse_write(value: &Value, op: WriteOp) -> Result<WriteRequest, Box<Response>> {
     let operation_id = value
         .get("operation_id")
         .and_then(Value::as_str)
@@ -1073,7 +1064,7 @@ fn parse_write(
             )
         })?;
     Ok(WriteRequest {
-        id,
+        id: String::new(),
         operation_id,
         revision,
         attention_revision,
@@ -1260,7 +1251,7 @@ pub(crate) async fn view_notification(
     request: Request,
 ) -> Response {
     write_one(state, basis, id, request, |value| {
-        parse_write(value, WriteOp::View, false)
+        parse_write(value, WriteOp::View)
     })
     .await
 }
@@ -1279,7 +1270,7 @@ pub(crate) async fn read_notification(
                 StatusCode::BAD_REQUEST,
             )
         })?;
-        parse_write(value, WriteOp::Read { read }, false)
+        parse_write(value, WriteOp::Read { read })
     })
     .await
 }
@@ -1339,122 +1330,9 @@ pub(crate) async fn delete_notification(
     request: Request,
 ) -> Response {
     write_one(state.0, basis, path.0, request, |value| {
-        parse_write(value, WriteOp::Delete, false)
+        parse_write(value, WriteOp::Delete)
     })
     .await
-}
-
-pub(crate) async fn batch_notifications(
-    State(state): State<PushState>,
-    basis: Option<Extension<AccessBasis>>,
-    request: Request,
-) -> Response {
-    if let Err(response) = admit(basis) {
-        return *response;
-    }
-    let value = match read_body(request).await {
-        Ok(value) => value,
-        Err(response) => return response,
-    };
-    if let Err(response) = require_protocol(&value) {
-        return *response;
-    }
-    let generation = match require_generation(&value) {
-        Ok(generation) => generation,
-        Err(response) => return *response,
-    };
-    let writes = value
-        .get("writes")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    if writes.is_empty() || writes.len() > BATCH_MAX {
-        return fail(
-            "request_invalid",
-            "writes are invalid",
-            StatusCode::BAD_REQUEST,
-        );
-    }
-    let mut parsed = Vec::with_capacity(writes.len());
-    for write in &writes {
-        let op = match write.get("op").and_then(Value::as_str) {
-            Some("view") => WriteOp::View,
-            Some("read") => {
-                let read = match write.get("read").and_then(Value::as_bool) {
-                    Some(read) => read,
-                    None => {
-                        return fail(
-                            "request_invalid",
-                            "read is invalid",
-                            StatusCode::BAD_REQUEST,
-                        );
-                    }
-                };
-                WriteOp::Read { read }
-            }
-            Some("delete") => WriteOp::Delete,
-            _ => {
-                return fail("request_invalid", "op is invalid", StatusCode::BAD_REQUEST);
-            }
-        };
-        match parse_write(write, op, true) {
-            Ok(write) => parsed.push(write),
-            Err(response) => return *response,
-        }
-    }
-    let journal = state.journal_root.clone();
-    let now = OffsetDateTime::now_utc();
-    let performed =
-        tokio::task::spawn_blocking(move || apply_batch(&journal, &generation, &parsed, now)).await;
-    match performed {
-        Ok(Ok(body)) => ok_json(body),
-        Ok(Err(status)) if status == StatusCode::CONFLICT => fail("conflict", "conflict", status),
-        _ => fail(
-            "notifications_unavailable",
-            "notifications are unavailable",
-            StatusCode::SERVICE_UNAVAILABLE,
-        ),
-    }
-}
-
-fn apply_batch(
-    journal: &Path,
-    generation: &str,
-    writes: &[WriteRequest],
-    now: OffsetDateTime,
-) -> Result<Value, StatusCode> {
-    let mut locked = lock_history(journal).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    let _ = retain(&mut locked.store, now);
-    if locked.store.generation != generation {
-        return Err(StatusCode::CONFLICT);
-    }
-    let mut results = Vec::with_capacity(writes.len());
-    for write in writes {
-        let deleted = matches!(write.op, WriteOp::Delete);
-        let status = match apply_write(&mut locked.store, write, now) {
-            WriteResult::Current => 200,
-            WriteResult::Missing => 404,
-            WriteResult::Conflict => 409,
-        };
-        let item = if status == 200 {
-            write_response(&locked.store, &write.id, deleted)
-                .get("item")
-                .cloned()
-                .unwrap_or(Value::Null)
-        } else {
-            Value::Null
-        };
-        results.push(json!({"id": write.id, "status": status, "item": item}));
-    }
-    let body = json!({
-        "protocol_version": PROTOCOL_VERSION,
-        "generation": locked.store.generation,
-        "revision": locked.store.revision,
-        "unread_total": unread_total(&locked.store),
-        "results": results,
-    });
-    save(locked, now).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-    Ok(body)
 }
 
 pub(crate) async fn changes_notifications(
