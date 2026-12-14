@@ -532,6 +532,7 @@ pub struct InstallationBindingAdmission {
     _owner_lock: IdentityLock,
     _marker_lock: IdentityLock,
     _namespace: SecureDir,
+    _provider: SecureDir,
     _owner_admission: OwnerAdmissionLease,
 }
 
@@ -1109,6 +1110,21 @@ fn load_installation_binding_exclusive(
     owner: &OwnerBase,
     root_token: &RootToken,
 ) -> Result<InstallationBinding, IdentityError> {
+    with_exclusive_binding(owner, root_token, |binding, _, _, _, _| Ok(binding))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn with_exclusive_binding<T>(
+    owner: &OwnerBase,
+    root_token: &RootToken,
+    inspect: impl FnOnce(
+        InstallationBinding,
+        &SecureDir,
+        &SecureDir,
+        &IdentityLock,
+        &IdentityLock,
+    ) -> Result<T, IdentityError>,
+) -> Result<T, IdentityError> {
     let namespace_name = namespace_name(owner.platform(), root_token);
     let provider = open_provider(owner, false)?;
     let owner_admission = exclusive_owner_admission(&provider)?;
@@ -1139,11 +1155,17 @@ fn load_installation_binding_exclusive(
     let marker_lock = lock_existing_marker(&namespace)?;
     hit(FaultPoint::LoadLocksHeld)?;
     let binding = InstallationBinding::from_record(namespace_name, &record);
+    let result = inspect(binding, &provider, &namespace, &owner_lock, &marker_lock);
     drop(marker_lock);
     drop(owner_lock);
     drop(owner_admission);
-    Ok(binding)
+    result
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+mod retained_unix;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+pub use retained_unix::with_unix_installation_binding;
 
 /// Admits a retained, read-only view of an adopted Linux installation binding.
 #[cfg(target_os = "linux")]
@@ -1183,6 +1205,7 @@ pub fn admit_installation_binding(
     hit(FaultPoint::LoadLocksHeld)?;
     let binding = InstallationBinding::from_record(namespace_name, &record);
     Ok(InstallationBindingAdmission {
+        _provider: provider,
         binding,
         _owner_lock: owner_lock,
         _marker_lock: marker_lock,
@@ -1976,11 +1999,23 @@ fn lock_owner(provider: &SecureDir) -> Result<IdentityLock, IdentityError> {
         .map_err(|(_, error)| nix_error("lock owner registry", error))
 }
 
+// Check before taking either lock. A shared inode would make a second
+// exclusive flock on a separate open wait for our own owner lock.
+#[cfg(unix)]
+fn open_owner_lock(provider: &SecureDir) -> Result<File, IdentityError> {
+    let file = open_existing_file(provider, "owner.lock", true)?;
+    let stat = fstat(&file).map_err(|error| nix_error("stat owner lock", error))?;
+    if stat.st_nlink != 1 || stat.st_size != 0 {
+        return Err(IdentityError::UnsafeState("invalid owner lock"));
+    }
+    Ok(file)
+}
+
 #[cfg(all(unix, not(target_os = "linux")))]
 fn lock_existing_owner(provider: &SecureDir) -> Result<IdentityLock, IdentityError> {
     #[cfg(test)]
     note_owner_file_lock_attempt();
-    let file = open_existing_file(provider, "owner.lock", true)?;
+    let file = open_owner_lock(provider)?;
     Flock::lock(file, FlockArg::LockExclusive)
         .map_err(|(_, error)| nix_error("lock owner registry", error))
 }
@@ -1989,7 +2024,7 @@ fn lock_existing_owner(provider: &SecureDir) -> Result<IdentityLock, IdentityErr
 fn lock_existing_owner_shared(provider: &SecureDir) -> Result<IdentityLock, IdentityError> {
     #[cfg(test)]
     note_owner_file_lock_attempt();
-    let file = open_existing_file(provider, "owner.lock", true)?;
+    let file = open_owner_lock(provider)?;
     Flock::lock(file, FlockArg::LockShared)
         .map_err(|(_, error)| nix_error("lock owner registry for reading", error))
 }
@@ -2010,6 +2045,15 @@ fn lock_existing_marker_mode(
     mode: FlockArg,
 ) -> Result<IdentityLock, IdentityError> {
     let file = open_existing_file(namespace, "adoption.marker", true)?;
+    if fstat(&file)
+        .map_err(|error| nix_error("stat marker", error))?
+        .st_nlink
+        != 1
+    {
+        return Err(IdentityError::UnsafeState(
+            "invalid adoption marker link count",
+        ));
+    }
     let mut bytes = Vec::new();
     file.try_clone()
         .map_err(|source| io_error("clone adoption marker", source))?
@@ -2075,7 +2119,7 @@ fn open_existing_file(
     let fd = openat(
         &parent.file,
         name,
-        OFlag::O_RDONLY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC,
+        OFlag::O_NONBLOCK | OFlag::O_RDONLY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC,
         Mode::empty(),
     )
     .map_err(|error| nix_error("open storage file", error))?;
@@ -2653,7 +2697,7 @@ fn open_existing_file_os(
     let fd = openat(
         &parent.file,
         name,
-        OFlag::O_RDONLY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC,
+        OFlag::O_NONBLOCK | OFlag::O_RDONLY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC,
         Mode::empty(),
     )
     .map_err(|error| nix_error("open storage file", error))?;
@@ -4315,6 +4359,175 @@ mod tests {
         let mut snapshot = BTreeMap::new();
         visit(root, root, &mut snapshot);
         snapshot
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn retained_unix_rejects_replacements_and_special_files() {
+        let _serial = serial();
+        clear_control();
+        let fixture = TestRoot::new();
+        let req = fixture.request(b"/install/one", b"/journal/one");
+        drop(admit_setup(req.clone()).unwrap());
+        let ns = fixture.namespace_path(b"/install/one");
+        for path in [
+            ns.join("record"),
+            ns.join("adoption.marker"),
+            fixture.owner.path().join("owner.lock"),
+        ] {
+            let old = fixture.root.join("held");
+            with_unix_installation_binding(&fixture.owner, &req.root_token, |_, current| {
+                assert!(current());
+                fs::rename(&path, &old).unwrap();
+                fs::copy(&old, &path).unwrap();
+                assert!(!current());
+                fs::remove_file(&path).unwrap();
+                nix::unistd::mkfifo(path.as_path(), Mode::from_bits_truncate(0o600)).unwrap();
+                assert!(!current());
+                fs::rename(&old, &path).unwrap();
+                assert!(current());
+            })
+            .unwrap();
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn retained_unix_checks_contents_and_refuses_a_stale_result() {
+        let _serial = serial();
+        clear_control();
+        let fixture = TestRoot::new();
+        let req = fixture.request(b"/install/one", b"/journal/one");
+        let before = snapshot_tree(&fixture.root);
+        assert!(
+            with_unix_installation_binding(&fixture.owner, &req.root_token, |_, _| {
+                panic!("no adopted installation")
+            })
+            .is_err()
+        );
+        assert_tree_unchanged(&fixture.root, before);
+        drop(admit_setup(req.clone()).unwrap());
+        let ns = fixture.namespace_path(b"/install/one");
+        let result =
+            with_unix_installation_binding(&fixture.owner, &req.root_token, |_, current| {
+                for file in [
+                    ns.join("record"),
+                    ns.join("adoption.marker"),
+                    fixture.owner.path().join("owner.lock"),
+                ] {
+                    let bytes = fs::read(&file).unwrap();
+                    fs::write(&file, b"changed").unwrap();
+                    assert!(!current());
+                    fs::write(&file, bytes).unwrap();
+                    assert!(current());
+                    let alias = fixture.root.join("alias");
+                    fs::hard_link(&file, &alias).unwrap();
+                    assert!(!current());
+                    fs::remove_file(alias).unwrap();
+                    assert!(current());
+                }
+                fs::set_permissions(ns.join("record"), fs::Permissions::from_mode(0o644)).unwrap();
+            });
+        assert!(result.is_err());
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn retained_unix_rejects_a_substituted_registry_with_the_same_selected_record() {
+        let _serial = serial();
+        clear_control();
+        let fixture = TestRoot::new();
+        let req = fixture.request(b"/install/one", b"/journal/one");
+        drop(admit_setup(req.clone()).unwrap());
+        drop(admit_setup(fixture.request(b"/install/two", b"/journal/two")).unwrap());
+        let ns = fixture.namespace_path(b"/install/one");
+        let registry = ns.parent().unwrap();
+        let old = fixture.root.join("saved");
+        let result =
+            with_unix_installation_binding(&fixture.owner, &req.root_token, |_, current| {
+                assert!(current());
+                fs::rename(registry, &old).unwrap();
+                fs::create_dir(registry).unwrap();
+                fs::set_permissions(registry, fs::Permissions::from_mode(0o700)).unwrap();
+                fs::rename(old.join(ns.file_name().unwrap()), &ns).unwrap();
+                assert!(!current());
+            });
+        assert!(result.is_err());
+    }
+
+    #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+    #[test]
+    fn retained_unix_refuses_an_owner_lock_linked_to_the_marker_before_waiting() {
+        let _serial = serial();
+        clear_control();
+        let fixture = TestRoot::new();
+        let req = fixture.request(b"/install/one", b"/journal/one");
+        drop(admit_setup(req.clone()).unwrap());
+        let lock = fixture.owner.path().join("owner.lock");
+        fs::remove_file(&lock).unwrap();
+        fs::hard_link(
+            fixture
+                .namespace_path(b"/install/one")
+                .join("adoption.marker"),
+            lock,
+        )
+        .unwrap();
+        let (tx, rx) = mpsc::channel();
+        let task = thread::spawn(move || {
+            let result = with_unix_installation_binding(&req.owner, &req.root_token, |_, _| {
+                panic!("a malformed lock must not reach the callback")
+            });
+            tx.send(result.is_err()).unwrap();
+        });
+        assert!(rx.recv_timeout(Duration::from_secs(5)).unwrap());
+        task.join().unwrap();
+    }
+
+    #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+    #[test]
+    fn retained_unix_excludes_setup_until_callback_returns() {
+        let _serial = serial();
+        clear_control();
+        for success in [false, true] {
+            let fixture = TestRoot::new();
+            let req = fixture.request(b"/install/one", b"/journal/one");
+            drop(admit_setup(req.clone()).unwrap());
+            let replace = fixture.request(b"/install/one", b"/journal/two");
+            let (tx, rx) = mpsc::channel();
+            #[cfg(target_os = "macos")]
+            let key = provider_key(&fixture.owner);
+            let (task, allowed) =
+                with_unix_installation_binding(&fixture.owner, &req.root_token, |_, current| {
+                    #[cfg(target_os = "linux")]
+                    let gate = park_at(FaultPoint::OwnerAdmissionGateOpened);
+                    let task = thread::spawn(move || {
+                        drop(admit_setup(replace).unwrap());
+                        tx.send(()).unwrap();
+                    });
+                    #[cfg(target_os = "linux")]
+                    {
+                        gate.arrived.wait();
+                        clear_control();
+                        gate.release.wait();
+                    }
+                    #[cfg(target_os = "macos")]
+                    wait_for_owner_coordinator_waiters(key, 1);
+                    let census =
+                        read_installation_journal_census(&fixture.owner, &req.root_token, false)
+                            .unwrap();
+                    assert_eq!(census.root_record.unwrap().journal_token, req.journal_token);
+                    assert!(matches!(
+                        rx.recv_timeout(Duration::from_millis(100)),
+                        Err(RecvTimeoutError::Timeout)
+                    ));
+                    assert!(current());
+                    (task, success)
+                })
+                .unwrap();
+            assert_eq!(allowed, success);
+            rx.recv_timeout(Duration::from_secs(5)).unwrap();
+            task.join().unwrap();
+        }
     }
 
     fn assert_tree_unchanged(root: &Path, before: BTreeMap<PathBuf, TreeEntry>) {
