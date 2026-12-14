@@ -704,15 +704,25 @@ async fn choice_response(peer: &mut Client, status: u16) -> serde_json::Value {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 5)]
 async fn both_matching_replacements_wait_for_running_target_then_return_one_decision() {
-    held_replacement(false).await;
+    held_replacement(false, false).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 5)]
 async fn timed_out_replacement_rejoins_the_committed_retirement() {
-    held_replacement(true).await;
+    held_replacement(true, false).await;
 }
 
-async fn held_replacement(expire: bool) {
+#[tokio::test(flavor = "multi_thread", worker_threads = 5)]
+async fn both_removals_join_held_target_after_ledger_deletion() {
+    held_replacement(false, true).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 5)]
+async fn timed_out_removals_keep_the_original_retirement() {
+    held_replacement(true, true).await;
+}
+
+async fn held_replacement(expire: bool, remove: bool) {
     use spl_core::frame::{FLAG_DATA, FLAG_OPEN, Frame};
     let f = Fixture::established(3);
     let (start, entered) = tokio::sync::oneshot::channel();
@@ -783,7 +793,11 @@ async fn held_replacement(expire: bool) {
     };
     let mut original = None;
     for leg in [&mut first, &mut second] {
-        choose_device(leg, &target).await;
+        if remove {
+            delete_device(leg, &target).await;
+        } else {
+            choose_device(leg, &target).await;
+        }
         timeout(LIMIT, service.draining.notified()).await.unwrap();
         if let Some(when) = original {
             assert_eq!(retired_at(), when);
@@ -818,12 +832,34 @@ async fn held_replacement(expire: bool) {
         closed(&mut old).await;
         first = legacy(&f, &d, 1).await;
         second = legacy(&f, &d, 1).await;
+        if remove {
+            delete_device(&mut first, &target).await;
+            delete_device(&mut second, &target).await;
+            for leg in [&mut first, &mut second] {
+                assert_eq!(
+                    choice_response(leg, 404).await["reason_code"],
+                    "paired_device_not_found"
+                );
+            }
+            assert_eq!(Some(retired_at()), original);
+            assert!(AuthorizationLedger::new(&f.root).get(&target).is_none());
+            d.shutdown_and_wait().await;
+            return;
+        }
         choose_device(&mut first, &target).await;
         choose_device(&mut second, &target).await;
     }
     let response = choice_response(&mut first, 200).await;
-    assert_eq!(response["replaced_cid"], target);
-    assert_eq!(choice_response(&mut second, 200).await, response);
+    if remove {
+        assert_eq!(response["unpaired"], target);
+        assert_eq!(
+            choice_response(&mut second, 404).await["reason_code"],
+            "paired_device_not_found"
+        );
+    } else {
+        assert_eq!(response["replaced_cid"], target);
+        assert_eq!(choice_response(&mut second, 200).await, response);
+    }
     if !expire {
         closed(&mut old).await;
     }
@@ -864,5 +900,625 @@ async fn generation_may_choose_but_a_legacy_chooser_cannot_retire_it() {
         target(1)
     );
     closed(&mut older).await;
+    d.shutdown_and_wait().await;
+}
+
+async fn delete_device(peer: &mut Client, cid: &str) {
+    use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame};
+    let wire = format!(
+        "DELETE /app/network/api/clients/{cid} HTTP/1.1\r\nHost: spl.local\r\nContent-Length: 0\r\n\r\n"
+    );
+    for frame in [
+        Frame::new(1, FLAG_OPEN | FLAG_DATA, wire.into_bytes()),
+        Frame::new(1, FLAG_CLOSE, vec![]),
+    ] {
+        peer.write_all(&frame.encode().unwrap()).await.unwrap();
+    }
+    peer.flush().await.unwrap();
+}
+
+fn target(f: &Fixture, i: usize) -> String {
+    format!("sha256:{}", spl_core::ca::sha256_hex(f.client_der(i)))
+}
+
+fn removal_door(f: &Fixture) -> Arc<DoorLifecycle> {
+    let router = crate::authorization_gate::authorized_router_with_router(
+        crate::router(f.root.clone()),
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner();
+    door_with_router(f, LIMIT, router)
+}
+
+#[tokio::test]
+async fn explicit_self_delete_stands_when_the_requesting_leg_closes() {
+    for keyed in [false, true] {
+        let f = Fixture::established(2);
+        let d = removal_door(&f);
+        let _account = install(&f, &d, Seed::Migration);
+        assert!(d.ensure_started().await);
+        let mut peer = if keyed {
+            let mut peer = open(&d).await;
+            let pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+            verdict(&mut peer, pending, 0).await;
+            peer
+        } else {
+            legacy(&f, &d, 0).await
+        };
+        ping(&mut peer).await;
+        let mut other = legacy(&f, &d, 1).await;
+        ping(&mut other).await;
+        let cid = target(&f, 0);
+        if keyed {
+            delete_device(&mut other, &cid).await;
+            assert_eq!(
+                choice_response(&mut other, 403).await["reason_code"],
+                "migration_forbidden"
+            );
+        }
+        let path = f.root.join("config/push-registry.json");
+        let row = |i| {
+            json!({
+                "platform":"ios","cid":target(&f,i),"device_token":format!("{i:016}"),
+                "bundle_id":"org.example.app","environment":"development",
+                "push_key":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio",
+                "registered_at":"2026-08-13T00:00:00Z"
+            })
+        };
+        std::fs::write(
+            &path,
+            json!({"version":2,"devices":[row(0),row(1)]}).to_string(),
+        )
+        .unwrap();
+        let service = d.loopback_carriers.proofs().unwrap();
+        delete_device(&mut peer, &cid).await;
+        closed(&mut peer).await;
+        timeout(LIMIT, service.draining.notified()).await.unwrap();
+        let data: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(data["devices"].as_array().unwrap().len(), 1);
+        assert_eq!(data["devices"][0]["cid"], target(&f, 1));
+        assert!(AuthorizationLedger::new(&f.root).get(&cid).is_none());
+        refuse(&d, 1, ProofKind::Traffic).await;
+        ping(&mut other).await;
+        d.shutdown_and_wait().await;
+    }
+}
+
+async fn owner_remove(
+    f: &Fixture,
+    d: &Arc<DoorLifecycle>,
+    path: &str,
+    body: &str,
+    method: &str,
+) -> u16 {
+    use tower::ServiceExt;
+    let app = crate::router(f.root.clone()).layer(Extension(RemovalContext::owner(d)));
+    let req = axum::http::Request::builder()
+        .method(method)
+        .uri(path)
+        .extension(AccessBasis::Localhost)
+        .body(axum::body::Body::from(body.to_owned()))
+        .unwrap();
+    timeout(LIMIT, app.oneshot(req))
+        .await
+        .unwrap()
+        .unwrap()
+        .status()
+        .as_u16()
+}
+
+#[tokio::test]
+async fn corrupt_push_state_withholds_success_and_retry_finishes_with_no_row() {
+    let f = Fixture::established(2);
+    let d = removal_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut peer = legacy(&f, &d, 0).await;
+    ping(&mut peer).await;
+    let path = f.root.join("config/push-registry.json");
+    std::fs::write(&path, b"{").unwrap();
+    let cid = target(&f, 0);
+    let request = json!({"fingerprint":cid}).to_string();
+    assert_eq!(
+        owner_remove(&f, &d, "/app/link/unpair", &request, "POST").await,
+        503
+    );
+    closed(&mut peer).await;
+    refuse(&d, 1, ProofKind::Traffic).await;
+    assert!(AuthorizationLedger::new(&f.root).get(&cid).is_none());
+    let row = |i| {
+        json!({
+            "platform":"ios","cid":target(&f,i),"device_token":format!("{i:016}"),
+            "bundle_id":"org.example.app","environment":"development",
+            "push_key":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio",
+            "registered_at":"2026-08-13T00:00:00Z"
+        })
+    };
+    std::fs::write(
+        &path,
+        json!({"version":2,"devices":[row(0),row(1)]}).to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        owner_remove(&f, &d, "/app/network/unpair", &request, "POST").await,
+        400
+    );
+    let data: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(data["devices"].as_array().unwrap().len(), 1);
+    assert_eq!(data["devices"][0]["cid"], target(&f, 1));
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 5)]
+async fn detached_photo_status_cannot_repopulate_removed_rows() {
+    use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame};
+    let f = Fixture::established(2);
+    let (started, wait) = tokio::sync::oneshot::channel();
+    let (release, hold) = std::sync::mpsc::channel();
+    let pause = crate::photos_library::StatusPause(Arc::new(Mutex::new(Some((started, hold)))));
+    let app = crate::authorization_gate::authorized_router(
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner()
+    .layer(Extension(pause));
+    let d = door_with_router(&f, LIMIT, app);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut phone = legacy(&f, &d, 0).await;
+    let mut remover = legacy(&f, &d, 1).await;
+    ping(&mut remover).await;
+    let body =
+        json!({"device_kind":"iphone","device_name":"New","access_state":"authorized"}).to_string();
+    let request = format!(
+        "POST /app/devices/photos-library/status HTTP/1.1\r\nHost: spl.local\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    for frame in [
+        Frame::new(1, FLAG_OPEN | FLAG_DATA, request.into_bytes()),
+        Frame::new(1, FLAG_CLOSE, vec![]),
+    ] {
+        phone.write_all(&frame.encode().unwrap()).await.unwrap();
+    }
+    phone.flush().await.unwrap();
+    timeout(LIMIT, wait).await.unwrap().unwrap();
+    let id = target(&f, 0);
+    delete_device(&mut remover, &id).await;
+    closed(&mut phone).await;
+    assert!(
+        timeout(Duration::from_millis(70), remover.read_u8())
+            .await
+            .is_err()
+    );
+    release.send(()).unwrap();
+    assert_eq!(choice_response(&mut remover, 200).await["unpaired"], id);
+    for name in [
+        "config/photos/capable_devices.json",
+        "config/photos-library/devices.json",
+    ] {
+        let saved: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(f.root.join(name)).unwrap()).unwrap();
+        assert!(!saved["devices"].as_object().unwrap().contains_key(&id));
+    }
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn refusal_and_repair_after_a_failed_notice_clear() {
+    use tower::ServiceExt;
+    let f = Fixture::established(2);
+    let d = removal_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let id = target(&f, 0);
+    let path = format!("/app/link/api/clients/{id}");
+    let bare = crate::router(f.root.clone())
+        .oneshot(
+            axum::http::Request::delete(&path)
+                .body(axum::body::Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(bare.status(), 503);
+    assert!(AuthorizationLedger::new(&f.root).get(&id).is_some());
+    std::fs::create_dir_all(f.root.join("health")).unwrap();
+    let file = f.root.join("health/owner-notices.json");
+    std::fs::write(&file, b"{").unwrap();
+    assert_eq!(owner_remove(&f, &d, &path, "", "DELETE").await, 503);
+    assert_eq!(std::fs::read(&file).unwrap(), b"{");
+    assert!(d.rebind().await);
+    let key = solstone_core_ingest::ingest_rejected_notice_key(&id);
+    let saved = json!({"version":1,"active":{(key.clone()):{"since":"t"},"other":{"since":"t"}}});
+    std::fs::write(&file, saved.to_string()).unwrap();
+    assert_eq!(owner_remove(&f, &d, &path, "", "DELETE").await, 404);
+    let after: serde_json::Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+    assert_eq!(after["active"], json!({"other":{"since":"t"}}));
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn stale_cid_follows_replacement_but_label_and_forget_require_current_rows() {
+    for unpair in [false, true] {
+        let f = Fixture::established(3);
+        let d = removal_door(&f);
+        let _account = install(&f, &d, Seed::Migration);
+        assert!(d.ensure_started().await);
+        let id = target(&f, 0);
+        let mut chooser = legacy(&f, &d, 1).await;
+        choose_device(&mut chooser, &id).await;
+        choice_response(&mut chooser, 200).await;
+        let stale = format!("/app/network/api/devices/{id}/forget");
+        assert_eq!(owner_remove(&f, &d, &stale, "", "POST").await, 404);
+        assert_eq!(
+            owner_remove(
+                &f,
+                &d,
+                "/app/link/unpair",
+                r#"{"device_label":"device 1"}"#,
+                "POST"
+            )
+            .await,
+            400
+        );
+        assert!(
+            AuthorizationLedger::new(&f.root)
+                .get(&target(&f, 1))
+                .is_some()
+        );
+        let code = if unpair {
+            owner_remove(
+                &f,
+                &d,
+                "/app/network/unpair",
+                &json!({"fingerprint":id}).to_string(),
+                "POST",
+            )
+            .await
+        } else {
+            owner_remove(&f, &d, &format!("/app/link/api/clients/{id}"), "", "DELETE").await
+        };
+        assert_eq!(code, 200);
+        closed(&mut chooser).await;
+        assert!(
+            AuthorizationLedger::new(&f.root)
+                .get(&target(&f, 1))
+                .is_none()
+        );
+        assert!(
+            AuthorizationLedger::new(&f.root)
+                .get(&target(&f, 2))
+                .is_some()
+        );
+        d.shutdown_and_wait().await;
+    }
+}
+
+#[tokio::test]
+async fn embedded_owner_preserves_forget_checks_and_revokes_by_label_after_rebind() {
+    use axum::{body::Body, http::Request};
+    let f = Fixture::established(3);
+    let handle = crate::bind_embedded_device_door(
+        f.root.clone(),
+        std::net::SocketAddrV4::new(std::net::Ipv4Addr::LOCALHOST, 0),
+        None,
+    )
+    .await
+    .unwrap();
+    let d = &handle.door;
+    let _account = install(&f, d, Seed::Migration);
+    assert!(d.rebind().await);
+    let cid = target(&f, 0);
+    let forget = |host: &str| {
+        Request::post(format!("/app/network/api/devices/{cid}/forget"))
+            .extension(crate::HostLabelOverride(host.to_owned()))
+            .body(Body::empty())
+            .unwrap()
+    };
+    assert_eq!(handle.request_owner(forget("device 0")).await.status(), 409);
+    std::fs::write(f.root.join("link/devices.json"),serde_json::json!({(cid.clone()):{"last_seen_at":"2026-09-06T15:17:10Z","last_accepted_ingest_at":"2026-09-06T15:16:00Z"}}).to_string()).unwrap();
+    assert_eq!(handle.request_owner(forget("other")).await.status(), 409);
+
+    let unpair = |name: &str| {
+        Request::post("/app/network/unpair")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                serde_json::json!({"device_label":name}).to_string(),
+            ))
+            .unwrap()
+    };
+    let mut ledger = AuthorizationLedger::new(&f.root);
+    ledger
+        .update_label(&target(&f, 1), "device 0")
+        .unwrap()
+        .unwrap();
+    ledger
+        .update_label(&target(&f, 2), "device 0 (2)")
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        handle.request_owner(unpair("device 0 (2)")).await.status(),
+        400
+    );
+    for i in 0..3 {
+        assert!(ledger.get(&target(&f, i)).is_some());
+    }
+    assert_eq!(handle.request_owner(unpair("device 0")).await.status(), 200);
+    assert!(ledger.get(&cid).is_none());
+    for i in 1..3 {
+        assert!(ledger.get(&target(&f, i)).is_some());
+    }
+    refuse(d, 1, ProofKind::Traffic).await;
+    assert_eq!(handle.request_owner(forget("other")).await.status(), 404);
+    handle.shutdown_and_wait().await;
+}
+
+#[cfg(feature = "host")]
+#[tokio::test]
+async fn desktop_owner_revokes_on_the_rebound_door() {
+    let f = Fixture::established(2);
+    let handle = crate::serve(crate::ConveyServeOptions {
+        journal_root: f.root.clone(),
+        loopback_port: 0,
+        door_port: 0,
+        handshake_timeout: LIMIT,
+        stream_stall_timeout: LIMIT,
+        router: crate::router(f.root.clone()),
+        carrier_loop_iterations: Default::default(),
+        handshake_authorization_read_ticks: Default::default(),
+    })
+    .await
+    .unwrap();
+    let d = &handle.door;
+    let _account = install(&f, d, Seed::Migration);
+    assert!(d.rebind().await);
+    let mut stream = TcpStream::connect(handle.loopback_ipv4_addr())
+        .await
+        .unwrap();
+    let body = serde_json::json!({"fingerprint":target(&f,0)}).to_string();
+    let request = format!(
+        "POST /app/network/unpair HTTP/1.1\r\nhost: localhost\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    stream.write_all(request.as_bytes()).await.unwrap();
+    let mut response = Vec::new();
+    timeout(LIMIT, stream.read_to_end(&mut response))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(
+        response.starts_with(b"HTTP/1.1 200 "),
+        "{:?}",
+        String::from_utf8_lossy(&response)
+    );
+    let mut ledger = AuthorizationLedger::new(&f.root);
+    assert!(ledger.get(&target(&f, 0)).is_none());
+    assert!(ledger.get(&target(&f, 1)).is_some());
+    refuse(d, 1, ProofKind::Traffic).await;
+    handle.shutdown();
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn missing_or_stopped_owner_context_never_selects_the_uninstalled_writer() {
+    use tower::ServiceExt;
+    let f = Fixture::established(2);
+    let d = removal_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let cid = target(&f, 0);
+    let path = format!("/app/network/api/clients/{cid}");
+    let request = || {
+        axum::http::Request::delete(&path)
+            .extension(AccessBasis::Localhost)
+            .body(axum::body::Body::empty())
+            .unwrap()
+    };
+    let app = crate::router(f.root.clone());
+    assert_eq!(app.clone().oneshot(request()).await.unwrap().status(), 503);
+    let bound = app.layer(Extension(RemovalContext::owner(&d)));
+    d.shutdown_and_wait().await;
+    assert_eq!(bound.oneshot(request()).await.unwrap().status(), 503);
+    assert!(AuthorizationLedger::new(&f.root).get(&cid).is_some());
+}
+
+#[tokio::test]
+async fn old_network_carrier_cannot_remove_after_service_attachment() {
+    let f = Fixture::established(2);
+    let d = removal_door(&f);
+    assert!(d.ensure_started().await);
+    let (mut stale, _, _) = controlled(&d, true, f.client_config(1)).await;
+    ping(&mut stale).await;
+    let _account = install(&f, &d, Seed::Migration);
+    let before = std::fs::read(f.root.join("link/authorized_clients.json")).unwrap();
+    let cid = target(&f, 0);
+    delete_device(&mut stale, &cid).await;
+    closed(&mut stale).await;
+    assert_eq!(
+        std::fs::read(f.root.join("link/authorized_clients.json")).unwrap(),
+        before
+    );
+    assert!(d.rebind().await);
+    let mut peer = open(&d).await;
+    let proof = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+    verdict(&mut peer, proof, 0).await;
+    ping(&mut peer).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn forget_rejects_broken_delivery_history_before_revocation() {
+    let f = Fixture::established(2);
+    let d = removal_door(&f);
+    let account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut peer = open(&d).await;
+    let proof = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+    verdict(&mut peer, proof, 0).await;
+    ping(&mut peer).await;
+    let cid = target(&f, 0);
+    let path = format!("/app/network/api/devices/{cid}/forget");
+    let history = account
+        .path()
+        .join(f.instance_id.replace('-', ""))
+        .join("history");
+    let before = std::fs::read(&history).unwrap();
+    // The handshake writes initial presence off-thread. Inject the
+    // broken activity file only after that publication has finished.
+    let config = active_config(&d);
+    timeout(LIMIT, config.dual.buffered.handshake_recorded.notified())
+        .await
+        .unwrap();
+    let metadata = f.root.join("link/devices.json");
+    std::fs::remove_file(&metadata).unwrap();
+    std::os::unix::fs::symlink("missing", &metadata).unwrap();
+    assert_eq!(owner_remove(&f, &d, &path, "", "POST").await, 503);
+    assert!(AuthorizationLedger::new(&f.root).get(&cid).is_some());
+    assert_eq!(std::fs::read(&history).unwrap(), before);
+    assert!(metadata.is_symlink());
+    ping(&mut peer).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn pre_attachment_dashboard_cannot_delete_a_surviving_scan_after_removal() {
+    use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame};
+    let f = Fixture::established(2);
+    let (started, wait) = tokio::sync::oneshot::channel();
+    let (release, hold) = std::sync::mpsc::channel();
+    let (finished, done) = tokio::sync::oneshot::channel();
+    let pause = crate::photos_library::BeforeTurnOff(
+        crate::photos_library::StatusPause(Arc::new(Mutex::new(Some((started, hold))))),
+        Arc::new(Mutex::new(Some(finished))),
+    );
+    let app = crate::authorization_gate::authorized_router(
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner()
+    .layer(Extension(pause));
+    let d = door_with_router(&f, LIMIT, app);
+    let survivor = target(&f, 0);
+    solstone_core_photos_library::update_device_status(
+        &f.root,
+        &survivor,
+        Some("Phone"),
+        Some("iphone"),
+        Some("authorized"),
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    let file = f.root.join("config/photos-library/devices.json");
+    let before = std::fs::read(&file).unwrap();
+    assert!(d.ensure_started().await);
+    let (mut peer, _, _) = controlled(&d, true, f.client_config(1)).await;
+    ping(&mut peer).await;
+    let request=b"POST /app/sources/photos/api/turn-off HTTP/1.1\r\nHost: spl.local\r\nContent-Length: 0\r\n\r\n";
+    for frame in [
+        Frame::new(1, FLAG_OPEN | FLAG_DATA, request.to_vec()),
+        Frame::new(1, FLAG_CLOSE, vec![]),
+    ] {
+        peer.write_all(&frame.encode().unwrap()).await.unwrap();
+    }
+    peer.flush().await.unwrap();
+    timeout(LIMIT, wait).await.unwrap().unwrap();
+    let _account = install(&f, &d, Seed::Migration);
+    let cid = target(&f, 1);
+    assert_eq!(
+        owner_remove(
+            &f,
+            &d,
+            &format!("/app/network/api/clients/{cid}"),
+            "",
+            "DELETE"
+        )
+        .await,
+        200
+    );
+    closed(&mut peer).await;
+    release.send(()).unwrap();
+    assert!(timeout(LIMIT, done).await.unwrap().is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn rekey_and_choice_dispatched_before_attachment_cannot_mutate_afterward() {
+    use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256};
+    use solstone_core_sol_link::device_migration::{MigrationError, MigrationReasonCode};
+    let f = Fixture::established(2);
+    let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+    let d = routes(
+        &f,
+        Router::new().route(
+            "/capture",
+            axum::routing::get(
+                move |Extension(context): Extension<linked::RekeyContext>,
+                      Extension(basis): Extension<AccessBasis>| async move {
+                    assert!(tx.send((context, basis)).await.is_ok());
+                    StatusCode::OK
+                },
+            ),
+        ),
+    );
+    assert!(d.ensure_started().await);
+    let (mut peer, _, _) = controlled(&d, true, f.client_config(1)).await;
+    let response = timeout(
+        LIMIT,
+        get_over_carrier(
+            &mut peer,
+            &mut Default::default(),
+            &mut Default::default(),
+            "/capture",
+        ),
+    )
+    .await
+    .unwrap();
+    assert_eq!(response.status, 200);
+    let (context, AccessBasis::LinkedDevice { cid, leaf_spki, .. }) = rx.recv().await.unwrap()
+    else {
+        panic!("expected linked device")
+    };
+    assert_eq!(cid.as_str(), target(&f, 1));
+    assert!(!leaf_spki.is_empty());
+    let _account = install(&f, &d, Seed::Migration);
+    let ledger = f.root.join("link/authorized_clients.json");
+    let before = std::fs::read(&ledger).unwrap();
+    let key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
+    let csr = CertificateParams::default()
+        .serialize_request(&key)
+        .unwrap()
+        .pem()
+        .unwrap();
+    let rekey = json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174050","csr":csr,
+        "device_label":"Phone","client_label":"Phone","platform":"ios"}).to_string();
+    let choice = json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090",
+        "choice":"replace_device","replaces_cid":target(&f,0)})
+    .to_string();
+    let off = MigrationError {
+        reason: MigrationReasonCode::MigrationStateUnavailable,
+    };
+    assert!(
+        matches!(context.run(&f.root,cid.as_str(),&leaf_spki,rekey.as_bytes(),&Default::default()), Err(e) if e.reason == off.reason)
+    );
+    assert!(
+        matches!(context.choose(&f.root,cid.as_str(),false,choice.as_bytes()).await, Err(e) if e.reason == off.reason)
+    );
+    ping(&mut peer).await;
+    assert_eq!(std::fs::read(&ledger).unwrap(), before);
+    assert!(!f.root.join("link/device-migrations").exists());
     d.shutdown_and_wait().await;
 }

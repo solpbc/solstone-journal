@@ -264,7 +264,7 @@ fn migration_forbidden() -> Response {
     .into_response()
 }
 
-fn migration_error(error: MigrationError) -> Response {
+pub(crate) fn migration_error(error: MigrationError) -> Response {
     let code = error.reason_code();
     let status =
         StatusCode::from_u16(error.status_code()).unwrap_or(StatusCode::SERVICE_UNAVAILABLE);
@@ -539,13 +539,23 @@ async fn list(
 }
 
 async fn delete_client(
+    context: Option<Extension<crate::door::RemovalContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
     Path(cid): Path<String>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = crate::window_catalog::response_locale(locale);
-    match crate::paired_device::remove_paired_device(&root.0, &cid) {
-        Ok(outcome) if outcome.authorized_removed => Json(json!({"unpaired": cid})).into_response(),
+    match crate::door::RemovalContext::remove(
+        context,
+        &root.0,
+        &cid,
+        false,
+        locale,
+        |_, _, _, _| None,
+    )
+    .await
+    {
+        Ok(true) => Json(json!({"unpaired": cid})).into_response(),
         Ok(_) => crate::network::refusal(
             "paired_device_not_found",
             &crate::window_catalog::text(
@@ -554,7 +564,7 @@ async fn delete_client(
             ),
             StatusCode::NOT_FOUND,
         ),
-        Err(error) => crate::network::unpair_mutation_refusal(error, locale),
+        Err(response) => response,
     }
 }
 
@@ -1625,7 +1635,7 @@ mod tests {
             client(network_cid, "phone"),
             client(link_cid, "laptop"),
         ]));
-        let app = crate::router(journal.0.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf());
 
         for prefix in NETWORK_ROUTE_PREFIXES {
             for request in [
@@ -2367,7 +2377,7 @@ mod tests {
         )
         .expect("push registry");
 
-        let app = crate::router(journal.0.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf());
         let (status, body) = request(
             app,
             Request::delete(format!("/app/network/api/clients/{cid_a}"))
@@ -2402,7 +2412,7 @@ mod tests {
         let corrupt_canary = b"{\"corrupt_canary_push_secret\":\"CANARY_12345\"";
         fs::write(&registry_path, corrupt_canary).expect("corrupt registry");
 
-        let app = crate::router(journal.0.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf());
         let (status, body) = request(
             app,
             Request::delete(format!("/app/network/api/clients/{cid_a}"))
@@ -2456,7 +2466,7 @@ mod tests {
         fs::write(journal.0.path().join("link/authorized_clients.json"), b"{")
             .expect("malformed ledger");
 
-        let app = crate::router(journal.0.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf());
         let (status, body) = request(
             app,
             Request::delete(format!("/app/network/api/clients/{cid_a}"))
@@ -2497,7 +2507,7 @@ mod tests {
         )
         .expect("push registry");
 
-        let app = crate::router(journal.0.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(journal.0.path().to_path_buf());
         let (status, body) = request(
             app,
             Request::delete(format!("/app/network/api/clients/{cid_unknown}"))

@@ -36,6 +36,9 @@ struct State {
 }
 
 pub(in crate::door) struct Carriers {
+    // Keep installation exclusive with removal, including a request
+    // on a network carrier accepted by a previous listener.
+    pub(in crate::door) installation: std::sync::RwLock<()>,
     pub(in crate::door) connection: Mutex<std::sync::Weak<crate::door::DoorConnectionConfig>>,
     // The loopback population spans ordinary rebinds and recovery.
     // Only reuse the generic leaf while serving the same home.
@@ -56,6 +59,7 @@ impl Carriers {
     pub(in crate::door) fn new() -> Self {
         let (stop, _) = watch::channel(false);
         Self {
+            installation: Default::default(),
             connection: Default::default(),
             transport: Default::default(),
             stop,
@@ -89,6 +93,7 @@ impl Carriers {
     }
 
     pub(in crate::door) fn attach(&self, service: Arc<crate::door::linked::Service>) {
+        let _install = self.installation.write().unwrap();
         let mut state = self.state.lock().unwrap();
         assert!(state.tasks.is_empty());
         state.proofs = Some(service);

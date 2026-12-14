@@ -35,6 +35,27 @@ pub(crate) fn remove_paired_device(
     Ok(outcome)
 }
 
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(crate) fn cleanup_revoked(root: &Path, cid: &str) -> bool {
+    use solstone_core_photos_library as photos;
+    use solstone_core_push as push;
+    let mut ok = push::revoke_cid_registrations(root, cid).is_ok();
+    ok &= photos::revoke_device(root, cid).is_ok();
+    ok &= push::owner_notice::clear_after_removal(
+        root,
+        &solstone_core_ingest::ingest_rejected_notice_key(cid),
+    )
+    .is_some();
+    for dir in ["config", "health"] {
+        ok &= solstone_core_journal_io::sync_dir(root, dir).is_ok();
+    }
+    ok
+}
+
 /// A device that is no longer paired can no longer have its uploads turned
 /// away, so its notice ends without a word: the owner just removed it.
 pub(crate) fn end_device_notices(journal_root: &Path, cid: &str) {

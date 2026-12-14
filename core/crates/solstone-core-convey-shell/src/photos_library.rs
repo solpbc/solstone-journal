@@ -542,16 +542,52 @@ struct DeviceStatusBody {
     source_enabled: Option<bool>,
 }
 
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+type PauseSignals = (
+    tokio::sync::oneshot::Sender<()>,
+    std::sync::mpsc::Receiver<()>,
+);
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+#[derive(Clone)]
+pub(crate) struct StatusPause(pub Arc<std::sync::Mutex<Option<PauseSignals>>>);
+
 async fn device_status(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
     work: solstone_core_ingest::DeviceJob,
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pause: Option<Extension<StatusPause>>,
     Json(body): Json<DeviceStatusBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
         let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
             return device_required();
         };
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        if let Some(Extension(pause)) = pause
+            && let Some((started, release)) = pause.0.lock().unwrap().take()
+        {
+            started.send(()).unwrap();
+            release
+                .recv_timeout(std::time::Duration::from_secs(8))
+                .unwrap();
+        }
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -1031,12 +1067,42 @@ async fn api_resume(
     }
 }
 
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+#[derive(Clone)]
+pub(crate) struct BeforeTurnOff(
+    pub StatusPause,
+    pub Arc<std::sync::Mutex<Option<tokio::sync::oneshot::Sender<()>>>>,
+);
+
 async fn api_turn_off(
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pause: Option<Extension<BeforeTurnOff>>,
     Extension(root): Extension<Arc<JournalRoot>>,
     work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        let _done = pause.map(|Extension(BeforeTurnOff(status, done))| {
+            let (started, release) = status.0.lock().unwrap().take().unwrap();
+            started.send(()).unwrap();
+            release
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .unwrap();
+            done.lock().unwrap().take().unwrap()
+        });
         let _publication = match solstone_core_ingest::start_device_write(&work) {
             Ok(permit) => permit,
             Err(status) => return status.into_response(),

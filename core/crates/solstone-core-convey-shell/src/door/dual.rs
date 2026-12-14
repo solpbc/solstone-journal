@@ -14,6 +14,7 @@ pub(super) type HoldPresence = (
 pub(super) struct Config {
     #[cfg(test)]
     pub(super) hold_presence: Mutex<Option<HoldPresence>>,
+    pub(super) population: std::sync::Weak<recovery::Carriers>,
     pub(super) proofs: Option<Arc<linked::Service>>,
     pub(super) live: Arc<Registry>,
     pub(super) buffered: selection_tests::Buffered,
@@ -21,6 +22,19 @@ pub(super) struct Config {
     pub(super) closed: watch::Sender<Option<spl_home::CarrierClose>>,
     pub(super) target: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
     pub(super) transport: spl_home::InnerTls,
+}
+
+impl Config {
+    pub(super) fn current(&self, population: &recovery::Carriers) -> bool {
+        Arc::ptr_eq(&self.live, &population.live())
+            && match (&self.proofs, population.proofs()) {
+                (None, None) => true,
+                (Some(expected), Some(current)) => {
+                    Arc::ptr_eq(expected, &current) && !current.stopped.load(Ordering::Acquire)
+                }
+                _ => false,
+            }
+    }
 }
 
 pub(super) async fn server_identity_for_admission(
@@ -291,10 +305,17 @@ pub(super) async fn serve_carrier(
                         config.dual.buffered.eof.notified().await;
                     }
                     let work = lease.work();
-                    if !work.live() { disconnected = true; break; }
+                    if !work.live() || !config.dual.population.upgrade().is_some_and(|p|config.dual.current(&p)) {
+                        disconnected = true;
+                        break;
+                    }
                     while workers.try_join_next().is_some() {}
-                    let router = router.clone().layer(Extension(linked::RekeyContext::new(&config,&work)));
-                    let router = if config.dual.proofs.is_some() && matches!(&basis, AccessBasis::LinkedDevice { .. }) {
+                    let router = router.clone()
+                        .layer(Extension(RemovalContext::linked(&config, &work, &basis)))
+                        .layer(Extension(linked::RekeyContext::new(&config, &work)));
+                    // Jobs dispatched before attachment can run afterwards.
+                    // Track writers from the first linked stream on this door.
+                    let router = if matches!(&basis, AccessBasis::LinkedDevice { .. }) {
                         router.layer(Extension(solstone_core_ingest::DeviceWrites(work.clone())))
                     } else {
                         router

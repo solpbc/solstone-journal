@@ -46,7 +46,7 @@ use solstone_core_thinking::confidential::{HandoffResult, OperationRegistry, Pha
 use crate::JournalRoot;
 use crate::assets;
 use crate::link_health_cache::RelayHealthCacheStore;
-use crate::network::{refusal, unpair_mutation_refusal};
+use crate::network::refusal;
 use crate::network_status::{
     format_unix_rfc3339, private_link_body, private_link_body_with_context,
 };
@@ -1598,6 +1598,7 @@ fn ledger_refusal(read: &AuthorizedClientsRead, locale: &str) -> Option<Response
 }
 
 async fn forget_device(
+    context: Option<Extension<crate::door::RemovalContext>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(host_label): Extension<HostLabel>,
     host_override: Option<Extension<HostLabelOverride>>,
@@ -1633,7 +1634,21 @@ async fn forget_device(
         .find(|entry| entry.fingerprint == fingerprint)
         .cloned()
     else {
-        return match crate::paired_device::remove_paired_device(&journal.0, &fingerprint) {
+        return match crate::door::RemovalContext::remove(
+            context,
+            &journal.0,
+            &fingerprint,
+            true,
+            locale,
+            |_,fingerprint,locale,rows| {
+                if rows.iter().any(|e| e.fingerprint == fingerprint) {
+                    return Some(refusal("paired_device_not_found",&crate::window_catalog::text(locale,"journal.window.network.error.paired.device.not.found.paired.device.not.found"),StatusCode::NOT_FOUND));
+                }
+                None
+            },
+        )
+        .await
+        {
             Ok(_) => refusal(
                 "paired_device_not_found",
                 &crate::window_catalog::text(
@@ -1642,49 +1657,25 @@ async fn forget_device(
                 ),
                 StatusCode::NOT_FOUND,
             ),
-            Err(error) => unpair_mutation_refusal(error, locale),
+            Err(response) => response,
         };
     };
 
-    if is_this_host(&entry, &host_label) {
-        return refusal(
-            "device_is_this_host",
-            &crate::window_catalog::text(
-                locale,
-                "journal.window.network.error.device.is.this.host.this.is.the.computer.your",
-            ),
-            StatusCode::CONFLICT,
-        );
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let guarded = context.as_ref().is_none_or(|ctx| ctx.0.guarded());
+    #[cfg(not(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    )))]
+    let guarded = false;
+    if let Err(response) = can_forget(&journal.0, &entry, &host_label, locale, guarded) {
+        return response;
     }
-
-    let activity = match read_device_activity(&journal.0.join("link/devices.json")) {
-        DeviceActivityRead::Present(activity) => Some(activity),
-        DeviceActivityRead::Missing => None,
-        // An unreadable activity file cannot rule delivery out, and this route
-        // exists only for devices that have delivered nothing.
-        DeviceActivityRead::Unreadable | DeviceActivityRead::Malformed => {
-            log::warn!("network forget could not read device activity metadata");
-            return refusal(
-                "device_activity_unavailable",
-                &crate::window_catalog::text(
-                    locale,
-                    "journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this",
-                ),
-                StatusCode::SERVICE_UNAVAILABLE,
-            );
-        }
-    };
-    if has_ever_delivered(activity.as_ref().and_then(|map| map.get(&fingerprint))) {
-        return refusal(
-            "device_has_delivered",
-            &crate::window_catalog::text(
-                locale,
-                "journal.window.network.error.device.has.delivered.this.device.has.added.material",
-            ),
-            StatusCode::CONFLICT,
-        );
-    }
-
     let stored_descs =
         solstone_core_sol_link::client_description_store::read_descriptions(&journal.0)
             .unwrap_or_default();
@@ -1693,8 +1684,21 @@ async fn forget_device(
         stored_descs.get(&fingerprint),
     );
 
-    match crate::paired_device::remove_paired_device(&journal.0, &fingerprint) {
-        Ok(outcome) if outcome.authorized_removed => Json(json!({"forgotten": {
+    match crate::door::RemovalContext::remove(
+        context,
+        &journal.0,
+        &fingerprint,
+        true,
+        locale,
+        move |journal, fingerprint, locale, rows| {
+            rows.iter()
+                .find(|e| e.fingerprint == fingerprint)
+                .and_then(|row| can_forget(journal, row, &host_label, locale, true).err())
+        },
+    )
+    .await
+    {
+        Ok(true) => Json(json!({"forgotten": {
             "fingerprint": entry.fingerprint,
             "display_label": display_label,
         }}))
@@ -1707,8 +1711,76 @@ async fn forget_device(
             ),
             StatusCode::NOT_FOUND,
         ),
-        Err(error) => unpair_mutation_refusal(error, locale),
+        Err(response) => response,
     }
+}
+#[allow(clippy::result_large_err)]
+fn can_forget(
+    root: &std::path::Path,
+    entry: &ClientEntry,
+    host_label: &str,
+    locale: &str,
+    guarded: bool,
+) -> Result<(), Response> {
+    if is_this_host(entry, host_label) {
+        return Err(refusal(
+            "device_is_this_host",
+            &crate::window_catalog::text(
+                locale,
+                "journal.window.network.error.device.is.this.host.this.is.the.computer.your",
+            ),
+            StatusCode::CONFLICT,
+        ));
+    }
+
+    let path = root.join("link/devices.json");
+    let evidence = if guarded {
+        match std::fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_file() => match read_device_activity(&path) {
+                DeviceActivityRead::Missing => DeviceActivityRead::Unreadable,
+                found => found,
+            },
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                DeviceActivityRead::Missing
+            }
+            _ => DeviceActivityRead::Unreadable,
+        }
+    } else {
+        read_device_activity(&path)
+    };
+    let activity = match evidence {
+        DeviceActivityRead::Present(activity) => Some(activity),
+        DeviceActivityRead::Missing => None,
+        // An unreadable activity file cannot rule delivery out, and this route
+        // exists only for devices that have delivered nothing.
+        DeviceActivityRead::Unreadable | DeviceActivityRead::Malformed => {
+            log::warn!("network forget could not read device activity metadata");
+            return Err(refusal(
+                "device_activity_unavailable",
+                &crate::window_catalog::text(
+                    locale,
+                    "journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this",
+                ),
+                StatusCode::SERVICE_UNAVAILABLE,
+            ));
+        }
+    };
+    if has_ever_delivered(
+        activity
+            .as_ref()
+            .and_then(|map| map.get(&entry.fingerprint)),
+    ) {
+        return Err(refusal(
+            "device_has_delivered",
+            &crate::window_catalog::text(
+                locale,
+                "journal.window.network.error.device.has.delivered.this.device.has.added.material",
+            ),
+            StatusCode::CONFLICT,
+        ));
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]

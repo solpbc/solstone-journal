@@ -308,13 +308,7 @@ pub(crate) struct RekeyContext(Option<(Arc<DoorConnectionConfig>, Work)>);
 
 impl RekeyContext {
     pub(super) fn new(config: &Arc<DoorConnectionConfig>, work: &Work) -> Self {
-        Self(
-            config
-                .dual
-                .proofs
-                .as_ref()
-                .map(|_| (config.clone(), work.clone())),
-        )
+        Self(Some((config.clone(), work.clone())))
     }
 
     #[cfg(test)]
@@ -338,7 +332,16 @@ impl RekeyContext {
         let off = MigrationError {
             reason: MigrationReasonCode::MigrationStateUnavailable,
         };
-        let service = config.dual.proofs.as_ref().ok_or(off)?;
+        let population = config.dual.population.upgrade().ok_or(off)?;
+        let _stable = population.installation.try_read().map_err(|_| off)?;
+        if !config.dual.current(&population) || !work.live() {
+            return Err(off);
+        }
+        let Some(service) = config.dual.proofs.as_ref() else {
+            return solstone_core_sol_link::device_migration::rekey(
+                root, cid, leaf, body, issuance,
+            );
+        };
         let _writer = work.writer().ok_or(off)?;
         let target = config.dual.target.begin().map_err(|_| off)?;
         let active = || work.live() && !service.stopped.load(Ordering::Acquire);
@@ -368,7 +371,14 @@ impl RekeyContext {
             let off = MigrationError {
                 reason: MigrationReasonCode::MigrationStateUnavailable,
             };
-            let service = config.dual.proofs.as_ref().ok_or(off)?;
+            let population = config.dual.population.upgrade().ok_or(off)?;
+            let _stable = population.installation.try_read().map_err(|_| off)?;
+            if !config.dual.current(&population) || !work.live() {
+                return Err(off);
+            }
+            let Some(service) = config.dual.proofs.as_ref() else {
+                return crate::device_migration::decide_and_resume(root, cid, body);
+            };
             let _writer = work.writer().ok_or(off)?;
             let target = config.dual.target.begin().map_err(|_| off)?;
             let active = || work.live() && !service.stopped.load(Ordering::Acquire);

@@ -93,6 +93,55 @@ use dual::serve_carrier;
     any(target_os = "linux", target_os = "macos")
 ))]
 pub(crate) use linked::RekeyContext;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod removal;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(crate) use removal::RemovalContext;
+
+// Builds without the dual listener retain the uninstalled writer.
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
+#[derive(Clone)]
+pub(crate) struct RemovalContext;
+
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
+impl RemovalContext {
+    pub(crate) async fn remove(
+        _: Option<Extension<Self>>,
+        journal: &std::path::Path,
+        cid: &str,
+        _: bool,
+        locale: &str,
+        _: impl FnOnce(
+            &std::path::Path,
+            &str,
+            &str,
+            &[solstone_core_sol_link::ledger::ClientEntry],
+        ) -> Option<Response>
+        + Send
+        + 'static,
+    ) -> Result<bool, Response> {
+        crate::paired_device::remove_paired_device(journal, cid)
+            .map(|outcome| outcome.authorized_removed)
+            .map_err(|error| crate::network::unpair_mutation_refusal(error, locale))
+    }
+}
+
 #[cfg(test)]
 mod preauth;
 mod recovery;
@@ -1144,6 +1193,7 @@ async fn start_with_carriers(
         ))]
         dual: dual::Config {
             hold_presence: Default::default(),
+            population: Arc::downgrade(&loopback_carriers),
             proofs,
             buffered: Default::default(),
             reporting: Default::default(),

@@ -21,8 +21,8 @@ use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_sol_link::ledger::{
     AuthorizationLedger, AuthorizedClientsLoadError, AuthorizedClientsMutationError,
-    AuthorizedClientsRead, ClientActivity, DeviceActivityRead, read_authorized_clients,
-    read_device_activity,
+    AuthorizedClientsRead, ClientActivity, ClientEntry, DeviceActivityRead,
+    read_authorized_clients, read_device_activity,
 };
 use solstone_core_sol_link::pairing::addresses::{
     PairingSnapshot, SystemInterfaceSource, SystemRouteIpv4Source, snapshot_from_sources,
@@ -454,6 +454,7 @@ pub(crate) async fn devices(
 }
 
 pub(crate) async fn unpair(
+    context: Option<Extension<crate::door::RemovalContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
     locale: Option<Extension<ResponseLocale>>,
     body: Bytes,
@@ -500,10 +501,38 @@ pub(crate) async fn unpair(
             );
         }
     };
-    match crate::paired_device::remove_paired_device(&root.0, &target) {
-        Ok(outcome) if outcome.authorized_removed => {
-            Json(json!({"unpaired": target})).into_response()
+    let label = device_label
+        .filter(|_| fingerprint.is_none())
+        .map(str::to_owned);
+    let check = move |journal: &std::path::Path,
+                      selected: &str,
+                      locale: &str,
+                      _: &[ClientEntry]| {
+        let label = label.as_deref()?;
+        match resolve_unpair_label(journal, label) {
+            Ok(Some(found)) if found == selected => None,
+            Ok(_) => Some(refusal(
+                "paired_device_not_found",
+                &crate::window_catalog::text(
+                    locale,
+                    "journal.window.network.error.paired.device.not.found.paired.device.not.found",
+                ),
+                StatusCode::BAD_REQUEST,
+            )),
+            Err(error) => Some(unpair_label_refusal(error, locale)),
         }
+    };
+    match crate::door::RemovalContext::remove(
+        context,
+        &root.0,
+        &target,
+        fingerprint.is_none(),
+        locale,
+        check,
+    )
+    .await
+    {
+        Ok(true) => Json(json!({"unpaired": target})).into_response(),
         Ok(_) => refusal(
             "paired_device_not_found",
             &crate::window_catalog::text(
@@ -512,7 +541,7 @@ pub(crate) async fn unpair(
             ),
             StatusCode::BAD_REQUEST,
         ),
-        Err(error) => unpair_mutation_refusal(error, locale),
+        Err(response) => response,
     }
 }
 
@@ -2052,7 +2081,7 @@ mod tests {
         established_journal(temporary.path());
         write_authorized_clients(temporary.path(), one_client());
         committed_identity(temporary.path());
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
         for prefix in NETWORK_ROUTE_PREFIXES {
             for path in [
                 format!("{prefix}/"),
@@ -2124,7 +2153,7 @@ mod tests {
         let temporary = TempDir::new();
         established_journal(temporary.path());
         write_authorized_clients(temporary.path(), one_client());
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
 
         let (status, body) = post_json(app.clone(), "/app/network/unpair", json!({})).await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
@@ -2161,7 +2190,7 @@ mod tests {
         established_journal(temporary.path());
         write_authorized_clients(temporary.path(), one_client());
         let (status, body) = post_json(
-            crate::router(temporary.path().to_path_buf()),
+            crate::uninstalled_network_test_router(temporary.path().to_path_buf()),
             "/app/network/unpair",
             json!({"fingerprint": fingerprint, "device_label": "ignored"}),
         )
@@ -2193,7 +2222,7 @@ mod tests {
         );
         let before = fs::read(temporary.path().join("link/authorized_clients.json")).unwrap();
         let (status, body) = post_json(
-            crate::router(temporary.path().to_path_buf()),
+            crate::uninstalled_network_test_router(temporary.path().to_path_buf()),
             "/app/network/unpair",
             json!({"device_label": "phone"}),
         )
@@ -2227,7 +2256,7 @@ mod tests {
         )
         .expect("malformed ledger");
         let (status, body) = post_json(
-            crate::router(malformed.path().to_path_buf()),
+            crate::uninstalled_network_test_router(malformed.path().to_path_buf()),
             "/app/network/unpair",
             json!({"fingerprint": fingerprint}),
         )
@@ -2280,7 +2309,7 @@ mod tests {
                 }
             ]),
         );
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
 
         let (status, body) = post_json(
             app.clone(),
@@ -2322,7 +2351,7 @@ mod tests {
             }]),
         );
         let (status, body) = post_json(
-            crate::router(temporary.path().to_path_buf()),
+            crate::uninstalled_network_test_router(temporary.path().to_path_buf()),
             "/app/link/unpair",
             json!({"device_label": "iPhone (2)"}),
         )
@@ -2358,7 +2387,7 @@ mod tests {
         );
         let before = fs::read(ledger_path(temporary.path())).expect("ledger before collision");
         let (status, body) = post_json(
-            crate::router(temporary.path().to_path_buf()),
+            crate::uninstalled_network_test_router(temporary.path().to_path_buf()),
             "/app/network/unpair",
             json!({"device_label": "iPhone (2)"}),
         )
@@ -2378,7 +2407,7 @@ mod tests {
         let path = ledger_path(temporary.path());
         assert!(!path.exists());
         let (status, body) = post_json(
-            crate::router(temporary.path().to_path_buf()),
+            crate::uninstalled_network_test_router(temporary.path().to_path_buf()),
             "/app/network/unpair",
             json!({"fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}),
         )
@@ -2531,7 +2560,7 @@ mod tests {
         )
         .expect("push registry");
 
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
         let (status, body) =
             post_json(app, "/app/network/unpair", json!({"fingerprint": client_a})).await;
         assert_eq!(status, StatusCode::OK);
@@ -2561,7 +2590,7 @@ mod tests {
         let registry_path = temporary.path().join("config/push-registry.json");
         fs::write(&registry_path, b"{\"corrupt\":").expect("corrupt registry");
 
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
         let (status, body) =
             post_json(app, "/app/network/unpair", json!({"fingerprint": client_a})).await;
         assert_eq!(status, StatusCode::OK);
@@ -2597,7 +2626,7 @@ mod tests {
         fs::write(temporary.path().join("link/authorized_clients.json"), b"{")
             .expect("malformed ledger");
 
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
         let (status, body) =
             post_json(app, "/app/network/unpair", json!({"fingerprint": client_a})).await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
@@ -2654,7 +2683,7 @@ mod tests {
         )
         .expect("push registry");
 
-        let app = crate::router(temporary.path().to_path_buf());
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf());
 
         // unpair -> 400 paired_device_not_found, u1 removed
         let (status, body) = post_json(
@@ -2773,9 +2802,11 @@ mod tests {
         let registry_path = temporary.path().join("config/push-registry.json");
         fs::write(&registry_path, &initial_registry).expect("push registry");
 
-        let app = crate::router(temporary.path().to_path_buf()).layer(Extension(
-            crate::network_writes::HostLabelOverride("this-machine".to_owned()),
-        ));
+        let app = crate::uninstalled_network_test_router(temporary.path().to_path_buf()).layer(
+            Extension(crate::network_writes::HostLabelOverride(
+                "this-machine".to_owned(),
+            )),
+        );
 
         // 1. Refuse this-host -> 409 device_is_this_host
         let req = Request::post(format!("/app/network/api/devices/{client_host}/forget"))

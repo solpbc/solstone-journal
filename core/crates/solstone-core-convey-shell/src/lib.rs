@@ -859,6 +859,12 @@ async fn bind_embedded_router(
             admission.clone(),
             embedded_admission_gate,
         ));
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let owner_router = owner_router.layer(Extension(door::RemovalContext::owner(&door)));
     // Only the private owner rail receives the retained prefix. Paired device
     // routes above retain their existing ordinary event behavior and admission.
     let owner_router = match startup
@@ -1150,6 +1156,12 @@ pub async fn bind_with_authorization(
             door.clone(),
             door::open_after_finalize,
         ));
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let loopback_router = loopback_router.layer(Extension(door::RemovalContext::owner(&door)));
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let (loopback_router, owner_socket) = {
         let programs = local_endpoint::TcpPrograms::default();
@@ -2083,6 +2095,18 @@ fn remove_port_file(journal_root: &FsPath) -> Result<(), String> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(error) => Err(format!("convey could not remove port file: {error}")),
     }
+}
+
+#[cfg(all(test, feature = "host"))]
+fn uninstalled_network_test_router(journal_root: PathBuf) -> Router {
+    let app = router(journal_root);
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let app = app.layer(Extension(door::RemovalContext::fixture()));
+    app
 }
 
 pub fn router(journal_root: PathBuf) -> Router {

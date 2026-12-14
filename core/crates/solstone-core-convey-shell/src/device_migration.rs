@@ -76,6 +76,14 @@ pub(crate) fn decide_linked(
         return Ok(view);
     };
     crate::paired_device::end_device_notices(journal, &retired_cid);
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let succeeded = if access.is_some() {
+        solstone_core_push::revoke_cid_registrations(journal, &retired_cid)
+    } else {
+        solstone_core_push::remove_cid_registrations(journal, &retired_cid)
+    }
+    .is_ok();
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let succeeded = solstone_core_push::remove_cid_registrations(journal, &retired_cid).is_ok();
     record_push_result_checked(
         journal,
