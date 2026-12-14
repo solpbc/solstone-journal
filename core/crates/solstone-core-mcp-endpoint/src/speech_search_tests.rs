@@ -2295,6 +2295,11 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     let before = day();
     let dir = segment_dir(root, "20250220", "import.home-assistant.abc", "163500_1");
     fs::write(
+        dir.join("talents/facets.json"),
+        json!([{"facet":"alpha"}]).to_string(),
+    )
+    .unwrap();
+    fs::write(
         dir.join("home_transcript.md"),
         "Home Assistant reported a greenhouse door opening.",
     )
@@ -2312,7 +2317,7 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     assert!(fetch().unwrap().to_string().contains("greenhouse"));
     for (words, scope) in [
         (
-            vec!["home"],
+            vec!["home", "transcripts"],
             ReadScope::Facets {
                 ids: vec![FACET_A.into()],
             },
@@ -2324,6 +2329,13 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     ] {
         grant(root, &words, scope);
         let hidden = search();
+        assert_eq!(before, day());
+        let direct = probe(root, "get_transcript", json!({"day":"20250220"}));
+        assert!(
+            direct
+                .ok()
+                .is_none_or(|r| !r.to_string().contains("greenhouse"))
+        );
         assert!(
             browse()
                 .ok()

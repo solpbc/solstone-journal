@@ -100,7 +100,13 @@ impl SignIn {
             None,
         )?;
         let inventory = if live() {
-            client.inventory(&tokens.access_token, None)
+            client.inventory(&tokens.access_token, None, || {
+                if live() {
+                    Ok(())
+                } else {
+                    Err(Error::Cancelled)
+                }
+            })
         } else {
             Err(Error::Cancelled)
         }
@@ -202,10 +208,12 @@ impl Preview {
 }
 pub(super) fn access(
     root: &Path,
+    db: &rusqlite::Connection,
     source: &store::Source,
     client: &Client,
     rejected: Option<&str>,
 ) -> Result<String> {
+    store::fence(db, source)?;
     let sid = service(&source.grant)?;
     let _lock =
         acquire_credential_lock(root, &sid, Duration::from_secs(25)).map_err(|_| Error::Busy)?;
@@ -225,6 +233,7 @@ pub(super) fn access(
     {
         let client_id = &doc.registration.as_ref().ok_or(Error::Storage)?.client_id;
         let r = t.refresh_token.as_deref().ok_or(Error::Login)?;
+        store::fence(db, source)?;
         t = token(
             client,
             &[
@@ -234,6 +243,7 @@ pub(super) fn access(
             ],
             Some(r),
         )?;
+        store::fence(db, source)?;
         doc.tokens = Some(t.clone());
         save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)?;
     }

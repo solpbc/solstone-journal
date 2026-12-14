@@ -45,12 +45,12 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
     store::recover(root, db, s)?;
     let client = s.home.reconnect()?;
     store::fence(db, s)?;
-    let mut token = login::access(root, s, &client, None)?;
+    let mut token = login::access(root, db, s, &client, None)?;
     let selection = Some(s.person.as_ref());
-    let inv = match client.inventory(&token, selection) {
+    let inv = match client.inventory(&token, selection, || store::fence(db, s)) {
         Err(Error::Login) => {
-            token = login::access(root, s, &client, Some(&token))?;
-            client.inventory(&token, selection)?
+            token = login::access(root, db, s, &client, Some(&token))?;
+            client.inventory(&token, selection, || store::fence(db, s))?
         }
         result => result?,
     };
@@ -102,7 +102,7 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
             p.entity = e.id.clone();
             if e.signal != Signal::Person {
                 p.through = since;
-                p.missing = None;
+                p.missing.clear();
                 p.observed = None;
             }
         }
@@ -113,28 +113,56 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
             .or_default()
             .push(e);
     }
+    // Interleave the oldest remaining windows across entity groups. Splitting
+    // on both axes also handles a very busy device beside a quiet one.
+    let mut pending = BTreeMap::<i64, Vec<(bool, Vec<&Entity>, i64)>>::new();
     for ((start, attributes), entities) in batches {
         for group in entities.chunks(32) {
-            let mut from = start;
-            let mut span = DAY;
-            while from < until {
+            pending
+                .entry(start)
+                .or_default()
+                .push((attributes, group.to_vec(), DAY));
+        }
+    }
+    while let Some((from, groups)) = pending.pop_first() {
+        for (attributes, group, span) in groups {
+            if from >= until {
+                continue;
+            }
+            store::fence(db, s)?;
+            let end = (from + span).min(until);
+            let ids = group.iter().map(|e| e.id.as_str()).collect::<Vec<_>>();
+            let mut response = client.history(&token, &ids, from - 1, end, attributes);
+            if matches!(response, Err(Error::Login)) {
+                token = login::access(root, db, s, &client, Some(&token))?;
                 store::fence(db, s)?;
-                let end = (from + span).min(until);
-                let ids = group.iter().map(|e| e.id.as_str()).collect::<Vec<_>>();
-                let mut response = client.history(&token, &ids, from - 1, end, attributes);
-                if matches!(response, Err(Error::Login)) {
-                    token = login::access(root, s, &client, Some(&token))?;
-                    response = client.history(&token, &ids, from - 1, end, attributes);
-                }
-                let rows = match response {
-                    Err(Error::Large) if span > 60_000_000 => {
-                        span /= 2;
-                        continue;
+                response = client.history(&token, &ids, from - 1, end, attributes);
+            }
+            let rows = match response {
+                Err(Error::Large) if group.len() > 1 => {
+                    for part in group.chunks(group.len().div_ceil(2)) {
+                        pending
+                            .entry(from)
+                            .or_default()
+                            .push((attributes, part.to_vec(), span));
                     }
-                    result => result?,
-                };
-                apply(root, db, s, group, &rows, (from, end))?;
-                from = end;
+                    continue;
+                }
+                Err(Error::Large) if span > 60_000_000 => {
+                    pending
+                        .entry(from)
+                        .or_default()
+                        .push((attributes, group, span / 2));
+                    continue;
+                }
+                result => result?,
+            };
+            apply(root, db, s, &group, &rows, (from, end))?;
+            if end < until {
+                pending
+                    .entry(end)
+                    .or_default()
+                    .push((attributes, group, span));
             }
         }
     }
@@ -143,7 +171,7 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
     if s.issue.is_none()
         && eligible
             .iter()
-            .any(|e| s.progress[&e.key].missing.is_some())
+            .any(|e| !s.progress[&e.key].missing.is_empty())
     {
         s.issue = Some("gap".into())
     }
@@ -159,8 +187,8 @@ fn checkpoint(db: &mut Connection, s: &Source) -> Result<()> {
 
 fn observe(p: &mut Progress, current: &str, after: i64) {
     let observed = digest(current);
-    if p.missing.is_none() && p.observed.as_ref().is_some_and(|old| *old != observed) {
-        p.missing = Some((observed.clone(), after));
+    if p.missing.len() < 128 && p.observed.as_ref().is_some_and(|old| *old != observed) {
+        p.missing.push((observed.clone(), after));
     }
     p.observed = Some(observed);
 }
@@ -190,13 +218,15 @@ fn apply(
             s.earliest = Some(s.earliest.unwrap_or(at).min(at));
         }
         let p = s.progress.get_mut(&e.key).ok_or(Error::Storage)?;
-        if let Some((expected, after)) = &p.missing
-            && list.iter().any(|row| {
-                micros(field(row, "last_changed")).is_ok_and(|at| at >= start && at >= *after)
-                    && digest(field(row, "state")) == *expected
-            })
-        {
-            p.missing = None;
+        for row in list {
+            let at = micros(field(row, "last_changed"))?;
+            if at >= start
+                && let Some(i) = p.missing.iter().position(|(expected, after)| {
+                    at >= *after && digest(field(row, "state")) == *expected
+                })
+            {
+                p.missing.remove(i);
+            }
         }
         p.through = p.through.max(end);
     }
@@ -208,6 +238,14 @@ mod tests {
     use super::*;
     use solstone_core_removals::{Action, Surface, Unit};
 
+    #[test]
+    fn a_second_change_does_not_erase_an_unreconciled_change() {
+        let mut p = Progress::default();
+        observe(&mut p, "off", 0);
+        observe(&mut p, "on", 10);
+        observe(&mut p, "off", 20);
+        assert_eq!(p.missing, vec![(digest("on"), 10), (digest("off"), 20)]);
+    }
     #[test]
     fn retry_after_interruption_and_trash() {
         let journal = tempfile::tempdir().unwrap();
@@ -265,7 +303,7 @@ mod tests {
             at - 1,
         );
         apply(root, &mut db, &mut source, &[&other], &[], (at - 1, at + 1)).unwrap();
-        assert!(source.progress["front"].missing.is_some());
+        assert!(!source.progress["front"].missing.is_empty());
         apply(
             root,
             &mut db,
@@ -275,7 +313,7 @@ mod tests {
             (at - 1, at + 1),
         )
         .unwrap();
-        assert!(source.progress["front"].missing.is_some());
+        assert!(!source.progress["front"].missing.is_empty());
         apply(
             root,
             &mut db,
@@ -287,7 +325,7 @@ mod tests {
             (at - 1, at + 2),
         )
         .unwrap();
-        assert!(source.progress["front"].missing.is_none());
+        assert!(source.progress["front"].missing.is_empty());
         retry(&mut db, &mut source).unwrap();
         retry(&mut db, &mut source).unwrap();
         let items = || {

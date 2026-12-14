@@ -366,6 +366,10 @@ pub fn evaluate_connection_read(journal_root: &Path, connection_key: &str) -> Pe
             ids: ids.iter().cloned().collect(),
         },
     };
+    // A home moment is journal-wide even if someone later tags its segment.
+    if !matches!(scope, ConnectionScope::WholeJournal) {
+        categories.remove(&AdmittedCategory::Home);
+    }
     let places_precision = if matches!(scope, ConnectionScope::WholeJournal)
         && categories.contains(&AdmittedCategory::Places)
     {

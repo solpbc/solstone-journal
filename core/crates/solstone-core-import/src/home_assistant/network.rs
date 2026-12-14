@@ -95,8 +95,13 @@ fn origin(raw: &str, trust: bool) -> Result<(String, String, u16)> {
     if port == 0 {
         return Err(Error::Address);
     }
+    let host = if (scheme == "https" && port == 443) || (scheme == "http" && port == 80) {
+        uri.host().ok_or(Error::Address)?
+    } else {
+        authority
+    };
     Ok((
-        format!("{scheme}://{}", authority.to_ascii_lowercase()),
+        format!("{scheme}://{}", host.to_ascii_lowercase()),
         name,
         port,
     ))
@@ -257,7 +262,13 @@ impl Client {
         serde_json::from_slice(&response(req.call())?).map_err(|_| Error::Response)
     }
 
-    pub fn inventory(&self, token: &str, selection: Option<Option<&Person>>) -> Result<Inventory> {
+    pub fn inventory(
+        &self,
+        token: &str,
+        selection: Option<Option<&Person>>,
+        live: impl Fn() -> Result<()>,
+    ) -> Result<Inventory> {
+        live()?;
         let mut socket = self.socket()?;
         let deadline = Instant::now() + TIMEOUT;
         let receive = |socket: &mut WebSocket<Box<dyn Stream>>| -> Result<Value> {
@@ -273,6 +284,7 @@ impl Client {
             Err(Error::Offline)
         };
         let send = |socket: &mut WebSocket<Box<dyn Stream>>, msg: Value| {
+            live()?;
             socket
                 .send(Message::text(msg.to_string()))
                 .map_err(|_| Error::Offline)
@@ -384,6 +396,10 @@ mod tests {
     use super::*;
     #[test]
     fn lan_only() {
+        assert_eq!(
+            origin("https://HOUSE.local:443", false),
+            origin("https://house.local", false)
+        );
         assert_eq!(
             origin("http://myhouse.local:8123", false),
             Err(Error::Trust)

@@ -19,7 +19,8 @@ pub(super) struct Progress {
     pub through: i64,
     pub entity: String,
     pub observed: Option<String>,
-    pub missing: Option<(String, i64)>,
+    #[serde(default)]
+    pub missing: Vec<(String, i64)>,
     #[serde(default)]
     pub active: bool,
 }
@@ -149,11 +150,22 @@ pub(super) fn confirm(
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let user = &p.inventory.user;
     let all = sources(&tx)?;
-    let origin = &p.home.origin;
+    let same = |s: &Source| {
+        s.user == *user
+            && (s.home.origin == p.home.origin
+                || (p.home.identity.is_some() && p.home.identity == s.home.identity))
+    };
+    // A Home Assistant user id is installation-local. For an unverified
+    // alternate address require an explicit edit instead of a second stream.
+    if existing.is_none()
+        && all.iter().any(|s| {
+            s.user == *user && !same(s) && (s.home.identity.is_none() || p.home.identity.is_none())
+        })
+    {
+        return Err(Error::Changed);
+    }
     if let Some(id) = existing
-        && all
-            .iter()
-            .any(|s| s.id != id && s.home.origin == *origin && s.user == *user)
+        && all.iter().any(|s| s.id != id && same(s))
     {
         return Err(Error::Changed);
     }
@@ -165,7 +177,7 @@ pub(super) fn confirm(
     let grant = new_id()?;
     let prev = all
         .into_iter()
-        .find(|s| existing.map_or(s.user == *user && s.home.origin == *origin, |id| s.id == id));
+        .find(|s| existing.map_or_else(|| same(s), |id| s.id == id));
     let time = now();
     if since.is_some_and(|t| t < 0 || t > time) {
         return Err(Error::Date);
