@@ -411,23 +411,24 @@ mod quiet_history {
         assert_eq!(status, StatusCode::OK);
         blocked(root.path(), "work-c", Some("provider_key_invalid"));
         assert_eq!(calls.load(Ordering::SeqCst), 4);
-        let emitted = rows.lock().expect("rows");
-        assert_eq!(
-            emitted
-                .iter()
-                .filter(|row| row["tract"] == "notifications" && row["event"] == "changed")
-                .count(),
-            1,
-            "only the fresh insert announces a history change"
-        );
-        assert_eq!(
-            emitted
-                .iter()
-                .filter(|row| row["tract"] == "notification" && row["event"] == "show")
-                .count(),
-            3
-        );
-        drop(emitted);
+        {
+            let emitted = rows.lock().expect("rows");
+            assert_eq!(
+                emitted
+                    .iter()
+                    .filter(|row| row["tract"] == "notifications" && row["event"] == "changed")
+                    .count(),
+                1,
+                "only the fresh insert announces a history change"
+            );
+            assert_eq!(
+                emitted
+                    .iter()
+                    .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+                    .count(),
+                3
+            );
+        }
         let (status, listed) = api_call(&app, "GET", "/api/notifications", None).await;
         assert_eq!(status, StatusCode::OK);
         assert!(listed["items"].as_array().unwrap().is_empty());

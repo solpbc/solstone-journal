@@ -963,9 +963,14 @@ mod tests {
             .find(|(_, data)| data["tract"] == "notifications" && data["event"] == "changed")
             .unwrap_or_else(|| panic!("missing notifications/changed frame: {wire}"));
         assert_eq!(delivered.0, None, "bus envelope uses default SSE message");
-        assert_eq!(
-            delivered.1,
-            json!({"tract": "notifications", "event": "changed"})
+        let object = delivered.1.as_object().expect("JSON object");
+        assert_eq!(object.get("tract"), Some(&json!("notifications")));
+        assert_eq!(object.get("event"), Some(&json!("changed")));
+        assert!(
+            object
+                .keys()
+                .all(|key| matches!(key.as_str(), "tract" | "event" | "ts")),
+            "unexpected fields on Callosum notifications/changed: {object:?}"
         );
     }
 }

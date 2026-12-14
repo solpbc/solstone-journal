@@ -240,7 +240,7 @@ function testCallosumNotificationChanged() {
   window.appEvents.listen('notification', () => { alerts += 1; });
 
   eventSource.onmessage({ data: JSON.stringify({
-    tract: 'notifications', event: 'changed',
+    tract: 'notifications', event: 'changed', ts: 1797226583078,
   }) });
   assert.strictEqual(seen.length, 1, 'Callosum notifications/changed dispatches to notifications listeners');
   assert.strictEqual(seen[0].tract, 'notifications');
