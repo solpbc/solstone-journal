@@ -24,6 +24,9 @@ use std::{
     time::Duration,
 };
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod backup;
+
 const LOCK: &str = "lock";
 const KEYS: &str = "credentials";
 const HISTORY: &str = "history";
@@ -36,6 +39,10 @@ static CLOCKS: OnceLock<Mutex<Clocks>> = OnceLock::new();
 /// Calls use the admitted roots and the jid derived from the committed CA.
 /// The account root must persist independently of journal replacement.
 pub struct HomeFiles {
+    #[cfg(test)]
+    interrupt_protected: Mutex<Option<bool>>,
+    #[cfg(test)]
+    fail_history: std::sync::atomic::AtomicBool,
     root: JournalRoot,
     external: JournalRoot,
     jid: Id,
@@ -131,6 +138,10 @@ impl HomeFiles {
             })
             .clone();
         let home = Self {
+            #[cfg(test)]
+            interrupt_protected: Default::default(),
+            #[cfg(test)]
+            fail_history: Default::default(),
             root,
             external,
             jid,
@@ -433,9 +444,24 @@ impl LockedRecords for UnixRecords<'_> {
             .map(|h| h.observed.bytes.clone()))
     }
     fn write_history(&mut self, bytes: &[u8]) -> Publication {
+        #[cfg(test)]
+        if self
+            .home
+            .fail_history
+            .swap(false, std::sync::atomic::Ordering::AcqRel)
+        {
+            return Publication::Unpublished;
+        }
         self.write(true, bytes)
     }
     fn write_protected(&mut self, bytes: &[u8]) -> Publication {
+        #[cfg(test)]
+        if let Some(survive) = self.home.interrupt_protected.lock().unwrap().take() {
+            if survive {
+                assert!(matches!(self.write(false, bytes), Publication::Durable));
+            }
+            return Publication::Uncertain;
+        }
         self.write(false, bytes)
     }
     fn barrier(&mut self) -> Result<()> {

@@ -27,6 +27,11 @@ use time::{OffsetDateTime, UtcOffset, format_description::well_known::Rfc3339};
 
 use crate::pairing_identity::{PairingIdentityFields, Platform};
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod authorization_guard;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) use authorization_guard::AuthorizationGuard;
+
 pub(crate) const CERT_KIND: &str = "cert";
 
 /// A durable role, preserving unknown wire values exactly.

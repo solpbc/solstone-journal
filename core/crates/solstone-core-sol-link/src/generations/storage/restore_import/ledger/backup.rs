@@ -105,12 +105,12 @@ impl<'a> Selected<'a> {
 
 // Only the current recovered home can vouch for negative history. A
 // tombstone in the protected file cannot identify a stale certificate.
-#[cfg(all(
-    test,
-    feature = "full-tests",
-    any(target_os = "linux", target_os = "macos")
-))]
-fn prepare(home: &Generations, protected: &[u8], ledger: Option<&[u8]>) -> Result<Vec<u8>> {
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(in crate::generations::storage) fn prepare(
+    home: &Generations,
+    protected: &[u8],
+    ledger: Option<&[u8]>,
+) -> Result<Vec<u8>> {
     let rows = inventory(home.jid, ledger)?.rows;
     let (eligible, _, _) = check_rows(home.jid, &rows, Backup::Protected(protected))?;
     let live: BTreeSet<_> = home

@@ -327,6 +327,27 @@ fn recover(
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn backup_cut(
+    store: &mut impl LockedRecords,
+    now: u64,
+    ledger: Option<&[u8]>,
+) -> Result<(Vec<u8>, u64)> {
+    let (mut h, home, high) = recover(store, now, false)?;
+    let result = (|| {
+        if h.observed < high {
+            h.observed = high;
+            finish(store, h)?;
+        }
+        let protected = store.protected()?.ok_or(BAD)?;
+        let bytes = restore_import::ledger::backup::prepare(&home, &protected, ledger)?;
+        store.barrier()?;
+        Ok((bytes, high))
+    })();
+    store.clock().refresh(home);
+    result
+}
+
 /// Reserved for a verified fresh installation or first upgrade, never restore.
 pub fn initialize(store: &mut impl LockedRecords, now: u64) -> Result<()> {
     let (_, home, _) = recover(store, now, true)?;

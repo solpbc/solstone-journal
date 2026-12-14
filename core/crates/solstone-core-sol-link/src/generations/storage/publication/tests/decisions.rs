@@ -828,3 +828,27 @@ fn detached_only_never_means_uninitialized() {
     .unwrap();
     assert!(Manifest::read(JOURNAL, &invalid).is_err());
 }
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+pub(in crate::generations::storage) async fn backup_admission(
+    home: &HomeFiles,
+    stale: &ProofView,
+    live: &ProofView,
+) {
+    let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
+    let answer = home
+        .decide::<_, Policy>(stale, leg, MuxLimits::default(), || panic!("stale view"))
+        .unwrap();
+    peer.check(answer, 3, Outcome::Retry).await;
+    let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
+    let mut policy = Policy::default();
+    let answer = home
+        .with_lock(false, |s| {
+            locked(s, live, leg, MuxLimits::default(), &mut policy, || Ok(1))
+        })
+        .unwrap()
+        .unwrap();
+    assert!(policy.checked.len() == 1 && policy.checked[0].identity == Identity { id: A, cid: X });
+    assert!(policy.registered == [Promotion::Existing]);
+    peer.check(answer, 0, Outcome::Traffic(A)).await;
+}

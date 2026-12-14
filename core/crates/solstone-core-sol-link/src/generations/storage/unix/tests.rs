@@ -489,3 +489,6 @@ async fn selected_leg_is_registered_inside_both_guards() {
     let home = fixture.initialized();
     tx::tests::decisions::file_decision(&home, || home.clock.try_lock().is_err()).await;
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod backup;
