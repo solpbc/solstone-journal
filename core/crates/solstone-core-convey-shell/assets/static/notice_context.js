@@ -189,7 +189,7 @@
       }
       const surface = document.querySelector('[data-pulse-surface]');
       const vitals = document.getElementById('pulse-vitals');
-      if (!surface || surface.querySelector('.surface-state--error') || surface.querySelector('.surface-state--loading')) {
+      if (!surface || surface.querySelector('.surface-state--error') || surface.querySelector('[data-role="loading-status"]')) {
         return false;
       }
       return Boolean(vitals && !concealed(vitals) && !vitals.querySelector('.surface-state--error'));

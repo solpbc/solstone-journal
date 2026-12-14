@@ -5135,12 +5135,6 @@ function ensureNoticeSettings() {
   return noticeSettings;
 }
 ensureNoticeSettings();
-ctx.on(window, 'solstone:notice-ready', () => {
-  const bound = ensureNoticeSettings();
-  if (bound && document.getElementById('section-notices')?.classList.contains('active')) {
-    bound.load();
-  }
-});
 
 function switchSection(sectionId, updateHash = true, loadSection = true, replaceHash = false) {
   if (sectionId === 'support') {
@@ -5560,6 +5554,13 @@ ctx.on(window, 'hashchange', () => {
     switchSection('guide', false);
   }
   settingsSectionFocus(focused);
+});
+
+ctx.on(window, 'solstone:notice-ready', () => {
+  const bound = ensureNoticeSettings();
+  if (bound && document.getElementById('section-notices')?.classList.contains('active')) {
+    bound.load();
+  }
 });
 
 // ========== CONFIG LOADING ==========
