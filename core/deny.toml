@@ -3,47 +3,58 @@ yanked = "deny"
 # cargo-deny here is `make audit`, not `make ci` / `ci-full`. Each release cut
 # and the weekly fleet audit evaluate this section.
 ignore = [
-    # Product engineering compatibility exception, 2026-09-28: hickory-proto
-    # 0.24.4 via hickory-resolver 0.24.4. RUSTSEC-2026-0119 affects versions
-    # >=0.3.1 and <0.26.1: encoding a DNS message with many records can take
-    # quadratic CPU time. This product uses the resolver only to send bounded,
-    # single-question A/AAAA/CNAME/CAA lookups for a hostname precheck; it does
-    # not encode untrusted multi-record messages, and lookup errors refuse the
-    # precheck. The patched 0.26.1 line requires a DNSSEC rewrite that did not
-    # pass product review. Since 2026-11-22 the development-only social memory
-    # command also sends one bounded single-question TXT lookup of
-    # `_atproto.<handle>` to resolve a handle (solstone-core-dns), and since
-    # 2026-11-29 the email source sends owner-initiated bounded single-question
-    # MX/SRV/TXT lookups during address discovery (solstone-core-dns). Revisit
-    # if a compatible patched resolver is available or this use grows beyond the
-    # bounded stub-client queries.
+    # Product engineering compatibility exception, 2026-09-28 (revisited
+    # 2026-12-14): hickory-proto 0.24.4 via hickory-resolver 0.24.4 and direct
+    # hickory-proto 0.24.4 (default-features = false) in solstone-core-import.
+    # RUSTSEC-2026-0119 affects versions >=0.3.1 and <0.26.1: encoding a DNS
+    # message with many records can take quadratic CPU time. Every call site in
+    # this workspace encodes only a single-question query with no
+    # attacker-supplied multi-record input: BYO hostname precheck A/AAAA/CNAME/CAA
+    # lookups (solstone-core-mcp-endpoint/src/byo_dns.rs), ATProto `_atproto.<handle>`
+    # TXT lookups (solstone-core-dns via solstone-core-oauth for Bluesky and
+    # social memory, and via solstone-core-tiles for Web Tiles), owner-initiated
+    # email discovery MX/SRV/TXT lookups (solstone-core-email/src/discovery.rs),
+    # and Home Assistant's fixed single-question mDNS PTR query
+    # (`_home-assistant._tcp.local.`, solstone-core-import/src/home_assistant/discovery.rs).
+    # The patched 0.26.1 line requires a DNSSEC rewrite that did not pass
+    # product review. Revisit if a compatible patched resolver is available or
+    # this use grows beyond bounded single-question queries.
     # Upstream: https://rustsec.org/advisories/RUSTSEC-2026-0119
-    { id = "RUSTSEC-2026-0119", reason = "sol pbc product engineering: hickory-proto 0.24.4 only encodes bounded single-question stub lookups (hostname precheck, handle TXT, and owner-initiated email discovery MX/SRV/TXT), not attacker-supplied multi-record messages; patched 0.26.1 requires an unaccepted DNSSEC rewrite" },
-    # Product engineering compatibility exception, 2026-11-12: three more
-    # hickory-proto 0.24.4 advisories, patched only in 0.26.2 (the same DNSSEC
-    # rewrite as RUSTSEC-2026-0119). RUSTSEC-2026-0487, -0489 and -0490 are
-    # panics in the zone-file text parser (SVCB/HTTPS `alpn` values, a lone
-    # quote, a 4096-character token). That parser is the `text-parsing`
-    # feature, which this graph does not enable: hickory-resolver is built with
-    # default features off and `tokio-runtime` only, so the code is not
-    # compiled. RUSTSEC-2026-0491 is wire decoding: a response whose header
-    # claims 65,535 records makes the decoder reserve that capacity (about
-    # 18 MB) before it fails. The hostname check sends a few bounded
-    # single-question UDP queries to the system resolver under a 5 s timeout:
-    # when the owner asks, and every 60 s in the background while a BYO
-    # hostname is configured (byo_door.rs). Within a window the client keeps
-    # reading after a failed decode, so spoofed replies can repeat the
-    # reservation, but each failed decode frees its buffer and the peak is
-    # bounded by the concurrent requests (about 2 x 18 MB), never cumulative.
-    # Anyone able to inject those replies can already fail the check and
-    # unbind ingress. Revisit with RUSTSEC-2026-0119: a compatible patched
-    # resolver, the 0.26 migration, any growth beyond the bounded stub-client
-    # queries, or anything that enables hickory's text-parsing feature.
+    { id = "RUSTSEC-2026-0119", reason = "sol pbc product engineering: hickory-proto 0.24.4 only encodes bounded single-question queries (BYO hostname precheck, ATProto handle TXT, owner-initiated email discovery MX/SRV/TXT, and Home Assistant fixed PTR mDNS), not attacker-supplied multi-record messages; patched 0.26.1 requires an unaccepted DNSSEC rewrite" },
+    # Product engineering compatibility exception, 2026-11-12 (revisited
+    # 2026-12-14): four more hickory-proto 0.24.4 advisories, patched only in
+    # 0.26.2 (the same DNSSEC rewrite as RUSTSEC-2026-0119). RUSTSEC-2026-0487,
+    # -0489 and -0490 are panics in the zone-file text parser (SVCB/HTTPS `alpn`
+    # values, a lone quote, a 4096-character token). That parser is the
+    # `text-parsing` feature, which this graph does not enable: hickory-resolver
+    # is built with default features off and `tokio-runtime` only and direct
+    # hickory-proto in solstone-core-import is built with default features off,
+    # so the code is not compiled. RUSTSEC-2026-0491 is wire decoding: a
+    # response whose header claims 65,535 records makes the decoder reserve that
+    # capacity (about 18 MB) before it fails. Across the system-resolver stub
+    # lookups — BYO hostname precheck (5 s timeout, owner-requested and every
+    # 60 s while configured in byo_door.rs), ATProto handle TXT (5 s timeout for
+    # Bluesky, social memory, and Web Tiles), and owner-initiated email
+    # discovery MX/SRV/TXT (4 s timeout in solstone-core-email/src/discovery.rs)
+    # — each failed decode frees its buffer, keeping allocations transient and
+    # bounded by concurrent requests rather than cumulative. On the direct LAN
+    # UDP 5353 mDNS path (solstone-core-import/src/home_assistant/discovery.rs,
+    # used only for non-loopback HTTP Home Assistant origins whose OAuth
+    # metadata omits an instance identity, in an 850 ms receive loop over an
+    # 8,192-byte buffer filtered to `destination.ip():5353`), `decode_response`
+    # pre-validates the 12-byte DNS header's four section counts against RFC
+    # 1035 minimum wire lengths (`qd * 5 + (an + ns + ar) * 11 <= packet.len() - 12`)
+    # before calling `Message::from_vec`, rejecting inflated-count packets with
+    # zero allocation and bounding worst-case per-packet reservations to <= 743
+    # records / <= 1,636 queries (~210 KB, non-cumulative). Revisit with
+    # RUSTSEC-2026-0119: a compatible patched resolver, the 0.26 migration, any
+    # growth beyond these bounded lookups/guarded mDNS decode, or anything that
+    # enables hickory's text-parsing feature.
     # Upstream: https://rustsec.org/advisories/RUSTSEC-2026-0487 (-0489, -0490, -0491)
     { id = "RUSTSEC-2026-0487", reason = "sol pbc product engineering: zone-file text parser panic; hickory-proto 0.24.4 is built without the text-parsing feature, so the code is not compiled; patched 0.26.2 requires an unaccepted DNSSEC rewrite" },
     { id = "RUSTSEC-2026-0489", reason = "sol pbc product engineering: zone-file text parser panic; hickory-proto 0.24.4 is built without the text-parsing feature, so the code is not compiled; patched 0.26.2 requires an unaccepted DNSSEC rewrite" },
     { id = "RUSTSEC-2026-0490", reason = "sol pbc product engineering: zone-file lexer panic; hickory-proto 0.24.4 is built without the text-parsing feature, so the code is not compiled; patched 0.26.2 requires an unaccepted DNSSEC rewrite" },
-    { id = "RUSTSEC-2026-0491", reason = "sol pbc product engineering: header-count capacity reservation on decode is a bounded, non-cumulative transient allocation in the 5 s single-question hostname check (owner-requested, and every 60 s while a BYO hostname is configured); patched 0.26.2 requires an unaccepted DNSSEC rewrite" },
+    { id = "RUSTSEC-2026-0491", reason = "sol pbc product engineering: header-count decode reservation is transient and non-cumulative on bounded system-resolver lookups (BYO hostname check, ATProto handle TXT, and owner-initiated email discovery MX/SRV/TXT), and Home Assistant direct UDP 5353 mDNS pre-validates RFC 1035 header counts against packet length before Message::from_vec; patched 0.26.2 requires an unaccepted DNSSEC rewrite" },
     # Product engineering compatibility exceptions, 2026-11-12: DNSSEC
     # validation defects in hickory-proto/resolver 0.24.4. Neither crate enables
     # dnssec, dnssec-ring or dnssec-openssl in the workspace or any standalone

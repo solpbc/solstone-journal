@@ -3,17 +3,22 @@
 [advisories]
 yanked = "deny"
 ignore = [
-    # 2026-10-26: mobile-serving and the android and ios native runtimes reach the
-    # same bounded hostname precheck and owner-initiated email discovery lookups as
-    # the workspace. See deny.toml for the call-site rationale and revisit rule.
-    { id = "RUSTSEC-2026-0119", reason = "hickory-proto 0.24.4 only encodes bounded single-question stub lookups (hostname precheck and owner-initiated email discovery MX/SRV/TXT); revisit on resolver or query-surface changes" },
-    # 2026-11-12: the same three graphs reach hickory-proto 0.24.4's zone-file
-    # parser advisories (not compiled: no text-parsing feature) and its
-    # header-count decode reservation (bounded precheck). See deny.toml.
+    # 2026-10-26 (revisited 2026-12-14): mobile-serving and the android and ios
+    # native runtimes reach the bounded BYO hostname precheck, Bluesky ATProto
+    # handle TXT lookup, owner-initiated email discovery MX/SRV/TXT lookups, and
+    # Home Assistant's fixed single-question mDNS PTR query (`solstone-core-import`).
+    # See deny.toml for the call-site rationale and revisit rule.
+    { id = "RUSTSEC-2026-0119", reason = "hickory-proto 0.24.4 only encodes bounded single-question queries (BYO hostname precheck, Bluesky handle TXT, owner-initiated email discovery MX/SRV/TXT, and Home Assistant fixed PTR mDNS); revisit on resolver or query-surface changes" },
+    # 2026-11-12 (revisited 2026-12-14): the same three graphs reach
+    # hickory-proto 0.24.4's zone-file parser advisories (not compiled: no
+    # text-parsing feature on either hickory-resolver or direct hickory-proto)
+    # and its header-count decode reservation (transient/non-cumulative on
+    # bounded stub lookups; pre-validated against RFC 1035 wire lengths before
+    # Message::from_vec on Home Assistant UDP 5353 mDNS). See deny.toml.
     { id = "RUSTSEC-2026-0487", reason = "zone-file text parser panic; hickory-proto 0.24.4 built without text-parsing, code not compiled; revisit with RUSTSEC-2026-0119" },
     { id = "RUSTSEC-2026-0489", reason = "zone-file text parser panic; hickory-proto 0.24.4 built without text-parsing, code not compiled; revisit with RUSTSEC-2026-0119" },
     { id = "RUSTSEC-2026-0490", reason = "zone-file lexer panic; hickory-proto 0.24.4 built without text-parsing, code not compiled; revisit with RUSTSEC-2026-0119" },
-    { id = "RUSTSEC-2026-0491", reason = "header-count decode reservation is a bounded, non-cumulative transient allocation in the shared hostname check (owner-requested, and every 60 s while a BYO hostname is configured); revisit with RUSTSEC-2026-0119" },
+    { id = "RUSTSEC-2026-0491", reason = "header-count decode reservation is transient and non-cumulative on bounded system-resolver lookups (BYO hostname check, Bluesky handle TXT, and owner-initiated email discovery MX/SRV/TXT), and Home Assistant direct UDP 5353 mDNS pre-validates RFC 1035 header counts against packet length before Message::from_vec; revisit with RUSTSEC-2026-0119" },
     # 2026-11-12: the same three graphs reach DNSSEC validation advisories in
     # hickory-proto/resolver 0.24.4. All standalone audit graphs leave DNSSEC
     # features disabled, including with all features enabled. Re-check at

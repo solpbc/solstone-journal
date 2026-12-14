@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "aafec99f30c7ea1e36e40cf3d9a576a59020516545553cfdfe69913051792217",
+  "cargo_lock_sha256": "e2a2dcfc1bd457b1c8d4f59118e1dffd137200ac9be510ec4c6e08bbef59e090",
   "helper_manifest_sha256": "b0a7a5f0e016810f9ab02316e60f333978088d6b9845f7f4330ec184ea1c8ebc",
   "native_source_directions": {
     "eigen_git": "https://gitlab.com/libeigen/eigen",
@@ -864,7 +864,7 @@
   "oar_revision": "84817f58d7a0932d5368a9fa18105ba5d842af29",
   "packages": [
     {
-      "identity": "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0",
       "license_material": "license-text",
       "notice_references": [
@@ -872,10 +872,10 @@
           "bytes": 10173,
           "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
           "source": {
-            "archive_sha256": "01c0457472c38ea5bd1c3b5ada5e368271cb550be7a4ca4a0b4634e9913f6cc2",
+            "archive_sha256": "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9",
             "kind": "cargo-registry-archive",
             "member": "LICENSE",
-            "source_url": "https://static.crates.io/crates/ab_glyph/ab_glyph-0.2.32.crate"
+            "source_url": "https://static.crates.io/crates/ab_glyph/ab_glyph-0.2.33.crate"
           }
         }
       ]
@@ -3950,7 +3950,7 @@
       ]
     },
     {
-      "identity": "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0",
       "license_material": "license-text",
       "notice_references": [
@@ -3958,10 +3958,10 @@
           "bytes": 10173,
           "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9",
           "source": {
-            "archive_sha256": "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b",
+            "archive_sha256": "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f",
             "kind": "cargo-registry-archive",
             "member": "LICENSE",
-            "source_url": "https://static.crates.io/crates/owned_ttf_parser/owned_ttf_parser-0.25.1.crate"
+            "source_url": "https://static.crates.io/crates/owned_ttf_parser/owned_ttf_parser-0.25.3.crate"
           }
         }
       ]
@@ -6580,7 +6580,7 @@
     {
       "filter_platform": "x86_64-unknown-linux-gnu",
       "packages": [
-        "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+        "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
         "ab_glyph_rasterizer@0.1.10 (registry+https://github.com/rust-lang/crates.io-index)",
         "adler2@2.0.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "ahash@0.8.12 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -6707,7 +6707,7 @@
         "onig_sys@69.9.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort-sys@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
-        "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+        "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -6810,7 +6810,7 @@
     {
       "filter_platform": "aarch64-unknown-linux-gnu",
       "packages": [
-        "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+        "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
         "ab_glyph_rasterizer@0.1.10 (registry+https://github.com/rust-lang/crates.io-index)",
         "adler2@2.0.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "ahash@0.8.12 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -6936,7 +6936,7 @@
         "onig_sys@69.9.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort-sys@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
-        "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+        "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7037,7 +7037,7 @@
     {
       "filter_platform": "aarch64-apple-darwin",
       "packages": [
-        "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+        "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
         "ab_glyph_rasterizer@0.1.10 (registry+https://github.com/rust-lang/crates.io-index)",
         "adler2@2.0.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "ahash@0.8.12 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7163,7 +7163,7 @@
         "onig_sys@69.9.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort-sys@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
-        "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+        "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7264,7 +7264,7 @@
     {
       "filter_platform": "x86_64-pc-windows-msvc",
       "packages": [
-        "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+        "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
         "ab_glyph_rasterizer@0.1.10 (registry+https://github.com/rust-lang/crates.io-index)",
         "adler2@2.0.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "ahash@0.8.12 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7392,7 +7392,7 @@
         "onig_sys@69.9.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort-sys@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
-        "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+        "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7497,7 +7497,7 @@
     {
       "filter_platform": "aarch64-pc-windows-msvc",
       "packages": [
-        "ab_glyph@0.2.32 (registry+https://github.com/rust-lang/crates.io-index)",
+        "ab_glyph@0.2.33 (registry+https://github.com/rust-lang/crates.io-index)",
         "ab_glyph_rasterizer@0.1.10 (registry+https://github.com/rust-lang/crates.io-index)",
         "adler2@2.0.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "ahash@0.8.12 (registry+https://github.com/rust-lang/crates.io-index)",
@@ -7624,7 +7624,7 @@
         "onig_sys@69.9.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort-sys@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
         "ort@2.0.0-rc.13 (registry+https://github.com/rust-lang/crates.io-index)",
-        "owned_ttf_parser@0.25.1 (registry+https://github.com/rust-lang/crates.io-index)",
+        "owned_ttf_parser@0.25.3 (registry+https://github.com/rust-lang/crates.io-index)",
         "paste@1.0.15 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
         "pastey@0.2.3 (registry+https://github.com/rust-lang/crates.io-index)",
