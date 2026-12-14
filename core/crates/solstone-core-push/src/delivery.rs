@@ -97,11 +97,13 @@ pub(crate) fn dispatch_id(
         return Settled::Done;
     }
     let allowed = crate::pause::filter_committed(journal, id, hashes);
+    let mut notification = notification.clone();
+    notification.open = crate::sealed_open_for_occurrence(id, notification.open);
     let outcome = deliver_notification(
         journal,
         portal,
         now,
-        notification,
+        &notification,
         transport,
         Some(&allowed),
     );

@@ -372,7 +372,12 @@ fn deliver_due_record(
             mark_done(path, &record);
         }
         history::WeekChoice::Send(id) => {
-            if history::ensure_weekly(journal, &record.week, now, true).is_err() {
+            let Ok(committed_id) = history::ensure_weekly(journal, &record.week, now, true) else {
+                return;
+            };
+            if committed_id != id {
+                history::cancel_send(journal, &id, now);
+                mark_done(path, &record);
                 return;
             }
             settle_week(journal, portal, path, &record, &id, now, transport);
@@ -934,7 +939,21 @@ mod tests {
         assert_eq!(notif.kind, "weekly");
         assert_eq!(notif.title, "your week is ready");
         assert_eq!(notif.body, "");
-        assert_eq!(notif.open.as_deref(), Some("/app/home/week/20260809"));
+        let stored_history: Value = serde_json::from_slice(
+            &fs::read(root.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        let committed_id = stored_history["items"][0]["id"].as_str().unwrap();
+        assert_eq!(
+            stored_history["items"][0]["target"],
+            "/app/home/week/20260809"
+        );
+        let expected_open = if cfg!(feature = "sealed-notice-links") {
+            format!("/app/notifications/{committed_id}")
+        } else {
+            "/app/home/week/20260809".to_owned()
+        };
+        assert_eq!(notif.open.as_deref(), Some(expected_open.as_str()));
         assert_eq!(notif.at, now);
 
         // Second observe is a no-op

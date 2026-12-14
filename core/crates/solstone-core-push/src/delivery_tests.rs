@@ -1612,12 +1612,18 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
             Transition::Raised,
             "{surface}"
         );
+        let stored = history(root.path());
+        let committed_id = stored["items"][0]["id"].as_str().expect("committed id");
+        let expected_open = if cfg!(feature = "sealed-notice-links") {
+            Some(format!("/app/notifications/{committed_id}"))
+        } else {
+            Some(open.to_owned())
+        };
         assert_eq!(
             probe.opens.lock().expect("opens").as_slice(),
-            &[Some(open.to_owned())],
+            std::slice::from_ref(&expected_open),
             "{surface}"
         );
-        let stored = history(root.path());
         assert_eq!(stored["items"][0]["target"], highlight, "{surface}");
         assert_eq!(stored["pending"][0]["open"], open, "{surface}");
         probe.opens.lock().expect("opens").clear();
@@ -1629,7 +1635,7 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
         );
         assert_eq!(
             probe.opens.lock().expect("opens").as_slice(),
-            &[Some(open.to_owned())],
+            &[expected_open],
             "{surface} retry"
         );
         assert_eq!(

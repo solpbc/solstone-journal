@@ -41,3 +41,6 @@ workspace = true
 
 [features]
 full-tests = []
+# Default-off build switch tying exact `/app/notifications/{id}` sealed phone opens
+# and the `/api/notifications/changes` `sealed_notice_links: true` advertisement together.
+sealed-notice-links = []

@@ -238,10 +238,6 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     );
     assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
     assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
-    assert_eq!(
-        probe.opens.lock().expect("opens").as_slice(),
-        &[Some(open.to_owned())]
-    );
     assert!(probe.file_ready.load(Ordering::SeqCst));
     #[cfg(unix)]
     {
@@ -264,6 +260,15 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     assert_eq!(stored["items"][0]["state"], "active");
     let id = stored["items"][0]["id"].as_str().unwrap();
     assert_eq!(id.len(), 32);
+    let expected_open = if cfg!(feature = "sealed-notice-links") {
+        Some(format!("/app/notifications/{id}"))
+    } else {
+        Some(open.to_owned())
+    };
+    assert_eq!(
+        probe.opens.lock().expect("opens").as_slice(),
+        &[expected_open]
+    );
     let (status, caught, _) = call(
         &app,
         "GET",
@@ -274,6 +279,13 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     .await;
     assert_eq!(status, StatusCode::OK);
     assert_live_then_catch_up(&changed, &caught, id);
+    if cfg!(feature = "sealed-notice-links") {
+        assert_eq!(changed["sealed_notice_links"].as_bool(), Some(true));
+        assert_eq!(caught["sealed_notice_links"].as_bool(), Some(true));
+    } else {
+        assert!(changed.get("sealed_notice_links").is_none());
+        assert!(caught.get("sealed_notice_links").is_none());
+    }
     assert_eq!(
         raise(root.path(), "disk_low:journal", title, body, open),
         Transition::AlreadyActive
@@ -323,10 +335,6 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
     assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
     assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
     let open = format!("/app/home/week/{day}");
-    assert_eq!(
-        probe.opens.lock().expect("opens").as_slice(),
-        &[Some(open.clone())]
-    );
     assert!(probe.file_ready.load(Ordering::SeqCst));
     let (status, changed, _) = waiting.await.expect("changes");
     assert_eq!(status, StatusCode::OK);
@@ -337,6 +345,15 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
     assert_eq!(stored["items"][0]["target"], open);
     assert_eq!(stored["items"][0]["state"], "event");
     let id = stored["items"][0]["id"].as_str().unwrap();
+    let expected_open = if cfg!(feature = "sealed-notice-links") {
+        Some(format!("/app/notifications/{id}"))
+    } else {
+        Some(open.clone())
+    };
+    assert_eq!(
+        probe.opens.lock().expect("opens").as_slice(),
+        &[expected_open]
+    );
     let (_, caught, _) = call(
         &app,
         "GET",
@@ -345,6 +362,13 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
         None,
     )
     .await;
+    if cfg!(feature = "sealed-notice-links") {
+        assert_eq!(changed["sealed_notice_links"].as_bool(), Some(true));
+        assert_eq!(caught["sealed_notice_links"].as_bool(), Some(true));
+    } else {
+        assert!(changed.get("sealed_notice_links").is_none());
+        assert!(caught.get("sealed_notice_links").is_none());
+    }
     assert_live_then_catch_up(&changed, &caught, id);
     install_delivery_probe(None);
 }
