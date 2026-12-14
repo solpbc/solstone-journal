@@ -20,6 +20,7 @@ client = [
 ]
 host = [
     "client",
+    "serde_json/raw_value",
     "dep:base64",
     "dep:argon2",
     "dep:axum",

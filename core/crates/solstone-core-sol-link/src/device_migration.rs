@@ -19,6 +19,9 @@ use serde_json::{Value, json};
 mod host;
 
 #[cfg(feature = "host")]
+pub(crate) use host::{certificate_digest, valid_uuid};
+
+#[cfg(feature = "host")]
 pub use host::{
     DecisionApply, DecisionBoundary, MigrationError, MigrationIssuanceContext, RekeyOutcome,
     decide, ingest_blocked, migration_state, pending_push_cid, record_push_result, rekey,

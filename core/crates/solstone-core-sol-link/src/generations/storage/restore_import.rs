@@ -6,6 +6,7 @@
 
 use super::*;
 mod in_place;
+pub mod ledger;
 pub use in_place::{History, Staged};
 
 #[derive(Clone, Copy)]

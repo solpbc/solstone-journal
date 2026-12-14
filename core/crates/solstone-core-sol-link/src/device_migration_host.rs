@@ -1109,7 +1109,7 @@ fn empty_view() -> MigrationStateResponse {
     }
 }
 
-fn valid_uuid(value: &str) -> bool {
+pub(crate) fn valid_uuid(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() == 36
         && [8, 13, 18, 23]
@@ -1119,6 +1119,18 @@ fn valid_uuid(value: &str) -> bool {
             .iter()
             .enumerate()
             .all(|(index, byte)| [8, 13, 18, 23].contains(&index) || byte.is_ascii_hexdigit())
+}
+
+pub(crate) fn certificate_digest(cid: &str) -> Option<[u8; 32]> {
+    if !valid_cid(cid) {
+        return None;
+    }
+    let text = &cid[7..];
+    let mut out = [0; 32];
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&text[2 * i..2 * i + 2], 16).ok()?;
+    }
+    Some(out)
 }
 
 fn valid_cid(value: &str) -> bool {

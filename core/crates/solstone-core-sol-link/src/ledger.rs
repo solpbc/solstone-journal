@@ -27,7 +27,7 @@ use time::{OffsetDateTime, UtcOffset, format_description::well_known::Rfc3339};
 
 use crate::pairing_identity::{PairingIdentityFields, Platform};
 
-const CERT_KIND: &str = "cert";
+pub(crate) const CERT_KIND: &str = "cert";
 
 /// A durable role, preserving unknown wire values exactly.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
