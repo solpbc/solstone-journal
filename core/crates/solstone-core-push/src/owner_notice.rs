@@ -145,7 +145,7 @@ pub(crate) fn raise_with_transport(
                     );
                 }
                 OwnerGate::Empty => {
-                    deliver_without_recipients(journal, portal, now, &notification, transport);
+                    deliver_without_recipients(journal, portal, &id, now, &notification, transport);
                 }
                 OwnerGate::Refused => {}
             }
@@ -192,7 +192,7 @@ pub(crate) fn clear_with_transport(
                 );
             }
             Some(OwnerGate::Empty) => {
-                deliver_without_recipients(journal, portal, now, &notification, transport);
+                deliver_without_recipients(journal, portal, &id, now, &notification, transport);
             }
             Some(OwnerGate::Refused) | None => {}
         }
@@ -203,6 +203,7 @@ pub(crate) fn clear_with_transport(
 fn deliver_without_recipients(
     journal: &Path,
     portal: &str,
+    id: &str,
     now: OffsetDateTime,
     notification: &Notification,
     transport: &dyn RelayTransport,
@@ -210,7 +211,9 @@ fn deliver_without_recipients(
     // An empty filter keeps the no-recipient result when nothing is registered,
     // and does not select a device that registers after the snapshot.
     let none = HashSet::<String>::new();
-    let _ = deliver_notification(journal, portal, now, notification, transport, Some(&none));
+    let mut notification = notification.clone();
+    notification.open = crate::sealed_open_for_occurrence(id, notification.open);
+    let _ = deliver_notification(journal, portal, now, &notification, transport, Some(&none));
 }
 
 fn notification_for(key: &str, text: &NoticeText, now: OffsetDateTime) -> Notification {

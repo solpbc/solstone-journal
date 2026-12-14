@@ -217,6 +217,9 @@ runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]
 social-memory-dev = ["solstone-core-facets-web/social-memory-dev"]
 # Journal tile API and status revision. Omitted from shipped-core-features.txt while dark.
 tiles-dev = ["dep:solstone-core-tiles"]
+# Exact `/app/notifications/{id}` sealed opens and `/changes` `sealed_notice_links: true`.
+# Omitted from core/distribution/shipped-core-features.txt while dark.
+sealed-notice-links = ["solstone-core-push/sealed-notice-links"]
 default = ["host"]
 test-hooks = [
     "solstone-core-transcripts-web/test-hooks",

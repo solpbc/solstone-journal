@@ -27,6 +27,9 @@ social-memory-rig = ["social-memory-dev", "solstone-core-social-memory/rig"]
 # Omitted from core/distribution/shipped-core-features.txt while dark.
 tiles-dev = ["dep:solstone-core-tiles", "solstone-core-convey-shell/tiles-dev", "solstone-core-mcp-endpoint?/tile-reads"]
 tiles-mcp-dev = ["tiles-dev", "solstone-core-mcp-endpoint?/tiles-dev"]
+# Exact `/app/notifications/{id}` sealed opens and `/changes` `sealed_notice_links: true`.
+# Omitted from core/distribution/shipped-core-features.txt while dark.
+sealed-notice-links = ["solstone-core-convey-shell/sealed-notice-links"]
 
 [lib]
 path = "src/lib.rs"

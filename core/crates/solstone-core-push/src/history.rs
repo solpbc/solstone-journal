@@ -141,7 +141,7 @@ fn random_hex() -> Result<String, ()> {
     Ok(out)
 }
 
-fn valid_hex_id(value: &str) -> bool {
+pub(crate) fn valid_hex_id(value: &str) -> bool {
     value.len() == 32
         && value
             .bytes()
@@ -1578,14 +1578,18 @@ fn change_view(store: &Store, since: u64, generation: &str, live_after: Option<u
 }
 
 fn change_body(view: &ChangeView) -> Value {
-    json!({
+    let mut body = json!({
         "protocol_version": PROTOCOL_VERSION,
         "generation": view.generation,
         "revision": view.revision,
         "unread_total": view.unread_total,
         "reset": view.reset,
         "items": view.items,
-    })
+    });
+    if crate::SEALED_NOTICE_LINKS {
+        body["sealed_notice_links"] = json!(true);
+    }
+    body
 }
 
 struct Slot {
@@ -2111,7 +2115,7 @@ fn paired_test(
         kind: "test".to_owned(),
         title: crate::router::TEST_ALERT_TITLE.to_owned(),
         body: crate::router::TEST_ALERT_BODY.to_owned(),
-        open: None,
+        open: crate::sealed_open_for_occurrence(&id, None),
     };
     let outcome = crate::router::deliver_one_registration(
         journal,

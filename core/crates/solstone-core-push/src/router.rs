@@ -3381,9 +3381,9 @@ mod tests {
         let raw1 = URL_SAFE_NO_PAD.decode(env1_str).unwrap();
         let raw2 = URL_SAFE_NO_PAD.decode(env2_str).unwrap();
 
-        assert!(open_envelope(&pk1, &raw1).is_ok());
+        assert_eq!(open_envelope(&pk1, &raw1).unwrap().open, None);
         assert!(open_envelope(&pk2, &raw1).is_err());
-        assert!(open_envelope(&pk2, &raw2).is_ok());
+        assert_eq!(open_envelope(&pk2, &raw2).unwrap().open, None);
         assert!(open_envelope(&pk1, &raw2).is_err());
     }
 
@@ -5885,6 +5885,12 @@ mod tests {
         assert!(opened.presentation.is_none());
         assert_eq!(opened.notification.title, TEST_ALERT_TITLE);
         assert_eq!(opened.notification.body, TEST_ALERT_BODY);
+        let expected_open = if cfg!(feature = "sealed-notice-links") {
+            Some(format!("/app/notifications/{id}"))
+        } else {
+            None
+        };
+        assert_eq!(opened.notification.open, expected_open);
         let seen = transport_text(&transport);
         assert!(seen.contains(TOKEN_A1));
         assert!(!seen.contains(TOKEN_A2));
@@ -5919,6 +5925,11 @@ mod tests {
 
         let (change_status, changes) = waiting.await.unwrap();
         assert_eq!(change_status, StatusCode::OK);
+        if cfg!(feature = "sealed-notice-links") {
+            assert_eq!(changes["sealed_notice_links"].as_bool(), Some(true));
+        } else {
+            assert!(changes.get("sealed_notice_links").is_none());
+        }
         let live = changes["items"]
             .as_array()
             .unwrap()
@@ -6077,10 +6088,19 @@ mod tests {
         set_test_clock(None);
         register_ios(&app, CID_A, TOKEN_A1, true).await;
         register_ios(&app, CID_B, TOKEN_A2, false).await;
-        let (status, _) = post_paired(&app, CID_A).await;
+        let (status, ios_body) = post_paired(&app, CID_A).await;
         assert_eq!(status, StatusCode::OK);
+        let ios_id = ios_body["id"].as_str().unwrap();
         let opened = open_ios(&transport, TOKEN_A1);
         assert!(opened.presentation.is_some());
+        assert_eq!(
+            opened.notification.open,
+            if cfg!(feature = "sealed-notice-links") {
+                Some(format!("/app/notifications/{ios_id}"))
+            } else {
+                None
+            }
+        );
         assert!(!transport_text(&transport).contains(TOKEN_A2));
 
         let root = fresh_root();
@@ -6090,10 +6110,19 @@ mod tests {
         let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
         register_android(&app, CID_A, "https://push.example.com/sub/caller", true).await;
         register_ios(&app, CID_B, TOKEN_A2, false).await;
-        let (status, _) = post_paired(&app, CID_A).await;
+        let (status, android_body) = post_paired(&app, CID_A).await;
         assert_eq!(status, StatusCode::OK);
+        let android_id = android_body["id"].as_str().unwrap();
         let opened = open_android(&transport, "https://push.example.com/sub/caller");
         assert!(opened.presentation.is_some());
+        assert_eq!(
+            opened.notification.open,
+            if cfg!(feature = "sealed-notice-links") {
+                Some(format!("/app/notifications/{android_id}"))
+            } else {
+                None
+            }
+        );
         assert!(!transport_text(&transport).contains(TOKEN_A2));
     }
 
