@@ -516,6 +516,89 @@
     return 'ok';
   }
 
+  function pairedHandle(value) {
+    return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value) ? value : '';
+  }
+
+  function renderPaired(container, payload) {
+    container.textContent = '';
+    const doc = container.ownerDocument;
+    if (!payload || !Array.isArray(payload.items)) {
+      const fail = doc.createElement('p');
+      fail.setAttribute('data-notice-devices', 'failed');
+      fail.textContent = text('journal.window.notifications.settings.devices.failed');
+      container.appendChild(fail);
+      return 'failed';
+    }
+    const lede = doc.createElement('p');
+    lede.textContent = text('journal.window.notifications.settings.devices.lede');
+    container.appendChild(lede);
+    if (!payload.items.length) {
+      const empty = doc.createElement('p');
+      empty.setAttribute('data-notice-devices', 'empty');
+      empty.textContent = text('journal.window.notifications.settings.devices.empty');
+      container.appendChild(empty);
+      return 'empty';
+    }
+    const list = doc.createElement('ul');
+    payload.items.forEach((item) => {
+      const row = doc.createElement('li');
+      const name = doc.createElement('p');
+      name.textContent = item && typeof item.label === 'string' ? item.label : '';
+      row.appendChild(name);
+      if (item && item.this_device === true) {
+        const mark = doc.createElement('p');
+        mark.setAttribute('data-notice-this-device', 'true');
+        mark.textContent = text('journal.window.notifications.settings.devices.this');
+        row.appendChild(mark);
+      }
+      const when = doc.createElement('p');
+      when.textContent = text('journal.window.notifications.settings.devices.registered', [
+        ['time', registeredLabel(item && item.registered_at)],
+      ]);
+      row.appendChild(when);
+      const handle = item ? pairedHandle(item.handle) : '';
+      const paused = item ? item.paused : null;
+      if (handle && typeof paused === 'boolean') {
+        if (paused) {
+          const state = doc.createElement('p');
+          state.textContent = text('journal.window.notifications.settings.devices.paused');
+          const note = doc.createElement('p');
+          note.textContent = text('journal.window.notifications.settings.devices.paused.note');
+          row.appendChild(state);
+          row.appendChild(note);
+        }
+        const button = doc.createElement('button');
+        button.setAttribute('type', 'button');
+        button.className = 'btn-secondary';
+        button.setAttribute('data-notice-pause', handle);
+        button.setAttribute('data-notice-paused', paused ? 'true' : 'false');
+        button.textContent = text(paused
+          ? 'journal.window.notifications.settings.devices.resume'
+          : 'journal.window.notifications.settings.devices.pause');
+        row.appendChild(button);
+      } else {
+        const ambiguous = doc.createElement('p');
+        ambiguous.setAttribute('data-notice-ambiguous', 'true');
+        ambiguous.textContent = text('journal.window.notifications.settings.devices.ambiguous');
+        const note = doc.createElement('p');
+        note.textContent = text('journal.window.notifications.settings.devices.ambiguous.note');
+        row.appendChild(ambiguous);
+        row.appendChild(note);
+      }
+      list.appendChild(row);
+    });
+    container.appendChild(list);
+    const unpair = doc.createElement('p');
+    unpair.textContent = text('journal.window.notifications.settings.devices.unpair');
+    const link = doc.createElement('a');
+    link.setAttribute('href', '/app/network');
+    link.textContent = text('journal.window.notifications.settings.devices.network');
+    container.appendChild(unpair);
+    container.appendChild(link);
+    return 'ok';
+  }
+
   function bindNotices(env) {
     const doc = env.document;
     const fetchImpl = env.fetch;
@@ -538,8 +621,13 @@
     }
     function label() {
       const button = doc.getElementById('notice-permission');
+      const testButton = doc.getElementById('notice-test');
       const current = mode();
       browserCopy(current);
+      if (testButton) {
+        testButton.hidden = current !== 'granted';
+        testButton.textContent = text('journal.window.notifications.settings.browser.test');
+      }
       if (!button) return;
       if (current === 'skip') {
         button.hidden = true;
@@ -557,25 +645,113 @@
           : 'journal.window.notifications.settings.browser.turn.on';
       button.textContent = text(id);
     }
+    function testResult(id) {
+      const node = doc.getElementById('notice-test-result');
+      if (!node) return;
+      node.hidden = false;
+      node.textContent = text(id);
+    }
+    let testBusy = false;
+    async function sendTest() {
+      if (testBusy || mode() !== 'granted') return;
+      const testButton = doc.getElementById('notice-test');
+      if (!testButton || typeof fetchImpl !== 'function') return;
+      testBusy = true;
+      testButton.disabled = true;
+      try {
+        const response = await fetchImpl('/api/notifications/test', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ delivery: 'local' }),
+        });
+        let payload = null;
+        try {
+          payload = response && typeof response.json === 'function' ? await response.json() : null;
+        } catch (_) {
+          payload = null;
+        }
+        const id = payload && payload.id;
+        const confirmed = Boolean(response && response.status === 200 && payload
+          && payload.v === 1 && payload.requested === true && hexId(id));
+        if (!confirmed) {
+          testResult('journal.window.notifications.settings.browser.test.failed');
+          return;
+        }
+        testResult('journal.window.notifications.settings.browser.test.saved');
+        if (typeof env.presentTest === 'function') {
+          try { await env.presentTest({ id }); } catch (_) {}
+        }
+      } catch (_) {
+        testResult('journal.window.notifications.settings.browser.test.failed');
+      } finally {
+        testBusy = false;
+        if (testButton) testButton.disabled = false;
+      }
+    }
+    let pauseBusy = false;
+    let loadTicket = 0;
+    async function postPause(handle, paused) {
+      if (pauseBusy || !pairedHandle(handle) || typeof paused !== 'boolean') return;
+      if (typeof fetchImpl !== 'function') return;
+      pauseBusy = true;
+      let confirmed = false;
+      try {
+        const response = await fetchImpl('/api/push/paired-alerts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ handle: pairedHandle(handle), paused }),
+        });
+        confirmed = response && response.status === 200;
+      } catch (_) {
+        // A lost reply can follow a successful write. Read back without resending.
+      }
+      try {
+        const mine = await load();
+        const root = doc.getElementById('notice-devices');
+        if (!confirmed && mine === loadTicket && root && root.querySelector('li')) {
+          const feedback = doc.createElement('p');
+          feedback.setAttribute('role', 'status');
+          feedback.textContent = text('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the');
+          root.appendChild(feedback);
+        }
+      } finally {
+        pauseBusy = false;
+      }
+    }
     async function load() {
       label();
       const root = doc.getElementById('notice-devices');
       const retry = doc.getElementById('notice-devices-retry');
-      if (!root) return;
+      const mine = ++loadTicket;
+      if (!root || typeof fetchImpl !== 'function') return mine;
       try {
-        const response = await fetchImpl('/api/push/status', { headers: { accept: 'application/json' } });
-        if (!response || !response.ok) throw new Error('status');
-        const body = await response.json();
-        const state = renderDevices(root, body);
+        const response = await fetchImpl('/api/push/paired-alerts', { headers: { accept: 'application/json' } });
+        if (mine !== loadTicket) return mine;
+        if (response && response.status === 404) {
+          const status = await fetchImpl('/api/push/status', { headers: { accept: 'application/json' } });
+          if (mine !== loadTicket) return mine;
+          if (!status || status.ok !== true) throw new Error('status');
+          const statusBody = await status.json();
+          if (mine !== loadTicket) return mine;
+          const state = renderDevices(root, statusBody);
+          if (retry) retry.hidden = state === 'ok';
+          return mine;
+        }
+        if (!response || response.ok !== true) throw new Error('paired');
+        const pairedBody = await response.json();
+        if (mine !== loadTicket) return mine;
+        const state = renderPaired(root, pairedBody);
         if (retry) retry.hidden = state === 'ok';
       } catch (_) {
+        if (mine !== loadTicket) return mine;
         root.textContent = '';
         const fail = root.ownerDocument.createElement('p');
         fail.setAttribute('data-notice-devices', 'failed');
-        fail.textContent = text('journal.window.notifications.devices.failed');
+        fail.textContent = text('journal.window.notifications.settings.devices.failed');
         root.appendChild(fail);
         if (retry) retry.hidden = false;
       }
+      return mine;
     }
     const button = doc.getElementById('notice-permission');
     if (button && button.addEventListener) {
@@ -585,8 +761,28 @@
         label();
       });
     }
+    const testButton = doc.getElementById('notice-test');
+    if (testButton && testButton.addEventListener) {
+      testButton.addEventListener('click', () => { sendTest(); });
+    }
     const retry = doc.getElementById('notice-devices-retry');
     if (retry && retry.addEventListener) retry.addEventListener('click', () => { load(); });
+    const devices = doc.getElementById('notice-devices');
+    if (devices && devices.addEventListener) {
+      devices.addEventListener('click', (event) => {
+        let at = event && event.target;
+        let button = null;
+        while (at && at !== devices) {
+          if (at.getAttribute && at.getAttribute('data-notice-pause')) {
+            button = at;
+            break;
+          }
+          at = at.parentElement || null;
+        }
+        if (!button) return;
+        postPause(button.getAttribute('data-notice-pause'), button.getAttribute('data-notice-paused') !== 'true');
+      });
+    }
     return { load, label };
   }
 
@@ -803,9 +999,9 @@
     return true;
   }
 
-  function text(id) {
+  function text(id, args) {
     if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
-      return global.JournalI18n.render(id);
+      return args ? global.JournalI18n.render(id, args) : global.JournalI18n.render(id);
     }
     return id;
   }

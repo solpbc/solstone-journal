@@ -1075,7 +1075,10 @@ async function main() {
     let embedded = false;
     const bound = SolNotice.bindNotices({
       document: doc,
-      fetch: async () => ({ ok: true, json: async () => ({ items: [{ platform: 'Android', registered_at: 'Monday', target: 'phone.example', environment: 'prod' }], total: 1, cursor: null }) }),
+      fetch: async (url) => {
+        if (String(url).includes('/api/push/paired-alerts')) return { ok: false, status: 404, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => ({ items: [{ platform: 'Android', registered_at: 'Monday', target: 'phone.example', environment: 'prod' }], total: 1, cursor: null }) };
+      },
       permission: () => permission,
       embedded: () => embedded,
       requestPermission: async () => { asks += 1; permission = 'granted'; },
@@ -1085,6 +1088,8 @@ async function main() {
     assert.strictEqual(row.textContent, 'Android Monday');
     assert.ok(!row.textContent.includes('phone.example'));
     assert.ok(!row.textContent.includes('prod'));
+    assert.strictEqual(devices.querySelector('[data-notice-pause]'), null);
+    assert.strictEqual(devices.querySelector('[data-notice-ambiguous]'), null);
     assert.ok(!devices.textContent.toLowerCase().includes('this device'));
     fire(button, 'click');
     assert.strictEqual(asks, 0);
@@ -3287,7 +3292,8 @@ async function main() {
     let mode = 'empty';
     const bound = SolNotice.bindNotices({
       document: doc,
-      fetch: async () => {
+      fetch: async (url) => {
+        if (String(url).includes('/api/push/paired-alerts')) return { ok: false, status: 404, json: async () => ({}) };
         if (mode === 'http-fail') return { ok: false, status: 500, json: async () => ({}) };
         if (mode === 'malformed') return { ok: true, status: 200, json: async () => ({ devices: [] }) };
         if (mode === 'populated') {
@@ -4688,7 +4694,7 @@ async function main() {
       assert.ok(dispatched.includes('solstone:notice-ready'), 'boot dispatches solstone:notice-ready');
       assert.ok(lateBound, 'late Settings listener binds on solstone:notice-ready');
       assert.strictEqual(copy.textContent, 'journal.window.notifications.settings.browser.default');
-      assert.deepStrictEqual(settingsFetchCalls, ['/api/push/status']);
+      assert.deepStrictEqual(settingsFetchCalls, ['/api/push/paired-alerts']);
       assert.strictEqual(retry.hidden, false);
 
       assert.strictEqual(posts.length, 0, 'no /view before highlight attribute attaches');
@@ -4702,6 +4708,313 @@ async function main() {
         else global[k] = prior[k];
       });
     }
+  });
+
+  await test('a lost pause reply reads back the saved choice without writing twice', async () => {
+    const doc = createDocument();
+    const devices = doc.createElement('div');
+    devices.id = 'notice-devices';
+    doc.body.appendChild(devices);
+    let paused = false;
+    const fetch = router({
+      'GET /api/push/paired-alerts': () => http(200, { items: [
+        { label: 'Office', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: A, paused },
+      ] }),
+      'POST /api/push/paired-alerts': ({ body }) => {
+        paused = body.paused;
+        return 'throw';
+      },
+    });
+    const bound = SolNotice.bindNotices({ document: doc, fetch });
+    await bound.load();
+    fire(devices.querySelector('[data-notice-pause]'), 'click');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.strictEqual(devices.querySelector('[data-notice-pause]').getAttribute('data-notice-paused'), 'true');
+    assert.ok(devices.querySelector('[role="status"]'));
+    assert.deepStrictEqual(fetch.calls.map((call) => call.method), ['GET', 'POST', 'GET']);
+  });
+
+  await test('confirmed paired pause and resume toggle cleanly and ignore stale loads', async () => {
+    const doc = createDocument();
+    const devices = doc.createElement('div');
+    devices.id = 'notice-devices';
+    doc.body.appendChild(devices);
+    let paused = false;
+    let releaseStale;
+    let getCount = 0;
+    const fetch = router({
+      'GET /api/push/paired-alerts': async () => {
+        getCount += 1;
+        if (getCount === 1) {
+          await new Promise((resolve) => { releaseStale = resolve; });
+          return http(200, { items: [
+            { label: 'Office', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: A, paused: false },
+          ] });
+        }
+        return http(200, { items: [
+          { label: 'Office', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: A, paused },
+        ] });
+      },
+      'POST /api/push/paired-alerts': ({ body }) => {
+        paused = body.paused;
+        return http(200, { ok: true, paused });
+      },
+    });
+    const bound = SolNotice.bindNotices({ document: doc, fetch });
+    const staleLoad = bound.load();
+    await bound.load();
+    fire(devices.querySelector('[data-notice-pause]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(devices.querySelector('[data-notice-pause]').getAttribute('data-notice-paused'), 'true');
+    assert.strictEqual(devices.querySelector('[role="status"]'), null);
+    releaseStale();
+    await staleLoad;
+    assert.strictEqual(devices.querySelector('[data-notice-pause]').getAttribute('data-notice-paused'), 'true');
+    fire(devices.querySelector('[data-notice-pause]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(devices.querySelector('[data-notice-pause]').getAttribute('data-notice-paused'), 'false');
+    assert.strictEqual(devices.querySelector('[role="status"]'), null);
+    const posts = fetch.calls.filter((call) => call.method === 'POST').map((call) => call.body);
+    assert.deepStrictEqual(posts, [{ handle: A, paused: true }, { handle: A, paused: false }]);
+  });
+
+  await test('paired alerts toggle only when handle and paused are both present', async () => {
+    const doc = createDocument();
+    const devices = doc.createElement('div');
+    devices.id = 'notice-devices';
+    const retry = doc.createElement('button');
+    retry.id = 'notice-devices-retry';
+    retry.hidden = true;
+    doc.body.appendChild(devices);
+    doc.body.appendChild(retry);
+    const markup = '<b>kitchen</b>';
+    let gets = 0;
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const fetch = router({
+      'GET /api/push/paired-alerts': () => {
+        gets += 1;
+        if (gets > 1) {
+          return http(200, { items: [{ label: "Maya's iPad", registered_at: '2026-03-02T18:04:00Z', this_device: false, handle: C, paused: false }] });
+        }
+        return http(200, { items: [
+          { label: "Maya's iPad", registered_at: '2026-03-02T18:04:00Z', this_device: false, handle: A, paused: false, platform: 'iOS', target: 'secret.example' },
+          { label: 'iPad', registered_at: '2026-03-01T18:04:00Z', this_device: true },
+          { label: 'phone', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: B },
+          { label: markup, registered_at: 'not-a-date', this_device: false, handle: 'AA', paused: false },
+          { label: 'desk', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: B, paused: true },
+        ] });
+      },
+      'POST /api/push/paired-alerts': async () => {
+        await gate;
+        return http(409, {});
+      },
+    });
+    let asks = 0;
+    const bound = SolNotice.bindNotices({
+      document: doc,
+      fetch,
+      permission: () => 'granted',
+      embedded: () => false,
+      requestPermission: async () => { asks += 1; },
+    });
+    await bound.load();
+    const rows = devices.querySelectorAll('li');
+    assert.strictEqual(rows.length, 5);
+    assert.ok(devices.textContent.includes('journal.window.notifications.settings.devices.lede'));
+    assert.strictEqual(rows[0].querySelector('[data-notice-pause]').getAttribute('data-notice-pause'), A);
+    assert.strictEqual(rows[0].querySelector('[data-notice-pause]').getAttribute('data-notice-paused'), 'false');
+    assert.ok(rows[0].textContent.includes('journal.window.notifications.settings.devices.pause'));
+    assert.ok(!rows[0].textContent.includes('settings.devices.paused'));
+    assert.ok(!rows[0].textContent.includes('secret.example'));
+    assert.ok(!rows[0].textContent.includes('iOS'));
+    assert.strictEqual(rows[0].querySelector('b'), null);
+    assert.ok(rows[1].textContent.includes('journal.window.notifications.settings.devices.this'));
+    assert.ok(rows[1].textContent.includes('journal.window.notifications.settings.devices.ambiguous'));
+    assert.strictEqual(rows[1].querySelector('[data-notice-pause]'), null);
+    assert.strictEqual(rows[2].querySelector('[data-notice-pause]'), null);
+    assert.ok(rows[2].textContent.includes('journal.window.notifications.settings.devices.ambiguous'));
+    assert.strictEqual(rows[3].querySelector('b'), null);
+    assert.ok(rows[3].textContent.includes(markup));
+    assert.strictEqual(rows[3].querySelector('[data-notice-pause]'), null);
+    assert.ok(rows[4].textContent.includes('journal.window.notifications.settings.devices.resume'));
+    assert.ok(rows[4].textContent.includes('journal.window.notifications.settings.devices.paused.note'));
+    assert.strictEqual(devices.querySelector('a').getAttribute('href'), '/app/network');
+    const button = rows[0].querySelector('[data-notice-pause]');
+    fire(button, 'click');
+    fire(button, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const posts = fetch.calls.filter((call) => call.method === 'POST');
+    assert.strictEqual(posts.length, 1);
+    assert.deepStrictEqual(posts[0].body, { handle: A, paused: true });
+    assert.deepStrictEqual(Object.keys(posts[0].body).sort(), ['handle', 'paused']);
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls.filter((call) => call.method === 'POST').length, 1);
+    assert.ok(!fetch.calls.some((call) => call.body && call.body.handle === C));
+    assert.strictEqual(devices.querySelector('[data-notice-pause]').getAttribute('data-notice-pause'), C);
+    assert.strictEqual(asks, 0);
+    assert.ok(!fetch.calls.some((call) => call.url.includes('/read') || call.url.includes('/api/notifications/test') || call.url.includes('/api/push/status') || call.url.includes('/view')));
+    const failed = createDocument();
+    const failedDevices = failed.createElement('div');
+    failedDevices.id = 'notice-devices';
+    const failedRetry = failed.createElement('button');
+    failedRetry.id = 'notice-devices-retry';
+    failedRetry.hidden = true;
+    failed.body.appendChild(failedDevices);
+    failed.body.appendChild(failedRetry);
+    const failedFetch = router({
+      'GET /api/push/paired-alerts': () => http(503, {}),
+    });
+    const failedBound = SolNotice.bindNotices({
+      document: failed,
+      fetch: failedFetch,
+      permission: () => 'granted',
+      embedded: () => false,
+    });
+    await failedBound.load();
+    assert.strictEqual(failedDevices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'failed');
+    assert.ok(failedDevices.textContent.includes('journal.window.notifications.settings.devices.failed'));
+    assert.ok(!failedDevices.textContent.includes('journal.window.notifications.settings.devices.lede'));
+    assert.strictEqual(failedRetry.hidden, false);
+    assert.strictEqual(failedDevices.querySelector('[data-notice-pause]'), null);
+    assert.ok(!failedFetch.calls.some((call) => call.url.includes('/api/push/status')));
+
+    const statesDoc = createDocument();
+    const statesDevices = statesDoc.createElement('div');
+    statesDevices.id = 'notice-devices';
+    const statesRetry = statesDoc.createElement('button');
+    statesRetry.id = 'notice-devices-retry';
+    statesRetry.hidden = true;
+    statesDoc.body.appendChild(statesDevices);
+    statesDoc.body.appendChild(statesRetry);
+    let pairedMode = 'empty';
+    const statesBound = SolNotice.bindNotices({
+      document: statesDoc,
+      fetch: router({
+        'GET /api/push/paired-alerts': () => {
+          if (pairedMode === 'malformed') return http(200, { devices: [] });
+          if (pairedMode === 'error') return http(503, {});
+          if (pairedMode === 'populated') {
+            return http(200, { items: [{ label: 'Desk', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: A, paused: false }] });
+          }
+          return http(200, { items: [] });
+        },
+      }),
+      permission: () => 'granted',
+      embedded: () => false,
+    });
+    await statesBound.load();
+    assert.strictEqual(statesDevices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'empty');
+    assert.strictEqual(statesRetry.hidden, false, 'empty paired-alerts keeps retry visible');
+    pairedMode = 'malformed';
+    await statesBound.load();
+    assert.strictEqual(statesDevices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'failed');
+    assert.ok(!statesDevices.textContent.includes('journal.window.notifications.settings.devices.lede'), 'malformed paired-alerts omits lede');
+    assert.strictEqual(statesRetry.hidden, false, 'malformed paired-alerts keeps retry visible');
+    pairedMode = 'error';
+    await statesBound.load();
+    assert.strictEqual(statesDevices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'failed');
+    assert.strictEqual(statesRetry.hidden, false, '503 paired-alerts keeps retry visible');
+    pairedMode = 'populated';
+    await statesBound.load();
+    assert.ok(statesDevices.querySelector('[data-notice-pause]'));
+    assert.strictEqual(statesRetry.hidden, true, 'populated paired-alerts hides retry');
+  });
+
+  await test('the settings test button records a local test and skips a native host', async () => {
+    const doc = createDocument();
+    const button = doc.createElement('button');
+    button.id = 'notice-permission';
+    const testButton = doc.createElement('button');
+    testButton.id = 'notice-test';
+    testButton.hidden = true;
+    const result = doc.createElement('p');
+    result.id = 'notice-test-result';
+    result.hidden = true;
+    doc.body.appendChild(button);
+    doc.body.appendChild(testButton);
+    doc.body.appendChild(result);
+    const settings = fs.readFileSync(path.join(repo, 'core/crates/solstone-core-settings-web/assets/workspace.html'), 'utf8');
+    const section = settings.slice(settings.indexOf('id="section-notices"'), settings.indexOf('id="section-about"'));
+    const browser = section.slice(section.indexOf('data-notice-card="browser"'), section.indexOf('data-notice-card="devices"'));
+    assert.ok(browser.includes('id="notice-test"'));
+    assert.ok(browser.includes('hidden'));
+    assert.ok(!browser.includes('this tab'));
+    assert.ok(!browser.includes('another tab'));
+    assert.ok(settings.includes('notes.presentTest'));
+    let permission = 'granted';
+    let embedded = false;
+    const presentedRecords = [];
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const fetch = router({
+      'POST /api/notifications/test': async () => {
+        await gate;
+        return http(200, { v: 1, id: A, requested: true });
+      },
+    });
+    const bound = SolNotice.bindNotices({
+      document: doc,
+      fetch,
+      permission: () => permission,
+      embedded: () => embedded,
+      requestPermission: async () => { permission = 'granted'; },
+      presentTest: async (record) => { presentedRecords.push(record); },
+    });
+    bound.label();
+    assert.strictEqual(testButton.hidden, false);
+    fire(testButton, 'click');
+    fire(testButton, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls.length, 1);
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls[0].method, 'POST');
+    assert.strictEqual(fetch.calls[0].url, '/api/notifications/test');
+    assert.deepStrictEqual(fetch.calls[0].body, { delivery: 'local' });
+    assert.deepStrictEqual(presentedRecords, [{ id: A }]);
+    assert.ok(result.textContent.includes('test.saved'));
+    assert.ok(!fetch.calls.some((call) => call.url.includes('/api/push/test') || call.url.includes('/view')));
+    embedded = true;
+    bound.label();
+    assert.strictEqual(testButton.hidden, true);
+    const before = fetch.calls.length;
+    fire(testButton, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls.length, before);
+    embedded = false;
+    permission = 'default';
+    bound.label();
+    assert.strictEqual(testButton.hidden, true);
+    fire(testButton, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls.length, before);
+    const refusedDoc = createDocument();
+    const refusedButton = refusedDoc.createElement('button');
+    refusedButton.id = 'notice-test';
+    const refusedResult = refusedDoc.createElement('p');
+    refusedResult.id = 'notice-test-result';
+    refusedDoc.body.appendChild(refusedButton);
+    refusedDoc.body.appendChild(refusedResult);
+    const refusedFetch = router({
+      'POST /api/notifications/test': () => http(404, { reason_code: 'not_found' }),
+    });
+    const refusedRecords = [];
+    const refused = SolNotice.bindNotices({
+      document: refusedDoc,
+      fetch: refusedFetch,
+      permission: () => 'granted',
+      embedded: () => false,
+      presentTest: async (record) => { refusedRecords.push(record); },
+    });
+    refused.label();
+    fire(refusedButton, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(refusedFetch.calls.length, 1);
+    assert.deepStrictEqual(refusedRecords, []);
+    assert.ok(refusedResult.textContent.includes('test.failed'));
+    assert.ok(!refusedFetch.calls.some((call) => call.url.includes('/api/push/test') || call.url.includes('/view')));
   });
 
   console.log('DOM CASES: ' + cases + ' passed');

@@ -1,0 +1,12 @@
+{
+  "description": "Localized registration time for one paired device.",
+  "context": "Notification settings. The time is already localized.",
+  "bundles": ["journal-window"],
+  "arguments": [{"name": "time", "type": "string"}],
+  "format_intent": "text",
+  "source_revision": "11c0d0340898197fb359b8fd33ccc0c2b9b2b5d1731d9b5377f3e1f0ac55317a",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

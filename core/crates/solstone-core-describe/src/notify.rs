@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use serde_json::json;
+use serde_json::{Value, json};
 use solstone_core_callosum::CallosumOneShotSender;
 use solstone_core_format::paths::relative_to_journal;
 use solstone_core_format::segment::{is_date_key, segment_key};
@@ -16,6 +16,14 @@ use solstone_core_window_catalog::{ENGLISH, text};
 /// Notification failure never changes media handling.
 pub fn blocked(journal: &Path, work_key: &str, reason_code: Option<&str>) {
     if let Some(row) = blocked_row(work_key, reason_code) {
+        if let (Some(key), Some(title), Some(message)) = (
+            row.get("key").and_then(Value::as_str),
+            row.get("title").and_then(Value::as_str),
+            row.get("message").and_then(Value::as_str),
+        ) {
+            let _ =
+                solstone_core_push::remember_quiet(journal, key, title, message, "/app/thinking");
+        }
         send(journal, &row);
     }
 }
@@ -114,8 +122,42 @@ pub fn described(
 /// One framed line through the local Callosum transport: the Unix socket, or
 /// on Windows the resident's authenticated named pipe. Best effort, as above.
 fn send(journal: &Path, row: &serde_json::Value) {
+    if send_with_test_sender(journal, row) {
+        return;
+    }
     let _ = CallosumOneShotSender::new(journal.join("health/callosum.sock"), SEND_TIMEOUT)
         .send_line(&format!("{row}\n"));
+}
+
+#[cfg(test)]
+type CardSender =
+    std::sync::Arc<dyn Fn(&Path, &serde_json::Value) -> std::io::Result<()> + Send + Sync>;
+
+#[cfg(test)]
+thread_local! {
+    static CARD_SENDER: std::cell::RefCell<Option<CardSender>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+pub(crate) fn install_card_sender(sender: Option<CardSender>) {
+    CARD_SENDER.with(|cell| *cell.borrow_mut() = sender);
+}
+
+#[cfg(test)]
+fn send_with_test_sender(journal: &Path, row: &serde_json::Value) -> bool {
+    let installed = CARD_SENDER.with(|cell| cell.borrow().clone());
+    if let Some(sender) = installed {
+        let _ = sender(journal, row);
+        true
+    } else {
+        false
+    }
+}
+
+#[cfg(not(test))]
+fn send_with_test_sender(_journal: &Path, _row: &serde_json::Value) -> bool {
+    false
 }
 
 const SEND_TIMEOUT: Duration = Duration::from_secs(2);
@@ -185,5 +227,240 @@ mod tests {
             None
         );
         assert_eq!(segment_for_video_path(Path::new("screen.webm")), None);
+    }
+}
+
+#[cfg(test)]
+mod quiet_history {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode, header};
+    use serde_json::Value;
+    use solstone_core_convey_http::identity::AccessBasis;
+    use tower::ServiceExt;
+
+    use super::{SEND_TIMEOUT, blocked, blocked_row, install_card_sender};
+
+    fn journal() -> tempfile::TempDir {
+        tempfile::TempDir::new().expect("journal")
+    }
+
+    struct SenderGuard;
+
+    impl Drop for SenderGuard {
+        fn drop(&mut self) {
+            install_card_sender(None);
+        }
+    }
+
+    fn install_counting_sender(rows: Arc<Mutex<Vec<Value>>>) -> (Arc<AtomicUsize>, SenderGuard) {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_for_sender = Arc::clone(&calls);
+        install_card_sender(Some(Arc::new(move |_journal, row| {
+            calls_for_sender.fetch_add(1, Ordering::SeqCst);
+            rows.lock().expect("rows").push(row.clone());
+            Err(std::io::Error::other("card transport unavailable"))
+        })));
+        (calls, SenderGuard)
+    }
+
+    async fn api_call(
+        app: &axum::Router,
+        method: &str,
+        uri: &str,
+        body: Option<Value>,
+    ) -> (StatusCode, Value) {
+        let request = Request::builder().method(method).uri(uri);
+        let mut request = if let Some(body) = body {
+            request
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(body.to_string()))
+                .expect("request")
+        } else {
+            request.body(Body::empty()).expect("request")
+        };
+        request.extensions_mut().insert(AccessBasis::Localhost);
+        let response = app.clone().oneshot(request).await.expect("response");
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        let value = if bytes.is_empty() {
+            Value::Null
+        } else {
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+        };
+        (status, value)
+    }
+
+    #[test]
+    fn only_owner_fix_reasons_are_remembered_and_only_those_send_a_card() {
+        let rows = Arc::new(Mutex::new(Vec::new()));
+        let (calls, _guard) = install_counting_sender(Arc::clone(&rows));
+        let quiet = journal();
+        for code in [
+            Some("model_not_found"),
+            Some("analysis_failed"),
+            Some("provider_unavailable"),
+            Some("provider_quota_exceeded"),
+            Some("chatgpt_usage_limit"),
+            None,
+        ] {
+            blocked(quiet.path(), "quiet-work-key-7f3c9a", code);
+        }
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(!quiet.path().join("health/notifications.json").exists());
+
+        for code in [
+            "provider_key_invalid",
+            "provider_key_missing",
+            "chatgpt_sign_in_required",
+            "chatgpt_not_eligible",
+            "confidential_access_ended",
+        ] {
+            let root = journal();
+            let before = calls.load(Ordering::SeqCst);
+            let card = blocked_row("quiet-work-key-7f3c9a", Some(code)).expect("card");
+            blocked(root.path(), "quiet-work-key-7f3c9a", Some(code));
+            assert_eq!(calls.load(Ordering::SeqCst), before + 1);
+            let stored: Value = serde_json::from_slice(
+                &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(stored["items"].as_array().unwrap().len(), 1);
+            assert_eq!(stored["items"][0]["title"], card["title"]);
+            assert_eq!(stored["items"][0]["body"], card["message"]);
+            assert_eq!(stored["items"][0]["target"], "/app/thinking");
+            assert_eq!(stored["items"][0]["state"], "active");
+        }
+    }
+
+    #[tokio::test]
+    async fn blocked_stores_a_quiet_upsert_and_still_sends_after_delete() {
+        let root = journal();
+        let app = solstone_core_push::api_router(root.path(), "https://portal.test");
+        let (status, listed) = api_call(&app, "GET", "/api/notifications", None).await;
+        assert_eq!(status, StatusCode::OK);
+        let generation = listed["generation"].as_str().unwrap().to_owned();
+        let rows = Arc::new(Mutex::new(Vec::new()));
+        let (calls, _guard) = install_counting_sender(Arc::clone(&rows));
+        blocked(root.path(), "work-a", Some("provider_key_invalid"));
+        let stored: Value = serde_json::from_slice(
+            &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(stored["changes"][0]["alert"], false);
+        assert_eq!(stored["changes"][0]["op"], "upsert");
+        let revision = stored["revision"].clone();
+        let changes = stored["changes"].as_array().unwrap().len();
+        blocked(root.path(), "work-b", Some("provider_key_invalid"));
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        let again: Value = serde_json::from_slice(
+            &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(again["revision"], revision);
+        assert_eq!(again["changes"].as_array().unwrap().len(), changes);
+        assert_eq!(again["items"].as_array().unwrap().len(), 1);
+
+        let item = &again["items"][0];
+        let (status, _) = api_call(
+            &app,
+            "DELETE",
+            &format!("/api/notifications/{}", item["id"].as_str().unwrap()),
+            Some(serde_json::json!({
+                "protocol_version": 1,
+                "generation": generation,
+                "operation_id": "c".repeat(32),
+                "revision": item["revision"],
+                "attention_revision": item["attention_revision"]
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        blocked(root.path(), "work-c", Some("provider_key_invalid"));
+        assert_eq!(calls.load(Ordering::SeqCst), 3);
+        let (status, listed) = api_call(&app, "GET", "/api/notifications", None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(listed["items"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn the_work_key_stays_on_the_card_and_out_of_history() {
+        let root = journal();
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let (_calls, _guard) = install_counting_sender(Arc::clone(&seen));
+        let work_key = "quiet-work-key-7f3c9a";
+        blocked(root.path(), work_key, Some("provider_key_invalid"));
+        let card = seen.lock().expect("rows").pop().expect("card");
+        assert!(card.to_string().contains(work_key));
+        let bytes = std::fs::read(root.path().join("health/notifications.json")).unwrap();
+        assert!(!String::from_utf8(bytes).unwrap().contains(work_key));
+    }
+
+    #[test]
+    fn the_card_sender_runs_after_the_history_lock_is_released() {
+        let root = journal();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_for_sender = Arc::clone(&calls);
+        install_card_sender(Some(Arc::new(move |journal, _row| {
+            calls_for_sender.fetch_add(1, Ordering::SeqCst);
+            let bytes = std::fs::read(journal.join("health/notifications.json")).expect("history");
+            assert!(bytes.windows(6).any(|window| window == b"active"));
+            let _lock = solstone_core_journal_io::hold_lock(
+                journal.join("health/notifications.lock"),
+                solstone_core_journal_io::LockOptions {
+                    timeout: Duration::from_millis(200),
+                    ..solstone_core_journal_io::LockOptions::default()
+                },
+            )
+            .expect("history lock is free while the card is sent");
+            Err(std::io::Error::other("card transport unavailable"))
+        })));
+        let _guard = SenderGuard;
+        blocked(
+            root.path(),
+            "quiet-work-key-7f3c9a",
+            Some("provider_key_invalid"),
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert!(root.path().join("health/notifications.json").exists());
+    }
+
+    #[test]
+    fn a_missing_card_sender_still_uses_the_two_second_callosum_timeout() {
+        install_card_sender(None);
+        assert_eq!(SEND_TIMEOUT, Duration::from_secs(2));
+        let root = journal();
+        blocked(
+            root.path(),
+            "quiet-work-key-7f3c9a",
+            Some("provider_key_invalid"),
+        );
+        assert!(root.path().join("health/notifications.json").exists());
+        assert!(!root.path().join("health/callosum.sock").exists());
+    }
+
+    #[test]
+    fn corrupt_history_still_sends_the_card_and_is_not_rewritten() {
+        let root = journal();
+        let path = root.path().join("health/notifications.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, b"not history").unwrap();
+        let before = std::fs::read(&path).unwrap();
+        let rows = Arc::new(Mutex::new(Vec::new()));
+        let (calls, _guard) = install_counting_sender(Arc::clone(&rows));
+        blocked(
+            root.path(),
+            "quiet-work-key-7f3c9a",
+            Some("provider_key_invalid"),
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        assert!(solstone_core_push::current_describe_episodes(root.path()).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), before);
     }
 }

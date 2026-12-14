@@ -1,0 +1,12 @@
+{
+  "description": "Note that unpairing happens on the network page.",
+  "context": "Notification settings. Shown under the paired device list.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "153b8e5ac3fa31f798ad00233904f4f2c29dbe2b1099a087e604a5d859445669",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Action that lets the journal send alerts to one device again.",
+  "context": "Notification settings. Does not turn alerts on in the device itself and does not replay an alert that was already held.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f28821b82a16285f4da1066d6a10b21c5da0989d17a4a9b15c84f185e44125c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}
