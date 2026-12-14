@@ -138,6 +138,70 @@ impl TakeoverGuard {
         }
     }
 
+    /// Verify the stored source set and the predecessor of every write
+    /// against this locked snapshot. Retain the original stream selection.
+    pub fn publish_checked(&self, plan: &TakeoverPlan) -> Result<(), SegmentError> {
+        let current = self.plan(&plan.adopted_cid, &plan.retired_cid);
+        let invalid = || SegmentError::StreamInput("inconsistent stored takeover plan");
+        if plan.sources.len() != current.sources.len() {
+            return Err(invalid());
+        }
+        let registry = crate::stream_record::list_stream_records(&self.journal)?;
+        // All continuations publish in one document. A replay must account
+        // for every existing edge and cannot select a second destination.
+        let mut applied = BTreeMap::new();
+        for (name, row) in &self.continuity.streams {
+            if row
+                .writers
+                .windows(2)
+                .any(|pair| pair[0] == plan.retired_cid && pair[1] == plan.adopted_cid)
+                && applied.insert(&row.source, name).is_some()
+            {
+                return Err(invalid());
+            }
+        }
+        let replay = !applied.is_empty();
+        for (saved, now) in plan.sources.iter().zip(&current.sources) {
+            if saved.source != now.source {
+                return Err(invalid());
+            }
+            let Some(stream) = &saved.stream else {
+                if now.stream.is_some() || applied.contains_key(&saved.source) {
+                    return Err(invalid());
+                }
+                continue;
+            };
+            let (child, prior) = saved.writers.split_last().ok_or_else(invalid)?;
+            let record = registry.get(stream).ok_or_else(invalid)?;
+            if child != &plan.adopted_cid
+                || prior.last() != Some(&plan.retired_cid)
+                || record.name != *stream
+                || record.source.as_ref() != Some(&saved.source)
+                || record.cid.as_ref() != prior.first()
+            {
+                return Err(invalid());
+            }
+            let existing = self.continuity.streams.get(stream);
+            let valid = if replay {
+                applied.remove(&saved.source) == Some(stream)
+                    && existing.is_some_and(|row| row.writers == saved.writers)
+            } else {
+                saved == now
+                    && match existing {
+                        Some(row) => row.source == saved.source && row.writers == prior,
+                        None => prior.len() == 1,
+                    }
+            };
+            if !valid {
+                return Err(invalid());
+            }
+        }
+        if !applied.is_empty() {
+            return Err(invalid());
+        }
+        self.publish(plan)
+    }
+
     /// Publish only stream continuations selected by the stored plan.
     pub fn publish(&self, plan: &TakeoverPlan) -> Result<(), SegmentError> {
         if !is_valid_device_cid(&plan.adopted_cid)
@@ -611,6 +675,110 @@ mod tests {
             Ok(plan)
         })
         .unwrap()
+    }
+
+    #[test]
+    fn inherited_stream_requires_its_original_binding_before_and_after_publication() {
+        let journal = Journal::new();
+        let root = journal.path();
+        let first = bind(root, A, "audio");
+        let path = crate::stream_record::stream_record_path(root, &first);
+        let original = fs::read(&path).unwrap();
+        publish_takeover(root, B, A);
+        bind(root, C, "screen");
+        let saved = with_takeover_stream_boundary(root, C, B, |g| Ok(g.plan(C, B))).unwrap();
+        assert_eq!(saved.sources[1].source, "screen");
+        assert!(saved.sources[1].stream.is_none());
+        for _ in 0..2 {
+            let before = read_continuity(root).unwrap();
+            for change in [
+                None,
+                Some(("cid", D)),
+                Some(("source", "screen")),
+                Some(("name", "unrelated")),
+            ] {
+                if let Some((field, value)) = change {
+                    let mut record: Value = serde_json::from_slice(&original).unwrap();
+                    record[field] = Value::String(value.into());
+                    fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
+                } else {
+                    fs::remove_file(&path).unwrap();
+                }
+                with_takeover_stream_boundary(root, C, B, |g| {
+                    assert!(g.publish_checked(&saved).is_err());
+                    Ok(())
+                })
+                .unwrap();
+                assert_eq!(read_continuity(root).unwrap(), before);
+                fs::write(&path, &original).unwrap();
+            }
+            with_takeover_stream_boundary(root, C, B, |g| {
+                let mut omitted = saved.clone();
+                omitted.sources[0].stream = None;
+                omitted.sources[0].writers.clear();
+                assert!(g.publish_checked(&omitted).is_err());
+                assert_eq!(read_continuity(root).unwrap(), before);
+                g.publish_checked(&saved)
+            })
+            .unwrap();
+            assert_eq!(
+                read_continuity(root).unwrap().streams[&first].writers,
+                [A, B, C]
+            );
+        }
+    }
+
+    #[test]
+    fn checked_replay_refuses_a_partially_applied_transfer() {
+        let journal = Journal::new();
+        let root = journal.path();
+        let audio = bind(root, A, "audio");
+        let screen = bind(root, A, "screen");
+        let saved = publish_takeover(root, B, A);
+        let mut partial = read_continuity(root).unwrap();
+        assert_eq!(partial.streams[&audio].writers, [A, B]);
+        assert_eq!(partial.streams.remove(&screen).unwrap().writers, [A, B]);
+        write_json(continuity_path(root), &partial, JsonWriteOptions::default()).unwrap();
+        with_takeover_stream_boundary(root, B, A, |guard| {
+            assert!(guard.publish_checked(&saved).is_err());
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(read_continuity(root).unwrap(), partial);
+    }
+
+    #[test]
+    fn checked_transfer_preserves_the_full_chain_and_rejects_substitution() {
+        let journal = Journal::new();
+        let root = journal.path();
+        let first = bind(root, A, "audio");
+        let other = bind(root, C, "audio");
+        publish_takeover(root, B, A);
+        let before = read_continuity(root).unwrap();
+        let saved = with_takeover_stream_boundary(root, C, B, |guard| {
+            let saved = guard.plan(C, B);
+            assert_eq!(saved.sources[0].stream.as_ref(), Some(&first));
+            for case in 0..3 {
+                let mut damaged = saved.clone();
+                match case {
+                    0 => damaged.sources[0].stream = Some(other.clone()),
+                    1 => {
+                        damaged.sources[0].writers.remove(0);
+                    }
+                    _ => damaged.sources.clear(),
+                }
+                assert!(guard.publish_checked(&damaged).is_err());
+                assert_eq!(read_continuity(root).unwrap(), before);
+            }
+            guard.publish_checked(&saved)?;
+            Ok(saved)
+        })
+        .unwrap();
+        with_takeover_stream_boundary(root, C, B, |guard| guard.publish_checked(&saved)).unwrap();
+        assert_eq!(
+            read_continuity(root).unwrap().streams[&first].writers,
+            [A, B, C]
+        );
     }
 
     #[test]

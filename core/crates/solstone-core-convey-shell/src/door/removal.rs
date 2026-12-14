@@ -158,27 +158,9 @@ impl RemovalContext {
             .and_then(|removal| {
                 removal.finish(
                     |child, old, stored, resume| {
-                        use solstone_core_segment::{TakeoverPlan, with_takeover_stream_boundary};
-                        let plan: TakeoverPlan =
-                            serde_json::from_value(stored.clone()).map_err(|_| OFF)?;
-                        if plan.adopted_cid != child || plan.retired_cid != old {
-                            return Err(OFF);
-                        }
-                        with_takeover_stream_boundary(journal, child, old, |guard| {
-                            Ok(resume(&mut |value| {
-                                if value != stored {
-                                    return Err(OFF);
-                                }
-                                guard.publish(&plan).map_err(|_| OFF)
-                            }))
-                        })
-                        .map_err(|_| OFF)?
+                        resume_transfer(journal, child, old, stored, resume)
                     },
-                    |gone| {
-                        crate::paired_device::cleanup_revoked(journal, gone)
-                            .then_some(())
-                            .ok_or(OFF)
-                    },
+                    |gone| cleanup(journal, gone),
                 )
             });
         (result, access.drain.into_inner())
@@ -267,4 +249,62 @@ impl RemovalContext {
             result => result.map_err(crate::clients::migration_error),
         }
     }
+}
+
+fn cleanup(journal: &Path, gone: &str) -> Result<(), MigrationError> {
+    crate::paired_device::cleanup_revoked(journal, gone)
+        .then_some(())
+        .ok_or(OFF)
+}
+
+fn resume_transfer(
+    journal: &Path,
+    child: &str,
+    old: &str,
+    stored: &serde_json::Value,
+    resume: &mut dyn FnMut(
+        &mut solstone_core_sol_link::device_migration::ContinuityPublisher<'_>,
+    ) -> Result<(), MigrationError>,
+) -> Result<(), MigrationError> {
+    use solstone_core_segment::{TakeoverPlan, with_takeover_stream_boundary};
+    let plan: TakeoverPlan = serde_json::from_value(stored.clone()).map_err(|_| OFF)?;
+    if plan.adopted_cid != child || plan.retired_cid != old {
+        return Err(OFF);
+    }
+    with_takeover_stream_boundary(journal, child, old, |guard| {
+        Ok(resume(&mut |value| {
+            if value != stored {
+                return Err(OFF);
+            }
+            guard.publish_checked(&plan).map_err(|_| OFF)
+        }))
+    })
+    .map_err(|_| OFF)?
+}
+
+// Until installation is wired, only the offline fixture can start a service.
+#[cfg(all(test, feature = "full-tests", unix))]
+pub(super) fn reopen(
+    files: solstone_core_sol_link::generations::HomeFiles,
+    target: &TargetUse,
+) -> Result<Arc<linked::Service>, MigrationError> {
+    let root = target.root();
+    let journal = root.canonical_path();
+    let view = solstone_core_sol_link::device_migration::recover_removals(
+        &files,
+        target,
+        |child, old, stored, resume| resume_transfer(journal, child, old, stored, resume),
+        |gone| cleanup(journal, gone),
+    )?;
+    Ok(Arc::new(linked::Service {
+        files,
+        view,
+        stopped: Default::default(),
+        locking: Default::default(),
+        lose_registration: Default::default(),
+        registered: Default::default(),
+        draining: Default::default(),
+        choice_drain_limit: std::time::Duration::from_secs(10),
+        hold_legacy: Default::default(),
+    }))
 }

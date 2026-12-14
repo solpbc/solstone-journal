@@ -54,7 +54,7 @@ static CLOCKS: OnceLock<Mutex<Clocks>> = OnceLock::new();
 /// The account root must persist independently of journal replacement.
 pub struct HomeFiles {
     #[cfg(test)]
-    interrupt_protected: Mutex<Option<bool>>,
+    pub(crate) interrupt_protected: Mutex<Option<bool>>,
     #[cfg(test)]
     pub(crate) fail_history: std::sync::atomic::AtomicBool,
     root: JournalRoot,

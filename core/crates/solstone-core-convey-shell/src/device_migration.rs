@@ -49,6 +49,13 @@ pub(crate) fn decide_linked(
             let mut publish = |value: &Value| {
                 let plan = serde_json::from_value::<TakeoverPlan>(value.clone())
                     .map_err(|_| unavailable())?;
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                if access.is_some() {
+                    if plan.adopted_cid != adopted || plan.retired_cid != retired {
+                        return Err(unavailable());
+                    }
+                    return guard.publish_checked(&plan).map_err(|_| unavailable());
+                }
                 guard.publish(&plan).map_err(|_| unavailable())
             };
             Ok(apply(plan_value, &mut publish))

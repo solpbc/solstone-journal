@@ -19,6 +19,10 @@ use solstone_core_journal_io as io;
 use std::ffi::OsStr;
 use std::fmt::Write;
 
+#[path = "device_migration_recovery.rs"]
+mod recovery;
+pub use recovery::recover_removals;
+
 const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
 };
@@ -117,13 +121,22 @@ impl<'b> ChoiceAccess<'b> {
                 explicit::Refusal::Missing => MISSING,
                 explicit::Refusal::Unavailable => OFF,
             })?;
+        self.retire(journal, &guard, &affected)
+    }
+
+    fn retire(
+        &self,
+        journal: &Path,
+        guard: &AuthorizationGuard,
+        affected: &Removal,
+    ) -> Result<Revocation<'_, 'b>, MigrationError> {
         let cleanup = affected
             .certificates
             .iter()
             .map(fingerprint)
             .collect::<Vec<_>>();
-        let changed = self.retire_rows(&guard, &cleanup)?;
-        let decisions = self.interrupted(journal, &guard, &affected)?;
+        let changed = self.retire_rows(guard, &cleanup)?;
+        let decisions = self.interrupted(journal, guard, affected)?;
         Ok(Revocation {
             access: self,
             changed,

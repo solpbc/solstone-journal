@@ -1097,3 +1097,199 @@ fn dangling_activity_metadata_requires_repair_after_revocation() {
     assert!(!remove(&access, path, &h.issuer).unwrap());
     assert_eq!(h.rows(), 0);
 }
+
+fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
+    recover_removals(
+        &h.files,
+        &h.target,
+        |_, _, stored, resume| {
+            resume(&mut |plan| {
+                assert_eq!(stored, plan);
+                Ok(())
+            })
+        },
+        |_| Ok(()),
+    )
+}
+
+#[test]
+fn reopen_cleans_only_the_recovered_removal_across_both_protected_survivors() {
+    for survived in [true, false] {
+        let h = Home::new();
+        let child = h.run(Some(&h.view())).unwrap().response.cid;
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let data = path.join("link/devices.json");
+        fs::write(
+            &data,
+            json!({(child.clone()):{"last_seen_at":"2026-08-01T00:00:00Z"}}).to_string(),
+        )
+        .unwrap();
+        *h.files.interrupt_protected.lock().unwrap() = Some(survived);
+        assert!(matches!(
+            h.files
+                .with_lock(false, |s| publication::revoke(s, dig(&child), 12))
+                .unwrap(),
+            Err(publication::Failure::Uncertain)
+        ));
+        if survived {
+            for _ in 0..2 {
+                fail(Event::Ledger);
+                assert!(reopen(&h).is_err());
+                assert_eq!(h.rows(), 1);
+            }
+        }
+        for _ in 0..2 {
+            let view = reopen(&h).unwrap();
+            let mut ledger = AuthorizationLedger::new(path);
+            assert_eq!(ledger.get(&child).is_none(), survived);
+            assert!(ledger.get(&h.issuer).is_some());
+            let current: Value = serde_json::from_slice(&fs::read(&data).unwrap()).unwrap();
+            assert_eq!(current.get(&child).is_none(), survived);
+            assert_eq!(
+                h.files
+                    .with_lock(false, |s| publication::inspect_legacy(
+                        s,
+                        &view,
+                        13,
+                        |home| home.permits_legacy(dig(&child))
+                    ))
+                    .unwrap()
+                    .unwrap(),
+                !survived
+            );
+        }
+    }
+}
+
+#[test]
+fn missing_or_mismatched_succession_evidence_withholds_start() {
+    let h = Home::new();
+    let v = h.view();
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    fail(Event::Streams);
+    let live = Registry::default();
+    assert!(
+        h.choose(
+            &child,
+            &body(Choice::SameDevice, FIRST, None),
+            &h.access(&v, &live, false)
+        )
+        .is_err()
+    );
+    h.remove_set(&child);
+    let root = h.target.root();
+    let dir = root
+        .canonical_path()
+        .join("link/device-migrations/decisions");
+    let path = dir.join(format!("{FIRST}.json"));
+    let original = fs::read(&path).unwrap();
+    let hidden = dir.with_extension("missing");
+    fs::rename(&dir, &hidden).unwrap();
+    assert!(reopen(&h).is_err());
+    fs::rename(&hidden, &dir).unwrap();
+    let mut decision: DecisionRecord = serde_json::from_slice(&original).unwrap();
+    decision.replaced_cid = Some(OTHER.into());
+    fs::write(&path, serde_json::to_vec(&decision).unwrap()).unwrap();
+    assert!(reopen(&h).is_err());
+    assert_eq!(h.rows(), 2);
+    fs::write(&path, original).unwrap();
+    reopen(&h).unwrap();
+    assert_eq!(h.rows(), 0);
+    reopen(&h).unwrap();
+}
+
+#[test]
+fn reopen_releases_only_interrupted_intents_with_removed_participants() {
+    for gone in [true, false] {
+        let h = Home::new();
+        let v = h.view();
+        let live = Registry::default();
+        let child = h.run(Some(&v)).unwrap().response.cid;
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let mut ledger = AuthorizationLedger::new(path);
+        let mut other = ledger.get(&h.issuer).unwrap();
+        other.fingerprint = OTHER.into();
+        ledger.add(other).unwrap();
+        fail(Event::Barrier);
+        assert!(
+            h.choose(
+                &child,
+                &body(Choice::ReplaceDevice, FIRST, Some(OTHER)),
+                &h.access(&v, &live, false)
+            )
+            .is_err()
+        );
+        let mut unrelated = ledger.get(&h.issuer).unwrap();
+        unrelated.fingerprint = format!("sha256:{}", "da".repeat(32));
+        let gone_id = unrelated.fingerprint.clone();
+        ledger.add(unrelated).unwrap();
+        h.remove_set(&gone_id);
+        let pending = read_migration_records(path).unwrap().decisions[0]
+            .continuity_plan
+            .clone();
+        reopen(&h).unwrap();
+        assert!(ledger.get(&gone_id).is_none());
+        assert_eq!(
+            read_migration_records(path).unwrap().decisions[0].continuity_plan,
+            pending
+        );
+        assert!(ingest_blocked(path, OTHER).unwrap());
+        assert!(ingest_blocked(path, &child).unwrap());
+        let (removed, survivor) = if gone {
+            (OTHER, child.as_str())
+        } else {
+            (child.as_str(), OTHER)
+        };
+        h.remove_set(removed);
+        let view = reopen(&h).unwrap();
+        assert!(!ingest_blocked(path, survivor).unwrap());
+        assert!(ledger.get(survivor).is_some());
+        h.choose(
+            survivor,
+            &body(Choice::NewDevice, SECOND, None),
+            &h.access(&view, &live, false),
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn startup_rejects_unknown_bindings_and_failed_final_checks() {
+    let h = Home::new();
+    let other = Home::new();
+    let path = h.target.root();
+    let journal = path.canonical_path();
+    let ledger = authorization_path(journal);
+    let bytes = fs::read(&ledger).unwrap();
+    for bad in [
+        b"{".to_vec(),
+        fs::read(authorization_path(other.journal.path())).unwrap(),
+    ] {
+        fs::write(&ledger, &bad).unwrap();
+        assert!(reopen(&h).is_err());
+        assert_eq!(fs::read(&ledger).unwrap(), bad);
+    }
+    fs::write(&ledger, &bytes).unwrap();
+    let never = |_: &str| panic!("unexpected cleanup");
+    assert!(recover_removals(&other.files, &h.target, |_, _, _, _| panic!(), never).is_err());
+    reopen(&h).unwrap();
+    h.remove_set(&h.issuer);
+    assert!(
+        recover_removals(
+            &h.files,
+            &h.target,
+            |_, _, _, _| panic!(),
+            |_| {
+                drop(h.view());
+                Ok(())
+            }
+        )
+        .is_err()
+    );
+    reopen(&h).unwrap();
+    fs::remove_file(journal.join("link/spl2/credentials")).unwrap();
+    assert!(reopen(&h).is_err());
+    assert!(!journal.join("link/spl2/credentials").exists());
+}

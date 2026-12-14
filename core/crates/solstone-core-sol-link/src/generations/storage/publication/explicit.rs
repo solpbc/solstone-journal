@@ -32,6 +32,11 @@ impl Generations {
         self.history.removed.contains(&cid)
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn revoked_certificates(&self) -> Removal {
+        self.affected(self.history.removed.clone())
+    }
+
     fn current_target(&self, cid: Cid) -> bool {
         !self.removed(cid)
             && !self.history.successors.contains_key(&cid)

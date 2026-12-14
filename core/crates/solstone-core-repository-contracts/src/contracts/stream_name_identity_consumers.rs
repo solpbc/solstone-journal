@@ -320,6 +320,9 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
         ("solstone-core-segment-cli/src/read.rs", "resolve_forward"),
         // operator CLI helper; name-keyed tail check
         ("solstone-core-segment-cli/src/read.rs", "is_tail"),
+        // Verify the frozen plan under the registry lock. The filename
+        // must match the record name, original cid, source and writer chain.
+        ("solstone-core-segment/src/continuity.rs", "publish_checked"),
         // relocates a segment and repairs the named stream tail
         ("solstone-core-segment/src/relocate.rs", "relocate_segment"),
         // locale-parameterized relocation entry point behind relocate_segment
