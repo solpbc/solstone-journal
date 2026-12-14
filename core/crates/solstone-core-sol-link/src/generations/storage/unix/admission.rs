@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::super::restore_import::ledger::seed_inventory;
+use super::*;
+use crate::ledger::AuthorizationGuard;
+use io::whole_journal_restore::TargetUse;
+
+const LEDGER: &str = "authorized_clients.json";
+
+/// Keep target use until the bound authorization lock has been released.
+/// Only read membership for live devices. A tombstone needs no ledger row.
+pub struct AdmissionLedger<'a> {
+    files: &'a HomeFiles,
+    lock: AuthorizationGuard,
+    target: TargetUse,
+}
+
+impl HomeFiles {
+    pub fn admission_ledger(&self, target: TargetUse) -> Result<AdmissionLedger<'_>> {
+        let lock = AuthorizationGuard::acquire(&target).map_err(|_| BAD)?;
+        let guard = AdmissionLedger {
+            files: self,
+            lock,
+            target,
+        };
+        guard.current().then_some(guard).ok_or(BAD)
+    }
+}
+
+impl AdmissionLedger<'_> {
+    pub fn current(&self) -> bool {
+        self.files.owns_journal(&self.target.root()) && self.lock.check().is_ok()
+    }
+
+    pub fn permits(&self, cid: [u8; 32]) -> Result<bool> {
+        if !self.current() {
+            return Err(BAD);
+        }
+        let link = self.files.check_identity()?;
+        let file = Held::capture(&link, LEDGER)?;
+        let authorized = match &file {
+            Some(ledger) => seed_inventory(self.files.jid, &ledger.observed.bytes)?.contains(&cid),
+            None => false,
+        };
+        Held::verify(&file, &link, LEDGER)?;
+        if !self.current() {
+            return Err(BAD);
+        }
+        Ok(authorized)
+    }
+}

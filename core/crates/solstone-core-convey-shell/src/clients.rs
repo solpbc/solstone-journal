@@ -113,7 +113,10 @@ async fn rekey_device(
     relay_access: Option<Extension<RelayAccessSnapshot>>,
     body: Result<Bytes, axum::extract::rejection::BytesRejection>,
 ) -> Response {
-    let Some((cid, leaf_spki)) = migration_caller(basis) else {
+    // Only legacy mTLS supplies a client leaf. A generation proof
+    // retains source choices but transfers its identity through MOVE.
+    let Some((cid, leaf_spki)) = migration_caller(basis).filter(|(_, spki)| !spki.is_empty())
+    else {
         return migration_forbidden();
     };
     let body = match body {
@@ -968,6 +971,64 @@ mod tests {
             assert!(body["rekey_operation_id"].is_null());
             assert!(body["previous_cid"].is_null());
             assert!(body["replaced_cid"].is_null());
+        }
+    }
+
+    #[tokio::test]
+    async fn migration_generation_can_choose_a_source_but_cannot_rekey() {
+        for prefix in NETWORK_ROUTE_PREFIXES {
+            for carrier in [Carrier::Direct, Carrier::ViaSpl] {
+                let journal = EstablishedJournal::new();
+                let (cid, _, csr) = migration_identity(journal.0.path());
+                let app = crate::router(journal.0.path().to_path_buf());
+                let identity = AccessBasis::LinkedDevice {
+                    cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
+                    carrier,
+                    leaf_spki: Vec::new(),
+                };
+                let op = "123e4567-e89b-42d3-a456-426614174110";
+                let mut req = Request::post(format!("{prefix}/api/clients/self/rekey"))
+                    .header("Content-Type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "protocol_version":1,"operation_id":op,"csr":csr,
+                            "device_label":"Phone","client_label":"Fresh","platform":"android"
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap();
+                req.extensions_mut().insert(identity.clone());
+                let (status, body) = request(app.clone(), req).await;
+                assert_eq!(status, StatusCode::FORBIDDEN, "{prefix} {carrier:?}");
+                assert_eq!(body["reason_code"], "migration_forbidden");
+                assert!(
+                    !journal
+                        .0
+                        .path()
+                        .join("link/device-migrations/operations")
+                        .exists()
+                );
+                for put in [true, false] {
+                    let url = format!("{prefix}/api/clients/self/migration");
+                    let mut req = if put {
+                        Request::put(url)
+                            .header("Content-Type", "application/json")
+                            .body(Body::from(
+                                json!({
+                                    "protocol_version":1,"operation_id":op,"choice":"new_device"
+                                })
+                                .to_string(),
+                            ))
+                            .unwrap()
+                    } else {
+                        Request::get(url).body(Body::empty()).unwrap()
+                    };
+                    req.extensions_mut().insert(identity.clone());
+                    let (status, body) = request(app.clone(), req).await;
+                    assert_eq!(status, StatusCode::OK, "{prefix} {carrier:?} {body}");
+                    assert_eq!(body["state"], "new_device");
+                }
+            }
         }
     }
 

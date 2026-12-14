@@ -40,10 +40,7 @@ use solstone_core_sol_link::pairing::nonces::{
 use solstone_core_sol_link::{
     DeviceDoorAuthorization, DeviceDoorVerifier, spawn_authorization_refresh,
 };
-use spl_home::{
-    CarrierCounts, DEFAULT_DECODER_BUFFER_BYTES, HomeConfig, HomeConnection, MuxLimits,
-    RefusalCounts,
-};
+use spl_home::{CarrierCounts, DEFAULT_DECODER_BUFFER_BYTES, HomeConfig, MuxLimits, RefusalCounts};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Mutex as AsyncMutex, watch};
@@ -58,9 +55,53 @@ use crate::relay_admission::{RelayAdmissionClaim, RelayAdmissionRegistry, RelayN
 use crate::session::{SessionState, classify_session};
 use crate::{DoorOutcome, DoorWithheldReason};
 
+// Exercise the replacement carrier only in the desktop Unix test suite.
+// Release and integration builds retain the shipped acceptor.
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+use solstone_core_sol_link::generations::carriers::Registry;
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
+use spl_home::HomeConnection;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod dual;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod linked;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+use dual::serve_carrier;
 #[cfg(test)]
 mod preauth;
 mod recovery;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod selection;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+mod selection_tests;
 
 const MAX_CONCURRENT_STREAMS: usize = 16;
 const AUTHORIZATION_REFRESH_INTERVAL: Duration = Duration::from_millis(500);
@@ -450,6 +491,19 @@ impl DoorLifecycle {
         }
     }
 
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pub(super) async fn stop_pairing_reaper(&self) {
+        self.loopback_carriers.stop_pairing_reaper().await;
+    }
+    #[cfg(not(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    )))]
     pub(super) async fn stop_pairing_reaper(&self) {
         let task = {
             let mut running = self.running.lock().expect("door lifecycle lock");
@@ -721,6 +775,12 @@ impl PairingCarrierRegistry {
 /// per-connection refusal-classification state without parallel state.
 #[derive(Clone, Debug)]
 struct AcceptedIdentity {
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    digest: [u8; 32],
     cid: LinkedDeviceCid,
     leaf_spki: Vec<u8>,
 }
@@ -793,7 +853,16 @@ impl ClientCertVerifier for DoorIdentityVerifier {
             )),
             Some(_) => Ok(ClientCertVerified::assertion()),
             None => {
-                *identity = Some(AcceptedIdentity { cid, leaf_spki });
+                *identity = Some(AcceptedIdentity {
+                    cid,
+                    leaf_spki,
+                    #[cfg(all(
+                        test,
+                        feature = "full-tests",
+                        any(target_os = "linux", target_os = "macos")
+                    ))]
+                    digest: spl_core::ca::sha256(end_entity.as_ref()),
+                });
                 Ok(ClientCertVerified::assertion())
             }
         }
@@ -855,6 +924,41 @@ async fn start_with_carriers(
                 pairing_cap_refusals: None,
             };
         }
+    };
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let proofs = loopback_carriers.proofs();
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let transport = if proofs.as_ref().is_some_and(|service| {
+        !solstone_core_journal_io::JournalRoot::open(&options.journal_root)
+            .is_ok_and(|root| service.matches(&root, identity.instance_id()))
+    }) {
+        None
+    } else {
+        loopback_carriers.transport_for(identity.instance_id())
+    };
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let Some(transport) = transport else {
+        log::error!("paired-device door withheld: transport initialization failed");
+        return DoorStart {
+            outcome: DoorOutcome::Withheld(DoorWithheldReason::JournalUnavailable),
+            refresh_task: None,
+            accept_task: None,
+            network_carriers: None,
+            pairing_cap_refusals: None,
+            pairing_reaper_task: None,
+        };
     };
     // On Windows the door listens on this computer alone until the owner opens it
     // to the network; listening wider is what raises the firewall prompt.
@@ -1006,12 +1110,44 @@ async fn start_with_carriers(
         options.authorization_sender,
         AUTHORIZATION_REFRESH_INTERVAL,
     );
-    let pairing_registry = Arc::new(PairingCarrierRegistry::new(Arc::new(TokioPairingDelay)));
-    let pairing_reaper_task = tokio::spawn(pairing_reaper(
-        options.journal_root.clone(),
-        pairing_registry.clone(),
-    ));
+    #[cfg(not(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    )))]
+    let (pairing_registry, pairing_reaper_task) = {
+        let registry = Arc::new(PairingCarrierRegistry::new(Arc::new(TokioPairingDelay)));
+        let task = tokio::spawn(pairing_reaper(
+            options.journal_root.clone(),
+            registry.clone(),
+        ));
+        (registry, Some(task))
+    };
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let (pairing_registry, pairing_reaper_task) =
+        (loopback_carriers.pairing(&options.journal_root), None);
     let config = Arc::new(DoorConnectionConfig {
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        dual: dual::Config {
+            hold_presence: Default::default(),
+            proofs,
+            buffered: Default::default(),
+            reporting: Default::default(),
+            closed: watch::channel(None).0,
+            target: solstone_core_journal_io::whole_journal_restore::TargetUseOwner::new(
+                &options.journal_root,
+            ),
+            live: loopback_carriers.live(),
+            transport,
+        },
         server_identity: Arc::new(Mutex::new(ServerIdentity { identity, issued })),
         verifier,
         authorization,
@@ -1023,6 +1159,14 @@ async fn start_with_carriers(
         pairing_registry: pairing_registry.clone(),
         relay_admissions: options.relay_admissions,
     });
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    {
+        *loopback_carriers.connection.lock().unwrap() = Arc::downgrade(&config);
+    }
     let network_carriers = Arc::new(recovery::Carriers::new());
     let accept_task = tokio::spawn(accept_loop(
         listener,
@@ -1038,12 +1182,18 @@ async fn start_with_carriers(
         refresh_task: Some(refresh_task),
         accept_task: Some(accept_task),
         network_carriers: Some(network_carriers),
-        pairing_reaper_task: Some(pairing_reaper_task),
+        pairing_reaper_task,
         pairing_cap_refusals: Some(pairing_registry.cap_refusals()),
     }
 }
 
 struct DoorConnectionConfig {
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    dual: dual::Config,
     server_identity: Arc<Mutex<ServerIdentity>>,
     verifier: Arc<dyn ClientCertVerifier>,
     authorization: watch::Receiver<DeviceDoorAuthorization>,
@@ -1149,7 +1299,19 @@ async fn constrain_pair_dispatch(
     {
         return next.run(request).await;
     }
-    state.dispatch_pair(next.run(request)).await
+    state
+        .dispatch_pair(async move {
+            // The pairing mutex may have queued us across driver exit.
+            if request
+                .extensions()
+                .get::<solstone_core_sol_link::generations::carriers::Work>()
+                .is_some_and(|w| !w.live())
+            {
+                return StatusCode::SERVICE_UNAVAILABLE.into_response();
+            }
+            next.run(request).await
+        })
+        .await
 }
 
 async fn record_pair_dispatch(state: &Arc<PairingCarrierState>, status: StatusCode) {
@@ -1205,15 +1367,61 @@ async fn accept_loop(
         let Ok((stream, peer)) = accepted else {
             continue;
         };
-        let router = router.clone();
-        let config = config.clone();
-        let carrier = async move {
-            serve_carrier(stream, Some(peer), router, config, stream_stall_timeout).await
-        };
-        if peer.ip().is_loopback() {
-            loopback_carriers.spawn(carrier);
-        } else {
-            network_carriers.spawn(carrier);
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        {
+            let accepted = tokio::time::Instant::now();
+            // Consume the one-shot claim before waiting. A rejected socket
+            // must not leave its address available to a replacement peer.
+            let claim = config.relay_admissions.take(peer);
+            let Some(attempt) = preauth::reserve(peer, accepted, config.handshake_timeout) else {
+                continue;
+            };
+            let router = router.clone();
+            let config = config.clone();
+            let population = if peer.ip().is_loopback() {
+                &loopback_carriers
+            } else {
+                &network_carriers
+            };
+            population.spawn(move |scope| {
+                Box::pin(async move {
+                    let Some(slot) = attempt.enter().await else {
+                        return;
+                    };
+                    dual::configure_socket(&stream);
+                    serve_carrier(
+                        stream,
+                        Some(peer),
+                        router,
+                        config,
+                        stream_stall_timeout,
+                        (slot, claim),
+                        scope,
+                    )
+                    .await
+                })
+            });
+        }
+        #[cfg(not(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        )))]
+        {
+            let router = router.clone();
+            let config = config.clone();
+            let carrier = async move {
+                serve_carrier(stream, Some(peer), router, config, stream_stall_timeout).await
+            };
+            if peer.ip().is_loopback() {
+                loopback_carriers.spawn(carrier);
+            } else {
+                network_carriers.spawn(carrier);
+            }
         }
     }
 }
@@ -1229,6 +1437,11 @@ fn carrier_peer_label(peer: Option<SocketAddr>, relay_bridged: bool) -> String {
     }
 }
 
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
 async fn serve_carrier(
     stream: TcpStream,
     peer: Option<SocketAddr>,
@@ -1660,6 +1873,11 @@ fn report_carrier_close(cid: Option<&LinkedDeviceCid>, counts: CarrierCounts) {
     }
 }
 
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
 fn report_carrier_refusals(
     config: &DoorConnectionConfig,
     cid: Option<&LinkedDeviceCid>,
@@ -1946,14 +2164,35 @@ mod tests {
                 lifecycle.listening_on_network(),
                 Some(!interface.unwrap_or(Ipv4Addr::UNSPECIFIED).is_loopback())
             );
-            // Both the selected interface and relay forwarding target are live.
-            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
-                .await
-                .expect("relay loopback accepts");
-            tokio::net::TcpStream::connect((interface.unwrap_or(Ipv4Addr::LOCALHOST), port))
-                .await
-                .expect("selected network accepts");
-
+            #[cfg(not(all(
+                test,
+                feature = "full-tests",
+                any(target_os = "linux", target_os = "macos")
+            )))]
+            {
+                // Both the selected interface and relay forwarding target are live.
+                tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                    .await
+                    .expect("relay loopback accepts");
+                tokio::net::TcpStream::connect((interface.unwrap_or(Ipv4Addr::LOCALHOST), port))
+                    .await
+                    .expect("selected network accepts");
+            }
+            #[cfg(all(
+                test,
+                feature = "full-tests",
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            {
+                let relay =
+                    selection_tests::offered((Ipv4Addr::LOCALHOST, port).into(), Some(0)).await;
+                let direct = selection_tests::offered(
+                    (interface.unwrap_or(Ipv4Addr::LOCALHOST), port).into(),
+                    Some(1),
+                )
+                .await;
+                assert_eq!(relay.0, direct.0);
+            }
             crate::local_network::save(root, false).expect("close saves");
             assert!(lifecycle.rebind().await, "door rebinds closed");
             assert_eq!(
@@ -2378,6 +2617,62 @@ mod access_tests {
             *close.borrow(),
             "the hard deadline closes even while a sibling stream stays active"
         );
+    }
+
+    #[tokio::test]
+    async fn pair_dispatch_rechecks_after_waiting_for_the_previous_ceremony() {
+        use solstone_core_sol_link::generations::{
+            carriers::Registry, publication::admission::Identity,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let registry = Registry::default();
+        let (lease, _stop) = registry
+            .generation(Identity {
+                id: [1; 16],
+                cid: [2; 32],
+            })
+            .unwrap();
+        let (state, _) = PairingCarrierState::new(Arc::new(RecordingDelay::default()));
+        let calls = Arc::new(AtomicUsize::new(0));
+        let handler = calls.clone();
+        let path = crate::authorization_gate::PAIR_PATHS[0];
+        let app = Router::new()
+            .route(
+                path,
+                axum::routing::post(move || async move {
+                    handler.fetch_add(1, Ordering::SeqCst);
+                    StatusCode::BAD_REQUEST
+                }),
+            )
+            .layer(middleware::from_fn_with_state(
+                state.clone(),
+                constrain_pair_dispatch,
+            ));
+        let req = || {
+            Request::post(path)
+                .extension(lease.work())
+                .body(Body::empty())
+                .unwrap()
+        };
+        assert_eq!(
+            app.clone().oneshot(req()).await.unwrap().status(),
+            StatusCode::BAD_REQUEST
+        );
+        let held = state.pair_lock.lock().await;
+        let mut queued = std::pin::pin!(app.oneshot(req()));
+        std::future::poll_fn(|cx| {
+            assert!(queued.as_mut().poll(cx).is_pending());
+            std::task::Poll::Ready(())
+        })
+        .await;
+        assert_eq!(state.in_flight.load(Ordering::Acquire), 1);
+        lease.disconnect();
+        drop(held);
+        assert_eq!(
+            queued.await.unwrap().status(),
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]

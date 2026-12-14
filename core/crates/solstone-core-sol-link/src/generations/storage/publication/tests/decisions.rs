@@ -134,6 +134,7 @@ impl Peer {
 
 #[derive(Default)]
 struct Policy {
+    stale: bool,
     denied: bool,
     unavailable: bool,
     fail_register: bool,
@@ -157,6 +158,9 @@ impl AdmissionGuard for Policy {
         } else {
             Ok(())
         }
+    }
+    fn still_current(&self) -> bool {
+        !self.stale
     }
     fn fence(&mut self, c: Candidate) {
         self.fenced.push(c);
@@ -554,6 +558,9 @@ pub(in crate::generations::storage) async fn file_decision(
             assert!(c.identity == Identity { id: A, cid: X } && c.status == Status::Migrating);
             Ok(())
         }
+        fn still_current(&self) -> bool {
+            true
+        }
         fn fence(&mut self, _: Candidate) {
             panic!()
         }
@@ -851,4 +858,24 @@ pub(in crate::generations::storage) async fn backup_admission(
     assert!(policy.checked.len() == 1 && policy.checked[0].identity == Identity { id: A, cid: X });
     assert!(policy.registered == [Promotion::Existing]);
     peer.check(answer, 0, Outcome::Traffic(A)).await;
+}
+
+#[tokio::test]
+async fn lost_leg_after_authorization_cannot_promote() {
+    let (mut store, view) = pending();
+    let before = store.writes;
+    let mut policy = Policy {
+        stale: true,
+        ..Policy::default()
+    };
+    let (leg, peer) = attempt(A, Traffic, &keys(12), false).await;
+    peer.check(
+        decide(&mut store, &view, leg, &mut policy),
+        3,
+        Outcome::Retry,
+    )
+    .await;
+    assert_eq!(policy.checked.len(), 1);
+    assert!(policy.registered.is_empty());
+    assert_eq!(store.writes, before);
 }

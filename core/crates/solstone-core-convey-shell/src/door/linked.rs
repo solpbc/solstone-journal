@@ -1,0 +1,293 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! One final decision under restore exclusion, authorization then generation
+//! locks. Only an attached journal can admit SPL/2 traffic.
+
+use super::*;
+use solstone_core_journal_io as io;
+use solstone_core_sol_link::generations::{
+    AdmissionLedger, Cid, HomeFiles, Promotion,
+    carriers::{Drain, Lease},
+    publication::{
+        self, ProofView,
+        admission::{AdmissionGuard, Candidate, Status},
+    },
+};
+use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
+use tokio::sync::oneshot;
+
+pub(super) struct Service {
+    pub(super) files: HomeFiles,
+    pub(super) view: ProofView,
+    pub(super) stopped: AtomicBool,
+    #[cfg(all(test, feature = "full-tests", unix))]
+    pub(super) locking: tokio::sync::Notify,
+    #[cfg(all(test, feature = "full-tests", unix))]
+    pub(super) lose_registration: AtomicBool,
+    #[cfg(all(test, feature = "full-tests", unix))]
+    pub(super) registered: tokio::sync::Notify,
+    #[cfg(all(test, feature = "full-tests", unix))]
+    pub(super) hold_legacy: Mutex<Option<Hold>>,
+}
+
+#[cfg(all(test, feature = "full-tests", unix))]
+type Hold = (oneshot::Sender<()>, std::sync::mpsc::Receiver<()>);
+
+impl Service {
+    pub(super) fn stop(&self) {
+        self.stopped.store(true, Ordering::Release);
+    }
+
+    pub(super) fn matches(&self, root: &io::JournalRoot, jid: &str) -> bool {
+        !self.stopped.load(Ordering::Acquire)
+            && solstone_core_sol_link::committed::load_committed_identity_bound(root)
+                .is_ok_and(|current| current.instance_id() == jid)
+            && self.files.owns_journal(root)
+    }
+}
+
+struct Locked<'a> {
+    config: &'a DoorConnectionConfig,
+    service: &'a Service,
+    ledger: AdmissionLedger<'a>,
+}
+
+impl<'a> Locked<'a> {
+    fn acquire(config: &'a DoorConnectionConfig) -> Option<Self> {
+        let service = config.dual.proofs.as_deref()?;
+        let target = config.dual.target.begin().ok()?;
+        if io::read_only_locks_enabled() || service.stopped.load(Ordering::Acquire) {
+            return None;
+        }
+        #[cfg(all(test, feature = "full-tests", unix))]
+        service.locking.notify_one();
+        let ledger = service.files.admission_ledger(target).ok()?;
+        let guard = Self {
+            config,
+            service,
+            ledger,
+        };
+        guard.current().then_some(guard)
+    }
+
+    fn current(&self) -> bool {
+        !self.service.stopped.load(Ordering::Acquire) && self.ledger.current()
+    }
+
+    fn authorize(&self, cid: Cid) -> Result<(), Refusal> {
+        if !self.current() {
+            return Err(Refusal::Unavailable);
+        }
+        match self.ledger.permits(cid) {
+            Ok(true) => Ok(()),
+            Ok(false) => Err(Refusal::Unknown),
+            Err(_) => Err(Refusal::Unavailable),
+        }
+    }
+}
+
+fn text(cid: Cid) -> Result<LinkedDeviceCid, Refusal> {
+    use std::fmt::Write;
+    let mut s = String::from("sha256:");
+    for b in cid {
+        write!(s, "{b:02x}").map_err(|_| Refusal::Unavailable)?;
+    }
+    LinkedDeviceCid::try_from(s.as_str()).map_err(|_| Refusal::Unavailable)
+}
+
+#[derive(Default)]
+struct Effects {
+    prior: Option<Drain>,
+    registered: Option<(Lease, LinkedDeviceCid)>,
+}
+
+struct Policy<'a> {
+    guard: Locked<'a>,
+    effects: &'a mut Effects,
+    active: &'a dyn Fn() -> bool,
+}
+
+impl AdmissionGuard for Policy<'_> {
+    fn still_current(&self) -> bool {
+        self.guard.current() && (self.active)()
+    }
+
+    fn authorize(&mut self, c: Candidate) -> Result<(), Refusal> {
+        if c.kind == ProofKind::Move || c.status == Status::Moving || c.predecessor.is_some() {
+            return Err(Refusal::Unavailable);
+        }
+        self.guard.authorize(c.identity.cid)
+    }
+
+    fn fence(&mut self, c: Candidate) {
+        self.effects.prior = Some(self.guard.config.dual.live.enforce(c.identity.cid));
+    }
+
+    fn register(
+        &mut self,
+        c: Candidate,
+        _transition: Promotion,
+    ) -> Result<oneshot::Receiver<()>, Refusal> {
+        // Repeat even on an active retry after a lost acknowledgement.
+        self.fence(c);
+        let cid = text(c.identity.cid)?;
+        self.guard.authorize(c.identity.cid)?;
+        #[cfg(all(test, feature = "full-tests", unix))]
+        if self
+            .guard
+            .service
+            .lose_registration
+            .swap(false, Ordering::AcqRel)
+        {
+            return Err(Refusal::Unavailable);
+        }
+        let (lease, cancel) = self
+            .guard
+            .config
+            .dual
+            .live
+            .generation(c.identity)
+            .ok_or(Refusal::Unavailable)?;
+        self.effects.registered = Some((lease, cid));
+        #[cfg(all(test, feature = "full-tests", unix))]
+        self.guard.service.registered.notify_one();
+        Ok(cancel)
+    }
+}
+
+pub(super) struct Ready {
+    pub(super) basis: AccessBasis,
+    pub(super) connection: spl_home::HomeConnection,
+    pub(super) driver: Pin<Box<dyn Future<Output = ()> + Send>>,
+    pub(super) lease: Lease,
+}
+
+// A cancelled leg drops the receiver. Retain the pre-auth permit and
+// join the worker even then, so replacement cannot race a late write.
+async fn blocking<T: Send + 'static>(
+    scope: &mut recovery::Scope,
+    slot: &Arc<preauth::Slot>,
+    run: impl FnOnce(&dyn Fn() -> bool) -> Option<T> + Send + 'static,
+) -> Option<T> {
+    let (send, recv) = oneshot::channel();
+    let held = slot.clone();
+    let stopping = scope.stopping.clone();
+    let stopped = move || stopping.as_ref().is_some_and(|s| *s.borrow());
+    let retiring = stopped.clone();
+    scope.workers.spawn_blocking(move || {
+        let active = || !send.is_closed() && !retiring() && tokio::time::Instant::now() < held.end;
+        if active() {
+            let result = run(&active);
+            let _ = send.send(result);
+        }
+        drop(held);
+    });
+    let result = tokio::time::timeout_at(slot.end, recv).await.ok()?.ok()?;
+    if stopped() || tokio::time::Instant::now() >= slot.end {
+        return None;
+    }
+    result
+}
+
+pub(super) async fn legacy(
+    config: Arc<DoorConnectionConfig>,
+    slot: &Arc<preauth::Slot>,
+    scope: &mut recovery::Scope,
+    digest: Option<Cid>,
+    stop: spl_home::LegacyStop,
+) -> Option<Lease> {
+    if config.dual.proofs.is_none() {
+        return config.dual.live.legacy(digest, stop);
+    }
+    blocking(scope, slot, move |active| {
+        let guard = Locked::acquire(&config)?;
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?
+            .as_secs();
+        let service = guard.service;
+        service
+            .files
+            .with_lock(false, |store| {
+                publication::inspect_legacy(store, &service.view, now, |home| {
+                    if let Some(cid) = digest {
+                        if !home.permits_legacy(cid) {
+                            return None;
+                        }
+                        guard.authorize(cid).ok()?;
+                    }
+                    #[cfg(all(test, feature = "full-tests", unix))]
+                    if let Some((notify, release)) = service.hold_legacy.lock().unwrap().take() {
+                        notify.send(()).unwrap();
+                        release.recv_timeout(Duration::from_secs(10)).unwrap();
+                    }
+                    if !guard.current() || !active() {
+                        return None;
+                    }
+                    config.dual.live.legacy(digest, stop)
+                })
+            })
+            .ok()?
+            .ok()?
+    })
+    .await
+}
+
+pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    config: Arc<DoorConnectionConfig>,
+    slot: &Arc<preauth::Slot>,
+    scope: &mut recovery::Scope,
+    peer: Option<SocketAddr>,
+    leg: spl_home::AuthLeg<S>,
+) -> Option<Ready> {
+    let limits = MuxLimits {
+        max_concurrent_streams: MAX_CONCURRENT_STREAMS,
+        decoder_buffer_bytes: DEFAULT_DECODER_BUFFER_BYTES,
+    };
+    let Some(service) = config.dual.proofs.clone() else {
+        let reply = leg
+            .decide(spl_home::Lookup::Unavailable, limits, |_, _| {
+                Err(Refusal::Unavailable)
+            })
+            .ok()?;
+        let _ = reply.finish(slot.end).await;
+        return None;
+    };
+    let (reply, effects) = blocking(scope, slot, move |active| {
+        let mut effects = Effects::default();
+        let reply = service
+            .files
+            .decide(&service.view, leg, limits, || {
+                Some(Policy {
+                    guard: Locked::acquire(&config)?,
+                    effects: &mut effects,
+                    active,
+                })
+            })
+            .ok()?;
+        Some((reply, effects))
+    })
+    .await?;
+    if let Some(prior) = effects.prior {
+        tokio::time::timeout_at(slot.end, prior.wait()).await.ok()?;
+    }
+    let Admission::Traffic {
+        connection, driver, ..
+    } = reply.finish(slot.end).await.ok()?
+    else {
+        return None;
+    };
+    let (lease, cid) = effects.registered?;
+    let basis = AccessBasis::LinkedDevice {
+        cid,
+        carrier: carrier_from_peer(peer),
+        leaf_spki: Vec::new(),
+    };
+    Some(Ready {
+        basis,
+        connection,
+        driver,
+        lease,
+    })
+}

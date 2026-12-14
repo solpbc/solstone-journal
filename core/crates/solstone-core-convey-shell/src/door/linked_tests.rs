@@ -1,0 +1,569 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+#![cfg(all(test, feature = "full-tests"))]
+
+use super::*;
+use solstone_core_sol_link::generations::{HomeFiles, publication};
+use spl_core::{
+    generation::Parents,
+    proof::{Outcome, Pending, ProofKind},
+};
+use std::os::unix::fs::PermissionsExt;
+
+const ID: [u8; 16] = [41; 16];
+const DEV: [u8; 32] = [42; 32];
+const MIG: [u8; 32] = [43; 32];
+type Client = TlsStream<TcpStream>;
+
+enum Seed {
+    Migration,
+    Provisional,
+    Expired,
+}
+
+fn now() -> u64 {
+    unix_seconds().try_into().unwrap()
+}
+
+fn private_ledger(f: &Fixture) {
+    std::fs::set_permissions(
+        f.root.join("link/authorized_clients.json"),
+        std::fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+}
+
+fn install(f: &Fixture, d: &DoorLifecycle, seed: Seed) -> tempfile::TempDir {
+    let account = tempfile::tempdir_in(f.root.parent().unwrap()).unwrap();
+    for path in [&f.root, &f.root.join("link"), &account.path().to_path_buf()] {
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    private_ledger(f);
+    let jid = f.instance_id.replace('-', "");
+    let jid = std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap());
+    let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+    let cid = spl_core::ca::sha256(f.client_der(0));
+    let view = files
+        .with_lock(true, |store| {
+            let t = if matches!(seed, Seed::Expired) {
+                now() - 901
+            } else {
+                now()
+            };
+            publication::initialize(store, t).unwrap();
+            let keys = Parents { dev: DEV, mig: MIG };
+            match seed {
+                Seed::Migration => publication::migrate(store, ID, cid, keys, t).unwrap(),
+                Seed::Provisional | Seed::Expired => {
+                    let ticket = publication::issue(store, ID, cid, t).unwrap();
+                    publication::commit(store, ticket, keys, t).unwrap();
+                }
+            }
+            publication::start_view(store, now()).unwrap()
+        })
+        .unwrap();
+    d.loopback_carriers.attach(Arc::new(linked::Service {
+        files,
+        view,
+        stopped: Default::default(),
+        locking: Default::default(),
+        lose_registration: Default::default(),
+        registered: Default::default(),
+        hold_legacy: Default::default(),
+    }));
+    account
+}
+
+fn identity_door(f: &Fixture) -> Arc<DoorLifecycle> {
+    routes(f, Router::new())
+}
+
+fn routes(f: &Fixture, extra: Router) -> Arc<DoorLifecycle> {
+    let router = Router::new()
+        .route(
+            "/who",
+            axum::routing::get(|Extension(identity): Extension<AccessBasis>| async move {
+                let AccessBasis::LinkedDevice {
+                    cid,
+                    carrier,
+                    leaf_spki,
+                } = identity
+                else {
+                    panic!("missing linked identity")
+                };
+                assert!(leaf_spki.is_empty());
+                format!("{carrier:?} {}", cid.as_str())
+            }),
+        )
+        .route("/test", axum::routing::get(|| async { "ok" }));
+    let router = crate::authorization_gate::authorized_router_with_router(
+        router.merge(extra),
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner();
+    door_with_router(f, LIMIT, router)
+}
+
+async fn open(d: &DoorLifecycle) -> Client {
+    tls(TcpStream::connect(local(d)).await.unwrap(), device(&[SPL])).await
+}
+async fn submit(peer: &mut Client, id: [u8; 16], kind: ProofKind, wrong_binding: bool) -> Pending {
+    let mut binding = peer
+        .get_ref()
+        .1
+        .export_keying_material([0; 32], b"EXPORTER-Channel-Binding", Some(&[]))
+        .unwrap();
+    if wrong_binding {
+        binding[0] ^= 1;
+    }
+    let (pending, auth) = Pending::begin(
+        kind,
+        id,
+        binding,
+        if kind == ProofKind::Traffic {
+            &DEV
+        } else {
+            &MIG
+        },
+    )
+    .unwrap();
+    peer.write_all(&auth).await.unwrap();
+    peer.flush().await.unwrap();
+    pending
+}
+async fn verdict(peer: &mut Client, pending: Pending, expected: u8) {
+    let mut reply = [0; 34];
+    timeout(LIMIT, peer.read_exact(&mut reply))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(&reply[..2], &[2, expected]);
+    let outcome = pending.finish(&reply);
+    match expected {
+        0 => assert!(outcome == Outcome::Traffic(ID)),
+        1 => assert!(outcome == Outcome::Revoked(ID)),
+        _ => assert!(outcome == Outcome::Retry),
+    }
+    if expected != 0 {
+        closed(peer).await;
+    }
+}
+async fn refuse(d: &DoorLifecycle, expected: u8, kind: ProofKind) {
+    let mut peer = open(d).await;
+    let pending = submit(&mut peer, ID, kind, false).await;
+    verdict(&mut peer, pending, expected).await;
+}
+async fn accepted(mut peer: Client, f: &Fixture, carrier: Carrier) -> Client {
+    let pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+    verdict(&mut peer, pending, 0).await;
+    let response = timeout(
+        LIMIT,
+        get_over_carrier(
+            &mut peer,
+            &mut Default::default(),
+            &mut Default::default(),
+            "/who",
+        ),
+    )
+    .await
+    .unwrap();
+    assert_eq!(response.status, 200);
+    assert_eq!(
+        response.body,
+        format!(
+            "{carrier:?} sha256:{}",
+            spl_core::ca::sha256_hex(f.client_der(0))
+        )
+        .as_bytes()
+    );
+    peer
+}
+async fn legacy(f: &Fixture, d: &DoorLifecycle, index: usize) -> Client {
+    tls(
+        TcpStream::connect(local(d)).await.unwrap(),
+        f.client_config(index),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn migration_closes_both_legacy_routes_before_ok_and_preserves_control() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut local_old = blocked(&f, &d, false).await;
+    let mut network_old = blocked(&f, &d, true).await;
+    let mut control = legacy(&f, &d, 1).await;
+    ping(&mut control).await;
+    let mut keyed = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    closed(&mut local_old).await;
+    closed(&mut network_old).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    assert!(d.rebind().await);
+    ping(&mut keyed).await;
+    ping(&mut control).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    let mut retry = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    ping(&mut retry).await;
+    d.shutdown_and_wait().await;
+    closed(&mut keyed).await;
+    closed(&mut retry).await;
+}
+
+#[tokio::test]
+async fn provisional_never_permits_legacy_and_expires_without_a_tombstone() {
+    for seed in [Seed::Provisional, Seed::Expired] {
+        let f = Fixture::established(1);
+        let d = identity_door(&f);
+        let expired = matches!(seed, Seed::Expired);
+        let _account = install(&f, &d, seed);
+        assert!(d.ensure_started().await);
+        closed(&mut legacy(&f, &d, 0).await).await;
+        if expired {
+            refuse(&d, 2, ProofKind::Traffic).await;
+        } else {
+            refuse(&d, 2, ProofKind::Move).await;
+            let mut peer = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+            ping(&mut peer).await;
+        }
+        d.shutdown_and_wait().await;
+    }
+}
+
+#[tokio::test]
+async fn ledger_loss_never_promotes_and_revocation_does_not_require_membership() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    // Another device in a valid ledger cannot authorize this generation.
+    assert!(f.remove_authorization(0).authorized_removed);
+    refuse(&d, 2, ProofKind::Traffic).await;
+    ping(&mut legacy(&f, &d, 1).await).await;
+    f.restore_authorization(0);
+    ping(&mut legacy(&f, &d, 0).await).await;
+    f.induce_malformed_authorization();
+    private_ledger(&f);
+    refuse(&d, 3, ProofKind::Traffic).await;
+    std::fs::remove_file(f.root.join("link/authorized_clients.json")).unwrap();
+    refuse(&d, 2, ProofKind::Traffic).await;
+    f.warm_authorization_to_present();
+    private_ledger(&f);
+    ping(&mut legacy(&f, &d, 0).await).await;
+    let mut peer = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    let config = active_config(&d);
+    let service = config.dual.proofs.as_ref().unwrap();
+    let removed = service
+        .files
+        .with_lock(false, |store| {
+            publication::revoke(store, spl_core::ca::sha256(f.client_der(0)), now())
+        })
+        .unwrap()
+        .unwrap();
+    timeout(LIMIT, config.dual.live.retire(&removed).wait())
+        .await
+        .unwrap();
+    closed(&mut peer).await;
+    assert!(f.remove_authorization(0).authorized_removed);
+    for kind in [ProofKind::Traffic, ProofKind::Move] {
+        refuse(&d, 1, kind).await;
+    }
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn invalid_proof_skips_the_ledger_and_restore_holds_both_protocols() {
+    use solstone_core_journal_io::whole_journal_restore::{
+        hold_target_for_restore, release_target_for_restore,
+    };
+    let f = Fixture::established(1);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let service = config.dual.proofs.as_ref().unwrap();
+    let held =
+        solstone_core_journal_io::hold_lock(&config.authorized_clients_path, Default::default())
+            .unwrap();
+    for (id, bad) in [(ID, true), ([0; 16], false)] {
+        let mut peer = open(&d).await;
+        let pending = submit(&mut peer, id, ProofKind::Traffic, bad).await;
+        timeout(Duration::from_secs(2), verdict(&mut peer, pending, 2))
+            .await
+            .unwrap();
+    }
+    assert!(
+        timeout(Duration::from_millis(30), service.locking.notified())
+            .await
+            .is_err()
+    );
+    drop(held);
+    hold_target_for_restore(&f.root);
+    refuse(&d, 3, ProofKind::Traffic).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    release_target_for_restore(&f.root);
+    let (peer, _, _) = controlled(&d, true, device(&[SPL])).await;
+    let mut direct = accepted(peer, &f, Carrier::Direct).await;
+    refuse(&d, 3, ProofKind::Move).await;
+    ping(&mut direct).await;
+    d.shutdown_and_wait().await;
+    closed(&mut direct).await;
+}
+
+#[tokio::test]
+async fn blocked_verdict_and_lost_registration_do_not_relax_the_floor() {
+    let f = Fixture::established(1);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let service = config.dual.proofs.as_ref().unwrap();
+    let mut old = legacy(&f, &d, 0).await;
+    ping(&mut old).await;
+    service.lose_registration.store(true, Ordering::Release);
+    refuse(&d, 3, ProofKind::Traffic).await;
+    closed(&mut old).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    refuse(&d, 3, ProofKind::Traffic).await;
+    let cid = spl_core::ca::sha256(f.client_der(0));
+    service
+        .files
+        .with_lock(false, |store| {
+            publication::inspect(store, now(), |home, _| {
+                assert!(!home.permits_legacy(cid));
+                Ok(())
+            })
+        })
+        .unwrap()
+        .unwrap();
+    let (mut blocked, park, waiting) = controlled(&d, true, device(&[SPL])).await;
+    park.store(true, Ordering::Release);
+    let _pending = submit(&mut blocked, ID, ProofKind::Traffic, false).await;
+    timeout(LIMIT, waiting.notified()).await.unwrap();
+    let mut retry = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    assert!(d.rebind().await);
+    closed(&mut blocked).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    ping(&mut retry).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn superseded_view_or_copied_home_cannot_admit() {
+    let f = Fixture::established(1);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    let service = d.loopback_carriers.proofs().unwrap();
+    let copy = Fixture::established(1);
+    for file in [
+        "link/state.json",
+        "link/ca/cert.pem",
+        "link/ca/private.pem",
+        "link/authorized_clients.json",
+    ] {
+        std::fs::copy(f.root.join(file), copy.root.join(file)).unwrap();
+    }
+    let other = identity_door(&copy);
+    other.loopback_carriers.attach(service.clone());
+    assert!(!other.ensure_started().await);
+    assert!(other.bound_addr().is_none());
+    assert!(d.ensure_started().await);
+    let _current = service
+        .files
+        .with_lock(false, |store| publication::start_view(store, now()))
+        .unwrap()
+        .unwrap();
+    refuse(&d, 3, ProofKind::Traffic).await;
+    closed(&mut legacy(&f, &d, 0).await).await;
+    d.shutdown_and_wait().await;
+    other.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn recovery_waits_for_the_admission_worker_and_refuses_stale_service() {
+    for direct in [true, false] {
+        let f = Fixture::established(1);
+        let d = identity_door(&f);
+        let _account = install(&f, &d, Seed::Migration);
+        assert!(d.ensure_started().await);
+        let config = active_config(&d);
+        let service = config.dual.proofs.as_ref().unwrap();
+        let held = solstone_core_journal_io::hold_lock(
+            &config.authorized_clients_path,
+            Default::default(),
+        )
+        .unwrap();
+        let (mut peer, _, _) = controlled(&d, direct, device(&[SPL])).await;
+        let _pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+        timeout(LIMIT, service.locking.notified()).await.unwrap();
+        let mut pause = std::pin::pin!(d.pause_for_recovery(&f.root));
+        assert!(
+            timeout(Duration::from_millis(100), pause.as_mut())
+                .await
+                .is_err()
+        );
+        assert!(service.stopped.load(Ordering::Acquire));
+        drop(held);
+        timeout(LIMIT, pause).await.unwrap().unwrap();
+        closed(&mut peer).await;
+        assert!(d.resume_after_recovery(&f.root).await.is_err());
+        let cid = spl_core::ca::sha256(f.client_der(0));
+        service
+            .files
+            .with_lock(false, |store| {
+                publication::inspect(store, now(), |home, _| {
+                    assert!(home.permits_legacy(cid));
+                    Ok(())
+                })
+            })
+            .unwrap()
+            .unwrap();
+        d.shutdown_and_wait().await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn lost_waiter_cannot_release_ok_while_a_legacy_handler_is_running() {
+    use solstone_core_sol_link::generations::carriers::Work;
+    use spl_core::frame::{FLAG_DATA, FLAG_OPEN, Frame};
+    let f = Fixture::established(2);
+    let (entered, mut started) = tokio::sync::mpsc::channel(1);
+    let (resume, rx) = std::sync::mpsc::channel();
+    let held = Arc::new(Mutex::new(rx));
+    let ended = Arc::new(AtomicBool::new(false));
+    let finished = ended.clone();
+    // Simulate the in-progress poll of an issuance handler. A real writer
+    // also rechecks inside its own transaction before publishing a leaf.
+    let extra = Router::new().route(
+        "/held",
+        axum::routing::post(move |Extension(work): Extension<Work>| async move {
+            entered.try_send(work.clone()).unwrap();
+            held.lock().unwrap().recv_timeout(LIMIT).unwrap();
+            assert!(!work.live());
+            finished.store(true, Ordering::Release);
+            StatusCode::SERVICE_UNAVAILABLE
+        }),
+    );
+    let d = routes(&f, extra);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut old = legacy(&f, &d, 0).await;
+    let mut control = legacy(&f, &d, 1).await;
+    ping(&mut old).await;
+    ping(&mut control).await;
+    let (mut first, _, _) = controlled(&d, true, device(&[SPL])).await;
+    let service = d.loopback_carriers.proofs().unwrap();
+    old.write_all(
+        &Frame::new(
+            1,
+            FLAG_OPEN | FLAG_DATA,
+            b"POST /held HTTP/1.1\r\nHost: fixture\r\nContent-Length: 0\r\n\r\n".to_vec(),
+        )
+        .encode()
+        .unwrap(),
+    )
+    .await
+    .unwrap();
+    old.flush().await.unwrap();
+    let work = timeout(LIMIT, started.recv()).await.unwrap().unwrap();
+    assert!(work.live());
+    let _lost = submit(&mut first, ID, ProofKind::Traffic, false).await;
+    timeout(LIMIT, service.registered.notified()).await.unwrap();
+    assert!(!work.live());
+    assert!(timeout(LIMIT, d.rebind()).await.unwrap());
+    closed(&mut first).await;
+    let mut retry = open(&d).await;
+    let pending = submit(&mut retry, ID, ProofKind::Traffic, false).await;
+    timeout(LIMIT, service.registered.notified()).await.unwrap();
+    ping(&mut control).await;
+    assert!(
+        timeout(Duration::from_millis(100), retry.read_u8())
+            .await
+            .is_err()
+    );
+    assert!(!ended.load(Ordering::Acquire));
+    resume.send(()).unwrap();
+    verdict(&mut retry, pending, 0).await;
+    assert!(ended.load(Ordering::Acquire));
+    closed(&mut old).await;
+    ping(&mut retry).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn timeout_or_direct_rebind_while_waiting_for_ledger_cannot_promote() {
+    for rebind in [true, false] {
+        let f = Fixture::established(1);
+        let d = identity_door(&f);
+        let _account = install(&f, &d, Seed::Migration);
+        assert!(d.ensure_started().await);
+        let config = active_config(&d);
+        let service = config.dual.proofs.as_ref().unwrap();
+        let held = solstone_core_journal_io::hold_lock(
+            &config.authorized_clients_path,
+            Default::default(),
+        )
+        .unwrap();
+        let budget = if rebind {
+            LIMIT
+        } else {
+            Duration::from_secs(1)
+        };
+        let (mut peer, _, _) = controlled_until(&d, true, device(&[SPL]), budget).await;
+        let _pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+        timeout(LIMIT, service.locking.notified()).await.unwrap();
+        if rebind {
+            let mut change = std::pin::pin!(d.rebind());
+            assert!(
+                timeout(Duration::from_millis(100), change.as_mut())
+                    .await
+                    .is_err()
+            );
+            drop(held);
+            assert!(timeout(LIMIT, change).await.unwrap());
+        } else {
+            tokio::time::sleep(budget).await;
+            drop(held);
+        }
+        closed(&mut peer).await;
+        assert!(!service.stopped.load(Ordering::Acquire));
+        ping(&mut legacy(&f, &d, 0).await).await;
+        d.shutdown_and_wait().await;
+    }
+}
+
+#[tokio::test]
+async fn concurrent_admission_holds_legacy_registration_under_the_promotion_guard() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let service = config.dual.proofs.as_ref().unwrap();
+    let mut control = legacy(&f, &d, 1).await;
+    ping(&mut control).await;
+    timeout(LIMIT, service.locking.notified()).await.unwrap();
+    let (signal, entered) = tokio::sync::oneshot::channel();
+    let (release, held) = std::sync::mpsc::channel();
+    *service.hold_legacy.lock().unwrap() = Some((signal, held));
+    let mut peer = open(&d).await;
+    let mut old = legacy(&f, &d, 0).await;
+    timeout(LIMIT, entered).await.unwrap().unwrap();
+    // The legacy check has passed but the lease does not yet exist.
+    // Screening cannot use a view in the middle of recovery.
+    let pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+    verdict(&mut peer, pending, 3).await;
+    release.send(()).unwrap();
+    ping(&mut old).await;
+    let mut retry = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    closed(&mut old).await;
+    ping(&mut retry).await;
+    ping(&mut control).await;
+    d.shutdown_and_wait().await;
+}

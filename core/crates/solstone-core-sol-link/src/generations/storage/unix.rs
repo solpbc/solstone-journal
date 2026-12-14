@@ -25,6 +25,10 @@ use std::{
 };
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod admission;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use admission::AdmissionLedger;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod backup;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod marker;

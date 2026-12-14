@@ -802,7 +802,9 @@ mod tests {
         let mut observations = Vec::new();
         for replace_root in [false, true] {
             let temp = TempDir::new().unwrap();
-            let path = temp.path().join("journal");
+            // The host compares the retained canonical path even after replacement.
+            // macOS can supply a temporary directory through /var -> /private/var.
+            let path = temp.path().canonicalize().unwrap().join("journal");
             std::fs::create_dir(&path).unwrap();
             let root = Arc::new(solstone_core_journal_io::JournalRoot::open(&path).unwrap());
             let deps = solstone_core_backup_web::BackupWebDeps::with_root(root).unwrap();

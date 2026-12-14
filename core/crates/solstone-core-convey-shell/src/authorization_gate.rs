@@ -341,6 +341,15 @@ async fn require_authorization(
             return authorization_unavailable_response(locale);
         }
     };
+    // The ledger read may have overlapped enforcement or retirement.
+    // Never start the handler on a superseded carrier.
+    if request
+        .extensions()
+        .get::<solstone_core_sol_link::generations::carriers::Work>()
+        .is_some_and(|work| !work.live())
+    {
+        return authorization_unavailable_response(locale);
+    }
     if let Some(refusal) = posture_refusal(&posture, cid) {
         return refusal_response(refusal, locale);
     }
@@ -435,6 +444,104 @@ mod tests {
         for path in ["/app/open/AQ", "/app/open/AQ~100212", "/app/open/"] {
             assert!(!super::is_exempt(path), "{path}");
         }
+    }
+
+    #[test]
+    fn queued_ledger_read_cannot_dispatch_after_carrier_exit() {
+        use solstone_core_convey_http::identity::LinkedDeviceCid;
+        use solstone_core_sol_link::{
+            generations::{carriers::Registry, publication::admission::Identity},
+            ledger::{ClientEntry, ClientRole},
+        };
+        use std::sync::{
+            Arc,
+            atomic::{AtomicUsize, Ordering},
+        };
+        use std::task::{Context, Waker};
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let dir = tempfile::tempdir().unwrap();
+            std::fs::create_dir(dir.path().join("link")).unwrap();
+            let text = format!("sha256:{}", "01".repeat(32));
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .add(ClientEntry::new(
+                    &text,
+                    "Phone",
+                    "2026-09-16T00:00:00Z",
+                    "fixture",
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+            let (_sender, authorization) =
+                watch::channel(DeviceDoorAuthorization::from(ledger.read_state()));
+            let count = Arc::new(AtomicUsize::new(0));
+            let hits = count.clone();
+            let app = authorized_router_with_router(
+                Router::new().route(
+                    "/probe",
+                    get(move || async move {
+                        hits.fetch_add(1, Ordering::SeqCst);
+                        StatusCode::OK
+                    }),
+                ),
+                dir.path().to_owned(),
+                authorization,
+            )
+            .into_inner();
+            let registry = Registry::default();
+            let identity = Identity {
+                id: [2; 16],
+                cid: [1; 32],
+            };
+            let (lease, _rx) = registry.generation(identity).unwrap();
+            let request = |work: solstone_core_sol_link::generations::carriers::Work| {
+                Request::get("/probe")
+                    .extension(AccessBasis::LinkedDevice {
+                        carrier: Carrier::ViaSpl,
+                        cid: LinkedDeviceCid::try_from(text.as_str()).unwrap(),
+                        leaf_spki: vec![],
+                    })
+                    .extension(work)
+                    .body(Body::empty())
+                    .unwrap()
+            };
+            let (release, held) = std::sync::mpsc::channel();
+            let (signal, entered) = tokio::sync::oneshot::channel();
+            let blocker = tokio::task::spawn_blocking(move || {
+                signal.send(()).unwrap();
+                let _ = held.recv_timeout(std::time::Duration::from_secs(5));
+            });
+            entered.await.unwrap();
+            let mut waiting = std::pin::pin!(app.clone().oneshot(request(lease.work())));
+            assert!(
+                waiting
+                    .as_mut()
+                    .poll(&mut Context::from_waker(Waker::noop()))
+                    .is_pending()
+            );
+            lease.disconnect();
+            let (replacement, _rx) = registry.generation(identity).unwrap();
+            release.send(()).unwrap();
+            blocker.await.unwrap();
+            assert_eq!(
+                waiting.await.unwrap().status(),
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+            assert_eq!(count.load(Ordering::SeqCst), 0);
+            assert_eq!(
+                app.oneshot(request(replacement.work()))
+                    .await
+                    .unwrap()
+                    .status(),
+                StatusCode::OK
+            );
+            assert_eq!(count.load(Ordering::SeqCst), 1);
+        });
     }
 
     #[tokio::test]

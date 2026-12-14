@@ -144,6 +144,12 @@ pub(super) struct Attempt {
 pub(super) struct Slot {
     _active: Pair,
     _group: Group,
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pub(super) accepted: Instant,
     pub(super) end: Instant,
 }
 
@@ -197,6 +203,12 @@ impl Attempt {
         };
         (Instant::now() < end).then(|| {
             Arc::new(Slot {
+                #[cfg(all(
+                    test,
+                    feature = "full-tests",
+                    any(target_os = "linux", target_os = "macos")
+                ))]
+                accepted,
                 _active: active,
                 _group: group,
                 end,

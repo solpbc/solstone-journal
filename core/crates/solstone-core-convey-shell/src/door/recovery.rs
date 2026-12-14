@@ -1,93 +1,113 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::future::Future;
-use std::sync::Mutex;
-
-use tokio::sync::watch;
-use tokio::task::JoinHandle;
-
 use super::{DoorLifecycle, Ordering};
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+#[path = "population.rs"]
+mod population;
+#[cfg(not(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+)))]
+mod population {
+    use std::future::Future;
+    use std::sync::Mutex;
 
-struct State {
-    stopped: bool,
-    tasks: Vec<JoinHandle<()>>,
-}
+    use tokio::sync::watch;
+    use tokio::task::JoinHandle;
 
-pub(super) struct Carriers {
-    stop: watch::Sender<bool>,
-    state: Mutex<State>,
-}
-
-impl Carriers {
-    pub(super) fn new() -> Self {
-        let (stop, _) = watch::channel(false);
-        Self {
-            stop,
-            state: Mutex::new(State {
-                stopped: false,
-                tasks: Vec::new(),
-            }),
-        }
+    struct State {
+        stopped: bool,
+        tasks: Vec<JoinHandle<()>>,
     }
 
-    pub(super) fn spawn(&self, carrier: impl Future<Output = ()> + Send + 'static) {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if state.stopped {
-            return;
-        }
-        state.tasks.retain(|task| !task.is_finished());
-        let mut stop = self.stop.subscribe();
-        state.tasks.push(tokio::spawn(async move {
-            if *stop.borrow() {
-                return;
+    pub(in crate::door) struct Carriers {
+        stop: watch::Sender<bool>,
+        state: Mutex<State>,
+    }
+
+    impl Carriers {
+        pub(in crate::door) fn new() -> Self {
+            let (stop, _) = watch::channel(false);
+            Self {
+                stop,
+                state: Mutex::new(State {
+                    stopped: false,
+                    tasks: Vec::new(),
+                }),
             }
-            tokio::select! {
-                () = carrier => {},
-                _ = stop.changed() => {},
-            }
-        }));
-    }
+        }
 
-    pub(super) fn request_stop(&self) {
-        let mut state = self
-            .state
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        state.stopped = true;
-        self.stop.send_replace(true);
-    }
-
-    pub(super) async fn stop_and_join(&self) {
-        self.request_stop();
-        let tasks = {
+        pub(in crate::door) fn spawn(&self, carrier: impl Future<Output = ()> + Send + 'static) {
             let mut state = self
                 .state
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
-            std::mem::take(&mut state.tasks)
-        };
-        for task in tasks {
-            let _ = task.await;
+            if state.stopped {
+                return;
+            }
+            state.tasks.retain(|task| !task.is_finished());
+            let mut stop = self.stop.subscribe();
+            state.tasks.push(tokio::spawn(async move {
+                if *stop.borrow() {
+                    return;
+                }
+                tokio::select! {
+                    () = carrier => {},
+                    _ = stop.changed() => {},
+                }
+            }));
         }
-    }
 
-    pub(super) fn resume(&self) -> Result<(), String> {
-        let mut state = self
-            .state
-            .lock()
-            .map_err(|_| "paired door is unavailable")?;
-        if !state.tasks.is_empty() {
-            return Err("paired door has not drained".into());
+        pub(in crate::door) fn request_stop(&self) {
+            let mut state = self
+                .state
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            state.stopped = true;
+            self.stop.send_replace(true);
         }
-        state.stopped = false;
-        self.stop.send_replace(false);
-        Ok(())
+
+        pub(in crate::door) async fn stop_and_join(&self) {
+            self.request_stop();
+            let tasks = {
+                let mut state = self
+                    .state
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                std::mem::take(&mut state.tasks)
+            };
+            for task in tasks {
+                let _ = task.await;
+            }
+        }
+
+        pub(in crate::door) fn resume(&self) -> Result<(), String> {
+            let mut state = self
+                .state
+                .lock()
+                .map_err(|_| "paired door is unavailable")?;
+            if !state.tasks.is_empty() {
+                return Err("paired door has not drained".into());
+            }
+            state.stopped = false;
+            self.stop.send_replace(false);
+            Ok(())
+        }
     }
 }
+pub(super) use population::Carriers;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(super) use population::Scope;
 
 impl DoorLifecycle {
     fn check_recovery_root(&self, journal: &std::path::Path) -> Result<(), String> {
@@ -104,6 +124,12 @@ impl DoorLifecycle {
         self.check_recovery_root(journal)?;
         let _rebinding = self.rebinding.lock().await;
         self.recovery_paused.store(true, Ordering::Release);
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        self.loopback_carriers.request_stop();
         let previous = self.running.lock().expect("door lifecycle lock").take();
         if let Some(previous) = previous {
             previous.retire().await;
@@ -193,6 +219,50 @@ mod tests {
     use super::Carriers;
     use crate::door::{DoorOutcome, DoorStart};
 
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+    async fn lifecycle_waits_for_in_progress_stream_poll_after_cancelling_carrier() {
+        let carriers = Arc::new(Carriers::new());
+        let (release, held) = std::sync::mpsc::channel();
+        let (signal, entered) = tokio::sync::oneshot::channel();
+        let (exited, exit) = tokio::sync::oneshot::channel();
+        let (closing, closed) = tokio::sync::oneshot::channel::<()>();
+        carriers.spawn(move |scope| {
+            Box::pin(async move {
+                let _closing = closing;
+                scope.workers.spawn(async move {
+                    signal.send(()).unwrap();
+                    held.recv_timeout(std::time::Duration::from_secs(5))
+                        .unwrap();
+                    exited.send(()).unwrap();
+                });
+                std::future::pending::<()>().await;
+            })
+        });
+        entered.await.unwrap();
+        let mut drained = std::pin::pin!(carriers.stop_and_join());
+        std::future::poll_fn(|cx| {
+            assert!(drained.as_mut().poll(cx).is_pending());
+            std::task::Poll::Ready(())
+        })
+        .await;
+        assert!(closed.await.is_err());
+        assert!(
+            tokio::time::timeout(std::time::Duration::from_millis(50), drained.as_mut())
+                .await
+                .is_err()
+        );
+        release.send(()).unwrap();
+        tokio::time::timeout(std::time::Duration::from_secs(5), drained)
+            .await
+            .unwrap();
+        exit.await.unwrap();
+    }
+
     #[tokio::test]
     async fn retiring_a_listener_joins_its_accepted_network_carrier() {
         struct Dropped(Arc<AtomicBool>);
@@ -206,10 +276,27 @@ mod tests {
         let dropped = Arc::new(AtomicBool::new(false));
         let guard = Dropped(Arc::clone(&dropped));
         let (ready, started) = tokio::sync::oneshot::channel();
+        #[cfg(not(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        )))]
         carriers.spawn(async move {
             let _guard = guard;
             ready.send(()).expect("carrier entered");
             std::future::pending::<()>().await;
+        });
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        carriers.spawn(move |_| {
+            Box::pin(async move {
+                let _guard = guard;
+                ready.send(()).expect("carrier entered");
+                std::future::pending::<()>().await;
+            })
         });
         started.await.expect("accepted carrier started");
         let listener = DoorStart {

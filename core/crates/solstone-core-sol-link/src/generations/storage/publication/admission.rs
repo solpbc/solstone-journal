@@ -41,6 +41,9 @@ pub trait AdmissionGuard {
     /// An already-active successor may still require ledger reconciliation.
     fn authorize(&mut self, candidate: Candidate) -> Approval<()>;
 
+    /// Check the leg again after any blocking authorization or cleanup.
+    fn still_current(&self) -> bool;
+
     /// Fence affected carriers and issuance on indeterminate state.
     fn fence(&mut self, candidate: Candidate);
 
@@ -226,6 +229,11 @@ pub(super) fn locked<S>(
                 return Err(Refusal::Unknown);
             }
             allowed?;
+            if !guard.still_current() {
+                return Err(Refusal::Unavailable);
+            }
+            // After this point publication and its fence must finish even
+            // if the leg is lost. The caller can still drop the reply.
             let transition = match kind {
                 ProofKind::Move => Promotion::Existing,
                 ProofKind::Traffic => home.promote(id, now).map_err(|e| match e {
