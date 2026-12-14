@@ -184,8 +184,15 @@
     }
     if (parsed.kind === 'home') {
       const banner = document.getElementById('security-banner');
-      if (concealed(banner) || banner.querySelector('.surface-state--error')) return false;
-      return Boolean(banner.querySelector('p'));
+      if (banner && !concealed(banner) && !banner.querySelector('.surface-state--error') && banner.querySelector('p')) {
+        return true;
+      }
+      const surface = document.querySelector('[data-pulse-surface]');
+      const vitals = document.getElementById('pulse-vitals');
+      if (!surface || surface.querySelector('.surface-state--error') || surface.querySelector('.surface-state--loading')) {
+        return false;
+      }
+      return Boolean(vitals && !concealed(vitals) && !vitals.querySelector('.surface-state--error'));
     }
     if ((parsed.kind === 'network' || parsed.kind === 'agents') && !parsed.highlight) {
       if (parsed.kind === 'network') {
@@ -209,9 +216,10 @@
       });
       if (nodes.length !== 1) return false;
       const node = nodes[0];
-      if (node.hidden || (node.hasAttribute && node.hasAttribute('hidden'))) return false;
+      if (concealed(node)) return false;
       let at = node;
       while (at) {
+        if (concealed(at)) return false;
         if (at.getAttribute && at.getAttribute('data-read-state') === 'unavailable') return false;
         at = at.parentElement || null;
       }
@@ -359,11 +367,20 @@
       return { kept: true, status: response.status, body: payload };
     }
 
+    function onNotificationsPage(location) {
+      const pathname = location && location.pathname ? String(location.pathname) : '';
+      return pathname === '/app/notifications' || pathname.startsWith('/app/notifications/');
+    }
+
     async function scan() {
       const row = intent();
       if (!row || posting) return { posted: false };
       const parsed = parseTarget(row.target);
       const location = env.location;
+      if (onNotificationsPage(location)) {
+        heldReady = false;
+        return { posted: false };
+      }
       if (!onTarget(location, parsed)) {
         setIntent(null);
         heldReady = false;
@@ -426,14 +443,14 @@
       fail.setAttribute('data-notice-devices', 'failed');
       fail.textContent = text('journal.window.notifications.devices.failed');
       container.appendChild(fail);
-      return;
+      return 'failed';
     }
     if (!payload.items.length) {
       const empty = container.ownerDocument.createElement('p');
       empty.setAttribute('data-notice-devices', 'empty');
       empty.textContent = text('journal.window.notifications.devices.empty');
       container.appendChild(empty);
-      return;
+      return 'empty';
     }
     const list = container.ownerDocument.createElement('ul');
     payload.items.forEach((item) => {
@@ -445,6 +462,7 @@
     note.textContent = text('journal.window.notifications.registration');
     container.appendChild(list);
     container.appendChild(note);
+    return 'ok';
   }
 
   function bindNotices(env) {
@@ -497,8 +515,8 @@
         const response = await fetchImpl('/api/push/status', { headers: { accept: 'application/json' } });
         if (!response || !response.ok) throw new Error('status');
         const body = await response.json();
-        renderDevices(root, body);
-        if (retry) retry.hidden = true;
+        const state = renderDevices(root, body);
+        if (retry) retry.hidden = state === 'ok';
       } catch (_) {
         root.textContent = '';
         const fail = root.ownerDocument.createElement('p');
@@ -634,6 +652,16 @@
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('hashchange', run);
       global.addEventListener('solstone:notice-host', run);
+    }
+    if (typeof global.dispatchEvent === 'function') {
+      try {
+        const readyEvent = typeof global.CustomEvent === 'function'
+          ? new global.CustomEvent('solstone:notice-ready')
+          : (typeof global.Event === 'function' ? new global.Event('solstone:notice-ready') : { type: 'solstone:notice-ready' });
+        global.dispatchEvent(readyEvent);
+      } catch (_) {
+        // Synthetic test globals may not expose Event constructors.
+      }
     }
   }
 

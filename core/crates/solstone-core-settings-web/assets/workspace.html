@@ -5119,17 +5119,28 @@ document.getElementById('settingsAboutRetry').addEventListener('click', loadAbou
 document.getElementById('settingsAboutDevicesRetry').addEventListener('click', loadAbout);
 
 let noticeSettings = null;
-if (window.SolNotice && typeof window.SolNotice.bindNotices === 'function' && typeof window.SolNotice.embeddedHost === 'function') {
-  noticeSettings = window.SolNotice.bindNotices({
-    document,
-    fetch: (url, options) => fetch(url, options),
-    permission: () => (typeof Notification === 'undefined' ? 'absent' : Notification.permission),
-    embedded: () => window.SolNotice.embeddedHost(window),
-    requestPermission: () => window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function'
-      ? window.AppServices.requestNotificationPermission()
-      : null,
-  });
+function ensureNoticeSettings() {
+  if (noticeSettings) return noticeSettings;
+  if (window.SolNotice && typeof window.SolNotice.bindNotices === 'function' && typeof window.SolNotice.embeddedHost === 'function') {
+    noticeSettings = window.SolNotice.bindNotices({
+      document,
+      fetch: (url, options) => fetch(url, options),
+      permission: () => (typeof Notification === 'undefined' ? 'absent' : Notification.permission),
+      embedded: () => window.SolNotice.embeddedHost(window),
+      requestPermission: () => window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function'
+        ? window.AppServices.requestNotificationPermission()
+        : null,
+    });
+  }
+  return noticeSettings;
 }
+ensureNoticeSettings();
+ctx.on(window, 'solstone:notice-ready', () => {
+  const bound = ensureNoticeSettings();
+  if (bound && document.getElementById('section-notices')?.classList.contains('active')) {
+    bound.load();
+  }
+});
 
 function switchSection(sectionId, updateHash = true, loadSection = true, replaceHash = false) {
   if (sectionId === 'support') {
@@ -5173,8 +5184,8 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   if (loadSection && sectionId === 'facets') {
     loadFacetsList();
   }
-  if (loadSection && sectionId === 'notices' && noticeSettings) {
-    noticeSettings.load();
+  if (loadSection && sectionId === 'notices') {
+    ensureNoticeSettings()?.load();
   }
   try {
     if (sectionId === 'transcription') syncSpeechPacksPollTimer();

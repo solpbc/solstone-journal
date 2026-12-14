@@ -13,7 +13,27 @@ const notices = require(path.join(assets, 'notifications/notifications.js'));
 const SolNotice = global.SolNotice;
 global.window = global;
 const ftlSource = fs.readFileSync(path.join(repo, 'i18n/catalog/source/en-US.ftl'), 'utf8');
-const ftlIds = new Set(Array.from(ftlSource.matchAll(/^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+)\s*=/gm), (m) => m[1]));
+const ftlValues = new Map();
+{
+  let currentId = null;
+  let currentLines = [];
+  for (const line of ftlSource.split(/\r?\n/)) {
+    const match = line.match(/^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+)\s*=\s*(.*)$/);
+    if (match) {
+      if (currentId) ftlValues.set(currentId, currentLines.join('\n').trim());
+      currentId = match[1];
+      currentLines = [match[2]];
+    } else if (currentId && (/^\s+/.test(line) || line === '')) {
+      currentLines.push(line);
+    } else if (currentId) {
+      ftlValues.set(currentId, currentLines.join('\n').trim());
+      currentId = null;
+      currentLines = [];
+    }
+  }
+  if (currentId) ftlValues.set(currentId, currentLines.join('\n').trim());
+}
+const ftlIds = new Set(ftlValues.keys());
 global.JournalI18n = {
   render(id) {
     if (!ftlIds.has(id)) throw new Error('Unknown message ' + id);
@@ -3218,19 +3238,24 @@ async function main() {
     }
     const zero = await door({ protocol_version: 1, unread_total: 0, items: [], total: 0, cursor: null }, false);
     assert.strictEqual(zero.calls, 1);
-    assert.ok(!/\d/.test(zero.text));
+    assert.strictEqual(zero.text, 'journal.window.notifications.door.zero');
+    assert.ok(!/\d/.test(ftlValues.get('journal.window.notifications.door.zero')));
+    const counted = await door({ protocol_version: 1, unread_total: 3, items: [], total: 3, cursor: null }, false);
+    assert.strictEqual(counted.calls, 1);
+    assert.strictEqual(counted.text, 'journal.window.notifications.door.count');
     const missing = await door({ protocol_version: 1 }, false);
     assert.strictEqual(missing.calls, 1);
-    assert.ok(!/\d/.test(missing.text));
+    assert.strictEqual(missing.text, 'journal.window.notifications.door.unknown');
+    assert.ok(!/\d/.test(ftlValues.get('journal.window.notifications.door.unknown')));
     const failed = await door(null, true);
     assert.strictEqual(failed.calls, 1);
-    assert.ok(!/\d/.test(failed.text));
+    assert.strictEqual(failed.text, 'journal.window.notifications.door.unknown');
     const shell = fs.readFileSync(path.join(assets, 'static/shell.html'), 'utf8');
     assert.ok(shell.indexOf('id="notice-history-link"') < shell.indexOf('id="notice-history-count"'));
     assert.ok(shell.indexOf('id="notice-history-count"') < shell.indexOf('id="notification-history"'));
   });
 
-  await test('settings puts notifications under overview and does not promise pause', async () => {
+  await test('settings puts notifications under overview, keeps retry on empty/failed devices, and binds on notice-ready', async () => {
     const settings = fs.readFileSync(path.join(repo, 'core/crates/solstone-core-settings-web/assets/workspace.html'), 'utf8');
     const mobile = settings.slice(settings.indexOf('id="navSelect"'), settings.indexOf('id="settingsNav"'));
     assert.ok(mobile.indexOf('value="guide"') < mobile.indexOf('value="notices"'));
@@ -3242,26 +3267,72 @@ async function main() {
     assert.ok(section.indexOf('data-notice-card="history"') < section.indexOf('data-notice-card="browser"'));
     assert.ok(section.indexOf('data-notice-card="browser"') < section.indexOf('data-notice-card="devices"'));
     assert.ok(!section.toLowerCase().includes('pause'));
-    assert.ok(!section.includes('this tab'));
-    assert.ok(!section.includes('another tab'));
+    assert.ok(settings.includes("ctx.on(window, 'solstone:notice-ready'"));
+    assert.ok(settings.includes('ensureNoticeSettings()?.load()'));
     const doc = createDocument();
     const button = doc.createElement('button');
     button.id = 'notice-permission';
     const copy = doc.createElement('p');
     copy.id = 'notice-browser-copy';
+    const devices = doc.createElement('div');
+    devices.id = 'notice-devices';
+    const retry = doc.createElement('button');
+    retry.id = 'notice-devices-retry';
+    retry.hidden = true;
     doc.body.appendChild(button);
     doc.body.appendChild(copy);
+    doc.body.appendChild(devices);
+    doc.body.appendChild(retry);
+    let mode = 'empty';
     const bound = SolNotice.bindNotices({
       document: doc,
-      fetch: async () => ({ ok: true, json: async () => ({ items: [], total: 0, cursor: null }) }),
+      fetch: async () => {
+        if (mode === 'http-fail') return { ok: false, status: 500, json: async () => ({}) };
+        if (mode === 'malformed') return { ok: true, status: 200, json: async () => ({ devices: [] }) };
+        if (mode === 'populated') {
+          return { ok: true, status: 200, json: async () => ({ items: [{ platform: 'iOS', registered_at: 'Monday' }], total: 1, cursor: null }) };
+        }
+        return { ok: true, status: 200, json: async () => ({ items: [], total: 0, cursor: null }) };
+      },
       permission: () => 'granted',
       embedded: () => false,
     });
     bound.label();
-    assert.ok(!copy.textContent.includes('this tab'));
-    assert.ok(!copy.textContent.includes('another tab'));
-    assert.ok(!button.textContent.toLowerCase().includes('test'));
-    assert.ok(!button.textContent.toLowerCase().includes('turn off'));
+    assert.strictEqual(copy.textContent, 'journal.window.notifications.settings.browser.granted');
+    assert.strictEqual(button.textContent, 'journal.window.notifications.permission.allowed');
+    for (const id of [
+      'journal.window.notifications.settings.browser.default',
+      'journal.window.notifications.settings.browser.granted',
+      'journal.window.notifications.settings.browser.denied',
+      'journal.window.notifications.settings.browser.embedded',
+      'journal.window.notifications.settings.browser.unsupported',
+      'journal.window.notifications.permission.allowed',
+      'journal.window.notifications.permission.blocked',
+      'journal.window.notifications.settings.browser.turn.on',
+    ]) {
+      const value = (ftlValues.get(id) || '').toLowerCase();
+      assert.ok(!value.includes('this tab'), id);
+      assert.ok(!value.includes('another tab'), id);
+      assert.ok(!value.includes('pause'), id);
+      assert.ok(!value.includes('test'), id);
+      assert.ok(!value.includes('turn off'), id);
+    }
+    mode = 'empty';
+    await bound.load();
+    assert.strictEqual(devices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'empty');
+    assert.strictEqual(retry.hidden, false, 'empty device state keeps retry');
+    mode = 'malformed';
+    await bound.load();
+    assert.strictEqual(devices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'failed');
+    assert.strictEqual(retry.hidden, false, 'malformed 200 device payload keeps retry');
+    mode = 'http-fail';
+    await bound.load();
+    assert.strictEqual(devices.querySelector('[data-notice-devices]').getAttribute('data-notice-devices'), 'failed');
+    assert.strictEqual(retry.hidden, false, 'HTTP 500 device failure keeps retry');
+    mode = 'populated';
+    await bound.load();
+    assert.ok(devices.querySelector('li'));
+    assert.strictEqual(retry.hidden, true, 'populated device list hides retry');
   });
 
   await test('highlight opens only one exact network or agents row', async () => {
@@ -3720,6 +3791,401 @@ async function main() {
     assert.strictEqual(confirm.querySelector('[data-action="remove"]').textContent, 'journal.window.notifications.remove.confirm.ok');
     assert.strictEqual(confirm.querySelector('[data-action="remove-cancel"]').textContent, 'journal.window.notifications.remove.confirm.cancel');
     assert.strictEqual(confirm.querySelector('[data-notice-warning="active"]'), null);
+  });
+
+  await test('batch mark shown excludes attention mismatch, 409, 404, thrown fetch, and test rows from undo', async () => {
+    const D = 'd'.repeat(32);
+    const E = 'e'.repeat(32);
+    const F = 'f'.repeat(32);
+    const list = [
+      item({ id: A, kind: 'storage', revision: 4, attention_revision: 7, read: false }),
+      item({ id: B, kind: 'storage', revision: 4, attention_revision: 7, read: false }),
+      item({ id: C, kind: 'storage', revision: 4, attention_revision: 7, read: false }),
+      item({ id: D, kind: 'storage', revision: 4, attention_revision: 7, read: false }),
+      item({ id: E, kind: 'storage', revision: 4, attention_revision: 7, read: false }),
+      item({ id: F, kind: 'test', revision: 4, attention_revision: 7, read: false }),
+    ];
+    const readCalls = [];
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection(list, { unread_total: 5 })),
+      ['POST /api/notifications/' + A + '/read']: (call) => {
+        readCalls.push(call);
+        return http(200, {
+          protocol_version: 1,
+          generation: 'g1',
+          revision: call.body.read ? 8 : 9,
+          item: item({ id: A, kind: 'storage', revision: 4, attention_revision: call.body.read ? 8 : 9, read: call.body.read }),
+          unread_total: call.body.read ? 4 : 5,
+        });
+      },
+      ['POST /api/notifications/' + B + '/read']: (call) => {
+        readCalls.push(call);
+        return http(200, {
+          protocol_version: 1,
+          generation: 'g1',
+          revision: 9,
+          item: item({ id: B, kind: 'storage', revision: 4, attention_revision: 9, read: true }),
+          unread_total: 3,
+        });
+      },
+      ['POST /api/notifications/' + C + '/read']: (call) => {
+        readCalls.push(call);
+        return http(409, { protocol_version: 1, error: 'conflict' });
+      },
+      ['POST /api/notifications/' + D + '/read']: (call) => {
+        readCalls.push(call);
+        return http(404, { protocol_version: 1, error: 'not_found' });
+      },
+      ['POST /api/notifications/' + E + '/read']: (call) => {
+        readCalls.push(call);
+        return 'throw';
+      },
+    });
+    const page = await boot({ fetch });
+    fire(page.doc.querySelector('[data-action="mark-shown"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.deepStrictEqual(
+      readCalls.map((c) => c.url),
+      [
+        '/api/notifications/' + A + '/read',
+        '/api/notifications/' + B + '/read',
+        '/api/notifications/' + C + '/read',
+        '/api/notifications/' + D + '/read',
+        '/api/notifications/' + E + '/read',
+      ],
+    );
+    assert.ok(page.doc.querySelector('[data-action="undo"]'));
+    readCalls.length = 0;
+    fire(page.doc.querySelector('[data-action="undo"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.strictEqual(readCalls.length, 1);
+    assert.strictEqual(readCalls[0].url, '/api/notifications/' + A + '/read');
+    assert.strictEqual(readCalls[0].body.read, false);
+    assert.strictEqual(readCalls[0].body.attention_revision, 8);
+  });
+
+  await test('destination intent survives notifications-page mutations before pushState and clears off-target', async () => {
+    const bag = memory();
+    const doc = createDocument();
+    doc.body.innerHTML = '<div data-backup-root><div data-backup-loading hidden></div></div>';
+    const loc = { pathname: '/app/notifications/' + A, hash: '', search: '' };
+    const posts = [];
+    const ctx = SolNotice.create({
+      document: doc,
+      location: loc,
+      storage: bag,
+      fetch: async (url) => {
+        posts.push(url);
+        return { status: 200, ok: true, json: async () => ({ protocol_version: 1, item: item({ id: A, read: true }), unread_total: 0 }) };
+      },
+    });
+    ctx.setIntent({
+      id: A,
+      intent: OP,
+      target: '/app/backup/',
+      generation: 'g1',
+      revision: 4,
+      attention_revision: 7,
+    });
+    doc.documentElement.setAttribute('data-dashboard-covered', '');
+    const beforeLeave = await ctx.scan();
+    assert.strictEqual(beforeLeave.posted, false);
+    assert.strictEqual(beforeLeave.cleared, undefined);
+    assert.ok(ctx.intent(), 'intent must survive pre-navigation mutations on /app/notifications/{id}');
+    assert.strictEqual(posts.length, 0);
+
+    doc.documentElement.removeAttribute('data-dashboard-covered');
+    loc.pathname = '/app/backup/';
+    const arrived = await ctx.scan();
+    assert.strictEqual(arrived.posted, true);
+    assert.strictEqual(posts.length, 1);
+    assert.strictEqual(ctx.intent(), null);
+
+    ctx.setIntent({
+      id: A,
+      intent: OP,
+      target: '/app/backup/',
+      generation: 'g1',
+      revision: 4,
+      attention_revision: 7,
+    });
+    loc.pathname = '/app/settings/';
+    const wrongPage = await ctx.scan();
+    assert.strictEqual(wrongPage.cleared, true);
+    assert.strictEqual(ctx.intent(), null);
+  });
+
+  await test('home readiness accepts loaded pulse vitals without security banner and highlight rejects hidden ancestor', async () => {
+    async function probe(loc, target, markup) {
+      const bag = memory();
+      const doc = createDocument();
+      doc.body.innerHTML = markup;
+      let calls = 0;
+      const ctx = SolNotice.create({
+        document: doc,
+        location: loc,
+        storage: bag,
+        fetch: async () => {
+          calls += 1;
+          return { status: 200, ok: true, json: async () => ({ protocol_version: 1, item: item({ id: A, read: true }), unread_total: 0 }) };
+        },
+      });
+      ctx.setIntent({ id: A, intent: OP, target, generation: 'g1', revision: 4, attention_revision: 7 });
+      await ctx.scan();
+      return { calls, intent: ctx.intent() };
+    }
+    const homeLoading = await probe(
+      { pathname: '/app/home/', hash: '', search: '' },
+      '/app/home/',
+      '<section id="security-banner" hidden></section><div data-pulse-surface><div class="surface-state--loading"></div></div>',
+    );
+    assert.strictEqual(homeLoading.calls, 0);
+    const homeError = await probe(
+      { pathname: '/app/home/', hash: '', search: '' },
+      '/app/home/',
+      '<section id="security-banner" hidden></section><div data-pulse-surface><div class="surface-state--error"></div><div id="pulse-vitals"></div></div>',
+    );
+    assert.strictEqual(homeError.calls, 0);
+    const homeVitals = await probe(
+      { pathname: '/app/home/', hash: '', search: '' },
+      '/app/home/',
+      '<section id="security-banner" hidden></section><div data-pulse-surface><div id="pulse-vitals"><p>all clear</p></div></div>',
+    );
+    assert.strictEqual(homeVitals.calls, 1);
+
+    const hiddenAncestor = await probe(
+      { pathname: '/app/network', hash: '', search: '?highlight=' + A },
+      '/app/network?highlight=' + A,
+      '<div id="link-dashboard-content" hidden><div data-notice-highlight="' + A + '">row</div></div>',
+    );
+    assert.strictEqual(hiddenAncestor.calls, 0);
+    const visibleAncestor = await probe(
+      { pathname: '/app/network', hash: '', search: '?highlight=' + A },
+      '/app/network?highlight=' + A,
+      '<div id="link-dashboard-content"><div data-notice-highlight="' + A + '">row</div></div>',
+    );
+    assert.strictEqual(visibleAncestor.calls, 1);
+  });
+
+  await test('confirmed remove on open weekly notice resets state, URL, selection, writeNote, and ignores repeated host intent', async () => {
+    const rowA = item({ id: A, target: WEEK, body: 'week summary' });
+    const rowB = item({ id: B, title: 'other notice', body: 'second notice' });
+    let deleted = false;
+    let getACount = 0;
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection(deleted ? [rowB] : [rowA, rowB], { unread_total: deleted ? 1 : 2 })),
+      ['GET /api/notifications/' + A]: () => {
+        getACount += 1;
+        return deleted ? http(404, { protocol_version: 1, error: 'not_found' }) : http(200, { protocol_version: 1, item: rowA, unread_total: 2, generation: 'g1' });
+      },
+      ['GET /api/notifications/' + B]: () => http(200, { protocol_version: 1, item: rowB, unread_total: 1, generation: 'g1' }),
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: item({ id: A, target: WEEK, body: rowA.body, read: true }), unread_total: 1 }),
+      ['POST /api/notifications/' + B + '/view']: () => http(200, { protocol_version: 1, item: item({ id: B, title: rowB.title, body: rowB.body, read: true }), unread_total: 0 }),
+      ['DELETE /api/notifications/' + A]: () => {
+        deleted = true;
+        return http(200, { protocol_version: 1, generation: 'g1', revision: 9, unread_total: 1 });
+      },
+      ['POST /api/notifications/' + B + '/read']: () => http(403, { protocol_version: 1, error: 'forbidden' }),
+    });
+    const pushed = [];
+    const loc = { pathname: '/app/notifications/' + A, hash: '', search: '' };
+    const pageObj = weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } });
+    const page = await boot({
+      fetch,
+      path: loc.pathname,
+      location: loc,
+      history: {
+        push(url) { loc.pathname = url; pushed.push(url); },
+        replace(url) { loc.pathname = url; },
+      },
+      page: pageObj,
+      width: 390,
+    });
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+    const getBeforeDelete = getACount;
+    fire(page.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    fire(page.doc.querySelector('[data-action="remove"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.strictEqual(page.ctl.openId(), null);
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+    assert.strictEqual(loc.pathname, '/app/notifications/');
+    assert.ok(pushed.includes('/app/notifications/'));
+    assert.strictEqual(page.doc.querySelector('[data-notice-state="failed"]'), null);
+    assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
+
+    await page.ctl.setHost({ v: 1, visible: true, id: A, intent: OP });
+    assert.strictEqual(getACount, getBeforeDelete, 'repeated host intent for deleted item must not re-fetch');
+    assert.strictEqual(page.ctl.openId(), null);
+    assert.strictEqual(page.doc.querySelector('[data-notice-state="failed"]'), null);
+    assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
+
+    await page.ctl.open(B);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    fire(page.doc.querySelector('[data-action="read"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(page.doc.querySelector('[data-notice-write="rejected"]'));
+    fire(page.doc.querySelector('[data-action="back"]'), 'click');
+    assert.strictEqual(page.doc.querySelector('[data-notice-write="rejected"]'), null, 'writeNote clears on leave');
+  });
+
+  await test('onKey leaves embedded week controls and enabled notice links to native activation', async () => {
+    const rowWeek = item({ id: A, target: WEEK, body: 'week summary' });
+    const rowOrd = item({ id: B, target: '/app/backup/', title: 'backup alert', body: 'details' });
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([rowWeek, rowOrd], { unread_total: 2 })),
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: rowWeek, unread_total: 2, generation: 'g1' }),
+      ['GET /api/notifications/' + B]: () => http(200, { protocol_version: 1, item: rowOrd, unread_total: 1, generation: 'g1' }),
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: item({ id: A, target: WEEK, read: true }), unread_total: 1 }),
+      ['POST /api/notifications/' + B + '/view']: () => http(200, { protocol_version: 1, item: item({ id: B, target: '/app/backup/', read: true }), unread_total: 0 }),
+      ['POST /api/notifications/' + B + '/read']: () => http(200, { protocol_version: 1, item: item({ id: B, target: '/app/backup/', read: false }), unread_total: 1 }),
+    });
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    const slot = page.doc.querySelector('[data-notice-week]');
+    const leaveBtn = page.doc.createElement('button');
+    leaveBtn.setAttribute('data-action', 'leave-out');
+    const undoBtn = page.doc.createElement('button');
+    undoBtn.setAttribute('data-action', 'undo');
+    slot.appendChild(leaveBtn);
+    slot.appendChild(undoBtn);
+    for (const key of ['Enter', ' ']) {
+      for (const btn of [leaveBtn, undoBtn]) {
+        const ev = fire(btn, 'keydown', { key, prevented: false, preventDefault() { this.prevented = true; } });
+        assert.strictEqual(ev.prevented, false, key + ' inside week must not call preventDefault');
+      }
+    }
+    const openToday = page.doc.querySelector('[data-action="open-today"]');
+    const enterToday = fire(openToday, 'keydown', { key: 'Enter', prevented: false, preventDefault() { this.prevented = true; } });
+    assert.strictEqual(enterToday.prevented, false, 'Enter on enabled open-today link must not call preventDefault');
+    openToday.setAttribute('aria-disabled', 'true');
+    const enterDisabled = fire(openToday, 'keydown', { key: 'Enter', prevented: false, preventDefault() { this.prevented = true; } });
+    assert.strictEqual(enterDisabled.prevented, true, 'Enter on disabled open-today link must call preventDefault');
+
+    await page.ctl.open(B);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const openDest = page.doc.querySelector('[data-action="open"]');
+    const enterDest = fire(openDest, 'keydown', { key: 'Enter', prevented: false, preventDefault() { this.prevented = true; } });
+    assert.strictEqual(enterDest.prevented, false, 'Enter on destination link must not call preventDefault');
+    const readBtn = page.doc.querySelector('[data-action="read"]');
+    const spaceRead = fire(readBtn, 'keydown', { key: ' ', prevented: false, preventDefault() { this.prevented = true; } });
+    assert.strictEqual(spaceRead.prevented, true, 'Space on notice read button remains handled');
+  });
+
+  await test('background refresh preserves weekly visibility and cold open renders weekly bar even when acceptItem drops', async () => {
+    const row = item({ id: A, target: WEEK, body: 'week summary', revision: 4 });
+    let holdDetail = null;
+    let detailMode = 'ok';
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([row], { revision: 8, unread_total: 1 })),
+      ['GET /api/notifications/' + A]: () => {
+        if (detailMode === 'hold') {
+          return new Promise((resolve) => { holdDetail = resolve; });
+        }
+        return http(200, { protocol_version: 1, generation: 'g1', revision: 3, item: row, unread_total: 1 });
+      },
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, generation: 'g1', revision: 9, item: item({ id: A, target: WEEK, read: true }), unread_total: 0 }),
+    });
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    assert.ok(page.doc.querySelector('.notices-week-bar'), 'cold open loads week even when detail revision < listRevision');
+    assert.ok(page.doc.querySelector('[data-notice-week] .week-dashboard'));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+
+    detailMode = 'hold';
+    const liveWeekBefore = page.doc.querySelector('[data-notice-week] .week-dashboard');
+    const changedPromise = page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: 9 });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(holdDetail, 'background refresh detail GET is held in flight');
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A, 'visibleNoticeId stays A during background refresh');
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A, 'selection stays A during background refresh');
+    assert.strictEqual(page.doc.querySelector('[data-notice-week] .week-dashboard'), liveWeekBefore);
+
+    holdDetail(http(500, { protocol_version: 1, error: 'boom' }));
+    await changedPromise;
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+    assert.ok(page.doc.querySelector('[data-notice-state="failed"]'));
+  });
+
+  await test('in-flight view and batch writes hold localTouch across SSE sync and ordinary notices resume view on reveal', async () => {
+    const row = item({ id: A, kind: 'storage', revision: 4, attention_revision: 7, read: false });
+    let holdView = null;
+    let holdBatch = null;
+    let rowRead = false;
+    let listRev = 7;
+    let attRev = 7;
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([item({ ...row, read: rowRead, attention_revision: attRev })], { unread_total: rowRead ? 0 : 1, revision: listRev })),
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, generation: 'g1', revision: listRev, item: item({ ...row, read: rowRead, attention_revision: attRev }), unread_total: rowRead ? 0 : 1 }),
+      ['POST /api/notifications/' + A + '/view']: () => new Promise((resolve) => { holdView = resolve; }),
+      ['POST /api/notifications/' + A + '/read']: (call) => new Promise((resolve) => { holdBatch = { body: call.body, resolve }; }),
+    });
+    const page = await boot({ fetch });
+    const doc = page.doc;
+    doc.hidden = true;
+    await page.ctl.open(A);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(holdView, null, 'hidden ordinary notice posts zero /view');
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+
+    doc.hidden = false;
+    fire(doc, 'visibilitychange');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(holdView, 'revealing hidden ordinary notice resumes /view');
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+
+    rowRead = true;
+    listRev = 8;
+    attRev = 8;
+    await page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: 8 });
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null, 'SSE arriving while /view is in flight must not show remote sync note');
+    holdView(http(200, { protocol_version: 1, generation: 'g1', revision: 8, item: item({ ...row, read: true, attention_revision: 8 }), unread_total: 0 }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null);
+
+    rowRead = false;
+    listRev = 9;
+    attRev = 9;
+    await page.ctl.loadList(null);
+    fire(doc.querySelector('[data-action="mark-shown"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(holdBatch, 'mark-shown write is in flight');
+    rowRead = true;
+    listRev = 10;
+    attRev = 10;
+    await page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: 10 });
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null, 'SSE arriving while mark-shown is in flight must not show remote sync note');
+    const firstBatch = holdBatch;
+    holdBatch = null;
+    firstBatch.resolve(http(200, { protocol_version: 1, generation: 'g1', revision: 10, item: item({ ...row, read: true, attention_revision: 10 }), unread_total: 0 }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null);
+
+    fire(doc.querySelector('[data-action="undo"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(holdBatch, 'undo write is in flight');
+    rowRead = false;
+    listRev = 11;
+    attRev = 11;
+    await page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: 11 });
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null, 'SSE arriving while undo is in flight must not show remote sync note');
+    holdBatch.resolve(http(200, { protocol_version: 1, generation: 'g1', revision: 11, item: item({ ...row, read: false, attention_revision: 11 }), unread_total: 1 }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null);
   });
 
   console.log('DOM CASES: ' + cases + ' passed');

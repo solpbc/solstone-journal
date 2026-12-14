@@ -21,11 +21,9 @@ source = source.replace(
     rendered: () => ({ vitals: renderedVitals, shape: renderedShape }) };
 ${EXPORT_ANCHOR}`,
 );
-const vitalsNeedle = '    function renderVitals(pulse, quiet) {\n';
-if (!source.includes(vitalsNeedle)) throw new Error('renderVitals anchor missing');
 source = source.replace(
-  vitalsNeedle,
-  '    let renderedVitals = null;\n    let renderedShape = null;\n    function renderVitals(pulse, quiet) {\n      renderedVitals = renderVitalsHtml(pulse);\n      renderedShape = renderReadyToShapeHtml(pulse);\n      return;\n',
+  '    function renderVitals(pulse) {\n',
+  '    let renderedVitals = null;\n    let renderedShape = null;\n    function renderVitals(pulse) {\n      renderedVitals = renderVitalsHtml(pulse);\n      renderedShape = renderReadyToShapeHtml(pulse);\n      return;\n',
 );
 
 let pulseResponse = null;

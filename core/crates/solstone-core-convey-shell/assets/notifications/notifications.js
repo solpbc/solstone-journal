@@ -438,8 +438,8 @@
         detailHtml = '<p data-notice-state="failed">' + esc(text('journal.window.notifications.failed')) + '</p><button type="button" class="notices-action" data-action="retry-detail">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
       } else if (openId && !open) {
         detailHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
-      } else if (open && weekDayOf(open) && weekPhase) {
-        detailHtml = weekBar(open, weekPhase, wide);
+      } else if (open && weekDayOf(open)) {
+        detailHtml = weekBar(open, weekPhase || 'loading', wide);
       } else if (open) {
         detailHtml = ordinaryDetail(open, wide);
       } else if (wide) {
@@ -617,9 +617,12 @@
       const ticket = ++detailTicket;
       const focusMessage = Boolean(opts && opts.focus);
       const recordView = Boolean(opts && opts.view);
-      detailPhase = 'loading';
-      paint();
-      publishSelection();
+      const refreshing = detailPhase === 'ok' && Boolean(findItem(id)) && !focusMessage && !recordView;
+      if (!refreshing) {
+        detailPhase = 'loading';
+        paint();
+        publishSelection();
+      }
       let response;
       let body = null;
       try {
@@ -640,7 +643,7 @@
       const mismatched = Boolean(prior && typeof prior.revision === 'number' && body.item.revision !== prior.revision);
       detailPhase = 'ok';
       const accepted = acceptItem(body);
-      if (accepted !== 'applied') {
+      if (accepted === 'uncertain') {
         paint();
         publishSelection();
         return;
@@ -652,7 +655,12 @@
       }
       const incomingDay = weekDayOf(findItem(id));
       if (incomingDay) {
-        await loadWeek(id, stamp, incomingDay, mismatched);
+        await loadWeek(id, stamp, incomingDay, mismatched || accepted !== 'applied');
+        return;
+      }
+      if (accepted !== 'applied') {
+        paint();
+        publishSelection();
         return;
       }
       paint();
@@ -703,36 +711,38 @@
         };
       if (stamp !== navStamp || openId !== id) return;
       const intentStamp = ownerIntent;
-      const result = await store.postView(row, { clearIntent: false });
-      if (closed) return;
-      if (ownerIntent !== intentStamp) {
-        if (stamp === navStamp && openId === id) paint();
-        return;
-      }
-      if (stamp !== navStamp || openId !== id) {
-        if (result && result.body && result.body.item && result.body.item.id === id) {
-          holdLocal(id);
-          if (acceptItem(result.body) === 'applied') paint();
-          releaseLocal(id);
+      holdLocal(id);
+      let result;
+      let needsDetail = false;
+      try {
+        result = await store.postView(row, { clearIntent: false });
+        if (closed) return;
+        if (ownerIntent !== intentStamp) {
+          if (stamp === navStamp && openId === id) paint();
+          return;
         }
-        return;
-      }
-      if (result && result.kept) return;
-      if (skipAutoViewId === id) return;
-      viewedOpen = id;
-      if (result && result.body && result.body.item) {
-        holdLocal(id);
-        try {
+        if (stamp !== navStamp || openId !== id) {
+          if (result && result.body && result.body.item && result.body.item.id === id) {
+            if (acceptItem(result.body) === 'applied') paint();
+          }
+          return;
+        }
+        if (result && result.kept) return;
+        if (skipAutoViewId === id) return;
+        viewedOpen = id;
+        if (result && result.body && result.body.item) {
           const accepted = acceptItem(result.body);
           if (accepted === 'uncertain') {
-            await loadDetail(id, { focus: false, view: false, stamp });
-            return;
+            needsDetail = true;
           }
-        } finally {
-          releaseLocal(id);
+        } else if (result && result.status === 409) {
+          if (weekPhase === 'ready') return;
+          needsDetail = true;
         }
-      } else if (result && result.status === 409) {
-        if (weekPhase === 'ready') return;
+      } finally {
+        releaseLocal(id);
+      }
+      if (needsDetail) {
         await loadDetail(id, { focus: false, view: false, stamp });
         return;
       }
@@ -789,9 +799,29 @@
       }
       if (response.status === 200 && op === 'delete') {
         items = items.filter((row) => row.id !== item.id);
-        if (openId === item.id) openId = null;
+        if (payload && typeof payload.unread_total === 'number') unreadTotal = payload.unread_total;
         bag().setPending(null);
+        if (openId === item.id) {
+          navStamp += 1;
+          weekTicket += 1;
+          const intent = hostIntent();
+          if (intent) leftIntent = { id: item.id, intent };
+          openId = null;
+          removeAsk = false;
+          weekPhase = null;
+          weekModel = null;
+          weekDay = null;
+          weekSeen = false;
+          detailPhase = null;
+          viewedOpen = null;
+          writeNote = null;
+          pageWin.__solstoneNoticeSelection = null;
+          if (history.push && locationPath() === '/app/notifications/' + item.id) {
+            history.push('/app/notifications/');
+          }
+        }
         paint();
+        publishSelection();
         return;
       }
       if (response.status === 200 && payload && payload.item) {
@@ -867,12 +897,20 @@
     }
 
     function resumeView() {
-      if (closed || weekPhase !== 'ready' || !openId || !weekDay) return;
-      const slot = root.querySelector('[data-notice-week]');
-      if (!weekLanded(slot, weekDay) || !weekShown()) return;
-      weekSeen = true;
+      if (closed || !openId) return;
+      if (weekDay) {
+        if (weekPhase !== 'ready') return;
+        const slot = root.querySelector('[data-notice-week]');
+        if (!weekLanded(slot, weekDay) || !weekShown()) return;
+        weekSeen = true;
+        publishSelection();
+        void maybeView(openId, navStamp, weekSnap);
+        return;
+      }
+      if (detailPhase !== 'ok') return;
+      if (visibleNoticeId() !== openId) return;
       publishSelection();
-      void maybeView(openId, navStamp, weekSnap);
+      void maybeView(openId, navStamp);
     }
 
     function seedColdHistory(id) {
@@ -899,6 +937,7 @@
       const stamp = ++navStamp;
       leftIntent = null;
       removeAsk = false;
+      writeNote = null;
       openId = id;
       selectedButton = id;
       if (!fromPath && history.push) history.push('/app/notifications/' + id);
@@ -948,27 +987,27 @@
       if (!snapshot.length) return;
       const joined = [];
       for (const row of snapshot) {
-        const result = await notice.postNoticeWrite({
-          fetch: fetchImpl,
-          id: row.id,
-          op: 'read',
-          read: true,
-          generation: row.generation,
-          revision: row.revision,
-          attention_revision: row.attention,
-        });
-        const item = result && result.body && result.body.item;
-        const accepted = Boolean(result
-          && !result.uncertain
-          && result.status === 200
-          && item
-          && item.id === row.id
-          && item.read === true
-          && item.revision === row.revision
-          && item.attention_revision === row.attention + 1);
-        if (!accepted) continue;
         holdLocal(row.id);
         try {
+          const result = await notice.postNoticeWrite({
+            fetch: fetchImpl,
+            id: row.id,
+            op: 'read',
+            read: true,
+            generation: row.generation,
+            revision: row.revision,
+            attention_revision: row.attention,
+          });
+          const item = result && result.body && result.body.item;
+          const accepted = Boolean(result
+            && !result.uncertain
+            && result.status === 200
+            && item
+            && item.id === row.id
+            && item.read === true
+            && item.revision === row.revision
+            && item.attention_revision === row.attention + 1);
+          if (!accepted) continue;
           joined.push({
             id: row.id,
             generation: row.generation,
@@ -989,23 +1028,23 @@
       if (!rows.length) return;
       undoRows = null;
       for (const row of rows) {
-        const result = await notice.postNoticeWrite({
-          fetch: fetchImpl,
-          id: row.id,
-          op: 'read',
-          read: false,
-          generation: row.generation,
-          revision: row.revision,
-          attention_revision: row.attention_revision,
-        });
-        if (!result || result.status === 409 || result.uncertain) continue;
-        if (result.status === 200 && result.body && result.body.item && result.body.item.id === row.id) {
-          holdLocal(row.id);
-          try {
+        holdLocal(row.id);
+        try {
+          const result = await notice.postNoticeWrite({
+            fetch: fetchImpl,
+            id: row.id,
+            op: 'read',
+            read: false,
+            generation: row.generation,
+            revision: row.revision,
+            attention_revision: row.attention_revision,
+          });
+          if (!result || result.status === 409 || result.uncertain) continue;
+          if (result.status === 200 && result.body && result.body.item && result.body.item.id === row.id) {
             acceptItem(result.body);
-          } finally {
-            releaseLocal(row.id);
           }
+        } finally {
+          releaseLocal(row.id);
         }
       }
       if (!closed) paint();
@@ -1081,6 +1120,7 @@
       if (rowId && intent) leftIntent = { id: rowId, intent };
       openId = null;
       removeAsk = false;
+      writeNote = null;
       weekPhase = null;
       weekModel = null;
       weekDay = null;
@@ -1098,12 +1138,20 @@
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const node = event.target;
       if (!node || !node.classList) return;
+      if (inWeekControl(node)) return;
       if (node.classList.contains('notices-row')) {
         event.preventDefault?.();
         open(node.getAttribute('data-id'));
         return;
       }
       if (node.getAttribute && node.getAttribute('data-action')) {
+        const tag = String(node.tagName || '').toUpperCase();
+        if (tag === 'A') {
+          if (event.key === 'Enter' && node.getAttribute('aria-disabled') === 'true') {
+            event.preventDefault?.();
+          }
+          return;
+        }
         event.preventDefault?.();
         onClick(event);
       }

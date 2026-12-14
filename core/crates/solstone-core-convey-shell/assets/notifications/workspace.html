@@ -34,12 +34,21 @@
   .notices-back { margin: 0 0 10px; }
   .notices-back::before { content: '\2039'; margin-right: 6px; font-weight: 650; }
   .notices-kind, .notices-read, .notices-row .notices-title { font-weight: 400; }
+  .notices-row .notices-kind { flex-basis: 100%; font-size: 13px; color: var(--ink-soft); }
   .notices-row[data-unread="true"] .notices-title,
   .notices-row[data-unread="true"] .notices-read { font-weight: 650; }
   .notices-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .notices-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .notices-meta p { margin: 0; }
   .notices-message { outline: none; }
+  .notices-message:not(.notices-week-bar) {
+    background: var(--cream-bright);
+    border: 1px solid var(--hairline-2);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .notices-message:not(.notices-week-bar) h2 { margin: 0 0 8px; }
+  .notices-message:not(.notices-week-bar) .notices-actions { margin-top: 12px; }
   .notices-message:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
   .notices-week-bar {
     background: var(--cream-bright);

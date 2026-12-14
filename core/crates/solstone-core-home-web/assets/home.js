@@ -1042,7 +1042,7 @@
     }
 
     function paintNoticeUnread() {
-      if (lastPulse) renderVitals(lastPulse, true);
+      if (lastPulse) renderVitals(lastPulse);
     }
 
     // A failed or unreadable count stays on the last number, or unknown when
@@ -1090,9 +1090,8 @@
       return noticeUnreadRequest;
     }
 
-    function renderVitals(pulse, quiet) {
+    function renderVitals(pulse) {
       validatePulse(pulse);
-      if (!quiet) refreshNoticeUnread();
       const current = document.getElementById('pulse-vitals');
       const awaitingOpen = Boolean(current?.querySelector('[data-home-devices-awaiting]')?.open);
       const active = document.activeElement;
@@ -3247,6 +3246,7 @@
       readFirstMinutes();
       readAgents();
       readSecurity();
+      refreshNoticeUnread();
       if (!isPlainObject(window.solShellBadges)) {
         if (typeof window.solShellChrome?.setBadge === 'function') {
           ctx.setTimeout(readShellBadgesFallback, 2500);
@@ -3270,7 +3270,10 @@
     // Back from the originals page can restore this page from the browser's
     // cache without mounting it again, so read the total once more.
     ctx.on(window, 'pageshow', function (event) {
-      if (isFirstPage && event && event.persisted) refreshVitals();
+      if (isFirstPage && event && event.persisted) {
+        refreshVitals();
+        refreshNoticeUnread();
+      }
     });
 
     ctx.global('selectAccountSide', selectAccountSide);
