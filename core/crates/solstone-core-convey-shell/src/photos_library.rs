@@ -247,9 +247,13 @@ fn default_authorized() -> String {
 async fn device_scan_start(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<ScanStartBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -324,9 +328,13 @@ struct ScanBatchBody {
 async fn device_scan_batch(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<ScanBatchBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -387,9 +395,13 @@ struct ScanFinishBody {
 async fn device_scan_finish(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<ScanFinishBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -457,9 +469,13 @@ struct ScanChangesBody {
 async fn device_scan_changes(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<ScanChangesBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -529,9 +545,13 @@ struct DeviceStatusBody {
 async fn device_status(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<DeviceStatusBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -594,9 +614,13 @@ const fn default_wanted_limit() -> usize {
 async fn device_wanted(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Query(query): Query<WantedQuery>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let Ok(_publication) = solstone_core_ingest::start_device_write(&work) else {
+            return device_required();
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -664,13 +688,17 @@ struct CopyUploadBody {
 async fn device_copy(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
+    work: solstone_core_ingest::DeviceJob,
     Json(body): Json<CopyUploadBody>,
 ) -> Response {
     let raw_receipt = body.receipt_mode.as_deref() == Some("raw_segment");
     let upload_root = Arc::clone(&root);
-    let received =
-        tokio::task::spawn_blocking(move || receive_device_copy(&upload_root.0, &basis, body))
-            .await;
+    let received = tokio::task::spawn_blocking(move || {
+        let _publication = solstone_core_ingest::start_device_write(&work)
+            .map_err(|_| Box::new(device_required()))?;
+        receive_device_copy(&upload_root.0, &basis, body)
+    })
+    .await;
     let (outcome, cid) = match received {
         Ok(Ok(CopyResponse::Upload { outcome, cid })) => (outcome, cid),
         Ok(Ok(CopyResponse::NonCopy(status))) => {
@@ -887,10 +915,15 @@ struct RangeBody {
 
 async fn api_choose_range(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
     Json(body): Json<RangeBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -912,10 +945,15 @@ async fn api_choose_range(
 
 async fn api_widen_range(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
     Json(body): Json<RangeBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -937,9 +975,14 @@ async fn api_widen_range(
 
 async fn api_pause(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -961,9 +1004,14 @@ async fn api_pause(
 
 async fn api_resume(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -985,9 +1033,14 @@ async fn api_resume(
 
 async fn api_turn_off(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -1053,6 +1106,7 @@ struct TrashBody {
 
 async fn api_trash(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
     headers: HeaderMap,
     Json(body): Json<TrashBody>,
@@ -1062,6 +1116,10 @@ async fn api_trash(
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
@@ -1088,6 +1146,82 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
+
+    #[cfg(all(feature = "host", any(target_os = "linux", target_os = "macos")))]
+    #[test]
+    fn queued_dashboard_cannot_turn_off_surviving_scanner() {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap()
+            .block_on(check_dashboard_removal());
+    }
+
+    #[cfg(all(feature = "host", any(target_os = "linux", target_os = "macos")))]
+    async fn check_dashboard_removal() {
+        use solstone_core_sol_link::generations::{
+            Removal, carriers::Registry, publication::admission::Identity,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let survivor = format!("sha256:{}", "22".repeat(32));
+        let cid = format!("sha256:{}", "11".repeat(32));
+        update_device_status(
+            journal,
+            &survivor,
+            Some("Phone"),
+            Some("iphone"),
+            Some("authorized"),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let devices = journal.join("config/photos-library/devices.json");
+        let before = std::fs::read(&devices).unwrap();
+        let live = Registry::default();
+        let (lease, _rx) = live
+            .generation(Identity {
+                id: [5; 16],
+                cid: [0x11; 32],
+            })
+            .unwrap();
+        let basis = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
+            leaf_spki: vec![],
+        };
+        let app = test_app(journal.to_owned(), basis)
+            .layer(Extension(solstone_core_ingest::DeviceWrites(lease.work())));
+        let endpoint = "/app/sources/photos/api/turn-off";
+        let (release, wait) = std::sync::mpsc::channel::<()>();
+        let (entered, ready) = tokio::sync::oneshot::channel();
+        let held = tokio::task::spawn_blocking(move || {
+            entered.send(()).unwrap();
+            wait.recv_timeout(std::time::Duration::from_secs(10))
+                .unwrap();
+        });
+        ready.await.unwrap();
+        let mut pending = std::pin::pin!(send_json(&app, "POST", endpoint, None));
+        tokio::select! {biased;
+            result=&mut pending=>panic!("unexpected turn-off {result:?}"),
+            _=tokio::task::yield_now()=>{}
+        }
+        drop(live.retire(&Removal {
+            certificates: [[0x11; 32]].into(),
+            generations: Default::default(),
+        }));
+        solstone_core_photos_library::revoke_device(journal, &cid).unwrap();
+        release.send(()).unwrap();
+        held.await.unwrap();
+        assert_eq!(pending.await.0, StatusCode::FORBIDDEN);
+        assert_eq!(std::fs::read(&devices).unwrap(), before);
+        let owner = test_app(journal.to_owned(), AccessBasis::Localhost);
+        let (status, body) = send_json(&owner, "POST", endpoint, None).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(!devices.exists());
+    }
 
     fn test_app(root: std::path::PathBuf, basis: AccessBasis) -> Router {
         router()

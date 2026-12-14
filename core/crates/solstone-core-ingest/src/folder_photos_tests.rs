@@ -3315,3 +3315,80 @@ async fn folder_photo_configure_initial_range_conditional_and_rejections() {
     assert_eq!(st_exp, StatusCode::OK, "{b_exp}");
     assert_eq!(b_exp["keep_originals"], false);
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn queued_scan_cannot_recreate_selection_after_revocation() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .max_blocking_threads(1)
+        .build()
+        .unwrap()
+        .block_on(check_queued_scan());
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+async fn check_queued_scan() {
+    use solstone_core_sol_link::generations::{
+        Removal, carriers::Registry, publication::admission::Identity,
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    enable_folder_photos(root, None);
+    let app = app_for(root, DENVER_SPLIT_NOW_MS);
+    let start = "/app/devices/ingest/folder/photos/scan/start";
+    let body =
+        || Some(json!({"folder_id":"photos-1","scan_id":"scan-a","total_items":2,"activate":true}));
+    let state = |cid: &str| {
+        collection_root(
+            root,
+            &PhotoCollectionRef::Folder {
+                device_cid: cid.to_owned(),
+                folder_id: "photos-1".into(),
+            },
+        )
+        .join("state.json")
+    };
+    for cid in [LINUX_CID, OTHER_CID] {
+        authorize(root, cid, "Linux");
+        let (status, response) = send_json(&app, Method::POST, start, cid, body()).await;
+        assert_eq!(status, StatusCode::OK, "{response}");
+        assert!(state(cid).exists());
+    }
+    let live = Registry::default();
+    let (lease, _rx) = live
+        .generation(Identity {
+            id: [5; 16],
+            cid: [0x11; 32],
+        })
+        .unwrap();
+    let app = app.layer(axum::Extension(crate::DeviceWrites(lease.work())));
+    let empty = json!({});
+    let (status, _) = post_multipart(&app, LINUX_CID, &empty, &[]).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let (entered, ready) = tokio::sync::oneshot::channel();
+    let held = tokio::task::spawn_blocking(move || {
+        entered.send(()).unwrap();
+        rx.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+    });
+    ready.await.unwrap();
+    let mut pending = std::pin::pin!(send_json(&app, Method::POST, start, LINUX_CID, body()));
+    tokio::select! {biased;
+        result=&mut pending=>panic!("unexpected scan result {result:?}"),
+        _=tokio::task::yield_now()=>{}
+    }
+    drop(live.retire(&Removal {
+        certificates: [[0x11; 32]].into(),
+        generations: Default::default(),
+    }));
+    solstone_core_photos_library::revoke_device(root, LINUX_CID).unwrap();
+    tx.send(()).unwrap();
+    held.await.unwrap();
+    let (status, response) = pending.await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "{response}");
+    assert!(!state(LINUX_CID).exists());
+    assert!(state(OTHER_CID).exists());
+    let (status, _) = post_multipart(&app, LINUX_CID, &empty, &[]).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}

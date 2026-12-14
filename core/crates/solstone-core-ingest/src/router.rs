@@ -388,6 +388,7 @@ async fn glow_request(
 
 async fn ingest_upload(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     request: Request,
 ) -> Response {
@@ -412,6 +413,9 @@ async fn ingest_upload(
     #[cfg(test)]
     let carried_hook = carried_before_apply_hook();
     spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+        let Ok(_writer) = crate::start_device_write(&work) else {
+            return StatusCode::FORBIDDEN.into_response();
+        };
         #[cfg(test)]
         let _carried_hook = CarriedBeforeApplyHook::install(carried_hook);
         let parsed = match read {

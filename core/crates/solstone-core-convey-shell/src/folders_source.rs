@@ -664,6 +664,7 @@ async fn api_folder_photo_review(
 
 async fn api_folder_photo_configure(
     Extension(root): Extension<Arc<JournalRoot>>,
+    work: solstone_core_ingest::DeviceJob,
     Extension(basis): Extension<AccessBasis>,
     AxumPath(folder_id): AxumPath<String>,
     Json(body): Json<DashboardFolderConfigureBody>,
@@ -672,6 +673,10 @@ async fn api_folder_photo_configure(
         return *resp;
     }
     match tokio::task::spawn_blocking(move || {
+        let _publication = match solstone_core_ingest::start_device_write(&work) {
+            Ok(permit) => permit,
+            Err(status) => return status.into_response(),
+        };
         if !folder_photos_enabled(&root.0) {
             return folder_photos_disabled_response();
         }

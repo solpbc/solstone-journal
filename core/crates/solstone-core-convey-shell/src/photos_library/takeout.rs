@@ -88,6 +88,7 @@ async fn takeout_photos(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
     Extension(slot): Extension<TakeoutSlot>,
+    work: solstone_core_ingest::DeviceJob,
     body: axum::body::Bytes,
 ) -> Response {
     let cid = match require_device(&basis) {
@@ -95,6 +96,8 @@ async fn takeout_photos(
         Err(response) => return *response,
     };
     let result = tokio::task::spawn_blocking(move || {
+        let _publication =
+            solstone_core_ingest::start_device_write(&work).map_err(|_| Failure::Expired)?;
         let request = serde_json::from_slice(&body).map_err(|_| Failure::Invalid)?;
         let mut state = slot.lock().map_err(|_| Failure::Retry)?;
         let authorized = clients(&root.0, &mut state.run)?;
@@ -136,28 +139,40 @@ async fn review(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
     Extension(slot): Extension<TakeoutSlot>,
+    work: solstone_core_ingest::DeviceJob,
     Query(query): Query<Lookup>,
 ) -> Response {
-    dashboard(root, basis, slot, Ok(query.review_id.unwrap_or_default())).await
+    dashboard(
+        root,
+        basis,
+        slot,
+        work,
+        Ok(query.review_id.unwrap_or_default()),
+    )
+    .await
 }
 async fn decide(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
     Extension(slot): Extension<TakeoutSlot>,
+    work: solstone_core_ingest::DeviceJob,
     Json(action): Json<ReviewAction>,
 ) -> Response {
-    dashboard(root, basis, slot, Err(action)).await
+    dashboard(root, basis, slot, work, Err(action)).await
 }
 async fn dashboard(
     root: Arc<JournalRoot>,
     basis: AccessBasis,
     slot: TakeoutSlot,
+    work: solstone_core_ingest::DeviceJob,
     request: Result<String, ReviewAction>,
 ) -> Response {
     if let Err(r) = require_owner_or_device(&basis) {
         return *r;
     }
     let result = tokio::task::spawn_blocking(move || {
+        let _publication =
+            solstone_core_ingest::start_device_write(&work).map_err(|_| Failure::Expired)?;
         let mut state = slot.lock().map_err(|_| Failure::Retry)?;
         let authorized = clients(&root.0, &mut state.run)?;
         let entry = state

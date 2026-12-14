@@ -45,6 +45,19 @@ pub(crate) const SCAN_BODY_LIMIT: usize = 8 * 1024 * 1024;
 pub(crate) const FINISH_BODY_LIMIT: usize = 512 * 1024;
 pub(crate) const SMALL_BODY_LIMIT: usize = 64 * 1024;
 
+async fn folder_job(
+    work: crate::DeviceJob,
+    job: impl FnOnce() -> Response + Send + 'static,
+) -> Response {
+    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+        let Ok(_writer) = crate::start_device_write(&work) else {
+            return StatusCode::FORBIDDEN.into_response();
+        };
+        job()
+    })
+    .await
+}
+
 fn check_gate(basis: &AccessBasis, headers: &HeaderMap) -> Result<String, Box<Response>> {
     let cid = validate_access(basis)
         .map_err(|(code, status, detail)| Box::new(refusal(code, status, detail)))?;
@@ -173,6 +186,7 @@ struct ScanStartBody {
 
 pub(crate) async fn scan_start(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -185,7 +199,7 @@ pub(crate) async fn scan_start(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -232,6 +246,7 @@ struct ScanBatchBody {
 
 pub(crate) async fn scan_batch(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -244,7 +259,7 @@ pub(crate) async fn scan_batch(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -295,6 +310,7 @@ struct ScanFinishBody {
 
 pub(crate) async fn scan_finish(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -307,7 +323,7 @@ pub(crate) async fn scan_finish(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -361,6 +377,7 @@ struct ScanChangesBody {
 
 pub(crate) async fn scan_changes(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -373,7 +390,7 @@ pub(crate) async fn scan_changes(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -440,6 +457,7 @@ struct StatusBody {
 
 pub(crate) async fn status(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -452,7 +470,7 @@ pub(crate) async fn status(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -498,6 +516,7 @@ struct ConfigureBody {
 
 pub(crate) async fn configure(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -510,7 +529,7 @@ pub(crate) async fn configure(
         Ok(req) => req,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -552,6 +571,7 @@ const fn default_wanted_limit() -> usize {
 
 pub(crate) async fn wanted(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     Query(query): Query<WantedQuery>,
@@ -560,7 +580,7 @@ pub(crate) async fn wanted(
         Ok(cid) => cid,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }
@@ -584,6 +604,7 @@ pub(crate) async fn wanted(
 
 pub(crate) async fn non_copy(
     Extension(basis): Extension<AccessBasis>,
+    work: crate::DeviceJob,
     State(state): State<IngestState>,
     headers: HeaderMap,
     body: Bytes,
@@ -596,7 +617,7 @@ pub(crate) async fn non_copy(
         Ok(report) => report,
         Err(resp) => return *resp,
     };
-    spawn_blocking_response(OwnerReadRole::DeviceIngestUpload, move || {
+    folder_job(work, move || {
         if !folder_photos_enabled(&state.journal_root) {
             return disabled_refusal();
         }

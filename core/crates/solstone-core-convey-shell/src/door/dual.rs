@@ -294,6 +294,11 @@ pub(super) async fn serve_carrier(
                     if !work.live() { disconnected = true; break; }
                     while workers.try_join_next().is_some() {}
                     let router = router.clone().layer(Extension(linked::RekeyContext::new(&config,&work)));
+                    let router = if config.dual.proofs.is_some() && matches!(&basis, AccessBasis::LinkedDevice { .. }) {
+                        router.layer(Extension(solstone_core_ingest::DeviceWrites(work.clone())))
+                    } else {
+                        router
+                    };
                     let basis = basis.clone();
                     let pairing_admission = pairing_admission.clone();
                     let pairing_state = pairing_control.as_ref().map(|(_, state, _)| state.clone());

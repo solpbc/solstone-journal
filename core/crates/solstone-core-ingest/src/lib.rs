@@ -50,3 +50,18 @@ pub use health::{
 };
 pub use rejection_notice::notice_key as ingest_rejected_notice_key;
 pub use router::{api_router, api_router_with_receipts, notify_ingested_files};
+
+/// Set by the journal door only for a carrier with generation enforcement.
+/// Keep the permit inside the blocking worker, even when its stream exits.
+#[derive(Clone)]
+pub struct DeviceWrites(pub solstone_core_sol_link::generations::carriers::Work);
+
+pub type DeviceJob = Option<axum::Extension<DeviceWrites>>;
+
+pub fn start_device_write(
+    job: &DeviceJob,
+) -> Result<Option<solstone_core_sol_link::generations::carriers::Writer>, axum::http::StatusCode> {
+    job.as_ref()
+        .map(|axum::Extension(device)| device.0.writer().ok_or(axum::http::StatusCode::FORBIDDEN))
+        .transpose()
+}
