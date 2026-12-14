@@ -7,6 +7,7 @@ Invoked by core/distribution/install.test.sh. Prints "ok <name>" or
 
 import argparse
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -28,7 +29,6 @@ LOCALES = (
     "zh-Hans",
     "fr",
 )
-REPO_REF = "d17de0327e39540b5bebff698fb2bb286b16dcdd"
 CODES = {
     "standalone-retired": "standalone-retired",
     "package-route": "package-route",
@@ -520,6 +520,7 @@ class Driver:
         env = os.environ.copy()
         for key in (
             "SOLSTONE_INSTALL_LANG",
+            "SOLSTONE_LOCALE",
             "LC_ALL",
             "LC_CTYPE",
             "LC_MESSAGES",
@@ -632,8 +633,21 @@ class Driver:
         info.mtime = 0
         tar.addfile(info, io.BytesIO(data))
 
+    def _spy_line(self, spy):
+        if not spy:
+            return ""
+        return (
+            "{\n"
+            "printf 'cmd'\n"
+            "printf ' %s' \"$0\" \"$@\"\n"
+            "printf '\\n'\n"
+            "env\n"
+            "printf '\\n#END\\n'\n"
+            f"}} >> \"{spy}\"\n"
+        )
+
     def _journal_script(self, version, setup, spy):
-        spy_line = f'env >> "{spy}"\n' if spy else ""
+        spy_line = self._spy_line(spy)
         return f"""#!/bin/sh
 if [ "${{1:-}}" = "--version" ]; then
 {spy_line}	_dir=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -645,17 +659,17 @@ if [ "${{1:-}}" = "--version" ]; then
 	exit 0
 fi
 if [ "${{1:-}}" = settings ]; then
-	printf '{{\\n  "dashboard_url": "http://localhost:%s"\\n}}\\n' "${{SOLSTONE_FIXTURE_PORT:-6123}}"
+{spy_line}	printf '{{\\n  "dashboard_url": "http://localhost:%s"\\n}}\\n' "${{SOLSTONE_FIXTURE_PORT:-6123}}"
 	exit 0
 fi
 if [ "${{1:-}}" = open ]; then
-	exit "${{SOLSTONE_OPEN_EXIT:-0}}"
+{spy_line}	exit "${{SOLSTONE_OPEN_EXIT:-0}}"
 fi
 {spy_line}{setup}
 """
 
     def _solstone_script(self, version, spy):
-        spy_line = f'env >> "{spy}"\n' if spy else ""
+        spy_line = self._spy_line(spy)
         return f"""#!/bin/sh
 if [ "${{1:-}}" = "--version" ]; then
 {spy_line}	_dir=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -687,6 +701,41 @@ exit 0
             *extra,
         ]
         return self.run(argv, env, mode)
+
+    def pinned_english(self, en_text):
+        pin_path = self.catalog / "previous-sentences.jsonl"
+        id_path = self.catalog / "en-US-expected.json"
+        if not pin_path.is_file() or not id_path.is_file():
+            self.check("english catalog matches the previous script", "missing pin")
+            return
+        try:
+            sentences = [
+                json.loads(line)
+                for line in pin_path.read_text(encoding="utf-8").splitlines()
+                if line
+            ]
+            pinned = json.loads(id_path.read_text(encoding="utf-8"))["sentences"]
+        except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+            self.check("english catalog matches the previous script", f"pin unreadable {exc}")
+            return
+        plain = ("\n".join(sorted(sentences)) + "\n").encode("utf-8")
+        problems = []
+        if len(sentences) != 562:
+            problems.append(f"count {len(sentences)}")
+        if len(plain) != 21614:
+            problems.append(f"bytes {len(plain)}")
+        newline_count = sum(1 for sentence in sentences if "\n" in sentence)
+        if newline_count != 3:
+            problems.append(f"newlines {newline_count}")
+        universe = set(sentences)
+        named = [
+            msg_id
+            for msg_id, text in en_text.items()
+            if text not in universe or pinned.get(msg_id) != text
+        ]
+        if named:
+            problems.append(", ".join(named))
+        self.check("english catalog matches the previous script", "; ".join(problems) or None)
 
     def static_checks(self):
         names = sorted(
@@ -751,15 +800,13 @@ exit 0
             "english allowlist",
             None if got == kept else f"extracted {len(got)} kept {len(kept)}",
         )
-        old_src = subprocess.check_output(
-            ["git", "-C", str(self.root), "show", f"{REPO_REF}:core/distribution/install.sh"],
-            text=True,
-        )
-        previous = previous_owner_sentences(old_src)
-        drifted = [msg_id for msg_id, text in self.cats["en-US"].items() if text not in previous]
+        self.pinned_english(en_text)
+        driver_src = Path(__file__).read_text(encoding="utf-8")
+        token = "g" + "it"
+        quoted = ('"' + token + '"', "'" + token + "'")
         self.check(
-            "english catalog matches the previous script",
-            ", ".join(drifted) or None,
+            "catalog driver does not invoke git",
+            None if all(needle not in driver_src for needle in quoted) else "git argument",
         )
         sys.path.insert(0, str(self.catalog))
         import embed
@@ -921,10 +968,411 @@ exit 0
 
     def cases(self):
         self.language_selection()
+        self.root_locale_probes()
+        self.setup_locale_handoff()
         self.success_matrix()
         self.refusals()
         self.prune_and_setup()
         self.oracle()
+
+    def _probe_records(self, text):
+        records = []
+        for chunk in text.split("\n#END\n"):
+            body = chunk.strip("\n")
+            if not body.strip():
+                continue
+            lines = body.split("\n")
+            env = {}
+            for line in lines[1:]:
+                if "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                env[key] = value
+            records.append((lines[0], env))
+        return records
+
+    def _command_records(self, text):
+        records = []
+        for label, env in self._probe_records(text):
+            if label.startswith("cmd "):
+                records.append((label[4:].split(" "), env))
+        return records
+
+    def _recording_bin(self, path, log, label, follow):
+        write_exe(
+            path,
+            "#!/bin/sh\n"
+            "{\n"
+            f"printf '%s\\n' '{label}'\n"
+            "env\n"
+            "printf '\\n#END\\n'\n"
+            f'}} >> "{log}"\n'
+            f"{follow}",
+        )
+
+    def _trusted_script(self, trusted):
+        copied = self.fresh("root-copy") / "install.sh"
+        text = Path(self.bootstrap).read_text(encoding="utf-8")
+        needle = 'TRUSTED_ROOT_PATH="/usr/sbin:/usr/bin:/sbin:/bin"'
+        if text.count(needle) != 1:
+            return None
+        copied.write_text(
+            text.replace(needle, f'TRUSTED_ROOT_PATH="{trusted}"', 1),
+            encoding="utf-8",
+        )
+        os.chmod(copied, 0o755)
+        return copied
+
+    def _refuse_problem(self, code, text, tag):
+        problem = None if code == 2 else f"exit {code}"
+        if code != 2:
+            return problem
+        problem = self.has_refuse(text, tag, "unknown-argument", ["--not-a-flag"])
+        other = "te" if tag == "en-US" else "en-US"
+        other_sentence = self.sentence(other, "unknown-argument", ["--not-a-flag"])
+        if other_sentence in text:
+            problem = (problem or "") + f" also {other}"
+        return problem
+
+    def encoding_fallback(self, home, base_argv, bare):
+        outside = self.fresh("outside-locale")
+        outside_log = outside / "ran"
+        write_exe(
+            outside / "locale",
+            "#!/bin/sh\n"
+            f"printf 'ran\\n' >> \"{outside_log}\"\n"
+            "printf '%s\\n' 'UTF-8'\n",
+        )
+
+        def absent(name, extra, tag):
+            if outside_log.exists():
+                outside_log.unlink()
+            env = self.env(
+                HOME=str(home),
+                SOLSTONE_INSTALL_LANG="te",
+                PATH=str(bare),
+                **extra,
+            )
+            code, text = self.run(base_argv, env, "both")
+            problem = self._refuse_problem(code, text, tag)
+            if outside_log.exists():
+                problem = (problem or "") + " outside locale ran"
+            self.check(
+                name,
+                None if code == 2 and not problem else f"exit {code} {problem} {text[-120:]}",
+            )
+
+        absent(
+            "absent locale prefers LC_ALL over LANG",
+            {"LC_ALL": "C", "LANG": "en_US.UTF-8"},
+            "en-US",
+        )
+        absent(
+            "absent locale prefers LC_CTYPE over LANG",
+            {"LC_ALL": None, "LC_CTYPE": "C", "LANG": "en_US.UTF-8"},
+            "en-US",
+        )
+        absent(
+            "absent locale uses LANG",
+            {"LC_ALL": None, "LC_CTYPE": None, "LANG": "en_US.UTF-8"},
+            "te",
+        )
+        absent(
+            "absent locale prefers LC_CTYPE over a non-UTF-8 LANG",
+            {"LC_ALL": None, "LC_CTYPE": "en_US.UTF-8", "LANG": "C"},
+            "te",
+        )
+        absent(
+            "absent locale treats an empty value as unset",
+            {"LC_ALL": "", "LC_CTYPE": "", "LANG": "en_US.UTF-8"},
+            "te",
+        )
+        absent(
+            "absent locale ignores LC_MESSAGES and LANGUAGE",
+            {
+                "LC_ALL": "C",
+                "LC_MESSAGES": "en_US.UTF-8",
+                "LANGUAGE": "en_US.UTF-8",
+            },
+            "en-US",
+        )
+        for name, body in (
+            ("empty locale charmap stays English", "#!/bin/sh\nexit 0\n"),
+            ("failing empty locale charmap stays English", "#!/bin/sh\nexit 1\n"),
+        ):
+            directory = self.fresh("charmap")
+            write_exe(directory / "locale", body)
+            env = self.env(
+                HOME=str(home),
+                SOLSTONE_INSTALL_LANG="te",
+                LC_ALL="C.UTF-8",
+                PATH=str(directory),
+            )
+            code, text = self.run(base_argv, env, "both")
+            problem = self._refuse_problem(code, text, "en-US")
+            self.check(
+                name,
+                None if code == 2 and not problem else f"exit {code} {problem} {text[-120:]}",
+            )
+
+    def nonroot_locale_probe(self, home, base_argv):
+        shim = self.fresh("locale-record")
+        log = shim / "locale.log"
+        self._recording_bin(shim / "locale", log, "locale", "printf '%s\\n' 'UTF-8'\n")
+        env = self.env(
+            HOME=str(home),
+            SOLSTONE_INSTALL_LANG="te",
+            PATH=str(shim) + ":" + os.environ["PATH"],
+        )
+        code, text = self.run(base_argv, env, "both")
+        raw = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+        problem = self._refuse_problem(code, text, "te")
+        if not raw.strip():
+            problem = (problem or "") + " locale record missing"
+        elif "SOLSTONE_INSTALL_LANG=" in raw:
+            problem = (problem or "") + " language variable"
+        self.check(
+            "non-root locale probe does not see the language variable",
+            None if code == 2 and not problem else f"exit {code} {problem}",
+        )
+
+    def root_locale_probes(self):
+        self.root_unknown_argument()
+        self.root_exports_path()
+
+    def root_unknown_argument(self):
+        trusted = self.fresh("trusted")
+        caller = self.fresh("caller")
+        log_dir = self.fresh("logs")
+        log = log_dir / "trusted.log"
+        caller_log = log_dir / "caller.log"
+        os.symlink(which("env"), trusted / "env")
+        self._recording_bin(trusted / "id", log, "id", "printf '%s\\n' 0\n")
+        self._recording_bin(
+            trusted / "locale",
+            log,
+            "locale",
+            "printf '%s\\n' 'ANSI_X3.4-1968'\n",
+        )
+        self._recording_bin(
+            caller / "locale",
+            caller_log,
+            "caller-locale",
+            "printf '%s\\n' 'UTF-8'\n",
+        )
+        script = self._trusted_script(trusted)
+        if script is None:
+            self.fail("root probe does not see the language variable", "trusted path assignment missing")
+            return
+        caller_env = self.env(
+            HOME=str(self.fresh("home")),
+            SOLSTONE_INSTALL_LANG="te",
+            LC_ALL="C.UTF-8",
+            PATH=str(caller),
+        )
+        code, text = self.run(
+            [str(script), "--prefix", str(self.fresh("pfx")), "--not-a-flag"],
+            caller_env,
+        )
+        raw = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+        records = self._probe_records(raw)
+        id_records = [env for label, env in records if label == "id"]
+        locale_records = [env for label, env in records if label == "locale"]
+        problem = self._refuse_problem(code, text, "en-US")
+        if caller_log.exists():
+            problem = (problem or "") + " caller locale ran"
+        if len(id_records) != 1 or len(locale_records) != 1:
+            problem = (problem or "") + f" records id={len(id_records)} locale={len(locale_records)}"
+        if "SOLSTONE_INSTALL_LANG=" in raw:
+            problem = (problem or "") + " language variable"
+        for label, env in records:
+            extra = sorted(key for key in env if key not in caller_env and key != "_")
+            if extra:
+                shown = ",".join(f"{key}={env[key]}" for key in extra)
+                problem = (problem or "") + f" {label} extra keys {shown}"
+        self.check("root probe does not see the language variable", problem or None)
+
+    def root_exports_path(self):
+        trusted = self.fresh("trusted")
+        caller = self.fresh("caller")
+        log_dir = self.fresh("logs")
+        log = log_dir / "uname.log"
+        caller_log = log_dir / "caller-uname.log"
+        os.symlink(which("env"), trusted / "env")
+        os.symlink(which("tr"), trusted / "tr")
+        self._recording_bin(trusted / "id", log, "id", "printf '%s\\n' 0\n")
+        self._recording_bin(trusted / "locale", log, "locale", "printf '%s\\n' 'POSIX'\n")
+        self._recording_bin(
+            trusted / "uname",
+            log,
+            "uname",
+            "if [ \"${1:-}\" = \"-s\" ]; then\n"
+            "printf '%s\\n' Darwin\n"
+            "else\n"
+            "printf '%s\\n' x86_64\n"
+            "fi\n",
+        )
+        write_exe(
+            caller / "uname",
+            "#!/bin/sh\n"
+            f"printf 'ran\\n' >> \"{caller_log}\"\n"
+            "printf '%s\\n' Linux\n",
+        )
+        script = self._trusted_script(trusted)
+        if script is None:
+            self.fail("root install exports the trusted PATH before uname", "trusted path assignment missing")
+            return
+        caller_env = self.env(
+            HOME=str(self.fresh("home")),
+            SOLSTONE_INSTALL_LANG="te",
+            LC_ALL="C.UTF-8",
+            PATH=None,
+        )
+        caller_env.pop("SOLSTONE_UNAME_S", None)
+        caller_env.pop("SOLSTONE_UNAME_M", None)
+        code, text = self.run([str(script), "--prefix", str(self.fresh("pfx"))], caller_env)
+        raw = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+        uname_envs = [env for label, env in self._probe_records(raw) if label == "uname"]
+        problem = None if code == 2 else f"exit {code} {text[-160:]}"
+        if code == 2:
+            problem = self.has_refuse(text, "en-US", "macos-app", [])
+            if self.sentence("te", "macos-app", []) in text:
+                problem = (problem or "") + " telugu"
+        if caller_log.exists():
+            problem = (problem or "") + " caller uname ran"
+        if not uname_envs:
+            problem = (problem or "") + " trusted uname did not run"
+        elif any(env.get("PATH") != str(trusted) for env in uname_envs):
+            problem = (problem or "") + " PATH " + ",".join(env.get("PATH", "") for env in uname_envs)
+        self.check("root install exports the trusted PATH before uname", problem or None)
+
+    def _spy_install(self, extra_argv, extra_env):
+        spy = self.fresh("spy") / "env"
+        archive = self.build_archive("1.0.22", "exit 0\n", spy=str(spy))
+        prefix = self.fresh("pfx")
+        home = self.fresh("home")
+        code, text = self.signed_env_install(
+            prefix,
+            *archive,
+            extra_argv,
+            self.env(HOME=str(home), **extra_env),
+        )
+        raw = spy.read_text(encoding="utf-8", errors="replace") if spy.exists() else ""
+        return code, text, self._command_records(raw), prefix, home
+
+    def _tree_has_locale(self, root):
+        needle = b"SOLSTONE_LOCALE"
+        if not root.exists():
+            return None
+        for dirpath, _, files in os.walk(root):
+            for name in files:
+                path = Path(dirpath) / name
+                try:
+                    data = path.read_bytes()
+                except OSError:
+                    continue
+                if needle in data:
+                    return str(path)
+        return None
+
+    def setup_locale_handoff(self):
+        code, text, records, prefix, home = self._spy_install(
+            ["--no-path"],
+            {
+                "SOLSTONE_INSTALL_LANG": "te",
+                "DISPLAY": ":99",
+                "SOLSTONE_OPEN_EXIT": "0",
+            },
+        )
+        groups = {"setup": [], "version": [], "settings": [], "open": []}
+        for argv, env in records:
+            if "setup" in argv:
+                groups["setup"].append(env)
+            elif "--version" in argv:
+                groups["version"].append(env)
+            elif "settings" in argv:
+                groups["settings"].append(env)
+            elif "open" in argv:
+                groups["open"].append(env)
+        problem = None if code == 0 else f"exit {code} {text[-200:]}"
+        if code == 0:
+            problem = self.has_sentence(
+                text, "te", "installed", ["solstone-journal", "1.0.22", str(prefix)]
+            )
+        for kind in groups:
+            if not groups[kind]:
+                problem = (problem or "") + f" missing {kind}"
+        for env in groups["setup"]:
+            if env.get("SOLSTONE_LOCALE") != "te":
+                problem = (problem or "") + " setup locale"
+            if "SOLSTONE_INSTALL_LANG" in env or "BOOTSTRAP_LANG" in env:
+                problem = (problem or "") + " setup saw the installer variable"
+        for kind in ("version", "settings", "open"):
+            for env in groups[kind]:
+                if "SOLSTONE_LOCALE" in env or "SOLSTONE_INSTALL_LANG" in env:
+                    problem = (problem or "") + f" {kind} saw a language variable"
+        saved = self._tree_has_locale(prefix) or self._tree_has_locale(home)
+        if saved:
+            problem = (problem or "") + f" persisted {saved}"
+        self.check("setup receives the resolved language only", problem or None)
+
+        code, text, records, prefix, _home = self._spy_install(
+            ["--no-path", "--no-start"],
+            {},
+        )
+        setups = [env for argv, env in records if "setup" in argv]
+        problem = None if code == 0 else f"exit {code} {text[-160:]}"
+        if code == 0 and "PATH not updated (--no-path)" not in text:
+            problem = (problem or "") + " english line missing"
+        if not setups:
+            problem = (problem or "") + " setup missing"
+        elif any("SOLSTONE_LOCALE" in env for env in setups):
+            problem = (problem or "") + " setup received a language"
+        self.check("setup omits the language when the caller did not choose one", problem or None)
+
+        code, text, records, _prefix, _home = self._spy_install(
+            ["--no-path", "--no-start"],
+            {"SOLSTONE_INSTALL_LANG": "te", "LC_ALL": "C"},
+        )
+        setups = [env for argv, env in records if "setup" in argv]
+        problem = None if code == 0 else f"exit {code} {text[-160:]}"
+        if code == 0 and "PATH not updated (--no-path)" not in text:
+            problem = (problem or "") + " english line missing"
+        telugu = self.sentence("te", "path-not-updated", [])
+        if telugu in text:
+            problem = (problem or "") + " telugu"
+        if not setups:
+            problem = (problem or "") + " setup missing"
+        elif any(env.get("SOLSTONE_LOCALE") for env in setups):
+            problem = (problem or "") + " setup received a language"
+        self.check("setup omits the language when the choice fell back to English", problem or None)
+
+        code, text, records, _prefix, _home = self._spy_install(
+            ["--role", "cli", "--no-path", "--no-start"],
+            {"SOLSTONE_INSTALL_LANG": "te"},
+        )
+        problem = None if code == 0 else f"exit {code} {text[-160:]}"
+        versions = [env for argv, env in records if "--version" in argv]
+        if not versions:
+            problem = (problem or "") + " version missing"
+        if any("SOLSTONE_LOCALE" in env or "SOLSTONE_INSTALL_LANG" in env for _argv, env in records):
+            problem = (problem or "") + " probe saw a language variable"
+        self.check("version probes do not receive the installer language", problem or None)
+
+        code, _text, records, _prefix, _home = self._spy_install(
+            ["--no-path", "--no-start"],
+            {"SOLSTONE_INSTALL_LANG": "en-US"},
+        )
+        setups = [env for argv, env in records if "setup" in argv]
+        versions = [env for argv, env in records if "--version" in argv]
+        problem = None if code == 0 else f"exit {code}"
+        if not setups:
+            problem = (problem or "") + " setup missing"
+        elif any(env.get("SOLSTONE_LOCALE") != "en-US" for env in setups):
+            problem = (problem or "") + " setup locale"
+        if any("SOLSTONE_LOCALE" in env for env in versions):
+            problem = (problem or "") + " version saw the language"
+        self.check("setup receives an explicit English choice", problem or None)
 
     def language_selection(self):
         prefix = self.fresh("tag")
@@ -1039,6 +1487,8 @@ exit 0
             "absent locale with LC_ALL=C stays English",
             None if code == 2 and not problem else f"exit {code} {problem}",
         )
+        self.encoding_fallback(home, base_argv, bare)
+        self.nonroot_locale_probe(home, base_argv)
         env = self.env(HOME=str(home), SOLSTONE_INSTALL_LANG="te")
         code, text = self.run([self.bootstrap, "--prefix"], env, "both")
         english = "--prefix requires a value"
@@ -1970,91 +2420,23 @@ exit 0
         self.check("verified-installed", problem)
 
     def oracle(self):
-        old_src = subprocess.check_output(
-            ["git", "-C", str(self.root), "show", f"{REPO_REF}:core/distribution/install.sh"],
-            text=True,
-        )
-        new_src = Path(self.bootstrap).read_text(encoding="utf-8")
-
-        def grab(name, text):
-            for line in text.splitlines():
-                if line.startswith(name + "="):
-                    return line
-            raise SystemExit(f"missing {name}")
-
-        patched = old_src
-        for name in ("MINISIGN_PUBLIC_KEY", "MINISIGN_KEY_ID"):
-            patched = "\n".join(
-                grab(name, new_src) if line.startswith(name + "=") else line
-                for line in patched.splitlines()
-            ) + "\n"
-        old_path = self.fresh("old") / "install.sh"
-        old_path.write_text(patched, encoding="utf-8")
-        os.chmod(old_path, 0o755)
         home = str(self.fresh("home"))
         prefix = self.fresh("old-pfx")
-        env = self.env(HOME=home)
-        code, text = self.run([str(old_path), "--prefix", str(prefix), "--not-a-flag"], env)
-        new_code, new_text = self.run([self.bootstrap, "--prefix", str(prefix), "--not-a-flag"], env)
+        code, text = self.run(
+            [self.bootstrap, "--prefix", str(prefix), "--not-a-flag"],
+            self.env(HOME=home),
+        )
         old_line = "unknown argument --not-a-flag"
         self.check(
             "english unknown-argument matches the previous script",
-            None
-            if code == 2 and new_code == 2 and old_line in text and old_line in new_text
-            else f"old {code} new {new_code}",
+            None if code == 2 and old_line in text else f"new {code} {text[-160:]}",
         )
         new_prefix = self.fresh("new-pfx")
-        old_home = self.fresh("old-home")
         new_home = self.fresh("new-home")
-        old_code, old_text = self.run(
-            self.install_argv(prefix, ["--no-path", "--no-start"], script=str(old_path)),
-            self.env(HOME=str(old_home)),
+        new_code, new_text = self.run(
+            self.install_argv(new_prefix, ["--no-path", "--no-start"]),
+            self.env(HOME=str(new_home)),
         )
-        # The fixture wrapper signs for whichever script it execs, and it execs
-        # the pinned new bootstrap. Run the old script with a manifest we sign.
-        manifest = self.fresh("manifest") / "manifest"
-        archive_digest = subprocess.check_output(["sha256sum", self.archive], text=True).split()[0]
-        sha_digest = subprocess.check_output(["sha256sum", self.sha], text=True).split()[0]
-        release_digest = subprocess.check_output(["sha256sum", self.release], text=True).split()[0]
-        manifest.write_text(
-            '{{"files":{{"{a}":"{da}","{s}":"{ds}","{r}":"{dr}"}}}}\n'.format(
-                a=os.path.basename(self.archive),
-                da=archive_digest,
-                s=os.path.basename(self.sha),
-                ds=sha_digest,
-                r=os.path.basename(self.release),
-                dr=release_digest,
-            ),
-            encoding="utf-8",
-        )
-        subprocess.check_call(
-            [self.args.minisign, "-S", "-s", self.args.secret, "-m", str(manifest)],
-            stdout=subprocess.DEVNULL,
-        )
-        def direct(script, dest, home_dir):
-            return self.run(
-                [
-                    script,
-                    "--prefix",
-                    str(dest),
-                    "--archive",
-                    self.archive,
-                    "--sha256",
-                    self.sha,
-                    "--release",
-                    self.release,
-                    "--manifest",
-                    str(manifest),
-                    "--minisig",
-                    str(manifest) + ".minisig",
-                    "--no-path",
-                    "--no-start",
-                ],
-                self.env(HOME=str(home_dir)),
-            )
-
-        old_code, old_text = direct(str(old_path), self.fresh("old-ok"), old_home)
-        new_code, new_text = direct(self.bootstrap, new_prefix, new_home)
         needles = [
             "installed solstone-journal 1.0.22 at ",
             "lane=release",
@@ -2062,10 +2444,10 @@ exit 0
             "PATH not updated (--no-path)",
             "then: journal --version",
         ]
-        missing = [needle for needle in needles if needle not in old_text or needle not in new_text]
+        missing = [needle for needle in needles if needle not in new_text]
         self.check(
             "english success matches the previous script",
-            None if old_code == 0 and new_code == 0 and not missing else f"old {old_code} new {new_code} missing {missing} {old_text[-180:]}",
+            None if new_code == 0 and not missing else f"new {new_code} missing {missing} {new_text[-180:]}",
         )
 
         # Success lines the scope names for malformed tags and locale variables.

@@ -87,10 +87,10 @@ BOOTSTRAP_RECOVERS_SKIPPED=1
 BOOTSTRAP_PLATFORM_TAKEOVER=1
 
 # Owner sentences for the selected language are data in the catalog below.
-# SOLSTONE_INSTALL_LANG is read once, then unset, so a later command never sees it.
+# SOLSTONE_INSTALL_LANG is copied and unset before id or locale run, so neither sees it.
 # BEGIN bootstrap runtime
 bootstrap_init_lang() {
-	_bs_tag=${SOLSTONE_INSTALL_LANG:-}
+	_bs_tag=${_bs_requested-}
 	case "$_bs_tag" in
 	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr) ;;
 	*) _bs_tag=en-US ;;
@@ -103,6 +103,11 @@ bootstrap_init_lang() {
 		fi
 	fi
 	BOOTSTRAP_LANG="$_bs_tag"
+	# Kept only when the caller named a tag and that tag is the one we show.
+	_bs_setup_locale=
+	if [ -n "${_bs_requested-}" ] && [ "$_bs_requested" = "$BOOTSTRAP_LANG" ]; then
+		_bs_setup_locale=$BOOTSTRAP_LANG
+	fi
 	unset SOLSTONE_INSTALL_LANG
 }
 
@@ -120,15 +125,18 @@ bootstrap_utf8_ok() {
 		if [ "$_bs_charmap" = UTF-8 ]; then
 			return 0
 		fi
+		# An empty charmap is not UTF-8, and the environment is not consulted.
 		return 1
 	fi
-	case ${LC_ALL:-} in
-	*UTF-8*|*utf8*) return 0 ;;
-	esac
-	case ${LC_CTYPE:-} in
-	*UTF-8*|*utf8*) return 0 ;;
-	esac
-	case ${LANG:-} in
+	# Without locale(1), the encoding is the first nonempty of these three.
+	_bs_enc=${LC_ALL-}
+	if [ -z "$_bs_enc" ]; then
+		_bs_enc=${LC_CTYPE-}
+	fi
+	if [ -z "$_bs_enc" ]; then
+		_bs_enc=${LANG-}
+	fi
+	case "$_bs_enc" in
 	*UTF-8*|*utf8*) return 0 ;;
 	esac
 	return 1
@@ -4749,8 +4757,17 @@ run_setup() {
 	[ "$NO_START" -eq 0 ] || set -- "$@" --skip-service
 	[ "$NO_PATH" -eq 0 ] || set -- "$@" --skip-path
 	# The child omits its browser link because this shell prints the handoff, and the assignment stays on this command so this shell still prints it.
+	# SOLSTONE_LOCALE stays on this command too, so only setup narrates in the chosen language.
+	_rs_handoff=0
 	if [ "$ROLE" = journal ] && [ "$UPGRADE" -eq 0 ] && [ "$NO_START" -eq 0 ] && [ "${SOLSTONE_INSTALLER_NO_HANDOFF:-0}" != 1 ]; then
+		_rs_handoff=1
+	fi
+	if [ -n "${_bs_setup_locale-}" ] && [ "$_rs_handoff" -eq 1 ]; then
+		SOLSTONE_LOCALE="$_bs_setup_locale" SOLSTONE_INSTALLER_NO_HANDOFF=1 PATH="$_dest/bin:$PATH" run_journal_at "$_dest" "$VERSION" setup "$@"
+	elif [ "$_rs_handoff" -eq 1 ]; then
 		SOLSTONE_INSTALLER_NO_HANDOFF=1 PATH="$_dest/bin:$PATH" run_journal_at "$_dest" "$VERSION" setup "$@"
+	elif [ -n "${_bs_setup_locale-}" ]; then
+		SOLSTONE_LOCALE="$_bs_setup_locale" PATH="$_dest/bin:$PATH" run_journal_at "$_dest" "$VERSION" setup "$@"
 	else
 		PATH="$_dest/bin:$PATH" run_journal_at "$_dest" "$VERSION" setup "$@"
 	fi
@@ -5003,6 +5020,8 @@ require_linux_floor() {
 }
 
 main() {
+	_bs_requested=${SOLSTONE_INSTALL_LANG-}
+	unset SOLSTONE_INSTALL_LANG
 	if pq_is_root; then
 		PATH="$TRUSTED_ROOT_PATH"
 		export PATH
