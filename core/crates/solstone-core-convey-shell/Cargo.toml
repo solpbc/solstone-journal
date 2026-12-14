@@ -98,6 +98,10 @@ name = "year_dom"
 path = "tests/year_dom.rs"
 
 [[test]]
+name = "notifications_dom"
+path = "tests/notifications_dom.rs"
+
+[[test]]
 name = "items_dom"
 path = "tests/items_dom.rs"
 

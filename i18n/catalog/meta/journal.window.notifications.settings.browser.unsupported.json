@@ -1,0 +1,16 @@
+{
+  "description": "Settings note when this browser cannot show system banners.",
+  "context": "Notification history. Settings note when this browser cannot show system banners.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3af4ff2cb9ec8175dd753a9cfb9a82323a2a706f612d74efb80560a3feb2914d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

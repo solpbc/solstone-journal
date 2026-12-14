@@ -150,6 +150,8 @@ fn main() {
     let sources_garmin_static = manifest.join("assets/sources/garmin_source.js");
     let year_workspace = manifest.join("assets/year/workspace.html");
     let year_static = manifest.join("assets/year/year.js");
+    let notifications_workspace = manifest.join("assets/notifications/workspace.html");
+    let notifications_static = manifest.join("assets/notifications/notifications.js");
     let items_workspace = manifest.join("assets/items/workspace.html");
     let items_static = manifest.join("assets/items/items.js");
     let export_workspace = manifest.join("assets/export/workspace.html");
@@ -191,6 +193,8 @@ fn main() {
         &sources_garmin_static,
         &year_workspace,
         &year_static,
+        &notifications_workspace,
+        &notifications_static,
         &items_workspace,
         &items_static,
         &export_workspace,
@@ -289,6 +293,14 @@ fn main() {
     ));
     assets.push(("/app/year/workspace".to_owned(), year_workspace));
     assets.push(("/app/year/static/year.js".to_owned(), year_static));
+    assets.push((
+        "/app/notifications/workspace".to_owned(),
+        notifications_workspace,
+    ));
+    assets.push((
+        "/app/notifications/static/notifications.js".to_owned(),
+        notifications_static,
+    ));
     assets.push(("/app/items/workspace".to_owned(), items_workspace));
     assets.push(("/app/items/static/items.js".to_owned(), items_static));
     assets.push(("/app/export/workspace".to_owned(), export_workspace));

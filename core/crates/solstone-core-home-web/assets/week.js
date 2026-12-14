@@ -472,7 +472,30 @@
     initWeek(stem);
   }
 
-  window.HomeWeek = { mount };
+  // Document listeners for the open menu. Home's mount uses them, and another
+  // surface that renders a week can use the same ones without mounting Home.
+  function bindDocument(target, sink) {
+    const host = target || document;
+    const bind = function (type, fn) {
+      if (sink && typeof sink.on === 'function') sink.on(host, type, fn);
+      else if (host && typeof host.addEventListener === 'function') host.addEventListener(type, fn);
+    };
+    bind('click', onDocumentClick);
+    bind('keydown', onDocumentKeydown);
+    const dispose = function () {
+      if (!sink || typeof sink.on !== 'function') {
+        if (host && typeof host.removeEventListener === 'function') {
+          host.removeEventListener('click', onDocumentClick);
+          host.removeEventListener('keydown', onDocumentKeydown);
+        }
+      }
+      closeOpenMenu();
+    };
+    if (sink && typeof sink.onDispose === 'function') sink.onDispose(dispose);
+    return dispose;
+  }
+
+  window.HomeWeek = { mount, bindDocument };
   window.initWeek = initWeek;
   window.renderWeekPage = renderWeekPage;
   window.renderWeekHtml = renderWeekHtml;

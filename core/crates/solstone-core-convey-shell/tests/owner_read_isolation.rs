@@ -379,7 +379,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/api/health/pipeline",
             RouteClassification::Moved(OwnerReadRole::HealthPipeline),
         ),
-        // Home (12 live GET paths in home-web lib.rs)
+        // Home (14 live GET paths in home-web lib.rs)
         ("/app/home/", RouteClassification::NoQualifyingWork),
         ("/app/home", RouteClassification::NoQualifyingWork),
         (
@@ -397,6 +397,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
         (
             "/app/home/static/week.js",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/home/static/week.css",
             RouteClassification::NoQualifyingWork,
         ),
         (
@@ -481,6 +485,23 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/year/api/view",
             RouteClassification::Moved(OwnerReadRole::YearView),
         ),
+        ("/app/notifications/", RouteClassification::NoQualifyingWork),
+        (
+            "/app/notifications/workspace",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/notifications/static/{*rest}",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/notifications/ready.json",
+            RouteClassification::NoQualifyingWork,
+        ),
+        (
+            "/app/notifications/{id}",
+            RouteClassification::NoQualifyingWork,
+        ),
         ("/app/items/", RouteClassification::NoQualifyingWork),
         (
             "/app/items/workspace",
@@ -525,7 +546,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 122, "Must classify all 122 live GET routes");
+    assert_eq!(table.len(), 128, "Must classify all 128 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -597,8 +618,8 @@ fn owner_read_role_classification_table_exhaustiveness() {
         .collect();
     assert_eq!(
         no_qualifying.len(),
-        47,
-        "NoQualifyingWork must have exactly 47 routes"
+        53,
+        "NoQualifyingWork must have exactly 53 routes"
     );
 }
 

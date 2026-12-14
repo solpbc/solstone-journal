@@ -1,0 +1,16 @@
+{
+  "description": "Today pill when a refresh failed and the last count cannot be trusted.",
+  "context": "Notification history. Today pill when a refresh failed and the last count cannot be trusted.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c3f071a033613c939b09d6850eb961a20d7996f5d5e47ce8022bc76731251a7a",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

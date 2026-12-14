@@ -1,0 +1,16 @@
+{
+  "description": "Button that asks this browser to allow alerts.",
+  "context": "Notification history. Button that asks this browser to allow alerts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08578bc53dceaed24c3d2d1b1c6409e36e09a21bc9231a2a862fd47fd27fad50",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

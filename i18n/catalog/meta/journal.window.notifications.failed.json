@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.failed.",
+  "context": "Journal window. Notice history. couldn't open this notice",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a70d326a3f53020b3ade5840748b0cc006f053a997243c367404250500ccf939",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings note before browser alerts are turned on.",
+  "context": "Notification history. Settings note before browser alerts are turned on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60b2813b693bd1565777147e4e7a82323dc395de78623b75776eb499e908740e",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

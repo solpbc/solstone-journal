@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.rejected.",
+  "context": "Journal window. Notice history. your journal didn't keep that change",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4ab97664b71550c98778c5e3bf4deb549e601dc5841af5d5348a499619496b75",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

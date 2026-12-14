@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.old.",
+  "context": "Journal window. Notice history. this journal doesn't keep a notice history yet",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "06bd07d1382e869f223071ce0375467610ce42a55ad7e8ffa06cc1863bd9b89a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

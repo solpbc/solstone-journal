@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.state.withdrawn.",
+  "context": "Journal window. Notice history. A notice the journal withdrew.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dbd46486e62c1ac69e8cb342bd924a8187d6ff2d269977730c04cbe4c2c13980",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

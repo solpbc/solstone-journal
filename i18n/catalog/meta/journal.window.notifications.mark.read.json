@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.mark.read.",
+  "context": "Journal window. Notice history. mark read",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c625e5b85f283eee3067eec0293822f5478641c3093e8ce7e2dbd31ad41df83",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

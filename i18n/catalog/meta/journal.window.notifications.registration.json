@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.registration.",
+  "context": "Journal window. Notice history. these devices can show an alert. notices stay in this list either way.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "97869c455283fdb40d88a9e577dd199a300059fdd4cac21178ff1dc43affbd38",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

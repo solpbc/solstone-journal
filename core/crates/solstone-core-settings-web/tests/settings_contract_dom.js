@@ -1278,7 +1278,7 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
-    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
+    const sections = ['notices', 'about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
     for (const section of sections) {
       const p = await boot(env, `/app/settings/#${section}`);
       assert.strictEqual(activeSection(p), `section-${section}`, section);

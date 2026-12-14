@@ -1,0 +1,26 @@
+{
+  "description": "Mark the unread notifications currently on screen as read.",
+  "context": "Notification history. Mark the unread notifications currently on screen as read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f24af8bab2768b0feb74082de2e38b4dde25b231a0a21dd76940aa41666d1bce",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.mark.unread.",
+  "context": "Journal window. Notice history. mark unread",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b4116c68ca3dbbc25ea99383f25b1d06647a39bcabd6ce352ec30222ec210eb",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

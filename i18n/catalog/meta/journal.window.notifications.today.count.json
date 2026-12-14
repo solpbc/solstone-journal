@@ -1,0 +1,26 @@
+{
+  "description": "Today pill when the unread count is known and positive.",
+  "context": "Notification history. Today pill when the unread count is known and positive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "18bb760f2111d34c4fbaa338f12bac188519e8d1467b4e009bb7fc09eb11dc23",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

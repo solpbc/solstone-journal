@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.stale.",
+  "context": "Journal window. Notice history. the count may be out of date",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1dd48a0c19ccb5d2274c876e834982b5c6493d5f4c135759c68afe151691e048",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

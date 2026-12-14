@@ -1,0 +1,45 @@
+<!-- first-read: /app/notifications/ -> /api/notifications?limit=25 -->
+<!-- view-contract -->
+<link rel="stylesheet" href="/app/home/static/week.css">
+<style>
+  .notices-page { max-width: 1100px; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; container-type: inline-size; }
+  .notices-split { display: block; }
+  .notices-list[hidden], .notices-detail[hidden] { display: none; }
+  .notices-row, .notices-action {
+    min-height: 46px;
+    min-width: 46px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--cream-bright);
+    border: 1px solid var(--hairline-2);
+    border-radius: var(--radius-sm);
+    text-align: left;
+  }
+  .notices-row { display: flex; flex-wrap: wrap; gap: 4px 12px; width: 100%; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; }
+  .notices-action { display: inline-flex; align-items: center; padding: 0 14px; margin: 0 8px 8px 0; cursor: pointer; text-decoration: none; }
+  a.notices-action { color: var(--orange-text-aa); }
+  .notices-kind, .notices-read, .notices-row .notices-title { font-weight: 400; }
+  .notices-row[data-unread="true"] .notices-title,
+  .notices-row[data-unread="true"] .notices-read { font-weight: 650; }
+  .notices-actions { display: flex; flex-wrap: wrap; align-items: center; }
+  .notices-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .notices-message { outline: none; }
+  .notices-message:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
+  @container (max-width: 719px) {
+    .notices-meta { flex-wrap: nowrap; }
+    .notices-actions { flex-wrap: wrap; }
+  }
+  .notices-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @container (min-width: 720px) {
+    .notices-split { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 24px; align-items: start; }
+  }
+  @media (max-width: 700px) {
+    .notices-page { margin: 8px; padding: 20px 16px 32px; }
+  }
+</style>
+<main id="notices-root" class="notices-page" tabindex="-1" data-arrival-focus="main"></main>
+<script src="/static/notice_context.js"></script>
+<script src="/static/vendor/marked/marked.min.js"></script>
+<script src="/static/vendor/dompurify/dompurify.min.js"></script>
+<script src="/app/home/static/week.js"></script>
+<script src="/app/notifications/static/notifications.js"></script>

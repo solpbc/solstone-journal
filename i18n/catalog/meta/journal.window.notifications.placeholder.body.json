@@ -1,0 +1,16 @@
+{
+  "description": "Wide layout note that opening a notification is what marks it read.",
+  "context": "Notification history. Wide layout note that opening a notification is what marks it read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "68c8700b978d5c17acc914d8d2e2785e8b73542616825f2449592a6b8fda408e",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

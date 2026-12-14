@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.devices.failed.",
+  "context": "Journal window. Notice history. couldn't load this device list",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "004d264ccf13739a5230d8059ea5a0230996b252220b08efa082ba7b48e92051",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

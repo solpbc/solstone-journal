@@ -1,0 +1,16 @@
+{
+  "description": "Settings note when the journal is open inside the solstone app.",
+  "context": "Notification history. Settings note when the journal is open inside the solstone app.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "161ec0e2bb0310a8e6a0c53d6ae2b853b2c57504772216a0b895ad4ebed2c33b",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

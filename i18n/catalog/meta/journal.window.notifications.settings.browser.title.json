@@ -1,0 +1,16 @@
+{
+  "description": "Settings card for alerts in this browser.",
+  "context": "Notification history. Settings card for alerts in this browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d750462055c029453305d285061630973f44d45122e7ec96488391105a3abb5",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

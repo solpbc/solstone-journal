@@ -1,0 +1,16 @@
+{
+  "description": "Warning when the notification is for a problem that is still active.",
+  "context": "Notification history. Warning when the notification is for a problem that is still active.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ddb13ff083753753d68d5a45e95ca5743ac7a87d5c8f96a98a66f31e03d2f9c1",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

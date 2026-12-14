@@ -1,0 +1,12 @@
+{
+  "description": "Notification action that opens the network page.",
+  "context": "Notification history detail, when an older device notice points at the network page without a specific device.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8f06f72e0e5eca6344fa04c4434d2af81f2ea63c227f83fbe9cd9335615cf7fd",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

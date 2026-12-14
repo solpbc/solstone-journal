@@ -31422,3 +31422,136 @@ journal.window.items.import.generic = imported files
 journal.window.stats.chart.other = other
 
 journal.window.search.status.empty.query = type a word or phrase to search your journal.
+# notice history
+journal.window.view.notifications.label = notifications
+journal.window.view.notifications.description = read weekly reflections, access notices, and warnings saved in your journal.
+journal.window.view.notifications.source = from your journal, including when alerts are off
+journal.window.notifications.empty = no notices yet
+journal.window.notifications.unread.empty = nothing unread
+journal.window.notifications.loading = loading notifications...
+journal.window.notifications.offline = can't reach your journal right now
+journal.window.notifications.old = this journal doesn't keep a notice history yet
+journal.window.notifications.locked = this journal is locked
+journal.window.notifications.failed = couldn't open this notice
+journal.window.notifications.stale = the count may be out of date
+journal.window.notifications.unread = unread
+journal.window.notifications.read = read
+journal.window.notifications.mark.read = mark read
+journal.window.notifications.mark.unread = mark unread
+journal.window.notifications.remove = remove
+journal.window.notifications.remove.note = this only removes it from this list. it does not clear the problem.
+journal.window.notifications.more = load older notifications
+journal.window.notifications.back = notifications
+journal.window.notifications.open = open
+journal.window.notifications.open.storage = open storage settings
+journal.window.notifications.open.status = open status
+journal.window.notifications.open.network = open network
+journal.window.notifications.open.device = inspect this device
+journal.window.notifications.open.agents = open agents
+journal.window.notifications.open.thinking = open thinking
+journal.window.notifications.open.backup = open backup
+journal.window.notifications.registration = these devices can show an alert. notices stay in this list either way.
+journal.window.notifications.devices.failed = couldn't load this device list
+journal.window.notifications.devices.empty = no devices have alerts turned on
+journal.window.notifications.permission.allow = allow alerts
+journal.window.notifications.permission.allowed = alerts allowed
+journal.window.notifications.permission.blocked = alerts blocked
+journal.window.notifications.retry = try again
+journal.window.notifications.today = today
+journal.window.notifications.rejected = your journal didn't keep that change
+journal.window.settings.button.label.notices = notifications
+journal.window.settings.option.label.notices = notifications
+journal.window.settings.group.label.notices = notifications
+journal.window.notifications.state.resolved = resolved
+journal.window.notifications.state.withdrawn = withdrawn
+
+journal.window.notifications.today.count = { $count ->
+    [one] notifications · { $count }
+   *[other] notifications · { $count }
+}
+
+journal.window.notifications.today.zero = notifications
+
+journal.window.notifications.today.stale = notifications · count may be out of date
+
+journal.window.notifications.today.unknown = notifications
+
+journal.window.notifications.door.cta = open notifications
+
+journal.window.notifications.door.count = { $count ->
+    [one] { $count } unread in your journal
+   *[other] { $count } unread in your journal
+}
+
+journal.window.notifications.door.zero = all caught up
+
+journal.window.notifications.door.unknown = recent notifications
+
+journal.window.notifications.page.title = notifications
+
+journal.window.notifications.page.lede = saved in your journal. reading one here clears its alert on your connected devices.
+
+journal.window.notifications.filter.all = all
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] unread ({ $count })
+   *[other] unread ({ $count })
+}
+
+journal.window.notifications.group.today = today
+
+journal.window.notifications.group.yesterday = yesterday
+
+journal.window.notifications.group.earlier = earlier
+
+journal.window.notifications.placeholder.title = select a notification
+
+journal.window.notifications.placeholder.body = nothing is marked read until you open it and it shows on screen.
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] mark { $count } shown read
+   *[other] mark { $count } shown read
+}
+
+journal.window.notifications.undo.text = { $count ->
+    [one] marked { $count } read. newer arrivals stay unread.
+   *[other] marked { $count } read. newer arrivals stay unread.
+}
+
+journal.window.notifications.undo.action = undo
+
+journal.window.notifications.remove.short = remove
+
+journal.window.notifications.remove.warning = this removes only the notification from your list. the warning itself stays active until fixed.
+
+journal.window.notifications.remove.confirm.title = remove this notification from your list?
+
+journal.window.notifications.remove.confirm.body = this clears it from your notification history on all devices.
+
+journal.window.notifications.remove.confirm.ok = remove
+
+journal.window.notifications.remove.confirm.cancel = cancel
+
+journal.window.notifications.stale.saved = showing saved notifications from { $time }. the unread count may be out of date.
+
+journal.window.notifications.remote.sync = updated from another device.
+
+journal.window.notifications.settings.history.title = notification history
+
+journal.window.notifications.settings.history.body = read every notification saved in your journal, even when alerts are turned off.
+
+journal.window.notifications.settings.browser.title = alerts in this browser
+
+journal.window.notifications.settings.browser.default = show system banners while a journal tab is open in this browser.
+
+journal.window.notifications.settings.browser.denied = this browser blocked notifications for this address. allow notifications for this site in your browser settings, then reload this view.
+
+journal.window.notifications.settings.browser.unsupported = this browser doesn't support system notification banners. you can still read everything in notification history.
+
+journal.window.notifications.settings.browser.embedded = when your journal opens inside the solstone app, that app handles alerts for this device.
+
+journal.window.notifications.settings.browser.granted = alerts are on in this browser.
+
+journal.window.notifications.settings.browser.turn.on = turn on browser alerts
+
+journal.window.notifications.settings.devices.title = paired devices registered for alerts

@@ -119,6 +119,52 @@ function status(overrides = {}) {
 
   // A slow floor covers what moves with time alone, and only while in view.
   assert.deepStrictEqual(intervals.map((entry) => entry.ms), [60000]);
+
+  // A notice invalidation reads the existing count and does not read pulse.
+  const pulseAtNotices = pulseReads();
+  const noticeReads = () => requests.filter((url) => url === '/api/notifications?limit=1').length;
+  assert.strictEqual(noticeReads(), 0);
+  send('notifications', { event: 'status' });
+  await settle();
+  assert.strictEqual(noticeReads(), 0, 'a notice status is not a count refresh');
+  send('notifications', { event: 'changed', generation: 'g', revision: 2 });
+  await settle();
+  assert.strictEqual(noticeReads(), 1, 'a notice change reads the existing count');
+  assert.strictEqual(pulseReads(), pulseAtNotices, 'a notice change does not read pulse');
+  send('notifications', { event: 'changed', generation: 'g', revision: 3 });
+  await settle();
+  assert.strictEqual(noticeReads(), 2, 'a later change reads the count again');
+  assert.strictEqual(pulseReads(), pulseAtNotices);
+
+  // Two changes before the first count returns schedule one trailing read.
+  const bodies = [
+    { protocol_version: 1, unread_total: 2 },
+    { protocol_version: 1, unread_total: 1 },
+  ];
+  const held = [];
+  window.apiJson = (url) => {
+    requests.push(url);
+    if (url !== '/api/notifications?limit=1') {
+      return Promise.resolve(url === '/app/home/api/pulse' ? { ...PULSE } : {});
+    }
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    held.push(resolve);
+    return promise;
+  };
+  const beforeOverlap = noticeReads();
+  send('notifications', { event: 'changed', generation: 'g', revision: 4 });
+  send('notifications', { event: 'changed', generation: 'g', revision: 5 });
+  await settle();
+  assert.strictEqual(held.length, 1, 'the second change waits for the count in flight');
+  held[0](bodies[0]);
+  await settle();
+  assert.strictEqual(held.length, 2, 'one trailing count follows the overlapped change');
+  held[1](bodies[1]);
+  await settle();
+  assert.strictEqual(held.length, 2, 'settled changes do not keep fetching');
+  assert.strictEqual(noticeReads(), beforeOverlap + 2);
+  assert.strictEqual(pulseReads(), pulseAtNotices, 'the trailing count does not read pulse');
   console.log('home heartbeat refresh passed');
 })().catch((error) => {
   console.error(error);

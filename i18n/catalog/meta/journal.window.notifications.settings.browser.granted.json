@@ -1,0 +1,16 @@
+{
+  "description": "Settings note when browser alerts are allowed. Does not name a tab.",
+  "context": "Notification history. Settings note when browser alerts are allowed. Does not name a tab.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89d81c4756bd895d9803b9f1584ff86a964c28965e44dc9856a1ba386be6e397",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

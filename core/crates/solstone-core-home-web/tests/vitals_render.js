@@ -16,7 +16,10 @@ source = source.replace(
   `  window.__vitals = { renderVitalsHtml, homeHealthGlance, receiveSupervisorStatus, invalidateHeldWork, refreshVitals, refreshNarrative, refreshChangedPulse,
     renderSecurity, securityLineHtml, syncHomeLiveBadge,
     captureNarrative: () => { renderNarrative = data => { window.__narrative = data.narrative_content; }; },
-    seedPulse: data => { lastPulse=data; pulseObservedAt=Date.now(); pulseReadFailed=false; pulseRequest=null; vitalsRequest=null; narrativeRequest=null; } };
+    seedPulse: data => { lastPulse=data; pulseObservedAt=Date.now(); pulseReadFailed=false; pulseRequest=null; vitalsRequest=null; narrativeRequest=null; },
+    applyNoticeUnread: n => { noticeUnread = n; noticeUnreadRequest = null; noticeUnreadFollow = false; },
+    refreshNoticeUnread,
+    renderVitals };
 ${EXPORT_ANCHOR}`,
 );
 
@@ -46,6 +49,11 @@ window.window = window;
 document.defaultView = window;
 
 vm.runInNewContext(withViewRuntime(source), { window, document, console, Date:TestDate }, { filename: 'home.js' });
+function noticeLinkText(html) {
+  const match = String(html).match(/class="pulse-vitals-notices-link"[^>]*>([^<]*)</);
+  return match ? match[1] : '';
+}
+
 const { renderVitalsHtml } = window.__vitals;
 assert(renderVitalsHtml, 'renderVitalsHtml exported');
 const { homeHealthGlance, receiveSupervisorStatus, invalidateHeldWork, refreshVitals, seedPulse } = window.__vitals;
@@ -253,6 +261,11 @@ async function issueReadCases() {
   assert(!activeHeaderHtml.includes('data-home-status-mark'), activeHeaderHtml);
   assert(!activeHeaderHtml.includes('/static/sol-status/'), activeHeaderHtml);
   assert(activeHeaderHtml.includes('class="pulse-vitals-health-link" href="/app/health/"'), activeHeaderHtml);
+  assert(activeHeaderHtml.includes('class="pulse-vitals-notices-link" href="/app/notifications/"'), activeHeaderHtml);
+  assert(activeHeaderHtml.includes('data-notice-unread="unknown"'), activeHeaderHtml);
+  assert(!activeHeaderHtml.includes('data-notice-unread="0"'), activeHeaderHtml);
+  assert(activeHeaderHtml.includes('pulse-vitals-dot green'), activeHeaderHtml);
+  assert(fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').includes("apiJson('/api/notifications?limit=1')"));
   assert(activeHeaderHtml.includes('data-home-integrity-slot'), activeHeaderHtml);
 
   // Day-0 empty registry device strip vs paired device strip
@@ -452,6 +465,105 @@ async function issueReadCases() {
     assert(!html.includes('/static/sol-status/'), `urgent attention loads no mark asset for ${stem}`);
   }
 
+  const { applyNoticeUnread, refreshNoticeUnread, renderVitals } = window.__vitals;
+  applyNoticeUnread(4);
+  assert(renderVitalsHtml(ordinary).includes('data-notice-unread="4"'), 'a known total is shown');
+  window.apiJson = () => Promise.reject(new Error('notifications down'));
+  renderVitals(ordinary);
+  await refreshNoticeUnread();
+  const heldHtml = renderVitalsHtml(ordinary);
+  assert(heldHtml.includes('data-notice-unread="4"'), heldHtml);
+  assert(heldHtml.includes('data-notice-stale="true"'), heldHtml);
+  assert(!heldHtml.includes('data-notice-unread="0"'), heldHtml);
+  assert(noticeLinkText(heldHtml).includes('count may be out of date'), noticeLinkText(heldHtml));
+  assert(!noticeLinkText(heldHtml).includes('the count may be out of date'), noticeLinkText(heldHtml));
+  assert(!noticeLinkText(heldHtml).includes('notices 0'), noticeLinkText(heldHtml));
+  assert(!/\d/.test(noticeLinkText(heldHtml)), noticeLinkText(heldHtml));
+  assert(heldHtml.includes('pulse-vitals-dot green'), heldHtml);
+  window.apiJson = () => Promise.resolve({ protocol_version: 1, unread_total: 0, items: [], total: 0, cursor: null, generation: 'g', revision: 1 });
+  await refreshNoticeUnread();
+  const zeroHtml = renderVitalsHtml(ordinary);
+  assert(zeroHtml.includes('data-notice-unread="0"'), zeroHtml);
+  assert(!zeroHtml.includes('data-notice-stale'), zeroHtml);
+  assert(!/\d/.test(noticeLinkText(zeroHtml)), noticeLinkText(zeroHtml));
+  assert(!noticeLinkText(zeroHtml).includes('notices 0'), noticeLinkText(zeroHtml));
+  assert(!noticeLinkText(zeroHtml).includes('out of date'), noticeLinkText(zeroHtml));
+  assert(zeroHtml.includes('pulse-vitals-dot green'), zeroHtml);
+
+  applyNoticeUnread(4);
+  window.apiJson = () => Promise.reject(new Error('notifications down'));
+  await refreshNoticeUnread();
+  window.apiJson = () => Promise.resolve({ protocol_version: 1, unread_total: 4, items: [], total: 4, cursor: null, generation: 'g', revision: 2 });
+  await refreshNoticeUnread();
+  const clearedHtml = renderVitalsHtml(ordinary);
+  assert(clearedHtml.includes('data-notice-unread="4"'), clearedHtml);
+  assert(!clearedHtml.includes('data-notice-stale'), clearedHtml);
+
+  applyNoticeUnread(null);
+  window.apiJson = () => Promise.resolve({});
+  await refreshNoticeUnread();
+  const unknownHtml = renderVitalsHtml(ordinary);
+  assert(unknownHtml.includes('data-notice-unread="unknown"'), unknownHtml);
+  assert(unknownHtml.includes('data-notice-stale="true"'), unknownHtml);
+  assert(!unknownHtml.includes('data-notice-unread="0"'), unknownHtml);
+  assert(!noticeLinkText(unknownHtml).includes('the count may be out of date'), noticeLinkText(unknownHtml));
+  assert(noticeLinkText(unknownHtml).includes('count may be out of date'), noticeLinkText(unknownHtml));
+  assert(!/\d/.test(noticeLinkText(unknownHtml)), noticeLinkText(unknownHtml));
+
+  // A change during the count in flight reads once more and shows that total.
+  seedPulse(ordinary);
+  const focused = [];
+  const link = {
+    tagName: 'A',
+    getAttribute(name) { return name === 'href' ? '/app/notifications/' : null; },
+    focus(opts) { focused.push(opts || {}); },
+  };
+  const current = {
+    contains(node) { return node === link; },
+    outerHTML: 'stale-shell',
+    querySelector() { return null; },
+  };
+  const priorGet = document.getElementById;
+  const priorActive = document.activeElement;
+  const priorAll = document.querySelectorAll;
+  document.getElementById = (id) => (id === 'pulse-vitals' ? current : null);
+  document.activeElement = link;
+  document.querySelectorAll = (sel) => (sel === '#pulse-vitals a' ? [link] : []);
+  const heldReads = [];
+  window.apiJson = () => new Promise((resolve) => { heldReads.push(resolve); });
+  const pending = refreshNoticeUnread();
+  refreshNoticeUnread();
+  assert.strictEqual(heldReads.length, 1, 'one count is in flight');
+  heldReads[0]({ protocol_version: 1, unread_total: 2, items: [], total: 2, cursor: null, generation: 'g', revision: 2 });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.strictEqual(heldReads.length, 2, 'the overlapped change reads once more');
+  heldReads[1]({ protocol_version: 1, unread_total: 1, items: [], total: 1, cursor: null, generation: 'g', revision: 3 });
+  await pending;
+  const raced = renderVitalsHtml(ordinary);
+  assert(raced.includes('data-notice-unread="1"'), raced);
+  assert(/\d/.test(noticeLinkText(raced)), noticeLinkText(raced));
+  assert(!noticeLinkText(raced).includes('notices 1'), noticeLinkText(raced));
+  assert(!noticeLinkText(raced).includes('.'), noticeLinkText(raced));
+  assert(!raced.includes('data-notice-stale'), raced);
+  assert(focused.length >= 1, 'the notices link keeps focus');
+  assert.strictEqual(focused[focused.length - 1].preventScroll, true);
+  await Promise.resolve();
+  assert.strictEqual(heldReads.length, 2, 'the trailing count does not fetch again');
+  document.getElementById = priorGet;
+  document.activeElement = priorActive;
+  document.querySelectorAll = priorAll;
+
   console.log('vitals render and issue-read contracts passed');
 }
-issueReadCases().catch(error=>{console.error(error);process.exitCode=1;});
+let issueReadDone = false;
+issueReadCases().then(() => { issueReadDone = true; }).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+  issueReadDone = true;
+});
+process.on('beforeExit', () => {
+  if (!issueReadDone) {
+    console.error('vitals render issue-read cases did not finish');
+    process.exitCode = 1;
+  }
+});

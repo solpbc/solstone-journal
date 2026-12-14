@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.permission.blocked.",
+  "context": "Journal window. Notice history. alerts blocked",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "521bc2bcee75550ad94f57c563557e76715ca9b28ad033cfdf5be7765a6a8f03",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

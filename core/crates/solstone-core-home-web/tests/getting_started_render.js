@@ -2013,9 +2013,12 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
   disconnect();
   const staleVitals = vitals().outerHTML;
   assert.notStrictEqual(staleVitals, liveVitals, 'stream loss invalidates rendered live status');
+  const staleHeadline = vitals().querySelector('#pulse-status-headline').innerHTML;
   answer({ ...welcomePulse, health_glance: { headline: 'new observation' } });
   await settle();
-  assert.strictEqual(vitals().outerHTML, staleVitals, 'a refresh overtaken by stream loss keeps the rendered status stale');
+  // The notice count refreshes on its own and may rewrite its link. The pulse
+  // headline is what a lost stream has to keep.
+  assert.strictEqual(vitals().querySelector('#pulse-status-headline').innerHTML, staleHeadline, 'a refresh overtaken by stream loss keeps the rendered status stale');
   connect();
   assert.strictEqual(pulseReads(), 3, 'reconnect requests fresh pulse');
   answer(welcomePulse);

@@ -775,6 +775,19 @@
       }
     });
 
+    // Notice history names its invalidation. A default envelope is what marks
+    // the bus connected; this event only tells the notice listeners to re-read.
+    eventSource.addEventListener('changed', event => {
+      let msg;
+      try {
+        msg = JSON.parse(event.data);
+      } catch (_) {
+        return;
+      }
+      if (!msg || msg.tract !== 'notifications' || msg.event !== 'changed') return;
+      dispatchToRecords('notifications', msg);
+    });
+
     eventSource.onerror = err => {
       busConnected = false;
       linkLost();

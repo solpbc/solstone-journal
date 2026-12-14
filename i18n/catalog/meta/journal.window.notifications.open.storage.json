@@ -1,0 +1,12 @@
+{
+  "description": "Notification action that opens storage settings.",
+  "context": "Notification history detail, when the notice points at storage settings.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a9c1180c3b015f641ef3f947a244f9edcfe3b8349110bee55ea573bcc017df89",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

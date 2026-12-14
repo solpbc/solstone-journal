@@ -1,0 +1,16 @@
+{
+  "description": "Settings explanation that history remains available with alerts off.",
+  "context": "Notification history. Settings explanation that history remains available with alerts off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd9a3f1b42581c048b1c26181860f32f268626794fa17f4e9d789b177700d83d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

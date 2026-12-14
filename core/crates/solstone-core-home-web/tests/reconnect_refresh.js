@@ -99,11 +99,11 @@ async function main() {
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
-    'open window reconnect re-reads briefing, pulse, security status, and first-minutes (which carries setup)',
+    ['/api/notifications?limit=1', '/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
+    'open window reconnect re-reads briefing, pulse, the notice count, security status, and first-minutes (which carries setup)',
   );
   notify({ connected: true, state: 'connected' });
-  assert.strictEqual(requests.length, 4, 'a repeated connected state does not reconcile again');
+  assert.strictEqual(requests.length, 5, 'a repeated connected state does not reconcile again');
 
   // Let first reconnect settle
   await new Promise((resolve) => setImmediate(resolve));
@@ -115,7 +115,7 @@ async function main() {
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
+    ['/api/notifications?limit=1', '/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
   );
   // Allow promise to resolve and latch firstMinutesClosed
   await new Promise((resolve) => setImmediate(resolve));
@@ -127,11 +127,11 @@ async function main() {
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/pulse'],
-    'after window closed, reconnect requests briefing, pulse, and security status',
+    ['/api/notifications?limit=1', '/api/system/status', '/app/home/api/briefing', '/app/home/api/pulse'],
+    'after window closed, reconnect requests briefing, pulse, the notice count, and security status',
   );
   notify({ connected: true, state: 'connected' });
-  assert.strictEqual(requests.length, 3, 'a repeated connected state does not reconcile again');
+  assert.strictEqual(requests.length, 4, 'a repeated connected state does not reconcile again');
 
   // A home that opened into an outage: its first pulse read failed, so the
   // stream's first connect reads pulse and the briefing again, once.

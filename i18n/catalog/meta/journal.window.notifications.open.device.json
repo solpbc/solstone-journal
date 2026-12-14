@@ -1,0 +1,12 @@
+{
+  "description": "Notification action that opens one device on the network page.",
+  "context": "Notification history detail, when the notice points at one exact device highlight.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "43e1d935169c5463efd7fedc9f3e06f5fc527c2f468bba40f53e169f10acbbef",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

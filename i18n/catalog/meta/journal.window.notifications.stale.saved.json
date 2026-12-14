@@ -1,0 +1,21 @@
+{
+  "description": "Banner when the list on screen is from the last successful load.",
+  "context": "Notification history. Banner when the list on screen is from the last successful load.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "00046df047a9a38ed26c8b11636be73ef6f11956f4c000146f215d84148e1412",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
