@@ -596,7 +596,7 @@ fn dispatch_parsed(
         ParsedCommand::ListImporters { json } => rendered(success(cli_render::importers(json))),
         ParsedCommand::Backends => rendered(success(cli_render::backends())),
         ParsedCommand::Connect { backend } => {
-            if matches!(dispatch, Dispatch::Library { .. }) && backend == "home-assistant" {
+            if dispatch.embedded() && backend == "home-assistant" {
                 return rendered(failure("", "cancelled", 1));
             }
             if dispatch.embedded() && backend == "oura" {
