@@ -13,6 +13,7 @@ module.exports = async function homeAssistantCases(dir) {
     assert.strictEqual(url, '/app/settings/api/home-assistant');
     if (method === 'GET') return { body: { accounts } };
     calls.push(body);
+    if (body.action === 'sync') return { status: 409, body: { reason_code: 'busy' } };
     if (body.action === 'start') return { body: {
       url: 'http://localhost:8123/auth/authorize', attempt: 'one', redirect: 'http://127.0.0.1:8124/callback',
     } };
@@ -52,6 +53,7 @@ module.exports = async function homeAssistantCases(dir) {
   await click('.pri');
   assert.strictEqual(calls.at(-1).action, 'sync');
   assert.strictEqual(calls.at(-1).id, 'home');
+  assert.ok(h.root.querySelector('[role="alert"]'));
   h.dispose();
   return 1;
 };

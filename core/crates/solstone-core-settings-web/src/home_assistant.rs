@@ -222,8 +222,8 @@ impl Service {
                 drop(slot);
                 let id = p.confirm(&self.root, r.id.as_deref(), r.person.as_deref(), r.since)?;
                 // The first check survives closing the setup page.
-                let _ = ha::sync(&self.root, &id);
-                Ok(json!({"id":id}))
+                let error = ha::sync(&self.root, &id).err().map(Error::code);
+                Ok(json!({"id":id,"error":error}))
             }
             _ => Err(Error::Selection),
         }

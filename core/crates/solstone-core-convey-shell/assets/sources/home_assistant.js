@@ -75,7 +75,8 @@
       const line = note(panel(body), 'working');
       line.setAttribute('role', 'status');
       try { await request('sync', { id }); }
-      finally { if (!ended()) await load(); }
+      catch (err) { if (!ended()) await load(null, err.message); return; }
+      if (!ended()) await load();
     }
     function choose(data, existing) {
       const p = panel(screen('ready_to_set_up'));
@@ -98,10 +99,15 @@
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'confirm', async () => {
         if (since && !since.reportValidity()) return;
-        await request('confirm', { attempt, id: existing?.id, person: who.value || null,
-          since: since?.value ? new Date(since.value + 'T00:00:00').getTime() * 1000 : null });
-        attempt = null;
-        if (!ended()) await load();
+        note(panel(screen('syncing')), 'working').setAttribute('role', 'status');
+        try {
+          const result = await request('confirm', { attempt, id: existing?.id, person: who.value || null,
+            since: since?.value ? new Date(since.value + 'T00:00:00').getTime() * 1000 : null });
+          attempt = null;
+          if (!ended()) await load(null, result.error);
+        } catch (err) {
+          if (!ended()) await load(null, err.message);
+        }
       }, true);
       cancel(row);
       who.focus();
@@ -209,7 +215,7 @@
         .map(([key, value]) => ({ label: t(key), value: format(value) }))));
       const row = p.appendChild(make('div', 'ss-act-row'));
       if (a.connected) {
-        if (!a.paused) button(row, 'check', () => check(a.id), true);
+        if (!a.paused && !['login', 'changed'].includes(a.error)) button(row, 'check', () => check(a.id), true);
         button(row, a.paused ? 'resume' : 'pause', async () => {
           await request(a.paused ? 'resume' : 'pause', { id: a.id });
           if (!ended()) await (a.paused ? check(a.id) : load());
@@ -237,7 +243,7 @@
         }
       }
     }
-    async function load(notice) {
+    async function load(notice, failure) {
       let data;
       try { data = await request(); }
       catch (err) {
@@ -254,6 +260,7 @@
         : connected.every(a => a.paused) ? 'paused'
           : connected.some(a => !a.paused && a.error) ? 'needs_attention' : 'on');
       if (notice) note(body, notice);
+      if (failure && !connected.some(a => a.error === failure)) problem(body, failure);
       if (!data.accounts.length) setup(body);
       else {
         data.accounts.forEach(a => account(body, a));
