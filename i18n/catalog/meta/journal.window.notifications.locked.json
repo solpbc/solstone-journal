@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.locked.",
+  "context": "Journal window. Notice history. this journal is locked",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a653db63d1f4d9f593a05b73e2e3aabb2ed848b564264ffc39258c2c2b232ee2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

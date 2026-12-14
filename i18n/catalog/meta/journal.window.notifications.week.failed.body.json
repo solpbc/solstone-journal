@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when a weekly reflection fails to load inside a notification.",
+  "context": "Notification history weekly reflection bar. Reassures the owner the notification stays unread until the week loads on screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d9db03fd7144b0512951161847ad4cff5a6c7f9a288f41fe1710bcdfe4b02dcb",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

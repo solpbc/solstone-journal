@@ -1,0 +1,16 @@
+{
+  "description": "Settings card listing devices registered for alerts.",
+  "context": "Notification history. Settings card listing devices registered for alerts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee4d919cbcc43872073821ddf849e3c12981bb41b24f6c51003c0ad559622be6",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

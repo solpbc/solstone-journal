@@ -1,0 +1,16 @@
+{
+  "description": "Link label to open the selected day on the map view from a location-only segment detail card in transcripts.",
+  "context": "Journal window, transcripts view. Location-only segment detail link back to the map.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a939032e51d1d3281c34995c0f9bf63f00bc05a2df93dd13c9e5abaf21d2ff3",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

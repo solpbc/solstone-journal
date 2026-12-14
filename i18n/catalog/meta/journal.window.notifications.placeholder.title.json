@@ -1,0 +1,16 @@
+{
+  "description": "Wide layout prompt before a notification is opened.",
+  "context": "Notification history. Wide layout prompt before a notification is opened.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "35507c0f767fc92a2a2c02a556116c87e77c3d1418a893b0795efaf1d6846796",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

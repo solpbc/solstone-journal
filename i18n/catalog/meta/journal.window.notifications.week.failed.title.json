@@ -1,0 +1,16 @@
+{
+  "description": "Heading when a weekly reflection could not be loaded inside a notification.",
+  "context": "Notification history weekly reflection bar. Shown when fetching the week fails.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "410c794ba3d35ec175787fd23e7653cb83438600a3cbe3e653ad0fe8e900f09d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

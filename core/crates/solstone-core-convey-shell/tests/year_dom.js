@@ -524,6 +524,35 @@ test('a failed threads switch keeps the year header and lets days reopen without
   assert.strictEqual(page.root.querySelector('.year-error'), null);
 });
 
+test('threads paginates long groups at 50 rows, filters across all rows, and formats large counts', () => {
+  const manyNames = [];
+  for (let i = 1; i <= 1005; i += 1) {
+    manyNames.push({ type: 'Person', name: `Person ${String(i).padStart(4, '0')}`, days: ['20250105'] });
+  }
+  const view = draw(ok({ places: [], names: manyNames }), '?view=threads');
+  const heading = view.root.querySelector('.year-th-section');
+  assert.ok(heading.textContent.includes('1,005'), `expected comma-formatted count, got: ${heading.textContent}`);
+  assert.strictEqual(view.root.querySelectorAll('.year-th-row').length, 50);
+  const moreBtn = view.root.querySelector('.year-th-more');
+  assert.ok(shown(moreBtn), 'show more button is visible');
+  assert.ok(moreBtn.textContent.includes('955'), `expected 955 remaining, got: ${moreBtn.textContent}`);
+
+  // Clicking show more appends the next 50 rows.
+  moreBtn.click();
+  assert.strictEqual(view.root.querySelectorAll('.year-th-row').length, 100);
+  assert.ok(moreBtn.textContent.includes('905'), `expected 905 remaining, got: ${moreBtn.textContent}`);
+
+  // Find searches across unrendered rows beyond the first page.
+  const find = view.root.querySelector('.year-find');
+  find.value = 'Person 0999';
+  find.fire('input');
+  assert.deepStrictEqual(
+    view.root.querySelectorAll('.year-th-row').map((row) => row.getAttribute('data-thread')),
+    ['name:person:Person 0999']
+  );
+  assert.ok(!shown(moreBtn), 'show more hides when all matches fit');
+});
+
 chain.then(() => {
   console.log(`DOM CASES: ${cases} passed`);
 }, (error) => {

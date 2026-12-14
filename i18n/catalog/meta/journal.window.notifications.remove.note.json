@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.remove.note.",
+  "context": "Journal window. Notice history. this only removes it from this list. it does not clear the problem.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfe836f3a0096120e7dca478bf53cd1be12d7ec232ea94c89bc675c78054c2d1",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

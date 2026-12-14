@@ -1,0 +1,21 @@
+{
+  "description": "Explanation note when a photo location and its margin of error fall inside a broader area.",
+  "context": "Journal window, map view. Why-these-words note for a photo visit within an area.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "area",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e719c86a5ff8d705b43ee8e872f4e5a371e8db44310108620e88b5027631f0be",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

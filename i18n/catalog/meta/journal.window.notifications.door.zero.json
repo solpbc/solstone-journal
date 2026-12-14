@@ -1,0 +1,16 @@
+{
+  "description": "Status door when the unread count is zero.",
+  "context": "Notification history. Status door when the unread count is zero.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a46d323846dda1933875664c8b76968391b5c075ca60832744f5b9881f81453c",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

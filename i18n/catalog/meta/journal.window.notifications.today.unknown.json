@@ -1,0 +1,16 @@
+{
+  "description": "Today pill before a count is known.",
+  "context": "Notification history. Today pill before a count is known.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f494307abce4c1b5422e9d978b4479c368c55040275271a87fdca51f609fe4c",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

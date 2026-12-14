@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.permission.allow.",
+  "context": "Journal window. Notice history. allow alerts",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f53b496ceba11722377d2d359808d03bd94521723db67b0adb546a40bdd82f4",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

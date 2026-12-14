@@ -3910,6 +3910,60 @@ asyncCase('agents: its own #memories link is left to the browser and opens in pl
   assert.ok(page.view('entities'), 'an entity is in the page');
 });
 
+asyncCase('ownsSubpaths: popstate between a view and its subpath stays mounted in place and updates mountedPath', async () => {
+  const page = makePage({ pathname: '/app/home/' });
+  bootAllViews(page);
+  page.window.solShellData.apps.push({ name: 'notifications', label: 'notifications', workspace_url: '/app/notifications/workspace' });
+  page.window.__SOL_ENTRY_TABLE__.views.notifications = {
+    contract: true,
+    fragment: '/app/notifications/workspace',
+    reads: [],
+    scripts: [],
+    styles: [],
+  };
+  page.server.answers.set('/app/notifications/workspace', page.server.html('<!-- view-contract --><main id="notices-root" tabindex="-1"></main>'));
+  let mounts = 0;
+  let disposes = 0;
+  const poppedPaths = [];
+  page.window.SolViews.register('notifications', {
+    ownsSubpaths: true,
+    mount(ctx) {
+      mounts += 1;
+      ctx.on(page.window, 'popstate', () => { poppedPaths.push(page.location.pathname); });
+      ctx.ready('content');
+      return () => { disposes += 1; };
+    },
+  });
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/notifications/');
+  await page.clock.advance(400);
+  assert.strictEqual(mounts, 1);
+  assert.strictEqual(disposes, 0);
+  const detailPath = '/app/notifications/' + 'a'.repeat(32);
+  page.window.SolViews.current().ctx.history.push(detailPath);
+  assert.strictEqual(page.location.pathname, detailPath);
+  assert.strictEqual(page.window.solRouter.held().mountedPath, detailPath);
+  page.history.back();
+  await page.clock.advance(100);
+  assert.strictEqual(page.location.pathname, '/app/notifications/');
+  assert.strictEqual(page.window.solRouter.held().mountedPath, '/app/notifications/');
+  assert.strictEqual(mounts, 1, 'same-view subpath popstate must not remount');
+  assert.strictEqual(disposes, 0, 'same-view subpath popstate must not dispose');
+  assert.deepStrictEqual(poppedPaths, ['/app/notifications/']);
+  page.history.forward();
+  await page.clock.advance(100);
+  assert.strictEqual(page.location.pathname, detailPath);
+  assert.strictEqual(page.window.solRouter.held().mountedPath, detailPath);
+  assert.strictEqual(mounts, 1, 'same-view subpath forward must not remount');
+  assert.strictEqual(disposes, 0);
+  page.history.back();
+  await page.clock.advance(100);
+  page.history.back();
+  await page.clock.advance(400);
+  assert.strictEqual(page.location.pathname, '/app/home/');
+  assert.strictEqual(disposes, 1, 'popping out to another view disposes notifications normally');
+});
+
 (async () => {
   for (const run of queue) await run();
   console.log('DOM CASES: ' + cases + ' passed');

@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.offline.",
+  "context": "Journal window. Notice history. can't reach your journal right now",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88d90652dda9563ce3507c7448ccb1b4467c98e027c4e200639de48a11b91965",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

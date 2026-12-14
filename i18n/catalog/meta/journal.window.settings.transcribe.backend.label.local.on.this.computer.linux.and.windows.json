@@ -1,0 +1,16 @@
+{
+  "description": "Label for the local speech recognition helper option on Linux and Windows computers.",
+  "context": "Journal window, settings view. Transcription engine selector option on desktop.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dfd2810e83aac42713a6a57ba7d13aa21bb68b2d2db2dd596bd94a57a36c1aab",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

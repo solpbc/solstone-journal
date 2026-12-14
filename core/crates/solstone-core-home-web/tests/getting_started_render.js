@@ -1995,8 +1995,10 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
   const disconnect = () => notify({ connected: false, state: 'disconnected' });
   const connect = () => notify({ connected: true, state: 'connected' });
 
+  const noticeReads = () => apiRequests.filter(request => request.url === '/api/notifications?limit=1').length;
   await mount();
   assert.strictEqual(pulseReads(), 1);
+  assert.strictEqual(noticeReads(), 1, 'initial home mount reads the notice count once');
   assert.deepStrictEqual(states, []);
   disconnect();
   answer(welcomePulse);
@@ -2005,12 +2007,18 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
   assert.strictEqual(vitals().querySelector('#pulse-status-headline').innerHTML, welcomePulse.health_glance.headline);
   assert(states.includes('empty'), 'the first HTTP pulse settles view readiness');
   assert.strictEqual(pulseReads(), 1, 'no second read or reconnect is needed to paint');
+  assert.strictEqual(noticeReads(), 1, 'initial paint does not trigger extra notice count reads');
 
   connect();
   listeners.get('supervisor')({ event: 'status', queues: { segment: 1 }, held: [{ partition: 'segment' }] });
   assert.strictEqual(pulseReads(), 2);
+  for (let i = 0; i < 4; i += 1) {
+    listeners.get('supervisor')({ event: 'status', queues: { segment: 1 }, held: [{ partition: 'segment' }] });
+  }
+  assert.strictEqual(noticeReads(), 1, 'repeated supervisor heartbeats do not poll the notice count through renderVitals');
   const liveVitals = vitals().outerHTML;
   disconnect();
+  assert.strictEqual(noticeReads(), 1, 'stream loss does not trigger a notice count fetch');
   const staleVitals = vitals().outerHTML;
   assert.notStrictEqual(staleVitals, liveVitals, 'stream loss invalidates rendered live status');
   answer({ ...welcomePulse, health_glance: { headline: 'new observation' } });
@@ -2018,6 +2026,7 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
   assert.strictEqual(vitals().outerHTML, staleVitals, 'a refresh overtaken by stream loss keeps the rendered status stale');
   connect();
   assert.strictEqual(pulseReads(), 3, 'reconnect requests fresh pulse');
+  assert.strictEqual(noticeReads(), 2, 'reconnect refreshes the notice count once');
   answer(welcomePulse);
   await settle();
   assert.notStrictEqual(vitals().outerHTML, staleVitals, 'fresh pulse updates service status after reconnect');

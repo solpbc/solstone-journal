@@ -49,6 +49,9 @@
   .year-peek-start { margin-top: 8px; padding: 0 14px; }
   .year-peek-step-button[disabled] { color: var(--ink-faint); cursor: default; }
   .year-peek-day { color: var(--orange-text-aa); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .year-th-more-wrap { grid-column: 1 / -1; padding: 6px 0 10px; }
+  .year-th-more { min-height: 44px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink); background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); cursor: pointer; }
+  .year-th-more:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
   [hidden] { display: none !important; }
   @media (min-width: 760px) {
     .year-th { --year-label: 240px; }

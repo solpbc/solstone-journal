@@ -724,5 +724,7 @@ mod tests {
         assert!(!is_exempt("/app/status/"));
         assert!(!is_exempt("/app/today"));
         assert!(!is_exempt("/app/today/"));
+        assert!(!is_exempt("/app/notifications/"));
+        assert!(!is_exempt("/app/notifications/workspace"));
     }
 }

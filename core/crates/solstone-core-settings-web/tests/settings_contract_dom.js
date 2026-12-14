@@ -959,7 +959,10 @@ module.exports = async function settingsContractCases(crateDir) {
     const p = await boot(env, '/app/settings/');
     assert.deepStrictEqual(p.ready, ['content']);
     assert.strictEqual(p.reads('/app/settings/api/state').length, 1);
-    assert.ok(p.reads('/app/settings/api/trash').length === 1, 'the sections read after the state');
+    assert.strictEqual(p.reads('/app/settings/api/config').length, 1, 'config reads after the state');
+    assert.strictEqual(p.reads('/app/settings/api/storage').length, 0, 'storage scan defers until #storage opens');
+    assert.strictEqual(p.reads('/app/settings/api/transcribe/owner-voice').length, 0, 'owner-voice defers until #transcription opens');
+    assert.strictEqual(p.reads('/app/settings/api/trash').length, 0, 'trash defers until #trash opens');
     assert.strictEqual(p.byId('settings-index-view').hidden, false);
     assert.strictEqual(p.byId('settings-facet-detail-view').hidden, true);
     assert.ok(p.errors.length === 0, `no error: ${p.errors.map((e) => `${e.context?.context || e.context}: ${e.error?.message}`).join(' | ')}`);
@@ -1278,7 +1281,7 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
-    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
+    const sections = ['notices', 'about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
     for (const section of sections) {
       const p = await boot(env, `/app/settings/#${section}`);
       assert.strictEqual(activeSection(p), `section-${section}`, section);

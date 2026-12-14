@@ -1,0 +1,16 @@
+{
+  "description": "Settings note when the browser has blocked alerts for this address.",
+  "context": "Notification history. Settings note when the browser has blocked alerts for this address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "414bd6eaf2b6d49df17e0b8a8cd988ecb73c56b4817587ef2b47b5372dbc4590",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

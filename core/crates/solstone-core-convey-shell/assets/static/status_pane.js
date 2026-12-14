@@ -372,7 +372,6 @@ window.whenShellReady(() => {
     }
     // Update notification history
     updateNotificationHistory();
-    updateBellState();
   }
 
   function fetchSystemStatus() {
@@ -836,8 +835,7 @@ window.whenShellReady(() => {
   // G3-206: two kickers, two explanatory lines and two empty states for one
   // subject said nothing, twice, at the foot of the trust page. When neither
   // list holds anything the block is one kicker and one line; the split returns
-  // the moment either has content. The bell moves with the kicker so the one
-  // control here is never lost.
+  // the moment either has content.
   function syncNotificationBlocks() {
     const quietLabel = document.getElementById('quiet-notifs-label');
     const quietHeading = document.getElementById('quiet-notifs-heading');
@@ -855,10 +853,6 @@ window.whenShellReady(() => {
     if (quietExplainer) quietExplainer.hidden = bothEmpty;
     recentHeading.hidden = bothEmpty;
     history.hidden = bothEmpty;
-
-    const bell = document.getElementById('notif-bell');
-    const bellHome = bothEmpty ? quietHeading : recentHeading;
-    if (bell && bell.parentElement !== bellHome) bellHome.appendChild(bell);
 
     if (bothEmpty) {
       quietList.textContent = '';
@@ -902,41 +896,6 @@ window.whenShellReady(() => {
         </div>`;
       }
     }).join('');
-  }
-
-  function updateBellState() {
-    const bell = document.getElementById('notif-bell');
-    if (!bell || !('Notification' in window)) {
-      if (bell) bell.style.display = 'none';
-      return;
-    }
-    const perm = Notification.permission;
-    bell.setAttribute('data-perm', perm);
-    if (perm === 'granted') {
-      bell.innerHTML = `<span aria-hidden="true">${(window.ConveyIcons?.svg('bell') || '')}</span>`;
-      bell.title = window.JournalI18n.render('journal.window.shared.status.pane.tooltip.browser.notifications.enabled');
-      bell.setAttribute('aria-label', window.JournalI18n.render('journal.window.shared.status.pane.accessible.label.browser.notifications.enabled'));
-    } else if (perm === 'denied') {
-      bell.innerHTML = `<span aria-hidden="true">${(window.ConveyIcons?.svg('bell-off') || '')}</span>`;
-      bell.title = window.JournalI18n.render('journal.window.shared.status.pane.tooltip.notifications.blocked.update.in.browser.settings');
-      bell.setAttribute('aria-label', window.JournalI18n.render('journal.window.shared.status.pane.accessible.label.notifications.blocked.update.in.browser.settings'));
-    } else {
-      bell.innerHTML = `<span aria-hidden="true">${(window.ConveyIcons?.svg('bell') || '')}</span>`;
-      bell.title = window.JournalI18n.render('journal.window.shared.status.pane.tooltip.enable.browser.notifications');
-      bell.setAttribute('aria-label', window.JournalI18n.render('journal.window.shared.status.pane.accessible.label.enable.browser.notifications'));
-    }
-  }
-
-  const bellEl = document.getElementById('notif-bell');
-  if (bellEl) {
-    bellEl.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'default') {
-        await AppServices.requestNotificationPermission();
-        updateBellState();
-      }
-    });
   }
 
   // Health's first mount can happen before this file arrives. Adopt that

@@ -11,6 +11,7 @@ const SHELL: &[u8] = include_bytes!("../../solstone-core-convey-shell/assets/sta
 const WORKSPACE: &[u8] = include_bytes!("../assets/workspace.html");
 const HOME_JS: &[u8] = include_bytes!("../assets/home.js");
 const WEEK_JS: &[u8] = include_bytes!("../assets/week.js");
+const WEEK_CSS: &[u8] = include_bytes!("../assets/week.css");
 const REMOVALS_JS: &[u8] = include_bytes!("../assets/removals.js");
 
 pub async fn shell() -> Response<Body> {
@@ -27,6 +28,10 @@ pub async fn home_js() -> Response<Body> {
 
 pub async fn week_js() -> Response<Body> {
     asset(WEEK_JS, "text/javascript; charset=utf-8")
+}
+
+pub async fn week_css() -> Response<Body> {
+    asset(WEEK_CSS, "text/css; charset=utf-8")
 }
 
 pub async fn removals_js() -> Response<Body> {

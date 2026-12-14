@@ -1,0 +1,26 @@
+{
+  "description": "Show unread notifications, with the current count.",
+  "context": "Notification history. Show unread notifications, with the current count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cb8a1b1f88b59095a42c8854a47f9e8f00e812d744f4c7599b09a563c1c0a5ad",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

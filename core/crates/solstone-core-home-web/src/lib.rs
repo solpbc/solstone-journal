@@ -88,6 +88,7 @@ pub fn routes_with_speech(
         .route("/app/home/static/home.js", get(assets::home_js))
         .route("/app/home/static/removals.js", get(assets::removals_js))
         .route("/app/home/static/week.js", get(assets::week_js))
+        .route("/app/home/static/week.css", get(assets::week_css))
         .route(
             "/app/home/week/{week}",
             get(move |week: axum::extract::Path<String>, locale: Option<Extension<ResponseLocale>>| {
@@ -438,7 +439,7 @@ mod tests {
 
     #[tokio::test]
     async fn home_routes_match_assets_and_session_gate() {
-        let paths: [(&str, &str, &[u8]); 5] = [
+        let paths: [(&str, &str, &[u8]); 6] = [
             (
                 "/app/home/",
                 "text/html; charset=utf-8",
@@ -463,6 +464,11 @@ mod tests {
                 "/app/home/static/removals.js",
                 "text/javascript; charset=utf-8",
                 include_bytes!("../assets/removals.js"),
+            ),
+            (
+                "/app/home/static/week.css",
+                "text/css; charset=utf-8",
+                include_bytes!("../assets/week.css"),
             ),
         ];
 

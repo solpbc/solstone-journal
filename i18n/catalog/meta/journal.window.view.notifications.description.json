@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.view.notifications.description.",
+  "context": "Journal window. Notice history. what your journal asked you to see, even with alerts off",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da41dbce992861c1274058fba403781d9be2c8acd7f355e901ea267dd2984743",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

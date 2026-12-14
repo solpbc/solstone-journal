@@ -764,14 +764,14 @@
     const sheet = S.sheet;
     const head = `<header class="exp-share-sheet-head"><h2 id="exp-share-sheet-h">${te('sheet.title')}</h2>`
       + `<button type="button" class="exp-btn exp-btn--icon exp-share-target" data-share-close aria-label="${app.esc(t('action.cancel'))}" data-share-focus="close">${icon('close')}</button></header>`;
-    const frame = (body, foot) => `<div class="exp-share-scrim" data-share-close></div>`
-      + `<div class="exp-share-sheet" role="dialog" aria-modal="true" aria-labelledby="exp-share-sheet-h" tabindex="-1" data-share-dialog>`
+    const frame = (body, foot, compact = false) => `<div class="exp-share-scrim" data-share-close></div>`
+      + `<div class="exp-share-sheet${compact ? ' exp-share-sheet--compact' : ''}" role="dialog" aria-modal="true" aria-labelledby="exp-share-sheet-h" tabindex="-1" data-share-dialog>`
       + `${head}<div class="exp-share-sheet-body" data-share-scroll>${body}</div>${foot || ''}</div>`;
-    if (sheet.loading) return frame(`<p class="exp-share-muted">${te('loading')}</p>`);
+    if (sheet.loading) return frame(`<p class="exp-share-muted">${te('loading')}</p>`, '', true);
     const status = S.status && S.status.data;
     if (status && status.signed_in === false) {
       return frame(`<div class="exp-share-signin"><h3>${te('sheet.signin.heading')}</h3><p>${te('sheet.signin.body')}</p>`
-        + `${signInPanelHtml('sheet', 'sheet.signin.action')}</div>`);
+        + `${signInPanelHtml('sheet', 'sheet.signin.action')}</div>`, '', true);
     }
     const l = sheet.link ? linkById(sheet.link) : null;
     const who = l ? (l.name || l.handle) : null;
@@ -954,8 +954,12 @@
     if (S.confirm) html += confirmHtml();
     overlay.innerHTML = html;
     overlay.hidden = !html;
-    if (!html) return;
+    if (!html) {
+      window.ConveyModalLayer?.reconcile?.({ restore: false });
+      return;
+    }
     placeOverlay();
+    window.ConveyModalLayer?.reconcile?.({ restore: false });
     fillMarkup(overlay);
     const nextScroller = overlay.querySelector('[data-share-scroll]');
     if (nextScroller) nextScroller.scrollTop = scrollTop;
@@ -968,28 +972,14 @@
     }
   }
 
-  // The sheet covers the workspace's own box, never the shell's rail or dock:
-  // the visible part of the main area, down to the top of the dock when one
-  // is showing.
+  // The overlay covers the full viewport so the scrim dims the left rail and
+  // bottom dock consistently with the rest of the shell's managed dialogs.
   function placeOverlay() {
-    if (!overlay || overlay.hidden || !root) return;
-    const main = document.getElementById('main-content') || root;
-    const box = main.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = window.innerHeight;
-    let bottom = vh;
-    const dock = document.getElementById('app-dock');
-    if (dock) {
-      const d = dock.getBoundingClientRect();
-      if (d.height > 0 && d.width > 0 && d.top < vh && d.bottom >= vh - 1) bottom = Math.min(bottom, d.top);
-    }
-    const left = Math.max(box.left, 0);
-    const right = Math.min(box.right, vw);
-    const top = Math.max(box.top, 0);
-    overlay.style.setProperty('--exp-share-left', `${left}px`);
-    overlay.style.setProperty('--exp-share-top', `${top}px`);
-    overlay.style.setProperty('--exp-share-width', `${Math.max(right - left, 0)}px`);
-    overlay.style.setProperty('--exp-share-height', `${Math.max(bottom - top, 0)}px`);
+    if (!overlay || overlay.hidden) return;
+    overlay.style.removeProperty('--exp-share-left');
+    overlay.style.removeProperty('--exp-share-top');
+    overlay.style.removeProperty('--exp-share-width');
+    overlay.style.removeProperty('--exp-share-height');
   }
 
   function trapFocus(e) {
@@ -1182,7 +1172,10 @@
   function linkDetailHtml() {
     if (S.flow) return flowHtml();
     const l = linkById(S.peopleSel);
-    if (!l) return `<div class="exp-detail-placeholder">${te('people.detail.placeholder')}</div>`;
+    if (!l) {
+      const hasLinks = Boolean(S.links && Array.isArray(S.links.data) && S.links.data.length > 0);
+      return `<div class="exp-detail-placeholder">${te(hasLinks ? 'people.detail.placeholder' : 'people.empty.detail')}</div>`;
+    }
     const isGroup = l.kind === 'group';
     const owner = S.status && S.status.data;
     const canManage = isGroup && l.role === 'authority';
@@ -2230,10 +2223,11 @@
 .exp-share-review .exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: none; }
 .exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
 .exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.exp-share-overlay { position: fixed; left: var(--exp-share-left, 0); top: var(--exp-share-top, 0); width: var(--exp-share-width, 100vw); height: var(--exp-share-height, 100vh); z-index: 60; }
+.exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
 .exp-share-overlay[hidden] { display: none; }
-.exp-share-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
-.exp-share-sheet { position: absolute; inset: 24px; margin: auto; max-width: 1080px; max-height: calc(100% - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); }
+.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 25%, transparent); }
+.exp-share-sheet--compact { width: min(560px, 100%); }
 .exp-share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
 .exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; }
 .exp-share-sheet-body { flex: 1; overflow: auto; padding: 1rem 1.25rem; }
@@ -2310,7 +2304,7 @@
 .exp-share-toast { position: fixed; z-index: 63; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem; padding: 0.35rem 0.5rem 0.35rem 1rem; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 0.88rem; max-width: calc(100vw - 2rem); }
 .exp-share-toast[hidden] { display: none; }
 .exp-share-toast .exp-btn--quiet { color: var(--paper); }
-.exp-share-split { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); min-height: 60vh; }
+.exp-share-split { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); align-items: stretch; }
 .exp-share-list { padding: 1rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1rem; border-right: 1px solid var(--hairline); }
 .exp-share-detail { padding: 1rem 1.5rem 3rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
 .exp-share-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.4rem; }
@@ -2342,7 +2336,8 @@
   .exp-share-cols { grid-template-columns: 1fr; }
   .exp-share-cols--choose .exp-share-preview, .exp-share-cols--preview .exp-share-controls { display: none; }
   .exp-share-preview { position: static; }
-  .exp-share-sheet { inset: 0; max-height: none; border-radius: 0; }
+  .exp-share-overlay { padding: 12px; }
+  .exp-share-sheet { width: 100%; max-height: calc(100dvh - 24px); border-radius: 12px; }
   .exp-share-split { grid-template-columns: 1fr; }
   .exp-share-list { border-right: 0; }
   .exp-share-split--open .exp-share-list { display: none; }

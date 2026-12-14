@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.unread.empty.",
+  "context": "Journal window. Notice history. nothing unread",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9e9e6b10d8ec6e1008b2c33cd9329512b63e1e6181834f41fa129367e2f1a578",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

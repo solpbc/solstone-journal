@@ -2251,9 +2251,13 @@ test('deep link with deferred location list opens row on release, history transi
   });
   assert.strictEqual(isDeleteBtnVisible(h.doc), true);
   assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 0);
+  assert.ok(h.doc.querySelector('[data-location-only="true"] a[href="/app/map/20200115"]'), 'location-only detail links back to map');
+  assert.ok(/0?8:30/.test(h.doc.getElementById('trZoom').getAttribute('aria-label')), 'detail zoom recenters around deep-linked location time');
 
-  // Select timeline pill
-  getZoomPills(h.doc)[0].dispatchEvent({ type: 'click' });
+  // Select timeline segment from picker (recenters zoom back to 11:45)
+  const picker = h.doc.getElementById('trSegmentPicker');
+  picker.value = JSON.stringify(['room', '114500_300']);
+  picker.dispatchEvent({ type: 'change' });
   await h.releasePendingSegmentGets();
   assert.strictEqual(h.doc.querySelectorAll('.tr-zoom-pill.tr-active').length, 1);
 

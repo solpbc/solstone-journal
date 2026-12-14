@@ -1,0 +1,16 @@
+{
+  "description": "Link from Status and Settings into notification history.",
+  "context": "Notification history. Link from Status and Settings into notification history.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33d97c0053549371f42bf0c8578226c741ae2550713cb18e1eaa71c1e36e2268",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

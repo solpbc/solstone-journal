@@ -1,0 +1,16 @@
+{
+  "description": "Heading for notifications older than yesterday.",
+  "context": "Notification history. Heading for notifications older than yesterday.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9745f82aa3cbe5b397d27ff59a1f7d31d6eca65dca40b1cddb225c7a3cdb7c13",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -171,6 +171,7 @@ mod network;
 mod network_status;
 #[cfg(feature = "host")]
 mod network_writes;
+mod notifications;
 #[cfg(feature = "host")]
 mod owner_notices;
 #[cfg(feature = "host")]
@@ -3112,6 +3113,7 @@ fn router_with_roots_and_options(
         .merge(solstone_core_convey_body::api_router(journal_root.clone()))
         .merge(items::router_with_clock(journal_root.clone(), fixed_now))
         .merge(year::router_with_clock(journal_root.clone(), fixed_now))
+        .merge(notifications::router())
         .merge(export::router(
             journal_root.clone(),
             if read_only {

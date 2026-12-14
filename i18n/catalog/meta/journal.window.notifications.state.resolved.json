@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.state.resolved.",
+  "context": "Journal window. Notice history. A problem notice that is resolved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5df74665d0a0dadb10f76aed332f217785e55dc1ca17835449b7d5d2c0f531f7",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

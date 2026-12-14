@@ -1,0 +1,26 @@
+{
+  "description": "Confirmation after marking the shown notifications read.",
+  "context": "Notification history. Confirmation after marking the shown notifications read.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "695a81804aa21f33eb5c4471fe67b74fc7b09691e004da93d3a10c1065f8d6a2",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

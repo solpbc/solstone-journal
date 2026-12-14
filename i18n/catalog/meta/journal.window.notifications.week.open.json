@@ -1,0 +1,16 @@
+{
+  "description": "Link from a weekly reflection notification bar to that week in Today.",
+  "context": "Notification history weekly reflection bar. Quiet action link opening the week in Today.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7378384c0487b84623f6d76ea82c23d1af99de3b66abaaa22db8743af88a737d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

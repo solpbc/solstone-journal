@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.loading.",
+  "context": "Journal window. Notice history. loading notices",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be1eb3a4d16d51d2b58c0d13328d1f79805e7134992170b64d91f35126e2fb4e",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

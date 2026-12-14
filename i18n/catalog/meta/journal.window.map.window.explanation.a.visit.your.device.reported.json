@@ -1,0 +1,16 @@
+{
+  "description": "Fallback source label for a device-reported visit when the specific device kind is not specified.",
+  "context": "Journal window, map view. Place visit row and month detail fallback attribution.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7239e443d46594f10fdc33fe32b62f39b3c605c91220eee456b0d0d9247a44fd",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirm removing one notification from the list.",
+  "context": "Notification history. Confirm removing one notification from the list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6316246e3ea50980a46b5641a85364a68f8e57d4df9a948b0e29c689cb4d8279",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -201,9 +201,11 @@
   function renderWeekHtml(model) {
     let html = '<div class="week-dashboard" data-week-day="' + esc(model.day) + '">';
 
-    // Top Nav (above title)
+    // Top Nav (above title): always carry a link back to today alongside prev/next week steps
+    html += '<div class="week-nav">';
+    html += '<a class="week-nav-today" href="/app/home">' + window.JournalI18n.renderHtml('journal.window.home.week.navigation.today') + '</a>';
     if (model.prev_href || model.next_href) {
-      html += '<div class="week-nav">';
+      html += '<div class="week-nav-steps">';
       if (model.prev_href) {
         html += '<a class="week-nav-prev" href="' + esc(model.prev_href) + '">' + esc(model.prev_label) + '</a>';
       }
@@ -212,6 +214,7 @@
       }
       html += '</div>';
     }
+    html += '</div>';
 
     // Header
     html += '<div class="week-header">';
@@ -472,7 +475,30 @@
     initWeek(stem);
   }
 
-  window.HomeWeek = { mount };
+  // Document listeners for the open menu. Home's mount uses them, and another
+  // surface that renders a week can use the same ones without mounting Home.
+  function bindDocument(target, sink) {
+    const host = target || document;
+    const bind = function (type, fn) {
+      if (sink && typeof sink.on === 'function') sink.on(host, type, fn);
+      else if (host && typeof host.addEventListener === 'function') host.addEventListener(type, fn);
+    };
+    bind('click', onDocumentClick);
+    bind('keydown', onDocumentKeydown);
+    const dispose = function () {
+      if (!sink || typeof sink.on !== 'function') {
+        if (host && typeof host.removeEventListener === 'function') {
+          host.removeEventListener('click', onDocumentClick);
+          host.removeEventListener('keydown', onDocumentKeydown);
+        }
+      }
+      closeOpenMenu();
+    };
+    if (sink && typeof sink.onDispose === 'function') sink.onDispose(dispose);
+    return dispose;
+  }
+
+  window.HomeWeek = { mount, bindDocument };
   window.initWeek = initWeek;
   window.renderWeekPage = renderWeekPage;
   window.renderWeekHtml = renderWeekHtml;

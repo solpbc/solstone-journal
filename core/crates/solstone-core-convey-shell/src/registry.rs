@@ -554,6 +554,28 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         0,
         None,
     ),
+    view(
+        "notifications",
+        "🔔",
+        "journal.window.view.notifications.label",
+        "bell",
+        true,
+        // Rank 11 belongs to atmosphere when that view is compiled in.
+        focus(
+            FocusGroup::Runs,
+            if cfg!(all(feature = "journal-pds", not(target_os = "ios"))) {
+                12
+            } else {
+                11
+            },
+        ),
+        "journal.window.view.notifications.description",
+        "journal.window.view.notifications.source",
+        &["notices", "alerts", "history"],
+        None,
+        0,
+        None,
+    ),
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -883,6 +905,7 @@ mod tests {
                     "support",
                     #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
                     "atmosphere",
+                    "notifications",
                 ][..],
             ),
         ] {

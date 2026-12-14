@@ -58,6 +58,10 @@
     let root = null;
     let surface = null;
     let lastPulse = null;
+    let noticeUnread = null;
+    let noticeUnreadRequest = null;
+    let noticeUnreadStale = false;
+    let noticeUnreadFollow = false;
     let languageNoteTag = null;
     let languageNoteDismissed = false;
     let lastBackupIssue = null;
@@ -981,6 +985,28 @@
             + esc(g.cta.text || '') + '</a>';
         }
       }
+      function noticePhrase(id, fallback, args) {
+        try {
+          return window.JournalI18n.renderHtml(id, args || []);
+        } catch (error) {
+          if (!String(error && error.message || '').includes('Unknown message')) throw error;
+        }
+        return fallback;
+      }
+      let noticeLabel = 'notifications';
+      if (noticeUnreadStale) {
+        noticeLabel = noticePhrase('journal.window.notifications.today.stale', 'notifications · count may be out of date');
+      } else if (noticeUnread == null) {
+        noticeLabel = noticePhrase('journal.window.notifications.today.unknown', 'notifications');
+      } else if (noticeUnread === 0) {
+        noticeLabel = noticePhrase('journal.window.notifications.today.zero', 'notifications');
+      } else {
+        noticeLabel = noticePhrase('journal.window.notifications.today.count', 'notifications · ' + String(noticeUnread), [['count', noticeUnread]]);
+      }
+      html += '<a class="pulse-vitals-notices-link" href="/app/notifications/" data-notice-unread="'
+        + (noticeUnread == null ? 'unknown' : String(noticeUnread)) + '"'
+        + (noticeUnreadStale ? ' data-notice-stale="true"' : '') + '>'
+        + noticeLabel + '</a>';
       html += '<a class="pulse-vitals-health-link" href="/app/health/">'
         + window.JournalI18n.renderHtml('journal.window.view.status.label')
         + '</a>';
@@ -1013,6 +1039,55 @@
       }
       html += '</div>';
       return html;
+    }
+
+    function paintNoticeUnread() {
+      if (lastPulse) renderVitals(lastPulse);
+    }
+
+    // A failed or unreadable count stays on the last number, or unknown when
+    // none has arrived. It is marked stale so the page does not present zero.
+    function markNoticeUnreadStale() {
+      if (noticeUnreadStale) return;
+      noticeUnreadStale = true;
+      paintNoticeUnread();
+    }
+
+    function applyNoticeUnreadBody(body) {
+      if (!body || body.protocol_version !== 1 || typeof body.unread_total !== 'number') {
+        markNoticeUnreadStale();
+        return;
+      }
+      const same = noticeUnread === body.unread_total;
+      const wasStale = noticeUnreadStale;
+      noticeUnread = body.unread_total;
+      noticeUnreadStale = false;
+      if (same && !wasStale) return;
+      paintNoticeUnread();
+    }
+
+    // One count is in flight at a time. An invalidation that arrives during it
+    // waits, then reads once more, so the visible number is the later total.
+    function refreshNoticeUnread() {
+      if (noticeUnreadRequest) {
+        noticeUnreadFollow = true;
+        return noticeUnreadRequest;
+      }
+      noticeUnreadFollow = false;
+      noticeUnreadRequest = apiJson('/api/notifications?limit=1').then(function (body) {
+        noticeUnreadRequest = null;
+        const follow = noticeUnreadFollow;
+        noticeUnreadFollow = false;
+        applyNoticeUnreadBody(body);
+        if (follow) return refreshNoticeUnread();
+      }, function () {
+        noticeUnreadRequest = null;
+        const follow = noticeUnreadFollow;
+        noticeUnreadFollow = false;
+        markNoticeUnreadStale();
+        if (follow) return refreshNoticeUnread();
+      });
+      return noticeUnreadRequest;
     }
 
     function renderVitals(pulse) {
@@ -2878,6 +2953,7 @@
         refreshChangedPulse();
         refreshBriefing();
         readSecurity({ fresh: true });
+        refreshNoticeUnread();
       }, function () {
         return lastReadFailed || securityReadFailed || securityState === 'unconfirmed';
       });
@@ -2908,6 +2984,9 @@
         if (msg.event === 'finish' && (msg.name === 'flow' || msg.name === 'pulse')) refreshChangedPulse();
         if (msg.event === 'finish' && msg.name === 'morning_briefing') refreshBriefing();
         if (msg.event === 'error') refreshVitals();
+      });
+      ctx.listen('notifications', function (msg) {
+        if (msg && msg.event === 'changed') refreshNoticeUnread();
       });
       realtimeWired = true;
     }
@@ -3167,6 +3246,7 @@
       readFirstMinutes();
       readAgents();
       readSecurity();
+      refreshNoticeUnread();
       if (!isPlainObject(window.solShellBadges)) {
         if (typeof window.solShellChrome?.setBadge === 'function') {
           ctx.setTimeout(readShellBadgesFallback, 2500);
@@ -3190,7 +3270,10 @@
     // Back from the originals page can restore this page from the browser's
     // cache without mounting it again, so read the total once more.
     ctx.on(window, 'pageshow', function (event) {
-      if (isFirstPage && event && event.persisted) refreshVitals();
+      if (isFirstPage && event && event.persisted) {
+        refreshVitals();
+        refreshNoticeUnread();
+      }
     });
 
     ctx.global('selectAccountSide', selectAccountSide);

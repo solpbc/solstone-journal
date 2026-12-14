@@ -52,6 +52,8 @@ pub const RESTORE_REASON_RECOVERY_KEY_PUBLISH_FAILED: &str = "recovery_key_publi
 pub const RESTORE_REASON_RECOVERY_CONFIRMATION_PUBLISH_FAILED: &str =
     "recovery_confirmation_publish_failed";
 pub const RESTORE_REASON_FULL_SCAN_FAILED: &str = "full_scan_failed";
+/// The copy is in place, and notice history could not be given a new generation.
+pub const RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND: &str = "notice_history_not_rebound";
 pub const RESTORE_REASON_RESTORE_RECORD_FAILED: &str = "restore_record_failed";
 /// A journal in use can't be restored over: a restore is a choice during setup.
 pub const RESTORE_REASON_JOURNAL_ALREADY_SET_UP: &str = "journal_already_set_up";
@@ -1149,6 +1151,101 @@ fn prepare_read_only_copy(args: &mut Vec<String>) {
     ]);
 }
 
+enum NoticeRotationError {
+    AdmissionFailed,
+    Malformed(String),
+    Operational(String),
+}
+
+fn fresh_notice_generation() -> Result<String, String> {
+    solstone_core_journal_io::mint_uuid_v4()
+        .map(|id| id.chars().filter(|ch| *ch != '-').collect())
+        .map_err(|error| error.to_string())
+}
+
+/// Replace the top-level generation of installed notice history.
+///
+/// A missing file is left alone. Malformed content is left byte for byte so the
+/// caller can degrade an otherwise ok restore. Operational failures (metadata,
+/// lock, read, mint, serialize, or atomic write) can leave usable stale history
+/// behind and return `Operational` so the restore fails and keeps its obligation.
+/// Lost destination admission returns `AdmissionFailed` without modifying any
+/// replacement directory.
+fn invalidate_notice_generation(
+    journal: &Path,
+    admitted: &crate::destination_admission::AdmittedDestination,
+) -> Result<(), NoticeRotationError> {
+    let admission_lost = std::cell::Cell::new(false);
+    let check = || {
+        admitted.revalidate_for_target().map(|_| ()).map_err(|_| {
+            admission_lost.set(true);
+            "destination admission lost".to_owned()
+        })
+    };
+    let map_operational = |error: String| {
+        if admission_lost.get() {
+            NoticeRotationError::AdmissionFailed
+        } else {
+            NoticeRotationError::Operational(error)
+        }
+    };
+    check().map_err(|_| NoticeRotationError::AdmissionFailed)?;
+    let history = journal.join("health/notifications.json");
+    match std::fs::metadata(&history) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(NoticeRotationError::Operational(error.to_string())),
+        Ok(_) => {}
+    }
+    let _lock = solstone_core_journal_io::hold_lock_checked(
+        journal.join("health/notifications.lock"),
+        solstone_core_journal_io::LockOptions {
+            mode: Some(0o600),
+            ..solstone_core_journal_io::LockOptions::default()
+        },
+        &check,
+    )
+    .map_err(|error| map_operational(error.to_string()))?;
+    check().map_err(|_| NoticeRotationError::AdmissionFailed)?;
+    let bytes = match std::fs::read(&history) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(NoticeRotationError::Operational(error.to_string())),
+    };
+    let rendered = rotate_top_level_generation(&bytes)?;
+    solstone_core_journal_io::atomic_replace_checked(
+        &history,
+        &rendered,
+        solstone_core_journal_io::AtomicWriteOptions { mode: Some(0o600) },
+        &check,
+    )
+    .map_err(|error| map_operational(error.to_string()))
+}
+
+fn rotate_top_level_generation(bytes: &[u8]) -> Result<Vec<u8>, NoticeRotationError> {
+    let mut value: Value = serde_json::from_slice(bytes)
+        .map_err(|error| NoticeRotationError::Malformed(error.to_string()))?;
+    let current = value
+        .as_object()
+        .and_then(|object| object.get("generation"))
+        .and_then(Value::as_str)
+        .filter(|generation| !generation.is_empty())
+        .ok_or_else(|| {
+            NoticeRotationError::Malformed("notice history has no generation".to_owned())
+        })?
+        .to_owned();
+    let next = fresh_notice_generation().map_err(NoticeRotationError::Operational)?;
+    if next == current {
+        return Err(NoticeRotationError::Operational(
+            "notice history generation was not replaced".to_owned(),
+        ));
+    }
+    if let Some(object) = value.as_object_mut() {
+        object.insert("generation".to_owned(), Value::String(next));
+    }
+    serde_json::to_vec_pretty(&value)
+        .map_err(|error| NoticeRotationError::Operational(error.to_string()))
+}
+
 fn restore_journal_with(
     journal: &Path,
     services: &BackupServices<'_>,
@@ -1748,7 +1845,7 @@ fn restore_journal_with(
             );
         }
     };
-    let (status, reason_code, integrity_ok) = if check.returncode == 0 {
+    let (mut status, mut reason_code, integrity_ok) = if check.returncode == 0 {
         if summary_missing {
             (
                 "degraded",
@@ -1934,6 +2031,9 @@ fn restore_journal_with(
             ),
         );
     }
+    if admitted.revalidate_for_target().is_err() {
+        return admission_failed(integrity_ok);
+    }
     // A journal restored from a backup of it is the same journal: the place
     // that backup came from is this journal's own, for erases that also
     // remove from the backups.
@@ -1950,6 +2050,30 @@ fn restore_journal_with(
         // Not fatal: backups at that place are then left alone and said to
         // still hold what an erase removes, never claimed reached.
         log::warn!("restore: the backup origin was not recorded: {error}");
+    }
+    // The installed copy still names the generation the snapshot was using.
+    // Replace it before anything opens the history. A missing file is left
+    // alone. Malformed content stays byte for byte and degrades an otherwise ok
+    // restore (an already-degraded restore keeps its reason). An operational
+    // failure can leave stale history usable, so it fails the restore and keeps
+    // any mobile restore obligation until retry.
+    if matches!(status, "ok" | "degraded") {
+        match invalidate_notice_generation(journal, &admitted) {
+            Ok(()) => {}
+            Err(NoticeRotationError::AdmissionFailed) => return admission_failed(integrity_ok),
+            Err(NoticeRotationError::Malformed(error)) => {
+                log::warn!("restore: the notice history generation was not replaced: {error}");
+                if status == "ok" {
+                    status = "degraded";
+                    reason_code = Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND.to_owned());
+                }
+            }
+            Err(NoticeRotationError::Operational(error)) => {
+                log::warn!("restore: the notice history generation was not replaced: {error}");
+                status = "error";
+                reason_code = Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND.to_owned());
+            }
+        }
     }
     retire_obligation(
         journal,
@@ -1991,6 +2115,7 @@ mod tests {
     const SNAPSHOT_ID: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     struct Script {
+        install_history: Option<(std::path::PathBuf, String)>,
         outputs: RefCell<VecDeque<ToolOutput>>,
         calls: RefCell<Vec<Vec<String>>>,
     }
@@ -1998,6 +2123,7 @@ mod tests {
     impl Script {
         fn new(outputs: Vec<ToolOutput>) -> Self {
             Self {
+                install_history: None,
                 outputs: RefCell::new(outputs.into()),
                 calls: RefCell::new(vec![]),
             }
@@ -2025,6 +2151,11 @@ mod tests {
             }
             if is_dry_run(request) {
                 return Ok(empty_report());
+            }
+            if let Some((path, body)) = &self.install_history
+                && request.argv.first().is_some_and(|arg| arg == "restore")
+            {
+                fs::write(path, body)?;
             }
             self.calls.borrow_mut().push(
                 request
@@ -2263,6 +2394,11 @@ mod tests {
     #[test]
     fn invalid_key_records_once_without_a_runner_call() {
         let journal = tempfile::tempdir().expect("journal");
+        let history = write_notice_history(
+            journal.path(),
+            r#"{"version":1,"generation":"0123456789abcdef0123456789abcdef","revision":4}"#,
+        );
+        let before = fs::read(&history).unwrap();
         let runner = Script::new(vec![]);
         let clock = TestClock;
         let maintenance = Maintenance;
@@ -2282,6 +2418,269 @@ mod tests {
         );
         assert!(runner.calls.borrow().is_empty());
         assert_eq!(recorder.calls.borrow().len(), 1);
+        assert_eq!(fs::read(&history).unwrap(), before);
+    }
+
+    fn finished_restore_with_history(
+        journal: &std::path::Path,
+        summary: &str,
+        install_history: Option<(std::path::PathBuf, String)>,
+    ) -> RestoreOutcome {
+        let stored = solstone_core_backup::generate_and_store_keys(journal).expect("keys");
+        let mut runner = Script::new(vec![
+            output(0, CAPTURED_SNAPSHOTS),
+            output(0, summary),
+            output(0, ""),
+        ]);
+        runner.install_history = install_history;
+        let clock = TestClock;
+        let maintenance = Maintenance;
+        restore_journal(
+            journal,
+            &services(&runner, &clock, &maintenance),
+            &Recorder::new(),
+            destination(),
+            &stored.recovery_key,
+        )
+    }
+
+    fn finished_restore(journal: &std::path::Path, summary: &str) -> RestoreOutcome {
+        finished_restore_with_history(journal, summary, None)
+    }
+
+    fn write_notice_history(journal: &std::path::Path, body: &str) -> std::path::PathBuf {
+        let path = journal.join("health/notifications.json");
+        fs::create_dir_all(path.parent().expect("health")).unwrap();
+        fs::write(&path, body).unwrap();
+        path
+    }
+
+    fn history_with_sentinel(generation: &str) -> String {
+        json!({
+            "version": 1, "generation": generation, "revision": 4,
+            "changes_floor": 4, "changes": [], "items": [],
+            "episodes": {"disk_low:journal": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+            "kept": true, "nested": {"generation": generation},
+            "pending": [{"generation": generation, "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "hashes": [], "starts": 0, "recorded": false, "due": "2026-08-16T00:00:00Z"}]
+        })
+        .to_string()
+        .replace("generation", r"gener\u0061tion")
+    }
+
+    fn assert_only_top_generation_replaced(before: &[u8], after: &[u8], old: &str) {
+        let mut expected: Value = serde_json::from_slice(before).unwrap();
+        let actual: Value = serde_json::from_slice(after).unwrap();
+        let replaced = actual["generation"].as_str().unwrap();
+        assert_eq!(expected["generation"], old);
+        assert_ne!(replaced, old);
+        assert_eq!(replaced.len(), 32);
+        assert!(
+            replaced
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        );
+        expected["generation"] = actual["generation"].clone();
+        assert_eq!(actual, expected);
+    }
+
+    fn assert_owner_only(path: &std::path::Path) {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = fs::metadata(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_finished_restore_replaces_only_the_top_level_generation() {
+        let previous = "a".repeat(32);
+        let generation = "0123456789abcdef0123456789abcdef";
+        let journal = tempfile::tempdir().expect("journal");
+        let history = write_notice_history(journal.path(), &history_with_sentinel(&previous));
+        let installed = history_with_sentinel(generation);
+        let outcome = finished_restore_with_history(
+            journal.path(),
+            CAPTURED_RESTORE,
+            Some((history.clone(), installed.clone())),
+        );
+        assert_eq!(outcome.status, "ok");
+        assert_eq!(outcome.reason_code, None);
+        let after = fs::read(&history).unwrap();
+        assert_only_top_generation_replaced(installed.as_bytes(), &after, generation);
+        let parsed: Value = serde_json::from_slice(&after).unwrap();
+        assert_ne!(parsed["generation"].as_str().unwrap(), previous);
+        assert_owner_only(&history);
+    }
+
+    #[test]
+    fn a_restore_without_a_usable_notice_generation_is_not_a_plain_success() {
+        let journal = tempfile::tempdir().expect("journal");
+        let outcome = finished_restore(journal.path(), CAPTURED_RESTORE);
+        assert_eq!(outcome.status, "ok");
+        assert_eq!(outcome.reason_code, None);
+        assert!(!journal.path().join("health/notifications.json").exists());
+
+        for (label, body) in [
+            ("empty", b"".as_slice()),
+            ("invalid utf-8", b"\xff\xfe{not utf8"),
+            ("non-object array", b"[]"),
+            ("non-string generation", br#"{"version":1,"generation":1}"#),
+            ("empty generation", br#"{"version":1,"generation":""}"#),
+            ("invalid json", b"not json"),
+            ("missing generation", br#"{"version":1}"#),
+        ] {
+            let journal = tempfile::tempdir().expect("journal");
+            let history = journal.path().join("health/notifications.json");
+            fs::create_dir_all(history.parent().expect("health")).unwrap();
+            fs::write(&history, body).unwrap();
+            let outcome = finished_restore(journal.path(), CAPTURED_RESTORE);
+            assert_eq!(outcome.status, "degraded", "{label}");
+            assert_eq!(
+                outcome.reason_code.as_deref(),
+                Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND),
+                "{label}"
+            );
+            assert_eq!(fs::read(&history).unwrap(), body, "{label}");
+        }
+    }
+
+    #[test]
+    fn a_degraded_restore_replaces_only_the_top_level_generation() {
+        let missing_summary = r#"[{"message_type":"summary","total_files":12.0,"files_restored":2,"total_bytes":9,"bytes_restored":8}]"#;
+        let previous = "c".repeat(32);
+        let generation = "fedcba9876543210fedcba9876543210";
+        let journal = tempfile::tempdir().expect("journal");
+        let history = write_notice_history(journal.path(), &history_with_sentinel(&previous));
+        let installed = history_with_sentinel(generation);
+        let outcome = finished_restore_with_history(
+            journal.path(),
+            missing_summary,
+            Some((history.clone(), installed.clone())),
+        );
+        assert_eq!(outcome.status, "degraded");
+        assert_eq!(
+            outcome.reason_code.as_deref(),
+            Some(RESTORE_REASON_RESTORE_SUMMARY_MISSING)
+        );
+        assert_only_top_generation_replaced(
+            installed.as_bytes(),
+            &fs::read(&history).unwrap(),
+            generation,
+        );
+        assert_owner_only(&history);
+
+        // An already-degraded restore keeps its original reason on malformed
+        // history and preserves the unreadable bytes.
+        let malformed_journal = tempfile::tempdir().expect("journal");
+        let malformed = write_notice_history(malformed_journal.path(), "{not json");
+        let before = fs::read(&malformed).unwrap();
+        let outcome = finished_restore(malformed_journal.path(), missing_summary);
+        assert_eq!(outcome.status, "degraded");
+        assert_eq!(
+            outcome.reason_code.as_deref(),
+            Some(RESTORE_REASON_RESTORE_SUMMARY_MISSING)
+        );
+        assert_eq!(fs::read(&malformed).unwrap(), before);
+
+        // An operational failure escalates even an already-degraded restore to
+        // error so stale usable history is not released behind a degraded pass.
+        let blocked_journal = tempfile::tempdir().expect("journal");
+        fs::create_dir_all(blocked_journal.path().join("health/notifications.json")).unwrap();
+        let outcome = finished_restore(blocked_journal.path(), missing_summary);
+        assert_eq!(outcome.status, "error");
+        assert_eq!(
+            outcome.reason_code.as_deref(),
+            Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND)
+        );
+        assert!(
+            blocked_journal
+                .path()
+                .join("health/notifications.json")
+                .is_dir()
+        );
+    }
+
+    #[test]
+    fn a_restore_that_cannot_replace_notice_history_is_not_a_plain_success() {
+        let journal = tempfile::tempdir().expect("journal");
+        fs::create_dir_all(journal.path().join("health/notifications.json")).unwrap();
+        let outcome = finished_restore(journal.path(), CAPTURED_RESTORE);
+        assert_eq!(outcome.status, "error");
+        assert_eq!(
+            outcome.reason_code.as_deref(),
+            Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND)
+        );
+        assert!(journal.path().join("health/notifications.json").is_dir());
+    }
+
+    #[test]
+    fn a_lost_admission_refuses_notice_rotation_without_rewriting() {
+        let journal = tempfile::tempdir().expect("journal");
+        let generation = "0123456789abcdef0123456789abcdef";
+        let history = write_notice_history(journal.path(), &history_with_sentinel(generation));
+        let before = fs::read(&history).unwrap();
+        let admitted = crate::destination_admission::AdmittedDestination::admit(journal.path())
+            .expect("admitted");
+        let result = crate::destination_admission::with_forced_admission_failure(|| {
+            invalidate_notice_generation(journal.path(), &admitted)
+        });
+        assert!(matches!(result, Err(NoticeRotationError::AdmissionFailed)));
+        assert_eq!(fs::read(&history).unwrap(), before);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[test]
+    fn a_lost_admission_during_full_scan_does_not_rewrite_notice_history() {
+        struct LateObligation;
+        impl JournalMaintenance for LateObligation {
+            fn full_scan(&self, journal: &Path) -> Result<(), JournalMaintenanceError> {
+                let intents = journal.join("health/offload/restore-intents");
+                fs::create_dir_all(&intents).unwrap();
+                fs::write(intents.join("late.json"), b"{}").unwrap();
+                Ok(())
+            }
+        }
+        let journal = tempfile::tempdir().expect("journal");
+        let generation = "0123456789abcdef0123456789abcdef";
+        let history = write_notice_history(journal.path(), &history_with_sentinel(generation));
+        let before = fs::read(&history).unwrap();
+        let stored = solstone_core_backup::generate_and_store_keys(journal.path()).expect("keys");
+        let runner = Script::new(vec![
+            output(0, CAPTURED_SNAPSHOTS),
+            output(0, CAPTURED_RESTORE),
+            output(0, ""),
+        ]);
+        let outcome = restore_journal(
+            journal.path(),
+            &services(&runner, &TestClock, &LateObligation),
+            &Recorder::new(),
+            destination(),
+            &stored.recovery_key,
+        );
+        assert_eq!(outcome.status, "error");
+        assert_eq!(
+            outcome.reason_code.as_deref(),
+            Some(RESTORE_REASON_DESTINATION_ADMISSION_FAILED)
+        );
+        assert_eq!(fs::read(&history).unwrap(), before);
+        assert!(
+            !journal
+                .path()
+                .join(crate::erase_paths::ORIGINS_FILE)
+                .exists()
+        );
+        assert!(
+            !journal
+                .path()
+                .join("health/notifications.lock.lock")
+                .exists()
+        );
     }
 
     /// The real maintenance, not a stub: an old import that's damaged is left
@@ -3349,6 +3748,50 @@ mod tests {
         let done = attempt(NEWER_ID, &success_script(&two_snapshot_catalog()));
         assert_eq!(done.status, "ok", "{done:?}");
         assert!(!obligation_path(dir.path()).exists());
+    }
+
+    #[test]
+    fn a_blocked_notice_rewrite_keeps_mobile_restore_pending_until_retry() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let stored = solstone_core_backup::generate_and_store_keys(root).unwrap();
+        let history = write_notice_history(root, &history_with_sentinel(&"a".repeat(32)));
+        let generation = "b".repeat(32);
+        let installed = history_with_sentinel(&generation);
+        let restore = || {
+            let mut runner = success_script(&catalog());
+            runner.install_history = Some((history.clone(), installed.clone()));
+            mobile_with(
+                root,
+                &runner,
+                &Recorder::new(),
+                &Maintenance,
+                &stored.recovery_key,
+                SNAPSHOT_ID,
+                "/journal",
+                &mut || Ok(()),
+            )
+        };
+        // hold_lock appends .lock to the history lock path.
+        let obstruction = root.join("health/notifications.lock.lock");
+        fs::create_dir(&obstruction).unwrap();
+        let blocked = restore();
+        assert_eq!(blocked.status, "error");
+        assert_eq!(
+            blocked.reason_code.as_deref(),
+            Some(RESTORE_REASON_NOTICE_HISTORY_NOT_REBOUND)
+        );
+        assert_eq!(fs::read(&history).unwrap(), installed.as_bytes());
+        assert!(obligation_path(root).is_file());
+        fs::remove_dir(obstruction).unwrap();
+        assert_eq!(restore().status, "ok");
+        assert!(!obligation_path(root).exists());
+        assert_only_top_generation_replaced(
+            installed.as_bytes(),
+            &fs::read(&history).unwrap(),
+            &generation,
+        );
+        assert_owner_only(&history);
     }
 
     #[test]

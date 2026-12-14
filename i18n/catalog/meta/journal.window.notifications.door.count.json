@@ -1,0 +1,26 @@
+{
+  "description": "Status door count while the status pane is shown.",
+  "context": "Notification history. Status door count while the status pane is shown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "785811d66da34e465c155222d48e74d90cd39828575a9b04b1394822134ffb8b",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "type": "cardinal",
+    "name": "count"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Notification action that opens status.",
+  "context": "Notification history detail, when the notice points at the status card for uploads or devices.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fed7a000d1bcd86123691225087e6d24967f6c005776fe5cf77e0a6ac38e9d01",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

@@ -724,7 +724,8 @@ test('every supporting segment is linked from its record', async () => {
 test('a visit with no known ends shows neither end', async () => {
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
   const markup = elements['map-view-root'].innerHTML;
-  assert.ok(markup.includes('…–​…'), 'both ends unknown');
+  assert.ok(markup.includes('<span class="map-row-time"></span>'), 'both ends unknown leave time empty');
+  assert.ok(!markup.includes('…–'), 'no ellipsis placeholder');
   assert.ok(markup.includes('Oct 1 18:14'), 'an arrival on the day before carries its day');
 });
 
@@ -828,8 +829,8 @@ test('a stop named by the download says at and near, and why', async () => {
   assert.ok(markup.includes('<p class="map-row-title">at Union Station</p>'));
   assert.ok(markup.includes('in Wynkoop Plaza · in Lower Downtown, Denver'));
   assert.ok(markup.includes('near Pigtrain &lt;Coffee&gt;'), 'venue names are escaped');
-  assert.ok(markup.includes('your phone placed you within 40 m, and all of that is inside Union Station.'));
-  assert.ok(markup.includes('Pigtrain &lt;Coffee&gt; (coffee shop) is 31 m away; your phone placed you within 40 m.'));
+  assert.ok(markup.includes('your device placed you within 40 m, and all of that is inside Union Station.'));
+  assert.ok(markup.includes('Pigtrain &lt;Coffee&gt; (coffee shop) is 31 m away; your device placed you within 40 m.'));
   assert.ok(markup.includes('<p class="map-row-title">near Blue Bottle and Tattered Cover</p>'));
   assert.ok(markup.includes('Tattered Cover is 20 m away'), 'no empty category');
   assert.strictEqual(calls.polygon.length, 1, 'the outline it was inside is drawn');
@@ -914,7 +915,7 @@ test('the week, places and a place page render from their own data', async () =>
   const pageMarkup = page.elements['map-view-root'].innerHTML;
   assert.ok(pageMarkup.includes('<option value="home" selected>home</option>'));
   assert.ok(pageMarkup.includes('<input type="checkbox" name="hidden">'), 'a place shown has its hide unchecked');
-  assert.ok(pageMarkup.includes('21:00–07:00 · a visit your phone reported'));
+  assert.ok(pageMarkup.includes('21:00–07:00 · a visit your device reported'));
 });
 
 function makeMonth(itemsByDay = {}, opts = {}) {
@@ -1475,6 +1476,85 @@ test('day page contains this month link, week page contains this month link, mon
   const past = { ...p, today: '20261205' };
   const pastRes = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': past } });
   assert.ok(pastRes.elements['map-view-root'].innerHTML.includes('href="/app/map/month/202611"'));
+  assert.ok(pastRes.elements['map-view-root'].innerHTML.includes('href="/app/map/week/20261001"'), 'month header shares consistent 4-tab nav including this week');
+});
+
+test('photo visits, open visit times, multi-device week rows, and place stay pagination render cleanly', async () => {
+  const photoDay = {
+    day: '20261002',
+    journal_has_location: true,
+    devices: [{ phrase: 'photo', word: 'photo', word_key: 'photo', visible_name: null, platform: 'photo', visits: 1, readings: 0 }],
+    entries: [{
+      kind: 'visit',
+      device: 0,
+      area: { label: 'near Denver, Colorado', within: { locality: 'Denver' } },
+      place: { margin_m: 12, at: { name: 'Union Station', outline: [] }, near: [] },
+      arrival: { utc: '2026-10-02T14:20:00Z', clock: '08:20', day: '20261002' },
+      departure: { utc: '2026-10-02T14:20:00Z', clock: '08:20', day: '20261002' },
+      point: [39.75, -105.0, 12],
+      segments: [],
+    }, {
+      kind: 'visit',
+      device: 0,
+      area: { label: 'near Denver, Colorado' },
+      arrival: { utc: '2026-10-02T16:00:00Z', clock: '10:00', day: '20261002' },
+      departure: null,
+      point: [39.75, -105.0, 12],
+      segments: [],
+    }],
+    map: null,
+  };
+  const photoRes = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': photoDay } });
+  const photoMarkup = photoRes.elements['map-view-root'].innerHTML;
+  assert.ok(photoMarkup.includes('from a photo · 08:20'), 'photo visit renders single timestamp attribution');
+  assert.ok(photoMarkup.includes('the photo&#39;s location is within 12 m'), 'photo explanation uses photo wording');
+  assert.ok(photoMarkup.includes('from 10:00'), 'open-ended visit uses plain wording instead of trailing ellipsis');
+  assert.ok(!photoMarkup.includes('10:00–…'), 'no trailing ellipsis on open-ended visit');
+
+  const multiWeek = {
+    start: '20260928',
+    previous: '20260921',
+    next: '20261005',
+    days: [{
+      day: '20260929',
+      readings: 2,
+      devices: ['iphone', 'ipad'],
+      items: [
+        { ...stayDay.entries[0], device: 0 },
+        { ...stayDay.entries[0], device: 1 },
+      ],
+    }],
+  };
+  const weekRes = await run({ pathname: '/app/map/week/20260929', responses: { '/app/map/api/week/20260929': multiWeek } });
+  const weekMarkup = weekRes.elements['map-view-root'].innerHTML;
+  assert.ok(weekMarkup.includes('>iphone<') && weekMarkup.includes('>ipad<'), 'multi-device week rows distinguish reporting devices');
+
+  const manyStays = Array.from({ length: 55 }, (_, i) => ({
+    day: `202610${String((i % 28) + 1).padStart(2, '0')}`,
+    start: '09:00',
+    end: i === 54 ? '09:00' : null,
+    kind: i === 54 ? 'photo' : 'reported',
+  }));
+  const busyPlace = {
+    id: '0123456789ab',
+    label: 'the reading room',
+    owner_name: 'the reading room',
+    name: 'the reading room',
+    alias: 'home',
+    hidden: false,
+    area: { label: 'near Denver, Colorado' },
+    words: null,
+    dates: 28,
+    first: '20261001',
+    last: '20261028',
+    night_dates: 0,
+    stays: manyStays,
+  };
+  const placeRes = await run({ pathname: '/app/map/place/0123456789ab', responses: { '/app/map/api/place/0123456789ab': busyPlace } });
+  const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
+  assert.ok(placeMarkup.includes('09:00 · from a photo'), 'photo stay on place page shows single time and photo label');
+  assert.ok(placeMarkup.includes('from 09:00 · a visit your device reported'), 'open stay uses plain wording and device label');
+  assert.ok(placeMarkup.includes('show more (15 left)'), 'place page paginates stays at 40');
 });
 
 test('calendar keydown End on month with today 20261015 and no later location lands on 20261015', async () => {

@@ -196,6 +196,41 @@ function testContinuity() {
   assert.strictEqual(dataCount, 1, 'transport recovery does not replay missed data');
 }
 
+function testNamedNotificationChanged() {
+  const { eventSource, window } = websocketHarness();
+  let notices = 0;
+  let stars = 0;
+  let alerts = 0;
+  window.AppServices.notifications.show = () => { alerts += 1; };
+  window.appEvents.listen('notifications', () => { notices += 1; });
+  window.appEvents.listen('*', () => { stars += 1; });
+  window.appEvents.listen('notification', () => { alerts += 1; });
+  const metrics = () => window.appEvents.getMetrics();
+  assert.strictEqual(metrics().connected, false);
+  assert.strictEqual(metrics().lastMessageAt, null);
+  assert.strictEqual(metrics().state, 'connecting');
+
+  eventSource.changed({ data: JSON.stringify({
+    tract: 'notifications', event: 'changed', generation: 'g', revision: 2,
+  }) });
+  assert.strictEqual(notices, 1, 'a named notifications change reaches its listeners');
+  assert.strictEqual(stars, 0, 'named invalidation is not bus activity');
+  assert.strictEqual(alerts, 0, 'named invalidation does not raise an alert');
+  assert.strictEqual(metrics().connected, false, 'named invalidation does not mark the bus connected');
+  assert.strictEqual(metrics().lastMessageAt, null);
+  assert.strictEqual(metrics().state, 'connecting');
+
+  eventSource.changed({ data: 'not-json' });
+  eventSource.changed({ data: JSON.stringify({ tract: 'change', event: 'changed' }) });
+  eventSource.changed({ data: JSON.stringify({ tract: 'notifications', event: 'hello' }) });
+  eventSource.changed({ data: JSON.stringify(null) });
+  assert.strictEqual(notices, 1);
+  assert.strictEqual(stars, 0);
+  assert.strictEqual(alerts, 0);
+  assert.strictEqual(metrics().connected, false);
+  assert.strictEqual(metrics().lastMessageAt, null);
+}
+
 function testNotificationBoundaries() {
   const window = appHarness();
   const services = window.AppServices;
@@ -311,10 +346,11 @@ function testConnectingMarkWaits() {
 }
 
 testContinuity();
+testNamedNotificationChanged();
 testConnectingMarkWaits();
 testDegradedDeviceDetail();
 testNotificationBoundaries();
 testNavigateMessages();
 testNotificationCardAction();
 testStatusHistoryAction();
-console.log('DOM CASES: 7 passed');
+console.log('DOM CASES: 8 passed');

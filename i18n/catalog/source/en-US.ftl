@@ -4655,15 +4655,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] open in transcripts: { $count } segments
 }
 
-journal.window.map.entry.visit.margin.inside.place = your phone placed you within { $margin_meters } m, and all of that is inside { $place }.
+journal.window.map.entry.visit.margin.inside.place = your device placed you within { $margin_meters } m, and all of that is inside { $place }.
 
-journal.window.map.entry.visit.margin.near.place = { $place } is { $distance_meters } m away; your phone placed you within { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place = { $place } is { $distance_meters } m away; your device placed you within { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) is { $distance_meters } m away; your phone placed you within { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) is { $distance_meters } m away; your device placed you within { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.too.wide = your phone placed you within { $margin_meters } m, too wide to name a building or the places nearby.
+journal.window.map.entry.visit.margin.too.wide = your device placed you within { $margin_meters } m, too wide to name a building or the places nearby.
 
-journal.window.map.entry.visit.within = your phone's position, with its margin of error, is inside { $area }.
+journal.window.map.entry.visit.within = your device's position, with its margin of error, is inside { $area }.
 
 journal.window.map.month.area.clipped = only the part inside { $month } counts.
 
@@ -17802,7 +17802,7 @@ journal.window.settings.field.label.aliases = aliases
 
 journal.window.settings.field.label.audio.with.no.speech = audio with no speech
 
-journal.window.settings.field.label.backend = backend
+journal.window.settings.field.label.backend = speech engine
 
 journal.window.settings.field.label.backend.european.baseline = backend for European languages
 
@@ -18046,7 +18046,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = auto - use
 
 journal.window.settings.option.label.confidential.processing = confidential processing
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - force processor runtime
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - processor only
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - force { $slot2 } runtime
 
@@ -18266,7 +18266,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = turn on
 
 journal.window.settings.section.heading.vision = vision
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = your original media (audio, video, screen frames)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = original media (audio, video, screen frames)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = failed to add facet
 
@@ -18548,11 +18548,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = audio is wai
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = automatically sync your recordings from { $slot1 } every hour.
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = background errors that weren't shown as notifications.
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = background errors that weren't shown as notifications
 
 journal.window.settings.visible.text.backup = backup
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = brief description of yourself used in AI templates
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = brief description of yourself used in summaries and notes
 
 journal.window.settings.visible.text.build.the.list.of.original.media = lists original media ready for removal, based on your retention settings. nothing is removed until you approve it on the originals page.
 
@@ -18782,7 +18782,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = preferre
 
 journal.window.settings.visible.text.preview = preview
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = pronouns for use in templates (subject/object/possessive/reflexive)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = pronouns for summaries and notes (subject/object/possessive/reflexive)
 
 journal.window.settings.visible.text.raw.media = raw media
 
@@ -18806,9 +18806,9 @@ journal.window.settings.visible.text.see.in.health = see in health ›
 
 journal.window.settings.visible.text.segments = segments
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = speech-to-text backend and processing settings.
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = speech-to-text and processing settings.
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = speech-to-text engine to use for transcription
+journal.window.settings.visible.text.speech.to.text.engine.to.use = which engine turns speech into text
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = storage use couldn't be measured. your retention settings are still available.{ $slot1 }
 
@@ -18872,7 +18872,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = your full 
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = your { $slot1 } meetings come into your journal at the times they happened, with their transcripts and notes. new and edited meetings follow within the hour.
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = your identity information used in AI templates and transcription.
+journal.window.settings.visible.text.your.identity.information.used.in.ai = your identity details used in summaries, notes, and transcription.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = your journal keeps the key and uses it only to read your notes from { $slot1 }.
 
@@ -25632,7 +25632,7 @@ journal.window.facets.experiences.sheet.scope.only = going to { $name }: the tit
 
 journal.window.facets.experiences.sheet.signin.action = sign in with Atmosphere
 
-journal.window.facets.experiences.sheet.signin.body = sharing uses your Atmosphere account. your journal signs in to it directly and keeps the sign-in.
+journal.window.facets.experiences.sheet.signin.body = sign in with a Bluesky or compatible Atmosphere account to share experiences. your journal signs in directly and keeps the sign-in.
 
 journal.window.facets.experiences.sheet.signin.heading = sign in to share
 
@@ -28143,9 +28143,9 @@ journal.window.facets.experiences.signin.paste.submit = finish signing in
 
 journal.window.facets.experiences.signin.waiting = finish signing in on the page that opened. this screen carries on by itself when you're done.
 
-journal.window.facets.experiences.signin.where.help = optional. leave it blank to sign in at { $default_host }, or enter your handle, your account id, or your own host's address.
+journal.window.facets.experiences.signin.where.help = optional. leave it blank to sign in at { $default_host }, or enter your handle or personal server address.
 
-journal.window.facets.experiences.signin.where.label = your Atmosphere handle or host
+journal.window.facets.experiences.signin.where.label = your handle or server
 
 journal.window.facets.experiences.review.activities = { $quantity ->
         [one] 1 activity
@@ -31422,3 +31422,198 @@ journal.window.items.import.generic = imported files
 journal.window.stats.chart.other = other
 
 journal.window.search.status.empty.query = type a word or phrase to search your journal.
+journal.window.year.threads.show.more = show more ({ $remaining } left)
+
+journal.window.transcripts.link.label.open.in.map = open in map
+
+journal.window.transcripts.legend.failed = couldn't process
+
+journal.window.facets.experiences.people.empty.detail = once you link with someone or start a group, what you share with them shows up here.
+
+journal.window.map.entry.photo.margin.inside.place = the photo's location is within { $margin_meters } m, and all of that is inside { $place }.
+
+journal.window.map.entry.photo.margin.near.place = { $place } is { $distance_meters } m away; the photo's location is within { $margin_meters } m.
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) is { $distance_meters } m away; the photo's location is within { $margin_meters } m.
+
+journal.window.map.entry.photo.margin.too.wide = the photo's location is within { $margin_meters } m, too wide to name a building or the places nearby.
+
+journal.window.map.entry.photo.within = the photo's location, with its margin of error, is inside { $area }.
+
+journal.window.map.window.explanation.a.visit.your.device.reported = a visit your device reported
+
+journal.window.map.place.stays.show.more = show more ({ $remaining } left)
+
+journal.window.map.time.since = from { $start }
+
+journal.window.map.time.until = until { $end }
+
+journal.window.home.week.navigation.today = today
+
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } day
+       *[other] { $count } days
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+        [one] { $count } file
+       *[other] { $count } files
+    }
+
+journal.window.settings.request.failed.network = couldn't reach your journal right now. check that it's running and try again.
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = local on this device
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = local on this computer (linux and windows)
+
+journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware to use for local transcription on this computer
+
+journal.window.settings.section.heading.storage = storage
+
+journal.window.settings.storage.warning.media.gb = raw media is { $current } GB (threshold: { $threshold } GB). you can adjust your retention settings, or choose "list originals to review" to see what original media is ready for removal.
+
+# notice history
+journal.window.view.notifications.label = notifications
+journal.window.view.notifications.description = read weekly reflections, access notices, and warnings saved in your journal.
+journal.window.view.notifications.source = from your journal, including when alerts are off
+journal.window.notifications.empty = no notices yet
+journal.window.notifications.unread.empty = nothing unread
+journal.window.notifications.loading = loading notifications...
+journal.window.notifications.offline = can't reach your journal right now
+journal.window.notifications.old = this journal doesn't keep a notice history yet
+journal.window.notifications.locked = this journal is locked
+journal.window.notifications.failed = couldn't open this notice
+journal.window.notifications.stale = the count may be out of date
+journal.window.notifications.unread = unread
+journal.window.notifications.read = read
+journal.window.notifications.mark.read = mark read
+journal.window.notifications.mark.unread = mark unread
+journal.window.notifications.remove = remove
+journal.window.notifications.remove.note = this only removes it from this list. it does not clear the problem.
+journal.window.notifications.more = load older notifications
+journal.window.notifications.back = notifications
+journal.window.notifications.open = open
+journal.window.notifications.open.storage = open storage settings
+journal.window.notifications.open.status = open status
+journal.window.notifications.open.network = open network
+journal.window.notifications.open.device = inspect this device
+journal.window.notifications.open.agents = open agents
+journal.window.notifications.open.thinking = open thinking
+journal.window.notifications.open.backup = open backup
+journal.window.notifications.registration = these devices can show an alert. notices stay in this list either way.
+journal.window.notifications.devices.failed = couldn't load this device list
+journal.window.notifications.devices.empty = no devices have alerts turned on
+journal.window.notifications.permission.allow = allow alerts
+journal.window.notifications.permission.allowed = alerts allowed
+journal.window.notifications.permission.blocked = alerts blocked
+journal.window.notifications.retry = try again
+journal.window.notifications.today = today
+journal.window.notifications.rejected = your journal didn't keep that change
+journal.window.settings.button.label.notices = notifications
+journal.window.settings.option.label.notices = notifications
+journal.window.settings.group.label.notices = notifications
+journal.window.notifications.state.resolved = resolved
+journal.window.notifications.state.withdrawn = withdrawn
+
+journal.window.notifications.today.count = { $count ->
+    [one] notifications · { $count }
+   *[other] notifications · { $count }
+}
+
+journal.window.notifications.today.zero = notifications
+
+journal.window.notifications.today.stale = notifications · count may be out of date
+
+journal.window.notifications.today.unknown = notifications
+
+journal.window.notifications.door.cta = open notifications
+
+journal.window.notifications.door.count = { $count ->
+    [one] { $count } unread in your journal
+   *[other] { $count } unread in your journal
+}
+
+journal.window.notifications.door.zero = all caught up
+
+journal.window.notifications.door.unknown = recent notifications
+
+journal.window.notifications.page.title = notifications
+
+journal.window.notifications.page.lede = saved in your journal. reading one here clears its alert on your connected devices.
+
+journal.window.notifications.filter.all = all
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] unread ({ $count })
+   *[other] unread ({ $count })
+}
+
+journal.window.notifications.group.today = today
+
+journal.window.notifications.group.yesterday = yesterday
+
+journal.window.notifications.group.earlier = earlier
+
+journal.window.notifications.placeholder.title = select a notification
+
+journal.window.notifications.placeholder.body = nothing is marked read until you open it and it shows on screen.
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] mark { $count } shown read
+   *[other] mark { $count } shown read
+}
+
+journal.window.notifications.undo.text = { $count ->
+    [one] marked { $count } read. newer arrivals stay unread.
+   *[other] marked { $count } read. newer arrivals stay unread.
+}
+
+journal.window.notifications.undo.action = undo
+
+journal.window.notifications.remove.short = remove
+
+journal.window.notifications.remove.warning = this removes only the notification from your list. the warning itself stays active until fixed.
+
+journal.window.notifications.remove.confirm.title = remove this notification from your list?
+
+journal.window.notifications.remove.confirm.body = this clears it from your notification history on all devices.
+
+journal.window.notifications.remove.confirm.ok = remove
+
+journal.window.notifications.remove.confirm.cancel = cancel
+
+journal.window.notifications.stale.saved = showing saved notifications from { $time }. the unread count may be out of date.
+
+journal.window.notifications.remote.sync = updated from another device.
+
+journal.window.notifications.settings.history.title = notification history
+
+journal.window.notifications.settings.history.body = read every notification saved in your journal, even when alerts are turned off.
+
+journal.window.notifications.settings.browser.title = alerts in this browser
+
+journal.window.notifications.settings.browser.default = show system banners while a journal tab is open in this browser.
+
+journal.window.notifications.settings.browser.denied = this browser blocked notifications for this address. allow notifications for this site in your browser settings, then reload this view.
+
+journal.window.notifications.settings.browser.unsupported = this browser doesn't support system notification banners. you can still read everything in notification history.
+
+journal.window.notifications.settings.browser.embedded = when your journal opens inside the solstone app, that app handles alerts for this device.
+
+journal.window.notifications.settings.browser.granted = alerts are on in this browser.
+
+journal.window.notifications.settings.browser.turn.on = turn on browser alerts
+
+journal.window.notifications.settings.devices.title = paired devices registered for alerts
+
+journal.window.notifications.week.open = open in today
+
+journal.window.notifications.week.loading = loading this week from your journal...
+
+journal.window.notifications.week.failed.title = couldn't load this week
+
+journal.window.notifications.week.failed.body = this notification stays unread until the week loads on screen.
+
+journal.window.notifications.week.deleted.title = this week is no longer in your journal
+
+journal.window.notifications.week.deleted.body = that weekly reflection was deleted, so its summary was removed from this notification.

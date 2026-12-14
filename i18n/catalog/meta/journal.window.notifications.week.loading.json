@@ -1,0 +1,16 @@
+{
+  "description": "Status line while a weekly reflection loads inside a notification.",
+  "context": "Notification history weekly reflection bar. Shown while the weekly reflection is loading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9cf171e28582bb3283e538b51ff9f2f1e146ca4defc4169febd07394591bb8ff",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notice history copy for journal.window.notifications.devices.empty.",
+  "context": "Journal window. Notice history. no devices have alerts turned on",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "391d5d7789d22b08e62d3a7cd8510d2accf79c9ab8b3bd0be81d872d62748dd5",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

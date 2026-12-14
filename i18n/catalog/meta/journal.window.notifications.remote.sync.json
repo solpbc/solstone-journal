@@ -1,0 +1,16 @@
+{
+  "description": "Banner when a notification read state changed outside this page.",
+  "context": "Notification history. Banner when a notification read state changed outside this page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14a27c207866172641eeef117c2a5ed64bbe593d62ce6509308f375fc0aa675f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

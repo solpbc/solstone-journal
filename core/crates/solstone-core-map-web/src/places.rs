@@ -262,7 +262,18 @@ pub(crate) async fn week(
             days.push(json!({
                 "day": key,
                 "readings": view.readings(),
-                "devices": view.devices.iter().map(|device| device.word_in(locale)).collect::<Vec<_>>(),
+                "devices": view
+                    .devices
+                    .iter()
+                    .enumerate()
+                    .map(|(index, device)| {
+                        let word = device.word_in(locale);
+                        match view.distinguishing_device_name(index) {
+                            Some(name) => format!("{word} ({name})"),
+                            None => word,
+                        }
+                    })
+                    .collect::<Vec<_>>(),
                 "items": items,
             }));
         }

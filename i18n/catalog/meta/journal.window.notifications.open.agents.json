@@ -1,0 +1,12 @@
+{
+  "description": "Notification action that opens the agents page.",
+  "context": "Notification history detail, when the notice points at agents, with or without one highlighted agent.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3bfd5bd365b7a8c5c90aef9b53d381a8cbc389ba2fa6f7746e4fbf60aad62c86",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

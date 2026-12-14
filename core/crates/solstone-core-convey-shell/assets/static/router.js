@@ -169,8 +169,10 @@
     if (!active) return;
     const path = window.location.pathname;
     const id = window.history.state?.solRoute?.id || null;
-    if (path === mountedPath) {
+    const current = window.SolViews?.current?.();
+    if (path === mountedPath || (current?.ownsSubpaths && viewOf(path) === current.name)) {
       // The view's own entry: it restores itself.
+      mountedPath = path;
       entryId = id;
       return;
     }

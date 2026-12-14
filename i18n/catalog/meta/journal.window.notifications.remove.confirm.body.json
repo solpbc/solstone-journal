@@ -1,0 +1,16 @@
+{
+  "description": "Explain that removal clears the notification on every device.",
+  "context": "Notification history. Explain that removal clears the notification on every device.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4ef5d33e4c48cd9db96df3c8a1f40667ed6579854adca6eae30086e621be0df4",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
