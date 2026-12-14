@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Caller holds the authorization sidecar. After a stored plan exists
+//! the same operation must finish it before a newer one can take over.
+
+use super::issuance_guard::time;
+use super::*;
+use crate::generations::{
+    Cid, Removal,
+    carriers::{Drain, Registry},
+    publication,
+};
+use nix::unistd::fsync;
+use std::cell::RefCell;
+
+const OFF: MigrationError = MigrationError {
+    reason: Code::MigrationStateUnavailable,
+};
+const DENY: MigrationError = MigrationError {
+    reason: Code::MigrationForbidden,
+};
+
+fn digest(cid: &str) -> Result<Cid, MigrationError> {
+    certificate_digest(cid).ok_or(OFF)
+}
+
+// The ordinal is display-only. Keep the disambiguator when a pairing
+// label already fills the stored owner-label budget. Validate the whole
+// input before shortening so a bad suffix cannot disappear on transfer.
+pub(super) fn transfer_label(
+    selected: Option<&ClientEntry>,
+    label: String,
+) -> Result<String, MigrationError> {
+    use crate::client_description::sanitize_string;
+    const LIMIT: usize = 80;
+    let mut value = sanitize_string(Some(label), usize::MAX)
+        .map_err(|_| OFF)?
+        .ok_or(OFF)?;
+    if value.len() > LIMIT {
+        let selected = selected.ok_or(OFF)?;
+        if selected.label_ordinal <= 1 || value != selected.display_label() {
+            return Err(OFF);
+        }
+        let suffix = format!(" ({})", selected.label_ordinal);
+        let base = selected.base_label();
+        let end = base.floor_char_boundary(LIMIT - suffix.len());
+        value = format!("{}{suffix}", base[..end].trim_end());
+    }
+    sanitize_string(Some(value), LIMIT)
+        .map_err(|_| OFF)?
+        .ok_or(OFF)
+}
+
+pub struct ChoiceAccess<'a> {
+    pub link: RekeyAccess<'a>,
+    pub keyed: bool,
+    pub live: &'a Registry,
+    pub drain: RefCell<Option<Drain>>,
+}
+
+enum Target {
+    Eligible,
+    Applied,
+    Blocked,
+}
+
+impl ChoiceAccess<'_> {
+    fn fence(&self, cid: Cid) {
+        let affected = Removal {
+            certificates: [cid].into(),
+            generations: Default::default(),
+        };
+        self.drain.replace(Some(self.live.retire(&affected)));
+    }
+
+    pub(super) fn validate(
+        &self,
+        journal: &Path,
+        caller: &ClientEntry,
+        retired: Option<&str>,
+        resume: Option<&DecisionRecord>,
+    ) -> Result<bool, MigrationError> {
+        let chooser = self.link.current(journal, caller)?;
+        let target = retired.map(digest).transpose()?;
+        if target == Some(chooser) {
+            return Err(DENY);
+        }
+        let now = time()?;
+        let result = self
+            .link
+            .files
+            .with_lock(false, |s| {
+                publication::inspect_legacy(s, self.link.view, now, |home| {
+                    if !home.may_choose(chooser, self.keyed) {
+                        return Err(DENY);
+                    }
+                    Ok(match target {
+                        None => Target::Eligible,
+                        Some(t) if home.replaced_by(t, chooser) => Target::Applied,
+                        Some(t) if home.permits_legacy(t) => Target::Eligible,
+                        Some(_) => Target::Blocked,
+                    })
+                })
+            })
+            .map_err(|_| OFF)?
+            .map_err(|_| OFF)??;
+        self.link.current(journal, caller)?;
+        if let Some(target) = retired {
+            let entries = present_entries(&authorization_path(journal))?;
+            match entries.iter().find(|e| e.fingerprint == target) {
+                Some(entry) if entry.instance_id != caller.instance_id => return Err(DENY),
+                None if matches!(result, Target::Eligible) => return Err(DENY),
+                _ => {}
+            }
+        }
+        match result {
+            Target::Eligible => Ok(false),
+            Target::Applied if resume.is_some() => Ok(true),
+            Target::Applied => Err(DENY),
+            Target::Blocked => {
+                // No matching succession survived. Nothing was transferred
+                // by this operation, so a stale intent must not block ingest.
+                if let Some(record) = resume {
+                    if record.checkpoint != DecisionCheckpoint::Prepared
+                        || record.replaced_cid.as_deref() != retired
+                        || record.caller_cid != caller.fingerprint
+                    {
+                        return Err(OFF);
+                    }
+                    let directory = format!("link/{RECORD_DIR}/{DECISION_DIR}");
+                    let name = format!("{directory}/{}.json", record.decision_id);
+                    #[expect(
+                        clippy::disallowed_methods,
+                        reason = "system internal: discard only an uncommitted operation checkpoint under the authorization guard"
+                    )]
+                    let removed =
+                        solstone_core_journal_io::remove_file(journal, &name).map_err(|_| OFF)?;
+                    if !matches!(removed, solstone_core_journal_io::Removed::Unlinked) {
+                        return Err(OFF);
+                    }
+                    solstone_core_journal_io::sync_dir(journal, &directory).map_err(|_| OFF)?;
+                }
+                Err(DENY)
+            }
+        }
+    }
+
+    pub(super) fn commit(
+        &self,
+        journal: &Path,
+        caller: &ClientEntry,
+        record: &DecisionRecord,
+    ) -> Result<(), MigrationError> {
+        let retired = record.replaced_cid.as_deref();
+        let already = self.validate(journal, caller, retired, Some(record))?;
+        if already && let Some(cid) = retired {
+            self.fence(digest(cid)?);
+        }
+        self.barrier(record)?;
+        if already {
+            return Ok(());
+        }
+        let chooser = self.link.current(journal, caller)?;
+        let target = retired.map(digest).transpose()?;
+        let now = time()?;
+        let applied = self.link.files.with_lock(false, |store| {
+            publication::guarded_choice(
+                store,
+                self.link.view,
+                chooser,
+                self.keyed,
+                target,
+                now,
+                self.link.active,
+            )
+        });
+        // The publication might already be visible even when its final
+        // barrier failed. Kill the target before releasing authorization.
+        if let Some(target) = target
+            && matches!(applied, Ok(Ok(_) | Err(publication::Failure::Uncertain)))
+        {
+            self.fence(target);
+        }
+        applied.map_err(|_| OFF)?.map_err(|_| OFF)?;
+        Ok(())
+    }
+
+    // Repeated success joins the previous cancellation. Do not infer a new
+    // retirement from a completed legacy operation on an upgraded journal.
+    pub(super) fn replay(
+        &self,
+        journal: &Path,
+        caller: &ClientEntry,
+        record: &DecisionRecord,
+    ) -> Result<(), MigrationError> {
+        self.validate(journal, caller, None, None)?;
+        if let Some(retired) = &record.replaced_cid {
+            let t = digest(retired)?;
+            let chooser = digest(&caller.fingerprint)?;
+            let now = time()?;
+            if self
+                .link
+                .files
+                .with_lock(false, |s| {
+                    publication::inspect_legacy(s, self.link.view, now, |home| {
+                        home.replaced_by(t, chooser)
+                    })
+                })
+                .map_err(|_| OFF)?
+                .map_err(|_| OFF)?
+            {
+                self.fence(t);
+            }
+        }
+        self.barrier(record)
+    }
+}
+
+pub(super) fn exclusive(
+    records: &MigrationRecords,
+    id: &str,
+    chooser: &str,
+    target: Option<&str>,
+) -> Result<(), MigrationError> {
+    let overlaps = |cid: &str| cid == chooser || target == Some(cid);
+    if records.decisions.iter().any(|d| {
+        d.checkpoint == DecisionCheckpoint::Prepared
+            && d.decision_id != id
+            && (overlaps(&d.caller_cid) || d.replaced_cid.as_deref().is_some_and(overlaps))
+    }) {
+        return Err(OFF);
+    }
+    Ok(())
+}
+
+impl ChoiceAccess<'_> {
+    // The writers sync file contents before rename. Confirm the containing
+    // directory and its binding here, even when replay skipped a no-op write.
+    pub(super) fn confirm_directory(&self, name: &str) -> Result<(), MigrationError> {
+        use solstone_core_journal_io::FlatDirectory;
+        let root = self.link.target.root();
+        root.revalidate_canonical_binding().map_err(|_| OFF)?;
+        let base = FlatDirectory::from_root(&root).map_err(|_| OFF)?;
+        let dir = base.descend_normal(Path::new(name)).map_err(|_| OFF)?;
+        #[cfg(test)]
+        tests::issuance::event(match name {
+            "streams" => tests::issuance::Event::Streams,
+            "link" => tests::issuance::Event::Ledger,
+            "config" => tests::issuance::Event::Push,
+            _ => unreachable!(),
+        })?;
+        fsync(&dir).map_err(|_| OFF)?;
+        fsync(&base).map_err(|_| OFF)?;
+        dir.revalidate().map_err(|_| OFF)?;
+        root.revalidate_canonical_binding().map_err(|_| OFF)
+    }
+
+    pub(super) fn barrier(&self, record: &DecisionRecord) -> Result<(), MigrationError> {
+        use solstone_core_journal_io::FlatDirectory;
+        use std::{ffi::OsStr, io::Read};
+        let root = self.link.target.root();
+        root.revalidate_canonical_binding().map_err(|_| OFF)?;
+        let base = FlatDirectory::from_root(&root).map_err(|_| OFF)?;
+        let link = base.descend_normal(Path::new("link")).map_err(|_| OFF)?;
+        let ops = link
+            .descend_normal(Path::new(RECORD_DIR))
+            .map_err(|_| OFF)?;
+        let decisions = ops
+            .descend_normal(Path::new(DECISION_DIR))
+            .map_err(|_| OFF)?;
+        let name = format!("{}.json", record.decision_id);
+        let entry = decisions
+            .observe(OsStr::new(&name))
+            .map_err(|_| OFF)?
+            .ok_or(OFF)?;
+        let mut file = decisions.open_regular_file(&entry).map_err(|_| OFF)?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes).map_err(|_| OFF)?;
+        let found: DecisionRecord = serde_json::from_slice(&bytes).map_err(|_| OFF)?;
+        if serde_json::to_value(found).map_err(|_| OFF)?
+            != serde_json::to_value(record).map_err(|_| OFF)?
+        {
+            return Err(OFF);
+        }
+        file.sync_all().map_err(|_| OFF)?;
+        #[cfg(test)]
+        tests::issuance::event(tests::issuance::Event::Barrier)?;
+        for dir in [&decisions, &ops, &link, &base] {
+            fsync(dir).map_err(|_| OFF)?;
+            dir.revalidate().map_err(|_| OFF)?;
+        }
+        decisions
+            .verify_regular_file(&file, &entry)
+            .map_err(|_| OFF)?;
+        root.revalidate_canonical_binding().map_err(|_| OFF)
+    }
+}

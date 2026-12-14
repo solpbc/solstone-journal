@@ -8,14 +8,32 @@ use std::path::Path;
 use serde_json::Value;
 use solstone_core_segment::{TakeoverPlan, with_takeover_stream_boundary};
 use solstone_core_sol_link::device_migration::{
-    DecisionApply, DecisionRequest, DecisionResponse, MigrationError, MigrationReasonCode, decide,
-    pending_push_cid, record_push_result,
+    DecisionApply, DecisionRequest, DecisionResponse, MigrationError, MigrationReasonCode,
+    decide_checked, pending_push_cid_checked, record_push_result_checked,
 };
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use solstone_core_sol_link::device_migration::ChoiceAccess;
 
 pub(crate) fn decide_and_resume(
     journal: &Path,
     caller_cid: &str,
     raw_body: &[u8],
+) -> Result<DecisionResponse, MigrationError> {
+    decide_linked(
+        journal,
+        caller_cid,
+        raw_body,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        None,
+    )
+}
+
+pub(crate) fn decide_linked(
+    journal: &Path,
+    caller_cid: &str,
+    raw_body: &[u8],
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
 ) -> Result<DecisionResponse, MigrationError> {
     let mut boundary = |adopted: &str,
                         retired: &str,
@@ -38,16 +56,35 @@ pub(crate) fn decide_and_resume(
         .map_err(|_| unavailable())?
     };
 
-    let view = decide(journal, caller_cid, raw_body, &mut boundary)?;
+    let view = decide_checked(
+        journal,
+        caller_cid,
+        raw_body,
+        &mut boundary,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+    )?;
     let request: DecisionRequest = serde_json::from_slice(raw_body).map_err(|_| unavailable())?;
-    let Some(retired_cid) = pending_push_cid(journal, caller_cid, &request.operation_id)? else {
+    let Some(retired_cid) = pending_push_cid_checked(
+        journal,
+        caller_cid,
+        &request.operation_id,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+    )?
+    else {
         return Ok(view);
     };
     crate::paired_device::end_device_notices(journal, &retired_cid);
-    if solstone_core_push::remove_cid_registrations(journal, &retired_cid).is_err() {
-        return record_push_result(journal, caller_cid, &request.operation_id, false);
-    }
-    record_push_result(journal, caller_cid, &request.operation_id, true)
+    let succeeded = solstone_core_push::remove_cid_registrations(journal, &retired_cid).is_ok();
+    record_push_result_checked(
+        journal,
+        caller_cid,
+        &request.operation_id,
+        succeeded,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+    )
 }
 
 fn unavailable() -> MigrationError {
@@ -212,6 +249,108 @@ mod tests {
         const CID_B: &str =
             "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        fn winning_plan(
+            root: &std::path::Path,
+            id: &str,
+            body: &[u8],
+        ) -> solstone_core_sol_link::device_migration::DecisionResponse {
+            use solstone_core_segment::with_takeover_stream_boundary;
+            use solstone_core_sol_link::{
+                device_migration::{
+                    ChoiceAccess, DecisionApply, MigrationError, MigrationReasonCode, RekeyAccess,
+                    decide_checked,
+                },
+                generations::{HomeFiles, carriers::Registry, publication},
+            };
+            use std::os::unix::fs::PermissionsExt;
+            let account = tempfile::tempdir().unwrap();
+            for path in [account.path(), root, &root.join("link")] {
+                fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+            }
+            let id = id.replace('-', "");
+            let jid =
+                std::array::from_fn(|i| u8::from_str_radix(&id[2 * i..2 * i + 2], 16).unwrap());
+            let files =
+                HomeFiles::open(root, &account.path().canonicalize().unwrap(), jid).unwrap();
+            let view = files
+                .with_lock(true, |s| {
+                    publication::initialize(s, 1).unwrap();
+                    publication::start_view(s, 1).unwrap()
+                })
+                .unwrap();
+            let target =
+                solstone_core_journal_io::whole_journal_restore::begin_target_use(root).unwrap();
+            let live = Registry::default();
+            let access = ChoiceAccess {
+                link: RekeyAccess {
+                    files: &files,
+                    view: &view,
+                    target: &target,
+                    active: &|| true,
+                },
+                live: &live,
+                keyed: false,
+                drain: Default::default(),
+            };
+            let off = || MigrationError {
+                reason: MigrationReasonCode::MigrationStateUnavailable,
+            };
+            let mut losing = |b: &str,
+                              a: &str,
+                              stored: Option<&Value>,
+                              apply: &mut DecisionApply<'_>| {
+                assert!(stored.is_none());
+                let mut stale =
+                    with_takeover_stream_boundary(root, b, a, |g| Ok(g.plan(b, a))).unwrap();
+                stale.sources.clear();
+                let mut winning =
+                    |b: &str, a: &str, stored: Option<&Value>, commit: &mut DecisionApply<'_>| {
+                        assert!(stored.is_none());
+                        with_takeover_stream_boundary(root, b, a, |g| {
+                            let plan = g.plan(b, a);
+                            assert!(!plan.sources.is_empty());
+                            Ok(commit(serde_json::to_value(plan).unwrap(), &mut |_| {
+                                Err(off())
+                            }))
+                        })
+                        .unwrap()
+                    };
+                assert_eq!(
+                    decide_checked(root, b, body, &mut winning, Some(&access)).unwrap_err(),
+                    off()
+                );
+                AuthorizationLedger::new(root)
+                    .update_label(a, "Changed later")
+                    .unwrap();
+                with_takeover_stream_boundary(root, b, a, |g| {
+                    Ok(apply(serde_json::to_value(&stale).unwrap(), &mut |p| {
+                        let winner = serde_json::from_value(p.clone()).unwrap();
+                        assert_ne!(stale, winner);
+                        g.publish(&winner).map_err(|_| off())
+                    }))
+                })
+                .unwrap()
+            };
+            let result = decide_checked(root, CID_B, body, &mut losing, Some(&access)).unwrap();
+            assert_eq!(result.display_label, "Device A");
+            assert_eq!(
+                super::super::decide_linked(root, CID_B, body, Some(&access)).unwrap(),
+                result
+            );
+            let labels =
+                solstone_core_sol_link::client_description_store::read_descriptions(root).unwrap();
+            let current = AuthorizationLedger::new(root).get(CID_B).unwrap();
+            assert_eq!(
+                solstone_core_sol_link::client_description::current_display_label(
+                    &current,
+                    labels.get(CID_B)
+                ),
+                "Device A"
+            );
+            result
+        }
+
         fn basis(cid: &str) -> AccessBasis {
             AccessBasis::LinkedDevice {
                 carrier: Carrier::Direct,
@@ -315,15 +454,42 @@ mod tests {
 
         #[tokio::test]
         async fn explicit_replace_lists_ancestor_and_keeps_custody() {
+            replacement_with_custody(false).await;
+        }
+
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[tokio::test]
+        async fn interrupted_winner_controls_the_actual_ancestor_and_next_upload() {
+            replacement_with_custody(true).await;
+        }
+
+        async fn replacement_with_custody(attached: bool) {
             let journal = tempfile::TempDir::new().unwrap();
-            let root = journal.path();
+            let canonical = journal.path().canonicalize().unwrap();
+            let root = canonical.as_path();
+            let instance = if attached {
+                use solstone_core_sol_link::ca::{generate_ca, jid_from_spki};
+                let ca = generate_ca().unwrap();
+                let jid = jid_from_spki(ca.spki_der()).unwrap();
+                fs::create_dir_all(root.join("link/ca")).unwrap();
+                fs::write(root.join("link/ca/cert.pem"), ca.certificate_pem()).unwrap();
+                fs::write(root.join("link/ca/private.pem"), ca.private_key_pem()).unwrap();
+                fs::write(
+                    root.join("link/state.json"),
+                    json!({"instance_id":jid,"home_label":"Test"}).to_string(),
+                )
+                .unwrap();
+                jid
+            } else {
+                String::from("fixture-instance")
+            };
             let mut ledger = AuthorizationLedger::new(root);
             ledger
                 .add(ClientEntry::new(
                     CID_A,
                     "Device A",
                     "2026-09-01T00:00:00Z",
-                    "fixture-instance",
+                    &instance,
                     ClientRole::Roleless,
                 ))
                 .unwrap();
@@ -332,7 +498,7 @@ mod tests {
                     CID_B,
                     "Device B",
                     "2026-09-01T00:00:00Z",
-                    "fixture-instance",
+                    &instance,
                     ClientRole::Roleless,
                 ))
                 .unwrap();
@@ -431,7 +597,16 @@ mod tests {
                 replaces_cid: ReplacesCid::Cid(CID_A.to_owned()),
             })
             .unwrap();
-            let decision_resp = decide_and_resume(root, CID_B, &body_b).unwrap();
+            let decision_resp = if attached {
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                {
+                    winning_plan(root, &instance, &body_b)
+                }
+                #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+                unreachable!()
+            } else {
+                decide_and_resume(root, CID_B, &body_b).unwrap()
+            };
             assert_eq!(decision_resp.state.as_wire(), "replaced_device");
 
             let (status, listing_b_pre) = request(

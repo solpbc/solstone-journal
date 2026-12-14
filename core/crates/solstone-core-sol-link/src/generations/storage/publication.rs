@@ -542,6 +542,30 @@ pub fn legacy_issue(
     change(store, now, |home, _| home.legacy_issue(issuer, child))
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn guarded_choice(
+    store: &mut impl LockedRecords,
+    view: &ProofView,
+    chooser: Cid,
+    keyed: bool,
+    retired: Option<Cid>,
+    now: u64,
+    active: impl Fn() -> bool,
+) -> Operation<Removal> {
+    view::current(store, view, now).map_err(Failure::Refused)?;
+    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::Uncertain)?;
+    if !home.may_choose(chooser, keyed) || !active() {
+        store.clock().refresh(home);
+        return Err(Failure::Refused(Denied::Ineligible));
+    }
+    let effects = home
+        .legacy_choice(chooser, retired, now)
+        .map_err(Failure::Refused)?;
+    publish(store, Some(h), &home, now)?;
+    store.clock().refresh(home);
+    Ok(effects)
+}
+
 pub fn legacy_choice(
     store: &mut impl LockedRecords,
     chooser: Cid,

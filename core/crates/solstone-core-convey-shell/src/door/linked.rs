@@ -27,6 +27,8 @@ pub(super) struct Service {
     pub(super) lose_registration: AtomicBool,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) registered: tokio::sync::Notify,
+    pub(super) draining: tokio::sync::Notify,
+    pub(super) choice_drain_limit: Duration,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) hold_legacy: Mutex<Option<Hold>>,
 }
@@ -347,5 +349,54 @@ impl RekeyContext {
             active: &active,
         };
         rekey_checked(root, cid, leaf, body, issuance, &access)
+    }
+}
+
+impl RekeyContext {
+    pub(crate) async fn choose(
+        &self,
+        root: &std::path::Path,
+        cid: &str,
+        keyed: bool,
+        body: &[u8],
+    ) -> Result<solstone_core_sol_link::device_migration::DecisionResponse, MigrationError> {
+        use solstone_core_sol_link::device_migration::ChoiceAccess;
+        let Some((config, work)) = &self.0 else {
+            return crate::device_migration::decide_and_resume(root, cid, body);
+        };
+        let (decision, drain) = {
+            let off = MigrationError {
+                reason: MigrationReasonCode::MigrationStateUnavailable,
+            };
+            let service = config.dual.proofs.as_ref().ok_or(off)?;
+            let _writer = work.writer().ok_or(off)?;
+            let target = config.dual.target.begin().map_err(|_| off)?;
+            let active = || work.live() && !service.stopped.load(Ordering::Acquire);
+            let access = ChoiceAccess {
+                link: RekeyAccess {
+                    files: &service.files,
+                    view: &service.view,
+                    target: &target,
+                    active: &active,
+                },
+                keyed,
+                live: &config.dual.live,
+                drain: Default::default(),
+            };
+            let result = crate::device_migration::decide_linked(root, cid, body, Some(&access));
+            (result, access.drain.into_inner())
+        };
+        if let Some(drain) = drain {
+            let service = config.dual.proofs.as_ref().expect("attached service");
+            service.draining.notify_one();
+            // Cancellation and the stored decision survive a slow worker.
+            // A retry joins the same retirement after the worker exits.
+            tokio::time::timeout(service.choice_drain_limit, drain.wait())
+                .await
+                .map_err(|_| MigrationError {
+                    reason: MigrationReasonCode::MigrationStateUnavailable,
+                })?;
+        }
+        decision
     }
 }

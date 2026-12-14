@@ -28,7 +28,7 @@ pub struct RekeyAccess<'a> {
     pub active: &'a dyn Fn() -> bool,
 }
 
-fn time() -> Result<u64, MigrationError> {
+pub(super) fn time() -> Result<u64, MigrationError> {
     unix_seconds()?.try_into().map_err(|_| OFF)
 }
 

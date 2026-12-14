@@ -35,6 +35,14 @@ fn private_ledger(f: &Fixture) {
 }
 
 fn install(f: &Fixture, d: &DoorLifecycle, seed: Seed) -> tempfile::TempDir {
+    install_with_limit(f, d, seed, Duration::from_secs(10))
+}
+fn install_with_limit(
+    f: &Fixture,
+    d: &DoorLifecycle,
+    seed: Seed,
+    choice_drain_limit: Duration,
+) -> tempfile::TempDir {
     let account = tempfile::tempdir_in(f.root.parent().unwrap()).unwrap();
     for path in [&f.root, &f.root.join("link"), &account.path().to_path_buf()] {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
@@ -70,6 +78,8 @@ fn install(f: &Fixture, d: &DoorLifecycle, seed: Seed) -> tempfile::TempDir {
         locking: Default::default(),
         lose_registration: Default::default(),
         registered: Default::default(),
+        draining: Default::default(),
+        choice_drain_limit,
         hold_legacy: Default::default(),
     }));
     account
@@ -656,4 +666,203 @@ async fn attached_rekey_returns_one_usable_child_and_refuses_a_stale_view() {
         .unwrap()
         .unwrap();
     assert_eq!(removed.certificates, [issuer, child].into());
+}
+
+async fn choose_device(peer: &mut Client, cid: &str) {
+    use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame};
+    let bytes = json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090",
+        "choice":"replace_device","replaces_cid":cid})
+    .to_string();
+    let request = format!(
+        "PUT /app/network/api/clients/self/migration HTTP/1.1\r\nHost: spl.local\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{bytes}",
+        bytes.len()
+    );
+    for frame in [
+        Frame::new(1, FLAG_OPEN | FLAG_DATA, request.into_bytes()),
+        Frame::new(1, FLAG_CLOSE, vec![]),
+    ] {
+        peer.write_all(&frame.encode().unwrap()).await.unwrap();
+    }
+    peer.flush().await.unwrap();
+}
+async fn choice_response(peer: &mut Client, status: u16) -> serde_json::Value {
+    let mut response = spl_core::mux::ResponseAssembler::new(1);
+    let mut bytes = [0; 8192];
+    timeout(LIMIT, async {
+        while !response.is_closed() {
+            let n = peer.read(&mut bytes).await.unwrap();
+            assert!(n > 0);
+            response.feed(&bytes[..n]).unwrap();
+        }
+    })
+    .await
+    .unwrap();
+    let result = response.into_response().unwrap();
+    assert_eq!(result.status, status);
+    serde_json::from_slice(&result.body).unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 5)]
+async fn both_matching_replacements_wait_for_running_target_then_return_one_decision() {
+    held_replacement(false).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 5)]
+async fn timed_out_replacement_rejoins_the_committed_retirement() {
+    held_replacement(true).await;
+}
+
+async fn held_replacement(expire: bool) {
+    use spl_core::frame::{FLAG_DATA, FLAG_OPEN, Frame};
+    let f = Fixture::established(3);
+    let (start, entered) = tokio::sync::oneshot::channel();
+    let start = Arc::new(Mutex::new(Some(start)));
+    let (release, held) = std::sync::mpsc::channel();
+    let held = Arc::new(Mutex::new(held));
+    let router = crate::router(f.root.clone()).route(
+        "/held",
+        axum::routing::get(move || async move {
+            start.lock().unwrap().take().unwrap().send(()).unwrap();
+            held.lock().unwrap().recv_timeout(LIMIT).unwrap();
+            StatusCode::OK
+        }),
+    );
+    let router = crate::authorization_gate::authorized_router_with_router(
+        router,
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner();
+    let d = door_with_router(&f, LIMIT, router);
+    let _account = install_with_limit(
+        &f,
+        &d,
+        Seed::Migration,
+        if expire {
+            Duration::from_millis(450)
+        } else {
+            LIMIT
+        },
+    );
+    assert!(d.ensure_started().await);
+    let service = d.loopback_carriers.proofs().unwrap();
+    let target = format!("sha256:{}", spl_core::ca::sha256_hex(f.client_der(0)));
+    let mut old = legacy(&f, &d, 0).await;
+    let mut control = legacy(&f, &d, 2).await;
+    let (mut first, _, _) = controlled(&d, true, f.client_config(1)).await;
+    let mut second = legacy(&f, &d, 1).await;
+    for leg in [&mut first, &mut second, &mut old, &mut control] {
+        ping(leg).await;
+    }
+    old.write_all(
+        &Frame::new(
+            1,
+            FLAG_OPEN | FLAG_DATA,
+            b"GET /held HTTP/1.1\r\nHost: spl.local\r\n\r\n".to_vec(),
+        )
+        .encode()
+        .unwrap(),
+    )
+    .await
+    .unwrap();
+    old.flush().await.unwrap();
+    timeout(LIMIT, entered).await.unwrap().unwrap();
+    let history = _account
+        .path()
+        .join(f.instance_id.replace('-', ""))
+        .join("history");
+    let retired_at = || {
+        let data: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&history).unwrap()).unwrap();
+        data[1]["Committed"]["rows"][0][1]["phase"]["Retired"][1]
+            .as_u64()
+            .unwrap()
+    };
+    let mut original = None;
+    for leg in [&mut first, &mut second] {
+        choose_device(leg, &target).await;
+        timeout(LIMIT, service.draining.notified()).await.unwrap();
+        if let Some(when) = original {
+            assert_eq!(retired_at(), when);
+        } else {
+            let when = retired_at();
+            original = Some(when);
+            service
+                .files
+                .with_lock(false, |s| {
+                    publication::inspect(s, when + 3600, |_, _| Ok(()))
+                })
+                .unwrap()
+                .unwrap();
+        }
+        assert!(
+            timeout(Duration::from_millis(70), leg.read_u8())
+                .await
+                .is_err()
+        );
+    }
+    ping(&mut control).await;
+    if expire {
+        for leg in [&mut first, &mut second] {
+            assert_eq!(
+                choice_response(leg, 503).await["reason_code"],
+                "migration_state_unavailable"
+            );
+        }
+    }
+    release.send(()).unwrap();
+    if expire {
+        closed(&mut old).await;
+        first = legacy(&f, &d, 1).await;
+        second = legacy(&f, &d, 1).await;
+        choose_device(&mut first, &target).await;
+        choose_device(&mut second, &target).await;
+    }
+    let response = choice_response(&mut first, 200).await;
+    assert_eq!(response["replaced_cid"], target);
+    assert_eq!(choice_response(&mut second, 200).await, response);
+    if !expire {
+        closed(&mut old).await;
+    }
+    assert_eq!(Some(retired_at()), original);
+    refuse(&d, 1, ProofKind::Traffic).await;
+    ping(&mut control).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn generation_may_choose_but_a_legacy_chooser_cannot_retire_it() {
+    let f = Fixture::established(2);
+    let router = crate::authorization_gate::authorized_router(
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner();
+    let d = door_with_router(&f, LIMIT, router);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut keyed = open(&d).await;
+    let pending = submit(&mut keyed, ID, ProofKind::Traffic, false).await;
+    verdict(&mut keyed, pending, 0).await;
+    let mut older = legacy(&f, &d, 1).await;
+    let target = |i| format!("sha256:{}", spl_core::ca::sha256_hex(f.client_der(i)));
+    choose_device(&mut older, &target(0)).await;
+    assert_eq!(
+        choice_response(&mut older, 403).await["reason_code"],
+        "migration_forbidden"
+    );
+    assert!(!f.root.join("link/device-migrations/decisions").exists());
+    choose_device(&mut keyed, &target(1)).await;
+    assert_eq!(
+        choice_response(&mut keyed, 200).await["replaced_cid"],
+        target(1)
+    );
+    closed(&mut older).await;
+    d.shutdown_and_wait().await;
 }

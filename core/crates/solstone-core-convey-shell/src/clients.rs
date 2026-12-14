@@ -205,11 +205,17 @@ async fn get_migration(
 }
 
 async fn put_migration(
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    context: Option<Extension<crate::door::RekeyContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
     basis: Option<Extension<AccessBasis>>,
     body: Result<Bytes, axum::extract::rejection::BytesRejection>,
 ) -> Response {
-    let Some((cid, _)) = migration_caller(basis) else {
+    let Some((cid, _leaf)) = migration_caller(basis) else {
         return migration_forbidden();
     };
     let body = match body {
@@ -218,7 +224,22 @@ async fn put_migration(
             reason: solstone_core_sol_link::device_migration::MigrationReasonCode::MigrationRequestInvalid,
         }),
     };
-    match crate::device_migration::decide_and_resume(&root.0, &cid, &body) {
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let result = match context {
+        Some(Extension(context)) => context.choose(&root.0, &cid, _leaf.is_empty(), &body).await,
+        None => return migration_state_unavailable(),
+    };
+    #[cfg(not(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    )))]
+    let result = crate::device_migration::decide_and_resume(&root.0, &cid, &body);
+    match result {
         Ok(view) => Json(view).into_response(),
         Err(error) => migration_error(error),
     }
@@ -1004,6 +1025,12 @@ mod tests {
                 let journal = EstablishedJournal::new();
                 let (cid, _, csr) = migration_identity(journal.0.path());
                 let app = crate::router(journal.0.path().to_path_buf());
+                #[cfg(all(
+                    test,
+                    feature = "full-tests",
+                    any(target_os = "linux", target_os = "macos")
+                ))]
+                let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));
                 let identity = AccessBasis::LinkedDevice {
                     cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
                     carrier,
