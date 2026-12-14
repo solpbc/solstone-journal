@@ -1,0 +1,12 @@
+{
+  "description": "Settings line above the paired device list.",
+  "context": "Notification settings. Says when each device last registered, and that pausing stops new alerts on that device without unpairing it.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "11de44b761ef39206c77736b1d379c4ff08165463202c1d8ba04d0d34a6e3b31",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

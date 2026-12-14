@@ -5434,6 +5434,7 @@ dependencies = [
 name = "solstone-core-describe"
 version = "2.0.109"
 dependencies = [
+ "axum",
  "base64 0.22.1",
  "env_logger",
  "ffmpeg-next",
@@ -5450,6 +5451,7 @@ dependencies = [
  "solstone-core-assets",
  "solstone-core-callosum",
  "solstone-core-cli-copy",
+ "solstone-core-convey-http",
  "solstone-core-depict",
  "solstone-core-describe-categories",
  "solstone-core-distribution",
@@ -5463,6 +5465,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local",
  "solstone-core-processing-record",
+ "solstone-core-push",
  "solstone-core-segment",
  "solstone-core-speakers-onnx",
  "solstone-core-system",
@@ -5472,6 +5475,8 @@ dependencies = [
  "solstone-core-window-catalog",
  "temp-env",
  "tempfile",
+ "tokio",
+ "tower",
  "unicode-normalization",
 ]
 

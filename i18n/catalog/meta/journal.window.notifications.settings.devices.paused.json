@@ -1,0 +1,12 @@
+{
+  "description": "State when alerts from the journal are paused for one device.",
+  "context": "Notification settings. Shown beside that device while alerts from the journal are paused.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7661c58d668cab7eb01d40ffa85e4d1828a1788422fea0549de77480ba147e14",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

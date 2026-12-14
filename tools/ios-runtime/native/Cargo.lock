@@ -6130,6 +6130,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local",
  "solstone-core-processing-record",
+ "solstone-core-push",
  "solstone-core-segment",
  "solstone-core-speakers-onnx",
  "solstone-core-system",

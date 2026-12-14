@@ -1,0 +1,12 @@
+{
+  "description": "Empty state when no paired device has registered for alerts.",
+  "context": "Notification settings. Shown when the paired list is empty.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b0ef2d4e5e2a0df3c81930953591cf0a6b69efd544196075ff4e694f38418af",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

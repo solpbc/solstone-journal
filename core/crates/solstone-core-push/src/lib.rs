@@ -27,7 +27,9 @@ mod web_push;
 pub mod weekly;
 
 pub use history::{
-    has_target, notification_listener_count, notifications_changed, notifications_changed_after,
+    DescribeEpisode, QuietMemory, current_describe_episodes, has_target,
+    notification_listener_count, notifications_changed, notifications_changed_after,
+    remember_quiet, withdraw_describe_episodes,
 };
 pub use router::api_router;
 pub use store::{PushStoreError, remove_cid_registrations};

@@ -1,0 +1,12 @@
+{
+  "description": "Settings result when the journal did not confirm the local test.",
+  "context": "Notification history. Covers a refusal and a missing answer. Does not say the row is absent.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f29cf558e0e1076d41271a80c1f8a0ccf81a9467ae1c44467b6ab90aad8f1a4f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

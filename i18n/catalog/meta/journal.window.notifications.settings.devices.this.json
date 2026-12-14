@@ -1,0 +1,12 @@
+{
+  "description": "Marker on the paired device the caller is using.",
+  "context": "Notification settings. Shown only when the response says this row is the caller's own device.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ef905899d3249effbaf2510b848de07805daa0284d6d80c3d0466e6702fd4125",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}
