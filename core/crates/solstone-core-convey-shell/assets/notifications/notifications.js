@@ -435,7 +435,7 @@
       }
       let detailHtml = '';
       if (openId && detailPhase === 'failed') {
-        detailHtml = '<p data-notice-state="failed">' + esc(text('journal.window.notifications.failed')) + '</p><button type="button" class="notices-action" data-action="retry-detail">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
+        detailHtml = backControl(wide) + '<p data-notice-state="failed">' + esc(text('journal.window.notifications.failed')) + '</p><button type="button" class="notices-action" data-action="retry-detail">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
       } else if (openId && !open) {
         detailHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
       } else if (open && weekDayOf(open)) {
@@ -457,7 +457,7 @@
         + '<div class="notices-detail"' + (showDetail ? '' : ' hidden') + '>' + detailHtml + '</div>'
         + '</div>'
         + '<p class="notices-live" aria-live="polite" data-unread-total="' + (unreadTotal == null ? '' : esc(String(unreadTotal))) + '">' + esc(liveText()) + '</p>';
-      if (weekPhase === 'ready') {
+      if (weekPhase === 'ready' && open && detailPhase !== 'failed') {
         const slot = root.querySelector('[data-notice-week]');
         let landed = false;
         if (keptWeek && weekLanded(keptWeek, weekDay) && slot && typeof slot.replaceWith === 'function') {
@@ -635,6 +635,11 @@
       const kind = classify(response, body && body.item ? { protocol_version: body.protocol_version } : body);
       if (kind !== 'ok' || !body.item || body.item.id !== id) {
         detailPhase = 'failed';
+        weekTicket += 1;
+        weekPhase = null;
+        weekModel = null;
+        weekDay = null;
+        weekSeen = false;
         paint();
         publishSelection();
         return;
@@ -779,7 +784,7 @@
         attention_revision: reuse && held.attention_revision != null ? held.attention_revision : item.attention_revision,
       });
       const body = result.request;
-      if (ownerIntent !== intent) return;
+      if (closed || ownerIntent !== intent) return;
       if (result.uncertain) {
         bag().setPending({ ...body, id: item.id, op, read: readFlag });
         return;
@@ -792,20 +797,26 @@
         paint();
         return;
       }
-      if (response.status === 409 && op === 'read') {
+      if (response.status === 409 && (op === 'read' || op === 'delete')) {
         bag().setPending(null);
+        removeAsk = false;
         await loadDetail(item.id, { focus: false, view: false });
         return;
       }
-      if (response.status === 200 && op === 'delete') {
+      if ((response.status === 200 || response.status === 404) && op === 'delete') {
         items = items.filter((row) => row.id !== item.id);
-        if (payload && typeof payload.unread_total === 'number') unreadTotal = payload.unread_total;
+        listTicket += 1;
+        if (response.status === 200 && payload) {
+          if (typeof payload.unread_total === 'number') unreadTotal = payload.unread_total;
+          if (typeof payload.revision === 'number' && (listRevision == null || payload.revision >= listRevision)) listRevision = payload.revision;
+          if (payload.generation) generation = payload.generation;
+        }
         bag().setPending(null);
         if (openId === item.id) {
           navStamp += 1;
           weekTicket += 1;
-          const intent = hostIntent();
-          if (intent) leftIntent = { id: item.id, intent };
+          const intentNow = hostIntent();
+          if (intentNow) leftIntent = { id: item.id, intent: intentNow };
           openId = null;
           removeAsk = false;
           weekPhase = null;
@@ -816,8 +827,8 @@
           viewedOpen = null;
           writeNote = null;
           pageWin.__solstoneNoticeSelection = null;
-          if (history.push && locationPath() === '/app/notifications/' + item.id) {
-            history.push('/app/notifications/');
+          if (locationPath() === '/app/notifications/' + item.id && typeof history.replace === 'function') {
+            history.replace('/app/notifications/');
           }
         }
         paint();

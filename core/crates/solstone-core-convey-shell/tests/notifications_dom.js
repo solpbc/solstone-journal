@@ -3988,7 +3988,7 @@ async function main() {
       },
       ['POST /api/notifications/' + B + '/read']: () => http(403, { protocol_version: 1, error: 'forbidden' }),
     });
-    const pushed = [];
+    const replaced = [];
     const loc = { pathname: '/app/notifications/' + A, hash: '', search: '' };
     const pageObj = weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } });
     const page = await boot({
@@ -3996,8 +3996,8 @@ async function main() {
       path: loc.pathname,
       location: loc,
       history: {
-        push(url) { loc.pathname = url; pushed.push(url); },
-        replace(url) { loc.pathname = url; },
+        push(url) { loc.pathname = url; },
+        replace(url) { loc.pathname = url; replaced.push(url); },
       },
       page: pageObj,
       width: 390,
@@ -4012,7 +4012,7 @@ async function main() {
     assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
     assert.strictEqual(page.page.__solstoneNoticeSelection, null);
     assert.strictEqual(loc.pathname, '/app/notifications/');
-    assert.ok(pushed.includes('/app/notifications/'));
+    assert.ok(replaced.includes('/app/notifications/'));
     assert.strictEqual(page.doc.querySelector('[data-notice-state="failed"]'), null);
     assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
 
@@ -4186,6 +4186,405 @@ async function main() {
     holdBatch.resolve(http(200, { protocol_version: 1, generation: 'g1', revision: 11, item: item({ ...row, read: false, attention_revision: 11 }), unread_total: 1 }));
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.strictEqual(doc.querySelector('[data-notice-remote="sync"]'), null);
+  });
+
+  await test('confirmed remove on a live week resets state, selection, history, and ignores stale list or repeat host', async () => {
+    const weekRow = item({ id: A, kind: 'weekly', target: WEEK, read: false, revision: 4, attention_revision: 7 });
+    const otherRow = item({ id: B, kind: 'storage', target: '/app/settings#storage', title: 'storage ok', read: false, revision: 2, attention_revision: 3 });
+    let listCalls = 0;
+    let releaseStaleList = null;
+    const staleListGate = new Promise((resolve) => { releaseStaleList = resolve; });
+    const historyOps = [];
+    const location = { pathname: '/app/notifications/' + A, hash: '' };
+    const history = {
+      push(p) { historyOps.push({ op: 'push', path: p }); location.pathname = p; },
+      replace(p) { historyOps.push({ op: 'replace', path: p }); location.pathname = p; },
+    };
+    const fetch = router({
+      'GET /api/notifications': async () => {
+        listCalls += 1;
+        if (listCalls === 2) {
+          await staleListGate;
+          return http(200, collection([weekRow, otherRow], { revision: 5 }));
+        }
+        return http(200, collection([weekRow, otherRow], { revision: 5 }));
+      },
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: weekRow, unread_total: 2, generation: 'g1', revision: 5 }),
+      ['GET /api/notifications/' + B]: () => http(200, { protocol_version: 1, item: otherRow, unread_total: 1, generation: 'g1', revision: 6 }),
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, {
+        protocol_version: 1,
+        item: Object.assign({}, weekRow, { read: true, attention_revision: 8 }),
+        unread_total: 1,
+        generation: 'g1',
+        revision: 6,
+      }),
+      ['POST /api/notifications/' + B + '/view']: () => http(200, {
+        protocol_version: 1,
+        item: Object.assign({}, otherRow, { read: true, attention_revision: 4 }),
+        unread_total: 0,
+        generation: 'g1',
+        revision: 7,
+      }),
+      ['DELETE /api/notifications/' + A]: () => http(200, {
+        protocol_version: 1,
+        item: null,
+        unread_total: 1,
+        generation: 'g1',
+        revision: 7,
+      }),
+    });
+    const host = { v: 1, visible: true, id: A, intent: OP };
+    const page = await boot({
+      fetch,
+      location,
+      history,
+      page: weekPage({ __solstoneNoticeHost: host }),
+      width: 390,
+    });
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+
+    const staleListPromise = page.ctl.loadList(null);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    fire(page.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    const protoDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(page.root), 'innerHTML');
+    let innerHtmlWrites = 0;
+    Object.defineProperty(page.root, 'innerHTML', {
+      configurable: true,
+      get() { return protoDesc.get.call(this); },
+      set(v) { innerHtmlWrites += 1; return protoDesc.set.call(this, v); },
+    });
+    historyOps.length = 0;
+    const getsBeforeDelete = fetch.calls.filter((call) => call.method === 'GET' && call.url === '/api/notifications/' + A).length;
+    fire(page.doc.querySelector('[data-action="remove"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    assert.strictEqual(innerHtmlWrites, 1);
+    assert.strictEqual(page.ctl.openId(), null);
+    assert.strictEqual(page.ctl.unread(), 1);
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+    assert.strictEqual(page.doc.querySelector('[data-notice-week]'), null);
+    assert.strictEqual(page.doc.querySelector('[data-notice-confirm="remove"]'), null);
+    assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
+    assert.deepStrictEqual(historyOps, [{ op: 'replace', path: '/app/notifications/' }]);
+    assert.strictEqual(page.location.pathname, '/app/notifications/');
+
+    releaseStaleList();
+    await staleListPromise;
+    assert.ok(!rows(page.doc).some((r) => r.getAttribute('data-id') === A));
+
+    await page.ctl.setHost(host);
+    assert.strictEqual(fetch.calls.filter((call) => call.method === 'GET' && call.url === '/api/notifications/' + A).length, getsBeforeDelete);
+    assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
+    assert.strictEqual(page.doc.querySelector('[data-notice-state="failed"]'), null);
+
+    await page.ctl.setHost({ v: 1, visible: true, id: null, intent: null });
+    fire(rows(page.doc).find((r) => r.getAttribute('data-id') === B), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(page.ctl.openId(), B);
+    assert.strictEqual(page.doc.querySelector('[data-notice-confirm="remove"]'), null);
+    assert.strictEqual(fetch.calls.filter((call) => call.url === '/api/notifications/' + B + '/view').length, 1);
+  });
+
+  await test('delete after dispose, on 409 conflict, and on 404 already-deleted behaves cleanly', async () => {
+    let releaseDel;
+    const delGate = new Promise((resolve) => { releaseDel = resolve; });
+    const disposers = [];
+    const ctx = { on() {}, onDispose(fn) { disposers.push(fn); }, listen() {}, onConnectionState() {} };
+    const histOps = [];
+    const loc = { pathname: '/app/notifications/' + A, hash: '' };
+    const disposedPage = await boot({
+      fetch: router({
+        'GET /api/notifications': () => http(200, collection([item({ id: A, kind: 'weekly', target: WEEK })])),
+        ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: item({ id: A, kind: 'weekly', target: WEEK }), unread_total: 1, generation: 'g1' }),
+        'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+        ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: item({ id: A, kind: 'weekly', target: WEEK, read: true }), unread_total: 0, generation: 'g1' }),
+        ['DELETE /api/notifications/' + A]: async () => { await delGate; return http(200, { protocol_version: 1 }); },
+      }),
+      location: loc,
+      history: { push(p) { histOps.push(['push', p]); loc.pathname = p; }, replace(p) { histOps.push(['replace', p]); loc.pathname = p; } },
+      ctx,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    fire(disposedPage.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    const protoDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(disposedPage.root), 'innerHTML');
+    let writesAfterDispose = 0;
+    Object.defineProperty(disposedPage.root, 'innerHTML', {
+      configurable: true,
+      get() { return protoDesc.get.call(this); },
+      set(v) { writesAfterDispose += 1; return protoDesc.set.call(this, v); },
+    });
+    histOps.length = 0;
+    fire(disposedPage.doc.querySelector('[data-action="remove"]'), 'click');
+    disposers.forEach((fn) => fn());
+    releaseDel();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(writesAfterDispose, 0);
+    assert.strictEqual(histOps.length, 0);
+
+    let delAttempt = 0;
+    const seenAttention = [];
+    const conflictPage = await boot({
+      fetch: router({
+        'GET /api/notifications': () => http(200, collection([item({ id: A, kind: 'weekly', target: WEEK, attention_revision: 7 })])),
+        ['GET /api/notifications/' + A]: () => http(200, {
+          protocol_version: 1,
+          item: item({ id: A, kind: 'weekly', target: WEEK, read: true, attention_revision: delAttempt ? 9 : 7 }),
+          unread_total: 0,
+          generation: 'g1',
+          revision: delAttempt ? 9 : 5,
+        }),
+        'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+        ['POST /api/notifications/' + A + '/view']: () => http(200, {
+          protocol_version: 1,
+          item: item({ id: A, kind: 'weekly', target: WEEK, read: true, attention_revision: 8 }),
+          unread_total: 0,
+          generation: 'g1',
+          revision: 6,
+        }),
+        ['DELETE /api/notifications/' + A]: (call) => {
+          delAttempt += 1;
+          seenAttention.push(call.body.attention_revision);
+          return delAttempt === 1 ? http(409, {}) : http(200, { protocol_version: 1, unread_total: 0, generation: 'g1', revision: 10 });
+        },
+      }),
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    fire(conflictPage.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    fire(conflictPage.doc.querySelector('[data-action="remove"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(conflictPage.doc.querySelector('[data-notice-confirm="remove"]'), null);
+    assert.strictEqual(conflictPage.ctl.openId(), A);
+    fire(conflictPage.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    fire(conflictPage.doc.querySelector('[data-action="remove"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepStrictEqual(seenAttention, [8, 9]);
+    assert.strictEqual(conflictPage.ctl.openId(), null);
+
+    const gonePage = await boot({
+      fetch: router({
+        'GET /api/notifications': () => http(200, collection([item({ id: A, kind: 'weekly', target: WEEK })])),
+        ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: item({ id: A, kind: 'weekly', target: WEEK }), unread_total: 1, generation: 'g1' }),
+        'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+        ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: item({ id: A, kind: 'weekly', target: WEEK, read: true }), unread_total: 0, generation: 'g1' }),
+        ['DELETE /api/notifications/' + A]: () => http(404, {}),
+      }),
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    fire(gonePage.doc.querySelector('[data-action="remove-ask"]'), 'click');
+    fire(gonePage.doc.querySelector('[data-action="remove"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(gonePage.ctl.openId(), null);
+    assert.strictEqual(gonePage.doc.querySelector('[data-notice-confirm="remove"]'), null);
+    assert.strictEqual(gonePage.page.__solstoneNoticeSelection, null);
+    assert.strictEqual(gonePage.location.pathname, '/app/notifications/');
+  });
+
+  await test('onKey leaves live week controls and enabled links to native browser behavior without spurious intents or reads', async () => {
+    const weekRow = item({ id: A, kind: 'weekly', target: WEEK, read: false, revision: 4, attention_revision: 7 });
+    const otherRow = item({ id: B, kind: 'storage', target: '/app/settings#storage', title: 'disk', read: false, revision: 2, attention_revision: 3 });
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([weekRow, otherRow])),
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: weekRow, unread_total: 2, generation: 'g1' }),
+      ['GET /api/notifications/' + B]: () => http(200, { protocol_version: 1, item: otherRow, unread_total: 1, generation: 'g1' }),
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: Object.assign({}, weekRow, { read: true, attention_revision: 8 }), unread_total: 1, generation: 'g1' }),
+      ['POST /api/notifications/' + B + '/view']: () => http(200, { protocol_version: 1, item: Object.assign({}, otherRow, { read: true, attention_revision: 4 }), unread_total: 0, generation: 'g1' }),
+      ['POST /api/notifications/' + B + '/read']: (call) => http(200, {
+        protocol_version: 1,
+        item: Object.assign({}, otherRow, { read: call.body.read, attention_revision: call.body.attention_revision + 1 }),
+        unread_total: call.body.read ? 0 : 1,
+        generation: 'g1',
+      }),
+    });
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: weekPage({
+        renderWeekPage(slot, model) {
+          slot.innerHTML = '<div class="week-dashboard" data-week-day="' + model.day + '">'
+            + '<button type="button" class="week-leave-out-btn" data-action="leave-out">leave out</button>'
+            + '<button type="button" class="week-undo-btn" data-action="undo">undo</button>'
+            + '</div>';
+        },
+      }),
+      width: 800,
+    });
+    fire(page.doc.querySelector('[data-action="mark-shown"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(page.doc.querySelector('[data-notice-undo="true"]'));
+    const readsBefore = fetch.calls.filter((c) => c.url.endsWith('/read')).length;
+
+    const leaveOutBtn = page.doc.querySelector('.week-leave-out-btn');
+    const weekUndoBtn = page.doc.querySelector('.week-undo-btn');
+    for (const key of ['Enter', ' ']) {
+      let prevented = 0;
+      fire(leaveOutBtn, 'keydown', { key, preventDefault() { prevented += 1; } });
+      assert.strictEqual(prevented, 0);
+      fire(weekUndoBtn, 'keydown', { key, preventDefault() { prevented += 1; } });
+      assert.strictEqual(prevented, 0);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(fetch.calls.filter((c) => c.url.endsWith('/read')).length, readsBefore);
+
+    const openToday = page.doc.querySelector('[data-action="open-today"]');
+    for (const key of ['Enter', ' ']) {
+      let prevented = 0;
+      fire(openToday, 'keydown', { key, preventDefault() { prevented += 1; } });
+      assert.strictEqual(prevented, 0);
+    }
+
+    fire(rows(page.doc).find((r) => r.getAttribute('data-id') === B), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const openLink = page.doc.querySelector('[data-action="open"]');
+    assert.ok(openLink);
+    for (const key of ['Enter', ' ']) {
+      let prevented = 0;
+      fire(openLink, 'keydown', { key, preventDefault() { prevented += 1; } });
+      assert.strictEqual(prevented, 0);
+      assert.strictEqual(page.bag.store.getItem(SolNotice.INTENT_KEY), null);
+    }
+
+    const deletedPage = await boot({
+      fetch: router({
+        'GET /api/notifications': () => http(200, collection([weekRow])),
+        ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: weekRow, unread_total: 1, generation: 'g1' }),
+        'GET /app/home/api/week/20260302': () => http(404, {}),
+      }),
+      path: '/app/notifications/' + A,
+      page: weekPage(),
+      width: 390,
+    });
+    const disabledToday = deletedPage.doc.querySelector('[data-action="open-today"]');
+    let enterPrevented = 0;
+    let spacePrevented = 0;
+    fire(disabledToday, 'keydown', { key: 'Enter', preventDefault() { enterPrevented += 1; } });
+    fire(disabledToday, 'keydown', { key: ' ', preventDefault() { spacePrevented += 1; } });
+    assert.strictEqual(enterPrevented, 1);
+    assert.strictEqual(spacePrevented, 0);
+  });
+
+  await test('background onChanged and onConnection refreshes keep visible id and selection, and recover after 500 failure', async () => {
+    let weekRow = item({ id: A, kind: 'weekly', target: WEEK, read: false, revision: 4, attention_revision: 7 });
+    let listRev = 5;
+    let detailMode = 'ok';
+    let releaseDetail = null;
+    let weekGets = 0;
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([weekRow], { revision: listRev })),
+      ['GET /api/notifications/' + A]: async () => {
+        if (detailMode === 'hold-200' || detailMode === 'hold-500') {
+          await new Promise((resolve) => { releaseDetail = resolve; });
+          if (detailMode === 'hold-500') return http(500, {});
+        }
+        return http(200, { protocol_version: 1, item: weekRow, unread_total: weekRow.read ? 0 : 1, generation: 'g1', revision: listRev });
+      },
+      'GET /app/home/api/week/20260302': () => {
+        weekGets += 1;
+        return http(200, weekBody('20260302'));
+      },
+      ['POST /api/notifications/' + A + '/view']: () => {
+        weekRow = Object.assign({}, weekRow, { read: true, attention_revision: 8 });
+        listRev = 6;
+        return http(200, { protocol_version: 1, item: weekRow, unread_total: 0, generation: 'g1', revision: listRev });
+      },
+    });
+    const host = { v: 1, visible: true, id: A, intent: OP };
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: host }),
+      width: 390,
+    });
+    const initialSlot = page.doc.querySelector('[data-notice-week]');
+    assert.ok(initialSlot);
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+    assert.strictEqual(viewPosts(fetch), 1);
+
+    weekRow = Object.assign({}, weekRow, { read: false, attention_revision: 9 });
+    listRev = 7;
+    detailMode = 'hold-200';
+    const onChangedP = page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: listRev });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+    assert.strictEqual(page.doc.querySelector('[data-notice-week]'), initialSlot);
+    releaseDetail();
+    await onChangedP;
+    assert.strictEqual(page.doc.querySelector('[data-notice-week]'), initialSlot);
+    assert.strictEqual(page.doc.querySelector('.notices-week-bar .notices-read').textContent, 'journal.window.notifications.unread');
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+    assert.strictEqual(viewPosts(fetch), 1);
+
+    page.ctl.onConnection({ connected: true });
+    page.ctl.onConnection({ connected: false });
+    detailMode = 'hold-200';
+    releaseDetail = null;
+    page.ctl.onConnection({ connected: true });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+    releaseDetail();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(page.doc.querySelector('[data-notice-week]'), initialSlot);
+    assert.strictEqual(viewPosts(fetch), 1);
+
+    detailMode = 'hold-500';
+    releaseDetail = null;
+    const failP = page.ctl.onChanged({ tract: 'notifications', event: 'changed', generation: 'g1', revision: listRev });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    const protoDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(page.root), 'innerHTML');
+    let failWrites = 0;
+    Object.defineProperty(page.root, 'innerHTML', {
+      configurable: true,
+      get() { return protoDesc.get.call(this); },
+      set(v) { failWrites += 1; return protoDesc.set.call(this, v); },
+    });
+    releaseDetail();
+    await failP;
+    assert.strictEqual(failWrites, 1);
+    assert.ok(page.doc.querySelector('[data-notice-state="failed"]'));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+
+    detailMode = 'ok';
+    const weekGetsBeforeRetry = weekGets;
+    fire(page.doc.querySelector('[data-action="retry-detail"]'), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.strictEqual(weekGets, weekGetsBeforeRetry + 1);
+    assert.strictEqual(page.doc.querySelector('.week-dashboard').getAttribute('data-week-day'), '20260302');
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection.id, A);
+  });
+
+  await test('a failed phone notification can return to history without a read', async () => {
+    for (const code of [404, 500]) {
+      const fetch = router({
+        'GET /api/notifications': () => http(200, collection([item({ id: B })])),
+        ['GET /api/notifications/' + A]: () => http(code, {}),
+      });
+      const page = await boot({ fetch, path: '/app/notifications/' + A, width: 390 });
+      assert.ok(page.doc.querySelector('[data-notice-state="failed"]'));
+      assert.strictEqual(page.doc.querySelector('.notices-list').hidden, true);
+      const back = page.doc.querySelector('[data-action="back"]');
+      assert.ok(back, 'missing history action after HTTP ' + code);
+      fire(back, 'click');
+      assert.strictEqual(page.doc.querySelector('.notices-list').hidden, false);
+      assert.strictEqual(page.ctl.openId(), null);
+      assert.strictEqual(page.location.pathname, '/app/notifications/');
+      assert.strictEqual(viewPosts(fetch), 0);
+    }
   });
 
   console.log('DOM CASES: ' + cases + ' passed');
