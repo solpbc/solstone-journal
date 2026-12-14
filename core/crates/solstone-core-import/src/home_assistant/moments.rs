@@ -67,6 +67,7 @@ pub(super) struct Entity {
     pub label: String,
     pub signal: Signal,
     pub current: String,
+    pub changed: i64,
     pub binding: Option<String>,
 }
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
@@ -153,6 +154,7 @@ pub(super) fn inventory(
             signal,
             binding: (signal == Signal::Person).then(|| binding(attrs)),
             current: field(row, "s").into(),
+            changed: (row["lc"].as_f64().ok_or(Error::Response)? * 1_000_000.0).round() as i64,
         });
     }
     Ok(Inventory {
@@ -309,6 +311,7 @@ mod tests {
             key: "fixture".into(),
             label: "front".into(),
             current: String::new(),
+            changed: 0,
             binding: None,
         };
         let rows=values.iter().enumerate().map(|(i,v)|json!({"entity_id":"example","last_changed":stamp(i as i64).unwrap(),"state":v})).collect::<Vec<_>>();
@@ -326,6 +329,7 @@ mod tests {
             label: "A".into(),
             key: "key".into(),
             current: "home".into(),
+            changed: 0,
             binding: Some(binding(&json!({"id":"a","user_id":"x"}))),
         };
         let rows=[("a","home"),("other","work"),("a","not_home"),("a","home")].into_iter().enumerate().map(|(t,(id,state))|json!({"entity_id":e.id,"attributes":{"id":id,"user_id":"x"},"state":state,"last_changed":stamp(t as i64).unwrap()})).collect::<Vec<_>>();

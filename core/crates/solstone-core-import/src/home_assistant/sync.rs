@@ -107,7 +107,7 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
             }
         }
         let start = (p.through - if reconcile { DAY } else { OVERLAP }).max(since);
-        observe(p, &e.current, s.checked.unwrap_or(start));
+        observe(p, &e.current, e.changed);
         batches
             .entry((start, matches!(e.signal, Signal::Ring | Signal::Person)))
             .or_default()
@@ -185,10 +185,21 @@ fn checkpoint(db: &mut Connection, s: &Source) -> Result<()> {
     Ok(())
 }
 
-fn observe(p: &mut Progress, current: &str, after: i64) {
+// Home Assistant's compressed snapshot lc and history last_changed describe
+// the same instant. A later return to the same state cannot fill this gap.
+fn reconcile_row(p: &mut Progress, raw: &str, at: i64) {
+    if let Some(i) = p
+        .missing
+        .iter()
+        .position(|(expected, changed)| *changed == at && *expected == digest(raw))
+    {
+        p.missing.remove(i);
+    }
+}
+fn observe(p: &mut Progress, current: &str, changed: i64) {
     let observed = digest(current);
     if p.missing.len() < 128 && p.observed.as_ref().is_some_and(|old| *old != observed) {
-        p.missing.push((observed.clone(), after));
+        p.missing.push((observed.clone(), changed));
     }
     p.observed = Some(observed);
 }
@@ -220,12 +231,8 @@ fn apply(
         let p = s.progress.get_mut(&e.key).ok_or(Error::Storage)?;
         for row in list {
             let at = micros(field(row, "last_changed"))?;
-            if at >= start
-                && let Some(i) = p.missing.iter().position(|(expected, after)| {
-                    at >= *after && digest(field(row, "state")) == *expected
-                })
-            {
-                p.missing.remove(i);
+            if at >= start {
+                reconcile_row(p, field(row, "state"), at);
             }
         }
         p.through = p.through.max(end);
@@ -244,7 +251,14 @@ mod tests {
         observe(&mut p, "off", 0);
         observe(&mut p, "on", 10);
         observe(&mut p, "off", 20);
-        assert_eq!(p.missing, vec![(digest("on"), 10), (digest("off"), 20)]);
+        observe(&mut p, "on", 30);
+        for _ in 0..2 {
+            reconcile_row(&mut p, "off", 20);
+            reconcile_row(&mut p, "on", 30);
+        }
+        assert_eq!(p.missing, vec![(digest("on"), 10)]);
+        reconcile_row(&mut p, "on", 10);
+        assert!(p.missing.is_empty());
     }
     #[test]
     fn retry_after_interruption_and_trash() {
@@ -259,6 +273,7 @@ mod tests {
             signal: Signal::Door,
             label: "Front door".into(),
             current: "on".into(),
+            changed: 0,
             binding: None,
         };
         let at = micros("2026-12-12T13:12:15.000001Z").unwrap();
@@ -300,7 +315,7 @@ mod tests {
         observe(
             source.progress.get_mut("front").unwrap(),
             &other.current,
-            at - 1,
+            at + 1,
         );
         apply(root, &mut db, &mut source, &[&other], &[], (at - 1, at + 1)).unwrap();
         assert!(!source.progress["front"].missing.is_empty());

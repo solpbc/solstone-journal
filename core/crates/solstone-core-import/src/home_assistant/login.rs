@@ -243,9 +243,12 @@ pub(super) fn access(
             ],
             Some(r),
         )?;
-        store::fence(db, source)?;
+        let tx =
+            rusqlite::Transaction::new_unchecked(db, rusqlite::TransactionBehavior::Immediate)?;
+        store::fence(&tx, source)?;
         doc.tokens = Some(t.clone());
         save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)?;
+        tx.commit()?;
     }
     Ok(t.access_token)
 }

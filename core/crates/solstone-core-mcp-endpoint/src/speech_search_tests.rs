@@ -2308,6 +2308,12 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     assert_eq!(before, day());
     let search = || probe(root, "search", json!({"query":"greenhouse"})).unwrap();
     grant(root, &["home"], ReadScope::WholeJournal);
+    let listed = day();
+    let home_ref = listed[0]["transcripts"][0]["reference"]
+        .as_str()
+        .expect("named segment");
+    let by_ref = |reference: &str| probe(root, "get_transcript", json!({"reference":reference}));
+    assert!(by_ref(home_ref).unwrap().to_string().contains("greenhouse"));
     let browse = || probe(root, "search", json!({"day":"20250220","kind":["home"]}));
     assert_eq!(browse().unwrap()["results"].as_array().unwrap().len(), 1);
     let visible = search();
@@ -2315,6 +2321,17 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     let reference = &visible["results"][0]["reference"];
     let fetch = || probe(root, "fetch", json!({"reference":reference}));
     assert!(fetch().unwrap().to_string().contains("greenhouse"));
+    let sibling = segment_dir(root, "20250220", "talk", "100000_60");
+    fs::write(
+        sibling.join("talents/facets.json"),
+        json!([{"facet":"alpha"}]).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        sibling.join("audio.jsonl"),
+        "{\"start\":0,\"text\":\"allowed sibling\"}\n",
+    )
+    .unwrap();
     for (words, scope) in [
         (
             vec!["home", "transcripts"],
@@ -2329,13 +2346,23 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     ] {
         grant(root, &words, scope);
         let hidden = search();
-        assert_eq!(before, day());
-        let direct = probe(root, "get_transcript", json!({"day":"20250220"}));
-        assert!(
-            direct
-                .ok()
-                .is_none_or(|r| !r.to_string().contains("greenhouse"))
+        let only = day();
+        assert_eq!(
+            only[0]["transcripts"].as_array().unwrap().len(),
+            1,
+            "{only:?}"
         );
+        let sibling_ref = only[0]["transcripts"][0]["reference"].as_str().unwrap();
+        assert!(
+            by_ref(sibling_ref)
+                .unwrap()
+                .to_string()
+                .contains("allowed sibling")
+        );
+        assert!(matches!(
+            by_ref(home_ref),
+            Err(McpProbeError::PermissionDenied | McpProbeError::Unavailable)
+        ));
         assert!(
             browse()
                 .ok()
