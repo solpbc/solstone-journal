@@ -483,9 +483,6 @@ systemctl --user start solstone-linux</code></div>
 
   .link-toast { position: fixed; bottom: 2em; left: 50%; transform: translateX(-50%); background: var(--surface-dark); color: var(--ink-on-dark); padding: 0.75em 1.5em; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1100; }
 
-.client-card.access-notice { outline: 2px solid var(--focus); outline-offset: 2px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
-.access-notice-banner { margin: 0 0 1em; padding: 0.75em 1em; border-left: 3px solid var(--focus); background: var(--cream-bright); border-radius: 6px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
-.access-notice-banner:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
 .client-card {
   border: 1px solid var(--hairline);
   border-left: 3px solid transparent;
@@ -1134,14 +1131,7 @@ systemctl --user start solstone-linux</code></div>
     const accessNoticeBanner = document.getElementById('network-access-notice');
     let revealed = false;
     let clientsLoadedOk = false;
-    let accessHighlightStarted = false;
-    let accessHighlightOccurrence = '';
-    let accessHighlightPayload = null;
-    let accessHighlightReady = false;
-    let accessHighlightRevealed = false;
-    let accessHighlightApplied = false;
-    let accessHighlightFocusPending = false;
-    let ownerInteracted = false;
+    let accessHighlight = null;
     const statusText = document.getElementById('link-status-text');
     const statusDot = document.getElementById('link-status-dot');
     const statusSkeleton = document.getElementById('link-status-skeleton');
@@ -2225,8 +2215,7 @@ systemctl --user start solstone-linux</code></div>
 
     function showWorkspaceStateError(err) {
       revealed = false;
-      accessHighlightApplied = false;
-      clearAccessHighlight();
+      accessHighlight?.clear();
       if (dashboardContent) dashboardContent.hidden = true;
       if (!stateGate || !window.SurfaceState) return;
       stateGate.hidden = false;
@@ -2390,7 +2379,7 @@ systemctl --user start solstone-linux</code></div>
         reportNetworkReady('content');
         revealed = true;
         maybeLandOnDevices();
-        paintAccessHighlight();
+        accessHighlight?.paint();
       } catch (err) {
         window.logError?.(err, { context: 'link: state load failed' });
         showWorkspaceStateError(err);
@@ -2777,7 +2766,7 @@ systemctl --user start solstone-linux</code></div>
           refreshTimes(clients);
           lastClients = clients;
           clientsLoadedOk = true;
-          if (!accessHighlightApplied) paintAccessHighlight();
+          if (!accessHighlight?.isApplied()) accessHighlight?.paint();
           return;
         }
 
@@ -2843,14 +2832,13 @@ systemctl --user start solstone-linux</code></div>
             document.getElementById('devices'));
         }
         clientsLoadedOk = true;
-        accessHighlightApplied = false;
-        paintAccessHighlight();
+        accessHighlight?.invalidate();
+        accessHighlight?.paint();
       } catch (err) {
         if (epoch !== clientsEpoch) return;
         clientsLoadedOk = false;
         drawnClients = null;
-        accessHighlightApplied = false;
-        clearAccessHighlight();
+        accessHighlight?.clear();
         window.SurfaceState.replaceLoading('clientsList', window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.network.heading.your.devices.couldn.t.be.loaded'),
           desc: window.CONVEY_COPY.RELOAD_HINT,
@@ -3020,117 +3008,24 @@ systemctl --user start solstone-linux</code></div>
     let clientsDrawn = false;
     let landingDue = window.solRouter?.arrival?.() !== 'pop';
     function maybeLandOnDevices() {
-      if (accessHighlightOccurrence || !landingDue || !revealed || !clientsDrawn) return;
+      if (accessHighlight?.hasOccurrence?.() || !landingDue || !revealed || !clientsDrawn) return;
       landingDue = false;
       ctx.setTimeout(landOnDevices, 0);
     }
 
-    function markOwnerInteracted() {
-      ownerInteracted = true;
-    }
-    ctx.on(workspaceRoot, 'pointerdown', markOwnerInteracted, { capture: true });
-    ctx.on(workspaceRoot, 'keydown', markOwnerInteracted, { capture: true });
-    ctx.on(workspaceRoot, 'focusin', (event) => {
-      const target = event?.target;
-      if (!target || target === workspaceRoot || target === document.getElementById('devices')) return;
-      if (target.classList?.contains('access-notice') || target.classList?.contains('access-notice-banner')) return;
-      if (target.matches?.('input, button, select, textarea, a[href], summary')) {
-        ownerInteracted = true;
-      }
-    }, { capture: true });
-
-    function clearAccessHighlight() {
-      if (window.SolNotice && typeof window.SolNotice.applyAccessHighlight === 'function') {
-        window.SolNotice.applyAccessHighlight(clientsList, null, {
-          bannerContainer: accessNoticeBanner,
-          ready: false,
-        });
-      } else if (accessNoticeBanner) {
-        accessNoticeBanner.textContent = '';
-        accessNoticeBanner.hidden = true;
-      }
-    }
-
-    function scheduleAccessArrivalFocus(initialNode) {
-      const run = () => {
-        ctx.setTimeout(() => {
-          if (ctx.disposed || ownerInteracted || !revealed || !clientsLoadedOk) return;
-          if (!window.SolNotice || typeof window.SolNotice.focusAccessHighlight !== 'function') return;
-          const live = (initialNode && initialNode.isConnected)
-            ? initialNode
-            : (clientsList?.querySelector('.access-notice') || accessNoticeBanner?.querySelector('.access-notice-banner'));
-          if (live) window.SolNotice.focusAccessHighlight(live);
-        }, 0);
-      };
-      const currentView = window.SolViews?.current?.();
-      if (currentView && typeof window.SolViews?.whenReady === 'function') {
-        window.SolViews.whenReady(currentView, 300).then(run);
-      } else {
-        run();
-      }
-    }
-
-    function paintAccessHighlight() {
-      if (!window.SolNotice || typeof window.SolNotice.applyAccessHighlight !== 'function') return;
-      if (!revealed || !clientsLoadedOk) {
-        clearAccessHighlight();
-        return;
-      }
-      if (!accessHighlightReady || !accessHighlightOccurrence) return;
-      const result = window.SolNotice.applyAccessHighlight(clientsList, accessHighlightPayload, {
-        cardSelector: '.client-card',
-        attr: 'data-cid',
-        bannerContainer: accessNoticeBanner,
-        occurrence: accessHighlightOccurrence,
-        revealDetails: !accessHighlightRevealed,
-        ready: true,
-      });
-      accessHighlightApplied = true;
-      if (result.revealed) {
-        accessHighlightRevealed = true;
-        if (accessHighlightFocusPending && result.kind !== 'quiet' && !ownerInteracted) {
-          accessHighlightFocusPending = false;
-          scheduleAccessArrivalFocus(result.node);
-        }
-      }
-    }
-
-    function startAccessHighlight() {
-      if (!window.SolNotice || typeof window.SolNotice.highlightOccurrence !== 'function') return;
-      if (accessHighlightStarted) {
-        paintAccessHighlight();
-        return;
-      }
-      accessHighlightStarted = true;
-      accessHighlightOccurrence = window.SolNotice.highlightOccurrence(window.location);
-      accessHighlightFocusPending = Boolean(accessHighlightOccurrence) && window.solRouter?.arrival?.() !== 'pop';
-      if (!accessHighlightOccurrence) {
-        accessHighlightReady = true;
-        return;
-      }
-      fetch(`/app/network/api/access-highlight/${accessHighlightOccurrence}`, {
-        headers: { accept: 'application/json' },
-        signal: ctx.signal,
-      })
-        .then((response) => (response && response.ok ? response.json() : null))
-        .then((payload) => {
-          if (ctx.disposed) return;
-          accessHighlightPayload = payload;
-          accessHighlightReady = true;
-          accessHighlightApplied = false;
-          paintAccessHighlight();
-        })
-        .catch(() => {
-          if (ctx.disposed) return;
-          accessHighlightPayload = null;
-          accessHighlightReady = true;
-          accessHighlightApplied = false;
-          paintAccessHighlight();
-        });
-    }
-
-    ctx.on(window, 'solstone:notice-ready', startAccessHighlight);
-    startAccessHighlight();
+    accessHighlight = window.SolNotice?.bindAccessHighlight?.({
+      ctx,
+      endpoint: '/app/network/api/access-highlight',
+      root: clientsList,
+      interactionRoot: workspaceRoot,
+      ignoreFocusTarget: (target) => target === workspaceRoot || target === document.getElementById('devices'),
+      bannerContainer: accessNoticeBanner,
+      cardSelector: '.client-card',
+      attr: 'data-cid',
+      revealDetails: true,
+      isReady: () => Boolean(revealed && clientsLoadedOk),
+      canFocus: () => Boolean(revealed && clientsLoadedOk),
+    }) || null;
 
     loadClients().then(() => {
       clientsDrawn = true;

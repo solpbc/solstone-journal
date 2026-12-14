@@ -2,7 +2,9 @@
 // Copyright (c) 2026 sol pbc
 
 (function (global) {
-  const notice = global.SolNotice;
+  function getNotice(scope) {
+    return (scope && scope.SolNotice) || global.SolNotice;
+  }
 
   function text(id, args) {
     if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
@@ -12,6 +14,9 @@
   }
 
   function esc(value) {
+    if (global.AppServices && typeof global.AppServices.escapeHtml === 'function') {
+      return global.AppServices.escapeHtml(String(value ?? ''));
+    }
     return String(value ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -19,24 +24,12 @@
       .replace(/"/g, '&quot;');
   }
 
-  function messageNodeVisible(node) {
-    if (!node || node.isConnected === false) return false;
-    let at = node;
-    while (at) {
-      if (at.hidden || at.hasAttribute?.('hidden')) return false;
-      at = at.parentElement || at.parent || null;
+  function cssEscape(value) {
+    const raw = String(value ?? '');
+    if (typeof global.CSS !== 'undefined' && typeof global.CSS.escape === 'function') {
+      return global.CSS.escape(raw);
     }
-    if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false;
-    const view = (node.ownerDocument && node.ownerDocument.defaultView) || global;
-    if (view && typeof view.getComputedStyle === 'function') {
-      at = node;
-      while (at && at.nodeType === 1) {
-        const style = view.getComputedStyle(at);
-        if (style && (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse')) return false;
-        at = at.parentElement || null;
-      }
-    }
-    return true;
+    return raw.replace(/["\\]/g, '\\$&');
   }
 
   function dayKey(iso, locale) {
@@ -104,13 +97,25 @@
   }
 
   function create(env) {
+    const pageWin = env.global || global;
+    const notice = getNotice(pageWin);
     const doc = env.document;
     const root = doc.getElementById('notices-root');
     const fetchImpl = env.fetch;
     const history = env.history || { push() {}, replace() {} };
+    const noticeStore = notice.create({
+      document: doc,
+      location: env.location,
+      fetch: fetchImpl,
+      storage: env.storage,
+      global: pageWin,
+    });
+
     let items = [];
     let total = 0;
     let cursor = null;
+    let pagesLoaded = 1;
+    let hasLoadedList = false;
     let unreadTotal = null;
     let generation = null;
     let listRevision = null;
@@ -119,7 +124,6 @@
     let phase = 'loading';
     let detailPhase = null;
     let stale = false;
-    let selectedButton = null;
     let host = env.host || null;
     let connectionSeen = false;
     let connectionWasDown = false;
@@ -133,6 +137,7 @@
     let navStamp = 0;
     let closed = false;
     let writeNote = null;
+    let batchNote = null;
     let weekPhase = null;
     let weekModel = null;
     let weekDay = null;
@@ -156,8 +161,11 @@
     let leftIntent = null;
     let coldSeeded = false;
     let batchBusy = false;
+    let batchStartRev = null;
+    let batchOwnRevs = new Set();
+    let batchSseEvents = [];
+    let batchNeedsRefresh = false;
     let lastWide = (root.clientWidth || 0) >= 720;
-    const pageWin = env.global || global;
 
     function clockNow() {
       if (typeof env.now === 'function') return env.now();
@@ -172,16 +180,6 @@
     function detailIdFromPath() {
       const match = locationPath().match(/^\/app\/notifications\/([0-9a-f]{32})$/);
       return match ? match[1] : null;
-    }
-
-    function bag() {
-      return notice.create({
-        document: doc,
-        location: env.location,
-        fetch: fetchImpl,
-        storage: env.storage,
-        global,
-      });
     }
 
     function liveText() {
@@ -223,10 +221,10 @@
       if (weekPhase !== 'ready' || !weekDay || !openId) return false;
       const message = root.querySelector('.notices-message');
       const slot = root.querySelector('[data-notice-week]');
-      if (!message || message.getAttribute('data-id') !== openId || !messageNodeVisible(message)) return false;
+      if (!message || message.getAttribute('data-id') !== openId || !notice.isNodeVisible(message)) return false;
       if (!weekLanded(slot, weekDay)) return false;
       const dash = slot.querySelector('.week-dashboard[data-week-day]');
-      return messageNodeVisible(dash);
+      return notice.isNodeVisible(dash);
     }
 
     function detachLiveWeek() {
@@ -319,6 +317,7 @@
       const unreadLabel = unreadCount > 0
         ? text('journal.window.notifications.filter.unread', [['count', unreadCount]])
         : text('journal.window.notifications.unread');
+      const busyAttr = batchBusy ? ' disabled aria-busy="true"' : '';
       let html = '<h1>' + esc(text('journal.window.notifications.page.title')) + '</h1>'
         + '<p class="notices-lede">' + esc(text('journal.window.notifications.page.lede')) + '</p>'
         + '<div class="notices-toolbar">'
@@ -327,13 +326,16 @@
         + '<button type="button" class="notices-action notices-filter" data-action="filter" aria-pressed="' + (filterUnread ? 'true' : 'false') + '">' + esc(unreadLabel) + '</button>'
         + '</div>';
       if (shownUnread.length) {
-        html += '<button type="button" class="notices-action" data-action="mark-shown">' + esc(text('journal.window.notifications.mark.shown', [['count', shownUnread.length]])) + '</button>';
+        html += '<button type="button" class="notices-action" data-action="mark-shown"' + busyAttr + '>' + esc(text('journal.window.notifications.mark.shown', [['count', shownUnread.length]])) + '</button>';
       }
       html += '</div>';
+      if (batchNote) {
+        html += '<p role="status" data-notice-batch="' + esc(batchNote) + '">' + esc(text('journal.window.notifications.' + batchNote)) + '</p>';
+      }
       if (undoRows && undoRows.length) {
         html += '<p class="notices-undo" data-notice-undo="true" data-undo-count="' + esc(String(undoRows.length)) + '">'
           + '<span>' + esc(text('journal.window.notifications.undo.text', [['count', undoRows.length]])) + '</span>'
-          + ' <button type="button" class="notices-action" data-action="undo">' + esc(text('journal.window.notifications.undo.action')) + '</button></p>';
+          + ' <button type="button" class="notices-action" data-action="undo"' + busyAttr + '>' + esc(text('journal.window.notifications.undo.action')) + '</button></p>';
       }
       return html;
     }
@@ -399,7 +401,7 @@
         groups.get(key).push(item);
       });
       let listHtml = '';
-      if (phase === 'loading' && !items.length) {
+      if (phase === 'loading' && !hasLoadedList) {
         listHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
       } else if (phase === 'offline') {
         listHtml = '<p data-notice-state="offline">' + esc(text('journal.window.notifications.offline')) + '</p><button type="button" class="notices-action" data-action="retry">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
@@ -445,7 +447,9 @@
         listHtml = '<p data-notice-remote="' + esc(remoteNote) + '">' + esc(text('journal.window.notifications.remote.sync')) + '</p>' + listHtml;
       }
       let detailHtml = '';
-      if (openId && detailPhase === 'failed') {
+      if (openId && detailPhase === 'missing') {
+        detailHtml = backControl(wide) + '<p data-notice-state="missing">' + esc(text('journal.window.notifications.failed')) + '</p>' + todayLink();
+      } else if (openId && detailPhase === 'failed') {
         detailHtml = backControl(wide) + '<p data-notice-state="failed">' + esc(text('journal.window.notifications.failed')) + '</p><button type="button" class="notices-action" data-action="retry-detail">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
       } else if (openId && !open) {
         detailHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
@@ -457,7 +461,7 @@
         detailHtml = '<div data-notice-state="placeholder"><p class="notices-title">' + esc(text('journal.window.notifications.placeholder.title')) + '</p><p class="notices-body">' + esc(text('journal.window.notifications.placeholder.body')) + '</p></div>';
       }
       if (writeNote) {
-        detailHtml += '<p data-notice-write="rejected">' + esc(text('journal.window.notifications.rejected')) + '</p>';
+        detailHtml += '<p role="status" data-notice-write="' + esc(writeNote) + '">' + esc(text('journal.window.notifications.' + writeNote)) + '</p>';
       }
       const showList = !openId || wide;
       const showDetail = Boolean(openId) || wide;
@@ -468,7 +472,7 @@
         + '<div class="notices-detail"' + (showDetail ? '' : ' hidden') + '>' + detailHtml + '</div>'
         + '</div>'
         + '<p class="notices-live" aria-live="polite" data-unread-total="' + (unreadTotal == null ? '' : esc(String(unreadTotal))) + '">' + esc(liveText()) + '</p>';
-      if (weekPhase === 'ready' && open && detailPhase !== 'failed') {
+      if (weekPhase === 'ready' && open && detailPhase !== 'failed' && detailPhase !== 'missing') {
         const slot = root.querySelector('[data-notice-week]');
         let landed = false;
         if (keptWeek && weekLanded(keptWeek, weekDay) && slot && typeof slot.replaceWith === 'function') {
@@ -476,7 +480,7 @@
           landed = Boolean(keptWeek.parentElement) && weekLanded(keptWeek, weekDay);
         } else if (slot && weekModel && typeof pageWin.renderWeekPage === 'function') {
           try {
-            pageWin.renderWeekPage(slot, weekModel);
+            pageWin.renderWeekPage(slot, weekModel, { embedded: true });
             landed = weekLanded(slot, weekDay);
           } catch (_) {
             landed = false;
@@ -493,36 +497,9 @@
       }
       if (keptFocus && typeof keptFocus.focus === 'function') keptFocus.focus();
       else if (keep) {
-        const again = root.querySelector('[data-notice-focus="' + keep + '"]');
+        const again = root.querySelector('[data-notice-focus="' + cssEscape(keep) + '"]');
         if (again && typeof again.focus === 'function') again.focus();
       }
-    }
-
-    function acceptList(body, append) {
-      if (!body || body.protocol_version !== 1) return false;
-      if (typeof body.revision === 'number' && listRevision != null && body.revision < listRevision && body.generation === generation) {
-        return false;
-      }
-      generation = body.generation;
-      listRevision = body.revision;
-      unreadTotal = body.unread_total;
-      total = body.total;
-      cursor = body.cursor || null;
-      stale = false;
-      listAcceptedAt = clockNow();
-      const page = Array.isArray(body.items) ? body.items : [];
-      const priorRead = new Map(items.map((row) => [row.id, row.read]));
-      const keptOpen = openId ? findItem(openId) : null;
-      items = append ? items.concat(page.filter((item) => !items.some((held) => held.id === item.id))) : page.slice();
-      if (!append && keptOpen && !items.some((item) => item.id === keptOpen.id)) items.push(keptOpen);
-      remoteNote = null;
-      if (!append) {
-        page.forEach((row) => {
-          if (priorRead.has(row.id) && priorRead.get(row.id) !== row.read && !localTouch.has(row.id)) remoteNote = 'sync';
-        });
-      }
-      phase = 'ok';
-      return true;
     }
 
     function numberOrder(incoming, held) {
@@ -530,6 +507,57 @@
       if (incoming < held) return 'older';
       if (incoming > held) return 'newer';
       return 'same';
+    }
+
+    function newerRow(incoming, held) {
+      if (!held) return incoming;
+      const revOrder = numberOrder(incoming.revision, held.revision);
+      if (revOrder === 'older') return held;
+      if (revOrder === 'newer') return incoming;
+      const attOrder = numberOrder(incoming.attention_revision, held.attention_revision);
+      return attOrder === 'older' ? held : incoming;
+    }
+
+    function acceptList(body, append) {
+      if (!body || body.protocol_version !== 1) return false;
+      const sameGen = !generation || body.generation === generation;
+      const olderSameGen = typeof body.revision === 'number' && listRevision != null
+        && body.revision < listRevision && sameGen;
+      const firstListSameGen = !hasLoadedList && !append && sameGen;
+      if (olderSameGen && !firstListSameGen) return false;
+      generation = body.generation;
+      if (!(firstListSameGen && olderSameGen)) {
+        listRevision = body.revision;
+        unreadTotal = body.unread_total;
+      }
+      total = body.total;
+      cursor = body.cursor || null;
+      stale = false;
+      listAcceptedAt = clockNow();
+      const rawPage = Array.isArray(body.items) ? body.items : [];
+      const page = openId && detailPhase === 'missing'
+        ? rawPage.filter((row) => row && row.id !== openId)
+        : rawPage;
+      const priorById = new Map(items.map((row) => [row.id, row]));
+      const keptOpen = openId && detailPhase !== 'missing' ? findItem(openId) : null;
+      if (append) {
+        items = items.concat(page.filter((item) => !items.some((held) => held.id === item.id)));
+      } else if (firstListSameGen && olderSameGen) {
+        items = page.map((row) => newerRow(row, priorById.get(row.id)));
+      } else {
+        items = page.slice();
+      }
+      if (!append && keptOpen && !items.some((item) => item.id === keptOpen.id)) items.push(keptOpen);
+      remoteNote = null;
+      if (!append && hasLoadedList) {
+        page.forEach((row) => {
+          const prior = priorById.get(row.id);
+          if (prior && prior.read !== row.read && !localTouch.has(row.id)) remoteNote = 'sync';
+        });
+      }
+      hasLoadedList = true;
+      phase = 'ok';
+      return true;
     }
 
     // A view response is a snapshot. item.revision stays put while attention
@@ -573,7 +601,7 @@
 
     async function loadList(nextCursor) {
       const ticket = ++listTicket;
-      if (!items.length) phase = 'loading';
+      if (!hasLoadedList) phase = 'loading';
       paint();
       const params = new URLSearchParams();
       params.set('limit', '25');
@@ -587,15 +615,70 @@
       } catch (_) {
         response = null;
       }
-      if (ticket !== listTicket) return;
+      if (closed || ticket !== listTicket) return;
       const kind = classify(response, body);
       if (kind !== 'ok') {
-        if (items.length) stale = true;
+        if (hasLoadedList) stale = true;
         else phase = kind === 'old' ? 'old' : kind;
         paint();
         return;
       }
-      acceptList(body, Boolean(nextCursor));
+      if (acceptList(body, Boolean(nextCursor))) {
+        if (nextCursor) pagesLoaded += 1;
+        else pagesLoaded = 1;
+      }
+      paint();
+    }
+
+    async function refreshList() {
+      const ticket = ++listTicket;
+      const targetPages = Math.max(1, pagesLoaded);
+      const fetched = [];
+      let lastBody = null;
+      let nextCursor = null;
+      let batchGen = null;
+      let loadedPages = 0;
+      for (let pageIndex = 0; pageIndex < targetPages; pageIndex += 1) {
+        const params = new URLSearchParams();
+        params.set('limit', '25');
+        if (nextCursor) params.set('cursor', nextCursor);
+        if (filterUnread) params.set('unread', '1');
+        let response;
+        let body = null;
+        try {
+          response = await fetchImpl('/api/notifications?' + params.toString(), { method: 'GET' });
+          body = await readJson(response);
+        } catch (_) {
+          response = null;
+        }
+        if (closed || ticket !== listTicket) return;
+        const kind = classify(response, body);
+        if (kind !== 'ok') {
+          if (hasLoadedList) stale = true;
+          else phase = kind === 'old' ? 'old' : kind;
+          paint();
+          return;
+        }
+        if (pageIndex === 0) {
+          batchGen = body.generation;
+        } else if (body.generation !== batchGen) {
+          if (hasLoadedList) stale = true;
+          paint();
+          return;
+        }
+        lastBody = body;
+        loadedPages += 1;
+        const pageRows = Array.isArray(body.items) ? body.items : [];
+        pageRows.forEach((row) => {
+          if (!fetched.some((held) => held.id === row.id)) fetched.push(row);
+        });
+        nextCursor = body.cursor || null;
+        if (!nextCursor) break;
+      }
+      if (!lastBody) return;
+      if (acceptList({ ...lastBody, items: fetched, cursor: nextCursor }, false)) {
+        pagesLoaded = Math.max(1, loadedPages);
+      }
       paint();
     }
 
@@ -608,7 +691,7 @@
       if (weekDayOf(open) && !weekShown()) return null;
       if (!notice.viewAllowed(doc, currentHost(), pageWin)) return null;
       const message = root.querySelector('.notices-message');
-      if (!message || message.getAttribute('data-id') !== openId || !messageNodeVisible(message)) return null;
+      if (!message || message.getAttribute('data-id') !== openId || !notice.isNodeVisible(message)) return null;
       return openId;
     }
 
@@ -620,6 +703,28 @@
         return;
       }
       pageWin.__solstoneNoticeSelection = { v: 1, intent: next.intent, id };
+    }
+
+    function closeDeletedOpen(id) {
+      items = items.filter((row) => row.id !== id);
+      if (openId !== id) return;
+      navStamp += 1;
+      weekTicket += 1;
+      const intentNow = hostIntent();
+      if (intentNow) leftIntent = { id, intent: intentNow };
+      openId = null;
+      removeAsk = false;
+      weekPhase = null;
+      weekModel = null;
+      weekDay = null;
+      weekSeen = false;
+      detailPhase = null;
+      viewedOpen = null;
+      writeNote = null;
+      pageWin.__solstoneNoticeSelection = null;
+      if (locationPath() === '/app/notifications/' + id && typeof history.replace === 'function') {
+        history.replace('/app/notifications/');
+      }
     }
 
     async function loadDetail(id, opts) {
@@ -643,6 +748,18 @@
         response = null;
       }
       if (closed || ticket !== detailTicket || openId !== id || stamp !== navStamp) return;
+      if (response && response.status === 404) {
+        items = items.filter((row) => row.id !== id);
+        detailPhase = 'missing';
+        weekTicket += 1;
+        weekPhase = null;
+        weekModel = null;
+        weekDay = null;
+        weekSeen = false;
+        paint();
+        publishSelection();
+        return;
+      }
       const kind = classify(response, body && body.item ? { protocol_version: body.protocol_version } : body);
       if (kind !== 'ok' || !body.item || body.item.id !== id) {
         detailPhase = 'failed';
@@ -659,11 +776,25 @@
       const mismatched = Boolean(prior && typeof prior.revision === 'number' && body.item.revision !== prior.revision);
       detailPhase = 'ok';
       const accepted = acceptItem(body);
+      if ((accepted === 'drop' || accepted === 'uncertain') && !findItem(id)) {
+        if (!opts || !opts.retried) {
+          return loadDetail(id, { ...opts, retried: true });
+        }
+        detailPhase = 'failed';
+        paint();
+        publishSelection();
+        return;
+      }
       if (accepted === 'uncertain') {
         paint();
         publishSelection();
         return;
       }
+      const heldSameItem = accepted === 'drop' && Boolean(
+        prior
+        && (!body.generation || !generation || body.generation === generation)
+        && prior.revision === body.item.revision,
+      );
       if (weekPhase) {
         paint();
         publishSelection();
@@ -671,10 +802,10 @@
       }
       const incomingDay = weekDayOf(findItem(id));
       if (incomingDay) {
-        await loadWeek(id, stamp, incomingDay, mismatched || accepted !== 'applied');
+        await loadWeek(id, stamp, incomingDay, mismatched || (accepted !== 'applied' && !heldSameItem));
         return;
       }
-      if (accepted !== 'applied') {
+      if (accepted !== 'applied' && !heldSameItem) {
         paint();
         publishSelection();
         return;
@@ -683,8 +814,7 @@
       const message = root.querySelector('.notices-message');
       if (focusMessage && message && typeof message.focus === 'function') message.focus();
       publishSelection();
-      if (accepted === 'uncertain') return;
-      if (recordView && accepted === 'applied' && !mismatched && stamp === navStamp && openId === id) void maybeView(id, stamp);
+      if (recordView && !mismatched && stamp === navStamp && openId === id) void maybeView(id, stamp);
     }
 
     function currentHost() {
@@ -712,8 +842,7 @@
       if (!item || item.id !== id) return;
       const reported = currentHost();
       if (reported && reported.id && reported.id !== id) return;
-      const store = bag();
-      const pending = store.pending();
+      const pending = noticeStore.pending();
       if (viewedOpen === id && !(pending && pending.id === id && pending.op === 'view')) return;
       const row = pending && pending.id === id && pending.op === 'view'
         ? pending
@@ -731,7 +860,7 @@
       let result;
       let needsDetail = false;
       try {
-        result = await store.postView(row, { clearIntent: false });
+        result = await noticeStore.postView(row, { clearIntent: false });
         if (closed) return;
         if (ownerIntent !== intentStamp) {
           if (stamp === navStamp && openId === id) paint();
@@ -772,8 +901,8 @@
       if (!item) return;
       if (op === 'read' && readFlag === false) {
         skipAutoViewId = item.id;
-        const heldView = bag().pending();
-        if (heldView && heldView.id === item.id && heldView.op === 'view') bag().setPending(null);
+        const heldView = noticeStore.pending();
+        if (heldView && heldView.id === item.id && heldView.op === 'view') noticeStore.setPending(null);
       } else if (op === 'read' && skipAutoViewId === item.id) {
         skipAutoViewId = null;
       }
@@ -781,84 +910,78 @@
       ownerIntent = intent;
       if (op === 'read' || op === 'delete') holdLocal(item.id);
       try {
-      writeNote = null;
-      const held = bag().pending();
-      const reuse = Boolean(held && held.id === item.id && held.op === op && (op !== 'read' || held.read === readFlag) && notice.hexId(held.operation_id));
-      const result = await notice.postNoticeWrite({
-        fetch: fetchImpl,
-        id: item.id,
-        op,
-        read: readFlag,
-        operationId: reuse ? held.operation_id : notice.operationId(),
-        generation: reuse && held.generation != null ? held.generation : generation,
-        revision: reuse && held.revision != null ? held.revision : item.revision,
-        attention_revision: reuse && held.attention_revision != null ? held.attention_revision : item.attention_revision,
-      });
-      const body = result.request;
-      if (closed || ownerIntent !== intent) return;
-      if (result.uncertain) {
-        bag().setPending({ ...body, id: item.id, op, read: readFlag });
-        return;
-      }
-      const response = { status: result.status };
-      const payload = result.body;
-      if (response.status === 403 || response.status === 405) {
-        bag().setPending(null);
-        writeNote = 'rejected';
-        paint();
-        return;
-      }
-      if (response.status === 409 && (op === 'read' || op === 'delete')) {
-        bag().setPending(null);
-        removeAsk = false;
-        await loadDetail(item.id, { focus: false, view: false });
-        return;
-      }
-      if ((response.status === 200 || response.status === 404) && op === 'delete') {
-        items = items.filter((row) => row.id !== item.id);
-        listTicket += 1;
-        if (response.status === 200 && payload) {
-          if (typeof payload.unread_total === 'number') unreadTotal = payload.unread_total;
-          if (typeof payload.revision === 'number' && (listRevision == null || payload.revision >= listRevision)) listRevision = payload.revision;
-          if (payload.generation) generation = payload.generation;
+        writeNote = null;
+        const held = noticeStore.pending();
+        const reuse = Boolean(held && held.id === item.id && held.op === op && (op !== 'read' || held.read === readFlag) && notice.hexId(held.operation_id));
+        const result = await notice.postNoticeWrite({
+          fetch: fetchImpl,
+          id: item.id,
+          op,
+          read: readFlag,
+          operationId: reuse ? held.operation_id : notice.operationId(),
+          generation: reuse && held.generation != null ? held.generation : generation,
+          revision: reuse && held.revision != null ? held.revision : item.revision,
+          attention_revision: reuse && held.attention_revision != null ? held.attention_revision : item.attention_revision,
+        });
+        const body = result.request;
+        if (closed || ownerIntent !== intent) return;
+        if (result.uncertain) {
+          noticeStore.setPending({ ...body, id: item.id, op, read: readFlag });
+          writeNote = 'offline';
+          paint();
+          return;
         }
-        bag().setPending(null);
-        if (openId === item.id) {
-          navStamp += 1;
-          weekTicket += 1;
-          const intentNow = hostIntent();
-          if (intentNow) leftIntent = { id: item.id, intent: intentNow };
-          openId = null;
+        const status = result.status;
+        const payload = result.body;
+        if (status === 403 || status === 405) {
+          noticeStore.setPending(null);
+          writeNote = 'rejected';
+          paint();
+          return;
+        }
+        if (status === 409 && (op === 'read' || op === 'delete')) {
+          noticeStore.setPending(null);
           removeAsk = false;
-          weekPhase = null;
-          weekModel = null;
-          weekDay = null;
-          weekSeen = false;
-          detailPhase = null;
-          viewedOpen = null;
-          writeNote = null;
-          pageWin.__solstoneNoticeSelection = null;
-          if (locationPath() === '/app/notifications/' + item.id && typeof history.replace === 'function') {
-            history.replace('/app/notifications/');
-          }
-        }
-        paint();
-        publishSelection();
-        return;
-      }
-      if (response.status === 200 && payload && payload.item) {
-        const accepted = acceptItem(payload);
-        bag().setPending(null);
-        if (accepted === 'uncertain') {
           await loadDetail(item.id, { focus: false, view: false });
           return;
         }
+        if ((status === 200 || status === 404) && op === 'delete') {
+          listTicket += 1;
+          if (status === 200 && payload) {
+            if (typeof payload.unread_total === 'number') unreadTotal = payload.unread_total;
+            if (typeof payload.revision === 'number' && (listRevision == null || payload.revision >= listRevision)) listRevision = payload.revision;
+            if (payload.generation) generation = payload.generation;
+          }
+          noticeStore.setPending(null);
+          closeDeletedOpen(item.id);
+          paint();
+          publishSelection();
+          return;
+        }
+        if (status === 404) {
+          noticeStore.setPending(null);
+          closeDeletedOpen(item.id);
+          paint();
+          publishSelection();
+          return;
+        }
+        if (status === 200 && payload && payload.item) {
+          const accepted = acceptItem(payload);
+          noticeStore.setPending(null);
+          if (accepted === 'uncertain') {
+            await loadDetail(item.id, { focus: false, view: false });
+            return;
+          }
+          paint();
+          return;
+        }
+        if (status === 409) {
+          noticeStore.setPending(null);
+        } else {
+          noticeStore.setPending({ ...body, id: item.id, op, read: readFlag });
+          writeNote = status === 503 ? 'offline' : 'rejected';
+        }
         paint();
-        return;
-      }
-      if (response.status === 409 || response.status === 404) bag().setPending(null);
-      else bag().setPending({ ...body, id: item.id, op, read: readFlag });
-      paint();
       } finally {
         if (op === 'read' || op === 'delete') releaseLocal(item.id);
       }
@@ -938,6 +1061,7 @@
     function seedColdHistory(id) {
       if (coldSeeded || !id) return;
       coldSeeded = true;
+      if (pageWin.solRouter && typeof pageWin.solRouter.arrival === 'function' && pageWin.solRouter.arrival() === 'pop') return;
       const weekUrl = '/app/notifications/' + id;
       if (locationPath() !== weekUrl) return;
       if (typeof history.replace === 'function') history.replace('/app/notifications/');
@@ -961,7 +1085,6 @@
       removeAsk = false;
       writeNote = null;
       openId = id;
-      selectedButton = id;
       if (!fromPath && history.push) history.push('/app/notifications/' + id);
       viewedOpen = null;
       weekPhase = null;
@@ -987,13 +1110,83 @@
       void maybeView(id, stamp);
     }
 
+    function recordBatchResponse(result, rowId, prevRev) {
+      if (!result || result.uncertain) {
+        batchNote = 'offline';
+        batchNeedsRefresh = true;
+        return 'error';
+      }
+      if (result.status === 404) {
+        closeDeletedOpen(rowId);
+        batchNeedsRefresh = true;
+        return 'missing';
+      }
+      if (result.status === 409) {
+        batchNeedsRefresh = true;
+        return 'conflict';
+      }
+      if (result.status !== 200) {
+        batchNote = result.status === 503 ? 'offline' : 'rejected';
+        batchNeedsRefresh = true;
+        return 'error';
+      }
+      const body = result.body;
+      if (body && typeof body.revision === 'number') {
+        batchOwnRevs.add(body.revision);
+        if (typeof prevRev === 'number' && body.revision > prevRev + 1) {
+          batchNeedsRefresh = true;
+        }
+      }
+      if (body && body.generation && generation && body.generation !== generation) {
+        batchNeedsRefresh = true;
+      }
+      return 'ok';
+    }
+
     async function runBatch(action) {
-      if (batchBusy) return;
+      if (batchBusy || closed) return;
       batchBusy = true;
+      batchNote = null;
+      batchStartRev = typeof listRevision === 'number' ? listRevision : null;
+      batchOwnRevs = new Set();
+      batchSseEvents = [];
+      batchNeedsRefresh = false;
+      paint();
       try {
         await action();
       } finally {
+        const queued = batchSseEvents;
+        const ownRevs = batchOwnRevs;
+        const startRev = batchStartRev;
+        let needRefresh = batchNeedsRefresh;
         batchBusy = false;
+        batchSseEvents = [];
+        batchOwnRevs = new Set();
+        batchStartRev = null;
+        batchNeedsRefresh = false;
+        if (!needRefresh && queued.length) {
+          for (const msg of queued) {
+            if (msg.generation && generation && msg.generation !== generation) {
+              needRefresh = true;
+              break;
+            }
+            if (typeof msg.revision !== 'number') {
+              needRefresh = true;
+              break;
+            }
+            if ((startRev == null || msg.revision > startRev) && !ownRevs.has(msg.revision)) {
+              needRefresh = true;
+              break;
+            }
+          }
+        }
+        if (!closed) {
+          paint();
+          if (needRefresh) {
+            await refreshList();
+            if (!closed && openId) await loadDetail(openId, { focus: false, view: false });
+          }
+        }
       }
     }
 
@@ -1009,9 +1202,12 @@
       if (!snapshot.length) return;
       const joined = [];
       for (const row of snapshot) {
+        if (closed) break;
+        const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
+        let result;
         try {
-          const result = await notice.postNoticeWrite({
+          result = await notice.postNoticeWrite({
             fetch: fetchImpl,
             id: row.id,
             op: 'read',
@@ -1020,29 +1216,30 @@
             revision: row.revision,
             attention_revision: row.attention,
           });
-          const item = result && result.body && result.body.item;
-          const accepted = Boolean(result
-            && !result.uncertain
-            && result.status === 200
-            && item
-            && item.id === row.id
-            && item.read === true
-            && item.revision === row.revision
-            && item.attention_revision === row.attention + 1);
-          if (!accepted) continue;
-          joined.push({
-            id: row.id,
-            generation: row.generation,
-            revision: row.revision,
-            attention_revision: row.attention + 1,
-          });
-          acceptItem(result.body);
         } finally {
           releaseLocal(row.id);
         }
+        if (closed) break;
+        if (recordBatchResponse(result, row.id, prevRev) !== 'ok') continue;
+        const item = result.body && result.body.item;
+        const accepted = Boolean(item
+          && item.id === row.id
+          && item.read === true
+          && item.revision === row.revision
+          && item.attention_revision === row.attention + 1);
+        if (!accepted) {
+          batchNeedsRefresh = true;
+          continue;
+        }
+        joined.push({
+          id: row.id,
+          generation: row.generation,
+          revision: row.revision,
+          attention_revision: row.attention + 1,
+        });
+        acceptItem(result.body);
       }
       undoRows = joined.length ? joined : null;
-      if (!closed) paint();
     }
 
     async function undoShown() {
@@ -1050,9 +1247,12 @@
       if (!rows.length) return;
       undoRows = null;
       for (const row of rows) {
+        if (closed) break;
+        const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
+        let result;
         try {
-          const result = await notice.postNoticeWrite({
+          result = await notice.postNoticeWrite({
             fetch: fetchImpl,
             id: row.id,
             op: 'read',
@@ -1061,15 +1261,15 @@
             revision: row.revision,
             attention_revision: row.attention_revision,
           });
-          if (!result || result.status === 409 || result.uncertain) continue;
-          if (result.status === 200 && result.body && result.body.item && result.body.item.id === row.id) {
-            acceptItem(result.body);
-          }
         } finally {
           releaseLocal(row.id);
         }
+        if (closed) break;
+        if (recordBatchResponse(result, row.id, prevRev) !== 'ok') continue;
+        if (result.body && result.body.item && result.body.item.id === row.id) {
+          acceptItem(result.body);
+        }
       }
-      if (!closed) paint();
     }
 
     function inWeekControl(node) {
@@ -1103,10 +1303,14 @@
       }
       if (action === 'filter-all') {
         filterUnread = false;
+        pagesLoaded = 1;
+        batchNote = null;
         loadList(null);
       }
       if (action === 'filter') {
         filterUnread = true;
+        pagesLoaded = 1;
+        batchNote = null;
         loadList(null);
       }
       if (action === 'mark-shown') runBatch(markShown);
@@ -1123,7 +1327,7 @@
           event.preventDefault?.();
           return;
         }
-        bag().setIntent({
+        noticeStore.setIntent({
           id: item.id,
           intent: notice.operationId(),
           target: item.target,
@@ -1152,7 +1356,7 @@
       pageWin.__solstoneNoticeSelection = null;
       if (!fromPop && rowId && history.push) history.push('/app/notifications/');
       paint();
-      const row = rowId && root.querySelector('[data-notice-focus="row-' + rowId + '"]');
+      const row = rowId && root.querySelector('[data-notice-focus="row-' + cssEscape(rowId) + '"]');
       if (row && typeof row.focus === 'function') row.focus();
     }
 
@@ -1188,12 +1392,16 @@
     }
 
     async function onChanged(message) {
-      if (!message || message.tract !== 'notifications' || message.event !== 'changed') return;
+      if (closed || !message || message.tract !== 'notifications' || message.event !== 'changed') return;
+      if (batchBusy) {
+        batchSseEvents.push(message);
+        return;
+      }
       if (message.generation && generation && message.generation !== generation) {
         listRevision = null;
       }
-      await loadList(null);
-      if (openId) await loadDetail(openId, { focus: false, view: false });
+      await refreshList();
+      if (!closed && openId) await loadDetail(openId, { focus: false, view: false });
     }
 
     function onConnection(state) {
@@ -1209,7 +1417,11 @@
       }
       if (connectionWasDown) {
         connectionWasDown = false;
-        loadList(null);
+        if (batchBusy) {
+          batchNeedsRefresh = true;
+          return;
+        }
+        refreshList();
         if (openId) loadDetail(openId, { focus: false, view: false });
       }
     }
@@ -1245,6 +1457,7 @@
       else if (target && typeof target.addEventListener === 'function') target.addEventListener(type, fn);
     };
     listen(doc, 'visibilitychange', resumeView);
+    listen(pageWin, 'sol-dashboard-unlocked', resumeView);
     listen(pageWin, 'resize', () => {
       if (closed) return;
       const nextWide = (root.clientWidth || 0) >= 720;
@@ -1261,30 +1474,14 @@
         coverObserver = null;
       }
     }
-    const fromPath = detailIdFromPath();
-    if (fromPath) {
-      openId = fromPath;
-      seedColdHistory(fromPath);
-    }
-    const ready = loadList(null).then(() => {
-      if (!fromPath || openId !== fromPath || navStamp !== 0) return hostOpen;
-      return loadDetail(fromPath, { focus: true, view: true, stamp: navStamp, fromPath: true });
-    }).then(() => {
-      if (closed || (env.ctx && env.ctx.disposed)) return;
-      if (env.ctx && typeof env.ctx.ready === 'function') {
-        env.ctx.ready(phase === 'ok' ? (items.length ? 'content' : 'empty') : 'error');
-      }
-      const focusOpen = openId;
-      const focusNow = () => {
-        if (closed || openId !== focusOpen || !focusOpen) return;
-        const message = root.querySelector('.notices-message');
-        if (!message || message.getAttribute('data-id') !== focusOpen || typeof message.focus !== 'function') return;
-        message.focus();
-      };
-      if (typeof queueMicrotask === 'function') queueMicrotask(focusNow);
-    });
     const onHost = () => setHost(pageWin.__solstoneNoticeHost || null);
     const onPop = () => { syncPath(); };
+    const readVisibleNoticeId = function () { return visibleNoticeId(); };
+    if (env.ctx && typeof env.ctx.global === 'function') {
+      env.ctx.global('__solstoneVisibleNoticeId', readVisibleNoticeId);
+    } else {
+      pageWin.__solstoneVisibleNoticeId = readVisibleNoticeId;
+    }
     if (env.ctx && typeof env.ctx.on === 'function') {
       if (typeof env.ctx.listen === 'function') env.ctx.listen('notifications', onChanged);
       if (typeof env.ctx.onConnectionState === 'function') env.ctx.onConnectionState(onConnection);
@@ -1295,7 +1492,9 @@
           closed = true;
           navStamp += 1;
           pageWin.__solstoneNoticeSelection = null;
-          pageWin.__solstoneVisibleNoticeId = function () { return null; };
+          if (!env.ctx || typeof env.ctx.global !== 'function') {
+            pageWin.__solstoneVisibleNoticeId = function () { return null; };
+          }
           if (coverObserver && typeof coverObserver.disconnect === 'function') coverObserver.disconnect();
         });
       }
@@ -1309,8 +1508,32 @@
       pageWin.addEventListener?.('solstone:notice-host', onHost);
       pageWin.addEventListener?.('popstate', onPop);
     }
-    pageWin.__solstoneVisibleNoticeId = function () { return visibleNoticeId(); };
-    setHost(pageWin.__solstoneNoticeHost || null);
+
+    const fromPath = detailIdFromPath();
+    const hostPromise = setHost(pageWin.__solstoneNoticeHost || null);
+    let detailPromise = null;
+    if (fromPath && !openId) {
+      openId = fromPath;
+      seedColdHistory(fromPath);
+      detailPromise = loadDetail(fromPath, { focus: true, view: true, stamp: navStamp, fromPath: true });
+    } else if (fromPath && openId === fromPath) {
+      seedColdHistory(fromPath);
+    }
+    const listPromise = loadList(null);
+    const ready = Promise.all([listPromise, detailPromise || hostPromise]).then(() => {
+      if (closed || (env.ctx && env.ctx.disposed)) return;
+      if (env.ctx && typeof env.ctx.ready === 'function') {
+        env.ctx.ready(phase === 'ok' ? (items.length ? 'content' : 'empty') : 'error');
+      }
+      const focusOpen = openId;
+      const focusNow = () => {
+        if (closed || openId !== focusOpen || !focusOpen) return;
+        const message = root.querySelector('.notices-message');
+        if (!message || message.getAttribute('data-id') !== focusOpen || typeof message.focus !== 'function') return;
+        message.focus();
+      };
+      if (typeof queueMicrotask === 'function') queueMicrotask(focusNow);
+    });
 
     return {
       onChanged,
@@ -1318,6 +1541,7 @@
       setHost,
       open,
       loadList,
+      refreshList,
       paint,
       syncPath,
       ready,

@@ -19,6 +19,12 @@
       .replace(/'/g, '&#39;');
   }
 
+  function cssEscape(value) {
+    const raw = String(value ?? '');
+    if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(raw);
+    return raw.replace(/["\\]/g, '\\$&');
+  }
+
   function markdown(text) {
     if (window.AppServices && typeof window.AppServices.renderMarkdown === 'function') {
       return window.AppServices.renderMarkdown(text);
@@ -198,7 +204,7 @@
     return html;
   }
 
-  function renderWeekHtml(model) {
+  function renderWeekHtml(model, opts) {
     let html = '<div class="week-dashboard" data-week-day="' + esc(model.day) + '">';
 
     // Top Nav (above title): always carry a link back to today alongside prev/next week steps
@@ -217,8 +223,9 @@
     html += '</div>';
 
     // Header
+    const titleTag = opts && opts.embedded ? 'h2' : 'h1';
     html += '<div class="week-header">';
-    html += '<h1 class="week-title">' + esc(model.title) + '</h1>';
+    html += '<' + titleTag + ' class="week-title">' + esc(model.title) + '</' + titleTag + '>';
     if (model.intro !== null) {
       html += '<p class="week-intro">' + esc(model.intro) + '</p>';
     }
@@ -308,7 +315,7 @@
     return html;
   }
 
-  function wireWeekEvents(container, model) {
+  function wireWeekEvents(container, model, opts) {
     const day = model.day;
 
     // Menu toggle
@@ -333,7 +340,8 @@
     // Leave-out and undo buttons
     function sendLeaveOut(key, undo, triggerBtn) {
       closeOpenMenu();
-      const row = container.querySelector('[data-memory-key="' + key + '"]');
+      const escapedKey = cssEscape(key);
+      const row = container.querySelector('[data-memory-key="' + escapedKey + '"]');
       if (row) {
         const existingErr = row.querySelector('.week-row-error');
         if (existingErr) existingErr.remove();
@@ -357,13 +365,13 @@
           return res.json();
         })
         .then(function (newModel) {
-          renderWeekPage(container, newModel);
+          renderWeekPage(container, newModel, opts);
           if (undo) {
-            const restoredRow = container.querySelector('[data-memory-key="' + key + '"]');
+            const restoredRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
             const menuBtn = restoredRow ? restoredRow.querySelector('.week-menu-btn') : null;
             if (menuBtn) menuBtn.focus();
           } else {
-            const undoBtn = container.querySelector('[data-action="undo"][data-key="' + key + '"]');
+            const undoBtn = container.querySelector('[data-action="undo"][data-key="' + escapedKey + '"]');
             if (undoBtn) undoBtn.focus();
           }
         })
@@ -381,18 +389,18 @@
               const expectedLeftOut = !undo;
               if (matchingRow && matchingRow.left_out === expectedLeftOut) {
                 // State changed on disk despite error response
-                renderWeekPage(container, freshModel);
+                renderWeekPage(container, freshModel, opts);
                 if (undo) {
-                  const restoredRow = container.querySelector('[data-memory-key="' + key + '"]');
+                  const restoredRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
                   const menuBtn = restoredRow ? restoredRow.querySelector('.week-menu-btn') : null;
                   if (menuBtn) menuBtn.focus();
                 } else {
-                  const undoBtn = container.querySelector('[data-action="undo"][data-key="' + key + '"]');
+                  const undoBtn = container.querySelector('[data-action="undo"][data-key="' + escapedKey + '"]');
                   if (undoBtn) undoBtn.focus();
                 }
               } else {
                 // State did not change: show inline row error
-                const targetRow = container.querySelector('[data-memory-key="' + key + '"]');
+                const targetRow = container.querySelector('[data-memory-key="' + escapedKey + '"]');
                 if (targetRow) {
                   const errP = document.createElement('p');
                   errP.className = 'week-row-error';
@@ -428,9 +436,9 @@
     });
   }
 
-  function renderWeekPage(container, model) {
-    container.innerHTML = renderWeekHtml(model);
-    wireWeekEvents(container, model);
+  function renderWeekPage(container, model, opts) {
+    container.innerHTML = renderWeekHtml(model, opts);
+    wireWeekEvents(container, model, opts);
   }
 
   function initWeek(stem) {

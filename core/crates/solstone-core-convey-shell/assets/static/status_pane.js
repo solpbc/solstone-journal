@@ -898,11 +898,54 @@ window.whenShellReady(() => {
     }).join('');
   }
 
+  let noticeDoorTicket = 0;
+
+  function renderNoticeDoorText(id, args, fallback) {
+    if (window.JournalI18n && typeof window.JournalI18n.render === 'function') {
+      try {
+        return window.JournalI18n.render(id, args || []);
+      } catch (error) {
+        if (!String(error && error.message || '').includes('Unknown message')) throw error;
+      }
+    }
+    return fallback;
+  }
+
+  async function fetchNoticeDoorCount() {
+    if (!statusPaneOpen) return;
+    const slot = document.getElementById('notice-history-count');
+    if (!slot || typeof fetch !== 'function') return;
+    const mine = ++noticeDoorTicket;
+    try {
+      const response = await fetch('/api/notifications?limit=1', { method: 'GET' });
+      const ok = Boolean(response && (response.ok === true || (response.ok === undefined && response.status === 200)));
+      const body = ok && typeof response.json === 'function' ? await response.json() : null;
+      if (mine !== noticeDoorTicket || !statusPaneOpen) return;
+      if (!body || typeof body.unread_total !== 'number' || !Number.isFinite(body.unread_total)) {
+        slot.textContent = renderNoticeDoorText('journal.window.notifications.door.unknown', [], 'recent notifications');
+        return;
+      }
+      if (body.unread_total === 0) {
+        slot.textContent = renderNoticeDoorText('journal.window.notifications.door.zero', [], 'all caught up');
+        return;
+      }
+      slot.textContent = renderNoticeDoorText(
+        'journal.window.notifications.door.count',
+        [['count', body.unread_total]],
+        String(body.unread_total) + ' unread in your journal',
+      );
+    } catch (_) {
+      if (mine !== noticeDoorTicket || !statusPaneOpen) return;
+      slot.textContent = renderNoticeDoorText('journal.window.notifications.door.unknown', [], 'recent notifications');
+    }
+  }
+
   // Health's first mount can happen before this file arrives. Adopt that
   // mount now, and each one after it.
   function onWorkspaceMounted() {
     const host = document.getElementById('healthSystemDetails');
     statusPaneOpen = Boolean(host);
+    if (!statusPaneOpen) noticeDoorTicket += 1;
     if (statusPaneOpen) startPaneTick();
     if (host && statusPane) {
       host.appendChild(statusPane);
@@ -911,6 +954,7 @@ window.whenShellReady(() => {
       syncNotificationBlocks();
       updateStatusPane();
       fetchSystemStatus();
+      fetchNoticeDoorCount();
       revealInitialDestination();
     }
   }
@@ -935,6 +979,9 @@ window.whenShellReady(() => {
     for (const tract of ['change', 'importer', 'supervisor', 'owner_notice', 'observe', 'cortex']) {
       window.appEvents.listen(tract, scheduleBadgesRefresh);
     }
+    window.appEvents.listen('notifications', () => {
+      if (statusPaneOpen) fetchNoticeDoorCount();
+    });
   }
   let statusEverConnected = false;
   let statusConnectionLost = false;
@@ -953,6 +1000,7 @@ window.whenShellReady(() => {
       statusConnectionLost = false;
       fetchSystemStatus();
       fetchShellBadges({ immediate: true });
+      if (statusPaneOpen) fetchNoticeDoorCount();
     }
   });
   // The pane's clock ticks only while the pane is on the page and in view;

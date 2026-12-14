@@ -2085,6 +2085,7 @@ button:focus:not(:focus-visible) {
   border-radius: 6px;
   font-family: inherit;
   font-size: 0.9em;
+  text-decoration: none;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -3507,7 +3508,7 @@ button:focus:not(:focus-visible) {
       <article data-notice-card="history">
         <h3>{{journal.window.notifications.settings.history.title}}</h3>
         <p>{{journal.window.notifications.settings.history.body}}</p>
-        <a class="notices-action" href="/app/notifications/">{{journal.window.notifications.door.cta}}</a>
+        <a class="btn-secondary" href="/app/notifications/">{{journal.window.notifications.door.cta}}</a>
       </article>
       <article data-notice-card="browser">
         <h3>{{journal.window.notifications.settings.browser.title}}</h3>
@@ -5128,28 +5129,334 @@ document.getElementById('settingsAboutCopy').addEventListener('click', () => {
 document.getElementById('settingsAboutRetry').addEventListener('click', loadAbout);
 document.getElementById('settingsAboutDevicesRetry').addEventListener('click', loadAbout);
 
-let noticeSettings = null;
-function ensureNoticeSettings() {
-  if (noticeSettings) return noticeSettings;
-  if (window.SolNotice && typeof window.SolNotice.bindNotices === 'function' && typeof window.SolNotice.embeddedHost === 'function') {
-    noticeSettings = window.SolNotice.bindNotices({
-      document,
-      fetch: (url, options) => settingsFetch(url, options),
-      permission: () => (typeof Notification === 'undefined' ? 'absent' : Notification.permission),
-      embedded: () => window.SolNotice.embeddedHost(window),
-      requestPermission: () => window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function'
-        ? window.AppServices.requestNotificationPermission()
-        : null,
-      presentTest: (record) => {
-        const notes = window.AppServices && window.AppServices.notifications;
-        if (!notes || typeof notes.presentTest !== 'function') return null;
-        return notes.presentTest(record);
-      },
+function noticeText(id, args) {
+  if (window.JournalI18n && typeof window.JournalI18n.render === 'function') {
+    return args ? window.JournalI18n.render(id, args) : window.JournalI18n.render(id);
+  }
+  return id;
+}
+
+function noticeHexId(value) {
+  if (window.SolNotice && typeof window.SolNotice.hexId === 'function') {
+    return window.SolNotice.hexId(value);
+  }
+  return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
+}
+
+function noticeEmbeddedHost() {
+  if (window.SolNotice && typeof window.SolNotice.embeddedHost === 'function') {
+    return window.SolNotice.embeddedHost(window);
+  }
+  const contract = window.solstoneAuthContract;
+  if (contract && contract.version === 2 && typeof contract.capability === 'string' && typeof window[contract.capability] !== 'undefined') {
+    return true;
+  }
+  return Boolean(window.solstoneOutside && typeof window.solstoneOutside.capableHost === 'function' && window.solstoneOutside.capableHost());
+}
+
+function noticeRegisteredLabel(value) {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return String(value || '');
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+function renderPairedAlertDevices(container, payload) {
+  container.textContent = '';
+  const doc = container.ownerDocument || document;
+  if (!payload || !Array.isArray(payload.items)) {
+    const fail = doc.createElement('p');
+    fail.setAttribute('data-notice-devices', 'failed');
+    fail.textContent = noticeText('journal.window.notifications.settings.devices.failed');
+    container.appendChild(fail);
+    return 'failed';
+  }
+  const lede = doc.createElement('p');
+  lede.textContent = noticeText('journal.window.notifications.settings.devices.lede');
+  container.appendChild(lede);
+  if (!payload.items.length) {
+    const empty = doc.createElement('p');
+    empty.setAttribute('data-notice-devices', 'empty');
+    empty.textContent = noticeText('journal.window.notifications.settings.devices.empty');
+    container.appendChild(empty);
+    return 'empty';
+  }
+  const list = doc.createElement('ul');
+  payload.items.forEach((item) => {
+    const row = doc.createElement('li');
+    const name = doc.createElement('p');
+    name.textContent = item && typeof item.label === 'string' ? item.label : '';
+    row.appendChild(name);
+    if (item && item.this_device === true) {
+      const mark = doc.createElement('p');
+      mark.setAttribute('data-notice-this-device', 'true');
+      mark.textContent = noticeText('journal.window.notifications.settings.devices.this');
+      row.appendChild(mark);
+    }
+    const when = doc.createElement('p');
+    when.textContent = noticeText('journal.window.notifications.settings.devices.registered', [
+      ['time', noticeRegisteredLabel(item && item.registered_at)],
+    ]);
+    row.appendChild(when);
+    const handle = item && noticeHexId(item.handle) ? item.handle : '';
+    const paused = item ? item.paused : null;
+    if (handle && typeof paused === 'boolean') {
+      if (paused) {
+        const state = doc.createElement('p');
+        state.textContent = noticeText('journal.window.notifications.settings.devices.paused');
+        const note = doc.createElement('p');
+        note.textContent = noticeText('journal.window.notifications.settings.devices.paused.note');
+        row.appendChild(state);
+        row.appendChild(note);
+      }
+      const button = doc.createElement('button');
+      button.setAttribute('type', 'button');
+      button.className = 'btn-secondary';
+      button.setAttribute('data-notice-pause', handle);
+      button.setAttribute('data-notice-paused', paused ? 'true' : 'false');
+      button.textContent = noticeText(paused
+        ? 'journal.window.notifications.settings.devices.resume'
+        : 'journal.window.notifications.settings.devices.pause');
+      row.appendChild(button);
+    } else {
+      const ambiguous = doc.createElement('p');
+      ambiguous.setAttribute('data-notice-ambiguous', 'true');
+      ambiguous.textContent = noticeText('journal.window.notifications.settings.devices.ambiguous');
+      const note = doc.createElement('p');
+      note.textContent = noticeText('journal.window.notifications.settings.devices.ambiguous.note');
+      row.appendChild(ambiguous);
+      row.appendChild(note);
+    }
+    list.appendChild(row);
+  });
+  container.appendChild(list);
+  const unpair = doc.createElement('p');
+  unpair.textContent = noticeText('journal.window.notifications.settings.devices.unpair');
+  const link = doc.createElement('a');
+  link.setAttribute('href', '/app/network');
+  link.textContent = noticeText('journal.window.notifications.settings.devices.network');
+  container.appendChild(unpair);
+  container.appendChild(link);
+  return 'ok';
+}
+
+function bindNoticeSettings() {
+  function permissionState() {
+    return typeof Notification === 'undefined' ? 'absent' : Notification.permission;
+  }
+  function mode() {
+    if (noticeEmbeddedHost()) return 'skip';
+    const perm = permissionState();
+    if (perm == null || perm === '' || perm === 'absent') return 'skip';
+    if (perm === 'granted' || perm === 'denied') return perm;
+    return 'default';
+  }
+  function browserCopy(current) {
+    const node = document.getElementById('notice-browser-copy');
+    if (!node) return;
+    let id = 'journal.window.notifications.settings.browser.default';
+    if (noticeEmbeddedHost()) id = 'journal.window.notifications.settings.browser.embedded';
+    else if (current === 'skip') id = 'journal.window.notifications.settings.browser.unsupported';
+    else if (current === 'denied') id = 'journal.window.notifications.settings.browser.denied';
+    else if (current === 'granted') id = 'journal.window.notifications.settings.browser.granted';
+    node.textContent = noticeText(id);
+  }
+  function label() {
+    const button = document.getElementById('notice-permission');
+    const testButton = document.getElementById('notice-test');
+    const current = mode();
+    browserCopy(current);
+    if (testButton) {
+      testButton.hidden = current !== 'granted';
+      testButton.textContent = noticeText('journal.window.notifications.settings.browser.test');
+    }
+    if (!button) return;
+    if (current === 'skip') {
+      button.hidden = true;
+      return;
+    }
+    button.hidden = false;
+    const locked = current !== 'default';
+    button.disabled = locked;
+    if (locked) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
+    const id = current === 'granted'
+      ? 'journal.window.notifications.permission.allowed'
+      : current === 'denied'
+        ? 'journal.window.notifications.permission.blocked'
+        : 'journal.window.notifications.settings.browser.turn.on';
+    button.textContent = noticeText(id);
+  }
+  function testResult(id) {
+    const node = document.getElementById('notice-test-result');
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = noticeText(id);
+  }
+  let testBusy = false;
+  async function sendTest() {
+    if (ctx.disposed || testBusy || mode() !== 'granted') return;
+    const testButton = document.getElementById('notice-test');
+    if (!testButton) return;
+    testBusy = true;
+    testButton.disabled = true;
+    try {
+      const response = await settingsFetch('/api/notifications/test', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ delivery: 'local' }),
+      });
+      if (ctx.disposed) return;
+      let payload = null;
+      try {
+        payload = response && typeof response.json === 'function' ? await response.json() : null;
+      } catch (_) {
+        payload = null;
+      }
+      if (ctx.disposed) return;
+      const id = payload && payload.id;
+      const confirmed = Boolean(response && response.status === 200 && payload
+        && payload.v === 1 && payload.requested === true && noticeHexId(id));
+      if (!confirmed) {
+        testResult('journal.window.notifications.settings.browser.test.failed');
+        return;
+      }
+      testResult('journal.window.notifications.settings.browser.test.saved');
+      const notes = window.AppServices && window.AppServices.notifications;
+      if (notes && typeof notes.presentTest === 'function') {
+        try { await notes.presentTest({ id }); } catch (_) {}
+      }
+    } catch (_) {
+      if (!ctx.disposed) testResult('journal.window.notifications.settings.browser.test.failed');
+    } finally {
+      testBusy = false;
+      if (!ctx.disposed && testButton) testButton.disabled = false;
+    }
+  }
+  let busyHandle = '';
+  let loadTicket = 0;
+  function setPauseButtonsBusy(activeHandle) {
+    const root = document.getElementById('notice-devices');
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    root.querySelectorAll('[data-notice-pause]').forEach((node) => {
+      if (activeHandle) {
+        node.setAttribute('aria-disabled', 'true');
+        if (node.getAttribute('data-notice-pause') === activeHandle) {
+          node.setAttribute('aria-busy', 'true');
+        } else {
+          node.removeAttribute('aria-busy');
+        }
+      } else {
+        node.removeAttribute('aria-disabled');
+        node.removeAttribute('aria-busy');
+      }
     });
   }
-  return noticeSettings;
+  async function postPause(handle, paused) {
+    const clean = noticeHexId(handle) ? handle : '';
+    if (ctx.disposed || busyHandle || !clean || typeof paused !== 'boolean') return;
+    let confirmed = false;
+    try {
+      busyHandle = clean;
+      setPauseButtonsBusy(busyHandle);
+      try {
+        const response = await settingsFetch('/api/push/paired-alerts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ handle: clean, paused }),
+        });
+        confirmed = Boolean(response && response.status === 200);
+      } catch (_) {
+        // A lost reply can follow a successful write. Read back without resending.
+      }
+      if (ctx.disposed) return;
+      const mine = await load();
+      if (ctx.disposed) return;
+      const root = document.getElementById('notice-devices');
+      if (!confirmed && mine === loadTicket && root && root.querySelector('li')) {
+        const feedback = document.createElement('p');
+        feedback.setAttribute('role', 'status');
+        feedback.textContent = noticeText('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the');
+        root.appendChild(feedback);
+      }
+    } finally {
+      busyHandle = '';
+      if (!ctx.disposed) setPauseButtonsBusy('');
+    }
+  }
+  async function load() {
+    if (ctx.disposed) return loadTicket;
+    label();
+    const root = document.getElementById('notice-devices');
+    const retry = document.getElementById('notice-devices-retry');
+    const mine = ++loadTicket;
+    if (!root) return mine;
+    try {
+      const response = await settingsFetch('/api/push/paired-alerts', { headers: { accept: 'application/json' } });
+      if (ctx.disposed || mine !== loadTicket) return mine;
+      if (!response || response.ok !== true) throw new Error('paired');
+      const pairedBody = await response.json();
+      if (ctx.disposed || mine !== loadTicket) return mine;
+      const active = document.activeElement;
+      const restoreHandle = active && active.getAttribute && typeof root.contains === 'function' && root.contains(active)
+        && noticeHexId(active.getAttribute('data-notice-pause'))
+        ? active.getAttribute('data-notice-pause')
+        : '';
+      const state = renderPairedAlertDevices(root, pairedBody);
+      if (busyHandle) setPauseButtonsBusy(busyHandle);
+      if (restoreHandle && typeof root.querySelector === 'function') {
+        const next = root.querySelector('[data-notice-pause="' + restoreHandle + '"]');
+        if (next && typeof next.focus === 'function') next.focus();
+      }
+      if (retry) retry.hidden = state === 'ok';
+    } catch (_) {
+      if (ctx.disposed || mine !== loadTicket) return mine;
+      root.textContent = '';
+      const fail = document.createElement('p');
+      fail.setAttribute('data-notice-devices', 'failed');
+      fail.textContent = noticeText('journal.window.notifications.settings.devices.failed');
+      root.appendChild(fail);
+      if (retry) retry.hidden = false;
+    }
+    return mine;
+  }
+  const button = document.getElementById('notice-permission');
+  if (button) {
+    ctx.on(button, 'click', async () => {
+      if (ctx.disposed || mode() !== 'default') return;
+      if (window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function') {
+        await window.AppServices.requestNotificationPermission();
+      }
+      if (!ctx.disposed) label();
+    });
+  }
+  const testButton = document.getElementById('notice-test');
+  if (testButton) {
+    ctx.on(testButton, 'click', () => { sendTest(); });
+  }
+  const retry = document.getElementById('notice-devices-retry');
+  if (retry) {
+    ctx.on(retry, 'click', () => { load(); });
+  }
+  const devices = document.getElementById('notice-devices');
+  if (devices) {
+    ctx.on(devices, 'click', (event) => {
+      let at = event && event.target;
+      let pauseButton = null;
+      while (at && at !== devices) {
+        if (at.getAttribute && at.getAttribute('data-notice-pause')) {
+          pauseButton = at;
+          break;
+        }
+        at = at.parentElement || null;
+      }
+      if (!pauseButton || pauseButton.disabled || pauseButton.getAttribute('aria-disabled') === 'true') return;
+      postPause(pauseButton.getAttribute('data-notice-pause'), pauseButton.getAttribute('data-notice-paused') !== 'true');
+    });
+  }
+  return { load, label };
 }
-ensureNoticeSettings();
+
+const noticeSettings = bindNoticeSettings();
 
 let currentSettingsSection = 'guide';
 let storageSectionRequested = false;
@@ -5219,7 +5526,7 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
     loadFacetsList();
   }
   if (loadSection && sectionId === 'notices') {
-    ensureNoticeSettings()?.load();
+    noticeSettings.load();
   }
   try {
     if (sectionId === 'transcription') syncSpeechPacksPollTimer();
@@ -5594,13 +5901,6 @@ ctx.on(window, 'hashchange', () => {
     switchSection('guide', false);
   }
   settingsSectionFocus(focused);
-});
-
-ctx.on(window, 'solstone:notice-ready', () => {
-  const bound = ensureNoticeSettings();
-  if (bound && document.getElementById('section-notices')?.classList.contains('active')) {
-    bound.load();
-  }
 });
 
 // ========== CONFIG LOADING ==========

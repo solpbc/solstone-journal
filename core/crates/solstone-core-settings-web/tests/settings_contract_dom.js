@@ -4411,5 +4411,137 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]'), null);
     assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null);
   });
+
+  await test('settings notices card uses btn-secondary CTA, handles permission/test/paired-alerts/pause busy+focus+unconfirmed without /api/push/status fallback, and disposes cleanly', async () => {
+    const baseAnswers = journal();
+    const H1 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const H2 = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    let pairedMode = 'ok';
+    let pairedPaused = false;
+    const presentedTests = [];
+    const makeNoticePage = (address, opts = {}) => {
+      const p = makePage(env, address, {
+        ...opts,
+        answers: (url, fetchOpts) => {
+          const u = new URL(url, ORIGIN);
+          const method = String(fetchOpts?.method || 'GET').toUpperCase();
+          if (u.pathname === '/api/push/paired-alerts' && method === 'GET') {
+            if (pairedMode === '404') return undefined;
+            if (pairedMode === 'empty') return { items: [] };
+            return {
+              items: [
+                { label: 'Work Phone', this_device: true, registered_at: '2026-04-05T12:00:00Z', handle: H1, paused: pairedPaused },
+                { label: 'Old Tablet', this_device: false, registered_at: '2026-04-04T12:00:00Z', handle: H2, paused: true },
+                { label: 'Unknown Device', this_device: false, registered_at: '2026-04-03T12:00:00Z', handle: null, paused: null },
+              ],
+            };
+          }
+          if (u.pathname === '/api/push/paired-alerts' && method === 'POST') {
+            const body = JSON.parse(fetchOpts.body || '{}');
+            if (body.handle === H1) pairedPaused = Boolean(body.paused);
+            return { ok: true };
+          }
+          if (u.pathname === '/api/notifications/test' && method === 'POST') {
+            return { v: 1, requested: true, id: H1 };
+          }
+          return baseAnswers(url, fetchOpts);
+        },
+      });
+      let perm = 'permission' in opts ? opts.permission : 'default';
+      if (perm !== null) {
+        p.context.Notification = {
+          get permission() { return perm; },
+          set permission(v) { perm = v; },
+        };
+      }
+      p.window.AppServices = {
+        ...p.window.AppServices,
+        requestNotificationPermission: async () => { perm = 'granted'; return 'granted'; },
+        notifications: {
+          ...p.window.AppServices?.notifications,
+          presentTest: async (rec) => { presentedTests.push({ id: rec && rec.id }); },
+        },
+      };
+      return p;
+    };
+
+    // 1. History CTA uses .btn-secondary, permission default -> granted -> sends test -> presents test; paired alerts pause/busy/focus/unconfirmed + clean dispose.
+    const p = makeNoticePage('/app/settings/#notices');
+    const baseListeners = listenerCounts(p);
+    p.loadScripts();
+    const keysBefore = p.windowKeys();
+    p.place();
+    await p.mount();
+
+    const historyCta = p.q('[data-notice-card="history"] a[href="/app/notifications/"]');
+    assert.ok(historyCta && historyCta.classList.contains('btn-secondary'), 'history CTA uses btn-secondary');
+    assert.strictEqual(historyCta.classList.contains('notices-action'), false, 'notices-action removed');
+
+    assert.strictEqual(p.byId('notice-permission').hidden, false);
+    assert.strictEqual(p.byId('notice-test').hidden, true);
+    p.press(p.byId('notice-permission'));
+    await settle();
+    assert.strictEqual(p.byId('notice-permission').disabled, true);
+    assert.strictEqual(p.byId('notice-test').hidden, false);
+
+    p.press(p.byId('notice-test'));
+    await settle();
+    assert.deepStrictEqual(presentedTests, [{ id: H1 }]);
+    assert.strictEqual(p.byId('notice-test-result').hidden, false);
+
+    // Paired list renders this-device, paused, and ambiguous rows.
+    assert.ok(p.q('[data-notice-this-device="true"]'));
+    assert.ok(p.q('[data-notice-ambiguous="true"]'));
+    const pauseBtn = p.q(`[data-notice-pause="${H1}"]`);
+    pauseBtn.focus();
+    p.holds.push((call) => call.url === '/api/push/paired-alerts' && call.method === 'POST');
+    p.press(pauseBtn);
+    await settle();
+    assert.strictEqual(pauseBtn.getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(pauseBtn.getAttribute('aria-busy'), 'true');
+    assert.strictEqual(p.q(`[data-notice-pause="${H2}"]`).getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(p.q(`[data-notice-pause="${H2}"]`).getAttribute('aria-busy'), null);
+
+    const heldPost = p.calls.find((c) => c.url === '/api/push/paired-alerts' && c.method === 'POST' && !c.settled);
+    p.holds.length = 0;
+    pairedPaused = true;
+    heldPost.answer({ ok: true }, 200);
+    await settle();
+    const updatedBtn = p.q(`[data-notice-pause="${H1}"]`);
+    assert.strictEqual(updatedBtn.getAttribute('data-notice-paused'), 'true');
+    assert.strictEqual(p.doc.activeElement, updatedBtn, 'focus restored to matching handle button after reload');
+
+    // Unconfirmed 503 POST reads back and appends role="status" feedback.
+    p.statuses.push([(call) => call.url === '/api/push/paired-alerts' && call.method === 'POST', 503]);
+    p.press(updatedBtn);
+    await settle();
+    assert.ok(p.q('#notice-devices p[role="status"]'), 'unconfirmed pause write appends status note');
+
+    p.leave();
+    assert.deepStrictEqual(listenerCounts(p), baseListeners, 'notices section leaks zero listeners on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keysBefore, 'notices section adds zero window globals');
+
+    // 2. 404 on /api/push/paired-alerts fails directly with ZERO /api/push/status fallback!
+    pairedMode = '404';
+    const p404 = makeNoticePage('/app/settings/#notices', { permission: 'denied' });
+    p404.loadScripts();
+    p404.place();
+    await p404.mount();
+    assert.strictEqual(p404.reads('/api/push/status').length, 0, 'never falls back to retired /api/push/status');
+    assert.ok(p404.q('[data-notice-devices="failed"]'));
+    assert.strictEqual(p404.byId('notice-devices-retry').hidden, false);
+    assert.strictEqual(p404.byId('notice-permission').disabled, true);
+    p404.leave();
+
+    // 3. Empty paired-alerts list renders [data-notice-devices="empty"] cleanly.
+    pairedMode = 'empty';
+    const pEmpty = makeNoticePage('/app/settings/#notices', { permission: null });
+    pEmpty.loadScripts();
+    pEmpty.place();
+    await pEmpty.mount();
+    assert.ok(pEmpty.q('[data-notice-devices="empty"]'));
+    assert.strictEqual(pEmpty.byId('notice-permission').hidden, true);
+    pEmpty.leave();
+  });
   return cases;
 };

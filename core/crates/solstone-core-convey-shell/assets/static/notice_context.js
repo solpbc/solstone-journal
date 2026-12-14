@@ -7,6 +7,9 @@
 (function (global) {
   const INTENT_KEY = 'solstone:notice-intent';
   const PENDING_KEY = 'solstone:notice-pending';
+  const NATIVE_FOCUSABLE = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']);
+  const fallbackStores = new WeakMap();
+  const intentWatchers = new WeakMap();
 
   function memory() {
     const box = new Map();
@@ -17,16 +20,47 @@
     };
   }
 
-  function storageOf(global) {
+  function fallbackStoreFor(scope) {
+    const key = (!scope || scope === global || scope.SolNotice === api) ? global : scope;
+    let entry = fallbackStores.get(key);
+    if (!entry) {
+      entry = { store: memory(), durable: false };
+      fallbackStores.set(key, entry);
+    }
+    return entry;
+  }
+
+  function storageOf(scope) {
+    const root = scope || global;
     try {
-      const store = global.sessionStorage;
+      const store = root.sessionStorage;
       const probe = 'solstone:notice-probe';
       store.setItem(probe, '1');
       store.removeItem(probe);
       return { store, durable: true };
     } catch (_) {
-      return { store: memory(), durable: false };
+      return fallbackStoreFor(root);
     }
+  }
+
+  function watchIntent(store, fn) {
+    if (!store || typeof store !== 'object') return () => {};
+    let listeners = intentWatchers.get(store);
+    if (!listeners) {
+      listeners = new Set();
+      intentWatchers.set(store, listeners);
+    }
+    listeners.add(fn);
+    return () => { listeners.delete(fn); };
+  }
+
+  function notifyIntent(store) {
+    if (!store || typeof store !== 'object') return;
+    const listeners = intentWatchers.get(store);
+    if (!listeners) return;
+    listeners.forEach((fn) => {
+      try { fn(); } catch (_) {}
+    });
   }
 
   function readJson(store, key) {
@@ -100,16 +134,26 @@
     return hexId(hex) ? hex : '';
   }
 
+  function classList(node) {
+    if (!node) return { has: () => false };
+    if (node.classList && typeof node.classList.contains === 'function') {
+      return { has: (name) => node.classList.contains(name) };
+    }
+    const names = String(node.className || '').split(/\s+/);
+    return { has: (name) => names.includes(name) };
+  }
+
   function isClosedDetails(node) {
     if (!node || !node.tagName || String(node.tagName).toUpperCase() !== 'DETAILS') return false;
     if (typeof node.open === 'boolean') return !node.open;
     return !(node.hasAttribute && node.hasAttribute('open'));
   }
 
-  function highlightVisible(node) {
+  function isNodeVisible(node) {
     if (!node || concealed(node)) return false;
     if (node.isConnected === false) return false;
-    const styleOf = typeof global.getComputedStyle === 'function' ? global.getComputedStyle : null;
+    const view = (node.ownerDocument && node.ownerDocument.defaultView) || global;
+    const styleOf = view && typeof view.getComputedStyle === 'function' ? view.getComputedStyle : null;
     let at = node;
     while (at) {
       if (concealed(at)) return false;
@@ -124,7 +168,7 @@
           }
         } catch (_) {}
       }
-      at = at.parentElement || null;
+      at = at.parentElement || at.parent || null;
     }
     if (typeof node.getClientRects === 'function') {
       try {
@@ -187,17 +231,6 @@
       return query.names.length === 1 && query.names[0] === 'highlight' && query.params.get('highlight') === parsed.highlight;
     }
     return false;
-  }
-
-  function classList(node) {
-    if (!node) return [];
-    if (node.classList && typeof node.classList.contains === 'function') {
-      return {
-        has: (name) => node.classList.contains(name),
-      };
-    }
-    const names = String(node.className || '').split(/\s+/);
-    return { has: (name) => names.includes(name) };
   }
 
   function ready(document, parsed) {
@@ -274,7 +307,7 @@
         return node.getAttribute('data-notice-highlight') === parsed.highlight;
       });
       if (nodes.length !== 1) return false;
-      return highlightVisible(nodes[0]);
+      return isNodeVisible(nodes[0]);
     }
     return false;
   }
@@ -309,10 +342,11 @@
     }
   }
 
-  function covered(document) {
-    const root = document.documentElement;
-    if (root && root.hasAttribute && root.hasAttribute('data-dashboard-covered')) return true;
-    const lock = global.solDashboardLock;
+  function covered(doc, win) {
+    const root = doc && doc.documentElement;
+    if (root && typeof root.hasAttribute === 'function' && root.hasAttribute('data-dashboard-covered')) return true;
+    const scope = win || global;
+    const lock = scope && scope.solDashboardLock;
     return Boolean(lock && lock.covered === true);
   }
 
@@ -325,9 +359,9 @@
     return Boolean(root.solstoneOutside && typeof root.solstoneOutside.capableHost === 'function' && root.solstoneOutside.capableHost());
   }
 
-  function viewAllowed(document, host, scope) {
-    if (!document || document.hidden) return false;
-    if (covered(document)) return false;
+  function viewAllowed(doc, host, scope) {
+    if (!doc || doc.hidden) return false;
+    if (covered(doc, scope)) return false;
     if (embeddedHost(scope)) return Boolean(host && host.visible === true);
     if (host && (host.visible === undefined || host.visible === null || host.visible === false)) return false;
     return true;
@@ -338,7 +372,6 @@
     const store = bag.store || bag;
     const fetchImpl = env.fetch;
     let posting = false;
-    let heldReady = false;
 
     function intent() {
       const row = readJson(store, INTENT_KEY);
@@ -349,6 +382,7 @@
     function setIntent(row) {
       if (!row) {
         writeJson(store, INTENT_KEY, null);
+        notifyIntent(store);
         return;
       }
       const operation = hexId(row.operation_id) ? row.operation_id : (hexId(row.intent) ? row.intent : operationId());
@@ -361,6 +395,7 @@
         revision: row.revision,
         attention_revision: row.attention_revision,
       });
+      notifyIntent(store);
     }
 
     function pending() {
@@ -428,29 +463,15 @@
       if (!row || posting) return { posted: false };
       const parsed = parseTarget(row.target);
       const location = env.location;
-      if (onNotificationsPage(location)) {
-        heldReady = false;
-        return { posted: false };
-      }
+      if (onNotificationsPage(location)) return { posted: false };
       if (!onTarget(location, parsed)) {
         setIntent(null);
-        heldReady = false;
         return { posted: false, cleared: true };
       }
-      if (!ready(env.document, parsed)) {
-        heldReady = false;
-        return { posted: false, waiting: true };
-      }
+      if (!ready(env.document, parsed)) return { posted: false, waiting: true };
       const root = env.global || global;
       const guard = root.__solstoneNoticeHost || null;
-      if (!viewAllowed(env.document, guard, root)) {
-        // No publication yet is not a held view. Hidden, covered, and an
-        // explicit false still hold, including before the host object exists.
-        const onlyUnpublished = embeddedHost(root) && !guard && env.document && !env.document.hidden && !covered(env.document);
-        if (!onlyUnpublished) heldReady = true;
-        return { posted: false, waiting: true };
-      }
-      if (heldReady) return { posted: false, waiting: true };
+      if (!viewAllowed(env.document, guard, root)) return { posted: false, waiting: true };
       const held = pending();
       const postRow = held && held.id === row.id && held.op === 'view'
         ? {
@@ -480,408 +501,6 @@
       durable: bag.durable !== false,
     };
   }
-
-  function registeredLabel(value) {
-    const date = new Date(value);
-    if (!value || Number.isNaN(date.getTime())) return String(value || '');
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
-  }
-
-  function renderDevices(container, payload) {
-    container.textContent = '';
-    if (!payload || !Array.isArray(payload.items) || typeof payload.total !== 'number' || !('cursor' in payload)) {
-      const fail = container.ownerDocument.createElement('p');
-      fail.setAttribute('data-notice-devices', 'failed');
-      fail.textContent = text('journal.window.notifications.devices.failed');
-      container.appendChild(fail);
-      return 'failed';
-    }
-    if (!payload.items.length) {
-      const empty = container.ownerDocument.createElement('p');
-      empty.setAttribute('data-notice-devices', 'empty');
-      empty.textContent = text('journal.window.notifications.devices.empty');
-      container.appendChild(empty);
-      return 'empty';
-    }
-    const list = container.ownerDocument.createElement('ul');
-    payload.items.forEach((item) => {
-      const row = container.ownerDocument.createElement('li');
-      row.textContent = String(item.platform || '') + ' ' + registeredLabel(item.registered_at);
-      list.appendChild(row);
-    });
-    const note = container.ownerDocument.createElement('p');
-    note.textContent = text('journal.window.notifications.registration');
-    container.appendChild(list);
-    container.appendChild(note);
-    return 'ok';
-  }
-
-  function pairedHandle(value) {
-    return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value) ? value : '';
-  }
-
-  function renderPaired(container, payload) {
-    container.textContent = '';
-    const doc = container.ownerDocument;
-    if (!payload || !Array.isArray(payload.items)) {
-      const fail = doc.createElement('p');
-      fail.setAttribute('data-notice-devices', 'failed');
-      fail.textContent = text('journal.window.notifications.settings.devices.failed');
-      container.appendChild(fail);
-      return 'failed';
-    }
-    const lede = doc.createElement('p');
-    lede.textContent = text('journal.window.notifications.settings.devices.lede');
-    container.appendChild(lede);
-    if (!payload.items.length) {
-      const empty = doc.createElement('p');
-      empty.setAttribute('data-notice-devices', 'empty');
-      empty.textContent = text('journal.window.notifications.settings.devices.empty');
-      container.appendChild(empty);
-      return 'empty';
-    }
-    const list = doc.createElement('ul');
-    payload.items.forEach((item) => {
-      const row = doc.createElement('li');
-      const name = doc.createElement('p');
-      name.textContent = item && typeof item.label === 'string' ? item.label : '';
-      row.appendChild(name);
-      if (item && item.this_device === true) {
-        const mark = doc.createElement('p');
-        mark.setAttribute('data-notice-this-device', 'true');
-        mark.textContent = text('journal.window.notifications.settings.devices.this');
-        row.appendChild(mark);
-      }
-      const when = doc.createElement('p');
-      when.textContent = text('journal.window.notifications.settings.devices.registered', [
-        ['time', registeredLabel(item && item.registered_at)],
-      ]);
-      row.appendChild(when);
-      const handle = item ? pairedHandle(item.handle) : '';
-      const paused = item ? item.paused : null;
-      if (handle && typeof paused === 'boolean') {
-        if (paused) {
-          const state = doc.createElement('p');
-          state.textContent = text('journal.window.notifications.settings.devices.paused');
-          const note = doc.createElement('p');
-          note.textContent = text('journal.window.notifications.settings.devices.paused.note');
-          row.appendChild(state);
-          row.appendChild(note);
-        }
-        const button = doc.createElement('button');
-        button.setAttribute('type', 'button');
-        button.className = 'btn-secondary';
-        button.setAttribute('data-notice-pause', handle);
-        button.setAttribute('data-notice-paused', paused ? 'true' : 'false');
-        button.textContent = text(paused
-          ? 'journal.window.notifications.settings.devices.resume'
-          : 'journal.window.notifications.settings.devices.pause');
-        row.appendChild(button);
-      } else {
-        const ambiguous = doc.createElement('p');
-        ambiguous.setAttribute('data-notice-ambiguous', 'true');
-        ambiguous.textContent = text('journal.window.notifications.settings.devices.ambiguous');
-        const note = doc.createElement('p');
-        note.textContent = text('journal.window.notifications.settings.devices.ambiguous.note');
-        row.appendChild(ambiguous);
-        row.appendChild(note);
-      }
-      list.appendChild(row);
-    });
-    container.appendChild(list);
-    const unpair = doc.createElement('p');
-    unpair.textContent = text('journal.window.notifications.settings.devices.unpair');
-    const link = doc.createElement('a');
-    link.setAttribute('href', '/app/network');
-    link.textContent = text('journal.window.notifications.settings.devices.network');
-    container.appendChild(unpair);
-    container.appendChild(link);
-    return 'ok';
-  }
-
-  function bindNotices(env) {
-    const doc = env.document;
-    const fetchImpl = env.fetch;
-    function mode() {
-      if (typeof env.embedded === 'function' && env.embedded()) return 'skip';
-      const perm = typeof env.permission === 'function' ? env.permission() : 'absent';
-      if (perm == null || perm === '' || perm === 'absent') return 'skip';
-      if (perm === 'granted' || perm === 'denied') return perm;
-      return 'default';
-    }
-    function browserCopy(current) {
-      const node = doc.getElementById('notice-browser-copy');
-      if (!node) return;
-      let id = 'journal.window.notifications.settings.browser.default';
-      if (typeof env.embedded === 'function' && env.embedded()) id = 'journal.window.notifications.settings.browser.embedded';
-      else if (current === 'skip') id = 'journal.window.notifications.settings.browser.unsupported';
-      else if (current === 'denied') id = 'journal.window.notifications.settings.browser.denied';
-      else if (current === 'granted') id = 'journal.window.notifications.settings.browser.granted';
-      node.textContent = text(id);
-    }
-    function label() {
-      const button = doc.getElementById('notice-permission');
-      const testButton = doc.getElementById('notice-test');
-      const current = mode();
-      browserCopy(current);
-      if (testButton) {
-        testButton.hidden = current !== 'granted';
-        testButton.textContent = text('journal.window.notifications.settings.browser.test');
-      }
-      if (!button) return;
-      if (current === 'skip') {
-        button.hidden = true;
-        return;
-      }
-      button.hidden = false;
-      const status = current !== 'default';
-      button.disabled = status;
-      if (status) button.setAttribute('aria-disabled', 'true');
-      else button.removeAttribute('aria-disabled');
-      const id = current === 'granted'
-        ? 'journal.window.notifications.permission.allowed'
-        : current === 'denied'
-          ? 'journal.window.notifications.permission.blocked'
-          : 'journal.window.notifications.settings.browser.turn.on';
-      button.textContent = text(id);
-    }
-    function testResult(id) {
-      const node = doc.getElementById('notice-test-result');
-      if (!node) return;
-      node.hidden = false;
-      node.textContent = text(id);
-    }
-    let testBusy = false;
-    async function sendTest() {
-      if (testBusy || mode() !== 'granted') return;
-      const testButton = doc.getElementById('notice-test');
-      if (!testButton || typeof fetchImpl !== 'function') return;
-      testBusy = true;
-      testButton.disabled = true;
-      try {
-        const response = await fetchImpl('/api/notifications/test', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ delivery: 'local' }),
-        });
-        let payload = null;
-        try {
-          payload = response && typeof response.json === 'function' ? await response.json() : null;
-        } catch (_) {
-          payload = null;
-        }
-        const id = payload && payload.id;
-        const confirmed = Boolean(response && response.status === 200 && payload
-          && payload.v === 1 && payload.requested === true && hexId(id));
-        if (!confirmed) {
-          testResult('journal.window.notifications.settings.browser.test.failed');
-          return;
-        }
-        testResult('journal.window.notifications.settings.browser.test.saved');
-        if (typeof env.presentTest === 'function') {
-          try { await env.presentTest({ id }); } catch (_) {}
-        }
-      } catch (_) {
-        testResult('journal.window.notifications.settings.browser.test.failed');
-      } finally {
-        testBusy = false;
-        if (testButton) testButton.disabled = false;
-      }
-    }
-    let busyHandle = '';
-    let loadTicket = 0;
-    function setPauseButtonsBusy(activeHandle) {
-      const root = doc.getElementById('notice-devices');
-      if (!root || typeof root.querySelectorAll !== 'function') return;
-      root.querySelectorAll('[data-notice-pause]').forEach((node) => {
-        if (activeHandle) {
-          node.setAttribute('aria-disabled', 'true');
-          if (node.getAttribute('data-notice-pause') === activeHandle) {
-            node.setAttribute('aria-busy', 'true');
-          } else {
-            node.removeAttribute('aria-busy');
-          }
-        } else {
-          node.removeAttribute('aria-disabled');
-          node.removeAttribute('aria-busy');
-        }
-      });
-    }
-    async function postPause(handle, paused) {
-      const clean = pairedHandle(handle);
-      if (busyHandle || !clean || typeof paused !== 'boolean') return;
-      if (typeof fetchImpl !== 'function') return;
-      let confirmed = false;
-      try {
-        busyHandle = clean;
-        setPauseButtonsBusy(busyHandle);
-        try {
-          const response = await fetchImpl('/api/push/paired-alerts', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', accept: 'application/json' },
-            body: JSON.stringify({ handle: clean, paused }),
-          });
-          confirmed = response && response.status === 200;
-        } catch (_) {
-          // A lost reply can follow a successful write. Read back without resending.
-        }
-        const mine = await load();
-        const root = doc.getElementById('notice-devices');
-        if (!confirmed && mine === loadTicket && root && root.querySelector('li')) {
-          const feedback = doc.createElement('p');
-          feedback.setAttribute('role', 'status');
-          feedback.textContent = text('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the');
-          root.appendChild(feedback);
-        }
-      } finally {
-        busyHandle = '';
-        setPauseButtonsBusy('');
-      }
-    }
-    async function load() {
-      label();
-      const root = doc.getElementById('notice-devices');
-      const retry = doc.getElementById('notice-devices-retry');
-      const mine = ++loadTicket;
-      if (!root || typeof fetchImpl !== 'function') return mine;
-      try {
-        const response = await fetchImpl('/api/push/paired-alerts', { headers: { accept: 'application/json' } });
-        if (mine !== loadTicket) return mine;
-        if (response && response.status === 404) {
-          const status = await fetchImpl('/api/push/status', { headers: { accept: 'application/json' } });
-          if (mine !== loadTicket) return mine;
-          if (!status || status.ok !== true) throw new Error('status');
-          const statusBody = await status.json();
-          if (mine !== loadTicket) return mine;
-          const state = renderDevices(root, statusBody);
-          if (retry) retry.hidden = state === 'ok';
-          return mine;
-        }
-        if (!response || response.ok !== true) throw new Error('paired');
-        const pairedBody = await response.json();
-        if (mine !== loadTicket) return mine;
-        const active = doc.activeElement;
-        const restoreHandle = active && active.getAttribute && typeof root.contains === 'function' && root.contains(active)
-          ? pairedHandle(active.getAttribute('data-notice-pause'))
-          : '';
-        const state = renderPaired(root, pairedBody);
-        if (busyHandle) setPauseButtonsBusy(busyHandle);
-        if (restoreHandle && typeof root.querySelector === 'function') {
-          const next = root.querySelector('[data-notice-pause="' + restoreHandle + '"]');
-          if (next && typeof next.focus === 'function') next.focus();
-        }
-        if (retry) retry.hidden = state === 'ok';
-      } catch (_) {
-        if (mine !== loadTicket) return mine;
-        root.textContent = '';
-        const fail = root.ownerDocument.createElement('p');
-        fail.setAttribute('data-notice-devices', 'failed');
-        fail.textContent = text('journal.window.notifications.settings.devices.failed');
-        root.appendChild(fail);
-        if (retry) retry.hidden = false;
-      }
-      return mine;
-    }
-    const button = doc.getElementById('notice-permission');
-    if (button && button.addEventListener) {
-      button.addEventListener('click', async () => {
-        if (mode() !== 'default') return;
-        if (typeof env.requestPermission === 'function') await env.requestPermission();
-        label();
-      });
-    }
-    const testButton = doc.getElementById('notice-test');
-    if (testButton && testButton.addEventListener) {
-      testButton.addEventListener('click', () => { sendTest(); });
-    }
-    const retry = doc.getElementById('notice-devices-retry');
-    if (retry && retry.addEventListener) retry.addEventListener('click', () => { load(); });
-    const devices = doc.getElementById('notice-devices');
-    if (devices && devices.addEventListener) {
-      devices.addEventListener('click', (event) => {
-        let at = event && event.target;
-        let button = null;
-        while (at && at !== devices) {
-          if (at.getAttribute && at.getAttribute('data-notice-pause')) {
-            button = at;
-            break;
-          }
-          at = at.parentElement || null;
-        }
-        if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
-        postPause(button.getAttribute('data-notice-pause'), button.getAttribute('data-notice-paused') !== 'true');
-      });
-    }
-    return { load, label };
-  }
-
-  function doorText(id, args, fallback) {
-    if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
-      try {
-        return global.JournalI18n.render(id, args || []);
-      } catch (error) {
-        if (!String(error && error.message || '').includes('Unknown message')) throw error;
-      }
-    }
-    return fallback;
-  }
-
-  function bindStatusDoor(env) {
-    const doc = env.document;
-    const pane = doc.getElementById('status-pane');
-    const slot = doc.getElementById('notice-history-count');
-    const fetchImpl = env.fetch;
-    if (!pane || !slot || typeof fetchImpl !== 'function') return { sync() {} };
-    let shown = false;
-    let ticket = 0;
-    function paint(value) {
-      slot.textContent = value || '';
-    }
-    async function load() {
-      const mine = ++ticket;
-      try {
-        const response = await fetchImpl('/api/notifications?limit=1', { method: 'GET' });
-        const body = response && typeof response.json === 'function' ? await response.json() : null;
-        if (mine !== ticket) return;
-        if (!body || typeof body.unread_total !== 'number') {
-          paint(doorText('journal.window.notifications.door.unknown', [], 'recent notifications'));
-          return;
-        }
-        if (body.unread_total === 0) {
-          paint(doorText('journal.window.notifications.door.zero', [], 'all caught up'));
-          return;
-        }
-        paint(doorText(
-          'journal.window.notifications.door.count',
-          [['count', body.unread_total]],
-          String(body.unread_total) + ' unread in your journal',
-        ));
-      } catch (_) {
-        if (mine !== ticket) return;
-        paint(doorText('journal.window.notifications.door.unknown', [], 'recent notifications'));
-      }
-    }
-    function sync() {
-      const visible = !pane.hidden && !(pane.hasAttribute && pane.hasAttribute('hidden'));
-      if (!visible) {
-        shown = false;
-        return;
-      }
-      if (shown) return;
-      shown = true;
-      load();
-    }
-    if (typeof global.MutationObserver === 'function') {
-      try {
-        const observer = new global.MutationObserver(sync);
-        observer.observe(pane, { attributes: true, attributeFilter: ['hidden'] });
-      } catch (_) {}
-    }
-    sync();
-    return { sync };
-  }
-
-  const NATIVE_FOCUSABLE = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']);
 
   function clearHighlightScope(scope) {
     if (!scope || typeof scope.querySelectorAll !== 'function') return;
@@ -949,7 +568,7 @@
           at = at.parentElement || null;
         }
       }
-      if (!highlightVisible(match)) {
+      if (!isNodeVisible(match)) {
         return { kind: 'card', node: match, acknowledged: false, revealed: false };
       }
       match.classList.add('access-notice');
@@ -985,7 +604,7 @@
     } else if (typeof root.appendChild === 'function') {
       root.appendChild(banner);
     }
-    if (!highlightVisible(banner)) {
+    if (!isNodeVisible(banner)) {
       if (typeof banner.remove === 'function') banner.remove();
       else if (banner.parentElement && typeof banner.parentElement.removeChild === 'function') {
         banner.parentElement.removeChild(banner);
@@ -1008,7 +627,7 @@
   }
 
   function focusAccessHighlight(node) {
-    if (!highlightVisible(node)) return false;
+    if (!isNodeVisible(node)) return false;
     const tag = String(node.tagName || '').toUpperCase();
     const hasTabindex = typeof node.hasAttribute === 'function' && node.hasAttribute('tabindex');
     if (!NATIVE_FOCUSABLE.has(tag) && !hasTabindex && typeof node.setAttribute === 'function') {
@@ -1028,11 +647,156 @@
     return true;
   }
 
-  function text(id, args) {
-    if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
-      return args ? global.JournalI18n.render(id, args) : global.JournalI18n.render(id);
+  function bindAccessHighlight(opts) {
+    const ctx = opts.ctx;
+    const win = opts.window || global;
+    const loc = opts.location || win.location;
+    const callFetch = (url, init) => (typeof opts.fetch === 'function' ? opts.fetch(url, init) : win.fetch(url, init));
+    let occurrence = '';
+    let payload = null;
+    let readyFlag = false;
+    let applied = false;
+    let focusPending = false;
+    let revealedOnce = false;
+    let ownerInteracted = false;
+    let ticket = 0;
+    let fetchCtrl = null;
+
+    function abortFetch() {
+      if (!fetchCtrl) return;
+      const ac = fetchCtrl;
+      fetchCtrl = null;
+      try { ac.abort(); } catch (_) {}
     }
-    return id;
+
+    function clear() {
+      applied = false;
+      applyAccessHighlight(opts.root, null, { bannerContainer: opts.bannerContainer, ready: false });
+    }
+
+    function scheduleFocus(initialNode, mine) {
+      const run = () => {
+        const exec = () => {
+          if (ctx.disposed || mine !== ticket || !occurrence || ownerInteracted) return;
+          if (typeof opts.canFocus === 'function' && !opts.canFocus()) return;
+          const live = (initialNode && initialNode.isConnected)
+            ? initialNode
+            : (opts.root?.querySelector?.('.access-notice') || opts.bannerContainer?.querySelector?.('.access-notice-banner'));
+          if (live) focusAccessHighlight(live);
+        };
+        if (typeof ctx.setTimeout === 'function') ctx.setTimeout(exec, 0);
+        else exec();
+      };
+      const currentView = win.SolViews?.current?.();
+      if (currentView && typeof win.SolViews?.whenReady === 'function') {
+        win.SolViews.whenReady(currentView, 300).then(run);
+      } else {
+        run();
+      }
+    }
+
+    function paint() {
+      if (ctx.disposed) return;
+      if (typeof opts.isReady === 'function' && !opts.isReady()) {
+        clear();
+        return;
+      }
+      if (!readyFlag || !occurrence) return;
+      const prepared = typeof opts.prepare === 'function'
+        ? opts.prepare(payload, occurrence)
+        : { payload, occurrence, focusable: true };
+      const result = applyAccessHighlight(opts.root, prepared.payload, {
+        cardSelector: opts.cardSelector,
+        attr: opts.attr,
+        bannerContainer: opts.bannerContainer,
+        occurrence: prepared.occurrence,
+        revealDetails: Boolean(opts.revealDetails) && !revealedOnce,
+        ready: true,
+      });
+      applied = true;
+      if (result.revealed) {
+        if (opts.revealDetails) revealedOnce = true;
+        if (focusPending && result.kind !== 'quiet' && prepared.focusable !== false && !ownerInteracted) {
+          focusPending = false;
+          scheduleFocus(result.node, ticket);
+        }
+      }
+    }
+
+    function syncLocation(isPop) {
+      const next = highlightOccurrence(loc);
+      if (isPop && next === occurrence) return;
+      ticket += 1;
+      abortFetch();
+      occurrence = next;
+      payload = null;
+      applied = false;
+      revealedOnce = false;
+      focusPending = Boolean(next) && !isPop && win.solRouter?.arrival?.() !== 'pop';
+      clear();
+      if (!next) {
+        readyFlag = true;
+        return;
+      }
+      readyFlag = false;
+      if (typeof opts.fetch !== 'function' && typeof win.fetch !== 'function') {
+        readyFlag = true;
+        return;
+      }
+      const mine = ticket;
+      const AC = win.AbortController || (typeof AbortController === 'function' ? AbortController : null);
+      fetchCtrl = AC ? new AC() : null;
+      Promise.resolve()
+        .then(() => callFetch(`${opts.endpoint}/${next}`, {
+          headers: { accept: 'application/json' },
+          signal: fetchCtrl ? fetchCtrl.signal : ctx.signal,
+        }))
+        .then((response) => (response && response.ok ? response.json() : null))
+        .then((data) => {
+          if (ctx.disposed || mine !== ticket) return;
+          payload = data;
+          readyFlag = true;
+          applied = false;
+          paint();
+        })
+        .catch(() => {
+          if (ctx.disposed || mine !== ticket) return;
+          payload = null;
+          readyFlag = true;
+          applied = false;
+          paint();
+        });
+    }
+
+    if (opts.interactionRoot && typeof ctx.on === 'function') {
+      const mark = () => { ownerInteracted = true; };
+      ctx.on(opts.interactionRoot, 'pointerdown', mark, { capture: true });
+      ctx.on(opts.interactionRoot, 'keydown', mark, { capture: true });
+      ctx.on(opts.interactionRoot, 'focusin', (event) => {
+        const target = event && event.target;
+        if (!target) return;
+        if (typeof opts.ignoreFocusTarget === 'function' && opts.ignoreFocusTarget(target)) return;
+        if (target.classList && (target.classList.contains('access-notice') || target.classList.contains('access-notice-banner'))) return;
+        if (typeof target.matches === 'function' && target.matches('input, button, select, textarea, a[href], summary')) {
+          ownerInteracted = true;
+        }
+      }, { capture: true });
+    }
+    if (typeof ctx.on === 'function') {
+      ctx.on(win, 'popstate', () => { syncLocation(true); });
+    }
+    if (typeof ctx.onDispose === 'function') {
+      ctx.onDispose(abortFetch);
+    }
+    syncLocation(false);
+
+    return {
+      paint,
+      clear,
+      invalidate() { applied = false; },
+      hasOccurrence() { return Boolean(occurrence); },
+      isApplied() { return applied; },
+    };
   }
 
   const api = {
@@ -1044,16 +808,15 @@
     highlightOccurrence,
     applyAccessHighlight,
     focusAccessHighlight,
+    bindAccessHighlight,
     viewAllowed,
     embeddedHost,
     covered,
+    isNodeVisible,
     create,
-    renderDevices,
-    bindNotices,
     operationId,
     hexId,
     postNoticeWrite,
-    bindStatusDoor,
   };
 
   global.SolNotice = api;
@@ -1063,17 +826,34 @@
     if (global.__solstoneNoticeBoot) return;
     if (!global.document || !global.location || typeof global.fetch !== 'function') return;
     global.__solstoneNoticeBoot = true;
-    bindStatusDoor({ document: global.document, fetch: global.fetch.bind(global) });
-    const ctx = create({ document: global.document, location: global.location, fetch: global.fetch.bind(global) });
-    const run = () => { ctx.scan(); };
-    if (global.document.readyState === 'loading') {
-      global.document.addEventListener('DOMContentLoaded', run);
-    } else {
-      run();
+    const bag = storageOf(global);
+    const ctx = create({
+      document: global.document,
+      location: global.location,
+      fetch: (url, init) => global.fetch(url, init),
+      storage: bag,
+      global,
+    });
+    let observer = null;
+    let observerAttached = false;
+    let retryHold = false;
+
+    function detachObserver() {
+      if (observer && observerAttached) {
+        try { observer.disconnect(); } catch (_) {}
+        observerAttached = false;
+      }
     }
-    if (typeof global.MutationObserver === 'function') {
-      const observer = new global.MutationObserver(run);
-      observer.observe(global.document.documentElement, {
+
+    function attachObserver() {
+      if (observerAttached || retryHold) return;
+      if (typeof global.MutationObserver !== 'function') return;
+      const target = global.document && global.document.documentElement;
+      if (!target) return;
+      if (!observer) {
+        observer = new global.MutationObserver(() => { void run(false); });
+      }
+      observer.observe(target, {
         childList: true,
         subtree: true,
         attributes: true,
@@ -1087,20 +867,47 @@
           'data-notice-highlight',
         ],
       });
+      observerAttached = true;
+    }
+
+    async function run(fromLifecycle) {
+      if (fromLifecycle) retryHold = false;
+      else if (retryHold) return;
+      if (!ctx.intent()) {
+        retryHold = false;
+        detachObserver();
+        return;
+      }
+      attachObserver();
+      const result = await ctx.scan();
+      if (!ctx.intent()) {
+        retryHold = false;
+        detachObserver();
+      } else if (result && result.kept) {
+        retryHold = true;
+        detachObserver();
+      } else if (!retryHold) {
+        attachObserver();
+      }
+    }
+
+    const onLifecycle = () => { void run(true); };
+    watchIntent(bag.store, onLifecycle);
+    if (global.document.readyState === 'loading' && typeof global.document.addEventListener === 'function') {
+      global.document.addEventListener('DOMContentLoaded', onLifecycle);
+    } else {
+      onLifecycle();
+    }
+    if (typeof global.document.addEventListener === 'function') {
+      global.document.addEventListener('visibilitychange', onLifecycle);
+      global.document.addEventListener('workspace:mounted', onLifecycle);
     }
     if (typeof global.addEventListener === 'function') {
-      global.addEventListener('hashchange', run);
-      global.addEventListener('solstone:notice-host', run);
-    }
-    if (typeof global.dispatchEvent === 'function') {
-      try {
-        const readyEvent = typeof global.CustomEvent === 'function'
-          ? new global.CustomEvent('solstone:notice-ready')
-          : (typeof global.Event === 'function' ? new global.Event('solstone:notice-ready') : { type: 'solstone:notice-ready' });
-        global.dispatchEvent(readyEvent);
-      } catch (_) {
-        // Synthetic test globals may not expose Event constructors.
-      }
+      global.addEventListener('hashchange', onLifecycle);
+      global.addEventListener('popstate', onLifecycle);
+      global.addEventListener('solstone:notice-host', onLifecycle);
+      global.addEventListener('sol-dashboard-unlocked', onLifecycle);
+      global.addEventListener('online', onLifecycle);
     }
   }
 
