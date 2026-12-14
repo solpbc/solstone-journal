@@ -1,0 +1,16 @@
+{
+  "description": "Notification history title when a source on a Windows PC with no display label needed permission.",
+  "context": "Notification history device event. Notification history title when a source on a Windows PC with no display label needed permission.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6fc6d99b3a33824307626cf654fa750666f2685a0eac77f6282dccbd6761bbb8",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

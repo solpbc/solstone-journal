@@ -1,0 +1,21 @@
+{
+  "description": "Notification history title when intake ran into a problem on a named Windows PC. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history title when intake ran into a problem on a named Windows PC. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "05f2048e221891d4765b81af07171ef5f94acb839ae23e498231f0ab1e437214",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notification history body after an unnamed Windows PC regained reach to the owner's journal.",
+  "context": "Notification history device event. Notification history body after an unnamed Windows PC regained reach to the owner's journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a573aa44a62947e0dd8aade709b9f1624159124b99e106403c46422d27d0a032",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

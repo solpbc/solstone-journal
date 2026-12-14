@@ -1,0 +1,16 @@
+{
+  "description": "Notification history title when intake ran into a problem on an unnamed Windows PC.",
+  "context": "Notification history device event. Notification history title when intake ran into a problem on an unnamed Windows PC.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "befdce7796edcb5c49bc83c7fd50b7b34abb7692fa5d7d05324f7fdf67dfc87c",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

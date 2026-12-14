@@ -1,0 +1,16 @@
+{
+  "description": "Notification history body after a Windows intake problem cleared on an unnamed PC.",
+  "context": "Notification history device event. Notification history body after a Windows intake problem cleared on an unnamed PC.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f2334733f3d3f512f207314ca4f772bbb3563ce309e03121898d33b29629aef7",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

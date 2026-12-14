@@ -4370,7 +4370,10 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(changes["protocol_version"], 1);
-        for (method, path) in [("DELETE", format!("/api/notifications/{id}"))] {
+        for (method, path) in [
+            ("DELETE", format!("/api/notifications/{id}")),
+            ("POST", "/api/notifications/device".to_owned()),
+        ] {
             let response = app
                 .clone()
                 .oneshot(
@@ -4393,6 +4396,200 @@ mod tests {
                     .unwrap();
             assert_eq!(body["reason_code"], "read_only", "{method}");
         }
+    }
+
+    #[tokio::test]
+    async fn device_notification_honors_shell_guards_and_wakes_sse_silently() {
+        use std::sync::Arc;
+
+        use futures_util::StreamExt;
+        use solstone_core_convey_http::identity::{AccessBasis, Carrier, LinkedDeviceCid};
+        use solstone_core_sol_link::DeviceDoorAuthorization;
+        use solstone_core_sol_link::ledger::{
+            AuthorizationLedger, AuthorizedClientsRead, ClientEntry, ClientRole,
+        };
+        use tokio::sync::watch;
+
+        let cid_str = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let cid = LinkedDeviceCid::try_from(cid_str).expect("valid cid");
+        let linked = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid,
+            leaf_spki: vec![0x30, 0x00],
+        };
+        let now = time::OffsetDateTime::now_utc();
+        let at = format!(
+            "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z",
+            now.year(),
+            u8::from(now.month()),
+            now.day(),
+            now.hour(),
+            now.minute(),
+            now.second()
+        );
+        let payload = serde_json::json!({
+            "event_id": "55555555555555555555555555555501",
+            "kind": "mac_update",
+            "at": at,
+            "read": false,
+        })
+        .to_string();
+
+        // 1. session_gate redirects an unestablished journal to /init.
+        let unestablished = tempfile::TempDir::new_in("/var/tmp").expect("temp dir");
+        let app_unestablished = router(unestablished.path().to_path_buf());
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::HOST, "localhost")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.clone()))
+            .unwrap();
+        req.extensions_mut().insert(linked.clone());
+        let resp = app_unestablished.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FOUND);
+        assert_eq!(
+            resp.headers()
+                .get(header::LOCATION)
+                .and_then(|v| v.to_str().ok()),
+            Some("/init")
+        );
+
+        // 2. form_body_guard refuses text/plain on the composed router.
+        let journal = established_temp_journal();
+        let app_shell = router(journal.path().to_path_buf());
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::HOST, "localhost")
+            .header(header::CONTENT_TYPE, "text/plain")
+            .body(Body::from(payload.clone()))
+            .unwrap();
+        req.extensions_mut().insert(linked.clone());
+        let resp = app_shell.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+        let body: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        assert_eq!(body["reason_code"], "unsupported_media_type");
+
+        // 3. authorized_router enforces PairingPeer 403, revoked 403 pl_revoked,
+        //    malformed ledger 503 service_busy, and allows an authorized linked device.
+        let (_tx, rx) = watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ));
+        let door_app =
+            crate::authorization_gate::authorized_router(journal.path().to_path_buf(), rx)
+                .into_inner();
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.clone()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        });
+        let resp = door_app.clone().oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.clone()))
+            .unwrap();
+        req.extensions_mut().insert(linked.clone());
+        let resp = door_app.clone().oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+        let body: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        assert_eq!(body["reason_code"], "pl_revoked");
+
+        let ledger_path = journal.path().join("link/authorized_clients.json");
+        fs::create_dir_all(ledger_path.parent().unwrap()).unwrap();
+        fs::write(&ledger_path, b"not json").unwrap();
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload.clone()))
+            .unwrap();
+        req.extensions_mut().insert(linked.clone());
+        let resp = door_app.clone().oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let body: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        assert_eq!(body["reason_code"], "service_busy");
+        fs::remove_file(&ledger_path).unwrap();
+
+        // Authorize the device and verify a silent SSE changed frame with no owner_notice card.
+        let ca_dir = journal.path().join("link/ca");
+        fs::create_dir_all(&ca_dir).unwrap();
+        let ca = solstone_core_sol_link::ca::generate_ca().expect("ca");
+        let spki = ca.spki_der().to_vec();
+        let instance_id = solstone_core_sol_link::ca::jid_from_spki(&spki).expect("jid");
+        fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
+        fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
+        fs::write(
+            journal.path().join("link/state.json"),
+            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
+        )
+        .unwrap();
+        let mut ledger = AuthorizationLedger::new(journal.path());
+        ledger
+            .add(ClientEntry::new(
+                cid_str,
+                "Studio Mac",
+                "2026-08-01T00:00:00Z",
+                "inst-1",
+                ClientRole::Roleless,
+            ))
+            .expect("authorize");
+
+        let before = solstone_core_push::notification_listener_count(journal.path());
+        let sse_resp = crate::sse::events(
+            journal.path().to_path_buf(),
+            None,
+            Arc::new(tokio::sync::Notify::new()),
+        )
+        .await;
+        let mut stream = sse_resp.into_body().into_data_stream();
+        let reader = tokio::spawn(async move {
+            let mut wire = String::new();
+            tokio::time::timeout(std::time::Duration::from_secs(3), async {
+                while !wire.contains("event: changed") {
+                    let chunk = stream.next().await.expect("stream open").unwrap();
+                    wire.push_str(std::str::from_utf8(&chunk).unwrap());
+                }
+                wire
+            })
+            .await
+        });
+        tokio::time::timeout(std::time::Duration::from_secs(2), async {
+            while solstone_core_push::notification_listener_count(journal.path()) == before {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .expect("sse listener armed");
+
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/api/notifications/device")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(payload))
+            .unwrap();
+        req.extensions_mut().insert(linked);
+        let resp = door_app.oneshot(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        assert_eq!(body["id"].as_str().unwrap().len(), 32);
+
+        let wire = reader.await.expect("reader").expect("changed frame");
+        assert!(wire.contains("event: changed"), "{wire}");
+        assert!(!wire.contains("owner_notice"), "{wire}");
+        assert!(!wire.contains("Studio Mac"), "{wire}");
     }
 
     #[tokio::test]

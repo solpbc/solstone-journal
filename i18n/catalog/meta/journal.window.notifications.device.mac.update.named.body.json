@@ -1,0 +1,21 @@
+{
+  "description": "Notification history body when an update was available for a named Mac. device_name is the device's display label.",
+  "context": "Notification history device event. Notification history body when an update was available for a named Mac. device_name is the device's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a7f00b009b160c6e59daa00bc7657ae650b4e2f41ba191f89ec0a976c5676431",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Notification history title when a source on a named Windows PC needed permission. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history title when a source on a named Windows PC needed permission. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "df128361d47f255432a18c79a60ad309cf4e56757577894cf84ece38de2c42a6",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

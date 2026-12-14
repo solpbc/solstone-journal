@@ -31773,3 +31773,47 @@ journal.window.agents.activity.reason.read.home = this connection can't read hom
 journal.window.sources.ha.error.date = choose today or an earlier date.
 
 journal.window.sources.ha.change = if you choose a different person, your journal starts saving their arrivals and departures from now on.
+
+journal.window.notifications.device.mac.update.named.title = a solstone update was available on { $device_name }
+
+journal.window.notifications.device.mac.update.unnamed.title = a solstone update was available on one of your macs
+
+journal.window.notifications.device.mac.update.named.body = open the solstone app on { $device_name } to check for it. it may still need a download.
+
+journal.window.notifications.device.mac.update.unnamed.body = open the solstone app on that mac to check for it. it may still need a download.
+
+journal.window.notifications.device.windows.permission.named.title = a source on { $device_name } needed your permission
+
+journal.window.notifications.device.windows.permission.unnamed.title = a source on one of your windows PCs needed your permission
+
+journal.window.notifications.device.windows.permission.named.body = a source on { $device_name } needed permission in windows. open the solstone app on { $device_name } to check its sources.
+
+journal.window.notifications.device.windows.permission.unnamed.body = a source on that PC needed permission in windows. open the solstone app on that PC to check its sources.
+
+journal.window.notifications.device.windows.permission.resolved.named.body = a source on { $device_name } needed permission in windows, and that cleared later. open the solstone app on { $device_name } if you want to check its sources.
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = a source on that PC needed permission in windows, and that cleared later. open the solstone app on that PC if you want to check its sources.
+
+journal.window.notifications.device.windows.stopped.named.title = intake ran into a problem on { $device_name }
+
+journal.window.notifications.device.windows.stopped.unnamed.title = intake ran into a problem on one of your windows PCs
+
+journal.window.notifications.device.windows.stopped.named.body = intake on { $device_name } ran into a problem. open the solstone app on { $device_name } to check what happened.
+
+journal.window.notifications.device.windows.stopped.unnamed.body = intake on that PC ran into a problem. open the solstone app on that PC to check what happened.
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = intake on { $device_name } ran into a problem, and that cleared later. open the solstone app on { $device_name } if you want to check it.
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = intake on that PC ran into a problem, and that cleared later. open the solstone app on that PC if you want to check it.
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } couldn't reach your journal
+
+journal.window.notifications.device.windows.offline.unnamed.title = one of your windows PCs couldn't reach your journal
+
+journal.window.notifications.device.windows.offline.named.body = your journal was out of reach from { $device_name }. items stay saved on that PC while it's out of reach. open the solstone app on { $device_name } to check the connection.
+
+journal.window.notifications.device.windows.offline.unnamed.body = your journal was out of reach from that PC. items stay saved on that PC while it's out of reach. open the solstone app there to check the connection.
+
+journal.window.notifications.device.windows.offline.resolved.named.body = your journal was out of reach from { $device_name }, and it came back in reach later. open the solstone app on { $device_name } if you want to check its connection.
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = your journal was out of reach from that PC, and it came back in reach later. open the solstone app there if you want to check its connection.

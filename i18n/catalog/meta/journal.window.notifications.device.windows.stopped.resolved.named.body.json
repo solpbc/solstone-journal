@@ -1,0 +1,21 @@
+{
+  "description": "Notification history body after a Windows intake problem cleared on a named PC. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history body after a Windows intake problem cleared on a named PC. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cbe226a04721479409d322f6a69175d862702399382fedc0010878a85547fd45",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

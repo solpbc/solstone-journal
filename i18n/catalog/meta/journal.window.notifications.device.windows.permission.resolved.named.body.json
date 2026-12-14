@@ -1,0 +1,21 @@
+{
+  "description": "Notification history body after a Windows source permission issue cleared on a named PC. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history body after a Windows source permission issue cleared on a named PC. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fec97b7e0547f7b776eb2424adb2d318daf68725753ae9fd48e9135389e9a657",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

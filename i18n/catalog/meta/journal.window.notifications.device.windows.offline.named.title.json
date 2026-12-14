@@ -1,0 +1,21 @@
+{
+  "description": "Notification history title when a named Windows PC could not reach the owner's journal. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history title when a named Windows PC could not reach the owner's journal. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f6747005d58ff977d8d5f96169705e214d20e69811cff15608317113200b9d13",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

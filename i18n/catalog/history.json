@@ -144893,6 +144893,358 @@
       "selector": null
     },
     {
+      "id": "journal.window.notifications.device.mac.update.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e6d61632e7570646174652e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.mac.update.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.mac.update.named.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e6d61632e7570646174652e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.mac.update.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.mac.update.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e6d61632e7570646174652e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.mac.update.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.mac.update.unnamed.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e6d61632e7570646174652e756e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.mac.update.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.offline.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.named.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.offline.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.resolved.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e7265736f6c7665642e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.offline.resolved.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.resolved.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e7265736f6c7665642e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.offline.resolved.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.offline.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.offline.unnamed.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e6f66666c696e652e756e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.offline.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.permission.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.named.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.permission.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.resolved.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e7265736f6c7665642e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.permission.resolved.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.resolved.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e7265736f6c7665642e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.permission.resolved.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.permission.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.permission.unnamed.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e7065726d697373696f6e2e756e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.permission.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.stopped.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.named.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.stopped.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.resolved.named.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e7265736f6c7665642e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.stopped.resolved.named",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device_name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.resolved.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e7265736f6c7665642e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.stopped.resolved.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.unnamed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e756e6e616d65642e626f6479",
+      "namespace": "journal.window.notifications.device.windows.stopped.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.notifications.device.windows.stopped.unnamed.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e6465766963652e77696e646f77732e73746f707065642e756e6e616d65642e7469746c65",
+      "namespace": "journal.window.notifications.device.windows.stopped.unnamed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.notifications.devices.empty",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e646576696365732e656d707479",
       "namespace": "journal.window.notifications.devices",

@@ -1,0 +1,16 @@
+{
+  "description": "Notification history body while a source on an unnamed Windows PC needed permission.",
+  "context": "Notification history device event. Notification history body while a source on an unnamed Windows PC needed permission.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d7ecdef03fea09c845e1d798192df5b50cfed5daace9fd09070467b20f625ea",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

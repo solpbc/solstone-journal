@@ -1,0 +1,16 @@
+{
+  "description": "Notification history title when an update was available for a Mac with no display label.",
+  "context": "Notification history device event. Notification history title when an update was available for a Mac with no display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bc3dcc14650f1432626a594387a83dc3b231b91d97086c374d704330c8620200",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

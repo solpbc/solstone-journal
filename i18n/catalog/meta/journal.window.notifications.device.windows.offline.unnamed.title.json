@@ -1,0 +1,16 @@
+{
+  "description": "Notification history title when an unnamed Windows PC could not reach the owner's journal.",
+  "context": "Notification history device event. Notification history title when an unnamed Windows PC could not reach the owner's journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "729de76142a0be3575d4b4ac29d2aeaf1e7044f2ba55bb0b1eca5cf7684a6fe8",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

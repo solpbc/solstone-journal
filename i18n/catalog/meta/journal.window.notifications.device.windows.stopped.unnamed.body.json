@@ -1,0 +1,16 @@
+{
+  "description": "Notification history body while intake ran into a problem on an unnamed Windows PC.",
+  "context": "Notification history device event. Notification history body while intake ran into a problem on an unnamed Windows PC.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7361606cc9ee173135bdca4a1366e7c191ee98dc1f7a5437142a4a4f9321db3f",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -86,6 +86,10 @@ pub(crate) fn api_router_with_transport(
             post(crate::history::test_notification),
         )
         .route(
+            "/api/notifications/device",
+            post(crate::history::device_notification),
+        )
+        .route(
             "/api/notifications/{id}",
             get(crate::history::detail_notification).delete(crate::history::delete_notification),
         )

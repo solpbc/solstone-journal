@@ -19,6 +19,8 @@ use crate::weekly::observe_with_transport;
 
 const FIXTURE: &str = include_str!("../../../../contracts/notifications/v1-cases.json");
 const TEST_FIXTURE: &str = include_str!("../../../../contracts/notifications/test-endpoint.json");
+const DEVICE_FIXTURE: &str =
+    include_str!("../../../../contracts/notifications/device-endpoint.json");
 
 struct CountingRelay {
     posts: AtomicUsize,
@@ -2960,4 +2962,1149 @@ fn an_unreadable_history_file_is_left_unchanged() {
         super::QuietMemory::Unavailable
     );
     assert_eq!(std::fs::read(&path).unwrap(), before);
+}
+
+const DEVICE_CID_A: &str =
+    "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const DEVICE_CID_B: &str =
+    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+fn linked_cid(cid: &str) -> AccessBasis {
+    AccessBasis::LinkedDevice {
+        carrier: Carrier::Direct,
+        cid: LinkedDeviceCid::try_from(cid).expect("cid"),
+        leaf_spki: vec![0x30, 0x00],
+    }
+}
+
+fn authorize_ledger_device(root: &std::path::Path, cid: &str, label: &str) {
+    let ca_dir = root.join("link/ca");
+    std::fs::create_dir_all(&ca_dir).unwrap();
+    if !ca_dir.join("cert.pem").exists() {
+        let ca = solstone_core_sol_link::ca::generate_ca().expect("ca");
+        let spki_der = ca.spki_der().to_vec();
+        let instance_id = solstone_core_sol_link::ca::jid_from_spki(&spki_der).expect("jid");
+        std::fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
+        std::fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
+        std::fs::write(
+            root.join("link/state.json"),
+            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
+        )
+        .unwrap();
+    }
+    let mut ledger = solstone_core_sol_link::ledger::AuthorizationLedger::new(root);
+    ledger
+        .add(solstone_core_sol_link::ledger::ClientEntry::new(
+            cid,
+            label,
+            "2026-08-01T00:00:00Z",
+            "inst-1",
+            solstone_core_sol_link::ledger::ClientRole::Roleless,
+        ))
+        .expect("authorize");
+}
+
+async fn call_raw(
+    app: &axum::Router,
+    uri: &str,
+    basis: Option<AccessBasis>,
+    body: Vec<u8>,
+) -> (StatusCode, Value, Option<String>) {
+    let mut request = Request::builder()
+        .method("POST")
+        .uri(uri)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body))
+        .expect("request");
+    if let Some(basis) = basis {
+        request.extensions_mut().insert(basis);
+    }
+    let response = app.clone().oneshot(request).await.expect("response");
+    let status = response.status();
+    let cache = response
+        .headers()
+        .get(header::CACHE_CONTROL)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned);
+    let bytes = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("body");
+    let value = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+    };
+    (status, value, cache)
+}
+
+#[tokio::test]
+async fn device_notification_enforces_fixture_auth_schema_and_ledger_boundaries() {
+    let spec: Value = serde_json::from_str(DEVICE_FIXTURE).expect("device fixture");
+    assert_eq!(spec["route"], "POST /api/notifications/device");
+    assert_eq!(spec["body_limit_bytes"], 4096);
+    assert_eq!(spec["push_registration_required"], false);
+
+    let root = journal();
+    authorize_ledger_device(root.path(), DEVICE_CID_A, "Studio Mac");
+    let (app, transport) = counted(root.path());
+    let now = format_notification_at(OffsetDateTime::now_utc());
+    let event_id = "11111111111111111111111111111111";
+
+    // Wrong or absent AccessBasis fails closed BEFORE reading an oversized/invalid body.
+    let huge = vec![b'x'; 5000];
+    for basis in [
+        None,
+        Some(localhost()),
+        Some(AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        }),
+    ] {
+        let (status, body, cache) =
+            call_raw(&app, "/api/notifications/device", basis, huge.clone()).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "linked_device_required");
+        assert_eq!(cache.as_deref(), Some("no-store"));
+    }
+
+    // Revoked / unlisted linked device is refused on direct api_router.
+    let valid_mac = json!({
+        "event_id": event_id,
+        "kind": "mac_update",
+        "at": now,
+        "read": false,
+    });
+    let (status, body, cache) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(valid_mac.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(body["reason_code"], "forbidden");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+
+    // Oversized body (> 4096 bytes) rejected.
+    let (status, body, cache) = call_raw(
+        &app,
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        huge,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+
+    // Duplicate JSON keys rejected.
+    let dup_key = format!(
+        r#"{{"event_id":"{event_id}","event_id":"{event_id}","kind":"mac_update","at":"{now}","read":false}}"#
+    );
+    let (status, body, cache) = call_raw(
+        &app,
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        dup_key.into_bytes(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+
+    // Schema rejections: bad event_id, unknown kind, signed/negative-year/non-UTC timestamps,
+    // explicit null recovered_at, recovered_at on mac_update, recovered_at < at, and extra fields.
+    let earlier =
+        format_notification_at(OffsetDateTime::now_utc().saturating_sub(TimeSpan::seconds(60)));
+    let invalid_bodies: Vec<Value> = vec![
+        json!({"event_id": "1111111111111111111111111111111G", "kind": "mac_update", "at": now, "read": false}),
+        json!({"event_id": "1111111111111111111111111111111A", "kind": "mac_update", "at": now, "read": false}),
+        json!({"event_id": event_id, "kind": "linux_update", "at": now, "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": "-026-12-13T00:00:00Z", "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": "+026-12-13T00:00:00Z", "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": "2026-12-13T00:00:00.000Z", "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": "2026-12-13T00:00:00+00:00", "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": "2026-02-30T00:00:00Z", "read": false}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": "false"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "recovered_at": now}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "recovered_at": null}),
+        json!({"event_id": event_id, "kind": "windows_offline", "at": now, "read": false, "recovered_at": null}),
+        json!({"event_id": event_id, "kind": "windows_offline", "at": now, "read": false, "recovered_at": earlier}),
+        json!({"event_id": event_id, "kind": "windows_offline", "at": now, "read": false, "recovered_at": "-026-12-13T00:00:00Z"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "device_name": "spoof"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "title": "spoof"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "body": "spoof"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "target": "/app/settings"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "logs": "raw"}),
+        json!({"event_id": event_id, "kind": "mac_update", "at": now, "read": false, "path": "/tmp/x"}),
+    ];
+    for payload in invalid_bodies {
+        let (status, body, cache) = call(
+            &app,
+            "POST",
+            "/api/notifications/device",
+            Some(linked_cid(DEVICE_CID_A)),
+            Some(payload.clone()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{payload}");
+        assert_eq!(body["reason_code"], "request_invalid", "{payload}");
+        assert_eq!(cache.as_deref(), Some("no-store"));
+    }
+    assert!(!root.path().join("health/notifications.json").exists());
+
+    // Every wire kind declared in the fixture succeeds and yields a 32-hex id with target=null.
+    for (idx, kind_val) in spec["request"]["kinds"]
+        .as_array()
+        .expect("kinds")
+        .iter()
+        .enumerate()
+    {
+        let kind = kind_val.as_str().expect("kind");
+        let ev = format!("{:032x}", idx + 100);
+        let (status, body, cache) = call(
+            &app,
+            "POST",
+            "/api/notifications/device",
+            Some(linked_cid(DEVICE_CID_A)),
+            Some(json!({
+                "event_id": ev,
+                "kind": kind,
+                "at": now,
+                "read": false,
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{kind}");
+        assert_eq!(cache.as_deref(), Some("no-store"));
+        let id = body["id"].as_str().expect("id");
+        assert!(super::valid_hex_id(id), "{id}");
+    }
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+
+    // Unreadable / malformed / duplicate ledger returns 503 notifications_unavailable.
+    let ledger_path = root.path().join("link/authorized_clients.json");
+    let saved_ledger = std::fs::read(&ledger_path).unwrap();
+    std::fs::write(&ledger_path, b"not json").unwrap();
+    let (status, body, cache) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(valid_mac.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["reason_code"], "notifications_unavailable");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+
+    let mut rows: Vec<Value> = serde_json::from_slice(&saved_ledger).unwrap();
+    rows.push(rows[0].clone());
+    std::fs::write(&ledger_path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(valid_mac.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["reason_code"], "notifications_unavailable");
+
+    // Missing ledger returns 403 forbidden.
+    std::fs::remove_file(&ledger_path).unwrap();
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(valid_mac),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(body["reason_code"], "forbidden");
+}
+
+#[tokio::test]
+async fn device_notification_resolves_trusted_labels_and_ignores_push_and_pause_stores() {
+    let root = journal();
+    authorize_ledger_device(root.path(), DEVICE_CID_A, "Ledger Name");
+    // Corrupt push registry AND corrupt/pausing real pause file must not affect device history.
+    std::fs::create_dir_all(root.path().join("config")).unwrap();
+    std::fs::write(root.path().join("config/push-registry.json"), b"corrupt").unwrap();
+    std::fs::write(
+        root.path().join("config/push-alert-pause.json"),
+        b"corrupt pause",
+    )
+    .unwrap();
+
+    let (app, transport) = counted(root.path());
+    let now_dt = OffsetDateTime::now_utc();
+    let now = format_notification_at(now_dt);
+    let journal_meta = solstone_core_sol_link::JournalIdentityMeta {
+        name: Some("Test Home".to_owned()),
+        version: "0.1.0".to_owned(),
+    };
+
+    // 1. Corrupt client-descriptions.json falls back cleanly to ledger label (never 503).
+    std::fs::write(
+        root.path().join("link/client-descriptions.json"),
+        b"corrupt",
+    )
+    .unwrap();
+    let (status, created, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222201",
+            "kind": "mac_update",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id1 = created["id"].as_str().unwrap().to_owned();
+    let (_, detail1, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id1}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert!(
+        detail1["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Ledger Name")
+    );
+    assert!(
+        detail1["item"]["body"]
+            .as_str()
+            .unwrap()
+            .contains("Ledger Name")
+    );
+    assert!(
+        !detail1["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("{ $device_name }")
+    );
+
+    // 2. Reported name overrides ledger label.
+    std::fs::remove_file(root.path().join("link/client-descriptions.json")).unwrap();
+    solstone_core_sol_link::put_self_description(
+        root.path(),
+        DEVICE_CID_A,
+        solstone_core_sol_link::PutSelfDescriptionRequest {
+            protocol_version: 1,
+            expected_revision: 0,
+            reported: Some(solstone_core_sol_link::ReportedDescription {
+                name: Some("Reported Studio".to_owned()),
+                platform: Some("macos".to_owned()),
+                device_type: Some("desktop".to_owned()),
+                app_id: Some("solstone-macos".to_owned()),
+                app_version: Some("1.0.0".to_owned()),
+            }),
+        },
+        now_dt,
+        journal_meta.clone(),
+    )
+    .expect("put self description");
+    let (status, created2, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222202",
+            "kind": "windows_permission",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id2 = created2["id"].as_str().unwrap().to_owned();
+    let (_, detail2, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id2}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert!(
+        detail2["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Reported Studio")
+    );
+    assert!(
+        !detail2["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Ledger Name")
+    );
+
+    // 3. Owner rename (PATCH /api/clients/{cid}/label -> owner_label) overrides reported.name.
+    solstone_core_sol_link::patch_owner_label(
+        root.path(),
+        DEVICE_CID_A,
+        Some("Desk Rig".to_owned()),
+        now_dt,
+        journal_meta,
+    )
+    .expect("patch owner label");
+    let (status, created3, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222203",
+            "kind": "windows_stopped",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id3 = created3["id"].as_str().unwrap().to_owned();
+    let (_, detail3, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id3}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert!(
+        detail3["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Desk Rig")
+    );
+    assert!(
+        !detail3["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Reported Studio")
+    );
+
+    // 4. Blank/whitespace-only ledger label even with label_ordinal=2 uses unnamed wording (never "(2)").
+    authorize_ledger_device(root.path(), DEVICE_CID_B, "   ");
+    let ledger_path = root.path().join("link/authorized_clients.json");
+    let mut rows: Vec<Value> =
+        serde_json::from_slice(&std::fs::read(&ledger_path).unwrap()).unwrap();
+    for row in &mut rows {
+        if row["fingerprint"] == DEVICE_CID_B {
+            row["device_label"] = json!("   ");
+            row["client_label"] = json!("");
+            row["label_ordinal"] = json!(2);
+        }
+    }
+    std::fs::write(&ledger_path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let (status, created4, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222204",
+            "kind": "windows_offline",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id4 = created4["id"].as_str().unwrap().to_owned();
+    let (_, detail4, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id4}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    let title4 = detail4["item"]["title"].as_str().unwrap();
+    let body4 = detail4["item"]["body"].as_str().unwrap();
+    assert!(!title4.contains("(2)"), "{title4}");
+    assert!(!body4.contains("(2)"), "{body4}");
+    assert!(!title4.contains("{ $device_name }"));
+    assert_eq!(detail4["item"]["target"], Value::Null);
+
+    // 5. Whitespace-only device_label falls back to non-blank client_label (ordinal 1),
+    //    and non-blank label with label_ordinal=2 formats "<base> (2)".
+    for row in &mut rows {
+        if row["fingerprint"] == DEVICE_CID_B {
+            row["device_label"] = json!("   ");
+            row["client_label"] = json!("Spare Rig");
+            row["label_ordinal"] = json!(1);
+        }
+    }
+    std::fs::write(&ledger_path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let (status, created5, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222205",
+            "kind": "windows_stopped",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id5 = created5["id"].as_str().unwrap().to_owned();
+    let (_, detail5, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id5}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert!(
+        detail5["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Spare Rig")
+    );
+
+    for row in &mut rows {
+        if row["fingerprint"] == DEVICE_CID_B {
+            row["device_label"] = json!("Office PC");
+            row["label_ordinal"] = json!(2);
+        }
+    }
+    std::fs::write(&ledger_path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let (status, created6, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222206",
+            "kind": "windows_permission",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id6 = created6["id"].as_str().unwrap().to_owned();
+    let (_, detail6, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id6}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert!(
+        detail6["item"]["title"]
+            .as_str()
+            .unwrap()
+            .contains("Office PC (2)")
+    );
+
+    // 6. Valid registered phone push device + valid paused entry in push-alert-pause.json:
+    //    device history still returns 200, keeps store.pending empty, and triggers 0 relay posts.
+    std::fs::write(
+        root.path().join("config/push-registry.json"),
+        serde_json::to_vec(&json!({
+            "version": 2,
+            "devices": [{
+                "platform": "ios",
+                "cid": DEVICE_CID_A,
+                "device_token": "0123456789abcdef0123456789abcdef",
+                "bundle_id": "com.solstone.test",
+                "environment": "development",
+                "push_key": "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio",
+                "registered_at": now,
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    std::fs::write(
+        root.path().join("config/push-alert-pause.json"),
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "entries": [{
+                "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "fingerprint": DEVICE_CID_A,
+                "paused": true
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let (status, created7, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "22222222222222222222222222222207",
+            "kind": "mac_update",
+            "at": now,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(super::valid_hex_id(created7["id"].as_str().unwrap()));
+
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+    let stored = history_json(root.path());
+    assert!(stored.get("pending").is_none());
+}
+
+#[tokio::test]
+async fn device_notification_covers_separation_retry_read_delete_recovery_retention_and_silent_changes()
+ {
+    let root = journal();
+    authorize_ledger_device(root.path(), DEVICE_CID_A, "Work PC");
+    authorize_ledger_device(root.path(), DEVICE_CID_B, "Studio Mac");
+    let (app, transport) = counted(root.path());
+    let now_dt = OffsetDateTime::now_utc();
+    let at = format_notification_at(now_dt.saturating_sub(TimeSpan::minutes(10)));
+    let rec = format_notification_at(now_dt.saturating_sub(TimeSpan::minutes(2)));
+    let rec_later = format_notification_at(now_dt.saturating_sub(TimeSpan::minutes(1)));
+
+    // Seed an unrelated unread notice B that must remain untouched throughout.
+    let unrelated_id = testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk_low",
+            title: "Unrelated notice",
+            body: "Stays unread",
+            created_at: &at,
+            target: Some("/app/settings#storage"),
+            state: "active",
+            read: false,
+            resolved_at: None,
+        },
+    );
+    let (_, before_list, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let generation = before_list["generation"].as_str().unwrap().to_owned();
+    let start_rev = before_list["revision"].as_u64().unwrap();
+    assert_eq!(before_list["unread_total"], 1);
+
+    // Park a /changes waiter: device write must wake it with alert=false.
+    let parked = park_changes(&app, root.path(), &generation, start_rev).await;
+
+    let shared_event = "33333333333333333333333333333301";
+    let (status, first, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id_a = first["id"].as_str().unwrap().to_owned();
+
+    let (changes_status, changes_body, _) = parked.await.expect("changes returned");
+    assert_eq!(changes_status, StatusCode::OK);
+    assert_eq!(changes_body["reset"], false);
+    assert_eq!(changes_body["items"].as_array().unwrap().len(), 1);
+    assert_eq!(changes_body["items"][0]["id"], id_a);
+    assert_eq!(changes_body["items"][0]["op"], "upsert");
+    assert_eq!(changes_body["items"][0]["alert"], false);
+    assert_eq!(changes_body["unread_total"], 2);
+
+    // Device separation: Device B with the SAME event_id creates a distinct row and id.
+    let (status, second, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "mac_update",
+            "at": at,
+            "read": true,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id_b = second["id"].as_str().unwrap().to_owned();
+    assert_ne!(id_a, id_b);
+
+    // Pre-sync read=true starts read with viewed_at=None and does not raise unread_total.
+    let (_, detail_b, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id_b}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(detail_b["item"]["state"], "event");
+    assert_eq!(detail_b["item"]["read"], true);
+    assert_eq!(detail_b["item"]["viewed_at"], Value::Null);
+    assert_eq!(detail_b["unread_total"], 2);
+
+    // Retrying Device B with read=false never rolls back read=true and bumps nothing.
+    let rev_before_noop = history_json(root.path())["revision"].as_u64().unwrap();
+    let (status, retry_b, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_B)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "mac_update",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(retry_b["id"], id_b);
+    assert_eq!(
+        history_json(root.path())["revision"].as_u64().unwrap(),
+        rev_before_noop
+    );
+
+    // Reusing the same event_id on the same device with a different kind or timestamp returns 409 conflict.
+    let (status, conflict_kind, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "windows_stopped",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(conflict_kind["reason_code"], "conflict");
+    let (status, conflict_at, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "windows_offline",
+            "at": rec,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(conflict_at["reason_code"], "conflict");
+
+    // Ordinary /view and explicit mark-unread on Device A row (attention_revision becomes 3).
+    // Also confirm raw CID never appears in health/notifications.json and unrecovered Windows starts as state="event".
+    let raw_history =
+        std::fs::read_to_string(root.path().join("health/notifications.json")).unwrap();
+    assert!(
+        !raw_history.contains(DEVICE_CID_A),
+        "raw cid must not persist in history"
+    );
+    assert!(
+        !raw_history.contains(DEVICE_CID_B),
+        "raw cid must not persist in history"
+    );
+    let (_, detail_a_before, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id_a}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(detail_a_before["item"]["state"], "event");
+    let body_active = detail_a_before["item"]["body"].as_str().unwrap().to_owned();
+    let (status, viewed, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id_a}/view"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "44444444444444444444444444444401",
+            "revision": 1,
+            "attention_revision": 1,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(viewed["item"]["read"], true);
+    let viewed_at = viewed["item"]["viewed_at"].as_str().unwrap().to_owned();
+    let (status, unread_again, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id_a}/read"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "44444444444444444444444444444402",
+            "revision": 1,
+            "attention_revision": 2,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(unread_again["item"]["read"], false);
+    assert_eq!(unread_again["item"]["attention_revision"], 3);
+
+    // Windows recovery updates A silently in place (active -> resolved), preserves explicit journal
+    // unread (attention_revision=3) and viewed_at even when request carries read=true, and wakes /changes with cancel alert=false.
+    let rev_before_rec = history_json(root.path())["revision"].as_u64().unwrap();
+    let parked_rec = park_changes(&app, root.path(), &generation, rev_before_rec).await;
+    let (status, rec_resp, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "windows_offline",
+            "at": at,
+            "read": true,
+            "recovered_at": rec,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(rec_resp["id"], id_a);
+    let (_, rec_changes, _) = parked_rec.await.expect("recovery changes");
+    assert_eq!(rec_changes["items"][0]["id"], id_a);
+    assert_eq!(rec_changes["items"][0]["op"], "cancel");
+    assert_eq!(rec_changes["items"][0]["alert"], false);
+
+    let (_, detail_a_after, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id_a}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(detail_a_after["item"]["state"], "resolved");
+    assert_eq!(detail_a_after["item"]["revision"], 2);
+    assert_eq!(detail_a_after["item"]["read"], false);
+    assert_eq!(detail_a_after["item"]["attention_revision"], 3);
+    assert_eq!(detail_a_after["item"]["viewed_at"], viewed_at);
+    assert_ne!(
+        detail_a_after["item"]["body"].as_str().unwrap(),
+        body_active
+    );
+
+    // Stale unrecovered retry and duplicate recovery with another timestamp preserve resolved state and first resolved_at.
+    let rev_after_rec = history_json(root.path())["revision"].as_u64().unwrap();
+    for payload in [
+        json!({"event_id": shared_event, "kind": "windows_offline", "at": at, "read": false}),
+        json!({"event_id": shared_event, "kind": "windows_offline", "at": at, "read": true, "recovered_at": rec_later}),
+    ] {
+        let (status, resp, _) = call(
+            &app,
+            "POST",
+            "/api/notifications/device",
+            Some(linked_cid(DEVICE_CID_A)),
+            Some(payload),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(resp["id"], id_a);
+    }
+    let stored = history_json(root.path());
+    assert_eq!(stored["revision"].as_u64().unwrap(), rev_after_rec);
+    let row_a = stored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == id_a)
+        .unwrap();
+    assert_eq!(row_a["state"], "resolved");
+    assert_eq!(row_a["resolved_at"], rec);
+
+    // Untouched row (attention_revision=1) promotes read=false -> true on retry without inventing viewed_at.
+    let promo_event = "33333333333333333333333333333302";
+    let (status, p1, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": promo_event,
+            "kind": "windows_permission",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let promo_id = p1["id"].as_str().unwrap().to_owned();
+    let (status, p2, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": promo_event,
+            "kind": "windows_permission",
+            "at": at,
+            "read": true,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(p2["id"], promo_id);
+    let (_, promo_detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{promo_id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(promo_detail["item"]["read"], true);
+    assert_eq!(promo_detail["item"]["viewed_at"], Value::Null);
+    assert_eq!(promo_detail["item"]["attention_revision"], 2);
+
+    // Combined pre-sync Windows recovery arrives in a single POST.
+    let combined_event = "33333333333333333333333333333303";
+    let (status, combined, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": combined_event,
+            "kind": "windows_stopped",
+            "at": at,
+            "read": false,
+            "recovered_at": rec,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let combined_id = combined["id"].as_str().unwrap().to_owned();
+    let (_, combined_detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{combined_id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(combined_detail["item"]["state"], "resolved");
+
+    // Delete A -> device episode key moves from episodes into bounded operations,
+    // and retrying A returns 410 gone without resurrecting the row.
+    let (status, _, _) = call(
+        &app,
+        "DELETE",
+        &format!("/api/notifications/{id_a}"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "44444444444444444444444444444403",
+            "revision": 2,
+            "attention_revision": 3,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let after_delete = history_json(root.path());
+    assert!(
+        !after_delete["episodes"]
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|v| v == &id_a),
+        "deleted device episode key must be retired from episodes"
+    );
+    let expected_key_a = super::device_episode_key(DEVICE_CID_A, shared_event);
+    assert!(
+        after_delete["operations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|op| op == &expected_key_a),
+        "retired device key must move into bounded operations"
+    );
+    let (status, gone, cache) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": shared_event,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+            "recovered_at": rec,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::GONE);
+    assert_eq!(gone["reason_code"], "gone");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+    let (status, _, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id_a}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Retention edges:
+    // 1. Fresh event older than 90 days (Mac or unrecovered Windows) returns 410 gone without polluting changes.
+    let old_at = format_notification_at(now_dt.saturating_sub(TimeSpan::days(95)));
+    let rev_before_old = history_json(root.path())["revision"].as_u64().unwrap();
+    for (cid, ev, kind) in [
+        (
+            DEVICE_CID_B,
+            "33333333333333333333333333333304",
+            "mac_update",
+        ),
+        (
+            DEVICE_CID_A,
+            "33333333333333333333333333333305",
+            "windows_offline",
+        ),
+    ] {
+        let (status, old_resp, _) = call(
+            &app,
+            "POST",
+            "/api/notifications/device",
+            Some(linked_cid(cid)),
+            Some(json!({
+                "event_id": ev,
+                "kind": kind,
+                "at": old_at,
+                "read": false,
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::GONE, "{kind}");
+        assert_eq!(old_resp["reason_code"], "gone", "{kind}");
+    }
+    assert_eq!(
+        history_json(root.path())["revision"].as_u64().unwrap(),
+        rev_before_old
+    );
+
+    // 2. When a live Windows event ages past 90-day retention, retain retires its
+    //    device episode key out of episodes into operations and retry returns 410 gone.
+    let expiring_event = "33333333333333333333333333333307";
+    let (status, exp_created, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": expiring_event,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let exp_id = exp_created["id"].as_str().unwrap().to_owned();
+    let history_path = root.path().join("health/notifications.json");
+    let mut aged = history_json(root.path());
+    for row in aged["items"].as_array_mut().unwrap() {
+        if row["id"] == exp_id {
+            row["created_at"] = json!(old_at);
+        }
+    }
+    std::fs::write(&history_path, serde_json::to_vec_pretty(&aged).unwrap()).unwrap();
+    let (status, exp_retry, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": expiring_event,
+            "kind": "windows_offline",
+            "at": old_at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::GONE);
+    assert_eq!(exp_retry["reason_code"], "gone");
+    let stored_after_exp = history_json(root.path());
+    assert!(
+        !stored_after_exp["episodes"]
+            .as_object()
+            .unwrap()
+            .values()
+            .any(|v| v == &exp_id),
+        "expired device episode key must be retired from episodes"
+    );
+    assert!(
+        stored_after_exp["operations"].as_array().unwrap().len() <= super::OPERATION_CAP,
+        "operations dedup list stays bounded"
+    );
+
+    // Unrelated unread notice B stayed untouched throughout, and zero push calls happened.
+    let (_, detail_unrelated, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{unrelated_id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(detail_unrelated["item"]["read"], false);
+    assert_eq!(detail_unrelated["item"]["state"], "active");
+    assert_eq!(detail_unrelated["item"]["revision"], 1);
+    assert_eq!(detail_unrelated["item"]["attention_revision"], 1);
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+    assert!(stored_after_exp.get("pending").is_none());
+
+    // Corrupt health/notifications.json returns 503 notifications_unavailable and stays untouched.
+    std::fs::write(&history_path, b"{corrupt").unwrap();
+    let before_corrupt = std::fs::read(&history_path).unwrap();
+    let (status, body, cache) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "33333333333333333333333333333306",
+            "kind": "windows_stopped",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["reason_code"], "notifications_unavailable");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+    assert_eq!(std::fs::read(&history_path).unwrap(), before_corrupt);
 }

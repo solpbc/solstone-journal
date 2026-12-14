@@ -1,0 +1,55 @@
+{
+  "route": "POST /api/notifications/device",
+  "auth": "linked_device_only",
+  "push_registration_required": false,
+  "body_limit_bytes": 4096,
+  "request": {
+    "required": [
+      "event_id",
+      "kind",
+      "at",
+      "read"
+    ],
+    "optional_windows_only": [
+      "recovered_at"
+    ],
+    "deny_unknown_fields": true,
+    "reject_null_recovered_at": true,
+    "event_id": "32 lowercase hex",
+    "at": "YYYY-MM-DDTHH:MM:SSZ",
+    "kinds": [
+      "mac_update",
+      "windows_permission",
+      "windows_stopped",
+      "windows_offline"
+    ]
+  },
+  "success": {
+    "status": 200,
+    "cache_control": "no-store",
+    "body": {
+      "id": "32 lowercase hex"
+    }
+  },
+  "errors": {
+    "linked_device_required": 403,
+    "forbidden": 403,
+    "request_invalid": 400,
+    "conflict": 409,
+    "gone": 410,
+    "notifications_unavailable": 503
+  },
+  "rules": {
+    "episode_scope": "scoped_hash_per_linked_device_and_event_id",
+    "initial_state_without_recovery": "event",
+    "recovery_transition": "event_to_resolved",
+    "retired_dedup_bounded": true,
+    "different_kind_or_at_for_same_event_id": "conflict",
+    "already_resolved_retry_preserves_first_resolved_at": true,
+    "never_rolls_back_read_or_resolved_or_explicit_unread": true,
+    "deleted_or_expired_retry_status": 410,
+    "target": null,
+    "alert": false,
+    "pending_delivery": false
+  }
+}

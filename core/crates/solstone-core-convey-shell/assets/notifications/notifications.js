@@ -63,11 +63,20 @@
   }
 
   // Kind is the source name. A word is shown as itself. weekly uses the
-  // existing reflection label and observe.describe uses the thinking label.
-  // An underscore or dotted key is not a label, so it is omitted.
+  // existing reflection label, observe.describe uses the thinking label, and
+  // paired desktop kinds use the existing device label. Any other underscore or
+  // dotted key is not a label, so it is omitted.
   function sourceLabel(kind) {
     if (kind === 'weekly') return text('journal.window.health.status.weekly.reflection');
     if (kind === 'observe.describe') return text('journal.window.view.thinking.label');
+    if (
+      kind === 'mac_update'
+      || kind === 'windows_permission'
+      || kind === 'windows_stopped'
+      || kind === 'windows_offline'
+    ) {
+      return text('journal.window.settings.field.label.device');
+    }
     if (!kind || kind.indexOf('_') !== -1 || kind.indexOf('.') !== -1) return '';
     return kind;
   }

@@ -1,0 +1,16 @@
+{
+  "description": "Notification history body after a Windows source permission issue cleared on an unnamed PC.",
+  "context": "Notification history device event. Notification history body after a Windows source permission issue cleared on an unnamed PC.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04373d7c384d39b131c2d863ad360de451e266d62e22f1500b7df46af14cfaaf",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

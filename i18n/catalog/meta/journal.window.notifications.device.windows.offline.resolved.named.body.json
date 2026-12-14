@@ -1,0 +1,21 @@
+{
+  "description": "Notification history body after a named Windows PC regained reach to the owner's journal. device_name is the PC's display label.",
+  "context": "Notification history device event. Notification history body after a named Windows PC regained reach to the owner's journal. device_name is the PC's display label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "48bf19ade319360bf68cfcaf66410e6fb3ff348a2ea22972a1134b52c593512d",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

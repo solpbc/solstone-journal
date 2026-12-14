@@ -26,15 +26,19 @@ use axum::response::{IntoResponse, Response};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ring::rand::{SecureRandom, SystemRandom};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
+use solstone_core_convey_http::window_catalog::{ENGLISH, strings, text};
 use solstone_core_journal_io::{FileLock, JsonWriteOptions, LockOptions, hold_lock, write_json};
+use solstone_core_sol_link::ledger::{AuthorizedClientsRead, ClientEntry, read_authorized_clients};
+use solstone_core_sol_link::read_descriptions;
 use time::OffsetDateTime;
 
-use crate::envelope::format_notification_at;
+use crate::envelope::{format_notification_at, parse_notification_at};
 use crate::owner_notice::{self, NoticeText};
 use crate::router::PushState;
 
@@ -44,6 +48,8 @@ const PROTOCOL_VERSION: u32 = 1;
 const CHANGE_CAP: usize = 32;
 const OPERATION_CAP: usize = 256;
 const BODY_LIMIT: usize = 64 * 1024;
+const DEVICE_BODY_LIMIT: usize = 4096;
+const DEVICE_EPISODE_PREFIX: &str = "device:";
 const PAGE_DEFAULT: usize = 25;
 const PAGE_MAX: usize = 50;
 const WAIT_MAX: u64 = 25;
@@ -320,10 +326,24 @@ fn retain(store: &mut Store, now: OffsetDateTime) -> bool {
         return false;
     }
     for id in &removed {
+        retire_device_episodes(store, id);
         note(store, id, "cancel", false);
         drop_pending(store, id);
     }
     true
+}
+
+fn retire_device_episodes(store: &mut Store, id: &str) {
+    let keys: Vec<String> = store
+        .episodes
+        .iter()
+        .filter(|(key, value)| key.starts_with(DEVICE_EPISODE_PREFIX) && value.as_str() == id)
+        .map(|(key, _)| key.clone())
+        .collect();
+    for key in keys {
+        store.episodes.remove(&key);
+        remember_operation(store, &key);
+    }
 }
 
 fn drop_pending(store: &mut Store, id: &str) {
@@ -1471,6 +1491,7 @@ fn apply_write(store: &mut Store, write: &WriteRequest, now: OffsetDateTime) -> 
             }
             let id = store.items[index].id.clone();
             store.items.remove(index);
+            retire_device_episodes(store, &id);
             note(store, &id, "cancel", false);
             drop_pending(store, &id);
         }
@@ -2166,6 +2187,412 @@ fn insert_test_row(
     );
     save(locked, now)?;
     Ok(id)
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+enum DeviceNoticeKind {
+    #[serde(rename = "mac_update")]
+    MacUpdate,
+    #[serde(rename = "windows_permission")]
+    WindowsPermission,
+    #[serde(rename = "windows_stopped")]
+    WindowsStopped,
+    #[serde(rename = "windows_offline")]
+    WindowsOffline,
+}
+
+impl DeviceNoticeKind {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::MacUpdate => "mac_update",
+            Self::WindowsPermission => "windows_permission",
+            Self::WindowsStopped => "windows_stopped",
+            Self::WindowsOffline => "windows_offline",
+        }
+    }
+
+    const fn allows_recovery(self) -> bool {
+        !matches!(self, Self::MacUpdate)
+    }
+}
+
+fn deserialize_present_string<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    String::deserialize(deserializer).map(Some)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DeviceNoticeBody {
+    event_id: String,
+    kind: DeviceNoticeKind,
+    at: String,
+    read: bool,
+    #[serde(default, deserialize_with = "deserialize_present_string")]
+    recovered_at: Option<String>,
+}
+
+struct ValidDeviceNotice {
+    event_id: String,
+    kind: DeviceNoticeKind,
+    at: String,
+    read: bool,
+    recovered_at: Option<String>,
+}
+
+fn parse_strict_utc_second(value: &str) -> Option<OffsetDateTime> {
+    let bytes = value.as_bytes();
+    if bytes.len() != 20
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+        || bytes[19] != b'Z'
+    {
+        return None;
+    }
+    for index in [0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18] {
+        if !bytes[index].is_ascii_digit() {
+            return None;
+        }
+    }
+    parse_notification_at(value).filter(|dt| format_notification_at(*dt) == value)
+}
+
+fn parse_device_notice(bytes: &[u8]) -> Result<ValidDeviceNotice, Box<Response>> {
+    let invalid = |message: &str| rejected("request_invalid", message, StatusCode::BAD_REQUEST);
+    let body: DeviceNoticeBody =
+        serde_json::from_slice(bytes).map_err(|_| invalid("request body is invalid"))?;
+    if !valid_hex_id(&body.event_id) {
+        return Err(invalid("event_id is invalid"));
+    }
+    let at_dt = parse_strict_utc_second(&body.at).ok_or_else(|| invalid("at is invalid"))?;
+    let recovered_at = match body.recovered_at {
+        None => None,
+        Some(_) if !body.kind.allows_recovery() => {
+            return Err(invalid("recovered_at is not allowed for this kind"));
+        }
+        Some(value) => {
+            let rec_dt = parse_strict_utc_second(&value)
+                .ok_or_else(|| invalid("recovered_at is invalid"))?;
+            if rec_dt < at_dt {
+                return Err(invalid("recovered_at must not precede at"));
+            }
+            Some(value)
+        }
+    };
+    Ok(ValidDeviceNotice {
+        event_id: body.event_id,
+        kind: body.kind,
+        at: body.at,
+        read: body.read,
+        recovered_at,
+    })
+}
+
+enum AuthorizedDevice {
+    Allowed(Option<String>),
+    Forbidden,
+    Unavailable,
+}
+
+fn trusted_device_label(journal: &Path, entry: &ClientEntry) -> Option<String> {
+    let descriptions = read_descriptions(journal).unwrap_or_default();
+    let stored = descriptions.get(&entry.fingerprint);
+    if let Some(owner) = stored
+        .and_then(|s| s.owner_label.as_deref())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        return Some(owner.to_owned());
+    }
+    if let Some(reported_name) = stored
+        .and_then(|s| s.reported.as_ref())
+        .and_then(|r| r.name.as_deref())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        return Some(reported_name.to_owned());
+    }
+    let base = entry.device_label.trim();
+    let base = if base.is_empty() {
+        entry.client_label.trim()
+    } else {
+        base
+    };
+    if base.is_empty() {
+        return None;
+    }
+    if entry.label_ordinal <= 1 {
+        Some(base.to_owned())
+    } else {
+        Some(format!("{base} ({})", entry.label_ordinal))
+    }
+}
+
+fn authorize_device_label(journal: &Path, cid: &str) -> AuthorizedDevice {
+    let entries = match read_authorized_clients(&journal.join("link/authorized_clients.json")) {
+        AuthorizedClientsRead::Present(entries) => entries,
+        AuthorizedClientsRead::Missing => return AuthorizedDevice::Forbidden,
+        AuthorizedClientsRead::Unreadable
+        | AuthorizedClientsRead::Malformed
+        | AuthorizedClientsRead::DuplicateCid => return AuthorizedDevice::Unavailable,
+    };
+    let mut matches = entries.iter().filter(|entry| entry.fingerprint == cid);
+    let Some(entry) = matches.next() else {
+        return AuthorizedDevice::Forbidden;
+    };
+    if matches.next().is_some() {
+        return AuthorizedDevice::Unavailable;
+    }
+    AuthorizedDevice::Allowed(trusted_device_label(journal, entry))
+}
+
+fn device_notice_copy(
+    kind: DeviceNoticeKind,
+    resolved: bool,
+    label: Option<&str>,
+) -> (String, String) {
+    let (named_title, unnamed_title, named_body, unnamed_body) = match (kind, resolved) {
+        (DeviceNoticeKind::MacUpdate, _) => (
+            "journal.window.notifications.device.mac.update.named.title",
+            "journal.window.notifications.device.mac.update.unnamed.title",
+            "journal.window.notifications.device.mac.update.named.body",
+            "journal.window.notifications.device.mac.update.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsPermission, false) => (
+            "journal.window.notifications.device.windows.permission.named.title",
+            "journal.window.notifications.device.windows.permission.unnamed.title",
+            "journal.window.notifications.device.windows.permission.named.body",
+            "journal.window.notifications.device.windows.permission.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsPermission, true) => (
+            "journal.window.notifications.device.windows.permission.named.title",
+            "journal.window.notifications.device.windows.permission.unnamed.title",
+            "journal.window.notifications.device.windows.permission.resolved.named.body",
+            "journal.window.notifications.device.windows.permission.resolved.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsStopped, false) => (
+            "journal.window.notifications.device.windows.stopped.named.title",
+            "journal.window.notifications.device.windows.stopped.unnamed.title",
+            "journal.window.notifications.device.windows.stopped.named.body",
+            "journal.window.notifications.device.windows.stopped.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsStopped, true) => (
+            "journal.window.notifications.device.windows.stopped.named.title",
+            "journal.window.notifications.device.windows.stopped.unnamed.title",
+            "journal.window.notifications.device.windows.stopped.resolved.named.body",
+            "journal.window.notifications.device.windows.stopped.resolved.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsOffline, false) => (
+            "journal.window.notifications.device.windows.offline.named.title",
+            "journal.window.notifications.device.windows.offline.unnamed.title",
+            "journal.window.notifications.device.windows.offline.named.body",
+            "journal.window.notifications.device.windows.offline.unnamed.body",
+        ),
+        (DeviceNoticeKind::WindowsOffline, true) => (
+            "journal.window.notifications.device.windows.offline.named.title",
+            "journal.window.notifications.device.windows.offline.unnamed.title",
+            "journal.window.notifications.device.windows.offline.resolved.named.body",
+            "journal.window.notifications.device.windows.offline.resolved.unnamed.body",
+        ),
+    };
+    match label {
+        Some(device_name) => (
+            strings(ENGLISH, named_title, [("device_name", device_name)]),
+            strings(ENGLISH, named_body, [("device_name", device_name)]),
+        ),
+        None => (text(ENGLISH, unnamed_title), text(ENGLISH, unnamed_body)),
+    }
+}
+
+enum DeviceNoticeOutcome {
+    Ok(String),
+    Forbidden,
+    Conflict,
+    Gone,
+    Unavailable,
+}
+
+fn device_episode_key(cid: &str, event_id: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"device\0");
+    hasher.update(cid.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(event_id.as_bytes());
+    format!("{DEVICE_EPISODE_PREFIX}{:x}", hasher.finalize())
+}
+
+fn record_device_notification(
+    journal: &Path,
+    cid: &str,
+    req: &ValidDeviceNotice,
+    now: OffsetDateTime,
+) -> DeviceNoticeOutcome {
+    let label = match authorize_device_label(journal, cid) {
+        AuthorizedDevice::Allowed(label) => label,
+        AuthorizedDevice::Forbidden => return DeviceNoticeOutcome::Forbidden,
+        AuthorizedDevice::Unavailable => return DeviceNoticeOutcome::Unavailable,
+    };
+    let Ok(mut locked) = lock_history(journal) else {
+        return DeviceNoticeOutcome::Unavailable;
+    };
+    let retained = retain(&mut locked.store, now);
+    let key = device_episode_key(cid, &req.event_id);
+
+    if let Some(existing_id) = locked.store.episodes.get(&key).cloned() {
+        let Some(index) = locked
+            .store
+            .items
+            .iter()
+            .position(|item| item.id == existing_id)
+        else {
+            locked.store.episodes.remove(&key);
+            remember_operation(&mut locked.store, &key);
+            if save(locked, now).is_err() {
+                return DeviceNoticeOutcome::Unavailable;
+            }
+            return DeviceNoticeOutcome::Gone;
+        };
+        if locked.store.items[index].kind != req.kind.as_str()
+            || locked.store.items[index].created_at != req.at
+        {
+            if retained && save(locked, now).is_err() {
+                return DeviceNoticeOutcome::Unavailable;
+            }
+            return DeviceNoticeOutcome::Conflict;
+        }
+        let mut mutated = false;
+        {
+            let item = &mut locked.store.items[index];
+            if item.state == "event"
+                && let Some(recovered_at) = req.recovered_at.as_deref()
+            {
+                let (title, body) = device_notice_copy(req.kind, true, label.as_deref());
+                item.state = "resolved".to_owned();
+                item.resolved_at = Some(recovered_at.to_owned());
+                item.title = title;
+                item.body = body;
+                item.revision = item.revision.saturating_add(1);
+                mutated = true;
+            }
+            if req.read && !item.read && item.attention_revision == 1 {
+                item.read = true;
+                item.attention_revision = item.attention_revision.saturating_add(1);
+                mutated = true;
+            }
+        }
+        if mutated {
+            note(&mut locked.store, &existing_id, "cancel", false);
+            if save(locked, now).is_err() {
+                return DeviceNoticeOutcome::Unavailable;
+            }
+            return DeviceNoticeOutcome::Ok(existing_id);
+        }
+        if retained && save(locked, now).is_err() {
+            return DeviceNoticeOutcome::Unavailable;
+        }
+        return DeviceNoticeOutcome::Ok(existing_id);
+    }
+
+    if locked.store.operations.iter().any(|seen| seen == &key) {
+        if retained && save(locked, now).is_err() {
+            return DeviceNoticeOutcome::Unavailable;
+        }
+        return DeviceNoticeOutcome::Gone;
+    }
+
+    let resolved = req.recovered_at.is_some();
+    let state = if resolved { "resolved" } else { "event" };
+    let Ok(id) = random_hex() else {
+        return DeviceNoticeOutcome::Unavailable;
+    };
+    let (title, body) = device_notice_copy(req.kind, resolved, label.as_deref());
+    let item = Item {
+        id: id.clone(),
+        kind: req.kind.as_str().to_owned(),
+        title,
+        body,
+        created_at: req.at.clone(),
+        target: None,
+        state: state.to_owned(),
+        read: req.read,
+        viewed_at: None,
+        revision: 1,
+        attention_revision: 1,
+        resolved_at: req.recovered_at.clone(),
+    };
+    if expired(&item, now) {
+        if retained && save(locked, now).is_err() {
+            return DeviceNoticeOutcome::Unavailable;
+        }
+        return DeviceNoticeOutcome::Gone;
+    }
+    push_item(&mut locked.store, item, false);
+    locked.store.episodes.insert(key, id.clone());
+    if save(locked, now).is_err() {
+        return DeviceNoticeOutcome::Unavailable;
+    }
+    DeviceNoticeOutcome::Ok(id)
+}
+
+pub(crate) async fn device_notification(
+    State(state): State<PushState>,
+    basis: Option<Extension<AccessBasis>>,
+    request: Request,
+) -> Response {
+    let cid = match basis {
+        Some(Extension(AccessBasis::LinkedDevice { cid, .. })) => cid.as_str().to_owned(),
+        _ => {
+            return fail(
+                "linked_device_required",
+                "a linked device identity is required",
+                StatusCode::FORBIDDEN,
+            );
+        }
+    };
+    let bytes = match to_bytes(request.into_body(), DEVICE_BODY_LIMIT).await {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return fail(
+                "request_invalid",
+                "request body must be valid JSON",
+                StatusCode::BAD_REQUEST,
+            );
+        }
+    };
+    let parsed = match parse_device_notice(&bytes) {
+        Ok(parsed) => parsed,
+        Err(response) => return *response,
+    };
+    let journal = state.journal_root.clone();
+    let now = OffsetDateTime::now_utc();
+    let recorded = tokio::task::spawn_blocking(move || {
+        record_device_notification(&journal, &cid, &parsed, now)
+    })
+    .await;
+    match recorded {
+        Ok(DeviceNoticeOutcome::Ok(id)) => ok_json(json!({"id": id})),
+        Ok(DeviceNoticeOutcome::Forbidden) => fail(
+            "forbidden",
+            "device is not authorized",
+            StatusCode::FORBIDDEN,
+        ),
+        Ok(DeviceNoticeOutcome::Conflict) => fail(
+            "conflict",
+            "event_id already belongs to another notification",
+            StatusCode::CONFLICT,
+        ),
+        Ok(DeviceNoticeOutcome::Gone) => fail("gone", "notification was removed", StatusCode::GONE),
+        _ => fail(
+            "notifications_unavailable",
+            "notifications are unavailable",
+            StatusCode::SERVICE_UNAVAILABLE,
+        ),
+    }
 }
 
 pub(crate) async fn list_notifications(

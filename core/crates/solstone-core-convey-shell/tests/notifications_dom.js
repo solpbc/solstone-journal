@@ -5191,6 +5191,86 @@ async function main() {
     ]);
   });
 
+  await test('device history kinds use the existing device label, omit open links, and keep unmapped underscore kinds hidden', async () => {
+    const D = 'dddddddddddddddddddddddddddddddd';
+    const E = 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
+    const mac = item({
+      id: A,
+      kind: 'mac_update',
+      title: 'mac title',
+      body: 'mac body',
+      state: 'event',
+      target: null,
+    });
+    const perm = item({
+      id: B,
+      kind: 'windows_permission',
+      title: 'permission title',
+      body: 'permission body',
+      state: 'event',
+      target: null,
+    });
+    const stopped = item({
+      id: C,
+      kind: 'windows_stopped',
+      title: 'stopped title',
+      body: 'stopped body',
+      state: 'resolved',
+      target: null,
+    });
+    const offline = item({
+      id: D,
+      kind: 'windows_offline',
+      title: 'offline title',
+      body: 'offline body',
+      state: 'event',
+      target: null,
+    });
+    const unknown = item({
+      id: E,
+      kind: 'device_unknown',
+      title: 'unknown title',
+      body: 'unknown body',
+      state: 'active',
+      target: null,
+    });
+    const all = [mac, perm, stopped, offline, unknown];
+    const routes = {
+      'GET /api/notifications': () => http(200, collection(all)),
+    };
+    for (const row of all) {
+      routes['GET /api/notifications/' + row.id] = () => http(200, { protocol_version: 1, item: row, unread_total: all.length });
+      routes['POST /api/notifications/' + row.id + '/view'] = () => http(200, { protocol_version: 1, item: { ...row, read: true }, unread_total: all.length - 1 });
+    }
+    const fetch = router(routes);
+    const page = await boot({ fetch, width: 800 });
+    for (const row of [mac, perm, stopped, offline]) {
+      const listRow = rows(page.doc).find((node) => node.getAttribute('data-id') === row.id);
+      assert.strictEqual(listRow.querySelector('.notices-kind').textContent, 'journal.window.settings.field.label.device');
+      assert.ok(!listRow.textContent.includes(row.kind));
+      fire(listRow, 'click');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      const detail = page.doc.querySelector('.notices-message');
+      assert.strictEqual(detail.getAttribute('data-id'), row.id);
+      assert.strictEqual(detail.querySelector('.notices-kind').textContent, 'journal.window.settings.field.label.device');
+      assert.ok(!detail.textContent.includes(row.kind));
+      assert.strictEqual(detail.querySelector('[data-action="open"]'), null);
+      if (row.state === 'resolved') {
+        assert.strictEqual(detail.querySelector('.notices-state').textContent, 'journal.window.notifications.state.resolved');
+      } else {
+        assert.strictEqual(detail.querySelector('.notices-state'), null);
+      }
+    }
+    const unknownRow = rows(page.doc).find((node) => node.getAttribute('data-id') === E);
+    assert.strictEqual(unknownRow.querySelector('.notices-kind'), null);
+    assert.ok(!unknownRow.textContent.includes('device_unknown'));
+    fire(unknownRow, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const unknownDetail = page.doc.querySelector('.notices-message');
+    assert.strictEqual(unknownDetail.querySelector('.notices-kind'), null);
+    assert.ok(!unknownDetail.textContent.includes('device_unknown'));
+  });
+
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
