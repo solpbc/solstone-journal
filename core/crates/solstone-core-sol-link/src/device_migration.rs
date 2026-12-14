@@ -18,6 +18,9 @@ use serde_json::{Value, json};
 #[path = "device_migration_host.rs"]
 mod host;
 
+#[cfg(all(feature = "host", any(target_os = "linux", target_os = "macos")))]
+pub(crate) use host::pending_rekeys;
+
 #[cfg(feature = "host")]
 pub(crate) use host::{certificate_digest, valid_uuid};
 

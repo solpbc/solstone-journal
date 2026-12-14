@@ -33,6 +33,12 @@ use super::{
     MigrationState as State, MigrationStateResponse, RekeyRequest, RekeyResponse, ReplacesCid,
 };
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "device_migration_seed.rs"]
+mod seed;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) use seed::pending_rekeys;
+
 const RECORD_DIR: &str = "device-migrations";
 const OPERATION_DIR: &str = "operations";
 const DECISION_DIR: &str = "decisions";

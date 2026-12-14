@@ -34,6 +34,8 @@ use marker::Marker;
 mod installation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub mod restore;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod startup;
 
 const LOCK: &str = "lock";
 const KEYS: &str = "credentials";

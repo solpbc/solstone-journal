@@ -120,6 +120,17 @@ impl<'de> Deserialize<'de> for UniqueJson {
 
 pub mod backup;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn seed_inventory(jid: Id, bytes: &[u8]) -> Result<BTreeSet<Cid>> {
+    let mut ids = BTreeSet::new();
+    for row in inventory(jid, Some(bytes))?.rows {
+        if !ids.insert(row.cid) {
+            return Err(BAD);
+        }
+    }
+    Ok(ids)
+}
+
 fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
     let raw: Vec<&RawValue> = match ledger {
         None => Vec::new(),
