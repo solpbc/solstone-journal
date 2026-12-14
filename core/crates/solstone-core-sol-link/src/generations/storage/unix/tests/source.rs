@@ -33,6 +33,12 @@ struct Installed {
 impl Installed {
     fn new() -> Self {
         let f = Fixture::new();
+        fs::create_dir_all(f.journal.join("config")).unwrap();
+        fs::write(
+            f.journal.join("config/journal.json"),
+            br#"{"spl_backup_version":1}"#,
+        )
+        .unwrap();
         let root = Arc::new(retained(&f.journal, false).unwrap());
         let profile = retained(&f.account, true).unwrap();
         let make = |name: &str| {
@@ -568,3 +574,5 @@ fn copied_retry_purges_at_the_latest_journal_time() {
         assert!(!retry.copy_permitted(plan));
     }
 }
+
+mod publish;

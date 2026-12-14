@@ -14,6 +14,10 @@ mod common;
 pub use common::{Admission, CopyLease, Destination, Intent, Outcome, Prior, target};
 use common::{BASE, Phase, RECEIPT};
 
+mod publish;
+pub use publish::{Layout, PublishedSet};
+mod settings;
+pub use settings::Settings;
 mod source;
 mod stage;
 use stage::Archive;
@@ -33,6 +37,10 @@ struct Lease<'a> {
     original: Option<source::Original<'a>>,
     archive: Archive,
     published: Option<Plan>,
+    produced: Option<PublishedSet>,
+    verified: Option<PublishedSet>,
+    generation_clock: Option<Watermark>,
+    marker: Option<(Settings, Marker)>,
     copy_closed: bool,
     checkpoint: Option<Intent>,
 }
@@ -112,6 +120,10 @@ impl<'a> Destination<'a> {
         let mut lease = Lease {
             original: None,
             published: None,
+            produced: None,
+            verified: None,
+            generation_clock: None,
+            marker: None,
             copy_closed: archive.copied,
             archive,
             checkpoint: None,
@@ -173,6 +185,16 @@ impl Lease<'_> {
         if let Some(intent) = self.checkpoint {
             self.destination.check(intent)?;
         }
+        if let Some((settings, _)) = &self.marker {
+            self.destination.check(Intent::Settings(*settings))?;
+        }
+        if let Some(proof) = self.verified {
+            self.destination.check(proof.intent()?)?;
+            proof.current(
+                self.destination.expected_target,
+                self.generation_clock.as_ref().ok_or(BAD)?,
+            )?;
+        }
         self.verify_storage()
     }
 
@@ -180,6 +202,11 @@ impl Lease<'_> {
     // provider again here could invalidate an already checked receipt.
     fn verify_storage(&self) -> Result<()> {
         if self.failed.get() {
+            return Err(BAD);
+        }
+        if let Some((_, marker)) = &self.marker
+            && !marker.current(self.destination.journal)
+        {
             return Err(BAD);
         }
         let base = self.destination.container(false)?;
@@ -265,4 +292,14 @@ mod tests;
 #[cfg(all(test, feature = "full-tests"))]
 pub(super) fn test_time(target: [u8; 32], now: u64) -> u64 {
     stage::observe_time(target, now).unwrap()
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(super) fn forget_time(target: [u8; 32]) {
+    stage::forget_time(target);
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(super) fn simulate_installation(copy: &mut CopyLease<'_>, plan: Plan) {
+    copy.accept_publication(plan).unwrap();
 }

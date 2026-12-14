@@ -33,6 +33,12 @@ pub enum Intent {
     Stage(super::Action, Digest),
     #[cfg(unix)]
     InspectSource(Digest, super::Id),
+    #[cfg(unix)]
+    Prerequisites(Digest, super::Layout),
+    #[cfg(unix)]
+    PublishedSet(Digest),
+    #[cfg(unix)]
+    Settings(super::Settings),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

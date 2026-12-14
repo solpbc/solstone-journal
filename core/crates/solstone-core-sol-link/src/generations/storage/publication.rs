@@ -378,6 +378,29 @@ pub(super) fn matches_source(store: &mut impl LockedRecords, expected: [u8; 32])
     store.barrier()
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn prior_commit(jid: Id, bytes: &[u8]) -> Result<[u8; 32]> {
+    let Manifest::Committed(h) = Manifest::read(jid, bytes)? else {
+        return Err(BAD);
+    };
+    Ok(sha256(&h.checked_bytes()?))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn restored_manifest(jid: Id, pair: &Records) -> Result<Vec<u8>> {
+    let h = HistoryFile::read(jid, &pair.history)?;
+    Generations::load_records(jid, pair, h.observed)?;
+    Manifest::Committed(h).bytes()
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn offline_clock(store: &mut impl LockedRecords, now: u64) -> u64 {
+    let clock = store.clock();
+    clock.invalidate();
+    clock.latest.state().1 = Default::default();
+    clock.observe(now)
+}
+
 /// Reserved for a verified fresh installation or first upgrade, never restore.
 pub fn initialize(store: &mut impl LockedRecords, now: u64) -> Result<()> {
     let (_, home, _) = recover(store, now, true)?;

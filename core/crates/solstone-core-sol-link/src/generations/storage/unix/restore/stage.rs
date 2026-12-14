@@ -102,6 +102,14 @@ pub(super) struct Archive {
     pub(super) pending: Option<Plan>,
     #[serde(default)]
     pub(super) copied: bool,
+    #[serde(default)]
+    pub(super) layout: Option<Layout>,
+    #[serde(default)]
+    pub(super) writing: Option<publish::Writing>,
+    #[serde(default)]
+    pub(super) settings: Option<Settings>,
+    #[serde(default)]
+    pub(super) marked: bool,
 }
 
 impl Archive {
@@ -132,7 +140,12 @@ impl Archive {
             }
             _ => return Err(BAD),
         };
-        if state.pending.is_none() && state.copied {
+        if (state.pending.is_none() && state.copied)
+            || (state.settings.is_some() && !state.copied)
+            || (state.marked && state.settings.is_none())
+            || (state.layout.is_some() && !state.marked)
+            || (state.writing.is_some() && state.layout.is_none())
+        {
             return Err(BAD);
         }
         let mut inventory = BTreeMap::new();
@@ -199,6 +212,11 @@ impl Archive {
 }
 
 static TIMES: OnceLock<Mutex<BTreeMap<Digest, u64>>> = OnceLock::new();
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(super) fn forget_time(target: Digest) {
+    TIMES.get().unwrap().lock().unwrap().remove(&target);
+}
 
 // Retain a failed cleanup's watermark through a rewind and a new lease.
 pub(super) fn observe_time(target: Digest, persisted: u64) -> Result<u64> {
@@ -288,6 +306,10 @@ impl Lease<'_> {
         self.grant(Action::Published, plan)?;
         self.archive.pending = None;
         self.archive.copied = false;
+        self.archive.layout = None;
+        self.archive.writing = None;
+        self.archive.settings = None;
+        self.archive.marked = false;
         self.archive
             .retained
             .retain(|s| s.source.jid != plan.incoming.jid);
@@ -403,9 +425,15 @@ impl CopyLease<'_> {
         }))
     }
 
-    // Only fixtures simulate a verified publication until the
-    // offline publisher can supply the durable evidence.
-    #[cfg(all(test, feature = "full-tests"))]
+    /// Assert independent durable publication of this exact operation
+    /// and selection. Finish rechecks before consuming the stage.
+    pub fn confirm_publication(&mut self, plan: Plan) -> Result<()> {
+        if self.0.verified.is_none() {
+            return Err(BAD);
+        }
+        self.accept_publication(plan)
+    }
+
     pub(super) fn accept_publication(&mut self, plan: Plan) -> Result<()> {
         if self.0.archive.pending != Some(plan) || Arc::get_mut(&mut self.0.lock).is_none() {
             return Err(BAD);

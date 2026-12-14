@@ -27,6 +27,10 @@ use std::{
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod backup;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+mod marker;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+use marker::Marker;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod installation;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub mod restore;
