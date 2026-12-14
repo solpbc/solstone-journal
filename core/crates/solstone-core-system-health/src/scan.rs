@@ -85,6 +85,9 @@ fn segment_start_and_end(
 }
 
 fn timeline_types(data_state: &DataStateMap) -> Vec<String> {
+    if data_state.0.contains_key("home") {
+        return vec!["markdown".into()];
+    }
     [
         "glow",
         "audio",
@@ -1328,6 +1331,25 @@ mod tests {
         );
     }
 
+    #[test]
+    fn home_moments_are_readable_on_the_day_without_audio_or_screen_ranges() {
+        let tmp = TempDir::new().unwrap();
+        let day = "20261213";
+        let dir = tmp
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join(format!("import.home-assistant.{}", "a".repeat(64)))
+            .join("231018_1");
+        fs::create_dir_all(&dir).unwrap();
+        write_file(&dir, "home_transcript.md", "23:10:18 Garden door");
+        let (audio, screen, segments) =
+            scan_day(&FilesystemSegmentSource, tmp.path(), day, Timestamp::now()).unwrap();
+        assert!(audio.is_empty() && screen.is_empty());
+        assert_eq!(segments.len(), 1);
+        assert_eq!(segments[0].types, ["markdown"]);
+        assert!(segments[0].data_state.0.contains_key("home"));
+    }
     #[test]
     fn health_card_streams_registry_scan_exemption() {
         let streams = RETIRED_BODY_CARD_STREAMS.to_vec();
