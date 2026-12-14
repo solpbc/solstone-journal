@@ -5124,7 +5124,7 @@ function ensureNoticeSettings() {
   if (window.SolNotice && typeof window.SolNotice.bindNotices === 'function' && typeof window.SolNotice.embeddedHost === 'function') {
     noticeSettings = window.SolNotice.bindNotices({
       document,
-      fetch: (url, options) => fetch(url, options),
+      fetch: (url, options) => settingsFetch(url, options),
       permission: () => (typeof Notification === 'undefined' ? 'absent' : Notification.permission),
       embedded: () => window.SolNotice.embeddedHost(window),
       requestPermission: () => window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function'

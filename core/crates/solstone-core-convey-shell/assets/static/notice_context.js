@@ -647,7 +647,7 @@
     }
     if (typeof global.MutationObserver === 'function') {
       const observer = new global.MutationObserver(run);
-      observer.observe(global.document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-week-day', 'data-read-state', 'data-dashboard-covered'] });
+      observer.observe(global.document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-week-day', 'data-read-state', 'data-dashboard-covered', 'data-notice-highlight'] });
     }
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('hashchange', run);

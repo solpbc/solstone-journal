@@ -1334,6 +1334,6 @@
   const api = { create, mount, classify, dayKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('notifications', { mount });
+    global.SolViews.register('notifications', { mount, ownsSubpaths: true });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

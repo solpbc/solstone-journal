@@ -286,6 +286,8 @@
       options,
       // A view that reads again on the stream's reconnect by itself.
       rereadsItself: !!definition.rereadsOnReconnect,
+      // A view that manages its own subpaths through ctx.history and popstate.
+      ownsSubpaths: !!definition.ownsSubpaths,
       readyWaiters: []
     };
     const report = options.reportReady || (() => {});

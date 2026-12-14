@@ -3269,6 +3269,7 @@ async function main() {
     assert.ok(!section.toLowerCase().includes('pause'));
     assert.ok(settings.includes("ctx.on(window, 'solstone:notice-ready'"));
     assert.ok(settings.includes('ensureNoticeSettings()?.load()'));
+    assert.ok(settings.includes('settingsFetch(url, options)'));
     const doc = createDocument();
     const button = doc.createElement('button');
     button.id = 'notice-permission';
@@ -4584,6 +4585,122 @@ async function main() {
       assert.strictEqual(page.ctl.openId(), null);
       assert.strictEqual(page.location.pathname, '/app/notifications/');
       assert.strictEqual(viewPosts(fetch), 0);
+    }
+  });
+
+  await test('boot observes data-notice-highlight attribute attachment and dispatches solstone:notice-ready for late Settings bind', async () => {
+    const prior = {
+      document: global.document,
+      location: global.location,
+      fetch: global.fetch,
+      addEventListener: global.addEventListener,
+      dispatchEvent: global.dispatchEvent,
+      CustomEvent: global.CustomEvent,
+      MutationObserver: global.MutationObserver,
+      sessionStorage: global.sessionStorage,
+      SolNotice: global.SolNotice,
+      __solstoneNoticeBoot: global.__solstoneNoticeBoot,
+    };
+    try {
+      const doc = createDocument();
+      doc.readyState = 'complete';
+      doc.body.innerHTML = '<div id="link-dashboard-content"><div id="target-row">row</div></div>';
+      const loc = { pathname: '/app/network', hash: '', search: '?highlight=' + A };
+      const store = memory().store;
+      store.setItem(SolNotice.INTENT_KEY, JSON.stringify({
+        id: A,
+        intent: OP,
+        target: '/app/network?highlight=' + A,
+        generation: 'g1',
+        revision: 4,
+        attention_revision: 7,
+      }));
+      const posts = [];
+      let observedConfig = null;
+      let observerCb = null;
+      const dispatched = [];
+      const listeners = [];
+      global.document = doc;
+      global.location = loc;
+      global.sessionStorage = store;
+      global.fetch = async (url) => {
+        posts.push(url);
+        return { status: 200, ok: true, json: async () => ({ protocol_version: 1, item: item({ id: A, read: true }), unread_total: 0 }) };
+      };
+      global.addEventListener = (type, fn) => { listeners.push({ type, fn }); };
+      global.CustomEvent = class { constructor(type) { this.type = type; } };
+      global.dispatchEvent = (ev) => {
+        dispatched.push(ev.type);
+        listeners.filter((l) => l.type === ev.type).forEach((l) => l.fn(ev));
+      };
+      global.MutationObserver = class {
+        constructor(cb) { observerCb = cb; }
+        observe(_el, cfg) { observedConfig = cfg; }
+        disconnect() {}
+      };
+      delete global.__solstoneNoticeBoot;
+      delete global.SolNotice;
+
+      // Simulate Settings cold-mounted on #notices BEFORE notice_context.js arrives:
+      const settingsDoc = createDocument();
+      const section = settingsDoc.createElement('section');
+      section.id = 'section-notices';
+      section.setAttribute('class', 'settings-section active');
+      const copy = settingsDoc.createElement('p');
+      copy.id = 'notice-browser-copy';
+      const permBtn = settingsDoc.createElement('button');
+      permBtn.id = 'notice-permission';
+      const devices = settingsDoc.createElement('div');
+      devices.id = 'notice-devices';
+      const retry = settingsDoc.createElement('button');
+      retry.id = 'notice-devices-retry';
+      retry.hidden = true;
+      section.appendChild(copy);
+      section.appendChild(permBtn);
+      section.appendChild(devices);
+      section.appendChild(retry);
+      settingsDoc.body.appendChild(section);
+      const settingsFetchCalls = [];
+      let lateBound = null;
+      const ensureLate = () => {
+        if (!lateBound && global.SolNotice && typeof global.SolNotice.bindNotices === 'function') {
+          lateBound = global.SolNotice.bindNotices({
+            document: settingsDoc,
+            fetch: async (url) => {
+              settingsFetchCalls.push(url);
+              return { ok: true, status: 200, json: async () => ({ items: [], total: 0, cursor: null }) };
+            },
+            permission: () => 'default',
+            embedded: () => false,
+          });
+        }
+        return lateBound;
+      };
+      assert.strictEqual(ensureLate(), null, 'SolNotice absent before rest bundle loads');
+      global.addEventListener('solstone:notice-ready', () => {
+        const b = ensureLate();
+        if (b && settingsDoc.getElementById('section-notices').classList.contains('active')) b.load();
+      });
+
+      vm.runInThisContext(fs.readFileSync(path.join(assets, 'static/notice_context.js'), 'utf8'), { filename: 'notice_context.js' });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.ok(observedConfig && observedConfig.attributeFilter.includes('data-notice-highlight'), 'observer watches data-notice-highlight');
+      assert.ok(dispatched.includes('solstone:notice-ready'), 'boot dispatches solstone:notice-ready');
+      assert.ok(lateBound, 'late Settings listener binds on solstone:notice-ready');
+      assert.strictEqual(copy.textContent, 'journal.window.notifications.settings.browser.default');
+      assert.deepStrictEqual(settingsFetchCalls, ['/api/push/status']);
+      assert.strictEqual(retry.hidden, false);
+
+      assert.strictEqual(posts.length, 0, 'no /view before highlight attribute attaches');
+      doc.getElementById('target-row').setAttribute('data-notice-highlight', A);
+      observerCb();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.deepStrictEqual(posts, ['/api/notifications/' + A + '/view'], 'attribute-only highlight attachment posts one /view');
+    } finally {
+      Object.keys(prior).forEach((k) => {
+        if (prior[k] === undefined) delete global[k];
+        else global[k] = prior[k];
+      });
     }
   });
 
