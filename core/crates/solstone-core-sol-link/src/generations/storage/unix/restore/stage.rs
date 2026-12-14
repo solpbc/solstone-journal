@@ -106,6 +106,8 @@ pub(super) struct Archive {
     pub(super) layout: Option<Layout>,
     #[serde(default)]
     pub(super) writing: Option<publish::Writing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(super) first: Option<fresh::First>,
     #[serde(default)]
     pub(super) settings: Option<Settings>,
     #[serde(default)]
@@ -143,8 +145,20 @@ impl Archive {
         if (state.pending.is_none() && state.copied)
             || (state.settings.is_some() && !state.copied)
             || (state.marked && state.settings.is_none())
-            || (state.layout.is_some() && !state.marked)
+            || ((state.first.is_some() || state.layout.is_some()) && !state.marked)
             || (state.writing.is_some() && state.layout.is_none())
+        {
+            return Err(BAD);
+        }
+        if state.first.is_some()
+            && (!state.copied
+                || !matches!(
+                    state.pending,
+                    Some(Plan {
+                        history: History::Absent,
+                        ..
+                    })
+                ))
         {
             return Err(BAD);
         }
@@ -308,6 +322,7 @@ impl Lease<'_> {
         self.archive.copied = false;
         self.archive.layout = None;
         self.archive.writing = None;
+        self.archive.first = None;
         self.archive.settings = None;
         self.archive.marked = false;
         self.archive

@@ -445,3 +445,24 @@ fn same_journal_retirement_survives_both_uncertain_cleanup_outcomes() {
         });
     }
 }
+
+#[test]
+fn receipt_without_first_installation_evidence_keeps_its_encoding() {
+    fixture(|d, path| {
+        let plan = fresh(OP);
+        let mut copy = d.begin(Prior::First, OP).unwrap();
+        copy.prepare_empty(plan).unwrap();
+        let high = copy.0.archive.observed;
+        drop(copy);
+
+        let mut original = Phase::Pending(OP).bytes(d.expected_target).unwrap();
+        let archive = format!(
+            r#"{{"observed":{high},"retained":[],"pending":{},"copied":false,"layout":null,"writing":null,"settings":null,"marked":false}}"#,
+            serde_json::to_string(&plan).unwrap()
+        );
+        original.extend_from_slice(archive.as_bytes());
+        original.extend(sha256(&original));
+        assert_eq!(fs::read(path.join(RECEIPT)).unwrap(), original);
+        assert!(d.resume(OP).unwrap().copy_permitted(plan));
+    });
+}

@@ -18,7 +18,70 @@ pub(super) fn separate(a: &JournalRoot, b: &JournalRoot) -> Result<()> {
     Ok(())
 }
 
+pub(super) fn mark(
+    dir: &FlatDirectory,
+    name: &str,
+    bytes: &[u8],
+    current: &dyn Fn() -> Result<()>,
+) -> Result<Option<Held>> {
+    let absent = || {
+        current()?;
+        if dir.observe(OsStr::new(name)).map_err(|_| BAD)?.is_some() {
+            return Err(BAD);
+        }
+        Ok(())
+    };
+    absent()?;
+    let publication =
+        io::atomic::write_private_noreplace_checked(dir, OsStr::new(name), bytes, &|| {
+            absent().map_err(|_| String::new())
+        })
+        .map_err(|_| BAD)?;
+    if !publication.is_fully_confirmed() {
+        return Err(BAD);
+    }
+    let io::atomic::FinalNameConfirmation::Confirmed { observation } = publication.final_name
+    else {
+        return Err(BAD);
+    };
+    let held = Held::capture(dir, name)?.ok_or(BAD)?;
+    if held.observed != observation || observation.bytes != bytes {
+        return Err(BAD);
+    }
+    held.file.sync_all().map_err(|_| BAD)?;
+    sync(dir)?;
+    current()?;
+    Ok(Some(held))
+}
+
 impl HomeFiles {
+    /// Check for prior installation. Absence alone never authorizes an upgrade.
+    /// A surviving protected directory also proves this is not first use.
+    pub fn before_first_upgrade(
+        &self,
+        journal: &JournalRoot,
+        witness: &JournalRoot,
+    ) -> Result<bool> {
+        self.upgrade_roots(journal, witness, &[])?;
+        let base = FlatDirectory::from_root(&self.external).map_err(|_| BAD)?;
+        let outside = FlatDirectory::from_root(witness).map_err(|_| BAD)?;
+        let name = OsStr::new(&self.name);
+        let absent = |dir: &FlatDirectory| dir.observe(name).map(|v| v.is_none()).map_err(|_| BAD);
+        match (absent(&base)?, absent(&outside)?) {
+            (false, false) => Ok(false),
+            (true, true)
+                if self
+                    .check_identity()?
+                    .observe(OsStr::new(PRIVATE))
+                    .map_err(|_| BAD)?
+                    .is_none() =>
+            {
+                Ok(true)
+            }
+            _ => Err(BAD),
+        }
+    }
+
     pub(super) fn upgrade_roots(
         &self,
         journal: &JournalRoot,

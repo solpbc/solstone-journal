@@ -39,6 +39,8 @@ pub enum Intent {
     PublishedSet(Digest),
     #[cfg(unix)]
     Settings(super::Settings),
+    #[cfg(unix)]
+    Install(Digest, super::Setup),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

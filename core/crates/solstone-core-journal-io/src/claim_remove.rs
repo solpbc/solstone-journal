@@ -812,7 +812,7 @@ pub(crate) fn no_replace_primitive() -> NoReplacePrimitive {
 }
 
 pub(crate) fn rename_no_replace(
-    directory: &FlatDirectory,
+    directory: &impl AsFd,
     from: &OsStr,
     to: &OsStr,
 ) -> Result<(), io::Error> {

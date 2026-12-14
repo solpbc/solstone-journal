@@ -569,16 +569,22 @@ fn earlier_installed_journal_returns_with_its_own_retirement_and_other_lineage_i
     fs::rename(&link, &prior).unwrap();
     let second = b._f.journal.join("link");
     fs::rename(&second, &link).unwrap();
-    for store in ["spl-lineage", "spl-witness"] {
-        let under = PathBuf::from(store).join(&b.home.name);
-        fs::rename(
-            b.profile.canonical_path().join(&under),
-            f.profile.canonical_path().join(&under),
-        )
+    let incoming_bytes = fs::read(f._f.keys()).unwrap();
+    let incoming = Image {
+        binding: away.incoming,
+        history: History::Absent,
+        target: f.destination().expected_target,
+        backup: Backup::Protected(&incoming_bytes),
+        ledger: None,
+        now: time(),
+        high_water: 0,
+        attested: &|_| true,
+    };
+    assert!(first.confirm_publication(away).is_err());
+    let publication = first
+        .publish_new(away, &incoming, incoming.review().unwrap(), None, &hold)
         .unwrap();
-    }
-    assert!(first.for_reconciliation(away).unwrap().is_none());
-    restore::simulate_installation(&mut first, away);
+    first.confirm_installed(publication).unwrap();
     first.finish(done()).unwrap();
     drop(first);
     let b_here =

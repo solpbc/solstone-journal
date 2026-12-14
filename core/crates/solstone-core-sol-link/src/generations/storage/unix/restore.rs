@@ -14,6 +14,8 @@ mod common;
 pub use common::{Admission, CopyLease, Destination, Intent, Outcome, Prior, target};
 use common::{BASE, Phase, RECEIPT};
 
+mod fresh;
+pub use fresh::Setup;
 mod publish;
 pub use publish::{Layout, PublishedSet};
 mod settings;
@@ -40,6 +42,7 @@ struct Lease<'a> {
     produced: Option<PublishedSet>,
     verified: Option<PublishedSet>,
     generation_clock: Option<Watermark>,
+    installed: Option<fresh::First>,
     marker: Option<(Settings, Marker)>,
     copy_closed: bool,
     checkpoint: Option<Intent>,
@@ -123,6 +126,7 @@ impl<'a> Destination<'a> {
             produced: None,
             verified: None,
             generation_clock: None,
+            installed: None,
             marker: None,
             copy_closed: archive.copied,
             archive,
@@ -188,6 +192,9 @@ impl Lease<'_> {
         if let Some((settings, _)) = &self.marker {
             self.destination.check(Intent::Settings(*settings))?;
         }
+        if let Some(first) = self.installed {
+            self.destination.check(first.intent())?;
+        }
         if let Some(proof) = self.verified {
             self.destination.check(proof.intent()?)?;
             proof.current(
@@ -208,6 +215,12 @@ impl Lease<'_> {
             && !marker.current(self.destination.journal)
         {
             return Err(BAD);
+        }
+        if let Some(first) = self.installed {
+            first.verify(
+                &self.destination,
+                self.archive.writing.is_some() || self.verified.is_some(),
+            )?;
         }
         let base = self.destination.container(false)?;
         if base.identity() != self.container.identity()
@@ -297,9 +310,4 @@ pub(super) fn test_time(target: [u8; 32], now: u64) -> u64 {
 #[cfg(all(test, feature = "full-tests"))]
 pub(super) fn forget_time(target: [u8; 32]) {
     stage::forget_time(target);
-}
-
-#[cfg(all(test, feature = "full-tests"))]
-pub(super) fn simulate_installation(copy: &mut CopyLease<'_>, plan: Plan) {
-    copy.accept_publication(plan).unwrap();
 }
