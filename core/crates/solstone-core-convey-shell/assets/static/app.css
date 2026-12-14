@@ -61,6 +61,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Keep HTML hidden authoritative over author display rules. */
+[hidden] {
+  display: none !important;
+}
+
 /* Shared shell tokens. */
 :root {
   /* Convey has a dark appearance. This file leaves the browser scheme unset. */
