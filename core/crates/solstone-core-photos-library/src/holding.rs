@@ -2254,7 +2254,7 @@ fn load_scan_rows_from_dir(dir: &Path) -> Result<Vec<ScanAssetRow>, String> {
     if !dir.is_dir() {
         return Ok(Vec::new());
     }
-    let mut batch_files: Vec<PathBuf> = fs::read_dir(dir)
+    let batch_files: Vec<PathBuf> = fs::read_dir(dir)
         .map_err(|e| e.to_string())?
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -2264,6 +2264,10 @@ fn load_scan_rows_from_dir(dir: &Path) -> Result<Vec<ScanAssetRow>, String> {
                 .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
         })
         .collect();
+    parse_scan_batches(batch_files)
+}
+
+fn parse_scan_batches(mut batch_files: Vec<PathBuf>) -> Result<Vec<ScanAssetRow>, String> {
     batch_files.sort();
 
     let mut by_id: BTreeMap<String, ScanAssetRow> = BTreeMap::new();
@@ -3356,10 +3360,32 @@ fn rebuild_locked_multi(
     trigger_opts: Option<&SmartAlbumContractOptions>,
     fresh_observed: FreshObserved<'_>,
 ) -> Result<(SelectionOutput, AppleSmartAlbumMode), String> {
+    rebuild_with_inventory(
+        journal,
+        config,
+        trigger_cid,
+        trigger_opts,
+        fresh_observed,
+        None,
+    )
+}
+
+fn rebuild_with_inventory(
+    journal: &Path,
+    config: &SelectionConfig,
+    trigger_cid: Option<&str>,
+    trigger_opts: Option<&SmartAlbumContractOptions>,
+    fresh_observed: FreshObserved<'_>,
+    survivors: Option<Vec<LoadedDeviceScan>>,
+) -> Result<(SelectionOutput, AppleSmartAlbumMode), String> {
     let mut state = load_holding_state(journal)?;
     let mut devices = load_devices(journal)?;
     let corrections = load_corrections(journal)?;
-    let scans = load_committed_device_scans(journal, &state, &devices, trigger_cid, trigger_opts)?;
+    let strict = survivors.is_some();
+    let scans = match survivors {
+        Some(inventory) => inventory,
+        None => load_committed_device_scans(journal, &state, &devices, trigger_cid, trigger_opts)?,
+    };
     let prev_aliases = load_aliases(journal)?.unwrap_or_default();
     let existing_by_cloud = prev_aliases.canonical_by_cloud();
     let mut existing_by_device_local = prev_aliases.canonical_by_device_local();
@@ -3368,9 +3394,18 @@ fn rebuild_locked_multi(
     // or pending/negative wanted entry belonging to a *different* (including unpaired)
     // device, so a disjoint replacement scanner never gets suppressed by or collides with
     // a previous device's historical bare local ID.
-    let mut ledger_for_ids = ReceivedLedgerSnapshot::load(journal)
-        .unwrap_or_else(|_| ReceivedLedgerSnapshot::empty(journal));
-    let wanted_for_ids = load_wanted_state(journal).unwrap_or_default();
+    let (mut ledger_for_ids, wanted_for_ids) = if strict {
+        (
+            ReceivedLedgerSnapshot::load(journal).map_err(|e| e.to_string())?,
+            load_wanted_state(journal)?,
+        )
+    } else {
+        (
+            ReceivedLedgerSnapshot::load(journal)
+                .unwrap_or_else(|_| ReceivedLedgerSnapshot::empty(journal)),
+            load_wanted_state(journal).unwrap_or_default(),
+        )
+    };
     if !ledger_for_ids.is_empty() || !wanted_for_ids.assets.is_empty() {
         for scan in &scans {
             if scan.cid == LEGACY_FLAT_OWNER_CID {
@@ -3389,14 +3424,17 @@ fn rebuild_locked_multi(
                     .as_deref()
                     .map(str::trim)
                     .filter(|s| !s.is_empty());
-                let ledger_conflict = ledger_for_ids
-                    .bare_id_belongs_to_other_device(
-                        &scan.cid,
-                        &row.id,
-                        row_cloud,
-                        state.had_unpaired_scanner,
-                    )
-                    .unwrap_or(false);
+                let ownership = ledger_for_ids.bare_id_belongs_to_other_device(
+                    &scan.cid,
+                    &row.id,
+                    row_cloud,
+                    state.had_unpaired_scanner,
+                );
+                let ledger_conflict = if strict {
+                    ownership.map_err(|e| e.to_string())?
+                } else {
+                    ownership.unwrap_or(false)
+                };
                 let same_cloud = |status_cloud: Option<&str>| {
                     row_cloud.is_some()
                         && status_cloud.map(str::trim).filter(|s| !s.is_empty()) == row_cloud
@@ -3522,12 +3560,14 @@ fn rebuild_locked_multi(
                     state.last_valid_scan_cid = Some(best_cid.clone());
                 }
                 state.last_valid_scan_mode = Some(best_mode);
-                if let Some(best_scan) = scans.iter().find(|s| s.cid == best_cid) {
+                if !(strict && state.scan_active)
+                    && let Some(best_scan) = scans.iter().find(|s| s.cid == best_cid)
+                {
                     state.scan_os_major = best_scan.opts.os_major;
                     state.scan_client_platform = best_scan.opts.client_platform.clone();
                 }
             }
-            if scans.len() >= 2 {
+            if scans.len() >= 2 && !(strict && state.scan_active) {
                 let merged_len = merged.merged_rows.len();
                 state.scan_items_checked = merged_len;
                 state.scan_items_total = merged_len;
@@ -3568,54 +3608,102 @@ fn rebuild_locked_multi(
 /// and top-level `attention_reason` stay accurate. Never unlinks `.lock` files or deletes
 /// landed `chronicle/` photos / durable `config/photos/received/` suppression.
 pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool, String> {
-    if !holding_root(journal).is_dir() {
+    remove_holding_device(journal, cid, false)
+}
+
+pub(crate) fn remove_holding_device(
+    journal: &Path,
+    cid: &str,
+    strict: bool,
+) -> Result<bool, String> {
+    let present = |path: &Path| {
+        if strict {
+            crate::cleanup_entry(path, true)
+        } else {
+            Ok(path.is_dir())
+        }
+    };
+    if !present(&holding_root(journal))? {
         return Ok(false);
     }
     let _lock = lock_holding(journal)?;
-    if !holding_root(journal).is_dir() {
+    if !present(&holding_root(journal))? {
         return Ok(false);
+    }
+    if strict {
+        let root = holding_root(journal);
+        for dir in ["scan", "scan/devices", "selection", "wanted"] {
+            crate::cleanup_entry(&root.join(dir), true)?;
+        }
+        for file in ["state.json", "devices.json", "wanted/state.json"] {
+            crate::cleanup_entry(&root.join(file), false)?;
+        }
     }
     let mut state = load_holding_state(journal)?;
     let mut devices = load_devices(journal)?;
-    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+    if strict {
+        reconcile_flat_scan(journal, &state, &devices)?;
+    } else {
+        migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+    }
 
     let removed_dev = devices.devices.remove(cid);
     let mut touched = removed_dev.is_some();
     let scan_dir = device_scan_dir(journal, cid);
-    let had_scan_dir = scan_dir.exists();
-    if had_scan_dir {
-        fs::remove_dir_all(&scan_dir).map_err(|e| format!("remove unpaired scan dir: {e}"))?;
-        touched = true;
-    }
+    let had_scan_dir = if strict {
+        present(&scan_dir)?
+    } else {
+        scan_dir.exists()
+    };
     let had_scan_for_cid = had_scan_dir
         || removed_dev
             .as_ref()
             .is_some_and(|d| d.last_scan_at.is_some())
         || state.last_valid_scan_cid.as_deref() == Some(cid);
-    let staging_dir = device_staging_dir(journal, cid);
-    if staging_dir.exists() {
-        let _ = fs::remove_dir_all(&staging_dir);
-        touched = true;
+    let staging = device_staging_dir(journal, cid);
+    let old = device_old_dir(journal, cid);
+    let next = device_next_dir(journal, cid);
+    let mut pending = Vec::new();
+    if strict {
+        for path in [&scan_dir, &staging, &old, &next] {
+            if present(path)? {
+                pending.push(path);
+            }
+        }
+        touched |= !pending.is_empty()
+            || state.unpaired_cids.contains(cid)
+            || state.scan_owner.as_ref().is_some_and(|o| o.cid == cid)
+            || state.last_valid_scan_cid.as_deref() == Some(cid);
+    } else {
+        if had_scan_dir {
+            fs::remove_dir_all(&scan_dir).map_err(|e| format!("remove unpaired scan dir: {e}"))?;
+            touched = true;
+        }
+        for path in [&staging, &old, &next] {
+            if path.exists() {
+                let _ = fs::remove_dir_all(path);
+                touched |= path == staging.as_path();
+            }
+        }
     }
-    let old_dir = device_old_dir(journal, cid);
-    if old_dir.exists() {
-        let _ = fs::remove_dir_all(&old_dir);
-    }
-    let next_dir = device_next_dir(journal, cid);
-    if next_dir.exists() {
-        let _ = fs::remove_dir_all(&next_dir);
-    }
-
     let mut wanted = load_wanted_state(journal)?;
-    if wanted.prune_device(cid) {
+    let pruned = wanted.prune_device(cid);
+    touched |= pruned;
+    if !strict && pruned {
         save_wanted_state(journal, &wanted)?;
-        touched = true;
     }
-
     if !touched {
+        if strict {
+            sync_removal(journal)?;
+        }
         return Ok(false);
     }
-    save_devices(journal, &devices)?;
+    let survivors = if strict {
+        Some(checked_survivors(journal, cid, &devices)?)
+    } else {
+        save_devices(journal, &devices)?;
+        None
+    };
     state.unpaired_cids.insert(cid.to_owned());
     if had_scan_for_cid {
         state.had_unpaired_scanner = true;
@@ -3633,23 +3721,47 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
     recompute_top_attention(journal, &mut state, &devices);
     state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
     save_holding_state(journal, &state)?;
+    if strict {
+        // Keep the retry marker even when a single orphaned scan or
+        // lease is the only evidence that selection needs rebuilding.
+        crate::sync_cleanup_dir(journal, HOLDING_DIR_REL)?;
+        for path in pending {
+            fs::remove_dir_all(path).map_err(|e| e.to_string())?;
+        }
+        if pruned {
+            save_wanted_state(journal, &wanted)?;
+        }
+        save_devices(journal, &devices)?;
+    }
 
     if devices.devices.is_empty() {
         let legacy_dir = device_scan_dir(journal, LEGACY_FLAT_OWNER_CID);
-        if legacy_dir.exists() {
-            let _ = fs::remove_dir_all(&legacy_dir);
+        let exists = if strict {
+            present(&legacy_dir)?
+        } else {
+            legacy_dir.exists()
+        };
+        if exists {
+            let removed = fs::remove_dir_all(&legacy_dir);
+            if strict {
+                removed.map_err(|e| e.to_string())?;
+            }
         }
     }
 
-    let remaining_scans = load_committed_device_scans(journal, &state, &devices, None, None)?;
-    if !remaining_scans.is_empty() {
-        if !state.scan_active {
-            let _ = rebuild_locked_multi(
+    let empty = match &survivors {
+        Some(inventory) => inventory.is_empty(),
+        None => load_committed_device_scans(journal, &state, &devices, None, None)?.is_empty(),
+    };
+    if !empty {
+        if strict || !state.scan_active {
+            rebuild_with_inventory(
                 journal,
                 &SelectionConfig::v2(),
                 None,
                 None,
                 FreshObserved::None,
+                survivors,
             )?;
         }
     } else {
@@ -3694,7 +3806,172 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
         state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
         save_holding_state(journal, &state)?;
     }
+    if strict {
+        sync_removal(journal)?;
+    }
     Ok(true)
+}
+
+// Never let an incomplete per-device destination be overwritten by a
+// stale flat scan. The holding lock excludes scan writers until cleanup.
+fn reconcile_flat_scan(
+    journal: &Path,
+    state: &HoldingState,
+    devices: &DevicesFile,
+) -> Result<(), String> {
+    let flat = holding_root(journal).join("scan");
+    let (batches, catalog) = checked_scan_files(&flat)?;
+    if batches.is_empty() && !catalog {
+        return Ok(());
+    }
+    let destination = if state.scan_active || !state.scan_complete {
+        state
+            .scan_owner
+            .as_ref()
+            .filter(|_| state.scan_active)
+            .map(|o| (o.cid.clone(), device_staging_dir(journal, &o.cid)))
+    } else {
+        let owner = legacy_flat_completed_owner_cid(state, devices);
+        let dir = device_scan_dir(journal, &owner);
+        // A crash between the two swap renames leaves the committed
+        // inventory in .old. Give it precedence over stale flat files.
+        recover_scan_destination(&dir, &device_old_dir(journal, &owner))?;
+        Some((owner, dir))
+    };
+    if let Some((cid, dir)) = destination
+        && crate::cleanup_entry(&dir, true)?
+    {
+        let meta = checked_scan_meta(&dir)?;
+        if meta.cid != cid {
+            return Err("inconsistent flat scan destination".into());
+        }
+        let (paths, _) = checked_scan_files(&dir)?;
+        parse_scan_batches(paths)?;
+        read_json_optional::<Vec<SmartAlbumCatalogEntry>>(&dir.join("smart_albums.json"))?;
+        remove_legacy_flat_scan_files(journal);
+    } else {
+        migrate_legacy_flat_scan_if_needed(journal, state, devices)?;
+    }
+    // Migration can leave flat copies on an unlink error. Keep attribution
+    // intact until every such copy is gone.
+    let (batches, catalog) = checked_scan_files(&flat)?;
+    if !batches.is_empty() || catalog {
+        return Err("legacy scan migration incomplete".into());
+    }
+    Ok(())
+}
+
+fn recover_scan_destination(dir: &Path, old: &Path) -> Result<(), String> {
+    if !crate::cleanup_entry(dir, true)? && crate::cleanup_entry(old, true)? {
+        fs::rename(old, dir).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn checked_scan_meta(dir: &Path) -> Result<DeviceScanMeta, String> {
+    let file = dir.join("meta.json");
+    if !crate::cleanup_entry(dir, true)? || !crate::cleanup_entry(&file, false)? {
+        return Err("missing committed scan metadata".into());
+    }
+    let meta =
+        read_json_optional::<DeviceScanMeta>(&file)?.ok_or("missing committed scan metadata")?;
+    if meta.schema != 1 {
+        return Err("unexpected scan schema".into());
+    }
+    Ok(meta)
+}
+
+fn checked_scan_files(dir: &Path) -> Result<(Vec<PathBuf>, bool), String> {
+    let mut batches = Vec::new();
+    if !crate::cleanup_entry(dir, true)? {
+        return Ok((batches, false));
+    }
+    let catalog = crate::cleanup_entry(&dir.join("smart_albums.json"), false)?;
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            if !crate::cleanup_entry(&entry.path(), false)? {
+                return Err("missing scan batch".into());
+            }
+            batches.push(entry.path());
+        }
+    }
+    Ok((batches, catalog))
+}
+
+// Read the complete inventory once under the holding lock. Never translate
+// an unreadable survivor into an empty selection or reload it best-effort.
+fn checked_survivors(
+    journal: &Path,
+    retired: &str,
+    devices: &DevicesFile,
+) -> Result<Vec<LoadedDeviceScan>, String> {
+    let root = holding_root(journal).join("scan/devices");
+    if !crate::cleanup_entry(&root, true)? {
+        return Ok(Vec::new());
+    }
+    let mut dirs = BTreeSet::new();
+    let removed = device_scan_key(retired);
+    for entry in fs::read_dir(&root).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        let name = name.to_str().ok_or("invalid scan directory")?;
+        let base = name.strip_suffix(".old").unwrap_or(name);
+        if !is_committed_device_dir_name(base) || base == removed {
+            continue;
+        }
+        let dir = root.join(base);
+        if name != base {
+            recover_scan_destination(&dir, &entry.path())?;
+        }
+        dirs.insert(dir);
+    }
+    let mut scans = BTreeMap::new();
+    let authorized = read_authorized_client_cids(journal);
+    for dir in dirs {
+        let meta = checked_scan_meta(&dir)?;
+        if device_scan_dir(journal, &meta.cid) != dir {
+            return Err("inconsistent committed scan identity".into());
+        }
+        if meta.cid == LEGACY_FLAT_OWNER_CID {
+            if devices.devices.is_empty() {
+                continue;
+            }
+        } else if !authorized
+            .as_ref()
+            .ok_or("missing scanner authorization")?
+            .contains(&meta.cid)
+        {
+            continue;
+        }
+        let (batches, _) = checked_scan_files(&dir)?;
+        let rows = parse_scan_batches(batches)?;
+        let smart_catalog = read_json_optional(&dir.join("smart_albums.json"))?;
+        let opts = build_slice_opts(&meta, devices.devices.get(&meta.cid), None);
+        let cid = meta.cid.clone();
+        scans.insert(
+            cid.clone(),
+            LoadedDeviceScan {
+                cid,
+                rows,
+                smart_catalog,
+                meta,
+                opts,
+            },
+        );
+    }
+    Ok(scans.into_values().collect())
+}
+
+fn sync_removal(journal: &Path) -> Result<(), String> {
+    for sub in ["scan/devices", "scan", "selection", "wanted"] {
+        crate::sync_cleanup_dir(journal, &format!("{HOLDING_DIR_REL}/{sub}"))?;
+    }
+    crate::sync_cleanup_dir(journal, HOLDING_DIR_REL)
 }
 
 /// Begin a fresh full metadata-only scan from a paired device.

@@ -1529,20 +1529,41 @@ fn load_folder_candidates(
     journal: &Path,
     collection: &PhotoCollectionRef,
 ) -> Result<Vec<FolderPhotoCandidate>, String> {
+    read_folder_batches(journal, collection, false)
+}
+
+fn read_folder_batches(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    strict: bool,
+) -> Result<Vec<FolderPhotoCandidate>, String> {
     let scan_dir = collection_root(journal, collection).join("scan");
-    if !scan_dir.is_dir() {
+    let exists = if strict {
+        crate::cleanup_entry(&scan_dir, true)?
+    } else {
+        scan_dir.is_dir()
+    };
+    if !exists {
         return Ok(Vec::new());
     }
-    let mut files: Vec<PathBuf> = fs::read_dir(&scan_dir)
-        .map_err(|e| e.to_string())?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-        })
-        .collect();
+    let mut files = Vec::new();
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(e) if strict => return Err(e.to_string()),
+            Err(_) => continue,
+        };
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            if strict {
+                crate::cleanup_entry(&entry.path(), false)?;
+            }
+            files.push(entry.path());
+        }
+    }
     files.sort();
     let mut by_id: BTreeMap<String, FolderPhotoCandidate> = BTreeMap::new();
     for path in files {
@@ -5691,20 +5712,56 @@ pub fn mark_library_collection_non_copy(
 /// exclusively by `cid` while leaving all other devices' folders and libraries
 /// untouched. Never unlinks `.lock` files.
 pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<usize, String> {
+    remove_collections(journal, cid, false)
+}
+
+pub(crate) fn remove_collections(journal: &Path, cid: &str, strict: bool) -> Result<usize, String> {
     let base = journal.join(COLLECTIONS_DIR_REL);
-    if !base.is_dir() {
+    let exists = if strict {
+        crate::cleanup_entry(&base, true)?
+    } else {
+        base.is_dir()
+    };
+    if !exists {
         return Ok(0);
     }
     let mut collections = Vec::new();
     for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
         let entry = entry.map_err(|e| e.to_string())?;
-        if !entry.file_type().map_err(|e| e.to_string())?.is_dir() {
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if strict && kind.is_symlink() {
+            return Err("linked collection entry".into());
+        }
+        if !kind.is_dir() {
             continue;
         }
-        if let Ok(Some(state)) =
-            read_json_optional::<CollectionState>(&entry.path().join("state.json"))
-        {
-            collections.push(state.collection);
+        let state_path = entry.path().join("state.json");
+        if strict {
+            crate::cleanup_entry(&state_path, false)?;
+        }
+        match read_json_optional::<CollectionState>(&state_path) {
+            Ok(Some(state)) => {
+                if strict {
+                    state.collection.validate().map_err(|e| e.0)?;
+                    if state.schema != 1
+                        || collection_root(journal, &state.collection) != entry.path()
+                    {
+                        return Err("inconsistent collection identity".into());
+                    }
+                }
+                collections.push(state.collection);
+            }
+            Ok(None)
+                if strict
+                    && fs::read_dir(entry.path())
+                        .map_err(|e| e.to_string())?
+                        .next()
+                        .is_some() =>
+            {
+                return Err("missing collection identity".into());
+            }
+            Err(error) if strict => return Err(error),
+            _ => {}
         }
     }
 
@@ -5713,31 +5770,90 @@ pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<u
     for collection in collections {
         let _lock = lock_collection(journal, &collection)?;
         let root = collection_root(journal, &collection);
-        if !root.is_dir() {
+        if strict {
+            if !crate::cleanup_entry(&root, true)? {
+                continue;
+            }
+            for dir in ["scan", "wanted"] {
+                crate::cleanup_entry(&root.join(dir), true)?;
+            }
+            for file in ["state.json", "devices.json", "wanted/state.json"] {
+                crate::cleanup_entry(&root.join(file), false)?;
+            }
+            let mut state = load_collection_state(journal, &collection)?
+                .ok_or("missing collection identity")?;
+            if state.collection != collection || state.schema != 1 {
+                return Err("changed collection identity".into());
+            }
+            if matches!(&collection, PhotoCollectionRef::Library { .. }) {
+                retire_library_writer(journal, &mut state, cid)?;
+            }
+        } else if !root.is_dir() {
             continue;
         }
         match &collection {
             PhotoCollectionRef::Folder { device_cid, .. } if device_cid == cid => {
                 let candidates: BTreeMap<String, FolderPhotoCandidate> =
-                    load_folder_candidates(journal, &collection)
-                        .unwrap_or_default()
-                        .into_iter()
-                        .map(|c| (c.candidate_id.clone(), c))
-                        .collect();
-                if let Ok(wanted) = load_collection_wanted(journal, &collection) {
-                    let _ = cancel_all_pending_collection_revisions(
+                    match read_folder_batches(journal, &collection, strict) {
+                        Err(error) if strict => return Err(error),
+                        rows => rows.unwrap_or_default(),
+                    }
+                    .into_iter()
+                    .map(|c| (c.candidate_id.clone(), c))
+                    .collect();
+                let wanted = load_collection_wanted(journal, &collection);
+                if let Ok(wanted) = wanted {
+                    let cancelled = cancel_all_pending_collection_revisions(
                         journal,
                         &collection,
                         &candidates,
                         &wanted,
                         "source_off",
                     );
+                    if strict {
+                        cancelled?;
+                    }
+                } else if strict {
+                    wanted?;
+                }
+                let turn_off = || {
+                    write_json_private(
+                        &collection_turned_off_path(journal, &collection),
+                        &serde_json::json!({ "turned_off_at": now_iso }),
+                    )
+                };
+                // Keep state.json as the retry anchor until the independent
+                // turned-off marker has reached stable storage.
+                if strict {
+                    turn_off()?;
+                    solstone_core_journal_io::sync_dir(journal, COLLECTIONS_DIR_REL)
+                        .map_err(|e| e.to_string())?;
+                    // Leave the identifying record in place throughout
+                    // recursive deletion. Only an empty shell may outlive it.
+                    for item in fs::read_dir(&root).map_err(|e| e.to_string())? {
+                        let item = item.map_err(|e| e.to_string())?;
+                        if item.file_name() == "state.json" {
+                            continue;
+                        }
+                        if item.file_type().map_err(|e| e.to_string())?.is_dir() {
+                            fs::remove_dir_all(item.path()).map_err(|e| e.to_string())?;
+                        } else {
+                            fs::remove_file(item.path()).map_err(|e| e.to_string())?;
+                        }
+                    }
+                    solstone_core_journal_io::sync_dir(
+                        journal,
+                        &format!(
+                            "{COLLECTIONS_DIR_REL}/{}",
+                            collection_storage_key(&collection)
+                        ),
+                    )
+                    .map_err(|e| e.to_string())?;
                 }
                 fs::remove_dir_all(&root).map_err(|e| format!("remove unpaired folder: {e}"))?;
-                write_json_private(
-                    &collection_turned_off_path(journal, &collection),
-                    &serde_json::json!({ "turned_off_at": now_iso }),
-                )?;
+                if !strict {
+                    turn_off()?;
+                }
                 touched += 1;
             }
             PhotoCollectionRef::Library { .. } => {
@@ -5746,9 +5862,60 @@ pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<u
                     save_collection_devices(journal, &collection, &devs)?;
                     touched += 1;
                 }
+                if strict {
+                    let dir = format!(
+                        "{COLLECTIONS_DIR_REL}/{}",
+                        collection_storage_key(&collection)
+                    );
+                    crate::sync_cleanup_dir(journal, &format!("{dir}/wanted"))?;
+                    crate::sync_cleanup_dir(journal, &dir)?;
+                }
             }
             PhotoCollectionRef::Folder { .. } => {}
         }
     }
     Ok(touched)
+}
+
+// A library can have another scanner. Remove only the retired device's
+// unfinished work and leave accepted receipts and delivered revisions intact.
+fn retire_library_writer(
+    journal: &Path,
+    state: &mut CollectionState,
+    cid: &str,
+) -> Result<(), String> {
+    let mut changed = false;
+    if state
+        .scan_owner
+        .as_ref()
+        .is_some_and(|owner| owner.cid == cid)
+    {
+        state.scan_owner = None;
+        state.scan_active = false;
+        state.scan_paused = false;
+        // The unfinished full scan may already have replaced earlier batches.
+        state.scan_complete = false;
+        changed = true;
+    }
+    if state.last_valid_scan_cid.as_deref() == Some(cid) {
+        state.last_valid_scan_cid = None;
+        state.last_valid_scan_mode = None;
+        changed = true;
+    }
+    if changed {
+        save_collection_state(journal, &state.collection, state)?;
+    }
+    let mut wanted = load_collection_wanted(journal, &state.collection)?;
+    let before = wanted.items.len();
+    wanted.items.retain(|_, entry| {
+        !matches!(
+            entry,
+            CollectionWantedEntry::Leased { cid: owner, .. } |
+            CollectionWantedEntry::NonCopy { cid: owner, .. } if owner == cid
+        )
+    });
+    if wanted.items.len() != before {
+        save_collection_wanted(journal, &state.collection, &wanted)?;
+    }
+    Ok(())
 }

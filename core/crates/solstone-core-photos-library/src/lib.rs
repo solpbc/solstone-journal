@@ -88,6 +88,42 @@ pub use selection::{
     select_candidates,
 };
 
+// A dangling link or failed stat is not evidence of completed cleanup.
+fn cleanup_entry(path: &std::path::Path, directory: bool) -> Result<bool, String> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if (directory && meta.is_dir()) || (!directory && meta.is_file()) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e.to_string()),
+        Ok(_) => Err("unexpected photos metadata type".into()),
+    }
+}
+
+fn sync_cleanup_dir(journal: &std::path::Path, relative: &str) -> Result<(), String> {
+    if cleanup_entry(&journal.join(relative), true)? {
+        solstone_core_journal_io::sync_dir(journal, relative).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+/// Finish device metadata cleanup after authorization retirement and writer drain.
+pub fn revoke_device(journal: &std::path::Path, cid: &str) -> Result<(), String> {
+    for dir in [
+        "config",
+        "config/photos",
+        HOLDING_DIR_REL,
+        COLLECTIONS_DIR_REL,
+    ] {
+        cleanup_entry(&journal.join(dir), true)?;
+    }
+    cleanup_entry(&journal.join("config/photos/capable_devices.json"), false)?;
+    remove_capable_device(journal, cid)?;
+    sync_cleanup_dir(journal, "config/photos")?;
+    holding::remove_holding_device(journal, cid, true)?;
+    collections::remove_collections(journal, cid, true)?;
+    sync_cleanup_dir(journal, COLLECTIONS_DIR_REL)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -130,6 +166,200 @@ mod tests {
         SMART_RECENTLY_SAVED, SMART_RECENTS, SMART_SCREENSHOTS, ScanAssetRow, SelectionConfig,
         SmartAlbumCatalogEntry,
     };
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_revocation_retries_unfinished_scans_and_corrupt_collection_state() {
+        let directory = tempfile::tempdir().unwrap();
+        let journal = directory.path();
+        let removed = "sha256:removed";
+        let other = "sha256:other";
+        update_device_status(
+            journal,
+            other,
+            Some("Tablet"),
+            Some("ipad"),
+            Some("authorized"),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        scan_start(
+            journal,
+            removed,
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let root = holding_root(journal);
+        let state = root.join("state.json");
+        let read = |path: &Path| {
+            serde_json::from_slice::<serde_json::Value>(&fs::read(path).unwrap()).unwrap()
+        };
+        assert_eq!(read(&state)["scan_owner"]["cid"], removed);
+        let next = root
+            .join("scan/devices")
+            .join(format!("{}.next", device_scan_key(removed)));
+        fs::write(&next, b"x").unwrap();
+        assert!(revoke_device(journal, removed).is_err());
+        fs::remove_file(next).unwrap();
+        // Simulate an earlier publication that saved devices but lost the
+        // holding state update. No device row can drive the retry.
+        let devices = root.join("devices.json");
+        let mut saved = read(&devices);
+        saved["devices"].as_object_mut().unwrap().remove(removed);
+        fs::write(&devices, saved.to_string()).unwrap();
+        let collection = journal.join("config/photos-collections/other");
+        fs::create_dir_all(&collection).unwrap();
+        let broken = collection.join("state.json");
+        fs::write(&broken, b"{").unwrap();
+        assert!(revoke_device(journal, removed).is_err());
+        assert_eq!(fs::read(&broken).unwrap(), b"{");
+        assert!(read(&state).get("scan_owner").is_none());
+        assert_eq!(read(&state)["scan_active"], false);
+        fs::remove_file(broken).unwrap();
+        revoke_device(journal, removed).unwrap();
+        assert!(read(&devices)["devices"].get(other).is_some());
+        assert!(read(&devices)["devices"].get(removed).is_none());
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_revocation_repairs_selection_and_keeps_folder_retry_evidence() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid = "sha256:aaa1111111111111111111111111111111111111111111111111111111111111";
+        update_device_status(
+            root,
+            cid,
+            Some("phone"),
+            Some("iphone"),
+            Some("authorized"),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        let selection = holding_root(root).join("selection/decisions.json");
+        fs::create_dir_all(&selection).unwrap();
+        assert!(revoke_device(root, cid).is_err());
+        let bytes = fs::read_to_string(holding_root(root).join("devices.json")).unwrap();
+        assert!(!bytes.contains(cid));
+        fs::remove_dir(&selection).unwrap();
+        revoke_device(root, cid).unwrap();
+        assert!(selection.is_file());
+        // No devices row or last-valid pointer. Even an orphaned scan must
+        // leave durable evidence for a retry after the directory is gone.
+        let orphan = "sha256:orphan";
+        let scan = holding_root(root)
+            .join("scan/devices")
+            .join(device_scan_key(orphan));
+        fs::create_dir_all(&scan).unwrap();
+        fs::remove_file(&selection).unwrap();
+        fs::create_dir(&selection).unwrap();
+        assert!(revoke_device(root, orphan).is_err());
+        assert!(!scan.exists());
+        let state = fs::read_to_string(holding_root(root).join("state.json")).unwrap();
+        assert!(state.contains(orphan));
+        fs::remove_dir(&selection).unwrap();
+        revoke_device(root, orphan).unwrap();
+        assert!(selection.is_file());
+
+        let col = folder_scan_start(
+            root,
+            cid,
+            FolderScanStartRequest {
+                folder_id: "camera-roll".to_owned(),
+                scan_id: Some("test-a".to_owned()),
+                activate: true,
+                display_name: None,
+                device_name: None,
+                device_kind: None,
+                access_state: "authorized".to_owned(),
+                total_items: 0,
+                interpretation: None,
+                keep_originals: None,
+                facet: None,
+                recognized_export: None,
+            },
+        )
+        .unwrap();
+        let source = collections::collection_root(root, &col);
+        let marker = source.with_file_name(format!(
+            ".{}.turned_off.json",
+            collections::collection_storage_key(&col)
+        ));
+        let batch = source.join("scan/batch-000000.json");
+        fs::create_dir_all(batch.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&selection, &batch).unwrap();
+        assert!(revoke_device(root, cid).is_err());
+        assert!(source.join("state.json").is_file());
+        fs::remove_file(batch).unwrap();
+        fs::create_dir(&marker).unwrap();
+        assert!(revoke_device(root, cid).is_err());
+        assert!(source.join("state.json").is_file());
+        fs::remove_dir(&marker).unwrap();
+        revoke_device(root, cid).unwrap();
+        assert!(marker.is_file());
+        assert!(!source.exists());
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_revocation_checks_collection_identity_and_releases_only_owned_work() {
+        use serde_json::{Value, json};
+        use solstone_core_format::photo_collection::PhotoCollectionRef;
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let col = PhotoCollectionRef::Library {
+            collection_id: "android-cloud-b".to_owned(),
+            provider: "android_media".to_owned(),
+        };
+        let cid = "sha256:removed";
+        library_collection_scan_start(
+            journal,
+            &col,
+            cid,
+            "Pixel",
+            "android",
+            "authorized",
+            1,
+            std_catalog(),
+            true,
+            Some("scan-1"),
+            None,
+            None,
+        )
+        .unwrap();
+        let path = collection_root(journal, &col);
+        let moved = path.with_file_name("different");
+        fs::rename(&path, &moved).unwrap();
+        assert!(revoke_device(journal, cid).is_err());
+        fs::rename(&moved, &path).unwrap();
+        let state = path.join("state.json");
+        let read = |p: &Path| serde_json::from_slice::<Value>(&fs::read(p).unwrap()).unwrap();
+        assert_eq!(read(&state)["scan_owner"]["cid"], cid);
+        let wanted = path.join("wanted/state.json");
+        let lease = |owner: &str| json!({"kind":"leased","cid":owner,"wanted_revision":"rev","delivery_mode":"preview_512","leased_at":"now","expires_at":"later"});
+        let keep = lease("other");
+        fs::write(&wanted,json!({"schema":1,"items":{"a":lease(cid),"b":keep},"delivered_revisions":{"done":"v"}}).to_string()).unwrap();
+        for _ in 0..2 {
+            revoke_device(journal, cid).unwrap();
+        }
+        assert_eq!(read(&state)["scan_active"], false);
+        assert!(read(&state).get("scan_owner").is_none());
+        assert_eq!(read(&wanted)["items"], json!({"b":keep}));
+        assert_eq!(read(&wanted)["delivered_revisions"], json!({"done":"v"}));
+        assert!(
+            read(&path.join("devices.json"))["devices"]
+                .get(cid)
+                .is_none()
+        );
+    }
 
     fn std_catalog() -> Vec<SmartAlbumCatalogEntry> {
         vec![

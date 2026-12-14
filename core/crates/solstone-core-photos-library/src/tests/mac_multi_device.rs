@@ -3343,3 +3343,238 @@ fn upgraded_legacy_flat_store_first_lease_and_copy_isolate_unscanned_peer_before
         }
     ));
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn strict_revocation_rebuilds_during_a_surviving_scan() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let (removed, active, peer) = ("sha256:retired", "sha256:scanning", "sha256:peer");
+    write_authorized_clients(journal, &[removed, active, peer]);
+    let row = |id: &str| {
+        row_with_cloud(
+            id,
+            None,
+            match id {
+                "old" => "2026-12-03T12:00:00Z",
+                "second" => "2026-12-02T12:00:00Z",
+                _ => "2026-12-01T12:00:00Z",
+            },
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )
+    };
+    for (cid, id) in [(removed, "old"), (active, "keep")] {
+        finish_device_scan(
+            journal,
+            cid,
+            "Phone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row(id)],
+        );
+    }
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+    assert_eq!(load_decisions(journal).unwrap().len(), 2);
+    assert_eq!(
+        lease_wanted(journal, active, 10, None)
+            .unwrap()
+            .wanted
+            .len(),
+        1
+    );
+    scan_start_with_client(
+        journal,
+        active,
+        "Phone",
+        "iphone",
+        "authorized",
+        2,
+        std_catalog(),
+        true,
+        None,
+        Some(27),
+        Some("ios"),
+    )
+    .unwrap();
+    scan_batch(journal, active, 0, vec![row("replacement")], Some(1)).unwrap();
+    write_authorized_clients(journal, &[active, peer]);
+    let holding = holding_root(journal);
+    let selection = holding.join("selection/decisions.json");
+    let wanted = holding.join("wanted/state.json");
+    let before = (fs::read(&selection).unwrap(), fs::read(&wanted).unwrap());
+    let saved = dir.path().join("saved");
+    let scanner = device_scan_dir(journal, active);
+    let batch = fs::read_dir(&scanner)
+        .unwrap()
+        .map(Result::unwrap)
+        .find(|e| e.file_name().to_str().unwrap().starts_with("batch-"))
+        .unwrap()
+        .path();
+    for path in [scanner.join("meta.json"), batch] {
+        fs::rename(&path, &saved).unwrap();
+        std::os::unix::fs::symlink("broken", &path).unwrap();
+        assert!(revoke_device(journal, removed).is_err());
+        assert_eq!(
+            (fs::read(&selection).unwrap(), fs::read(&wanted).unwrap()),
+            before
+        );
+        fs::remove_file(&path).unwrap();
+        fs::rename(&saved, &path).unwrap();
+    }
+    let state = || {
+        serde_json::from_slice::<serde_json::Value>(&fs::read(holding.join("state.json")).unwrap())
+            .unwrap()
+    };
+    let progress = state();
+    revoke_device(journal, removed).unwrap();
+    let after = state();
+    for key in [
+        "scan_owner",
+        "scan_items_total",
+        "scan_items_checked",
+        "scan_active",
+        "scan_os_major",
+        "scan_client_platform",
+    ] {
+        assert_eq!(progress[key], after[key], "{key}");
+    }
+    assert_eq!(after["scan_active"], true);
+    let remaining = load_decisions(journal).unwrap();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].id, "keep");
+    assert!(
+        lease_wanted(journal, peer, 10, None)
+            .unwrap()
+            .wanted
+            .is_empty()
+    );
+    scan_batch(journal, active, 1, vec![row("second")], Some(2)).unwrap();
+    scan_finish(journal, active, Some(2), None, Some("authorized"), Some(0)).unwrap();
+    assert_eq!(load_decisions(journal).unwrap().len(), 2);
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn strict_revocation_keeps_legacy_attribution_until_flat_files_are_gone() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid = "sha256:old";
+    write_authorized_clients(journal, &[cid]);
+    finish_device_scan(
+        journal,
+        cid,
+        "Phone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "old",
+            None,
+            "2026-12-01T12:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    let holding = holding_root(journal);
+    let blocked = holding.join("scan/batch-000000.json");
+    fs::create_dir(&blocked).unwrap();
+    let state = holding.join("state.json");
+    let before = fs::read(&state).unwrap();
+    write_authorized_clients(journal, &[]);
+    assert!(revoke_device(journal, cid).is_err());
+    assert_eq!(before, fs::read(&state).unwrap());
+    fs::remove_dir(&blocked).unwrap();
+    fs::write(&blocked, b"stale copy").unwrap();
+    revoke_device(journal, cid).unwrap();
+    assert!(!blocked.exists());
+    assert!(!device_scan_dir(journal, cid).exists());
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn strict_revocation_refuses_bad_migration_target_and_ambiguous_receipt() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let (removed, other) = ("sha256:retired", "sha256:other");
+    write_authorized_clients(journal, &[removed, other]);
+    for (cid, id) in [(removed, "gone"), (other, "exclusive")] {
+        finish_device_scan(
+            journal,
+            cid,
+            "Phone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row_with_cloud(
+                id,
+                None,
+                if cid == other {
+                    "2026-12-01T12:00:00Z"
+                } else {
+                    "2026-12-02T12:00:00Z"
+                },
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+    }
+    write_authorized_clients(journal, &[other]);
+    let root = holding_root(journal);
+    let state = root.join("state.json");
+    let mut saved: serde_json::Value = serde_json::from_slice(&fs::read(&state).unwrap()).unwrap();
+    saved["last_valid_scan_cid"] = json!(other);
+    fs::write(&state, saved.to_string()).unwrap();
+    let survivor = device_scan_dir(journal, other);
+    let meta = survivor.join("meta.json");
+    let backup = journal.join("saved");
+    let batch = fs::read_dir(&survivor)
+        .unwrap()
+        .map(Result::unwrap)
+        .find(|e| e.file_name().to_str().unwrap().starts_with("batch-"))
+        .unwrap()
+        .path();
+    let bytes = fs::read(&batch).unwrap();
+    let flat = root.join("scan/batch-000000.json");
+    fs::write(&flat, b"stale").unwrap();
+    fs::rename(&meta, &backup).unwrap();
+    std::os::unix::fs::symlink("broken", &meta).unwrap();
+    assert!(revoke_device(journal, removed).is_err());
+    assert_eq!(fs::read(&flat).unwrap(), b"stale");
+    assert_eq!(fs::read(&batch).unwrap(), bytes);
+    fs::remove_file(&meta).unwrap();
+    fs::rename(backup, meta).unwrap();
+
+    // The same survivor can instead be between swap renames with a
+    // stale but well-formed inventory at the pre-upgrade location.
+    let stale = device_scan_dir(journal, removed).join(batch.file_name().unwrap());
+    assert_ne!(fs::read(&stale).unwrap(), bytes);
+    fs::copy(stale, &flat).unwrap();
+    fs::rename(&survivor, survivor.with_extension("old")).unwrap();
+
+    let hash = crate::received::id_hash("asset", "exclusive");
+    let file = journal
+        .join("config/photos/received")
+        .join(&hash[..2])
+        .join(format!("{hash}.json"));
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(&file, b"{").unwrap();
+    let selection = root.join("selection/decisions.json");
+    let before = fs::read(&selection).unwrap();
+    assert!(revoke_device(journal, removed).is_err());
+    assert_eq!(fs::read(&selection).unwrap(), before);
+    assert_eq!(fs::read(&file).unwrap(), b"{");
+    assert!(!flat.exists());
+    fs::remove_file(&file).unwrap();
+    revoke_device(journal, removed).unwrap();
+    let verify_survivor = || {
+        assert_eq!(fs::read(&batch).unwrap(), bytes);
+        let remaining = load_decisions(journal).unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id, "exclusive");
+    };
+    verify_survivor();
+    crate::holding::rebuild_from_plain_json(journal).unwrap();
+    verify_survivor();
+}
