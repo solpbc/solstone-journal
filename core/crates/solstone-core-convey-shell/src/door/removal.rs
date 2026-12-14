@@ -160,7 +160,7 @@ impl RemovalContext {
                     |child, old, stored, resume| {
                         resume_transfer(journal, child, old, stored, resume)
                     },
-                    |gone| cleanup(journal, gone),
+                    |gone| cleanup(journal, gone, &|| true),
                 )
             });
         (result, access.drain.into_inner())
@@ -251,8 +251,8 @@ impl RemovalContext {
     }
 }
 
-fn cleanup(journal: &Path, gone: &str) -> Result<(), MigrationError> {
-    crate::paired_device::cleanup_revoked(journal, gone)
+fn cleanup(journal: &Path, gone: &str, current: &dyn Fn() -> bool) -> Result<(), MigrationError> {
+    crate::paired_device::cleanup_revoked(journal, gone, current)
         .then_some(())
         .ok_or(OFF)
 }
@@ -282,21 +282,37 @@ fn resume_transfer(
     .map_err(|_| OFF)?
 }
 
-// Until installation is wired, only the offline fixture can start a service.
+// Standalone recovery fixtures use the same callbacks as installed startup.
 #[cfg(all(test, feature = "full-tests", unix))]
 pub(super) fn reopen(
     files: solstone_core_sol_link::generations::HomeFiles,
     target: &TargetUse,
 ) -> Result<Arc<linked::Service>, MigrationError> {
+    let view = recover(&files, target, &|| true)?;
+    Ok(service(files, view))
+}
+
+pub(super) fn recover(
+    files: &solstone_core_sol_link::generations::HomeFiles,
+    target: &TargetUse,
+    current: &dyn Fn() -> bool,
+) -> Result<solstone_core_sol_link::generations::publication::ProofView, MigrationError> {
     let root = target.root();
     let journal = root.canonical_path();
-    let view = solstone_core_sol_link::device_migration::recover_retirements(
-        &files,
+    solstone_core_sol_link::device_migration::recover_retirements(
+        files,
         target,
+        current,
         |child, old, stored, resume| resume_transfer(journal, child, old, stored, resume),
-        |gone| cleanup(journal, gone),
-    )?;
-    Ok(Arc::new(linked::Service {
+        |gone| cleanup(journal, gone, current),
+    )
+}
+
+pub(super) fn service(
+    files: solstone_core_sol_link::generations::HomeFiles,
+    view: solstone_core_sol_link::generations::publication::ProofView,
+) -> Arc<linked::Service> {
+    Arc::new(linked::Service {
         files,
         view,
         stopped: Default::default(),
@@ -306,5 +322,5 @@ pub(super) fn reopen(
         draining: Default::default(),
         choice_drain_limit: std::time::Duration::from_secs(10),
         hold_legacy: Default::default(),
-    }))
+    })
 }

@@ -370,6 +370,7 @@ x509-parser = "0.16.0"
 solstone-core-mcp-endpoint = { workspace = true, features = ["tile-reads"] }
 
 [target.'cfg(unix)'.dev-dependencies]
+solstone-core-installation-identity.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 
 [target.'cfg(windows)'.dev-dependencies]

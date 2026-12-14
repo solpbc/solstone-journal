@@ -12,7 +12,14 @@ pub(crate) struct AuthorizationGuard {
 
 impl AuthorizationGuard {
     pub(crate) fn acquire(target: &TargetUse) -> Result<Self, ()> {
-        if io::read_only_locks_enabled() {
+        Self::acquire_checked(target, &|| true)
+    }
+
+    pub(crate) fn acquire_checked(
+        target: &TargetUse,
+        authorized: &dyn Fn() -> bool,
+    ) -> Result<Self, ()> {
+        if !authorized() || io::read_only_locks_enabled() {
             return Err(());
         }
         let root = target.root();
@@ -25,10 +32,14 @@ impl AuthorizationGuard {
                 mode: Some(0o600),
                 ..Default::default()
             },
-            &|| same(&root, &link).map_err(|_| String::new()),
+            &|| {
+                authorized().then_some(()).ok_or_else(String::new)?;
+                same(&root, &link).map_err(|_| String::new())
+            },
         )
         .map_err(|_| ())?;
         let guard = Self { root, link, held };
+        authorized().then_some(()).ok_or(())?;
         guard.check()?;
         Ok(guard)
     }
@@ -97,7 +108,11 @@ impl AuthorizationGuard {
 
     // Revocation has already fenced this set. Retry each metadata
     // cleanup even when an earlier attempt removed the ledger rows.
-    pub(crate) fn retire_metadata(&self, cids: &[String]) -> Result<(), ()> {
+    pub(crate) fn retire_metadata(
+        &self,
+        cids: &[String],
+        authorized: &dyn Fn() -> bool,
+    ) -> Result<(), ()> {
         self.check()?;
         let root = self.root.canonical_path();
         let devices = root.join("link/devices.json");
@@ -110,9 +125,12 @@ impl AuthorizationGuard {
         }
         let mut complete = true;
         for cid in cids {
+            authorized().then_some(()).ok_or(())?;
             crate::live_presence::evict_live_device(root, cid);
             complete &= super::remove_device(&devices, cid).is_ok();
+            authorized().then_some(()).ok_or(())?;
             complete &= crate::source_declarations::retire_locked(root, cid).is_ok();
+            authorized().then_some(()).ok_or(())?;
             complete &=
                 crate::client_description_store::remove_description_strict(root, cid).is_ok();
         }

@@ -40,11 +40,20 @@ pub(crate) fn remove_paired_device(
     feature = "full-tests",
     any(target_os = "linux", target_os = "macos")
 ))]
-pub(crate) fn cleanup_revoked(root: &Path, cid: &str) -> bool {
+pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool) -> bool {
     use solstone_core_photos_library as photos;
     use solstone_core_push as push;
+    if !current() {
+        return false;
+    }
     let mut ok = push::revoke_cid_registrations(root, cid).is_ok();
+    if !current() {
+        return false;
+    }
     ok &= photos::revoke_device(root, cid).is_ok();
+    if !current() {
+        return false;
+    }
     ok &= push::owner_notice::clear_after_removal(
         root,
         &solstone_core_ingest::ingest_rejected_notice_key(cid),

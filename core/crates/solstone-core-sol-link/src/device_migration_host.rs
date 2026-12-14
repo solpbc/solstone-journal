@@ -1189,6 +1189,25 @@ pub fn record_push_result_checked(
 ) -> Result<DecisionResponse, MigrationError> {
     let _guard = hold_lock(authorization_path(journal), LockOptions::default())
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
+    record_push_locked(
+        journal,
+        caller_cid,
+        decision_id,
+        succeeded,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+        &|| true,
+    )
+}
+
+fn record_push_locked(
+    journal: &Path,
+    caller_cid: &str,
+    decision_id: &str,
+    succeeded: bool,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
+    authorized: &dyn Fn() -> bool,
+) -> Result<DecisionResponse, MigrationError> {
     let mut records = decision_records(
         journal,
         #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1229,6 +1248,9 @@ pub fn record_push_result_checked(
         record.checkpoint = DecisionCheckpoint::AwaitingPush;
         Err(MigrationError::new(Code::MigrationStateUnavailable))
     };
+    if !authorized() {
+        return Err(MigrationError::new(Code::MigrationStateUnavailable));
+    }
     write_decision(journal, record)?;
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(access) = access {

@@ -1102,6 +1102,7 @@ fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
     recover_retirements(
         &h.files,
         &h.target,
+        &|| true,
         |_, _, stored, resume| {
             resume(&mut |plan| {
                 assert_eq!(stored, plan);
@@ -1273,13 +1274,26 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     }
     fs::write(&ledger, &bytes).unwrap();
     let never = |_: &str| panic!("unexpected cleanup");
-    assert!(recover_retirements(&other.files, &h.target, |_, _, _, _| panic!(), never).is_err());
+    assert!(
+        recover_retirements(&h.files, &h.target, &|| false, |_, _, _, _| panic!(), never).is_err()
+    );
+    assert!(
+        recover_retirements(
+            &other.files,
+            &h.target,
+            &|| true,
+            |_, _, _, _| panic!(),
+            never
+        )
+        .is_err()
+    );
     reopen(&h).unwrap();
     h.remove_set(&h.issuer);
     assert!(
         recover_retirements(
             &h.files,
             &h.target,
+            &|| true,
             |_, _, _, _| panic!(),
             |_| {
                 drop(h.view());
@@ -1494,5 +1508,73 @@ fn independent_completion_reconfirms_visible_checkpoint_after_failed_barrier() {
     assert!(state() == DecisionCheckpoint::Complete);
     fail(Event::Barrier);
     assert!(reopen(&h).is_err());
+    reopen(&h).unwrap();
+}
+
+#[test]
+fn offline_cleanup_stops_before_another_device_after_losing_authority() {
+    let h = Home::new();
+    let child = h.run(Some(&h.view())).unwrap().response.cid;
+    let expected = h.remove_set(&h.issuer);
+    assert!(expected.contains(&dig(&child)));
+    assert_eq!(expected.len(), 2);
+    let active = std::cell::Cell::new(true);
+    let mut cleaned = Vec::new();
+    let attempt = recover_retirements(
+        &h.files,
+        &h.target,
+        &|| active.get(),
+        |_, _, _, _| panic!(),
+        |cid| {
+            cleaned.push(dig(cid));
+            active.set(false);
+            Ok(())
+        },
+    );
+    assert!(attempt.is_err());
+    assert_eq!(cleaned.len(), 1);
+    cleaned.clear();
+    recover_retirements(
+        &h.files,
+        &h.target,
+        &|| true,
+        |_, _, _, _| panic!(),
+        |cid| {
+            cleaned.push(dig(cid));
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        cleaned
+            .into_iter()
+            .collect::<std::collections::BTreeSet<_>>(),
+        expected
+    );
+}
+
+#[test]
+fn offline_cleanup_never_creates_a_sidecar_in_a_replacement_link() {
+    let h = Home::new();
+    h.remove_set(&h.issuer);
+    let root = h.target.root();
+    let dir = root.canonical_path().join("link");
+    let saved = root.canonical_path().join("saved-link");
+    let attempt = recover_retirements(
+        &h.files,
+        &h.target,
+        &|| true,
+        |_, _, _, _| panic!(),
+        |_| {
+            fs::rename(&dir, &saved).unwrap();
+            fs::create_dir(&dir).unwrap();
+            Ok(())
+        },
+    );
+    assert!(attempt.is_err());
+    assert!(saved.exists());
+    assert!(fs::read_dir(&dir).unwrap().next().is_none());
+    fs::remove_dir(&dir).unwrap();
+    fs::rename(saved, dir).unwrap();
     reopen(&h).unwrap();
 }

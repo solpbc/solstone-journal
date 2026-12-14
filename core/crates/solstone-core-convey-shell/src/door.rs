@@ -98,6 +98,12 @@ pub(crate) use linked::RekeyContext;
     feature = "full-tests",
     any(target_os = "linux", target_os = "macos")
 ))]
+mod installed;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
 mod removal;
 #[cfg(all(
     test,

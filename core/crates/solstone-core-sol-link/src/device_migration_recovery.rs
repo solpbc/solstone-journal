@@ -200,13 +200,14 @@ fn stage_survivors(
     guard: &AuthorizationGuard,
     work: Vec<DecisionRecord>,
 ) -> Result<(), MigrationError> {
-    job.offline = true;
+    job.gate.check()?;
     for mut d in work {
         let access = job.access;
         access.barrier(&d)?;
         if d.choice == Choice::NewDevice {
             if d.checkpoint == DecisionCheckpoint::Prepared {
                 d.checkpoint = DecisionCheckpoint::Complete;
+                job.gate.check()?;
                 write_decision(journal, &d)?;
                 access.barrier(&d)?;
             }
@@ -216,7 +217,7 @@ fn stage_survivors(
         // choices and owner changes may already supersede both.
         if d.checkpoint != DecisionCheckpoint::Prepared {
             let old = d.replaced_cid.as_ref().ok_or(OFF)?;
-            access.retire_rows(guard, std::slice::from_ref(old))?;
+            access.retire_rows(guard, std::slice::from_ref(old), job.gate)?;
             if d.checkpoint == DecisionCheckpoint::Complete {
                 job.cleanup.push(old.clone());
                 continue;
@@ -232,6 +233,7 @@ fn stage_survivors(
 pub fn recover_retirements(
     files: &HomeFiles,
     target: &TargetUse,
+    authorized: &dyn Fn() -> bool,
     boundary: impl FnMut(
         &str,
         &str,
@@ -241,11 +243,22 @@ pub fn recover_retirements(
     cleanup: impl FnMut(&str) -> Result<(), MigrationError>,
 ) -> Result<ProofView, MigrationError> {
     let root = target.root();
-    if !files.owns_journal(&root) || io::read_only_locks_enabled() {
+    let open_link = || io::FlatDirectory::open(&root, Path::new("link")).map_err(|_| OFF);
+    let original = open_link()?;
+    let current = || {
+        authorized()
+            && files.owns_journal(&root)
+            && !io::read_only_locks_enabled()
+            && open_link().is_ok_and(|now| now.identity() == original.identity())
+    };
+    if !current() {
         return Err(OFF);
     }
     let journal = root.canonical_path();
-    let guard = AuthorizationGuard::acquire(target).map_err(|_| OFF)?;
+    let guard = AuthorizationGuard::acquire_checked(target, &current).map_err(|_| OFF)?;
+    if !current() {
+        return Err(OFF);
+    }
     let now = time()?;
     let view = files
         .with_lock(false, |s| publication::start_view(s, now))
@@ -257,7 +270,7 @@ pub fn recover_retirements(
             files,
             target,
             view: &view,
-            active: &|| files.owns_journal(&root),
+            active: &current,
         },
         keyed: false,
         live: &live,
@@ -269,11 +282,16 @@ pub fn recover_retirements(
     let guard = if retired.removed.certificates.is_empty() && work.is_empty() {
         guard
     } else {
-        let mut job = access.retire(journal, &guard, &retired.removed)?;
+        let mut job = access.retire(
+            journal,
+            &guard,
+            &retired.removed,
+            RetirementGate::Startup(&current),
+        )?;
         stage_survivors(&mut job, journal, &guard, work)?;
         drop(guard);
         job.finish(boundary, cleanup)?;
-        let guard = AuthorizationGuard::acquire(target).map_err(|_| OFF)?;
+        let guard = AuthorizationGuard::acquire_checked(target, &current).map_err(|_| OFF)?;
         retired.verify(&access, &guard, true)?;
         guard
     };
@@ -293,6 +311,9 @@ pub fn recover_retirements(
         || Retired::read(files, &view)? != retired
         || access.snapshot(&guard)? != after
     {
+        return Err(OFF);
+    }
+    if !current() {
         return Err(OFF);
     }
     Ok(view)

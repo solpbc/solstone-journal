@@ -1537,7 +1537,7 @@ fn restart(
 async fn restart_completes_explicit_cleanup_even_after_a_failed_retry() {
     let f = Fixture::established(2);
     let d = removal_door(&f);
-    let account = install(&f, &d, Seed::Migration);
+    let host = desktop::attach(&f, &d);
     let id = target(&f, 0);
     let cid = spl_core::ca::sha256(f.client_der(0));
     let other = target(&f, 1);
@@ -1557,8 +1557,8 @@ async fn restart_completes_explicit_cleanup_even_after_a_failed_retry() {
         .with_lock(false, |s| publication::revoke(s, cid, now()))
         .unwrap()
         .unwrap();
-    let history = account
-        .path()
+    let history = host
+        .path("spl-lineage")
         .join(f.instance_id.replace('-', ""))
         .join("history");
     let tombstone = || {
@@ -1576,7 +1576,7 @@ async fn restart_completes_explicit_cleanup_even_after_a_failed_retry() {
     let mut ledger = AuthorizationLedger::new(&f.root);
     assert!(ledger.get(&id).is_some());
     for _ in 0..2 {
-        assert!(restart(&f, &next, &account).is_err());
+        assert!(host.boot().is_err());
         assert!(ledger.get(&id).is_none());
         assert!(next.loopback_carriers.proofs().is_none());
     }
@@ -1586,8 +1586,7 @@ async fn restart_completes_explicit_cleanup_even_after_a_failed_retry() {
         json!({"version":2,"devices":[row(0),row(1)]}).to_string(),
     )
     .unwrap();
-    next.loopback_carriers
-        .attach(restart(&f, &next, &account).unwrap());
+    next.loopback_carriers.attach(host.boot().unwrap());
     let read = |path: &std::path::Path| {
         serde_json::from_slice::<serde_json::Value>(&std::fs::read(path).unwrap()).unwrap()
     };
@@ -1671,7 +1670,7 @@ async fn offline_restart_finishes_the_original_stream_with_or_without_the_choose
         };
         let f = Fixture::established(3);
         let d = removal_door(&f);
-        let account = install(&f, &d, Seed::Migration);
+        let host = desktop::attach(&f, &d);
         let old = target(&f, 0);
         let child = target(&f, 1);
         let stream = resolve_stream(
@@ -1759,7 +1758,7 @@ async fn offline_restart_finishes_the_original_stream_with_or_without_the_choose
                 let mut bad: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
                 bad["response"]["display_label"] = json!(label);
                 std::fs::write(&file, bad.to_string()).unwrap();
-                assert!(restart(&f, &next, &account).is_err());
+                assert!(host.boot().is_err());
                 assert!(read_continuity(&f.root).unwrap().streams.is_empty());
                 assert_eq!(read_descriptions(&f.root).unwrap(), labels);
                 assert!(AuthorizationLedger::new(&f.root).get(&old).is_some());
@@ -1768,11 +1767,11 @@ async fn offline_restart_finishes_the_original_stream_with_or_without_the_choose
         let mut damaged: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
         damaged["continuity_plan"]["sources"][0]["stream"] = json!(other);
         std::fs::write(&file, damaged.to_string()).unwrap();
-        assert!(restart(&f, &next, &account).is_err());
+        assert!(host.boot().is_err());
         assert!(read_continuity(&f.root).unwrap().streams.is_empty());
         std::fs::write(&file, bytes).unwrap();
         for _ in 0..2 {
-            let _service = restart(&f, &next, &account).unwrap();
+            let _service = host.boot().unwrap();
             let mut ledger = AuthorizationLedger::new(&f.root);
             assert_eq!(ledger.get(&child).is_none(), removed);
             if !removed {
@@ -2036,3 +2035,6 @@ async fn completed_predecessor_cleanup_survives_removal_of_the_successor() {
     check_residuals(&f, 2);
     next.shutdown_and_wait().await;
 }
+
+#[path = "installed_tests.rs"]
+mod desktop;

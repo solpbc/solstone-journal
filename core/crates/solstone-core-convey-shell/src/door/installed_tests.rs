@@ -1,0 +1,286 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use installed::{UnixDesktop, UnixStartupEvidence, inherited};
+use solstone_core_installation_identity as install;
+use solstone_core_journal_io::JournalRoot;
+use std::{
+    ffi::OsString,
+    fs,
+    os::unix::fs::{MetadataExt, symlink},
+    path::Path,
+};
+
+fn private(path: &Path) {
+    fs::create_dir_all(path).unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+pub(super) struct Host {
+    home: tempfile::TempDir,
+    desktop: UnixDesktop,
+    evidence: UnixStartupEvidence,
+    root: Arc<JournalRoot>,
+}
+
+impl Host {
+    fn new(f: &Fixture) -> Self {
+        private(&f.root);
+        private(&f.root.join("link"));
+        private_ledger(f);
+        let home = tempfile::tempdir_in(f.root.parent().unwrap()).unwrap();
+        private(home.path());
+        let (desktop, evidence) = UnixDesktop::synthetic(home.path(), &f.root);
+        let root = Arc::new(JournalRoot::open_no_follow(&f.root).unwrap());
+        Self {
+            home,
+            desktop,
+            evidence,
+            root,
+        }
+    }
+    pub(super) fn boot(
+        &self,
+    ) -> Result<Arc<linked::Service>, solstone_core_sol_link::generations::Denied> {
+        self.desktop.start(&self.root, &self.evidence, &|_| true)
+    }
+    pub(super) fn path(&self, name: &str) -> PathBuf {
+        self.desktop.profile().unwrap().join(name)
+    }
+}
+
+#[tokio::test]
+async fn installed_start_and_reboot() {
+    let f = Fixture::established(2);
+    let mut h = Host::new(&f);
+    h.evidence.first_upgrade = false;
+    assert!(h.boot().is_err());
+    assert!(!h.path("spl-lineage").exists());
+    assert!(!h.path("spl-witness").exists());
+    h.evidence.first_upgrade = true;
+    stage(&mut h, &f);
+    let door = identity_door(&f);
+    door.loopback_carriers.attach(h.boot().unwrap());
+    assert!(door.ensure_started().await);
+    ping(&mut legacy(&f, &door, 1).await).await;
+    let mut keyed = accepted(open(&door).await, &f, Carrier::ViaSpl).await;
+    ping(&mut keyed).await;
+    closed(&mut legacy(&f, &door, 0).await).await;
+    door.shutdown_and_wait().await;
+}
+
+fn stage(h: &mut Host, f: &Fixture) {
+    let service = h.boot().unwrap();
+    let cid = spl_core::ca::sha256(f.client_der(0));
+    service
+        .files
+        .with_lock(false, |s| {
+            publication::migrate(s, ID, cid, Parents { dev: DEV, mig: MIG }, now())
+        })
+        .unwrap()
+        .unwrap();
+    drop(service);
+    h.evidence.first_upgrade = false;
+}
+
+pub(super) fn attach(f: &Fixture, d: &DoorLifecycle) -> Host {
+    let mut h = Host::new(f);
+    stage(&mut h, f);
+    d.loopback_carriers.attach(h.boot().unwrap());
+    h
+}
+fn setup(d: &UnixDesktop, prefix: &Path, journal: &Path) -> install::GuardFields {
+    let request = install::SetupAdmissionRequest {
+        owner: d.owner.clone(),
+        root_token: install::root_token_from_path(prefix).unwrap(),
+        journal_token: install::journal_token_from_path(journal).unwrap(),
+        journal_is_explicit: true,
+        accept_prepared_retarget: false,
+        legacy_manifest: install::LegacyManifestEvidence::Absent,
+        artifacts: install::ArtifactBindingEvidence::Fresh,
+    };
+    install::GuardFields::from_binding(install::admit_setup(request).unwrap().binding())
+}
+
+#[test]
+fn installed_guard_environment_and_version_selection() {
+    let f = Fixture::established(1);
+    let mut h = Host::new(&f);
+    let env = install::service_guard_environment(&h.desktop.guard);
+    assert!(inherited(|_| None).is_err());
+    for k in env.keys() {
+        for bad in [None, Some(OsString::from("!"))] {
+            assert!(
+                inherited(|key| if key == k {
+                    bad.clone()
+                } else {
+                    env.get(key).map(OsString::from)
+                })
+                .is_err()
+            );
+        }
+    }
+    let prefix = h.home.path().join("program");
+    h.boot().unwrap();
+    h.evidence.first_upgrade = false;
+    let profile = h.desktop.profile().unwrap();
+    let marks = || {
+        ["spl-lineage", "spl-witness"]
+            .map(|name| profile.join(name).join(f.instance_id.replace('-', "")))
+            .map(|p| fs::metadata(p).unwrap().ino())
+    };
+    let before = marks();
+    let old = h.desktop.guard.clone();
+    install::admit_clean_uninstall(install::CleanUninstallRequest {
+        owner: h.desktop.owner.clone(),
+        root_token: install::root_token_from_path(&prefix).unwrap(),
+        artifacts: install::ArtifactBindingEvidence::Guarded(old.clone()),
+    })
+    .unwrap()
+    .commit_tombstone()
+    .unwrap();
+    assert!(h.boot().is_err());
+    let new = setup(&h.desktop, &prefix, &f.root);
+    assert_ne!(new, old);
+    assert!(h.boot().is_err());
+    h.evidence.installation = new.clone();
+    assert!(h.boot().is_err());
+    h.desktop.guard = new.clone();
+    h.evidence.installation = old;
+    assert!(h.boot().is_err());
+    h.evidence.installation = new;
+    fs::create_dir_all(prefix.join("versions/two/bin")).unwrap();
+    fs::remove_file(prefix.join("current")).unwrap();
+    symlink("versions/two", prefix.join("current")).unwrap();
+    assert!(h.boot().is_err());
+    h.desktop.exe_dir = prefix.join("versions/two/bin");
+    h.boot().unwrap();
+    assert_eq!(before, marks());
+}
+
+#[test]
+fn installed_excludes_registered_journals_even_below_a_nested_alias() {
+    for name in ["spl-lineage", "spl-witness", "other"] {
+        for nested in [true, false] {
+            let f = Fixture::established(1);
+            let h = Host::new(&f);
+            let home = h.home.path();
+            let second = home.join("second");
+            private(&second);
+            let alias = home.join("alias");
+            let path = if nested {
+                let dir = h.path(name).join("nested");
+                private(&dir);
+                symlink(dir, &alias).unwrap();
+                alias.join("missing/journal")
+            } else {
+                symlink(h.desktop.profile().unwrap(), &alias).unwrap();
+                alias.join(name).join("journal")
+            };
+            setup(&h.desktop, &second, &path);
+            let config = f.root.join("config/journal.json");
+            let before = fs::read(&config).unwrap();
+            assert_eq!(h.boot().is_ok(), name == "other");
+            if name != "other" {
+                assert_eq!(fs::read(&config).unwrap(), before);
+                assert!(
+                    !h.path("spl-lineage")
+                        .join(f.instance_id.replace('-', ""))
+                        .exists()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn installed_rechecks_journal_restore_authority_and_retained_roots() {
+    let f = Fixture::established(1);
+    let other = Fixture::established(1);
+    let mut h = Host::new(&f);
+    let other_root = Arc::new(JournalRoot::open_no_follow(&other.root).unwrap());
+    let inputs = [
+        f.root.join("config/journal.json"),
+        other.root.join("config/journal.json"),
+    ];
+    let capture = || inputs.each_ref().map(|p| fs::read(p).unwrap());
+    let before = capture();
+    assert!(
+        h.desktop
+            .start(&other_root, &h.evidence, &|_| true)
+            .is_err()
+    );
+    assert!(h.desktop.start(&h.root, &h.evidence, &|_| false).is_err());
+    h.evidence.jid = other.instance_id.clone();
+    assert!(h.boot().is_err());
+    h.evidence.jid = f.instance_id.clone();
+    let hold =
+        solstone_core_journal_io::whole_journal_restore::TargetRestoreHold::acquire(h.root.clone())
+            .unwrap();
+    assert!(h.boot().is_err());
+    drop(hold);
+    let lineage = h.path("spl-lineage");
+    let witness = h.path("spl-witness");
+    assert!(!lineage.exists() && !witness.exists());
+    symlink(&other.root, &lineage).unwrap();
+    assert!(h.boot().is_err());
+    fs::remove_file(&lineage).unwrap();
+    private(&lineage);
+    fs::set_permissions(&lineage, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(h.boot().is_err());
+    assert_eq!(fs::metadata(&lineage).unwrap().mode() & 0o777, 0o755);
+    assert_eq!(capture(), before);
+    private(&lineage);
+    private(&witness);
+    h.evidence.first_upgrade = false;
+    assert!(h.boot().is_err());
+    assert_eq!(capture(), before);
+    h.evidence.first_upgrade = true;
+    let moved = h.home.path().join("moved");
+    let name = f.instance_id.replace('-', "");
+    let result = h.desktop.start(&h.root, &h.evidence, &|_| {
+        // Swap the witness directory only after first publication through it.
+        if witness.join(&name).is_file() && !moved.exists() {
+            fs::rename(&witness, &moved).unwrap();
+            private(&witness);
+        }
+        true
+    });
+    assert!(result.is_err());
+    assert!(moved.join(&name).is_file());
+    assert!(h.boot().is_err());
+    assert!(fs::read_dir(&witness).unwrap().next().is_none());
+}
+
+#[test]
+fn installed_excludes_provider_inodes_before_publication() {
+    let f = Fixture::established(1);
+    let h = Host::new(&f);
+    let owner = &h.desktop.owner;
+    let registry = owner.path().join("namespaces");
+    let prefix = h.home.path().join("program");
+    let token = install::root_token_from_path(&prefix).unwrap();
+    let census = || install::read_installation_journal_census(owner, &token, true).unwrap();
+    let chosen = registry.join(install::namespace_name(owner.platform(), &token).as_hex());
+    let empty = registry.join("ab".repeat(32));
+    private(&empty);
+    let before = census();
+    let protected = installed::provider_directories(owner).unwrap();
+
+    let lineage = h.path("spl-lineage");
+    private(&lineage);
+    let other = JournalRoot::open_no_follow(&lineage).unwrap();
+    let base = owner.path();
+    for dir in [base.parent().unwrap(), &base, &registry, &chosen, &empty] {
+        // Independently opened handles with the identity a bind mount would expose.
+        let alias = JournalRoot::open_no_follow(dir).unwrap();
+        assert!(!installed::distinct(&protected, &other, &alias));
+        assert!(!installed::distinct(&protected, &alias, &other));
+    }
+    symlink(&registry, h.path("spl-witness")).unwrap();
+    assert!(h.boot().is_err());
+    assert_eq!(before, census());
+    assert_eq!(fs::read_dir(registry).unwrap().count(), 2);
+    assert!(fs::read_dir(lineage).unwrap().next().is_none());
+}

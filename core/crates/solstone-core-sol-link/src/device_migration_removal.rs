@@ -44,7 +44,28 @@ pub struct Revocation<'a, 'b> {
     changed: bool,
     cleanup: Vec<String>,
     decisions: Vec<DecisionRecord>,
-    offline: bool,
+    gate: RetirementGate<'a>,
+}
+
+// Live self-removal must finish after its carrier closes. Offline replay
+// instead depends on continued authority over this installation.
+#[derive(Clone, Copy)]
+enum RetirementGate<'a> {
+    Committed,
+    Startup(&'a dyn Fn() -> bool),
+}
+
+impl RetirementGate<'_> {
+    fn valid(self) -> bool {
+        match self {
+            Self::Committed => true,
+            Self::Startup(check) => check(),
+        }
+    }
+
+    fn check(self) -> Result<(), MigrationError> {
+        self.valid().then_some(()).ok_or(OFF)
+    }
 }
 
 fn fingerprint(cid: &Cid) -> String {
@@ -122,28 +143,29 @@ impl<'b> ChoiceAccess<'b> {
                 explicit::Refusal::Missing => MISSING,
                 explicit::Refusal::Unavailable => OFF,
             })?;
-        self.retire(journal, &guard, &affected)
+        self.retire(journal, &guard, &affected, RetirementGate::Committed)
     }
 
-    fn retire(
-        &self,
+    fn retire<'a>(
+        &'a self,
         journal: &Path,
         guard: &AuthorizationGuard,
         affected: &Removal,
-    ) -> Result<Revocation<'_, 'b>, MigrationError> {
+        gate: RetirementGate<'a>,
+    ) -> Result<Revocation<'a, 'b>, MigrationError> {
         let cleanup = affected
             .certificates
             .iter()
             .map(fingerprint)
             .collect::<Vec<_>>();
-        let changed = self.retire_rows(guard, &cleanup)?;
-        let decisions = self.interrupted(journal, guard, affected)?;
+        let changed = self.retire_rows(guard, &cleanup, gate)?;
+        let decisions = self.interrupted(journal, guard, affected, gate)?;
         Ok(Revocation {
             access: self,
             changed,
             cleanup,
             decisions,
-            offline: false,
+            gate,
         })
     }
 
@@ -171,7 +193,9 @@ impl<'b> ChoiceAccess<'b> {
         &self,
         guard: &AuthorizationGuard,
         cids: &[String],
+        gate: RetirementGate<'_>,
     ) -> Result<bool, MigrationError> {
+        gate.check()?;
         let retired = cids.iter().map(|id| digest(id)).collect::<Result<_, _>>()?;
         let prior = self.snapshot(guard)?;
         let mut changed = false;
@@ -183,7 +207,7 @@ impl<'b> ChoiceAccess<'b> {
                 .map_err(|_| OFF)?
         {
             let checkpoint = || {
-                if self.snapshot(guard).is_ok_and(|current| current == prior) {
+                if gate.valid() && self.snapshot(guard).is_ok_and(|current| current == prior) {
                     Ok(())
                 } else {
                     Err(String::new())
@@ -205,7 +229,9 @@ impl<'b> ChoiceAccess<'b> {
             }
             changed = true;
         }
-        guard.retire_metadata(cids).map_err(|_| OFF)?;
+        guard
+            .retire_metadata(cids, &|| gate.valid())
+            .map_err(|_| OFF)?;
         self.confirm_directory("link")?;
         guard.check().map_err(|_| OFF)?;
         Ok(changed)
@@ -218,6 +244,7 @@ impl<'b> ChoiceAccess<'b> {
         journal: &Path,
         guard: &AuthorizationGuard,
         set: &Removal,
+        gate: RetirementGate<'_>,
     ) -> Result<Vec<DecisionRecord>, MigrationError> {
         // A committed retirement needs its exact plan even if the
         // chooser's authorization is already gone. Missing evidence
@@ -277,6 +304,7 @@ impl<'b> ChoiceAccess<'b> {
                 if d.checkpoint == DecisionCheckpoint::Prepared {
                     decision_response(&d)?;
                     d.checkpoint = DecisionCheckpoint::Complete;
+                    gate.check()?;
                     write_decision(journal, &d)?;
                     self.barrier(&d)?;
                 }
@@ -284,7 +312,7 @@ impl<'b> ChoiceAccess<'b> {
             }
             if d.checkpoint != DecisionCheckpoint::Prepared && committed {
                 let old = d.replaced_cid.as_ref().ok_or(OFF)?;
-                self.retire_rows(guard, std::slice::from_ref(old))?;
+                self.retire_rows(guard, std::slice::from_ref(old), gate)?;
             }
             if d.checkpoint != DecisionCheckpoint::Complete {
                 if !committed {
@@ -304,7 +332,7 @@ impl<'b> ChoiceAccess<'b> {
                     // Legacy ledger removal tolerated failed cleanup.
                     // The absent row proves no new retirement is needed.
                     guard
-                        .retire_metadata(std::slice::from_ref(old))
+                        .retire_metadata(std::slice::from_ref(old), &|| gate.valid())
                         .map_err(|_| OFF)?;
                     self.confirm_directory("link")?;
                 }
@@ -317,6 +345,7 @@ impl<'b> ChoiceAccess<'b> {
         // An inconsistent record could be the only copy of a committed
         // plan. Never unlink any candidate until all edges have evidence.
         for record in losing {
+            gate.check()?;
             choice_guard::discard(journal, &record)?;
         }
         // A prior unlink may have been visible without a successful flush.
@@ -353,15 +382,20 @@ impl Revocation<'_, '_> {
             if !access.live.wait_writers(digest(cid)?, deadline) {
                 return Err(OFF);
             }
+            self.gate.check()?;
             complete &= cleanup(cid).is_ok();
         }
         for decision in &self.decisions {
+            self.gate.check()?;
             let child = &decision.caller_cid;
             let old = decision.replaced_cid.as_ref().ok_or(OFF)?;
             if decision.checkpoint == DecisionCheckpoint::Prepared {
                 let stored = decision.continuity_plan.as_ref().ok_or(OFF)?;
                 boundary(child, old, stored, &mut |publish| {
-                    let lock = AuthorizationGuard::acquire(access.link.target).map_err(|_| OFF)?;
+                    let lock = AuthorizationGuard::acquire_checked(access.link.target, &|| {
+                        self.gate.valid()
+                    })
+                    .map_err(|_| OFF)?;
                     let mut records = decision_records(journal, Some(access))?;
                     let current = records
                         .decisions
@@ -382,7 +416,12 @@ impl Revocation<'_, '_> {
                     if current.checkpoint != DecisionCheckpoint::Prepared {
                         return Ok(());
                     }
-                    let surviving = verify_predecessor(access, old, child, self.offline)?;
+                    let surviving = verify_predecessor(
+                        access,
+                        old,
+                        child,
+                        matches!(self.gate, RetirementGate::Startup(_)),
+                    )?;
                     let response = decision_response(current)?;
                     if surviving
                         && !lock
@@ -393,9 +432,11 @@ impl Revocation<'_, '_> {
                     {
                         return Err(OFF);
                     }
+                    self.gate.check()?;
                     publish(stored)?;
                     access.confirm_directory("streams")?;
                     if surviving {
+                        self.gate.check()?;
                         set_owner_label_locked(
                             journal,
                             child,
@@ -404,8 +445,9 @@ impl Revocation<'_, '_> {
                         )
                         .map_err(|_| OFF)?;
                     }
-                    access.retire_rows(&lock, std::slice::from_ref(old))?;
+                    access.retire_rows(&lock, std::slice::from_ref(old), self.gate)?;
                     current.checkpoint = DecisionCheckpoint::AuthRetired;
+                    self.gate.check()?;
                     write_decision(journal, current)?;
                     access.barrier(current)
                 })?;
@@ -413,8 +455,20 @@ impl Revocation<'_, '_> {
             if !access.live.wait_writers(digest(old)?, deadline) {
                 return Err(OFF);
             }
+            self.gate.check()?;
             cleanup(old)?;
-            record_push_result_checked(journal, child, &decision.decision_id, true, Some(access))?;
+            self.gate.check()?;
+            let lock =
+                AuthorizationGuard::acquire_checked(access.link.target, &|| self.gate.valid())
+                    .map_err(|_| OFF)?;
+            record_push_locked(
+                journal,
+                child,
+                &decision.decision_id,
+                true,
+                Some(access),
+                &|| self.gate.valid() && lock.check().is_ok(),
+            )?;
         }
         complete.then_some(self.changed).ok_or(OFF)
     }
