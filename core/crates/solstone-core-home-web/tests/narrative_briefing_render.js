@@ -216,7 +216,7 @@ const withBody = renderYesterdaySideHtml(
   { briefing_analysis_day: '20261023' },
 );
 // Every time on the panel is said one way: the briefing's stamp and the lines.
-const clock = (h, m) => new Date(2000, 0, 1, h, m).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+const clock = (h, m) => new Date(2000, 0, 1, h, m).toLocaleString(window.JournalI18n.formatLocale, { hour: 'numeric', minute: '2-digit' });
 assert(withBody.includes('from your devices and apps'), withBody);
 assert(withBody.includes('running, ' + clock(7, 0) + ' to ' + clock(7, 40) + ', 5.0 km, from Synthetic Watch and &lt;b&gt;Ring&lt;/b&gt;.'), withBody);
 assert(withBody.includes('sleep, ' + clock(22, 10) + ' to ' + clock(6, 20) + ' on oct 24, from Synthetic Watch, part of it removed.'), withBody);
