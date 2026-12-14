@@ -203,6 +203,73 @@ pub fn sign_csr(
     })
 }
 
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub(crate) fn move_leaf(ca: &LocalCa, raw: &[u8]) -> Option<Vec<u8>> {
+    use x509_parser::certification_request::X509CertificationRequest;
+    let ([], parsed) = X509CertificationRequest::from_der(raw).ok()? else {
+        return None;
+    };
+    // The X.509 parser skips surplus fields inside a sequence. Require
+    // the three CSR fields and four request-info fields to fill it exactly.
+    fn sequence<const N: usize>(raw: &[u8]) -> Option<[&[u8]; N]> {
+        use x509_parser::der_parser::asn1_rs::Any;
+        let ([], container) = Any::from_der(raw).ok()? else {
+            return None;
+        };
+        let mut tail = container.data;
+        let mut fields = [&[][..]; N];
+        for field in &mut fields {
+            let (rest, _) = Any::from_der(tail).ok()?;
+            *field = &tail[..tail.len() - rest.len()];
+            tail = rest;
+        }
+        tail.is_empty().then_some(fields)
+    }
+    let [info, algorithm, _] = sequence(raw)?;
+    let [version, _, key, attributes] = sequence(info)?;
+    let [key_algorithm, _] = sequence(key)?;
+    sequence::<2>(key_algorithm)?;
+    sequence::<1>(algorithm)?;
+    if version != [2, 1, 0]
+        || attributes.first() != Some(&0xa0)
+        || info != parsed.certification_request_info.raw
+    {
+        return None;
+    }
+    let spki = &parsed.certification_request_info.subject_pki;
+    if !spl_core::ca::is_ec_p256_spki(spki.raw)
+        || spki.subject_public_key.unused_bits != 0
+        || parsed.signature_value.unused_bits != 0
+    {
+        return None;
+    }
+    // rcgen checks the signature. Keep only the verified public key.
+    let mut csr = CertificateSigningRequestParams::from_der(&raw.into()).ok()?;
+    if csr.public_key.algorithm() != &PKCS_ECDSA_P256_SHA256 {
+        return None;
+    }
+    csr.params = CertificateParams::default();
+    sanitize_client_certificate_params(&mut csr.params, "solstone link", OffsetDateTime::now_utc())
+        .ok()?;
+    #[cfg(all(test, feature = "full-tests"))]
+    MOVE_SIGNATURES.with(|n| n.set(n.get() + 1));
+    let cert = csr.signed_by(&ca.certificate, &ca.key).ok()?;
+    let bytes = cert.der().as_ref();
+    (leaf_spki_from_der(bytes)?.as_slice() == spki.raw).then(|| bytes.to_vec())
+}
+
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+thread_local! {
+    pub(crate) static MOVE_SIGNATURES: std::cell::Cell<u32> = const {std::cell::Cell::new(0)};
+}
+
 /// Mint a short-lived TLS server leaf from the committed local CA.
 pub fn issue_server_certificate(
     ca: &LocalCa,

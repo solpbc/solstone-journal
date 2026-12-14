@@ -8,6 +8,12 @@ use super::*;
 use spl_home::{AuthLeg, HomeError, MuxLimits, Reply};
 use tokio::sync::oneshot;
 
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+mod movement;
+
 type Decision<S> = std::result::Result<Reply<S>, HomeError>;
 type Approval<T> = std::result::Result<T, Refusal>;
 

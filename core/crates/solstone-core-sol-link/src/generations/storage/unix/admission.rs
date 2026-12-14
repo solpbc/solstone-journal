@@ -41,6 +41,23 @@ impl HomeFiles {
 }
 
 impl AdmissionLedger<'_> {
+    #[cfg(all(
+        any(target_os = "linux", target_os = "macos"),
+        any(feature = "test-hooks", all(test, feature = "full-tests"))
+    ))]
+    pub(in crate::generations::storage) fn move_context(
+        &self,
+    ) -> Result<(&HomeFiles, crate::committed::CommittedIdentity)> {
+        if !self.current() || io::read_only_locks_enabled() {
+            return Err(BAD);
+        }
+        let identity = load_committed_identity_bound(&self.target.root()).map_err(|_| BAD)?;
+        if identity.instance_id().replace('-', "") != self.files.name {
+            return Err(BAD);
+        }
+        Ok((self.files, identity))
+    }
+
     pub fn current(&self) -> bool {
         self.files.owns_journal(&self.target.root()) && self.lock.check().is_ok()
     }
