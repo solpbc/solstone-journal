@@ -231,6 +231,23 @@ function testNamedNotificationChanged() {
   assert.strictEqual(metrics().lastMessageAt, null);
 }
 
+function testCallosumNotificationChanged() {
+  const { eventSource, window } = websocketHarness();
+  const seen = [];
+  let alerts = 0;
+  window.AppServices.notifications.show = () => { alerts += 1; };
+  window.appEvents.listen('notifications', (msg) => { seen.push(msg); });
+  window.appEvents.listen('notification', () => { alerts += 1; });
+
+  eventSource.onmessage({ data: JSON.stringify({
+    tract: 'notifications', event: 'changed',
+  }) });
+  assert.strictEqual(seen.length, 1, 'Callosum notifications/changed dispatches to notifications listeners');
+  assert.strictEqual(seen[0].tract, 'notifications');
+  assert.strictEqual(seen[0].event, 'changed');
+  assert.strictEqual(alerts, 0, 'Callosum notifications/changed never raises an alert');
+}
+
 function testNotificationBoundaries() {
   const window = appHarness();
   const services = window.AppServices;
@@ -347,10 +364,11 @@ function testConnectingMarkWaits() {
 
 testContinuity();
 testNamedNotificationChanged();
+testCallosumNotificationChanged();
 testConnectingMarkWaits();
 testDegradedDeviceDetail();
 testNotificationBoundaries();
 testNavigateMessages();
 testNotificationCardAction();
 testStatusHistoryAction();
-console.log('DOM CASES: 8 passed');
+console.log('DOM CASES: 9 passed');

@@ -16,15 +16,21 @@ use solstone_core_window_catalog::{ENGLISH, text};
 /// Notification failure never changes media handling.
 pub fn blocked(journal: &Path, work_key: &str, reason_code: Option<&str>) {
     if let Some(row) = blocked_row(work_key, reason_code) {
-        if let (Some(key), Some(title), Some(message)) = (
+        let inserted = match (
             row.get("key").and_then(Value::as_str),
             row.get("title").and_then(Value::as_str),
             row.get("message").and_then(Value::as_str),
         ) {
-            let _ =
-                solstone_core_push::remember_quiet(journal, key, title, message, "/app/thinking");
-        }
+            (Some(key), Some(title), Some(message)) => {
+                solstone_core_push::remember_quiet(journal, key, title, message, "/app/thinking")
+                    == solstone_core_push::QuietMemory::Fresh
+            }
+            _ => false,
+        };
         send(journal, &row);
+        if inserted {
+            notifications_changed(journal);
+        }
     }
 }
 
@@ -117,6 +123,18 @@ pub fn described(
         row["observer"] = json!(observer);
     }
     send(journal, &row);
+}
+
+/// Best-effort Callosum notice that quiet description history changed in this
+/// process. Carries no words or alert flag; open views re-read history.
+pub(crate) fn notifications_changed(journal: &Path) {
+    send(
+        journal,
+        &json!({
+            "tract": "notifications",
+            "event": "changed",
+        }),
+    );
 }
 
 /// One framed line through the local Callosum transport: the Unix socket, or
@@ -325,7 +343,16 @@ mod quiet_history {
             let before = calls.load(Ordering::SeqCst);
             let card = blocked_row("quiet-work-key-7f3c9a", Some(code)).expect("card");
             blocked(root.path(), "quiet-work-key-7f3c9a", Some(code));
-            assert_eq!(calls.load(Ordering::SeqCst), before + 1);
+            assert_eq!(calls.load(Ordering::SeqCst), before + 2);
+            let emitted = rows.lock().expect("rows");
+            let pair = &emitted[before..before + 2];
+            assert_eq!(pair[0]["tract"], "notification");
+            assert_eq!(pair[0]["event"], "show");
+            assert_eq!(
+                pair[1],
+                serde_json::json!({"tract": "notifications", "event": "changed"})
+            );
+            drop(emitted);
             let stored: Value = serde_json::from_slice(
                 &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
             )
@@ -348,6 +375,7 @@ mod quiet_history {
         let rows = Arc::new(Mutex::new(Vec::new()));
         let (calls, _guard) = install_counting_sender(Arc::clone(&rows));
         blocked(root.path(), "work-a", Some("provider_key_invalid"));
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
         let stored: Value = serde_json::from_slice(
             &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
         )
@@ -357,7 +385,7 @@ mod quiet_history {
         let revision = stored["revision"].clone();
         let changes = stored["changes"].as_array().unwrap().len();
         blocked(root.path(), "work-b", Some("provider_key_invalid"));
-        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        assert_eq!(calls.load(Ordering::SeqCst), 3);
         let again: Value = serde_json::from_slice(
             &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
         )
@@ -382,7 +410,24 @@ mod quiet_history {
         .await;
         assert_eq!(status, StatusCode::OK);
         blocked(root.path(), "work-c", Some("provider_key_invalid"));
-        assert_eq!(calls.load(Ordering::SeqCst), 3);
+        assert_eq!(calls.load(Ordering::SeqCst), 4);
+        let emitted = rows.lock().expect("rows");
+        assert_eq!(
+            emitted
+                .iter()
+                .filter(|row| row["tract"] == "notifications" && row["event"] == "changed")
+                .count(),
+            1,
+            "only the fresh insert announces a history change"
+        );
+        assert_eq!(
+            emitted
+                .iter()
+                .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+                .count(),
+            3
+        );
+        drop(emitted);
         let (status, listed) = api_call(&app, "GET", "/api/notifications", None).await;
         assert_eq!(status, StatusCode::OK);
         assert!(listed["items"].as_array().unwrap().is_empty());
@@ -395,8 +440,15 @@ mod quiet_history {
         let (_calls, _guard) = install_counting_sender(Arc::clone(&seen));
         let work_key = "quiet-work-key-7f3c9a";
         blocked(root.path(), work_key, Some("provider_key_invalid"));
-        let card = seen.lock().expect("rows").pop().expect("card");
-        assert!(card.to_string().contains(work_key));
+        let rows = seen.lock().expect("rows");
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["tract"], "notification");
+        assert!(rows[0].to_string().contains(work_key));
+        assert_eq!(
+            rows[1],
+            serde_json::json!({"tract": "notifications", "event": "changed"})
+        );
+        assert!(!rows[1].to_string().contains(work_key));
         let bytes = std::fs::read(root.path().join("health/notifications.json")).unwrap();
         assert!(!String::from_utf8(bytes).unwrap().contains(work_key));
     }
@@ -426,7 +478,7 @@ mod quiet_history {
             "quiet-work-key-7f3c9a",
             Some("provider_key_invalid"),
         );
-        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
         assert!(root.path().join("health/notifications.json").exists());
     }
 
@@ -459,6 +511,7 @@ mod quiet_history {
             Some("provider_key_invalid"),
         );
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(rows.lock().expect("rows")[0]["tract"], "notification");
         assert_eq!(std::fs::read(&path).unwrap(), before);
         assert!(solstone_core_push::current_describe_episodes(root.path()).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), before);

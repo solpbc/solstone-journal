@@ -923,4 +923,49 @@ mod tests {
         assert_eq!(replacement["through"], 0);
         assert!(!first.contains(replacement["generation"].as_str().unwrap()));
     }
+
+    #[tokio::test]
+    async fn a_callosum_notifications_changed_envelope_reaches_sse_without_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().to_path_buf();
+        let socket = journal.join("health/callosum.sock");
+        std::fs::create_dir_all(socket.parent().unwrap()).unwrap();
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(&socket);
+        let bus = solstone_core_callosum::CallosumSocketServer::bind(&socket)
+            .await
+            .unwrap();
+        let response = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
+        let mut body = response.into_body().into_data_stream();
+        let hello = read_wire(&mut body, "\n\n").await;
+        assert!(hello.starts_with("event: hello\n"), "{hello}");
+        let reader = tokio::spawn(async move { read_wire(&mut body, "\"notifications\"").await });
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while bus.client_count() == 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("SSE connected to Callosum");
+        let sender =
+            solstone_core_callosum::CallosumOneShotSender::new(&socket, Duration::from_secs(2));
+        tokio::task::spawn_blocking(move || {
+            sender
+                .send_line("{\"tract\":\"notifications\",\"event\":\"changed\"}\n")
+                .unwrap();
+        })
+        .await
+        .unwrap();
+        let wire = reader.await.expect("reader");
+        let delivered = frames(&wire)
+            .into_iter()
+            .find(|(_, data)| data["tract"] == "notifications" && data["event"] == "changed")
+            .unwrap_or_else(|| panic!("missing notifications/changed frame: {wire}"));
+        assert_eq!(delivered.0, None, "bus envelope uses default SSE message");
+        assert_eq!(
+            delivered.1,
+            json!({"tract": "notifications", "event": "changed"})
+        );
+    }
 }
