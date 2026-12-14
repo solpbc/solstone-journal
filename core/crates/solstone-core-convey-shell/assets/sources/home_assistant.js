@@ -13,7 +13,7 @@
     const doc = global.document;
     const make = (tag, cls, content, attrs) => frame.text(doc, tag, cls, content, attrs);
     let disposed = false;
-    let timer, attempt, reported = false;
+    let timer, attempt, native, reported = false;
     const ended = () => disposed || ctx.disposed;
     const format = value => value
       ? new Date(value).toLocaleString(undefined, { timeZone: ctx.timeZone }) : t('never');
@@ -62,6 +62,7 @@
     }
     function cancel(parent) {
       button(parent, 'cancel', async () => {
+        native?.abort();
         const pending = attempt;
         attempt = null;
         global.clearTimeout(timer);
@@ -96,10 +97,11 @@
       if (since) since.max = new Date().toLocaleDateString('sv-SE');
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'confirm', async () => {
-        const result = await request('confirm', { attempt, id: existing?.id, person: who.value || null,
+        if (since && !since.reportValidity()) return;
+        await request('confirm', { attempt, id: existing?.id, person: who.value || null,
           since: since?.value ? new Date(since.value + 'T00:00:00').getTime() * 1000 : null });
         attempt = null;
-        if (!ended()) await check(result.id);
+        if (!ended()) await load();
       }, true);
       cancel(row);
       who.focus();
@@ -110,6 +112,9 @@
       note(p, 'waiting').setAttribute('role', 'status');
       const open = p.appendChild(frame.link(doc, 'ss-btn pri', t('open'), data.url,
         { target: '_blank', rel: 'noopener noreferrer' }));
+      open.addEventListener('click', ev => {
+        if (global.solstoneOutside?.openDelayed?.(data.url)) ev.preventDefault();
+      });
       p.appendChild(make('code', null, data.redirect));
       const address = field(p, 'paste', 'url');
       const row = p.appendChild(make('div', 'ss-act-row'));
@@ -150,8 +155,44 @@
       update();
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'connect', async () => {
-        const data = await request('start', { address: address.value.trim(), trusted: trust.checked });
+        const origin = address.value.trim();
+        const params = { address: origin, trusted: trust.checked };
+        const broker = global.solstoneOAuthBroker;
+        if (/^https:\/\//i.test(origin) && broker?.supportsNativeBroker?.()) {
+          const controller = new AbortController();
+          native = controller;
+          try {
+            const result = await broker.run({
+              preferences: [{ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 },
+                { mode: 'custom_scheme', uri: 'solstone://oauth/callback' }],
+              signal: controller.signal, allowJournalLoopback: false,
+              start: async ({ redirectUri }) => {
+                const data = await request('start', { ...params, redirect: redirectUri });
+                if (ended() || controller.signal.aborted) {
+                  await request('cancel', { attempt: data.attempt });
+                  throw new Error('cancelled');
+                }
+                attempt = data.attempt;
+                return { authorizeUrl: data.url, expectedState: data.expectedState, attemptId: attempt };
+              },
+              finish: ({ attemptId, callbackUrl }) => request('return', { attempt: attemptId, callback: callbackUrl }),
+            });
+            if (ended() || controller.signal.aborted) return;
+            if (result.ok) {
+              const state = await request('progress', { attempt });
+              if (!ended() && state.state === 'choose') choose(state, existing);
+              return;
+            }
+            if (attempt) {
+              await request('cancel', { attempt });
+              attempt = null;
+            }
+            if (result.outcome === 'cancelled') return;
+          } finally { native = null; }
+        }
+        const data = await request('start', params);
         if (!ended()) wait(data, existing);
+        else await request('cancel', { attempt: data.attempt });
       }, true);
       if (canCancel) { cancel(row); address.focus(); }
     }
@@ -223,6 +264,7 @@
     load();
     return { dispose() {
       disposed = true;
+      native?.abort();
       global.clearTimeout(timer);
       if (attempt) request('cancel', { attempt }).catch(() => {});
     } };

@@ -30,19 +30,34 @@ impl Home {
 }
 impl SignIn {
     pub fn start(address: &str, trust: bool) -> Result<(Self, LoopbackListener)> {
-        let home = Client::connect(address, trust, None)?.home;
         let listener = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
             LoopbackHost::Ipv4Loopback,
             "/callback",
         ))
         .map_err(|_| Error::Offline)?;
-        let client_id = format!("http://127.0.0.1:{}/solstone", listener.port());
+        let proof = Self::for_redirect(address, trust, listener.redirect_uri())?;
+        Ok((proof, listener))
+    }
+
+    pub fn for_redirect(address: &str, trust: bool, redirect: &str) -> Result<Self> {
+        let client_id = if redirect == "solstone://oauth/callback" {
+            "https://solstone.app/oauth/mcp-client-metadata.json".to_owned()
+        } else if crate::plaud::is_allowed_broker_redirect_uri(redirect)
+            && redirect.starts_with("http://127.0.0.1:")
+            && redirect.ends_with("/callback")
+            && redirect.matches('/').count() == 3
+        {
+            format!("{}/solstone", redirect.trim_end_matches("/callback"))
+        } else {
+            return Err(Error::Address);
+        };
+        let home = Client::connect(address, trust, None)?.home;
         let state = random_token(32).map_err(|_| Error::Storage)?;
         let verifier = random_token(48).map_err(|_| Error::Storage)?;
         let query = encode_form(
             &[
                 ("client_id".into(), client_id.clone()),
-                ("redirect_uri".into(), listener.redirect_uri().into()),
+                ("redirect_uri".into(), redirect.into()),
                 ("response_type".into(), "code".into()),
                 ("state".into(), state.clone()),
                 ("code_challenge".into(), code_challenge_s256(&verifier)),
@@ -52,17 +67,14 @@ impl SignIn {
             .collect(),
         );
         let url = format!("{}/auth/authorize?{query}", home.origin);
-        let policy = CallbackPolicy::new(state, listener.redirect_uri());
-        Ok((
-            Self {
-                url,
-                home,
-                client_id,
-                policy,
-                verifier,
-            },
-            listener,
-        ))
+        let policy = CallbackPolicy::new(state, redirect);
+        Ok(Self {
+            url,
+            home,
+            client_id,
+            policy,
+            verifier,
+        })
     }
 
     pub fn finish(self, outcome: CallbackOutcome, live: impl Fn() -> bool) -> Result<Preview> {

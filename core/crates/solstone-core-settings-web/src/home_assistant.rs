@@ -89,18 +89,23 @@ struct Request {
     address: Option<String>,
     trusted: Option<bool>,
     callback: Option<String>,
+    redirect: Option<String>,
     person: Option<String>,
     id: Option<String>,
     since: Option<i64>,
 }
 impl Service {
     fn start(&self, r: Request, owner: Option<String>) -> Result<Value> {
-        let (proof, listener) = SignIn::start(
-            r.address.as_deref().ok_or(Error::Address)?,
-            r.trusted == Some(true),
-        )?;
+        let address = r.address.as_deref().ok_or(Error::Address)?;
+        let trusted = r.trusted == Some(true);
+        let (proof, listener) = if let Some(uri) = r.redirect {
+            (SignIn::for_redirect(address, trusted, &uri)?, None)
+        } else {
+            let (proof, listener) = SignIn::start(address, trusted)?;
+            (proof, Some(listener))
+        };
         let id = random_token(24).map_err(|_| Error::Storage)?;
-        let reply = json!({"attempt":id,"url":proof.url,"redirect":listener.redirect_uri()});
+        let reply = json!({"attempt":id,"url":proof.url,"redirect":proof.policy.accepted_redirect_uris[0],"expectedState":proof.policy.expected_state});
         let policy = proof.policy.clone();
         let a = Arc::new(Attempt {
             id,
@@ -135,17 +140,19 @@ impl Service {
                 .await;
             }
         });
-        std::thread::Builder::new()
-            .name("home-sign-in".into())
-            .spawn(move || {
-                if let Ok(mut delivered) =
-                    receive_loopback_callback(&listener, &policy, TTL, &a.stop)
-                {
-                    let ok = a.finish(delivered.outcome).is_ok();
-                    respond_to_callback_stream(Some(&mut delivered.stream), ok);
-                }
-            })
-            .map_err(|_| Error::Storage)?;
+        if let Some(listener) = listener {
+            std::thread::Builder::new()
+                .name("home-sign-in".into())
+                .spawn(move || {
+                    if let Ok(mut delivered) =
+                        receive_loopback_callback(&listener, &policy, TTL, &a.stop)
+                    {
+                        let ok = a.finish(delivered.outcome).is_ok();
+                        respond_to_callback_stream(Some(&mut delivered.stream), ok);
+                    }
+                })
+                .map_err(|_| Error::Storage)?;
+        }
         Ok(reply)
     }
     fn act(&self, r: Request, basis: AccessBasis) -> Result<Value> {
@@ -214,6 +221,8 @@ impl Service {
                 drop(step);
                 drop(slot);
                 let id = p.confirm(&self.root, r.id.as_deref(), r.person.as_deref(), r.since)?;
+                // The first check survives closing the setup page.
+                let _ = ha::sync(&self.root, &id);
                 Ok(json!({"id":id}))
             }
             _ => Err(Error::Selection),

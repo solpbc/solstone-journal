@@ -2289,6 +2289,8 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
     let search = || probe(root, "search", json!({"query":"greenhouse"})).unwrap();
     grant(root, &["home"], ReadScope::WholeJournal);
+    let browse = || probe(root, "search", json!({"day":"20250220","kind":["home"]}));
+    assert_eq!(browse().unwrap()["results"].as_array().unwrap().len(), 1);
     let visible = search();
     assert_eq!(visible["results"].as_array().unwrap().len(), 1, "{visible}");
     let reference = &visible["results"][0]["reference"];
@@ -2308,6 +2310,11 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     ] {
         grant(root, &words, scope);
         let hidden = search();
+        assert!(
+            browse()
+                .ok()
+                .is_none_or(|b| b["results"].as_array().unwrap().is_empty())
+        );
         assert!(hidden["results"].as_array().unwrap().is_empty(), "{hidden}");
         assert!(fetch().is_err());
     }
