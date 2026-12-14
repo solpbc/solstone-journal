@@ -3343,6 +3343,56 @@ async function main() {
     assert.strictEqual(hosted.page.__solstoneVisibleNoticeId(), null);
   });
 
+  await test('a detail address is not a visible item, and a null host intent still is', async () => {
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const waiting = router({
+      'GET /api/notifications': () => http(200, collection([item()])),
+      ['GET /api/notifications/' + A]: async () => {
+        await gate;
+        return http(500, {});
+      },
+    });
+    const loading = await boot({
+      fetch: waiting,
+      path: '/app/notifications/' + A,
+      ready: false,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(loading.location.pathname, '/app/notifications/' + A);
+    assert.strictEqual(loading.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(loading.page.__solstoneNoticeSelection, null);
+    const during = waiting.calls.length;
+    assert.strictEqual(loading.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(waiting.calls.length, during);
+    release();
+    await loading.ctl.ready;
+    assert.ok(loading.doc.querySelector('[data-notice-state="failed"]'));
+    assert.strictEqual(loading.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(viewPosts(waiting), 0);
+
+    const fetch = router(historyRoutes());
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: noticePage({ solstoneJournalHost: {} }),
+    });
+    assert.strictEqual(page.location.pathname, '/app/notifications/' + A);
+    assert.ok(page.doc.querySelector('.notices-message'));
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+    assert.strictEqual(viewPosts(fetch), 0);
+    const before = fetch.calls.length;
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), null);
+    assert.strictEqual(fetch.calls.length, before);
+    await page.ctl.setHost({ v: 1, visible: true, intent: null });
+    assert.strictEqual(page.page.__solstoneVisibleNoticeId(), A);
+    assert.strictEqual(page.page.__solstoneNoticeSelection, null);
+    assert.strictEqual(viewPosts(fetch), 1);
+    await page.ctl.setHost({ v: 1, visible: true, intent: null });
+    assert.strictEqual(viewPosts(fetch), 1);
+  });
+
   await test('a failed write can retry the same versions, and a remote read stays marked', async () => {
     let fail = true;
     const seen = [];

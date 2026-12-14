@@ -593,9 +593,10 @@
       paint();
     }
 
+    // The open address is not evidence. A host with no intent uses these same checks.
     function visibleNoticeId() {
       if (closed || phase === 'locked' || !openId || !notice.hexId(openId)) return null;
-      if (detailPhase === 'failed' || detailPhase === 'loading') return null;
+      if (detailPhase !== 'ok') return null;
       const open = findItem(openId);
       if (!open) return null;
       if (weekDayOf(open) && !weekShown()) return null;
@@ -687,12 +688,10 @@
     async function runView(id, stamp, snap) {
       if (closed || stamp !== navStamp || openId !== id) return;
       if (phase === 'locked' || skipAutoViewId === id) return;
+      if (visibleNoticeId() !== id) return;
       const item = findItem(id);
-      const message = root.querySelector('.notices-message');
-      if (!item || item.id !== id || !messageNodeVisible(message)) return;
-      if (weekDayOf(item) && !weekShown()) return;
+      if (!item || item.id !== id) return;
       const reported = currentHost();
-      if (!notice.viewAllowed(doc, reported, pageWin)) return;
       if (reported && reported.id && reported.id !== id) return;
       const store = bag();
       const pending = store.pending();
