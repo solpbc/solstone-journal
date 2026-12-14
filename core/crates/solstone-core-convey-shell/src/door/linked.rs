@@ -7,11 +7,11 @@
 use super::*;
 use solstone_core_journal_io as io;
 use solstone_core_sol_link::generations::{
-    AdmissionLedger, Cid, HomeFiles, Promotion,
+    AdmissionLedger, Cid, HomeFiles,
     carriers::{Drain, Lease},
     publication::{
         self, ProofView,
-        admission::{AdmissionGuard, Candidate, Status},
+        admission::{AdmissionGuard, Candidate, Committed, Status},
     },
 };
 use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
@@ -102,6 +102,7 @@ fn text(cid: Cid) -> Result<LinkedDeviceCid, Refusal> {
 #[derive(Default)]
 struct Effects {
     prior: Option<Drain>,
+    predecessor: Option<(Cid, Drain)>,
     signer: Option<spl_home::JournalSigner>,
     registered: Option<(Lease, LinkedDeviceCid)>,
 }
@@ -118,13 +119,20 @@ impl AdmissionGuard for Policy<'_> {
     }
 
     fn authorize(&mut self, c: Candidate) -> Result<(), Refusal> {
-        if c.status == Status::Moving
-            || c.predecessor.is_some()
-            || (c.kind == ProofKind::Move && c.status != Status::Active)
-        {
+        if c.kind == ProofKind::Move && c.status != Status::Active {
             return Err(Refusal::Unavailable);
         }
-        self.guard.authorize(c.identity.cid)?;
+        if c.predecessor.is_some() {
+            self.guard
+                .ledger
+                .check_successor(c)
+                .map_err(|_| Refusal::Unavailable)?;
+        } else {
+            if c.status == Status::Moving {
+                return Err(Refusal::Unavailable);
+            }
+            self.guard.authorize(c.identity.cid)?;
+        }
         if c.kind == ProofKind::Move {
             self.effects.signer = Some(
                 self.guard
@@ -137,18 +145,22 @@ impl AdmissionGuard for Policy<'_> {
     }
 
     fn fence(&mut self, c: Candidate) {
-        self.effects.prior = Some(self.guard.config.dual.live.enforce(c.identity.cid));
+        let live = &self.guard.config.dual.live;
+        self.effects.prior = Some(live.enforce(c.identity.cid));
+        if let Some(parent) = c.predecessor {
+            self.effects.predecessor = Some((parent.cid, live.predecessor(parent.id)));
+        }
     }
 
-    fn register(
-        &mut self,
-        c: Candidate,
-        _transition: Promotion,
-    ) -> Result<oneshot::Receiver<()>, Refusal> {
+    fn retries_projection(&self) -> bool {
+        true
+    }
+
+    fn register(&mut self, decision: &Committed) -> Result<oneshot::Receiver<()>, Refusal> {
+        let c = decision.candidate;
         // Repeat even on an active retry after a lost acknowledgement.
         self.fence(c);
         let cid = text(c.identity.cid)?;
-        self.guard.authorize(c.identity.cid)?;
         #[cfg(all(test, feature = "full-tests", unix))]
         if self
             .guard
@@ -156,6 +168,16 @@ impl AdmissionGuard for Policy<'_> {
             .lose_registration
             .swap(false, Ordering::AcqRel)
         {
+            return Err(Refusal::Unavailable);
+        }
+        if c.predecessor.is_some() {
+            self.guard
+                .ledger
+                .project_successor(decision)
+                .map_err(|_| Refusal::Unavailable)?;
+        }
+        self.guard.authorize(c.identity.cid)?;
+        if !self.still_current() {
             return Err(Refusal::Unavailable);
         }
         let (lease, cancel) = self
@@ -288,6 +310,15 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
     .await?;
     if let Some(prior) = effects.prior {
         tokio::time::timeout_at(slot.end, prior.wait()).await.ok()?;
+    }
+    if let Some((cid, drain)) = effects.predecessor {
+        tokio::time::timeout_at(slot.end, drain.wait()).await.ok()?;
+        let end = slot.end.into_std();
+        let old = config.clone();
+        blocking(scope, slot, move |_| {
+            old.dual.live.wait_writers(cid, end).then_some(())
+        })
+        .await?;
     }
     let admitted = reply.finish(slot.end).await.ok()?;
     let (lease, cid) = effects.registered?;

@@ -79,3 +79,9 @@ impl AdmissionLedger<'_> {
         Ok(authorized)
     }
 }
+
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+mod successor;

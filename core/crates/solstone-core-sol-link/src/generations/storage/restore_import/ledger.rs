@@ -149,6 +149,39 @@ pub(crate) fn omit_retired(
     encode(&kept).map(Some)
 }
 
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub(in crate::generations::storage) fn move_fingerprint(
+    jid: Id,
+    bytes: &[u8],
+    old: Cid,
+    new: Cid,
+) -> Result<Vec<u8>> {
+    let ids = seed_inventory(jid, bytes)?;
+    if !ids.contains(&old) || ids.contains(&new) {
+        return Err(BAD);
+    }
+    let rows = inventory(jid, Some(bytes))?;
+    let mut raw: Vec<_> = rows.raw.iter().map(|(_, r)| *r).collect();
+    let index = rows
+        .raw
+        .iter()
+        .position(|(cid, _)| *cid == Some(old))
+        .ok_or(BAD)?;
+    // Preserve all unknown fields and numeric tokens, even on the moved row.
+    let mut fields: BTreeMap<String, &RawValue> =
+        serde_json::from_str(raw[index].get()).map_err(|_| BAD)?;
+    let digest = new.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let fingerprint =
+        serde_json::value::to_raw_value(&format!("sha256:{digest}")).map_err(|_| BAD)?;
+    fields.insert("fingerprint".into(), &fingerprint);
+    let updated = serde_json::value::to_raw_value(&fields).map_err(|_| BAD)?;
+    raw[index] = &updated;
+    encode(&raw)
+}
+
 fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
     let raw: Vec<&RawValue> = match ledger {
         None => Vec::new(),

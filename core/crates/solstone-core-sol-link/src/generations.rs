@@ -144,7 +144,7 @@ pub struct Issued {
 }
 
 /// One transition to commit and apply before returning a traffic verdict.
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Promotion {
     Existing,
     Paired(Cid),

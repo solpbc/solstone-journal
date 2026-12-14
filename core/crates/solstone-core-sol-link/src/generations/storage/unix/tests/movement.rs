@@ -423,3 +423,44 @@ fn final_identity_check_observes_advancing_screen_clock() {
     assert_eq!(checks.get(), 4);
     assert!(run.issue(&request, 11).is_err());
 }
+
+#[test]
+fn visible_projection_needs_a_durable_checkpoint_on_every_retry() {
+    use tx::admission::{Candidate, Identity, Status};
+    let run = Run::new();
+    let request = req(8, 9, &csr(&KeyPair::generate().unwrap()));
+    let moved = reply(&request, run.issue(&request, 10).unwrap());
+    let id = moved.successor();
+    let cid = sha256(moved.leaf());
+    let mut candidate = Candidate {
+        identity: Identity { id, cid },
+        predecessor: Some(Identity { id: A, cid: X }),
+        kind: ProofKind::Traffic,
+        status: Status::Moving,
+    };
+    let lock = run.lock();
+    let path = run.f.journal.join("link/authorized_clients.json");
+    run.files
+        .with_lock(false, |store| {
+            lock.check_successor(candidate).unwrap();
+            tx::promote(store, id, 11).unwrap();
+            assert!(lock.project_with(candidate, |_| Err(BAD)).is_err());
+            assert!(lock.permits(cid).unwrap() && !lock.permits(X).unwrap());
+            let visible = std::fs::metadata(&path).unwrap().ino();
+            candidate.status = Status::Active;
+            assert!(lock.project_with(candidate, |_| Err(BAD)).is_err());
+            lock.project_with(candidate, sync).unwrap();
+            assert_eq!(std::fs::metadata(&path).unwrap().ino(), visible);
+            tx::inspect(store, 12, |home, _| {
+                assert_eq!(home.moved_parents().collect::<Vec<_>>(), [X]);
+                assert!(matches!(
+                    home.keys.get(&id),
+                    Some(crate::generations::Secret::Live(_, None))
+                ));
+                assert!(!home.permits_legacy(X) && !home.permits_legacy(cid));
+                Ok(())
+            })
+            .unwrap();
+        })
+        .unwrap();
+}

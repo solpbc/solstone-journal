@@ -164,14 +164,20 @@ async fn verdict(peer: &mut Client, pending: Pending, expected: u8) {
         closed(peer).await;
     }
 }
+#[path = "successor_tests.rs"]
+mod successor_tests;
+
 async fn move_leg(mut peer: Client) -> Client {
     let pending = submit(&mut peer, ID, ProofKind::Move, false).await;
+    identified(peer, pending, ID).await
+}
+async fn identified(mut peer: Client, pending: Pending, id: [u8; 16]) -> Client {
     let mut reply = [0; 34];
     timeout(LIMIT, peer.read_exact(&mut reply))
         .await
         .unwrap()
         .unwrap();
-    assert!(pending.finish(&reply) == Outcome::MoveOnly(ID));
+    assert!(pending.finish(&reply) == Outcome::MoveOnly(id));
     let mut head = [0; 3];
     timeout(LIMIT, peer.read_exact(&mut head))
         .await

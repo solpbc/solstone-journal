@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::admission::{AdmissionGuard, Candidate, Identity, Status, locked};
+use super::admission::{AdmissionGuard, Candidate, Committed, Identity, Status, locked};
 use super::*;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::crypto::{aws_lc_rs::default_provider, verify_tls13_signature};
@@ -167,9 +167,10 @@ impl AdmissionGuard for Policy {
     }
     fn register(
         &mut self,
-        c: Candidate,
-        p: Promotion,
+        decision: &Committed,
     ) -> std::result::Result<oneshot::Receiver<()>, Refusal> {
+        let c = decision.candidate;
+        let p = decision.transition;
         assert!(self.checked.last() == Some(&c));
         if let Some(parent) = c.predecessor {
             self.cancelled.insert(parent.id);
@@ -566,11 +567,10 @@ pub(in crate::generations::storage) async fn file_decision(
         }
         fn register(
             &mut self,
-            _: Candidate,
-            p: Promotion,
+            decision: &Committed,
         ) -> std::result::Result<oneshot::Receiver<()>, Refusal> {
             (self.check)();
-            assert!(p == Promotion::Enforced(X));
+            assert!(decision.transition == Promotion::Enforced(X));
             let (tx, rx) = oneshot::channel();
             *self.sender = Some(tx);
             Ok(rx)

@@ -40,6 +40,19 @@ pub struct Candidate {
     pub status: Status,
 }
 
+/// Only the locked decision can supply this proof of durable admission.
+/// Borrowed for the duration of registration, never retained by the caller.
+pub struct Committed {
+    pub candidate: Candidate,
+    pub transition: Promotion,
+    roots: Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
+}
+impl Committed {
+    pub fn bound_to(&self, roots: [solstone_core_journal_io::ObjectIdentity; 2]) -> bool {
+        self.roots == Some(roots)
+    }
+}
+
 /// The caller holds authorization and restore exclusion for this lifetime.
 /// Never perform network IO or reacquire the generation lock here.
 pub trait AdmissionGuard {
@@ -55,11 +68,13 @@ pub trait AdmissionGuard {
 
     /// Idempotently reconcile ledger, floor, cancellations and MOVE event
     /// by generation, even on Existing. Register this leg before returning.
-    fn register(
-        &mut self,
-        candidate: Candidate,
-        transition: Promotion,
-    ) -> Approval<oneshot::Receiver<()>>;
+    fn register(&mut self, decision: &Committed) -> Approval<oneshot::Receiver<()>>;
+
+    /// Opt in only when a fresh locked decision always repairs the ledger
+    /// before admitting a committed successor, even on an active retry.
+    fn retries_projection(&self) -> bool {
+        false
+    }
 }
 
 pub(super) fn refuse<S>(leg: AuthLeg<S>, limits: MuxLimits, reason: Refusal) -> Decision<S> {
@@ -254,10 +269,18 @@ pub(super) fn locked<S>(
                 guard.fence(candidate);
                 return Err(Refusal::Unavailable);
             }
-            guard.register(candidate, transition).inspect_err(|_| {
-                refresh = false;
-                guard.fence(candidate);
-            })
+            guard
+                .register(&Committed {
+                    candidate,
+                    transition,
+                    roots,
+                })
+                .inspect_err(|_| {
+                    // Publication succeeded. A screen allows another proof to
+                    // reach the locked ledger check, never an unlocked grant.
+                    refresh = candidate.predecessor.is_some() && guard.retries_projection();
+                    guard.fence(candidate);
+                })
         },
     );
     if refresh {
