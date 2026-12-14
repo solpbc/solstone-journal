@@ -604,6 +604,28 @@ pub fn ingest_blocked(journal: &Path, cid: &str) -> Result<bool, MigrationError>
     }))
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "device_migration_choice.rs"]
+mod choice_guard;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use choice_guard::ChoiceAccess;
+
+fn decision_records(
+    journal: &Path,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
+) -> Result<MigrationRecords, MigrationError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        if journal != access.link.target.root().canonical_path()
+            || !access.link.files.owns_journal(&access.link.target.root())
+        {
+            return Err(MigrationError::new(Code::MigrationStateUnavailable));
+        }
+        return seed::checked_records(access.link.target);
+    }
+    read_migration_records(journal)
+}
+
 /// Record or resume an authenticated migration decision. The boundary owns
 /// the segment source and registry locks; the apply callback runs inside it.
 pub fn decide<'a>(
@@ -612,6 +634,27 @@ pub fn decide<'a>(
     raw_body: &'a [u8],
     boundary: &mut DecisionBoundary<'a>,
 ) -> Result<DecisionResponse, MigrationError> {
+    decide_checked(
+        journal,
+        caller_cid,
+        raw_body,
+        boundary,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        None,
+    )
+}
+
+pub fn decide_checked<'a>(
+    journal: &'a Path,
+    caller_cid: &'a str,
+    raw_body: &'a [u8],
+    boundary: &mut DecisionBoundary<'a>,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&'a ChoiceAccess<'a>>,
+) -> Result<DecisionResponse, MigrationError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    let attached = access.is_some();
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    let attached = false;
     let request: DecisionRequest = parse_request(raw_body)?;
     if request.protocol_version != 1 {
         return Err(MigrationError::new(Code::MigrationProtocolUnsupported));
@@ -634,10 +677,19 @@ pub fn decide<'a>(
     let (retired_cid, _operation_id, stored_plan, existing_id) = {
         let _guard = hold_lock(&auth_path, LockOptions::default())
             .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-        let records = read_migration_records(journal)?;
+        let records = decision_records(
+            journal,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            access,
+        )?;
         let entries = present_entries(&auth_path)?;
-        if !entries.iter().any(|entry| entry.fingerprint == caller_cid) {
-            return Err(MigrationError::new(Code::MigrationForbidden));
+        let _caller = entries
+            .iter()
+            .find(|entry| entry.fingerprint == caller_cid)
+            .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.validate(journal, _caller, None, None)?;
         }
         if let Some(existing) = records
             .decisions
@@ -651,6 +703,10 @@ pub fn decide<'a>(
                 return Err(MigrationError::new(Code::MigrationOperationConflict));
             }
             if existing.checkpoint != DecisionCheckpoint::Prepared {
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                if let Some(access) = access {
+                    access.replay(journal, _caller, existing)?;
+                }
                 return decision_response(existing);
             }
             (
@@ -706,21 +762,34 @@ pub fn decide<'a>(
     };
 
     if request.choice == Choice::NewDevice {
-        if existing_id {
+        if existing_id && !attached {
             let _guard = hold_lock(&auth_path, LockOptions::default())
                 .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
             return view_for_decision(&read_migration_records(journal)?, &request.operation_id);
         }
         let _guard = hold_lock(&auth_path, LockOptions::default())
             .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-        let mut records = read_migration_records(journal)?;
+        let mut records = decision_records(
+            journal,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            access,
+        )?;
         let entries = present_entries(&auth_path)?;
-        if !entries.iter().any(|entry| entry.fingerprint == caller_cid) {
-            return Err(MigrationError::new(Code::MigrationForbidden));
+        let _caller = entries
+            .iter()
+            .find(|entry| entry.fingerprint == caller_cid)
+            .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.validate(journal, _caller, None, None)?;
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if access.is_some() {
+            choice_guard::exclusive(&records, &request.operation_id, caller_cid, None)?;
         }
         if let Some(existing) = records
             .decisions
-            .iter()
+            .iter_mut()
             .find(|record| record.decision_id == request.operation_id)
         {
             if existing.caller_cid != caller_cid {
@@ -728,6 +797,21 @@ pub fn decide<'a>(
             }
             if existing.raw_body != raw_body {
                 return Err(MigrationError::new(Code::MigrationOperationConflict));
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Some(access) = access
+                && existing.checkpoint == DecisionCheckpoint::Prepared
+            {
+                if existing.choice != Choice::NewDevice || existing.replaced_cid.is_some() {
+                    return Err(MigrationError::new(Code::MigrationStateUnavailable));
+                }
+                decision_response(existing)?;
+                access.commit(journal, _caller, existing)?;
+                existing.checkpoint = DecisionCheckpoint::Complete;
+                write_decision(journal, existing)?;
+                access.barrier(existing)?;
+            } else if let Some(access) = access {
+                access.replay(journal, _caller, existing)?;
             }
             return decision_response(existing);
         }
@@ -757,7 +841,18 @@ pub fn decide<'a>(
             journal, &records, &record, caller_cid, &entries,
         )?);
         let response = decision_response(&record)?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            record.checkpoint = DecisionCheckpoint::Prepared;
+            write_decision(journal, &record)?;
+            access.commit(journal, _caller, &record)?;
+            record.checkpoint = DecisionCheckpoint::Complete;
+        }
         write_decision(journal, &record)?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.barrier(&record)?;
+        }
         records.decisions.push(record);
         return Ok(response);
     }
@@ -776,9 +871,13 @@ pub fn decide<'a>(
           -> Result<DecisionResponse, MigrationError> {
         let _guard = hold_lock(&apply_auth_path, LockOptions::default())
             .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-        let mut records = read_migration_records(&apply_journal)?;
+        let mut records = decision_records(
+            &apply_journal,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            access,
+        )?;
         let entries = present_entries(&apply_auth_path)?;
-        entries
+        let _caller = entries
             .iter()
             .find(|entry| entry.fingerprint == apply_caller_cid)
             .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
@@ -786,6 +885,15 @@ pub fn decide<'a>(
             .decisions
             .iter()
             .position(|record| record.decision_id == apply_decision_id);
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if access.is_some() {
+            choice_guard::exclusive(
+                &records,
+                &apply_decision_id,
+                &apply_caller_cid,
+                Some(&apply_retired_cid),
+            )?;
+        }
         if let Some(index) = record_index {
             let record = &records.decisions[index];
             if record.caller_cid != apply_caller_cid {
@@ -822,6 +930,10 @@ pub fn decide<'a>(
             {
                 return Err(MigrationError::new(Code::MigrationAlreadyDecided));
             }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Some(access) = access {
+                access.validate(&apply_journal, _caller, Some(&apply_retired_cid), None)?;
+            }
             let order = next_order(&records);
             let new_record = DecisionRecord {
                 caller_cid: apply_caller_cid.clone(),
@@ -835,7 +947,9 @@ pub fn decide<'a>(
                 checkpoint: DecisionCheckpoint::Prepared,
                 order,
             };
-            write_decision(&apply_journal, &new_record)?;
+            if !attached {
+                write_decision(&apply_journal, &new_record)?;
+            }
             records.decisions.push(new_record);
         }
 
@@ -860,28 +974,91 @@ pub fn decide<'a>(
             || record.checkpoint == DecisionCheckpoint::AwaitingPush
             || record.checkpoint == DecisionCheckpoint::AuthRetired
         {
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Some(access) = access {
+                access.replay(&apply_journal, _caller, record)?;
+            }
             return decision_response(record);
         }
-        record.continuity_plan = Some(plan.clone());
-        write_decision(&apply_journal, record)?;
-
-        publish(&plan)?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            if record.choice != apply_choice
+                || record.replaced_cid.as_ref() != Some(&apply_retired_cid)
+                || record.continuity_plan.is_none()
+            {
+                return Err(MigrationError::new(Code::MigrationStateUnavailable));
+            }
+            // Even a malformed label left by an earlier writer must not
+            // keep ingest fenced after the prepared decision lost.
+            access.validate(
+                &apply_journal,
+                _caller,
+                Some(&apply_retired_cid),
+                Some(record),
+            )?;
+            if record.response.is_none() {
+                // Freeze the effective label with the winning plan, before
+                // the generation write or any stream publication.
+                let selected = entries
+                    .iter()
+                    .find(|e| e.fingerprint == apply_retired_cid)
+                    .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
+                let descriptions = read_descriptions(&apply_journal)
+                    .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
+                let label = choice_guard::transfer_label(
+                    Some(selected),
+                    current_display_label(selected, descriptions.get(&apply_retired_cid)),
+                )?;
+                record.response = Some(decision_response_with_label(
+                    record,
+                    &apply_caller_cid,
+                    operation_previous.clone(),
+                    label,
+                ));
+                write_decision(&apply_journal, record)?;
+            } else if let Some(response) = record.response.as_mut() {
+                // A pre-upgrade writer could have prepared an overlong
+                // ordinal before discovering that it could not be saved.
+                let selected = entries.iter().find(|e| e.fingerprint == apply_retired_cid);
+                let valid = choice_guard::transfer_label(selected, response.display_label.clone())?;
+                if valid != response.display_label {
+                    response.display_label = valid;
+                    write_decision(&apply_journal, record)?;
+                }
+            }
+            access.commit(&apply_journal, _caller, record)?;
+            publish(
+                record
+                    .continuity_plan
+                    .as_ref()
+                    .expect("checked stored plan"),
+            )?;
+            access.confirm_directory("streams")?;
+        }
+        if !attached {
+            record.continuity_plan = Some(plan.clone());
+            write_decision(&apply_journal, record)?;
+            publish(&plan)?;
+        }
         let descriptions = read_descriptions(&apply_journal)
             .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
         let selected = entries
             .iter()
             .find(|entry| entry.fingerprint == apply_retired_cid);
-        let Some(selected) = selected else {
-            // The prepared record fixes the target; its response proves the
-            // transfer label was persisted before the authorization removal.
-            decision_response(record)?;
+        // A frozen response precedes stream and label publication. After
+        // an attached retirement, reapply the label even if the old ledger
+        // row has already disappeared. The label setter is idempotent.
+        if selected.is_none() && !attached {
+            let response = decision_response(record)?;
             record.checkpoint = DecisionCheckpoint::AuthRetired;
             write_decision(&apply_journal, record)?;
-            return decision_response(record);
-        };
+            return Ok(response);
+        }
         let label = match &record.response {
             Some(response) => response.display_label.clone(),
             None => {
+                let selected =
+                    selected.ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?;
                 let label = current_display_label(selected, descriptions.get(&apply_retired_cid));
                 record.response = Some(decision_response_with_label(
                     record,
@@ -900,12 +1077,21 @@ pub fn decide<'a>(
             OffsetDateTime::now_utc(),
         )
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-        let mut ledger = AuthorizationLedger::new(&apply_journal);
-        ledger
-            .remove_locked(&_guard, &apply_retired_cid)
-            .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
+        if selected.is_some() {
+            AuthorizationLedger::new(&apply_journal)
+                .remove_locked(&_guard, &apply_retired_cid)
+                .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.confirm_directory("link")?;
+        }
         record.checkpoint = DecisionCheckpoint::AuthRetired;
         write_decision(&apply_journal, record)?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.barrier(record)?;
+        }
         decision_response(record)
     };
 
@@ -921,9 +1107,28 @@ pub fn pending_push_cid(
     caller_cid: &str,
     decision_id: &str,
 ) -> Result<Option<String>, MigrationError> {
+    pending_push_cid_checked(
+        journal,
+        caller_cid,
+        decision_id,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        None,
+    )
+}
+
+pub fn pending_push_cid_checked(
+    journal: &Path,
+    caller_cid: &str,
+    decision_id: &str,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
+) -> Result<Option<String>, MigrationError> {
     let _guard = hold_lock(authorization_path(journal), LockOptions::default())
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-    let records = read_migration_records(journal)?;
+    let records = decision_records(
+        journal,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+    )?;
     let record = records
         .decisions
         .iter()
@@ -931,6 +1136,11 @@ pub fn pending_push_cid(
         .ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?;
     if record.caller_cid != caller_cid {
         return Err(MigrationError::new(Code::MigrationReplayForbidden));
+    }
+    // A concurrent request may have finished since decide_checked.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        access.barrier(record)?;
     }
     Ok(matches!(
         record.checkpoint,
@@ -947,9 +1157,30 @@ pub fn record_push_result(
     decision_id: &str,
     succeeded: bool,
 ) -> Result<DecisionResponse, MigrationError> {
+    record_push_result_checked(
+        journal,
+        caller_cid,
+        decision_id,
+        succeeded,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        None,
+    )
+}
+
+pub fn record_push_result_checked(
+    journal: &Path,
+    caller_cid: &str,
+    decision_id: &str,
+    succeeded: bool,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
+) -> Result<DecisionResponse, MigrationError> {
     let _guard = hold_lock(authorization_path(journal), LockOptions::default())
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-    let mut records = read_migration_records(journal)?;
+    let mut records = decision_records(
+        journal,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        access,
+    )?;
     let index = records
         .decisions
         .iter()
@@ -964,21 +1195,33 @@ pub fn record_push_result(
         DecisionCheckpoint::AuthRetired | DecisionCheckpoint::AwaitingPush
     ) {
         return if record.checkpoint == DecisionCheckpoint::Complete {
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Some(access) = access {
+                access.barrier(record)?;
+            }
             decision_response(record)
         } else {
             Err(MigrationError::new(Code::MigrationStateUnavailable))
         };
     }
-    if succeeded {
+    let result = if succeeded {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.confirm_directory("config")?;
+        }
         let response = decision_response(record)?;
         record.checkpoint = DecisionCheckpoint::Complete;
-        write_decision(journal, record)?;
         Ok(response)
     } else {
         record.checkpoint = DecisionCheckpoint::AwaitingPush;
-        write_decision(journal, record)?;
         Err(MigrationError::new(Code::MigrationStateUnavailable))
+    };
+    write_decision(journal, record)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        access.barrier(record)?;
     }
+    result
 }
 
 fn parse_request<T: for<'de> Deserialize<'de>>(bytes: &[u8]) -> Result<T, MigrationError> {

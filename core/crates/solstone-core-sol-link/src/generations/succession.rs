@@ -78,6 +78,11 @@ impl Generations {
         }
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn replaced_by(&self, cid: Cid, chooser: Cid) -> bool {
+        self.history.successors.get(&cid) == Some(&chooser)
+    }
+
     /// Supply the actual retirement selected by the authorized source
     /// operation. None keeps both devices. Pre-upgrade issuances have no
     /// recorded provenance. The chooser may since have migrated.

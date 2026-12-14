@@ -15,6 +15,10 @@ pub(in super::super) enum Event {
     BeforeRecord,
     BeforeAdd,
     AfterAdd,
+    Barrier,
+    Streams,
+    Ledger,
+    Push,
 }
 
 type Hook = Box<dyn FnOnce() -> Result<(), MigrationError>>;
@@ -73,6 +77,9 @@ impl Home {
     fn new() -> Self {
         let journal = Journal::new();
         let account = Journal::new();
+        for dir in ["streams", "config"] {
+            fs::create_dir_all(journal.path().join(dir)).unwrap();
+        }
         let (ca, id) = identity(journal.path());
         for path in [journal.path(), account.path(), &journal.path().join("link")] {
             fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
@@ -598,3 +605,5 @@ fn partial_candidate_is_ignored_but_invalid_published_record_blocks_repair() {
     assert_eq!(replay.response, rekey_response(&op).unwrap());
     assert_eq!(h.rows(), 2);
 }
+
+mod choices;
