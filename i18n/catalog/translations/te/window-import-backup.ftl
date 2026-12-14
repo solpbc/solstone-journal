@@ -1566,7 +1566,7 @@ journal.window.export.space.tight.other = పూర్తి కాపీని 
 
 journal.window.export.space.tight.title = పూర్తి కాపీకి { $drive }లో సరిపడా ఖాళీ లేదు
 
-journal.window.export.subtitle = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి.
+journal.window.export.subtitle = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్ నుంచి తరలించగల ZIP సిద్ధం చేయండి.
 
 journal.window.export.title = ఎగుమతి
 
@@ -4108,7 +4108,7 @@ journal.window.import.visible.text.this.pdf.uses.its.own.dates = ఈ { $slot1 } 
 
 journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = ఈ జర్నల్ నుండి కాపీ తీసుకోవడానికి ఎగుమతి పేజీలో దాన్ని సిద్ధం చేయండి.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = ఇది ఈ దిగుమతికీ, ఇకపై చేసే ఈ రకం దిగుమతులకూ వర్తిస్తుంది. ఆఫ్‌లో ఉంటే, అప్‌లోడ్ చేసిన కాపీలను చదివాక జర్నల్ వాటిని తొలగిస్తుంది. మునుపటి దిగుమతులు అలాగే ఉంటాయి.
+journal.window.import.visible.text.turn.this.on.if.you.want = ఇది ఈ దిగుమతికీ, ఇకపై చేసే ఈ రకం దిగుమతులకూ వర్తిస్తుంది. ఆఫ్‌లో ఉంటే, అప్‌లోడ్ చేసిన కాపీలను చదివాక మీ జర్నల్ నుంచి తీసేస్తుంది. మునుపటి దిగుమతులు అలాగే ఉంటాయి.
 
 journal.window.import.visible.text.unconfirmed = నిర్ధారించబడలేదు
 

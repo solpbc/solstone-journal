@@ -4348,7 +4348,7 @@ journal.window.view.experiences.label = అనుభవాలు
 
 journal.window.view.experiences.source = మీ కార్యకలాపాల నుండి మీ జర్నల్ సమూహంగా చేసినవి, లేదా మీరు మొదలుపెట్టినవి
 
-journal.window.view.export.description = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి
+journal.window.view.export.description = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్ నుంచి తరలించగల ZIP సిద్ధం చేయండి
 
 journal.window.view.export.label = ఎగుమతి
 
