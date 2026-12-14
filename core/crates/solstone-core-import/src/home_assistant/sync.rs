@@ -295,8 +295,10 @@ mod tests {
             &mut db,
             &mut source,
             &[&other],
-            &rows,
-            (at - 3, at + 1),
+            &[vec![
+                json!({"entity_id":e.id,"last_changed":stamp(at+1).unwrap(),"state":"off"}),
+            ]],
+            (at - 1, at + 2),
             true,
         )
         .unwrap();
