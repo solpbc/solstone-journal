@@ -16,6 +16,7 @@ pub mod envelope;
 mod history;
 mod model;
 pub mod owner_notice;
+mod pause;
 mod relay;
 mod router;
 mod store;

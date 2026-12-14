@@ -7,7 +7,6 @@
 //! recorded before the call, so a crash during the call is one recovery and
 //! the recovery's own entry is recorded before its call.
 
-use std::collections::HashSet;
 use std::path::Path;
 
 use time::OffsetDateTime;
@@ -97,9 +96,15 @@ pub(crate) fn dispatch_id(
         history::cancel_send(journal, id, now);
         return Settled::Done;
     }
-    let filter: HashSet<String> = hashes.into_iter().collect();
-    let outcome =
-        deliver_notification(journal, portal, now, notification, transport, Some(&filter));
+    let allowed = crate::pause::filter_committed(journal, id, hashes);
+    let outcome = deliver_notification(
+        journal,
+        portal,
+        now,
+        notification,
+        transport,
+        Some(&allowed),
+    );
     let transient = transient_hashes(&outcome);
     let next_due = (starts == 1 && !transient.is_empty())
         .then_some(retry_due)

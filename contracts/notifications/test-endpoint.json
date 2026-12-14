@@ -1,0 +1,38 @@
+{
+  "request": {
+    "delivery": ["local", "paired"]
+  },
+  "success": {
+    "v": 1,
+    "id": "32 lowercase hex",
+    "requested": true
+  },
+  "errors": [
+    "request_invalid",
+    "forbidden",
+    "conflict",
+    "notifications_unavailable"
+  ],
+  "paired": {
+    "registrations_counted_before_grant": true,
+    "grant": "envelope",
+    "one_registration_without_grant": "plain",
+    "one_registration_with_grant": "presentation",
+    "grant_registered_at_mismatch": "plain",
+    "two_registrations_one_grant": "conflict",
+    "equal_labels": "remote_controls_only"
+  },
+  "row": [
+    "id",
+    "kind",
+    "title",
+    "body",
+    "created_at",
+    "target",
+    "state",
+    "read",
+    "viewed_at",
+    "revision",
+    "attention_revision"
+  ]
+}

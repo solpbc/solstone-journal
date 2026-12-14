@@ -10,7 +10,7 @@ use solstone_core_journal_io::durability::{ArtifactId, DurabilityClass, artifact
 /// Journal files read under their owning module's policy instead of the
 /// shared durable readers. Other crates may observe these paths without
 /// performing a durable read or repair.
-const OWNER_MANAGED_PATHS: [&str; 6] = [
+const OWNER_MANAGED_PATHS: [&str; 7] = [
     // Provider install status: the installer reads it strictly and leaves a
     // damaged record in place; the thinking status reads it only to tell
     // whether a local model download is under way, and an unreadable record
@@ -25,6 +25,11 @@ const OWNER_MANAGED_PATHS: [&str; 6] = [
     // it is never replaced with an empty list. Losing it drops the stored
     // notice text and read marks. Repeat suppression stays in owner-notices.
     "health/notifications.json",
+    // Per-pairing alert pause state: written atomically under the push
+    // registry lock as a sibling of push-registry.json so older binaries keep
+    // reading the registry. A damaged record stays in place and fails closed,
+    // suppressing deliveries and live alerts until repaired or removed.
+    "config/push-alert-pause.json",
     // Kept copy of the signed security advisory: every read re-verifies the
     // signature and expiry, and an unreadable copy reads as no advisory until
     // the next daily fetch replaces it. Losing it flags nothing for a while;

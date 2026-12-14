@@ -1017,6 +1017,53 @@ pub(crate) fn testing_insert(journal: &Path, row: TestingRow<'_>) -> String {
 }
 
 #[cfg(test)]
+pub(crate) fn testing_insert_quiet(journal: &Path, row: TestingRow<'_>) -> String {
+    let mut locked = lock_history(journal).expect("history");
+    let id = random_hex().expect("id");
+    let alert = row.kind != "test" && !row.read;
+    locked.store.items.push(Item {
+        id: id.clone(),
+        kind: row.kind.to_owned(),
+        title: row.title.to_owned(),
+        body: row.body.to_owned(),
+        created_at: row.created_at.to_owned(),
+        target: row.target.map(str::to_owned),
+        state: row.state.to_owned(),
+        read: row.read,
+        viewed_at: None,
+        revision: 1,
+        attention_revision: 1,
+        resolved_at: row.resolved_at.map(str::to_owned),
+    });
+    note(&mut locked.store, &id, "upsert", alert);
+    let now = crate::envelope::parse_notification_at(row.created_at)
+        .unwrap_or_else(OffsetDateTime::now_utc);
+    persist(&mut locked, now).expect("save");
+    drop(locked);
+    id
+}
+
+#[cfg(test)]
+pub(crate) fn testing_notify(journal: &Path) {
+    let locked = lock_history(journal).expect("history");
+    let generation = locked.store.generation.clone();
+    let revision = locked.store.revision;
+    drop(locked);
+    publish(journal, &generation, revision);
+}
+
+#[cfg(test)]
+pub(crate) fn testing_set_generation(journal: &Path, generation: &str) {
+    let mut locked = lock_history(journal).expect("history");
+    locked.store.generation = generation.to_owned();
+    locked.store.revision = 0;
+    locked.store.changes_floor = 0;
+    locked.store.changes.clear();
+    let now = OffsetDateTime::now_utc();
+    save(locked, now).expect("save");
+}
+
+#[cfg(test)]
 pub(crate) struct TestPending {
     pub hashes: Vec<String>,
     pub starts: u8,
@@ -1712,6 +1759,185 @@ fn perform_one(
     Ok((status, body))
 }
 
+pub(crate) async fn test_notification(
+    State(state): State<PushState>,
+    basis: Option<Extension<AccessBasis>>,
+    request: Request,
+) -> Response {
+    let caller_cid = match basis.as_ref().map(|Extension(value)| value) {
+        Some(AccessBasis::LinkedDevice { cid, .. }) => Some(cid.as_str().to_owned()),
+        _ => None,
+    };
+    if let Err(response) = admit(basis) {
+        return *response;
+    }
+    let value = match read_body(request).await {
+        Ok(value) => value,
+        Err(response) => return response,
+    };
+    let local = match local_delivery(&value) {
+        Ok(local) => local,
+        Err(response) => return *response,
+    };
+    if !local {
+        let Some(fingerprint) = caller_cid else {
+            return fail(
+                "forbidden",
+                "owner access is required",
+                StatusCode::FORBIDDEN,
+            );
+        };
+        let journal = state.journal_root.clone();
+        let portal = state.portal_base.clone();
+        let transport = Arc::clone(&state.transport);
+        let now = OffsetDateTime::now_utc();
+        let recorded = tokio::task::spawn_blocking(move || {
+            paired_test(&journal, &portal, transport.as_ref(), &fingerprint, now)
+        })
+        .await;
+        return match recorded {
+            Ok(PairedTest::Sent(id)) => ok_json(json!({"v": 1, "id": id, "requested": true})),
+            Ok(PairedTest::Conflict) => fail("conflict", "conflict", StatusCode::CONFLICT),
+            _ => fail(
+                "notifications_unavailable",
+                "notifications are unavailable",
+                StatusCode::SERVICE_UNAVAILABLE,
+            ),
+        };
+    }
+    let journal = state.journal_root.clone();
+    let now = OffsetDateTime::now_utc();
+    let recorded = tokio::task::spawn_blocking(move || {
+        insert_test_row(
+            &journal,
+            crate::router::TEST_ALERT_TITLE,
+            crate::router::TEST_ALERT_BODY,
+            now,
+        )
+    })
+    .await;
+    match recorded {
+        Ok(Ok(id)) => ok_json(json!({"v": 1, "id": id, "requested": true})),
+        _ => fail(
+            "notifications_unavailable",
+            "notifications are unavailable",
+            StatusCode::SERVICE_UNAVAILABLE,
+        ),
+    }
+}
+
+fn local_delivery(value: &Value) -> Result<bool, Box<Response>> {
+    let Some(object) = value.as_object() else {
+        return Err(Box::new(fail(
+            "request_invalid",
+            "delivery is invalid",
+            StatusCode::BAD_REQUEST,
+        )));
+    };
+    if object.len() != 1 {
+        return Err(Box::new(fail(
+            "request_invalid",
+            "delivery is invalid",
+            StatusCode::BAD_REQUEST,
+        )));
+    }
+    match object.get("delivery").and_then(Value::as_str) {
+        Some("local") => Ok(true),
+        Some("paired") => Ok(false),
+        _ => Err(Box::new(fail(
+            "request_invalid",
+            "delivery is invalid",
+            StatusCode::BAD_REQUEST,
+        ))),
+    }
+}
+
+enum PairedTest {
+    Unavailable,
+    Conflict,
+    Sent(String),
+}
+
+fn paired_test(
+    journal: &Path,
+    portal: &str,
+    transport: &dyn crate::relay::RelayTransport,
+    fingerprint: &str,
+    now: OffsetDateTime,
+) -> PairedTest {
+    if !crate::router::push_stores_readable(journal) {
+        return PairedTest::Unavailable;
+    }
+    if !crate::pause::paired_registration_allowed(journal, fingerprint) {
+        return PairedTest::Conflict;
+    }
+    let id = match insert_test_row(
+        journal,
+        crate::router::TEST_ALERT_TITLE,
+        crate::router::TEST_ALERT_BODY,
+        now,
+    ) {
+        Ok(id) => id,
+        Err(()) => return PairedTest::Unavailable,
+    };
+    let notification = crate::envelope::Notification {
+        at: now,
+        kind: "test".to_owned(),
+        title: crate::router::TEST_ALERT_TITLE.to_owned(),
+        body: crate::router::TEST_ALERT_BODY.to_owned(),
+        open: None,
+    };
+    let outcome = crate::router::deliver_one_registration(
+        journal,
+        portal,
+        now,
+        &notification,
+        transport,
+        fingerprint,
+    );
+    let sent = matches!(
+        outcome,
+        crate::router::DeliveryOutcome::Delivered(items)
+            if matches!(items.as_slice(), [item] if item.item.outcome == "sent")
+    );
+    if sent {
+        PairedTest::Sent(id)
+    } else {
+        PairedTest::Conflict
+    }
+}
+
+fn insert_test_row(
+    journal: &Path,
+    title: &str,
+    body: &str,
+    now: OffsetDateTime,
+) -> Result<String, ()> {
+    let mut locked = lock_history(journal)?;
+    let id = random_hex()?;
+    let _ = retain(&mut locked.store, now);
+    push_item(
+        &mut locked.store,
+        Item {
+            id: id.clone(),
+            kind: "test".to_owned(),
+            title: title.to_owned(),
+            body: body.to_owned(),
+            created_at: format_notification_at(now),
+            target: None,
+            state: "event".to_owned(),
+            read: false,
+            viewed_at: None,
+            revision: 1,
+            attention_revision: 1,
+            resolved_at: None,
+        },
+        false,
+    );
+    save(locked, now)?;
+    Ok(id)
+}
+
 pub(crate) async fn list_notifications(
     State(state): State<PushState>,
     basis: Option<Extension<AccessBasis>>,
@@ -1904,6 +2130,10 @@ pub(crate) async fn changes_notifications(
     basis: Option<Extension<AccessBasis>>,
     request: Request,
 ) -> Response {
+    let caller_cid = match basis.as_ref().map(|Extension(value)| value) {
+        Some(AccessBasis::LinkedDevice { cid, .. }) => Some(cid.as_str().to_owned()),
+        _ => None,
+    };
     if let Err(response) = admit(basis) {
         return *response;
     }
@@ -1972,7 +2202,7 @@ pub(crate) async fn changes_notifications(
             Ok::<ChangeView, ()>(view)
         })
         .await;
-        let view = match read {
+        let mut view = match read {
             Ok(Ok(view)) => view,
             _ => {
                 return fail(
@@ -1987,6 +2217,33 @@ pub(crate) async fn changes_notifications(
         }
         let decisive = view.reset || !view.items.is_empty() || remaining.is_zero();
         if decisive {
+            if !view.items.is_empty() {
+                let journal_for_mask = journal.clone();
+                let caller_for_mask = caller_cid.clone();
+                let generation_for_mask = view.generation.clone();
+                let items = std::mem::take(&mut view.items);
+                let masked = tokio::task::spawn_blocking(move || {
+                    let mut items = items;
+                    crate::pause::mask_alerts(
+                        &journal_for_mask,
+                        caller_for_mask.as_deref(),
+                        &generation_for_mask,
+                        &mut items,
+                    );
+                    items
+                })
+                .await;
+                match masked {
+                    Ok(items) => view.items = items,
+                    Err(_) => {
+                        return fail(
+                            "notifications_unavailable",
+                            "notifications are unavailable",
+                            StatusCode::SERVICE_UNAVAILABLE,
+                        );
+                    }
+                }
+            }
             return ok_json(change_body(&view));
         }
         #[cfg(test)]

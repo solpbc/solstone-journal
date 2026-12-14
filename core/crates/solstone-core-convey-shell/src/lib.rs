@@ -2157,6 +2157,7 @@ async fn read_only_guard(
         "/app/export/api/estimate"
             | "/app/import/api/journal-archive/export"
             | "/api/push/vapid-key"
+            | "/api/push/paired-alerts"
             | "/init"
     ) || trimmed.starts_with("/init/");
     if !matches!(*method, axum::http::Method::GET | axum::http::Method::HEAD) || blocked_get_path {
@@ -4201,6 +4202,8 @@ mod tests {
                 "/app/import/api/journal-archive/export/",
                 "/api/push/vapid-key",
                 "/api/push/vapid-key/",
+                "/api/push/paired-alerts",
+                "/api/push/paired-alerts/",
                 "/init",
                 "/init/",
                 "/init/api/state",

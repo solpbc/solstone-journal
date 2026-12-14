@@ -60,6 +60,10 @@ pub(crate) fn api_router_with_transport(
         )
         .route("/api/push/status", get(push_status))
         .route("/api/push/test", post(push_test))
+        .route(
+            "/api/push/paired-alerts",
+            get(paired_alerts_get).post(paired_alerts_post),
+        )
         .route("/api/push/vapid-key", get(push_vapid_key))
         .route(
             "/api/notifications",
@@ -76,6 +80,10 @@ pub(crate) fn api_router_with_transport(
         .route(
             "/api/notifications/{id}/read",
             post(crate::history::read_notification),
+        )
+        .route(
+            "/api/notifications/test",
+            post(crate::history::test_notification),
         )
         .route(
             "/api/notifications/{id}",
@@ -191,6 +199,17 @@ async fn push_status(State(state): State<PushState>) -> Response {
 #[derive(Serialize)]
 struct VapidKeyResponse {
     public_key: String,
+}
+
+async fn paired_alerts_get(
+    State(state): State<PushState>,
+    basis: Option<Extension<AccessBasis>>,
+) -> Response {
+    crate::pause::list_paired(&state.journal_root, basis).await
+}
+
+async fn paired_alerts_post(State(state): State<PushState>, request: Request) -> Response {
+    crate::pause::set_paired(&state.journal_root, request).await
 }
 
 async fn push_vapid_key(State(state): State<PushState>) -> Response {
@@ -344,7 +363,7 @@ pub(crate) enum RecipientSnapshot {
     Unreadable,
 }
 
-fn registration_hash(kind: &[u8], cid: &str, material: &str) -> String {
+pub(crate) fn registration_hash(kind: &[u8], cid: &str, material: &str) -> String {
     let mut hasher = sha2::Sha256::new();
     sha2::Digest::update(&mut hasher, kind);
     sha2::Digest::update(&mut hasher, cid.as_bytes());
@@ -353,10 +372,32 @@ fn registration_hash(kind: &[u8], cid: &str, material: &str) -> String {
     format!("{:x}", sha2::Digest::finalize(hasher))
 }
 
+/// Whether the push registry and authorization ledger can both be read without
+/// store errors. Separate from pause state so a paired test distinguishes
+/// unreadable stores (503) from pause-file refusals (409).
+pub(crate) fn push_stores_readable(journal_root: &Path) -> bool {
+    if PushRegistry::new(journal_root)
+        .read_devices_locked()
+        .is_err()
+    {
+        return false;
+    }
+    !matches!(
+        read_authorized_clients(&journal_root.join("link/authorized_clients.json")),
+        AuthorizedClientsRead::Unreadable
+            | AuthorizedClientsRead::Malformed
+            | AuthorizedClientsRead::DuplicateCid
+    )
+}
+
 /// Authorized registration hashes, or why none can be chosen. This is the
 /// commit snapshot. A later send intersects with whoever is still registered
 /// and never adds a hash.
 pub(crate) fn recipient_snapshot(journal_root: &Path) -> RecipientSnapshot {
+    let paused = match crate::pause::paused_fingerprints(journal_root) {
+        Err(()) => return RecipientSnapshot::Unreadable,
+        Ok(paused) => paused,
+    };
     let registry = PushRegistry::new(journal_root);
     let (loaded_devices, _) = match registry.read_devices_locked() {
         Ok(devices) => devices,
@@ -381,10 +422,12 @@ pub(crate) fn recipient_snapshot(journal_root: &Path) -> RecipientSnapshot {
         match device {
             StoredDevice::Ios {
                 cid, device_token, ..
-            } if authorized_cids.contains(&cid) => {
+            } if authorized_cids.contains(&cid) && !paused.contains(&cid) => {
                 hashes.push(registration_hash(b"ios\0", &cid, &device_token));
             }
-            StoredDevice::Android { cid, endpoint, .. } if authorized_cids.contains(&cid) => {
+            StoredDevice::Android { cid, endpoint, .. }
+                if authorized_cids.contains(&cid) && !paused.contains(&cid) =>
+            {
                 hashes.push(registration_hash(b"android\0", &cid, &endpoint));
             }
             _ => {}
@@ -818,22 +861,73 @@ pub(crate) fn deliver_notification(
     DeliveryOutcome::Delivered(delivered_items)
 }
 
+/// Send a test to the one registration `paired_registration_allowed` just
+/// accepted. The check runs again immediately before the transport, and a
+/// false result posts to nobody.
+pub(crate) fn deliver_one_registration(
+    journal_root: &Path,
+    portal_base: &str,
+    now: OffsetDateTime,
+    notification: &Notification,
+    transport: &dyn RelayTransport,
+    fingerprint: &str,
+) -> DeliveryOutcome {
+    if !crate::pause::paired_registration_allowed(journal_root, fingerprint) {
+        return DeliveryOutcome::Refused(Refused::NoRecipient);
+    }
+    let Some(hash) = one_registration_hash(journal_root, fingerprint) else {
+        return DeliveryOutcome::Refused(Refused::NoRecipient);
+    };
+    let only = HashSet::from([hash]);
+    deliver_notification(
+        journal_root,
+        portal_base,
+        now,
+        notification,
+        transport,
+        Some(&only),
+    )
+}
+
+fn one_registration_hash(journal_root: &Path, fingerprint: &str) -> Option<String> {
+    let (devices, _) = PushRegistry::new(journal_root).read_devices_locked().ok()?;
+    let mut hashes = devices.into_iter().filter_map(|device| match device {
+        StoredDevice::Ios {
+            cid, device_token, ..
+        } if cid == fingerprint => Some(registration_hash(b"ios\0", &cid, &device_token)),
+        StoredDevice::Android { cid, endpoint, .. } if cid == fingerprint => {
+            Some(registration_hash(b"android\0", &cid, &endpoint))
+        }
+        _ => None,
+    });
+    let hash = hashes.next()?;
+    if hashes.next().is_some() {
+        None
+    } else {
+        Some(hash)
+    }
+}
+
+pub(crate) const TEST_ALERT_TITLE: &str = "solstone";
+pub(crate) const TEST_ALERT_BODY: &str = "test notification from your journal.";
+
 fn execute_push_test(state: PushState, now: OffsetDateTime) -> Response {
     let notification = Notification {
         at: now,
         kind: "test".to_owned(),
-        title: "solstone".to_owned(),
-        body: "test notification from your journal.".to_owned(),
+        title: TEST_ALERT_TITLE.to_owned(),
+        body: TEST_ALERT_BODY.to_owned(),
         open: None,
     };
 
+    let allow = crate::pause::test_allowlist(&state.journal_root);
     let outcome = deliver_notification(
         &state.journal_root,
         &state.portal_base,
         now,
         &notification,
         &*state.transport,
-        None,
+        allow.as_ref(),
     );
 
     match outcome {
@@ -1515,7 +1609,10 @@ mod tests {
     use time::OffsetDateTime;
     use tower::ServiceExt;
 
-    use super::{DeliveryOutcome, api_router, api_router_with_transport, deliver_notification};
+    use super::{
+        DeliveryOutcome, TEST_ALERT_BODY, TEST_ALERT_TITLE, api_router, api_router_with_transport,
+        deliver_notification,
+    };
     use crate::envelope::{Notification, PushKey, open_envelope};
     use crate::model::PushPlatform;
     use crate::relay::{RelayFault, RelayReply, RelayTransport};
@@ -1539,6 +1636,10 @@ mod tests {
 
     fn root() -> TempDir {
         TempDir::new_in("/var/tmp").expect("journal root")
+    }
+
+    fn fresh_root() -> TempDir {
+        root()
     }
 
     fn setup_authorized_client(root: &Path, cid: &str) {
@@ -2979,6 +3080,33 @@ mod tests {
         assert!(items[0].get("cid").is_none());
         assert!(items[0].get("environment").is_none());
         assert_eq!(body_test["total"], 1);
+    }
+
+    #[tokio::test]
+    async fn push_test_still_returns_every_authorized_registration_and_writes_no_history() {
+        let root = root();
+        setup_authorized_client(root.path(), CID_A);
+        setup_authorized_client(root.path(), CID_B);
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport);
+        for (cid, token) in [(CID_A, TOKEN_A1), (CID_B, TOKEN_A2)] {
+            let (status, _) = call(
+                &app,
+                "POST",
+                "/api/push/register",
+                valid_register_body(token, "org.example", VALID_KEY_B64),
+                Some(basis(cid)),
+            )
+            .await;
+            assert_eq!(status, StatusCode::CREATED);
+        }
+        let (status, body) = call(&app, "POST", "/api/push/test", Body::empty(), None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["total"], 2);
+        let items = body["items"].as_array().unwrap();
+        assert_eq!(items.len(), 2);
+        assert!(items.iter().all(|item| item["outcome"] == "sent"));
+        assert!(!root.path().join("health/notifications.json").exists());
     }
 
     #[tokio::test]
@@ -5534,5 +5662,714 @@ mod tests {
         assert_eq!(batch_res2[1].item.outcome, "failed");
 
         crate::capability::clear_test_capability_hooks();
+    }
+
+    fn paired_body() -> String {
+        json!({"delivery": "paired"}).to_string()
+    }
+
+    fn transport_text(transport: &MockTransport) -> String {
+        let mut text = String::new();
+        for (_, body, _) in transport.calls.lock().unwrap().iter() {
+            text.push_str(&String::from_utf8_lossy(body));
+        }
+        for (url, _, body) in transport.bytes_calls.lock().unwrap().iter() {
+            text.push_str(url);
+            text.push_str(&String::from_utf8_lossy(body));
+        }
+        text
+    }
+
+    fn history_file(root: &Path) -> Value {
+        serde_json::from_slice(&fs::read(root.join("health/notifications.json")).unwrap()).unwrap()
+    }
+
+    async fn register_ios(app: &axum::Router, cid: &str, token: &str, present: bool) {
+        let body = valid_register_body(token, "org.example", VALID_KEY_B64);
+        let (status, _) = if present {
+            call_with_headers(
+                app,
+                "POST",
+                "/api/push/register",
+                body,
+                Some(basis(cid)),
+                &[("x-solstone-push-presentation", "1")],
+            )
+            .await
+        } else {
+            call(app, "POST", "/api/push/register", body, Some(basis(cid))).await
+        };
+        assert_eq!(status, StatusCode::CREATED);
+    }
+
+    async fn register_android(app: &axum::Router, cid: &str, endpoint: &str, present: bool) {
+        let _ = call(app, "GET", "/api/push/vapid-key", Body::empty(), None).await;
+        let body =
+            valid_android_register_body(endpoint, TEST_UA_PUB_B64, TEST_AUTH_B64, VALID_KEY_B64);
+        let (status, _) = if present {
+            call_with_headers(
+                app,
+                "POST",
+                "/api/push/register",
+                body,
+                Some(basis(cid)),
+                &[("x-solstone-push-presentation", "1")],
+            )
+            .await
+        } else {
+            call(app, "POST", "/api/push/register", body, Some(basis(cid))).await
+        };
+        assert_eq!(status, StatusCode::CREATED);
+    }
+
+    fn push_key() -> PushKey {
+        PushKey::from_bytes(
+            URL_SAFE_NO_PAD
+                .decode(VALID_KEY_B64)
+                .unwrap()
+                .try_into()
+                .unwrap(),
+        )
+    }
+
+    fn open_ios(transport: &MockTransport, token: &str) -> crate::envelope::OpenedPush {
+        let calls = transport.calls.lock().unwrap();
+        let dispatch = calls
+            .iter()
+            .find(|(url, _, _)| url.ends_with("/push/dispatch"))
+            .expect("dispatch");
+        let body: Value = serde_json::from_slice(&dispatch.1).unwrap();
+        let device = body["devices"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|device| device["token"] == token)
+            .expect("caller token");
+        let bytes = URL_SAFE_NO_PAD
+            .decode(device["envelope"].as_str().unwrap())
+            .unwrap();
+        crate::envelope::open_push(&push_key(), &bytes).unwrap()
+    }
+
+    fn open_android(transport: &MockTransport, endpoint: &str) -> crate::envelope::OpenedPush {
+        let calls = transport.bytes_calls.lock().unwrap();
+        let call = calls
+            .iter()
+            .find(|(url, _, _)| url == endpoint)
+            .expect("android post");
+        let ua_priv: [u8; 32] = URL_SAFE_NO_PAD
+            .decode(TEST_UA_PRIV_B64)
+            .unwrap()
+            .try_into()
+            .unwrap();
+        let ua_auth: [u8; 16] = URL_SAFE_NO_PAD
+            .decode(TEST_AUTH_B64)
+            .unwrap()
+            .try_into()
+            .unwrap();
+        let plain =
+            crate::web_push::decrypt_web_push_for_test(&ua_priv, &ua_auth, &call.2).unwrap();
+        crate::envelope::open_push(&push_key(), &plain).unwrap()
+    }
+
+    fn stale_grant(root: &Path) {
+        let path = root.join("config/push-capabilities.json");
+        let mut value: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        for grant in value["grants"].as_array_mut().unwrap() {
+            grant["registered_at"] = json!("2000-01-01T00:00:00Z");
+        }
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+
+    async fn post_paired(app: &axum::Router, cid: &str) -> (StatusCode, Value) {
+        call(
+            app,
+            "POST",
+            "/api/notifications/test",
+            paired_body(),
+            Some(basis(cid)),
+        )
+        .await
+    }
+
+    fn share_labels(root: &Path) {
+        let path = root.join("link/authorized_clients.json");
+        let mut value: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        for entry in value.as_array_mut().unwrap() {
+            entry["device_label"] = json!("Shared Phone");
+            entry.as_object_mut().unwrap().remove("label_ordinal");
+        }
+        fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+    }
+
+    fn labels_match(root: &Path) {
+        let read = solstone_core_sol_link::ledger::read_authorized_clients(
+            &root.join("link/authorized_clients.json"),
+        );
+        let solstone_core_sol_link::ledger::AuthorizedClientsRead::Present(entries) = read else {
+            panic!("ledger");
+        };
+        let labels: Vec<String> = entries
+            .iter()
+            .map(|entry| entry.display_label().trim().to_owned())
+            .collect();
+        assert!(labels.len() >= 2);
+        assert!(!labels[0].is_empty());
+        assert!(labels.iter().all(|label| label == &labels[0]));
+    }
+
+    async fn await_changes(
+        app: &axum::Router,
+        root: &Path,
+        cid: &str,
+    ) -> tokio::task::JoinHandle<(StatusCode, Value)> {
+        let (status, listed) = call(
+            app,
+            "GET",
+            "/api/notifications",
+            Body::empty(),
+            Some(basis(cid)),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let generation = listed["generation"].as_str().unwrap().to_owned();
+        let since = listed["revision"].as_u64().unwrap();
+        let parked = crate::history::changes_parked(root);
+        let app_wait = app.clone();
+        let cid = cid.to_owned();
+        let handle = tokio::spawn(async move {
+            call(
+                &app_wait,
+                "GET",
+                &format!(
+                    "/api/notifications/changes?generation={generation}&since={since}&wait=25"
+                ),
+                Body::empty(),
+                Some(basis(&cid)),
+            )
+            .await
+        });
+        let started = std::time::Instant::now();
+        while crate::history::changes_parked(root) == parked {
+            assert!(
+                started.elapsed() < Duration::from_secs(5),
+                "changes wait parked"
+            );
+            tokio::task::yield_now().await;
+        }
+        handle
+    }
+
+    #[tokio::test]
+    async fn paired_notification_plain_seal_reaches_only_the_caller() {
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        setup_authorized_client(root.path(), CID_B);
+        share_labels(root.path());
+        labels_match(root.path());
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        set_test_clock(None);
+        register_ios(&app, CID_A, TOKEN_A1, false).await;
+        register_ios(&app, CID_B, TOKEN_A2, false).await;
+        let waiting = await_changes(&app, root.path(), CID_A).await;
+
+        let (status, body) = post_paired(&app, CID_A).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["v"], 1);
+        assert_eq!(body["requested"], true);
+        let id = body["id"].as_str().unwrap();
+        assert_eq!(id.len(), 32);
+
+        let opened = open_ios(&transport, TOKEN_A1);
+        assert!(opened.presentation.is_none());
+        assert_eq!(opened.notification.title, TEST_ALERT_TITLE);
+        assert_eq!(opened.notification.body, TEST_ALERT_BODY);
+        let seen = transport_text(&transport);
+        assert!(seen.contains(TOKEN_A1));
+        assert!(!seen.contains(TOKEN_A2));
+        assert!(transport.bytes_calls.lock().unwrap().is_empty());
+
+        let stored = history_file(root.path());
+        let item = stored["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["id"] == id)
+            .unwrap();
+        assert_eq!(item["kind"], "test");
+        assert_eq!(item["state"], "event");
+        assert_eq!(item["read"], false);
+        assert!(item["viewed_at"].is_null());
+        assert!(item["target"].is_null());
+        assert!(
+            stored["pending"]
+                .as_array()
+                .map(|rows| rows.is_empty())
+                .unwrap_or(true)
+        );
+        let change = stored["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|change| change["id"] == id)
+            .unwrap();
+        assert_eq!(change["op"], "upsert");
+        assert_eq!(change["alert"], false);
+
+        let (change_status, changes) = waiting.await.unwrap();
+        assert_eq!(change_status, StatusCode::OK);
+        let live = changes["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|change| change["id"] == id)
+            .unwrap();
+        assert_eq!(live["op"], "upsert");
+        assert_eq!(live["alert"], false);
+
+        let (_, unread) = call(
+            &app,
+            "GET",
+            "/api/notifications?unread=1",
+            Body::empty(),
+            Some(basis(CID_A)),
+        )
+        .await;
+        assert_eq!(unread["unread_total"], 0);
+        assert!(
+            unread["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|item| item["id"] != id)
+        );
+
+        let calls_before = transport.calls.lock().unwrap().len();
+        let later = OffsetDateTime::now_utc()
+            .checked_add(time::Duration::days(1))
+            .unwrap();
+        crate::delivery::dispatch_due_owners(
+            root.path(),
+            PORTAL_URL,
+            later,
+            transport.as_ref(),
+            &|_| {
+                Some(Notification {
+                    at: later,
+                    kind: "test".to_owned(),
+                    title: TEST_ALERT_TITLE.to_owned(),
+                    body: TEST_ALERT_BODY.to_owned(),
+                    open: None,
+                })
+            },
+        );
+        assert_eq!(transport.calls.lock().unwrap().len(), calls_before);
+
+        let (deleted, _) = call(
+            &app,
+            "DELETE",
+            &format!("/api/notifications/{id}"),
+            json!({
+                "protocol_version": 1,
+                "generation": stored["generation"],
+                "operation_id": "c".repeat(32),
+                "revision": item["revision"],
+                "attention_revision": item["attention_revision"]
+            })
+            .to_string(),
+            Some(basis(CID_A)),
+        )
+        .await;
+        assert_eq!(deleted, StatusCode::OK);
+        let after = history_file(root.path());
+        assert!(
+            after["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|item| item["id"] != id)
+        );
+    }
+
+    #[tokio::test]
+    async fn paired_notification_drops_locks_before_the_first_post() {
+        for android in [false, true] {
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            setup_authorized_client(root.path(), CID_B);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            set_test_clock(None);
+            if android {
+                register_android(&app, CID_A, "https://push.example.com/sub/caller", false).await;
+                register_ios(&app, CID_B, TOKEN_A2, false).await;
+            } else {
+                register_ios(&app, CID_A, TOKEN_A1, false).await;
+                register_ios(&app, CID_B, TOKEN_A2, false).await;
+            }
+            let (entered_sender, entered) = std::sync::mpsc::channel();
+            let (release, release_receiver) = std::sync::mpsc::channel();
+            *transport.gate.lock().unwrap() = Some((entered_sender, release_receiver));
+            let app_post = app.clone();
+            let handle = tokio::spawn(async move { post_paired(&app_post, CID_A).await });
+            tokio::task::spawn_blocking(move || entered.recv_timeout(Duration::from_secs(5)))
+                .await
+                .unwrap()
+                .expect("entered");
+            assert!(
+                !solstone_core_journal_io::lock_is_held(crate::history::notifications_lock_path(
+                    root.path()
+                ))
+                .unwrap()
+            );
+            assert!(
+                !solstone_core_journal_io::lock_is_held(
+                    root.path().join("config/push-registry.json")
+                )
+                .unwrap()
+            );
+            let stored = history_file(root.path());
+            assert!(
+                stored["items"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|item| item["kind"] == "test")
+            );
+            release.send(()).unwrap();
+            let (status, _) = handle.await.unwrap();
+            assert_eq!(status, StatusCode::OK);
+            let seen = transport_text(&transport);
+            assert!(!seen.contains(TOKEN_A2));
+            if android {
+                assert_eq!(transport.bytes_calls.lock().unwrap().len(), 1);
+                assert_eq!(
+                    transport.bytes_calls.lock().unwrap()[0].0,
+                    "https://push.example.com/sub/caller"
+                );
+            } else {
+                let body: Value = serde_json::from_slice(
+                    &transport
+                        .calls
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .find(|(url, _, _)| url.ends_with("/push/dispatch"))
+                        .unwrap()
+                        .1,
+                )
+                .unwrap();
+                let devices = body["devices"].as_array().unwrap();
+                assert_eq!(devices.len(), 1);
+                assert_eq!(devices[0]["token"], TOKEN_A1);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn paired_notification_grant_selects_presentation_on_ios_and_android() {
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        setup_authorized_client(root.path(), CID_B);
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        set_test_clock(None);
+        register_ios(&app, CID_A, TOKEN_A1, true).await;
+        register_ios(&app, CID_B, TOKEN_A2, false).await;
+        let (status, _) = post_paired(&app, CID_A).await;
+        assert_eq!(status, StatusCode::OK);
+        let opened = open_ios(&transport, TOKEN_A1);
+        assert!(opened.presentation.is_some());
+        assert!(!transport_text(&transport).contains(TOKEN_A2));
+
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        setup_authorized_client(root.path(), CID_B);
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        register_android(&app, CID_A, "https://push.example.com/sub/caller", true).await;
+        register_ios(&app, CID_B, TOKEN_A2, false).await;
+        let (status, _) = post_paired(&app, CID_A).await;
+        assert_eq!(status, StatusCode::OK);
+        let opened = open_android(&transport, "https://push.example.com/sub/caller");
+        assert!(opened.presentation.is_some());
+        assert!(!transport_text(&transport).contains(TOKEN_A2));
+    }
+
+    #[tokio::test]
+    async fn paired_notification_stale_grant_stays_plain() {
+        for android in [false, true] {
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            set_test_clock(None);
+            if android {
+                register_android(&app, CID_A, "https://push.example.com/sub/caller", true).await;
+            } else {
+                register_ios(&app, CID_A, TOKEN_A1, true).await;
+            }
+            stale_grant(root.path());
+            let (status, _) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::OK);
+            let opened = if android {
+                open_android(&transport, "https://push.example.com/sub/caller")
+            } else {
+                open_ios(&transport, TOKEN_A1)
+            };
+            assert!(opened.presentation.is_none());
+        }
+    }
+
+    #[tokio::test]
+    async fn paired_notification_refuses_without_one_registration() {
+        let cases = async {
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            let (status, body) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert_eq!(body["reason_code"], "conflict");
+            assert!(!body.as_object().unwrap().contains_key("requested"));
+            assert!(!root.path().join("health/notifications.json").exists());
+            assert!(transport.calls.lock().unwrap().is_empty());
+
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            register_ios(&app, CID_A, TOKEN_A1, true).await;
+            register_ios(&app, CID_A, TOKEN_A2, false).await;
+            transport.calls.lock().unwrap().clear();
+            let (status, _) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert!(!root.path().join("health/notifications.json").exists());
+            let seen = transport_text(&transport);
+            assert!(!seen.contains(TOKEN_A1));
+            assert!(!seen.contains(TOKEN_A2));
+
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            register_ios(&app, CID_A, TOKEN_A1, true).await;
+            register_android(&app, CID_A, "https://push.example.com/sub/caller", false).await;
+            transport.calls.lock().unwrap().clear();
+            transport.bytes_calls.lock().unwrap().clear();
+            let (status, _) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert!(!root.path().join("health/notifications.json").exists());
+            assert!(!transport_text(&transport).contains(TOKEN_A1));
+            assert!(transport.bytes_calls.lock().unwrap().is_empty());
+
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            setup_authorized_client(root.path(), CID_B);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            register_ios(&app, CID_A, TOKEN_A1, false).await;
+            register_ios(&app, CID_B, TOKEN_A2, false).await;
+            fs::write(
+                root.path().join("config/push-alert-pause.json"),
+                json!({"version":1,"entries":[{
+                    "fingerprint": CID_A,
+                    "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "paused": true
+                }]})
+                .to_string(),
+            )
+            .unwrap();
+            transport.calls.lock().unwrap().clear();
+            let (status, _) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert!(!root.path().join("health/notifications.json").exists());
+            assert!(!transport_text(&transport).contains(TOKEN_A1));
+            assert!(!transport_text(&transport).contains(TOKEN_A2));
+
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            register_ios(&app, CID_A, TOKEN_A1, false).await;
+            fs::create_dir(root.path().join("config/push-alert-pause.json")).unwrap();
+            transport.calls.lock().unwrap().clear();
+            let (status, _) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert!(!root.path().join("health/notifications.json").exists());
+            assert!(!transport_text(&transport).contains(TOKEN_A1));
+
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            setup_authorized_client(root.path(), CID_B);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            register_ios(&app, CID_A, TOKEN_A1, false).await;
+            register_ios(&app, CID_B, TOKEN_A2, false).await;
+            solstone_core_sol_link::ledger::AuthorizationLedger::new(root.path())
+                .remove(CID_A)
+                .unwrap();
+            transport.calls.lock().unwrap().clear();
+            let (status, body) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT);
+            assert_eq!(body["reason_code"], "conflict");
+            assert!(!root.path().join("health/notifications.json").exists());
+            assert!(!transport_text(&transport).contains(TOKEN_A1));
+            assert!(!transport_text(&transport).contains(TOKEN_A2));
+        };
+        cases.await;
+    }
+
+    #[tokio::test]
+    async fn paired_notification_keeps_a_row_when_the_send_fails() {
+        for (label, response) in [
+            (
+                "revoked",
+                Ok(RelayReply {
+                    status: 200,
+                    body: serde_json::to_vec(&json!({
+                        "results": [{"token": TOKEN_A1, "outcome": "revoked"}]
+                    }))
+                    .unwrap(),
+                }),
+            ),
+            (
+                "failed",
+                Ok(RelayReply {
+                    status: 200,
+                    body: serde_json::to_vec(&json!({
+                        "results": [{"token": TOKEN_A1, "outcome": "failed", "reason": "no"}]
+                    }))
+                    .unwrap(),
+                }),
+            ),
+            ("relay_timeout", Err(RelayFault::Timeout)),
+        ] {
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            set_test_clock(None);
+            register_ios(&app, CID_A, TOKEN_A1, false).await;
+            *transport.dispatch_response.lock().unwrap() = Some(response);
+            let waiting = if label == "failed" {
+                Some(await_changes(&app, root.path(), CID_A).await)
+            } else {
+                None
+            };
+            transport.calls.lock().unwrap().clear();
+            let (status, body) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{label}");
+            assert!(!body.as_object().unwrap().contains_key("requested"));
+            let stored = history_file(root.path());
+            let item = &stored["items"][0];
+            assert_eq!(item["kind"], "test");
+            assert_eq!(item["read"], false);
+            assert!(item["viewed_at"].is_null());
+            assert!(
+                stored["pending"]
+                    .as_array()
+                    .map(|rows| rows.is_empty())
+                    .unwrap_or(true)
+            );
+            let change = &stored["changes"][0];
+            assert_eq!(change["op"], "upsert");
+            assert_eq!(change["alert"], false);
+            if let Some(waiting) = waiting {
+                let (change_status, changes) = waiting.await.unwrap();
+                assert_eq!(change_status, StatusCode::OK);
+                assert_eq!(changes["items"][0]["alert"], false);
+                assert_eq!(changes["items"][0]["op"], "upsert");
+            }
+            let calls_before = transport.calls.lock().unwrap().len();
+            let later = OffsetDateTime::now_utc()
+                .checked_add(time::Duration::days(1))
+                .unwrap();
+            crate::delivery::dispatch_due_owners(
+                root.path(),
+                PORTAL_URL,
+                later,
+                transport.as_ref(),
+                &|_| {
+                    Some(Notification {
+                        at: later,
+                        kind: "test".to_owned(),
+                        title: TEST_ALERT_TITLE.to_owned(),
+                        body: TEST_ALERT_BODY.to_owned(),
+                        open: None,
+                    })
+                },
+            );
+            assert_eq!(transport.calls.lock().unwrap().len(), calls_before);
+        }
+    }
+
+    #[tokio::test]
+    async fn paired_notification_store_failures_send_nothing() {
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        let app = api_router(root.path(), PORTAL_URL);
+        register_ios(&app, CID_A, TOKEN_A1, false).await;
+        fs::remove_file(root.path().join("config/push-registry.json")).unwrap();
+        fs::create_dir(root.path().join("config/push-registry.json")).unwrap();
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        let (status, body) = post_paired(&app, CID_A).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body["reason_code"], "notifications_unavailable");
+        assert!(!root.path().join("health/notifications.json").exists());
+        assert!(transport.calls.lock().unwrap().is_empty());
+
+        for setup in [
+            |path: &Path| {
+                fs::remove_file(path.join("link/authorized_clients.json")).unwrap();
+                fs::create_dir(path.join("link/authorized_clients.json")).unwrap();
+            },
+            |path: &Path| {
+                fs::write(path.join("link/authorized_clients.json"), b"{}").unwrap();
+            },
+            |path: &Path| {
+                let ledger = path.join("link/authorized_clients.json");
+                let mut value: Value = serde_json::from_slice(&fs::read(&ledger).unwrap()).unwrap();
+                let first = value.as_array().unwrap()[0].clone();
+                value.as_array_mut().unwrap().push(first);
+                fs::write(&ledger, serde_json::to_vec(&value).unwrap()).unwrap();
+            },
+        ] {
+            let root = fresh_root();
+            setup_authorized_client(root.path(), CID_A);
+            let app = api_router(root.path(), PORTAL_URL);
+            register_ios(&app, CID_A, TOKEN_A1, false).await;
+            setup(root.path());
+            let transport = Arc::new(MockTransport::default());
+            let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+            let before = fs::read(root.path().join("health/notifications.json")).ok();
+            let (status, body) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+            assert_eq!(body["reason_code"], "notifications_unavailable");
+            assert_eq!(
+                fs::read(root.path().join("health/notifications.json")).ok(),
+                before
+            );
+            assert!(transport.calls.lock().unwrap().is_empty());
+        }
+
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        register_ios(&app, CID_A, TOKEN_A1, false).await;
+        fs::create_dir_all(root.path().join("health")).unwrap();
+        fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
+        transport.calls.lock().unwrap().clear();
+        let (status, body) = post_paired(&app, CID_A).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body["reason_code"], "notifications_unavailable");
+        assert_eq!(
+            fs::read(root.path().join("health/notifications.json")).unwrap(),
+            b"{"
+        );
+        assert!(transport.calls.lock().unwrap().is_empty());
     }
 }

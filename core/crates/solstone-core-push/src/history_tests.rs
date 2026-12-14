@@ -1,4 +1,4 @@
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Barrier};
 use std::time::Duration;
 
@@ -14,10 +14,48 @@ use super::{TestingRow, changes_parked, testing_insert};
 use crate::envelope::format_notification_at;
 use crate::owner_notice::{NoticeText, Transition, raise_with_transport};
 use crate::relay::{RelayFault, RelayReply, RelayTransport};
-use crate::router::{DeliveryProbe, api_router, install_delivery_probe};
+use crate::router::{DeliveryProbe, api_router, api_router_with_transport, install_delivery_probe};
 use crate::weekly::observe_with_transport;
 
 const FIXTURE: &str = include_str!("../../../../contracts/notifications/v1-cases.json");
+const TEST_FIXTURE: &str = include_str!("../../../../contracts/notifications/test-endpoint.json");
+
+struct CountingRelay {
+    posts: AtomicUsize,
+}
+
+impl RelayTransport for CountingRelay {
+    fn post_json(
+        &self,
+        _url: &str,
+        _body: &[u8],
+        _bearer_token: Option<&str>,
+    ) -> Result<RelayReply, RelayFault> {
+        self.posts.fetch_add(1, Ordering::SeqCst);
+        Ok(RelayReply {
+            status: 200,
+            body: Vec::new(),
+        })
+    }
+
+    fn post_bytes(
+        &self,
+        _url: &str,
+        _headers: &[(&str, &str)],
+        _body: &[u8],
+    ) -> Result<u16, RelayFault> {
+        self.posts.fetch_add(1, Ordering::SeqCst);
+        Ok(201)
+    }
+}
+
+fn counted(root: &std::path::Path) -> (axum::Router, Arc<CountingRelay>) {
+    let transport = Arc::new(CountingRelay {
+        posts: AtomicUsize::new(0),
+    });
+    let app = api_router_with_transport(root, "https://portal.test", transport.clone());
+    (app, transport)
+}
 
 static OPERATION_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
@@ -125,6 +163,7 @@ async fn park_changes(
     app: &axum::Router,
     journal: &std::path::Path,
     generation: &str,
+    since: u64,
 ) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
     let before = changes_parked(journal);
     let app_wait = app.clone();
@@ -133,7 +172,7 @@ async fn park_changes(
         call(
             &app_wait,
             "GET",
-            &format!("/api/notifications/changes?generation={generation}&since=0&wait=25"),
+            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=25"),
             Some(localhost()),
             None,
         )
@@ -190,7 +229,7 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     assert_eq!(listed["revision"], 0);
     assert!(listed["items"].as_array().unwrap().is_empty());
     let generation = listed["generation"].as_str().unwrap().to_owned();
-    let waiting = park_changes(&app, root.path(), &generation).await;
+    let waiting = park_changes(&app, root.path(), &generation, 0).await;
     assert_eq!(
         raise(root.path(), "disk_low:journal", title, body, open),
         Transition::Raised
@@ -266,7 +305,7 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
     let app = api_router(root.path(), "https://portal.test");
     let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     let generation = listed["generation"].as_str().unwrap().to_owned();
-    let waiting = park_changes(&app, root.path(), &generation).await;
+    let waiting = park_changes(&app, root.path(), &generation, 0).await;
     let now = OffsetDateTime::new_utc(
         OffsetDateTime::now_utc().date(),
         time::Time::from_hms(21, 0, 0).expect("time"),
@@ -1374,4 +1413,281 @@ fn a_weekly_record_still_rejects_an_unknown_field() {
         .unwrap()
         .insert("extra".to_owned(), json!(1));
     assert!(serde_json::from_value::<crate::weekly::WeeklyHeadsUpRecord>(value).is_err());
+}
+
+fn hex_id(value: &str) -> bool {
+    value.len() == 32
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+}
+
+#[tokio::test]
+async fn notification_test_local_records_one_removable_row_and_does_not_deliver() {
+    let fixture: Value = serde_json::from_str(TEST_FIXTURE).unwrap();
+    assert_eq!(fixture["request"]["delivery"], json!(["local", "paired"]));
+    assert_eq!(fixture["success"]["v"], 1);
+    assert_eq!(fixture["success"]["id"], "32 lowercase hex");
+    assert_eq!(fixture["success"]["requested"], true);
+    assert_eq!(
+        fixture["errors"],
+        json!([
+            "request_invalid",
+            "forbidden",
+            "conflict",
+            "notifications_unavailable"
+        ])
+    );
+    assert!(!TEST_FIXTURE.contains(crate::router::TEST_ALERT_TITLE));
+    assert!(!TEST_FIXTURE.contains(crate::router::TEST_ALERT_BODY));
+    assert_eq!(
+        fixture["paired"]["registrations_counted_before_grant"],
+        true
+    );
+    assert_eq!(fixture["paired"]["grant"], "envelope");
+    assert_eq!(fixture["paired"]["one_registration_without_grant"], "plain");
+    assert_eq!(
+        fixture["paired"]["one_registration_with_grant"],
+        "presentation"
+    );
+    assert_eq!(fixture["paired"]["grant_registered_at_mismatch"], "plain");
+    assert_eq!(fixture["paired"]["two_registrations_one_grant"], "conflict");
+    assert_eq!(fixture["paired"]["equal_labels"], "remote_controls_only");
+
+    let root = journal();
+    raise(root.path(), "disk_low:keep", "real", "body", "/app/home");
+    let (app, transport) = counted(root.path());
+    let (_, before, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(before["unread_total"], 1);
+    let generation = before["generation"].as_str().unwrap().to_owned();
+    let since = before["revision"].as_u64().unwrap();
+    let waiting = park_changes(&app, root.path(), &generation, since).await;
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/test",
+        Some(localhost()),
+        Some(json!({"delivery": "local"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["v"], fixture["success"]["v"]);
+    assert_eq!(body["requested"], true);
+    let id = body["id"].as_str().unwrap();
+    assert!(hex_id(id));
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+
+    let (status, feed, _) = waiting.await.unwrap();
+    assert_eq!(status, StatusCode::OK);
+    let change = feed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .unwrap();
+    assert_eq!(change["op"], "upsert");
+    assert_eq!(change["alert"], false);
+
+    let (_, listed, _) = call(
+        &app,
+        "GET",
+        "/api/notifications?unread=1",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(listed["unread_total"], 1);
+    assert!(
+        listed["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|item| item["id"] != id)
+    );
+    let (_, all, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = all["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .unwrap();
+    assert_eq!(item["kind"], "test");
+    assert_eq!(item["title"], crate::router::TEST_ALERT_TITLE);
+    assert_eq!(item["body"], crate::router::TEST_ALERT_BODY);
+    assert!(item["target"].is_null());
+    assert_eq!(item["state"], "event");
+    assert_eq!(item["read"], false);
+    assert!(item["viewed_at"].is_null());
+    for field in fixture["row"].as_array().unwrap() {
+        assert!(item.get(field.as_str().unwrap()).is_some());
+    }
+
+    let (status, second, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/test",
+        Some(linked()),
+        Some(json!({"delivery": "local"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let second_id = second["id"].as_str().unwrap();
+    assert_ne!(second_id, id);
+    let stored: Value = serde_json::from_slice(
+        &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        stored["pending"]
+            .as_array()
+            .map(|rows| rows.is_empty())
+            .unwrap_or(true)
+    );
+    let due = CountingRelay {
+        posts: AtomicUsize::new(0),
+    };
+    crate::delivery::dispatch_due_owners(
+        root.path(),
+        "https://portal.test",
+        OffsetDateTime::now_utc()
+            .checked_add(TimeSpan::days(1))
+            .unwrap(),
+        &due,
+        &|_| {
+            Some(crate::envelope::Notification {
+                at: OffsetDateTime::UNIX_EPOCH,
+                kind: "test".to_owned(),
+                title: crate::router::TEST_ALERT_TITLE.to_owned(),
+                body: crate::router::TEST_ALERT_BODY.to_owned(),
+                open: None,
+            })
+        },
+    );
+    assert_eq!(due.posts.load(Ordering::SeqCst), 0);
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+
+    let item = all["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .unwrap();
+    let (status, _, _) = call(
+        &app,
+        "DELETE",
+        &format!("/api/notifications/{id}"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "a".repeat(32),
+            "revision": item["revision"],
+            "attention_revision": item["attention_revision"]
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, after, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let ids: Vec<_> = after["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["id"].as_str().unwrap())
+        .collect();
+    assert!(!ids.contains(&id));
+    assert!(ids.contains(&second_id));
+}
+
+#[tokio::test]
+async fn notification_test_other_deliveries_write_nothing_and_a_corrupt_history_stays_put() {
+    let root = journal();
+    let (app, transport) = counted(root.path());
+    let sentence = crate::router::TEST_ALERT_BODY;
+    for (basis, delivery, status_code, reason) in [
+        (
+            Some(localhost()),
+            json!({"delivery": "paired"}),
+            StatusCode::FORBIDDEN,
+            "forbidden",
+        ),
+        (
+            Some(AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            }),
+            json!({"delivery": "paired"}),
+            StatusCode::FORBIDDEN,
+            "forbidden",
+        ),
+        (
+            Some(AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            }),
+            json!({"delivery": "local"}),
+            StatusCode::FORBIDDEN,
+            "forbidden",
+        ),
+        (
+            Some(linked()),
+            json!({"delivery": "paired"}),
+            StatusCode::CONFLICT,
+            "conflict",
+        ),
+        (
+            Some(localhost()),
+            json!({"delivery": "elsewhere"}),
+            StatusCode::BAD_REQUEST,
+            "request_invalid",
+        ),
+        (
+            Some(localhost()),
+            json!({"delivery": "local", "id": "x"}),
+            StatusCode::BAD_REQUEST,
+            "request_invalid",
+        ),
+        (None, json!({}), StatusCode::FORBIDDEN, "forbidden"),
+        (
+            Some(AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            }),
+            json!({"delivery": "elsewhere"}),
+            StatusCode::FORBIDDEN,
+            "forbidden",
+        ),
+        (
+            Some(localhost()),
+            json!([{"delivery": "local"}]),
+            StatusCode::BAD_REQUEST,
+            "request_invalid",
+        ),
+    ] {
+        let (status, body, _) = call(
+            &app,
+            "POST",
+            "/api/notifications/test",
+            basis,
+            Some(delivery),
+        )
+        .await;
+        assert_eq!(status, status_code);
+        assert_eq!(body["reason_code"], reason);
+        assert!(!body.to_string().contains(sentence));
+    }
+    assert!(!root.path().join("health/notifications.json").exists());
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    let damaged = root.path().join("health/notifications.json");
+    std::fs::write(&damaged, b"{").unwrap();
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/test",
+        Some(localhost()),
+        Some(json!({"delivery": "local"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["reason_code"], "notifications_unavailable");
+    assert_eq!(std::fs::read(&damaged).unwrap(), b"{");
+    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
 }

@@ -51,9 +51,12 @@ impl PushRegistry {
         }
     }
 
-    #[cfg(test)]
     pub(crate) fn path(&self) -> &Path {
         &self.path
+    }
+
+    pub(crate) fn read_devices_unlocked(&self) -> Result<Vec<StoredDevice>, PushStoreError> {
+        Ok(self.read_registry()?.registry.devices)
     }
 
     pub(crate) fn register_ios(
