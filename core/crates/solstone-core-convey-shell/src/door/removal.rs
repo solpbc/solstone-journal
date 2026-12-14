@@ -290,7 +290,7 @@ pub(super) fn reopen(
 ) -> Result<Arc<linked::Service>, MigrationError> {
     let root = target.root();
     let journal = root.canonical_path();
-    let view = solstone_core_sol_link::device_migration::recover_removals(
+    let view = solstone_core_sol_link::device_migration::recover_retirements(
         &files,
         target,
         |child, old, stored, resume| resume_transfer(journal, child, old, stored, resume),

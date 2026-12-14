@@ -37,6 +37,31 @@ impl Generations {
         self.affected(self.history.removed.clone())
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn successions(&self) -> impl Iterator<Item = (Cid, Cid)> + '_ {
+        self.history
+            .successors
+            .iter()
+            .map(|(&parent, &child)| (parent, child))
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn issued_children(&self) -> impl Iterator<Item = (Cid, (Cid, bool))> + '_ {
+        self.history
+            .rekeys
+            .iter()
+            .map(|(&child, edge)| (child, (edge.issuer, edge.pending)))
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn moved_parents(&self) -> impl Iterator<Item = Cid> + '_ {
+        self.history.rows.values().filter_map(|r| {
+            r.origin
+                .filter(|o| o.promoted)
+                .map(|o| self.history.rows[&o.parent].cid)
+        })
+    }
+
     fn current_target(&self, cid: Cid) -> bool {
         !self.removed(cid)
             && !self.history.successors.contains_key(&cid)

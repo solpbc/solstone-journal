@@ -613,7 +613,7 @@ pub use choice_guard::ChoiceAccess;
 #[path = "device_migration_removal.rs"]
 mod removal;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-pub use removal::{RemovalCaller, Revocation, recover_removals};
+pub use removal::{RemovalCaller, Revocation, recover_retirements};
 
 fn decision_records(
     journal: &Path,

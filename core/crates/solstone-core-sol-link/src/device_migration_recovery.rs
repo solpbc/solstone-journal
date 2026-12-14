@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Reconcile durable removals before any new admission.
+//! Reconcile durable removals and committed transfers before any new admission.
 
 use super::*;
 use crate::generations::{HomeFiles, carriers::Registry, publication::ProofView};
 use io::whole_journal_restore::TargetUse;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(PartialEq, Eq)]
 struct Retired {
     removed: Removal,
     transfers: BTreeMap<Cid, Cid>,
+    issued: BTreeMap<Cid, (Cid, bool)>,
+    moved: BTreeSet<Cid>,
 }
 
 impl Retired {
@@ -19,55 +21,215 @@ impl Retired {
         let now = time()?;
         files
             .with_lock(false, |s| {
-                publication::inspect_legacy(s, view, now, |home| {
-                    let removed = home.revoked_certificates();
-                    let transfers = home.affected_successions(&removed);
-                    Self { removed, transfers }
+                publication::inspect_legacy(s, view, now, |home| Self {
+                    removed: home.revoked_certificates(),
+                    transfers: home.successions().collect(),
+                    issued: home.issued_children().collect(),
+                    moved: home.moved_parents().collect(),
                 })
             })
             .map_err(|_| OFF)?
             .map_err(|_| OFF)
     }
 
-    // Check evidence before pruning anything and again before returning.
-    // Neither missing decisions nor a surviving stale plan can prove success.
-    fn verify(&self, access: &ChoiceAccess<'_>, finished: bool) -> Result<(), MigrationError> {
+    fn current(&self, cid: Cid) -> bool {
+        !self.removed.certificates.contains(&cid)
+            && !self.transfers.contains_key(&cid)
+            && !self.moved.contains(&cid)
+    }
+
+    fn verify_issuance(
+        &self,
+        access: &ChoiceAccess<'_>,
+        records: &MigrationRecords,
+        decision: &DecisionRecord,
+        child: Cid,
+        response: &DecisionResponse,
+    ) -> Result<(), MigrationError> {
+        let mut matches = records
+            .operations
+            .iter()
+            .filter(|op| op.issued_cid.as_deref() == Some(&decision.caller_cid));
+        let issuance = matches.next();
+        if let Some(op) = issuance {
+            if matches.next().is_some() || op.checkpoint == OperationCheckpoint::Reserved {
+                return Err(OFF);
+            }
+            let home = crate::committed::load_committed_identity_bound(&access.link.target.root())
+                .map_err(|_| OFF)?;
+            if seed::verify_child(&home, op)? != child {
+                return Err(OFF);
+            }
+        }
+        if decision.operation_id.as_ref() != issuance.map(|op| &op.operation_id)
+            || response.previous_cid.as_ref() != issuance.map(|op| &op.previous_cid)
+            || issuance
+                .is_some_and(|op| op.previous_cid != op.caller_cid || op.order >= decision.order)
+        {
+            return Err(OFF);
+        }
+        if let Some(&(issuer, pending)) = self.issued.get(&child) {
+            let previous = response.previous_cid.as_deref().ok_or(OFF)?;
+            if pending || digest(previous)? != issuer {
+                return Err(OFF);
+            }
+        }
+        Ok(())
+    }
+
+    // Explicit removal handles unfinished decisions for removed callers.
+    // Completed predecessors still need strict metadata cleanup.
+    fn verify(
+        &self,
+        access: &ChoiceAccess<'_>,
+        guard: &AuthorizationGuard,
+        finished: bool,
+    ) -> Result<Vec<DecisionRecord>, MigrationError> {
+        let mut work = Vec::new();
+        if self.transfers.is_empty()
+            && self.issued.is_empty()
+            && self.removed.certificates.is_empty()
+        {
+            return Ok(work);
+        }
         let root = access.link.target.root();
         let records = decision_records(root.canonical_path(), Some(access))?;
+        let rows = access
+            .snapshot(guard)?
+            .map(|file| guard.entries(&file.bytes))
+            .transpose()
+            .map_err(|_| OFF)?
+            .unwrap_or_default();
         let mut expected = self.transfers.clone();
         for d in &records.decisions {
             let child = digest(&d.caller_cid)?;
-            let old = d.replaced_cid.as_deref().map(digest).transpose()?;
-            if !self.removed.certificates.contains(&child)
-                && !old.is_some_and(|cid| self.removed.certificates.contains(&cid))
+            let independent = d.choice == Choice::NewDevice
+                && self
+                    .issued
+                    .get(&child)
+                    .is_some_and(|&(_, pending)| !pending)
+                && !self.removed.certificates.contains(&child);
+            let parent = d.replaced_cid.as_deref().map(digest).transpose()?;
+            if self.removed.certificates.contains(&child)
+                || parent.is_some_and(|c| self.removed.certificates.contains(&c))
             {
-                continue;
+                choice_guard::validate_choice(d, &records.operations)?;
+                if finished && d.checkpoint != DecisionCheckpoint::Complete {
+                    return Err(OFF);
+                }
+            }
+            if !independent {
+                let Some(parent) = parent else { continue };
+                let Some(&selected) = self.transfers.get(&parent) else {
+                    continue;
+                };
+                if child != selected || expected.remove(&parent).is_none() {
+                    return Err(OFF);
+                }
+            }
+            if self.current(child) && !rows.iter().any(|e| e.fingerprint == d.caller_cid) {
+                return Err(OFF);
             }
             choice_guard::validate_choice(d, &records.operations)?;
+            let response = decision_response(d)?;
+            self.verify_issuance(access, &records, d, child, &response)?;
+            if d.checkpoint == DecisionCheckpoint::Prepared {
+                // A prepared choice fences both participants. If either
+                // chose again the snapshot cannot be replayed in order.
+                let overlaps =
+                    |id: &str| id == d.caller_cid || d.replaced_cid.as_deref() == Some(id);
+                if records.decisions.iter().any(|later| {
+                    later.decision_id != d.decision_id
+                        && (later.order >= d.order
+                            || later.checkpoint == DecisionCheckpoint::Prepared)
+                        && (overlaps(&later.caller_cid)
+                            || later.replaced_cid.as_deref().is_some_and(overlaps))
+                }) {
+                    return Err(OFF);
+                }
+                if !independent
+                    && self.current(child)
+                    && choice_guard::transfer_label(None, response.display_label.clone())?
+                        != response.display_label
+                {
+                    return Err(OFF);
+                }
+            }
             if finished && d.checkpoint != DecisionCheckpoint::Complete {
                 return Err(OFF);
             }
-            let Some(parent) = old else { continue };
-            if self.transfers.get(&parent) != Some(&child) {
+            if independent {
+                if !matches!(
+                    d.checkpoint,
+                    DecisionCheckpoint::Prepared | DecisionCheckpoint::Complete
+                ) || parent.is_some()
+                    || d.continuity_plan.is_some()
+                {
+                    return Err(OFF);
+                }
+                work.push(d.clone());
                 continue;
             }
+            let old = d.replaced_cid.as_deref().ok_or(OFF)?;
             let plan = d.continuity_plan.as_ref().ok_or(OFF)?;
-            if expected.remove(&parent).is_none()
-                || d.response.is_none()
-                || plan["adopted_cid"] != d.caller_cid
-                || plan["retired_cid"] != fingerprint(&parent)
+            if plan["adopted_cid"] != d.caller_cid
+                || plan["retired_cid"] != old
                 || !plan["sources"].is_array()
             {
                 return Err(OFF);
             }
+            if d.checkpoint == DecisionCheckpoint::Complete
+                || !self.removed.certificates.contains(&child)
+            {
+                if d.checkpoint == DecisionCheckpoint::Prepared && !self.current(child) {
+                    return Err(OFF);
+                }
+                work.push(d.clone());
+            }
         }
-        expected.is_empty().then_some(()).ok_or(OFF)
+        if !expected.is_empty() {
+            return Err(OFF);
+        }
+        Ok(work)
     }
+}
+
+fn stage_survivors(
+    job: &mut Revocation<'_, '_>,
+    journal: &Path,
+    guard: &AuthorizationGuard,
+    work: Vec<DecisionRecord>,
+) -> Result<(), MigrationError> {
+    job.offline = true;
+    for mut d in work {
+        let access = job.access;
+        access.barrier(&d)?;
+        if d.choice == Choice::NewDevice {
+            if d.checkpoint == DecisionCheckpoint::Prepared {
+                d.checkpoint = DecisionCheckpoint::Complete;
+                write_decision(journal, &d)?;
+                access.barrier(&d)?;
+            }
+            continue;
+        }
+        // Only Prepared may publish a label or continuity. Later local
+        // choices and owner changes may already supersede both.
+        if d.checkpoint != DecisionCheckpoint::Prepared {
+            let old = d.replaced_cid.as_ref().ok_or(OFF)?;
+            access.retire_rows(guard, std::slice::from_ref(old))?;
+            if d.checkpoint == DecisionCheckpoint::Complete {
+                job.cleanup.push(old.clone());
+                continue;
+            }
+        }
+        job.decisions.push(d);
+    }
+    Ok(())
 }
 
 /// The caller holds exclusive startup and restore exclusion with no active
 /// carriers. Keep the view private until all other startup checks succeed.
-pub fn recover_removals(
+pub fn recover_retirements(
     files: &HomeFiles,
     target: &TargetUse,
     boundary: impl FnMut(
@@ -103,15 +265,16 @@ pub fn recover_removals(
     };
     let before = access.snapshot(&guard)?;
     let retired = Retired::read(files, &view)?;
-    let guard = if retired.removed.certificates.is_empty() {
+    let work = retired.verify(&access, &guard, false)?;
+    let guard = if retired.removed.certificates.is_empty() && work.is_empty() {
         guard
     } else {
-        retired.verify(&access, false)?;
-        let job = access.retire(journal, &guard, &retired.removed)?;
+        let mut job = access.retire(journal, &guard, &retired.removed)?;
+        stage_survivors(&mut job, journal, &guard, work)?;
         drop(guard);
         job.finish(boundary, cleanup)?;
         let guard = AuthorizationGuard::acquire(target).map_err(|_| OFF)?;
-        retired.verify(&access, true)?;
+        retired.verify(&access, &guard, true)?;
         guard
     };
     let after = access.snapshot(&guard)?;

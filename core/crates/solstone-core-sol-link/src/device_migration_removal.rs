@@ -21,7 +21,7 @@ use std::fmt::Write;
 
 #[path = "device_migration_recovery.rs"]
 mod recovery;
-pub use recovery::recover_removals;
+pub use recovery::recover_retirements;
 
 const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
@@ -44,6 +44,7 @@ pub struct Revocation<'a, 'b> {
     changed: bool,
     cleanup: Vec<String>,
     decisions: Vec<DecisionRecord>,
+    offline: bool,
 }
 
 fn fingerprint(cid: &Cid) -> String {
@@ -142,6 +143,7 @@ impl<'b> ChoiceAccess<'b> {
             changed,
             cleanup,
             decisions,
+            offline: false,
         })
     }
 
@@ -370,6 +372,9 @@ impl Revocation<'_, '_> {
                         || current.replaced_cid.as_ref() != Some(old)
                         || current.continuity_plan.as_ref() != Some(stored)
                         || current.raw_body != decision.raw_body
+                        || current.response != decision.response
+                        || current.operation_id != decision.operation_id
+                        || current.choice != decision.choice
                     {
                         return Err(OFF);
                     }
@@ -377,10 +382,28 @@ impl Revocation<'_, '_> {
                     if current.checkpoint != DecisionCheckpoint::Prepared {
                         return Ok(());
                     }
-                    verify_predecessor(access, old, child)?;
-                    decision_response(current)?;
+                    let surviving = verify_predecessor(access, old, child, self.offline)?;
+                    let response = decision_response(current)?;
+                    if surviving
+                        && !lock
+                            .entries(&access.snapshot(&lock)?.ok_or(OFF)?.bytes)
+                            .map_err(|_| OFF)?
+                            .iter()
+                            .any(|e| e.fingerprint == *child)
+                    {
+                        return Err(OFF);
+                    }
                     publish(stored)?;
                     access.confirm_directory("streams")?;
+                    if surviving {
+                        set_owner_label_locked(
+                            journal,
+                            child,
+                            &response.display_label,
+                            OffsetDateTime::now_utc(),
+                        )
+                        .map_err(|_| OFF)?;
+                    }
                     access.retire_rows(&lock, std::slice::from_ref(old))?;
                     current.checkpoint = DecisionCheckpoint::AuthRetired;
                     write_decision(journal, current)?;
@@ -401,20 +424,31 @@ fn verify_predecessor(
     access: &ChoiceAccess<'_>,
     old: &str,
     child: &str,
-) -> Result<(), MigrationError> {
+    offline: bool,
+) -> Result<bool, MigrationError> {
     let parent = digest(old)?;
     let chooser = digest(child)?;
     let now = time()?;
+    if offline && !(access.link.active)() {
+        return Err(OFF);
+    }
     access
         .link
         .files
         .with_lock(false, |s| {
             publication::inspect_legacy(s, access.link.view, now, |h| {
-                h.removed(chooser) && h.replaced_by(parent, chooser)
+                if !h.replaced_by(parent, chooser) {
+                    return Err(OFF);
+                }
+                if h.removed(chooser) {
+                    return Ok(false);
+                }
+                if offline && (h.may_choose(chooser, false) || h.may_choose(chooser, true)) {
+                    return Ok(true);
+                }
+                Err(OFF)
             })
         })
         .map_err(|_| OFF)?
         .map_err(|_| OFF)?
-        .then_some(())
-        .ok_or(OFF)
 }

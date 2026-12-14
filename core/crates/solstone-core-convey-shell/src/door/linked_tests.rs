@@ -1661,28 +1661,190 @@ async fn restart_after_purge_keeps_removal_and_cleans_residual_photo_authority()
 }
 
 #[tokio::test]
-async fn offline_restart_finishes_the_original_stream_after_the_chooser_is_gone() {
+async fn offline_restart_finishes_the_original_stream_with_or_without_the_chooser() {
+    for removed in [true, false] {
+        use solstone_core_segment::{
+            read_continuity, resolve_stream, with_takeover_stream_boundary,
+        };
+        use solstone_core_sol_link::device_migration::{
+            ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
+        };
+        let f = Fixture::established(3);
+        let d = removal_door(&f);
+        let account = install(&f, &d, Seed::Migration);
+        let old = target(&f, 0);
+        let child = target(&f, 1);
+        let stream = resolve_stream(
+            &f.root,
+            "20261212",
+            "120000_60",
+            "camera",
+            &old,
+            "",
+            Default::default(),
+        )
+        .unwrap()
+        .stream;
+        {
+            let service = d.loopback_carriers.proofs().unwrap();
+            let live = d.loopback_carriers.live();
+            let target = d.target_use.begin().unwrap();
+            let access = ChoiceAccess {
+                link: RekeyAccess {
+                    files: &service.files,
+                    view: &service.view,
+                    target: &target,
+                    active: &|| true,
+                },
+                keyed: false,
+                live: &live,
+                drain: Default::default(),
+            };
+            let raw=json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090","choice":"replace_device","replaces_cid":old}).to_string();
+            let off = MigrationError {
+                reason: MigrationReasonCode::MigrationStateUnavailable,
+            };
+            let mut interrupted = false;
+            let result = decide_checked(
+                &f.root,
+                &child,
+                raw.as_bytes(),
+                &mut |new, previous, _, apply| {
+                    with_takeover_stream_boundary(&f.root, new, previous, |g| {
+                        let plan = g.plan(new, previous);
+                        assert_eq!(plan.sources[0].stream.as_ref(), Some(&stream));
+                        Ok(apply(serde_json::to_value(plan).unwrap(), &mut |_| {
+                            interrupted = true;
+                            Err(off)
+                        }))
+                    })
+                    .unwrap()
+                },
+                Some(&access),
+            );
+            assert_eq!(result, Err(off));
+            assert!(interrupted);
+            if removed {
+                let cid = spl_core::ca::sha256(f.client_der(1));
+                service
+                    .files
+                    .with_lock(false, |s| publication::revoke(s, cid, now()))
+                    .unwrap()
+                    .unwrap();
+            }
+            assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+        }
+        d.shutdown_and_wait().await;
+        drop(d);
+        let next = removal_door(&f);
+        let other = resolve_stream(
+            &f.root,
+            "20261212",
+            "120100_60",
+            "second",
+            &target(&f, 2),
+            "",
+            Default::default(),
+        )
+        .unwrap()
+        .stream;
+        let file = f
+            .root
+            .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
+        let bytes = std::fs::read(&file).unwrap();
+        if !removed {
+            use solstone_core_sol_link::client_description_store::read_descriptions;
+            let labels = read_descriptions(&f.root).unwrap();
+            for label in ["   ", " Phone "] {
+                let mut bad: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+                bad["response"]["display_label"] = json!(label);
+                std::fs::write(&file, bad.to_string()).unwrap();
+                assert!(restart(&f, &next, &account).is_err());
+                assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+                assert_eq!(read_descriptions(&f.root).unwrap(), labels);
+                assert!(AuthorizationLedger::new(&f.root).get(&old).is_some());
+            }
+        }
+        let mut damaged: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        damaged["continuity_plan"]["sources"][0]["stream"] = json!(other);
+        std::fs::write(&file, damaged.to_string()).unwrap();
+        assert!(restart(&f, &next, &account).is_err());
+        assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+        std::fs::write(&file, bytes).unwrap();
+        for _ in 0..2 {
+            let _service = restart(&f, &next, &account).unwrap();
+            let mut ledger = AuthorizationLedger::new(&f.root);
+            assert_eq!(ledger.get(&child).is_none(), removed);
+            if !removed {
+                assert_eq!(
+                    resolve_stream(
+                        &f.root,
+                        "20261212",
+                        "120200_60",
+                        "new",
+                        &child,
+                        "",
+                        Default::default()
+                    )
+                    .unwrap()
+                    .stream,
+                    stream
+                );
+                let saved: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+                assert_eq!(saved["checkpoint"], "complete");
+            }
+            assert!(ledger.get(&old).is_none());
+            assert!(ledger.get(&target(&f, 2)).is_some());
+            assert_eq!(
+                read_continuity(&f.root).unwrap().streams[&stream].writers,
+                [old.clone(), child.clone()]
+            );
+        }
+        next.shutdown_and_wait().await;
+    }
+}
+
+#[tokio::test]
+async fn older_push_cleanup_preserves_the_latest_transfer_and_owner_rename() {
     use solstone_core_segment::{read_continuity, resolve_stream, with_takeover_stream_boundary};
-    use solstone_core_sol_link::device_migration::{
-        ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
+    use solstone_core_sol_link::{
+        client_description::{JournalIdentityMeta, current_display_label},
+        client_description_store::{patch_owner_label, read_descriptions},
+        device_migration::{
+            ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
+            record_push_result_checked,
+        },
     };
     let f = Fixture::established(3);
     let d = removal_door(&f);
     let account = install(&f, &d, Seed::Migration);
     let old = target(&f, 0);
     let child = target(&f, 1);
-    let stream = resolve_stream(
-        &f.root,
-        "20261212",
-        "120000_60",
-        "camera",
-        &old,
-        "",
-        Default::default(),
-    )
-    .unwrap()
-    .stream;
-    {
+    let later = target(&f, 2);
+    let resolve = |key, cid| {
+        resolve_stream(
+            &f.root,
+            "20261212",
+            key,
+            "camera",
+            cid,
+            "",
+            Default::default(),
+        )
+        .unwrap()
+        .stream
+    };
+    let first = resolve("120000_60", &old);
+    let second = resolve("120100_60", &later);
+    let operation = "123e4567-e89b-42d3-a456-426614174090";
+    let raw = |id: &str, cid: &str| {
+        json!({"protocol_version":1,"operation_id":id,"choice":"replace_device","replaces_cid":cid})
+            .to_string()
+    };
+    let a = raw(operation, &old);
+    let b = raw("123e4567-e89b-42d3-a456-426614174091", &later);
+    let (early, recent) = {
         let service = d.loopback_carriers.proofs().unwrap();
         let live = d.loopback_carriers.live();
         let target = d.target_use.begin().unwrap();
@@ -1697,72 +1859,180 @@ async fn offline_restart_finishes_the_original_stream_after_the_chooser_is_gone(
             live: &live,
             drain: Default::default(),
         };
-        let raw=json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090","choice":"replace_device","replaces_cid":old}).to_string();
         let off = MigrationError {
             reason: MigrationReasonCode::MigrationStateUnavailable,
         };
-        let mut interrupted = false;
-        let result = decide_checked(
+        let early = decide_checked(
             &f.root,
             &child,
-            raw.as_bytes(),
+            a.as_bytes(),
             &mut |new, previous, _, apply| {
                 with_takeover_stream_boundary(&f.root, new, previous, |g| {
                     let plan = g.plan(new, previous);
-                    assert_eq!(plan.sources[0].stream.as_ref(), Some(&stream));
-                    Ok(apply(serde_json::to_value(plan).unwrap(), &mut |_| {
-                        interrupted = true;
-                        Err(off)
+                    Ok(apply(serde_json::to_value(&plan).unwrap(), &mut |_| {
+                        g.publish_checked(&plan).map_err(|_| off)
                     }))
                 })
                 .unwrap()
             },
             Some(&access),
+        )
+        .unwrap();
+        assert_eq!(
+            record_push_result_checked(&f.root, &child, operation, false, Some(&access)),
+            Err(off)
         );
-        assert_eq!(result, Err(off));
-        assert!(interrupted);
-        let cid = spl_core::ca::sha256(f.client_der(1));
-        service
-            .files
-            .with_lock(false, |s| publication::revoke(s, cid, now()))
-            .unwrap()
-            .unwrap();
-        assert!(read_continuity(&f.root).unwrap().streams.is_empty());
-    }
+        let recent =
+            crate::device_migration::decide_linked(&f.root, &child, b.as_bytes(), Some(&access))
+                .unwrap();
+        patch_owner_label(
+            &f.root,
+            &child,
+            Some("Renamed".into()),
+            time::OffsetDateTime::now_utc(),
+            JournalIdentityMeta {
+                name: None,
+                version: "1".into(),
+            },
+        )
+        .unwrap();
+        (early, recent)
+    };
+    let before = read_continuity(&f.root).unwrap();
+    assert_ne!(first, second);
+    assert!(before.streams.contains_key(&first));
+    assert_eq!(before.write_streams[""], second);
     d.shutdown_and_wait().await;
     drop(d);
     let next = removal_door(&f);
-    let other = resolve_stream(
-        &f.root,
-        "20261212",
-        "120100_60",
-        "second",
-        &target(&f, 2),
-        "",
-        Default::default(),
-    )
-    .unwrap()
-    .stream;
+    let checkpoint = || {
+        let path = f
+            .root
+            .join(format!("link/device-migrations/decisions/{operation}.json"));
+        serde_json::from_slice::<serde_json::Value>(&std::fs::read(path).unwrap()).unwrap()["checkpoint"].clone()
+    };
+    assert_eq!(checkpoint(), "awaiting_push");
     let file = f
         .root
-        .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
+        .join(format!("link/device-migrations/decisions/{operation}.json"));
     let bytes = std::fs::read(&file).unwrap();
-    let mut damaged: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-    damaged["continuity_plan"]["sources"][0]["stream"] = json!(other);
-    std::fs::write(&file, damaged.to_string()).unwrap();
+    let mut stale: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    stale["checkpoint"] = json!("prepared");
+    std::fs::write(&file, stale.to_string()).unwrap();
     assert!(restart(&f, &next, &account).is_err());
-    assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+    assert_eq!(read_continuity(&f.root).unwrap(), before);
+    let row = AuthorizationLedger::new(&f.root).get(&child).unwrap();
+    assert_eq!(
+        current_display_label(&row, read_descriptions(&f.root).unwrap().get(&child)),
+        "Renamed"
+    );
     std::fs::write(&file, bytes).unwrap();
-    for _ in 0..2 {
-        let _service = restart(&f, &next, &account).unwrap();
-        let mut ledger = AuthorizationLedger::new(&f.root);
-        assert!(ledger.get(&child).is_none());
-        assert!(ledger.get(&old).is_none());
-        assert!(ledger.get(&target(&f, 2)).is_some());
-        assert_eq!(
-            read_continuity(&f.root).unwrap().streams[&stream].writers,
-            [old.clone(), child.clone()]
+    residuals(&f, 0, 1);
+    let service = restart(&f, &next, &account).unwrap();
+    assert_eq!(checkpoint(), "complete");
+    check_residuals(&f, 1);
+    {
+        let live = next.loopback_carriers.live();
+        let target = next.target_use.begin().unwrap();
+        let access = ChoiceAccess {
+            link: RekeyAccess {
+                files: &service.files,
+                view: &service.view,
+                target: &target,
+                active: &|| true,
+            },
+            keyed: false,
+            live: &live,
+            drain: Default::default(),
+        };
+        for (raw, expected) in [(a, early), (b, recent)] {
+            assert_eq!(
+                crate::device_migration::decide_linked(
+                    &f.root,
+                    &child,
+                    raw.as_bytes(),
+                    Some(&access)
+                )
+                .unwrap(),
+                expected
+            );
+        }
+    }
+    let row = AuthorizationLedger::new(&f.root).get(&child).unwrap();
+    assert_eq!(
+        current_display_label(&row, read_descriptions(&f.root).unwrap().get(&child)),
+        "Renamed"
+    );
+    assert_eq!(read_continuity(&f.root).unwrap(), before);
+    assert_eq!(resolve("120200_60", &child), second);
+    next.loopback_carriers.attach(service);
+    assert!(next.ensure_started().await);
+    ping(&mut legacy(&f, &next, 1).await).await;
+    next.shutdown_and_wait().await;
+}
+
+fn residuals(f: &Fixture, old: usize, keep: usize) {
+    let row = |i| json!({"platform":"ios","cid":target(f,i),"device_token":format!("{i:016}"),"bundle_id":"org.example.app","environment":"development","push_key":"KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio","registered_at":"2026-08-13T00:00:00Z"});
+    std::fs::write(
+        f.root.join("config/push-registry.json"),
+        json!({"version":2,"devices":[row(old),row(keep)]}).to_string(),
+    )
+    .unwrap();
+    std::fs::create_dir_all(f.root.join("health")).unwrap();
+    let key = |i| solstone_core_ingest::ingest_rejected_notice_key(&target(f, i));
+    std::fs::write(
+        f.root.join("health/owner-notices.json"),
+        json!({"version":1,"active":{(key(old)):{"since":"t"},(key(keep)):{"since":"t"}}})
+            .to_string(),
+    )
+    .unwrap();
+    for i in [old, keep] {
+        assert!(
+            solstone_core_photos_library::record_capable_device(
+                &f.root,
+                &target(f, i),
+                Some("Phone"),
+                Some("iphone")
+            )
+            .unwrap()
         );
     }
+}
+fn check_residuals(f: &Fixture, keep: usize) {
+    let read = |file: &str| {
+        serde_json::from_slice::<serde_json::Value>(&std::fs::read(f.root.join(file)).unwrap())
+            .unwrap()
+    };
+    let push = read("config/push-registry.json");
+    let saved = target(f, keep);
+    assert_eq!(push["devices"].as_array().unwrap().len(), 1);
+    assert_eq!(push["devices"][0]["cid"], saved);
+    let photos = read("config/photos/capable_devices.json");
+    assert_eq!(photos["devices"].as_object().unwrap().len(), 1);
+    assert!(photos["devices"].get(&saved).is_some());
+    let key = solstone_core_ingest::ingest_rejected_notice_key(&saved);
+    assert_eq!(
+        read("health/owner-notices.json")["active"],
+        json!({(key):{"since":"t"}})
+    );
+}
+
+#[tokio::test]
+async fn completed_predecessor_cleanup_survives_removal_of_the_successor() {
+    let f = Fixture::established(3);
+    let d = removal_door(&f);
+    let account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let mut peer = legacy(&f, &d, 1).await;
+    choose_device(&mut peer, &target(&f, 0)).await;
+    choice_response(&mut peer, 200).await;
+    let path = format!("/app/network/api/clients/{}", target(&f, 1));
+    assert_eq!(owner_remove(&f, &d, &path, "", "DELETE").await, 200);
+    d.shutdown_and_wait().await;
+    drop(d);
+    residuals(&f, 0, 2);
+    let next = removal_door(&f);
+    let _service = restart(&f, &next, &account).unwrap();
+    check_residuals(&f, 2);
     next.shutdown_and_wait().await;
 }

@@ -1099,7 +1099,7 @@ fn dangling_activity_metadata_requires_repair_after_revocation() {
 }
 
 fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
-    recover_removals(
+    recover_retirements(
         &h.files,
         &h.target,
         |_, _, stored, resume| {
@@ -1273,11 +1273,11 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     }
     fs::write(&ledger, &bytes).unwrap();
     let never = |_: &str| panic!("unexpected cleanup");
-    assert!(recover_removals(&other.files, &h.target, |_, _, _, _| panic!(), never).is_err());
+    assert!(recover_retirements(&other.files, &h.target, |_, _, _, _| panic!(), never).is_err());
     reopen(&h).unwrap();
     h.remove_set(&h.issuer);
     assert!(
-        recover_removals(
+        recover_retirements(
             &h.files,
             &h.target,
             |_, _, _, _| panic!(),
@@ -1292,4 +1292,207 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
     fs::remove_file(journal.join("link/spl2/credentials")).unwrap();
     assert!(reopen(&h).is_err());
     assert!(!journal.join("link/spl2/credentials").exists());
+}
+
+#[test]
+fn startup_replays_only_the_winning_transfer_and_checks_its_original_issuer() {
+    for cut in [Event::Streams, Event::Ledger, Event::Push] {
+        let h = Home::new();
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let mut ledger = AuthorizationLedger::new(path);
+        let mut old = ledger.get(&h.issuer).unwrap();
+        old.fingerprint = OTHER.into();
+        old.device_label = "Old laptop".into();
+        ledger.add(old).unwrap();
+        let v = h.view();
+        let live = Registry::default();
+        let access = h.access(&v, &live, false);
+        let child = h.run(Some(&v)).unwrap().response.cid;
+        let raw = body(Choice::ReplaceDevice, FIRST, Some(OTHER));
+        if cut == Event::Push {
+            h.choose(&child, &raw, &access).unwrap();
+            fail(cut);
+            assert!(record_push_result_checked(path, &child, FIRST, true, Some(&access)).is_err());
+        } else {
+            fail(cut);
+            assert!(h.choose(&child, &raw, &access).is_err());
+        }
+        let file = path.join(format!("link/device-migrations/decisions/{FIRST}.json"));
+        let saved = fs::read(&file).unwrap();
+        let read = || serde_json::from_slice::<DecisionRecord>(&saved).unwrap();
+        for bad_op in [true, false] {
+            let mut damaged = read();
+            if bad_op {
+                damaged.operation_id = Some(SECOND.into())
+            } else {
+                damaged.response.as_mut().unwrap().previous_cid = Some(OTHER.into())
+            }
+            fs::write(&file, serde_json::to_vec(&damaged).unwrap()).unwrap();
+            assert!(reopen(&h).is_err());
+        }
+        fs::write(&file, saved.clone()).unwrap();
+        let issued = read_migration_records(path).unwrap().operations.remove(0);
+        let mut duplicate = issued.clone();
+        duplicate.operation_id = SECOND.into();
+        duplicate.order = 0;
+        write_operation(path, &duplicate).unwrap();
+        assert!(reopen(&h).is_err());
+        fs::remove_file(path.join(format!("link/device-migrations/operations/{SECOND}.json")))
+            .unwrap();
+        let mut reserved = issued.clone();
+        reserved.checkpoint = OperationCheckpoint::Reserved;
+        write_operation(path, &reserved).unwrap();
+        assert!(reopen(&h).is_err());
+        let mut incomplete = issued.clone();
+        incomplete.issued_pem = None;
+        write_operation(path, &incomplete).unwrap();
+        assert!(reopen(&h).is_err());
+        assert_eq!(fs::read(&file).unwrap(), saved);
+        write_operation(path, &issued).unwrap();
+        let original = decision_response(&read()).unwrap();
+        let next = reopen(&h).unwrap();
+        assert_eq!(
+            h.choose(&child, &raw, &h.access(&next, &live, false))
+                .unwrap(),
+            original
+        );
+        assert!(ledger.get(OTHER).is_none());
+        assert!(ledger.get(&h.issuer).is_some());
+        assert_eq!(
+            current_display_label(
+                &ledger.get(&child).unwrap(),
+                read_descriptions(path).unwrap().get(&child)
+            ),
+            "Old laptop"
+        );
+        let data = path.join("link/devices.json");
+        fs::write(&data, b"{").unwrap();
+        assert!(reopen(&h).is_err());
+        fs::write(
+            &data,
+            json!({(OTHER):{"last_seen_at":"2026-08-01T00:00:00Z"}}).to_string(),
+        )
+        .unwrap();
+        reopen(&h).unwrap();
+        let current: Value = serde_json::from_slice(&fs::read(&data).unwrap()).unwrap();
+        assert!(current.get(OTHER).is_none());
+        ledger.remove(&child).unwrap();
+        assert!(reopen(&h).is_err());
+        assert!(ledger.get(&child).is_none());
+    }
+}
+
+#[test]
+fn offline_independence_requires_an_ended_tracked_issuance() {
+    for tracked in [false, true] {
+        for committed in [true, false] {
+            let h = Home::new();
+            let root = h.target.root();
+            let path = root.canonical_path();
+            let v = h.view();
+            let live = Registry::default();
+            let child = h.run(tracked.then_some(&v)).unwrap().response.cid;
+            let raw = body(Choice::NewDevice, FIRST, None);
+            fail(if committed {
+                Event::Independent
+            } else {
+                Event::Barrier
+            });
+            assert!(h.choose(&child, &raw, &h.access(&v, &live, false)).is_err());
+            assert!(ingest_blocked(path, &child).unwrap());
+            let next = reopen(&h).unwrap();
+            assert_eq!(
+                ingest_blocked(path, &child).unwrap(),
+                !(committed && tracked)
+            );
+            h.choose(&child, &raw, &h.access(&next, &live, false))
+                .unwrap();
+            assert!(!ingest_blocked(path, &child).unwrap());
+        }
+    }
+}
+
+#[test]
+fn restart_keeps_pre_upgrade_retirements_separate_and_never_rebuilds_a_chain() {
+    for installed in [true, false] {
+        let h = Home::new();
+        let v = h.view();
+        let live = Registry::default();
+        let access = h.access(&v, &live, false);
+        let root = h.target.root();
+        let journal = root.canonical_path();
+        let child = h.run(installed.then_some(&v)).unwrap().response.cid;
+        let mut ledger = AuthorizationLedger::new(journal);
+        let mut other = ledger.get(&h.issuer).unwrap();
+        other.fingerprint = OTHER.into();
+        ledger.add(other).unwrap();
+        for (cid, raw) in [
+            (child.as_str(), body(Choice::SameDevice, FIRST, None)),
+            (OTHER, body(Choice::ReplaceDevice, SECOND, Some(&child))),
+        ] {
+            decide_checked(
+                journal,
+                cid,
+                &raw,
+                &mut direct_boundary,
+                installed.then_some(&access),
+            )
+            .unwrap();
+            if !installed {
+                let req: DecisionRequest = serde_json::from_slice(&raw).unwrap();
+                record_push_result(journal, cid, &req.operation_id, true).unwrap();
+            }
+        }
+        let next = reopen(&h).unwrap();
+        assert!(ledger.get(&child).is_none());
+        assert!(ledger.get(&h.issuer).is_none());
+        assert!(ledger.get(OTHER).is_some());
+        assert_eq!(h.rows(), 1);
+        h.files
+            .with_lock(false, |s| {
+                publication::inspect_legacy(s, &next, 15, |home| {
+                    assert_eq!(home.replaced_by(dig(&h.issuer), dig(&child)), installed);
+                    assert_eq!(home.replaced_by(dig(&child), dig(OTHER)), installed);
+                    assert!(home.permits_legacy(dig(OTHER)));
+                })
+            })
+            .unwrap()
+            .unwrap();
+        assert!(
+            read_migration_records(journal)
+                .unwrap()
+                .decisions
+                .iter()
+                .all(|d| d.checkpoint == DecisionCheckpoint::Complete)
+        );
+    }
+}
+
+#[test]
+fn independent_completion_reconfirms_visible_checkpoint_after_failed_barrier() {
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    fail(Event::Independent);
+    assert!(
+        h.choose(
+            &child,
+            &body(Choice::NewDevice, FIRST, None),
+            &h.access(&v, &live, false)
+        )
+        .is_err()
+    );
+    let state = || read_migration_records(h.journal.path()).unwrap().decisions[0].checkpoint;
+    assert!(state() == DecisionCheckpoint::Prepared);
+    on(Event::Barrier, || {
+        fail(Event::Barrier);
+        Ok(())
+    });
+    assert!(reopen(&h).is_err());
+    assert!(state() == DecisionCheckpoint::Complete);
+    fail(Event::Barrier);
+    assert!(reopen(&h).is_err());
+    reopen(&h).unwrap();
 }
