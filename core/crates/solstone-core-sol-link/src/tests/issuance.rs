@@ -16,6 +16,8 @@ pub(in super::super) enum Event {
     BeforeAdd,
     AfterAdd,
     Barrier,
+    Discard,
+    Independent,
     Streams,
     Ledger,
     Push,

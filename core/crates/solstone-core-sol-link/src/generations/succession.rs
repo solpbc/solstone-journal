@@ -79,6 +79,26 @@ impl Generations {
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn affected_successions(
+        &self,
+        set: &Removal,
+    ) -> std::collections::BTreeMap<Cid, Cid> {
+        self.history
+            .successors
+            .iter()
+            .filter_map(|(&parent, &child)| {
+                (set.certificates.contains(&parent) || set.certificates.contains(&child))
+                    .then_some((parent, child))
+            })
+            .collect()
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn issuance_pending(&self, child: Cid) -> bool {
+        self.history.rekeys.get(&child).is_some_and(|r| r.pending)
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(crate) fn replaced_by(&self, cid: Cid, chooser: Cid) -> bool {
         self.history.successors.get(&cid) == Some(&chooser)
     }

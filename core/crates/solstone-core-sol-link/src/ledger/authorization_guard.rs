@@ -95,6 +95,31 @@ impl AuthorizationGuard {
         serde_json::to_vec_pretty(&rows).map_err(|_| ())
     }
 
+    // Revocation has already fenced this set. Retry each metadata
+    // cleanup even when an earlier attempt removed the ledger rows.
+    pub(crate) fn retire_metadata(&self, cids: &[String]) -> Result<(), ()> {
+        self.check()?;
+        let root = self.root.canonical_path();
+        let devices = root.join("link/devices.json");
+        if let Some(entry) = self
+            .link
+            .observe(OsStr::new("devices.json"))
+            .map_err(|_| ())?
+        {
+            self.link.open_regular_file(&entry).map_err(|_| ())?;
+        }
+        let mut complete = true;
+        for cid in cids {
+            crate::live_presence::evict_live_device(root, cid);
+            complete &= super::remove_device(&devices, cid).is_ok();
+            complete &= crate::source_declarations::retire_locked(root, cid).is_ok();
+            complete &=
+                crate::client_description_store::remove_description_strict(root, cid).is_ok();
+        }
+        self.check()?;
+        complete.then_some(()).ok_or(())
+    }
+
     pub(crate) fn check(&self) -> Result<(), ()> {
         same(&self.root, &self.link)?;
         self.held

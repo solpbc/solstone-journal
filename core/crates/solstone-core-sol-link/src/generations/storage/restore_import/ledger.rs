@@ -131,6 +131,24 @@ pub(crate) fn seed_inventory(jid: Id, bytes: &[u8]) -> Result<BTreeSet<Cid>> {
     Ok(ids)
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn omit_retired(
+    jid: Id,
+    bytes: &[u8],
+    retired: &BTreeSet<Cid>,
+) -> Result<Option<Vec<u8>>> {
+    let inventory = inventory(jid, Some(bytes))?;
+    let kept: Vec<_> = inventory
+        .raw
+        .iter()
+        .filter_map(|(cid, raw)| cid.is_none_or(|c| !retired.contains(&c)).then_some(*raw))
+        .collect();
+    if kept.len() == inventory.raw.len() {
+        return Ok(None);
+    }
+    encode(&kept).map(Some)
+}
+
 fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
     let raw: Vec<&RawValue> = match ledger {
         None => Vec::new(),

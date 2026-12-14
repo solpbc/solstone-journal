@@ -392,16 +392,25 @@ pub fn remove_description_entry(
     journal_root: &Path,
     cid: &str,
 ) -> Result<(), DescriptionStoreError> {
+    if !client_descriptions_path(journal_root).exists() {
+        return Ok(());
+    }
+    match remove_description_strict(journal_root, cid) {
+        Err(DescriptionStoreError::Unreadable(_)) => Ok(()),
+        result => result,
+    }
+}
+
+pub(crate) fn remove_description_strict(
+    journal_root: &Path,
+    cid: &str,
+) -> Result<(), DescriptionStoreError> {
     let desc_path = client_descriptions_path(journal_root);
-    if !desc_path.exists() {
+    if std::fs::symlink_metadata(&desc_path).is_err_and(|e| e.kind() == io::ErrorKind::NotFound) {
         return Ok(());
     }
     let _desc_lock = lock_descriptions(&desc_path)?;
-    let mut descriptions = match read_descriptions(journal_root) {
-        Ok(descriptions) => descriptions,
-        Err(DescriptionStoreError::Unreadable(_)) => return Ok(()),
-        Err(err) => return Err(err),
-    };
+    let mut descriptions = read_descriptions(journal_root)?;
     if descriptions.remove(cid).is_some() {
         write_json(
             &desc_path,

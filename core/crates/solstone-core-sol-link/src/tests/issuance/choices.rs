@@ -598,3 +598,502 @@ fn legacy_invalid_label_cannot_fence_ingest_after_target_enforcement() {
     }
     assert_eq!(h.rows(), 2);
 }
+
+fn remove(access: &ChoiceAccess<'_>, path: &Path, id: &str) -> Result<bool, MigrationError> {
+    access
+        .revoke(path, RemovalCaller::Local, id, false, |_| Ok(()))?
+        .finish(|_, _, _, _| panic!("unexpected transfer"), |_| Ok(()))
+}
+
+#[test]
+fn removing_either_participant_releases_a_losing_replacement_intent() {
+    for chooser_gone in [true, false] {
+        let h = Home::new();
+        let v = h.view();
+        let live = Registry::default();
+        let access = h.access(&v, &live, false);
+        let child = h.run(Some(&v)).unwrap().response.cid;
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let mut ledger = AuthorizationLedger::new(path);
+        let mut independent = ledger.get(&h.issuer).unwrap();
+        independent.fingerprint = OTHER.into();
+        ledger.add(independent).unwrap();
+        fail(Event::Barrier);
+        let raw = body(Choice::ReplaceDevice, FIRST, Some(OTHER));
+        assert_eq!(
+            h.choose(&child, &raw, &access).unwrap_err().status_code(),
+            503
+        );
+        assert!(ingest_blocked(path, OTHER).unwrap());
+        let (gone, kept) = if chooser_gone {
+            (child.as_str(), OTHER)
+        } else {
+            (OTHER, child.as_str())
+        };
+        for _ in 0..2 {
+            fail(Event::Discard);
+            assert_eq!(remove(&access, path, gone).unwrap_err().status_code(), 503);
+        }
+        assert!(!remove(&access, path, gone).unwrap());
+        let next = h.view();
+        assert!(!ingest_blocked(path, kept).unwrap());
+        assert!(AuthorizationLedger::new(path).get(kept).is_some());
+        h.choose(
+            kept,
+            &body(Choice::NewDevice, SECOND, None),
+            &h.access(&next, &live, false),
+        )
+        .unwrap();
+        assert!(
+            read_migration_records(path)
+                .unwrap()
+                .decisions
+                .iter()
+                .all(|d| d.decision_id != FIRST)
+        );
+    }
+}
+
+#[test]
+fn revocation_finishes_a_committed_successor_without_its_chooser() {
+    for published in [false, true] {
+        let h = Home::new();
+        let v = h.view();
+        let live = Registry::default();
+        let access = h.access(&v, &live, false);
+        let child = h.run(Some(&v)).unwrap().response.cid;
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let raw = body(Choice::SameDevice, FIRST, None);
+        if published {
+            h.choose(&child, &raw, &access).unwrap();
+        } else {
+            fail(Event::Streams);
+            assert_eq!(
+                h.choose(&child, &raw, &access).unwrap_err().status_code(),
+                503
+            );
+        }
+        let mut replayed = false;
+        let mut cleaned = Vec::new();
+        let gone = access
+            .revoke(path, RemovalCaller::Local, &child, false, |_| Ok(()))
+            .unwrap();
+        assert!(
+            gone.finish(
+                |adopted, old, stored, resume| {
+                    assert_eq!(adopted, child);
+                    assert_eq!(old, h.issuer);
+                    resume(&mut |plan| {
+                        assert_eq!(plan, stored);
+                        assert_eq!(plan["adopted_cid"], child);
+                        replayed = true;
+                        Ok(())
+                    })
+                },
+                |cid| {
+                    cleaned.push(cid.to_owned());
+                    Ok(())
+                }
+            )
+            .unwrap()
+        );
+        assert_eq!(replayed, !published);
+        assert_eq!(cleaned, [child.clone(), h.issuer.clone()]);
+        assert_eq!(h.rows(), 0);
+        let next = h.view();
+        assert!(!remove(&h.access(&next, &live, false), path, &child).unwrap());
+        assert!(
+            read_migration_records(path).unwrap().decisions[0].checkpoint
+                == DecisionCheckpoint::Complete
+        );
+        h.files
+            .with_lock(false, |s| {
+                publication::inspect_legacy(s, &next, 3, |home| {
+                    assert!(home.removed(dig(&child)));
+                    assert!(!home.removed(dig(&h.issuer)));
+                    assert!(home.replaced_by(dig(&h.issuer), dig(&child)));
+                })
+            })
+            .unwrap()
+            .unwrap();
+    }
+}
+
+#[test]
+fn authorized_removal_retries_after_ledger_deletion_and_never_reissues_a_child() {
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    fail(Event::BeforeAdd);
+    assert!(h.run(Some(&v)).is_err());
+    let child = h.stored().issued_cid.unwrap();
+    let access = h.access(&v, &live, false);
+    assert!(!remove(&access, path, &child).unwrap());
+    assert_eq!(h.run(Some(&v)).unwrap_err().status_code(), 403);
+    assert_eq!(h.rows(), 1);
+    let file = path.join("link/devices.json");
+    fs::write(&file, b"{").unwrap();
+    assert_eq!(
+        remove(&access, path, &h.issuer).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(h.rows(), 0);
+    fs::write(&file, b"{}").unwrap();
+    let next = h.view();
+    assert!(!remove(&h.access(&next, &live, false), path, &h.issuer).unwrap());
+    assert_eq!(h.rows(), 0);
+}
+
+#[test]
+fn removal_keeps_independent_choice_and_reconfirms_a_visible_completion() {
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let access = h.access(&v, &live, false);
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    fail(Event::Independent);
+    assert_eq!(
+        h.choose(&child, &body(Choice::NewDevice, FIRST, None), &access)
+            .unwrap_err()
+            .status_code(),
+        503
+    );
+    on(Event::Barrier, || {
+        fail(Event::Barrier);
+        Ok(())
+    });
+    assert_eq!(
+        remove(&access, path, &child).unwrap_err().status_code(),
+        503
+    );
+    for _ in 0..2 {
+        let reopened = h.view();
+        fail(Event::Barrier);
+        assert_eq!(
+            remove(&h.access(&reopened, &live, false), path, &child)
+                .unwrap_err()
+                .status_code(),
+            503
+        );
+    }
+    let reopened = h.view();
+    assert!(!remove(&h.access(&reopened, &live, false), path, &child).unwrap());
+    let records = read_migration_records(path).unwrap();
+    assert!(records.decisions[0].checkpoint == DecisionCheckpoint::Complete);
+    assert!(!h.remove_set(&h.issuer).contains(&dig(&child)));
+}
+
+#[test]
+fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let access = h.access(&v, &live, false);
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let file = path.join("link/devices.json");
+    fs::write(&file, b"{").unwrap();
+    h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access)
+        .unwrap();
+    assert_eq!(h.rows(), 1);
+    let row = json!({"last_seen_at":"2026-09-06T15:17:10Z"});
+    let saved = json!({(h.issuer.clone()):row,(child.clone()):row,(OTHER):row});
+    fs::write(&file, serde_json::to_vec(&saved).unwrap()).unwrap();
+    assert!(remove(&access, path, &child).unwrap());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),
+        json!({(OTHER):row})
+    );
+}
+
+#[cfg(feature = "test-hooks")]
+#[test]
+fn ledger_directory_failure_after_revoke_requires_retry_and_keeps_unrelated_bytes() {
+    use solstone_core_journal_io::{
+        BoundPublicationPrimitive::ParentSync, run_with_bound_publication_faults,
+    };
+    let h = Home::new();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let mut ledger = AuthorizationLedger::new(path);
+    let mut third = ledger.get(&h.issuer).unwrap();
+    third.fingerprint = OTHER.into();
+    ledger.add(third).unwrap();
+    let ledger_file = authorization_path(path);
+    let mut rows: Vec<Value> = serde_json::from_slice(&fs::read(&ledger_file).unwrap()).unwrap();
+    let third = rows.iter_mut().find(|v| v["fingerprint"] == OTHER).unwrap();
+    third["future"] = json!({"nested":["preserved"]});
+    let third = serde_json::to_string(third).unwrap();
+    rows.push(json!({"kind":"future","opaque":45}));
+    fs::write(&ledger_file, serde_json::to_vec(&rows).unwrap()).unwrap();
+    // Prepare, protected state, committed lineage, then ledger rename.
+    let (result, hits) = run_with_bound_publication_faults([(ParentSync, 4, libc::EIO)], || {
+        remove(&access, path, &h.issuer)
+    });
+    assert_eq!(hits, 1);
+    assert_eq!(result.unwrap_err().status_code(), 503);
+    assert!(access.drain.borrow().is_some());
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let mut cleaned = Vec::new();
+    let revoked = access
+        .revoke(path, RemovalCaller::Local, &h.issuer, false, |_| Ok(()))
+        .unwrap();
+    assert!(
+        !revoked
+            .finish(
+                |_, _, _, _| panic!("unexpected takeover"),
+                |id| {
+                    cleaned.push(id.to_string());
+                    Ok(())
+                }
+            )
+            .unwrap()
+    );
+    cleaned.sort();
+    let mut expected = vec![h.issuer.clone(), child];
+    expected.sort();
+    assert_eq!(cleaned, expected);
+    let kept = fs::read_to_string(ledger_file).unwrap();
+    assert!(kept.contains(&third));
+    let rows: Vec<Value> = serde_json::from_str(&kept).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[1]["opaque"], 45);
+    assert_eq!(h.run(Some(&view)).unwrap_err().status_code(), 403);
+}
+
+#[test]
+fn linked_removal_cannot_retire_a_keyed_descendant_but_owner_can() {
+    let h = Home::new();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let live = Registry::default();
+    let view = h.view();
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    h.enforce(&child);
+    let access = h.access(&view, &live, false);
+    let refused = access.revoke(
+        path,
+        RemovalCaller::Linked(&h.issuer),
+        &h.issuer,
+        false,
+        |_| Ok(()),
+    );
+    assert_eq!(refused.err().unwrap().status_code(), 403);
+    assert_eq!(h.rows(), 2);
+    assert!(access.drain.borrow().is_none());
+    assert!(remove(&access, path, &h.issuer).unwrap());
+    assert_eq!(h.rows(), 0);
+}
+
+#[test]
+fn stale_ledger_or_rejected_selection_never_begins_removal() {
+    let h = Home::new();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let reject = MigrationError::new(Code::MigrationForbidden);
+    let result = access.revoke(path, RemovalCaller::Local, &h.issuer, true, |_| Err(reject));
+    assert_eq!(result.err().unwrap(), reject);
+    let file = authorization_path(path);
+    let original = fs::read(&file).unwrap();
+    let result = access.revoke(path, RemovalCaller::Local, &h.issuer, true, |_| {
+        fs::write(&file, b"[]").unwrap();
+        Ok(())
+    });
+    assert_eq!(result.err().unwrap().status_code(), 503);
+    assert!(access.drain.borrow().is_none());
+    fs::write(&file, original).unwrap();
+    assert!(h.run(Some(&view)).unwrap().created);
+}
+
+#[test]
+fn missing_committed_choice_blocks_success_until_the_winning_plan_returns() {
+    let h = Home::new();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let mut ledger = AuthorizationLedger::new(path);
+    let mut independent = ledger.get(&h.issuer).unwrap();
+    independent.fingerprint = OTHER.into();
+    ledger.add(independent).unwrap();
+    let raw = body(Choice::SameDevice, FIRST, None);
+    fail(Event::Streams);
+    assert_eq!(
+        h.choose(&child, &raw, &access).unwrap_err().status_code(),
+        503
+    );
+    let file = path
+        .join("link")
+        .join(RECORD_DIR)
+        .join(DECISION_DIR)
+        .join(format!("{FIRST}.json"));
+    let exact = fs::read(&file).unwrap();
+    let mut wrong: DecisionRecord = serde_json::from_slice(&exact).unwrap();
+    wrong.replaced_cid = Some(OTHER.into());
+    wrong.response.as_mut().unwrap().replaced_cid = Some(OTHER.into());
+    wrong.response.as_mut().unwrap().previous_cid = Some(OTHER.into());
+    write_decision(path, &wrong).unwrap();
+    let preserved = fs::read(&file).unwrap();
+    assert_eq!(remove(&access, path, OTHER).unwrap_err().status_code(), 503);
+    assert_eq!(fs::read(&file).unwrap(), preserved);
+    assert_eq!(h.rows(), 2);
+    assert_eq!(
+        h.choose(&child, &raw, &access).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(fs::read(&file).unwrap(), preserved);
+    fs::remove_file(&file).unwrap();
+    assert_eq!(
+        remove(&access, path, &child).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(h.rows(), 1);
+    let mut inconsistent: DecisionRecord = serde_json::from_slice(&exact).unwrap();
+    inconsistent.response.as_mut().unwrap().replaced_cid = Some(OTHER.into());
+    write_decision(path, &inconsistent).unwrap();
+    assert_eq!(
+        remove(&access, path, &child).unwrap_err().status_code(),
+        503
+    );
+    let mut wrong: DecisionRecord = serde_json::from_slice(&exact).unwrap();
+    wrong.replaced_cid = Some(OTHER.into());
+    write_decision(path, &wrong).unwrap();
+    let preserved = fs::read(&file).unwrap();
+    assert_eq!(
+        remove(&access, path, &child).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(fs::read(&file).unwrap(), preserved);
+    wrong.response.as_mut().unwrap().replaced_cid = Some(OTHER.into());
+    wrong.response.as_mut().unwrap().previous_cid = Some(OTHER.into());
+    write_decision(path, &wrong).unwrap();
+    let preserved = fs::read(&file).unwrap();
+    assert_eq!(
+        remove(&access, path, &child).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(fs::read(&file).unwrap(), preserved);
+    fs::write(&file, exact).unwrap();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let mut published = false;
+    let revoked = access
+        .revoke(path, RemovalCaller::Local, &child, false, |_| Ok(()))
+        .unwrap();
+    assert!(
+        !revoked
+            .finish(
+                |_, _, stored, resume| resume(&mut |plan| {
+                    assert_eq!(plan, stored);
+                    published = true;
+                    Ok(())
+                }),
+                |_| Ok(())
+            )
+            .unwrap()
+    );
+    assert!(published);
+    assert_eq!(h.rows(), 0);
+}
+
+#[test]
+fn preupgrade_push_retry_after_chooser_removal_never_invents_succession() {
+    for awaiting in [false, true] {
+        let h = Home::new();
+        let root = h.target.root();
+        let path = root.canonical_path();
+        let child = h.run(None).unwrap().response.cid;
+        let raw = body(Choice::SameDevice, FIRST, None);
+        let original = decide(path, &child, &raw, &mut direct_boundary).unwrap();
+        if awaiting {
+            assert!(record_push_result(path, &child, FIRST, false).is_err());
+        }
+        let live = Registry::default();
+        let view = h.view();
+        let access = h.access(&view, &live, false);
+        let file = path.join("link/devices.json");
+        let row = json!({"last_seen_at":"2026-09-06T15:17:10Z"});
+        let saved = json!({(h.issuer.clone()):row,(OTHER):row});
+        fs::write(&file, serde_json::to_vec(&saved).unwrap()).unwrap();
+        let break_activity = file.clone();
+        on(Event::Ledger, move || {
+            fs::write(break_activity, b"{").unwrap();
+            Ok(())
+        });
+        assert_eq!(
+            remove(&access, path, &child).unwrap_err().status_code(),
+            503
+        );
+        assert_eq!(h.rows(), 0);
+        assert_ne!(
+            read_migration_records(path).unwrap().decisions[0].checkpoint,
+            DecisionCheckpoint::Complete
+        );
+        fs::write(&file, serde_json::to_vec(&saved).unwrap()).unwrap();
+        let mut cleaned = Vec::new();
+        let revoked = access
+            .revoke(path, RemovalCaller::Local, &child, false, |_| Ok(()))
+            .unwrap();
+        assert!(
+            !revoked
+                .finish(
+                    |_, _, _, _| panic!("legacy continuity already complete"),
+                    |id| {
+                        cleaned.push(id.to_string());
+                        Ok(())
+                    }
+                )
+                .unwrap()
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&fs::read(file).unwrap()).unwrap(),
+            json!({(OTHER):row})
+        );
+        assert_eq!(cleaned, [child.clone(), h.issuer.clone()]);
+        let records = read_migration_records(path).unwrap();
+        assert_eq!(
+            records.decisions[0].checkpoint,
+            DecisionCheckpoint::Complete
+        );
+        assert_eq!(decision_response(&records.decisions[0]).unwrap(), original);
+        assert_eq!(h.rows(), 0);
+        assert_eq!(h.remove_set(&h.issuer), [dig(&h.issuer)].into());
+    }
+}
+
+#[test]
+fn dangling_activity_metadata_requires_repair_after_revocation() {
+    let h = Home::new();
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let file = path.join("link/devices.json");
+    std::os::unix::fs::symlink("missing", &file).unwrap();
+    assert_eq!(
+        remove(&access, path, &h.issuer).unwrap_err().status_code(),
+        503
+    );
+    assert_eq!(h.rows(), 0);
+    fs::remove_file(file).unwrap();
+    assert!(!remove(&access, path, &h.issuer).unwrap());
+    assert_eq!(h.rows(), 0);
+}

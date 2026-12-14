@@ -21,6 +21,14 @@ impl HomeFiles {
         seed_inventory(self.jid, bytes).map(|_| ())
     }
 
+    pub(crate) fn omit_retired(
+        &self,
+        bytes: &[u8],
+        retired: &std::collections::BTreeSet<[u8; 32]>,
+    ) -> Result<Option<Vec<u8>>> {
+        super::super::restore_import::ledger::omit_retired(self.jid, bytes, retired)
+    }
+
     pub fn admission_ledger(&self, target: TargetUse) -> Result<AdmissionLedger<'_>> {
         let lock = AuthorizationGuard::acquire(&target).map_err(|_| BAD)?;
         let guard = AdmissionLedger {

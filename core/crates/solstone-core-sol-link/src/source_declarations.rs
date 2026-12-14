@@ -138,7 +138,30 @@ fn write(root: &Path, rows: &BTreeMap<String, Declaration>) -> Result<(), Declar
 
 // Called while holding the same authorization lock as replace.
 pub(crate) fn remove_locked(root: &Path, cid: &str) -> Result<(), DeclarationError> {
-    let mut rows = read(root)?;
+    remove_from(root, cid, read(root)?)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn retire_locked(root: &Path, cid: &str) -> Result<(), DeclarationError> {
+    let rows = match fs::read(root.join(FILE)) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| DeclarationError::Unavailable)?,
+        Err(error)
+            if error.kind() == ErrorKind::NotFound
+                && fs::symlink_metadata(root.join(FILE))
+                    .is_err_and(|e| e.kind() == ErrorKind::NotFound) =>
+        {
+            return Ok(());
+        }
+        Err(_) => return Err(DeclarationError::Unavailable),
+    };
+    remove_from(root, cid, rows)
+}
+
+fn remove_from(
+    root: &Path,
+    cid: &str,
+    mut rows: BTreeMap<String, Declaration>,
+) -> Result<(), DeclarationError> {
     if rows.remove(cid).is_some() {
         write(root, &rows)?;
     }

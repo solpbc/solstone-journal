@@ -21,7 +21,7 @@ const DENY: MigrationError = MigrationError {
     reason: Code::MigrationForbidden,
 };
 
-fn digest(cid: &str) -> Result<Cid, MigrationError> {
+pub(super) fn digest(cid: &str) -> Result<Cid, MigrationError> {
     certificate_digest(cid).ok_or(OFF)
 }
 
@@ -128,18 +128,7 @@ impl ChoiceAccess<'_> {
                     {
                         return Err(OFF);
                     }
-                    let directory = format!("link/{RECORD_DIR}/{DECISION_DIR}");
-                    let name = format!("{directory}/{}.json", record.decision_id);
-                    #[expect(
-                        clippy::disallowed_methods,
-                        reason = "system internal: discard only an uncommitted operation checkpoint under the authorization guard"
-                    )]
-                    let removed =
-                        solstone_core_journal_io::remove_file(journal, &name).map_err(|_| OFF)?;
-                    if !matches!(removed, solstone_core_journal_io::Removed::Unlinked) {
-                        return Err(OFF);
-                    }
-                    solstone_core_journal_io::sync_dir(journal, &directory).map_err(|_| OFF)?;
+                    discard(journal, record)?;
                 }
                 Err(DENY)
             }
@@ -295,4 +284,71 @@ impl ChoiceAccess<'_> {
             .map_err(|_| OFF)?;
         root.revalidate_canonical_binding().map_err(|_| OFF)
     }
+}
+pub(super) fn discard(journal: &Path, record: &DecisionRecord) -> Result<(), MigrationError> {
+    let directory = format!("link/{RECORD_DIR}/{DECISION_DIR}");
+    let name = format!("{directory}/{}.json", record.decision_id);
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "system internal: discard only an uncommitted operation checkpoint under the authorization guard"
+    )]
+    let removed = solstone_core_journal_io::remove_file(journal, &name).map_err(|_| OFF)?;
+    if !matches!(removed, solstone_core_journal_io::Removed::Unlinked) {
+        return Err(OFF);
+    }
+    solstone_core_journal_io::sync_dir(journal, &directory).map_err(|_| OFF)?;
+    Ok(())
+}
+
+pub(super) fn validate_choice(
+    d: &DecisionRecord,
+    operations: &[OperationRecord],
+) -> Result<(), MigrationError> {
+    // SameDevice has no explicit target on the wire. The original
+    // issuance binds its predecessor independently of both the
+    // decision and its response, even on removal of a different cid.
+    if d.choice == Choice::SameDevice && d.checkpoint == DecisionCheckpoint::Prepared {
+        let id = d.operation_id.as_deref().ok_or(OFF)?;
+        let issued = operations
+            .iter()
+            .find(|op| op.operation_id == id)
+            .ok_or(OFF)?;
+        if issued.issued_cid.as_deref() != Some(&d.caller_cid)
+            || issued.caller_cid != issued.previous_cid
+            || d.replaced_cid.as_deref() != Some(&issued.previous_cid)
+        {
+            return Err(OFF);
+        }
+    }
+
+    let request: DecisionRequest = serde_json::from_slice(&d.raw_body).map_err(|_| OFF)?;
+    if request.operation_id != d.decision_id
+        || request.choice != d.choice
+        || request.protocol_version != 1
+        || match d.choice {
+            Choice::NewDevice => !request.replaces_cid.is_missing() || d.replaced_cid.is_some(),
+            Choice::ReplaceDevice => {
+                d.replaced_cid.is_none()
+                    || request.replaces_cid.as_cid() != d.replaced_cid.as_deref()
+            }
+            Choice::SameDevice => !request.replaces_cid.is_missing() || d.replaced_cid.is_none(),
+        }
+    {
+        return Err(OFF);
+    }
+    // An old Prepared may precede label selection. Later checkpoints
+    // and any committed transfer must retain their frozen response.
+    if d.checkpoint != DecisionCheckpoint::Prepared || d.response.is_some() {
+        let response = decision_response(d)?;
+        if response.cid != d.caller_cid
+            || response.replaced_cid != d.replaced_cid
+            || response.operation_id != d.decision_id
+            || response.state != state_for_choice(d.choice)
+            || response.protocol_version != 1
+            || (d.choice == Choice::SameDevice && response.previous_cid != d.replaced_cid)
+        {
+            return Err(OFF);
+        }
+    }
+    Ok(())
 }

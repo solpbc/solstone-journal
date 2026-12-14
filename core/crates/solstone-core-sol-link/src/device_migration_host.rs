@@ -609,6 +609,11 @@ pub fn ingest_blocked(journal: &Path, cid: &str) -> Result<bool, MigrationError>
 mod choice_guard;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use choice_guard::ChoiceAccess;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "device_migration_removal.rs"]
+mod removal;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use removal::{RemovalCaller, Revocation};
 
 fn decision_records(
     journal: &Path,
@@ -701,6 +706,10 @@ pub fn decide_checked<'a>(
             }
             if existing.raw_body != raw_body {
                 return Err(MigrationError::new(Code::MigrationOperationConflict));
+            }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if attached && existing.checkpoint == DecisionCheckpoint::Prepared {
+                choice_guard::validate_choice(existing, &records.operations)?;
             }
             if existing.checkpoint != DecisionCheckpoint::Prepared {
                 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -805,6 +814,7 @@ pub fn decide_checked<'a>(
                 if existing.choice != Choice::NewDevice || existing.replaced_cid.is_some() {
                     return Err(MigrationError::new(Code::MigrationStateUnavailable));
                 }
+                choice_guard::validate_choice(existing, &records.operations)?;
                 decision_response(existing)?;
                 access.commit(journal, _caller, existing)?;
                 existing.checkpoint = DecisionCheckpoint::Complete;
@@ -846,6 +856,8 @@ pub fn decide_checked<'a>(
             record.checkpoint = DecisionCheckpoint::Prepared;
             write_decision(journal, &record)?;
             access.commit(journal, _caller, &record)?;
+            #[cfg(test)]
+            tests::issuance::event(tests::issuance::Event::Independent)?;
             record.checkpoint = DecisionCheckpoint::Complete;
         }
         write_decision(journal, &record)?;
@@ -988,6 +1000,7 @@ pub fn decide_checked<'a>(
             {
                 return Err(MigrationError::new(Code::MigrationStateUnavailable));
             }
+            choice_guard::validate_choice(record, &records.operations)?;
             // Even a malformed label left by an earlier writer must not
             // keep ingest fenced after the prepared decision lost.
             access.validate(
