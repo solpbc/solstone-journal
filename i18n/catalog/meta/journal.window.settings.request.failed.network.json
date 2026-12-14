@@ -1,0 +1,16 @@
+{
+  "description": "Plain-language notification text replacing raw browser network error messages in settings.",
+  "context": "Journal window, settings view. Fallback message for network failures on settings requests.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a924f855ad473180f9b92264c8b45825dd92394cdc9f989bb80cbf8784439470",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

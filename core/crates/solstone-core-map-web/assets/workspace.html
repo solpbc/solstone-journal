@@ -17,6 +17,17 @@
   display: none;
 }
 
+.map-page-head {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .map-page-nav {
   display: inline-flex;
   flex-wrap: wrap;
@@ -27,6 +38,49 @@
   background: var(--paper);
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
+}
+
+.map-page-head .map-page-nav {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.map-page-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--hairline);
+}
+
+.map-stays-more {
+  margin-top: var(--space-3);
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm);
+  background: var(--cream-bright);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-stays-more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.leaflet-control-scale-line {
+  background: color-mix(in srgb, var(--paper) 92%, transparent) !important;
+  border-color: var(--ink-soft) !important;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  padding: 2px 6px !important;
 }
 
 .map-nav-current {
@@ -138,13 +192,19 @@
 }
 
 .map-title {
-  margin: 0 0 var(--space-4);
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
   font-family: var(--font-display);
   font-weight: var(--weight-display);
   font-size: clamp(1.8rem, 3vw, 2.35rem);
   line-height: 1.2;
   color: var(--ink);
 }
+.map-title:empty { display: none; }
 
 .map-card {
   overflow-wrap: anywhere;
@@ -514,12 +574,12 @@
 .map-month-town text { font-size: 12px; fill: var(--ink-soft); paint-order: stroke; stroke: var(--cream-bright); stroke-width: 3px; stroke-linejoin: round; }
 .map-month-scale rect { fill: var(--paper); fill-opacity: 0.92; stroke: var(--hairline); stroke-width: 1; }
 .map-month-scale line { stroke: var(--ink-soft); stroke-width: 1.5; }
-.map-month-scale text { font-size: 11.5px; fill: var(--ink-soft); }
+.map-month-scale text { font-size: 12px; fill: var(--ink-soft); }
 
 .map-month-foot { padding: 10px 16px 16px; display: grid; gap: 10px; }
 .map-month-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: var(--ink-soft-paper); }
 .map-month-ramp { display: inline-flex; align-items: flex-start; }
-.map-month-ramp > span { display: grid; justify-items: center; gap: 2px; min-width: 38px; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.map-month-ramp > span { display: grid; justify-items: center; gap: 2px; min-width: 38px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .map-month-ramp i { display: block; width: 100%; height: 12px; border: 1px solid var(--cell-edge); border-left-width: 0; }
 .map-month-ramp > span:first-child i { border-left-width: 1px; border-radius: 3px 0 0 3px; }
 .map-month-ramp > span:last-child i { border-radius: 0 3px 3px 0; }
@@ -530,7 +590,7 @@
 
 .map-month-cal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .map-month-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
-.map-month-cal .wd { text-align: center; font-size: 11.5px; color: var(--ink-faint-paper); padding-bottom: 2px; }
+.map-month-cal .wd { text-align: center; font-size: 12px; color: var(--ink-faint-paper); padding-bottom: 2px; }
 .map-month-day { position: relative; min-height: var(--touch-min); border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--paper); font-weight: 650; font-size: 14px; display: grid; place-items: center; padding: 0; color: var(--ink); cursor: pointer; }
 .map-month-day:hover { border-color: var(--ink); }
 .map-month-day.future { border: 1px dashed var(--hairline-2); background: transparent; color: var(--ink-faint-paper); font-weight: 400; cursor: default; }
@@ -583,7 +643,7 @@ button.map-month-row:hover { background: var(--cream); }
 .map-month-strip .open.stay { border: 0; background: linear-gradient(90deg, var(--orange-ink), transparent); }
 .map-month-strip .open.from-end { background: linear-gradient(270deg, var(--orange), transparent); }
 .map-month-strip .open.stay.from-end { background: linear-gradient(270deg, var(--orange-ink), transparent); }
-.map-month-strip-scale { display: flex; justify-content: space-between; margin-top: 3px; font-size: 11px; color: var(--ink-faint-paper); }
+.map-month-strip-scale { display: flex; justify-content: space-between; margin-top: 3px; font-size: 12px; color: var(--ink-faint-paper); }
 .map-month-strip-key { margin-top: 4px; font-size: 12.5px; color: var(--ink-soft-paper); }
 
 .map-month-areas { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
@@ -796,8 +856,15 @@ button.map-month-row:hover { background: var(--cream); }
 
   // A range on one other clock names it once, at its end.
   function range(first, last, day) {
-    const sameZone = first && last && otherClock(first) && otherClock(first) === otherClock(last);
-    return `${first ? moment(first, day, !sameZone) : "…"}–\u200b${last ? moment(last, day) : "…"}`;
+    if (first && !last) {
+      return window.JournalI18n.render('journal.window.map.time.since', [['start', String(moment(first, day))]]);
+    }
+    if (!first && last) {
+      return window.JournalI18n.render('journal.window.map.time.until', [['end', String(moment(last, day))]]);
+    }
+    if (!first && !last) return "";
+    const sameZone = otherClock(first) && otherClock(first) === otherClock(last);
+    return `${moment(first, day, !sameZone)}–\u200b${moment(last, day)}`;
   }
 
   // A device keeps its own clock. When a time was read on a clock other than
@@ -1036,8 +1103,10 @@ button.map-month-row:hover { background: var(--cream); }
       reasons.push(window.JournalI18n.render('journal.window.map.entry.stay.precise.reason', [...quantityArgs(entry.count)]));
     }
     // A stay's margin is the journal's circle around its readings, not one
-    // the phone reported.
-    const kind = entry.kind === 'stay' ? 'stay' : 'visit';
+    // reported by a device or photo.
+    const entryDevice = asArray(data.devices)[entry.device] || {};
+    const isPhotoVisit = entry.kind === "visit" && (entryDevice.platform === "photo" || entryDevice.word_key === "photo");
+    const kind = entry.kind === 'stay' ? 'stay' : (isPhotoVisit ? 'photo' : 'visit');
     if (place?.at) {
       reasons.push(window.JournalI18n.render(`journal.window.map.entry.${kind}.margin.inside.place`, [
         ['margin_meters', String(margin)], ['place', String(place.at.name)],
@@ -1057,13 +1126,18 @@ button.map-month-row:hover { background: var(--cream); }
           ? window.JournalI18n.render('journal.window.map.entry.readings.within', [['area', String(within)]])
           : entry.kind === "stay"
             ? window.JournalI18n.render('journal.window.map.entry.stay.within', [['area', String(within)]])
-            : window.JournalI18n.render('journal.window.map.entry.visit.within', [['area', String(within)]]));
+            : isPhotoVisit
+              ? window.JournalI18n.render('journal.window.map.entry.photo.within', [['area', String(within)]])
+              : window.JournalI18n.render('journal.window.map.entry.visit.within', [['area', String(within)]]));
     } else if (entry.area?.town && entry.kind !== "unreadable") {
       reasons.push(window.JournalI18n.render('journal.window.map.entry.area.town.reason', [['town', String(entry.area.town)], ['distance_km', String(entry.area.town_km)]]));
     }
     const accuracy = entry.kind === "visit" ? entry.point?.[2] : null;
     if (entry.kind === "visit" && !place && data.accuracy?.installed && Number.isFinite(accuracy) && accuracy > 100) {
-      reasons.push(window.JournalI18n.render('journal.window.map.entry.visit.margin.too.wide', [['margin_meters', String(accuracy)]]));
+      reasons.push(window.JournalI18n.render(
+        isPhotoVisit ? 'journal.window.map.entry.photo.margin.too.wide' : 'journal.window.map.entry.visit.margin.too.wide',
+        [['margin_meters', String(accuracy)]]
+      ));
     }
     return reasons;
   }
@@ -1098,9 +1172,14 @@ button.map-month-row:hover { background: var(--cream); }
       parts.push(deviceDescription('stay', device, 'journal.window.map.entry.stay.recorded.device'));
       parts.push(plural(entry.count, "reading"));
     } else if (entry.kind === "visit") {
-      parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
-      parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
-      parts.push(entry.departure ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(entry.departure, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
+      if (device.platform === "photo" || device.word_key === "photo") {
+        parts.push(window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo'));
+        if (entry.arrival) parts.push(moment(entry.arrival, data.day));
+      } else {
+        parts.push(deviceDescription('visit', device, 'journal.window.map.entry.reported.visit'));
+        parts.push(entry.arrival ? window.JournalI18n.render('journal.window.map.entry.time.arrival', [['time', String(moment(entry.arrival, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.arrival'));
+        parts.push(entry.departure ? window.JournalI18n.render('journal.window.map.entry.time.departure', [['time', String(moment(entry.departure, data.day))]]) : window.JournalI18n.render('journal.window.map.entry.time.missing.departure'));
+      }
     } else {
       parts.push(deviceDescription('from', device, 'journal.window.map.device.from'));
       parts.push(window.JournalI18n.render('journal.window.map.window.explanation.open.it.in.transcripts.to.see'));
@@ -1293,7 +1372,7 @@ button.map-month-row:hover { background: var(--cream); }
         </section>`
       : "";
     const accuracy = accuracyCard(data.accuracy) || "<div data-accuracy-card hidden></div>";
-    reveal(`<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}"><span class="map-nav-current" aria-current="page">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.day')}</span><a class="map-link" href="/app/map/week/${escapeHtml(data.day)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.this.week')}</a><a class="map-link" href="/app/map/month/${escapeHtml(String(data.day || '').slice(0, 6))}">${window.JournalI18n.renderHtml('journal.window.map.link.label.this.month')}</a><a class="map-link" href="/app/map/places">${window.JournalI18n.renderHtml('journal.window.map.link.label.places')}</a></nav>
+    reveal(`${mapTabsNav("day", { day: data.day })}
       ${devices.map((device) => renderDevice(device, data.day)).join("")}
       <div class="map-columns">
         <section class="map-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.the.day.in.order')}">
@@ -1381,15 +1460,26 @@ button.map-month-row:hover { background: var(--cream); }
         north = Math.max(north, nearest.lat);
       }
     }
-    map.fitBounds([[south, west], [north, east]], { padding: [36, 36], maxZoom: 14 });
-    L.control.scale({ imperial: false }).addTo(map);
+    map.fitBounds([[south, west], [north, east]], {
+      paddingTopLeft: [56, 54],
+      paddingBottomRight: [48, 56],
+      maxZoom: 14,
+    });
+    L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
     const line = (lines, style) => asArray(lines).forEach((points) => L.polyline(points, style).addTo(map));
     asArray(data.map.countries).forEach((country) => line(country.lines, { color: ink, weight: 1.6, opacity: 0.8, interactive: false }));
     asArray(data.map.regions).forEach((region) => line(region.lines, { color: ink, weight: 1, opacity: 0.6, dashArray: "4 4", interactive: false }));
     // Only towns that carry a name are drawn: an unnamed dot says nothing.
+    // Keep town markers/labels out of the zoom (top-left) and scale (bottom-right) control boxes.
+    const mapSize = map.getSize?.();
     drawnTowns.forEach((town) => {
+      const pt = mapSize ? map.latLngToContainerPoint?.([town.lat, town.lon]) : null;
+      const hitsZoom = pt && pt.x < 68 && pt.y < 96;
+      const hitsScale = pt && mapSize && pt.x > mapSize.x - 160 && pt.y > mapSize.y - 54;
+      if (hitsZoom || hitsScale) return;
+      const dir = pt && mapSize && pt.x > mapSize.x - 180 ? "left" : "right";
       const dot = L.circleMarker([town.lat, town.lon], { radius: 2.5, color: ink, weight: 1, fillColor: ink, fillOpacity: 0.9, interactive: false }).addTo(map);
-      dot.bindTooltip(tooltipNode(town.name), { permanent: true, direction: "right", className: "map-town-label", offset: [4, 0] });
+      dot.bindTooltip(tooltipNode(town.name), { permanent: true, direction: dir, className: "map-town-label", offset: dir === "left" ? [-4, 0] : [4, 0] });
     });
     const layers = [];
     asArray(data.entries).forEach((entry, index) => {
@@ -1509,13 +1599,38 @@ button.map-month-row:hover { background: var(--cream); }
     }
   }
 
-  function pageShell(title, body, nav) {
+  function defaultMapDay() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}${m}${d}`;
+  }
+
+  function mapTabsNav(active, opts = {}) {
+    const dayRef = opts.day || defaultMapDay();
+    const monthRef = opts.month || String(dayRef).slice(0, 6);
+    const tabs = [
+      ["day", "/app/map/", 'journal.window.map.link.label.the.day'],
+      ["week", `/app/map/week/${encodeURIComponent(dayRef)}`, 'journal.window.map.link.label.this.week'],
+      ["month", `/app/map/month/${encodeURIComponent(monthRef)}`, 'journal.window.map.link.label.this.month'],
+      ["places", "/app/map/places", 'journal.window.map.link.label.places'],
+    ];
+    const items = tabs.map(([key, href, labelKey]) => active === key
+      ? `<span class="map-nav-current" aria-current="page">${window.JournalI18n.renderHtml(labelKey)}</span>`
+      : `<a class="map-link" href="${escapeHtml(href)}">${window.JournalI18n.renderHtml(labelKey)}</a>`).join("");
+    return `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}">${items}</nav>`;
+  }
+
+  function pageShell(title, body, nav, opts = {}) {
     shell?.removeAttribute("data-map-empty");
     shell.setAttribute("data-map-page", "");
-    const navMarkup = nav || `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}"><a class="map-link" href="/app/map/">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.day')}</a><a class="map-link" href="/app/map/places">${window.JournalI18n.renderHtml('journal.window.map.link.label.places')}</a></nav>`;
+    const navMarkup = nav || mapTabsNav(opts.active || "", opts);
     const titleMarkup = title ? `<h1 class="map-page-title">${escapeHtml(title)}</h1>` : "";
-    reveal(`${navMarkup}
-      ${titleMarkup}${body}`);
+    const subMarkup = opts.subtitle ? `<p class="map-muted">${escapeHtml(opts.subtitle)}</p>` : "";
+    const stepMarkup = opts.stepNav ? `<nav class="map-page-step" aria-label="${escapeHtml(opts.stepLabel || '')}">${opts.stepNav}</nav>` : "";
+    reveal(`<header class="map-page-head">${titleMarkup}${subMarkup}${navMarkup}${stepMarkup}</header>
+      ${body}`);
   }
 
   function recorded(place) {
@@ -1551,7 +1666,7 @@ button.map-month-row:hover { background: var(--cream); }
     const body = places.length
       ? `<section class="map-card"><ol class="map-places">${items}</ol></section>`
       : `<section class="map-card"><p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.no.places.yet')}</p><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.is.a.spot.your')}</p></section>`;
-    const placesNav = `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}"><a class="map-link" href="/app/map/">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.day')}</a><span class="map-nav-current" aria-current="page">${window.JournalI18n.renderHtml('journal.window.map.link.label.places')}</span></nav>`;
+    const placesNav = mapTabsNav("places");
     pageShell(window.JournalI18n.render('journal.window.map.link.label.places'), `${body}
       <section class="map-card"><details class="map-details"><summary>${window.JournalI18n.renderHtml('journal.window.map.disclosure.label.how.places.are.worked.out')}</summary>
         <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.place.starts.from.visits.or')}</p>
@@ -1563,26 +1678,40 @@ button.map-month-row:hover { background: var(--cream); }
   function renderPlace(place) {
     const stays = asArray(place.stays).slice().reverse();
     const currentYear = String(new Date().getFullYear());
-    const visits = stays.map((stay) => {
-      const clock = (value) => value || "…";
+    const PLACE_STAYS_PAGE = 40;
+    const renderStayRow = (stay) => {
       const how = stay.kind === "worked"
         ? window.JournalI18n.render('journal.window.map.window.explanation.a.stay.your.journal.worked.out')
         : stay.kind === "photo"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
-          : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.phone.reported');
+          : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported');
       const date = dayDate(stay.day);
       const dayText = String(stay.day || "").slice(0, 4) !== currentYear ? shortDayWithYear(stay.day) : shortDay(stay.day);
       const label = date ? window.JournalI18n.render('journal.window.map.date.short.weekday', [['weekday', String(SHORT_WEEKDAYS[date.getDay()])], ['date', String(dayText)]]) : stay.day;
-      const when = (stay.kind === "photo" || (stay.start && stay.end && stay.start === stay.end))
-        ? clock(stay.start)
-        : `${clock(stay.start)}–${clock(stay.end)}`;
+      let when;
+      if (stay.kind === "photo" || (stay.start && stay.end && stay.start === stay.end)) {
+        when = stay.start || stay.end || "";
+      } else if (stay.start && !stay.end) {
+        when = window.JournalI18n.render('journal.window.map.time.since', [['start', String(stay.start)]]);
+      } else if (!stay.start && stay.end) {
+        when = window.JournalI18n.render('journal.window.map.time.until', [['end', String(stay.end)]]);
+      } else {
+        when = `${stay.start || ""}–${stay.end || ""}`;
+      }
       return `<li><span class="map-muted"><a class="map-link" href="/app/map/${escapeHtml(stay.day)}">${escapeHtml(label)}</a></span>
         <span>${escapeHtml(when)} · ${escapeHtml(how)}</span></li>`;
-    }).join("");
-    const where = [place.owner_name ? place.area?.label : null, place.words?.at && place.owner_name ? window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', String(place.words.at.name)]]) : null]
-      .filter(Boolean).map((line) => `<p class="map-row-where">${escapeHtml(line)}</p>`).join("");
+    };
+    let shownStays = Math.min(stays.length, PLACE_STAYS_PAGE);
+    const visits = stays.slice(0, shownStays).map(renderStayRow).join("");
+    const remainingStays = stays.length - shownStays;
+    const moreBtnHtml = remainingStays > 0
+      ? `<button type="button" class="map-stays-more" data-place-stays-more>${window.JournalI18n.renderHtml('journal.window.map.place.stays.show.more', [['remaining', String(remainingStays)]])}</button>`
+      : "";
+    const whereText = [place.owner_name ? place.area?.label : null, place.words?.at && place.owner_name ? window.JournalI18n.render('journal.window.map.area.label.at.place', [['name', String(place.words.at.name)]]) : null]
+      .filter(Boolean).join(" · ");
     const alias = place.alias || "";
-    pageShell(place.label, `${where}
+    const firstDayRef = stays[0]?.day || defaultMapDay();
+    pageShell(place.label, `
       <section class="map-card">${recorded(place).map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
         ${place.hidden ? `<p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.hidden')}</p>` : ""}</section>
       <section class="map-card" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.edit.this.place')}"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.edit.this.place')}</h2>
@@ -1598,8 +1727,21 @@ button.map-month-row:hover { background: var(--cream); }
           <p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.a.hidden.place.is.off.the')}</p>
           <div class="map-accuracy-actions"><button type="submit">${window.JournalI18n.renderHtml('journal.window.map.button.label.save')}</button><span class="map-muted" role="status" data-place-status></span></div>
         </form></section>
-      <section class="map-card"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.visits.and.stays.here')}</h2><ul class="map-week-items">${visits}</ul></section>
-      <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.to.remove.a.visit.or.stay')}</p></section>`);
+      <section class="map-card"><h2>${window.JournalI18n.renderHtml('journal.window.map.section.heading.visits.and.stays.here')}</h2><ul class="map-week-items" data-place-stays-list>${visits}</ul>${moreBtnHtml}</section>
+      <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.to.remove.a.visit.or.stay')}</p></section>`, mapTabsNav("", { day: firstDayRef }), { subtitle: whereText });
+    const moreBtn = root.querySelector("[data-place-stays-more]");
+    const staysList = root.querySelector("[data-place-stays-list]");
+    moreBtn?.addEventListener("click", () => {
+      const nextEnd = Math.min(stays.length, shownStays + PLACE_STAYS_PAGE);
+      if (staysList) staysList.insertAdjacentHTML("beforeend", stays.slice(shownStays, nextEnd).map(renderStayRow).join(""));
+      shownStays = nextEnd;
+      const left = stays.length - shownStays;
+      if (left > 0) {
+        moreBtn.textContent = window.JournalI18n.render('journal.window.map.place.stays.show.more', [['remaining', String(left)]]);
+      } else {
+        moreBtn.remove();
+      }
+    });
     const form = root.querySelector("[data-place-form]");
     // A phone's late blur as the menu closes goes back to the select.
     const aliasSelect = form?.elements.alias;
@@ -1653,8 +1795,17 @@ button.map-month-row:hover { background: var(--cream); }
         const to = Math.max(minute(end, 1440), from + 1);
         return `<span data-kind="${escapeHtml(item.kind)}" style="left:${(from / 14.4).toFixed(2)}%;width:${((to - from) / 14.4).toFixed(2)}%"></span>`;
       }).join("");
-      const rows = items.map((item) => `<li><span class="map-muted">${escapeHtml(entryTime(item, day.day))}</span>
-        <span>${escapeHtml(entryTitle(item))}${item.place_ref?.id ? ` · <a class="map-link" href="/app/map/place/${encodeURIComponent(item.place_ref.id)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.place')}</a>` : ""}</span></li>`).join("");
+      const dayDevices = asArray(day.devices);
+      const manyDevices = dayDevices.length > 1;
+      const rows = items.map((item) => {
+        const rawDev = Number.isInteger(item.device) ? dayDevices[item.device] : null;
+        const devLabel = rawDev === "photo"
+          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
+          : (manyDevices && rawDev ? rawDev : null);
+        const devSuffix = devLabel ? ` · <span class="map-muted">${escapeHtml(devLabel)}</span>` : "";
+        return `<li><span class="map-muted">${escapeHtml(entryTime(item, day.day))}</span>
+        <span>${escapeHtml(entryTitle(item))}${devSuffix}${item.place_ref?.id ? ` · <a class="map-link" href="/app/map/place/${encodeURIComponent(item.place_ref.id)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.place')}</a>` : ""}</span></li>`;
+      }).join("");
       const quiet = day.readings
         ? window.JournalI18n.render('journal.window.map.week.readings.without.stops', [...quantityArgs(day.readings)])
         : window.JournalI18n.render('journal.window.map.calendar.location.none');
@@ -1663,12 +1814,15 @@ button.map-month-row:hover { background: var(--cream); }
         ${items.length ? `<div class="map-strip" role="img" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.visits.and.stays.across.the.day')}">${blocks}</div><ul class="map-week-items">${rows}</ul>` : `<p class="map-muted">${escapeHtml(quiet)}</p>`}
       </section>`;
     }).join("");
-    pageShell(window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(data.start))]]), `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.other.weeks.and.this.month')}">
-        <a class="map-link" href="/app/map/week/${escapeHtml(data.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>
-        <a class="map-link" href="/app/map/week/${escapeHtml(data.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>
-        <a class="map-link" href="/app/map/month/${escapeHtml(String(data.start || '').slice(0, 6))}">${window.JournalI18n.renderHtml('journal.window.map.link.label.this.month')}</a></nav>
-      <section class="map-card">${sections}</section>
-      <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>`);
+    const weekStep = `<a class="map-link" href="/app/map/week/${escapeHtml(data.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>
+      <a class="map-link" href="/app/map/week/${escapeHtml(data.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
+    pageShell(
+      window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(data.start))]]),
+      `<section class="map-card">${sections}</section>
+      <section class="map-card"><p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.filled.bars.are.visits.your.phone')}</p></section>`,
+      mapTabsNav("week", { day: data.start }),
+      { stepNav: weekStep, stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.other.weeks.and.this.month') }
+    );
   }
 
   async function loadPage(view) {
@@ -1845,11 +1999,18 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function spanText(s, d) {
-    const a = s.start == null ? "…" : moment(s.item.arrival || s.item.first, d);
-    const b = s.end == null ? "…" : moment(s.item.departure || s.item.last, d);
+    const a = s.start == null ? null : moment(s.item.arrival || s.item.first, d);
+    const b = s.end == null ? null : moment(s.item.departure || s.item.last, d);
     if (s.isPhoto || (s.start != null && s.end != null && s.start === s.end)) {
-      return a;
+      return a || b || "";
     }
+    if (a && !b) {
+      return window.JournalI18n.render('journal.window.map.time.since', [['start', String(a)]]);
+    }
+    if (!a && b) {
+      return window.JournalI18n.render('journal.window.map.time.until', [['end', String(b)]]);
+    }
+    if (!a && !b) return "";
     return `${a}–\u200b${b}`;
   }
 
@@ -1918,7 +2079,7 @@ button.map-month-row:hover { background: var(--cream); }
         const dev = devArr[it.device];
         const deviceKey = dev?.key ?? (typeof it.device === "string" ? it.device : String(it.device ?? ""));
         const isPhoto = dev?.platform === "photo" || dev?.word_key === "photo";
-        rawItems.push({ item: it, deviceKey, isPhoto, dayStr });
+        rawItems.push({ item: it, deviceKey, deviceObj: dev || null, isPhoto, dayStr });
       }
     }
 
@@ -2077,6 +2238,7 @@ button.map-month-row:hover { background: var(--cream); }
 
       return {
         device: s.deviceKey,
+        deviceObj: s.raw?.deviceObj || null,
         isPhoto: Boolean(s.raw?.isPhoto),
         kind: it.kind,
         days: s.days,
@@ -2445,7 +2607,8 @@ button.map-month-row:hover { background: var(--cream); }
 
   async function renderMonth(data) {
     const m = monthModel(data, data.today);
-    const monthNav = `<nav class="map-page-nav" aria-label="${window.JournalI18n.renderHtml('journal.window.map.accessible.name.more.of.your.location')}"><a class="map-link" href="/app/map/">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.day')}</a><span class="map-nav-current" aria-current="page">${window.JournalI18n.renderHtml('journal.window.map.link.label.this.month')}</span><a class="map-link" href="/app/map/places">${window.JournalI18n.renderHtml('journal.window.map.link.label.places')}</a>${m.previous ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.previous.month')}</a>` : ""}${m.next && String(m.next) <= String(m.today || "").slice(0, 6) ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.next.month')}</a>` : ""}</nav>`;
+    const monthNav = mapTabsNav("month", { day: `${m.year}${String(m.monthNum || String(data.month || '').slice(4, 6)).padStart(2, '0')}01`, month: data.month });
+    const monthStep = `${m.previous ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.previous)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.previous.month')}</a>` : ""}${m.next && String(m.next) <= String(m.today || "").slice(0, 6) ? `<a class="map-link" href="/app/map/month/${escapeHtml(m.next)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.next.month')}</a>` : ""}`;
 
     if (!m.journalHasLocation) {
       renderJournalEmpty();
@@ -2479,7 +2642,7 @@ button.map-month-row:hover { background: var(--cream); }
           <p class="map-muted">${window.JournalI18n.renderHtml('journal.window.map.visible.text.location.may.have.been.paused.or')}</p>
           ${nearestLink}
         </div>
-      </div>`, monthNav);
+      </div>`, monthNav, { stepNav: monthStep });
       return;
     }
 
@@ -2553,9 +2716,6 @@ button.map-month-row:hover { background: var(--cream); }
       <p>${window.JournalI18n.renderHtml('journal.window.map.visible.text.there.s.no.street.map.the')}</p>`;
 
     pageShell(window.JournalI18n.render('journal.window.map.month.heading', [['month', String(m.monthName)], ['year', String(m.year)]]), `<div class="map-month">
-      <header class="map-month-head">
-        <p class="map-month-lede">${window.JournalI18n.renderHtml('journal.window.map.visible.text.the.stops.your.journal.holds.for')}</p>
-      </header>
       <div class="map-month-layout">
         <section class="map-month-panel" aria-labelledby="map-month-h">
           <h2 id="map-month-h" class="visually-hidden">${window.JournalI18n.renderHtml('journal.window.map.section.heading.the.map')}</h2>
@@ -2607,7 +2767,11 @@ button.map-month-row:hover { background: var(--cream); }
         </div>
       </div>
       <p class="visually-hidden" aria-live="polite" data-map-month-live></p>
-    </div>`, monthNav);
+    </div>`, monthNav, {
+      subtitle: window.JournalI18n.render('journal.window.map.visible.text.the.stops.your.journal.holds.for'),
+      stepNav: monthStep,
+      stepLabel: window.JournalI18n.render('journal.window.map.accessible.name.more.of.your.location'),
+    });
 
     function live(text) {
       const el = root.querySelector("[data-map-month-live]");
@@ -2888,7 +3052,9 @@ button.map-month-row:hover { background: var(--cream); }
                 ? window.JournalI18n.render('journal.window.map.month.day.stay.readings', quantityArgs(s.item.count))
                 : s.isPhoto
                   ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
-                  : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.phone.reported'),
+                  : s.deviceObj
+                    ? deviceDescription('visit', s.deviceObj, 'journal.window.map.entry.reported.visit', String(s.deviceObj.phrase ?? ''))
+                    : window.JournalI18n.render('journal.window.map.window.explanation.a.visit.your.device.reported'),
               s.start == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.arrival') : s.end == null ? window.JournalI18n.render('journal.window.map.entry.time.missing.departure') : "",
             ].filter(Boolean);
             if (!s.onMap) bits.push(window.JournalI18n.render('journal.window.map.window.explanation.hidden.from.the.map'));

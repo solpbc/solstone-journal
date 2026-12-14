@@ -2,12 +2,14 @@
 
 /* Week View Styles */
 .week-dashboard {
-  padding: 1.5rem 2rem 5rem;
+  padding: 1.5rem 2rem 3.5rem;
   background: var(--cream-bright);
   width: 100%;
   box-sizing: border-box;
   max-width: 1000px;
-  margin: 0 auto;
+  margin: 16px auto;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -141,7 +143,8 @@
 .week-row-source,
 .week-nav a,
 .week-prev-repeat a {
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .week-row-source:hover,
 .week-nav a:hover,
@@ -154,11 +157,12 @@
   outline-offset: 2px;
 }
 .week-row-text a {
-  color: inherit;
-  text-decoration-color: var(--ink-faint);
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .week-row-text a:hover {
-  color: var(--ink);
+  color: var(--orange-text-aa);
 }
 .week-row-text a:focus-visible {
   outline: 2px solid var(--focus);
@@ -239,8 +243,17 @@
 }
 .week-nav {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 1rem;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.25rem;
+}
+.week-nav-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
 }
 .week-end-line {
   color: var(--ink-soft);
@@ -434,6 +447,9 @@
 
 @media (max-width: 768px) {
   .week-dashboard {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
     padding: 1rem 1rem 5rem;
   }
   .week-day-open,

@@ -201,9 +201,11 @@
   function renderWeekHtml(model) {
     let html = '<div class="week-dashboard" data-week-day="' + esc(model.day) + '">';
 
-    // Top Nav (above title)
+    // Top Nav (above title): always carry a link back to today alongside prev/next week steps
+    html += '<div class="week-nav">';
+    html += '<a class="week-nav-today" href="/app/home">' + window.JournalI18n.renderHtml('journal.window.home.week.navigation.today') + '</a>';
     if (model.prev_href || model.next_href) {
-      html += '<div class="week-nav">';
+      html += '<div class="week-nav-steps">';
       if (model.prev_href) {
         html += '<a class="week-nav-prev" href="' + esc(model.prev_href) + '">' + esc(model.prev_label) + '</a>';
       }
@@ -212,6 +214,7 @@
       }
       html += '</div>';
     }
+    html += '</div>';
 
     // Header
     html += '<div class="week-header">';

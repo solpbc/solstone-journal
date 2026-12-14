@@ -23,7 +23,7 @@
   --tr-screen: var(--warn);
   --tr-import: var(--orange);
   --tr-photo: var(--ink-faint);
-  --tr-pages: var(--hairline-2);
+  --tr-pages: var(--ink-faint);
   --tr-sleep: var(--ink-soft);
   --tr-workout: var(--danger);
   --tr-glow: color-mix(in srgb, var(--gold) 32%, var(--paper));
@@ -42,7 +42,8 @@
 .tr-seg-glow, .tr-zoom-pill-glow, .tr-legend-glow { --tr-kind: var(--orange-ink); --tr-kind-fill: var(--tr-glow); color: var(--ink); }
 .tr-seg-markdown, .tr-zoom-pill-markdown, .tr-legend-markdown { --tr-kind: var(--tr-import); --tr-kind-mix: 32%; }
 .tr-seg-image, .tr-zoom-pill-image, .tr-legend-image { --tr-kind: var(--tr-photo); --tr-kind-mix: 36%; }
-.tr-seg-browser, .tr-zoom-pill-browser, .tr-legend-browser { --tr-kind: var(--tr-pages); --tr-kind-fill: var(--cream-bright); }
+.tr-seg-browser, .tr-zoom-pill-browser, .tr-legend-browser { --tr-kind: var(--tr-pages); --tr-kind-fill: color-mix(in srgb, var(--tr-pages) 18%, var(--paper)); }
+.tr-legend-failed { --tr-kind: var(--danger); --tr-kind-fill: var(--danger-wash); }
 .tr-body-event-sleep, .tr-legend-sleep { --tr-kind: var(--tr-sleep); --tr-kind-mix: 40%; }
 .tr-body-event-workout, .tr-legend-workout { --tr-kind: var(--tr-workout); --tr-kind-mix: 30%; }
 /* A detail pill holding both audio and screen: half of each, side by side. */
@@ -92,16 +93,22 @@
 .tr-day-latest {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ink-faint-paper);
+  color: var(--ink-soft);
 }
 
 /* Under the day heading, only when part of the day was recorded on another
    clock: says which, so the grid's times read right. */
 .tr-day-zones {
-  margin: -4px 0 12px;
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
   font-size: 0.8125rem;
-  color: var(--ink-faint-paper);
+  color: var(--ink-soft);
 }
+.tr-day-zones[hidden] { display: none; }
 
 .tr-card {
   min-height: calc(100vh - 48px);
@@ -114,7 +121,7 @@
   /* The detail rail widens a little for a day with several streams, so each
      stream column has room for its device's label. */
   --tr-zoom-streams: 1;
-  --tr-zoom-col: clamp(120px, calc(72px + var(--tr-zoom-streams) * 104px), max(120px, 24vw));
+  --tr-zoom-col: clamp(120px, calc(72px + var(--tr-zoom-streams) * 124px), max(120px, 28vw));
 }
 
 .tr-card[data-zoom-streams="2"] { --tr-zoom-streams: 2; }
@@ -288,6 +295,7 @@
 .tr-segments {
   --seg-col-0: 8px;
   --seg-col-1: 56px;
+  --seg-col-w: 40px;
   position: absolute;
   left: 64px;
   right: 0;
@@ -299,7 +307,8 @@
 
 .tr-seg {
   position: absolute;
-  width: 40px;
+  width: var(--seg-col-w);
+  box-sizing: border-box;
   border-radius: 12px;
   box-shadow: 0 1px 1px rgba(0,0,0,.04);
   pointer-events: auto;
@@ -336,8 +345,13 @@
   box-shadow: 0 1px 2px rgba(0,0,0,.08);
 }
 
-.tr-seg-col-0 { left: var(--seg-col-0); }
-.tr-seg-col-1 { left: var(--seg-col-1); }
+.tr-seg-col-0 { --seg-col-base: var(--seg-col-0); left: var(--seg-col-0); }
+.tr-seg-col-1 { --seg-col-base: var(--seg-col-1); left: var(--seg-col-1); }
+.tr-seg[data-seg-lanes] {
+  left: calc(var(--seg-col-base) + (var(--seg-col-w) * var(--seg-lane, 0) / var(--seg-lanes, 1)));
+  width: max(8px, calc(var(--seg-col-w) / var(--seg-lanes, 1) - 1px));
+  border-radius: 6px;
+}
 
 .tr-seg-image {
   min-height: 4px;
@@ -1316,14 +1330,14 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Under the rail's heading, each stream column's device. 18px, which
+/* Under the rail's heading, each stream column's device. 34px, which
    ZOOM_STREAMS_HEIGHT in transcripts.js must equal. */
 .tr-zoom-streams {
   position: absolute;
   top: 16px;
   left: 68px;
   right: 4px;
-  height: 18px;
+  height: 34px;
   z-index: 3;
 }
 
@@ -1332,15 +1346,19 @@
   top: 0;
   left: 0;
   right: 0;
+  height: 34px;
   box-sizing: border-box;
-  padding: 0 2px;
+  padding: 2px 3px;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 15px;
   color: var(--ink-soft);
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 /* 64px, the day rail's width: the detail rail names midnight too now, and 48px
@@ -1348,7 +1366,7 @@
 .tr-zoom-labels {
   position: absolute;
   left: 0;
-  top: 34px;
+  top: 50px;
   bottom: 12px;
   width: 64px;
   background: var(--cream-bright);
@@ -1368,7 +1386,7 @@
 
 .tr-zoom-grid {
   position: absolute;
-  top: 34px;
+  top: 50px;
   bottom: 12px;
   left: 0;
   right: 0;
@@ -1378,7 +1396,7 @@
   position: absolute;
   left: 68px;
   right: 4px;
-  top: 34px;
+  top: 50px;
   bottom: 12px;
 }
 
@@ -1793,8 +1811,10 @@
 }
 
 /* deleting a stretch of time: the day-level act on the heading row, and the dialog's fields */
-.tr-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 20px; }
-.tr-day-head .tr-day-heading { margin-bottom: 0; }
+.tr-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--hairline); border-radius: 12px; }
+.tr-day-head .tr-day-heading { margin: 0; font-size: 1.5rem; line-height: 1.2; color: var(--ink); }
+.tr-location-map-back { margin: 12px 0 0; }
+.tr-location-map-link { color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
 /* The day switch: everything, transcripts or messages. */
 .tr-show { display: inline-flex; margin-right: auto; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); overflow: hidden; }
 .tr-show[hidden] { display: none; }
@@ -1824,7 +1844,7 @@
 .tr-stretch-bounds { font-weight: 600; color: var(--ink); }
 .tr-stretch-checking { color: var(--ink-soft); }
 .tr-stretch-later { color: var(--ink-soft); }
-.tr-stretch-retry { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.tr-stretch-retry { background: none; border: 0; padding: 0; font: inherit; color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 #trDeleteSegmentModal .trash-danger-outline:disabled, #trDeleteSegmentModal .trash-primary:disabled, #trDeleteSegmentModal .btn-danger:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 560px) { .tr-stretch-fields { grid-template-columns: 1fr; } }
 
@@ -3666,7 +3686,8 @@ body.presentation-mode .tr-label,
 body.presentation-mode .tr-zoom-label { font-size: 14px; color: var(--ink); }
 body.presentation-mode .tr-now-label { font-size: 14px; font-weight: 700; }
 body.presentation-mode .tr-now-marker { border-top-width: 3px; }
-body.presentation-mode .tr-seg { width: 48px; box-shadow: 0 2px 4px rgba(0,0,0,.10); }
+body.presentation-mode .tr-segments { --seg-col-w: 48px; }
+body.presentation-mode .tr-seg { box-shadow: 0 2px 4px rgba(0,0,0,.10); }
 body.presentation-mode :is(.tr-seg-audio, .tr-seg-screen):not(.tr-seg-pending, .tr-seg-analyzing, .tr-seg-awaiting) { --tr-kind-mix: 85%; border-width: 2px; }
 body.presentation-mode .tr-seg-browser { border-width: 2px; }
 body.presentation-mode .tr-zoom-pill { font-weight: 700; }
@@ -4509,7 +4530,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   <div data-date-nav data-date-nav-keep-search></div>
   <div class="tr-day-head">
     <div class="tr-day-title">
-      <h2 class="tr-day-heading" data-date-nav-heading></h2>
+      <h1 class="tr-day-heading" data-date-nav-heading></h1>
       <p class="tr-day-latest" id="trDayLatest" hidden></p>
     </div>
     <button type="button" id="trStretchBtn" class="tr-stretch-btn" hidden><span data-stretch-icon aria-hidden="true"></span><span data-stretch-label></span></button>
@@ -4527,6 +4548,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     <span class="tr-legend-item" data-legend-kind="image" hidden><span class="tr-legend-dot tr-legend-image" aria-hidden="true"></span>{{journal.window.transcripts.photo.copy.label.photo}}</span>
     <span class="tr-legend-item" data-legend-kind="sleep" hidden><span class="tr-legend-dot tr-legend-sleep" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.sleep}}</span>
     <span class="tr-legend-item" data-legend-kind="workout" hidden><span class="tr-legend-dot tr-legend-workout" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.workout}}</span>
+    <span class="tr-legend-item" data-legend-kind="failed" hidden><span class="tr-legend-dot tr-legend-failed" aria-hidden="true"></span>{{journal.window.transcripts.legend.failed}}</span>
   </div>
   <div class="tr-social-filter" id="trSocialFilter" role="group" aria-label="{{journal.window.transcripts.social.filter.label}}" hidden>
     <span class="tr-social-filter-label">{{journal.window.transcripts.social.filter.label}}</span>

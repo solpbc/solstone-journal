@@ -256,7 +256,8 @@ a.pulse-device-chip--failing {
 .pulse-device-empty a,
 .pulse-device-utilities a {
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 500;
 }
 
@@ -322,7 +323,8 @@ a.pulse-device-chip--failing {
 .pulse-import-review-actions a {
   color: var(--orange-text-aa);
   font-weight: 600;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .pulse-import-review-actions a:hover {
@@ -724,7 +726,8 @@ a.pulse-device-chip--failing {
   align-items: center;
   justify-content: flex-end;
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -748,7 +751,7 @@ a.pulse-device-chip--failing {
 .pulse-vitals-verdict.red { color: var(--danger); }
 .pulse-vitals-verdict.neutral { color: var(--ink-soft); }
 
-.pulse-vitals-cta { color: var(--orange-text-aa); text-decoration: none; }
+.pulse-vitals-cta { color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Not yet, and that's fine: a full-width calm row, a hollow ring (shape, not
    only colour), never a chip and never counted (the day-0 rule). */
@@ -859,10 +862,11 @@ a.pulse-device-chip--failing {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--warn-ink);
+  color: var(--orange-text-aa);
   font-size: 0.95rem;
   font-weight: 600;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .pulse-reflection-link:hover,
@@ -1003,19 +1007,39 @@ a.pulse-device-chip--failing {
 }
 
 .pulse-connections-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pulse-connections-row:last-child {
+  border-bottom: 0;
 }
 
 .pulse-connections-name,
-.pulse-connections-footer a,
-.pulse-connections-more,
 .pulse-connections-cluster a {
   color: var(--ink);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-2);
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+
+.pulse-connections-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pulse-connections-footer a,
+.pulse-connections-more {
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 500;
 }
 
@@ -1024,6 +1048,7 @@ a.pulse-device-chip--failing {
 .pulse-connections-more:hover,
 .pulse-connections-cluster a:hover {
   text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 .pulse-connections-chip-list {
@@ -1031,6 +1056,7 @@ a.pulse-device-chip--failing {
   flex-wrap: wrap;
   gap: 0.3rem;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .pulse-connections-chip {
@@ -1038,9 +1064,13 @@ a.pulse-device-chip--failing {
   border: 1px solid var(--hairline);
   border-radius: 999px;
   color: var(--ink-soft);
-  font-size: 0.72rem;
-  line-height: 1;
-  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  padding: 0.2rem 0.5rem;
+}
+
+.pulse-connections-meta {
+  flex-basis: 100%;
 }
 
 .pulse-connections-meta,
@@ -1088,7 +1118,8 @@ a.pulse-device-chip--failing {
   margin-top: 0.5rem;
   font-size: 0.8rem;
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .pulse-tell-more:hover {
   text-decoration: underline;
@@ -1505,7 +1536,8 @@ a.pulse-device-chip--failing {
 .pulse-today-exp-link,
 .pulse-yesterday-more {
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 500;
 }
 .pulse-today-exp-link:hover,

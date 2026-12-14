@@ -147,17 +147,17 @@ fn backend_metadata(
         // both names reach the same embedded recognizer on mobile.
         json!([
             {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with", "env_key": null, "settings": []},
-            {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing", "description": "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with", "env_key": null, "settings": []},
+            {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.local.on.this.device", "description": "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with", "env_key": null, "settings": []},
         ])
     } else if has_local_multilingual {
         json!([
         {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["model_version", "device", "timeout_sec"]},
-        {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["device"]},
+        {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["device"]},
         ])
     } else {
         json!([
         {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt", "env_key": null, "settings": ["model_version", "device", "timeout_sec"]},
-        {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet", "env_key": null, "settings": ["device"]},
+        {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet", "env_key": null, "settings": ["device"]},
         ])
     };
     resolve_table(locale, &mut backends);

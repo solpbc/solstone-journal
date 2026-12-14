@@ -123,6 +123,78 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
     year_view_part(root, today, year, locale, true)
 }
 
+fn merge_place_rows(
+    places: Vec<(String, String, Vec<String>)>,
+) -> Vec<(String, String, Vec<String>)> {
+    // Distinct stops that resolve to the same display label (e.g. a shared area
+    // fallback) combine into one row with their union of days so the list does
+    // not repeat identical place labels with split week strips.
+    let mut by_label: BTreeMap<String, (String, String, std::collections::BTreeSet<String>)> =
+        BTreeMap::new();
+    for (id, label, days) in places {
+        if days.is_empty() {
+            continue;
+        }
+        let key = label.trim().to_lowercase();
+        let entry = by_label
+            .entry(key)
+            .or_insert_with(|| (id.clone(), label, std::collections::BTreeSet::new()));
+        if id < entry.0 {
+            entry.0 = id;
+        }
+        entry.2.extend(days);
+    }
+    let mut rows: Vec<(String, String, Vec<String>)> = by_label
+        .into_values()
+        .map(|(id, label, days)| (id, label, days.into_iter().collect()))
+        .collect();
+    rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+    rows
+}
+
+struct MergedName {
+    display: String,
+    type_counts: BTreeMap<String, usize>,
+    days: std::collections::BTreeSet<String>,
+}
+
+fn merge_name_rows(
+    names: Vec<(String, String, Vec<String>)>,
+) -> Vec<(String, String, Vec<String>)> {
+    // A name detected under several entity types combines under the type with
+    // the most days (tie-breaking alphabetically) so the same name does not
+    // fragment into duplicate rows across sections.
+    let mut by_name: BTreeMap<String, MergedName> = BTreeMap::new();
+    for (entity_type, name, days) in names {
+        if days.is_empty() {
+            continue;
+        }
+        let key = name.trim().to_lowercase();
+        let count = days.len();
+        let entry = by_name.entry(key).or_insert_with(|| MergedName {
+            display: name,
+            type_counts: BTreeMap::new(),
+            days: std::collections::BTreeSet::new(),
+        });
+        *entry.type_counts.entry(entity_type).or_insert(0) += count;
+        entry.days.extend(days);
+    }
+    let mut rows: Vec<(String, String, Vec<String>)> = by_name
+        .into_values()
+        .map(|merged| {
+            let best_type = merged
+                .type_counts
+                .into_iter()
+                .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+                .map(|(t, _)| t)
+                .unwrap_or_default();
+            (best_type, merged.display, merged.days.into_iter().collect())
+        })
+        .collect();
+    rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+    rows
+}
+
 /// The view, with or without its threads (places and names). Without them,
 /// `places` and `names` are empty, `threads` is false, and the years are the
 /// ones the layers hold.
@@ -219,20 +291,22 @@ pub(crate) fn year_view_part(
     };
 
     // Rows run in the order they first appear in the year, then by label.
-    let mut place_rows: Vec<(String, String, Vec<String>)> = places
-        .into_iter()
-        .map(|(id, label, days)| (id, label, days.into_iter().collect()))
-        .collect();
-    place_rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
-    let mut name_rows: Vec<(String, String, Vec<String>)> = names
-        .into_iter()
-        .map(|name| {
-            let days = name.days.into_iter().filter(in_year).collect();
-            (name.entity_type, name.name, days)
-        })
-        .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
-        .collect();
-    name_rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+    let place_rows = merge_place_rows(
+        places
+            .into_iter()
+            .map(|(id, label, days)| (id, label, days.into_iter().collect()))
+            .collect(),
+    );
+    let name_rows = merge_name_rows(
+        names
+            .into_iter()
+            .map(|name| {
+                let days = name.days.into_iter().filter(in_year).collect();
+                (name.entity_type, name.name, days)
+            })
+            .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
+            .collect(),
+    );
 
     json!({
         "year": year,
@@ -405,21 +479,23 @@ mod tests {
             };
 
         // Rows run in the order they first appear in the year, then by label.
-        let mut place_rows: Vec<(String, String, Vec<String>)> = places
-            .into_iter()
-            .map(|(id, label, days)| (id, label, days.into_iter().filter(in_year).collect()))
-            .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
-            .collect();
-        place_rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
-        let mut name_rows: Vec<(String, String, Vec<String>)> = names
-            .into_iter()
-            .map(|name| {
-                let days = name.days.into_iter().filter(in_year).collect();
-                (name.entity_type, name.name, days)
-            })
-            .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
-            .collect();
-        name_rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+        let place_rows = super::merge_place_rows(
+            places
+                .into_iter()
+                .map(|(id, label, days)| (id, label, days.into_iter().filter(in_year).collect()))
+                .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
+                .collect(),
+        );
+        let name_rows = super::merge_name_rows(
+            names
+                .into_iter()
+                .map(|name| {
+                    let days = name.days.into_iter().filter(in_year).collect();
+                    (name.entity_type, name.name, days)
+                })
+                .filter(|(_, _, days): &(String, String, Vec<String>)| !days.is_empty())
+                .collect(),
+        );
 
         let layer = |counts: BTreeMap<String, u64>| -> BTreeMap<String, u64> {
             counts.into_iter().filter(|(day, _)| in_year(day)).collect()
@@ -481,10 +557,7 @@ mod tests {
         solstone_core_facets::hide_detected_name(root, "work", "Ben Okri").unwrap();
         visits(root, &["20240610", "20251001"], 39.7527);
         visits(root, &["20251002", "20251003"], 39.7627);
-        let hidden = year_view(root, "20261117", Some("2025"))["places"][1]["id"]
-            .as_str()
-            .unwrap()
-            .to_owned();
+        let hidden = PlaceStore::read(root).places[1].id.clone();
         PlaceStore::update(root, |store| {
             for place in &mut store.places {
                 if place.id == hidden {
@@ -641,6 +714,61 @@ mod tests {
         .unwrap();
         let view = year_view(root.path(), "20261117", None);
         assert_eq!(view["places"], json!([]));
+    }
+
+    #[test]
+    fn duplicate_place_labels_and_multi_type_names_collapse_into_one_row() {
+        let places = super::merge_place_rows(vec![
+            (
+                "place_b".to_owned(),
+                "near Denver, Colorado".to_owned(),
+                vec!["20250201".to_owned(), "20250203".to_owned()],
+            ),
+            (
+                "place_a".to_owned(),
+                "near Denver, Colorado".to_owned(),
+                vec!["20250110".to_owned(), "20250201".to_owned()],
+            ),
+            (
+                "place_c".to_owned(),
+                "home".to_owned(),
+                vec!["20250105".to_owned()],
+            ),
+        ]);
+        assert_eq!(places.len(), 2);
+        assert_eq!(places[0].0, "place_c");
+        assert_eq!(places[1].0, "place_a");
+        assert_eq!(places[1].1, "near Denver, Colorado");
+        assert_eq!(places[1].2, vec!["20250110", "20250201", "20250203"]);
+
+        let names = super::merge_name_rows(vec![
+            (
+                "Person".to_owned(),
+                "Solstone".to_owned(),
+                vec!["20250104".to_owned()],
+            ),
+            (
+                "Company".to_owned(),
+                "Solstone".to_owned(),
+                vec![
+                    "20250102".to_owned(),
+                    "20250103".to_owned(),
+                    "20250104".to_owned(),
+                ],
+            ),
+            (
+                "Tool".to_owned(),
+                "solstone".to_owned(),
+                vec!["20250105".to_owned()],
+            ),
+        ]);
+        assert_eq!(names.len(), 1);
+        assert_eq!(names[0].0, "Company");
+        assert_eq!(names[0].1, "Solstone");
+        assert_eq!(
+            names[0].2,
+            vec!["20250102", "20250103", "20250104", "20250105"]
+        );
     }
 
     async fn get(root: &Path, uri: &str) -> (StatusCode, String) {

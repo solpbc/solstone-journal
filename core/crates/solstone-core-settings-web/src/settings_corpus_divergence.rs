@@ -322,6 +322,129 @@ pub fn apply_permanent_status_rename_refusal_divergence(expected: &mut Value) {
     recompute_case_digests(expected);
 }
 
+/// Permanent narrow divergence introduced 2026-12-13: settings owner copy now
+/// uses plain lowercase labels for `parakeet-cpp` and vision category defaults
+/// (group `"screen analysis"` and lowercase extraction guidance) and displays
+/// consistent `KB`/`MB`/`GB` byte-unit labels instead of `KiB`/`MiB`/`GiB`.
+/// Applies only to the five frozen `GET api/transcribe` phases, the one frozen
+/// `populated` `GET api/storage` summary, and the nine frozen vision cases.
+pub fn apply_permanent_settings_copy_and_units_divergence(expected: &mut Value) {
+    let parakeet_cpp_label = solstone_core_convey_http::window_catalog::text(
+        solstone_core_convey_http::window_catalog::ENGLISH,
+        "journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows",
+    );
+    let mut transcribe_updated = 0;
+    for phase in ["established", "malformed", "populated", "rich", "tokened"] {
+        let label = expected
+            .pointer_mut(&format!(
+                "/phases/{phase}/GET api~1transcribe/normalized/backends/1/label"
+            ))
+            .unwrap_or_else(|| panic!("frozen {phase} GET api/transcribe backends[1].label"));
+        assert_eq!(
+            *label,
+            Value::String("parakeet.cpp - local processing (linux and windows)".to_owned()),
+            "frozen {phase} GET api/transcribe captured legacy parakeet.cpp label"
+        );
+        *label = Value::String(parakeet_cpp_label.clone());
+        transcribe_updated += 1;
+    }
+    assert_eq!(transcribe_updated, 5);
+
+    let raw_media_human = expected
+        .pointer_mut("/phases/populated/GET api~1storage/normalized/summary/raw_media_human")
+        .expect("frozen populated GET api/storage raw_media_human");
+    assert_eq!(
+        *raw_media_human,
+        Value::String("6.0 KiB".to_owned()),
+        "frozen populated GET api/storage captured KiB label"
+    );
+    *raw_media_human = Value::String("6.0 KB".to_owned());
+
+    let vision_extractions = [
+        (
+            "browsing",
+            "extract when visiting distinctly different websites or search results",
+        ),
+        (
+            "calendar",
+            "extract when the visible date range, event detail, availability grid, booking page, or scheduling workflow changes",
+        ),
+        (
+            "code",
+            "extract when viewing different repositories, files, or switching between editor and browser",
+        ),
+        ("gaming", ""),
+        (
+            "media",
+            "keep one frame only; video playback doesn't benefit from reading text",
+        ),
+        (
+            "meeting",
+            "extract when shared content type changes (screen share vs participant grid) or meeting platform differs",
+        ),
+        (
+            "messaging",
+            "extract when conversation partner, channel, or messaging app changes",
+        ),
+        (
+            "productivity",
+            "extract when a different app or service is shown",
+        ),
+        (
+            "reading",
+            "extract when viewing a different document, article, or PDF",
+        ),
+        (
+            "social",
+            "extract when the platform, feed context, or visible thread changes",
+        ),
+        (
+            "terminal",
+            "extract when showing distinctly different content (code diffs, logs, or documentation)",
+        ),
+    ];
+    let vision_pointers = [
+        "/phases/established/GET api~1vision/normalized/category_defaults",
+        "/phases/malformed/GET api~1vision/normalized/category_defaults",
+        "/phases/populated/GET api~1vision/normalized/category_defaults",
+        "/phases/rich/GET api~1vision/normalized/category_defaults",
+        "/phases/tokened/GET api~1vision/normalized/category_defaults",
+        "/mutations/PUT vision.max-extractions/normalized/category_defaults",
+        "/mutations/PUT vision.redact-trims-blanks/normalized/category_defaults",
+        "/mutations_malformed/PUT vision.max-extractions/normalized/category_defaults",
+        "/mutations_malformed/PUT vision.redact-trims-blanks/normalized/category_defaults",
+    ];
+    let mut vision_updated = 0;
+    for pointer in vision_pointers {
+        let categories = expected
+            .pointer_mut(pointer)
+            .and_then(Value::as_object_mut)
+            .unwrap_or_else(|| panic!("missing frozen vision defaults {pointer}"));
+        for (name, extraction) in vision_extractions {
+            let entry = categories
+                .get_mut(name)
+                .and_then(Value::as_object_mut)
+                .unwrap_or_else(|| panic!("missing frozen category {name} at {pointer}"));
+            assert_eq!(
+                entry.get("group"),
+                Some(&Value::String("Screen Analysis".to_owned())),
+                "frozen {pointer}/{name} captured title-case Screen Analysis group"
+            );
+            entry.insert(
+                "group".to_owned(),
+                Value::String("screen analysis".to_owned()),
+            );
+            entry.insert(
+                "extraction".to_owned(),
+                Value::String(extraction.to_owned()),
+            );
+        }
+        vision_updated += 1;
+    }
+    assert_eq!(vision_updated, 9);
+    recompute_case_digests(expected);
+}
+
 fn update_empty_journal_name_probes(value: &mut Value) {
     match value {
         Value::Object(map) => {

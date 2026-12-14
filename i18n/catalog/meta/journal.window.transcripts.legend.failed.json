@@ -1,0 +1,16 @@
+{
+  "description": "Timeline legend item for segments that could not be processed on the transcripts view.",
+  "context": "Journal window, transcripts view. Legend key label for failed timeline segments.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "13855665ee41eb5e0899858b4fa70125b0315f60207ff756fa608dd1bc47bb54",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

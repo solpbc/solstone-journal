@@ -37,6 +37,15 @@
   const PATH = '/app/year/';
   const READ = '/app/year/api/view';
   const SOURCES = '/app/sources/';
+  const THREAD_PAGE_SIZE = 50;
+
+  function formatCount(value) {
+    try {
+      return new Intl.NumberFormat(global.JournalI18n?.formatLocale || undefined).format(value);
+    } catch (_) {
+      return String(value);
+    }
+  }
 
   // What a day cell can count. Each is a count its own app already shows,
   // with that app's nouns; a day opens on that app's page for it.
@@ -431,44 +440,94 @@
       }
     }
 
+    function ensureRowNode(row) {
+      if (row.node) return row.node;
+      const node = el(doc, 'div', 'year-th-row');
+      node.setAttribute('data-thread', row.id);
+      const label = el(doc, 'button', 'year-th-label', row.label);
+      label.setAttribute('type', 'button');
+      label.setAttribute('title', row.label);
+      label.setAttribute('aria-expanded', 'false');
+      row.labelNode = label;
+      label.addEventListener('click', () => select(row, null));
+      // Left and right walk the weeks this row holds.
+      label.addEventListener('keydown', (event) => {
+        if (!event || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
+        if (typeof event.preventDefault === 'function') event.preventDefault();
+        const at = chosen && chosen.row === row && chosen.week != null ? row.held.indexOf(chosen.week) : -1;
+        const next = event.key === 'ArrowRight' ? Math.min(at + 1, row.held.length - 1) : Math.max(at - 1, 0);
+        select(row, row.held[next]);
+      });
+      node.appendChild(label);
+      row.cells = {};
+      row.held.forEach((week) => {
+        const cell = el(doc, 'button', 'year-th-cell');
+        cell.setAttribute('type', 'button');
+        cell.setAttribute('tabindex', '-1');
+        cell.setAttribute('data-week', String(week));
+        cell.setAttribute('aria-label', cellLabel(row, week));
+        cell.setAttribute('style', `--year-w:${week};--year-heat:${heat(row.weeks[week].length).toFixed(3)}`);
+        cell.addEventListener('click', () => select(row, week));
+        row.cells[week] = cell;
+        node.appendChild(cell);
+      });
+      row.node = node;
+      return node;
+    }
+
+    function renderGroupRows(group, query) {
+      const matched = query
+        ? group.rows.filter((row) => row.label.toLowerCase().includes(query))
+        : group.rows;
+      group.matched = matched;
+      const shownCount = Math.min(matched.length, group.limit);
+      group.rowsHost.textContent = '';
+      for (let i = 0; i < shownCount; i += 1) {
+        group.rowsHost.appendChild(ensureRowNode(matched[i]));
+      }
+      setHidden(group.heading, matched.length === 0);
+      setHidden(group.rowsHost, matched.length === 0);
+      const remaining = matched.length - shownCount;
+      if (remaining > 0) {
+        group.moreBtn.textContent = global.JournalI18n.render('journal.window.year.threads.show.more', [['remaining', formatCount(remaining)]]);
+        setHidden(group.moreWrap, false);
+      } else {
+        setHidden(group.moreWrap, true);
+      }
+      return matched.length;
+    }
+
     groups.forEach((group) => {
       const heading = el(doc, 'h2', 'year-th-section', `${group.title} `);
-      heading.appendChild(el(doc, 'small', null, global.JournalI18n.render(group.countMessage, [['total_quantity', global.JournalI18n.cardinalQuantity(group.rows.length)], ['total_count', String(group.rows.length)]])));
+      heading.appendChild(el(doc, 'small', null, global.JournalI18n.render(group.countMessage, [['total_quantity', global.JournalI18n.cardinalQuantity(group.rows.length)], ['total_count', formatCount(group.rows.length)]])));
       group.heading = heading;
-      table.appendChild(heading);
-      group.rows.forEach((row) => {
-        const node = el(doc, 'div', 'year-th-row');
-        node.setAttribute('data-thread', row.id);
-        const label = el(doc, 'button', 'year-th-label', row.label);
-        label.setAttribute('type', 'button');
-        label.setAttribute('title', row.label);
-        label.setAttribute('aria-expanded', 'false');
-        row.labelNode = label;
-        label.addEventListener('click', () => select(row, null));
-        // Left and right walk the weeks this row holds.
-        label.addEventListener('keydown', (event) => {
-          if (!event || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
-          if (typeof event.preventDefault === 'function') event.preventDefault();
-          const at = chosen && chosen.row === row && chosen.week != null ? row.held.indexOf(chosen.week) : -1;
-          const next = event.key === 'ArrowRight' ? Math.min(at + 1, row.held.length - 1) : Math.max(at - 1, 0);
-          select(row, row.held[next]);
-        });
-        node.appendChild(label);
-        row.cells = {};
-        row.held.forEach((week) => {
-          const cell = el(doc, 'button', 'year-th-cell');
-          cell.setAttribute('type', 'button');
-          cell.setAttribute('tabindex', '-1');
-          cell.setAttribute('data-week', String(week));
-          cell.setAttribute('aria-label', cellLabel(row, week));
-          cell.setAttribute('style', `--year-w:${week};--year-heat:${heat(row.weeks[week].length).toFixed(3)}`);
-          cell.addEventListener('click', () => select(row, week));
-          row.cells[week] = cell;
-          node.appendChild(cell);
-        });
-        row.node = node;
-        table.appendChild(node);
+      group.limit = THREAD_PAGE_SIZE;
+      group.matched = group.rows;
+      group.rowsHost = el(doc, 'div', 'year-th-rows');
+      const moreWrap = el(doc, 'div', 'year-th-more-wrap');
+      const moreBtn = el(doc, 'button', 'year-th-more');
+      moreBtn.setAttribute('type', 'button');
+      moreBtn.addEventListener('click', () => {
+        const prev = Math.min(group.matched.length, group.limit);
+        group.limit += THREAD_PAGE_SIZE;
+        const next = Math.min(group.matched.length, group.limit);
+        for (let i = prev; i < next; i += 1) {
+          group.rowsHost.appendChild(ensureRowNode(group.matched[i]));
+        }
+        const remaining = group.matched.length - next;
+        if (remaining > 0) {
+          moreBtn.textContent = global.JournalI18n.render('journal.window.year.threads.show.more', [['remaining', formatCount(remaining)]]);
+        } else {
+          setHidden(moreWrap, true);
+        }
       });
+      moreWrap.appendChild(moreBtn);
+      group.moreWrap = moreWrap;
+      group.moreBtn = moreBtn;
+      table.appendChild(heading);
+      table.appendChild(group.rowsHost);
+      table.appendChild(moreWrap);
+      renderGroupRows(group, '');
     });
 
     const none = el(doc, 'p', 'year-none', global.JournalI18n.render('journal.window.year.thread.find.empty', [['year', String(payload.year)]]));
@@ -478,14 +537,8 @@
       const query = String(find.value || '').trim().toLowerCase();
       let any = false;
       groups.forEach((group) => {
-        let shown = 0;
-        group.rows.forEach((row) => {
-          const on = !query || row.label.toLowerCase().includes(query);
-          setHidden(row.node, !on);
-          if (on) shown += 1;
-        });
-        setHidden(group.heading, shown === 0);
-        if (shown) any = true;
+        group.limit = THREAD_PAGE_SIZE;
+        if (renderGroupRows(group, query) > 0) any = true;
       });
       setHidden(none, any);
     });
