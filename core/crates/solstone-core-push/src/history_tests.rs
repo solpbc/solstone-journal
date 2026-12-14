@@ -1375,3 +1375,546 @@ fn a_weekly_record_still_rejects_an_unknown_field() {
         .insert("extra".to_owned(), json!(1));
     assert!(serde_json::from_value::<crate::weekly::WeeklyHeadsUpRecord>(value).is_err());
 }
+
+// Restore generation rotation and upgrade/downgrade isolation tests.
+
+fn restore_history_bytes(root: &std::path::Path) -> Vec<u8> {
+    std::fs::read(root.join("health/notifications.json")).expect("history")
+}
+
+/// Stand in for the file a finished restore leaves: same history, new top-level
+/// generation, before any later open.
+fn replace_top_level_generation(root: &std::path::Path) -> (String, u64, Value) {
+    let stored: Value = serde_json::from_slice(&restore_history_bytes(root)).unwrap();
+    let generation = stored["generation"].as_str().unwrap().to_owned();
+    let revision = stored["revision"].as_u64().unwrap();
+    let next = "f".repeat(32);
+    assert_ne!(next, generation);
+    let mut rewritten = stored.clone();
+    rewritten["generation"] = json!(next);
+    std::fs::write(
+        root.join("health/notifications.json"),
+        serde_json::to_vec_pretty(&rewritten).unwrap(),
+    )
+    .unwrap();
+    (generation, revision, stored)
+}
+
+fn restore_object_keys(value: &Value) -> std::collections::BTreeSet<String> {
+    value.as_object().unwrap().keys().cloned().collect()
+}
+
+fn restore_write_body(
+    generation: &str,
+    revision: u64,
+    attention: u64,
+    operation_id: &str,
+    read: bool,
+) -> Value {
+    json!({
+        "protocol_version": 1,
+        "generation": generation,
+        "operation_id": operation_id,
+        "revision": revision,
+        "attention_revision": attention,
+        "read": read
+    })
+}
+
+#[tokio::test]
+async fn a_replaced_generation_keeps_history_and_resets_the_old_generation() {
+    let root = journal();
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:earlier",
+            "earlier",
+            "first body",
+            "/app/home"
+        ),
+        Transition::Raised
+    );
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:restore",
+            "kept",
+            "body",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let episode = std::fs::read(root.path().join("health/owner-notices.json")).unwrap();
+    let week = root.path().join("health/weekly-heads-up/20260809.json");
+    std::fs::create_dir_all(week.parent().unwrap()).unwrap();
+    let week_bytes = br#"{"version":1,"week":"20260809","state":"done","due":"1970-01-01T00:00:00Z","reselect":false,"failed":[]}"#;
+    std::fs::write(&week, week_bytes).unwrap();
+    let before_app = api_router(root.path(), "https://portal.test");
+    let (status, before, _) = call(
+        &before_app,
+        "GET",
+        "/api/notifications",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let item = before["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["title"] == "kept")
+        .unwrap()
+        .clone();
+    let id = item["id"].as_str().unwrap().to_owned();
+    let (generation, revision, stored) = replace_top_level_generation(root.path());
+    let behind = revision - 1;
+    assert!(behind > 0);
+    assert!(behind >= stored["changes_floor"].as_u64().unwrap());
+    let keys = restore_object_keys(&stored);
+    let episode_id = stored["episodes"]["disk_low:restore"].clone();
+    assert_eq!(episode_id, id);
+    assert_eq!(before["generation"], generation);
+    assert_eq!(before["revision"], revision);
+    drop(before_app);
+
+    // Reopen through fresh application state after restore rotates the file.
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, listed, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    let new_generation = listed["generation"].as_str().unwrap().to_owned();
+    assert_ne!(new_generation, generation);
+    assert_eq!(listed["revision"], revision);
+    let row = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["id"] == id)
+        .unwrap();
+    assert_eq!(row["id"], id);
+    assert_eq!(row["title"], "kept");
+    assert_eq!(row["body"], "body");
+    assert_eq!(row["read"], false);
+    assert!(row["viewed_at"].is_null());
+    assert_eq!(row["state"], item["state"]);
+    assert_eq!(row["target"], item["target"]);
+    assert_eq!(row["revision"], item["revision"]);
+    let after = serde_json::from_slice::<Value>(&restore_history_bytes(root.path())).unwrap();
+    assert_eq!(after["version"], 1);
+    assert_eq!(restore_object_keys(&after), keys);
+    assert_eq!(after["episodes"]["disk_low:restore"], episode_id);
+    assert_eq!(after["revision"], revision);
+    assert_eq!(
+        std::fs::read(root.path().join("health/owner-notices.json")).unwrap(),
+        episode
+    );
+    assert_eq!(std::fs::read(&week).unwrap(), week_bytes);
+
+    // Positive control: the in-range cursor does not reset on the current
+    // generation and returns the silent catch-up delta.
+    let (status, in_range, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={new_generation}&since={behind}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(in_range["reset"], false);
+    assert_eq!(in_range["generation"], new_generation);
+    assert_eq!(in_range["revision"], revision);
+    let delta_items = in_range["items"].as_array().unwrap();
+    assert_eq!(delta_items.len(), 1);
+    assert_eq!(delta_items[0]["id"], id);
+    assert_eq!(delta_items[0]["alert"], false);
+
+    // The stale generation resets silently at the tip, at that same in-range
+    // cursor, and at zero.
+    for since in [revision, behind, 0] {
+        let (status, feed, _) = call(
+            &app,
+            "GET",
+            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=0"),
+            Some(localhost()),
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "since={since}");
+        assert_eq!(feed["reset"], true, "since={since}");
+        assert!(
+            feed["items"].as_array().unwrap().is_empty(),
+            "since={since}"
+        );
+        assert_eq!(feed["generation"], new_generation, "since={since}");
+        assert_eq!(feed["revision"], revision, "since={since}");
+        assert!(
+            feed["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|item| item["alert"] != true),
+            "since={since}"
+        );
+    }
+    let (status, current, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={new_generation}&since={revision}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(current["reset"], false);
+    assert!(current["items"].as_array().unwrap().is_empty());
+
+    let item_revision = item["revision"].as_u64().unwrap();
+    let attention = item["attention_revision"].as_u64().unwrap();
+    for (method, path, body) in [
+        (
+            "POST",
+            format!("/api/notifications/{id}/view"),
+            restore_write_body(
+                &generation,
+                item_revision,
+                attention,
+                &"a".repeat(32),
+                false,
+            ),
+        ),
+        (
+            "POST",
+            format!("/api/notifications/{id}/read"),
+            restore_write_body(&generation, item_revision, attention, &"c".repeat(32), true),
+        ),
+        (
+            "DELETE",
+            format!("/api/notifications/{id}"),
+            restore_write_body(
+                &generation,
+                item_revision,
+                attention,
+                &"d".repeat(32),
+                false,
+            ),
+        ),
+    ] {
+        let (status, _, _) = call(&app, method, &path, Some(localhost()), Some(body)).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{method} {path}");
+    }
+    // Inspect the exact same row after refused writes.
+    let (status, detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(detail["item"]["id"], id);
+    assert_eq!(detail["item"]["read"], false);
+    assert!(detail["item"]["viewed_at"].is_null());
+    assert_eq!(detail["item"]["revision"], item_revision);
+    assert_eq!(detail["item"]["attention_revision"], attention);
+    assert_eq!(detail["revision"], revision);
+    assert_eq!(detail["generation"], new_generation);
+
+    let (status, viewed, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id}/view"),
+        Some(localhost()),
+        Some(restore_write_body(
+            &new_generation,
+            item_revision,
+            attention,
+            &"b".repeat(32),
+            false,
+        )),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(viewed["item"]["read"], true);
+    let viewed_at = viewed["item"]["viewed_at"].clone();
+    assert!(viewed_at.is_string());
+    let viewed_attention = viewed["item"]["attention_revision"].clone();
+    let viewed_store_revision = viewed["revision"].clone();
+
+    // Old-generation mutations reusing an already-stored operation_id still fail
+    // with 409 and leave that exact row unchanged.
+    for (method, path, read) in [
+        ("POST", format!("/api/notifications/{id}/view"), false),
+        ("DELETE", format!("/api/notifications/{id}"), false),
+        ("POST", format!("/api/notifications/{id}/read"), false),
+    ] {
+        let (status, _, _) = call(
+            &app,
+            method,
+            &path,
+            Some(localhost()),
+            Some(restore_write_body(
+                &generation,
+                item_revision,
+                attention,
+                &"b".repeat(32),
+                read,
+            )),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT, "{method} {path}");
+    }
+    let (status, kept_detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(kept_detail["item"]["id"], id);
+    assert_eq!(kept_detail["item"]["read"], true);
+    assert_eq!(kept_detail["item"]["viewed_at"], viewed_at);
+    assert_eq!(kept_detail["item"]["attention_revision"], viewed_attention);
+    assert_eq!(kept_detail["revision"], viewed_store_revision);
+    assert_eq!(kept_detail["generation"], new_generation);
+
+    let (status, listed_again, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed_again["generation"], new_generation);
+}
+
+#[tokio::test]
+async fn an_ordinary_restart_keeps_the_generation() {
+    let root = journal();
+    assert_eq!(
+        raise(
+            root.path(),
+            "disk_low:restart",
+            "kept across restart",
+            "body",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    let first_app = api_router(root.path(), "https://portal.test");
+    let (status, listed, _) = call(
+        &first_app,
+        "GET",
+        "/api/notifications",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let revision = listed["revision"].as_u64().unwrap();
+    let id = listed["items"][0]["id"].as_str().unwrap().to_owned();
+    drop(first_app);
+
+    let restarted_app = api_router(root.path(), "https://portal.test");
+    let (status, again, _) = call(
+        &restarted_app,
+        "GET",
+        "/api/notifications",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(again["generation"], generation);
+    assert_eq!(again["revision"], revision);
+    assert_eq!(again["items"][0]["id"], id);
+
+    let (status, feed, _) = call(
+        &restarted_app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since={revision}&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(feed["reset"], false);
+    assert!(feed["items"].as_array().unwrap().is_empty());
+
+    let (status, catchup, _) = call(
+        &restarted_app,
+        "GET",
+        &format!(
+            "/api/notifications/changes?generation={generation}&since={}&wait=0",
+            revision - 1
+        ),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(catchup["reset"], false);
+    assert_eq!(catchup["items"].as_array().unwrap().len(), 1);
+    assert_eq!(catchup["items"][0]["id"], id);
+    assert_eq!(catchup["items"][0]["alert"], false);
+}
+
+#[test]
+fn an_older_episode_does_not_create_history() {
+    let root = journal();
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    std::fs::write(
+        root.path().join("health/owner-notices.json"),
+        r#"{"version":1,"active":{"disk_low:old":{"since":"1970-01-01T00:00:00Z"}}}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        raise(root.path(), "disk_low:old", "old", "body", "/app/home"),
+        Transition::AlreadyActive
+    );
+    assert!(!root.path().join("health/notifications.json").exists());
+}
+
+#[tokio::test]
+async fn a_replaced_generation_leaves_suppression_and_a_removed_history_stays_suppressed() {
+    let root = journal();
+    let key = "disk_low:episode";
+    assert_eq!(
+        raise(root.path(), key, "episode", "body", "/app/settings"),
+        Transition::Raised
+    );
+    let episode = std::fs::read(root.path().join("health/owner-notices.json")).unwrap();
+    let (generation, _, stored) = replace_top_level_generation(root.path());
+    let episode_id = stored["episodes"][key].clone();
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_ne!(listed["generation"], generation);
+    let after = serde_json::from_slice::<Value>(&restore_history_bytes(root.path())).unwrap();
+    assert_eq!(after["episodes"][key], episode_id);
+    assert_eq!(
+        std::fs::read(root.path().join("health/owner-notices.json")).unwrap(),
+        episode
+    );
+    assert_eq!(
+        raise(root.path(), key, "episode", "body", "/app/settings"),
+        Transition::AlreadyActive
+    );
+    std::fs::remove_file(root.path().join("health/notifications.json")).unwrap();
+    assert_eq!(
+        raise(root.path(), key, "episode", "body", "/app/settings"),
+        Transition::AlreadyActive
+    );
+    assert!(!root.path().join("health/notifications.json").exists());
+}
+
+#[tokio::test]
+async fn a_rotated_v1_history_stays_compatible_with_pre_pending_and_current_readers() {
+    // Shape of the earlier v1 store (before `pending` was added, without
+    // `deny_unknown_fields`): verifies downgrade readability and re-upgrade.
+    #[derive(serde::Deserialize, serde::Serialize)]
+    struct EarlierV1Store {
+        version: u32,
+        generation: String,
+        revision: u64,
+        changes_floor: u64,
+        changes: Vec<Value>,
+        items: Vec<Value>,
+        episodes: std::collections::BTreeMap<String, String>,
+        #[serde(default)]
+        operations: Vec<String>,
+    }
+
+    let root = journal();
+    let item_id = "1".repeat(32);
+    let old_gen = "2".repeat(32);
+    let pre_pending = json!({
+        "version": 1,
+        "generation": old_gen,
+        "revision": 3,
+        "changes_floor": 2,
+        "changes": [{"revision": 3, "id": item_id, "op": "upsert", "alert": true}],
+        "items": [{
+            "id": item_id,
+            "kind": "system",
+            "title": "older v1 item",
+            "body": "saved before pending existed",
+            "created_at": "2026-08-16T10:00:00Z",
+            "target": "/app/settings",
+            "state": "active",
+            "read": false,
+            "viewed_at": null,
+            "revision": 1,
+            "attention_revision": 1
+        }],
+        "episodes": {"disk_low:legacy": item_id},
+        "operations": []
+    });
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    std::fs::write(
+        root.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&pre_pending).unwrap(),
+    )
+    .unwrap();
+    let (generation, revision, _) = replace_top_level_generation(root.path());
+    assert_eq!(generation, old_gen);
+    assert_eq!(revision, 3);
+
+    // Current reader opens rotated pre-pending v1 document cleanly.
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, listed, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    let new_generation = listed["generation"].as_str().unwrap().to_owned();
+    assert_ne!(new_generation, old_gen);
+    assert_eq!(listed["revision"], 3);
+    assert_eq!(listed["items"][0]["id"], item_id);
+    drop(app);
+
+    // Add a pending entry (embedding the old generation) to match a post-delivery
+    // rotated file, then downgrade-read and re-save through the earlier v1 shape.
+    let mut with_pending: Value =
+        serde_json::from_slice(&restore_history_bytes(root.path())).unwrap();
+    with_pending["pending"] = json!([{
+        "id": item_id,
+        "generation": old_gen,
+        "hashes": [],
+        "starts": 0,
+        "recorded": false,
+        "due": "2026-08-16T16:00:00Z"
+    }]);
+    let rotated_with_pending = serde_json::to_vec_pretty(&with_pending).unwrap();
+    let downgraded: EarlierV1Store = serde_json::from_slice(&rotated_with_pending).unwrap();
+    assert_eq!(downgraded.version, 1);
+    assert_eq!(downgraded.generation, new_generation);
+    assert_eq!(downgraded.revision, 3);
+    assert_eq!(downgraded.items.len(), 1);
+    assert_eq!(
+        downgraded
+            .episodes
+            .get("disk_low:legacy")
+            .map(String::as_str),
+        Some(item_id.as_str())
+    );
+
+    // Re-upgrade: current reader opens the file re-saved by the earlier v1 reader
+    // and keeps the rotated generation and silent reset on the old generation.
+    std::fs::write(
+        root.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&downgraded).unwrap(),
+    )
+    .unwrap();
+    let reupgraded = api_router(root.path(), "https://portal.test");
+    let (status, feed, _) = call(
+        &reupgraded,
+        "GET",
+        &format!("/api/notifications/changes?generation={old_gen}&since=3&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(feed["reset"], true);
+    assert_eq!(feed["generation"], new_generation);
+    assert!(feed["items"].as_array().unwrap().is_empty());
+}
