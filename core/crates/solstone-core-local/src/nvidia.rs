@@ -307,19 +307,32 @@ fn probe_driver_cuda_major() -> Result<Option<u32>, String> {
 }
 
 fn parse_driver_cuda_major(text: &str) -> Option<u32> {
-    let (_, after_marker) = text.split_once("CUDA Version")?;
-    let after_colon = after_marker.trim_start();
-    let version = after_colon
-        .strip_prefix(':')
-        .unwrap_or(after_colon)
-        .trim_start();
-    let major = version
-        .bytes()
-        .take_while(|byte| byte.is_ascii_digit())
-        .collect::<Vec<_>>();
-    (!major.is_empty())
-        .then(|| std::str::from_utf8(&major).ok()?.parse().ok())
-        .flatten()
+    let mut umd_major = None;
+    let mut legacy_major = None;
+    for line in text.lines() {
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
+        let key = key.trim();
+        if key.eq_ignore_ascii_case("cuda umd version") {
+            umd_major = umd_major.or_else(|| parse_cuda_major_value(value));
+        } else if key.eq_ignore_ascii_case("cuda version") {
+            legacy_major = legacy_major.or_else(|| parse_cuda_major_value(value));
+        }
+    }
+    umd_major.or(legacy_major)
+}
+
+fn parse_cuda_major_value(raw: &str) -> Option<u32> {
+    let value = raw.trim();
+    if value.is_empty()
+        || !value
+            .split('.')
+            .all(|segment| !segment.is_empty() && segment.bytes().all(|byte| byte.is_ascii_digit()))
+    {
+        return None;
+    }
+    value.split('.').next()?.parse().ok()
 }
 
 fn read_linux_memavailable_mib() -> Result<Option<u64>, String> {
@@ -582,5 +595,130 @@ mod tests {
             ),
             BackendSelection::IntegrityBlocked
         );
+    }
+
+    #[test]
+    fn parses_cuda_umd_version_from_driver_620_and_selects_cuda() {
+        let driver_620 = "\
+NVIDIA-SMI version  : 620.85.02\n\
+NVML version        : 620.85\n\
+DRIVER version      : Deprecated, see \"KMD version\" instead\n\
+CUDA version        : Deprecated, see \"CUDA UMD version\" instead\n\
+KMD version         : 620.85.02\n\
+CUDA UMD version    : 13.5\n";
+        let driver_cuda_major = parse_driver_cuda_major(driver_620);
+        assert_eq!(driver_cuda_major, Some(13));
+
+        let probe = probe_from_row(
+            "0, NVIDIA GeForce RTX 3060, 8.6, 620.85.02, 12288\n",
+            driver_cuda_major,
+            None,
+        );
+        assert_eq!(probe.arch.as_deref(), Some("sm_86"));
+        assert_eq!(probe.vram_mib, Some(12_288));
+        assert_eq!(
+            hardware_backend_rejection(&probe, &CUDA_EMBEDDED_ARCH_SET, CUDA_MIN_DRIVER_VERSION),
+            None
+        );
+        assert_eq!(
+            select_local_backend(
+                &probe,
+                &CUDA_EMBEDDED_ARCH_SET,
+                CUDA_MIN_DRIVER_VERSION,
+                ArtifactTrust::Trusted,
+                false,
+            ),
+            BackendSelection::Selected(BackendChoice {
+                backend: Backend::Cuda,
+                reason: "compute_cap sm_86 covered; driver CUDA 13 >= 13".to_string(),
+            })
+        );
+    }
+
+    #[test]
+    fn parses_legacy_580_and_future_and_transitional_version_formats() {
+        let driver_580 = "\
+NVIDIA-SMI version  : 580.178.04\n\
+NVML version        : 580.178\n\
+DRIVER version      : 580.178.04\n\
+CUDA Version        : 13.0\n";
+        assert_eq!(parse_driver_cuda_major(driver_580), Some(13));
+
+        let umd_only = "\
+NVIDIA-SMI version  : 630.00.00\n\
+NVML version        : 630.00\n\
+KMD version         : 630.00.00\n\
+CUDA UMD version    : 14.0\n";
+        assert_eq!(parse_driver_cuda_major(umd_only), Some(14));
+
+        let umd_too_old = "CUDA UMD version    : 12.8\n";
+        let too_old_major = parse_driver_cuda_major(umd_too_old);
+        assert_eq!(too_old_major, Some(12));
+        let probe = probe_from_row(
+            "0, NVIDIA GeForce RTX 3060, 8.6, 620.85.02, 12288\n",
+            too_old_major,
+            None,
+        );
+        assert_eq!(
+            hardware_backend_rejection(&probe, &CUDA_EMBEDDED_ARCH_SET, CUDA_MIN_DRIVER_VERSION),
+            Some(BackendChoice {
+                backend: Backend::Vulkan,
+                reason: "driver CUDA 12 < required 13".to_string(),
+            })
+        );
+
+        // Precedence: CUDA UMD version wins over CUDA version in both line orders.
+        let legacy_then_umd = "CUDA version : 12.0\nCUDA UMD version : 13.5\n";
+        let umd_then_legacy = "CUDA UMD version : 13.5\nCUDA version : 12.0\n";
+        assert_eq!(parse_driver_cuda_major(legacy_then_umd), Some(13));
+        assert_eq!(parse_driver_cuda_major(umd_then_legacy), Some(13));
+
+        // Fallback: numeric CUDA version applies when CUDA UMD version is non-numeric, in both orders.
+        let legacy_then_na = "CUDA version : 13.0\nCUDA UMD version : N/A\n";
+        let na_then_legacy = "CUDA UMD version : N/A\nCUDA version : 13.0\n";
+        assert_eq!(parse_driver_cuda_major(legacy_then_na), Some(13));
+        assert_eq!(parse_driver_cuda_major(na_then_legacy), Some(13));
+
+        // Major-only and three-part numeric versions parse cleanly, including CRLF.
+        assert_eq!(
+            parse_driver_cuda_major("CUDA UMD version : 13\r\n"),
+            Some(13)
+        );
+        assert_eq!(
+            parse_driver_cuda_major("CUDA UMD version : 13.5.1\n"),
+            Some(13)
+        );
+    }
+
+    #[test]
+    fn rejects_unparseable_and_embedded_value_cuda_version_lines() {
+        let deprecated_only = "\
+NVIDIA-SMI version  : 620.85.02\n\
+CUDA version        : Deprecated, see \"CUDA UMD version\" instead\n";
+        assert_eq!(parse_driver_cuda_major(deprecated_only), None);
+
+        // Key-scoping negative controls: embedded key-value strings in a value must never match.
+        let embedded_in_deprecated =
+            "CUDA version        : Deprecated, see CUDA UMD version : 13.5\n";
+        let embedded_in_note = "Note : CUDA UMD version : 13.5\n";
+        assert_eq!(parse_driver_cuda_major(embedded_in_deprecated), None);
+        assert_eq!(parse_driver_cuda_major(embedded_in_note), None);
+
+        for malformed in [
+            "CUDA UMD version : N/A\n",
+            "CUDA UMD version : 13abc\n",
+            "CUDA UMD version : 13.\n",
+            "CUDA UMD version : 13.5abc\n",
+            "CUDA UMD version : 13.5.\n",
+            "CUDA UMD version : 13 deprecated\n",
+            "CUDA UMD version : \n",
+            "CUDA Version : \n",
+        ] {
+            assert_eq!(
+                parse_driver_cuda_major(malformed),
+                None,
+                "expected None for malformed input: {malformed:?}"
+            );
+        }
     }
 }
