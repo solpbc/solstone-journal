@@ -1,0 +1,16 @@
+{
+  "description": "Error shown when loading a read-only entity merge preview fails.",
+  "context": "Journal window, entities view. Reassures the owner nothing was written when preview loading fails.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "51192865382792b7a13b36fd3ec9adbcfdc73e67ee41fdc410e0e7e0e5a105a7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

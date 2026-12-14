@@ -1,0 +1,30 @@
+{
+  "description": "Compact non-zero activities count in entity merge preview.",
+  "context": "Journal window, entities view. Shown only when activities will be updated by the merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "activities_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "activities",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "43ef076696b683e90fd335023acf99e3f1d8252912d46a305dd7607e0096dc89",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "activities_quantity",
+    "type": "cardinal"
+  }
+}

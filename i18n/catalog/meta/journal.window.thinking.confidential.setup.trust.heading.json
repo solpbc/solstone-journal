@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for data-handling details inside confidential processing setup.",
+  "context": "Journal window, thinking view. Heading above what leaves the device under confidential processing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cef90d6413793295921abf163360e28188db9755588a64732bce58767369b190",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

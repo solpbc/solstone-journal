@@ -1,0 +1,16 @@
+{
+  "description": "Disabled bulk merge button label when no duplicate pairs are selected.",
+  "context": "Journal window, entities view. Possible duplicates toolbar when zero pairs are checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62ab906186701deb4111af592e3b843bd7bd6cd3d3672eb6b27f425791751ae3",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

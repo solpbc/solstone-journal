@@ -1,0 +1,30 @@
+{
+  "description": "Compact non-zero aliases count in entity merge preview.",
+  "context": "Journal window, entities view. Shown only when aliases will be added by the merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "aliases_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "aliases",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8ec9c3744cf10416d8b3078156226856a398e5250c93f8d009b92ae21d0360a1",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "aliases_quantity",
+    "type": "cardinal"
+  }
+}

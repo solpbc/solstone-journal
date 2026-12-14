@@ -1256,7 +1256,7 @@ tr:hover .entity-delete-btn {
 }
 
 /* Modal styling */
-.modal {
+.modal:not(.convey-question) {
   display: none;
   position: fixed;
   z-index: 1000;
@@ -1269,7 +1269,7 @@ tr:hover .entity-delete-btn {
   justify-content: center;
 }
 
-.modal-content {
+.modal:not(.convey-question) .modal-content {
   background: var(--paper);
   padding: 0;
   width: 90%;
@@ -2044,8 +2044,34 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-tidy-note { margin: 0.75em 0 0; color: var(--ink-faint); font-size: 0.85em; }
 .journal-tidy-more { margin-top: 0.75em; color: var(--ink-soft); font-size: 0.9em; }
 .journal-tidy-more p { margin: 0.4em 0 0; }
-.journal-tidy-status { margin: 0.75em 0 0; color: var(--ink); }
-.journal-tidy-status-error { color: var(--danger); }
+.journal-tidy-status {
+  margin: 0.75em 0;
+  padding: 0.65em 0.9em;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.92em;
+}
+.journal-tidy-status-error {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline-2));
+  background: var(--danger-wash);
+  color: var(--danger);
+}
+.journal-tidy-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  margin: 0 0 0.35em;
+  border: 0;
+  background: none;
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.journal-tidy-back:hover { text-decoration: underline; }
 .journal-tidy-paused { padding: 0.75em 0.9em; border-radius: 8px; background: var(--warn-wash); color: var(--warn-ink); overflow-wrap: anywhere; }
 .journal-dup-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 12rem); cursor: default; }
 .journal-dup-row .journal-row-name { white-space: normal; overflow-wrap: anywhere; }
@@ -2063,10 +2089,40 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-detail-id-note { margin: 0.5em 0 0; padding: 0.5em 0.75em; border-radius: 8px; background: var(--cream); color: var(--ink-soft); font-size: 0.9em; }
 @media (max-width: 768px) {
   .journal-browse { grid-template-columns: minmax(0, 1fr); gap: 0.75em; }
-  .journal-folders { position: static; flex-direction: row; overflow-x: auto; gap: 0.45em; padding: 0 28px 0.35em 0; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%); }
+  .journal-folders { position: static; flex-direction: row; flex-wrap: wrap; overflow-x: visible; gap: 0.45em; padding: 0 0 0.35em 0; -webkit-mask-image: none; mask-image: none; }
   .journal-folder { flex: 0 0 auto; width: auto; min-height: 44px; align-items: center; gap: 0.4em; padding: 8px 14px; border: 1px solid var(--hairline-2); border-radius: 999px; white-space: nowrap; }
   .journal-folder-heading { display: none; }
   .journal-list-pager { margin-left: 0; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .workspace-content .btn,
+  .workspace-content .journal-tidy-link,
+  .workspace-content .journal-tidy-actions button,
+  .workspace-content .notes-filter-pill,
+  .workspace-content .entity-hero-facet-chip,
+  .workspace-content .entity-hero-banner-actions button,
+  .workspace-content .entity-obs-menu-btn,
+  .workspace-content .obs-action-btn,
+  .workspace-content .observation-menu-btn,
+  .workspace-content .note-menu-btn,
+  .workspace-content .journal-row-tick,
+  .workspace-content .journal-folder,
+  .workspace-content .journal-tidy-back {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .workspace-content .entity-obs-menu-btn,
+  .workspace-content .obs-action-btn,
+  .workspace-content .observation-menu-btn,
+  .workspace-content .note-menu-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .workspace-content .journal-row-tick input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+  }
 }
 /* Too narrow for the name beside its columns: two lines, the name first. */
 @container (max-width: 42rem) {
@@ -2781,11 +2837,11 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   flex: 0 0 9px;
 }
 .entity-hero-clue-badge {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   background: var(--orange-wash);
   color: var(--ink);
-  padding: 1px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
@@ -5343,6 +5399,10 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
     }
     // A page that brings nothing new ends the list, whatever its total says.
     state.total = added ? Math.max(Number(page?.total) || 0, state.items.length) : state.items.length;
+    if (state.hasServerFacetCounts && Number.isFinite(state.allCount) && currentDetailEntity?.id === entity.id) {
+      const liveFacets = (entity.facets || []).filter((facet) => facet?.muted !== true && facet?.detached !== true);
+      renderJournalDetailIndicators(entity, liveFacets, state.allCount);
+    }
     renderJournalMoments(entity, token);
   }, (error) => {
     if (!current()) return;
@@ -5351,6 +5411,25 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
     console.error('Error loading moments:', error);
     renderJournalMomentsFailed(entity, token, more);
   });
+}
+
+function renderJournalDetailIndicators(entity, liveFacets, noteCountOverride = null) {
+  const el = document.getElementById('journal-detail-indicators');
+  if (!el) return;
+  const indicators = [];
+  const displayDate = getEntityDisplayDate(entity);
+  if (displayDate) {
+    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.last.mentioned.date', [['day', String(displayDate)]]));
+  }
+  const noteCount = Number.isFinite(noteCountOverride) ? noteCountOverride : entity.total_observation_count;
+  if (noteCount > 0) {
+    indicators.push(journalNotesLabel(noteCount));
+  }
+  if (liveFacets.length > 0) {
+    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.facets.count', [...entityCountArgs('facets', liveFacets.length, String(liveFacets.length))]));
+  }
+  el.innerHTML = indicators.join(' · ');
+  renderEntityCadence(entity, 'journal-detail-indicators');
 }
 
 function journalMomentsMore(entity, token) {
@@ -7107,20 +7186,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   const liveFacets = facets.filter((facet) => facet?.detached !== true);
   const detachedFacets = facets.filter((facet) => facet?.detached === true);
 
-  // Indicators (total observations, facet count)
-  const indicators = [];
-  const displayDate = getEntityDisplayDate(entity);
-  if (displayDate) {
-    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.last.mentioned.date', [['day', String(displayDate)]]));
-  }
-  if (entity.total_observation_count > 0) {
-    indicators.push(journalNotesLabel(entity.total_observation_count));
-  }
-  if (liveFacets.length > 0) {
-    indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.facets.count', [...entityCountArgs('facets', liveFacets.length, String(liveFacets.length))]));
-  }
-  document.getElementById('journal-detail-indicators').innerHTML = indicators.join(' · ');
-  renderEntityCadence(entity, 'journal-detail-indicators');
+  renderJournalDetailIndicators(entity, liveFacets);
   renderJournalDetailIdNote(entity);
 
   // Facet relationships — live facets, clue pill, inline curation, + add to a facet, and kept-out strip
@@ -7588,6 +7654,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
           const clue = document.createElement('span');
           clue.className = 'entity-hero-clue-badge';
           clue.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.clue.badge');
+          clue.title = window.JournalI18n.render('journal.window.entities.detail.hero.clue.title', [['facet', facet.title || facet.name]]);
           chip.appendChild(clue);
         }
         chip.onclick = () => {
@@ -7697,10 +7764,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
         reviewBtn.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.duplicate.review');
         reviewBtn.onclick = () => {
           selectJournalDetailTab('manage');
+          const trustHeading = document.getElementById('journal-detail-trust-heading');
+          if (trustHeading) trustHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const targetId = sug.other_dir || sug.other_id;
           if (targetId) {
             selectJournalMergeTarget({ id: targetId, name: sug.other_name || targetId });
-            previewJournalEntityMerge(entity.id, targetId);
+            previewJournalEntityMerge(entity.id, targetId, { scrollIntoView: true });
           }
         };
         actions.appendChild(reviewBtn);
@@ -8080,7 +8149,7 @@ function renderJournalEntityHistory(entityId, rows) {
   container.appendChild(list);
 }
 
-async function previewJournalEntityMerge(sourceId, targetId) {
+async function previewJournalEntityMerge(sourceId, targetId, { scrollIntoView = false } = {}) {
   if (!sourceId || !targetId) return;
   const button = document.getElementById('journal-detail-merge-btn');
   button.disabled = true;
@@ -8094,10 +8163,14 @@ async function previewJournalEntityMerge(sourceId, targetId) {
     if (currentDetailEntity?.id !== sourceId) return;
     const target = journalMergeTarget?.id === targetId ? journalMergeTarget : {};
     renderJournalEntityMergePreview(sourceId, targetId, target.name || targetId, preview);
+    if (scrollIntoView) {
+      const panel = document.getElementById('journal-detail-merge-preview');
+      if (panel && !panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   } catch (err) {
     showInlineError(
       'journal-detail-trust-error',
-      entityErrorMessage(err, ENT_COPY.ENT_TRUST_ACTION_FAILED)
+      entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
     );
   } finally {
     if (currentDetailEntity?.id === sourceId) button.disabled = false;
@@ -8108,11 +8181,8 @@ function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview
   const panel = document.getElementById('journal-detail-merge-preview');
   panel.innerHTML = '';
   const sourceName = sourceNameOverride || currentDetailEntity?.name || sourceId;
-  const summary = document.createElement('p');
-  summary.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.preview.summary', [...entityCountArgs('aliases', preview.aliases_added || 0, String(preview.aliases_added || 0)), ...entityCountArgs('emails', preview.emails_added || 0, String(preview.emails_added || 0))]);
-  panel.appendChild(summary);
   const counts = document.createElement('p');
-  counts.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.preview.counts', [...entityCountArgs('voice_samples', preview.voiceprints_added, String(preview.voiceprints_added ?? '')), ...entityCountArgs('voice_total', preview.voiceprints_target_total, String(preview.voiceprints_target_total ?? '')), ...entityCountArgs('notes', preview.notes_on_source, String(preview.notes_on_source ?? '')), ...entityCountArgs('speaker_labels', preview.speaker_labels, String(preview.speaker_labels ?? '')), ...entityCountArgs('activities', preview.activity_records, String(preview.activity_records ?? ''))]);
+  counts.textContent = formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails: true });
   panel.appendChild(counts);
   if (preview.other_changes_not_previewed) {
     const also = document.createElement('p');
@@ -8151,6 +8221,44 @@ function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview
   panel.hidden = false;
 }
 
+function formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails = false } = {}) {
+  const parts = [];
+  if (includeAliasesAndEmails) {
+    const aliases = Number(preview?.aliases_added) || 0;
+    if (aliases > 0) {
+      parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.aliases', entityCountArgs('aliases', aliases, String(aliases))));
+    }
+    const emails = Number(preview?.emails_added) || 0;
+    if (emails > 0) {
+      parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.emails', entityCountArgs('emails', emails, String(emails))));
+    }
+  }
+  const voice = Number(preview?.voiceprints_added) || 0;
+  if (voice > 0) {
+    const voiceTotal = Number(preview?.voiceprints_target_total) || voice;
+    parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.voice', [
+      ...entityCountArgs('voice_samples', voice, String(voice)),
+      ['voice_total', String(voiceTotal)],
+    ]));
+  }
+  const notes = Number(preview?.notes_on_source) || 0;
+  if (notes > 0) {
+    parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.notes', entityCountArgs('notes', notes, String(notes))));
+  }
+  const speakers = Number(preview?.speaker_labels) || 0;
+  if (speakers > 0) {
+    parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.speakers', entityCountArgs('speaker_labels', speakers, String(speakers))));
+  }
+  const activities = Number(preview?.activity_records) || 0;
+  if (activities > 0) {
+    parts.push(window.JournalI18n.render('journal.window.entities.trust.merge.preview.item.activities', entityCountArgs('activities', activities, String(activities))));
+  }
+  if (parts.length === 0) {
+    return window.JournalI18n.render('journal.window.entities.trust.merge.preview.no.counts');
+  }
+  return parts.join(' · ');
+}
+
 async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextTargetName, nextSourceName, button) {
   button.disabled = true;
   hideInlineError('journal-detail-trust-error');
@@ -8166,7 +8274,7 @@ async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextT
     button.disabled = false;
     showInlineError(
       'journal-detail-trust-error',
-      entityErrorMessage(err, ENT_COPY.ENT_TRUST_ACTION_FAILED)
+      entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
     );
   }
 }
@@ -8232,7 +8340,7 @@ async function restoreJournalEntityVersion(entityId, versionId, button) {
     button.disabled = false;
     showInlineError(
       'journal-detail-trust-error',
-      entityErrorMessage(err, ENT_COPY.ENT_TRUST_ACTION_FAILED)
+      entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
     );
   }
 }
@@ -11439,12 +11547,17 @@ function renderIdsPanel() {
   const group = tidyState.data.id_shaped || {};
   const damage = tidyState.data.damage || {count: 0, paths: []};
   const n = group.count || 0;
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'journal-tidy-back';
+  back.textContent = window.JournalI18n.render('journal.window.entities.link.label.back.to.entities');
+  back.onclick = () => selectJournalFolder('');
   const title = document.createElement('h3');
   title.textContent = window.JournalI18n.render('journal.window.entities.tidy.id.count', entityCountArgs('entities', n));
   const lede = document.createElement('p');
   lede.className = 'journal-tidy-lede';
   lede.textContent = window.JournalI18n.render('journal.window.entities.visible.text.names.shaped.like.codes.file.names');
-  panel.append(title, lede);
+  panel.append(back, title, lede);
   if (damage.count > 0 || !group.actionable || !group.members) {
     const paused = document.createElement('p');
     paused.className = 'journal-tidy-paused';
@@ -11969,12 +12082,17 @@ function renderDupsPanel() {
   }
   const group = tidyState.data.duplicates || {};
   const n = group.count || 0;
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'journal-tidy-back';
+  back.textContent = window.JournalI18n.render('journal.window.entities.link.label.back.to.entities');
+  back.onclick = () => selectJournalFolder('');
   const title = document.createElement('h3');
   title.textContent = window.JournalI18n.render('journal.window.entities.tidy.duplicate.count', entityCountArgs('pairs', n));
   const lede = document.createElement('p');
   lede.className = 'journal-tidy-lede';
   lede.textContent = window.JournalI18n.render('journal.window.entities.visible.text.pairs.that.might.be.the.same');
-  panel.append(title, lede);
+  panel.append(back, title, lede);
   if (group.error || (tidyState.error && tidyState.dupConfirm?.pendingReport)) {
     tidyLoadError(panel);
     return;
@@ -12043,14 +12161,18 @@ function renderDupsPanel() {
   keep.type = 'button';
   keep.className = 'btn btn-secondary';
   keep.dataset.action = 'dup-keep';
-  keep.textContent = window.JournalI18n.render('journal.window.entities.merge.keep.selection', [...entityCountArgs('selected', t)]);
+  keep.textContent = t > 0
+    ? window.JournalI18n.render('journal.window.entities.merge.keep.selection', [...entityCountArgs('selected', t)])
+    : window.JournalI18n.render('journal.window.entities.merge.keep.none');
   keep.disabled = busy || t === 0;
   keep.onclick = () => keepDuplicatesSeparate();
   const merge = document.createElement('button');
   merge.type = 'button';
   merge.className = 'btn btn-primary';
   merge.dataset.action = 'dup-merge';
-  merge.textContent = window.JournalI18n.render('journal.window.entities.merge.confirm.selection', [...entityCountArgs('selected', t)]);
+  merge.textContent = t > 0
+    ? window.JournalI18n.render('journal.window.entities.merge.confirm.selection', [...entityCountArgs('selected', t)])
+    : window.JournalI18n.render('journal.window.entities.merge.confirm.none');
   merge.disabled = busy || t === 0;
   merge.onclick = () => {
     tidyState.dupConfirm = {...planDuplicateMerge(members, tidyState.dupSelected), focus: true};
@@ -12142,9 +12264,10 @@ function renderMergeConfirm(plan) {
       body: JSON.stringify({source_slug: member.pair[0], target_slug: member.pair[1]})
     }).then(preview => {
       counts.removeAttribute('aria-busy');
-      counts.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.preview.counts', [...entityCountArgs('voice_samples', preview.voiceprints_added, String(preview.voiceprints_added ?? '')), ...entityCountArgs('voice_total', preview.voiceprints_target_total, String(preview.voiceprints_target_total ?? '')), ...entityCountArgs('notes', preview.notes_on_source, String(preview.notes_on_source ?? '')), ...entityCountArgs('speaker_labels', preview.speaker_labels, String(preview.speaker_labels ?? '')), ...entityCountArgs('activities', preview.activity_records, String(preview.activity_records ?? ''))]);
+      counts.textContent = formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails: true });
     }).catch(error => {
-      counts.textContent = entityErrorMessage(error, ENT_COPY.ENT_TRUST_ACTION_FAILED);
+      counts.removeAttribute('aria-busy');
+      counts.textContent = entityErrorMessage(error, window.JournalI18n.render('journal.window.entities.merge.preview.failed'));
       throw error;
     }));
     list.append(li);

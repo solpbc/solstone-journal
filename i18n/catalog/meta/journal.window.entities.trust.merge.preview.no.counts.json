@@ -1,0 +1,16 @@
+{
+  "description": "Summary line in entity merge preview when all impact counts are zero.",
+  "context": "Journal window, entities view. Shown in merge preview when no notes, voice samples, speaker labels, or activities change.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a6053454de969907e5860f67623f7923ce15237a646e7f1720755f5b7b162dd5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

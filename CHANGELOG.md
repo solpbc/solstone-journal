@@ -6,6 +6,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- confirmation dialogs on the entities and imports views (such as merging an entity) now open visibly instead of staying hidden and leaving the page unresponsive.
+- on tablets, the speakers view now fits within the screen beside the navigation rail instead of pushing cards, sample links, and inline voice player controls past the right edge.
+- on the year view, tapping a day now separates the date label from "open →", wraps inside its pill without spilling onto the grid, and stays inside the screen near the right edge.
+- on tablets, the backup view no longer leaves a wide empty gap beside the navigation rail, and backup storage sizes now use GB and MB consistently with settings and thinking.
+- on the imports view on tablets, import history now stacks into readable cards instead of hiding columns off-screen behind tall blank rows, the search placeholder fits without clipping, and back links are easier to tap.
+- on the thinking view, processing details now show plain processing and model labels instead of internal names, confidential processing setup no longer repeats headings, setup screens no longer leave the main intro above the back link, short button pairs stay side by side on tablets, and the back link is easier to tap.
+- on the status view, devices that haven't added recently now sit under a "not adding recently" heading with a secondary label when two pairings share a name, wrapped "manage in network →" links stay right-aligned, and the backlog check scans days in parallel and reuses recent results so status loads faster on larger journals.
+- on the more view, the transcripts card now waits until indexing finishes before showing its "since" date instead of jumping across partial dates while warming up.
+- on the agents view, setup notes no longer mention keeping the journal open on a phone, connection cards stack cleanly on tablets, status labels are easier to read, the activity filter button aligns with its controls, the suggested tiles card drops its stray bottom divider, and the back link sits above the heading.
+- on the entities view, a failed merge preview now explains that nothing was changed, post-merge confirmations sit cleanly above the list, selection buttons omit "0" when nothing is selected, detail note counts match the moments tab, "also known as:" uses lowercase, and the facet clue badge is clearer and easier to read.
+- on the entities view, category pills wrap instead of clipping off-screen on tablets, possible duplicates includes a clear back link to all entities, "merge and aliases" replaces "identity trust", "review merge" scrolls straight to the merge preview with zero-count lines omitted, and controls are easier to tap on tablets.
+- in journal integrity, unlisted facet cards explain in plain language what adding or moving one to the trash does, media error notices and dialogs avoid internal "segment" wording, and adjacent links have clear spacing.
+
 ### Added
 
 - connect Home Assistant in sources to see arrivals, doorbell rings and other changes at home alongside the rest of your day. agents can read these moments only when you turn on home for that connection.

@@ -1,0 +1,16 @@
+{
+  "description": "Disabled bulk action button label when no duplicate pairs are selected.",
+  "context": "Journal window, entities view. Possible duplicates toolbar when zero pairs are checked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c3ba0aacd12c513689c7ee99d6fdcc321edc3db55ffea2e70075b064ef0585f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

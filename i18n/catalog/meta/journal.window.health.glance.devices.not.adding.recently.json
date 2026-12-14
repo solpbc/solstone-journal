@@ -1,0 +1,16 @@
+{
+  "description": "Subheading above quiet or offline paired devices in status view.",
+  "context": "Journal window, status view. Shown below the active device count when offline or quiet devices are listed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb777f317adcb5a1589e76c166cec22abea86b437fb4ebeed0f5b51dc6838ac2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

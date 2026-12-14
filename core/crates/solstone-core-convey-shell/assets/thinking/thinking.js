@@ -1457,6 +1457,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (!previous && !section.hidden) previous = section.dataset.view;
       writeHidden(section, section.dataset.view !== target);
     });
+    const providersPanel = $('thinkingProvidersPanel');
+    writeHidden($('thinkingIntro'), target !== 'main' || Boolean(providersPanel?.hidden));
     if (target !== 'main') {
       stopLocalConfirmation();
       stopBrainFollow();
@@ -3197,7 +3199,35 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       setText('thinkingActiveDetail', '');
     }
 
-    const identityText = [identity.lane, identity.provider, identity.model].filter(Boolean).join(' · ');
+    const rawLane = String(identity.lane || '').trim();
+    const rawProvider = String(identity.provider || '').trim();
+    const rawModel = String(identity.model || '').trim();
+    const laneDisplay = rawLane
+      ? (window.JournalFormat && typeof window.JournalFormat.processingLane === 'function'
+        ? window.JournalFormat.processingLane(rawLane)
+        : rawLane)
+      : '';
+    const providerMap = { openai: 'OpenAI', anthropic: 'Anthropic', google: 'Google', chatgpt: 'ChatGPT' };
+    const providerLower = rawProvider.toLowerCase();
+    const suppressProvider = !rawProvider
+      || rawLane === 'spp'
+      || rawLane === 'confidential'
+      || rawLane === 'local'
+      || rawLane === 'bundled'
+      || providerLower === 'local'
+      || providerLower === 'spp'
+      || providerLower === rawLane.toLowerCase();
+    const providerDisplay = suppressProvider
+      ? ''
+      : (providerMap[providerLower] || rawProvider);
+    const modelDisplay = rawModel
+      .replace(/^[^/\s]+\//, '')
+      .replace(/\s+VLM\b/i, '')
+      .trim();
+    const identityParts = [laneDisplay, providerDisplay, modelDisplay]
+      .filter(Boolean)
+      .filter((part, idx, arr) => arr.findIndex((p) => p.toLowerCase() === part.toLowerCase()) === idx);
+    const identityText = identityParts.join(' · ');
     setText('thinkingActiveIdentity', identityText);
     setHidden('thinkingIdentityDetails', !identityText);
   }
@@ -3280,8 +3310,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const deferral = audioKnown ? confidentialAudioDeferralLine(active, attestation, copy.confidential) : '';
     setText('confidentialSetupHeading', beats.heading || '');
     setText('confidentialSetupSub', beats.sub || '');
-    setText('confidentialTrustHeading', beats.heading || '');
-    setText('confidentialTrustSub', beats.sub || '');
+    setText('confidentialTrustHeading', window.JournalI18n.render('journal.window.thinking.confidential.setup.trust.heading'));
+    setText('confidentialTrustSub', '');
     setText('confidentialTrustEgress', audioKnown ? confidentialEgressLine(active, beats) : '');
     setHidden('confidentialAudioRow', audio.hidden || !(audioKnown || audioBusy));
     const audioToggle = $('confidentialAudioToggle');
@@ -3367,7 +3397,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const operationActive = !!operation && !confidentialOperationIsTerminal(operation);
     const phase = operation?.phase || '';
 
-    setText('confidentialSetupTitle', activeLaneLabel('confidential'));
+    setText('confidentialSetupTitle', window.JournalI18n.render('journal.window.thinking.confidential.setup.status.heading'));
     setPill(
       'confidentialSetupPill',
       operationActive ? phase : rendered.pill,
@@ -4718,7 +4748,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     for (const model of state.localModels) {
       const option = document.createElement('option');
       option.value = model.name;
-      option.textContent = model.label || model.name;
+      option.textContent = String(model.label || model.name).replace(/\s+VLM\b/i, '').trim();
       select.appendChild(option);
     }
   }

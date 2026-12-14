@@ -1326,15 +1326,24 @@ a.notification-card:active {
   max-width: 560px;
 }
 
-.convey-question {
+.convey-question,
+.modal.convey-question:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
   box-sizing: border-box;
 }
+.convey-question[hidden],
+.modal.convey-question[hidden] {
+  display: none;
+}
 .convey-question .modal-content {
+  background: var(--paper);
   margin: 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  max-width: 500px;
   width: 100%;
   box-sizing: border-box;
   max-height: calc(100dvh - 2rem);

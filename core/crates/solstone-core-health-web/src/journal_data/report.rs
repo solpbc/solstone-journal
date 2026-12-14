@@ -107,7 +107,7 @@ pub(crate) struct ConsumerSignalHealth {
     pub(crate) profile_entities_total: u64,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub(crate) struct SegmentBacklogHealth {
     pub(crate) not_thought: u64,
     pub(crate) days_with_backlog: u64,
@@ -765,26 +765,58 @@ fn build_segment_backlog_health(
         .take(RECENT_BACKLOG_DAY_WINDOW)
         .cloned()
         .collect();
-    for day in day_keys {
-        if !recent.contains(&day)
-            && matches!(
-                solstone_core_journal_io::day_marker_pair_status(journal_root, &day),
-                Ok(status) if status.is_complete()
-            )
-        {
-            continue;
-        }
-        let result = (|| {
-            let progress =
-                read_segment_progress(&health_source, &day).map_err(|error| error.to_string())?;
-            let (_, _, segments) = scan_day(&segment_source, journal_root, &day, now)
-                .map_err(|error| error.to_string())?;
-            let inputs = segments
-                .into_iter()
-                .map(SegmentInput::from)
-                .collect::<Vec<_>>();
-            Ok::<_, String>(classify_segment_completion(&inputs, &progress.value))
-        })();
+    let days_to_scan: Vec<&str> = day_keys
+        .iter()
+        .map(String::as_str)
+        .filter(|day| {
+            recent.contains(*day)
+                || !matches!(
+                    solstone_core_journal_io::day_marker_pair_status(journal_root, day),
+                    Ok(status) if status.is_complete()
+                )
+        })
+        .collect();
+    let scan_one = |day: &str| {
+        let progress =
+            read_segment_progress(&health_source, day).map_err(|error| error.to_string())?;
+        let (_, _, segments) =
+            scan_day(&segment_source, journal_root, day, now).map_err(|error| error.to_string())?;
+        let inputs = segments
+            .into_iter()
+            .map(SegmentInput::from)
+            .collect::<Vec<_>>();
+        Ok::<_, String>(classify_segment_completion(&inputs, &progress.value))
+    };
+    let day_results: Vec<(&str, Result<_, String>)> = if days_to_scan.len() <= 8 {
+        days_to_scan
+            .iter()
+            .map(|&day| (day, scan_one(day)))
+            .collect()
+    } else {
+        let worker_count = days_to_scan.len().min(4);
+        let chunk_size = days_to_scan.len().div_ceil(worker_count);
+        std::thread::scope(|scope| {
+            let handles: Vec<_> = days_to_scan
+                .chunks(chunk_size)
+                .map(|chunk| {
+                    scope.spawn(|| {
+                        chunk
+                            .iter()
+                            .map(|&day| (day, scan_one(day)))
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            let mut merged = Vec::with_capacity(days_to_scan.len());
+            for handle in handles {
+                if let Ok(part) = handle.join() {
+                    merged.extend(part);
+                }
+            }
+            merged
+        })
+    };
+    for (day, result) in day_results {
         match result {
             Ok(completion) => {
                 not_thought += completion.not_thought;
@@ -821,7 +853,7 @@ fn build_segment_backlog_health(
         } else {
             None
         },
-        last_drained_at: read_last_drained_at(journal_root)?,
+        last_drained_at: read_last_drained_at_for_days(journal_root, &day_keys)?,
         drain_state: derive_drain_state(settings, &gate, no_engine).to_owned(),
         display_powersave_detectable: display_detectable,
     })
@@ -838,9 +870,12 @@ fn no_thinking_engine_chosen(config: &Map<String, Value>) -> bool {
         .is_none_or(|provider| provider.trim().is_empty())
 }
 
-fn read_last_drained_at(journal_root: &Path) -> Result<Option<i64>, HealthError> {
+fn read_last_drained_at_for_days(
+    journal_root: &Path,
+    days: &[String],
+) -> Result<Option<i64>, HealthError> {
     let mut latest = None;
-    for day in chronicle_days(journal_root)? {
+    for day in days {
         let marker = journal_root
             .join("chronicle")
             .join(day)
@@ -862,6 +897,12 @@ fn read_last_drained_at(journal_root: &Path) -> Result<Option<i64>, HealthError>
     Ok(latest)
 }
 
+#[cfg(test)]
+fn read_last_drained_at(journal_root: &Path) -> Result<Option<i64>, HealthError> {
+    read_last_drained_at_for_days(journal_root, &chronicle_days(journal_root)?)
+}
+
+#[cfg(test)]
 fn chronicle_days(journal_root: &Path) -> Result<Vec<String>, HealthError> {
     let root = journal_root.join("chronicle");
     let entries = match fs::read_dir(root) {

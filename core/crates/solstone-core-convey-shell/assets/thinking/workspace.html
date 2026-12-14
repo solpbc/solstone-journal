@@ -106,7 +106,9 @@
 
     /* A line with nothing to say leaves no empty box behind. */
     .thinking-workspace .intro:empty,
-    .thinking-workspace .notice:empty {
+    .thinking-workspace .notice:empty,
+    .thinking-workspace .message:empty,
+    .thinking-workspace .micro:empty {
       display: none;
     }
 
@@ -1410,12 +1412,16 @@
       .thinking-workspace .topline,
       .thinking-workspace .lanehead,
       .thinking-workspace .cardtop,
-      .thinking-workspace .actions,
-      .thinking-workspace .inline-actions,
       .thinking-workspace .switchrow,
       .thinking-workspace .checkstrip {
         align-items: flex-start;
         flex-direction: column;
+      }
+
+      .thinking-workspace .actions,
+      .thinking-workspace .inline-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
       }
 
       .thinking-workspace .lanegrid,
@@ -1474,7 +1480,14 @@
     .thinking-workspace .pace-range { background: transparent; border: 1px solid transparent; border-radius: 8px; color: var(--ink-soft); cursor: pointer; font: inherit; min-height: 40px; padding: 6px 14px; }
     .thinking-workspace .pace-range[aria-pressed="true"] { background: var(--paper); border-color: var(--hairline-2); color: var(--ink); font-weight: 650; }
     .thinking-workspace .pace-range:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-    @media (max-width: 900px), (pointer: coarse) { .thinking-workspace .pace-range { min-height: 44px; } }
+    @media (max-width: 900px), (pointer: coarse) {
+      .thinking-workspace .pace-range,
+      .thinking-workspace .backlink {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
     .thinking-workspace .pace-tiles { display: grid; gap: 12px; grid-template-columns: 1.4fr repeat(3, 1fr); }
     @media (max-width: 960px) { .thinking-workspace .pace-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .thinking-workspace .thinking-runs-updated-fold { width: 100%; }

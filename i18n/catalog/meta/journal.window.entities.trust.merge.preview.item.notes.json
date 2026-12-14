@@ -1,0 +1,30 @@
+{
+  "description": "Compact non-zero notes count in entity merge preview.",
+  "context": "Journal window, entities view. Shown only when notes will move in the merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "notes_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "dd281c8ed8997e4a235a3ef9632013298de00238b15984dd903baa5c99098388",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "notes_quantity",
+    "type": "cardinal"
+  }
+}

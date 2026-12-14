@@ -1,0 +1,30 @@
+{
+  "description": "Compact non-zero speaker labels count in entity merge preview.",
+  "context": "Journal window, entities view. Shown only when speaker labels will be updated by the merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "speaker_labels_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "speaker_labels",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "066bbb4b59edf27edcdbbed6c9674c32dfaaff8643ddb1c33ff527be26a89c7e",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "speaker_labels_quantity",
+    "type": "cardinal"
+  }
+}

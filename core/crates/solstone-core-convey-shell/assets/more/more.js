@@ -70,6 +70,7 @@ const MORE_STATE_FIELDS = [
     if (body === null || typeof body !== 'object') return null;
     if (COVERAGE_VIEWS.indexOf(view) !== -1) {
       if (!Object.prototype.hasOwnProperty.call(body, 'coverage')) return null;
+      if (body.freshness && body.freshness.complete === false) return null;
       if (body.coverage === null) return { text: window.JournalI18n.render('journal.window.more.text.nothing.yet'), action: false };
       if (typeof body.coverage !== 'object' || typeof body.coverage.start !== 'string') return null;
       const since = window.JournalFormat && typeof window.JournalFormat.sinceDay === 'function'
@@ -395,6 +396,8 @@ const MORE_STATE_FIELDS = [
           if (state) {
             if (useCache) stateCache.set(field.url, { at: Date.now(), state });
             paintSlot(slot, state);
+          } else {
+            slot.hidden = true;
           }
         } catch (error) {
           if (here(ctx, root)) slot.hidden = true;

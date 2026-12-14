@@ -1,0 +1,21 @@
+{
+  "description": "Tooltip explaining what the facet clue badge means on an entity.",
+  "context": "Journal window, entities view. Hover/accessible title on the facet clue badge in the entity header.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9fe2fc0f4ceca87384e14b73f18fa236a8c438ab7dbe2e437bcf7e412ab3b0b7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

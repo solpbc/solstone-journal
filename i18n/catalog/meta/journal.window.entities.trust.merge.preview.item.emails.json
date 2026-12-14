@@ -1,0 +1,30 @@
+{
+  "description": "Compact non-zero emails count in entity merge preview.",
+  "context": "Journal window, entities view. Shown only when emails will be added by the merge.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "emails_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "emails",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "aa6ecb1c3078843cc95acb0b097805bfa7051939b2306017c8b8c4d6fa000008",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "emails_quantity",
+    "type": "cardinal"
+  }
+}

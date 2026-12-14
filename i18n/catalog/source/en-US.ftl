@@ -1644,7 +1644,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 
 journal.window.entities.delete.they.erase.unless.you.recover = they erase { $erase_day } unless you recover them.
 
-journal.window.entities.detail.aliases.other.names = Also known as: { $aliases }
+journal.window.entities.detail.aliases.other.names = also known as: { $aliases }
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
         [one] 1 facet
@@ -7685,7 +7685,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = the addre
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = the browser on that device opens your journal's page. it may warn about the certificate unless you have trusted your journal's LAN CA there.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = the device running your journal on and online when your agents connect; on a phone, the app open and in the foreground
+journal.window.agents.visible.text.the.device.running.your.journal.on = your journal running and online when your agents connect
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = the last code was entered wrong too many times, so it no longer works.
 
@@ -7745,7 +7745,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = whichever wa
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = you approve it in the services portal, then it turns on here.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = you can leave this page while your journal stays running. on a phone, keep the app open and in the foreground. your journal reconnects to your server after a network change.
+journal.window.agents.visible.text.you.can.leave.this.page.while = you can leave this page while your journal stays running. your journal reconnects to your server after a network change.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = your browser opens your journal's page.
 
@@ -7761,7 +7761,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = your journal
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = your journal couldn't read these memories.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = your journal does this itself. you can leave this page; on a phone, keep the app open and in the foreground.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = your journal does this itself. you can leave this page.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = your journal is always private, only yours.
 
@@ -9341,7 +9341,7 @@ journal.window.entities.copy.scope.whole.journal = your whole journal
 
 journal.window.entities.copy.trust.action.failed = that entity change didn't finish.
 
-journal.window.entities.copy.trust.heading = identity trust
+journal.window.entities.copy.trust.heading = merge and aliases
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -9357,7 +9357,7 @@ journal.window.entities.copy.trust.identity.none = no prior identity
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · aka: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = couldn't load identity trust details. try again.
+journal.window.entities.copy.trust.load.failed = couldn't load merge details. try again.
 
 journal.window.entities.copy.trust.merge.action = preview merge
 
@@ -24731,21 +24731,21 @@ journal.window.health.integrity.finding.damaged.transcript.detail = { $path } ·
 
 journal.window.health.integrity.finding.missing.original.title = original file missing with no deletion record
 
-journal.window.health.integrity.finding.missing.original.body = this segment's original file isn't on disk and no removal was recorded. any saved transcript or segment text stays intact.
+journal.window.health.integrity.finding.missing.original.body = this original file isn't on disk and no removal was recorded. any saved transcript or text stays intact.
 
 journal.window.health.integrity.finding.missing.original.action = record as missing
 
 journal.window.health.integrity.finding.missing.original.confirm.title = record this original as missing?
 
-journal.window.health.integrity.finding.missing.original.confirm.body = this clears the alert for this segment and records that the original file is missing on disk. any saved transcript or segment text stays intact, and storage still counts it as missing with no deletion record.
+journal.window.health.integrity.finding.missing.original.confirm.body = this clears the alert for this entry and records that the original file is missing on disk. any saved transcript or text stays intact, and storage still counts it as missing with no deletion record.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = record as missing
 
 journal.window.health.integrity.finding.missing.original.done = recorded original as missing.
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-        [one] 1 older segment is missing its original file from before deletion records were kept.
-       *[other] { $count } older segments are missing original files from before deletion records were kept.
+        [one] 1 older entry is missing its original file from before deletion records were kept.
+       *[other] { $count } older entries are missing original files from before deletion records were kept.
     }
 
 journal.window.health.integrity.older.missing.trigger = review older list
@@ -24757,19 +24757,19 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
        *[other] record all { $count } older originals as missing?
     }
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = this records these older missing originals so they no longer appear in this list. any saved transcripts or segment text stay intact, and storage still counts them as missing with no deletion record.
+journal.window.health.integrity.older.missing.bulk.confirm.body = this records these older missing originals so they no longer appear in this list. any saved transcripts or text stay intact, and storage still counts them as missing with no deletion record.
 
-journal.window.health.integrity.older.missing.one.confirm.body = this records this older missing original so it no longer appears in this list. any saved transcript or segment text stays intact, and storage still counts it as missing with no deletion record.
+journal.window.health.integrity.older.missing.one.confirm.body = this records this older missing original so it no longer appears in this list. any saved transcript or text stays intact, and storage still counts it as missing with no deletion record.
 
 journal.window.health.integrity.older.missing.bulk.done = recorded older missing originals.
 
 journal.window.health.integrity.finding.zero.byte.title = empty original media file
 
-journal.window.health.integrity.finding.zero.byte.body = this original file is 0 bytes on disk and can't be opened or played. moving it to the trash leaves the rest of the segment intact.
+journal.window.health.integrity.finding.zero.byte.body = this original file is 0 bytes on disk and can't be opened or played. moving it to the trash keeps any saved transcript or text intact.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = original file changed on disk
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = this original file no longer matches the checksum saved when it arrived. restore a copy from backup if you have one, or move the changed file to the trash while keeping any saved transcript or segment text intact.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = this original file no longer matches the checksum saved when it arrived. restore a copy from backup if you have one, or move the changed file to the trash while keeping any saved transcript or text intact.
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = this preserved import file no longer matches the checksum saved when it arrived. restore a copy from backup or re-import the source file.
 
@@ -24777,7 +24777,7 @@ journal.window.health.integrity.finding.trash.original.action = move original fi
 
 journal.window.health.integrity.finding.trash.original.confirm.title = move original file to the trash?
 
-journal.window.health.integrity.finding.trash.original.confirm.body = this moves { $file } to the trash, where you can recover it until its erase date. the rest of the segment stays intact.
+journal.window.health.integrity.finding.trash.original.confirm.body = this moves { $file } to the trash, where you can recover it until its erase date. any saved transcript or text stays intact.
 
 journal.window.health.integrity.finding.trash.original.confirm.action = move to the trash
 
@@ -24853,17 +24853,17 @@ journal.window.health.integrity.finding.search.queued = rebuilding search in the
 
 journal.window.health.integrity.finding.search.running = a search update is already running.
 
-journal.window.health.integrity.finding.undeclared.facet.title = facet folder isn't listed in settings
+journal.window.health.integrity.finding.undeclared.facet.title = unlisted facet found in your journal
 
-journal.window.health.integrity.finding.undeclared.facet.body = the folder "{ $facet }" exists in your journal's facets directory but isn't listed in settings.
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" is in your journal, but isn't listed in your facet settings. adding it brings it back to your views; moving it to the trash puts that facet and everything saved inside it in the trash, where you can recover it until its erase date.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = add to settings
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = move to the trash
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = move facet folder "{ $facet }" to the trash?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = move "{ $facet }" to the trash?
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = this moves the "{ $facet }" folder to the trash, where you can recover it until its erase date.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = this moves the "{ $facet }" facet and everything saved inside it to the trash. your daily transcripts and original files stay intact, and you can recover it from the trash until its erase date.
 
 journal.window.health.integrity.finding.undeclared.facet.added = added "{ $facet }" to settings.
 
@@ -30766,7 +30766,7 @@ journal.window.entities.detail.tab.voice = voice
 
 journal.window.entities.detail.tab.manage = manage
 
-journal.window.entities.detail.hero.clue.badge = clue
+journal.window.entities.detail.hero.clue.badge = facet clue
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } is hidden
 
@@ -31817,3 +31817,55 @@ journal.window.notifications.device.windows.offline.unnamed.body = your journal 
 journal.window.notifications.device.windows.offline.resolved.named.body = your journal was out of reach from { $device_name }, and it came back in reach later. open the solstone app on { $device_name } if you want to check its connection.
 
 journal.window.notifications.device.windows.offline.resolved.unnamed.body = your journal was out of reach from that PC, and it came back in reach later. open the solstone app there if you want to check its connection.
+
+journal.window.health.glance.devices.not.adding.recently = not adding recently
+
+journal.window.entities.merge.preview.failed = couldn't load the merge preview. nothing was changed.
+
+journal.window.entities.merge.keep.none = keep separate
+
+journal.window.entities.merge.confirm.none = merge
+
+journal.window.thinking.confidential.setup.status.heading = status
+
+journal.window.thinking.confidential.setup.trust.heading = how your data is handled
+
+journal.window.entities.detail.hero.clue.title = this name helps sort moments into { $facet }.
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+        [one] { $aliases } alias added
+       *[other] { $aliases } aliases added
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+        [one] { $emails } email added
+       *[other] { $emails } emails added
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+        [one] { $voice_samples } voice sample added ({ $voice_total } after merge)
+       *[other] { $voice_samples } voice samples added ({ $voice_total } after merge)
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+        [one] { $notes } note moved
+       *[other] { $notes } notes moved
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+        [one] { $speaker_labels } speaker label updated
+       *[other] { $speaker_labels } speaker labels updated
+    }
+
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+        [one] { $activities } activity updated
+       *[other] { $activities } activities updated
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = no notes, voice samples, speaker labels, or activities to update.
+
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
+
+journal.window.backup.copy.offload.labels.under.one.mb = under 1 { $slot1 }

@@ -2111,6 +2111,13 @@
         }
         if (hasSegmentTarget) {
           if (segHref && dayLabel) {
+            if (state.backupConfigured) {
+              const sep = document.createElement('span');
+              sep.className = 'integrity-link-sep';
+              sep.setAttribute('aria-hidden', 'true');
+              sep.textContent = '·';
+              actionsEl.appendChild(sep);
+            }
             actionsEl.appendChild(makeIntegrityLink(
               segHref,
               window.JournalI18n.render('journal.window.health.integrity.link.open.day', [['day', dayLabel]]),
@@ -5082,6 +5089,20 @@
         countP.textContent = renderCount('journal.window.health.glance.devices.count.many', activeCount);
         elements.registeredClientsStrip.appendChild(countP);
       }
+      if (activeCount > 0 && attentionClients.length > 0) {
+        const subhead = document.createElement('p');
+        subhead.className = 'registered-clients-subhead';
+        subhead.textContent = window.JournalI18n.render('journal.window.health.glance.devices.not.adding.recently');
+        elements.registeredClientsStrip.appendChild(subhead);
+      }
+    }
+
+    const unnamedLabel = window.JournalI18n.render('journal.window.health.visible.text.unnamed.device');
+    const primaryNameOf = (c) => c.display_label || c.device_label || c.cid_short || c.cid || unnamedLabel;
+    const nameCounts = new Map();
+    for (const c of list) {
+      const key = primaryNameOf(c).trim().toLowerCase();
+      nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
     }
 
     for (const client of attentionClients) {
@@ -5112,7 +5133,19 @@
 
       const nameEl = document.createElement('span');
       nameEl.className = 'registered-client-name';
-      nameEl.textContent = client.display_label || client.device_label || client.cid_short || client.cid || window.JournalI18n.render('journal.window.health.visible.text.unnamed.device');
+      const primaryName = primaryNameOf(client);
+      nameEl.textContent = primaryName;
+      if ((nameCounts.get(primaryName.trim().toLowerCase()) || 0) > 1) {
+        const altLabel = client.device_label && client.device_label !== primaryName
+          ? client.device_label
+          : (client.cid_short || client.cid || '').slice(0, 6);
+        if (altLabel) {
+          const cue = document.createElement('span');
+          cue.className = 'registered-client-disambig';
+          cue.textContent = ` (${altLabel})`;
+          nameEl.appendChild(cue);
+        }
+      }
       row.appendChild(nameEl);
 
       const labelEl = document.createElement('span');

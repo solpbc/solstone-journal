@@ -699,7 +699,7 @@ testCase('offload byte units are binary, matching settings’ unit family (g3-10
     units + formatter + '[formatBytes(0), formatBytes(1024**3 * 1.5), formatBytes(1024**2 * 2), formatBytes(512)]',
     journalContext({}),
   );
-  assert.deepStrictEqual(Array.from(rendered), ['0 GiB', '1.5 GiB', '2 MiB', 'under 1 MiB']);
+  assert.deepStrictEqual(Array.from(rendered), ['0 GB', '1.5 GB', '2 MB', 'under 1 MB']);
 });
 
 asyncCase('offload history stays distinct from current operation effects through refresh', async () => {
@@ -741,7 +741,7 @@ asyncCase('offload history stays distinct from current operation effects through
     assert.deepStrictEqual(currentReport.rows.children.map((row) => row.textContent), fileRows);
     assert.strictEqual(currentReport.rows.children[0].getAttribute('data-restore-disposition'), 'published');
   }
-  assert.ok(effects.includes('2 MiB'));
+  assert.ok(effects.includes('2 MB'));
   assert.strictEqual(fileRows.length, 1);
   currentEffectsRemain();
   const failedOffload = harness.lastOffload.textContent;
@@ -844,11 +844,11 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
     await settle();
   };
   for (const [name, amount] of [['raw-bytes', 23], ['backup-only-bytes', 3], ['proposed-bytes', 11], ['eligible-bytes', 7], ['projected-bytes', 16], ['device-free', 31], ['device-total', 100]]) {
-    assert.strictEqual(get(name).textContent, amount + ' MiB');
+    assert.strictEqual(get(name).textContent, amount + ' MB');
   }
   const boundDay = get('days').querySelector('.backup-offload-day');
-  assert.strictEqual(boundDay.querySelector('[data-offload-day-backup-only-bytes]').textContent, '3 MiB');
-  assert.strictEqual(boundDay.querySelector('[data-offload-day-raw-bytes]').textContent, '23 MiB');
+  assert.strictEqual(boundDay.querySelector('[data-offload-day-backup-only-bytes]').textContent, '3 MB');
+  assert.strictEqual(boundDay.querySelector('[data-offload-day-raw-bytes]').textContent, '23 MB');
   assert.ok(!boundDay.querySelector('[data-offload-day-restore]').disabled);
   assert.ok(!boundDay.querySelector('.backup-warning'));
   assert.ok(get('coverage-note').hidden && get('raw-known-row').hidden);
@@ -857,13 +857,13 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
   click(harness.saveOffload); await settle();
   const completeEmpty = get('days').children[0].textContent;
   const unavailable = get('eligible-bytes').textContent;
-  assert.ok(unavailable && unavailable !== '7 MiB');
+  assert.ok(unavailable && unavailable !== '7 MB');
   assert.strictEqual(get('projected-bytes').textContent, unavailable);
-  assert.strictEqual(get('proposed-bytes').textContent, '11 MiB');
+  assert.strictEqual(get('proposed-bytes').textContent, '11 MB');
 
   payload.backup_only = { total_bytes: null, known_bytes: 2 * MiB, complete: false, degraded: true };
   click(harness.saveOffload); await settle();
-  assert.strictEqual(get('raw-bytes').textContent, '23 MiB');
+  assert.strictEqual(get('raw-bytes').textContent, '23 MB');
   assert.strictEqual(get('backup-only-bytes').textContent, unavailable);
   assert.ok(!get('coverage-note').hidden);
 
@@ -877,8 +877,8 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
   assert.strictEqual(get('backup-only-bytes').textContent, unavailable);
   assert.strictEqual(get('projected-bytes').textContent, unavailable);
   assert.ok(!get('raw-known-row').hidden && !get('backup-only-known-row').hidden);
-  assert.strictEqual(get('raw-known-bytes').textContent, '5 MiB');
-  assert.strictEqual(get('backup-only-known-bytes').textContent, '2 MiB');
+  assert.strictEqual(get('raw-known-bytes').textContent, '5 MB');
+  assert.strictEqual(get('backup-only-known-bytes').textContent, '2 MB');
   assert.ok(!harness.root.querySelector('.backup-offload-tiering').hidden);
   const day = get('days').querySelector('.backup-offload-day');
   assert.ok(day && day.querySelector('.backup-warning'));
@@ -898,7 +898,7 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
   payload.proposed_release = { structural_bytes: 0, eligible_bytes: 0, projected_local_bytes: 0, available: true };
   payload.offload.enabled = true;
   await refresh();
-  for (const name of ['raw-bytes', 'backup-only-bytes', 'proposed-bytes', 'eligible-bytes', 'projected-bytes']) assert.strictEqual(get(name).textContent, '0 GiB');
+  for (const name of ['raw-bytes', 'backup-only-bytes', 'proposed-bytes', 'eligible-bytes', 'projected-bytes']) assert.strictEqual(get(name).textContent, '0 GB');
   for (const name of ['raw', 'backup-only']) {
     assert.ok(get(name + '-known-row').hidden);
     assert.strictEqual(get(name + '-known-bytes').textContent, '');
@@ -1037,7 +1037,7 @@ asyncCase('restore reports preserve ordered dispositions, effects and literal lo
   const { container, summary, details, rows } = restoreReportNodes(harness);
   assert.ok(!container.hidden && !details.hidden);
   assert.strictEqual(details.getAttribute('open'), null);
-  assert.ok(summary.textContent.includes('7') && summary.textContent.includes('9 MiB'));
+  assert.ok(summary.textContent.includes('7') && summary.textContent.includes('9 MB'));
   assert.strictEqual(rows.children.length, 5);
   assert.deepStrictEqual(rows.children.map((row) => row.getAttribute('data-restore-disposition')), dispositions);
   for (let index = 0; index < rows.children.length; index += 1) {
@@ -1046,9 +1046,9 @@ asyncCase('restore reports preserve ordered dispositions, effects and literal lo
     assert.strictEqual(row.children.length, 0);
     assert.ok(!row.textContent.includes('PRIVATE DIAGNOSTIC'));
   }
-  assert.ok(rows.children[0].textContent.includes('2 MiB'));
-  assert.ok(rows.children[1].textContent.includes('0 GiB'));
-  assert.ok(rows.children[3].textContent.includes('2 MiB'));
+  assert.ok(rows.children[0].textContent.includes('2 MB'));
+  assert.ok(rows.children[1].textContent.includes('0 GB'));
+  assert.ok(rows.children[3].textContent.includes('2 MB'));
   assert.strictEqual(rows.querySelectorAll('img').length, 0);
   assert.ok(harness.banner.querySelector('.backup-spinner').hidden);
   assert.deepStrictEqual(harness.calls, []);
@@ -1064,7 +1064,7 @@ asyncCase('restore attention comes only from an explicit hold, independently of 
   const { rows } = restoreReportNodes(harness);
   assert.strictEqual(rows.children[0].textContent, rows.children[1].textContent);
   assert.ok(rows.children[2].textContent.startsWith(rows.children[0].textContent + ' · '));
-  for (const row of rows.children) assert.ok(row.textContent.includes('2 MiB'));
+  for (const row of rows.children) assert.ok(row.textContent.includes('2 MB'));
 });
 
 asyncCase('unavailable restore counts and malformed rows never become zero or success', async () => {
@@ -1083,9 +1083,9 @@ asyncCase('unavailable restore counts and malformed rows never become zero or su
   assert.ok(rows.children.every((row) => row.getAttribute('data-restore-disposition') === 'unknown'));
   for (const row of rows.children.slice(invalid.length, -1)) {
     assert.ok(row.textContent.length > 0);
-    assert.ok(!row.textContent.includes('0 GiB'));
+    assert.ok(!row.textContent.includes('0 GB'));
   }
-  assert.ok(rows.children.at(-1).textContent.includes('0 GiB'));
+  assert.ok(rows.children.at(-1).textContent.includes('0 GB'));
 });
 
 asyncCase('current restore snapshots replace populated rows and clear missing reports', async () => {
@@ -1105,21 +1105,21 @@ asyncCase('current restore snapshots replace populated rows and clear missing re
   for (const [name, count] of [['first.wav', 1], ['updated.wav', 2], ['next.wav', 3]]) {
     assert.strictEqual(rows.children.length, 1);
     assert.ok(rows.children[0].textContent.includes(name));
-    assert.ok(summary.textContent.includes(count + ' MiB'));
+    assert.ok(summary.textContent.includes(count + ' MB'));
     assert.ok(!harness.banner.querySelector('.backup-spinner').hidden);
     details.setAttribute('open', '');
     await harness.runTimer(800);
     assert.strictEqual(details.getAttribute('open'), null);
   }
   assert.ok(!container.hidden && details.hidden && rows.children.length === 0);
-  assert.ok(summary.textContent.includes('0 GiB'));
+  assert.ok(summary.textContent.includes('0 GB'));
   await harness.runTimer(800);
   assert.ok(container.hidden && details.hidden);
   assert.strictEqual(summary.textContent, '');
   assert.strictEqual(rows.children.length, 0);
   await harness.runTimer(800);
   assert.ok(!container.hidden && details.hidden);
-  assert.ok(!summary.textContent.includes('0 GiB'));
+  assert.ok(!summary.textContent.includes('0 GB'));
   await harness.runTimer(800);
   assert.ok(container.hidden);
   assert.strictEqual(summary.textContent, '');
@@ -1137,7 +1137,7 @@ asyncCase('held summary-only restore reports keep zero and explain actual refusa
     await ready(harness);
     const { container, summary, details, rows } = restoreReportNodes(harness);
     assert.ok(!container.hidden && details.hidden);
-    assert.ok(summary.textContent.includes('0 GiB'));
+    assert.ok(summary.textContent.includes('0 GB'));
     assert.strictEqual(rows.children.length, 0);
     const explanation = harness.root.querySelector('[data-operation-error]').textContent;
     assert.ok(explanation.length > 0 && !explanation.includes(reason));

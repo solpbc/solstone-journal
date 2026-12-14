@@ -44,7 +44,7 @@ module.exports = async function(manifestDir) {
   vm.runInContext(workspace.slice(workspace.indexOf('function renderJournalEntityMergePreview('),workspace.indexOf('async function commitJournalEntityMerge(')),context);
   context.renderJournalEntityMergePreview('source','target','Target',{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1,other_changes_not_previewed:true,both_have_profile_pic:true});
   const previewButtons = previewPanel.all(n => n.tagName === 'BUTTON');
-  check(previewPanel.children[1].textContent.includes('4') && previewButtons.length === 2,'the four samples to add are visible before the merge and swap controls');
+  check(previewPanel.children[0].textContent.includes('4') && !previewPanel.children[0].textContent.includes('0 alias') && previewButtons.length === 2,'the four samples to add are visible before the merge and swap controls, omitting zero-count fields');
   check(previewButtons[0].textContent.includes('Target'),'the merge confirmation control names the surviving entity');
   check(previewButtons[1].dataset.action === 'swap-merge-direction','a one-tap swap-direction control is offered');
   check(previewPanel.textContent.includes('chosen profile pic'),'profile pic conflict is shown when both have one');

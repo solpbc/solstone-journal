@@ -740,7 +740,7 @@ h2.card-title {
 .registered-client-detail { color: var(--danger); font-size: 0.78em; margin-left: 0.5em; min-width: 0; overflow-wrap: anywhere; }
 .registered-client-recovery { color: var(--ink-faint); font-size: 0.78em; margin-left: 0.5em; min-width: 0; overflow-wrap: anywhere; }
 
-.registered-client-meta { color: var(--ink-faint); font-size: 0.78em; margin-left: auto; min-width: 0; overflow-wrap: anywhere; }
+.registered-client-meta { color: var(--ink-faint); font-size: 0.78em; min-width: 0; overflow-wrap: anywhere; }
 .registered-client-tech { flex-basis: 100%; font-size: 0.78em; color: var(--ink-soft); }
 .registered-client-tech > summary { cursor: pointer; user-select: none; min-height: 44px; display: flex; align-items: center; }
 .registered-clients-manage {
@@ -750,6 +750,20 @@ h2.card-title {
   padding: 0 4px;
   color: var(--orange-text-aa);
   font-size: 0.85em;
+}
+.registered-client-row .registered-clients-manage {
+  margin-left: auto;
+}
+.registered-clients-subhead {
+  margin: 0.5rem 0 0.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.registered-client-disambig {
+  font-size: 0.82em;
+  font-weight: 400;
+  color: var(--ink-soft);
 }
 .registered-client-skew { background: var(--warn-wash); color: var(--warn-ink); }
 .registered-client-skew.hidden { display: none; }
@@ -1864,8 +1878,12 @@ h2.card-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1rem;
+  gap: 0.6rem 1.25rem;
   margin-top: 0.6rem;
+}
+.integrity-link-sep {
+  color: var(--ink-faint);
+  user-select: none;
 }
 .integrity-finding-actions .integrity-btn--danger {
   margin-left: auto;

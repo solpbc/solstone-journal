@@ -213,7 +213,7 @@
       "enable_hint": window.JournalI18n.render('journal.window.backup.copy.offload.enable.hint'),
       "not_ready": window.JournalI18n.render('journal.window.backup.copy.offload.not.ready'),
       "labels": {
-        "gb_suffix": "GiB",
+        "gb_suffix": "GB",
         "budget_gb": window.JournalI18n.render('journal.window.backup.copy.offload.labels.budget.gb'),
         "floor_gb": window.JournalI18n.render('journal.window.backup.copy.offload.labels.floor.gb'),
         "budget_short": window.JournalI18n.render('journal.window.backup.copy.offload.labels.budget.short'),
@@ -1352,12 +1352,12 @@
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) {
       return render('journal.window.backup.copy.management.status.labels.not.available');
     }
-    if (bytes === 0) return render('journal.window.backup.capacity.gib', [['amount', '0']]);
-    if (bytes < BYTES_PER_MB) return render('journal.window.backup.copy.offload.labels.under.one.mib');
+    if (bytes === 0) return render('journal.window.backup.capacity.gb', [['amount', '0']]);
+    if (bytes < BYTES_PER_MB) return render('journal.window.backup.copy.offload.labels.under.one.mb');
     const isGb = bytes >= BYTES_PER_GB;
     const value = bytes / (isGb ? BYTES_PER_GB : BYTES_PER_MB);
     const rounded = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10;
-    const id = isGb ? 'journal.window.backup.capacity.gib' : 'journal.window.backup.capacity.mib';
+    const id = isGb ? 'journal.window.backup.capacity.gb' : 'journal.window.backup.capacity.mb';
     return render(id, [['amount', rounded.toLocaleString(locale)]]);
   }
 

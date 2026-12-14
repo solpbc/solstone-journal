@@ -744,11 +744,11 @@
       peekCell = cell;
       const rootRect = root.getBoundingClientRect();
       const cellRect = cell.getBoundingClientRect();
-      const left = clamp(
-        cellRect.left + cellRect.width / 2 - rootRect.left,
-        12,
-        Math.max(12, rootRect.width - 12)
-      );
+      const peekWidth = peek.offsetWidth || 0;
+      const margin = 8;
+      const centeredLeft = cellRect.left + cellRect.width / 2 - rootRect.left - peekWidth / 2;
+      const maxLeft = Math.max(margin, rootRect.width - peekWidth - margin);
+      const left = clamp(centeredLeft, margin, maxLeft);
       peek.style.left = `${left}px`;
       const peekHeight = peek.offsetHeight || 0;
       const top = clamp(

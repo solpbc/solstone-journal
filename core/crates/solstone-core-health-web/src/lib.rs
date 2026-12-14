@@ -74,6 +74,10 @@ pub fn routes_with_clock_and_speech(
     let state_clock = clock.clone();
     let media_root = journal_root.clone();
     let media_clock = clock.clone();
+    let media_backlog_cache = Arc::new(journal_data::MediaBacklogCache::new());
+    let reprocess_cache = Arc::clone(&media_backlog_cache);
+    let retry_work_cache = Arc::clone(&media_backlog_cache);
+    let pause_backfill_cache = Arc::clone(&media_backlog_cache);
     let log_root = journal_root.clone();
     let info_root = journal_root.clone();
     let info_clock = clock.clone();
@@ -111,6 +115,7 @@ pub fn routes_with_clock_and_speech(
                     media_root.clone(),
                     media_clock.now(),
                     response_locale(locale),
+                    Arc::clone(&media_backlog_cache),
                 )
             })
             .layer(solstone_core_convey_http::coalesce::layer()),
@@ -148,19 +153,37 @@ pub fn routes_with_clock_and_speech(
         .route(
             "/app/health/api/reprocess",
             post(move |locale, body| {
-                actions::reprocess(retry_root.clone(), body, response_locale(locale))
+                let cache = Arc::clone(&reprocess_cache);
+                let root = retry_root.clone();
+                async move {
+                    let resp = actions::reprocess(root, body, response_locale(locale)).await;
+                    cache.invalidate();
+                    resp
+                }
             }),
         )
         .route(
             "/app/health/api/retry-work",
             post(move |locale, body| {
-                actions::retry_work(work_retry_root.clone(), body, response_locale(locale))
+                let cache = Arc::clone(&retry_work_cache);
+                let root = work_retry_root.clone();
+                async move {
+                    let resp = actions::retry_work(root, body, response_locale(locale)).await;
+                    cache.invalidate();
+                    resp
+                }
             }),
         )
         .route(
             "/app/health/api/work/pause-backfill",
             post(move |locale, body| {
-                actions::pause_backfill(pause_backfill_root.clone(), body, response_locale(locale))
+                let cache = Arc::clone(&pause_backfill_cache);
+                let root = pause_backfill_root.clone();
+                async move {
+                    let resp = actions::pause_backfill(root, body, response_locale(locale)).await;
+                    cache.invalidate();
+                    resp
+                }
             }),
         )
         .merge(integrity::routes(journal_root.clone()))

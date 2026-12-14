@@ -71,14 +71,69 @@ async fn summary(root: PathBuf, Query(query): Query<DayQuery>) -> Response {
     .await
 }
 
+const MEDIA_BACKLOG_CACHE_TTL: std::time::Duration = std::time::Duration::from_secs(60);
+
+struct CachedMediaBacklog {
+    inserted: std::time::Instant,
+    clock_now: jiff::Timestamp,
+    backlog: report::SegmentBacklogHealth,
+}
+
+#[derive(Default)]
+pub(crate) struct MediaBacklogCache {
+    entry: std::sync::Mutex<Option<CachedMediaBacklog>>,
+}
+
+impl MediaBacklogCache {
+    pub(crate) fn new() -> Self {
+        Self::default()
+    }
+
+    pub(crate) fn invalidate(&self) {
+        if let Ok(mut guard) = self.entry.lock() {
+            *guard = None;
+        }
+    }
+
+    fn get(&self, now: jiff::Timestamp) -> Option<report::SegmentBacklogHealth> {
+        let guard = self.entry.lock().ok()?;
+        let cached = guard.as_ref()?;
+        let wall_fresh = cached.inserted.elapsed() < MEDIA_BACKLOG_CACHE_TTL;
+        let clock_fresh = (now.as_second() - cached.clock_now.as_second()).abs()
+            < MEDIA_BACKLOG_CACHE_TTL.as_secs() as i64;
+        if wall_fresh && clock_fresh {
+            Some(cached.backlog.clone())
+        } else {
+            None
+        }
+    }
+
+    fn put(&self, now: jiff::Timestamp, backlog: report::SegmentBacklogHealth) {
+        if let Ok(mut guard) = self.entry.lock() {
+            *guard = Some(CachedMediaBacklog {
+                inserted: std::time::Instant::now(),
+                clock_now: now,
+                backlog,
+            });
+        }
+    }
+}
+
 pub(crate) async fn media_backlog(
     root: PathBuf,
     now: jiff::Timestamp,
     locale: &'static str,
+    cache: std::sync::Arc<MediaBacklogCache>,
 ) -> Response {
+    if let Some(backlog) = cache.get(now) {
+        return Json(serde_json::json!({"segment_backlog": backlog})).into_response();
+    }
     spawn_blocking_response(OwnerReadRole::HealthMediaBacklog, move || {
         match report::read_segment_backlog_health(&root, now) {
-            Ok(backlog) => Json(serde_json::json!({"segment_backlog":backlog})).into_response(),
+            Ok(backlog) => {
+                cache.put(now, backlog.clone());
+                Json(serde_json::json!({"segment_backlog": backlog})).into_response()
+            }
             Err(error) => error_response_in(error, locale),
         }
     })
@@ -168,5 +223,40 @@ fn error_response_in(error: HealthError, locale: &str) -> Response {
             )
             .into_response()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_backlog(not_thought: u64) -> report::SegmentBacklogHealth {
+        report::SegmentBacklogHealth {
+            not_thought,
+            days_with_backlog: 1,
+            errors: Vec::new(),
+            not_sensed: 0,
+            awaiting_analysis_text: None,
+            last_drained_at: None,
+            drain_state: "live".to_owned(),
+            display_powersave_detectable: false,
+        }
+    }
+
+    #[test]
+    fn media_backlog_cache_reuses_within_ttl_and_expires_on_clock_shift_or_invalidate() {
+        let cache = MediaBacklogCache::new();
+        let t0 = jiff::Timestamp::from_second(1_760_000_000).unwrap();
+        assert!(cache.get(t0).is_none());
+
+        cache.put(t0, sample_backlog(4));
+        let t1 = jiff::Timestamp::from_second(1_760_000_030).unwrap();
+        assert_eq!(cache.get(t1).map(|b| b.not_thought), Some(4));
+
+        let t_later = jiff::Timestamp::from_second(1_760_000_120).unwrap();
+        assert!(cache.get(t_later).is_none());
+
+        cache.invalidate();
+        assert!(cache.get(t0).is_none());
     }
 }
