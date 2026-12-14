@@ -12,6 +12,8 @@ import MLXVLM
 
 private enum GenerationFailure: Error {
     case missingCompletionMetadata
+    case unexpectedStopReason(GenerateStopReason)
+    case unexpectedSteeringEvent(SteeringEvent)
 }
 
 struct MLXBackend: InferenceBackend {
@@ -80,12 +82,23 @@ struct MLXBackend: InferenceBackend {
                 iterator: iterator, toolCallPolicy: parameters.toolCallPolicy)
             var text = ""
             var info: GenerateCompletionInfo?
+            var unexpectedSteering: SteeringEvent?
             await withTaskCancellationHandler {
                 for await item in stream {
                     switch item {
-                    case .chunk(let chunk): text += chunk
-                    case .info(let completion): info = completion
-                    default: break
+                    case .chunk(let chunk):
+                        text += chunk
+                    case .info(let completion):
+                        info = completion
+                    case .reasoning:
+                        // Thinking is disabled via enable_thinking=false; keep answer-only
+                        // content if the model still emits a reasoning span.
+                        break
+                    case .toolCall, .rejectedToolCall:
+                        // mlx-helper registers no tools on generateTask.
+                        break
+                    case .steering(let event):
+                        if unexpectedSteering == nil { unexpectedSteering = event }
                     }
                 }
                 // Stream termination precedes GPU cleanup on cancellation. Keep
@@ -95,12 +108,17 @@ struct MLXBackend: InferenceBackend {
                 generationTask.cancel()
             }
             try Task.checkCancellation()
+            if let unexpectedSteering {
+                throw GenerationFailure.unexpectedSteeringEvent(unexpectedSteering)
+            }
             guard let info else { throw GenerationFailure.missingCompletionMetadata }
             let finish: FinishReason
             switch info.stopReason {
             case .stop: finish = try .map(stopped: true, reachedLimit: false)
             case .length: finish = try .map(stopped: false, reachedLimit: true)
             case .cancelled: throw CancellationError()
+            case .steered, .interrupted:
+                throw GenerationFailure.unexpectedStopReason(info.stopReason)
             }
             return Completion(model: options.alias, text: text, finish: finish,
                               promptTokens: info.promptTokenCount, completionTokens: info.generationTokenCount,

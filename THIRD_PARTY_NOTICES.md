@@ -364,8 +364,8 @@ listed in its accompanying `Package.resolved`.
 | [async-http-client](https://github.com/swift-server/async-http-client/tree/4c005f955e83f888d5616e579717a36d2dfc6301) | `1.36.2` |
 | [eventsource](https://github.com/mattt/EventSource/tree/86b5096ac59ab46e66bd1f6377c604bc1dab0bc2) | `1.5.1` |
 | [hummingbird](https://github.com/hummingbird-project/hummingbird/tree/e12178302dacb8226fc78157f89078a59c75dd98) | `2.28.0` |
-| [mlx-swift](https://github.com/ml-explore/mlx-swift/tree/19601207e9a0de51e03ee6ec0c3c5f3784275075) | `0.32.3` |
-| [mlx-swift-lm](https://github.com/quartzjer/mlx-swift-lm/tree/a0ae0b1d3abbed60f8f005ad250681a33a26d853) | `a0ae0b1d3abb` |
+| [mlx-swift](https://github.com/ml-explore/mlx-swift/tree/4838dd67987ffb10bfa75005cdf5f8766171d3e8) | `0.33.1` |
+| [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm/tree/ecf77ce1fedc44fadd2610fe533744e9ee3d2d3a) | `ecf77ce1fedc` |
 | [swift-algorithms](https://github.com/apple/swift-algorithms/tree/87e50f483c54e6efd60e885f7f5aa946cee68023) | `1.2.1` |
 | [swift-asn1](https://github.com/apple/swift-asn1/tree/3b6410f7dee09eb33cdd26260c5fd47fda19b0e2) | `1.7.3` |
 | [swift-async-algorithms](https://github.com/apple/swift-async-algorithms/tree/13713a4ffdee8abd929f92568ee9462a46ae26e0) | `1.1.7` |
@@ -400,7 +400,9 @@ the Swift runtime library exception in their license text.
 
 The helper includes a modified guided-generation loop from `mlx-swift-lm`
 under its MIT license. The changes batch forced tokens, preserve sampling
-controls and apply packed grammar masks. MLX also includes fmt and
+controls and apply packed grammar masks. `mlx-swift-lm`'s `MLXVLM` also
+includes image-resizing code ported from PyTorch (BSD-3-Clause) and Pillow
+(MIT-CMU), covered in its `NOTICE_MLXVLM.md`. MLX also includes fmt and
 nlohmann/json (MIT), and Apple's metal-cpp (Apache-2.0). XGrammar is
 Apache-2.0. SwiftNIO and SwiftCrypto include their own dependency notices;
 the BoringSSL license texts accompany those packages.

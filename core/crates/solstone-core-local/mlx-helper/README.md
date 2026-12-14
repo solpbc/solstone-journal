@@ -54,8 +54,9 @@ Use the executable from `make mlx-helper` for performance measurements; the test
 action can instrument its outputs for coverage.
 Use `make mlx-helper-clean` to remove this package's build outputs.
 
-The `Sources/GuidedGeneration` target carries seven Swift support files from
-`MLXGuidedGeneration` at the revision pinned in `Package.swift`, under their
+The `Sources/GuidedGeneration` target carries seven Swift support files originally
+copied from `MLXGuidedGeneration` at upstream `48114eed` (and updated with the
+upstream-merged `freshMatcher()` and `anyWhitespace` bridge additions), under their
 [MIT license](Sources/GuidedGeneration/LICENSE). The loop feeds each sampled
 token together with the following forced tokens, honors the caller's sampler
 and processor, and expands packed grammar masks on the GPU. The bridge creates

@@ -865,6 +865,14 @@ targets = ["macos-arm64"]
 [[entry]]
 kind = "copy"
 class = "notice"
+source = "core/distribution/licenses/mlx-helper/mlx-swift-lm/Libraries/MLXVLM/NOTICE_MLXVLM.md"
+dest = "share/licenses/mlx-helper/mlx-swift-lm/Libraries/MLXVLM/NOTICE_MLXVLM.md"
+mode = 0o644
+targets = ["macos-arm64"]
+
+[[entry]]
+kind = "copy"
+class = "notice"
 source = "core/distribution/licenses/mlx-helper/swift-algorithms/LICENSE.txt"
 dest = "share/licenses/mlx-helper/swift-algorithms/LICENSE.txt"
 mode = 0o644

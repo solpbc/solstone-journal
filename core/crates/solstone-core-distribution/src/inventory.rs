@@ -2307,6 +2307,7 @@ mod tests {
             "share/licenses/mlx-helper/mlx-swift-lm/LICENSE",
             "share/licenses/mlx-helper/mlx-swift-lm/Libraries/MLXCXGrammar/xgrammar/LICENSE",
             "share/licenses/mlx-helper/mlx-swift-lm/Libraries/MLXCXGrammar/xgrammar/NOTICE",
+            "share/licenses/mlx-helper/mlx-swift-lm/Libraries/MLXVLM/NOTICE_MLXVLM.md",
             "share/licenses/mlx-helper/swift-algorithms/LICENSE.txt",
             "share/licenses/mlx-helper/swift-asn1/LICENSE.txt",
             "share/licenses/mlx-helper/swift-asn1/NOTICE.txt",
