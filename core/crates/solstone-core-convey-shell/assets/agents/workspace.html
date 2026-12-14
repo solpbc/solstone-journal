@@ -26,6 +26,9 @@
   .agents .lane-body .notice{font-size:.88rem;margin:12px 0 0}.agents .lane-body .notice p{margin:0 0 6px}.agents .lane-body .notice p:last-child{margin:0}
   .agents .sh{display:flex;align-items:center;gap:10px;margin:0 0 10px}.agents .sh h2{font-size:1.15rem;margin:0;flex:1}.agents .list{border:1px solid var(--hairline);border-radius:8px;background:var(--paper)}
   .agents .ag-row{width:100%;display:flex;gap:12px;align-items:center;padding:13px 16px;border:0;border-top:1px solid var(--hairline);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.agents .ag-row:first-child{border-top:0}.agents .ag-row:hover{background:var(--cream-bright)}.agents .ag-row .m{flex:1;min-width:0}.agents .ag-row strong{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.agents .ag-row small{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+  .agents .ag-row.access-notice{outline:2px solid var(--focus);outline-offset:2px;scroll-margin-top:24px;scroll-margin-bottom:96px}
+  .agents .access-notice-banner{margin:0 0 1em;padding:.75em 1em;border-left:3px solid var(--focus);background:var(--cream-bright);border-radius:6px;scroll-margin-top:24px;scroll-margin-bottom:96px}
+  .agents .access-notice-banner:focus{outline:2px solid var(--focus);outline-offset:2px}
   .agents .chip{font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--cream-bright);border:1px solid var(--hairline);color:var(--muted);margin-right:6px}.agents .foot{margin-top:12px;font-size:.84rem;color:var(--muted)}
   .agents .mstep{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line)}.agents .mstep:first-of-type{border-top:0}.agents .mstep .n{width:24px;height:24px;border-radius:50%;background:var(--cream-bright);border:1px solid var(--hairline-2);display:grid;place-items:center;font-size:12px;font-weight:600}.agents .mstep p{margin:0 0 6px}.agents .addr{display:grid;gap:4px;margin:8px 0}.agents .addr span{font-size:.8rem;color:var(--muted)}.agents .addr div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agents .copy-code{font-size:1.6rem;padding:8px 12px}
   .agents .modal-card button[data-close-modal]{min-width:44px;min-height:44px}
@@ -68,6 +71,7 @@
 </style>
 
 <main class="agents" id="agents-root" tabindex="-1">
+  <div id="agents-access-notice" hidden></div>
   <div id="agents-view" aria-live="polite"><p class="lead">{{journal.window.agents.visible.text.loading.agents}}</p></div>
 </main>
 
@@ -160,11 +164,21 @@
       reported = true;
       ctx.ready(readiness);
     }
+    const root = document.getElementById('agents-root');
+    const accessNoticeBanner = document.getElementById('agents-access-notice');
     const view = document.getElementById('agents-view');
     const esc = value => window.AppServices.escapeHtml(String(value ?? ''));
     const PORTAL = 'https://services.solstone.app/services/solstone-me';
     const LOCAL_DOOR_ADDRESS = 'http://127.0.0.1:7659/mcp';
     let state = null;
+    let agentsLoadedOk = false;
+    let accessHighlightStarted = false;
+    let accessHighlightOccurrence = '';
+    let accessHighlightPayload = null;
+    let accessHighlightReady = false;
+    let accessHighlightApplied = false;
+    let accessHighlightFocusPending = false;
+    let ownerInteracted = false;
     let enableOp = null;
     let enablePollTimer = null;
     let turningPollTimer = null;
@@ -319,7 +333,13 @@
     function pending() { return Boolean(enableOp && (enableOp.phase === 'waiting' || enableOp.phase === 'starting')); }
     function usesConsentFlow() { return !state.owner_state?.address || state.owner_state?.status === 'not_accepted'; }
     function frame(title, lead, body, titleMark = '') { return `<h1 tabindex="-1">${esc(title)}${titleMark}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${body}`; }
-    function errorPage(message) { if (ctx.disposed) return; view.innerHTML = frame(window.JournalI18n.render('journal.window.agents.status.text.agents.could.not.open'), `<span class="error notice">${esc(message)}</span>`, `<button class="btn" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button>`); }
+    function errorPage(message) {
+      if (ctx.disposed) return;
+      agentsLoadedOk = false;
+      accessHighlightApplied = false;
+      clearAccessHighlight();
+      view.innerHTML = frame(window.JournalI18n.render('journal.window.agents.status.text.agents.could.not.open'), `<span class="error notice">${esc(message)}</span>`, `<button class="btn" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button>`);
+    }
     function laneChip(connection) {
       if (connection.kind !== 'oauth') return '';
       const localLabel = isRemoteViewer()
@@ -1801,7 +1821,11 @@
       const inLane = inView && Boolean(active.closest?.('.lanes'));
       const typed = typedFields();
       // Nothing to put back on a draw that left the page as it was: busy controls still are.
-      if (draw(typed)) for (const key of busyKeys) SolFocus.setBusy(findKey(view, key), true);
+      const redrew = draw(typed);
+      if (redrew) {
+        accessHighlightApplied = false;
+        for (const key of busyKeys) SolFocus.setBusy(findKey(view, key), true);
+      }
       const now = routeKey();
       const moved = now !== drawnRoute;
       let left = null;
@@ -1812,6 +1836,7 @@
         drawnRoute = now;
       }
       syncTurningPoll();
+      if (redrew || !accessHighlightApplied || route.name !== 'home') paintAccessHighlight();
       if (!held) return;
       const dialogs = view.querySelectorAll('[role="dialog"]');
       const top = dialogs[dialogs.length - 1] || null;
@@ -2031,6 +2056,7 @@
         }
         if (relayAvailable() && !state.enabled && usesConsentFlow()) await checkEnableOp();
         else enableOp = null;
+        agentsLoadedOk = true;
         render();
         reportAgentsReady('content');
       }
@@ -2384,6 +2410,120 @@
       // A dialog may have held the rest of the page inert.
       window.ConveyModalLayer?.reconcile?.();
     });
+
+    function markOwnerInteracted() {
+      ownerInteracted = true;
+    }
+    if (root) {
+      ctx.on(root, 'pointerdown', markOwnerInteracted, { capture: true });
+      ctx.on(root, 'keydown', markOwnerInteracted, { capture: true });
+      ctx.on(root, 'focusin', (event) => {
+        const target = event?.target;
+        if (!target || target === root || target === view) return;
+        if (target.classList?.contains('access-notice') || target.classList?.contains('access-notice-banner')) return;
+        if (target.matches?.('input, button, select, textarea, a[href], summary')) {
+          ownerInteracted = true;
+        }
+      }, { capture: true });
+    }
+
+    function clearAccessHighlight() {
+      if (window.SolNotice && typeof window.SolNotice.applyAccessHighlight === 'function') {
+        window.SolNotice.applyAccessHighlight(view, null, {
+          bannerContainer: accessNoticeBanner,
+          ready: false,
+        });
+      } else if (accessNoticeBanner) {
+        accessNoticeBanner.textContent = '';
+        accessNoticeBanner.hidden = true;
+      }
+    }
+
+    function scheduleAccessArrivalFocus(initialNode) {
+      const run = () => {
+        ctx.setTimeout(() => {
+          if (ctx.disposed || ownerInteracted || !agentsLoadedOk || !state || state.agent_state_unreadable || route.name !== 'home' || dialog) return;
+          if (!window.SolNotice || typeof window.SolNotice.focusAccessHighlight !== 'function') return;
+          const live = (initialNode && initialNode.isConnected)
+            ? initialNode
+            : (view?.querySelector('.access-notice') || accessNoticeBanner?.querySelector('.access-notice-banner'));
+          if (live) window.SolNotice.focusAccessHighlight(live);
+        }, 0);
+      };
+      const currentView = window.SolViews?.current?.();
+      if (currentView && typeof window.SolViews?.whenReady === 'function') {
+        window.SolViews.whenReady(currentView, 300).then(run);
+      } else {
+        run();
+      }
+    }
+
+    function paintAccessHighlight() {
+      if (!window.SolNotice || typeof window.SolNotice.applyAccessHighlight !== 'function') return;
+      if (!agentsLoadedOk || !state || route.name !== 'home') {
+        clearAccessHighlight();
+        return;
+      }
+      if (!accessHighlightReady || !accessHighlightOccurrence) return;
+      const unreadable = Boolean(state.agent_state_unreadable);
+      const effectivePayload = unreadable
+        ? (accessHighlightPayload && accessHighlightPayload.banner === 'quiet' ? accessHighlightPayload : null)
+        : accessHighlightPayload;
+      const result = window.SolNotice.applyAccessHighlight(view, effectivePayload, {
+        cardSelector: 'button.ag-row',
+        attr: 'data-connection',
+        bannerContainer: accessNoticeBanner,
+        occurrence: unreadable ? '' : accessHighlightOccurrence,
+        revealDetails: false,
+        ready: true,
+      });
+      accessHighlightApplied = true;
+      if (result.revealed && !unreadable) {
+        const active = document.activeElement;
+        const focusedInside = Boolean(active && active !== view && active !== root && view.contains(active));
+        if (accessHighlightFocusPending && result.kind !== 'quiet' && !dialog && !ownerInteracted && !focusedInside) {
+          accessHighlightFocusPending = false;
+          scheduleAccessArrivalFocus(result.node);
+        }
+      }
+    }
+
+    function startAccessHighlight() {
+      if (!window.SolNotice || typeof window.SolNotice.highlightOccurrence !== 'function') return;
+      if (accessHighlightStarted) {
+        paintAccessHighlight();
+        return;
+      }
+      accessHighlightStarted = true;
+      accessHighlightOccurrence = window.SolNotice.highlightOccurrence(window.location);
+      accessHighlightFocusPending = Boolean(accessHighlightOccurrence) && window.solRouter?.arrival?.() !== 'pop';
+      if (!accessHighlightOccurrence) {
+        accessHighlightReady = true;
+        return;
+      }
+      fetch(`/app/agents/api/access-highlight/${accessHighlightOccurrence}`, {
+        headers: { accept: 'application/json' },
+        signal: ctx.signal,
+      })
+        .then((response) => (response && response.ok ? response.json() : null))
+        .then((payload) => {
+          if (ctx.disposed) return;
+          accessHighlightPayload = payload;
+          accessHighlightReady = true;
+          accessHighlightApplied = false;
+          paintAccessHighlight();
+        })
+        .catch(() => {
+          if (ctx.disposed) return;
+          accessHighlightPayload = null;
+          accessHighlightReady = true;
+          accessHighlightApplied = false;
+          paintAccessHighlight();
+        });
+    }
+
+    ctx.on(window, 'solstone:notice-ready', startAccessHighlight);
+    startAccessHighlight();
     reload().then(openMemoryFromAddress);
     ctx.on(window, 'hashchange', openMemoryFromAddress);
     // Paused while the page is hidden, read again on return.

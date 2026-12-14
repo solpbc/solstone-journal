@@ -155,6 +155,10 @@ name = "journal_clock"
 path = "tests/journal_clock.rs"
 
 [[test]]
+name = "access_highlight_dom"
+path = "tests/access_highlight_dom.rs"
+
+[[test]]
 name = "date_nav_clock"
 path = "tests/date_nav_clock.rs"
 

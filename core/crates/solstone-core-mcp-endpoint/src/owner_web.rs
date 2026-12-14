@@ -103,9 +103,135 @@ pub fn owner_routes(journal_root: PathBuf) -> Router {
         "/app/agents/api/connections/{kind}/{id}/tile-suggestions",
         put(set_connection_tile_suggestions),
     );
-    with_byo_routes(router)
+    let owner = with_byo_routes(router)
         .route_layer(middleware::from_fn(admit_owner))
+        .layer(Extension(journal.clone()));
+    // Merged after the owner gate so a pairing peer is refused here, with the
+    // same owner-access response as the network highlight, before any read.
+    owner.merge(agents_access_highlight_routes(journal))
+}
+
+fn agents_access_highlight_routes(journal: Arc<PathBuf>) -> Router {
+    Router::new()
+        .route(
+            "/app/agents/api/access-highlight/{occurrence}",
+            get(agents_access_highlight),
+        )
         .layer(Extension(journal))
+}
+
+#[allow(clippy::unused_async)]
+async fn agents_access_highlight(
+    Extension(journal): Extension<Arc<PathBuf>>,
+    Extension(basis): Extension<AccessBasis>,
+    headers: axum::http::HeaderMap,
+    Query(query): Query<std::collections::HashMap<String, String>>,
+    Path(occurrence): Path<String>,
+) -> Response {
+    // Axum implements Handler for async functions. The lookup does not await.
+    agents_access_highlight_sync(&journal, &basis, &headers, &query, &occurrence)
+}
+
+fn agents_access_highlight_sync(
+    journal: &std::path::Path,
+    basis: &AccessBasis,
+    headers: &axum::http::HeaderMap,
+    query: &std::collections::HashMap<String, String>,
+    occurrence: &str,
+) -> Response {
+    if !require_access(basis) {
+        let locale = highlight_locale(headers);
+        return (
+            StatusCode::FORBIDDEN,
+            solstone_core_convey_http::window_catalog::text(
+                locale,
+                "journal.window.network.error.pairing.request.invalid.owner.access.is.required",
+            ),
+        )
+            .into_response();
+    }
+    if !query.is_empty() || !occurrence_hex(occurrence) {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    let target = format!("/app/agents?highlight={occurrence}");
+    let facts = match solstone_core_journal_io::access_facts::read_facts(journal) {
+        solstone_core_journal_io::access_facts::FactsRead::Missing => {
+            return (StatusCode::NOT_FOUND, "not found").into_response();
+        }
+        solstone_core_journal_io::access_facts::FactsRead::Unreadable => {
+            if !solstone_core_push::has_target(journal, &target) {
+                return (StatusCode::NOT_FOUND, "not found").into_response();
+            }
+            return json_highlight(json!({}));
+        }
+        solstone_core_journal_io::access_facts::FactsRead::Ready(facts) => facts,
+    };
+    let Some(fact) = facts.into_iter().find(|fact| fact.occurrence == occurrence) else {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    };
+    if fact.kind != "agent" {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    if !solstone_core_push::has_target(journal, &target) {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    json_highlight(agent_grant_highlight(journal, &fact))
+}
+
+fn agent_grant_highlight(
+    journal: &std::path::Path,
+    fact: &solstone_core_journal_io::access_facts::AccessFact,
+) -> Value {
+    let grants = match OAuthStore::open(journal).list_grants() {
+        Ok(grants) => grants,
+        Err(_) => return json!({"banner": "quiet", "label": fact.label}),
+    };
+    if let Some(grant) = grants.iter().find(|grant| grant.id == fact.lookup) {
+        return json!({
+            "card": format!("oauth:{}", grant.id),
+            "label": format!("{} {}", fact.label, grant.created_at),
+        });
+    }
+    let subject = fact.subject.as_deref().unwrap_or("");
+    let same_client = grants.iter().any(|grant| {
+        solstone_core_journal_io::access_facts::sha256_hex(grant.client_id.as_bytes()) == subject
+    });
+    if same_client {
+        json!({"banner": "still", "label": fact.label})
+    } else {
+        json!({"banner": "removed", "label": fact.label})
+    }
+}
+
+fn json_highlight(body: Value) -> Response {
+    let mut response = (
+        StatusCode::OK,
+        serde_json::to_string(&body).unwrap_or_else(|_| "{}".to_owned()),
+    )
+        .into_response();
+    response.headers_mut().insert(
+        axum::http::header::CONTENT_TYPE,
+        axum::http::HeaderValue::from_static("application/json"),
+    );
+    response
+}
+
+fn highlight_locale(headers: &axum::http::HeaderMap) -> &'static str {
+    let mut values = headers.get_all("x-solstone-locale").iter();
+    let Some(value) = values.next().and_then(|value| value.to_str().ok()) else {
+        return solstone_core_convey_http::window_catalog::ENGLISH;
+    };
+    if values.next().is_some() {
+        return solstone_core_convey_http::window_catalog::ENGLISH;
+    }
+    solstone_core_convey_http::window_catalog::packaged_locale(Some(value))
+}
+
+fn occurrence_hex(occurrence: &str) -> bool {
+    occurrence.len() == 32
+        && occurrence
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 fn with_byo_routes(router: Router) -> Router {

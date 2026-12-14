@@ -83,8 +83,8 @@ fn authorization_code(
         &oauth.binding(),
     ) {
         Ok(tokens) => {
-            if let Some(first) = &tokens.first_grant {
-                announce_agent_access(oauth, client_id, first.client_name.as_deref());
+            if let Some(notice) = &tokens.access_notice {
+                announce_agent_access(oauth, client_id, notice);
             }
             token_response(tokens)
         }
@@ -102,14 +102,26 @@ fn authorization_code(
     }
 }
 
-/// Tell the owner an agent can now reach the journal, once per client.
+/// Tell the owner an agent can now reach the journal, once per new grant row.
 ///
-/// Only the store's first grant for a client id reaches here: a refresh, a
-/// reconnect, or the same client pairing again, as it must when its access
-/// lapses, does not. The episode record, keyed by client id, is a second
-/// guard. Best effort: the grant stands either way.
-fn announce_agent_access(oauth: &OAuthRuntime, client_id: &str, name: Option<&str>) {
-    let line = format!("{}\n", agent_access_notice(client_id, name));
+/// The store sets `access_notice` only when the insert found no grant row for
+/// that client id. A refresh, a reconnect, and a second grant while any row
+/// remains do not. Best effort: the grant stands when the fact cannot be written.
+fn announce_agent_access(
+    oauth: &OAuthRuntime,
+    client_id: &str,
+    notice: &super::store::AccessNotice,
+) {
+    let label = notice.client_name.as_deref().unwrap_or("");
+    let Ok(recorded) =
+        super::access_facts::record_agent(&oauth.journal_root, &notice.grant_id, client_id, label)
+    else {
+        return;
+    };
+    let line = format!(
+        "{}\n",
+        agent_access_notice(&recorded.occurrence, notice.client_name.as_deref())
+    );
     let _ = solstone_core_callosum::CallosumOneShotSender::new(
         oauth.journal_root.join("health/callosum.sock"),
         std::time::Duration::from_secs(2),
@@ -117,7 +129,7 @@ fn announce_agent_access(oauth: &OAuthRuntime, client_id: &str, name: Option<&st
     .send_line(&line);
 }
 
-fn agent_access_notice(client_id: &str, name: Option<&str>) -> serde_json::Value {
+fn agent_access_notice(occurrence: &str, name: Option<&str>) -> serde_json::Value {
     use solstone_core_convey_http::window_catalog::{ENGLISH, strings, text};
 
     let title = match name.and_then(notice_name) {
@@ -134,10 +146,12 @@ fn agent_access_notice(client_id: &str, name: Option<&str>) -> serde_json::Value
     serde_json::json!({
         "tract": "owner_notice",
         "event": "raise",
-        "key": format!("access:agent:{client_id}"),
+        "key": format!("access:{occurrence}"),
         "title": title,
         "message": text(ENGLISH, "journal.window.agents.notice.connected.body"),
         "action": "/app/agents",
+        "history_target": format!("/app/agents?highlight={occurrence}"),
+        "record": "event",
     })
 }
 
@@ -426,21 +440,132 @@ mod tests {
     }
 
     #[test]
-    fn a_new_agent_notice_is_keyed_by_client_and_names_it_only_when_readable() {
-        let named = super::agent_access_notice(CIMD_URL, Some("Example Agent"));
+    fn a_new_agent_notice_is_keyed_by_occurrence_and_names_it_only_when_readable() {
+        let occurrence = "ab".repeat(16);
+        let named = super::agent_access_notice(&occurrence, Some("Example Agent"));
         assert_eq!(named["tract"], "owner_notice");
         assert_eq!(named["event"], "raise");
-        assert_eq!(named["key"], format!("access:agent:{CIMD_URL}"));
+        assert_eq!(named["key"], format!("access:{occurrence}"));
         assert_eq!(named["action"], "/app/agents");
+        assert_eq!(
+            named["history_target"],
+            format!("/app/agents?highlight={occurrence}")
+        );
+        assert_eq!(named["record"], "event");
         assert!(named["title"].as_str().unwrap().contains("Example Agent"));
-        let unnamed = super::agent_access_notice(CIMD_URL, None);
+        assert!(!named.to_string().contains("client.example"));
+        let unnamed = super::agent_access_notice(&occurrence, None);
         for words in [&unnamed["title"], &unnamed["message"]] {
             assert!(!words.as_str().unwrap().contains("client.example"));
         }
         let long = "x".repeat(49);
         for name in ["", " ", "two\nlines", long.as_str()] {
-            assert_eq!(super::agent_access_notice(CIMD_URL, Some(name)), unnamed);
+            assert_eq!(super::agent_access_notice(&occurrence, Some(name)), unnamed);
         }
+    }
+
+    #[test]
+    fn a_redeem_records_one_fact_and_later_grants_do_not() {
+        let journal = journal_root();
+        let oauth = runtime(&journal);
+        let redeem = |oauth: &OAuthRuntime, code: &str| {
+            super::token(
+                &form_request(&format!(
+                    "grant_type=authorization_code&code={code}&redirect_uri={REDIRECT}&code_verifier={VERIFIER}&client_id={CIMD_URL}&resource=https://mcp.test/mcp"
+                )),
+                oauth,
+            )
+        };
+        let first = redeem(&oauth, &issue_code(&oauth, VERIFIER));
+        assert_eq!(first.status, 200);
+        let path = journal.path().join("health/access-notice-facts.json");
+        let recorded = std::fs::read(&path).unwrap();
+        let text = String::from_utf8(recorded.clone()).unwrap();
+        assert!(!text.contains(CIMD_URL));
+        let doc: serde_json::Value = serde_json::from_slice(&recorded).unwrap();
+        assert_eq!(doc["facts"].as_array().unwrap().len(), 1);
+        let issued = json_body(&first);
+        let refresh = issued["refresh_token"].as_str().unwrap();
+        let refreshed = super::token(
+            &form_request(&format!(
+                "grant_type=refresh_token&refresh_token={refresh}&client_id={CIMD_URL}"
+            )),
+            &oauth,
+        );
+        assert_eq!(refreshed.status, 200);
+        assert_eq!(std::fs::read(&path).unwrap(), recorded);
+        let second = redeem(&oauth, &issue_code(&oauth, VERIFIER));
+        assert_eq!(second.status, 200);
+        assert_eq!(std::fs::read(&path).unwrap(), recorded);
+        let burned = redeem(&oauth, "not-a-code");
+        assert_ne!(burned.status, 200);
+        assert_eq!(std::fs::read(&path).unwrap(), recorded);
+        for grant in oauth.store.list_grants().unwrap() {
+            oauth.store.revoke_grant_by_id(&grant.id).unwrap();
+        }
+        let renewed = redeem(&oauth, &issue_code(&oauth, VERIFIER));
+        assert_eq!(renewed.status, 200);
+        let after: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(after["facts"].as_array().unwrap().len(), 2);
+        assert!(!after.to_string().contains(CIMD_URL));
+    }
+
+    #[test]
+    fn a_permission_failure_writes_no_access_fact() {
+        let journal = journal_root();
+        let oauth = runtime(&journal);
+        let client = oauth
+            .store
+            .register_client(
+                CIMD_URL,
+                vec![REDIRECT.to_owned()],
+                Some("Example Agent".to_owned()),
+                "198.51.100.10",
+            )
+            .unwrap();
+        let pairing = oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let transaction = oauth
+            .store
+            .create_transaction(
+                &client.id,
+                REDIRECT,
+                "https://mcp.test/mcp",
+                ORIGIN,
+                &pkce_challenge(VERIFIER),
+                "S256",
+                None,
+                "198.51.100.10",
+            )
+            .unwrap();
+        let issued = oauth
+            .store
+            .complete_pairing_with_permission(
+                &transaction,
+                &pairing.code,
+                Some(crate::permissions::ReadPermission::default_whole_journal()),
+                &oauth.binding(),
+            )
+            .unwrap();
+        std::fs::create_dir(journal.path().join("mcp-endpoint/permissions.json")).unwrap();
+        let response = super::token(
+            &form_request(&format!(
+                "grant_type=authorization_code&code={}&redirect_uri={REDIRECT}&code_verifier={VERIFIER}&client_id={CIMD_URL}&resource=https://mcp.test/mcp",
+                issued.code
+            )),
+            &oauth,
+        );
+        assert_ne!(response.status, 200);
+        assert!(oauth.store.list_grants().unwrap().is_empty());
+        assert!(
+            !journal
+                .path()
+                .join("health/access-notice-facts.json")
+                .exists()
+        );
     }
 
     #[test]
@@ -750,8 +875,29 @@ mod notice_tests {
         let notice = &notices[0];
         assert_eq!(notice["tract"], "owner_notice");
         assert_eq!(notice["event"], "raise");
-        assert_eq!(notice["key"], format!("access:agent:{CIMD_URL}"));
+        assert_eq!(notice["action"], "/app/agents");
+        assert_eq!(notice["record"], "event");
+        let facts: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/access-notice-facts.json")).unwrap(),
+        )
+        .unwrap();
+        let subject = super::super::access_facts::sha256_hex(CIMD_URL.as_bytes());
+        let occurrence = facts["facts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["subject"] == subject)
+            .and_then(|row| row["occurrence"].as_str())
+            .unwrap();
+        assert_eq!(notice["key"], format!("access:{occurrence}"));
+        assert_eq!(
+            notice["history_target"],
+            format!("/app/agents?highlight={occurrence}")
+        );
         assert!(notice["title"].as_str().unwrap().contains("Example Agent"));
+        let rendered = notice.to_string();
+        assert!(!rendered.contains(CIMD_URL));
+        assert!(!rendered.contains("access_token"));
         let words = format!("{}{}", notice["title"], notice["message"]);
         for secret in [first["access_token"].as_str().unwrap(), refresh] {
             assert!(!words.contains(secret));

@@ -146,6 +146,10 @@ pub use local_door::{
 #[cfg(feature = "test-hooks")]
 #[doc(hidden)]
 pub use memory::append_connection_memory_test_hook;
+pub use oauth::access_facts::{
+    AccessFact, FactsRead, RecordError, RecordedAccess, UnpublishedFact, mark_published,
+    read_facts, record_agent, record_device, sha256_hex, unpublished,
+};
 pub use oauth::store::{
     CreatedPairingCode, OAuthClientSummary, OAuthGrantSummary, OAuthStore, OAuthStoreError,
     PairingCodeSummary,

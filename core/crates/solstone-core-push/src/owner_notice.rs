@@ -32,8 +32,12 @@ const STATE_VERSION: u32 = 1;
 pub struct NoticeText {
     pub title: String,
     pub body: String,
-    /// Same-origin journal path the notice opens.
+    /// Same-origin journal path the notice opens. The sealed payload uses this.
     pub open: Option<String>,
+    /// History target when it must differ from `open`. Empty keeps `open`.
+    pub history_target: Option<String>,
+    /// Store the history row as an event. False keeps an active row.
+    pub record_as_event: bool,
 }
 
 /// What a raise or clear did to its episode.
@@ -374,6 +378,8 @@ mod tests {
             title: title.to_owned(),
             body: String::new(),
             open: None,
+            history_target: None,
+            record_as_event: false,
         }
     }
 

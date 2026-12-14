@@ -278,6 +278,8 @@ fn notice(title: &str) -> NoticeText {
         title: title.to_owned(),
         body: String::new(),
         open: Some("/app/settings".to_owned()),
+        history_target: None,
+        record_as_event: false,
     }
 }
 

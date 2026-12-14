@@ -93,6 +93,52 @@
     return !node || node.hidden || (node.hasAttribute && node.hasAttribute('hidden'));
   }
 
+  function highlightOccurrence(location) {
+    const query = queryOf(location);
+    if (query.names.length !== 1 || query.names[0] !== 'highlight') return '';
+    const hex = query.params.get('highlight');
+    return hexId(hex) ? hex : '';
+  }
+
+  function isClosedDetails(node) {
+    if (!node || !node.tagName || String(node.tagName).toUpperCase() !== 'DETAILS') return false;
+    if (typeof node.open === 'boolean') return !node.open;
+    return !(node.hasAttribute && node.hasAttribute('open'));
+  }
+
+  function highlightVisible(node) {
+    if (!node || concealed(node)) return false;
+    if (node.isConnected === false) return false;
+    const styleOf = typeof global.getComputedStyle === 'function' ? global.getComputedStyle : null;
+    let at = node;
+    while (at) {
+      if (concealed(at)) return false;
+      if (classList(at).has('hidden')) return false;
+      if (at !== node && isClosedDetails(at)) return false;
+      if (at.getAttribute && at.getAttribute('data-read-state') === 'unavailable') return false;
+      if (styleOf && at.nodeType === 1) {
+        try {
+          const style = styleOf(at);
+          if (style && (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse')) {
+            return false;
+          }
+        } catch (_) {}
+      }
+      at = at.parentElement || null;
+    }
+    if (typeof node.getClientRects === 'function') {
+      try {
+        if (node.getClientRects().length === 0) return false;
+      } catch (_) {}
+    }
+    if (typeof node.checkVisibility === 'function') {
+      try {
+        if (!node.checkVisibility()) return false;
+      } catch (_) {}
+    }
+    return true;
+  }
+
   function parseTarget(target) {
     if (typeof target !== 'string' || target.includes('://') || target.startsWith('//')) return null;
     const hashAt = target.indexOf('#');
@@ -211,19 +257,24 @@
       return true;
     }
     if (parsed.kind === 'network' || parsed.kind === 'agents') {
+      if (document.querySelector('.surface-state--error')) return false;
+      if (parsed.kind === 'agents') {
+        if (document.querySelector('[data-agent-state-unreadable]')) return false;
+        const view = typeof document.getElementById === 'function' ? document.getElementById('agents-view') : null;
+        if (view) {
+          const failed = view.querySelector('span.error.notice');
+          const drawn = view.querySelector('.brandlock')
+            || view.querySelector('.lanes')
+            || view.querySelector('.card')
+            || view.querySelector('a.back');
+          if (failed && !drawn) return false;
+        }
+      }
       const nodes = Array.from(document.querySelectorAll('[data-notice-highlight]')).filter((node) => {
         return node.getAttribute('data-notice-highlight') === parsed.highlight;
       });
       if (nodes.length !== 1) return false;
-      const node = nodes[0];
-      if (concealed(node)) return false;
-      let at = node;
-      while (at) {
-        if (concealed(at)) return false;
-        if (at.getAttribute && at.getAttribute('data-read-state') === 'unavailable') return false;
-        at = at.parentElement || null;
-      }
-      return true;
+      return highlightVisible(nodes[0]);
     }
     return false;
   }
@@ -605,6 +656,153 @@
     return { sync };
   }
 
+  const NATIVE_FOCUSABLE = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']);
+
+  function clearHighlightScope(scope) {
+    if (!scope || typeof scope.querySelectorAll !== 'function') return;
+    scope.querySelectorAll('.access-notice').forEach((el) => {
+      if (el.classList && typeof el.classList.remove === 'function') el.classList.remove('access-notice');
+    });
+    scope.querySelectorAll('[data-notice-highlight]').forEach((el) => {
+      if (typeof el.removeAttribute === 'function') el.removeAttribute('data-notice-highlight');
+    });
+    scope.querySelectorAll('[data-notice-tabindex]').forEach((el) => {
+      if (typeof el.removeAttribute === 'function') {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('data-notice-tabindex');
+      }
+    });
+    scope.querySelectorAll('.access-notice-banner').forEach((el) => {
+      if (typeof el.remove === 'function') el.remove();
+      else if (el.parentElement && typeof el.parentElement.removeChild === 'function') {
+        el.parentElement.removeChild(el);
+      }
+    });
+  }
+
+  function accessSentence(code) {
+    if (code !== 'removed' && code !== 'still') return '';
+    const id = code === 'removed'
+      ? 'journal.window.access.notice.removed.body'
+      : 'journal.window.access.notice.still.body';
+    if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
+      try {
+        const rendered = String(global.JournalI18n.render(id) || '').trim();
+        if (rendered && rendered !== id) return rendered;
+      } catch (_) {}
+    }
+    return '';
+  }
+
+  function applyAccessHighlight(root, payload, options) {
+    const opts = options || {};
+    const bannerHost = opts.bannerContainer || null;
+    clearHighlightScope(root);
+    if (bannerHost && bannerHost !== root) {
+      clearHighlightScope(bannerHost);
+      bannerHost.hidden = true;
+      if (typeof bannerHost.setAttribute === 'function') bannerHost.setAttribute('hidden', '');
+    }
+    const empty = { kind: 'none', node: null, acknowledged: false, revealed: false };
+    if (!root || typeof root.querySelectorAll !== 'function' || opts.ready === false) return empty;
+    if (!payload || typeof payload !== 'object') return empty;
+    const occ = hexId(opts.occurrence) ? opts.occurrence : '';
+    const card = typeof payload.card === 'string' ? payload.card : '';
+    if (card) {
+      const selector = opts.cardSelector;
+      const attr = opts.attr;
+      if (!selector || !attr) return empty;
+      const match = Array.from(root.querySelectorAll(selector)).find((el) => el.getAttribute(attr) === card);
+      if (!match) return empty;
+      if (opts.revealDetails === true) {
+        let at = match.parentElement || null;
+        while (at) {
+          if (isClosedDetails(at)) {
+            at.open = true;
+            if (typeof at.setAttribute === 'function') at.setAttribute('open', '');
+          }
+          at = at.parentElement || null;
+        }
+      }
+      if (!highlightVisible(match)) {
+        return { kind: 'card', node: match, acknowledged: false, revealed: false };
+      }
+      match.classList.add('access-notice');
+      if (occ && typeof match.setAttribute === 'function') {
+        match.setAttribute('data-notice-highlight', occ);
+      }
+      return { kind: 'card', node: match, acknowledged: Boolean(occ), revealed: true };
+    }
+    const code = payload.banner;
+    if (code !== 'removed' && code !== 'still' && code !== 'quiet') return empty;
+    const confirmed = code === 'removed' || code === 'still';
+    const sentence = confirmed ? accessSentence(code) : '';
+    if (confirmed && !sentence) return empty;
+    const label = typeof payload.label === 'string' ? payload.label.trim() : '';
+    const content = confirmed ? (label ? `${label}: ${sentence}` : sentence) : label;
+    if (!content) {
+      return { kind: confirmed ? 'none' : 'quiet', node: null, acknowledged: false, revealed: false };
+    }
+    const host = bannerHost || root;
+    const doc = host.ownerDocument || root.ownerDocument || global.document;
+    if (!doc || typeof doc.createElement !== 'function') return empty;
+    const banner = doc.createElement('p');
+    banner.className = 'access-notice-banner';
+    banner.textContent = content;
+    if (bannerHost && bannerHost !== root) {
+      bannerHost.hidden = false;
+      if (typeof bannerHost.removeAttribute === 'function') bannerHost.removeAttribute('hidden');
+      bannerHost.appendChild(banner);
+    } else if (typeof root.prepend === 'function') {
+      root.prepend(banner);
+    } else if (typeof root.insertBefore === 'function' && root.firstChild) {
+      root.insertBefore(banner, root.firstChild);
+    } else if (typeof root.appendChild === 'function') {
+      root.appendChild(banner);
+    }
+    if (!highlightVisible(banner)) {
+      if (typeof banner.remove === 'function') banner.remove();
+      else if (banner.parentElement && typeof banner.parentElement.removeChild === 'function') {
+        banner.parentElement.removeChild(banner);
+      }
+      if (bannerHost && bannerHost !== root) {
+        bannerHost.hidden = true;
+        if (typeof bannerHost.setAttribute === 'function') bannerHost.setAttribute('hidden', '');
+      }
+      return empty;
+    }
+    if (confirmed && occ && typeof banner.setAttribute === 'function') {
+      banner.setAttribute('data-notice-highlight', occ);
+    }
+    return {
+      kind: confirmed ? 'banner' : 'quiet',
+      node: banner,
+      acknowledged: Boolean(confirmed && occ),
+      revealed: true,
+    };
+  }
+
+  function focusAccessHighlight(node) {
+    if (!highlightVisible(node)) return false;
+    const tag = String(node.tagName || '').toUpperCase();
+    const hasTabindex = typeof node.hasAttribute === 'function' && node.hasAttribute('tabindex');
+    if (!NATIVE_FOCUSABLE.has(tag) && !hasTabindex && typeof node.setAttribute === 'function') {
+      node.setAttribute('tabindex', '-1');
+      node.setAttribute('data-notice-tabindex', '1');
+    }
+    if (typeof node.focus === 'function') {
+      try {
+        node.focus({ preventScroll: true });
+      } catch (_) {
+        node.focus();
+      }
+    }
+    if (typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'center' });
+    }
+    return true;
+  }
+
   function text(id) {
     if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
       return global.JournalI18n.render(id);
@@ -618,6 +816,9 @@
     parseTarget,
     onTarget,
     ready,
+    highlightOccurrence,
+    applyAccessHighlight,
+    focusAccessHighlight,
     viewAllowed,
     embeddedHost,
     covered,
@@ -647,7 +848,20 @@
     }
     if (typeof global.MutationObserver === 'function') {
       const observer = new global.MutationObserver(run);
-      observer.observe(global.document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-week-day', 'data-read-state', 'data-dashboard-covered', 'data-notice-highlight'] });
+      observer.observe(global.document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: [
+          'class',
+          'hidden',
+          'open',
+          'data-week-day',
+          'data-read-state',
+          'data-dashboard-covered',
+          'data-notice-highlight',
+        ],
+      });
     }
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('hashchange', run);

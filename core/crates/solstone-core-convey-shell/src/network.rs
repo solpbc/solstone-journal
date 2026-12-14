@@ -912,10 +912,57 @@ pub(crate) fn response_local_endpoints(
 /// Callosum socket must never undo an already persisted ceremony.
 fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
     let mut ledger = AuthorizationLedger::new(journal_root);
-    let Some(entry) = ledger.get(fingerprint) else {
+    let read = ledger.read_state();
+    let entry = match read {
+        AuthorizedClientsRead::Present(rows) => {
+            rows.into_iter().find(|row| row.fingerprint == fingerprint)
+        }
+        AuthorizedClientsRead::Missing => None,
+        AuthorizedClientsRead::Unreadable
+        | AuthorizedClientsRead::Malformed
+        | AuthorizedClientsRead::DuplicateCid => {
+            // The ceremony fingerprint is the grant. Record it without a label
+            // and leave the lines unsent until a later recover can read a row.
+            let _ = solstone_core_journal_io::access_facts::record_device(
+                journal_root,
+                fingerprint,
+                "",
+            );
+            return;
+        }
+    };
+    let Some(entry) = entry else {
         log::debug!("paired-device entry was absent while emitting pair completion");
         return;
     };
+    let display = entry.display_label();
+    let recorded = match solstone_core_journal_io::access_facts::record_device(
+        journal_root,
+        fingerprint,
+        entry.base_label(),
+    ) {
+        Ok(recorded) => recorded,
+        Err(_) => {
+            send_pair_complete(journal_root, &entry);
+            return;
+        }
+    };
+    send_pair_complete(journal_root, &entry);
+    let notice = format!("{}\n", device_access_notice(&recorded.occurrence, &display));
+    let sender = CallosumOneShotSender::new(
+        journal_root.join("health/callosum.sock"),
+        Duration::from_secs(1),
+    );
+    if sender.send_line(&notice).is_err() {
+        log::debug!("paired-device owner notice unavailable");
+    }
+}
+
+fn send_pair_complete(
+    journal_root: &std::path::Path,
+    entry: &solstone_core_sol_link::ledger::ClientEntry,
+) {
+    let fingerprint = entry.fingerprint.as_str();
     let mut extra = Map::new();
     extra.insert("device_label".to_owned(), json!(entry.display_label()));
     extra.insert("fingerprint".to_owned(), json!(entry.fingerprint));
@@ -945,19 +992,12 @@ fn emit_pair_complete(journal_root: &std::path::Path, fingerprint: &str) {
     if sender.send_line(&line).is_err() {
         log::debug!("paired-device Callosum pair-complete notification unavailable");
     }
-    let notice = format!(
-        "{}\n",
-        device_access_notice(&entry.fingerprint, &entry.display_label())
-    );
-    if sender.send_line(&notice).is_err() {
-        log::debug!("paired-device owner notice unavailable");
-    }
 }
 
 /// The owner notice for a device that can now reach the journal. Every
-/// pairing issues a new certificate, so its client id is new and the notice
-/// is one-shot: a device unpaired and paired again is announced again.
-fn device_access_notice(cid: &str, label: &str) -> Value {
+/// pairing issues a new certificate, so its occurrence is new: a device
+/// unpaired and paired again is announced again.
+fn device_access_notice(occurrence: &str, label: &str) -> Value {
     use crate::window_catalog::{ENGLISH, strings, text};
 
     let title = match notice_name(label) {
@@ -971,10 +1011,12 @@ fn device_access_notice(cid: &str, label: &str) -> Value {
     json!({
         "tract": "owner_notice",
         "event": "raise",
-        "key": format!("access:device:{cid}"),
+        "key": format!("access:{occurrence}"),
         "title": title,
         "message": text(ENGLISH, "journal.window.network.notice.pair.body"),
         "action": "/app/network",
+        "history_target": format!("/app/network?highlight={occurrence}"),
+        "record": "event",
     })
 }
 
@@ -2809,20 +2851,32 @@ mod tests {
     fn a_paired_device_notifies_once_and_a_new_pairing_notifies_again() {
         let journal = TempDir::new();
         let now = time::OffsetDateTime::UNIX_EPOCH;
-        let first = notice_envelope(device_access_notice("sha256:aaaa", "phone"));
+        let first_occurrence = "a".repeat(32);
+        let first = notice_envelope(device_access_notice(&first_occurrence, "phone"));
         let card = crate::owner_notices::handle(journal.path(), "", &first, now)
             .expect("a new device shows once");
-        assert_eq!(card["key"], "owner_notice:access:device:sha256:aaaa");
+        assert_eq!(
+            card["key"],
+            format!("owner_notice:access:{first_occurrence}")
+        );
         assert_eq!(card["action"], "/app/network");
         assert!(card["title"].as_str().expect("title").contains("phone"));
         for words in [&card["title"], &card["message"]] {
             assert!(!words.as_str().expect("words").contains("sha256"));
         }
+        let history =
+            fs::read_to_string(journal.path().join("health/notifications.json")).expect("history");
+        assert!(history.contains(&format!("/app/network?highlight={first_occurrence}")));
+        assert!(
+            history.contains("\"state\": \"event\"") || history.contains("\"state\":\"event\"")
+        );
+        assert!(!history.contains("sha256"));
         assert!(
             crate::owner_notices::handle(journal.path(), "", &first, now).is_none(),
             "the same pairing announced again stays quiet"
         );
-        let again = notice_envelope(device_access_notice("sha256:bbbb", "phone"));
+        let again_occurrence = "b".repeat(32);
+        let again = notice_envelope(device_access_notice(&again_occurrence, "phone"));
         assert!(
             crate::owner_notices::handle(journal.path(), "", &again, now).is_some(),
             "a pairing that issued a new certificate is new access"
@@ -2831,12 +2885,13 @@ mod tests {
 
     #[test]
     fn a_device_name_that_cannot_read_as_a_name_is_left_out() {
-        let unnamed = device_access_notice("sha256:aaaa", "");
+        let occurrence = "a".repeat(32);
+        let unnamed = device_access_notice(&occurrence, "");
         for label in ["   ", "line\nbreak", &"x".repeat(49)] {
-            let notice = device_access_notice("sha256:aaaa", label);
+            let notice = device_access_notice(&occurrence, label);
             assert_eq!(notice, unnamed, "{label:?}");
         }
-        let named = device_access_notice("sha256:aaaa", &"x".repeat(48));
+        let named = device_access_notice(&occurrence, &"x".repeat(48));
         assert!(
             named["title"]
                 .as_str()

@@ -69,6 +69,7 @@ pub(crate) fn is_live_snapshottable_metadata(member: &str) -> bool {
             | "health/owner-asks.json"
             | "health/owner-notices.json"
             | "health/notifications.json"
+            | "health/access-notice-facts.json"
             | "health/maintenance/daily_schedule.json"
     ) {
         return true;
@@ -173,6 +174,9 @@ mod tests {
         ));
         assert!(super::is_live_snapshottable_metadata(
             "health/owner-notices.json"
+        ));
+        assert!(super::is_live_snapshottable_metadata(
+            "health/access-notice-facts.json"
         ));
     }
 

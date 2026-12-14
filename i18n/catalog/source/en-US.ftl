@@ -1,3 +1,7 @@
+journal.window.access.notice.removed.body = this no longer has access.
+
+journal.window.access.notice.still.body = this still has access.
+
 journal.window.agents.activity.entry.paused = { $agent_name } tried { $tool_name } while paused
 
 journal.window.agents.activity.entry.paused.with.key = { $agent_name }{ $agent_key } tried { $tool_name } while paused

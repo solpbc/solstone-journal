@@ -93,6 +93,8 @@ fn text(title: &str, body: &str, open: &str) -> NoticeText {
         title: title.to_owned(),
         body: body.to_owned(),
         open: Some(open.to_owned()),
+        history_target: None,
+        record_as_event: false,
     }
 }
 

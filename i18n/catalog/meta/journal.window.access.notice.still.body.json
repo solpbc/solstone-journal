@@ -1,0 +1,16 @@
+{
+  "description": "Access page when this agent still has access under a later grant.",
+  "context": "Shown under the saved name on the access page when the original grant is gone and the same agent still has access.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c82a605622867d868c0d30651fc6115043c6b1751592420f4e36fe939a977eaf",
+  "max_length": 252,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

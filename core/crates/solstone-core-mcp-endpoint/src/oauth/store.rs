@@ -144,13 +144,37 @@ pub(crate) struct IssuedTokens {
     /// Present only when this exchange is the first grant the store has ever
     /// held for the client id, in any cohort: no client record with that id
     /// had redeemed a code before and no grant for it was held. A refresh
-    /// never sets it.
+    /// never sets it. The access notice does not read this marker.
+    #[allow(dead_code)]
     pub(crate) first_grant: Option<FirstGrant>,
+    /// Present when this exchange inserted a grant and no grant row for that
+    /// client id existed immediately before the insert. A still-stored row
+    /// suppresses it. A refresh never sets it.
+    pub(crate) access_notice: Option<AccessNotice>,
 }
 
 /// The owner-visible name of a client receiving its first grant.
 pub(crate) struct FirstGrant {
+    #[allow(dead_code)]
     pub(crate) client_name: Option<String>,
+}
+
+/// The grant row a new access notice belongs to.
+pub(crate) struct AccessNotice {
+    pub(crate) grant_id: String,
+    pub(crate) client_name: Option<String>,
+}
+
+fn new_grant_notice(
+    grants: &[StoredGrant],
+    client_id: &str,
+    grant_id: &str,
+    client_name: Option<String>,
+) -> Option<AccessNotice> {
+    (!grants.iter().any(|grant| grant.client_id == client_id)).then(|| AccessNotice {
+        grant_id: grant_id.to_owned(),
+        client_name,
+    })
 }
 
 /// Public view of a registered OAuth client.
@@ -450,6 +474,7 @@ enum TakeoverFirstEditResult {
     EarlierSource {
         grant_id: String,
         permission: Option<ReadPermission>,
+        access_notice: Option<AccessNotice>,
     },
 }
 
@@ -1250,6 +1275,12 @@ impl OAuthStore {
                 .then(|| FirstGrant {
                     client_name: client.client_name.clone(),
                 });
+            let access_notice = new_grant_notice(
+                &store.grants,
+                &stored_client_id,
+                &grant_id,
+                client.client_name.clone(),
+            );
             store.grants.push(StoredGrant {
                 id: grant_id.clone(),
                 client_record_id,
@@ -1277,6 +1308,7 @@ impl OAuthStore {
                 token_id: grant_id,
                 expires_in: ACCESS_TTL_SECS,
                 first_grant,
+                access_notice,
             })
         })?;
         if let Some(permission) = granted_permission
@@ -1488,6 +1520,12 @@ impl OAuthStore {
                     let client_record_id = client.id.clone();
                     let stored_client_id = client.client_id.clone();
                     let revocation_generation = client.revocation_generation;
+                    let access_notice = new_grant_notice(
+                        &store.grants,
+                        &stored_client_id,
+                        &grant_id,
+                        client.client_name.clone(),
+                    );
                     store.grants.push(StoredGrant {
                         id: grant_id.clone(),
                         client_record_id,
@@ -1515,6 +1553,7 @@ impl OAuthStore {
                         Ok(TakeoverFirstEditResult::EarlierSource {
                             grant_id,
                             permission: pending.permission,
+                            access_notice,
                         }),
                     )
                 } else {
@@ -1604,11 +1643,13 @@ impl OAuthStore {
                     token_id: grant_id,
                     expires_in: ACCESS_TTL_SECS,
                     first_grant: None,
+                    access_notice: None,
                 })
             }
             TakeoverFirstEditResult::EarlierSource {
                 grant_id,
                 permission,
+                access_notice,
             } => {
                 let conn_key = format!("oauth:{grant_id}");
                 if let Some(perm) = permission
@@ -1625,6 +1666,7 @@ impl OAuthStore {
                     token_id: grant_id,
                     expires_in: ACCESS_TTL_SECS,
                     first_grant: None,
+                    access_notice,
                 })
             }
         }
@@ -1770,6 +1812,7 @@ impl OAuthStore {
                 token_id: target_grant_id,
                 expires_in: ACCESS_TTL_SECS,
                 first_grant: None,
+                access_notice: None,
             })
         } else if let Some(hex) = target.strip_prefix("source:") {
             let hex = hex.to_string();
@@ -1829,6 +1872,7 @@ impl OAuthStore {
                 token_id: grant_id,
                 expires_in: ACCESS_TTL_SECS,
                 first_grant: None,
+                access_notice: None,
             })
         } else {
             Err(OAuthStoreError::InvalidGrant)
@@ -1925,6 +1969,7 @@ impl OAuthStore {
                                 token_id: store.grants[index].id.clone(),
                                 expires_in: ACCESS_TTL_SECS,
                                 first_grant: None,
+                                access_notice: None,
                             }),
                         );
                     }
@@ -1988,6 +2033,7 @@ impl OAuthStore {
                         token_id: grant.id.clone(),
                         expires_in: ACCESS_TTL_SECS,
                         first_grant: None,
+                        access_notice: None,
                     }),
                 )
             },
@@ -3484,13 +3530,30 @@ mod tests {
         let first = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
         let marked = first.first_grant.as_ref().expect("first grant is marked");
         assert_eq!(marked.client_name.as_deref(), Some("Agent"));
+        let notice = first.access_notice.as_ref().expect("a new grant row");
+        assert_eq!(notice.grant_id, first.token_id);
+        assert_eq!(notice.client_name.as_deref(), Some("Agent"));
 
         let refreshed = store
             .refresh_grant(&first.refresh_token, agent, &binding)
             .unwrap();
         assert!(refreshed.first_grant.is_none(), "a refresh is not a grant");
+        assert!(
+            refreshed.access_notice.is_none(),
+            "a refresh is the same grant"
+        );
+        assert_eq!(refreshed.token_id, first.token_id);
+        let grace = store
+            .refresh_grant(&first.refresh_token, agent, &binding)
+            .unwrap();
+        assert!(grace.access_notice.is_none(), "grace stays the same grant");
+        assert_eq!(grace.token_id, first.token_id);
         let again = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
         assert!(again.first_grant.is_none(), "pairing again while connected");
+        assert!(
+            again.access_notice.is_none(),
+            "a stored row suppresses the notice"
+        );
 
         for grant in [&first.token_id, &again.token_id] {
             store.revoke_grant_by_id(grant).unwrap();
@@ -3500,12 +3563,21 @@ mod tests {
             after_disconnect.first_grant.is_none(),
             "after disconnecting"
         );
+        let renewed = after_disconnect
+            .access_notice
+            .as_ref()
+            .expect("removal of every row makes the next grant new");
+        assert_eq!(renewed.grant_id, after_disconnect.token_id);
 
         // Refresh expiry no longer prunes grants. `first` and `again` were
         // revoked before the lapse; `after_disconnect` stays.
         set_now(start.as_second() + super::REFRESH_TTL_SECS + 1);
         let after_lapse = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
         assert!(after_lapse.first_grant.is_none(), "after its access lapsed");
+        assert!(
+            after_lapse.access_notice.is_none(),
+            "a lapsed row that is still stored is the same grant"
+        );
         let held = store.read_store().unwrap().grants;
         assert_eq!(
             held.iter()
@@ -3525,11 +3597,223 @@ mod tests {
             elsewhere.first_grant.is_none(),
             "the same client id elsewhere"
         );
+        assert!(elsewhere.access_notice.is_none());
 
         let other = "https://other.example/cimd.json";
         let other_client = register(other, "192.0.2.1");
         let first_other = issue_tokens(&store, &other_client.id, other, &binding, "relay", None);
         assert!(first_other.first_grant.is_some(), "a different client");
+        assert_eq!(
+            first_other
+                .access_notice
+                .as_ref()
+                .expect("a different client id")
+                .grant_id,
+            first_other.token_id
+        );
+        let raw = fs::read_to_string(journal.path().join("mcp-endpoint/oauth.json")).unwrap();
+        assert!(!raw.contains("access_notice"));
+    }
+
+    #[test]
+    fn a_permission_failure_revokes_the_inserted_grant() {
+        let journal = journal_root();
+        let store = store_in(&journal);
+        let client = seed_client(&store, "192.0.2.1");
+        let pairing = store.generate_pairing_code_with_door("relay").unwrap();
+        let transaction = open_transaction(&store, &client, "192.0.2.1");
+        let issued = store
+            .complete_pairing_with_permission(
+                &transaction,
+                &pairing.code,
+                Some(ReadPermission::default_whole_journal()),
+                &test_binding(),
+            )
+            .unwrap();
+        fs::create_dir(journal.path().join("mcp-endpoint/permissions.json")).unwrap();
+        assert!(matches!(
+            store.redeem_authorization_code(
+                &issued.code,
+                "https://client.example/cimd.json",
+                "http://127.0.0.1/callback",
+                "https://mcp.test/mcp",
+                "pkce-verifier",
+                &test_binding(),
+            ),
+            Err(OAuthStoreError::Permission)
+        ));
+        assert!(store.list_grants().unwrap().is_empty());
+        assert!(
+            !journal
+                .path()
+                .join("health/access-notice-facts.json")
+                .exists()
+        );
+    }
+
+    #[test]
+    fn refresh_reuse_leaves_an_access_fact_file_unchanged() {
+        let _guard = NowGuard;
+        let base = 1_700_000_000_i64;
+        set_now(base);
+        let journal = journal_root();
+        let store = store_in(&journal);
+        let client = seed_client(&store, "192.0.2.1");
+        let pairing = store.generate_pairing_code_with_door("relay").unwrap();
+        let transaction = open_transaction(&store, &client, "192.0.2.1");
+        let issued = store
+            .complete_pairing(&transaction, &pairing.code, &test_binding())
+            .unwrap();
+        let tokens = store
+            .redeem_authorization_code(
+                &issued.code,
+                "https://client.example/cimd.json",
+                "http://127.0.0.1/callback",
+                "https://mcp.test/mcp",
+                "pkce-verifier",
+                &test_binding(),
+            )
+            .unwrap();
+        assert!(tokens.access_notice.is_some());
+        let path = journal.path().join("health/access-notice-facts.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let body = b"{\"version\":1,\"facts\":[]}\n";
+        fs::write(&path, body).unwrap();
+        set_now(base + 1);
+        let rotated = store
+            .refresh_grant(
+                &tokens.refresh_token,
+                "https://client.example/cimd.json",
+                &test_binding(),
+            )
+            .unwrap();
+        assert!(rotated.access_notice.is_none());
+        assert_eq!(fs::read(&path).unwrap(), body);
+        set_now(base + 1 + super::REFRESH_GRACE_SECS + 1);
+        assert!(matches!(
+            store.refresh_grant(
+                &tokens.refresh_token,
+                "https://client.example/cimd.json",
+                &test_binding(),
+            ),
+            Err(OAuthStoreError::RefreshReused { .. })
+        ));
+        assert_eq!(fs::read(&path).unwrap(), body);
+    }
+
+    #[test]
+    fn an_earlier_source_notices_only_when_no_grant_row_exists() {
+        let journal = journal_root();
+        let store = store_in(&journal);
+        let binding = test_binding();
+        let client = store
+            .register_client(
+                "https://client.example/cimd.json",
+                vec!["http://127.0.0.1/callback".to_owned()],
+                Some("Agent".to_owned()),
+                "192.0.2.1",
+            )
+            .unwrap();
+        let hex = "ab".repeat(32);
+        let redeem_source = |store: &OAuthStore, source_hex: &str| {
+            let pairing = store
+                .generate_pairing_code_with_door_and_reconnect(
+                    "relay",
+                    Some(format!("source:{source_hex}")),
+                )
+                .unwrap();
+            let challenge = sha256_b64(b"pkce-verifier");
+            let transaction = store
+                .create_transaction(
+                    &client.id,
+                    "http://127.0.0.1/callback",
+                    binding.canonical(),
+                    "https://mcp.test",
+                    &challenge,
+                    "S256",
+                    None,
+                    "192.0.2.1",
+                )
+                .unwrap();
+            let verified = store
+                .verify_pairing(&transaction, &pairing.code, &binding)
+                .unwrap();
+            let authorization = store
+                .complete_confirm_pairing(
+                    &verified,
+                    Some(ReadPermission::default_whole_journal()),
+                    &binding,
+                )
+                .unwrap()
+                .unwrap();
+            store
+                .redeem_authorization_code(
+                    &authorization.code,
+                    &client.client_id,
+                    "http://127.0.0.1/callback",
+                    binding.canonical(),
+                    "pkce-verifier",
+                    &binding,
+                )
+                .unwrap()
+        };
+        let first = redeem_source(&store, &hex);
+        let notice = first.access_notice.expect("no row existed");
+        assert_eq!(notice.grant_id, first.token_id);
+        let second = redeem_source(&store, &"cd".repeat(32));
+        assert!(second.access_notice.is_none(), "a stored row suppresses it");
+
+        PermissionStore::open(journal.path())
+            .set_permission(
+                &format!("oauth:{}", first.token_id),
+                ReadPermission::default_whole_journal(),
+            )
+            .unwrap();
+        let pairing = store
+            .generate_pairing_code_with_door_and_reconnect(
+                "relay",
+                Some(format!("oauth:{}", first.token_id)),
+            )
+            .unwrap();
+        let challenge = sha256_b64(b"pkce-verifier");
+        let transaction = store
+            .create_transaction(
+                &client.id,
+                "http://127.0.0.1/callback",
+                binding.canonical(),
+                "https://mcp.test",
+                &challenge,
+                "S256",
+                None,
+                "192.0.2.1",
+            )
+            .unwrap();
+        let verified = store
+            .verify_pairing(&transaction, &pairing.code, &binding)
+            .unwrap();
+        let authorization = store
+            .complete_confirm_pairing(
+                &verified,
+                Some(ReadPermission::default_whole_journal()),
+                &binding,
+            )
+            .unwrap()
+            .unwrap();
+        let existing = store
+            .redeem_authorization_code(
+                &authorization.code,
+                &client.client_id,
+                "http://127.0.0.1/callback",
+                binding.canonical(),
+                "pkce-verifier",
+                &binding,
+            )
+            .unwrap();
+        assert!(
+            existing.access_notice.is_none(),
+            "reconnect is not a new grant"
+        );
+        assert_eq!(existing.token_id, first.token_id);
     }
 
     #[test]

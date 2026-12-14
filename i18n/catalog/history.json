@@ -2617,6 +2617,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.access.notice.removed.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6163636573732e6e6f746963652e72656d6f7665642e626f6479",
+      "namespace": "journal.window.access.notice.removed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.access.notice.still.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6163636573732e6e6f746963652e7374696c6c2e626f6479",
+      "namespace": "journal.window.access.notice.still",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.agents.access.connected.again",
       "resource": "m6a6f75726e616c2e77696e646f772e6167656e74732e6163636573732e636f6e6e65637465642e616761696e",
       "namespace": "journal.window.agents.access.connected",

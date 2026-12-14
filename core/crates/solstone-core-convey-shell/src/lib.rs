@@ -2763,6 +2763,10 @@ fn router_with_roots_and_options(
     let routes = routes
         .route("/app/devices", get(clients::redirect_app))
         .route("/app/devices/", get(clients::redirect_app))
+        .route(
+            "/app/network/api/access-highlight/{occurrence}",
+            get(owner_notices::network_access_highlight),
+        )
         .route("/app/devices/workspace", get(clients::redirect_workspace))
         .route("/app/status", get(redirect_status_app))
         .route("/app/status/", get(redirect_status_app))
@@ -4314,6 +4318,8 @@ mod tests {
             title: "read only title".to_owned(),
             body: "kept".to_owned(),
             open: Some("/app/settings".to_owned()),
+            history_target: None,
+            record_as_event: false,
         };
         assert_eq!(
             solstone_core_push::owner_notice::raise(

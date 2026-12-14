@@ -10,7 +10,7 @@ use solstone_core_journal_io::durability::{ArtifactId, DurabilityClass, artifact
 /// Journal files read under their owning module's policy instead of the
 /// shared durable readers. Other crates may observe these paths without
 /// performing a durable read or repair.
-const OWNER_MANAGED_PATHS: [&str; 7] = [
+const OWNER_MANAGED_PATHS: [&str; 8] = [
     // Provider install status: the installer reads it strictly and leaves a
     // damaged record in place; the thinking status reads it only to tell
     // whether a local model download is under way, and an unreadable record
@@ -20,6 +20,11 @@ const OWNER_MANAGED_PATHS: [&str; 7] = [
     // empty under its lock. Losing it can repeat a notice; no owner intent
     // or journal content is lost.
     "health/owner-notices.json",
+    // Access-notice facts: one row per new device pairing or agent grant.
+    // An unreadable file stays in place and is never replaced with an empty
+    // list. Losing it can drop an unpublished notice; it does not change
+    // who has access.
+    "health/access-notice-facts.json",
     // Notification history: written under its own lock before delivery. An
     // unreadable record stays in place and the notice API reports unavailable;
     // it is never replaced with an empty list. Losing it drops the stored

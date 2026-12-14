@@ -752,6 +752,8 @@ mod tests {
                 title: title.to_owned(),
                 body: "sse private body".to_owned(),
                 open: Some("/app/settings".to_owned()),
+                history_target: None,
+                record_as_event: false,
             };
             assert_eq!(
                 solstone_core_push::owner_notice::raise(
@@ -813,6 +815,8 @@ mod tests {
                     title: "second notice".to_owned(),
                     body: "landed in the gap".to_owned(),
                     open: None,
+                    history_target: None,
+                    record_as_event: false,
                 };
                 assert_eq!(
                     solstone_core_push::owner_notice::raise(
@@ -848,6 +852,8 @@ mod tests {
             title: "first notice".to_owned(),
             body: "opens the stream".to_owned(),
             open: None,
+            history_target: None,
+            record_as_event: false,
         };
         assert_eq!(
             solstone_core_push::owner_notice::raise(

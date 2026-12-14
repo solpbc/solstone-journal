@@ -54,6 +54,8 @@ fn notice(title: &str) -> NoticeText {
         title: title.to_owned(),
         body: String::new(),
         open: Some("/app/settings".to_owned()),
+        history_target: None,
+        record_as_event: false,
     }
 }
 
@@ -1577,6 +1579,139 @@ async fn public_notification_json_omits_pending_and_the_device_token() {
     assert!(!detail_text.contains(TOKEN));
     assert!(!detail_text.contains(&hash));
     assert_eq!(pending_len(root.path()), 1);
+}
+
+#[test]
+fn an_access_notice_keeps_the_phone_path_across_retry() {
+    install_delivery_probe(None);
+    for (surface, open) in [("network", "/app/network"), ("agents", "/app/agents")] {
+        let root = journal();
+        write_ios(root.path(), CID, TOKEN);
+        let occurrence = "ab".repeat(16);
+        let highlight = format!("/app/{surface}?highlight={occurrence}");
+        let text = NoticeText {
+            title: "phone".to_owned(),
+            body: "paired".to_owned(),
+            open: Some(open.to_owned()),
+            history_target: Some(highlight.clone()),
+            record_as_event: true,
+        };
+        let probe = Arc::new(DeliveryProbe::default());
+        install_delivery_probe(Some(probe.clone()));
+        let relay = Relay::new(root.path(), Kind::DispatchTimeout);
+        let now = utc(2026, 8, 16, 18, 0, 0);
+        assert_eq!(
+            raise_with_transport(
+                root.path(),
+                "https://portal.test",
+                &format!("access:{occurrence}"),
+                &text,
+                now,
+                &relay,
+            ),
+            Transition::Raised,
+            "{surface}"
+        );
+        assert_eq!(
+            probe.opens.lock().expect("opens").as_slice(),
+            &[Some(open.to_owned())],
+            "{surface}"
+        );
+        let stored = history(root.path());
+        assert_eq!(stored["items"][0]["target"], highlight, "{surface}");
+        assert_eq!(stored["pending"][0]["open"], open, "{surface}");
+        probe.opens.lock().expect("opens").clear();
+        poll_with_transport(
+            root.path(),
+            "https://portal.test",
+            now.checked_add(time::Duration::minutes(5)).unwrap(),
+            &relay,
+        );
+        assert_eq!(
+            probe.opens.lock().expect("opens").as_slice(),
+            &[Some(open.to_owned())],
+            "{surface} retry"
+        );
+        assert_eq!(
+            history(root.path())["items"][0]["target"],
+            highlight,
+            "{surface}"
+        );
+        install_delivery_probe(None);
+    }
+
+    let root = journal();
+    write_ios(root.path(), CID, TOKEN);
+    let occurrence = "cd".repeat(16);
+    let text = NoticeText {
+        title: "phone".to_owned(),
+        body: "paired".to_owned(),
+        open: Some("/app/network".to_owned()),
+        history_target: Some(format!("/app/network?highlight={occurrence}")),
+        record_as_event: true,
+    };
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    let relay = Relay::new(root.path(), Kind::DispatchTimeout);
+    let now = utc(2026, 8, 16, 18, 0, 0);
+    assert_eq!(
+        raise_with_transport(
+            root.path(),
+            "https://portal.test",
+            &format!("access:{occurrence}"),
+            &text,
+            now,
+            &relay,
+        ),
+        Transition::Raised
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    let id = history(root.path())["items"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(testing_mark_read(root.path(), &id, now));
+    assert_eq!(pending_len(root.path()), 0);
+    poll_with_transport(
+        root.path(),
+        "https://portal.test",
+        now.checked_add(time::Duration::minutes(5)).unwrap(),
+        &relay,
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    install_delivery_probe(None);
+
+    let root = journal();
+    write_ios(root.path(), CID, TOKEN);
+    let relay = Relay::new(root.path(), Kind::DispatchTimeout);
+    let now = utc(2026, 8, 16, 18, 0, 0);
+    assert_eq!(
+        raise_with_transport(
+            root.path(),
+            "https://portal.test",
+            "disk_low:journal",
+            &notice("disk"),
+            now,
+            &relay,
+        ),
+        Transition::Raised
+    );
+    assert!(history(root.path())["pending"][0].get("open").is_none());
+
+    let root = journal();
+    write_ios(root.path(), CID, TOKEN);
+    week_file(root.path(), "20260809");
+    let relay = Relay::new(root.path(), Kind::Sent);
+    observe_with_transport(
+        root.path(),
+        "https://portal.test",
+        "weekly_reflection",
+        "20260809",
+        utc(2026, 8, 16, 10, 15, 0),
+        &relay,
+    );
+    assert_eq!(pending_len(root.path()), 1);
+    assert!(history(root.path())["pending"][0].get("open").is_none());
 }
 
 async fn call(app: &axum::Router, method: &str, uri: &str) -> (StatusCode, Value) {

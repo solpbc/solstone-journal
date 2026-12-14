@@ -1,0 +1,16 @@
+{
+  "description": "Access page when the device or agent in this notice no longer has access.",
+  "context": "Shown under the saved name on the access page after that device or agent was removed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "796078c0c25025fa801e5bd3bcb816a2e716ed90f485478987e569b22d76f48c",
+  "max_length": 252,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

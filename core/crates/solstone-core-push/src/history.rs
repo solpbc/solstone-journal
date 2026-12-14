@@ -93,6 +93,9 @@ struct PendingDelivery {
     occurrence_end: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     week: Option<String>,
+    /// Phone open when it differs from the history target. Absent keeps the target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    open: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -212,7 +215,37 @@ fn publish(journal: &Path, generation: &str, revision: u64) {
 
 fn persist(locked: &mut Locked, now: OffsetDateTime) -> Result<(), ()> {
     let _ = retain(&mut locked.store, now);
-    write_store(locked)
+    write_store(locked)?;
+    // History is already durable. A fact the row no longer names is not a
+    // second copy of the label. A failed drop leaves the fact until the next save.
+    gc_access_facts(locked);
+    Ok(())
+}
+
+fn access_occurrence(target: Option<&str>) -> Option<String> {
+    let target = target?;
+    let occurrence = target
+        .strip_prefix("/app/network?highlight=")
+        .or_else(|| target.strip_prefix("/app/agents?highlight="))?;
+    if occurrence.len() == 32
+        && occurrence
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+    {
+        Some(occurrence.to_owned())
+    } else {
+        None
+    }
+}
+
+fn gc_access_facts(locked: &Locked) {
+    let live: Vec<String> = locked
+        .store
+        .items
+        .iter()
+        .filter_map(|item| access_occurrence(item.target.as_deref()))
+        .collect();
+    let _ = solstone_core_journal_io::access_facts::drop_published_absent(&locked.journal, &live);
 }
 
 fn finish(locked: Locked) {
@@ -333,6 +366,27 @@ pub(crate) enum RaiseMemory {
     Unavailable,
 }
 
+fn history_target(text: &NoticeText) -> Option<String> {
+    match text.history_target.as_deref() {
+        Some(path) if !path.is_empty() => Some(path.to_owned()),
+        _ => text.open.clone(),
+    }
+}
+
+/// The sealed phone path, stored only when the history target is a different
+/// access page. Weeks and older rows leave this absent.
+fn sealed_phone_open(text: &NoticeText) -> Option<String> {
+    let open = text.open.as_deref()?;
+    if open != "/app/network" && open != "/app/agents" {
+        return None;
+    }
+    let history = text.history_target.as_deref().unwrap_or("");
+    if history.is_empty() || history == open {
+        return None;
+    }
+    Some(open.to_owned())
+}
+
 #[derive(Clone)]
 pub(crate) struct DeliveryPlan {
     pub hashes: Vec<String>,
@@ -372,8 +426,12 @@ pub(crate) fn remember_raise(
             title: text.title.clone(),
             body: text.body.clone(),
             created_at: format_notification_at(now),
-            target: text.open.clone(),
-            state: "active".to_owned(),
+            target: history_target(text),
+            state: if text.record_as_event {
+                "event".to_owned()
+            } else {
+                "active".to_owned()
+            },
             read: false,
             viewed_at: None,
             revision: 1,
@@ -384,10 +442,9 @@ pub(crate) fn remember_raise(
     );
     locked.store.episodes.insert(key.to_owned(), id.clone());
     if let Some(plan) = plan {
-        locked
-            .store
-            .pending
-            .push(pending_from(id.clone(), &locked.store.generation, plan));
+        let mut pending = pending_from(id.clone(), &locked.store.generation, plan);
+        pending.open = sealed_phone_open(text);
+        locked.store.pending.push(pending);
     }
     if persist(&mut locked, now).is_err() {
         return RaiseMemory::Unavailable;
@@ -411,6 +468,7 @@ fn pending_from(id: String, generation: &str, plan: DeliveryPlan) -> PendingDeli
         due: plan.due,
         occurrence_end: plan.occurrence_end,
         week: plan.week,
+        open: None,
     }
 }
 
@@ -666,6 +724,7 @@ pub(crate) fn stage_weekly(
         due: due.to_owned(),
         occurrence_end: None,
         week: Some(week.to_owned()),
+        open: None,
     });
     save(locked, now)
 }
@@ -826,12 +885,32 @@ pub(crate) struct NoticeCopy {
 pub(crate) fn notice_copy(journal: &Path, id: &str) -> Option<NoticeCopy> {
     let locked = lock_history(journal).ok()?;
     let item = locked.store.items.iter().find(|item| item.id == id)?;
+    let phone = locked
+        .store
+        .pending
+        .iter()
+        .find(|pending| pending.id == id)
+        .and_then(|pending| pending.open.as_deref())
+        .filter(|open| *open == "/app/network" || *open == "/app/agents")
+        .map(str::to_owned);
     Some(NoticeCopy {
         kind: item.kind.clone(),
         title: item.title.clone(),
         body: item.body.clone(),
-        target: item.target.clone(),
+        target: phone.or_else(|| item.target.clone()),
     })
+}
+
+/// Whether a history row still points at this exact target.
+pub fn has_target(journal: &Path, target: &str) -> bool {
+    let Ok(locked) = lock_history(journal) else {
+        return false;
+    };
+    locked
+        .store
+        .items
+        .iter()
+        .any(|item| item.target.as_deref() == Some(target))
 }
 
 /// What one poll of a week may do, from a single read of the history file.
@@ -1091,6 +1170,7 @@ pub(crate) fn testing_push_pending(
         due: pending.due,
         occurrence_end: pending.occurrence_end,
         week: pending.week,
+        open: None,
     });
     save(locked, now).expect("save");
 }

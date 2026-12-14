@@ -10108,6 +10108,20 @@
       ]
     },
     {
+      "id": "journal.window.access.notice.removed.body",
+      "source": "796078c0c25025fa801e5bd3bcb816a2e716ed90f485478987e569b22d76f48c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.access.notice.still.body",
+      "source": "c82a605622867d868c0d30651fc6115043c6b1751592420f4e36fe939a977eaf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.agents.access.disconnect",
       "source": "dab9a110087b8e4346ef42ab06bb8afe951fe1326a825efd32c86ba637ef6e2c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

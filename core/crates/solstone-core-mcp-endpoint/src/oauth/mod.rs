@@ -3,6 +3,7 @@
 
 //! Journal-hosted OAuth helpers for the MCP endpoint.
 
+pub(crate) mod access_facts;
 pub(crate) mod authorize;
 pub(crate) mod bulkhead;
 pub(crate) mod cimd;

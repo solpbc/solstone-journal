@@ -32,7 +32,13 @@ pub(crate) fn handle(
     match envelope.event.as_str() {
         "raise" => {
             let text = text(envelope)?;
-            match owner_notice::raise(journal, portal, key, &text, now) {
+            let transition = owner_notice::raise(journal, portal, key, &text, now);
+            // Already active is a repeat of a notice that was recorded. Marking
+            // it here would publish a restored fact that did not raise again.
+            if matches!(transition, Transition::Raised) {
+                mark_access_published(journal, key);
+            }
+            match transition {
                 Transition::Raised => Some(card(key, &text)),
                 _ => None,
             }
@@ -67,7 +73,151 @@ fn text(envelope: &CallosumEnvelope) -> Option<NoticeText> {
                 path.starts_with("/app/") && !path.contains("//") && !path.contains("..")
             })
             .map(str::to_owned),
+        history_target: field(envelope, "history_target")
+            .filter(|path| access_target(path))
+            .map(str::to_owned),
+        record_as_event: field(envelope, "record") == Some("event"),
     })
+}
+
+fn access_target(path: &str) -> bool {
+    let Some(occurrence) = path
+        .strip_prefix("/app/network?highlight=")
+        .or_else(|| path.strip_prefix("/app/agents?highlight="))
+    else {
+        return false;
+    };
+    occurrence_hex(occurrence)
+}
+
+fn highlight_target(surface: &str, occurrence: &str) -> String {
+    format!("/app/{surface}?highlight={occurrence}")
+}
+
+fn occurrence_hex(occurrence: &str) -> bool {
+    occurrence.len() == 32
+        && occurrence
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+fn mark_access_published(journal: &std::path::Path, key: &str) {
+    let Some(occurrence) = key.strip_prefix("access:") else {
+        return;
+    };
+    if !occurrence_hex(occurrence) {
+        return;
+    }
+    if solstone_core_journal_io::access_facts::mark_published(journal, occurrence).is_err() {
+        log::warn!("access notice could not be marked");
+    }
+}
+
+/// Raise each unpublished access fact once. A raise that is unavailable leaves
+/// that fact unpublished and does not mark a different one.
+pub(crate) fn recover_access_notices(journal: &std::path::Path, portal: &str, now: OffsetDateTime) {
+    let pending = match solstone_core_journal_io::access_facts::unpublished(journal) {
+        Ok(pending) => pending,
+        Err(_) => {
+            log::warn!("access notice recover could not read its facts");
+            return;
+        }
+    };
+    for fact in pending {
+        let open = match fact.kind.as_str() {
+            "device" => "/app/network",
+            "agent" => "/app/agents",
+            _ => continue,
+        };
+        let text = recovered_text(&fact.kind, &fact.label, &fact.occurrence, open);
+        match recovered_transition(
+            journal,
+            portal,
+            &format!("access:{}", fact.occurrence),
+            &text,
+            now,
+            &fact.occurrence,
+        ) {
+            Transition::Raised | Transition::AlreadyActive => {
+                if solstone_core_journal_io::access_facts::mark_published(journal, &fact.occurrence)
+                    .is_err()
+                {
+                    log::warn!("access notice could not be marked");
+                }
+            }
+            Transition::Unavailable => {}
+            Transition::Cleared | Transition::AlreadyClear => {}
+        }
+    }
+}
+
+fn recovered_transition(
+    journal: &std::path::Path,
+    portal: &str,
+    key: &str,
+    text: &NoticeText,
+    now: OffsetDateTime,
+    #[cfg_attr(not(test), allow(unused_variables))] occurrence: &str,
+) -> Transition {
+    #[cfg(test)]
+    if unavailable_occurrence(occurrence) {
+        return Transition::Unavailable;
+    }
+    owner_notice::raise(journal, portal, key, text, now)
+}
+
+#[cfg(test)]
+thread_local! {
+    static UNAVAILABLE_OCCURRENCE: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn unavailable_occurrence(occurrence: &str) -> bool {
+    UNAVAILABLE_OCCURRENCE.with(|slot| slot.borrow().as_deref() == Some(occurrence))
+}
+
+#[cfg(test)]
+fn fail_one_occurrence(occurrence: Option<String>) {
+    UNAVAILABLE_OCCURRENCE.with(|slot| *slot.borrow_mut() = occurrence);
+}
+
+fn recovered_text(kind: &str, label: &str, occurrence: &str, open: &str) -> NoticeText {
+    use crate::window_catalog::{ENGLISH, strings, text};
+    let (named, unnamed, body) = if kind == "device" {
+        (
+            "journal.window.network.pair.success.named.device",
+            "journal.window.network.success.heading.unnamed",
+            "journal.window.network.notice.pair.body",
+        )
+    } else {
+        (
+            "journal.window.agents.notice.connected.named.title",
+            "journal.window.agents.notice.connected.unnamed.title",
+            "journal.window.agents.notice.connected.body",
+        )
+    };
+    let title = if label.is_empty() {
+        text(ENGLISH, unnamed)
+    } else if kind == "device" {
+        strings(ENGLISH, named, [("device_name", label)])
+    } else {
+        strings(ENGLISH, named, [("agent_name", label)])
+    };
+    NoticeText {
+        title,
+        body: text(ENGLISH, body),
+        open: Some(open.to_owned()),
+        history_target: Some(highlight_target(
+            if kind == "device" {
+                "network"
+            } else {
+                "agents"
+            },
+            occurrence,
+        )),
+        record_as_event: true,
+    }
 }
 
 fn card(key: &str, text: &NoticeText) -> Map<String, Value> {
@@ -82,6 +232,127 @@ fn card(key: &str, text: &NoticeText) -> Map<String, Value> {
         fields.insert("action".to_owned(), json!(open));
     }
     fields
+}
+
+// Axum implements Handler for async functions. The lookup itself does not await.
+#[allow(clippy::unused_async)]
+pub(crate) async fn network_access_highlight(
+    root: axum::extract::Extension<std::sync::Arc<solstone_core_journal_io::JournalRoot>>,
+    basis: axum::extract::Extension<solstone_core_convey_http::identity::AccessBasis>,
+    headers: axum::http::HeaderMap,
+    query: axum::extract::Query<std::collections::HashMap<String, String>>,
+    occurrence: axum::extract::Path<String>,
+) -> axum::response::Response {
+    access_highlight("network", root, basis, headers, query, occurrence)
+}
+
+// Axum implements Handler for async functions. The lookup itself does not await.
+fn access_highlight(
+    surface: &str,
+    axum::extract::Extension(root): axum::extract::Extension<
+        std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+    >,
+    axum::extract::Extension(basis): axum::extract::Extension<
+        solstone_core_convey_http::identity::AccessBasis,
+    >,
+    headers: axum::http::HeaderMap,
+    axum::extract::Query(query): axum::extract::Query<std::collections::HashMap<String, String>>,
+    axum::extract::Path(occurrence): axum::extract::Path<String>,
+) -> axum::response::Response {
+    use axum::http::StatusCode;
+    use axum::response::IntoResponse;
+    use solstone_core_convey_http::gate::require_access;
+
+    let locale = crate::window_catalog::request_locale(&headers);
+    if !require_access(&basis) {
+        return (
+            StatusCode::FORBIDDEN,
+            crate::window_catalog::text(
+                locale,
+                "journal.window.network.error.pairing.request.invalid.owner.access.is.required",
+            ),
+        )
+            .into_response();
+    }
+    if !query.is_empty() || !occurrence_hex(&occurrence) {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    let journal = root.canonical_path();
+    let target = highlight_target(surface, &occurrence);
+    let facts = match solstone_core_journal_io::access_facts::read_facts(journal) {
+        solstone_core_journal_io::access_facts::FactsRead::Missing => {
+            return (StatusCode::NOT_FOUND, "not found").into_response();
+        }
+        solstone_core_journal_io::access_facts::FactsRead::Unreadable => {
+            if !solstone_core_push::has_target(journal, &target) {
+                return (StatusCode::NOT_FOUND, "not found").into_response();
+            }
+            return json_highlight(json!({}));
+        }
+        solstone_core_journal_io::access_facts::FactsRead::Ready(facts) => facts,
+    };
+    let Some(fact) = facts.into_iter().find(|fact| fact.occurrence == occurrence) else {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    };
+    let fact_surface = match fact.kind.as_str() {
+        "device" => "network",
+        "agent" => "agents",
+        _ => return (StatusCode::NOT_FOUND, "not found").into_response(),
+    };
+    if fact_surface != surface {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    if surface != "network" {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    if !solstone_core_push::has_target(journal, &target) {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    json_highlight(device_highlight(journal, &fact))
+}
+
+fn device_highlight(
+    journal: &std::path::Path,
+    fact: &solstone_core_journal_io::access_facts::AccessFact,
+) -> serde_json::Value {
+    use solstone_core_sol_link::ledger::{AuthorizationLedger, AuthorizedClientsRead};
+
+    let mut ledger = AuthorizationLedger::new(journal);
+    let rows = match ledger.read_state() {
+        AuthorizedClientsRead::Present(rows) => rows,
+        AuthorizedClientsRead::Missing => Vec::new(),
+        AuthorizedClientsRead::Unreadable
+        | AuthorizedClientsRead::Malformed
+        | AuthorizedClientsRead::DuplicateCid => {
+            return json!({"banner": "quiet", "label": fact.label});
+        }
+    };
+    match rows.into_iter().find(|row| {
+        solstone_core_journal_io::access_facts::sha256_hex(row.fingerprint.as_bytes())
+            == fact.lookup
+    }) {
+        Some(row) => json!({
+            "card": row.fingerprint,
+            "label": format!("{} {}", row.base_label(), row.label_ordinal),
+        }),
+        None => json!({"banner": "removed", "label": fact.label}),
+    }
+}
+
+fn json_highlight(body: serde_json::Value) -> axum::response::Response {
+    use axum::http::{HeaderValue, StatusCode, header};
+    use axum::response::IntoResponse;
+
+    let mut response = (
+        StatusCode::OK,
+        serde_json::to_string(&body).unwrap_or_else(|_| "{}".to_owned()),
+    )
+        .into_response();
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    response
 }
 
 #[cfg(test)]
@@ -131,6 +402,589 @@ mod tests {
             let offsite = envelope("raise", json!({"key":key,"title":"t","action":action}));
             let card = handle(journal.path(), "", &offsite, now).expect("shows");
             assert!(card.get("action").is_none(), "{action}");
+        }
+    }
+
+    fn journal() -> tempfile::TempDir {
+        tempfile::tempdir().expect("journal")
+    }
+
+    fn app(
+        root: &std::path::Path,
+        basis: solstone_core_convey_http::identity::AccessBasis,
+    ) -> axum::Router {
+        use axum::Extension;
+        use axum::routing::get;
+        use std::sync::Arc;
+        axum::Router::new()
+            .route(
+                "/app/network/api/access-highlight/{occurrence}",
+                get(super::network_access_highlight),
+            )
+            .layer(Extension(Arc::new(
+                solstone_core_journal_io::JournalRoot::open(root).unwrap(),
+            )))
+            .layer(Extension(basis))
+    }
+
+    async fn read_response(response: axum::response::Response) -> (axum::http::StatusCode, String) {
+        let status = response.status();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        (status, String::from_utf8(bytes.to_vec()).unwrap())
+    }
+
+    fn highlight_api(surface: &str, occurrence: &str) -> String {
+        format!("/app/{surface}/api/access-highlight/{occurrence}")
+    }
+
+    fn remember(journal: &std::path::Path, surface: &str, occurrence: &str) {
+        let notice = envelope(
+            "raise",
+            json!({
+                "key": format!("access:{occurrence}"),
+                "title": "t",
+                "message": "m",
+                "action": format!("/app/{surface}"),
+                "history_target": format!("/app/{surface}?highlight={occurrence}"),
+                "record": "event",
+            }),
+        );
+        assert!(handle(journal, "", &notice, OffsetDateTime::UNIX_EPOCH).is_some());
+    }
+
+    #[tokio::test]
+    async fn the_access_page_names_only_that_grant_and_escapes_a_hostile_label() {
+        use axum::body::Body;
+        use axum::http::Request;
+        use solstone_core_convey_http::identity::{AccessBasis, Carrier};
+        use solstone_core_journal_io::access_facts::{record_device, sha256_hex};
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+        use tower::ServiceExt;
+
+        let journal = journal();
+        let fingerprint = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let other = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        let recorded = record_device(journal.path(), fingerprint, "phone").unwrap();
+        record_device(journal.path(), other, "phone").unwrap();
+        let mut ledger = AuthorizationLedger::new(journal.path());
+        ledger
+            .add(ClientEntry::new(
+                fingerprint,
+                "phone",
+                "2026-01-01T00:00:00Z",
+                "instance-a",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        ledger
+            .add(ClientEntry::new(
+                other,
+                "phone",
+                "2026-01-01T00:00:00Z",
+                "instance-b",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        remember(journal.path(), "network", &recorded.occurrence);
+        let router = app(journal.path(), AccessBasis::Localhost);
+        let facts_before =
+            std::fs::read(journal.path().join("health/access-notice-facts.json")).unwrap();
+        let response = router
+            .clone()
+            .oneshot(
+                Request::get(highlight_api("network", &recorded.occurrence))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = read_response(response).await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let present: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(present["card"], fingerprint);
+        assert!(
+            present["label"].as_str().unwrap().contains("phone 1"),
+            "{body}"
+        );
+        assert!(present.get("banner").is_none(), "{body}");
+        assert!(!body.contains(other), "{body}");
+        assert_eq!(
+            std::fs::read(journal.path().join("health/access-notice-facts.json")).unwrap(),
+            facts_before,
+            "opening the highlight does not change the fact"
+        );
+        let mut agent_mismatch = Request::get(highlight_api("agents", &recorded.occurrence))
+            .body(Body::empty())
+            .unwrap();
+        agent_mismatch
+            .extensions_mut()
+            .insert(AccessBasis::Localhost);
+        let mismatch = solstone_core_mcp_endpoint::owner_routes(journal.path().to_path_buf())
+            .oneshot(agent_mismatch)
+            .await
+            .unwrap();
+        let (status, body) = read_response(mismatch).await;
+        assert_eq!(status, axum::http::StatusCode::NOT_FOUND);
+        assert_eq!(body, "not found");
+
+        let gone = record_device(
+            journal.path(),
+            "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "kept-name",
+        )
+        .unwrap();
+        remember(journal.path(), "network", &gone.occurrence);
+        let response = router
+            .clone()
+            .oneshot(
+                Request::get(highlight_api("network", &gone.occurrence))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (_, body) = read_response(response).await;
+        let removed_body: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(removed_body["banner"], "removed");
+        assert_eq!(removed_body["label"], "kept-name");
+        assert!(removed_body.get("card").is_none(), "{body}");
+        assert!(!body.contains("phone 1"), "{body}");
+        assert!(!body.contains(fingerprint), "{body}");
+
+        let hostile = "cc".repeat(16);
+        let hostile_label = "<img src=x onerror=alert(1)>";
+        std::fs::write(
+            journal.path().join("health/access-notice-facts.json"),
+            format!(
+                r#"{{"version":1,"facts":[{{"occurrence":"{hostile}","kind":"device","lookup":"{}","label":"{hostile_label}","published":false}}]}}"#,
+                sha256_hex(b"missing")
+            ),
+        )
+        .unwrap();
+        remember(journal.path(), "network", &hostile);
+        let response = app(journal.path(), AccessBasis::Localhost)
+            .oneshot(
+                Request::get(highlight_api("network", &hostile))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let content_type = response
+            .headers()
+            .get(axum::http::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let (_, body) = read_response(response).await;
+        assert_eq!(content_type.as_deref(), Some("application/json"));
+        let hostile_body: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(hostile_body["label"], hostile_label);
+        assert_eq!(hostile_body["banner"], "removed");
+
+        for path in [
+            format!("{}?x=1", highlight_api("network", &hostile)),
+            highlight_api("network", &"AA".repeat(16)),
+            "/app/network/api/access-highlight/abcd".to_owned(),
+            highlight_api("network", &"d".repeat(32)),
+        ] {
+            let response = app(journal.path(), AccessBasis::Localhost)
+                .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            let (status, body) = read_response(response).await;
+            assert_eq!(status, axum::http::StatusCode::NOT_FOUND);
+            assert_eq!(body, "not found");
+        }
+
+        std::fs::write(journal.path().join("health/access-notice-facts.json"), b"{").unwrap();
+        let response = app(journal.path(), AccessBasis::Localhost)
+            .oneshot(
+                Request::get(highlight_api("network", &hostile))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = read_response(response).await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(body, "{}");
+        assert!(!body.contains(hostile_label), "{body}");
+        assert!(!body.contains("kept-name"), "{body}");
+
+        let response = app(
+            journal.path(),
+            AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            },
+        )
+        .oneshot(
+            Request::get(highlight_api("network", &hostile))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+        let (status, body) = read_response(response).await;
+        assert_eq!(status, axum::http::StatusCode::FORBIDDEN);
+        assert!(!body.contains("kept-name"), "{body}");
+        assert!(!body.contains(hostile_label), "{body}");
+    }
+
+    #[tokio::test]
+    async fn an_agent_page_shows_that_grant_or_that_it_still_has_access() {
+        use axum::body::Body;
+        use axum::http::Request;
+        use solstone_core_convey_http::identity::{AccessBasis, Carrier};
+        use solstone_core_journal_io::access_facts::sha256_hex;
+        use tower::ServiceExt;
+
+        let journal = journal();
+        let client = "https://agent.example/cimd.json";
+        let subject = sha256_hex(client.as_bytes());
+        let verifier = "A".repeat(43);
+        std::fs::create_dir_all(journal.path().join("mcp-endpoint")).unwrap();
+        std::fs::write(
+            journal.path().join("mcp-endpoint/oauth.json"),
+            format!(
+                r#"{{"schema":2,"pairing_generation":0,"clients":[],"pending":[],"pairing":null,"grants":[{{"id":"grant-one","client_record_id":"rec","client_id":"{client}","access_verifier":"{verifier}","refresh_verifier":"{verifier}","refresh_generation":0,"revocation_generation":0,"access_expires_at":"2026-12-13T00:00:00Z","refresh_expires_at":"2026-12-13T00:00:00Z","created_at":"2026-01-02T03:04:05Z"}},{{"id":"grant-two","client_record_id":"rec","client_id":"{client}","access_verifier":"{verifier}","refresh_verifier":"{verifier}","refresh_generation":0,"revocation_generation":0,"access_expires_at":"2026-12-14T00:00:00Z","refresh_expires_at":"2026-12-14T00:00:00Z","created_at":"2026-06-07T08:09:10Z"}}]}}"#
+            ),
+        )
+        .unwrap();
+        let present = "a".repeat(32);
+        let reused = "b".repeat(32);
+        let removed_occurrence = "c".repeat(32);
+        std::fs::create_dir_all(journal.path().join("health")).unwrap();
+        std::fs::write(
+            journal.path().join("health/access-notice-facts.json"),
+            format!(
+                r#"{{"version":1,"facts":[{{"occurrence":"{present}","kind":"agent","lookup":"grant-one","subject":"{subject}","label":"Agent","published":false}},{{"occurrence":"{reused}","kind":"agent","lookup":"grant-gone","subject":"{subject}","label":"Agent","published":false}},{{"occurrence":"{removed_occurrence}","kind":"agent","lookup":"grant-old","subject":"{}","label":"Agent","published":false}}]}}"#,
+                sha256_hex(b"https://other.example/cimd.json")
+            ),
+        )
+        .unwrap();
+        remember(journal.path(), "agents", &present);
+        remember(journal.path(), "agents", &reused);
+        remember(journal.path(), "agents", &removed_occurrence);
+        let router = solstone_core_mcp_endpoint::owner_routes(journal.path().to_path_buf());
+        let ask = |occurrence: &str, basis: AccessBasis| {
+            let mut request = Request::get(highlight_api("agents", occurrence))
+                .body(Body::empty())
+                .unwrap();
+            request.extensions_mut().insert(basis);
+            request
+        };
+        let (status, body) = read_response(
+            router
+                .clone()
+                .oneshot(ask(
+                    &present,
+                    AccessBasis::PairingPeer {
+                        carrier: Carrier::Direct,
+                    },
+                ))
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::FORBIDDEN);
+        assert!(!body.contains(client), "{body}");
+        assert!(!body.contains("grant-one"), "{body}");
+        let (_, present_body) = read_response(
+            router
+                .clone()
+                .oneshot(ask(&present, AccessBasis::Localhost))
+                .await
+                .unwrap(),
+        )
+        .await;
+        let present_json: serde_json::Value = serde_json::from_str(&present_body).unwrap();
+        assert_eq!(present_json["card"], "oauth:grant-one");
+        assert!(
+            present_json["label"].as_str().unwrap().contains("Agent"),
+            "{present_body}"
+        );
+        assert!(present_body.contains("2026-01-02"), "{present_body}");
+        assert!(!present_body.contains("2026-06-07"), "{present_body}");
+        assert!(!present_body.contains(client), "{present_body}");
+        assert!(!present_body.contains("grant-two"), "{present_body}");
+        let (_, still_body) = read_response(
+            router
+                .clone()
+                .oneshot(ask(&reused, AccessBasis::Localhost))
+                .await
+                .unwrap(),
+        )
+        .await;
+        let still_json: serde_json::Value = serde_json::from_str(&still_body).unwrap();
+        assert_eq!(still_json["banner"], "still");
+        assert!(still_json.get("card").is_none(), "{still_body}");
+        assert!(!still_body.contains("2026-06-07"), "{still_body}");
+        assert!(!still_body.contains("grant-two"), "{still_body}");
+        let (_, removed_body) = read_response(
+            router
+                .oneshot(ask(&removed_occurrence, AccessBasis::Localhost))
+                .await
+                .unwrap(),
+        )
+        .await;
+        let removed_json: serde_json::Value = serde_json::from_str(&removed_body).unwrap();
+        assert_eq!(removed_json["banner"], "removed");
+        assert!(removed_json.get("card").is_none(), "{removed_body}");
+        assert!(!removed_body.contains("2026-01-02"), "{removed_body}");
+        assert!(!removed_body.contains("grant-one"), "{removed_body}");
+    }
+
+    #[tokio::test]
+    async fn expiry_and_deletion_leave_access_and_do_not_reissue() {
+        use axum::body::Body;
+        use axum::http::{Request, StatusCode};
+        use solstone_core_convey_http::identity::AccessBasis;
+        use solstone_core_journal_io::access_facts::record_device;
+        use solstone_core_sol_link::ledger::{AuthorizationLedger, ClientEntry, ClientRole};
+        use tower::ServiceExt;
+
+        let journal = journal();
+        let fingerprint = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let recorded = record_device(journal.path(), fingerprint, "phone").unwrap();
+        let mut ledger = AuthorizationLedger::new(journal.path());
+        ledger
+            .add(ClientEntry::new(
+                fingerprint,
+                "phone",
+                "2026-01-01T00:00:00Z",
+                "instance-a",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        let occurrence = recorded.occurrence;
+        let notice = envelope(
+            "raise",
+            json!({
+                "key": format!("access:{occurrence}"),
+                "title": "phone",
+                "message": "paired",
+                "action": "/app/network",
+                "history_target": format!("/app/network?highlight={occurrence}"),
+                "record": "event",
+            }),
+        );
+        let now = OffsetDateTime::UNIX_EPOCH;
+        assert!(handle(journal.path(), "", &notice, now).is_some());
+        let kept = record_device(
+            journal.path(),
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "tablet",
+        )
+        .unwrap();
+        let ledger_before = AuthorizationLedger::new(journal.path()).snapshot().len();
+        let notifications = solstone_core_push::api_router(journal.path(), "")
+            .layer(axum::Extension(AccessBasis::Localhost));
+        let listed = notifications
+            .clone()
+            .oneshot(
+                Request::get("/api/notifications")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = read_response(listed).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let listed: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert!(
+            listed["items"].as_array().unwrap().is_empty(),
+            "an event older than 90 days expires"
+        );
+        let stored: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(stored["items"].as_array().unwrap().is_empty());
+        assert!(stored["episodes"][&format!("access:{occurrence}")].is_string());
+        assert!(handle(journal.path(), "", &notice, OffsetDateTime::now_utc()).is_none());
+        let facts: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/access-notice-facts.json")).unwrap(),
+        )
+        .unwrap();
+        let rows = facts["facts"].as_array().unwrap();
+        assert!(
+            rows.iter().all(|row| row["occurrence"] != occurrence),
+            "an expired notice does not keep its label"
+        );
+        assert!(
+            rows.iter()
+                .any(|row| row["occurrence"] == kept.occurrence && row["published"] == false),
+            "an unpublished fact stays for recovery"
+        );
+        let (status, body) = read_response(
+            app(journal.path(), AccessBasis::Localhost)
+                .oneshot(
+                    Request::get(highlight_api("network", &occurrence))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(!body.contains("phone"), "{body}");
+        assert_eq!(
+            AuthorizationLedger::new(journal.path()).snapshot().len(),
+            ledger_before
+        );
+        std::fs::write(
+            journal.path().join("health/access-notice-facts.json"),
+            format!(
+                r#"{{"version":1,"facts":[{{"occurrence":"{occurrence}","kind":"device","lookup":"restored","label":"phone","published":false}},{{"occurrence":"{}","kind":"device","lookup":"kept","label":"tablet","published":false}}]}}"#,
+                kept.occurrence
+            ),
+        )
+        .unwrap();
+        assert!(handle(journal.path(), "", &notice, OffsetDateTime::now_utc()).is_none());
+        let restored: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/access-notice-facts.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            restored["facts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|row| row["occurrence"] == occurrence && row["published"] == false),
+            "a restored unpublished fact is not replayed and is not dropped"
+        );
+        let stored: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("health/notifications.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(stored["items"].as_array().unwrap().is_empty());
+
+        let fresh = tempfile::tempdir().expect("journal");
+        let recorded = record_device(fresh.path(), fingerprint, "phone").unwrap();
+        let mut fresh_ledger = AuthorizationLedger::new(fresh.path());
+        fresh_ledger
+            .add(ClientEntry::new(
+                fingerprint,
+                "phone",
+                "2026-01-01T00:00:00Z",
+                "instance-a",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        let occurrence = recorded.occurrence;
+        let notice = envelope(
+            "raise",
+            json!({
+                "key": format!("access:{occurrence}"),
+                "title": "phone",
+                "message": "paired",
+                "action": "/app/network",
+                "history_target": format!("/app/network?highlight={occurrence}"),
+                "record": "event",
+            }),
+        );
+        assert!(handle(fresh.path(), "", &notice, OffsetDateTime::now_utc()).is_some());
+        let notifications = solstone_core_push::api_router(fresh.path(), "")
+            .layer(axum::Extension(AccessBasis::Localhost));
+        let listed = notifications
+            .clone()
+            .oneshot(
+                Request::get("/api/notifications")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (_, body) = read_response(listed).await;
+        let listed: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let item = &listed["items"][0];
+        let deleted = notifications
+            .oneshot(
+                Request::delete(format!(
+                    "/api/notifications/{}",
+                    item["id"].as_str().unwrap()
+                ))
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    serde_json::json!({
+                        "protocol_version": 1,
+                        "generation": listed["generation"],
+                        "operation_id": "b".repeat(32),
+                        "revision": item["revision"],
+                        "attention_revision": item["attention_revision"],
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = read_response(deleted).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(handle(fresh.path(), "", &notice, OffsetDateTime::now_utc()).is_none());
+        let facts: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(fresh.path().join("health/access-notice-facts.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            facts["facts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|row| row["occurrence"] != occurrence),
+            "deleting the notice drops its published fact"
+        );
+        assert_eq!(AuthorizationLedger::new(fresh.path()).snapshot().len(), 1);
+        let (status, body) = read_response(
+            app(fresh.path(), AccessBasis::Localhost)
+                .oneshot(
+                    Request::get(highlight_api("network", &occurrence))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(!body.contains("phone"), "{body}");
+    }
+
+    #[test]
+    fn an_unavailable_recover_does_not_mark_a_different_fact() {
+        let journal = journal();
+        let first = solstone_core_journal_io::access_facts::record_device(
+            journal.path(),
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "phone",
+        )
+        .unwrap();
+        let second = solstone_core_journal_io::access_facts::record_device(
+            journal.path(),
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "tablet",
+        )
+        .unwrap();
+        fail_one_occurrence(Some(first.occurrence.clone()));
+        recover_access_notices(journal.path(), "", OffsetDateTime::UNIX_EPOCH);
+        fail_one_occurrence(None);
+        match solstone_core_journal_io::access_facts::read_facts(journal.path()) {
+            solstone_core_journal_io::access_facts::FactsRead::Ready(facts) => {
+                let first_row = facts
+                    .iter()
+                    .find(|fact| fact.occurrence == first.occurrence)
+                    .unwrap();
+                let second_row = facts
+                    .iter()
+                    .find(|fact| fact.occurrence == second.occurrence)
+                    .unwrap();
+                assert!(!first_row.published);
+                assert!(second_row.published);
+            }
+            other => panic!("facts readable, got {other:?}"),
         }
     }
 }

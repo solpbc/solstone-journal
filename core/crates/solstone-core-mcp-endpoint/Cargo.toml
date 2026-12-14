@@ -71,6 +71,7 @@ solstone-core-tiles = { workspace = true, optional = true }
 solstone-core-home.workspace = true
 solstone-core-memory-original.workspace = true
 solstone-core-possible-names.workspace = true
+solstone-core-push.workspace = true
 solstone-core-journal-config-write.workspace = true
 solstone-core-mcp-audit.workspace = true
 solstone-core-entity.workspace = true

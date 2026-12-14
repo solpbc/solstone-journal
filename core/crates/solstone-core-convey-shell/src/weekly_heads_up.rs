@@ -135,6 +135,24 @@ pub(crate) async fn subscribe_weekly_heads_up_until_stopped(
                                 ("weekly_heads_up_start".into(), json!(marker)),
                             ]));
                         }
+                        let journal = journal_root.clone();
+                        let portal = portal_base.clone();
+                        if let Err(error) = run_pass(
+                            Arc::clone(&root),
+                            stop.clone(),
+                            Arc::clone(&active),
+                            move || {
+                                crate::owner_notices::recover_access_notices(
+                                    &journal,
+                                    &portal,
+                                    OffsetDateTime::now_utc(),
+                                );
+                            },
+                        )
+                        .await
+                        {
+                            log::warn!("access notice recover: {error}");
+                        }
                         continue;
                     }
                     Some(CallosumReceiveEvent::Continuity { .. }) => continue,
@@ -159,6 +177,8 @@ pub(crate) async fn subscribe_weekly_heads_up_until_stopped(
                         log::warn!("weekly heads-up reconnect scan: {error}");
                         return;
                     }
+                    #[cfg(test)]
+                    note_reflection(&journal_root);
                     continue;
                 }
                 if envelope.tract == crate::owner_notices::TRACT {
@@ -259,6 +279,22 @@ async fn recv_event(
     }
 }
 
+#[cfg(test)]
+static REFLECTION_HITS: std::sync::Mutex<Option<(PathBuf, Arc<AtomicU64>)>> =
+    std::sync::Mutex::new(None);
+
+#[cfg(test)]
+fn note_reflection(journal: &Path) {
+    let Ok(guard) = REFLECTION_HITS.lock() else {
+        return;
+    };
+    if let Some((path, counter)) = guard.as_ref()
+        && path == journal
+    {
+        counter.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
 fn duration_until(due: OffsetDateTime, now: OffsetDateTime) -> Duration {
     if due <= now {
         return Duration::ZERO;
@@ -281,5 +317,57 @@ fn finish_day(envelope: &CallosumEnvelope) -> Option<String> {
         Some(day.to_owned())
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn an_unreadable_fact_file_does_not_stop_the_reflection_scan() {
+        let root = tempfile::tempdir().expect("journal");
+        std::fs::create_dir_all(root.path().join("health/weekly-heads-up")).unwrap();
+        std::fs::write(
+            root.path().join("health/weekly-heads-up/20991231.json"),
+            r#"{"version":1,"week":"20991231","state":"pending","due":"2099-12-31T00:00:00Z","reselect":false,"failed":[]}"#,
+        )
+        .unwrap();
+        let facts = root.path().join("health/access-notice-facts.json");
+        std::fs::write(&facts, b"{").unwrap();
+        let opened = JournalRoot::open(root.path()).unwrap();
+        let hits = Arc::new(AtomicU64::new(0));
+        *REFLECTION_HITS.lock().unwrap() =
+            Some((opened.canonical_path().to_path_buf(), Arc::clone(&hits)));
+        let socket = opened.canonical_path().join("health/callosum.sock");
+        #[cfg(windows)]
+        let _namespace =
+            solstone_core_callosum::test_fixture::WindowsPipeNamespace::register(&socket);
+        let bus = solstone_core_callosum::CallosumSocketServer::bind(&socket)
+            .await
+            .unwrap();
+        let (stop, stopped) = tokio::sync::watch::channel(false);
+        let task = tokio::spawn(subscribe_weekly_heads_up_until_stopped(
+            Arc::new(opened),
+            String::new(),
+            stopped,
+            Arc::new(|| true),
+        ));
+        let reflected = tokio::time::timeout(Duration::from_secs(10), async {
+            while hits.load(Ordering::Relaxed) == 0 {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await;
+        assert!(
+            reflected.is_ok(),
+            "the connected arm still reaches the reflection"
+        );
+        assert!(!task.is_finished());
+        assert_eq!(std::fs::read(&facts).unwrap(), b"{");
+        stop.send_replace(true);
+        task.await.unwrap();
+        *REFLECTION_HITS.lock().unwrap() = None;
+        bus.stop().await;
     }
 }

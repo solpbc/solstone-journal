@@ -4527,16 +4527,60 @@ async fn ceremony_preserves_ca_burns_nonces_and_emits_distinct_label_notices() {
                 let words = words.as_str().expect("owner words");
                 assert!(!words.contains("sha256"), "{words}");
             }
+            assert_eq!(notice["record"], "event");
+            assert_eq!(notice["action"], "/app/network");
+            let target = notice["history_target"].as_str().expect("history target");
+            assert!(target.starts_with("/app/network?highlight="), "{target}");
+            let occurrence = target
+                .strip_prefix("/app/network?highlight=")
+                .expect("highlight");
+            assert_eq!(occurrence.len(), 32, "{target}");
+            assert!(
+                occurrence
+                    .bytes()
+                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')),
+                "{target}"
+            );
+            assert!(!notice["key"].as_str().expect("key").contains("sha256"));
             notice["key"].as_str().expect("key").to_owned()
         })
         .collect::<Vec<_>>();
     access_keys.sort();
+    let facts: serde_json::Value = serde_json::from_slice(
+        &fs::read(fixture.root.join("health/access-notice-facts.json")).expect("facts"),
+    )
+    .expect("facts json");
+    let fact_text = facts.to_string();
+    for entry in &entries {
+        assert!(
+            !fact_text.contains(&entry.fingerprint),
+            "the fact file keeps the fingerprint out"
+        );
+    }
     let mut expected_keys = entries
         .iter()
-        .map(|entry| format!("access:device:{}", entry.fingerprint))
+        .map(|entry| {
+            let lookup = Sha256::digest(entry.fingerprint.as_bytes())
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>();
+            let occurrence = facts["facts"]
+                .as_array()
+                .expect("facts")
+                .iter()
+                .find(|row| row["kind"] == "device" && row["lookup"] == lookup)
+                .and_then(|row| row["occurrence"].as_str())
+                .expect("occurrence for this device");
+            format!("access:{occurrence}")
+        })
         .collect::<Vec<_>>();
     expected_keys.sort();
     assert_eq!(access_keys, expected_keys);
+    let titles = access
+        .iter()
+        .map(|notice| notice["title"].as_str().expect("title"))
+        .collect::<Vec<_>>();
+    assert!(titles.iter().any(|title| title.contains("collision (2)")));
     assert_eq!(notices.len(), 2);
     assert_eq!(notices[0]["tract"], "link");
     assert_eq!(notices[0]["event"], "pair_complete");
