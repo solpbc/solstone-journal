@@ -382,6 +382,9 @@ fn run_prepared(
             [],
         )));
     }
+    // Captured before decode. A later waiting notice is a new episode, not one
+    // this run is allowed to retire.
+    let describe_episodes = solstone_core_push::current_describe_episodes(options.journal).ok();
     let output = options.video.with_extension("jsonl");
     // A phone or tablet recording gets a note in its frame prompts.
     let phone = options
@@ -1134,6 +1137,10 @@ fn run_prepared(
         emit_value(&mut rows, &mut incremental_rows, row.clone())?;
         final_rows.push(row);
     }
+    let described_new_work = categorized.iter().any(|row| row.error.is_none())
+        || plan
+            .as_ref()
+            .is_some_and(|plan| !plan.phase3_gaps.is_empty());
     let mut detection_disabled = None;
     for row in categorized {
         let mut result =
@@ -1420,6 +1427,14 @@ fn run_prepared(
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         faces: prepared_faces.as_ref(),
     })?;
+    if state == vocab::STATE_ANALYZED
+        && reason == vocab::REASON_OK
+        && described_new_work
+        && let Some(episodes) = describe_episodes.as_ref()
+        && solstone_core_push::withdraw_describe_episodes(options.journal, episodes) == Ok(true)
+    {
+        notify::notifications_changed(options.journal);
+    }
     send_described(&options, &output, start);
     Ok(())
 }

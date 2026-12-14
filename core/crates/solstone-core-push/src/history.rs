@@ -587,6 +587,152 @@ pub(crate) fn remember_clear(
     }
 }
 
+const DESCRIBE_EPISODE_PREFIX: &str = "observe.describe:";
+
+/// One screen-description waiting episode, captured before a describe run.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DescribeEpisode {
+    pub(crate) key: String,
+    pub(crate) id: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QuietMemory {
+    Fresh,
+    Duplicate,
+    Unavailable,
+}
+
+/// Record one owner-fix screen-description cause without phone delivery.
+///
+/// Dedup is the history episode map only. A duplicate leaves the file alone.
+/// The caller still shows the in-dashboard card.
+pub fn remember_quiet(
+    journal: &Path,
+    key: &str,
+    title: &str,
+    body: &str,
+    target: &str,
+) -> QuietMemory {
+    let now = OffsetDateTime::now_utc();
+    let Ok(mut locked) = lock_history(journal) else {
+        return QuietMemory::Unavailable;
+    };
+    if locked.store.episodes.contains_key(key) {
+        return QuietMemory::Duplicate;
+    }
+    let Ok(id) = random_hex() else {
+        return QuietMemory::Unavailable;
+    };
+    let _ = retain(&mut locked.store, now);
+    push_item(
+        &mut locked.store,
+        Item {
+            id: id.clone(),
+            kind: owner_notice::kind_for(key).to_owned(),
+            title: title.to_owned(),
+            body: body.to_owned(),
+            created_at: format_notification_at(now),
+            target: Some(target.to_owned()),
+            state: "active".to_owned(),
+            read: false,
+            viewed_at: None,
+            revision: 1,
+            attention_revision: 1,
+            resolved_at: None,
+        },
+        false,
+    );
+    locked.store.episodes.insert(key.to_owned(), id);
+    if persist(&mut locked, now).is_err() {
+        return QuietMemory::Unavailable;
+    }
+    finish(locked);
+    QuietMemory::Fresh
+}
+
+/// Copy the `observe.describe:` episodes currently in history.
+///
+/// A missing file yields an empty list and is not created. An unreadable file
+/// is returned as an error and left byte for byte.
+#[allow(clippy::result_unit_err)]
+pub fn current_describe_episodes(journal: &Path) -> Result<Vec<DescribeEpisode>, ()> {
+    if !history_path(journal).exists() {
+        return Ok(Vec::new());
+    }
+    let locked = lock_history(journal)?;
+    Ok(locked
+        .store
+        .episodes
+        .iter()
+        .filter(|(key, _)| key.starts_with(DESCRIBE_EPISODE_PREFIX))
+        .map(|(key, id)| DescribeEpisode {
+            key: key.clone(),
+            id: id.clone(),
+        })
+        .collect())
+}
+
+/// Withdraw the snapshotted screen-description episodes that are still current.
+///
+/// An empty snapshot does not create or rewrite the history file. A key that
+/// now points at a different id is left alone. The item's words, read flag,
+/// and view time stay as they were. Returns `true` when at least one active
+/// notice was withdrawn.
+#[allow(clippy::result_unit_err)]
+pub fn withdraw_describe_episodes(
+    journal: &Path,
+    episodes: &[DescribeEpisode],
+) -> Result<bool, ()> {
+    if episodes.is_empty() {
+        return Ok(false);
+    }
+    let now = OffsetDateTime::now_utc();
+    let mut locked = lock_history(journal)?;
+    let mut dirty = false;
+    let mut retained = false;
+    let mut withdrew = false;
+    for episode in episodes {
+        if !episode.key.starts_with(DESCRIBE_EPISODE_PREFIX) {
+            continue;
+        }
+        let Some(current) = locked.store.episodes.get(&episode.key).cloned() else {
+            continue;
+        };
+        if current != episode.id {
+            continue;
+        }
+        if !dirty {
+            retained = retain(&mut locked.store, now);
+        }
+        let withdrawn = locked
+            .store
+            .items
+            .iter_mut()
+            .find(|item| item.id == episode.id && item.state == "active")
+            .map(|item| {
+                item.state = "withdrawn".to_owned();
+                item.resolved_at = Some(format_notification_at(now));
+                item.revision = item.revision.saturating_add(1);
+                item.id.clone()
+            });
+        if let Some(id) = withdrawn {
+            note(&mut locked.store, &id, "cancel", false);
+            withdrew = true;
+        }
+        locked.store.episodes.remove(&episode.key);
+        dirty = true;
+    }
+    if !dirty {
+        return Ok(false);
+    }
+    persist(&mut locked, now)?;
+    if withdrew || retained {
+        finish(locked);
+    }
+    Ok(withdrew)
+}
+
 /// Remember one weekly announcement. `alert` is stored on the inserted change.
 /// An episode that already exists is left as it is, including its read state.
 /// `Err` leaves the caller free to retry later and means nothing was handed

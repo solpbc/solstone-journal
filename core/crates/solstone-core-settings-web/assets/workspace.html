@@ -2056,7 +2056,8 @@ button:focus:not(:focus-visible) {
   opacity: 0.85;
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn-secondary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -2088,12 +2089,12 @@ button:focus:not(:focus-visible) {
   transition: all 0.15s;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--cream-bright);
   border-color: var(--hairline-2);
 }
 
-.btn-secondary:active {
+.btn-secondary:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--hairline);
 }
 
@@ -3030,7 +3031,8 @@ button:focus:not(:focus-visible) {
 .trash-bar-actions { margin-left: auto; display: flex; gap: .5em; }
 /* A control whose write is out stays focusable and drawn, dimmed; a switch
    draws through its slider, since its box is invisible. */
-:is(#section-trash, #section-storage, #section-localaccess, #section-transcription, #section-vision, #section-facets, #settings-facet-detail-view, #trashConfirmModal, #cleanupLogsModal, #ownerVoiceConsentModal, #facesClearModal, #facetCreateModal, #customActivityModal) :is([aria-busy="true"], [aria-busy="true"] + .slider) { opacity: .8; cursor: progress; }
+:is(#section-notices, #section-trash, #section-storage, #section-localaccess, #section-transcription, #section-vision, #section-facets, #settings-facet-detail-view, #trashConfirmModal, #cleanupLogsModal, #ownerVoiceConsentModal, #facesClearModal, #facetCreateModal, #customActivityModal) :is([aria-busy="true"], [aria-busy="true"] + .slider) { opacity: .8; cursor: progress; }
+#section-notices [data-notice-pause][aria-disabled="true"]:not([aria-busy="true"]) { opacity: .6; cursor: not-allowed; }
 
 .speech-readiness-card {
   display: flex;
@@ -3511,6 +3513,8 @@ button:focus:not(:focus-visible) {
         <h3>{{journal.window.notifications.settings.browser.title}}</h3>
         <p id="notice-browser-copy"></p>
         <button type="button" class="btn-secondary" id="notice-permission">{{journal.window.notifications.settings.browser.turn.on}}</button>
+        <button type="button" class="btn-secondary" id="notice-test" hidden>{{journal.window.notifications.settings.browser.test}}</button>
+        <p id="notice-test-result" role="status" hidden></p>
       </article>
       <article data-notice-card="devices">
         <h3>{{journal.window.notifications.settings.devices.title}}</h3>
@@ -5136,6 +5140,11 @@ function ensureNoticeSettings() {
       requestPermission: () => window.AppServices && typeof window.AppServices.requestNotificationPermission === 'function'
         ? window.AppServices.requestNotificationPermission()
         : null,
+      presentTest: (record) => {
+        const notes = window.AppServices && window.AppServices.notifications;
+        if (!notes || typeof notes.presentTest !== 'function') return null;
+        return notes.presentTest(record);
+      },
     });
   }
   return noticeSettings;

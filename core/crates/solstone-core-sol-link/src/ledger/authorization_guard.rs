@@ -52,6 +52,49 @@ impl AuthorizationGuard {
         Ok(guard)
     }
 
+    pub(crate) fn link(&self) -> &io::FlatDirectory {
+        &self.link
+    }
+
+    pub(crate) fn entries(&self, bytes: &[u8]) -> Result<Vec<super::ClientEntry>, ()> {
+        let path = self
+            .root
+            .canonical_path()
+            .join("link/authorized_clients.json");
+        Ok(super::parse_authorized(&path, bytes)
+            .map_err(|_| ())?
+            .ok_or(())?
+            .entries)
+    }
+
+    /// Keep the exact existing rows, including fields introduced by a
+    /// newer app. Only the newly issued entry needs the legacy encoder.
+    pub(crate) fn append_device(
+        &self,
+        bytes: &[u8],
+        mut entry: super::ClientEntry,
+    ) -> Result<Vec<u8>, ()> {
+        let path = self
+            .root
+            .canonical_path()
+            .join("link/authorized_clients.json");
+        let clients = super::parse_authorized(&path, bytes)
+            .map_err(|_| ())?
+            .ok_or(())?;
+        if clients.get(&entry.fingerprint).is_some() {
+            return Err(());
+        }
+        entry.kind = super::CERT_KIND.to_owned();
+        entry.label_ordinal =
+            super::allocate_label_ordinal(&clients, entry.base_label(), &entry.fingerprint);
+        let mut rows: Vec<&serde_json::value::RawValue> =
+            serde_json::from_slice(bytes).map_err(|_| ())?;
+        let added =
+            serde_json::value::to_raw_value(&super::client_to_json(&entry)).map_err(|_| ())?;
+        rows.push(&added);
+        serde_json::to_vec_pretty(&rows).map_err(|_| ())
+    }
+
     pub(crate) fn check(&self) -> Result<(), ()> {
         same(&self.root, &self.link)?;
         self.held

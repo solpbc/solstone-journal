@@ -1,0 +1,12 @@
+{
+  "description": "Failure state when the paired device list cannot be loaded.",
+  "context": "Notification settings. Shown when the paired list request fails. A retry remains available.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e2c3be1a90006e88287c4014beceb596c63a308cbe2055efc03fa8d92b4ce5b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

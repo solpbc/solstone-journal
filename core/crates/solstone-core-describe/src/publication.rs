@@ -32,6 +32,53 @@ impl std::fmt::Display for Cancelled {
 }
 impl std::error::Error for Cancelled {}
 
+#[cfg(all(test, feature = "full-tests"))]
+#[derive(Debug)]
+struct PublicationInstallFault;
+
+#[cfg(all(test, feature = "full-tests"))]
+impl std::fmt::Display for PublicationInstallFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("publication stopped before rename")
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+impl std::error::Error for PublicationInstallFault {}
+
+#[cfg(all(test, feature = "full-tests"))]
+thread_local! {
+    static PUBLICATION_INSTALL_FAULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct PublicationInstallFaultGuard;
+
+#[cfg(all(test, feature = "full-tests"))]
+impl Drop for PublicationInstallFaultGuard {
+    fn drop(&mut self) {
+        PUBLICATION_INSTALL_FAULT.with(|fault| fault.set(false));
+    }
+}
+
+/// Arm one failed publication for the calling thread. The next `install`
+/// returns after `validate` and before the rename, then clears the fault.
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn arm_publication_install_fault() -> PublicationInstallFaultGuard {
+    PUBLICATION_INSTALL_FAULT.with(|fault| fault.set(true));
+    PublicationInstallFaultGuard
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn publication_install_fault_armed() -> bool {
+    PUBLICATION_INSTALL_FAULT.with(|fault| fault.get())
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+fn take_publication_install_fault() -> bool {
+    PUBLICATION_INSTALL_FAULT.with(|fault| fault.replace(false))
+}
+
 pub(crate) fn cancelled() -> io::Error {
     io::Error::other(Cancelled)
 }
@@ -292,6 +339,10 @@ impl StagedFile {
     /// The caller has completed all long work and accepted the final commit.
     pub(crate) fn install(&self) -> io::Result<()> {
         self.validate()?;
+        #[cfg(all(test, feature = "full-tests"))]
+        if take_publication_install_fault() {
+            return Err(io::Error::other(PublicationInstallFault));
+        }
         #[cfg(unix)]
         {
             nix::fcntl::renameat(

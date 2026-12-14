@@ -681,6 +681,23 @@ fn only_owner_fixable_refusals_emit_notifications() {
             for field in ["title", "message"] {
                 assert!(!row[field].as_str().unwrap_or_default().is_empty());
             }
+            let changed = notification(&listener);
+            assert_eq!(
+                changed,
+                serde_json::json!({"tract": "notifications", "event": "changed"})
+            );
+            assert!(
+                matches!(listener.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock)
+            );
+            // A duplicate blocked run still shows the card without repeating notifications/changed.
+            let repeat = describe(&root, &video, mode)
+                .output()
+                .expect("run duplicate describe binary");
+            assert_eq!(repeat.status.code(), Some(69), "{mode} repeat");
+            let repeat_row = notification(&listener);
+            assert_eq!(repeat_row["tract"], "notification");
+            assert_eq!(repeat_row["event"], "show");
+            assert_eq!(repeat_row["reason_code"], reason);
         }
         assert!(
             matches!(listener.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock)

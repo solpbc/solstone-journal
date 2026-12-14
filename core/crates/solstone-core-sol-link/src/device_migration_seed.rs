@@ -14,7 +14,10 @@ const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
 };
 
-fn verify_child(home: &CommittedIdentity, record: &OperationRecord) -> Result<Cid, MigrationError> {
+pub(super) fn verify_child(
+    home: &CommittedIdentity,
+    record: &OperationRecord,
+) -> Result<Cid, MigrationError> {
     let child = record.issued_cid.as_deref().ok_or(OFF)?;
     let pem = record.issued_pem.as_deref().ok_or(OFF)?;
     let pairing = record.pairing.as_ref().ok_or(OFF)?;
@@ -89,7 +92,10 @@ fn child(parent: &FlatDirectory, name: &str) -> Result<Option<FlatDirectory>, Mi
         .map_err(|_| OFF)
 }
 
-fn read(dir: &FlatDirectory, name: &OsStr) -> Result<Option<io::FileObservation>, MigrationError> {
+pub(super) fn read(
+    dir: &FlatDirectory,
+    name: &OsStr,
+) -> Result<Option<io::FileObservation>, MigrationError> {
     let Some(record) = io::read_observed_file(dir, name).map_err(|_| OFF)? else {
         return Ok(None);
     };
@@ -118,6 +124,11 @@ fn records<T: serde::de::DeserializeOwned>(
         if file.entry != entry {
             return Err(OFF);
         }
+        // An interrupted publication is never a checkpoint. Skip only
+        // same-directory candidates, after verifying the regular file.
+        if io::is_publication_candidate_name(&entry.name) {
+            continue;
+        }
         let row = serde_json::from_slice(&file.bytes).map_err(|_| OFF)?;
         if !valid_uuid(id(&row))
             || entry.name.to_str() != Some(format!("{}.json", id(&row)).as_str())
@@ -128,6 +139,27 @@ fn records<T: serde::de::DeserializeOwned>(
     }
     dir.revalidate().map_err(|_| OFF)?;
     Ok(rows)
+}
+
+/// The checked rekey path must validate the same record directories
+/// as first installation, including decisions that determine order.
+pub(super) fn checked_records(target: &TargetUse) -> Result<MigrationRecords, MigrationError> {
+    let root = target.root();
+    root.revalidate_canonical_binding().map_err(|_| OFF)?;
+    let link = FlatDirectory::open(&root, Path::new("link")).map_err(|_| OFF)?;
+    let Some(base) = child(&link, RECORD_DIR)? else {
+        return Ok(MigrationRecords::default());
+    };
+    let mut out = MigrationRecords {
+        operations: records(&base, OPERATION_DIR, |r: &OperationRecord| &r.operation_id)?,
+        decisions: records(&base, DECISION_DIR, |r: &DecisionRecord| &r.decision_id)?,
+    };
+    out.operations.sort_by_key(|r| r.order);
+    out.decisions.sort_by_key(|r| r.order);
+    base.revalidate().map_err(|_| OFF)?;
+    link.revalidate().map_err(|_| OFF)?;
+    root.revalidate_canonical_binding().map_err(|_| OFF)?;
+    Ok(out)
 }
 
 /// Caller holds the authorization sidecar and excludes migration writers.

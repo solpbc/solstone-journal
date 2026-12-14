@@ -504,6 +504,35 @@ pub fn legacy_pair(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operat
     change(store, now, |home, _| home.legacy_pair(cid))
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+/// Reservation is serialized with the caller's ledger check. Only a
+/// recorded winning operation may reuse an existing edge on replay.
+pub(crate) fn fresh_legacy_issue(
+    store: &mut impl LockedRecords,
+    view: &ProofView,
+    issuer: Cid,
+    child: Cid,
+    now: u64,
+    active: impl Fn() -> bool,
+) -> Operation<()> {
+    view::current(store, view, now).map_err(Failure::Refused)?;
+    let (h, mut home, now) = recover(store, now, false).map_err(|_| Failure::Uncertain)?;
+    if !active() {
+        store.clock().refresh(home);
+        return Err(Failure::Refused(Denied::Ineligible));
+    }
+    let result = home
+        .fresh_cid(child)
+        .and_then(|_| home.legacy_issue(issuer, child));
+    if let Err(error) = result {
+        store.clock().refresh(home);
+        return Err(Failure::Refused(error));
+    }
+    publish(store, Some(h), &home, now)?;
+    store.clock().refresh(home);
+    Ok(())
+}
+
 pub fn legacy_issue(
     store: &mut impl LockedRecords,
     issuer: Cid,

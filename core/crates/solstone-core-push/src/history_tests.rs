@@ -2236,3 +2236,704 @@ async fn a_rotated_v1_history_stays_compatible_with_pre_pending_and_current_read
     assert_eq!(feed["generation"], new_generation);
     assert!(feed["items"].as_array().unwrap().is_empty());
 }
+
+fn history_bytes(root: &std::path::Path) -> Vec<u8> {
+    std::fs::read(root.join("health/notifications.json")).expect("history")
+}
+
+fn history_json(root: &std::path::Path) -> Value {
+    serde_json::from_slice(&history_bytes(root)).expect("history json")
+}
+
+fn quiet(root: &std::path::Path, code: &str, title: &str, body: &str) -> super::QuietMemory {
+    super::remember_quiet(
+        root,
+        &format!("observe.describe:{code}"),
+        title,
+        body,
+        "/app/thinking",
+    )
+}
+
+fn episode_key(code: &str) -> String {
+    format!("observe.describe:{code}")
+}
+
+async fn park_since(
+    app: &axum::Router,
+    journal: &std::path::Path,
+    generation: &str,
+    since: u64,
+) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
+    let before = super::changes_parked(journal);
+    let app_wait = app.clone();
+    let generation = generation.to_owned();
+    let waiting = tokio::spawn(async move {
+        call(
+            &app_wait,
+            "GET",
+            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=25"),
+            Some(localhost()),
+            None,
+        )
+        .await
+    });
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while super::changes_parked(journal) == before {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("changes wait parked");
+    waiting
+}
+
+fn write_body(generation: &str, item: &Value, operation: &str, read: Option<bool>) -> Value {
+    let mut body = json!({
+        "protocol_version": 1,
+        "generation": generation,
+        "operation_id": operation,
+        "revision": item["revision"],
+        "attention_revision": item["attention_revision"],
+    });
+    if let Some(read) = read {
+        body["read"] = json!(read);
+    }
+    body
+}
+
+fn stored_change<'a>(store: &'a Value, id: &str) -> &'a Value {
+    store["changes"]
+        .as_array()
+        .expect("changes")
+        .iter()
+        .rev()
+        .find(|change| change["id"] == id)
+        .expect("stored change")
+}
+
+#[tokio::test]
+async fn a_quiet_describe_notice_is_stored_without_an_alert() {
+    let root = journal();
+    let app = api_router(root.path(), "https://portal.test");
+    let (status, listed, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed["revision"], 0);
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let waiting = park_since(&app, root.path(), &generation, 0).await;
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Provider key",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let live = changed["items"].as_array().unwrap();
+    assert_eq!(live.len(), 1);
+    assert_eq!(live[0]["op"], "upsert");
+    assert_eq!(live[0]["alert"], false);
+    let stored = history_json(root.path());
+    let id = stored["episodes"]["observe.describe:provider_key_invalid"]
+        .as_str()
+        .unwrap();
+    assert_eq!(id.len(), 32);
+    assert!(
+        id.bytes()
+            .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+    );
+    let item = stored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .unwrap();
+    assert_eq!(item["kind"], "observe.describe");
+    assert_eq!(item["target"], "/app/thinking");
+    assert_eq!(item["state"], "active");
+    assert_eq!(item["title"], "Provider key");
+    assert_eq!(item["body"], "Replace the key");
+    let change = stored_change(&stored, id);
+    assert_eq!(change["op"], "upsert");
+    assert_eq!(change["alert"], false);
+    let revision = stored["revision"].as_u64().unwrap();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Provider key",
+            "Replace the key"
+        ),
+        super::QuietMemory::Duplicate
+    );
+    let again = history_json(root.path());
+    assert_eq!(again["items"].as_array().unwrap().len(), 1);
+    assert_eq!(again["changes"].as_array().unwrap().len(), 1);
+    assert_eq!(again["revision"], revision);
+    assert!(!root.path().join("health/owner-notices.json").exists());
+}
+
+#[tokio::test]
+async fn reading_a_quiet_notice_leaves_it_active_and_suppressed() {
+    let root = journal();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Provider key",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = &listed["items"][0];
+    let id = item["id"].as_str().unwrap().to_owned();
+    let generation = listed["generation"].as_str().unwrap();
+    let (status, updated, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id}/read"),
+        Some(localhost()),
+        Some(write_body(generation, item, &"a".repeat(32), Some(true))),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(updated["item"]["read"], true);
+    assert_eq!(updated["item"]["viewed_at"], Value::Null);
+    assert_eq!(updated["item"]["state"], "active");
+    let stored = history_json(root.path());
+    assert_eq!(
+        stored["episodes"]["observe.describe:provider_key_invalid"].as_str(),
+        Some(id.as_str())
+    );
+    assert_eq!(
+        quiet(root.path(), "provider_key_invalid", "again", "again"),
+        super::QuietMemory::Duplicate
+    );
+    assert_eq!(
+        history_json(root.path())["items"].as_array().unwrap().len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn deleting_a_quiet_notice_keeps_the_suppression_key() {
+    let root = journal();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Provider key",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = &listed["items"][0];
+    let id = item["id"].as_str().unwrap().to_owned();
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let since = listed["revision"].as_u64().unwrap();
+    let waiting = park_since(&app, root.path(), &generation, since).await;
+    let (status, _, _) = call(
+        &app,
+        "DELETE",
+        &format!("/api/notifications/{id}"),
+        Some(localhost()),
+        Some(write_body(&generation, item, &"b".repeat(32), None)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let live = changed["items"].as_array().unwrap();
+    assert_eq!(live.len(), 1);
+    assert_eq!(live[0]["id"], id);
+    assert_eq!(live[0]["op"], "cancel");
+    assert_eq!(live[0]["alert"], false);
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert!(listed["items"].as_array().unwrap().is_empty());
+    let stored = history_json(root.path());
+    assert_eq!(
+        stored["episodes"][&episode_key("provider_key_invalid")].as_str(),
+        Some(id.as_str())
+    );
+    let change = stored_change(&stored, &id);
+    assert_eq!(change["op"], "cancel");
+    assert_eq!(change["alert"], false);
+    assert_eq!(
+        quiet(root.path(), "provider_key_invalid", "again", "again"),
+        super::QuietMemory::Duplicate
+    );
+    assert!(
+        history_json(root.path())["items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let revision_before = history_json(root.path())["revision"].clone();
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    assert_eq!(snapshot.len(), 1);
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
+    let cleared = history_json(root.path());
+    assert_eq!(cleared["revision"], revision_before);
+    assert!(
+        cleared["episodes"]
+            .get(episode_key("provider_key_invalid"))
+            .is_none()
+    );
+}
+
+#[tokio::test]
+async fn withdrawal_retires_only_the_snapshotted_describe_episodes() {
+    let root = journal();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    assert_eq!(
+        quiet(root.path(), "provider_key_missing", "Missing", "Add a key"),
+        super::QuietMemory::Fresh
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let missing = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["title"] == "Missing")
+        .unwrap();
+    let missing_id = missing["id"].as_str().unwrap().to_owned();
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let (status, _, _) = call(
+        &app,
+        "DELETE",
+        &format!("/api/notifications/{missing_id}"),
+        Some(localhost()),
+        Some(write_body(&generation, missing, &"c".repeat(32), None)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "chatgpt_sign_in_required",
+            "Sign in",
+            "Sign in again"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let (_, after_sign_in, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let since = after_sign_in["revision"].as_u64().unwrap();
+    let waiting = park_since(&app, root.path(), &generation, since).await;
+    let changes_before = history_json(root.path())["changes"]
+        .as_array()
+        .unwrap()
+        .len();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let live = changed["items"].as_array().unwrap();
+    assert_eq!(live.len(), 1);
+    assert_eq!(live[0]["op"], "cancel");
+    assert_eq!(live[0]["alert"], false);
+    let stored = history_json(root.path());
+    let invalid_id = snapshot
+        .iter()
+        .find(|episode| episode.key == episode_key("provider_key_invalid"))
+        .unwrap()
+        .id
+        .clone();
+    assert_eq!(live[0]["id"], invalid_id);
+    let invalid = stored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == invalid_id)
+        .unwrap();
+    assert_eq!(invalid["title"], "Invalid");
+    assert_eq!(invalid["body"], "Replace the key");
+    assert_eq!(invalid["target"], "/app/thinking");
+    assert_eq!(invalid["read"], false);
+    assert_eq!(invalid["viewed_at"], Value::Null);
+    assert_eq!(invalid["state"], "withdrawn");
+    assert!(
+        stored["episodes"]
+            .get(episode_key("provider_key_missing"))
+            .is_none()
+    );
+    assert!(
+        !stored["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .skip(changes_before)
+            .any(|change| change["id"] == missing_id)
+    );
+    let sign_in = stored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["title"] == "Sign in")
+        .unwrap();
+    assert_eq!(sign_in["state"], "active");
+    assert_eq!(
+        stored["episodes"][&episode_key("chatgpt_sign_in_required")],
+        sign_in["id"]
+    );
+    assert!(!live.iter().any(|change| change["id"] == sign_in["id"]));
+    let newer = stored["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|change| change["revision"].as_u64().unwrap() > since)
+        .collect::<Vec<_>>();
+    assert_eq!(newer.len(), 1);
+    assert_eq!(newer[0]["id"], invalid_id);
+    assert_eq!(newer[0]["op"], "cancel");
+    assert_eq!(newer[0]["alert"], false);
+}
+
+#[tokio::test]
+async fn a_viewed_notice_stays_viewed_when_it_is_withdrawn() {
+    let root = journal();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let app = api_router(root.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let item = listed["items"][0].clone();
+    let id = item["id"].as_str().unwrap().to_owned();
+    let generation = listed["generation"].as_str().unwrap().to_owned();
+    let (status, viewed, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{id}/view"),
+        Some(localhost()),
+        Some(write_body(&generation, &item, &"d".repeat(32), None)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let viewed_at = viewed["item"]["viewed_at"].as_str().unwrap().to_owned();
+    assert_eq!(viewed["item"]["read"], true);
+    assert_eq!(viewed["item"]["title"], "Invalid");
+    assert_eq!(viewed["item"]["body"], "Replace the key");
+    assert_eq!(viewed["item"]["target"], "/app/thinking");
+    let since = viewed["revision"].as_u64().unwrap();
+    assert_eq!(
+        since,
+        history_json(root.path())["revision"].as_u64().unwrap()
+    );
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    let waiting = park_since(&app, root.path(), &generation, since).await;
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
+    let (status, changed, _) = waiting.await.expect("changes");
+    assert_eq!(status, StatusCode::OK);
+    let live = changed["items"].as_array().unwrap();
+    assert_eq!(live.len(), 1);
+    assert_eq!(live[0]["op"], "cancel");
+    assert_eq!(live[0]["alert"], false);
+    assert_eq!(live[0]["id"], id);
+    let stored = history_json(root.path());
+    let item = stored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|item| item["id"] == id)
+        .unwrap();
+    assert_eq!(item["viewed_at"].as_str(), Some(viewed_at.as_str()));
+    assert_eq!(item["title"], "Invalid");
+    assert_eq!(item["body"], "Replace the key");
+    assert_eq!(item["target"], "/app/thinking");
+    assert_eq!(item["read"], true);
+    assert_eq!(item["state"], "withdrawn");
+    assert!(
+        stored["episodes"]
+            .get(episode_key("provider_key_invalid"))
+            .is_none()
+    );
+    let newer = stored["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|change| change["revision"].as_u64().unwrap() > since)
+        .collect::<Vec<_>>();
+    assert_eq!(newer.len(), 1);
+    assert_eq!(newer[0]["op"], "cancel");
+    assert_eq!(newer[0]["alert"], false);
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let restored = history_json(root.path());
+    let ids = restored["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["title"] == "Invalid")
+        .map(|item| item["id"].as_str().unwrap().to_owned())
+        .collect::<Vec<_>>();
+    assert_eq!(ids.len(), 2);
+    assert!(ids.contains(&id));
+    assert_ne!(
+        restored["episodes"][&episode_key("provider_key_invalid")].as_str(),
+        Some(id.as_str())
+    );
+}
+
+#[test]
+fn an_empty_snapshot_does_not_create_history_or_touch_another_episode() {
+    let empty = journal();
+    assert!(
+        super::current_describe_episodes(empty.path())
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        super::withdraw_describe_episodes(empty.path(), &[]),
+        Ok(false)
+    );
+    assert!(!empty.path().join("health/notifications.json").exists());
+
+    let root = journal();
+    assert_eq!(
+        super::remember_quiet(
+            root.path(),
+            "disk_low:journal",
+            "Disk",
+            "Free space",
+            "/app/settings"
+        ),
+        super::QuietMemory::Fresh
+    );
+    assert_eq!(
+        super::remember_quiet(
+            root.path(),
+            "observe:other_source",
+            "Observe",
+            "Other observe notice",
+            "/app/thinking"
+        ),
+        super::QuietMemory::Fresh
+    );
+    assert!(!root.path().join("health/owner-notices.json").exists());
+    let before = history_bytes(root.path());
+    let stored_before = history_json(root.path());
+    let revision = stored_before["revision"].clone();
+    let disk_id = stored_before["episodes"]["disk_low:journal"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let observe_id = stored_before["episodes"]["observe:other_source"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    assert!(snapshot.is_empty());
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
+    assert_eq!(history_bytes(root.path()), before);
+
+    let forged = vec![
+        super::DescribeEpisode {
+            key: "disk_low:journal".to_owned(),
+            id: disk_id,
+        },
+        super::DescribeEpisode {
+            key: "observe:other_source".to_owned(),
+            id: observe_id,
+        },
+    ];
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &forged),
+        Ok(false)
+    );
+    assert_eq!(history_bytes(root.path()), before);
+    let stored_after = history_json(root.path());
+    assert_eq!(stored_after["revision"], revision);
+    assert!(stored_after["episodes"]["disk_low:journal"].is_string());
+    assert!(stored_after["episodes"]["observe:other_source"].is_string());
+    assert!(
+        stored_after["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|item| item["state"] == "active")
+    );
+}
+
+#[tokio::test]
+async fn withdrawal_keeps_a_remapped_episode_and_stamps_resolved_at() {
+    let root = journal();
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let path = root.path().join("health/notifications.json");
+    let mut stored: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    let created =
+        format_notification_at(OffsetDateTime::now_utc().saturating_sub(TimeSpan::days(100)));
+    stored["items"][0]["created_at"] = json!(created.clone());
+    std::fs::write(&path, serde_json::to_vec_pretty(&stored).unwrap()).unwrap();
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    let original_id = snapshot[0].id.clone();
+    let mut remapped: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    remapped["episodes"][&episode_key("provider_key_invalid")] =
+        json!("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    std::fs::write(&path, serde_json::to_vec_pretty(&remapped).unwrap()).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
+    let kept = history_json(root.path());
+    assert_eq!(
+        kept["episodes"][&episode_key("provider_key_invalid")],
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    );
+    assert_eq!(
+        kept["items"][0]["state"], "active",
+        "a key that now points at another id is not a withdrawal"
+    );
+    assert_eq!(kept["items"][0]["id"], original_id);
+
+    let fresh = journal();
+    assert_eq!(
+        quiet(
+            fresh.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let path = fresh.path().join("health/notifications.json");
+    let mut stored: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    stored["items"][0]["created_at"] = json!(created);
+    std::fs::write(&path, serde_json::to_vec_pretty(&stored).unwrap()).unwrap();
+    let snapshot = super::current_describe_episodes(fresh.path()).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(fresh.path(), &snapshot),
+        Ok(true)
+    );
+    let stored = history_json(fresh.path());
+    let resolved_at = stored["items"][0]["resolved_at"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_ne!(
+        resolved_at,
+        stored["items"][0]["created_at"].as_str().unwrap()
+    );
+    let app = api_router(fresh.path(), "https://portal.test");
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(listed["items"].as_array().unwrap().len(), 1);
+    let mut stored = history_json(fresh.path());
+    stored["items"][0]["resolved_at"] = json!(format_notification_at(
+        OffsetDateTime::now_utc().saturating_sub(TimeSpan::days(91))
+    ));
+    std::fs::write(&path, serde_json::to_vec_pretty(&stored).unwrap()).unwrap();
+    let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert!(listed["items"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn quiet_history_does_not_deliver_or_register_a_device() {
+    let throwaway = journal();
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    assert_eq!(
+        raise(
+            throwaway.path(),
+            "disk_low:journal",
+            "Disk",
+            "Free space",
+            "/app/settings"
+        ),
+        Transition::Raised
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    install_delivery_probe(None);
+
+    let root = journal();
+    let probe = Arc::new(DeliveryProbe::default());
+    install_delivery_probe(Some(probe.clone()));
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Fresh
+    );
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
+    assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+    assert!(!root.path().join("config/push_devices.json").exists());
+    assert!(!root.path().join("health/owner-notices.json").exists());
+    install_delivery_probe(None);
+}
+
+#[test]
+fn an_unreadable_history_file_is_left_unchanged() {
+    let root = journal();
+    let path = root.path().join("health/notifications.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, b"not history").unwrap();
+    let before = std::fs::read(&path).unwrap();
+    assert!(super::current_describe_episodes(root.path()).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    assert_eq!(
+        quiet(
+            root.path(),
+            "provider_key_invalid",
+            "Invalid",
+            "Replace the key"
+        ),
+        super::QuietMemory::Unavailable
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}

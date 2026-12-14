@@ -989,7 +989,14 @@ fn read_authorized(path: &Path) -> Result<Option<Clients>, AuthorizedClientsLoad
             });
         }
     };
-    let value = serde_json::from_slice::<Value>(&bytes).map_err(|source| {
+    parse_authorized(path, &bytes)
+}
+
+fn parse_authorized(
+    path: &Path,
+    bytes: &[u8],
+) -> Result<Option<Clients>, AuthorizedClientsLoadError> {
+    let value = serde_json::from_slice::<Value>(bytes).map_err(|source| {
         AuthorizedClientsLoadError::Malformed {
             path: path.to_path_buf(),
             source: Box::new(source),

@@ -1,0 +1,12 @@
+{
+  "description": "State when this registration cannot be paused from here.",
+  "context": "Notification settings. Shown when the response omits the control for that row.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff4f223536251ad270d0014aab5e779d5a4b5409e0a698424be2b28a2fbd2b00",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

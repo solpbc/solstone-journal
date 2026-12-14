@@ -1,0 +1,12 @@
+{
+  "description": "Note telling the owner to change alerts on that device.",
+  "context": "Notification settings. Shown with the row that has no pause control.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e03243a433d992c615ab14428f425206054c4142e525079bf1b797eb06638cdf",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

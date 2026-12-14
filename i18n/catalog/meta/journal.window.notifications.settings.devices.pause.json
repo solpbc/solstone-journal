@@ -1,0 +1,12 @@
+{
+  "description": "Action that pauses alerts from the journal for one device.",
+  "context": "Notification settings. Does not unpair the device and does not change the device's own alert setting.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a2e2851bdb78c6ab288e8de50107fe96a240a6846161f77358a821abd43b6a7f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

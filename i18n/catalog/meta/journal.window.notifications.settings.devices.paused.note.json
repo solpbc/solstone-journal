@@ -1,0 +1,12 @@
+{
+  "description": "Note that resuming does not turn alerts on in the device itself.",
+  "context": "Notification settings. Shown with the paused state. Resuming only lets the journal send again. The device's own alert setting stays as it is.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7acf7441a8290d9cfa76ae01fbffffb9e45d416232c1001a2858674351fb050",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

@@ -20963,7 +20963,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = your AI prov
 
 journal.window.describe.notification.blocked.provider.key.missing = your AI provider needs a key. add one on the thinking page
 
-journal.window.describe.notification.blocked.title = screen descriptions are waiting
+journal.window.describe.notification.blocked.title = screen descriptions are paused
 
 journal.window.shared.app.notification.segments = { $count }{ $slot1 }segments
 
@@ -31609,6 +31609,38 @@ journal.window.notifications.settings.browser.granted = alerts are on in this br
 journal.window.notifications.settings.browser.turn.on = turn on browser alerts
 
 journal.window.notifications.settings.devices.title = paired devices registered for alerts
+
+journal.window.notifications.settings.browser.test = send test alert
+
+journal.window.notifications.settings.browser.test.failed = the journal didn't confirm the test.
+
+journal.window.notifications.settings.browser.test.saved = saved in notification history.
+
+journal.window.notifications.settings.devices.ambiguous = can't pause from here
+
+journal.window.notifications.settings.devices.ambiguous.note = this alert registration can't be matched to one device here. change alerts on that device instead.
+
+journal.window.notifications.settings.devices.empty = no paired devices have registered for alerts yet. turn on alerts in the solstone app on your phone or computer.
+
+journal.window.notifications.settings.devices.failed = couldn't load the paired device list.
+
+journal.window.notifications.settings.devices.lede = last time each device registered for alerts. pausing stops new alerts on that device without unpairing it.
+
+journal.window.notifications.settings.devices.network = open network
+
+journal.window.notifications.settings.devices.pause = pause alerts
+
+journal.window.notifications.settings.devices.paused = alerts paused
+
+journal.window.notifications.settings.devices.paused.note = resuming only unpauses alerts from your journal. alerts still need to be on in that device's settings.
+
+journal.window.notifications.settings.devices.registered = last registered { $time }
+
+journal.window.notifications.settings.devices.resume = resume alerts
+
+journal.window.notifications.settings.devices.this = this device
+
+journal.window.notifications.settings.devices.unpair = to unpair a device from your journal, open network.
 
 journal.window.notifications.week.open = open in today
 

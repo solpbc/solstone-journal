@@ -87,6 +87,12 @@ mod linked;
     any(target_os = "linux", target_os = "macos")
 ))]
 use dual::serve_carrier;
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub(crate) use linked::RekeyContext;
 #[cfg(test)]
 mod preauth;
 mod recovery;

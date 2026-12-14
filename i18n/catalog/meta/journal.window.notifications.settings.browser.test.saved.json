@@ -1,0 +1,12 @@
+{
+  "description": "Settings result when the journal confirmed the local test row.",
+  "context": "Notification history. Says only that the row was saved. Does not say a banner appeared.",
+  "bundles": ["journal-window"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb9478ce5da25d6cd9eb030b05eed362563fcc9afd12c52fd8d681ed5e7f7075",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-window"]
+}

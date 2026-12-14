@@ -567,3 +567,93 @@ async fn concurrent_admission_holds_legacy_registration_under_the_promotion_guar
     ping(&mut control).await;
     d.shutdown_and_wait().await;
 }
+
+async fn post_rekey(mut peer: Client, raw: Vec<u8>, status: u16) -> serde_json::Value {
+    let mut responses = timeout(
+        LIMIT,
+        support::multiplexed_requests(
+            &mut peer,
+            vec![("/app/network/api/clients/self/rekey", raw)],
+        ),
+    )
+    .await
+    .unwrap();
+    let response = responses.pop().unwrap();
+    assert_eq!(response.status, status);
+    serde_json::from_slice(&response.body).unwrap()
+}
+
+#[tokio::test]
+async fn attached_rekey_returns_one_usable_child_and_refuses_a_stale_view() {
+    use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256};
+    use rustls::pki_types::{PrivatePkcs8KeyDer, pem::PemObject};
+    let f = Fixture::established(1);
+    let router = crate::authorization_gate::authorized_router(
+        f.root.clone(),
+        watch::channel(DeviceDoorAuthorization::from(
+            AuthorizedClientsRead::Missing,
+        ))
+        .1,
+    )
+    .into_inner();
+    let d = door_with_router(&f, LIMIT, router);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let new_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
+    let csr = CertificateParams::default()
+        .serialize_request(&new_key)
+        .unwrap()
+        .pem()
+        .unwrap();
+    let request = |op: &str| {
+        serde_json::to_vec(&json!({
+            "protocol_version":1, "operation_id":op, "csr":csr,
+            "device_label":"Phone","client_label":"Phone","platform":"ios"
+        }))
+        .unwrap()
+    };
+    let raw = request("123e4567-e89b-42d3-a456-426614174050");
+    let (direct, _, _) = controlled(&d, true, f.client_config(0)).await;
+    let first = post_rekey(direct, raw.clone(), 201).await;
+    let retry = post_rekey(legacy(&f, &d, 0).await, raw.clone(), 200).await;
+    assert_eq!(retry, first);
+    let cert = CertificateDer::from_pem_slice(
+        first["pairing"]["client_cert"].as_str().unwrap().as_bytes(),
+    )
+    .unwrap();
+    let child = spl_core::ca::sha256(&cert);
+    let cfg = spl_transport::tls::mtls_config(
+        &spl_core::ca::sha256(f.ca_der())[..16],
+        vec![cert],
+        PrivatePkcs8KeyDer::from(new_key.serialize_der()).into(),
+    )
+    .unwrap();
+    let mut adopted = tls(TcpStream::connect(local(&d)).await.unwrap(), cfg).await;
+    ping(&mut adopted).await;
+    let service = d.loopback_carriers.proofs().unwrap();
+    let issuer = spl_core::ca::sha256(f.client_der(0));
+    let mut stale = legacy(&f, &d, 0).await;
+    ping(&mut stale).await;
+    let _other = service
+        .files
+        .with_lock(false, |s| publication::start_view(s, now()))
+        .unwrap()
+        .unwrap();
+    let fresh = "123e4567-e89b-42d3-a456-426614174051";
+    let error = post_rekey(stale, request(fresh), 503).await;
+    assert!(error.get("pairing").is_none());
+    assert!(
+        !f.root
+            .join("link/device-migrations/operations")
+            .join(format!("{fresh}.json"))
+            .exists()
+    );
+    d.shutdown_and_wait().await;
+    // Reopen the store and observe the exact edge by its removal effect.
+    let removed = service
+        .files
+        .with_lock(false, |s| publication::revoke(s, issuer, now()))
+        .unwrap()
+        .unwrap();
+    assert_eq!(removed.certificates, [issuer, child].into());
+}

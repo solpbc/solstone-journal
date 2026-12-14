@@ -56,7 +56,7 @@ pub struct HomeFiles {
     #[cfg(test)]
     interrupt_protected: Mutex<Option<bool>>,
     #[cfg(test)]
-    fail_history: std::sync::atomic::AtomicBool,
+    pub(crate) fail_history: std::sync::atomic::AtomicBool,
     root: JournalRoot,
     external: JournalRoot,
     jid: Id,

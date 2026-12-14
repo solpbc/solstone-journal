@@ -14,18 +14,22 @@ use std::collections::{BTreeMap, VecDeque};
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, StatusCode, header};
 use image::{DynamicImage, ImageBuffer, ImageFormat, Rgb};
 use serde_json::{Value, json};
+use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_generate::{
     GenerateRequest, GenerateResponse, GeneratedResponse, ReasonCode, ReasonCodeValue,
     RefusalReason, RefusedResponse, SessionCloseError, SessionCompletion, SessionFailure,
     SessionFailureReason, SessionLaunchError, SessionLaunchReason, SessionReceiveError,
     SessionSubmitError,
 };
+use tower::ServiceExt;
 
 use super::{CaptureContext, DescribeOptions, RunError, run_decoded};
 use crate::decode::{DescribeResult, QualifiedFrame};
@@ -1902,6 +1906,13 @@ fn extraction_only_video_retry_retains_valid_ocr_and_completes() {
             default_response(request)
         }
     });
+    solstone_core_push::remember_quiet(
+        &test.journal,
+        "observe.describe:provider_key_invalid",
+        "Waiting on a provider",
+        "The key needs a look",
+        "/app/thinking",
+    );
     super::run_prepared(
         test.options(false, Vec::new()),
         &failed,
@@ -1913,6 +1924,8 @@ fn extraction_only_video_retry_retains_valid_ocr_and_completes() {
     )
     .unwrap();
     assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "failed");
+    let waiting_id = history_id(&test.journal, "observe.describe:provider_key_invalid");
+    assert_eq!(history_item_state(&test.journal, &waiting_id), "active");
     let public = test.video.parent().unwrap().join("talents/screen_text.md");
     let before = fs::read(&public).unwrap();
     assert!(String::from_utf8_lossy(&before).contains("retained literal text"));
@@ -1940,12 +1953,21 @@ fn extraction_only_video_retry_retains_valid_ocr_and_completes() {
     )
     .unwrap();
     assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "analyzed");
+    assert!(retry.requests().iter().any(|request| {
+        request.context.starts_with("observe.describe.")
+            && request.context != "observe.describe.frame"
+    }));
     assert!(
         !retry
             .requests()
             .iter()
             .any(|r| r.context == "observe.describe.frame")
     );
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    assert_eq!(history_item_state(&test.journal, &waiting_id), "withdrawn");
     assert_eq!(fs::read(public).unwrap(), before);
     assert!(
         !solstone_core_indexer_todo::inspect(&test.journal)
@@ -2581,4 +2603,757 @@ fn a_recording_carried_from_its_predecessor_describes_only_what_changed() {
     assert_eq!(rows[1]["carried_from"]["segment"], "090000_300");
     assert_eq!(rows[2]["frame_id"], 2);
     assert_eq!(rows[2]["enhanced"], true);
+}
+
+fn history_file(journal: &Path) -> PathBuf {
+    journal.join("health/notifications.json")
+}
+
+fn history_store(journal: &Path) -> Value {
+    serde_json::from_slice(&fs::read(history_file(journal)).expect("history"))
+        .expect("history json")
+}
+
+fn history_item<'a>(store: &'a Value, id: &str) -> &'a Value {
+    store["items"]
+        .as_array()
+        .expect("items")
+        .iter()
+        .find(|item| item["id"] == id)
+        .expect("history item")
+}
+
+fn history_id(journal: &Path, key: &str) -> String {
+    history_store(journal)["episodes"][key]
+        .as_str()
+        .expect("episode")
+        .to_owned()
+}
+
+fn history_item_state(journal: &Path, id: &str) -> String {
+    history_item(&history_store(journal), id)["state"]
+        .as_str()
+        .expect("state")
+        .to_owned()
+}
+
+fn history_key_gone(journal: &Path, key: &str) -> bool {
+    history_store(journal)["episodes"].get(key).is_none()
+}
+
+fn plant_describe(journal: &Path, code: &str, title: &str, body: &str) -> String {
+    let key = format!("observe.describe:{code}");
+    assert_eq!(
+        solstone_core_push::remember_quiet(journal, &key, title, body, "/app/thinking"),
+        solstone_core_push::QuietMemory::Fresh
+    );
+    history_id(journal, &key)
+}
+
+fn wait_on<T>(future: impl std::future::Future<Output = T>) -> T {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_time()
+        .build()
+        .expect("runtime")
+        .block_on(future)
+}
+
+async fn api_call(
+    app: &axum::Router,
+    method: &str,
+    uri: &str,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let request = Request::builder().method(method).uri(uri);
+    let mut request = if let Some(body) = body {
+        request
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request")
+    } else {
+        request.body(Body::empty()).expect("request")
+    };
+    request.extensions_mut().insert(AccessBasis::Localhost);
+    let response = app.clone().oneshot(request).await.expect("response");
+    let status = response.status();
+    let bytes = to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("body");
+    let value = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
+    };
+    (status, value)
+}
+
+fn delete_history_item(journal: &Path, id: &str) {
+    let id = id.to_owned();
+    let journal = journal.to_path_buf();
+    wait_on(async move {
+        let app = solstone_core_push::api_router(&journal, "https://portal.test");
+        let (status, listed) = api_call(&app, "GET", "/api/notifications", None).await;
+        assert_eq!(status, StatusCode::OK);
+        let item = listed["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["id"] == id)
+            .expect("item to delete");
+        let (status, _) = api_call(
+            &app,
+            "DELETE",
+            &format!("/api/notifications/{id}"),
+            Some(json!({
+                "protocol_version": 1,
+                "generation": listed["generation"],
+                "operation_id": "e".repeat(32),
+                "revision": item["revision"],
+                "attention_revision": item["attention_revision"]
+            })),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+    });
+}
+
+fn run_success(test: &TestRun, frames: &[u64]) -> ScriptedFactory {
+    let factory = ScriptedFactory::new(default_response);
+    run_decoded(test.options(false, Vec::new()), &factory, decoded(frames)).expect("described");
+    factory
+}
+
+#[test]
+fn a_fresh_description_withdraws_only_the_notices_from_before_the_run() {
+    let test = TestRun::new("fresh-quiet");
+    let invalid = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let missing = plant_describe(
+        &test.journal,
+        "provider_key_missing",
+        "Missing",
+        "Add a key",
+    );
+    delete_history_item(&test.journal, &missing);
+    let inserted = Arc::new(AtomicBool::new(false));
+    let journal = test.journal.clone();
+    let flag = Arc::clone(&inserted);
+    let factory = ScriptedFactory::new(move |request| {
+        if request.context == "observe.describe.frame" && !flag.swap(true, Ordering::SeqCst) {
+            assert_eq!(
+                solstone_core_push::remember_quiet(
+                    &journal,
+                    "observe.describe:chatgpt_sign_in_required",
+                    "Sign in",
+                    "Sign in again",
+                    "/app/thinking",
+                ),
+                solstone_core_push::QuietMemory::Fresh
+            );
+        }
+        default_response(request)
+    });
+    run_decoded(test.options(false, Vec::new()), &factory, decoded(&[1]))
+        .expect("fresh description");
+    assert!(inserted.load(Ordering::SeqCst));
+    let store = history_store(&test.journal);
+    let invalid_item = history_item(&store, &invalid);
+    assert_eq!(invalid_item["title"], "Invalid");
+    assert_eq!(invalid_item["body"], "Replace the key");
+    assert_eq!(invalid_item["target"], "/app/thinking");
+    assert_eq!(invalid_item["read"], false);
+    assert_eq!(invalid_item["viewed_at"], Value::Null);
+    assert_eq!(invalid_item["state"], "withdrawn");
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_missing"
+    ));
+    let sign_in = history_id(&test.journal, "observe.describe:chatgpt_sign_in_required");
+    assert_eq!(history_item_state(&test.journal, &sign_in), "active");
+    assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "analyzed");
+    assert_eq!(test.rows()[0]["_solstone_processing"]["reason_code"], "ok");
+    let change = store["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|change| change["id"] == invalid)
+        .unwrap();
+    assert_eq!(change["op"], "cancel");
+    assert_eq!(change["alert"], false);
+
+    let clean = TestRun::new("fresh-clean");
+    run_success(&clean, &[1]);
+    assert!(!history_file(&clean.journal).exists());
+}
+
+#[test]
+fn a_fresh_description_withdraws_every_preexisting_describe_notice() {
+    let test = TestRun::new("fresh-two");
+    let invalid = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let ineligible = plant_describe(
+        &test.journal,
+        "chatgpt_not_eligible",
+        "Not eligible",
+        "This account cannot describe",
+    );
+    run_success(&test, &[1]);
+    assert_eq!(history_item_state(&test.journal, &invalid), "withdrawn");
+    assert_eq!(history_item_state(&test.journal, &ineligible), "withdrawn");
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:chatgpt_not_eligible"
+    ));
+}
+
+#[test]
+fn deleting_a_notice_then_describing_allows_one_new_notice() {
+    let test = TestRun::new("recur");
+    let id = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    delete_history_item(&test.journal, &id);
+    let changes_before = history_store(&test.journal)["changes"]
+        .as_array()
+        .unwrap()
+        .len();
+    run_success(&test, &[1]);
+    assert_eq!(
+        history_store(&test.journal)["changes"]
+            .as_array()
+            .unwrap()
+            .len(),
+        changes_before
+    );
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    let (status, listed) = wait_on(async {
+        let app = solstone_core_push::api_router(&test.journal, "https://portal.test");
+        api_call(&app, "GET", "/api/notifications", None).await
+    });
+    assert_eq!(status, StatusCode::OK);
+    assert!(listed["items"].as_array().unwrap().is_empty());
+    crate::notify::blocked(
+        &test.journal,
+        "quiet-work-key-7f3c9a",
+        Some("provider_key_invalid"),
+    );
+    let stored = history_store(&test.journal);
+    let items = stored["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_ne!(items[0]["id"], id);
+    let change = stored["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|change| change["id"] == items[0]["id"])
+        .unwrap();
+    assert_eq!(change["op"], "upsert");
+    assert_eq!(change["alert"], false);
+    assert!(
+        !String::from_utf8(fs::read(history_file(&test.journal)).unwrap())
+            .unwrap()
+            .contains("quiet-work-key-7f3c9a")
+    );
+}
+
+#[test]
+fn descriptions_that_are_not_fresh_leave_the_waiting_notice_alone() {
+    let empty = TestRun::new("quiet-empty");
+    let id = plant_describe(
+        &empty.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    run_decoded(
+        empty.options(false, Vec::new()),
+        &ScriptedFactory::new(default_response),
+        DescribeResult::default(),
+    )
+    .unwrap();
+    assert_eq!(empty.rows()[0]["_solstone_processing"]["state"], "empty");
+    assert_eq!(history_item_state(&empty.journal, &id), "active");
+    let clean = TestRun::new("quiet-empty-clean");
+    run_decoded(
+        clean.options(false, Vec::new()),
+        &ScriptedFactory::new(default_response),
+        DescribeResult::default(),
+    )
+    .unwrap();
+    assert!(!history_file(&clean.journal).exists());
+
+    let corrupt = TestRun::new("quiet-corrupt");
+    let id = plant_describe(
+        &corrupt.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    run_decoded(
+        corrupt.options(false, Vec::new()),
+        &ScriptedFactory::new(default_response),
+        DescribeResult {
+            decode_failed: true,
+            ..DescribeResult::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(corrupt.rows()[0]["_solstone_processing"]["state"], "failed");
+    assert_eq!(history_item_state(&corrupt.journal, &id), "active");
+
+    let failed = TestRun::new("quiet-all-failed");
+    let id = plant_describe(
+        &failed.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let factory = ScriptedFactory::new(|request| {
+        if request.context == "observe.describe.frame" {
+            refused(request, true, false, Some("brain_refresh_timeout"))
+        } else {
+            default_response(request)
+        }
+    });
+    assert!(matches!(
+        run_decoded(failed.options(false, Vec::new()), &factory, decoded(&[1])),
+        Err(RunError::Internal(_))
+    ));
+    assert_eq!(failed.rows()[0]["_solstone_processing"]["state"], "failed");
+    assert_eq!(history_item_state(&failed.journal, &id), "active");
+
+    let partial = TestRun::new("quiet-partial");
+    let id = plant_describe(
+        &partial.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let factory = ScriptedFactory::new(|request| match request.context.as_str() {
+        "observe.describe.frame" => generated(request, category("messaging", "none", true)),
+        "observe.describe.messaging" => generated(request, "not JSON"),
+        _ => default_response(request),
+    });
+    run_decoded(partial.options(false, Vec::new()), &factory, decoded(&[1])).unwrap();
+    assert_eq!(partial.rows()[0]["_solstone_processing"]["state"], "failed");
+    assert_eq!(history_item_state(&partial.journal, &id), "active");
+
+    let mut carried = TestRun::new("quiet-carried");
+    carry_segment(&mut carried, "090000_300");
+    describe_segment(
+        &carried,
+        carried.options(false, Vec::new()),
+        decoded(&[1, 2]),
+    );
+    carry_segment(&mut carried, "090500_300");
+    let id = plant_describe(
+        &carried.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let requests = describe_segment(
+        &carried,
+        carried.options(false, Vec::new()),
+        carried_start(&[]),
+    );
+    assert!(requests.is_empty());
+    assert_eq!(
+        carried.rows()[0]["_solstone_processing"]["state"],
+        "analyzed"
+    );
+    assert_eq!(
+        carried.rows()[0]["_solstone_processing"]["reason_code"],
+        "ok"
+    );
+    assert_eq!(history_item_state(&carried.journal, &id), "active");
+
+    let skipped = TestRun::new("quiet-skip");
+    run_success(&skipped, &[1]);
+    assert!(!history_file(&skipped.journal).exists());
+    let before = fs::read(skipped.artifact()).unwrap();
+    let id = plant_describe(
+        &skipped.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let factory = ScriptedFactory::failing();
+    run_decoded(skipped.options(false, Vec::new()), &factory, decoded(&[1])).unwrap();
+    assert!(factory.requests().is_empty());
+    assert_eq!(fs::read(skipped.artifact()).unwrap(), before);
+    assert_eq!(history_item_state(&skipped.journal, &id), "active");
+
+    let stale = TestRun::new("quiet-stale");
+    run_success(&stale, &[1, 2]);
+    rewrite_header(&stale.artifact(), |header| {
+        header["_solstone_processing"]["state"] = json!("failed");
+        header["_solstone_processing"]["reason_code"] = json!("analysis_failed");
+        header["_solstone_processing"]["attempts"] = json!(1);
+    });
+    let id = plant_describe(
+        &stale.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let body = artifact_body(&stale.artifact());
+    run_decoded(
+        stale.options(false, Vec::new()),
+        &ScriptedFactory::new(default_response),
+        DescribeResult {
+            decode_failed: true,
+            ..DescribeResult::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(artifact_body(&stale.artifact()), body);
+    assert_eq!(history_item_state(&stale.journal, &id), "active");
+}
+
+#[test]
+fn republishing_a_complete_reading_does_not_withdraw_the_notice() {
+    let test = TestRun::new("republish");
+    run_success(&test, &[1, 2]);
+    rewrite_header(&test.artifact(), |header| {
+        header["_solstone_processing"]["state"] = json!("failed");
+        header["_solstone_processing"]["reason_code"] = json!("analysis_failed");
+        header["_solstone_processing"]["attempts"] = json!(1);
+    });
+    let before = fs::read(test.artifact()).unwrap();
+    let id = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let factory = ScriptedFactory::new(default_response);
+    run_decoded(test.options(false, Vec::new()), &factory, decoded(&[1, 2])).unwrap();
+    assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "analyzed");
+    assert_eq!(test.rows()[0]["_solstone_processing"]["reason_code"], "ok");
+    assert!(phase_requests(&factory.requests(), "observe.describe.frame").is_empty());
+    assert!(factory.requests().iter().all(|request| {
+        !(request.context.starts_with("observe.describe.")
+            && request.context != "observe.describe.frame")
+    }));
+    assert_ne!(fs::read(test.artifact()).unwrap(), before);
+    assert_eq!(history_item_state(&test.journal, &id), "active");
+    assert!(!history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+}
+
+#[test]
+fn a_failed_rename_keeps_the_waiting_notice_and_the_artifact() {
+    let test = TestRun::new("install-fault");
+    let id = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    assert!(!test.artifact().exists());
+    let _guard = crate::publication::arm_publication_install_fault();
+    let result = run_decoded(
+        test.options(false, Vec::new()),
+        &ScriptedFactory::new(default_response),
+        decoded(&[1]),
+    );
+    assert!(matches!(result, Err(RunError::Internal(_))), "{result:?}");
+    assert!(
+        format!("{result:?}").contains("publication stopped before rename"),
+        "{result:?}"
+    );
+    assert!(!crate::publication::publication_install_fault_armed());
+    assert!(!test.artifact().exists());
+    assert_eq!(history_item_state(&test.journal, &id), "active");
+    assert!(!history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+}
+
+#[test]
+fn a_blocking_refusal_records_its_own_notice_and_leaves_the_other() {
+    let test = TestRun::new("blocked-quiet");
+    let invalid = plant_describe(
+        &test.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let factory = ScriptedFactory::new(|request| {
+        if request.context == "observe.describe.frame" {
+            refused(request, false, true, Some("provider_key_missing"))
+        } else {
+            default_response(request)
+        }
+    });
+    let result = run_decoded(test.options(false, Vec::new()), &factory, decoded(&[1]));
+    assert!(matches!(result, Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"));
+    assert_eq!(history_item_state(&test.journal, &invalid), "active");
+    let missing = history_id(&test.journal, "observe.describe:provider_key_missing");
+    assert_eq!(history_item_state(&test.journal, &missing), "active");
+    assert!(!history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    assert!(!history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_missing"
+    ));
+}
+
+#[test]
+fn a_corrupt_history_file_does_not_block_a_fresh_description() {
+    let test = TestRun::new("corrupt-history");
+    let path = history_file(&test.journal);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, b"not history").unwrap();
+    let before = fs::read(&path).unwrap();
+    run_success(&test, &[1]);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "analyzed");
+    assert_eq!(test.rows()[0]["_solstone_processing"]["reason_code"], "ok");
+}
+
+#[test]
+fn a_blocked_run_stores_catalog_words_and_a_fresh_run_withdraws_silently() {
+    use solstone_core_window_catalog::{ENGLISH, text};
+
+    let test = TestRun::new("blocked-words-withdraw");
+    let blocked_factory = ScriptedFactory::new(|request| {
+        if request.context == "observe.describe.frame" {
+            refused(request, false, true, Some("provider_key_missing"))
+        } else {
+            default_response(request)
+        }
+    });
+    let result = run_decoded(
+        test.options(false, Vec::new()),
+        &blocked_factory,
+        decoded(&[1]),
+    );
+    assert!(matches!(result, Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"));
+    assert!(!test.journal.join("health/owner-notices.json").exists());
+
+    let expected_title = text(
+        ENGLISH,
+        "journal.window.describe.notification.blocked.title",
+    );
+    let expected_body = text(
+        ENGLISH,
+        "journal.window.describe.notification.blocked.provider.key.missing",
+    );
+    let before_store = history_store(&test.journal);
+    let id = history_id(&test.journal, "observe.describe:provider_key_missing");
+    let active = history_item(&before_store, &id);
+    assert_eq!(active["kind"], "observe.describe");
+    assert_eq!(active["title"], expected_title);
+    assert_eq!(active["body"], expected_body);
+    assert_eq!(active["target"], "/app/thinking");
+    assert_eq!(active["state"], "active");
+    assert_eq!(active["read"], false);
+    assert_eq!(active["viewed_at"], Value::Null);
+    let upsert = before_store["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|change| change["id"] == id)
+        .unwrap();
+    assert_eq!(upsert["op"], "upsert");
+    assert_eq!(upsert["alert"], false);
+    let revision_before = before_store["revision"].as_u64().unwrap();
+
+    run_success(&test, &[1]);
+
+    let after_store = history_store(&test.journal);
+    let withdrawn = history_item(&after_store, &id);
+    assert_eq!(withdrawn["id"], id);
+    assert_eq!(withdrawn["kind"], "observe.describe");
+    assert_eq!(withdrawn["title"], expected_title);
+    assert_eq!(withdrawn["body"], expected_body);
+    assert_eq!(withdrawn["target"], "/app/thinking");
+    assert_eq!(withdrawn["state"], "withdrawn");
+    assert_eq!(withdrawn["read"], false);
+    assert_eq!(withdrawn["viewed_at"], Value::Null);
+    assert!(
+        withdrawn["resolved_at"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+    );
+    assert!(history_key_gone(
+        &test.journal,
+        "observe.describe:provider_key_missing"
+    ));
+    let cancel = after_store["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|change| change["revision"].as_u64().unwrap() > revision_before)
+        .find(|change| change["id"] == id)
+        .unwrap();
+    assert_eq!(cancel["op"], "cancel");
+    assert_eq!(cancel["alert"], false);
+    assert!(!test.journal.join("health/owner-notices.json").exists());
+}
+
+#[test]
+fn quiet_history_emits_callosum_changed_only_on_actual_insert_and_withdrawal() {
+    struct SenderGuard;
+    impl Drop for SenderGuard {
+        fn drop(&mut self) {
+            crate::notify::install_card_sender(None);
+        }
+    }
+
+    let emitted = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
+    let seen = std::sync::Arc::clone(&emitted);
+    crate::notify::install_card_sender(Some(std::sync::Arc::new(move |journal, row| {
+        if row["tract"] == "notifications" {
+            let _lock = solstone_core_journal_io::hold_lock(
+                journal.join("health/notifications.lock"),
+                solstone_core_journal_io::LockOptions {
+                    timeout: std::time::Duration::from_millis(200),
+                    ..solstone_core_journal_io::LockOptions::default()
+                },
+            )
+            .expect("history lock is free before Callosum notifications/changed");
+        }
+        seen.lock().expect("rows").push(row.clone());
+        Ok(())
+    })));
+    let _guard = SenderGuard;
+
+    let take_rows = || std::mem::take(&mut *emitted.lock().expect("rows"));
+    let is_changed = |row: &Value| row == &json!({"tract": "notifications", "event": "changed"});
+
+    let test = TestRun::new("callosum-quiet-changed");
+    let blocked_factory = ScriptedFactory::new(|request| {
+        if request.context == "observe.describe.frame" {
+            refused(request, false, true, Some("provider_key_missing"))
+        } else {
+            default_response(request)
+        }
+    });
+
+    // Fresh blocked insert emits card + notifications/changed (no alert, no words).
+    assert!(matches!(
+        run_decoded(test.options(false, Vec::new()), &blocked_factory, decoded(&[1])),
+        Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"
+    ));
+    let first_block = take_rows();
+    assert_eq!(
+        first_block
+            .iter()
+            .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+            .count(),
+        1
+    );
+    assert_eq!(first_block.iter().filter(|row| is_changed(row)).count(), 1);
+    assert_eq!(first_block.len(), 2);
+
+    // Duplicate blocked run keeps sending the card, with no duplicate notifications/changed.
+    assert!(matches!(
+        run_decoded(test.options(false, Vec::new()), &blocked_factory, decoded(&[1])),
+        Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"
+    ));
+    let dup_block = take_rows();
+    assert_eq!(
+        dup_block
+            .iter()
+            .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+            .count(),
+        1
+    );
+    assert_eq!(dup_block.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(dup_block.len(), 1);
+
+    // Fresh run withdrawing the active notice emits notifications/changed + observe/described, no card.
+    run_success(&test, &[1]);
+    let withdrew = take_rows();
+    assert_eq!(withdrew.iter().filter(|row| is_changed(row)).count(), 1);
+    assert_eq!(
+        withdrew
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
+    assert_eq!(
+        withdrew
+            .iter()
+            .filter(|row| row["tract"] == "notification")
+            .count(),
+        0
+    );
+
+    // Fresh run with empty snapshot emits observe/described only (no notifications/changed).
+    let empty_run = TestRun::new("callosum-quiet-empty");
+    run_success(&empty_run, &[1]);
+    let empty_rows = take_rows();
+    assert_eq!(empty_rows.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(
+        empty_rows
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
+
+    // Fresh run clearing only a deleted item's suppression key emits no notifications/changed.
+    let deleted_only = TestRun::new("callosum-quiet-deleted-only");
+    let _id = plant_describe(
+        &deleted_only.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let mut store = history_store(&deleted_only.journal);
+    store["items"] = json!([]);
+    fs::write(
+        history_file(&deleted_only.journal),
+        serde_json::to_vec_pretty(&store).unwrap(),
+    )
+    .unwrap();
+    run_success(&deleted_only, &[1]);
+    assert!(history_key_gone(
+        &deleted_only.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    let deleted_rows = take_rows();
+    assert_eq!(deleted_rows.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(
+        deleted_rows
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
 }

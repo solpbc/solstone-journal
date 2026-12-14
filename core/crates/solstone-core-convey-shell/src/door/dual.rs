@@ -97,6 +97,8 @@ fn presence(
         }
         if handshake {
             record_completed_handshake(&config.journal_root, &cid);
+            #[cfg(test)]
+            config.dual.buffered.handshake_recorded.notify_one();
         } else {
             solstone_core_sol_link::note_live_device(&config.journal_root, cid.as_str());
         }
@@ -291,7 +293,7 @@ pub(super) async fn serve_carrier(
                     let work = lease.work();
                     if !work.live() { disconnected = true; break; }
                     while workers.try_join_next().is_some() {}
-                    let router = router.clone();
+                    let router = router.clone().layer(Extension(linked::RekeyContext::new(&config,&work)));
                     let basis = basis.clone();
                     let pairing_admission = pairing_admission.clone();
                     let pairing_state = pairing_control.as_ref().map(|(_, state, _)| state.clone());
