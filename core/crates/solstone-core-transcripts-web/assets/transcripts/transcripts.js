@@ -1181,6 +1181,37 @@
         this.unsupportedPlaceholderCanvases = new Set();
         // Map of `${videoUrl}|${frameId}` -> the frame's time in its video, in seconds
         this.frameTimes = new Map();
+        this.disposed = false;
+      }
+
+      // WebKitGTK only paints a video into canvas.drawImage when the element
+      // sits in the document with a non-zero in-viewport layout box. Keep it
+      // invisible and out of focus, pointer, and assistive-technology trees.
+      _attachVideo(video) {
+        video.controls = false;
+        video.tabIndex = -1;
+        video.disablePictureInPicture = true;
+        video.disableRemotePlayback = true;
+        video.setAttribute('aria-hidden', 'true');
+        Object.assign(video.style, {
+          position: 'fixed',
+          top: '0',
+          left: '0',
+          width: '1px',
+          height: '1px',
+          opacity: '0',
+          pointerEvents: 'none',
+          zIndex: '-1',
+        });
+        (document.body || document.documentElement).appendChild(video);
+      }
+
+      _releaseVideo(entry) {
+        if (entry.released) return;
+        entry.released = true;
+        entry.video.remove();
+        entry.video.removeAttribute('src');
+        entry.video.load();
       }
 
       noteFrameTime(videoUrl, frameId, seconds) {
@@ -1198,16 +1229,19 @@
       // Consume the initial presentation before any queued seek. A newly
       // registered frame callback can otherwise report an older presentation.
       loadVideo(url) {
+        if (this.disposed) return Promise.reject(new Error('Video capture cancelled'));
         if (this.videos.has(url)) return this.videos.get(url).promise;
         const video = document.createElement('video');
         video.preload = 'auto';
         video.muted = true;
         video.playsInline = true;
         video.crossOrigin = 'anonymous';
+        this._attachVideo(video);
         const entry = {
           url, video, ready: false, unsupported: false, errorCode: null,
           width: 0, height: 0, thumbs: new Map(), queue: Promise.resolve(),
-          confirmedTime: null, confirmedTarget: null, presentedFrames: 0, disposed: false, cancelPending: null
+          confirmedTime: null, confirmedTarget: null, presentedFrames: 0,
+          disposed: false, released: false, cancelPending: null
         };
         this.videos.set(url, entry);
         entry.promise = this._waitForFrame(entry, null, () => { video.src = url; })
@@ -1221,6 +1255,7 @@
               entry.unsupported = true;
               entry.errorCode = video.error.code;
               entry.ready = true;
+              this._releaseVideo(entry);
               if (!this.warnedUrls.has(url)) {
                 this.warnedUrls.add(url);
                 console.warn(`Video format not supported by this browser: ${url}`);
@@ -1387,8 +1422,7 @@
         entry.cancelPending?.();
         entry.thumbs.clear();
         if (this.videos.get(entry.url) === entry) this.videos.delete(entry.url);
-        entry.video.src = '';
-        entry.video.load();
+        this._releaseVideo(entry);
       }
 
       // Clear all loaded videos and cached thumbnails
@@ -1403,6 +1437,11 @@
         this.pendingThumbs.clear();
         this.warnedUrls.clear();
         this.frameTimes.clear();
+      }
+
+      dispose() {
+        this.disposed = true;
+        this.clear();
       }
 
       _drawUnsupportedPlaceholder(canvas, width, height, errorCode = null) {
@@ -1672,6 +1711,7 @@
 
     // Global frame capture instance
     let frameCapture = new FrameCapture();
+    let closeOpenImageModal = null;
 
     // Utilities
     const y = (m) => (m - timelineStart) * ppm;
@@ -9082,6 +9122,7 @@
 
     function openImageModal(frameIndex) {
       if (frameIndex < 0 || frameIndex >= allScreenFrames.length) return;
+      closeOpenImageModal?.();
 
       currentFrameIndex = frameIndex;
       const triggerElement = document.activeElement;
@@ -9277,6 +9318,7 @@
 
       let stopKeys = () => {};
       const closeModal = () => {
+        if (closeOpenImageModal === closeModal) closeOpenImageModal = null;
         modal.remove();
         stopKeys();
         document.body.style.overflow = prevOverflow;
@@ -9324,6 +9366,7 @@
 
       document.body.style.overflow = 'hidden';
       document.body.appendChild(modal);
+      closeOpenImageModal = closeModal;
       updateModalContent();
       modal.querySelector('.tr-modal-close')?.focus();
       stopKeys = ctx.on(document, 'keydown', handleKeys, true);
@@ -10293,6 +10336,7 @@
       dayScope = window.SolStore.createAbort();
       dayEpoch += 1;
       if (currentSegmentAbort) currentSegmentAbort.abort();
+      closeOpenImageModal?.();
       if (deleteSegmentModal.style.display !== 'none') closeDeleteSegmentModal(false);
       if (bodyPanel.classList.contains('visible')) closeBodyPanel();
       if (segPick.on) setSegPickMode(false);
@@ -10358,6 +10402,9 @@
       stopAllAudioIn(panel);
     });
     ctx.onDispose(() => {
+      if (currentSegmentAbort) currentSegmentAbort.abort();
+      closeOpenImageModal?.();
+      frameCapture.dispose();
       stopAnalyzePoller();
       stopAllAudioIn(panel);
       retargetInFlight.clear();

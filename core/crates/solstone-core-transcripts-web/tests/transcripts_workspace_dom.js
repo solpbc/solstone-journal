@@ -213,8 +213,18 @@ class Element {
     }
   }
   get firstChild() { return this.children[0] || null; }
+  get parentNode() { return this.parentElement; }
   play() { this._playing = true; }
   pause() { this._playing = false; }
+  load() { this._loadCalls = (this._loadCalls || 0) + 1; }
+  getContext() {
+    return {
+      drawImage() {}, fillRect() {}, strokeRect() {}, fillText() {}, clearRect() {},
+      beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {},
+      roundRect() {}, save() {}, restore() {}, translate() {}, scale() {},
+      measureText() { return { width: 10 }; },
+    };
+  }
   scrollIntoView() {}
 
   get textContent() {
@@ -1081,6 +1091,7 @@ async function createEnvironment(
                 trash: payloadOverride?.trash,
                 audio_file: payloadOverride?.audio_file,
                 image_files: payloadOverride?.image_files,
+                video_files: payloadOverride?.video_files,
                 md_files: payloadOverride?.md_files,
                 folder_activity: payloadOverride?.folder_activity,
                 social_items: payloadOverride?.social_items,
@@ -1218,6 +1229,7 @@ async function createEnvironment(
     Infinity,
     console: silentConsole,
     encodeURIComponent,
+    IntersectionObserver: class { observe() {} unobserve() {} disconnect() {} },
   };
 
   const solQuestions = [];
@@ -3325,7 +3337,25 @@ function loadFrameCaptureClass(seeks, options = {}) {
     if (scriptSource[i] === '}') depth -= 1;
     if (depth === 0) { end = i + 1; break; }
   }
+  const body = {
+    children: [],
+    appendChild(child) {
+      if (child.parentNode && child.parentNode !== body) child.remove();
+      if (!body.children.includes(child)) body.children.push(child);
+      child.parentNode = body;
+      return child;
+    },
+    removeChild(child) {
+      const idx = body.children.indexOf(child);
+      if (idx >= 0) body.children.splice(idx, 1);
+      if (child.parentNode === body) child.parentNode = null;
+      return child;
+    },
+  };
+  if (options.bodyRef) options.bodyRef.body = body;
   const document = {
+    body,
+    documentElement: body,
     createElement(tag) {
       if (tag === 'canvas') {
         const canvas = { width: 0, height: 0, pixels: null };
@@ -3336,17 +3366,28 @@ function loadFrameCaptureClass(seeks, options = {}) {
       }
       const listeners = {};
       const callbacks = new Map();
+      const attributes = {};
       let callbackId = 0;
       let presentedFrames = 0;
       let currentTime = 0;
+      let loadCalls = 0;
       const video = {
+        tagName: 'VIDEO',
         videoWidth: 1080, videoHeight: 2400, readyState: 0, seeking: false,
         pixels: null,
+        style: {},
+        parentNode: null,
+        setAttribute(name, value) { attributes[name] = String(value); },
+        getAttribute(name) { return Object.prototype.hasOwnProperty.call(attributes, name) ? attributes[name] : null; },
+        removeAttribute(name) { delete attributes[name]; },
+        hasAttribute(name) { return Object.prototype.hasOwnProperty.call(attributes, name); },
+        remove() { if (video.parentNode) video.parentNode.removeChild(video); },
         addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
         removeEventListener(type, fn) { listeners[type] = (listeners[type] || []).filter((l) => l !== fn); },
         emit(type) { for (const fn of [...(listeners[type] || [])]) fn(); },
         listenerCount() { return Object.values(listeners).reduce((n, values) => n + values.length, 0); },
         callbackCount() { return callbacks.size; },
+        loadCount() { return loadCalls; },
         requestVideoFrameCallback(fn) { callbacks.set(++callbackId, fn); return callbackId; },
         cancelVideoFrameCallback(id) { callbacks.delete(id); },
         present(mediaTime = currentTime) {
@@ -3358,11 +3399,14 @@ function loadFrameCaptureClass(seeks, options = {}) {
         metadata() { video.readyState = 1; video.emit('loadedmetadata'); },
         data() { video.readyState = 2; video.emit('loadeddata'); },
         seeked() { video.seeking = false; video.emit('seeked'); },
+        get src() { return attributes.src || ''; },
         set src(url) {
+          attributes.src = String(url);
+          options.onSetSrc?.(video, url, body);
           if (!url || options.manual) return;
           setTimeout(() => { video.metadata(); video.data(); video.present(); }, 0);
         },
-        load() {},
+        load() { loadCalls += 1; },
         get currentTime() { return currentTime; },
         set currentTime(value) {
           if (options.throwSeek) throw new Error('seek assignment failed');
@@ -3612,6 +3656,208 @@ test('full-frame temporary pixels are released after drawing and after a draw fa
     assert.deepStrictEqual([frame.width, frame.height], [0, 0]);
     if (!fail) assert.strictEqual(drawn, 'selected frame');
   }
+});
+
+test('FrameCapture attaches decoder videos before setting src and styles them as hidden in-viewport 1x1 boxes', async () => {
+  const videos = [];
+  const bodyRef = {};
+  const attachedAtSrcSet = [];
+  const FrameCapture = loadFrameCaptureClass([], {
+    videos,
+    bodyRef,
+    onSetSrc(video, url, body) {
+      attachedAtSrcSet.push({
+        url,
+        inBody: body.children.includes(video),
+        parentIsBody: video.parentNode === body,
+      });
+    },
+  });
+  const capture = new FrameCapture();
+  await capture.loadVideo('/screen.webm');
+  assert.strictEqual(videos.length, 1);
+  assert.deepStrictEqual(attachedAtSrcSet, [{ url: '/screen.webm', inBody: true, parentIsBody: true }]);
+  const video = videos[0];
+  assert.strictEqual(bodyRef.body.children.length, 1);
+  assert.strictEqual(video.parentNode, bodyRef.body);
+  assert.strictEqual(video.getAttribute('aria-hidden'), 'true');
+  assert.strictEqual(video.tabIndex, -1);
+  assert.strictEqual(video.controls, false);
+  assert.strictEqual(video.disablePictureInPicture, true);
+  assert.strictEqual(video.disableRemotePlayback, true);
+  assert.deepStrictEqual(video.style, {
+    position: 'fixed',
+    top: '0',
+    left: '0',
+    width: '1px',
+    height: '1px',
+    opacity: '0',
+    pointerEvents: 'none',
+    zIndex: '-1',
+  });
+  capture.clear();
+  assert.strictEqual(bodyRef.body.children.length, 0);
+  assert.strictEqual(video.parentNode, null);
+  assert.strictEqual(video.hasAttribute('src'), false, 'release removes src attribute rather than setting empty src');
+  assert.strictEqual(video.loadCount(), 1);
+});
+
+test('FrameCapture detaches decoder videos on failure, in-flight clear, and multi-video clear', async () => {
+  for (const failure of ['timeout', 'error', 'assignment', 'in-flight-clear']) {
+    const videos = [], timers = new Set(), bodyRef = {};
+    const options = {
+      manual: true,
+      videos,
+      bodyRef,
+      setTimeout(fn) { timers.add(fn); return fn; },
+      clearTimeout(fn) { timers.delete(fn); },
+    };
+    const capture = new (loadFrameCaptureClass([], options))();
+    const loaded = capture.loadVideo('/screen.webm');
+    const v = videos[0];
+    assert.strictEqual(bodyRef.body.children.length, 1);
+    if (failure === 'in-flight-clear') {
+      const rejected = assert.rejects(loaded, /cancelled/);
+      capture.clear();
+      await rejected;
+    } else {
+      v.metadata(); v.data(); v.present();
+      await loaded;
+      if (failure === 'assignment') options.throwSeek = true;
+      const pending = capture.captureFullFrame('/screen.webm', 2);
+      const rejected = assert.rejects(pending);
+      await new Promise(setImmediate);
+      if (failure === 'timeout') for (const fn of [...timers]) fn();
+      else if (failure === 'error') v.emit('error');
+      await rejected;
+    }
+    assert.strictEqual(bodyRef.body.children.length, 0, `${failure}: detached from document.body`);
+    assert.strictEqual(v.parentNode, null);
+    assert.strictEqual(v.hasAttribute('src'), false, `${failure}: src attribute removed`);
+    assert.strictEqual(v.loadCount(), 1);
+  }
+
+  // Multi-monitor segment loads multiple videos and detaches all on clear().
+  const multiVideos = [], multiBody = {};
+  const multi = new (loadFrameCaptureClass([], { videos: multiVideos, bodyRef: multiBody }))();
+  await Promise.all([multi.loadVideo('/left.webm'), multi.loadVideo('/right.webm')]);
+  assert.strictEqual(multiBody.body.children.length, 2);
+  multi.clear();
+  assert.strictEqual(multiBody.body.children.length, 0);
+  assert.ok(multiVideos.every((v) => v.parentNode === null && !v.hasAttribute('src') && v.loadCount() === 1));
+});
+
+test('FrameCapture detaches unsupported videos immediately without re-attaching or double-loading on clear', async () => {
+  const videos = [], bodyRef = {};
+  const capture = new (loadFrameCaptureClass([], { manual: true, videos, bodyRef }))();
+  const pending = capture.loadVideo('/unsupported.webm');
+  const v = videos[0];
+  assert.strictEqual(bodyRef.body.children.length, 1);
+  v.error = { code: 4 };
+  v.emit('error');
+  const entry = await pending;
+  assert.strictEqual(entry.unsupported, true);
+  assert.strictEqual(bodyRef.body.children.length, 0, 'unsupported video detached immediately');
+  assert.strictEqual(v.parentNode, null);
+  assert.strictEqual(v.hasAttribute('src'), false, 'unsupported release removes src attribute');
+  assert.strictEqual(v.loadCount(), 1);
+
+  // Repeat lookups hit the cached unsupported entry and attach zero new videos.
+  const again = await capture.loadVideo('/unsupported.webm');
+  assert.strictEqual(again, entry);
+  assert.strictEqual(await capture.captureThumbnail('/unsupported.webm', 1, 120, 68), null);
+  assert.strictEqual(await capture.captureFullFrame('/unsupported.webm', 1), null);
+  assert.strictEqual(videos.length, 1);
+  assert.strictEqual(bodyRef.body.children.length, 0);
+
+  // clear() retires the cached entry without running load() a second time.
+  capture.clear();
+  assert.strictEqual(v.loadCount(), 1);
+  assert.strictEqual(capture.videos.size, 0);
+});
+
+test('FrameCapture.dispose rejects late loads without attaching new videos', async () => {
+  const videos = [], bodyRef = {};
+  const capture = new (loadFrameCaptureClass([], { videos, bodyRef }))();
+  await capture.loadVideo('/screen.webm');
+  assert.strictEqual(bodyRef.body.children.length, 1);
+  capture.dispose();
+  assert.strictEqual(bodyRef.body.children.length, 0);
+  await assert.rejects(capture.loadVideo('/late.webm'), /cancelled/);
+  const canvas = { classList: { remove() {} } };
+  assert.strictEqual(await capture.drawFull(canvas, '/late.webm', 1), false);
+  assert.strictEqual(await capture.drawThumbnail(canvas, '/late.webm', 1, { width: 120, height: 68 }), false);
+  assert.strictEqual(videos.length, 1, 'no new video created after dispose');
+  assert.strictEqual(bodyRef.body.children.length, 0);
+});
+
+test('disposing a mounted transcripts view detaches active screen decoder videos and closes an open frame modal', async () => {
+  const videoSeg = [{
+    key: '120000_8',
+    stream: 'linux',
+    start: '12:00',
+    end: '12:00',
+    types: ['screen'],
+    data_state: { screen: 'analyzed' },
+  }];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, videoSeg, {
+    journalFormat: shotFormat(),
+  });
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const screenChunk = {
+    type: 'screen',
+    time: '12:00:00',
+    timestamp: 0,
+    markdown: 'Desk',
+    basic: false,
+    source_ref: {
+      frame_id: 1,
+      filename: 'center_DP-1_screen.webm',
+      raw: 'center_DP-1_screen.webm',
+      media_kind: 'video',
+      monitor: 'center',
+      offset: 0,
+    },
+  };
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { screen: 'analyzed' },
+    chunks: [screenChunk],
+    video_files: { 'center_DP-1_screen.webm': '/app/transcripts/api/serve_file/20200115/linux/120000_8/center_DP-1_screen.webm' },
+  });
+  const screenTab = env.doc.getElementById('tr-tab-screen');
+  if (screenTab) screenTab.dispatchEvent({ type: 'click' });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+
+  const attachedBefore = env.doc.body.querySelectorAll('video');
+  assert.ok(attachedBefore.length >= 1, 'at least one decoder <video> is attached in document.body before dispose');
+  assert.strictEqual(attachedBefore[0].getAttribute('aria-hidden'), 'true');
+  assert.strictEqual(attachedBefore[0].style.position, 'fixed');
+
+  // Resolve initial video load and thumbnail seek so the screen entry renders and can open #trImageModal.
+  const v = attachedBefore[0];
+  v.videoWidth = 1920;
+  v.videoHeight = 1080;
+  v.readyState = 2;
+  v.seeking = false;
+  v.dispatchEvent({ type: 'loadedmetadata' });
+  v.dispatchEvent({ type: 'loadeddata' });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  v.dispatchEvent({ type: 'seeked' });
+  await new Promise(setImmediate);
+  await new Promise(setImmediate);
+
+  const opener = env.doc.querySelector('#tr-tabpanel-screen .tr-entry-thumb, #tr-tabpanel-screen .tr-group-item');
+  assert.ok(opener, 'screen frame opener rendered before dispose');
+  opener.dispatchEvent({ type: 'click', stopPropagation() {} });
+  assert.ok(env.doc.getElementById('trImageModal'), 'frame modal opened before dispose');
+
+  env.window.SolViews.dispose();
+  await new Promise(setImmediate);
+  assert.strictEqual(env.doc.body.querySelectorAll('video').length, 0, 'dispose leaves zero <video> elements in document.body');
+  assert.strictEqual(env.doc.getElementById('trImageModal'), null, 'dispose closes open #trImageModal');
+  assert.strictEqual(v.hasAttribute('src'), false, 'disposed video had src attribute removed');
 });
 
 // Select mode: several segments of this range chosen and deleted together.
