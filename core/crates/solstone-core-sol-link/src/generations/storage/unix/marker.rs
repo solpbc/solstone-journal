@@ -156,3 +156,36 @@ impl Marker {
         Ok(next)
     }
 }
+
+impl HomeFiles {
+    /// Caller holds installation, target and startup exclusion throughout.
+    pub(super) fn startup_marker(
+        &self,
+        root: &Arc<JournalRoot>,
+        witness: &JournalRoot,
+        first_upgrade: bool,
+        authorized: &dyn Fn() -> bool,
+    ) -> Result<Marker> {
+        let valid = || {
+            if !authorized() || !self.owns_journal(root) {
+                return Err(BAD);
+            }
+            self.check_identity()?;
+            Ok(())
+        };
+        valid()?;
+        let first = self.before_first_upgrade(root, witness)?;
+        if first && !first_upgrade {
+            return Err(BAD);
+        }
+        let marker = Marker::read(root)?;
+        let after = marker.after(first)?;
+        marker.install(root, after, &|| {
+            valid()?;
+            if self.before_first_upgrade(root, witness)? != first {
+                return Err(BAD);
+            }
+            Ok(())
+        })
+    }
+}

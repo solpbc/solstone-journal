@@ -530,3 +530,73 @@ pub fn revoke(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operation<R
 
 #[cfg(test)]
 pub(super) mod tests;
+
+// Before startup recovery may finalize a prepare or sweep a candidate,
+// check both revisions. Only ordered prefixes of this exact upgrade can
+// have reached disk. Credentials in each such revision are empty.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn seed_prefix(
+    jid: Id,
+    history: Option<&[u8]>,
+    keys: Option<&[u8]>,
+    edges: &[(Cid, Cid)],
+) -> Result<usize> {
+    let Some(history) = history else {
+        return keys.is_none().then_some(0).ok_or(BAD);
+    };
+    let prefix = |h: &HistoryFile| -> Result<usize> {
+        let count = h.rekeys.len();
+        if count > edges.len()
+            || !h.rows.is_empty()
+            || !h.detached.is_empty()
+            || h.confirmed.is_some()
+            || !h.removed.is_empty()
+            || !h.successors.is_empty()
+            || h.digest != sha256(&empty_keys(h)?)
+        {
+            return Err(BAD);
+        }
+        let expected = edges[..count]
+            .iter()
+            .map(|&(issuer, child)| (child, issuer))
+            .collect::<BTreeMap<_, _>>();
+        if count != expected.len()
+            || !h
+                .rekeys
+                .iter()
+                .zip(expected)
+                .all(|((child, edge), (want, issuer))| {
+                    *child == want && edge.pending && edge.issuer == issuer
+                })
+        {
+            return Err(BAD);
+        }
+        Ok(count)
+    };
+    let matches = |h: &HistoryFile| keys.is_some_and(|k| sha256(k) == h.digest);
+    match Manifest::read(jid, history)? {
+        Manifest::Committed(h) if matches(&h) => prefix(&h),
+        Manifest::Prepared {
+            previous: None,
+            proposed,
+        } if keys.is_none() || matches(&proposed) => prefix(&proposed),
+        Manifest::Prepared {
+            previous: Some(old),
+            proposed,
+        } => {
+            let before = prefix(&old)?;
+            let after = prefix(&proposed)?;
+            if before.checked_add(1) != Some(after) {
+                return Err(BAD);
+            }
+            if matches(&old) {
+                Ok(before)
+            } else if matches(&proposed) {
+                Ok(after)
+            } else {
+                Err(BAD)
+            }
+        }
+        _ => Err(BAD),
+    }
+}
