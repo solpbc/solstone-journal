@@ -919,16 +919,28 @@ pub fn read_authorized_clients(path: &Path) -> AuthorizedClientsRead {
     }
 }
 
+fn read_activity_bytes(path: &Path) -> io::Result<Option<Vec<u8>>> {
+    // Only a missing entry permits a first write. In particular, a broken
+    // link must survive a background presence update for the owner to repair.
+    match fs::symlink_metadata(path) {
+        Ok(entry) if entry.is_file() => fs::read(path).map(Some),
+        Ok(_) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "device activity requires a regular file",
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 /// Read `link/devices.json` without acquiring a lock or changing the file.
 ///
 /// Device activity is presentation metadata only; callers must never use this
 /// result as authorization evidence.
 pub fn read_device_activity(path: &Path) -> DeviceActivityRead {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            return DeviceActivityRead::Missing;
-        }
+    let bytes = match read_activity_bytes(path) {
+        Ok(Some(bytes)) => bytes,
+        Ok(None) => return DeviceActivityRead::Missing,
         Err(_) => return DeviceActivityRead::Unreadable,
     };
     let Ok(value) = serde_json::from_slice::<Value>(&bytes) else {
@@ -1388,9 +1400,9 @@ fn mutate_devices<T>(
 fn load_devices_for_mutation(
     path: &Path,
 ) -> Result<BTreeMap<String, ClientActivity>, DevicesMutationError> {
-    let bytes = match fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+    let bytes = match read_activity_bytes(path) {
+        Ok(Some(bytes)) => bytes,
+        Ok(None) => return Ok(BTreeMap::new()),
         Err(source) => {
             return Err(DevicesMutationError::Unreadable {
                 path: path.to_path_buf(),
@@ -1935,6 +1947,95 @@ mod tests {
             assert_eq!(error.to_string(), expected);
             assert_eq!(fs::read(ledger.authorized_clients_path()).unwrap(), before);
         }
+    }
+
+    #[test]
+    fn activity_requires_regular_storage_and_preserves_true_first_write() {
+        let temporary = TempDir::new();
+        let mut ledger = AuthorizationLedger::new(temporary.path());
+        ledger
+            .add(entry("a", "phone", ClientRole::Roleless))
+            .unwrap();
+        let path = ledger.devices_path().to_owned();
+        assert_eq!(read_device_activity(&path), DeviceActivityRead::Missing);
+        fs::create_dir(&path).unwrap();
+        assert_eq!(read_device_activity(&path), DeviceActivityRead::Unreadable);
+        assert!(matches!(
+            ledger.touch_last_seen_at("a", NOW),
+            Err(AuthorizedClientsMutationError::Device(
+                DevicesMutationError::Unreadable { source, .. }
+            )) if source.kind() == io::ErrorKind::InvalidData
+        ));
+        fs::remove_dir(&path).unwrap();
+        assert!(ledger.touch_last_seen_at("a", NOW).unwrap());
+        assert_eq!(present_activity(&ledger, "a"), ClientActivity::new(NOW));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn activity_writers_preserve_links_and_retry_only_after_repair() {
+        use std::os::unix::fs::symlink;
+        let temporary = TempDir::new();
+        let mut ledger = AuthorizationLedger::new(temporary.path());
+        for cid in ["a", "b"] {
+            ledger.add(entry(cid, cid, ClientRole::Roleless)).unwrap();
+            ledger.touch_last_seen_at(cid, NOW).unwrap();
+        }
+        let path = ledger.devices_path().to_owned();
+        let saved = path.with_extension("saved");
+        let before = fs::read(&path).unwrap();
+        fs::rename(&path, &saved).unwrap();
+        assert!(matches!(
+            read_device_activity(&saved),
+            DeviceActivityRead::Present(_)
+        ));
+        let later = "2026-04-19T18:04:12Z";
+        let reject = |ledger: &mut AuthorizationLedger| {
+            ledger.record_ingest_rejection("a", later, "event_append_failed", None)
+        };
+        for target in [path.with_extension("missing"), saved.clone()] {
+            symlink(&target, &path).unwrap();
+            assert_eq!(read_device_activity(&path), DeviceActivityRead::Unreadable);
+            for result in [ledger.touch_last_seen_at("a", later), reject(&mut ledger)] {
+                assert!(matches!(
+                    result,
+                    Err(AuthorizedClientsMutationError::Device(
+                        DevicesMutationError::Unreadable { .. }
+                    ))
+                ));
+            }
+            assert_eq!(fs::read_link(&path).unwrap(), target);
+            assert_eq!(fs::read(&saved).unwrap(), before);
+            fs::remove_file(&path).unwrap();
+        }
+        fs::rename(&saved, &path).unwrap();
+        assert!(ledger.touch_last_seen_at("a", later).unwrap());
+        assert_eq!(present_activity(&ledger, "a"), ClientActivity::new(later));
+        assert!(reject(&mut ledger).unwrap());
+        assert_eq!(
+            present_activity(&ledger, "a")
+                .ingest_rejection
+                .unwrap()
+                .reason_code,
+            "event_append_failed"
+        );
+        assert_eq!(present_activity(&ledger, "b"), ClientActivity::new(NOW));
+
+        let repaired = fs::read(&path).unwrap();
+        fs::rename(&path, &saved).unwrap();
+        symlink(&saved, &path).unwrap();
+        assert_eq!(
+            ledger.remove("a").unwrap(),
+            RemoveOutcome {
+                authorized_removed: true,
+                device_metadata_removed: false
+            }
+        );
+        assert_eq!(fs::read_link(&path).unwrap(), saved);
+        assert_eq!(fs::read(&saved).unwrap(), repaired);
+        let mut reopened = AuthorizationLedger::new(temporary.path());
+        assert!(!reopened.is_authorized("a"));
+        assert!(reopened.is_authorized("b"));
     }
 
     #[test]

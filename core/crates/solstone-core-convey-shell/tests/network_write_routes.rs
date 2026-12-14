@@ -1359,3 +1359,41 @@ async fn forget_refuses_when_the_delivery_record_cannot_be_read() {
     assert_eq!(body["reason_code"], "device_activity_unavailable");
     assert_eq!(ledger_fingerprints(&root).len(), 4);
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn broken_activity_blocks_forget_before_and_after_presence() {
+    use solstone_core_sol_link::ledger::AuthorizationLedger;
+    let root = journal();
+    write_forget_fixture(&root);
+    let delivered = "sha256:delivered";
+    let gone = "sha256:never";
+    assert_eq!(forget(&root, delivered).await.0, StatusCode::CONFLICT);
+    assert_eq!(forget(&root, gone).await.0, StatusCode::OK);
+    let before = ledger_fingerprints(&root);
+    assert!(!before.iter().any(|cid| cid == gone));
+
+    let path = root.join("link/devices.json");
+    let saved = path.with_extension("saved");
+    let original = fs::read(&path).unwrap();
+    fs::rename(&path, &saved).unwrap();
+    std::os::unix::fs::symlink("missing", &path).unwrap();
+    let mut ledger = AuthorizationLedger::new(&root);
+    let at = "2026-09-07T12:59:00Z";
+    assert!(!ledger.touch_last_seen_at(gone, at).unwrap());
+    for presence in [false, true] {
+        if presence {
+            assert!(ledger.touch_last_seen_at("sha256:thishost", at).is_err());
+        }
+        let (status, body) = forget(&root, delivered).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body["reason_code"], "device_activity_unavailable");
+        assert!(path.is_symlink());
+        assert_eq!(ledger_fingerprints(&root), before);
+        assert_eq!(fs::read(&saved).unwrap(), original);
+    }
+    fs::remove_file(&path).unwrap();
+    fs::rename(&saved, &path).unwrap();
+    assert_eq!(forget(&root, delivered).await.0, StatusCode::CONFLICT);
+    assert_eq!(ledger_fingerprints(&root), before);
+}

@@ -1359,6 +1359,8 @@ async fn forget_rejects_broken_delivery_history_before_revocation() {
     let f = Fixture::established(2);
     let d = removal_door(&f);
     let account = install(&f, &d, Seed::Migration);
+    let metadata = f.root.join("link/devices.json");
+    std::os::unix::fs::symlink("missing", &metadata).unwrap();
     assert!(d.ensure_started().await);
     let mut peer = open(&d).await;
     let proof = submit(&mut peer, ID, ProofKind::Traffic, false).await;
@@ -1371,15 +1373,12 @@ async fn forget_rejects_broken_delivery_history_before_revocation() {
         .join(f.instance_id.replace('-', ""))
         .join("history");
     let before = std::fs::read(&history).unwrap();
-    // The handshake writes initial presence off-thread. Inject the
-    // broken activity file only after that publication has finished.
+    // Wait for the actual background presence write attempt before forget.
     let config = active_config(&d);
     timeout(LIMIT, config.dual.buffered.handshake_recorded.notified())
         .await
         .unwrap();
-    let metadata = f.root.join("link/devices.json");
-    std::fs::remove_file(&metadata).unwrap();
-    std::os::unix::fs::symlink("missing", &metadata).unwrap();
+    assert!(metadata.is_symlink());
     assert_eq!(owner_remove(&f, &d, &path, "", "POST").await, 503);
     assert!(AuthorizationLedger::new(&f.root).get(&cid).is_some());
     assert_eq!(std::fs::read(&history).unwrap(), before);
