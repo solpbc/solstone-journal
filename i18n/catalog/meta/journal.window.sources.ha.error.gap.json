@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant gap in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c37fdd9376abecf99bcd0ae1ce1b458d74ab5334af8478a3c2a6b349ce246eb",
+  "max_length": 196,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -35,8 +35,13 @@ pub const SEGMENT_NONGATING_TALENTS: &[&str] = &["entities:detection", "entities
 /// failures so Status and Doctor surface them and owners can retry them.
 pub const SEGMENT_RETRY_TRACKED_NONGATING_TALENTS: &[&str] = &["entities:detection"];
 pub const SEGMENT_SUPERSEDED_TALENTS: &[(&str, &str)] = &[("entities", "entities:detection")];
-pub const SEGMENT_NO_PROCESSING_MODALITIES: &[&str] =
-    &["markdown", "browser", "transactions", "folder_activity"];
+pub const SEGMENT_NO_PROCESSING_MODALITIES: &[&str] = &[
+    "markdown",
+    "browser",
+    "transactions",
+    "home",
+    "folder_activity",
+];
 pub const CAP: usize = 5;
 pub const MIN_SPAN_MS: i64 = 7_200_000;
 pub const STUCK_FAIL_THRESHOLD: usize = 3;

@@ -701,6 +701,11 @@
         });
       }
     }
+    const home = unpacked.catalog?.body?.syncs?.find(s => s.slug === 'home-assistant');
+    if (home?.status === 'attention') {
+      items.push({ kind: 'repair', id: home.slug, title: t('journal.window.sources.waiting.repair.title', [['source', home.name]]),
+        meta: home.status_label, actionLabel: t('journal.window.sources.syncs.action.open', [['source', home.name]]), actionHref: home.href });
+    }
     const ouraCatalog = !isPending(unpacked.catalog)
       && !catalogFailed(unpacked.catalog)
       && !catalogHidden(unpacked.catalog)
@@ -2063,6 +2068,15 @@
       paintGranolaRow(doc, granolaEntry, opts),
       paintPlaudRow(doc, plaudEntry, opts),
     ];
+    const home = catalog?.body?.syncs?.find(s => s.slug === 'home-assistant');
+    if (home) {
+      candidates.push((frame || global.SolSelectiveSync).renderSyncRow(doc, {
+        id: home.slug, name: home.name, statusText: home.status_label,
+        state: ({ connected: 'on', paused: 'paused', attention: 'needs_attention', disconnected: 'off' })[home.status] || 'ready_to_set_up',
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', home.name]]),
+        actionHref: home.href, actionTone: home.status === 'attention' ? 'attn' : '',
+      }));
+    }
     const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
     if (oura) {
       const ouraCode = typeof oura.attention_code === 'string' ? oura.attention_code.trim() : '';

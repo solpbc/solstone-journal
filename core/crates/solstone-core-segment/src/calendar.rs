@@ -117,7 +117,7 @@ pub fn day_holds_historical_backfill(journal: &Path, day: &str) -> bool {
     for segment in segments.iter().filter(|segment| {
         !segment.path().join("tombstone.json").is_file()
             && !crate::is_body_only_segment(segment)
-            && !crate::is_transactions_segment(segment)
+            && !crate::is_deterministic_segment(segment)
             && !is_activity_only_folder_segment(segment)
             && !is_calendar_segment(journal, segment)
     }) {
@@ -241,7 +241,7 @@ pub fn classify_historical_backfill_days(
                     .as_deref()
                     .is_none_or(|began| day.as_str() < began)
                 && !crate::is_body_only_segment(segment)
-                && !crate::is_transactions_segment(segment)
+                && !crate::is_deterministic_segment(segment)
                 && !is_activity_only_folder_segment(segment)
             {
                 has_historical_backfill = true;

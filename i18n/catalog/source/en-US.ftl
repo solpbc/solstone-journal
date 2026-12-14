@@ -31621,3 +31621,123 @@ journal.window.notifications.week.failed.body = this notification stays unread u
 journal.window.notifications.week.deleted.title = this week is no longer in your journal
 
 journal.window.notifications.week.deleted.body = that weekly reflection was deleted, so its summary was removed from this notification.
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.description = bring arrivals, departures, door and lock changes, doorbell rings, alarms and power changes into your journal.
+
+journal.window.sources.ha.address = Home Assistant address
+
+journal.window.sources.ha.connect = sign in to Home Assistant
+
+journal.window.sources.ha.grant = sign in on your home network. Home Assistant gives your journal the same access you have, including control of devices. your journal uses this access to read Home Assistant, never to control devices.
+
+journal.window.sources.ha.trust = i trust this home network. with HTTP, someone who can read the traffic could sign in as me and control my devices.
+
+journal.window.sources.ha.example = use the address you open at home, including http:// or https:// and the port. both this device and your journal need to reach it.
+
+journal.window.sources.ha.open = open Home Assistant
+
+journal.window.sources.ha.waiting = finish signing in, then come back here.
+
+journal.window.sources.ha.paste = if the browser can't open the last page, copy its full address and paste it here
+
+journal.window.sources.ha.finish = finish signing in
+
+journal.window.sources.ha.cancel = cancel
+
+journal.window.sources.ha.who = which person are you?
+
+journal.window.sources.ha.alone = just household events
+
+journal.window.sources.ha.person = your journal saves changes in this person's location, including named zones. it skips everyone else's location history.
+
+journal.window.sources.ha.confirm = start syncing
+
+journal.window.sources.ha.date = start date (optional)
+
+journal.window.sources.ha.range = leave this blank to start with the last ten days. it checks every five minutes while running. Home Assistant may keep less history.
+
+journal.window.sources.ha.empty = no moments yet.
+
+journal.window.sources.ha.no.devices = no supported devices yet. once connected, your journal checks for new devices automatically.
+
+journal.window.sources.ha.untracked = no tracker
+
+journal.window.sources.ha.check = check now
+
+journal.window.sources.ha.pause = pause
+
+journal.window.sources.ha.resume = resume
+
+journal.window.sources.ha.disconnect = disconnect
+
+journal.window.sources.ha.edit = change address or person
+
+journal.window.sources.ha.add = connect another home
+
+journal.window.sources.ha.checked = last checked
+
+journal.window.sources.ha.latest = latest moment
+
+journal.window.sources.ha.since = checking from
+
+journal.window.sources.ha.through = checked through
+
+journal.window.sources.ha.earliest = first change found
+
+journal.window.sources.ha.never = none yet
+
+journal.window.sources.ha.recent = recent moments
+
+journal.window.sources.ha.off = disconnected
+
+journal.window.sources.ha.paused = paused
+
+journal.window.sources.ha.working = checking Home Assistant…
+
+journal.window.sources.ha.remove = disconnecting stops new checks and keeps saved moments. to remove a moment, open its day and move it to the trash.
+
+journal.window.sources.ha.revoke = your journal removed the sign-in. open your Home Assistant profile and revoke access under security.
+
+journal.window.sources.ha.retry = try again
+
+journal.window.sources.ha.unavailable = your journal couldn't reach Home Assistant. check the address and the home network.
+
+journal.window.sources.ha.error.address = enter the home network address of Home Assistant, without a page name or sign-in details.
+
+journal.window.sources.ha.error.login = sign in to Home Assistant again to resume checks.
+
+journal.window.sources.ha.error.trust = choose HTTPS or confirm that you trust this home network.
+
+journal.window.sources.ha.error.changed = the address or account has changed. check the address and sign in again.
+
+journal.window.sources.ha.error.unsupported = your journal couldn't confirm that this address supports sign-in. check the address and your Home Assistant version.
+
+journal.window.sources.ha.error.history = check that History is enabled in Home Assistant.
+
+journal.window.sources.ha.error.gap = a change in Home Assistant is missing from History. check which devices Home Assistant records.
+
+journal.window.sources.ha.error.selection = choose your person again. your journal can still save household events.
+
+journal.window.sources.ha.error.tracker = this person has no tracker. link one in Home Assistant to save arrivals and departures.
+
+journal.window.sources.ha.error.cancelled = this sign-in has ended. start again to connect.
+
+journal.window.sources.ha.error.busy = another check or sign-in is in progress. try again shortly.
+
+journal.window.sources.ha.error.storage = your journal couldn't read or save the connection. check the space and permissions on your journal drive.
+
+journal.window.sources.ha.error.response = Home Assistant sent a reply your journal couldn't read. check your Home Assistant version.
+
+journal.window.sources.ha.error.large = there's too much history to read at once.
+
+journal.window.agents.permission.kind.home.label = home
+
+journal.window.agents.permission.kind.home.description = arrivals, departures, named zones, doors, locks, doorbells, alarms and power changes from Home Assistant.
+
+journal.window.agents.activity.reason.read.home = this connection can't read home moments.
+
+journal.window.sources.ha.error.date = choose today or an earlier date.
+
+journal.window.sources.ha.change = if you choose a different person, your journal starts saving their arrivals and departures from now on.

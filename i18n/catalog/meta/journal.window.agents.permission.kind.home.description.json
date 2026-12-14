@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant description in the journal.",
+  "context": "Journal window. Agent permissions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6fc3939fd3a77954580e9d696817ca2fa823e84d36834bc9844d01b88ece9289",
+  "max_length": 180,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

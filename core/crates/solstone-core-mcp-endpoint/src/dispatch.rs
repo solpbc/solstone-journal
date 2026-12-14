@@ -559,6 +559,7 @@ pub(crate) fn kind_reason(kind: AdmittedCategory) -> Reason {
         AdmittedCategory::Glows => Reason::OutsidePermission,
         AdmittedCategory::Social => Reason::ReadSocial,
         AdmittedCategory::Transactions => Reason::ReadTransactions,
+        AdmittedCategory::Home => Reason::ReadHome,
         AdmittedCategory::Entities => Reason::ReadEntities,
         AdmittedCategory::ProfilePics => Reason::ReadProfilePics,
         AdmittedCategory::Facets => Reason::ReadFacets,
@@ -8383,6 +8384,7 @@ fn segment_title(content_kinds: &[&str], unresolved: bool, day: &str) -> String 
     let noun = |kind: &str| match kind {
         "messages" => "messages",
         "transactions" => "transaction",
+        "home" => "home moment",
         "notes" => "note",
         "documents" => "document",
         "photos" => "photo",

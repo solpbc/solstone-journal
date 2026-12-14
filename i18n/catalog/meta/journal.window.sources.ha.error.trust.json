@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant trust in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b29b9014d0782b8b82a68cbe8fc2fd8d5286ca5ca35ba17a55c3e7ee308c910",
+  "max_length": 114,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

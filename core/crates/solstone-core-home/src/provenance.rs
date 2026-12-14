@@ -75,6 +75,7 @@ pub enum ProvenancePart {
         source: String,
     },
     Bluesky,
+    HomeAssistant,
     Photos,
     Agent,
     Bound {
@@ -247,6 +248,12 @@ fn classify_record_with_origin(
     >,
     ledger_clients: &BTreeMap<String, ClientEntry>,
 ) -> (ProvenancePart, bool) {
+    if stem
+        .strip_prefix("import.home-assistant.")
+        .is_some_and(solstone_core_format::content::segment_items::valid_id)
+    {
+        return (ProvenancePart::HomeAssistant, false);
+    }
     if solstone_core_format::content::segment_items::social_stream(stem) {
         return (ProvenancePart::Bluesky, false);
     }
@@ -577,6 +584,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
             };
             format!("{words} · imported")
         }
+        ProvenancePart::HomeAssistant => "Home Assistant".to_owned(),
         ProvenancePart::Bluesky => "Bluesky".to_owned(),
         ProvenancePart::Photos => "photos".to_owned(),
         ProvenancePart::Agent => "your agent".to_owned(),
@@ -740,6 +748,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
             "document" => ("PDF".to_owned(), true),
             _ => (provenance_label(&row.part, parenthetical), false),
         },
+        ProvenancePart::HomeAssistant => ("Home Assistant".to_owned(), true),
         ProvenancePart::Bluesky => ("Bluesky".to_owned(), true),
         ProvenancePart::Photos => ("photos".to_owned(), true),
         ProvenancePart::Bound {

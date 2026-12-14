@@ -426,6 +426,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726561642e666163657473 = esta conexión no tiene permiso para leer los resúmenes
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726561642e686f6d65 = this connection can't read home moments.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726561642e6d65737361676573 = esta conexión no tiene permiso para leer los mensajes
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e726561736f6e2e726561642e6e6f746573 = esta conexión no tiene permiso para leer las notas
@@ -1163,6 +1165,10 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e666
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6465736372697074696f6e = palabras dichas en voz alta, pensamientos escritos y descripciones de fotogramas de cámara de tus glows. no se incluyen el audio original ni los fotogramas de cámara originales. los resúmenes y las entidades que se basan en tus glows siguen sus propios permisos, incluso cuando glows está desactivado.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e676c6f77732e6c6162656c = glows
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e686f6d652e6465736372697074696f6e = arrivals, departures, named zones, doors, locks, doorbells, alarms and power changes from Home Assistant.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e686f6d652e6c6162656c = home
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e6d657373616765732e6465736372697074696f6e = texto escrito y enviado en chats y chats de IA importados y en correos que elegiste conservar, y detalles extraídos de ese texto. solo se incluyen los nombres de los adjuntos de correo, sin su contenido. si tu diario no distingue si una conversación fue hablada o escrita, el agente necesita acceso a las transcripciones y a los mensajes para leerla.
 
@@ -27182,6 +27188,120 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e6772616e6f6c612e726f772e6f6666 = 
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6772616e6f6c612e726f772e7265616479 = conéctate con una clave de API personal de { "Granola" } para traer reuniones a tu diario.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e616464 = connect another home
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e61646472657373 = Home Assistant address
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e616c6f6e65 = just household events
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e63616e63656c = cancel
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6368616e6765 = if you choose a different person, your journal starts saving their arrivals and departures from now on.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e636865636b = check now
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e636865636b6564 = last checked
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e636f6e6669726d = start syncing
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e636f6e6e656374 = sign in to Home Assistant
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e64617465 = start date (optional)
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6465736372697074696f6e = bring arrivals, departures, door and lock changes, doorbell rings, alarms and power changes into your journal.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e646973636f6e6e656374 = disconnect
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6561726c69657374 = first change found
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e65646974 = change address or person
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e656d707479 = no moments yet.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e61646472657373 = enter the home network address of Home Assistant, without a page name or sign-in details.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e62757379 = another check or sign-in is in progress. try again shortly.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e63616e63656c6c6564 = this sign-in has ended. start again to connect.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e6368616e676564 = the address or account has changed. check the address and sign in again.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e64617465 = choose today or an earlier date.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e676170 = a change in Home Assistant is missing from History. check which devices Home Assistant records.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e686973746f7279 = check that History is enabled in Home Assistant.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e6c61726765 = there's too much history to read at once.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e6c6f67696e = sign in to Home Assistant again to resume checks.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e726573706f6e7365 = Home Assistant sent a reply your journal couldn't read. check your Home Assistant version.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e73656c656374696f6e = choose your person again. your journal can still save household events.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e73746f72616765 = your journal couldn't read or save the connection. check the space and permissions on your journal drive.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e747261636b6572 = this person has no tracker. link one in Home Assistant to save arrivals and departures.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e7472757374 = choose HTTPS or confirm that you trust this home network.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6572726f722e756e737570706f72746564 = your journal couldn't confirm that this address supports sign-in. check the address and your Home Assistant version.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6578616d706c65 = use the address you open at home, including http:// or https:// and the port. both this device and your journal need to reach it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e66696e697368 = finish signing in
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6772616e74 = sign in on your home network. Home Assistant gives your journal the same access you have, including control of devices. your journal uses this access to read Home Assistant, never to control devices.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6c6174657374 = latest moment
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6e616d65 = Home Assistant
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6e65766572 = none yet
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6e6f2e64657669636573 = no supported devices yet. once connected, your journal checks for new devices automatically.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6f6666 = disconnected
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e6f70656e = open Home Assistant
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7061737465 = if the browser can't open the last page, copy its full address and paste it here
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7061757365 = pause
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e706175736564 = paused
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e706572736f6e = your journal saves changes in this person's location, including named zones. it skips everyone else's location history.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e72616e6765 = leave this blank to start with the last ten days. it checks every five minutes while running. Home Assistant may keep less history.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e726563656e74 = recent moments
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e72656d6f7665 = disconnecting stops new checks and keeps saved moments. to remove a moment, open its day and move it to the trash.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e726573756d65 = resume
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7265747279 = try again
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7265766f6b65 = your journal removed the sign-in. open your Home Assistant profile and revoke access under security.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e73696e6365 = checking from
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7468726f756768 = checked through
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e7472757374 = i trust this home network. with HTTP, someone who can read the traffic could sign in as me and control my devices.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e756e617661696c61626c65 = your journal couldn't reach Home Assistant. check the address and the home network.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e756e747261636b6564 = no tracker
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e77616974696e67 = finish signing in, then come back here.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e77686f = which person are you?
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e68612e776f726b696e67 = checking Home Assistant…
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e6c6564652e7768656e2e796f75722e646576696365732e6c6173742e61646465642e736f6d657468696e67 = cuándo tus dispositivos agregaron algo a tu diario por última vez.
 

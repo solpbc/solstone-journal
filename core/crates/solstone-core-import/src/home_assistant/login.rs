@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::*;
+use moments::Inventory;
+use network::{Client, Home};
+use solstone_core_oauth::{
+    callback::*, code_challenge_s256, encode_form, random_token, registration::RegistrationMode,
+    store::*,
+};
+use std::time::Duration;
+
+pub struct SignIn {
+    pub url: String,
+    pub policy: CallbackPolicy,
+    home: Home,
+    client_id: String,
+    verifier: String,
+}
+pub struct Preview {
+    pub(super) home: Home,
+    pub(super) inventory: Inventory,
+    pub(super) client_id: String,
+    tokens: Option<OAuthTokens>,
+}
+impl Home {
+    pub(super) fn reconnect(&self) -> Result<Client> {
+        Client::connect(&self.origin, true, Some(self))
+    }
+}
+impl SignIn {
+    pub fn start(address: &str, trust: bool) -> Result<(Self, LoopbackListener)> {
+        let home = Client::connect(address, trust, None)?.home;
+        let listener = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
+            LoopbackHost::Ipv4Loopback,
+            "/callback",
+        ))
+        .map_err(|_| Error::Offline)?;
+        let client_id = format!("http://127.0.0.1:{}/solstone", listener.port());
+        let state = random_token(32).map_err(|_| Error::Storage)?;
+        let verifier = random_token(48).map_err(|_| Error::Storage)?;
+        let query = encode_form(
+            &[
+                ("client_id".into(), client_id.clone()),
+                ("redirect_uri".into(), listener.redirect_uri().into()),
+                ("response_type".into(), "code".into()),
+                ("state".into(), state.clone()),
+                ("code_challenge".into(), code_challenge_s256(&verifier)),
+                ("code_challenge_method".into(), "S256".into()),
+            ]
+            .into_iter()
+            .collect(),
+        );
+        let url = format!("{}/auth/authorize?{query}", home.origin);
+        let policy = CallbackPolicy::new(state, listener.redirect_uri());
+        Ok((
+            Self {
+                url,
+                home,
+                client_id,
+                policy,
+                verifier,
+            },
+            listener,
+        ))
+    }
+
+    pub fn finish(self, outcome: CallbackOutcome, live: impl Fn() -> bool) -> Result<Preview> {
+        let CallbackOutcome::Accepted(cb) = outcome else {
+            return Err(Error::Cancelled);
+        };
+        if cb.state != self.policy.expected_state {
+            return Err(Error::Cancelled);
+        }
+        let client = self.home.reconnect()?;
+        if !live() {
+            return Err(Error::Cancelled);
+        }
+        let tokens = token(
+            &client,
+            &[
+                ("client_id", &self.client_id),
+                ("grant_type", "authorization_code"),
+                ("code", &cb.code),
+                ("code_verifier", &self.verifier),
+                ("redirect_uri", &self.policy.accepted_redirect_uris[0]),
+            ],
+            None,
+        )?;
+        let inventory = if live() {
+            client.inventory(&tokens.access_token, None)
+        } else {
+            Err(Error::Cancelled)
+        }
+        .inspect_err(|_| {
+            let _ = revoke(&self.home, &tokens);
+        })?;
+        Ok(Preview {
+            home: self.home,
+            inventory,
+            client_id: self.client_id,
+            tokens: Some(tokens),
+        })
+    }
+}
+
+fn token(client: &Client, fields: &[(&str, &str)], original: Option<&str>) -> Result<OAuthTokens> {
+    let body = client.form("/auth/token", fields)?;
+    let parsed = solstone_core_oauth::client::parse_token_response_body(&body, None)
+        .map_err(|_| Error::Login)?;
+    let refresh = parsed
+        .refresh_token
+        .or_else(|| original.map(str::to_owned))
+        .ok_or(Error::Login)?;
+    Ok(OAuthTokens {
+        access_token: parsed.access_token,
+        refresh_token: Some(refresh),
+        token_type: parsed.token_type,
+        expires_at: parsed.expires_in.map(|n| now_unix_secs().saturating_add(n)),
+        scopes: vec![],
+    })
+}
+fn revoke(home: &Home, tokens: &OAuthTokens) -> Result<()> {
+    home.reconnect()?.form(
+        "/auth/revoke",
+        &[(
+            "token",
+            tokens.refresh_token.as_deref().ok_or(Error::Login)?,
+        )],
+    )?;
+    Ok(())
+}
+fn service(id: &str) -> Result<ServiceId> {
+    ServiceId::new(format!("home-assistant-{id}")).map_err(|_| Error::Address)
+}
+
+impl Drop for Preview {
+    fn drop(&mut self) {
+        if let Some(tokens) = self.tokens.take()
+            && revoke(&self.home, &tokens).is_err()
+        {
+            log::warn!("Home Assistant could not revoke the unused sign-in");
+        }
+    }
+}
+impl Preview {
+    pub fn summary(&self) -> Value {
+        let people = &self.inventory.people;
+        let matches = people.iter().filter(|p| p.matched).collect::<Vec<_>>();
+        json!({"state":"choose","people":people.iter().map(|p|json!({"key":p.key,"name":p.name,"id":p.id,"tracked":p.tracked})).collect::<Vec<_>>(),
+        "suggested":matches.first().filter(|_|matches.len()==1).map(|p|&p.key),
+        "devices":self.inventory.entities.len()-people.len()})
+    }
+    pub fn confirm(
+        mut self,
+        root: &Path,
+        existing: Option<&str>,
+        key: Option<&str>,
+        since: Option<i64>,
+    ) -> Result<String> {
+        let person = key
+            .map(|k| {
+                self.inventory
+                    .people
+                    .iter()
+                    .find(|p| p.key == k)
+                    .cloned()
+                    .ok_or(Error::Selection)
+            })
+            .transpose()?;
+        let id = store::confirm(root, &self, existing, person, since)?;
+        self.tokens = None;
+        Ok(id)
+    }
+    pub(super) fn save(&self, root: &Path, id: &str) -> Result<()> {
+        let sid = service(id)?;
+        let _lock =
+            acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+        let mut doc = OAuthCredentialDoc::new(&sid, format!("{}/auth/token", self.home.origin));
+        doc.subject = Some(self.inventory.user.clone());
+        doc.registration = Some(ClientRegistration {
+            client_id: self.client_id.clone(),
+            client_secret: None,
+            mode: RegistrationMode::Static,
+            client_refused: false,
+        });
+        doc.tokens = self.tokens.clone();
+        save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)
+    }
+}
+pub(super) fn access(
+    root: &Path,
+    source: &store::Source,
+    client: &Client,
+    rejected: Option<&str>,
+) -> Result<String> {
+    let sid = service(&source.grant)?;
+    let _lock =
+        acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+    let mut doc = match load_credential_file(root, &sid) {
+        LoadResult::Present(doc) => doc,
+        LoadResult::Absent => return Err(Error::Login),
+        LoadResult::Unreadable => return Err(Error::Storage),
+    };
+    if doc.token_endpoint != format!("{}/auth/token", client.home.origin)
+        || doc.subject.as_deref() != Some(&source.user)
+    {
+        return Err(Error::Changed);
+    }
+    let mut t = doc.tokens.take().ok_or(Error::Login)?;
+    if rejected == Some(&t.access_token)
+        || t.expires_at.is_none_or(|end| end <= now_unix_secs() + 120)
+    {
+        let client_id = &doc.registration.as_ref().ok_or(Error::Storage)?.client_id;
+        let r = t.refresh_token.as_deref().ok_or(Error::Login)?;
+        t = token(
+            client,
+            &[
+                ("client_id", client_id),
+                ("grant_type", "refresh_token"),
+                ("refresh_token", r),
+            ],
+            Some(r),
+        )?;
+        doc.tokens = Some(t.clone());
+        save_credential_file(root, &sid, &doc).map_err(|_| Error::Storage)?;
+    }
+    Ok(t.access_token)
+}
+pub(super) fn remove(root: &Path, id: &str) -> Result<()> {
+    let sid = service(id)?;
+    solstone_core_sign_in_custody::remove(root, &format!("config/{}-sign-in.json", sid.as_str()))
+        .map_err(|_| Error::Storage)?;
+    Ok(())
+}
+pub(super) fn forget(root: &Path, id: &str, home: &Home) -> Result<bool> {
+    let sid = service(id)?;
+    let _lock =
+        acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+    let previous = load_credential_file(root, &sid);
+    remove(root, id)?;
+    Ok(match previous {
+        LoadResult::Present(doc) if doc.token_endpoint == format!("{}/auth/token", home.origin) => {
+            doc.tokens.is_some_and(|t| revoke(home, &t).is_ok())
+        }
+        _ => false,
+    })
+}

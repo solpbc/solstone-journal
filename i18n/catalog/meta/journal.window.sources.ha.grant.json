@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant grant in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "923207175ae90f2730ad248cba868e83c1d85112c2543f1f8956761779572541",
+  "max_length": 348,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

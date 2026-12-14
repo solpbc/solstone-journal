@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant paste in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb791fdde0256f622c9476a7cb338fd6da51e75c006a08188e2238c0e95219b9",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

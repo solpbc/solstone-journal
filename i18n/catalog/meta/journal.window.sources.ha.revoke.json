@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant revoke in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b0291136f5689c2ab4510cdcdd22bd95972ae982df3240a546b1d4960b493469",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

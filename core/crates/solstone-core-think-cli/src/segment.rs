@@ -3598,7 +3598,7 @@ pub(crate) fn ensure_historical_day_activities(
     for seg in segments {
         if solstone_core_segment::is_body_only_segment(&seg)
             || solstone_core_segment::is_calendar_segment(&context.journal, &seg)
-            || solstone_core_segment::is_transactions_segment(&seg)
+            || solstone_core_segment::is_deterministic_segment(&seg)
             || is_deleted_segment(seg.path())
         {
             continue;

@@ -71,6 +71,9 @@ tokio = { workspace = true, features = ["macros", "rt", "time"] }
 
 tempfile = "3.24.0"
 ureq.workspace = true
+rustls.workspace = true
+webpki-roots.workspace = true
+tungstenite = { version = "0.26.2", default-features = false, features = ["handshake"] }
 
 [dev-dependencies]
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }

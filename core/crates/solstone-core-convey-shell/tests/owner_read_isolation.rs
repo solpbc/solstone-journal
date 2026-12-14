@@ -317,6 +317,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             RouteClassification::Moved(OwnerReadRole::StatsMonthStats),
         ),
         (
+            "/app/settings/api/home-assistant",
+            RouteClassification::AlreadyIsolated,
+        ),
+        (
             "/app/settings/api/bluesky",
             RouteClassification::AlreadyIsolated,
         ),
@@ -603,6 +607,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/home/api/removals",
             "/api/health/full",
             "/app/settings/api/bluesky",
+            "/app/settings/api/home-assistant",
             "/app/settings/api/bluesky/media/{id}",
             "/app/settings/api/bluesky/signin/{id}"
         ]),

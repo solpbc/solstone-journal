@@ -78,6 +78,7 @@ pub(crate) const SEGMENT_KINDS: &[AdmittedCategory] = &[
     #[cfg(feature = "glow-dev")]
     AdmittedCategory::Glows,
     AdmittedCategory::Transactions,
+    AdmittedCategory::Home,
     AdmittedCategory::Body,
     AdmittedCategory::Notes,
     AdmittedCategory::Documents,
@@ -147,6 +148,7 @@ const SEARCH: ToolRequirement = ToolRequirement {
         #[cfg(feature = "glow-dev")]
         AdmittedCategory::Glows,
         AdmittedCategory::Transactions,
+        AdmittedCategory::Home,
         AdmittedCategory::ScreenText,
         AdmittedCategory::Body,
         AdmittedCategory::Facets,
@@ -2391,6 +2393,7 @@ mod tests {
             #[cfg(feature = "glow-dev")]
             AdmittedCategory::Glows,
             AdmittedCategory::Transactions,
+            AdmittedCategory::Home,
             AdmittedCategory::Entities,
             AdmittedCategory::Facets,
             AdmittedCategory::ScreenText,

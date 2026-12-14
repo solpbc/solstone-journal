@@ -11,6 +11,8 @@
 <!-- first-read: /app/sources/oura/ -> /app/settings/api/oura -->
 <!-- first-read: /app/sources/garmin -> /app/settings/api/garmin -->
 <!-- first-read: /app/sources/garmin/ -> /app/settings/api/garmin -->
+<!-- first-read: /app/sources/home-assistant -> /app/settings/api/home-assistant -->
+<!-- first-read: /app/sources/home-assistant/ -> /app/settings/api/home-assistant -->
 <!-- first-read: /app/sources/bluesky -> /app/settings/api/bluesky -->
 <!-- first-read: /app/sources/bluesky/ -> /app/settings/api/bluesky -->
 <!-- view-contract -->
@@ -2199,6 +2201,11 @@
   flex: none;
 }
 
+.ha-panel {display:grid; gap:var(--space-3,12px); min-width:0; overflow-wrap:anywhere; margin-block:1rem; padding-block:1rem; border-top:1px solid var(--border);}
+.ha-panel > * {min-width:0; margin:0}
+.ha-panel input:not([type=checkbox]), .ha-panel select {display:block; box-sizing:border-box; width:100%; max-width:100%; margin-top:.4rem; padding:.65rem; font:inherit; background:var(--bg); color:inherit; border:1px solid var(--border); border-radius:.5rem}
+.ha-panel .ss-act-row {flex-wrap:wrap}
+.ha-panel a {overflow-wrap:anywhere}
 /* Bluesky and Atmosphere detail view (/app/sources/bluesky) */
 .bsky-trust-box {
   margin: 14px 0 16px;
@@ -2307,5 +2314,6 @@
 <script src="/app/sources/static/plaud_source.js" data-route-prefix="/app/sources/plaud"></script>
 <script src="/app/sources/static/oura_source.js" data-route-prefix="/app/sources/oura"></script>
 <script src="/app/sources/static/garmin_source.js" data-route-prefix="/app/sources/garmin"></script>
+<script src="/app/sources/static/home_assistant.js" data-route-prefix="/app/sources/home-assistant"></script>
 <script src="/app/sources/static/bluesky_source.js" data-route-prefix="/app/sources/bluesky"></script>
 <script src="/app/sources/static/sources.js"></script>

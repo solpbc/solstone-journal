@@ -455,6 +455,8 @@ impl Kind for ImportSegments<'_> {
     ) -> Result<(), String> {
         self.recordings.references(journal, item, change, files)?;
         if let Unit::Segment { stream, .. } = &item.unit {
+            crate::home_assistant::trash(journal, stream, Some(change == Change::Detached))
+                .map_err(|e| e.code().to_owned())?;
             crate::bluesky::landing::trash_changed(journal, stream, change == Change::Detached)
                 .map_err(|e| e.code().to_owned())?;
         }
@@ -478,6 +480,7 @@ impl Kind for ImportSegments<'_> {
             stream: stream.clone(),
             segment: segment.clone(),
         };
+        crate::home_assistant::trash(journal, stream, None).map_err(|e| e.code().to_owned())?;
         crate::bluesky::landing::expire(journal, stream)
             .map_err(|error| error.code().to_owned())?;
         crate::made_from::suppress_segment_photo_receipts(journal, &coord, Some(&held))?;

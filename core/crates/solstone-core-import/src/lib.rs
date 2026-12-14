@@ -29,6 +29,7 @@ pub mod force_notice;
 pub mod garmin;
 pub mod granola;
 pub mod heartbeat;
+pub mod home_assistant;
 pub mod import_trash;
 pub mod made_from;
 pub mod metadata;

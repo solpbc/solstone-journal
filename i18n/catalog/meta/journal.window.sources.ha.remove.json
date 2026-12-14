@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant remove in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0242a1629923581a377831c08c5f1d8d3a5e5d0ea9879f1b1f5eb80b5528049b",
+  "max_length": 228,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

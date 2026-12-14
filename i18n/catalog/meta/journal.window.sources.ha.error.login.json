@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant login in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "987b60cdcbbdbf4726760198640f19048ab5f3c8ec80ce77347e6be1e22cd7ed",
+  "max_length": 98,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

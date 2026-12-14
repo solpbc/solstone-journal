@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant unsupported in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3214a072b869e0d4c54dd6b5919f4f683d3ee5b169b04de4e5d5cc8fd452428",
+  "max_length": 232,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

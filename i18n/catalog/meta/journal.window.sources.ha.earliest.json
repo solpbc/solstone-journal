@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant earliest in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "111bfff1aadc39c112f14cafa8539c4ae86b609943f39a655b4b21e78c36f82a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

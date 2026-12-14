@@ -59,8 +59,8 @@ mod write;
 
 pub use body_only::{
     day_holds_nothing_the_owner_did, holds_foreign_content, holds_nothing_the_owner_did,
-    is_body_only_dir, is_body_only_listing, is_body_only_segment, is_discarded_photo_only_dir,
-    is_split_rows_name, is_transactions_dir, is_transactions_segment,
+    is_body_only_dir, is_body_only_listing, is_body_only_segment, is_deterministic_dir,
+    is_deterministic_segment, is_discarded_photo_only_dir, is_split_rows_name,
 };
 pub use calendar::{
     PHOTOS_SOURCE, SYNCING_SOURCES, classify_historical_backfill_days,

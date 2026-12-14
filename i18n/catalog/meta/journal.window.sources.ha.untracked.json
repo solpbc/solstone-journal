@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant untracked in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc8c0aa729768eb9e01e47193f08be0a35c8795712e41c7fa5cce3aac9c180e5",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

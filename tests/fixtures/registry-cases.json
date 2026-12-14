@@ -845,6 +845,11 @@
     "condition": "Path"
   },
   {
+    "path": "20260107/home/120000_0/home_transcript.md",
+    "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/home_transcript.md",
+    "condition": "Path"
+  },
+  {
     "path": "20260107/photos/120000_0/image_transcript.md",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/image_transcript.md",
     "condition": "Path"

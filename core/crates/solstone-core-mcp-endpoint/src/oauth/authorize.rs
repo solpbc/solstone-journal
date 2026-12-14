@@ -1502,7 +1502,7 @@ mod tests {
             !read
                 .categories
                 .iter()
-                .any(|s| s == "social" || s == "shared")
+                .any(|s| s == "social" || s == "shared" || s == "home")
         );
     }
 
@@ -1581,6 +1581,7 @@ mod tests {
             "places",
             "photos",
             "transactions",
+            "home",
             "audio_media",
         ] {
             assert!(body.contains(&format!("name=\"category\" value=\"{kind}\"")));

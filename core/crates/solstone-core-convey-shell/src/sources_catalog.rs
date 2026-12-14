@@ -473,6 +473,29 @@ fn build_syncs(
         &bluesky,
     ));
 
+    let (state, attention_code, _) =
+        solstone_core_settings_web::home_assistant_catalog_summary(root);
+    syncs.push(sync_entry(
+        locale,
+        "home-assistant",
+        "journal.window.sources.ha.name",
+        "journal.window.sources.ha.description",
+        "house",
+        &[
+            "home assistant",
+            "home automation",
+            "presence",
+            "doorbell",
+            "doors",
+            "locks",
+            "alarm",
+            "smart home",
+        ],
+        &CatalogSyncStatus {
+            state,
+            attention_code,
+        },
+    ));
     let photos = photos_catalog_status(root);
     let mapped_photos = CatalogSyncStatus {
         state: match photos.state {
@@ -963,6 +986,7 @@ mod tests {
             .filter_map(|row| row["slug"].as_str())
             .collect();
         assert!(sync_slugs.contains(&"email"));
+        assert!(sync_slugs.contains(&"home-assistant"));
         assert!(sync_slugs.contains(&"bluesky"));
         assert!(sync_slugs.contains(&"granola"));
         assert!(sync_slugs.contains(&"plaud"));

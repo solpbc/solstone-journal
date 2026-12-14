@@ -502,10 +502,15 @@ pub(crate) fn detect_data_state_in(
         ));
     }
     let files = segment_files(segment_path)?;
-    if solstone_core_segment::is_transactions_dir(segment_path) {
+    if solstone_core_segment::is_deterministic_dir(segment_path) {
         return Ok((
             DataStateMap(BTreeMap::from([(
-                "transactions".to_owned(),
+                if segment_path.join("home_transcript.md").is_file() {
+                    "home"
+                } else {
+                    "transactions"
+                }
+                .to_owned(),
                 DataState::Analyzed.as_str().to_owned(),
             )])),
             BTreeMap::new(),

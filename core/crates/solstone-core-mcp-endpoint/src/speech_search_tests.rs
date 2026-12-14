@@ -530,6 +530,7 @@ fn tools_list_preserves_13_tools_plain_object_root_schemas_and_annotations() {
             AdmittedCategory::Notes,
             AdmittedCategory::Documents,
             AdmittedCategory::Transactions,
+            AdmittedCategory::Home,
             AdmittedCategory::Calendar,
             AdmittedCategory::Places,
             AdmittedCategory::Photos,
@@ -2272,5 +2273,42 @@ fn hindi_multivoice_speech_search_and_speaker_filter_oracle() {
             0,
             "MCP Latin loanword query {latin_term} must return 0 hits"
         );
+    }
+}
+
+#[test]
+fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
+    let journal = fixture("home-boundary-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "import.home-assistant.abc", "163500_1");
+    fs::write(
+        dir.join("home_transcript.md"),
+        "Home Assistant reported a greenhouse door opening.",
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let search = || probe(root, "search", json!({"query":"greenhouse"})).unwrap();
+    grant(root, &["home"], ReadScope::WholeJournal);
+    let visible = search();
+    assert_eq!(visible["results"].as_array().unwrap().len(), 1, "{visible}");
+    let reference = &visible["results"][0]["reference"];
+    let fetch = || probe(root, "fetch", json!({"reference":reference}));
+    assert!(fetch().unwrap().to_string().contains("greenhouse"));
+    for (words, scope) in [
+        (
+            vec!["home"],
+            ReadScope::Facets {
+                ids: vec![FACET_A.into()],
+            },
+        ),
+        (
+            vec!["transcripts", "transactions", "notes"],
+            ReadScope::WholeJournal,
+        ),
+    ] {
+        grant(root, &words, scope);
+        let hidden = search();
+        assert!(hidden["results"].as_array().unwrap().is_empty(), "{hidden}");
+        assert!(fetch().is_err());
     }
 }

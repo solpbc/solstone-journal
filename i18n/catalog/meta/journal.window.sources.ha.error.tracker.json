@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant tracker in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c7ca6a9373f3a4f3a662cadc71c50ddd7dfb57c4e9f0f446fb68214d7af373a",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

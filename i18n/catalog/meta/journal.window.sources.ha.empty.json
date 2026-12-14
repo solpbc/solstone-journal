@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant empty in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3ff106e490b7c358343310bda6b0804d0bc5a64b0d834620c771328fe89db25c",
+  "max_length": 126,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

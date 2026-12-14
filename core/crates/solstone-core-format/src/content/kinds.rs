@@ -20,6 +20,7 @@ pub enum Kind {
     Glows,
     Social,
     Transactions,
+    Home,
     Notes,
     Documents,
     Screen,
@@ -166,6 +167,17 @@ pub const KINDS: &[KindSpec] = &[
         permission_copy: Some(PermissionCopy::catalog(
             "journal.window.agents.permission.kind.transactions.label",
             "journal.window.agents.permission.kind.transactions.description",
+        )),
+        checked_by_default: false,
+    },
+    KindSpec {
+        kind: Kind::Home,
+        stored_word: "home",
+        permission: Some(AdmittedCategory::Home),
+        query_alias: Some("Home"),
+        permission_copy: Some(PermissionCopy::catalog(
+            "journal.window.agents.permission.kind.home.label",
+            "journal.window.agents.permission.kind.home.description",
         )),
         checked_by_default: false,
     },
@@ -453,11 +465,11 @@ pub fn permission_words() -> impl Iterator<Item = &'static str> {
 }
 
 /// Grants for the "everything" preset include exact location precision.
-/// Raw social media and cross-facet shared material require an explicit choice.
+/// Home moments, raw social media and cross-facet shared material require an explicit choice.
 #[must_use]
 pub fn everything_permission_words() -> Vec<String> {
     let mut words: Vec<String> = permission_kinds()
-        .filter(|spec| !matches!(spec.kind, Kind::Shared | Kind::Social))
+        .filter(|spec| !matches!(spec.kind, Kind::Shared | Kind::Social | Kind::Home))
         .map(|spec| spec.stored_word.to_owned())
         .collect();
     record_profile_pics_choice(&mut words);
@@ -745,6 +757,7 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
         "note_transcript.md" => AdmittedCategory::Notes,
         "document_transcript.md" => AdmittedCategory::Documents,
         "transaction_transcript.md" => AdmittedCategory::Transactions,
+        "home_transcript.md" => AdmittedCategory::Home,
         "event_transcript.md" => AdmittedCategory::Calendar,
         "image_transcript.md" => AdmittedCategory::Photos,
         "screenshot_transcript.md" => AdmittedCategory::ScreenText,
@@ -996,6 +1009,7 @@ mod tests {
                 (Kind::Glows, Some("glows")),
                 (Kind::Social, Some("social")),
                 (Kind::Transactions, Some("transactions")),
+                (Kind::Home, Some("home")),
                 (Kind::Entities, Some("entities")),
                 (Kind::ProfilePics, Some("profile_pics")),
                 (Kind::Facets, Some("facets")),
@@ -1031,6 +1045,8 @@ mod tests {
             cfg!(feature = "glow-dev")
         );
         assert!(!default_permission_words().any(|w| w == "glows"));
+        assert!(!default_permission_words().any(|w| w == "home"));
+        assert!(!everything.iter().any(|w| w == "home"));
         assert_eq!(
             AdmittedCategory::from_stored_word("glows").is_some(),
             cfg!(feature = "glow-dev")

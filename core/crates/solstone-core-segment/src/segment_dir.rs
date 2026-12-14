@@ -1366,7 +1366,7 @@ fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
     use solstone_core_journal_io::is_incidental_file_name;
 
     use crate::body_only::{
-        EVENTS_FILE, IMPORT_KIND_FILE, STREAM_MARKER, TALENTS, TRANSACTION_TRANSCRIPT_FILE,
+        EVENTS_FILE, IMPORT_KIND_FILE, STREAM_MARKER, TALENTS, deterministic_file,
     };
 
     let Ok(dir_meta) = std::fs::symlink_metadata(dir) else {
@@ -1420,7 +1420,7 @@ fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
                 .all(|(name, _)| allowed(name))
         };
 
-        // 1. Transactions tombstone (opaque "talents" is intentionally rejected).
+        // 1. Deterministic record tombstone (opaque "talents" is intentionally rejected).
         let is_tx_sidecar = |name: &OsStr| {
             matches!(
                 name.to_str(),
@@ -1430,7 +1430,7 @@ fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
         if other_names(is_tx_sidecar) {
             let mut has_tx = false;
             let all_tx = rels.iter().all(|rel| match rel.as_slice() {
-                [file] if *file == TRANSACTION_TRANSCRIPT_FILE => {
+                [file] if deterministic_file(OsStr::new(file)) => {
                     has_tx = true;
                     true
                 }
@@ -1484,8 +1484,7 @@ fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
 
     // Live or staged directory (already verified free of top-level symlinks).
     for (name, file_type) in &entries {
-        if (name == OsStr::new(TRANSACTION_TRANSCRIPT_FILE)
-            || name == OsStr::new(LIBRARY_PHOTO_RESULT))
+        if (deterministic_file(name) || name == OsStr::new(LIBRARY_PHOTO_RESULT))
             && !file_type.is_file()
         {
             return false;
@@ -1515,7 +1514,7 @@ fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
         }
     }
 
-    crate::is_transactions_dir(dir)
+    crate::is_deterministic_dir(dir)
         || crate::is_discarded_photo_only_dir(dir)
         || crate::is_activity_only_folder_dir(dir)
 }

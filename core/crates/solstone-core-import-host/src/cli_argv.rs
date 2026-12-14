@@ -433,6 +433,9 @@ pub(crate) fn library_preview_arguments(
             preview_arguments_with(args, journal, || Ok(()))
                 .map(|shaped| shaped.unwrap_or_else(|| args.to_vec()))
         }
+        ParsedCommand::Connect { backend } if backend == "home-assistant" => {
+            Err(failure("", "cancelled", 1))
+        }
         ParsedCommand::Sync { options, .. } if options.save => Ok(without_flag(args, "--save")),
         ParsedCommand::AudioArchive(crate::audio_archive::AudioArchiveDispatchOptions {
             resume: Some(id),
@@ -593,6 +596,9 @@ fn dispatch_parsed(
         ParsedCommand::ListImporters { json } => rendered(success(cli_render::importers(json))),
         ParsedCommand::Backends => rendered(success(cli_render::backends())),
         ParsedCommand::Connect { backend } => {
+            if matches!(dispatch, Dispatch::Library { .. }) && backend == "home-assistant" {
+                return rendered(failure("", "cancelled", 1));
+            }
             if dispatch.embedded() && backend == "oura" {
                 return rendered(embedded_body_refused());
             }
@@ -650,9 +656,97 @@ fn refusal_run(refusal: SupervisorRefusal) -> CliRun {
     }
 }
 
+/// One JSON request per line. Keep addresses and the OAuth response out of argv.
+fn home_action(root: &Path) -> CliRun {
+    use serde_json::{Value, json};
+    use solstone_core_import::home_assistant::{self as ha, Error};
+    use solstone_core_oauth::callback::{
+        parse_callback_url, receive_loopback_callback, respond_to_callback_stream,
+    };
+    use std::io::{self, Write};
+    use std::io::{BufRead, Read};
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(600);
+    let live = || std::time::Instant::now() < deadline;
+    let read = || -> ha::Result<Value> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut line = String::new();
+            if io::stdin().lock().take(16385).read_line(&mut line).is_ok() && line.len() <= 16384 {
+                let _ = tx.send(line);
+            }
+        });
+        let line = rx
+            .recv_timeout(deadline.saturating_duration_since(std::time::Instant::now()))
+            .map_err(|_| Error::Cancelled)?;
+        serde_json::from_str(&line).map_err(|_| Error::Selection)
+    };
+    let emit = |value: Value| -> ha::Result<()> {
+        let mut out = io::stdout().lock();
+        writeln!(out, "{value}")
+            .and_then(|_| out.flush())
+            .map_err(|_| Error::Storage)
+    };
+    let run = || -> ha::Result<Value> {
+        let request = read()?;
+        let id = request["id"].as_str();
+        match request["action"].as_str() {
+            Some("disconnect") => {
+                return Ok(json!({"revoked":ha::disconnect(root,id.ok_or(Error::Selection)?)?}));
+            }
+            Some(action @ ("pause" | "resume")) => {
+                ha::pause(root, id.ok_or(Error::Selection)?, action == "pause")?
+            }
+            Some("connect") => {
+                let (proof, listener) = ha::SignIn::start(
+                    request["address"].as_str().ok_or(Error::Address)?,
+                    request["trusted"] == true,
+                )?;
+                emit(json!({"authorize_url":proof.url,"redirect":listener.redirect_uri()}))?;
+                let preview = if request["paste"] == true {
+                    let response = read()?;
+                    let outcome = parse_callback_url(
+                        response["callback"].as_str().ok_or(Error::Cancelled)?,
+                        &proof.policy,
+                    );
+                    proof.finish(outcome, live)?
+                } else {
+                    let mut callback = receive_loopback_callback(
+                        &listener,
+                        &proof.policy,
+                        deadline.saturating_duration_since(std::time::Instant::now()),
+                        &std::sync::atomic::AtomicBool::new(false),
+                    )
+                    .map_err(|_| Error::Cancelled)?;
+                    let result = proof.finish(callback.outcome, live);
+                    respond_to_callback_stream(Some(&mut callback.stream), result.is_ok());
+                    result?
+                };
+                emit(preview.summary())?;
+                let selected = read()?;
+                if !live() || selected["confirm"] != true {
+                    return Err(Error::Cancelled);
+                }
+                let id = preview.confirm(
+                    root,
+                    id,
+                    selected["person"].as_str(),
+                    selected["since"].as_i64(),
+                )?;
+                ha::sync(root, &id)?;
+            }
+            _ => return Err(Error::Selection),
+        }
+        ha::status(root)
+    };
+    match run() {
+        Ok(status) => success(format!("{status}\n")),
+        Err(e) => failure("", e.code(), 1),
+    }
+}
 fn run_connect(backend: &str, journal_path: &Path) -> CliRun {
     let locale = solstone_core_cli_copy::cli_locale();
     match backend {
+        "home-assistant" => return home_action(journal_path),
         "plaud" => return run_plaud_connect(journal_path),
         "oura" => {}
         _ => {
@@ -752,6 +846,29 @@ fn run_sync(
         "oura" => crate::body_commands::sync_oura(&body_command(options), journal_path),
         "garmin" => crate::body_commands::sync_garmin(&body_command(options), journal_path),
         "plaud" => run_plaud_sync(journal_path, options),
+        "home-assistant" => {
+            use solstone_core_import::home_assistant as ha;
+            let result = ha::configured(journal_path).and_then(|ids| {
+                if options.save && !options.dry_run {
+                    let mut error = None;
+                    for id in ids {
+                        if let Err(e) = ha::sync(journal_path, &id)
+                            && e != ha::Error::Busy
+                        {
+                            error = Some(e);
+                        }
+                    }
+                    if let Some(e) = error {
+                        return Err(e);
+                    }
+                }
+                ha::status(journal_path)
+            });
+            match result {
+                Ok(status) => success(format!("{status}\n")),
+                Err(e) => failure("", e.code(), 1),
+            }
+        }
         "bluesky" => {
             use solstone_core_import::bluesky::{store, sync};
             let result = if options.save && !options.dry_run {

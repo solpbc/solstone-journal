@@ -398,6 +398,7 @@ pub fn publish_with_operations(
     let thinks = |s_out: &SegmentPublicationOutcome| {
         matches!(s_out.outcome, SegmentBindingOutcome::Bound { .. })
             && !s_out.body_only
+            && !s_out.stream.starts_with(crate::home_assistant::PREFIX)
             && s_out.stream != STRAVA_STREAM
     };
     let days_where = |body_only: bool| {

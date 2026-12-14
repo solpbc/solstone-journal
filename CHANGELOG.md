@@ -6,6 +6,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- connect Home Assistant in sources to see arrivals, doorbell rings and other changes at home alongside the rest of your day. agents can read these moments only when you turn on home for that connection.
+
 ### Changed
 
 - on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.

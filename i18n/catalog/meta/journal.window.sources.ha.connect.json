@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant connect in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ea83fd6ba7a0db0f48287a37f81e828dcd70c9611a78ad3267b0fb5ae5f42857",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

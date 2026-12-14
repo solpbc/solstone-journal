@@ -47,7 +47,9 @@ pub use garmin::{
     needs_attention_at as garmin_needs_attention_at,
 };
 mod bluesky;
+mod home_assistant;
 pub use bluesky::catalog_summary as bluesky_catalog_summary;
+pub use home_assistant::catalog_summary as home_assistant_catalog_summary;
 mod granola;
 pub use granola::catalog_status as granola_catalog_status;
 pub use granola::needs_attention as granola_needs_attention;
@@ -225,12 +227,14 @@ pub(crate) fn routes_with_services(
     let plaud_finish_root = journal_root.clone();
     let plaud_sync_root = journal_root.clone();
     let sync_get_root = journal_root.clone();
+    let home_routes = home_assistant::routes(journal_root.clone());
     let bluesky_routes = bluesky::routes(journal_root.clone());
     let oura_routes = oura::routes(journal_root.clone());
     let sync_put_root = journal_root;
     Router::new()
         .merge(oura_routes)
         .merge(bluesky_routes)
+        .merge(home_routes)
         .route("/app/settings/", get(assets::shell))
         .route(
             "/app/settings/api/granola",

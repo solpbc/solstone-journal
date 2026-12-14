@@ -34,6 +34,7 @@ const SENSITIVE_ORDER: &[&str] = &[
     "places",
     "photos",
     "transactions",
+    "home",
     "social",
 ];
 

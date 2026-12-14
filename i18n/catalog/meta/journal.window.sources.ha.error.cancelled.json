@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant cancelled in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c589c0f270a453ff3542e84e97c349b73a044cbd32d17db3ee5d550419a17949",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

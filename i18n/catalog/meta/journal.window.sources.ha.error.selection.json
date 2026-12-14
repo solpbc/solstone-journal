@@ -1,0 +1,16 @@
+{
+  "description": "Home Assistant selection in the journal.",
+  "context": "Journal window. Home Assistant source setup and status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f7bb35e2bc0eaac143c2b016ae35663a1f052c3aa4b37cb4ecb8a7edd53b7eb",
+  "max_length": 142,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

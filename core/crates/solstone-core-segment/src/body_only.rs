@@ -25,7 +25,12 @@ pub(crate) const STREAM_MARKER: &str = "stream.json";
 const TOMBSTONE: &str = "tombstone.json";
 pub(crate) const TALENTS: &str = "talents";
 const FACETS: &str = "facets.json";
-pub(crate) const TRANSACTION_TRANSCRIPT_FILE: &str = "transaction_transcript.md";
+pub(crate) fn deterministic_file(name: &OsStr) -> bool {
+    matches!(
+        name.to_str(),
+        Some("transaction_transcript.md" | "home_transcript.md")
+    )
+}
 pub(crate) const IMPORT_KIND_FILE: &str = "import_kind.json";
 pub(crate) const EVENTS_FILE: &str = "events.jsonl";
 
@@ -238,14 +243,14 @@ pub fn is_body_only_segment(segment: &Segment) -> bool {
         .is_some_and(|stream| is_body_only_dir(stream, segment.path()))
 }
 
-fn is_transactions_tombstone(bytes: &[u8]) -> bool {
+fn is_deterministic_tombstone(bytes: &[u8]) -> bool {
     let Ok(body) = serde_json::from_slice::<serde_json::Value>(bytes) else {
         return false;
     };
     let Some(manifest) = body.get("manifest").and_then(serde_json::Value::as_array) else {
         return false;
     };
-    let mut holds_tx = false;
+    let mut holds_record = false;
     for entry in manifest {
         let Some(name) = entry
             .as_str()
@@ -253,8 +258,8 @@ fn is_transactions_tombstone(bytes: &[u8]) -> bool {
         else {
             return false;
         };
-        if name == OsStr::new(TRANSACTION_TRANSCRIPT_FILE) {
-            holds_tx = true;
+        if deterministic_file(name) {
+            holds_record = true;
         } else if name != OsStr::new(STREAM_MARKER)
             && name != OsStr::new(TALENTS)
             && name != OsStr::new(IMPORT_KIND_FILE)
@@ -264,15 +269,15 @@ fn is_transactions_tombstone(bytes: &[u8]) -> bool {
             return false;
         }
     }
-    holds_tx
+    holds_record
 }
 
-/// Whether `dir` holds only deterministic transaction content
-/// (`transaction_transcript.md` and incidental/stream metadata, or a tombstone
-/// whose manifest held only transaction segment artifacts). Transaction segments
+/// Whether `dir` holds only deterministic home or transaction content
+/// (a record and incidental/stream metadata, or a tombstone
+/// whose manifest held only those segment artifacts). These segments
 /// never enter Sense, activities, entities, or places.
 #[must_use]
-pub fn is_transactions_dir(dir: &Path) -> bool {
+pub fn is_deterministic_dir(dir: &Path) -> bool {
     let Ok(entries) = fs::read_dir(dir) else {
         return false;
     };
@@ -283,18 +288,18 @@ pub fn is_transactions_dir(dir: &Path) -> bool {
         };
         names.push(entry.file_name());
     }
-    let mut holds_tx = false;
+    let mut holds_record = false;
     for name in &names {
         if name == OsStr::new(TOMBSTONE) {
             let Ok(bytes) = fs::read(dir.join(TOMBSTONE)) else {
                 return false;
             };
-            if !is_transactions_tombstone(&bytes) {
+            if !is_deterministic_tombstone(&bytes) {
                 return false;
             }
-            holds_tx = true;
-        } else if name == OsStr::new(TRANSACTION_TRANSCRIPT_FILE) {
-            holds_tx = true;
+            holds_record = true;
+        } else if deterministic_file(name) {
+            holds_record = true;
         } else if name != OsStr::new(STREAM_MARKER)
             && name != OsStr::new(IMPORT_KIND_FILE)
             && name != OsStr::new(EVENTS_FILE)
@@ -303,13 +308,13 @@ pub fn is_transactions_dir(dir: &Path) -> bool {
             return false;
         }
     }
-    holds_tx
+    holds_record
 }
 
-/// Whether a listed segment holds only deterministic transaction records.
+/// Whether a listed segment holds only deterministic home or transaction records.
 #[must_use]
-pub fn is_transactions_segment(segment: &Segment) -> bool {
-    is_transactions_dir(segment.path())
+pub fn is_deterministic_segment(segment: &Segment) -> bool {
+    is_deterministic_dir(segment.path())
 }
 
 /// The receipt for a discarded library still is bookkeeping. A segment with
@@ -339,7 +344,7 @@ pub fn is_discarded_photo_only_dir(dir: &Path) -> bool {
 pub fn holds_nothing_the_owner_did(journal: &Path, segment: &Segment) -> bool {
     is_calendar_segment(journal, segment)
         || is_body_only_segment(segment)
-        || is_transactions_segment(segment)
+        || is_deterministic_segment(segment)
         || is_discarded_photo_only_dir(segment.path())
 }
 
@@ -661,7 +666,7 @@ mod tests {
                 "import_kind.json",
             ],
         );
-        assert!(is_transactions_dir(
+        assert!(is_deterministic_dir(
             &root.join("chronicle/20210305/mail_sync/101500_0")
         ));
         assert!(day_holds_nothing_the_owner_did(root, "20210305"));
@@ -674,10 +679,10 @@ mod tests {
             r#"{"deleted_at":1700000000000,"manifest":["transaction_transcript.md","import_kind.json","events.jsonl","stream.json"]}"#,
         );
         assert!(
-            is_transactions_dir(&root.join("chronicle/20210306/00/101500_0"))
+            is_deterministic_dir(&root.join("chronicle/20210306/00/101500_0"))
                 .then_some(())
                 .is_none()
-                || is_transactions_dir(&root.join("chronicle/20210306/101500_0"))
+                || is_deterministic_dir(&root.join("chronicle/20210306/101500_0"))
         );
         assert!(day_holds_nothing_the_owner_did(root, "20210306"));
 

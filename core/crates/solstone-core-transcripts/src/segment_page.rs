@@ -1182,6 +1182,7 @@ fn source_channel(
                 AdmittedCategory::Notes => "Note",
                 AdmittedCategory::Documents => "Document",
                 AdmittedCategory::Transactions => "Transaction",
+                AdmittedCategory::Home => "Home Assistant",
                 AdmittedCategory::ScreenText => "Screenshot",
                 AdmittedCategory::Photos => "Photo",
                 AdmittedCategory::Calendar => "Calendar Event",

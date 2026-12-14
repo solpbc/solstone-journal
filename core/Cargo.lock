@@ -5975,6 +5975,7 @@ dependencies = [
  "quick-xml 0.41.0",
  "regex",
  "rusqlite",
+ "rustls",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -6006,7 +6007,9 @@ dependencies = [
  "solstone-core-trash",
  "tempfile",
  "tokio",
+ "tungstenite",
  "ureq",
+ "webpki-roots 1.0.10",
 ]
 
 [[package]]
