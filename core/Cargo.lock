@@ -5973,6 +5973,7 @@ dependencies = [
  "cid",
  "file-format",
  "getrandom 0.3.4",
+ "hickory-proto",
  "jiff 1.0.0",
  "kamadak-exif",
  "log",

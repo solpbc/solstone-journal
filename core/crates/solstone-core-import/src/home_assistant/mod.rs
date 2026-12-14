@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! A read-only Home Assistant source. Only selected state changes become journal files.
+mod discovery;
 mod login;
 mod moments;
 mod network;

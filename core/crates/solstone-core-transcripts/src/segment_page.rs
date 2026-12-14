@@ -758,7 +758,9 @@ pub fn segment_withheld_kinds(
             required
                 .iter()
                 .filter(|kind| {
-                    !permissions.contains(kind) && kind.kind_spec().option_of().is_none()
+                    **kind != solstone_core_format::content::AdmittedCategory::Home
+                        && !permissions.contains(kind)
+                        && kind.kind_spec().option_of().is_none()
                 })
                 .copied(),
         );

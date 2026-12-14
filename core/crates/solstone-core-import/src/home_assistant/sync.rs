@@ -96,23 +96,18 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
             ..Default::default()
         });
         p.active = true;
+        // A person rename retains the registry key. Check the stored person
+        // binding on every history row, even the initial context.
         if p.entity != e.id {
             p.entity = e.id.clone();
-            p.through = since;
-            if e.signal == Signal::Person {
-                s.presence_since = until;
-                p.through = until;
+            if e.signal != Signal::Person {
+                p.through = since;
+                p.missing = None;
+                p.observed = None;
             }
-            p.missing = None;
-            p.observed = None;
         }
-        let start = (p.through - if reconcile { DAY } else { OVERLAP }).max(
-            if e.signal == Signal::Person {
-                s.presence_since
-            } else {
-                since
-            },
-        );
+        let start = (p.through - if reconcile { DAY } else { OVERLAP }).max(since);
+        observe(p, &e.current, s.checked.unwrap_or(start));
         batches
             .entry((start, matches!(e.signal, Signal::Ring | Signal::Person)))
             .or_default()
@@ -138,7 +133,7 @@ fn run(root: &Path, db: &mut Connection, s: &mut Source) -> Result<()> {
                     }
                     result => result?,
                 };
-                apply(root, db, s, group, &rows, (from, end), end == until)?;
+                apply(root, db, s, group, &rows, (from, end))?;
                 from = end;
             }
         }
@@ -162,6 +157,14 @@ fn checkpoint(db: &mut Connection, s: &Source) -> Result<()> {
     Ok(())
 }
 
+fn observe(p: &mut Progress, current: &str, after: i64) {
+    let observed = digest(current);
+    if p.missing.is_none() && p.observed.as_ref().is_some_and(|old| *old != observed) {
+        p.missing = Some((observed.clone(), after));
+    }
+    p.observed = Some(observed);
+}
+
 fn apply(
     root: &Path,
     db: &mut Connection,
@@ -169,7 +172,6 @@ fn apply(
     group: &[&Entity],
     rows: &[Vec<Value>],
     range: (i64, i64),
-    current: bool,
 ) -> Result<()> {
     let (start, end) = range;
     let mut by_id = BTreeMap::new();
@@ -188,13 +190,6 @@ fn apply(
             s.earliest = Some(s.earliest.unwrap_or(at).min(at));
         }
         let p = s.progress.get_mut(&e.key).ok_or(Error::Storage)?;
-        if current {
-            let observed = digest(&e.current);
-            if p.missing.is_none() && p.observed.as_ref().is_some_and(|old| *old != observed) {
-                p.missing = Some((observed.clone(), s.checked.unwrap_or(start)));
-            }
-            p.observed = Some(observed);
-        }
         if let Some((expected, after)) = &p.missing
             && list.iter().any(|row| {
                 micros(field(row, "last_changed")).is_ok_and(|at| at >= start && at >= *after)
@@ -235,7 +230,7 @@ mod tests {
         ]];
         db.execute_batch("CREATE TRIGGER fail_publish BEFORE UPDATE ON items BEGIN SELECT RAISE(ABORT,'interrupted'); END").unwrap();
         let retry = |db: &mut Connection, s: &mut Source| {
-            apply(root, db, s, &[&e], &rows, (at - 1, at + 1), true)
+            apply(root, db, s, &[&e], &rows, (at - 1, at + 1))
         };
         assert_eq!(retry(&mut db, &mut source), Err(Error::Storage));
         assert_eq!(store::sources(&db).unwrap()[0].progress["front"].through, 0);
@@ -244,16 +239,7 @@ mod tests {
         let mut db = store::open(root).unwrap();
         source = store::sources(&db).unwrap().remove(0);
         store::recover(root, &mut db, &source).unwrap();
-        apply(
-            root,
-            &mut db,
-            &mut source,
-            &[&e],
-            &[],
-            (at - 1, at + 1),
-            true,
-        )
-        .unwrap();
+        apply(root, &mut db, &mut source, &[&e], &[], (at - 1, at + 1)).unwrap();
         assert_eq!(
             status(root).unwrap()["accounts"][0]["recent"]
                 .as_array()
@@ -266,18 +252,19 @@ mod tests {
                 .get::<_, bool>(0))
                 .unwrap()
         );
+        observe(
+            source.progress.get_mut("front").unwrap(),
+            &e.current,
+            at - 1,
+        );
         let mut other = e.clone();
         other.current = "off".into();
-        apply(
-            root,
-            &mut db,
-            &mut source,
-            &[&other],
-            &[],
-            (at - 1, at + 1),
-            true,
-        )
-        .unwrap();
+        observe(
+            source.progress.get_mut("front").unwrap(),
+            &other.current,
+            at - 1,
+        );
+        apply(root, &mut db, &mut source, &[&other], &[], (at - 1, at + 1)).unwrap();
         assert!(source.progress["front"].missing.is_some());
         apply(
             root,
@@ -286,7 +273,6 @@ mod tests {
             &[&other],
             &rows,
             (at - 1, at + 1),
-            true,
         )
         .unwrap();
         assert!(source.progress["front"].missing.is_some());
@@ -299,7 +285,6 @@ mod tests {
                 json!({"entity_id":e.id,"last_changed":stamp(at+1).unwrap(),"state":"off"}),
             ]],
             (at - 1, at + 2),
-            true,
         )
         .unwrap();
         assert!(source.progress["front"].missing.is_none());
@@ -354,6 +339,9 @@ mod tests {
         source.issue = Some("login".into());
         store::save(&db, &source).unwrap();
         assert!(configured(root).unwrap().is_empty());
+        source.issue = None;
+        store::save(&db, &source).unwrap();
+        assert_eq!(configured(root).unwrap(), ["test"]);
         pause(root, "test", true).unwrap();
         assert_eq!(retry(&mut db, &mut source), Err(Error::Cancelled));
         assert_eq!(sync(root, "test"), Err(Error::Cancelled));

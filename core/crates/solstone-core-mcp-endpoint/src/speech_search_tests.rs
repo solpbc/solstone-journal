@@ -2280,6 +2280,19 @@ fn hindi_multivoice_speech_search_and_speaker_filter_oracle() {
 fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     let journal = fixture("home-boundary-");
     let root = journal.path();
+    grant(root, &["transcripts"], ReadScope::WholeJournal);
+    let day = || {
+        [
+            probe(root, "list_transcripts", json!({"day":"20250220"})).unwrap(),
+            probe(
+                root,
+                "list_transcripts",
+                json!({"day":"20250220","summary":true}),
+            )
+            .unwrap(),
+        ]
+    };
+    let before = day();
     let dir = segment_dir(root, "20250220", "import.home-assistant.abc", "163500_1");
     fs::write(
         dir.join("home_transcript.md"),
@@ -2287,6 +2300,7 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
     )
     .unwrap();
     solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    assert_eq!(before, day());
     let search = || probe(root, "search", json!({"query":"greenhouse"})).unwrap();
     grant(root, &["home"], ReadScope::WholeJournal);
     let browse = || probe(root, "search", json!({"day":"20250220","kind":["home"]}));

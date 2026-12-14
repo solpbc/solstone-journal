@@ -186,8 +186,8 @@ impl Preview {
     }
     pub(super) fn save(&self, root: &Path, id: &str) -> Result<()> {
         let sid = service(id)?;
-        let _lock =
-            acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+        let _lock = acquire_credential_lock(root, &sid, Duration::from_secs(25))
+            .map_err(|_| Error::Busy)?;
         let mut doc = OAuthCredentialDoc::new(&sid, format!("{}/auth/token", self.home.origin));
         doc.subject = Some(self.inventory.user.clone());
         doc.registration = Some(ClientRegistration {
@@ -208,7 +208,7 @@ pub(super) fn access(
 ) -> Result<String> {
     let sid = service(&source.grant)?;
     let _lock =
-        acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+        acquire_credential_lock(root, &sid, Duration::from_secs(25)).map_err(|_| Error::Busy)?;
     let mut doc = match load_credential_file(root, &sid) {
         LoadResult::Present(doc) => doc,
         LoadResult::Absent => return Err(Error::Login),
@@ -248,7 +248,7 @@ pub(super) fn remove(root: &Path, id: &str) -> Result<()> {
 pub(super) fn forget(root: &Path, id: &str, home: &Home) -> Result<bool> {
     let sid = service(id)?;
     let _lock =
-        acquire_credential_lock(root, &sid, Duration::from_secs(5)).map_err(|_| Error::Busy)?;
+        acquire_credential_lock(root, &sid, Duration::from_secs(25)).map_err(|_| Error::Busy)?;
     let previous = load_credential_file(root, &sid);
     remove(root, id)?;
     Ok(match previous {

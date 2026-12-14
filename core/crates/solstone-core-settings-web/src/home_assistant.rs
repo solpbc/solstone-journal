@@ -294,3 +294,58 @@ pub fn catalog_summary(root: &Path) -> (CatalogSyncState, Option<String>, bool) 
     }
     (state, None, false)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solstone_core_convey_http::identity::Carrier;
+    #[tokio::test]
+    async fn only_the_initiating_owner_can_cancel_a_live_attempt() {
+        let root = tempfile::tempdir().unwrap();
+        let cid = format!("sha256:{}", "a".repeat(64));
+        let owner = AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: cid.as_str().try_into().unwrap(),
+            leaf_spki: vec![],
+        };
+        let attempt = Arc::new(Attempt {
+            id: "a".into(),
+            owner: Some(cid),
+            started: Instant::now(),
+            stop: AtomicBool::new(false),
+            step: Mutex::new(Step::Exchanging),
+        });
+        let service = Service {
+            root: root.path().to_owned(),
+            slot: Arc::new(Mutex::new(Some(attempt.clone()))),
+        };
+        let cancel = || Request {
+            action: "cancel".into(),
+            attempt: Some("a".into()),
+            ..Default::default()
+        };
+        for other in [
+            AccessBasis::Localhost,
+            AccessBasis::PairingPeer {
+                carrier: Carrier::Direct,
+            },
+        ] {
+            assert_eq!(
+                execute(service.clone(), other, cancel()).await.status(),
+                StatusCode::FORBIDDEN
+            );
+            assert!(attempt.live());
+        }
+        assert_eq!(
+            execute(service.clone(), owner.clone(), cancel())
+                .await
+                .status(),
+            StatusCode::OK
+        );
+        assert!(!attempt.live());
+        assert_eq!(
+            execute(service, owner, cancel()).await.status(),
+            StatusCode::FORBIDDEN
+        );
+    }
+}

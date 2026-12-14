@@ -47,7 +47,8 @@ pub(super) fn open(root: &Path) -> Result<Connection> {
     let db = Connection::open(root.join(DATABASE))?;
     db.busy_timeout(Duration::from_secs(5))?;
     db.execute_batch("CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT);
+      CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT,presence INTEGER);
+      CREATE TABLE IF NOT EXISTS retired(grant TEXT PRIMARY KEY,home TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS recent ON items(source,state,at)")?;
     Ok(db)
 }
@@ -100,6 +101,36 @@ fn schedule(root: &Path, enabled: bool) -> Result<()> {
     }).map_err(|_|Error::Storage)?;
     Ok(())
 }
+// Retain the cleanup pointer across a crash or a temporarily busy credential file.
+fn retire(db: &Connection, grant: &str, home: &Home) -> Result<()> {
+    db.execute(
+        "INSERT OR IGNORE INTO retired VALUES (?,?)",
+        params![
+            grant,
+            serde_json::to_string(home).map_err(|_| Error::Storage)?
+        ],
+    )?;
+    Ok(())
+}
+
+fn cleanup(root: &Path, db: &Connection) -> Result<bool> {
+    let rows = db
+        .prepare("SELECT grant,home FROM retired")?
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut revoked = true;
+    for (id, data) in rows {
+        let home = serde_json::from_str(&data).map_err(|_| Error::Storage)?;
+        revoked &= login::forget(root, &id, &home)?;
+        db.execute("DELETE FROM retired WHERE grant=?", [id])?;
+    }
+    Ok(revoked)
+}
+
+fn retire_presence(db: &Connection, id: &str) -> Result<()> {
+    db.execute("UPDATE items SET pending=NULL,presence=NULL,state='saved' WHERE source=? AND state='pending' AND presence=1",[id])?;
+    Ok(())
+}
 pub(super) fn confirm(
     root: &Path,
     p: &Preview,
@@ -143,6 +174,7 @@ pub(super) fn confirm(
         if s.person.as_ref().map(|p| (&p.key, &p.binding))
             != person.as_ref().map(|p| (&p.key, &p.binding))
         {
+            retire_presence(&tx, &s.id)?;
             if let Some(old) = s.person {
                 s.progress.remove(&old.key);
             }
@@ -187,6 +219,9 @@ pub(super) fn confirm(
             reconcile: 0,
         }
     };
+    if let Some((id, home)) = old {
+        retire(&tx, &id, &home)?;
+    }
     save(&tx, &source)?;
     schedule(root, true)?;
     p.save(root, &source.grant)?;
@@ -194,9 +229,7 @@ pub(super) fn confirm(
         let _ = login::remove(root, &source.grant);
         return Err(e.into());
     }
-    if let Some((grant, home)) = old
-        && !login::forget(root, &grant, &home).unwrap_or(false)
-    {
+    if !cleanup(root, &db).unwrap_or(false) {
         log::warn!("Home Assistant could not revoke the previous sign-in");
     }
     Ok(source.id)
@@ -222,18 +255,24 @@ pub fn disconnect(root: &Path, id: &str) -> Result<bool> {
         .find(|s| s.id == id)
         .ok_or(Error::Selection)?;
     s.generation += 1;
+    retire(&tx, &s.grant, &s.home)?;
     s.connected = false;
     s.paused = false;
     s.issue = None;
     save(&tx, &s)?;
     schedule(root, sources(&tx)?.iter().any(|s| s.connected))?;
     tx.commit()?;
-    login::forget(root, &s.grant, &s.home)
+    cleanup(root, &db)
 }
 pub fn configured(root: &Path) -> Result<Vec<String>> {
     let Some(db) = reader(root)? else {
         return Ok(vec![]);
     };
+    if db.query_row("SELECT EXISTS (SELECT 1 FROM retired)", [], |r| {
+        r.get::<_, bool>(0)
+    })? {
+        cleanup(root, &open(root)?)?;
+    }
     Ok(sources(&db)?
         .into_iter()
         .filter(|s| {
@@ -285,7 +324,7 @@ pub(crate) fn trash(root: &Path, stream: &str, held: Option<bool>) -> Result<()>
     let db = open(root)?;
     if let Some(held) = held {
         db.execute(
-            "UPDATE items SET pending=NULL,state=? WHERE id=? AND state!='erased'",
+            "UPDATE items SET pending=NULL,presence=NULL,state=? WHERE id=? AND state!='erased'",
             params![if held { "held" } else { "saved" }, id],
         )?;
     } else {
@@ -313,14 +352,15 @@ pub(super) fn land(
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     fence(&tx, s)?;
     tx.execute(
-        "INSERT OR IGNORE INTO items VALUES (?,?,?,?,?,'pending',?)",
+        "INSERT OR IGNORE INTO items VALUES (?,?,?,?,?,'pending',?,?)",
         params![
             id,
             s.id,
             solstone_core_time::day_key(local.date()),
             format!("{}_1", local.strftime("%H%M%S")),
             m.at,
-            format!("{} · {}\n", local.strftime("%H:%M:%S"), m.text)
+            format!("{} · {}\n", local.strftime("%H:%M:%S"), m.text),
+            s.person.as_ref().is_some_and(|p| p.key == key)
         ],
     )?;
     tx.commit()?;
@@ -399,7 +439,7 @@ fn publish(root: &Path, db: &mut Connection, s: &Source, id: &str) -> Result<()>
         return Err(Error::Storage);
     }
     tx.execute(
-        "UPDATE items SET pending=NULL,state='saved' WHERE id=?",
+        "UPDATE items SET pending=NULL,presence=NULL,state='saved' WHERE id=?",
         [id],
     )?;
     tx.commit()?;

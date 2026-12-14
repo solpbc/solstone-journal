@@ -83,6 +83,12 @@ fn origin(raw: &str, trust: bool) -> Result<(String, String, u16)> {
     if scheme == "http" && !loopback && !trust {
         return Err(Error::Trust);
     }
+    if let Some((_, suffix)) = authority.rsplit_once(':')
+        && !authority.ends_with(']')
+        && suffix.parse::<u16>().is_err()
+    {
+        return Err(Error::Address);
+    }
     let port = uri
         .port_u16()
         .unwrap_or(if scheme == "http" { 80 } else { 443 });
@@ -180,10 +186,22 @@ impl Client {
         {
             return Err(Error::Unsupported);
         }
+        // The issuer may simply echo the URL, which changes on a move.
         let identity = meta["uuid"]
             .as_str()
-            .or_else(|| meta["issuer"].as_str())
-            .map(digest);
+            .or_else(|| {
+                meta["issuer"]
+                    .as_str()
+                    .filter(|issuer| issuer.trim_end_matches('/') != origin)
+            })
+            .map(digest)
+            .or_else(|| {
+                if origin.starts_with("http:") && !addr.ip().is_loopback() {
+                    discovery::instance(addr)
+                } else {
+                    None
+                }
+            });
         let home = Home {
             origin,
             addr,
@@ -372,6 +390,7 @@ mod tests {
         );
         assert!(origin("http://myhouse.local:8123", true).is_ok());
         for url in [
+            "https://ha.local:65537",
             "http://me:pw@ha.local",
             "https://ha.local/path",
             "https://ha.local?x",
