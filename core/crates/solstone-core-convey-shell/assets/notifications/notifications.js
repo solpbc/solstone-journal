@@ -63,10 +63,12 @@
   }
 
   // Kind is the source name. A word is shown as itself. weekly uses the
-  // existing reflection label. An underscore key is not a label, so it is omitted.
+  // existing reflection label and observe.describe uses the thinking label.
+  // An underscore or dotted key is not a label, so it is omitted.
   function sourceLabel(kind) {
     if (kind === 'weekly') return text('journal.window.health.status.weekly.reflection');
-    if (!kind || kind.indexOf('_') !== -1) return '';
+    if (kind === 'observe.describe') return text('journal.window.view.thinking.label');
+    if (!kind || kind.indexOf('_') !== -1 || kind.indexOf('.') !== -1) return '';
     return kind;
   }
 

@@ -688,24 +688,43 @@
         if (testButton) testButton.disabled = false;
       }
     }
-    let pauseBusy = false;
+    let busyHandle = '';
     let loadTicket = 0;
+    function setPauseButtonsBusy(activeHandle) {
+      const root = doc.getElementById('notice-devices');
+      if (!root || typeof root.querySelectorAll !== 'function') return;
+      root.querySelectorAll('[data-notice-pause]').forEach((node) => {
+        if (activeHandle) {
+          node.setAttribute('aria-disabled', 'true');
+          if (node.getAttribute('data-notice-pause') === activeHandle) {
+            node.setAttribute('aria-busy', 'true');
+          } else {
+            node.removeAttribute('aria-busy');
+          }
+        } else {
+          node.removeAttribute('aria-disabled');
+          node.removeAttribute('aria-busy');
+        }
+      });
+    }
     async function postPause(handle, paused) {
-      if (pauseBusy || !pairedHandle(handle) || typeof paused !== 'boolean') return;
+      const clean = pairedHandle(handle);
+      if (busyHandle || !clean || typeof paused !== 'boolean') return;
       if (typeof fetchImpl !== 'function') return;
-      pauseBusy = true;
       let confirmed = false;
       try {
-        const response = await fetchImpl('/api/push/paired-alerts', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ handle: pairedHandle(handle), paused }),
-        });
-        confirmed = response && response.status === 200;
-      } catch (_) {
-        // A lost reply can follow a successful write. Read back without resending.
-      }
-      try {
+        busyHandle = clean;
+        setPauseButtonsBusy(busyHandle);
+        try {
+          const response = await fetchImpl('/api/push/paired-alerts', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ handle: clean, paused }),
+          });
+          confirmed = response && response.status === 200;
+        } catch (_) {
+          // A lost reply can follow a successful write. Read back without resending.
+        }
         const mine = await load();
         const root = doc.getElementById('notice-devices');
         if (!confirmed && mine === loadTicket && root && root.querySelector('li')) {
@@ -715,7 +734,8 @@
           root.appendChild(feedback);
         }
       } finally {
-        pauseBusy = false;
+        busyHandle = '';
+        setPauseButtonsBusy('');
       }
     }
     async function load() {
@@ -740,7 +760,16 @@
         if (!response || response.ok !== true) throw new Error('paired');
         const pairedBody = await response.json();
         if (mine !== loadTicket) return mine;
+        const active = doc.activeElement;
+        const restoreHandle = active && active.getAttribute && typeof root.contains === 'function' && root.contains(active)
+          ? pairedHandle(active.getAttribute('data-notice-pause'))
+          : '';
         const state = renderPaired(root, pairedBody);
+        if (busyHandle) setPauseButtonsBusy(busyHandle);
+        if (restoreHandle && typeof root.querySelector === 'function') {
+          const next = root.querySelector('[data-notice-pause="' + restoreHandle + '"]');
+          if (next && typeof next.focus === 'function') next.focus();
+        }
         if (retry) retry.hidden = state === 'ok';
       } catch (_) {
         if (mine !== loadTicket) return mine;
@@ -779,7 +808,7 @@
           }
           at = at.parentElement || null;
         }
-        if (!button) return;
+        if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
         postPause(button.getAttribute('data-notice-pause'), button.getAttribute('data-notice-paused') !== 'true');
       });
     }

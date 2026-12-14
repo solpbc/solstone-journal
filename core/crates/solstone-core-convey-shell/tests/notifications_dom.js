@@ -5017,6 +5017,180 @@ async function main() {
     assert.ok(!refusedFetch.calls.some((call) => call.url.includes('/api/push/test') || call.url.includes('/view')));
   });
 
+  await test('observe.describe uses the thinking label in list and detail and hides unmapped dotted kinds', async () => {
+    const describe = item({
+      id: A,
+      kind: 'observe.describe',
+      title: 'screen descriptions are paused',
+      body: 'add an AI provider key to resume.',
+      state: 'active',
+      target: '/app/thinking',
+    });
+    const dotted = item({
+      id: B,
+      kind: 'internal.probe',
+      title: 'other notice',
+      body: 'details',
+      state: 'active',
+      target: '/app/settings',
+    });
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([describe, dotted])),
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: describe, unread_total: 2 }),
+      ['GET /api/notifications/' + B]: () => http(200, { protocol_version: 1, item: dotted, unread_total: 2 }),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: describe, unread_total: 1 }),
+      ['POST /api/notifications/' + B + '/view']: () => http(200, { protocol_version: 1, item: dotted, unread_total: 0 }),
+    });
+    const page = await boot({ fetch, width: 800 });
+    const rowA = rows(page.doc).find((node) => node.getAttribute('data-id') === A);
+    const rowB = rows(page.doc).find((node) => node.getAttribute('data-id') === B);
+    assert.strictEqual(rowA.querySelector('.notices-kind').textContent, 'journal.window.view.thinking.label');
+    assert.ok(!rowA.textContent.includes('observe.describe'));
+    assert.strictEqual(rowB.querySelector('.notices-kind'), null);
+    assert.ok(!rowB.textContent.includes('internal.probe'));
+    fire(rowA, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const detailA = page.doc.querySelector('.notices-message');
+    assert.strictEqual(detailA.querySelector('.notices-kind').textContent, 'journal.window.view.thinking.label');
+    assert.ok(!detailA.textContent.includes('observe.describe'));
+    fire(rowB, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const detailB = page.doc.querySelector('.notices-message');
+    assert.strictEqual(detailB.querySelector('.notices-kind'), null);
+    assert.ok(!detailB.textContent.includes('internal.probe'));
+  });
+
+  await test('paired pause visibly disables all device toggles without dropping focus until the follow-up load returns', async () => {
+    const settings = fs.readFileSync(path.join(repo, 'core/crates/solstone-core-settings-web/assets/workspace.html'), 'utf8');
+    assert.ok(settings.includes('.btn-secondary:disabled'), 'settings styles disabled .btn-secondary buttons visibly');
+    assert.ok(settings.includes('#section-notices, #section-trash'), 'settings busy rule covers #section-notices');
+    assert.ok(settings.includes('#section-notices [data-notice-pause][aria-disabled="true"]:not([aria-busy="true"])'), 'settings dims sibling notice toggles while a write is out');
+    const doc = createDocument();
+    const devices = doc.createElement('div');
+    devices.id = 'notice-devices';
+    const retry = doc.createElement('button');
+    retry.id = 'notice-devices-retry';
+    retry.hidden = true;
+    doc.body.appendChild(devices);
+    doc.body.appendChild(retry);
+    const state = { [A]: false, [B]: false };
+    let releasePost = null;
+    let releaseFollowupGet = null;
+    let getCount = 0;
+    let failNextPost = false;
+    let failNextGet = false;
+    const fetch = router({
+      'GET /api/push/paired-alerts': async () => {
+        getCount += 1;
+        if (failNextGet) {
+          failNextGet = false;
+          return http(503, {});
+        }
+        if (getCount === 3) {
+          await new Promise((resolve) => { releaseFollowupGet = resolve; });
+        }
+        return http(200, { items: [
+          { label: "Maya's iPad", registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: A, paused: state[A] },
+          { label: 'Work Phone', registered_at: '2026-03-01T18:04:00Z', this_device: false, handle: B, paused: state[B] },
+        ] });
+      },
+      'POST /api/push/paired-alerts': async ({ body }) => {
+        if (failNextPost) {
+          failNextPost = false;
+          return 'throw';
+        }
+        if (body.handle === A && releasePost === null) {
+          await new Promise((resolve) => { releasePost = resolve; });
+        }
+        state[body.handle] = body.paused;
+        return http(200, { ok: true, paused: body.paused });
+      },
+    });
+    const bound = SolNotice.bindNotices({ document: doc, fetch });
+    await bound.load();
+    const buttons = () => devices.querySelectorAll('[data-notice-pause]');
+    assert.strictEqual(buttons().length, 2);
+    assert.ok(!buttons()[0].disabled);
+    assert.ok(!buttons()[1].disabled);
+    buttons()[0].focus();
+    fire(buttons()[0], 'click');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    // Clicked toggle stays focusable (not natively disabled) with aria-busy + aria-disabled; sibling has aria-disabled only.
+    assert.ok(!buttons()[0].disabled);
+    assert.ok(!buttons()[1].disabled);
+    assert.strictEqual(doc.activeElement, buttons()[0]);
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(buttons()[0].getAttribute('aria-busy'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('aria-busy'), null);
+    fire(buttons()[1], 'click');
+    assert.strictEqual(fetch.calls.filter((c) => c.method === 'POST').length, 1);
+    // An overlapping external load mid-POST keeps newly rendered toggles visibly disabled.
+    await bound.load();
+    assert.ok(!buttons()[0].disabled);
+    assert.ok(!buttons()[1].disabled);
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(buttons()[0].getAttribute('aria-busy'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('aria-busy'), null);
+    releasePost();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Follow-up load is still in flight; both toggles remain unavailable and clicks are blocked.
+    assert.ok(releaseFollowupGet, 'follow-up GET started after POST settled');
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(buttons()[0].getAttribute('aria-busy'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), 'true');
+    fire(buttons()[1], 'click');
+    assert.strictEqual(fetch.calls.filter((c) => c.method === 'POST').length, 1);
+    releaseFollowupGet();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[0].getAttribute('aria-busy'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-busy'), null);
+    assert.strictEqual(buttons()[0].getAttribute('data-notice-paused'), 'true');
+    assert.strictEqual(buttons()[1].getAttribute('data-notice-paused'), 'false');
+    // Focus restores to the toggled device button after renderPaired replaces the list.
+    assert.strictEqual(doc.activeElement, buttons()[0]);
+    // Once load finishes, clicking device B succeeds cleanly.
+    fire(buttons()[1], 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(buttons()[1].getAttribute('data-notice-paused'), 'true');
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), null);
+    // Failure twin 1: thrown POST followed by GET 200 clears busy/disabled and keeps toggles usable.
+    failNextPost = true;
+    fire(buttons()[1], 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(devices.querySelector('[role="status"]'));
+    assert.strictEqual(buttons()[0].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-busy'), null);
+    // Failure twin 2: POST 200 followed by failed follow-up GET 503 clears busy, shows retry, and recovers.
+    failNextGet = true;
+    fire(buttons()[1], 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(retry.hidden, false);
+    fire(retry, 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(retry.hidden, true);
+    assert.strictEqual(buttons()[1].getAttribute('data-notice-paused'), 'false');
+    assert.strictEqual(buttons()[1].getAttribute('aria-disabled'), null);
+    assert.strictEqual(buttons()[1].getAttribute('aria-busy'), null);
+    // A subsequent toggle works after recovery from both failures.
+    fire(buttons()[0], 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(buttons()[0].getAttribute('data-notice-paused'), 'false');
+    const postBodies = fetch.calls.filter((c) => c.method === 'POST').map((c) => c.body);
+    assert.deepStrictEqual(postBodies, [
+      { handle: A, paused: true },
+      { handle: B, paused: true },
+      { handle: B, paused: false },
+      { handle: B, paused: false },
+      { handle: A, paused: false },
+    ]);
+  });
+
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
