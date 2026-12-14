@@ -1,0 +1,16 @@
+{
+  "description": "Heading when a weekly reflection referenced by a notification was deleted.",
+  "context": "Notification history weekly reflection bar. Shown when the week returns 404.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f3043e1cacc15fc535ec68c6abcb1576cf99cbd44f69464c86bf302b1951a1c",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

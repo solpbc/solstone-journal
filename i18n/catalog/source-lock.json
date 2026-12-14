@@ -434836,6 +434836,48 @@
       "locales": []
     },
     {
+      "id": "journal.window.notifications.week.deleted.body",
+      "source": "43b52aed4b026d98e0cd4a7c18976fc88034c9cb1bac7b288df768813d93498a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.notifications.week.deleted.title",
+      "source": "4f3043e1cacc15fc535ec68c6abcb1576cf99cbd44f69464c86bf302b1951a1c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.notifications.week.failed.body",
+      "source": "d9db03fd7144b0512951161847ad4cff5a6c7f9a288f41fe1710bcdfe4b02dcb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.notifications.week.failed.title",
+      "source": "410c794ba3d35ec175787fd23e7653cb83438600a3cbe3e653ad0fe8e900f09d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.notifications.week.loading",
+      "source": "9cf171e28582bb3283e538b51ff9f2f1e146ca4defc4169febd07394591bb8ff",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.notifications.week.open",
+      "source": "7378384c0487b84623f6d76ea82c23d1af99de3b66abaaa22db8743af88a737d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.oauth.callback.failure",
       "source": "dbe455c0b79c41d3de5dfa1599192893a62a78f35572377702034d51e3ec8e18",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

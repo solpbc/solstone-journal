@@ -12,15 +12,11 @@ require(path.join(assets, 'static/notice_context.js'));
 const notices = require(path.join(assets, 'notifications/notifications.js'));
 const SolNotice = global.SolNotice;
 global.window = global;
+const ftlSource = fs.readFileSync(path.join(repo, 'i18n/catalog/source/en-US.ftl'), 'utf8');
+const ftlIds = new Set(Array.from(ftlSource.matchAll(/^([a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+)\s*=/gm), (m) => m[1]));
 global.JournalI18n = {
   render(id) {
-    if (id === 'journal.window.notifications.state.resolved'
-      || id === 'journal.window.notifications.state.withdrawn'
-      || id === 'journal.window.health.status.weekly.reflection'
-      || id.indexOf('journal.window.notifications.week.') === 0
-      || id.indexOf('journal.window.notifications.remove.confirm.') === 0) {
-      throw new Error('Unknown message ' + id);
-    }
+    if (!ftlIds.has(id)) throw new Error('Unknown message ' + id);
     return id;
   },
   renderHtml(id) { return id; },
@@ -524,7 +520,7 @@ async function main() {
     assert.strictEqual(message.querySelector('.notices-title').textContent, '<b>no</b>');
     assert.strictEqual(message.querySelector('h1'), null);
     assert.strictEqual(message.querySelector('h2'), null);
-    assert.strictEqual(message.querySelector('.notices-kind').textContent, 'weekly reflection');
+    assert.strictEqual(message.querySelector('.notices-kind').textContent, 'journal.window.health.status.weekly.reflection');
     assert.ok(message.querySelector('.notices-body').textContent.includes('alpha'));
     assert.strictEqual(page.doc.querySelector('[data-action="open-today"]').getAttribute('href'), '/app/home/week/20260302');
     assert.strictEqual(page.bag.store.getItem(SolNotice.INTENT_KEY), null);
@@ -532,7 +528,7 @@ async function main() {
     assert.strictEqual(fetch.calls.filter((call) => call.url.includes('/view')).length, 1);
     fire(rows(page.doc)[1], 'click');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    assert.strictEqual(page.doc.querySelector('.notices-state').textContent, 'withdrawn');
+    assert.strictEqual(page.doc.querySelector('.notices-state').textContent, 'journal.window.notifications.state.withdrawn');
     assert.strictEqual(page.doc.querySelector('.week-dashboard'), null);
   });
 
@@ -1872,7 +1868,7 @@ async function main() {
     fire(rows(page.doc)[0], 'click');
     await new Promise((resolve) => setTimeout(resolve, 0));
     const message = page.doc.querySelector('.notices-message');
-    assert.strictEqual(message.querySelector('.notices-kind').textContent, 'weekly reflection');
+    assert.strictEqual(message.querySelector('.notices-kind').textContent, 'journal.window.health.status.weekly.reflection');
     assert.strictEqual(message.querySelector('.notices-state'), null);
     assert.strictEqual(message.querySelector('.notices-viewed'), null);
     assert.ok(!message.textContent.includes('2026-12-13T21:53:56Z'));
@@ -2141,7 +2137,7 @@ async function main() {
     const header = opened.doc.querySelector('.notices-message');
     assert.strictEqual(header.getAttribute('data-id'), A);
     assert.strictEqual(header.querySelector('.notices-title').textContent, row.title);
-    assert.strictEqual(header.querySelector('.notices-kind').textContent, 'weekly reflection');
+    assert.strictEqual(header.querySelector('.notices-kind').textContent, 'journal.window.health.status.weekly.reflection');
     assert.strictEqual(header.querySelector('h1'), null);
     assert.strictEqual(header.querySelector('h2'), null);
     assert.ok(header.querySelector('.notices-body').textContent.includes(row.body.slice(0, 24)));
@@ -2325,7 +2321,7 @@ async function main() {
       assert.strictEqual(message.querySelector('h1'), null);
       assert.strictEqual(message.querySelector('h2'), null);
       assert.ok(message.textContent.includes(row.body.slice(0, 24)));
-      assert.ok(message.textContent.includes("couldn't load this week"));
+      assert.ok(message.textContent.includes('journal.window.notifications.week.failed.title'));
       assert.ok(opened.doc.querySelector('[data-action="retry-week"]'));
       assert.strictEqual(opened.doc.querySelector('[data-action="open-today"]').getAttribute('href'), WEEK);
       assert.ok(opened.doc.querySelector('[data-action="read"]'));
@@ -2437,7 +2433,7 @@ async function main() {
     const message = covered.doc.querySelector('.notices-message');
     assert.strictEqual(message.getAttribute('data-notice-week-state'), 'deleted');
     assert.ok(!message.textContent.includes(row.body.slice(0, 24)));
-    assert.ok(message.textContent.includes('this week is no longer in your journal'));
+    assert.ok(message.textContent.includes('journal.window.notifications.week.deleted.title'));
     const control = covered.doc.querySelector('[data-action="open-today"]');
     assert.strictEqual(control.getAttribute('aria-disabled'), 'true');
     assert.strictEqual(control.getAttribute('href'), null);
@@ -2467,11 +2463,11 @@ async function main() {
     const hostPage = weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } });
     const opened = await boot({ fetch, path: '/app/notifications/' + A, page: hostPage, width: 719 });
     assert.strictEqual(viewCalls(fetch).length, 1);
-    assert.strictEqual(opened.doc.querySelector('[data-action="back"]').textContent, 'notifications');
+    assert.strictEqual(opened.doc.querySelector('[data-action="back"]').textContent, 'journal.window.notifications.back');
     fire(opened.doc.querySelector('[data-action="filter"]'), 'click');
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.ok(rows(opened.doc).some((row) => row.getAttribute('data-id') === A));
-    fire(opened.doc.querySelector('[data-action="filter"]'), 'click');
+    fire(opened.doc.querySelector('[data-action="filter-all"]'), 'click');
     await new Promise((resolve) => setTimeout(resolve, 20));
     fire(opened.doc.querySelector('.notices-detail [data-action="back"]'), 'click');
     assert.strictEqual(opened.location.pathname, '/app/notifications/');
@@ -2814,7 +2810,7 @@ async function main() {
       width: 719,
     });
     const control = narrow.doc.querySelector('[data-action="back"]');
-    assert.strictEqual(control.textContent, 'notifications');
+    assert.strictEqual(control.textContent, 'journal.window.notifications.back');
     fire(control, 'click');
     assert.strictEqual(narrow.location.pathname, '/app/notifications/');
     assert.strictEqual(narrow.doc.querySelector('.week-dashboard'), null);
@@ -2891,8 +2887,9 @@ async function main() {
       page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
     });
     fire(opened.doc.querySelector('[data-action="remove-ask"]'), 'click');
-    assert.ok(opened.doc.querySelector('[data-notice-confirm="remove"]').textContent.includes('remove this notification from your list?'));
-    assert.ok(!opened.doc.querySelector('[data-notice-confirm="remove"]').textContent.includes('warning itself stays active'));
+    assert.ok(opened.doc.querySelector('[data-notice-confirm="remove"]').textContent.includes('journal.window.notifications.remove.confirm.title'));
+    assert.strictEqual(opened.doc.querySelector('[data-notice-warning="active"]'), null);
+    assert.ok(!opened.doc.querySelector('[data-notice-confirm="remove"]').textContent.includes('journal.window.notifications.remove.warning'));
     assert.strictEqual(fetch.calls.filter((call) => call.method === 'DELETE').length, 0);
     fire(opened.doc.querySelector('[data-action="remove-cancel"]'), 'click');
     assert.strictEqual(opened.doc.querySelector('[data-notice-confirm="remove"]'), null);
@@ -3125,7 +3122,7 @@ async function main() {
     assert.strictEqual(page.ctl.items().find((row) => row.id === A).attention_revision, 10);
     fire(page.doc.querySelector('[data-action="filter"]'), 'click');
     await new Promise((resolve) => setTimeout(resolve, 20));
-    fire(page.doc.querySelector('[data-action="filter"]'), 'click');
+    fire(page.doc.querySelector('[data-action="filter-all"]'), 'click');
     await new Promise((resolve) => setTimeout(resolve, 20));
     const beforeUndo = reads().length;
     fire(page.doc.querySelector('[data-notice-undo] [data-action="undo"]'), 'click');
@@ -3614,6 +3611,115 @@ async function main() {
     fire(rows(deniedPage.doc)[0], 'click');
     await new Promise((resolve) => setTimeout(resolve, 0));
     assert.strictEqual(deniedPage.doc.querySelector('[data-action="open"]'), null);
+  });
+
+  await test('double tapping mark-shown or undo keeps one batch write and preserves undo', async () => {
+    for (const taps of [1, 2]) {
+      const writes = [];
+      const fetch = router({
+        'GET /api/notifications': () => http(200, collection([item({ kind: 'storage' })])),
+        ['POST /api/notifications/' + A + '/read']: (call) => new Promise((resolve) => writes.push({ call, resolve })),
+      });
+      const page = await boot({ fetch });
+      const tap = () => page.doc.querySelector('[data-action="mark-shown"]');
+      const undo = () => page.doc.querySelector('[data-action="undo"]');
+      const flush = () => new Promise((resolve) => setImmediate(resolve));
+      assert.ok(tap());
+      for (let i = 0; i < taps; i += 1) fire(tap(), 'click');
+      await flush();
+      assert.strictEqual(writes.length, 1);
+      const changed = item({ kind: 'storage', read: true, attention_revision: 8 });
+      writes[0].resolve(http(200, { protocol_version: 1, generation: 'g1', revision: 6, item: changed, unread_total: 0 }));
+      await flush();
+      assert.ok(undo());
+      assert.strictEqual(writes.length, 1);
+      for (let i = 0; i < taps; i += 1) if (undo()) fire(undo(), 'click');
+      await flush();
+      assert.strictEqual(writes.length, 2);
+      assert.strictEqual(writes[1].call.body.attention_revision, 8);
+      assert.strictEqual(writes[1].call.body.read, false);
+      writes[1].resolve(http(200, { protocol_version: 1, generation: 'g1', revision: 7, item: item({ kind: 'storage', attention_revision: 9 }), unread_total: 1 }));
+      await flush();
+      assert.strictEqual(page.ctl.items()[0].read, false);
+    }
+  });
+
+  await test('the all and unread filters stay selected without toggling and carry selected styles', async () => {
+    const css = fs.readFileSync(path.join(assets, 'notifications/workspace.html'), 'utf8');
+    assert.ok(css.includes('.notices-filter[aria-pressed="true"]'));
+    assert.ok(css.includes('var(--orange-wash)'));
+    assert.ok(css.includes('var(--orange-ink)'));
+    const unreadRow = item({ id: A, read: false });
+    const readRow = item({ id: B, read: true, title: 'already read' });
+    const fetch = router({
+      'GET /api/notifications': (call) => http(200, collection(
+        call.url.includes('unread=1') ? [unreadRow] : [unreadRow, readRow],
+        { unread_total: 1 },
+      )),
+    });
+    const page = await boot({ fetch });
+    const allBtn = () => page.doc.querySelector('[data-action="filter-all"]');
+    const unreadBtn = () => page.doc.querySelector('[data-action="filter"]');
+    assert.strictEqual(allBtn().getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(unreadBtn().getAttribute('aria-pressed'), 'false');
+    assert.strictEqual(rows(page.doc).length, 2);
+    fire(unreadBtn(), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(allBtn().getAttribute('aria-pressed'), 'false');
+    assert.strictEqual(unreadBtn().getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(rows(page.doc).length, 1);
+    fire(unreadBtn(), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(allBtn().getAttribute('aria-pressed'), 'false');
+    assert.strictEqual(unreadBtn().getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(rows(page.doc).length, 1);
+    assert.ok(fetch.calls[fetch.calls.length - 1].url.includes('unread=1'));
+    fire(allBtn(), 'click');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.strictEqual(allBtn().getAttribute('aria-pressed'), 'true');
+    assert.strictEqual(unreadBtn().getAttribute('aria-pressed'), 'false');
+    assert.strictEqual(rows(page.doc).length, 2);
+    assert.ok(!fetch.calls[fetch.calls.length - 1].url.includes('unread=1'));
+  });
+
+  await test('weekly controls use catalog strings, shared remove copy, and compact metadata and action rows', async () => {
+    const src = fs.readFileSync(path.join(assets, 'notifications/notifications.js'), 'utf8');
+    assert.strictEqual(src.includes('weekPhrase'), false);
+    const row = item({ target: WEEK, body: 'december 6 through december 12.' });
+    const fetch = router({
+      'GET /api/notifications': () => http(200, collection([row])),
+      ['GET /api/notifications/' + A]: () => http(200, { protocol_version: 1, item: row, unread_total: 1, generation: 'g1' }),
+      'GET /app/home/api/week/20260302': () => http(200, weekBody('20260302')),
+      ['POST /api/notifications/' + A + '/view']: () => http(200, { protocol_version: 1, item: item({ target: WEEK, body: row.body, read: true }), unread_total: 0 }),
+    });
+    const page = await boot({
+      fetch,
+      path: '/app/notifications/' + A,
+      page: weekPage({ __solstoneNoticeHost: { v: 1, visible: true, id: A, intent: OP } }),
+      width: 390,
+    });
+    const bar = page.doc.querySelector('.notices-message.notices-week-bar');
+    assert.ok(bar);
+    const meta = bar.querySelector('.notices-meta');
+    assert.ok(meta);
+    assert.strictEqual(meta.querySelector('.notices-kind').textContent, 'journal.window.health.status.weekly.reflection');
+    assert.ok(meta.querySelector('.notices-time'));
+    assert.ok(meta.querySelector('.notices-read'));
+    assert.strictEqual(bar.querySelector('.notices-body').textContent, 'december 6 through december 12.');
+    const actions = bar.querySelector('.notices-actions');
+    assert.ok(actions);
+    assert.strictEqual(actions.querySelector('[data-action="remove-ask"]').textContent, 'journal.window.notifications.remove.short');
+    assert.strictEqual(actions.querySelector('[data-action="open-today"]').textContent, 'journal.window.notifications.week.open');
+    assert.strictEqual(page.doc.querySelector('[data-action="back"]').textContent, 'journal.window.notifications.back');
+    assert.strictEqual(bar.querySelector('h1'), null);
+    assert.strictEqual(bar.querySelector('h2'), null);
+    fire(actions.querySelector('[data-action="remove-ask"]'), 'click');
+    const confirm = page.doc.querySelector('.notices-message.notices-week-bar [data-notice-confirm="remove"]');
+    assert.ok(confirm);
+    assert.ok(confirm.querySelector('.notices-actions'));
+    assert.strictEqual(confirm.querySelector('[data-action="remove"]').textContent, 'journal.window.notifications.remove.confirm.ok');
+    assert.strictEqual(confirm.querySelector('[data-action="remove-cancel"]').textContent, 'journal.window.notifications.remove.confirm.cancel');
+    assert.strictEqual(confirm.querySelector('[data-notice-warning="active"]'), null);
   });
 
   console.log('DOM CASES: ' + cases + ' passed');

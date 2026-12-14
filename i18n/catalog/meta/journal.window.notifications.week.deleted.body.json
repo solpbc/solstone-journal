@@ -1,0 +1,16 @@
+{
+  "description": "Explanation when a weekly reflection referenced by a notification was deleted.",
+  "context": "Notification history weekly reflection bar. Explains that the summary was removed because the weekly reflection was deleted.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "43b52aed4b026d98e0cd4a7c18976fc88034c9cb1bac7b288df768813d93498a",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

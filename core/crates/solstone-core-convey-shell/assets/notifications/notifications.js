@@ -62,21 +62,10 @@
     return new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
   }
 
-  function phrase(id, fallback) {
-    if (global.JournalI18n && typeof global.JournalI18n.render === 'function') {
-      try {
-        return global.JournalI18n.render(id);
-      } catch (error) {
-        if (!String(error && error.message || '').includes('Unknown message')) throw error;
-      }
-    }
-    return fallback;
-  }
-
   // Kind is the source name. A word is shown as itself. weekly uses the
   // existing reflection label. An underscore key is not a label, so it is omitted.
   function sourceLabel(kind) {
-    if (kind === 'weekly') return phrase('journal.window.health.status.weekly.reflection', 'weekly reflection');
+    if (kind === 'weekly') return text('journal.window.health.status.weekly.reflection');
     if (!kind || kind.indexOf('_') !== -1) return '';
     return kind;
   }
@@ -90,8 +79,8 @@
   // event and active are internal. resolved and withdrawn are the conditions
   // an owner can see, in the catalog rather than as raw keys.
   function stateLabel(state) {
-    if (state === 'resolved') return phrase('journal.window.notifications.state.resolved', 'resolved');
-    if (state === 'withdrawn') return phrase('journal.window.notifications.state.withdrawn', 'withdrawn');
+    if (state === 'resolved') return text('journal.window.notifications.state.resolved');
+    if (state === 'withdrawn') return text('journal.window.notifications.state.withdrawn');
     return '';
   }
 
@@ -155,6 +144,8 @@
     }
     let leftIntent = null;
     let coldSeeded = false;
+    let batchBusy = false;
+    let lastWide = (root.clientWidth || 0) >= 720;
     const pageWin = env.global || global;
 
     function clockNow() {
@@ -236,18 +227,29 @@
       return slot;
     }
 
-    function weekPhrase(id, fallback) {
-      return phrase('journal.window.notifications.' + id, fallback);
+    function backControl(wide) {
+      if (wide) return '';
+      return '<button type="button" class="notices-action notices-back" data-action="back">'
+        + esc(text('journal.window.notifications.back')) + '</button>';
     }
 
-    function weekBackControl() {
-      if ((root.clientWidth || 0) >= 720) return '';
-      return '<button type="button" class="notices-action" data-action="back">'
-        + esc(weekPhrase('week.back', 'notifications')) + '</button>';
+    function removeConfirmHtml(open, includeWarning) {
+      const warning = includeWarning && open.state === 'active'
+        ? '<p class="notices-remove-note" data-notice-warning="active">' + esc(text('journal.window.notifications.remove.warning')) + '</p>'
+        : '';
+      return '<div class="notices-confirm" data-notice-confirm="remove">'
+        + '<p class="notices-body">' + esc(text('journal.window.notifications.remove.confirm.title')) + '</p>'
+        + '<p class="notices-body">' + esc(text('journal.window.notifications.remove.confirm.body')) + '</p>'
+        + warning
+        + '<div class="notices-actions">'
+        + '<button type="button" class="notices-action notices-action-danger" data-action="remove">' + esc(text('journal.window.notifications.remove.confirm.ok')) + '</button>'
+        + '<button type="button" class="notices-action" data-action="remove-cancel">' + esc(text('journal.window.notifications.remove.confirm.cancel')) + '</button>'
+        + '</div>'
+        + '</div>';
     }
 
     function openTodayControl(open, disabled) {
-      const label = weekPhrase('week.open', 'open in today');
+      const label = text('journal.window.notifications.week.open');
       if (disabled) {
         return '<a class="notices-action" data-action="open-today" aria-disabled="true" tabindex="-1">' + esc(label) + '</a>';
       }
@@ -255,48 +257,45 @@
     }
 
     function weekActions(open, mode) {
-      if (removeAsk) {
-        return '<div class="notices-confirm" data-notice-confirm="remove">'
-          + '<p class="notices-body">' + esc(weekPhrase('remove.confirm.title', 'remove this notification from your list?')) + '</p>'
-          + '<p class="notices-body">' + esc(weekPhrase('remove.confirm.body', 'this clears it from your notification history on all devices.')) + '</p>'
-          + '<button type="button" class="notices-action" data-action="remove">' + esc(weekPhrase('remove.confirm.ok', 'remove')) + '</button>'
-          + '<button type="button" class="notices-action" data-action="remove-cancel">' + esc(weekPhrase('remove.confirm.cancel', 'cancel')) + '</button>'
-          + '</div>';
-      }
-      const readLabel = open.read
-        ? phrase('journal.window.notifications.mark.unread', 'mark unread')
-        : phrase('journal.window.notifications.mark.read', 'mark read');
+      if (removeAsk) return removeConfirmHtml(open, false);
+      const readLabel = text(open.read
+        ? 'journal.window.notifications.mark.unread'
+        : 'journal.window.notifications.mark.read');
       let extra = '';
       if (mode === 'failed') {
         extra = '<button type="button" class="notices-action" data-action="retry-week">'
-          + esc(weekPhrase('week.retry', 'try again')) + '</button>';
+          + esc(text('journal.window.notifications.retry')) + '</button>';
       }
-      return extra
+      return '<div class="notices-actions">'
+        + extra
         + '<button type="button" class="notices-action" data-action="read">' + esc(readLabel) + '</button>'
-        + '<button type="button" class="notices-action" data-action="remove-ask">' + esc(phrase('journal.window.notifications.remove', 'remove')) + '</button>'
-        + openTodayControl(open, mode === 'deleted');
+        + '<button type="button" class="notices-action" data-action="remove-ask">' + esc(text('journal.window.notifications.remove.short')) + '</button>'
+        + openTodayControl(open, mode === 'deleted')
+        + '</div>';
     }
 
-    function weekBar(open, mode) {
+    function weekBar(open, mode, wide) {
       const deleted = mode === 'deleted';
       let status = '';
       if (mode === 'loading') {
-        status = '<p data-notice-state="loading">' + esc(weekPhrase('week.loading', 'loading this week from your journal...')) + '</p>';
+        status = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.week.loading')) + '</p>';
       } else if (mode === 'failed') {
-        status = '<p class="notices-body">' + esc(weekPhrase('week.failed.title', "couldn't load this week")) + '</p>'
-          + '<p class="notices-body">' + esc(weekPhrase('week.failed.body', 'this notification stays unread until the week loads on screen.')) + '</p>';
+        status = '<p class="notices-body">' + esc(text('journal.window.notifications.week.failed.title')) + '</p>'
+          + '<p class="notices-body">' + esc(text('journal.window.notifications.week.failed.body')) + '</p>';
       } else if (deleted) {
-        status = '<p class="notices-body">' + esc(weekPhrase('week.deleted.title', 'this week is no longer in your journal')) + '</p>'
-          + '<p class="notices-body">' + esc(weekPhrase('week.deleted.body', 'that weekly reflection was deleted, so its summary was removed from this notification.')) + '</p>';
+        status = '<p class="notices-body">' + esc(text('journal.window.notifications.week.deleted.title')) + '</p>'
+          + '<p class="notices-body">' + esc(text('journal.window.notifications.week.deleted.body')) + '</p>';
       }
       const slot = mode === 'ready' ? '<div data-notice-week></div>' : '';
-      return weekBackControl()
-        + '<article class="notices-message" tabindex="-1" data-notice-focus="message" data-id="' + esc(open.id) + '" data-notice-week-state="' + esc(mode) + '">'
-        + '<p class="notices-kind">' + esc(phrase('journal.window.health.status.weekly.reflection', 'weekly reflection')) + '</p>'
-        + '<p class="notices-title">' + esc(open.title) + '</p>'
-        + (deleted ? '' : '<p class="notices-body">' + esc(open.body) + '</p>')
+      return backControl(wide)
+        + '<article class="notices-message notices-week-bar" tabindex="-1" data-notice-focus="message" data-id="' + esc(open.id) + '" data-notice-week-state="' + esc(mode) + '">'
+        + '<div class="notices-meta">'
+        + '<p class="notices-kind">' + esc(text('journal.window.health.status.weekly.reflection')) + '</p>'
         + '<p class="notices-time" data-created-at="' + esc(open.created_at) + '">' + esc(clock(open.created_at)) + '</p>'
         + '<p class="notices-read">' + esc(open.read ? text('journal.window.notifications.read') : text('journal.window.notifications.unread')) + '</p>'
+        + '</div>'
+        + '<p class="notices-title">' + esc(open.title) + '</p>'
+        + (deleted ? '' : '<p class="notices-body">' + esc(open.body) + '</p>')
         + status
         + weekActions(open, mode)
         + '</article>'
@@ -311,14 +310,18 @@
         : text('journal.window.notifications.unread');
       let html = '<h1>' + esc(text('journal.window.notifications.page.title')) + '</h1>'
         + '<p class="notices-lede">' + esc(text('journal.window.notifications.page.lede')) + '</p>'
-        + '<button type="button" class="notices-action" data-action="filter-all" aria-pressed="' + (filterUnread ? 'false' : 'true') + '">' + esc(text('journal.window.notifications.filter.all')) + '</button>'
-        + '<button type="button" class="notices-action" data-action="filter" aria-pressed="' + (filterUnread ? 'true' : 'false') + '">' + esc(unreadLabel) + '</button>';
+        + '<div class="notices-toolbar">'
+        + '<div class="notices-filters">'
+        + '<button type="button" class="notices-action notices-filter" data-action="filter-all" aria-pressed="' + (filterUnread ? 'false' : 'true') + '">' + esc(text('journal.window.notifications.filter.all')) + '</button>'
+        + '<button type="button" class="notices-action notices-filter" data-action="filter" aria-pressed="' + (filterUnread ? 'true' : 'false') + '">' + esc(unreadLabel) + '</button>'
+        + '</div>';
       if (shownUnread.length) {
         html += '<button type="button" class="notices-action" data-action="mark-shown">' + esc(text('journal.window.notifications.mark.shown', [['count', shownUnread.length]])) + '</button>';
       }
+      html += '</div>';
       if (undoRows && undoRows.length) {
-        html += '<p data-notice-undo="true" data-undo-count="' + esc(String(undoRows.length)) + '">'
-          + esc(text('journal.window.notifications.undo.text', [['count', undoRows.length]]))
+        html += '<p class="notices-undo" data-notice-undo="true" data-undo-count="' + esc(String(undoRows.length)) + '">'
+          + '<span>' + esc(text('journal.window.notifications.undo.text', [['count', undoRows.length]])) + '</span>'
           + ' <button type="button" class="notices-action" data-action="undo">' + esc(text('journal.window.notifications.undo.action')) + '</button></p>';
       }
       return html;
@@ -342,19 +345,10 @@
     function ordinaryDetail(open, wide) {
       const dest = notice.parseTarget(open.target);
       const condition = stateLabel(open.state);
-      const back = wide ? '' : '<button type="button" class="notices-action" data-action="back">' + esc(text('journal.window.notifications.back')) + '</button>';
+      const back = backControl(wide);
       let actions;
       if (removeAsk) {
-        const warning = open.state === 'active'
-          ? '<p class="notices-remove-note" data-notice-warning="active">' + esc(text('journal.window.notifications.remove.warning')) + '</p>'
-          : '';
-        actions = '<div class="notices-confirm" data-notice-confirm="remove">'
-          + '<p class="notices-body">' + esc(phrase('journal.window.notifications.remove.confirm.title', 'remove this notification from your list?')) + '</p>'
-          + '<p class="notices-body">' + esc(phrase('journal.window.notifications.remove.confirm.body', 'this clears it from your notification history on all devices.')) + '</p>'
-          + warning
-          + '<button type="button" class="notices-action" data-action="remove">' + esc(phrase('journal.window.notifications.remove.confirm.ok', 'remove')) + '</button>'
-          + '<button type="button" class="notices-action" data-action="remove-cancel">' + esc(phrase('journal.window.notifications.remove.confirm.cancel', 'cancel')) + '</button>'
-          + '</div>';
+        actions = removeConfirmHtml(open, true);
       } else {
         actions = '<div class="notices-actions">'
           + (dest ? '<a class="notices-action" data-action="open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
@@ -384,6 +378,7 @@
       const keptWeek = detachLiveWeek();
       const keptFocus = keptWeek && active && keptWeek.contains(active) ? active : null;
       const wide = (root.clientWidth || 0) >= 720;
+      lastWide = wide;
       const open = findItem(openId);
       const rows = visibleItems();
       const groups = new Map();
@@ -444,7 +439,7 @@
       } else if (openId && !open) {
         detailHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
       } else if (open && weekDayOf(open) && weekPhase) {
-        detailHtml = weekBar(open, weekPhase);
+        detailHtml = weekBar(open, weekPhase, wide);
       } else if (open) {
         detailHtml = ordinaryDetail(open, wide);
       } else if (wide) {
@@ -931,6 +926,16 @@
       void maybeView(id, stamp);
     }
 
+    async function runBatch(action) {
+      if (batchBusy) return;
+      batchBusy = true;
+      try {
+        await action();
+      } finally {
+        batchBusy = false;
+      }
+    }
+
     async function markShown() {
       const snapshot = visibleItems()
         .filter((row) => !row.read && row.kind !== 'test')
@@ -940,6 +945,7 @@
           revision: row.revision,
           attention: row.attention_revision,
         }));
+      if (!snapshot.length) return;
       const joined = [];
       for (const row of snapshot) {
         const result = await notice.postNoticeWrite({
@@ -975,7 +981,7 @@
         }
       }
       undoRows = joined.length ? joined : null;
-      paint();
+      if (!closed) paint();
     }
 
     async function undoShown() {
@@ -1002,7 +1008,7 @@
           }
         }
       }
-      paint();
+      if (!closed) paint();
     }
 
     function inWeekControl(node) {
@@ -1039,11 +1045,11 @@
         loadList(null);
       }
       if (action === 'filter') {
-        filterUnread = !filterUnread;
+        filterUnread = true;
         loadList(null);
       }
-      if (action === 'mark-shown') markShown();
-      if (action === 'undo' && !inWeekControl(node)) undoShown();
+      if (action === 'mark-shown') runBatch(markShown);
+      if (action === 'undo' && !inWeekControl(node)) runBatch(undoShown);
       if (action === 'read') {
         const item = findItem(openId);
         write('read', item ? !item.read : true);
@@ -1169,6 +1175,11 @@
       else if (target && typeof target.addEventListener === 'function') target.addEventListener(type, fn);
     };
     listen(doc, 'visibilitychange', resumeView);
+    listen(pageWin, 'resize', () => {
+      if (closed) return;
+      const nextWide = (root.clientWidth || 0) >= 720;
+      if (nextWide !== lastWide) paint();
+    });
     let coverObserver = null;
     const CoverObserver = pageWin.MutationObserver;
     if (typeof CoverObserver === 'function' && doc.documentElement) {

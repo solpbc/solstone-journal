@@ -31555,3 +31555,15 @@ journal.window.notifications.settings.browser.granted = alerts are on in this br
 journal.window.notifications.settings.browser.turn.on = turn on browser alerts
 
 journal.window.notifications.settings.devices.title = paired devices registered for alerts
+
+journal.window.notifications.week.open = open in today
+
+journal.window.notifications.week.loading = loading this week from your journal...
+
+journal.window.notifications.week.failed.title = couldn't load this week
+
+journal.window.notifications.week.failed.body = this notification stays unread until the week loads on screen.
+
+journal.window.notifications.week.deleted.title = this week is no longer in your journal
+
+journal.window.notifications.week.deleted.body = that weekly reflection was deleted, so its summary was removed from this notification.
