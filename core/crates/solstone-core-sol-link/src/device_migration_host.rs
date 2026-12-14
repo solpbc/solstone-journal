@@ -106,7 +106,7 @@ enum DecisionCheckpoint {
     Complete,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct OperationRecord {
     caller_cid: String,
@@ -163,12 +163,60 @@ pub struct MigrationIssuanceContext {
     pub relay_access: Option<RelayAccessSnapshot>,
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[path = "device_migration_issuance.rs"]
+mod issuance_guard;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use issuance_guard::RekeyAccess;
+
+#[path = "device_migration_lock.rs"]
+mod rekey_lock;
+use rekey_lock::RekeyLock;
+
 pub fn rekey(
     journal: &Path,
     caller_cid: &str,
     leaf_spki: &[u8],
     raw_body: &[u8],
     issuance: &MigrationIssuanceContext,
+) -> Result<RekeyOutcome, MigrationError> {
+    rekey_inner(
+        journal,
+        caller_cid,
+        leaf_spki,
+        raw_body,
+        issuance,
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        None,
+    )
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub fn rekey_checked(
+    journal: &Path,
+    caller_cid: &str,
+    leaf_spki: &[u8],
+    raw_body: &[u8],
+    issuance: &MigrationIssuanceContext,
+    access: &RekeyAccess<'_>,
+) -> Result<RekeyOutcome, MigrationError> {
+    rekey_inner(
+        journal,
+        caller_cid,
+        leaf_spki,
+        raw_body,
+        issuance,
+        Some(access),
+    )
+}
+
+fn rekey_inner(
+    journal: &Path,
+    caller_cid: &str,
+    leaf_spki: &[u8],
+    raw_body: &[u8],
+    issuance: &MigrationIssuanceContext,
+    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&RekeyAccess<'_>>,
 ) -> Result<RekeyOutcome, MigrationError> {
     let request: RekeyRequest = parse_request(raw_body)?;
     if request.protocol_version != 1 {
@@ -185,16 +233,25 @@ pub fn rekey(
     validate_csr_spki(&request.csr, leaf_spki)?;
 
     let operation_id = request.operation_id.clone();
-    let auth_path = authorization_path(journal);
+    let lock = || {
+        RekeyLock::acquire(
+            journal,
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            access,
+        )
+    };
     let generation = {
-        let guard = hold_lock(&auth_path, LockOptions::default())
-            .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-        let mut records = read_migration_records(journal)?;
-        let entries = present_entries(&auth_path)?;
+        let guard = lock()?;
+        let mut records = guard.records()?;
+        let entries = guard.entries()?;
         let caller = entries
             .iter()
             .find(|entry| entry.fingerprint == caller_cid)
             .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        if let Some(access) = access {
+            access.check(journal, caller, None)?;
+        }
         if let Some(index) = records
             .operations
             .iter()
@@ -208,6 +265,20 @@ pub fn rekey(
             if record.raw_body != raw_body {
                 return Err(MigrationError::new(Code::MigrationOperationConflict));
             }
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Some(access) = access
+                && (record.checkpoint != OperationCheckpoint::Reserved
+                    || record.issued_pem.is_some())
+            {
+                return issuance_guard::replay(
+                    journal,
+                    guard.checked()?,
+                    caller,
+                    &entries,
+                    record,
+                    access,
+                );
+            }
             if record.checkpoint == OperationCheckpoint::Issued {
                 return Ok(RekeyOutcome {
                     response: rekey_response(record)?,
@@ -216,7 +287,7 @@ pub fn rekey(
             }
             if record.issued_pem.is_some() {
                 let response = rekey_response(record)?;
-                recover_operation_row(journal, &guard, caller, record)?;
+                recover_operation_row(journal, guard.legacy()?, caller, record)?;
                 return Ok(RekeyOutcome {
                     response,
                     created: false,
@@ -229,7 +300,7 @@ pub fn rekey(
             record.checkpoint = OperationCheckpoint::Reserved;
             record.order = latest_order;
             let generation = record.generation;
-            write_operation(journal, record)?;
+            guard.save(record)?;
             generation
         } else {
             let generation = 1;
@@ -245,7 +316,7 @@ pub fn rekey(
                 generation,
                 order: next_order(&records),
             };
-            write_operation(journal, &record)?;
+            guard.save(&record)?;
             records.operations.push(record);
             generation
         }
@@ -279,14 +350,15 @@ pub fn rekey(
     let pairing = pair_response_json(&response, issuance.relay_access.as_ref())
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
 
-    let guard = hold_lock(&auth_path, LockOptions::default())
-        .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
-    let entries = present_entries(&auth_path)?;
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    tests::issuance::event(tests::issuance::Event::Signed)?;
+    let guard = lock()?;
+    let entries = guard.entries()?;
     let caller = entries
         .iter()
         .find(|entry| entry.fingerprint == caller_cid)
         .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
-    let mut records = read_migration_records(journal)?;
+    let mut records = guard.records()?;
     let record = records
         .operations
         .iter_mut()
@@ -294,6 +366,23 @@ pub fn rekey(
         .ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?;
     if record.caller_cid != caller_cid || record.raw_body != raw_body {
         return Err(MigrationError::new(Code::MigrationReplayForbidden));
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        if record.issued_pem.is_some() || record.checkpoint != OperationCheckpoint::Reserved {
+            // This also covers a slower signer after a winning CertRecorded.
+            return issuance_guard::replay(
+                journal,
+                guard.checked()?,
+                caller,
+                &entries,
+                record,
+                access,
+            );
+        }
+        if record.generation == generation {
+            access.record(journal, caller, &entries, issued.cid())?;
+        }
     }
     if record.generation != generation {
         if record.issued_pem.is_some() {
@@ -306,7 +395,7 @@ pub fn rekey(
     }
     if record.issued_pem.is_some() {
         let stored_response = rekey_response(record)?;
-        recover_operation_row(journal, &guard, caller, record)?;
+        recover_operation_row(journal, guard.legacy()?, caller, record)?;
         return Ok(RekeyOutcome {
             response: stored_response,
             created: false,
@@ -315,11 +404,33 @@ pub fn rekey(
     record.issued_pem = Some(issued.pem().to_owned());
     record.issued_cid = Some(issued.cid().to_owned());
     record.pairing = Some(pairing);
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    tests::issuance::event(tests::issuance::Event::BeforeRecord)?;
     record.checkpoint = OperationCheckpoint::CertRecorded;
-    write_operation(journal, record)?;
-    add_operation_row(journal, &guard, caller, record)?;
+    guard.save(record)?;
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    tests::issuance::event(tests::issuance::Event::BeforeAdd)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        access.check(
+            journal,
+            caller,
+            Some((
+                certificate_digest(issued.cid())
+                    .ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?,
+                true,
+            )),
+        )?;
+    }
+    guard.add(caller, record)?;
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    tests::issuance::event(tests::issuance::Event::AfterAdd)?;
     record.checkpoint = OperationCheckpoint::Issued;
-    write_operation(journal, record)?;
+    guard.save(record)?;
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if let Some(access) = access {
+        access.current(journal, caller)?;
+    }
     Ok(RekeyOutcome {
         response: rekey_response(record)?,
         created: true,
@@ -376,12 +487,10 @@ fn validated_p256_point(unused_bits: u8, point: &[u8]) -> Result<bool, Migration
     Ok(agreement::agree_ephemeral(ephemeral, &peer, |_| ()).is_ok())
 }
 
-fn add_operation_row(
-    journal: &Path,
-    guard: &solstone_core_journal_io::FileLock,
+fn operation_entry(
     caller: &ClientEntry,
     record: &OperationRecord,
-) -> Result<(), MigrationError> {
+) -> Result<ClientEntry, MigrationError> {
     let request: RekeyRequest = parse_request(&record.raw_body)?;
     let cid = record
         .issued_cid
@@ -402,6 +511,17 @@ fn add_operation_row(
         Platform::from_wire(&request.platform)
             .ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?,
     );
+    Ok(entry)
+}
+
+fn add_operation_row(
+    journal: &Path,
+    guard: &solstone_core_journal_io::FileLock,
+    caller: &ClientEntry,
+    record: &OperationRecord,
+) -> Result<(), MigrationError> {
+    let entry = operation_entry(caller, record)?;
+    let cid = entry.fingerprint.as_str();
     let mut ledger = AuthorizationLedger::new(journal);
     let row = read_authorized_clients(&authorization_path(journal));
     match row {
@@ -1198,6 +1318,9 @@ mod tests {
     use crate::client_description_store::put_self_description;
     use crate::ledger::{ClientRole, DeviceActivityRead};
     use crate::pairing_identity::Platform;
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(super) mod issuance;
 
     static NEXT: AtomicU64 = AtomicU64::new(0);
     const OLD: &str = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

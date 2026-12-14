@@ -33,7 +33,7 @@ use solstone_core_sol_link::client_status::{
     SourceDelivery, inspect_clients_at,
 };
 use solstone_core_sol_link::device_migration::{
-    MigrationError, MigrationIssuanceContext, migration_state, rekey,
+    MigrationError, MigrationIssuanceContext, migration_state,
 };
 use solstone_core_sol_link::pairing::RelayAccessSnapshot;
 use solstone_core_sol_link::pairing::addresses::{
@@ -106,6 +106,12 @@ pub(crate) fn router(prefix: &str, pair_windows: Arc<PairWindowManager>) -> Rout
 }
 
 async fn rekey_device(
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    context: Option<Extension<crate::door::RekeyContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(pair_windows): Extension<Arc<PairWindowManager>>,
     basis: Option<Extension<AccessBasis>>,
@@ -148,7 +154,24 @@ async fn rekey_device(
         local_endpoints,
         relay_access,
     };
-    match rekey(&root.0, &cid, &leaf_spki, &body, &issuance) {
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let result = match context {
+        Some(Extension(context)) => context.run(&root.0, &cid, &leaf_spki, &body, &issuance),
+        None => return migration_state_unavailable(),
+    };
+    #[cfg(not(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos")
+    )))]
+    let result = solstone_core_sol_link::device_migration::rekey(
+        &root.0, &cid, &leaf_spki, &body, &issuance,
+    );
+    match result {
         Ok(outcome) => {
             let status = if outcome.created {
                 StatusCode::CREATED
@@ -1043,6 +1066,12 @@ mod tests {
         let journal = EstablishedJournal::new();
         let (cid, leaf_spki, csr) = migration_identity(journal.0.path());
         let app = crate::router(journal.0.path().to_path_buf());
+        #[cfg(all(
+            test,
+            feature = "full-tests",
+            any(target_os = "linux", target_os = "macos")
+        ))]
+        let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));
         let snapshot = PairingSnapshot {
             endpoints: vec![LocalEndpoint {
                 ip: "192.0.2.44".parse().unwrap(),

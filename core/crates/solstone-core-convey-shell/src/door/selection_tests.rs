@@ -668,6 +668,11 @@ async fn network_refusal_report_contention_permits_ping_and_stop() {
         f.client_config(0),
     )
     .await;
+    // Contend only with the refusal reporter. Recovery deliberately
+    // joins a blocked handshake writer, covered by the presence test.
+    timeout(LIMIT, config.dual.buffered.handshake_recorded.notified())
+        .await
+        .unwrap();
     for id in (1..=33).step_by(2) {
         peer.write_all(&Frame::new(id, FLAG_OPEN, Vec::new()).encode().unwrap())
             .await
@@ -847,6 +852,7 @@ async fn stalled_handler(disconnect: bool) {
 
 #[derive(Default)]
 pub(super) struct Buffered {
+    pub(super) handshake_recorded: tokio::sync::Notify,
     pub(super) pause: AtomicBool,
     pub(super) waiting: tokio::sync::Notify,
     pub(super) eof: tokio::sync::Notify,

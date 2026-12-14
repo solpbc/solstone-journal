@@ -26,6 +26,17 @@ impl Generations {
         Ok(())
     }
 
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn eligible_replay(&self, issuer: Cid, child: Cid, repair: bool) -> bool {
+        issuer != child
+            && self.permits_legacy(issuer)
+            && self.permits_legacy(child)
+            && match self.history.rekeys.get(&child) {
+                Some(edge) => edge.issuer == issuer,
+                None => !repair, // Pre-upgrade completed issuance only. Never add a row.
+            }
+    }
+
     /// The issuer has just signed a new certificate and checked the
     /// ledger under the same authorization guard. Never call on import.
     pub(super) fn legacy_pair(&mut self, cid: Cid) -> Result<()> {

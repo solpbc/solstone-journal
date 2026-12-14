@@ -17,6 +17,10 @@ pub struct AdmissionLedger<'a> {
 }
 
 impl HomeFiles {
+    pub(crate) fn validate_inventory(&self, bytes: &[u8]) -> Result<()> {
+        seed_inventory(self.jid, bytes).map(|_| ())
+    }
+
     pub fn admission_ledger(&self, target: TargetUse) -> Result<AdmissionLedger<'_>> {
         let lock = AuthorizationGuard::acquire(&target).map_err(|_| BAD)?;
         let guard = AdmissionLedger {

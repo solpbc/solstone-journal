@@ -291,3 +291,61 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
         lease,
     })
 }
+
+use solstone_core_sol_link::{
+    device_migration::{
+        MigrationError, MigrationIssuanceContext, MigrationReasonCode, RekeyAccess, RekeyOutcome,
+        rekey_checked,
+    },
+    generations::carriers::Work,
+};
+
+// Explicit on every stream. Missing context is never upgrade authority.
+#[derive(Clone)]
+pub(crate) struct RekeyContext(Option<(Arc<DoorConnectionConfig>, Work)>);
+
+impl RekeyContext {
+    pub(super) fn new(config: &Arc<DoorConnectionConfig>, work: &Work) -> Self {
+        Self(
+            config
+                .dual
+                .proofs
+                .as_ref()
+                .map(|_| (config.clone(), work.clone())),
+        )
+    }
+
+    #[cfg(test)]
+    pub(crate) fn uninstalled() -> Self {
+        Self(None)
+    }
+
+    pub(crate) fn run(
+        &self,
+        root: &std::path::Path,
+        cid: &str,
+        leaf: &[u8],
+        body: &[u8],
+        issuance: &MigrationIssuanceContext,
+    ) -> Result<RekeyOutcome, MigrationError> {
+        let Some((config, work)) = &self.0 else {
+            return solstone_core_sol_link::device_migration::rekey(
+                root, cid, leaf, body, issuance,
+            );
+        };
+        let off = MigrationError {
+            reason: MigrationReasonCode::MigrationStateUnavailable,
+        };
+        let service = config.dual.proofs.as_ref().ok_or(off)?;
+        let _writer = work.writer().ok_or(off)?;
+        let target = config.dual.target.begin().map_err(|_| off)?;
+        let active = || work.live() && !service.stopped.load(Ordering::Acquire);
+        let access = RekeyAccess {
+            files: &service.files,
+            view: &service.view,
+            target: &target,
+            active: &active,
+        };
+        rekey_checked(root, cid, leaf, body, issuance, &access)
+    }
+}
