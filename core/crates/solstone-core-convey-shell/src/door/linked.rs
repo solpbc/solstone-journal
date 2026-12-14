@@ -31,6 +31,7 @@ pub(super) struct Service {
     pub(super) choice_drain_limit: Duration,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) hold_legacy: Mutex<Option<Hold>>,
+    pub(super) hold_move: Mutex<Option<Hold>>,
 }
 
 #[cfg(all(test, feature = "full-tests", unix))]
@@ -101,6 +102,7 @@ fn text(cid: Cid) -> Result<LinkedDeviceCid, Refusal> {
 #[derive(Default)]
 struct Effects {
     prior: Option<Drain>,
+    signer: Option<spl_home::JournalSigner>,
     registered: Option<(Lease, LinkedDeviceCid)>,
 }
 
@@ -116,10 +118,22 @@ impl AdmissionGuard for Policy<'_> {
     }
 
     fn authorize(&mut self, c: Candidate) -> Result<(), Refusal> {
-        if c.kind == ProofKind::Move || c.status == Status::Moving || c.predecessor.is_some() {
+        if c.status == Status::Moving
+            || c.predecessor.is_some()
+            || (c.kind == ProofKind::Move && c.status != Status::Active)
+        {
             return Err(Refusal::Unavailable);
         }
-        self.guard.authorize(c.identity.cid)
+        self.guard.authorize(c.identity.cid)?;
+        if c.kind == ProofKind::Move {
+            self.effects.signer = Some(
+                self.guard
+                    .ledger
+                    .move_signer()
+                    .map_err(|_| Refusal::Unavailable)?,
+            );
+        }
+        Ok(())
     }
 
     fn fence(&mut self, c: Candidate) {
@@ -256,13 +270,14 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
         let _ = reply.finish(slot.end).await;
         return None;
     };
+    let admission = config.clone();
     let (reply, effects) = blocking(scope, slot, move |active| {
         let mut effects = Effects::default();
         let reply = service
             .files
             .decide(&service.view, leg, limits, || {
                 Some(Policy {
-                    guard: Locked::acquire(&config)?,
+                    guard: Locked::acquire(&admission)?,
                     effects: &mut effects,
                     active,
                 })
@@ -274,13 +289,42 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
     if let Some(prior) = effects.prior {
         tokio::time::timeout_at(slot.end, prior.wait()).await.ok()?;
     }
-    let Admission::Traffic {
-        connection, driver, ..
-    } = reply.finish(slot.end).await.ok()?
-    else {
-        return None;
-    };
+    let admitted = reply.finish(slot.end).await.ok()?;
     let (lease, cid) = effects.registered?;
+    let (connection, driver) = match admitted {
+        Admission::Closed => return None,
+        Admission::Traffic {
+            connection, driver, ..
+        } => (connection, driver),
+        Admission::Move(leg) => {
+            let work = scope.lease.insert(lease).work();
+            let exchange = leg.receive(&effects.signer?, slot.end).await.ok()?;
+            let issuing = work.clone();
+            let (exchange, receipt) = blocking(scope, slot, move |active| {
+                let _writer = issuing.writer()?;
+                let guard = Locked::acquire(&config)?;
+                let service = guard.service;
+                let receipt = guard
+                    .ledger
+                    .move_receipt(&service.view, &exchange, &|| {
+                        active() && issuing.live() && !service.stopped.load(Ordering::Acquire)
+                    })
+                    .ok()?;
+                drop(guard);
+                if let Some((notify, release)) = service.hold_move.lock().unwrap().take() {
+                    notify.send(()).ok()?;
+                    release.recv_timeout(Duration::from_secs(10)).ok()?;
+                }
+                (active() && issuing.live() && !service.stopped.load(Ordering::Acquire))
+                    .then_some((exchange, receipt))
+            })
+            .await?;
+            if work.live() {
+                let _ = exchange.respond(&receipt).await;
+            }
+            return None;
+        }
+    };
     let basis = AccessBasis::LinkedDevice {
         cid,
         carrier: carrier_from_peer(peer),

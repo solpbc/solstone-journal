@@ -322,5 +322,6 @@ pub(super) fn service(
         draining: Default::default(),
         choice_drain_limit: std::time::Duration::from_secs(10),
         hold_legacy: Default::default(),
+        hold_move: Default::default(),
     })
 }

@@ -81,6 +81,7 @@ fn install_with_limit(
         draining: Default::default(),
         choice_drain_limit,
         hold_legacy: Default::default(),
+        hold_move: Default::default(),
     }));
     account
 }
@@ -162,6 +163,28 @@ async fn verdict(peer: &mut Client, pending: Pending, expected: u8) {
     if expected != 0 {
         closed(peer).await;
     }
+}
+async fn move_leg(mut peer: Client) -> Client {
+    let pending = submit(&mut peer, ID, ProofKind::Move, false).await;
+    let mut reply = [0; 34];
+    timeout(LIMIT, peer.read_exact(&mut reply))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(pending.finish(&reply) == Outcome::MoveOnly(ID));
+    let mut head = [0; 3];
+    timeout(LIMIT, peer.read_exact(&mut head))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(head[0], 0x33);
+    let size = usize::from(u16::from_be_bytes([head[1], head[2]]));
+    assert!((8..=72).contains(&size));
+    timeout(LIMIT, peer.read_exact(&mut vec![0; size]))
+        .await
+        .unwrap()
+        .unwrap();
+    peer
 }
 async fn refuse(d: &DoorLifecycle, expected: u8, kind: ProofKind) {
     let mut peer = open(d).await;
@@ -320,7 +343,13 @@ async fn invalid_proof_skips_the_ledger_and_restore_holds_both_protocols() {
     release_target_for_restore(&f.root);
     let (peer, _, _) = controlled(&d, true, device(&[SPL])).await;
     let mut direct = accepted(peer, &f, Carrier::Direct).await;
-    refuse(&d, 3, ProofKind::Move).await;
+    let mut moving = move_leg(open(&d).await).await;
+    let ping_frame = spl_core::frame::Frame::control_ping([5; 8])
+        .encode()
+        .unwrap();
+    moving.write_all(&ping_frame).await.unwrap();
+    moving.flush().await.unwrap();
+    closed(&mut moving).await;
     ping(&mut direct).await;
     d.shutdown_and_wait().await;
     closed(&mut direct).await;
@@ -2038,3 +2067,84 @@ async fn completed_predecessor_cleanup_survives_removal_of_the_successor() {
 
 #[path = "installed_tests.rs"]
 mod desktop;
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn move_loss_after_publication_preserves_exact_retry_until_revocation() {
+    use spl_core::movement::MoveRequest;
+    let f = Fixture::established(1);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let service = config.dual.proofs.as_ref().unwrap();
+    let mut traffic = accepted(open(&d).await, &f, Carrier::ViaSpl).await;
+    let key = rcgen::KeyPair::generate().unwrap();
+    let csr = rcgen::CertificateParams::default()
+        .serialize_request(&key)
+        .unwrap();
+    let wire = MoveRequest::encode(&[7; 16], &[8; 32], csr.der()).unwrap();
+    let request = MoveRequest::decode(&wire).unwrap();
+    let saved = || {
+        service
+            .files
+            .with_lock(false, |store| {
+                publication::inspect(store, now(), |home, t| {
+                    let receipt = home.retry(ID, &request, t)?.unwrap();
+                    Ok(receipt.protected_wires(ID).unwrap().1)
+                })
+                .unwrap()
+            })
+            .unwrap()
+    };
+    let mut original = None;
+    for revoke in [false, true] {
+        let (notify, ready) = tokio::sync::oneshot::channel();
+        let (release, hold) = std::sync::mpsc::channel();
+        *service.hold_move.lock().unwrap() = Some((notify, hold));
+        let (peer, _, _) = controlled(&d, true, device(&[SPL])).await;
+        let mut leg = move_leg(peer).await;
+        leg.write_all(&wire).await.unwrap();
+        leg.flush().await.unwrap();
+        timeout(LIMIT, ready).await.unwrap().unwrap();
+        let bytes = saved();
+        if revoke {
+            assert!(original.as_ref() == Some(&bytes));
+            let removed = service
+                .files
+                .with_lock(false, |store| {
+                    publication::revoke(store, spl_core::ca::sha256(f.client_der(0)), now())
+                        .unwrap()
+                })
+                .unwrap();
+            let drain = config.dual.live.retire(&removed);
+            release.send(()).unwrap();
+            timeout(LIMIT, drain.wait()).await.unwrap();
+            closed(&mut leg).await;
+            closed(&mut traffic).await;
+            refuse(&d, 1, ProofKind::Move).await;
+            break;
+        }
+        // Lose the result at the blocking worker boundary, after publication.
+        drop(release);
+        closed(&mut leg).await;
+        let mut changed = wire.clone();
+        changed[17] ^= 1;
+        let mut bad = move_leg(open(&d).await).await;
+        bad.write_all(&changed).await.unwrap();
+        bad.flush().await.unwrap();
+        closed(&mut bad).await;
+        let mut retry = move_leg(open(&d).await).await;
+        retry.write_all(&wire).await.unwrap();
+        retry.flush().await.unwrap();
+        let mut replay = vec![0; bytes.len()];
+        timeout(LIMIT, retry.read_exact(&mut replay))
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(replay == bytes);
+        closed(&mut retry).await;
+        original = Some(bytes);
+        ping(&mut traffic).await;
+    }
+    d.shutdown_and_wait().await;
+}

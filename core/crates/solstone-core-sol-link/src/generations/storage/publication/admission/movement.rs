@@ -38,6 +38,12 @@ fn verify_issuer(issuer: &[u8], leaf: &[u8]) -> Result<()> {
 }
 
 impl AdmissionLedger<'_> {
+    /// Only the committed journal identity may sign a MOVE_IDENT.
+    pub fn move_signer(&self) -> Result<spl_home::JournalSigner> {
+        let (_, identity) = self.move_context()?;
+        crate::ca::move_signer(identity.ca()).ok_or(BAD)
+    }
+
     /// Run on the blocking worker while the authenticated move leg is live.
     /// The caller drops both guards before responding on that same leg.
     pub fn move_receipt<S: AsyncRead + AsyncWrite + Unpin>(
