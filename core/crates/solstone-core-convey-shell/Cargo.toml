@@ -171,6 +171,11 @@ path = "tests/focus_pick_dom.rs"
 name = "shell_global_facet_contract_dom"
 path = "tests/shell_global_facet_contract_dom.rs"
 
+# Cargo auto-discovery is disabled; this custom Node target exercises standalone browser alert presentation.
+[[test]]
+name = "browser_notice_dom"
+path = "tests/browser_notice_dom.rs"
+
 # Cargo auto-discovery is disabled; this custom Node target checks rendered markdown cannot become a form.
 [[test]]
 name = "markdown_form_policy_dom"

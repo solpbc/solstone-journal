@@ -610,6 +610,857 @@ try {
   // Storage unavailable: nothing persisted to remove.
 }
 
+// One tab holds the notification wait. The lease is rewritten to 45s on the
+// turn the wait starts, so a hidden tab does not need a timer to keep it.
+// One timeout wakes a follower at the recorded until, and retries a transient
+// failure. A storage event on the lease does the same wake. The lock cover
+// is not the history list: it does not by itself suppress an alert.
+const NOTICE_LEASE_KEY = 'solstone:notice-alert-leader';
+const NOTICE_CLICK_KEY = 'solstone:notice-alert-open';
+const NOTICE_LEASE_MS = 45000;
+const NOTICE_WAIT_S = 20;
+const NOTICE_RETRY_MS = 2000;
+
+function createNoticeController(env) {
+  const tab = String(env.tab || Math.random().toString(16).slice(2));
+  const AC = env.AbortController || (typeof AbortController === 'function' ? AbortController : null);
+  let stopped = false;
+  let storageChecked = false;
+  let epoch = 0;
+  let cursor = null;
+  let inflight = null;
+  let loopPromise = null;
+  let memoryClick = null;
+  let spentClick = null;
+  let timer = null;
+  let paused = false;
+  let ticketSeq = 0;
+  let resetSeq = 0;
+  let snapshotDue = null;
+  const handles = new Map();
+  const constructed = new Set();
+  const suppressed = new Set();
+  const pending = new Map();
+  const waiters = [];
+
+  function now() {
+    return env.now ? env.now() : Date.now();
+  }
+  function permission() {
+    try {
+      return env.permission ? env.permission() : 'denied';
+    } catch (_) {
+      return 'denied';
+    }
+  }
+  const HOST_UNREADABLE = {};
+  function hostObject() {
+    try {
+      const value = env.host ? env.host() : env.window && env.window.__solstoneNoticeHost;
+      return value && typeof value === 'object' ? value : null;
+    } catch (_) {
+      return HOST_UNREADABLE;
+    }
+  }
+  function hostStops() {
+    const host = hostObject();
+    if (host === HOST_UNREADABLE) {
+      halt();
+      return true;
+    }
+    return !!host;
+  }
+  function readLease() {
+    let raw;
+    try {
+      raw = env.localStorage.getItem(NOTICE_LEASE_KEY);
+    } catch (_) {
+      return { error: true };
+    }
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.tab !== 'string' || typeof parsed.until !== 'number') return null;
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  }
+  function writeLease(until) {
+    env.localStorage.setItem(NOTICE_LEASE_KEY, JSON.stringify({ tab: tab, until: until }));
+    return readLease();
+  }
+  function releaseLease() {
+    const lease = readLease();
+    if (lease && !lease.error && lease.tab === tab) {
+      try { env.localStorage.removeItem(NOTICE_LEASE_KEY); } catch (_) {}
+    }
+  }
+  function stillLead() {
+    const lease = readLease();
+    return !!(lease && !lease.error && lease.tab === tab && now() < lease.until);
+  }
+  function releaseWaiters() {
+    const pendingWaiters = waiters.splice(0, waiters.length);
+    pendingWaiters.forEach(function (resolve) { resolve(); });
+  }
+  function clearTimer() {
+    if (!timer) return;
+    timer.live = false;
+    const id = timer.id;
+    timer = null;
+    try {
+      if (typeof env.cancel === 'function') env.cancel(id);
+      else if (typeof clearTimeout === 'function') clearTimeout(id);
+    } catch (_) {}
+  }
+  function arm(delay) {
+    clearTimer();
+    if (stopped || paused) return;
+    const record = { live: true, id: 0 };
+    const fire = function () {
+      if (!record.live || timer !== record || stopped || paused) return;
+      timer = null;
+      wake();
+    };
+    try {
+      const wait = delay > 0 ? delay : 0;
+      record.id = typeof env.schedule === 'function' ? env.schedule(fire, wait) : setTimeout(fire, wait);
+    } catch (_) {
+      return;
+    }
+    timer = record;
+  }
+  function keyOf(generation, id) {
+    return generation + '\n' + id;
+  }
+  function closeHandle(generation, id) {
+    const note = handles.get(keyOf(generation, id));
+    if (!note) return;
+    handles.delete(keyOf(generation, id));
+    try { note.close(); } catch (_) {}
+  }
+  function closeOwned() {
+    Array.from(handles.values()).forEach(function (note) {
+      try { note.close(); } catch (_) {}
+    });
+    handles.clear();
+  }
+  function dropPending() {
+    pending.clear();
+  }
+  function halt() {
+    clearTimer();
+    stopped = true;
+    epoch += 1;
+    if (inflight) {
+      try { inflight.abort(); } catch (_) {}
+      inflight = null;
+    }
+    closeOwned();
+    dropPending();
+    cursor = null;
+    snapshotDue = null;
+    clearClick();
+    spentClick = null;
+    releaseLease();
+    releaseWaiters();
+  }
+  function lapse() {
+    snapshotDue = null;
+    epoch += 1;
+    if (inflight) {
+      try { inflight.abort(); } catch (_) {}
+      inflight = null;
+    }
+    closeOwned();
+    dropPending();
+    cursor = null;
+    releaseWaiters();
+    // The page calls step once. A lapse is not a stop, so this wake probes again.
+    arm(0);
+  }
+  function covered() {
+    const root = env.document && env.document.documentElement;
+    if (root && typeof root.hasAttribute === 'function' && root.hasAttribute('data-dashboard-covered')) return true;
+    const lock = env.window && env.window.solDashboardLock;
+    return !!(lock && lock.covered === true);
+  }
+  function normalizedPath() {
+    const raw = env.location && typeof env.location.pathname === 'string' ? env.location.pathname : '';
+    const stripped = raw.replace(/\/+$/, '');
+    return stripped || '/';
+  }
+  function visibleNoticeId() {
+    const read = env.window && env.window.__solstoneVisibleNoticeId;
+    if (typeof read !== 'function') return null;
+    try {
+      const value = read();
+      return hexId(value) ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function eligibility(id) {
+    const hidden = !!(env.document && env.document.hidden);
+    if (hidden || covered()) return 'show';
+    const path = normalizedPath();
+    if (path === '/app/notifications') return 'suppress';
+    if (visibleNoticeId() === id) return 'suppress';
+    return 'show';
+  }
+  function hexId(id) {
+    return typeof id === 'string' && /^[0-9a-f]{32}$/.test(id);
+  }
+  function sameClick(left, right) {
+    return !!(left && right && left.id === right.id && left.generation === right.generation);
+  }
+  function clearClick() {
+    memoryClick = null;
+    try { env.sessionStorage.removeItem(NOTICE_CLICK_KEY); } catch (_) {}
+  }
+  function readClick() {
+    try {
+      const raw = env.sessionStorage.getItem(NOTICE_CLICK_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.id === 'string') return parsed;
+      }
+    } catch (_) {}
+    return memoryClick;
+  }
+  function storeClick(id, generation) {
+    const payload = { id: id, generation: generation };
+    spentClick = null;
+    try {
+      env.sessionStorage.setItem(NOTICE_CLICK_KEY, JSON.stringify(payload));
+      memoryClick = payload;
+    } catch (_) {
+      memoryClick = payload;
+    }
+    try { if (env.window && typeof env.window.focus === 'function') env.window.focus(); } catch (_) {}
+  }
+  function completeClick() {
+    const payload = readClick();
+    if (!payload || typeof payload.id !== 'string') return;
+    if (!hexId(payload.id)) {
+      clearClick();
+      return;
+    }
+    if (sameClick(spentClick, payload)) {
+      clearClick();
+      return;
+    }
+    if (!cursor || typeof cursor.generation !== 'string') return;
+    if (typeof payload.generation !== 'string' || cursor.generation !== payload.generation) {
+      clearClick();
+      return;
+    }
+    if (covered()) return;
+    if (hostStops() || permission() !== 'granted') {
+      if (!stopped) halt();
+      return;
+    }
+    if (!stillLead()) return;
+    spentClick = { id: payload.id, generation: payload.generation };
+    clearClick();
+    try {
+      if (env.location && typeof env.location.assign === 'function') {
+        env.location.assign('/app/notifications/' + payload.id);
+      }
+    } catch (_) {}
+  }
+  function attachClick(note, id, generation) {
+    note.onclick = function () { storeClick(id, generation); completeClick(); };
+    note.onclose = function () {};
+  }
+  function stillTicket(ticket) {
+    for (const row of pending.values()) {
+      if (row.ticket === ticket) return row;
+    }
+    return null;
+  }
+  async function readBody(response) {
+    if (!response) return null;
+    try {
+      if (typeof response.json === 'function') return await response.json();
+      return response.body || null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function requestInit(signal) {
+    const init = { method: 'GET', credentials: 'same-origin', cache: 'no-store' };
+    if (signal) init.signal = signal;
+    return init;
+  }
+  function detailItem(body, id, generation) {
+    if (!body || body.protocol_version !== 1) return null;
+    if (typeof body.generation !== 'string' || body.generation !== generation) return null;
+    const item = body.item;
+    if (!item || item.id !== id) return null;
+    return item;
+  }
+  async function loadDetail(row) {
+    let response;
+    try {
+      response = await env.fetch('/api/notifications/' + row.id, requestInit());
+    } catch (_) {
+      row.inflight = false;
+      return;
+    }
+    const current = stillTicket(row.ticket);
+    if (!current || accessStopped()) return;
+    if (response && response.status === 404) {
+      pending.delete(keyOf(row.generation, row.id));
+      closeHandle(row.generation, row.id);
+      return;
+    }
+    if (!response || response.status !== 200) {
+      current.inflight = false;
+      return;
+    }
+    const body = await readBody(response);
+    if (!stillTicket(row.ticket) || accessStopped()) return;
+    const item = detailItem(body, row.id, row.generation);
+    if (!item) {
+      current.inflight = false;
+      return;
+    }
+    if (row.purpose === 'close') {
+      pending.delete(keyOf(row.generation, row.id));
+      if (clearsPresentation(item)) closeHandle(row.generation, row.id);
+      return;
+    }
+    pending.delete(keyOf(row.generation, row.id));
+    if (clearsPresentation(item) || typeof item.title !== 'string') return;
+    if (row.eligibility === 'suppress' || constructed.has(keyOf(row.generation, row.id))) return;
+    // A cover or embedded host that appears while this detail is in flight
+    // vetoes the new interruption. A cover already present when the upsert
+    // was accepted is the lock veil, and still rings.
+    if (accessStopped()) return;
+    if (covered() && row.coveredAtAccept !== true) return;
+    if (!stillLead()) return;
+    if (!cursor || cursor.generation !== row.generation) return;
+    // The address is not evidence. One read of the rendered id, after the detail returns.
+    if (visibleNoticeId() === row.id) return;
+    let note;
+    try {
+      note = new env.Notification(item.title, {
+        body: typeof item.body === 'string' ? item.body : '',
+        tag: 'solstone-notice:' + encodeURIComponent(row.generation) + ':' + row.id
+      });
+    } catch (_) {
+      return;
+    }
+    attachClick(note, row.id, row.generation);
+    handles.set(keyOf(row.generation, row.id), note);
+    constructed.add(keyOf(row.generation, row.id));
+  }
+  function pump() {
+    if (stopped) return;
+    for (const row of pending.values()) {
+      if (row.inflight || row.purpose !== 'show') continue;
+      row.inflight = true;
+      void loadDetail(row);
+    }
+  }
+  function beginShow(generation, id) {
+    const mapKey = keyOf(generation, id);
+    if (constructed.has(mapKey) || suppressed.has(mapKey) || pending.has(mapKey)) return;
+    const decision = eligibility(id);
+    if (decision === 'suppress') {
+      suppressed.add(mapKey);
+      return;
+    }
+    pending.set(mapKey, {
+      ticket: ++ticketSeq,
+      id: id,
+      generation: generation,
+      purpose: 'show',
+      eligibility: decision,
+      coveredAtAccept: covered(),
+      inflight: false
+    });
+  }
+  function beginClose(generation, id) {
+    if (!handles.has(keyOf(generation, id))) return;
+    const mapKey = keyOf(generation, id);
+    pending.set(mapKey, {
+      ticket: ++ticketSeq,
+      id: id,
+      generation: generation,
+      purpose: 'close',
+      inflight: true
+    });
+    void loadDetail(pending.get(mapKey));
+  }
+  function dropShow(generation, id) {
+    const mapKey = keyOf(generation, id);
+    const row = pending.get(mapKey);
+    if (row && row.purpose === 'show') pending.delete(mapKey);
+  }
+  function applyItem(generation, item) {
+    if (!item || !hexId(item.id)) return;
+    if (item.op === 'cancel') {
+      closeHandle(generation, item.id);
+      dropShow(generation, item.id);
+      return;
+    }
+    if (item.op !== 'upsert') return;
+    if (item.alert !== true) {
+      dropShow(generation, item.id);
+      beginClose(generation, item.id);
+      return;
+    }
+    beginShow(generation, item.id);
+  }
+  function cursorPair(body) {
+    return typeof body.generation === 'string'
+      && typeof body.revision === 'number'
+      && Number.isFinite(body.revision);
+  }
+  function invalidateScope() {
+    closeOwned();
+    dropPending();
+    constructed.clear();
+    suppressed.clear();
+    clearClick();
+    spentClick = null;
+  }
+  function accessStopped() {
+    if (stopped) return true;
+    if (hostStops() || permission() !== 'granted') {
+      halt();
+      return true;
+    }
+    return false;
+  }
+  async function reconcileSameGeneration(generation, seq) {
+    const turn = epoch;
+    const floor = cursor && cursor.generation === generation && typeof cursor.since === 'number'
+      ? cursor.since
+      : null;
+    let response;
+    try {
+      response = await env.fetch('/api/notifications?limit=1', requestInit());
+    } catch (_) {
+      if (seq !== resetSeq || turn !== epoch || stopped) return 'stop';
+      if (accessStopped()) return 'stop';
+      if (!stillLead()) return 'lapse';
+      return 'retry';
+    }
+    if (seq !== resetSeq || turn !== epoch || stopped) return 'stop';
+    if (accessStopped()) return 'stop';
+    const kind = responseKind(response);
+    if (kind === 'reject') {
+      halt();
+      return 'stop';
+    }
+    if (!stillLead()) return 'lapse';
+    if (kind !== 'ok') return 'retry';
+    const listBody = await readBody(response);
+    if (seq !== resetSeq || turn !== epoch || stopped) return 'stop';
+    if (accessStopped()) return 'stop';
+    if (!stillLead()) return 'lapse';
+    if (!listBody || listBody.protocol_version !== 1 || typeof listBody.generation !== 'string') return 'retry';
+    if (typeof listBody.revision !== 'number' || !Number.isFinite(listBody.revision)) return 'retry';
+    if (listBody.generation !== generation) {
+      if (inflight) {
+        try { inflight.abort(); } catch (_) {}
+        inflight = null;
+      }
+      cursor = { generation: listBody.generation, since: listBody.revision };
+      invalidateScope();
+      return 'ok';
+    }
+    // A page behind the reset cursor is not adopted, so the next wait cannot rewind.
+    if (floor !== null && listBody.revision < floor) return 'retry';
+    cursor = { generation: listBody.generation, since: listBody.revision };
+    await reconcileSnapshot(listBody, turn);
+    if (seq !== resetSeq || turn !== epoch || stopped) return 'stop';
+    if (accessStopped()) return 'stop';
+    if (!stillLead()) return 'lapse';
+    if (!cursor || cursor.generation !== listBody.generation || cursor.since < listBody.revision) {
+      cursor = { generation: listBody.generation, since: listBody.revision };
+    }
+    completeClick();
+    return 'ok';
+  }
+  async function finishSnapshot(due) {
+    const settled = await reconcileSameGeneration(due.generation, due.seq);
+    if (settled === 'ok') {
+      snapshotDue = null;
+      return 'continue';
+    }
+    if (settled === 'lapse') {
+      snapshotDue = null;
+      return 'lapse';
+    }
+    if (settled === 'retry') {
+      arm(NOTICE_RETRY_MS);
+      return 'idle';
+    }
+    snapshotDue = null;
+    return 'stop';
+  }
+  function applyBody(body) {
+    if (!body || body.protocol_version !== 1 || !cursorPair(body)) return false;
+    if (body.reset === true) {
+      resetSeq += 1;
+      const previous = cursor ? cursor.generation : null;
+      cursor = { generation: body.generation, since: body.revision };
+      if (previous !== body.generation) {
+        snapshotDue = null;
+        invalidateScope();
+        return true;
+      }
+      // Detail started before the gap must not post after this reset. Owned notices and a stored click stay.
+      dropPending();
+      snapshotDue = { generation: body.generation, seq: resetSeq };
+      return true;
+    }
+    snapshotDue = null;
+    cursor = { generation: body.generation, since: body.revision };
+    const items = Array.isArray(body.items) ? body.items : [];
+    items.forEach(function (item) { applyItem(cursor.generation, item); });
+    pump();
+    completeClick();
+    return true;
+  }
+  function responseKind(response) {
+    if (!response) return 'transient';
+    if (response.status === 401 || response.status === 403 || response.status === 404) return 'reject';
+    if (response.status !== 200) return 'transient';
+    return 'ok';
+  }
+  async function probe(turn) {
+    let ready;
+    try {
+      ready = await env.fetch('/app/notifications/ready.json', requestInit());
+    } catch (_) {
+      return 'transient';
+    }
+    if (turn !== epoch || stopped) return 'stopped';
+    if (accessStopped()) return 'stopped';
+    const readyKind = responseKind(ready);
+    if (readyKind === 'reject') return 'reject';
+    if (readyKind !== 'ok') return 'transient';
+    const readyBody = await readBody(ready);
+    if (turn !== epoch || stopped) return 'stopped';
+    if (accessStopped()) return 'stopped';
+    if (!readyBody || readyBody.protocol_version !== 1) return 'unsupported';
+    if (!stillLead()) return 'lapse';
+    let list;
+    try {
+      list = await env.fetch('/api/notifications?limit=1', requestInit());
+    } catch (_) {
+      return 'transient';
+    }
+    if (turn !== epoch || stopped) return 'stopped';
+    if (accessStopped()) return 'stopped';
+    const listKind = responseKind(list);
+    if (listKind === 'reject') return 'reject';
+    if (listKind !== 'ok') return 'transient';
+    const listBody = await readBody(list);
+    if (turn !== epoch || stopped) return 'stopped';
+    if (accessStopped()) return 'stopped';
+    if (!stillLead()) return 'lapse';
+    if (!listBody || listBody.protocol_version !== 1 || typeof listBody.generation !== 'string'
+        || typeof listBody.revision !== 'number' || !Number.isFinite(listBody.revision)) {
+      return 'unsupported';
+    }
+    const generation = listBody.generation;
+    const since = listBody.revision;
+    cursor = { generation: generation, since: since };
+    completeClick();
+    await reconcileSnapshot(listBody, turn);
+    if (turn !== epoch || stopped) return 'stopped';
+    if (accessStopped()) return 'stopped';
+    if (!stillLead()) return 'lapse';
+    cursor = { generation: generation, since: since };
+    return 'ok';
+  }
+  function clearsPresentation(row) {
+    if (!row) return false;
+    if (row.read === true) return true;
+    return row.state === 'withdrawn' || row.state === 'resolved';
+  }
+  async function reconcileSnapshot(listBody, turn) {
+    const generation = listBody.generation;
+    const items = Array.isArray(listBody.items) ? listBody.items : [];
+    const onPage = new Map();
+    items.forEach(function (row) {
+      if (row && hexId(row.id)) onPage.set(row.id, row);
+    });
+    const owned = [];
+    handles.forEach(function (_note, key) {
+      const split = key.split('\n');
+      owned.push({ generation: split[0], id: split.slice(1).join('\n') });
+    });
+    for (let i = 0; i < owned.length; i += 1) {
+      if (turn !== epoch || accessStopped() || !stillLead()) return;
+      const row = owned[i];
+      if (row.generation !== generation) {
+        closeHandle(row.generation, row.id);
+        continue;
+      }
+      if (onPage.has(row.id)) {
+        if (clearsPresentation(onPage.get(row.id))) closeHandle(generation, row.id);
+        continue;
+      }
+      let response;
+      try {
+        response = await env.fetch('/api/notifications/' + row.id, requestInit());
+      } catch (_) {
+        continue;
+      }
+      if (turn !== epoch || accessStopped() || !stillLead()) return;
+      if (response && response.status === 404) {
+        closeHandle(generation, row.id);
+        continue;
+      }
+      if (!response || response.status !== 200) continue;
+      const body = await readBody(response);
+      if (turn !== epoch || accessStopped() || !stillLead()) return;
+      const item = detailItem(body, row.id, generation);
+      if (item && clearsPresentation(item)) closeHandle(generation, row.id);
+    }
+  }
+  function clearActiveLeadership() {
+    closeOwned();
+    dropPending();
+    cursor = null;
+    snapshotDue = null;
+    epoch += 1;
+  }
+  function claim() {
+    const lease = readLease();
+    if (lease && lease.error) {
+      halt();
+      return 'stop';
+    }
+    if (lease && lease.tab !== tab && now() < lease.until) {
+      if (handles.size || pending.size || cursor || snapshotDue) clearActiveLeadership();
+      arm(lease.until - now());
+      return 'idle';
+    }
+    if (!lease || now() >= lease.until) {
+      if (cursor || pending.size || snapshotDue) clearActiveLeadership();
+      let again;
+      try {
+        again = writeLease(now() + NOTICE_LEASE_MS);
+      } catch (_) {
+        halt();
+        return 'stop';
+      }
+      if (!again || again.error || again.tab !== tab || now() >= again.until) {
+        if (handles.size || pending.size || cursor || snapshotDue) clearActiveLeadership();
+        if (again && !again.error && again.tab !== tab && now() < again.until) {
+          arm(again.until - now());
+        }
+        return 'idle';
+      }
+    }
+    return 'lead';
+  }
+  async function oneWait() {
+    if (stopped || hostStops() || permission() !== 'granted') {
+      if (!stopped) halt();
+      return 'stop';
+    }
+    if (!storageChecked) {
+      try {
+        env.localStorage.setItem('solstone:notice-alert-probe', '1');
+        env.localStorage.removeItem('solstone:notice-alert-probe');
+        env.sessionStorage.setItem('solstone:notice-alert-probe', '1');
+        env.sessionStorage.removeItem('solstone:notice-alert-probe');
+      } catch (_) {
+        halt();
+        return 'stop';
+      }
+      storageChecked = true;
+    }
+    const claimed = claim();
+    if (claimed !== 'lead') return claimed;
+    clearTimer();
+    if (!cursor) {
+      const turn = epoch;
+      const probed = await probe(turn);
+      if (turn !== epoch || stopped || probed === 'stopped') return 'stop';
+      if (probed === 'reject') {
+        halt();
+        return 'stop';
+      }
+      if (accessStopped()) return 'stop';
+      if (probed === 'lapse' || !stillLead()) return 'lapse';
+      if (probed !== 'ok') {
+        releaseLease();
+        cursor = null;
+        if (probed === 'transient') arm(NOTICE_RETRY_MS);
+        return 'idle';
+      }
+      completeClick();
+    }
+    if (snapshotDue) {
+      const settled = await finishSnapshot(snapshotDue);
+      if (settled !== 'continue') return settled;
+    }
+    if (accessStopped()) return 'stop';
+    if (!stillLead()) return 'lapse';
+    try {
+      writeLease(now() + NOTICE_LEASE_MS);
+    } catch (_) {
+      halt();
+      return 'stop';
+    }
+    if (!stillLead()) return 'lapse';
+    const started = epoch;
+    const controller = AC ? new AC() : null;
+    inflight = controller;
+    const url = '/api/notifications/changes?generation=' + encodeURIComponent(cursor.generation)
+      + '&since=' + encodeURIComponent(String(cursor.since))
+      + '&wait=' + NOTICE_WAIT_S;
+    releaseWaiters();
+    let response;
+    try {
+      response = await env.fetch(url, requestInit(controller && controller.signal));
+    } catch (_) {
+      if (inflight === controller) inflight = null;
+      if (started !== epoch || stopped) return 'stop';
+      if (accessStopped()) return 'stop';
+      if (!stillLead()) return 'lapse';
+      arm(NOTICE_RETRY_MS);
+      return 'idle';
+    }
+    if (inflight === controller) inflight = null;
+    if (started !== epoch || stopped) return 'stop';
+    if (accessStopped()) return 'stop';
+    if (response && (response.status === 401 || response.status === 403 || response.status === 404)) {
+      halt();
+      return 'stop';
+    }
+    if (!stillLead()) return 'lapse';
+    if (!response || response.status !== 200) {
+      arm(NOTICE_RETRY_MS);
+      return 'idle';
+    }
+    const body = await readBody(response);
+    if (started !== epoch || stopped) return 'stop';
+    if (accessStopped()) return 'stop';
+    if (!stillLead()) return 'lapse';
+    if (!body || body.protocol_version !== 1 || !applyBody(body)) {
+      arm(NOTICE_RETRY_MS);
+      return 'idle';
+    }
+    if (snapshotDue) {
+      const settled = await finishSnapshot(snapshotDue);
+      if (settled !== 'continue') return settled;
+    }
+    if (accessStopped()) return 'stop';
+    if (!stillLead()) return 'lapse';
+    return 'continue';
+  }
+  async function runLoop() {
+    let outcome = 'continue';
+    while (outcome === 'continue' && !stopped) {
+      outcome = await oneWait();
+      if (outcome === 'lapse') lapse();
+    }
+    releaseWaiters();
+  }
+  function step() {
+    if (!stopped && (hostStops() || permission() !== 'granted')) {
+      if (!stopped) halt();
+      return Promise.resolve();
+    }
+    if (stillLead()) pump();
+    if (stopped || inflight) return Promise.resolve();
+    const parked = new Promise(function (resolve) { waiters.push(resolve); });
+    if (!loopPromise) loopPromise = runLoop().finally(function () { loopPromise = null; });
+    return parked;
+  }
+  function pagehide(event) {
+    paused = true;
+    clearTimer();
+    epoch += 1;
+    if (inflight) {
+      try { inflight.abort(); } catch (_) {}
+      inflight = null;
+    }
+    if (!event || event.persisted !== true) closeOwned();
+    dropPending();
+    cursor = null;
+    snapshotDue = null;
+    releaseLease();
+    releaseWaiters();
+  }
+  function wake() {
+    if (!stopped && !paused && !inflight && !loopPromise) void step();
+  }
+  function onStorage(event) {
+    if (stopped || paused || inflight || loopPromise || !event || event.key !== NOTICE_LEASE_KEY) return;
+    clearTimer();
+    wake();
+  }
+  function pageshow(event) {
+    if (!event || event.persisted !== true || stopped || inflight) return;
+    paused = false;
+    const start = function () {
+      if (!stopped && !paused && !inflight) void step();
+    };
+    if (loopPromise) loopPromise.then(start);
+    else start();
+  }
+  if (env.window && typeof env.window.addEventListener === 'function') {
+    env.window.addEventListener('pagehide', pagehide);
+    env.window.addEventListener('pageshow', pageshow);
+    env.window.addEventListener('storage', onStorage);
+  }
+  if (env.MutationObserver && env.document && env.document.documentElement) {
+    try {
+      const observer = new env.MutationObserver(function () { completeClick(); });
+      observer.observe(env.document.documentElement, { attributes: true, attributeFilter: ['data-dashboard-covered'] });
+    } catch (_) {}
+  }
+  return { step: step, pagehide: pagehide, pageshow: pageshow };
+}
+
+let noticeControllerInstalled = false;
+let noticePermissionRequest = null;
+
+function installNoticeController() {
+  if (noticeControllerInstalled) return;
+  if (typeof Notification !== 'function' || Notification.permission !== 'granted') return;
+  if (window.__solstoneNoticeHost && typeof window.__solstoneNoticeHost === 'object') return;
+  try {
+    const probe = 'solstone:notice-alert-probe';
+    window.localStorage.setItem(probe, '1');
+    window.localStorage.removeItem(probe);
+    window.sessionStorage.setItem(probe, '1');
+    window.sessionStorage.removeItem(probe);
+  } catch (_) {
+    return;
+  }
+  noticeControllerInstalled = true;
+  const controller = createNoticeController({
+    tab: Math.random().toString(16).slice(2) + Date.now().toString(16),
+    fetch: function (url, init) { return window.fetch(url, init); },
+    localStorage: window.localStorage,
+    sessionStorage: window.sessionStorage,
+    now: function () { return Date.now(); },
+    document: document,
+    location: window.location,
+    window: window,
+    Notification: Notification,
+    MutationObserver: window.MutationObserver,
+    AbortController: window.AbortController,
+    permission: function () { return Notification.permission; },
+    host: function () { return window.__solstoneNoticeHost; }
+  });
+  void controller.step();
+}
+
 window.AppServices = {
   services: {},
   _tasks: {},
@@ -896,6 +1747,14 @@ window.AppServices = {
      * @returns {number} Notification ID
      */
     show(options) {
+      // weekly_heads_up.rs emits this same card on notification/show: app
+      // journal, key owner_notice:…. The history feed owns that interruption.
+      // Skip the legacy browser alert and the session copy of its message.
+      // Any other card, including an unrelated local one, still goes through.
+      if (options && options.key != null && String(options.key).startsWith('owner_notice:')
+          && (options.app == null || options.app === 'journal')) {
+        return null;
+      }
       const action = window.AppServices.sameOriginPath(options.action);
       const autoDismiss = Number.isFinite(options.autoDismiss) && options.autoDismiss > 0
         ? options.autoDismiss : null;
@@ -953,8 +1812,11 @@ window.AppServices = {
       this._addToHistory(notif);
       this._render();
 
-      // Browser notification if permitted
-      if (!window.solDashboardLock?.covered && 'Notification' in window && Notification.permission === 'granted') {
+      // A blocked screen description keeps this in-page card and its Thinking
+      // action. That key must not also raise an operating-system banner.
+      // Any other card still does.
+      const quietDescribe = key != null && key.startsWith('observe.describe:');
+      if (!quietDescribe && !window.solDashboardLock?.covered && 'Notification' in window && Notification.permission === 'granted') {
         const display = this._windowCopy(notif);
         new Notification(display.title, {
           body: display.message,
@@ -968,6 +1830,65 @@ window.AppServices = {
       }
 
       return notif.id;
+    },
+
+    // One local banner for a saved test row. Permission must already be granted.
+    // One read of that item, no second attempt, and no view write.
+    async presentTest(record) {
+      const id = record && record.id;
+      if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) return;
+      const isBlocked = () => {
+        if (window.__solstoneNoticeHost && typeof window.__solstoneNoticeHost === 'object') return true;
+        if (window.solDashboardLock?.covered) return true;
+        if (window.document && window.document.documentElement
+            && typeof window.document.documentElement.hasAttribute === 'function'
+            && window.document.documentElement.hasAttribute('data-dashboard-covered')) return true;
+        return !('Notification' in window) || Notification.permission !== 'granted';
+      };
+      if (isBlocked()) return;
+      if (!this._localTestIds) this._localTestIds = new Set();
+      if (this._localTestIds.has(id)) return;
+      this._localTestIds.add(id);
+      let response;
+      try {
+        response = await window.fetch('/api/notifications/' + id, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { accept: 'application/json' },
+        });
+      } catch (_) {
+        return;
+      }
+      if (!response || response.status !== 200 || typeof response.json !== 'function') return;
+      let body;
+      try {
+        body = await response.json();
+      } catch (_) {
+        return;
+      }
+      const item = body && body.protocol_version === 1 ? body.item : null;
+      if (isBlocked()) return;
+      if (!item || item.id !== id || item.kind !== 'test'
+          || typeof item.title !== 'string' || typeof item.body !== 'string') return;
+      let note;
+      try {
+        note = new Notification(item.title, {
+          body: item.body,
+          tag: 'solstone-notice-test:' + id,
+        });
+      } catch (_) {
+        return;
+      }
+      let opened = false;
+      note.onclick = () => {
+        if (opened || isBlocked()) return;
+        opened = true;
+        if (typeof window.focus === 'function') window.focus();
+        if (window.location && typeof window.location.assign === 'function') {
+          window.location.assign('/app/notifications/' + id);
+        }
+      };
     },
 
     /**
@@ -1558,10 +2479,21 @@ window.AppServices = {
    */
   async requestNotificationPermission() {
     if (!('Notification' in window)) return 'denied';
-    if (Notification.permission === 'default') {
-      return await Notification.requestPermission();
+    if (Notification.permission === 'granted') {
+      try { installNoticeController(); } catch (_) {}
+      return 'granted';
     }
-    return Notification.permission;
+    if (Notification.permission !== 'default') return Notification.permission;
+    if (!noticePermissionRequest) {
+      noticePermissionRequest = Promise.resolve(Notification.requestPermission()).finally(function () {
+        noticePermissionRequest = null;
+      });
+    }
+    const state = await noticePermissionRequest;
+    if (state === 'granted') {
+      try { installNoticeController(); } catch (_) {}
+    }
+    return state;
   },
 
   sameOriginPath(value) {
@@ -1729,7 +2661,12 @@ window.AppServices = {
   },
   findSolSourceSpans,
   buildSolSourceHref,
-  classifySolReference
+  classifySolReference,
+
+  noticeAlerts: {
+    create: function (env) { return createNoticeController(env); },
+    install: function () { installNoticeController(); }
+  },
 };
 
 // The owner's choice, in every confirm that erases now, to also remove what it
@@ -1943,3 +2880,7 @@ window.ConveyFacetMark = Object.freeze({
     return `<span class="${cls}" aria-hidden="true" style="--fc:${color}"></span>`;
   },
 });
+
+try {
+  if (typeof Notification === 'function') installNoticeController();
+} catch (_) {}
