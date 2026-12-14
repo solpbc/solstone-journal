@@ -91,16 +91,23 @@ pub(super) fn fence(db: &Connection, s: &Source) -> Result<()> {
     }
 }
 fn schedule(root: &Path, enabled: bool) -> Result<()> {
-    solstone_core_system::schedule::mutate_schedule_entries(&root.join("config/schedules.json"),|entries|{
+    use solstone_core_system::schedule::{ScheduleMutation, mutate_schedule_entries};
+    mutate_schedule_entries(&root.join("config/schedules.json"), |entries| {
         let key="sync:home-assistant";
-        let changed=if enabled{
-            let entry=json!({"cmd":["solstone","journal","importer","--sync","home-assistant","--save"],"every":"5m"});
+        let changed=if enabled {
+            let entry=json!({
+                "cmd":["solstone","journal","importer","--sync","home-assistant","--save","--scheduled"],
+                "every":"5m"
+            });
             entries.insert(key.into(),entry.clone()).as_ref()!=Some(&entry)
-        }else{entries.remove(key).is_some()};
-        solstone_core_system::schedule::ScheduleMutation{changed,value:()}
+        } else {
+            entries.remove(key).is_some()
+        };
+        ScheduleMutation { changed, value: () }
     }).map_err(|_|Error::Storage)?;
     Ok(())
 }
+
 // Retain the cleanup pointer across a crash or a temporarily busy credential file.
 fn retire(db: &Connection, grant: &str, home: &Home) -> Result<()> {
     db.execute(
@@ -128,7 +135,7 @@ fn cleanup(root: &Path, db: &Connection) -> Result<bool> {
 }
 
 fn retire_presence(db: &Connection, id: &str) -> Result<()> {
-    db.execute("UPDATE items SET pending=NULL,presence=NULL,state='saved' WHERE source=? AND state='pending' AND presence=1",[id])?;
+    db.execute("UPDATE items SET pending=NULL,presence=NULL,state='retired' WHERE source=? AND state='pending' AND presence=1",[id])?;
     Ok(())
 }
 pub(super) fn confirm(
@@ -444,4 +451,33 @@ fn publish(root: &Path, db: &mut Connection, s: &Source, id: &str) -> Result<()>
     )?;
     tx.commit()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn changing_person_retires_only_unpublished_presence() {
+        let root = tempfile::tempdir().unwrap();
+        let db = open(root.path()).unwrap();
+        for (id, source, presence) in [
+            ("person", "first", true),
+            ("door", "first", false),
+            ("other", "second", true),
+        ] {
+            db.execute("INSERT INTO items(id,source,state,presence,pending) VALUES (?,?,'pending',?,'event')",params![id,source,presence]).unwrap();
+        }
+        retire_presence(&db, "first").unwrap();
+        let pending = |id: &str| {
+            db.query_row(
+                "SELECT pending IS NOT NULL AND state='pending' FROM items WHERE id=?",
+                [id],
+                |r| r.get::<_, bool>(0),
+            )
+            .unwrap()
+        };
+        assert!(!pending("person"));
+        assert!(pending("door"));
+        assert!(pending("other"));
+    }
 }

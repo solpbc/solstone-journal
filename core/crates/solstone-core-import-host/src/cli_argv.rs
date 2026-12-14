@@ -848,8 +848,9 @@ fn run_sync(
         "plaud" => run_plaud_sync(journal_path, options),
         "home-assistant" => {
             use solstone_core_import::home_assistant as ha;
-            let result = ha::configured(journal_path).and_then(|ids| {
+            let result = (|| {
                 if options.save && !options.dry_run {
+                    let ids = ha::configured(journal_path)?;
                     let mut error = None;
                     for id in ids {
                         if let Err(e) = ha::sync(journal_path, &id)
@@ -862,9 +863,13 @@ fn run_sync(
                         return Err(e);
                     }
                 }
+                if options.scheduled {
+                    return Ok(serde_json::Value::Null);
+                }
                 ha::status(journal_path)
-            });
+            })();
             match result {
+                Ok(_) if options.scheduled => success(String::new()),
                 Ok(status) => success(format!("{status}\n")),
                 Err(e) => failure("", e.code(), 1),
             }
