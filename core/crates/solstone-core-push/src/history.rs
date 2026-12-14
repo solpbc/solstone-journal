@@ -429,7 +429,7 @@ pub(crate) fn remember_raise(
         let _ = owner_notice::activate_episode(journal, key, now);
         return RaiseMemory::Duplicate;
     }
-    match owner_notice::episode_contains(journal, key) {
+    match owner_notice::episode_contains(journal, key, false) {
         Some(true) => return RaiseMemory::Duplicate,
         None => return RaiseMemory::Unavailable,
         Some(false) => {}
@@ -505,6 +505,7 @@ pub(crate) fn remember_clear(
     text: Option<&NoticeText>,
     now: OffsetDateTime,
     plan: Option<DeliveryPlan>,
+    strict: bool,
 ) -> ClearMemory {
     let unavailable = ClearMemory {
         recovery: None,
@@ -512,10 +513,14 @@ pub(crate) fn remember_clear(
         happened: false,
         unavailable: true,
     };
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    if strict && crate::store::check_cleanup_entry(&history_path(journal), false).is_err() {
+        return unavailable;
+    }
     let Ok(mut locked) = lock_history(journal) else {
         return unavailable;
     };
-    let episode_active = match owner_notice::episode_contains(journal, key) {
+    let episode_active = match owner_notice::episode_contains(journal, key, strict) {
         Some(active) => active,
         None => return unavailable,
     };
@@ -584,7 +589,7 @@ pub(crate) fn remember_clear(
         None
     };
     let removed_since = if episode_active {
-        match owner_notice::deactivate_episode(journal, key) {
+        match owner_notice::deactivate_episode(journal, key, strict) {
             Some(since) => since,
             None => return unavailable,
         }
@@ -593,7 +598,7 @@ pub(crate) fn remember_clear(
     };
     if persist(&mut locked, now).is_err() {
         if let Some(since) = removed_since.as_deref() {
-            let _ = owner_notice::restore_episode(journal, key, since);
+            let _ = owner_notice::restore_episode(journal, key, since, strict);
         }
         return unavailable;
     }

@@ -605,6 +605,31 @@ fn pause_file_valid(file: &PauseFile) -> bool {
     true
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn revoke_locked(journal: &Path, cid: &str) -> Result<(), crate::PushStoreError> {
+    let path = pause_path(journal);
+    crate::store::check_cleanup_entry(&path, false)?;
+    let mut file = match load_unlocked(journal) {
+        PauseLoad::Ready(file) => file,
+        PauseLoad::Missing => return Ok(()),
+        PauseLoad::Damaged => return Err(crate::PushStoreError::Parse { path }),
+    };
+    let before = file.entries.len();
+    file.entries.retain(|entry| entry.fingerprint != cid);
+    if file.entries.len() != before {
+        write_json(
+            &path,
+            &file,
+            JsonWriteOptions {
+                mode: Some(OWNER_ONLY_MODE),
+                ..Default::default()
+            },
+        )
+        .map_err(crate::PushStoreError::Write)?;
+    }
+    Ok(())
+}
+
 fn load_unlocked(journal: &Path) -> PauseLoad {
     let path = pause_path(journal);
     match fs::read(&path) {

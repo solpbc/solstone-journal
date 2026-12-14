@@ -1003,6 +1003,63 @@ fn handle_deregister_capabilities(
     write_registry()
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+/// Confirm removal of both registry and capability rows, including
+/// standalone grants left behind by an earlier interrupted removal.
+pub fn revoke_cid_registrations(journal_root: &Path, cid: &str) -> Result<(), PushStoreError> {
+    let store = PushRegistry::new(journal_root);
+    check_cleanup_entry(&journal_root.join("config"), true)?;
+    let _lock = hold_lock(
+        &store.path,
+        LockOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..Default::default()
+        },
+    )
+    .map_err(PushStoreError::Lock)?;
+    check_cleanup_entry(store.path(), false)?;
+    let mut registry = store.read_registry()?.registry;
+    let before = registry.devices.len();
+    registry.devices.retain(|d| d.cid() != cid);
+    if registry.devices.len() != before {
+        store.write_registry(&registry)?;
+    }
+    let path = store.path.with_file_name("push-capabilities.json");
+    check_cleanup_entry(&path, false)?;
+    let mut grants = match read_capability_document(&path) {
+        CapabilityReadStatus::Missing => vec![],
+        CapabilityReadStatus::Ready(grants) => grants,
+        CapabilityReadStatus::Malformed | CapabilityReadStatus::Unreadable => {
+            return Err(PushStoreError::Parse { path });
+        }
+    };
+    let before = grants.len();
+    grants.retain(|grant| grant.cid != cid);
+    if grants.len() != before {
+        write_capability_document(&path, CapabilityDocument { version: 1, grants })?;
+    }
+    // The pause document shares this lock. Only forget the preference
+    // after registration and presentation authority are gone.
+    crate::pause::revoke_locked(journal_root, cid)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn check_cleanup_entry(path: &Path, directory: bool) -> Result<(), PushStoreError> {
+    match (fs::symlink_metadata(path), directory) {
+        (Ok(m), true) if m.is_dir() => Ok(()),
+        (Ok(m), false) if m.is_file() => Ok(()),
+        (Ok(_), _) => Err(PushStoreError::InvalidRegistry {
+            path: path.to_owned(),
+            detail: "unexpected cleanup entry",
+        }),
+        (Err(source), _) if source.kind() == io::ErrorKind::NotFound => Ok(()),
+        (Err(source), _) => Err(PushStoreError::Read {
+            path: path.to_owned(),
+            source,
+        }),
+    }
+}
+
 /// Remove all registered push devices associated with the specified linked device CID.
 pub fn remove_cid_registrations(journal_root: &Path, cid: &str) -> Result<(), PushStoreError> {
     let registry = PushRegistry::new(journal_root);
@@ -1093,7 +1150,7 @@ pub(crate) enum StoredDevice {
 }
 
 impl StoredDevice {
-    #[cfg(test)]
+    #[cfg(any(test, target_os = "linux", target_os = "macos"))]
     pub(crate) fn cid(&self) -> &str {
         match self {
             Self::Ios { cid, .. } => cid,
@@ -1848,6 +1905,51 @@ mod tests {
         assert_eq!(devices_after_remove[0].cid(), CID_B);
         assert_eq!(grants_after_remove.len(), 1);
         assert_eq!(grants_after_remove[0].cid, CID_B);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_revoke_repairs_orphan_grants_without_losing_other_devices() {
+        use crate::capability::{
+            clear_test_capability_hooks, set_test_read_fault, set_test_write_hook,
+        };
+        let root = TempDir::new().unwrap();
+        let reg = registry(&root);
+        for (id, token) in [(CID_A, TOKEN_1), (CID_B, TOKEN_2)] {
+            reg.register_ios(
+                &cid(id),
+                token.into(),
+                "org.example".into(),
+                PushEnvironment::Development,
+                key(),
+                true,
+            )
+            .unwrap();
+        }
+        let (_, before) = reg.read_devices_locked().unwrap();
+        assert_eq!(before.len(), 2);
+        let path = reg.path().with_file_name("push-capabilities.json");
+        let bytes = std::fs::read(&path).unwrap();
+        set_test_read_fault(true);
+        assert!(revoke_cid_registrations(root.path(), CID_A).is_err());
+        clear_test_capability_hooks();
+        assert_eq!(reg.read_registry().unwrap().registry.devices.len(), 1);
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        set_test_write_hook(Some(Box::new(|_| Err(std::io::Error::other("fixture")))));
+        assert!(revoke_cid_registrations(root.path(), CID_A).is_err());
+        clear_test_capability_hooks();
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        revoke_cid_registrations(root.path(), CID_A).unwrap();
+        let (devices, grants) = reg.read_devices_locked().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert_eq!(devices[0].cid(), CID_B);
+        assert_eq!(
+            grants,
+            before
+                .into_iter()
+                .filter(|g| g.cid == CID_B)
+                .collect::<Vec<_>>()
+        );
     }
 
     #[test]

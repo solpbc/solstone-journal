@@ -2199,3 +2199,31 @@ fn paired_alerts_validates_registry_timestamps_and_pause_file_invariants() {
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     }
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn strict_revocation_retries_pause_cleanup_after_registry_removal() {
+    let _hook = ClearHook;
+    let root = journal();
+    for (cid, token, label) in [(CID_A, TOKEN_A, "Phone A"), (CID_B, TOKEN_B, "Phone B")] {
+        add_device(root.path(), cid, token, label);
+        assert_eq!(set_paused(root.path(), cid, true).0, StatusCode::OK);
+    }
+    let path = super::pause_path(root.path());
+    let bytes = pause_bytes(root.path());
+    let unrelated = pause_value(root.path())["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["fingerprint"] == CID_B)
+        .unwrap()
+        .clone();
+    fs::write(&path, b"{").unwrap();
+    assert!(crate::revoke_cid_registrations(root.path(), CID_A).is_err());
+    assert_eq!(fs::read(&path).unwrap(), b"{");
+    fs::write(&path, bytes).unwrap();
+    for _ in 0..2 {
+        crate::revoke_cid_registrations(root.path(), CID_A).unwrap();
+        assert_eq!(pause_value(root.path())["entries"], json!([unrelated]));
+    }
+}

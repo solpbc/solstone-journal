@@ -32,6 +32,8 @@ pub use history::{
     remember_quiet, withdraw_describe_episodes,
 };
 pub use router::api_router;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use store::revoke_cid_registrations;
 pub use store::{PushStoreError, remove_cid_registrations};
 
 /// Single default-off build decision tying exact `/app/notifications/{id}` sealed opens

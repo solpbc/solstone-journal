@@ -98,6 +98,18 @@ pub fn clear(
     clear_with_transport(journal, portal, key, text, now, &UreqRelay::default())
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+/// End a removed device's notice without delivery. A failed clear must be
+/// retried, including when only the history row survives a previous attempt.
+#[must_use]
+pub fn clear_after_removal(journal: &Path, key: &str) -> Option<bool> {
+    crate::store::check_cleanup_entry(&journal.join("health"), true).ok()?;
+    crate::store::check_cleanup_entry(&state_path(journal), false).ok()?;
+    let result =
+        crate::history::remember_clear(journal, key, None, OffsetDateTime::now_utc(), None, true);
+    (!result.unavailable).then_some(result.happened)
+}
+
 /// The active episode keys in `family`, the part of a key before its first
 /// `:`, so a producer can end episodes for facts that no longer hold.
 #[must_use]
@@ -169,7 +181,7 @@ pub(crate) fn clear_with_transport(
         OwnerGate::Ready(plan) => Some(plan.clone()),
         OwnerGate::Empty | OwnerGate::Refused => None,
     });
-    let cleared = crate::history::remember_clear(journal, key, text, now, plan);
+    let cleared = crate::history::remember_clear(journal, key, text, now, plan, false);
     if cleared.unavailable {
         return Transition::Unavailable;
     }
@@ -227,7 +239,7 @@ fn notification_for(key: &str, text: &NoticeText, now: OffsetDateTime) -> Notifi
 }
 
 /// `Some(true)` when `key` is active. `None` when the episode file cannot be read.
-pub(crate) fn episode_contains(journal: &Path, key: &str) -> Option<bool> {
+pub(crate) fn episode_contains(journal: &Path, key: &str, strict: bool) -> Option<bool> {
     let _ = fs::create_dir_all(journal.join("health"));
     let _lock = hold_lock(
         lock_path(journal),
@@ -240,6 +252,10 @@ pub(crate) fn episode_contains(journal: &Path, key: &str) -> Option<bool> {
     match fs::read(state_path(journal)) {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Some(false),
         Err(_) => None,
+        Ok(bytes) if strict => {
+            let state = serde_json::from_slice::<State>(&bytes).ok()?;
+            (state.version == STATE_VERSION).then(|| state.active.contains_key(key))
+        }
         Ok(bytes) => Some(
             serde_json::from_slice::<State>(&bytes)
                 .unwrap_or_default()
@@ -251,7 +267,7 @@ pub(crate) fn episode_contains(journal: &Path, key: &str) -> Option<bool> {
 
 /// Record `key` as active. `Some(false)` when it already was.
 pub(crate) fn activate_episode(journal: &Path, key: &str, now: OffsetDateTime) -> Option<bool> {
-    update(journal, |state| {
+    update(journal, false, |state| {
         if state.active.contains_key(key) {
             return false;
         }
@@ -267,14 +283,20 @@ pub(crate) fn activate_episode(journal: &Path, key: &str, now: OffsetDateTime) -
 
 /// Remove `key`. `Some(Some(since))` when it was active, `Some(None)` when it
 /// was not, and `None` when the file could not be updated.
-pub(crate) fn deactivate_episode(journal: &Path, key: &str) -> Option<Option<String>> {
+pub(crate) fn deactivate_episode(
+    journal: &Path,
+    key: &str,
+    strict: bool,
+) -> Option<Option<String>> {
     let mut removed_since = None;
-    let wrote = update(journal, |state| {
+    let wrote = update(journal, strict, |state| {
         removed_since = state.active.remove(key).map(|episode| episode.since);
         removed_since.is_some()
     })?;
     if wrote {
         Some(removed_since)
+    } else if strict {
+        None
     } else {
         Some(None)
     }
@@ -282,8 +304,13 @@ pub(crate) fn deactivate_episode(journal: &Path, key: &str) -> Option<Option<Str
 
 /// Put `key` back after a history write failed. `since` is the value the
 /// episode had before it was removed.
-pub(crate) fn restore_episode(journal: &Path, key: &str, since: &str) -> Option<bool> {
-    update(journal, |state| {
+pub(crate) fn restore_episode(
+    journal: &Path,
+    key: &str,
+    since: &str,
+    strict: bool,
+) -> Option<bool> {
+    update(journal, strict, |state| {
         if state.active.contains_key(key) {
             return false;
         }
@@ -300,7 +327,7 @@ pub(crate) fn restore_episode(journal: &Path, key: &str, since: &str) -> Option<
 /// Read, change and write the episode record under its lock. `None` means the
 /// record could not be locked or written, so nothing is announced: a notice
 /// that cannot be remembered would repeat.
-fn update(journal: &Path, change: impl FnOnce(&mut State) -> bool) -> Option<bool> {
+fn update(journal: &Path, strict: bool, change: impl FnOnce(&mut State) -> bool) -> Option<bool> {
     let _ = fs::create_dir_all(journal.join("health"));
     let _lock = hold_lock(
         lock_path(journal),
@@ -311,11 +338,16 @@ fn update(journal: &Path, change: impl FnOnce(&mut State) -> bool) -> Option<boo
     )
     .ok()?;
     let path = state_path(journal);
-    // An unreadable record is replaced: the worst case is one repeated notice.
-    let mut state = fs::read(&path)
+    // Removal and its rollback require the previously observed record.
+    // Routine updates retain their existing recovery from unreadable state.
+    let current = fs::read(&path)
         .ok()
-        .and_then(|bytes| serde_json::from_slice::<State>(&bytes).ok())
-        .unwrap_or_default();
+        .and_then(|bytes| serde_json::from_slice::<State>(&bytes).ok());
+    let mut state = if strict {
+        current.filter(|s| s.version == STATE_VERSION)?
+    } else {
+        current.unwrap_or_default()
+    };
     state.version = STATE_VERSION;
     if !change(&mut state) {
         return Some(false);
@@ -384,6 +416,96 @@ mod tests {
             history_target: None,
             record_as_event: false,
         }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_removal_resolves_history_and_retries_damaged_episode_state() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let relay = CountingTransport {
+            calls: AtomicUsize::new(0),
+        };
+        let now = OffsetDateTime::now_utc();
+        for key in ["ingest_rejected:a", "ingest_rejected:b"] {
+            assert_eq!(
+                raise_with_transport(root, "", key, &text(key), now, &relay),
+                Transition::Raised
+            );
+        }
+        let path = state_path(root);
+        let history = root.join("health/notifications.json");
+        let original = fs::read(&history).unwrap();
+        let state = fs::read(&path).unwrap();
+        for invalid in [b"{".as_slice(), br#"{"version":2}"#] {
+            fs::write(&path, invalid).unwrap();
+            assert_eq!(clear_after_removal(root, "ingest_rejected:a"), None);
+            assert_eq!(fs::read(&history).unwrap(), original);
+            assert_eq!(fs::read(&path).unwrap(), invalid);
+        }
+        fs::remove_file(&path).unwrap();
+        std::os::unix::fs::symlink("missing", &path).unwrap();
+        assert_eq!(clear_after_removal(root, "ingest_rejected:a"), None);
+        fs::remove_file(&path).unwrap();
+        fs::write(&path, state).unwrap();
+        fs::write(&history, b"{").unwrap();
+        assert_eq!(clear_after_removal(root, "ingest_rejected:a"), None);
+        assert_eq!(active_keys(root, "ingest_rejected").len(), 2);
+        fs::write(&history, &original).unwrap();
+        let key = "ingest_rejected:a";
+        assert_eq!(episode_contains(root, key, true), Some(true));
+        let valid = fs::read(&path).unwrap();
+        fs::write(&path, b"{").unwrap();
+        assert_eq!(deactivate_episode(root, key, true), None);
+        assert_eq!(restore_episode(root, key, "since", true), None);
+        assert_eq!(fs::read(&path).unwrap(), b"{");
+        fs::write(&path, valid).unwrap();
+        // Simulate stopping between the episode and history publications.
+        assert!(deactivate_episode(root, key, true).unwrap().is_some());
+        assert_eq!(fs::read(&history).unwrap(), original);
+        assert_eq!(clear_after_removal(root, "ingest_rejected:a"), Some(true));
+        assert_eq!(clear_after_removal(root, "ingest_rejected:a"), Some(false));
+        assert_eq!(active_keys(root, "ingest_rejected"), ["ingest_rejected:b"]);
+        let after: serde_json::Value =
+            serde_json::from_slice(&fs::read(&history).unwrap()).unwrap();
+        let items = after["items"].as_array().unwrap();
+        assert_eq!(items.len(), 2);
+        for (key, state) in [
+            ("ingest_rejected:a", "resolved"),
+            ("ingest_rejected:b", "active"),
+        ] {
+            assert!(
+                items
+                    .iter()
+                    .any(|i| i["title"] == key && i["state"] == state)
+            );
+        }
+        // B still has both records. Clear them in a single operation.
+        assert_eq!(clear_after_removal(root, "ingest_rejected:b"), Some(true));
+        assert_eq!(
+            episode_contains(root, "ingest_rejected:b", true),
+            Some(false)
+        );
+        let resolved: serde_json::Value =
+            serde_json::from_slice(&fs::read(&history).unwrap()).unwrap();
+        let rows = resolved["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        assert!(rows.iter().all(|item| item["state"] == "resolved"));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn strict_removal_clears_even_without_a_history_row() {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        let key = "ingest_rejected:a";
+        assert_eq!(
+            activate_episode(root, key, OffsetDateTime::now_utc()),
+            Some(true)
+        );
+        assert_eq!(clear_after_removal(root, key), Some(true));
+        assert_eq!(episode_contains(root, key, true), Some(false));
+        assert_eq!(clear_after_removal(root, key), Some(false));
     }
 
     #[test]
