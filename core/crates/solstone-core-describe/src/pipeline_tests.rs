@@ -3223,3 +3223,137 @@ fn a_blocked_run_stores_catalog_words_and_a_fresh_run_withdraws_silently() {
     assert_eq!(cancel["alert"], false);
     assert!(!test.journal.join("health/owner-notices.json").exists());
 }
+
+#[test]
+fn quiet_history_emits_callosum_changed_only_on_actual_insert_and_withdrawal() {
+    struct SenderGuard;
+    impl Drop for SenderGuard {
+        fn drop(&mut self) {
+            crate::notify::install_card_sender(None);
+        }
+    }
+
+    let emitted = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
+    let seen = std::sync::Arc::clone(&emitted);
+    crate::notify::install_card_sender(Some(std::sync::Arc::new(move |journal, row| {
+        if row["tract"] == "notifications" {
+            let _lock = solstone_core_journal_io::hold_lock(
+                journal.join("health/notifications.lock"),
+                solstone_core_journal_io::LockOptions {
+                    timeout: std::time::Duration::from_millis(200),
+                    ..solstone_core_journal_io::LockOptions::default()
+                },
+            )
+            .expect("history lock is free before Callosum notifications/changed");
+        }
+        seen.lock().expect("rows").push(row.clone());
+        Ok(())
+    })));
+    let _guard = SenderGuard;
+
+    let take_rows = || std::mem::take(&mut *emitted.lock().expect("rows"));
+    let is_changed = |row: &Value| row == &json!({"tract": "notifications", "event": "changed"});
+
+    let test = TestRun::new("callosum-quiet-changed");
+    let blocked_factory = ScriptedFactory::new(|request| {
+        if request.context == "observe.describe.frame" {
+            refused(request, false, true, Some("provider_key_missing"))
+        } else {
+            default_response(request)
+        }
+    });
+
+    // Fresh blocked insert emits card + notifications/changed (no alert, no words).
+    assert!(matches!(
+        run_decoded(test.options(false, Vec::new()), &blocked_factory, decoded(&[1])),
+        Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"
+    ));
+    let first_block = take_rows();
+    assert_eq!(
+        first_block
+            .iter()
+            .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+            .count(),
+        1
+    );
+    assert_eq!(first_block.iter().filter(|row| is_changed(row)).count(), 1);
+    assert_eq!(first_block.len(), 2);
+
+    // Duplicate blocked run keeps sending the card, with no duplicate notifications/changed.
+    assert!(matches!(
+        run_decoded(test.options(false, Vec::new()), &blocked_factory, decoded(&[1])),
+        Err(RunError::Blocked(Some(code))) if code == "provider_key_missing"
+    ));
+    let dup_block = take_rows();
+    assert_eq!(
+        dup_block
+            .iter()
+            .filter(|row| row["tract"] == "notification" && row["event"] == "show")
+            .count(),
+        1
+    );
+    assert_eq!(dup_block.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(dup_block.len(), 1);
+
+    // Fresh run withdrawing the active notice emits notifications/changed + observe/described, no card.
+    run_success(&test, &[1]);
+    let withdrew = take_rows();
+    assert_eq!(withdrew.iter().filter(|row| is_changed(row)).count(), 1);
+    assert_eq!(
+        withdrew
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
+    assert_eq!(
+        withdrew
+            .iter()
+            .filter(|row| row["tract"] == "notification")
+            .count(),
+        0
+    );
+
+    // Fresh run with empty snapshot emits observe/described only (no notifications/changed).
+    let empty_run = TestRun::new("callosum-quiet-empty");
+    run_success(&empty_run, &[1]);
+    let empty_rows = take_rows();
+    assert_eq!(empty_rows.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(
+        empty_rows
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
+
+    // Fresh run clearing only a deleted item's suppression key emits no notifications/changed.
+    let deleted_only = TestRun::new("callosum-quiet-deleted-only");
+    let _id = plant_describe(
+        &deleted_only.journal,
+        "provider_key_invalid",
+        "Invalid",
+        "Replace the key",
+    );
+    let mut store = history_store(&deleted_only.journal);
+    store["items"] = json!([]);
+    fs::write(
+        history_file(&deleted_only.journal),
+        serde_json::to_vec_pretty(&store).unwrap(),
+    )
+    .unwrap();
+    run_success(&deleted_only, &[1]);
+    assert!(history_key_gone(
+        &deleted_only.journal,
+        "observe.describe:provider_key_invalid"
+    ));
+    let deleted_rows = take_rows();
+    assert_eq!(deleted_rows.iter().filter(|row| is_changed(row)).count(), 0);
+    assert_eq!(
+        deleted_rows
+            .iter()
+            .filter(|row| row["tract"] == "observe" && row["event"] == "described")
+            .count(),
+        1
+    );
+}

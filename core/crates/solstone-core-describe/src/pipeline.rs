@@ -1431,8 +1431,9 @@ fn run_prepared(
         && reason == vocab::REASON_OK
         && described_new_work
         && let Some(episodes) = describe_episodes.as_ref()
+        && solstone_core_push::withdraw_describe_episodes(options.journal, episodes) == Ok(true)
     {
-        let _ = solstone_core_push::withdraw_describe_episodes(options.journal, episodes);
+        notify::notifications_changed(options.journal);
     }
     send_described(&options, &output, start);
     Ok(())

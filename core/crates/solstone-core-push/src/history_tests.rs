@@ -2476,6 +2476,20 @@ async fn deleting_a_quiet_notice_keeps_the_suppression_key() {
             .unwrap()
             .is_empty()
     );
+    let revision_before = history_json(root.path())["revision"].clone();
+    let snapshot = super::current_describe_episodes(root.path()).unwrap();
+    assert_eq!(snapshot.len(), 1);
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
+    let cleared = history_json(root.path());
+    assert_eq!(cleared["revision"], revision_before);
+    assert!(
+        cleared["episodes"]
+            .get(episode_key("provider_key_invalid"))
+            .is_none()
+    );
 }
 
 #[tokio::test]
@@ -2531,7 +2545,10 @@ async fn withdrawal_retires_only_the_snapshotted_describe_episodes() {
         .as_array()
         .unwrap()
         .len();
-    super::withdraw_describe_episodes(root.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
     let (status, changed, _) = waiting.await.expect("changes");
     assert_eq!(status, StatusCode::OK);
     let live = changed["items"].as_array().unwrap();
@@ -2633,7 +2650,10 @@ async fn a_viewed_notice_stays_viewed_when_it_is_withdrawn() {
     );
     let snapshot = super::current_describe_episodes(root.path()).unwrap();
     let waiting = park_since(&app, root.path(), &generation, since).await;
-    super::withdraw_describe_episodes(root.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
     let (status, changed, _) = waiting.await.expect("changes");
     assert_eq!(status, StatusCode::OK);
     let live = changed["items"].as_array().unwrap();
@@ -2701,7 +2721,10 @@ fn an_empty_snapshot_does_not_create_history_or_touch_another_episode() {
             .unwrap()
             .is_empty()
     );
-    super::withdraw_describe_episodes(empty.path(), &[]).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(empty.path(), &[]),
+        Ok(false)
+    );
     assert!(!empty.path().join("health/notifications.json").exists());
 
     let root = journal();
@@ -2740,7 +2763,10 @@ fn an_empty_snapshot_does_not_create_history_or_touch_another_episode() {
 
     let snapshot = super::current_describe_episodes(root.path()).unwrap();
     assert!(snapshot.is_empty());
-    super::withdraw_describe_episodes(root.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
     assert_eq!(history_bytes(root.path()), before);
 
     let forged = vec![
@@ -2753,7 +2779,10 @@ fn an_empty_snapshot_does_not_create_history_or_touch_another_episode() {
             id: observe_id,
         },
     ];
-    super::withdraw_describe_episodes(root.path(), &forged).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &forged),
+        Ok(false)
+    );
     assert_eq!(history_bytes(root.path()), before);
     let stored_after = history_json(root.path());
     assert_eq!(stored_after["revision"], revision);
@@ -2792,7 +2821,10 @@ async fn withdrawal_keeps_a_remapped_episode_and_stamps_resolved_at() {
     remapped["episodes"][&episode_key("provider_key_invalid")] =
         json!("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
     std::fs::write(&path, serde_json::to_vec_pretty(&remapped).unwrap()).unwrap();
-    super::withdraw_describe_episodes(root.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(false)
+    );
     let kept = history_json(root.path());
     assert_eq!(
         kept["episodes"][&episode_key("provider_key_invalid")],
@@ -2819,7 +2851,10 @@ async fn withdrawal_keeps_a_remapped_episode_and_stamps_resolved_at() {
     stored["items"][0]["created_at"] = json!(created);
     std::fs::write(&path, serde_json::to_vec_pretty(&stored).unwrap()).unwrap();
     let snapshot = super::current_describe_episodes(fresh.path()).unwrap();
-    super::withdraw_describe_episodes(fresh.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(fresh.path(), &snapshot),
+        Ok(true)
+    );
     let stored = history_json(fresh.path());
     let resolved_at = stored["items"][0]["resolved_at"]
         .as_str()
@@ -2872,7 +2907,10 @@ fn quiet_history_does_not_deliver_or_register_a_device() {
         super::QuietMemory::Fresh
     );
     let snapshot = super::current_describe_episodes(root.path()).unwrap();
-    super::withdraw_describe_episodes(root.path(), &snapshot).unwrap();
+    assert_eq!(
+        super::withdraw_describe_episodes(root.path(), &snapshot),
+        Ok(true)
+    );
     assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
     assert!(!root.path().join("config/push_devices.json").exists());
     assert!(!root.path().join("health/owner-notices.json").exists());

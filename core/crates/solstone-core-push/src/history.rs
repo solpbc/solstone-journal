@@ -677,15 +677,21 @@ pub fn current_describe_episodes(journal: &Path) -> Result<Vec<DescribeEpisode>,
 ///
 /// An empty snapshot does not create or rewrite the history file. A key that
 /// now points at a different id is left alone. The item's words, read flag,
-/// and view time stay as they were.
+/// and view time stay as they were. Returns `true` when at least one active
+/// notice was withdrawn.
 #[allow(clippy::result_unit_err)]
-pub fn withdraw_describe_episodes(journal: &Path, episodes: &[DescribeEpisode]) -> Result<(), ()> {
+pub fn withdraw_describe_episodes(
+    journal: &Path,
+    episodes: &[DescribeEpisode],
+) -> Result<bool, ()> {
     if episodes.is_empty() {
-        return Ok(());
+        return Ok(false);
     }
     let now = OffsetDateTime::now_utc();
     let mut locked = lock_history(journal)?;
     let mut dirty = false;
+    let mut retained = false;
+    let mut withdrew = false;
     for episode in episodes {
         if !episode.key.starts_with(DESCRIBE_EPISODE_PREFIX) {
             continue;
@@ -697,7 +703,7 @@ pub fn withdraw_describe_episodes(journal: &Path, episodes: &[DescribeEpisode]) 
             continue;
         }
         if !dirty {
-            let _ = retain(&mut locked.store, now);
+            retained = retain(&mut locked.store, now);
         }
         let withdrawn = locked
             .store
@@ -712,16 +718,19 @@ pub fn withdraw_describe_episodes(journal: &Path, episodes: &[DescribeEpisode]) 
             });
         if let Some(id) = withdrawn {
             note(&mut locked.store, &id, "cancel", false);
+            withdrew = true;
         }
         locked.store.episodes.remove(&episode.key);
         dirty = true;
     }
     if !dirty {
-        return Ok(());
+        return Ok(false);
     }
     persist(&mut locked, now)?;
-    finish(locked);
-    Ok(())
+    if withdrew || retained {
+        finish(locked);
+    }
+    Ok(withdrew)
 }
 
 /// Remember one weekly announcement. `alert` is stored on the inserted change.
