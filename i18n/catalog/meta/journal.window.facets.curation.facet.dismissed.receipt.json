@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation receipt shown in place after dismissing a facet suggestion, paired with an undo button.",
+  "context": "Journal window, suggestions view. Inline confirmation replacing a dismissed facet suggestion card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "756d4747abf4e8b345f330bb336caccc0ce695fdddd632a71566e610a874bdbc",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

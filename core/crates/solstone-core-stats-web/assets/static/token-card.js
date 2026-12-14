@@ -106,7 +106,12 @@
       window.JournalI18n.render('journal.window.date.yesterday'),
       window.JournalI18n.render('journal.window.date.tomorrow')
     ];
-    return relativeDays.includes(label) ? label.toLowerCase() : label;
+    if (relativeDays.includes(label)) return label.toLowerCase();
+    if (window.DateNav && typeof window.DateNav.controlLabel === 'function') {
+      const control = window.DateNav.controlLabel(day);
+      if (control && control.replace(',', '') === label) return control;
+    }
+    return label;
   }
 
   // A handful of local models self-report a raw wire id that differs from

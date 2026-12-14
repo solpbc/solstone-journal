@@ -354,7 +354,7 @@
 
       let bodyCopyKey = 'PAIR_START_FAIL_BODY';
       let showRegen = true;
-      let regenCopyKey = 'CHECK_AGAIN_LABEL';
+      let regenCopyKey = 'PRIVATE_LINK_RETRY_CTA';
       let showRepair = false;
       let showDisable = false;
       let showLocalNetwork = false;
@@ -374,7 +374,7 @@
       } else if (status === 400 && reasonCode === 'pairing_key_invalid') {
         bodyCopyKey = 'PAIR_START_FAIL_BODY';
         showRegen = true;
-        regenCopyKey = 'CHECK_AGAIN_LABEL';
+        regenCopyKey = 'PRIVATE_LINK_RETRY_CTA';
       } else if (
         status === 503
         && (reasonCode === 'relay_pairing_unavailable' || reasonCode === 'relay_pairing_registration_refused')
@@ -401,7 +401,7 @@
       } else {
         bodyCopyKey = 'PAIR_START_FAIL_BODY';
         showRegen = true;
-        regenCopyKey = 'CHECK_AGAIN_LABEL';
+        regenCopyKey = 'PRIVATE_LINK_RETRY_CTA';
       }
 
       const freeMode = options.freePrivateNetwork?.() === true;
@@ -594,6 +594,7 @@
       selectType(targetType);
       const generation = startGeneration();
       dialog.hidden = false;
+      global.ConveyModalLayer?.reconcile?.();
       requestMaterial(generation);
     }
 
@@ -619,6 +620,7 @@
       startGeneration();
       displayState('idle');
       dialog.hidden = true;
+      global.ConveyModalLayer?.reconcile?.({ restore: false });
       setSameMachine(false);
       if (ceremony.previousDeviceType) {
         selectType(ceremony.previousDeviceType);
@@ -705,6 +707,7 @@
       startGeneration();
       ceremony.state = 'idle';
       dialog.hidden = true;
+      global.ConveyModalLayer?.reconcile?.({ restore: false });
     }
 
     selectType(ceremony.deviceType);
@@ -756,13 +759,19 @@
     return null;
   }
 
-  function deliveryGroupFor(client) {
+  // A paired device with no upload in under two hours is briefly quiet rather
+  // than quiet for a while, matching health.js and status_pane.js.
+  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
+
+  function deliveryGroupFor(client, nowMs) {
     if (!client || typeof client !== 'object') return 'unknown';
     if (client.failing || client.capture_state === 'degraded' || hasSourceAttention(client)) return 'failing';
     if (client.capture_state === 'active') return 'adding';
     if (client.capture_state === 'stale') return 'recent';
     if (client.capture_state === 'unknown') return 'unknown';
-    return client.last_accepted_ingest_at ? 'quiet' : 'never';
+    if (!client.last_accepted_ingest_at) return 'never';
+    const elapsed = elapsedSince(client.last_accepted_ingest_at, nowMs);
+    return elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS ? 'recent' : 'quiet';
   }
 
   function deliveryChipClass(client) {
@@ -848,15 +857,36 @@
     return `${value.getFullYear()}${month}${day}`;
   }
 
-  function groupClientsByDelivery(clients) {
+  function parseTimestampMs(timestamp) {
+    if (!timestamp) return null;
+    const parsed = Date.parse(timestamp);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function compareClientsByRecency(left, right) {
+    for (const field of ['last_accepted_ingest_at', 'last_seen_at', 'paired_at']) {
+      const a = parseTimestampMs(left?.[field]);
+      const b = parseTimestampMs(right?.[field]);
+      if (a !== b) {
+        if (a === null) return 1;
+        if (b === null) return -1;
+        return b - a;
+      }
+    }
+    const labelA = String(left?.display_label || left?.cid || '').toLowerCase();
+    const labelB = String(right?.display_label || right?.cid || '').toLowerCase();
+    return labelA.localeCompare(labelB);
+  }
+
+  function groupClientsByDelivery(clients, nowMs) {
     const groups = new Map(DELIVERY_GROUP_ORDER.map((group) => [group, []]));
     for (const client of clients || []) {
-      groups.get(deliveryGroupFor(client)).push(client);
+      groups.get(deliveryGroupFor(client, nowMs)).push(client);
     }
     return DELIVERY_GROUP_ORDER.filter((group) => groups.get(group).length).map((group) => ({
       group,
       label: DELIVERY_GROUP_LABELS[group],
-      clients: groups.get(group),
+      clients: groups.get(group).sort(compareClientsByRecency),
     }));
   }
 

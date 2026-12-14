@@ -361,6 +361,10 @@ fn api_router_from_state(state: Arc<RouterState>) -> Router {
             "/app/curation/api/facet/dismiss",
             post(dismiss_facet_candidate_route),
         )
+        .route(
+            "/app/curation/api/facet/restore",
+            post(restore_facet_candidate_route),
+        )
         .layer(axum::middleware::from_fn(crate::model::localize_refusal))
         .with_state(state)
 }
@@ -2531,6 +2535,137 @@ async fn dismiss_facet_candidate_route(
     {
         Ok(Ok(Some(candidate))) => Json(json!({
             "status":"dismissed",
+            "kind":"facet_candidate",
+            "key":response_key,
+            "candidate":candidate,
+        }))
+        .into_response(),
+        Ok(Ok(None)) => facet_candidate_error(
+            &response_key,
+            text(
+                locale,
+                "journal.window.entities.response.candidate.not.found",
+            ),
+        ),
+        Ok(Err(error)) if facet_candidate_error_is_busy(&error) => refusal(
+            ReasonCode::EntityBusy,
+            RefusalDetail::Catalog(
+                "journal.window.entities.response.detail.suggestions.are.busy.try.again",
+            ),
+        ),
+        _ => facet_candidate_error(
+            &response_key,
+            text(
+                locale,
+                "journal.window.entities.response.candidate.facet.candidate.dismiss.failed",
+            ),
+        ),
+    }
+}
+
+async fn restore_facet_candidate_route(
+    Extension(b): Extension<AccessBasis>,
+    State(root): State<Arc<RouterState>>,
+    locale: Option<Extension<ResponseLocale>>,
+    request: Request,
+) -> Response {
+    let locale = response_locale(locale);
+    if let Some(response) = admitted(&b) {
+        return response;
+    }
+    let bytes = match axum::body::to_bytes(request.into_body(), usize::MAX).await {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return refusal(
+                ReasonCode::MissingRequiredField,
+                RefusalDetail::Catalog("journal.window.entities.response.detail.missing.name.key"),
+            );
+        }
+    };
+    let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    let Some(name_key) = body
+        .get("name_key")
+        .and_then(Value::as_str)
+        .filter(|name_key| !name_key.is_empty())
+    else {
+        return refusal(
+            ReasonCode::MissingRequiredField,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.missing.name.key"),
+        );
+    };
+    let name_key = name_key.to_owned();
+    let candidate = match solstone_core_serving::seam::run_blocking({
+        let root = Arc::clone(&root);
+        let name_key = name_key.clone();
+        move || {
+            solstone_core_facets::load_candidates(&root).map(|candidates| {
+                candidates.into_iter().find(|candidate| {
+                    candidate.get("name_key").and_then(Value::as_str) == Some(name_key.as_str())
+                })
+            })
+        }
+    })
+    .await
+    {
+        Ok(Ok(Some(candidate))) => candidate,
+        Ok(Ok(None)) => {
+            return facet_candidate_error(
+                &name_key,
+                text(
+                    locale,
+                    "journal.window.entities.response.candidate.not.found",
+                ),
+            );
+        }
+        Ok(Err(error)) if facet_candidate_error_is_busy(&error) => {
+            return refusal(
+                ReasonCode::EntityBusy,
+                RefusalDetail::Catalog(
+                    "journal.window.entities.response.detail.suggestions.are.busy.try.again",
+                ),
+            );
+        }
+        _ => {
+            return facet_candidate_error(
+                &name_key,
+                text(
+                    locale,
+                    "journal.window.entities.response.candidate.facet.candidate.read.failed",
+                ),
+            );
+        }
+    };
+    let status = candidate
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("open");
+    if status == "open" {
+        return Json(json!({
+            "status":"already_open",
+            "kind":"facet_candidate",
+            "key":name_key,
+            "candidate":candidate,
+        }))
+        .into_response();
+    }
+    if status != "dismissed" {
+        return facet_candidate_error(
+            &name_key,
+            strings(
+                locale,
+                "journal.window.entities.response.candidate.status.dismiss",
+                [("status", status)],
+            ),
+        );
+    }
+    let response_key = name_key.clone();
+    match solstone_core_serving::seam::run_blocking(move || {
+        solstone_core_facets::reopen_candidate(&root, &name_key)
+    })
+    .await
+    {
+        Ok(Ok(Some(candidate))) => Json(json!({
+            "status":"open",
             "kind":"facet_candidate",
             "key":response_key,
             "candidate":candidate,

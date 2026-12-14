@@ -360,6 +360,9 @@
   function shouldShowPinOffer(view, shellArg) {
     const shell = shellArg || window.solShellData;
     if (!shell || typeof view !== 'string' || !view) return false;
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 700px)').matches) {
+      return false;
+    }
     const app = findApp(shell, view);
     if (!app || !app.pinnable) return false;
     const pinned = Array.isArray(shell.pinned) ? shell.pinned : [];

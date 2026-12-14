@@ -26,6 +26,9 @@ const MORE_STATE_FIELDS = [
   // the owner can leave while it is in flight. The next mount reads the shell
   // and paints that when this view did not.
   let pinWrite = null;
+  const STATE_CACHE_TTL_MS = 30000;
+  const STATE_CONCURRENCY = 3;
+  const stateCache = new Map();
 
   const GROUPS = [
     ['keeps', window.JournalI18n.render('journal.window.more.window.explanation.what.your.journal.keeps'), window.JournalI18n.render('journal.window.more.window.explanation.your.days.as.your.journal.holds')],
@@ -337,35 +340,62 @@ const MORE_STATE_FIELDS = [
     });
   }
 
-  function loadStates(root, ctx, timeout) {
+  function paintSlot(slot, state) {
+    if (!state) return;
+    slot.textContent = state.text;
+    slot.className = state.action ? 'more-state more-state-action' : 'more-state';
+    slot.hidden = false;
+  }
+
+  function loadStates(root, ctx, timeout, useCache) {
     const fields = MORE_STATE_FIELDS.slice();
     // Optional view: fetched only when the shell advertises its card.
     if (root.querySelector('.more-card[data-app-name="tiles"]')) {
       fields.push({ view: 'tiles', url: '/app/tiles/api/list' });
     }
-    const jobs = fields.map(async (field) => {
+    const pending = [];
+    const now = Date.now();
+    for (const field of fields) {
       const card = root.querySelector('.more-card[data-app-name="' + field.view + '"]');
       const slot = card && card.querySelector('.more-state');
-      if (!slot) return;
-      const controller = new AbortController();
-      if (ctx.signal.aborted) controller.abort();
-      else ctx.on(ctx.signal, 'abort', () => controller.abort());
-      const timer = ctx.setTimeout(() => controller.abort(), timeout);
-      try {
-        const body = await window.apiJson(field.url, { noAuthRedirect: true, signal: controller.signal });
+      if (!slot) continue;
+      if (useCache) {
+        const cached = stateCache.get(field.url);
+        if (cached && now - cached.at < STATE_CACHE_TTL_MS) {
+          paintSlot(slot, cached.state);
+          continue;
+        }
+      }
+      pending.push({ field, slot });
+    }
+    if (!pending.length) return Promise.resolve();
+
+    let cursor = 0;
+    const workerCount = Math.min(STATE_CONCURRENCY, pending.length);
+    const workers = Array.from({ length: workerCount }, async () => {
+      while (cursor < pending.length) {
         if (!here(ctx, root)) return;
-        const state = stateFor(field.view, body);
-        if (!state) return;
-        slot.textContent = state.text;
-        slot.className = state.action ? 'more-state more-state-action' : 'more-state';
-        slot.hidden = false;
-      } catch (error) {
-        if (here(ctx, root)) slot.hidden = true;
-      } finally {
-        ctx.clearTimeout(timer);
+        const { field, slot } = pending[cursor++];
+        const controller = new AbortController();
+        if (ctx.signal.aborted) controller.abort();
+        else ctx.on(ctx.signal, 'abort', () => controller.abort());
+        const timer = ctx.setTimeout(() => controller.abort(), timeout);
+        try {
+          const body = await window.apiJson(field.url, { noAuthRedirect: true, signal: controller.signal });
+          if (!here(ctx, root)) return;
+          const state = stateFor(field.view, body);
+          if (state) {
+            if (useCache) stateCache.set(field.url, { at: Date.now(), state });
+            paintSlot(slot, state);
+          }
+        } catch (error) {
+          if (here(ctx, root)) slot.hidden = true;
+        } finally {
+          ctx.clearTimeout(timer);
+        }
       }
     });
-    return Promise.all(jobs);
+    return Promise.all(workers);
   }
 
   function shellFromPage() {
@@ -375,7 +405,7 @@ const MORE_STATE_FIELDS = [
     });
   }
 
-  async function drawMore(ctx, root, timeout) {
+  async function drawMore(ctx, root, timeout, useCache) {
     const shell = await shellFromPage();
     if (!shell || ctx.disposed) return;
 
@@ -406,12 +436,14 @@ const MORE_STATE_FIELDS = [
     if (input) ctx.on(input, 'input', () => applyFilter(root));
     installPins(root, shell, ctx);
     ctx.ready('content');
-    await loadStates(root, ctx, timeout);
+    await loadStates(root, ctx, timeout, useCache);
   }
 
   function mountMore(ctx) {
     // A test may set a shorter bound before mount. Production stays at 4s.
-    const timeout = Number.isFinite(window.__moreStateTimeout) ? window.__moreStateTimeout : 4000;
+    const hasTestTimeout = Number.isFinite(window.__moreStateTimeout);
+    const timeout = hasTestTimeout ? window.__moreStateTimeout : 4000;
+    const useCache = !hasTestTimeout;
     delete window.__moreStateTimeout;
 
     const root = document.getElementById('more-root');
@@ -431,7 +463,7 @@ const MORE_STATE_FIELDS = [
     const painted = new Promise((resolve, reject) => {
       const start = () => {
         if (ctx.disposed) { resolve(); return; }
-        Promise.resolve(drawMore(ctx, root, timeout)).then(resolve, reject);
+        Promise.resolve(drawMore(ctx, root, timeout, useCache)).then(resolve, reject);
       };
       if (typeof window.requestAnimationFrame !== 'function') {
         ctx.setTimeout(start, 0);

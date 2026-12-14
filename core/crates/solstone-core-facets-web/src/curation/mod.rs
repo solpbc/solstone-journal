@@ -215,9 +215,19 @@ fn suggestions_to_review(state: &Value) -> usize {
     facet_groups.len() + ambiguity_count + speaker_count + pair_count
 }
 
+fn declared_facet_slugs(root: &Path) -> std::collections::HashSet<String> {
+    list_declared_facet_names(root)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|name| facet_group_key(&name))
+        .filter(|slug| !slug.is_empty())
+        .collect()
+}
+
 /// Fast read-only count of open suggestions to review for shell badges,
 /// skipping entity-merge candidate loading and display copy hydration.
 pub fn to_review_count(root: &Path) -> usize {
+    let existing_facets = declared_facet_slugs(root);
     let mut facet_groups = std::collections::BTreeSet::new();
     if let Ok(rows) = solstone_core_facets::load_candidates(root) {
         for row in rows {
@@ -226,7 +236,11 @@ pub fn to_review_count(root: &Path) -> usize {
             }
             let key = string(&row, "name_key");
             let name = string_or(&row, "name", &key);
-            facet_groups.insert(facet_group_key(&name));
+            let slug = facet_group_key(&name);
+            if existing_facets.contains(&slug) {
+                continue;
+            }
+            facet_groups.insert(slug);
         }
     }
     let mut ambiguity_groups = std::collections::BTreeSet::new();
@@ -382,10 +396,16 @@ pub(crate) fn open_entity_merge_row_is_live(
 }
 
 fn load_state(root: &Path, locale: &str, owner_view: bool) -> Result<Value, String> {
+    let existing_facets = declared_facet_slugs(root);
     let facet_items = solstone_core_facets::load_candidates(root)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
+        .filter(|row| {
+            let key = string(row, "name_key");
+            let name = string_or(row, "name", &key);
+            !existing_facets.contains(&facet_group_key(&name))
+        })
         .map(facet_item)
         .collect::<Vec<_>>();
     let mut entity_items = Vec::new();
@@ -403,6 +423,11 @@ fn load_state(root: &Path, locale: &str, owner_view: bool) -> Result<Value, Stri
                 set_aside_items.push(set_aside_merge_item(row));
             }
             solstone_core_entity::EntityMergeOpenClass::Open => {
+                // The curation UI does not render open entity merges (they live
+                // in Entities); skip per-row disk liveness checks in owner_view.
+                if owner_view {
+                    continue;
+                }
                 let map = match identity_map.as_ref() {
                     Some(map) => map,
                     None => {
@@ -734,8 +759,46 @@ fn set_aside_merge_item(row: Value) -> Value {
     entity
 }
 
+const MAX_SET_ASIDE_ORIGIN_DAYS: usize = 12;
+
+fn compact_set_aside_origins(origins: Value) -> Value {
+    let Some(arr) = origins.as_array() else {
+        return json!([]);
+    };
+    let mut by_day: std::collections::BTreeMap<String, Value> = std::collections::BTreeMap::new();
+    let mut dateless: Vec<Value> = Vec::new();
+    for origin in arr {
+        if let Some(day) = origin
+            .get("day")
+            .and_then(Value::as_str)
+            .filter(|d| d.len() == 8 && d.bytes().all(|b| b.is_ascii_digit()))
+        {
+            by_day
+                .entry(day.to_owned())
+                .or_insert_with(|| origin.clone());
+        } else if dateless.len() < MAX_SET_ASIDE_ORIGIN_DAYS {
+            dateless.push(origin.clone());
+        }
+    }
+    let mut compacted: Vec<Value> = by_day
+        .into_iter()
+        .rev()
+        .take(MAX_SET_ASIDE_ORIGIN_DAYS)
+        .map(|(_, v)| v)
+        .collect();
+    if compacted.is_empty() {
+        compacted = dateless;
+    }
+    Value::Array(compacted)
+}
+
 fn set_aside_ambiguity_item(row: Value) -> Value {
     let mut amb = ambiguity_item(row.clone());
+    if let Some(evidence) = amb.get_mut("evidence").and_then(Value::as_object_mut)
+        && let Some(origins) = evidence.remove("origins")
+    {
+        evidence.insert("origins".to_owned(), compact_set_aside_origins(origins));
+    }
     let reason = row
         .get("review")
         .and_then(Value::as_object)
@@ -2949,5 +3012,75 @@ mod tests {
             .as_array()
             .unwrap();
         assert!(tgt[0].get("audio_url").is_none());
+    }
+
+    #[test]
+    fn compact_set_aside_origins_caps_and_deduplicates_by_day() {
+        let mut raw = Vec::new();
+        for day_idx in 1..=25u32 {
+            let day = format!("202607{:02}", day_idx);
+            for dup in 0..10 {
+                raw.push(json!({
+                    "day": day,
+                    "facet": "work",
+                    "lane": "participation",
+                    "record_id": format!("r_{dup}"),
+                }));
+            }
+        }
+        let compacted = compact_set_aside_origins(Value::Array(raw));
+        let arr = compacted.as_array().expect("origins array");
+        assert_eq!(arr.len(), MAX_SET_ASIDE_ORIGIN_DAYS);
+        assert_eq!(arr[0]["day"], "20260725");
+        assert_eq!(arr[MAX_SET_ASIDE_ORIGIN_DAYS - 1]["day"], "20260714");
+    }
+
+    #[test]
+    fn open_facet_candidate_matching_active_facet_is_excluded() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let root = temp.path();
+        let active_dir = root.join("facets").join("personal");
+        fs::create_dir_all(&active_dir).expect("create active facet dir");
+        fs::write(
+            active_dir.join("facet.json"),
+            r#"{"title":"Personal","description":"personal"}"#,
+        )
+        .expect("write active facet");
+        solstone_core_facets::record_facet_candidates(
+            root,
+            "20261213",
+            &[
+                solstone_core_facets::SpeculativeFacetCandidate {
+                    name: "Personal".to_owned(),
+                    name_key: "personal".to_owned(),
+                    count: 3,
+                    window_days: 14,
+                    samples: Vec::new(),
+                },
+                solstone_core_facets::SpeculativeFacetCandidate {
+                    name: "Garden".to_owned(),
+                    name_key: "garden".to_owned(),
+                    count: 3,
+                    window_days: 14,
+                    samples: Vec::new(),
+                },
+            ],
+        )
+        .expect("record candidates");
+
+        let state = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            true,
+        )
+        .expect("load_state");
+        let keys: Vec<&str> = state["facet_items"]
+            .as_array()
+            .expect("facet_items")
+            .iter()
+            .filter_map(|v| v.get("key").and_then(Value::as_str))
+            .collect();
+        assert_eq!(keys, vec!["garden"]);
+        assert_eq!(to_review_count(root), 1);
     }
 }

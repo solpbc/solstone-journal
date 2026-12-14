@@ -16715,7 +16715,7 @@ journal.window.view.body.description = sleep, workouts and heart readings
 
 journal.window.view.body.label = body
 
-journal.window.view.body.source = from what you import
+journal.window.view.body.source = from your connected sources and imports
 
 journal.window.view.curation.description = changes your journal suggests, for you to accept or skip
 
@@ -31408,3 +31408,17 @@ journal.window.sources.devices.unused.summary = { $quantity ->
     }
 
 journal.window.body.empty.workouts.sources = if your journal runs on a computer, you can also bring in an Apple Health export on the import view, or connect { $oura_link_start }Oura{ $oura_link_end } or { $garmin_link_start }Garmin{ $garmin_link_end } in the sources view.
+
+journal.window.facets.curation.facet.dismissed.receipt = dismissed "{ $facet_name }". it won't be suggested again.
+
+journal.window.facets.curation.pair.listen = listen
+
+journal.window.items.reader.open.photo.day = open this day
+
+journal.window.items.photo.untitled = photo
+
+journal.window.items.import.generic = imported files
+
+journal.window.stats.chart.other = other
+
+journal.window.search.status.empty.query = type a word or phrase to search your journal.

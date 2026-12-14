@@ -44,12 +44,21 @@
     };
   }
 
+  function formatSampleTime(segment) {
+    if (!segment) return '';
+    const fmt = global.JournalFormat;
+    if (fmt && typeof fmt.segmentTimeOfDay === 'function') {
+      return escapeHtml(fmt.segmentTimeOfDay(segment));
+    }
+    return escapeHtml(fmt.segmentTime(segment));
+  }
+
   function plainRow(fields) {
     const day = fields.day ? escapeHtml(global.JournalFormat.day(fields.day)) : '';
     const stream = fields.stream
       ? `<span title="${escapeHtml(fields.stream)}">${escapeHtml(global.JournalFormat.stream(fields.stream))}</span>`
       : '';
-    const segment = fields.segment ? escapeHtml(global.JournalFormat.segmentTime(fields.segment)) : '';
+    const segment = formatSampleTime(fields.segment);
     const inner = [day, stream, segment].filter(Boolean).join(META_SEPARATOR);
     return '<li class="drawer-evidence-row">' +
       `<span class="drawer-evidence-title">${inner}</span>` +
@@ -65,7 +74,7 @@
     return '<li class="drawer-evidence-row">' +
       `<a class="drawer-evidence-title" href="${escapeHtml(dayHref)}">${escapeHtml(global.JournalFormat.day(fields.day))}</a>` +
       streamHtml +
-      `<a class="ev-meta" href="${escapeHtml(segmentHref)}">${escapeHtml(global.JournalFormat.segmentTime(fields.segment))}</a>` +
+      `<a class="ev-meta" href="${escapeHtml(segmentHref)}">${formatSampleTime(fields.segment)}</a>` +
       '</li>';
   }
 

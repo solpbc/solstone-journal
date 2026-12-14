@@ -492,6 +492,33 @@
     return result;
   }
 
+  const OTHER_CATEGORY_KEY = '__other';
+
+  function groupLongTailCategories(countsByDay, maxDistinct = WARM_CATEGORICAL_BASE.length) {
+    const totals = {};
+    Object.values(countsByDay || {}).forEach(dayCounts => {
+      Object.entries(dayCounts || {}).forEach(([key, value]) => {
+        const n = Number(value) || 0;
+        if (n > 0) totals[key] = (totals[key] || 0) + n;
+      });
+    });
+    const ranked = Object.keys(totals).sort((a, b) => totals[b] - totals[a] || a.localeCompare(b));
+    if (ranked.length <= maxDistinct) return countsByDay || {};
+    const kept = new Set(ranked.slice(0, Math.max(1, maxDistinct - 1)));
+    const grouped = {};
+    Object.entries(countsByDay || {}).forEach(([day, dayCounts]) => {
+      const next = {};
+      Object.entries(dayCounts || {}).forEach(([key, value]) => {
+        const n = Number(value) || 0;
+        if (n <= 0) return;
+        const target = kept.has(key) ? key : OTHER_CATEGORY_KEY;
+        next[target] = (next[target] || 0) + n;
+      });
+      grouped[day] = next;
+    });
+    return grouped;
+  }
+
   // Build stacked category chart (for Activities or Facets)
   function buildStackedCategoryChart(container, countsByDay, meta = {}) {
     container.innerHTML = '';
@@ -516,12 +543,17 @@
       return;
     }
 
-    // Collect all unique categories across all days
+    // Collect all unique categories across all days, keeping "other" last so
+    // it always takes the quietest palette slot at the end of the legend.
     const allCategories = new Set();
     days.forEach(day => {
       Object.keys(countsByDay[day] || {}).forEach(cat => allCategories.add(cat));
     });
-    const categories = Array.from(allCategories).sort();
+    const categories = Array.from(allCategories).sort((a, b) => {
+      if (a === OTHER_CATEGORY_KEY) return 1;
+      if (b === OTHER_CATEGORY_KEY) return -1;
+      return a.localeCompare(b);
+    });
 
     if (!categories.length) {
       renderEmptyChart(container, {
@@ -1045,11 +1077,12 @@
     // server-supplied title list for activities, so the fallback title is
     // the slug with underscores turned into spaces — enough to turn
     // 'ai_conversation' into 'AI conversation' without inventing a name.
-    const activityCounts = stats.talents.counts_by_day || {};
+    const activityCounts = groupLongTailCategories(stats.talents.counts_by_day || {});
     const activityMeta = {
       emptyIcon: window.ConveyIcons.svg('zap'),
       emptyText: window.JournalI18n.render('journal.window.stats.activities.empty'),
-      ariaLabel: window.JournalI18n.render('journal.window.stats.activities.accessible')
+      ariaLabel: window.JournalI18n.render('journal.window.stats.activities.accessible'),
+      [OTHER_CATEGORY_KEY]: {title: window.JournalI18n.render('journal.window.stats.chart.other')}
     };
     Object.values(activityCounts).forEach(dayCounts => {
       Object.keys(dayCounts || {}).forEach(activityId => {
@@ -1090,12 +1123,12 @@
       const repairLabels = {
         segments_pending_think: window.JournalI18n.render('journal.window.stats.repair.thinking')
       };
-      // Neutral (matches the rest of the page) once the 30-day verdict is
-      // caught up; --danger only while it isn't (X-11).
+      // Neutral during routine automatic catch-up; --danger only when days are
+      // stuck or the backlog report itself is degraded.
       const backlogCounted = backlogCounts(stats);
-      const caughtUp = backlogCounted.pending === 0 && backlogCounted.stuck === 0
-        && !(stats.backlog && stats.backlog.degraded === true);
-      const repairColor = caughtUp ? null : 'var(--danger)';
+      const hasProblem = backlogCounted.stuck > 0
+        || (stats.backlog && stats.backlog.degraded === true);
+      const repairColor = hasProblem ? 'var(--danger)' : null;
 
       repairs.forEach(key => {
         const repairCount = totals[key] || 0;

@@ -90,6 +90,7 @@ struct DayStamp {
 struct CachedDayScan {
     stamp: DayStamp,
     degraded: bool,
+    counts: BTreeMap<&'static str, usize>,
     segments: Vec<ScannedSegment>,
     rows: Vec<ScannedRow>,
 }
@@ -98,7 +99,7 @@ struct CachedDayScan {
 struct ItemsScanCache {
     locale: String,
     config_stamp: Option<ConfigStamp>,
-    days: HashMap<String, CachedDayScan>,
+    days: HashMap<String, Arc<CachedDayScan>>,
 }
 
 struct ItemsState {
@@ -525,6 +526,8 @@ struct ImportInfo {
     id: String,
     label: String,
     source_type: String,
+    source_title: Option<String>,
+    has_filename: bool,
 }
 
 struct ScanContext {
@@ -538,7 +541,7 @@ struct ScanContext {
 }
 
 impl ScanContext {
-    fn load(root: &Path, include_imports: bool) -> Self {
+    fn load(root: &Path, include_imports: bool, locale: &str, today: &str) -> Self {
         let mut degraded = false;
         let mut stream_sources = HashMap::new();
         match list_stream_bindings(root) {
@@ -575,6 +578,8 @@ impl ScanContext {
         if include_imports {
             load_imports(
                 root,
+                locale,
+                today,
                 &mut imports_by_id,
                 &mut import_by_segment,
                 &mut degraded,
@@ -778,6 +783,8 @@ fn excluded_import_stream(stream: &str) -> bool {
 
 fn load_imports(
     root: &Path,
+    locale: &str,
+    today: &str,
     imports_by_id: &mut BTreeMap<String, ImportInfo>,
     import_by_segment: &mut HashMap<(String, String, String), String>,
     degraded: &mut bool,
@@ -905,10 +912,16 @@ fn load_imports(
             .and_then(|v| v.get("original_filename").and_then(Value::as_str))
             .map(str::trim)
             .filter(|s| !s.is_empty());
-        let label = match (filename, source_type.as_str()) {
+        let has_filename = filename.is_some();
+        let source_title = if has_filename || source_type.is_empty() {
+            None
+        } else {
+            Some(humanize_import_source_type(&source_type, locale))
+        };
+        let label = match (filename, source_title.as_deref()) {
             (Some(name), _) => name.to_owned(),
-            (None, "") => ts.clone(),
-            (None, st) => format!("{st} · {}", format_import_date(&ts)),
+            (None, None) => format_import_date(&ts, today),
+            (None, Some(title)) => format!("{title} · {}", format_import_date(&ts, today)),
         };
 
         for coord in segments {
@@ -923,17 +936,75 @@ fn load_imports(
                 id: ts,
                 label,
                 source_type,
+                source_title,
+                has_filename,
             },
         );
     }
+
+    // Disambiguate same-day imports that resolved to identical labels by appending
+    // their readable 12-hour clock time (e.g. "imported files · Jun 30, 1:38 PM").
+    let mut label_counts: HashMap<String, usize> = HashMap::new();
+    for info in imports_by_id.values() {
+        *label_counts.entry(info.label.clone()).or_insert(0) += 1;
+    }
+    for info in imports_by_id.values_mut() {
+        if label_counts.get(&info.label).copied().unwrap_or(0) > 1
+            && let Some(clock) = format_import_clock(&info.id)
+        {
+            info.label = format!("{}, {clock}", info.label);
+        }
+    }
 }
 
-fn format_import_date(ts: &str) -> String {
-    if ts.len() >= 8 && is_date_key(&ts[..8]) {
-        format!("{}-{}-{}", &ts[..4], &ts[4..6], &ts[6..8])
+fn humanize_import_source_type(source_type: &str, locale: &str) -> String {
+    if source_type.eq_ignore_ascii_case("generic") {
+        crate::window_catalog::text(locale, "journal.window.items.import.generic")
     } else {
-        ts.to_owned()
+        source_type.replace(['_', '-'], " ")
     }
+}
+
+fn format_import_date(ts: &str, today: &str) -> String {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    if ts.len() >= 8 && is_date_key(&ts[..8]) {
+        let year = &ts[..4];
+        let month_idx = ts[4..6]
+            .parse::<usize>()
+            .ok()
+            .and_then(|m| m.checked_sub(1));
+        let day = ts[6..8].parse::<u32>().ok();
+        if let (Some(month), Some(day)) = (month_idx.and_then(|i| MONTHS.get(i)), day) {
+            let same_year = today.len() >= 4 && &today[..4] == year;
+            return if same_year {
+                format!("{month} {day}")
+            } else {
+                format!("{month} {day}, {year}")
+            };
+        }
+    }
+    ts.to_owned()
+}
+
+fn format_import_clock(ts: &str) -> Option<String> {
+    let (_, time_part) = ts.split_once('_')?;
+    if time_part.len() < 4 || !time_part[..4].bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let hour24 = time_part[..2].parse::<u32>().ok()?;
+    let minute = time_part[2..4].parse::<u32>().ok()?;
+    if hour24 > 23 || minute > 59 {
+        return None;
+    }
+    let (hour12, suffix) = match hour24 {
+        0 => (12, "AM"),
+        1..=11 => (hour24, "AM"),
+        12 => (12, "PM"),
+        _ => (hour24 - 12, "PM"),
+    };
+    Some(format!("{hour12}:{minute:02} {suffix}"))
 }
 
 fn collect_segments_from_imported_json(
@@ -1234,6 +1305,17 @@ fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) ->
         }
     }
 
+    let mut counts = BTreeMap::from([
+        ("documents", 0usize),
+        ("notes", 0usize),
+        ("transcripts", 0usize),
+        ("photos", 0usize),
+        ("screenshots", 0usize),
+    ]);
+    for row in &rows_out {
+        *counts.entry(row.row.kind).or_insert(0) += 1;
+    }
+
     CachedDayScan {
         stamp: DayStamp {
             day_mtime,
@@ -1241,6 +1323,7 @@ fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) ->
             segment_mtimes,
         },
         degraded,
+        counts,
         segments: segments_out,
         rows: rows_out,
     }
@@ -1347,7 +1430,7 @@ fn build_list_response_scanning_with_cache(
     scan_cache: Option<&Mutex<ItemsScanCache>>,
 ) -> Value {
     let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
-    let mut ctx = ScanContext::load(root, !count_only);
+    let mut ctx = ScanContext::load(root, !count_only, locale, today);
 
     let days = list_live_days(root, today, &mut ctx.degraded);
     if count_only {
@@ -1358,7 +1441,30 @@ fn build_list_response_scanning_with_cache(
             ("photos", 0usize),
             ("screenshots", 0usize),
         ]);
+        let prior_days: HashMap<String, Arc<CachedDayScan>> = if let Some(cache_lock) = scan_cache {
+            let config_stamp = compute_config_stamp(root);
+            let guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.locale == locale && guard.config_stamp.as_ref() == Some(&config_stamp) {
+                guard.days.clone()
+            } else {
+                HashMap::new()
+            }
+        } else {
+            HashMap::new()
+        };
         for day in &days {
+            if day.as_str() < today
+                && let Some(cached) = prior_days.get(day)
+                && cached_day_still_valid(root, day, cached)
+            {
+                if cached.degraded {
+                    ctx.degraded = true;
+                }
+                for (kind, n) in &cached.counts {
+                    *counts.entry(*kind).or_insert(0) += *n;
+                }
+                continue;
+            }
             let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
             else {
                 ctx.degraded = true;
@@ -1412,7 +1518,7 @@ fn build_list_response_scanning_with_cache(
         && let Some(cache_lock) = scan_cache
     {
         let config_stamp = compute_config_stamp(root);
-        let prior_days: HashMap<String, CachedDayScan> = {
+        let prior_days: HashMap<String, Arc<CachedDayScan>> = {
             let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
             if guard.locale == locale && guard.config_stamp.as_ref() == Some(&config_stamp) {
                 guard.days.clone()
@@ -1421,16 +1527,17 @@ fn build_list_response_scanning_with_cache(
                 HashMap::new()
             }
         };
-        let mut updated_days: HashMap<String, CachedDayScan> = HashMap::with_capacity(days.len());
+        let mut updated_days: HashMap<String, Arc<CachedDayScan>> =
+            HashMap::with_capacity(days.len());
 
         for day in &days {
             let day_scan = if day.as_str() < today
                 && let Some(cached) = prior_days.get(day)
                 && cached_day_still_valid(root, day, cached)
             {
-                cached.clone()
+                Arc::clone(cached)
             } else {
-                scan_day_keys(root, &mut ctx, day, locale)
+                Arc::new(scan_day_keys(root, &mut ctx, day, locale))
             };
             if day_scan.degraded {
                 ctx.degraded = true;
@@ -1695,6 +1802,8 @@ fn build_list_response_scanning_with_cache(
                 "id": info.id,
                 "label": info.label,
                 "source_type": info.source_type,
+                "source_title": info.source_title,
+                "has_filename": info.has_filename,
                 "count": import_item_counts.get(&info.id).copied().unwrap_or(0),
             })
         })
@@ -2180,6 +2289,110 @@ fn count_split_notes_fast(path: &Path) -> usize {
 
 fn basename_of(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
+}
+
+fn is_synthetic_photo_heading(heading: &str) -> bool {
+    matches!(
+        heading.trim().to_ascii_lowercase().as_str(),
+        "library_photo" | "original" | "original.jpg" | "original.png" | "image"
+    )
+}
+
+/// Strip the synthetic header preamble (`# library_photo`, `**Type:** Image`,
+/// `**Format:** ...`, `**Dimensions:** ...`, `**Date:** ...`, `---`) and the
+/// `[image description...]` banner from an auto-generated photo caption so the
+/// reader shows only clean description prose.
+fn clean_photo_caption_markdown(raw: &str) -> String {
+    let lines: Vec<&str> = raw.lines().collect();
+    let mut start = 0usize;
+    let mut saw_image_type = false;
+    let mut sep_idx = None;
+    for (idx, line) in lines.iter().enumerate().take(14) {
+        let trimmed = line.trim();
+        if trimmed == "**Type:** Image" || trimmed.starts_with("**Format:**") {
+            saw_image_type = true;
+        }
+        if trimmed == "---" && saw_image_type {
+            sep_idx = Some(idx);
+            break;
+        }
+    }
+    if let Some(sep) = sep_idx {
+        start = sep + 1;
+    } else if let Some(first_non_empty) = lines.iter().position(|l| !l.trim().is_empty()) {
+        let trimmed = lines[first_non_empty].trim();
+        if let Some(heading) = trimmed.strip_prefix("# ")
+            && is_synthetic_photo_heading(heading)
+        {
+            start = first_non_empty + 1;
+        }
+    }
+
+    let body = &lines[start..];
+    let mut cleaned: Vec<String> = Vec::with_capacity(body.len());
+    let mut in_model_quote = false;
+    for line in body {
+        let trimmed = line.trim();
+        if trimmed.starts_with('>') && trimmed.to_ascii_lowercase().contains("[image description") {
+            in_model_quote = true;
+            continue;
+        }
+        if in_model_quote {
+            if let Some(rest) = trimmed.strip_prefix('>') {
+                let inner = rest.trim_start();
+                if inner.is_empty() && cleaned.is_empty() {
+                    continue;
+                }
+                cleaned.push(inner.to_owned());
+                continue;
+            }
+            if trimmed.is_empty() && cleaned.is_empty() {
+                continue;
+            }
+            in_model_quote = false;
+        }
+        if cleaned.is_empty() && trimmed.is_empty() {
+            continue;
+        }
+        cleaned.push((*line).to_owned());
+    }
+    let out = cleaned.join("\n").trim().to_owned();
+    if out.is_empty() {
+        raw.trim().to_owned()
+    } else {
+        out
+    }
+}
+
+fn photo_title_from_caption(markdown: &str) -> Option<String> {
+    if let Some(heading) = first_heading_or_line(markdown)
+        && !is_synthetic_photo_heading(&heading)
+    {
+        return Some(heading);
+    }
+    let body = clean_photo_caption_markdown(markdown);
+    for line in body.lines() {
+        let trimmed = line.trim().trim_start_matches(['#', '>', '-', '*']).trim();
+        if trimmed.is_empty()
+            || trimmed == "---"
+            || trimmed.starts_with("**")
+            || is_synthetic_photo_heading(trimmed)
+        {
+            continue;
+        }
+        let max_chars = 68;
+        if trimmed.chars().count() <= max_chars {
+            return Some(trimmed.to_owned());
+        }
+        let cut: String = trimmed.chars().take(max_chars).collect();
+        let bounded = cut
+            .rfind(char::is_whitespace)
+            .filter(|&i| i >= 24)
+            .map(|i| cut[..i].trim_end())
+            .unwrap_or(cut.trim_end());
+        return Some(format!("{bounded}…"));
+    }
+    None
 }
 
 fn first_heading_or_line(markdown: &str) -> Option<String> {
@@ -3576,12 +3789,13 @@ fn extract_device_photo_items(
             && !is_regular_file(&seg_dir.join("talents/screen_text.md")));
     let tab = if standalone { None } else { Some("image") };
 
+    let photo_fallback = crate::window_catalog::text(locale, "journal.window.items.photo.untitled");
     if images.is_empty() {
         let Some(caption) = caption_raw else {
             return Vec::new();
         };
-        let title =
-            first_heading_or_line(&caption).unwrap_or_else(|| format!("{source_label} · {time}"));
+        let title = photo_title_from_caption(&caption)
+            .unwrap_or_else(|| format!("{photo_fallback} · {time}"));
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -3619,8 +3833,14 @@ fn extract_device_photo_items(
         .map(|img_name| {
             let title = caption_raw
                 .as_deref()
-                .and_then(first_heading_or_line)
-                .unwrap_or_else(|| img_name.clone());
+                .and_then(photo_title_from_caption)
+                .unwrap_or_else(|| {
+                    if is_synthetic_photo_heading(&img_name) {
+                        format!("{photo_fallback} · {time}")
+                    } else {
+                        img_name.clone()
+                    }
+                });
             let id = ItemId {
                 day: day.to_owned(),
                 stream: stream.to_owned(),
@@ -3912,7 +4132,7 @@ fn read_item_detail(
         return None;
     }
 
-    let mut ctx = ScanContext::load(root, item_id.stream.starts_with("import."));
+    let mut ctx = ScanContext::load(root, item_id.stream.starts_with("import."), locale, today);
     if ctx.is_photos_stream(&item_id.stream) && library_photo_is_private(&seg_dir) {
         return None;
     }
@@ -4053,7 +4273,12 @@ fn read_item_detail(
                 && let Ok((raw, trunc)) = read_bounded_string(&p, MAX_DETAIL_BYTES)
                 && !raw.trim().is_empty()
             {
-                caption_markdown = Some(raw);
+                let cleaned = if source_tag == "ai_description" {
+                    clean_photo_caption_markdown(&raw)
+                } else {
+                    raw
+                };
+                caption_markdown = Some(cleaned);
                 caption_source = Some(source_tag);
                 truncated = trunc;
             }
@@ -5084,7 +5309,7 @@ mod tests {
         let today = "20261202";
 
         // Every scanned row keeps its place and key fields; the costly fields wait for the page.
-        let mut ctx = ScanContext::load(root, true);
+        let mut ctx = ScanContext::load(root, true, crate::window_catalog::ENGLISH, today);
         let mut key_rows = 0;
         for day in list_live_days(root, today, &mut ctx.degraded) {
             for seg in
@@ -5302,5 +5527,60 @@ mod tests {
         );
         assert_eq!(after_delete["counts"]["transcripts"], 0);
         assert!(after_delete["items"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn synthetic_library_photo_preamble_is_cleaned_for_title_and_caption() {
+        let raw = "# library_photo\n\n**Type:** Image\n**Format:** JPEG\n**Dimensions:** 512×384\n**Date:** 2026-12-13\n\n---\n\n> [image description — model-derived]\n>\n> A sunny desk with a notebook and coffee mug.\n";
+        let cleaned = clean_photo_caption_markdown(raw);
+        assert!(!cleaned.contains("library_photo"));
+        assert!(!cleaned.contains("**Type:**"));
+        assert!(!cleaned.contains("[image description"));
+        assert_eq!(cleaned, "A sunny desk with a notebook and coffee mug.");
+        let title = photo_title_from_caption(raw).expect("derived title");
+        assert!(!title.contains("library_photo"));
+        assert!(title.starts_with("A sunny desk"));
+    }
+
+    #[test]
+    fn count_only_reads_reuses_warm_scan_cache() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261202";
+        let past_seg = root.join("chronicle/20261201/import.audio/090000_300");
+        fs::create_dir_all(&past_seg).unwrap();
+        fs::write(
+            past_seg.join("audio.jsonl"),
+            "{\"title\":\"Voice memo\"}\n{\"text\":\"hello world\"}\n",
+        )
+        .unwrap();
+        let cache = Mutex::new(ItemsScanCache::default());
+        let warm = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(warm["total_all"], 1);
+        let counts_only = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            None,
+            None,
+            None,
+            0,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(counts_only["total_all"], 1);
+        assert_eq!(counts_only["counts"]["transcripts"], 1);
     }
 }

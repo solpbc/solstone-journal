@@ -1,0 +1,16 @@
+{
+  "description": "Button label to load and play a voice sample clip on demand inside a duplicate-voice suggestion card.",
+  "context": "Journal window, suggestions view. Action button inside each sample row of a possible duplicate voices card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74b13d67de19b1733a73448eaff5ccaa96e3326e91f4722f72b4a6b52dec675c",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

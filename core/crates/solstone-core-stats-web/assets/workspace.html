@@ -15,7 +15,7 @@ h1 {
   margin-top: 0;
   font-size: 1.75rem;
   margin-bottom: 0.5em;
-  color: var(--orange-text-aa);
+  color: var(--ink);
 }
 
 /* Loading state */
@@ -278,7 +278,20 @@ h1 {
   display: grid;
   gap: 0.75em;
   grid-template-columns: minmax(7em, 1fr) auto;
+  min-height: var(--touch-min, 44px);
+  padding: 0.25em 0;
   text-decoration: none;
+}
+
+.backlog-row-link .backlog-row-day {
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.backlog-row-link:hover .backlog-row-day {
+  text-decoration-thickness: 2px;
 }
 
 .backlog-row-main {
@@ -1066,7 +1079,7 @@ h1 {
    don't read as a duplicate of each other (G2-37). */
 .chart-pair-lede {
   color: var(--ink-soft);
-  margin: 0 0 -0.5em;
+  margin: 0 0 0.75em;
 }
 
 /* The lede describes the facets/activities pair, not the chart above it.

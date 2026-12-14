@@ -1,0 +1,16 @@
+{
+  "description": "Inline status hint shown when the owner submits the search form with an empty query box.",
+  "context": "Journal window, search view. Status text replacing browser-native required-field popups.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "117c06defa03caeb21ed101b338c718c3d5e86e9d5c24f75cf27c4ffa69f8c1a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

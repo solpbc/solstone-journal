@@ -1,0 +1,16 @@
+{
+  "description": "Fallback label for an untitled photo in the items view when no caption is available yet.",
+  "context": "Journal window, items view. Used in 'photo \u00b7 <time>' when a photo has no title or description.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "02364f9b1e058df759f2f58ea686e2ef8d1be98764a129651100f4011c1797d6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -982,11 +982,12 @@
     top: auto !important;
     left: auto !important;
     width: 100% !important;
+    max-width: 100%;
     height: auto !important;
     min-height: 52px;
     padding: 10px 12px;
     gap: 4px;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .act-block--short {
@@ -994,17 +995,26 @@
     align-items: flex-start;
   }
 
+  .act-block-line2,
   .act-block--short .act-block-line2 {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
-  .act-block-title {
+  .act-block-title,
+  .act-block--short .act-block-title {
     white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    max-width: 100%;
   }
 
   .act-panel {

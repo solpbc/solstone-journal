@@ -1,0 +1,16 @@
+{
+  "description": "Link label on a photo or screenshot item in the items view that opens that day in the journal.",
+  "context": "Journal window, items view. Reader header action link for photos and screenshots.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6a78683ebb71e71ece5b1c3d0810783b724a995a3c9379592fbc5671e58d4a19",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

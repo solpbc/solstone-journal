@@ -13,6 +13,7 @@
   const SOURCES_PATH = '/app/sources/';
   const IMPORT_PATH = '/app/import/';
   const PAGE_LIMIT = 200;
+  const GALLERY_PAGE_LIMIT = 48;
 
   const KINDS = ['documents', 'notes', 'transcripts', 'photos', 'screenshots'];
   const SUBS = {
@@ -78,7 +79,8 @@
     if (state.kind) params.set('kind', state.kind);
     if (state.sub && state.sub !== 'all') params.set('sub', state.sub);
     if (state.q) params.set('q', state.q);
-    params.set('limit', String(PAGE_LIMIT));
+    const limit = (state.kind === 'photos' || state.kind === 'screenshots') ? GALLERY_PAGE_LIMIT : PAGE_LIMIT;
+    params.set('limit', String(limit));
     if (offset > 0) params.set('offset', String(offset));
     return `${LIST_API}?${params.toString()}`;
   }
@@ -93,6 +95,65 @@
       return global.JournalFormat.day(day);
     }
     return `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
+  }
+
+  function formatTime(hhmm) {
+    const raw = String(hhmm || '').trim();
+    if (!raw) return '';
+    const match = /^(\d{2}):(\d{2})$/.exec(raw);
+    if (!match) return raw;
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+    if (h > 23 || m > 59) return raw;
+    if (global.JournalFormat && typeof global.JournalFormat.segmentTimeOfDay === 'function') {
+      return global.JournalFormat.segmentTimeOfDay(`${match[1]}${match[2]}00_0`);
+    }
+    const locale = global.JournalI18n && global.JournalI18n.formatLocale;
+    return new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function sameLabel(a, b) {
+    const left = String(a || '').trim().toLowerCase();
+    const right = String(b || '').trim().toLowerCase();
+    return Boolean(left && right && left === right);
+  }
+
+  function buildImportLabelMap(imports) {
+    const map = new Map();
+    const list = Array.isArray(imports) ? imports : [];
+    const entries = list.map((imp) => {
+      const id = String((imp && imp.id) || '');
+      const dateMatch = /^(\d{8})(?:_(\d{2})(\d{2}))?/.exec(id);
+      if (!imp || imp.has_filename !== false || !dateMatch) {
+        return { id, base: String((imp && imp.label) || id), hhmm: null, synthetic: false };
+      }
+      const dayText = formatDay(dateMatch[1]);
+      const prefix = imp.source_title ? String(imp.source_title).trim() : '';
+      const base = prefix ? `${prefix} \u00b7 ${dayText}` : dayText;
+      const hhmm = (dateMatch[2] && dateMatch[3]) ? `${dateMatch[2]}:${dateMatch[3]}` : null;
+      return { id, base, hhmm, synthetic: true };
+    });
+    const baseCounts = new Map();
+    entries.forEach((e) => {
+      if (e.synthetic) baseCounts.set(e.base, (baseCounts.get(e.base) || 0) + 1);
+    });
+    entries.forEach((e) => {
+      if (e.synthetic && (baseCounts.get(e.base) || 0) > 1 && e.hhmm) {
+        const clock = formatTime(e.hhmm);
+        map.set(e.id, clock ? `${e.base}, ${clock}` : e.base);
+      } else {
+        map.set(e.id, e.base);
+      }
+    });
+    return map;
+  }
+
+  function resolveSourceLabel(record, importLabels) {
+    if (!record) return '';
+    if (record.source_kind === 'import' && record.source_id && importLabels && importLabels.has(record.source_id)) {
+      return importLabels.get(record.source_id);
+    }
+    return record.source_label || '';
   }
 
   function formatSize(bytes) {
@@ -183,8 +244,9 @@
     const titleWrap = el(doc, 'div', '');
     titleWrap.appendChild(el(doc, 'h2', 'items-reader-title', d.title || ''));
     const meta = el(doc, 'div', 'items-reader-meta');
-    const parts = [d.source_label, formatDay(d.day), d.time].filter(Boolean);
-    if (d.filename && d.filename !== d.title && d.filename !== d.source_label) parts.push(d.filename);
+    const sourceLabel = resolveSourceLabel(d, opts.importLabels);
+    const parts = [sourceLabel, formatDay(d.day), formatTime(d.time)].filter(Boolean);
+    if (d.filename && !sameLabel(d.filename, d.title) && !sameLabel(d.filename, sourceLabel)) parts.push(d.filename);
     if (d.format_label) parts.push(d.format_label);
     if (typeof d.pages === 'number' && d.pages > 0) {
       parts.push(t('journal.window.items.count.pages', [
@@ -200,14 +262,17 @@
     titleWrap.appendChild(meta);
     head.appendChild(titleWrap);
 
-    const actions = el(doc, 'div', '');
+    const actions = el(doc, 'div', 'items-reader-actions');
     if (d.day_href) {
-      const dayLink = el(doc, 'a', 'items-day-link', t('journal.window.items.reader.open.day'));
+      const openKey = (d.kind === 'photos' || d.kind === 'screenshots')
+        ? 'journal.window.items.reader.open.photo.day'
+        : 'journal.window.items.reader.open.day';
+      const dayLink = el(doc, 'a', 'items-day-link', t(openKey));
       dayLink.setAttribute('href', d.day_href);
       actions.appendChild(dayLink);
     }
     if (opts.onClose) {
-      const closeBtn = el(doc, 'button', 'items-btn', t('journal.window.items.reader.close'));
+      const closeBtn = el(doc, 'button', opts.closeClass || 'items-btn', t('journal.window.items.reader.close'));
       closeBtn.setAttribute('type', 'button');
       closeBtn.addEventListener('click', opts.onClose);
       actions.appendChild(closeBtn);
@@ -450,12 +515,14 @@
     }
 
     const imports = (payload.scopes && payload.scopes.imports) || [];
+    const importLabels = buildImportLabelMap(imports);
     if (imports.length > 0) {
       const ig = el(doc, 'optgroup', '');
       ig.setAttribute('label', t('journal.window.items.scope.group.imports'));
       imports.forEach((imp) => {
         const val = 'import:' + imp.id;
-        const opt = el(doc, 'option', '', `${imp.label} (${formatCount(imp.count)})`);
+        const label = importLabels.get(imp.id) || imp.label;
+        const opt = el(doc, 'option', '', `${label} (${formatCount(imp.count)})`);
         opt.setAttribute('value', val);
         if (state.scope === val) opt.setAttribute('selected', '');
         ig.appendChild(opt);
@@ -527,8 +594,10 @@
     });
     const syncKindBarEdge = () => {
       if (typeof kindBar.scrollWidth === 'number' && typeof kindBar.clientWidth === 'number') {
+        const atStart = (kindBar.scrollLeft || 0) <= 2;
         const atEnd = kindBar.scrollWidth <= kindBar.clientWidth + 2
-          || (kindBar.scrollLeft + kindBar.clientWidth) >= kindBar.scrollWidth - 2;
+          || ((kindBar.scrollLeft || 0) + kindBar.clientWidth) >= kindBar.scrollWidth - 2;
+        kindBar.setAttribute('data-at-start', atStart ? 'true' : 'false');
         kindBar.setAttribute('data-at-end', atEnd ? 'true' : 'false');
       }
     };
@@ -571,14 +640,17 @@
 
     if (activeKind === 'photos' || activeKind === 'screenshots') {
       const wrap = el(doc, 'section', 'items-gallery-wrap');
+      const inspectorSlot = el(doc, 'div', 'items-inspector-slot');
       if (model.selectedId) {
         const inspector = el(doc, 'article', 'items-inspector');
         renderReaderBody(doc, inspector, model.detail, {
           retryItem: opts.retryItem,
           onClose: () => opts.selectItem(null),
+          importLabels,
         });
-        wrap.appendChild(inspector);
+        inspectorSlot.appendChild(inspector);
       }
+      wrap.appendChild(inspectorSlot);
       const grid = el(doc, 'div', 'items-gallery');
       grid.setAttribute('role', 'listbox');
       grid.setAttribute('aria-label', t('journal.window.items.list.label'));
@@ -601,7 +673,7 @@
         tile.appendChild(media);
         const cap = el(doc, 'div', 'items-tile-caption');
         cap.appendChild(el(doc, 'span', 'items-tile-title', item.title || ''));
-        cap.appendChild(el(doc, 'span', 'items-tile-meta', [item.source_label, formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
+        cap.appendChild(el(doc, 'span', 'items-tile-meta', [resolveSourceLabel(item, importLabels), formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
         tile.appendChild(cap);
         tile.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
         grid.appendChild(tile);
@@ -638,12 +710,12 @@
       row.appendChild(top);
 
       const meta = el(doc, 'div', 'items-row-meta');
-      meta.appendChild(el(doc, 'span', '', [item.source_label, formatDay(item.day), item.time].filter(Boolean).join(' \u00b7 ')));
+      meta.appendChild(el(doc, 'span', '', [resolveSourceLabel(item, importLabels), formatDay(item.day), formatTime(item.time)].filter(Boolean).join(' \u00b7 ')));
       const chip = facetChip(doc, item.facet);
       if (chip) meta.appendChild(chip);
       row.appendChild(meta);
 
-      if (item.snippet) {
+      if (item.snippet && !sameLabel(item.snippet, item.title)) {
         row.appendChild(el(doc, 'span', 'items-row-snippet', item.snippet));
       }
       row.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
@@ -659,7 +731,12 @@
     }
 
     const reader = el(doc, 'article', 'items-reader');
-    renderReaderBody(doc, reader, model.detail, { retryItem: opts.retryItem });
+    renderReaderBody(doc, reader, model.detail, {
+      retryItem: opts.retryItem,
+      closeClass: 'items-btn items-reader-close',
+      onClose: () => opts.closeReader(),
+      importLabels,
+    });
 
     split.appendChild(listCol);
     split.appendChild(reader);
@@ -714,36 +791,72 @@
       }
     }
 
+    function paintDetailOnly() {
+      if (ctx.disposed) return false;
+      const importLabels = buildImportLabelMap(payload && payload.scopes && payload.scopes.imports);
+      const inspectorSlot = root.querySelector('.items-inspector-slot');
+      if (inspectorSlot) {
+        inspectorSlot.innerHTML = '';
+        if (selectedId) {
+          const inspector = el(doc, 'article', 'items-inspector');
+          renderReaderBody(doc, inspector, detail, {
+            retryItem: opts.retryItem,
+            onClose: () => opts.selectItem(null),
+            importLabels,
+          });
+          inspectorSlot.appendChild(inspector);
+        }
+        root.querySelectorAll('.items-tile[data-item-id]').forEach((tile) => {
+          tile.setAttribute('aria-selected', tile.getAttribute('data-item-id') === selectedId ? 'true' : 'false');
+        });
+        return true;
+      }
+      const reader = root.querySelector('.items-reader');
+      if (reader) {
+        renderReaderBody(doc, reader, detail, {
+          retryItem: opts.retryItem,
+          closeClass: 'items-btn items-reader-close',
+          onClose: () => opts.closeReader(),
+          importLabels,
+        });
+        root.querySelectorAll('.items-row[data-item-id]').forEach((row) => {
+          row.setAttribute('aria-selected', row.getAttribute('data-item-id') === selectedId ? 'true' : 'false');
+        });
+        return true;
+      }
+      return false;
+    }
+
     async function fetchDetail(id) {
       if (!id) {
         detail = { status: 'idle', id: null, data: null };
-        paint();
+        if (!paintDetailOnly()) paint();
         return;
       }
       if (detail.status === 'ready' && detail.id === id && detail.data) {
-        paint();
+        if (!paintDetailOnly()) paint();
         return;
       }
       itemSerial += 1;
       const ask = itemSerial;
       detail = { status: 'loading', id, data: null };
-      paint();
+      if (!paintDetailOnly()) paint();
       try {
         const response = await ctx.fetch(itemApiUrl(id), { method: 'GET' });
         if (ctx.disposed || ask !== itemSerial) return;
         if (response.status !== 200) {
           detail = { status: 'error', id, data: null };
-          paint();
+          if (!paintDetailOnly()) paint();
           return;
         }
         const body = await response.json();
         if (ctx.disposed || ask !== itemSerial) return;
         detail = { status: 'ready', id, data: body };
-        paint();
+        if (!paintDetailOnly()) paint();
       } catch (_) {
         if (ctx.disposed || ask !== itemSerial) return;
         detail = { status: 'error', id, data: null };
-        paint();
+        if (!paintDetailOnly()) paint();
       }
     }
 
@@ -849,6 +962,17 @@
           if (target && typeof target.scrollIntoView === 'function') {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
+        }
+      },
+      closeReader() {
+        selectedId = null;
+        state = Object.assign({}, state, { item: null });
+        ctx.history.replace(urlFor(state));
+        detail = { status: 'idle', id: null, data: null };
+        if (!paintDetailOnly()) paint();
+        const listEl = root.querySelector('.items-list-col');
+        if (listEl && typeof listEl.scrollIntoView === 'function') {
+          listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       },
       loadMore() {

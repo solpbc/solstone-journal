@@ -80,12 +80,33 @@ pub(crate) fn cardinal_quantity(count: i64) -> CatalogValue<'static> {
     CatalogValue::Cardinal(quantity)
 }
 
+pub(crate) fn format_grouped_count(value: u64) -> String {
+    let digits = value.to_string();
+    let len = digits.len();
+    if len <= 3 {
+        return digits;
+    }
+    let mut out = String::with_capacity(len + (len - 1) / 3);
+    for (i, ch) in digits.chars().enumerate() {
+        if i > 0 && (len - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
+}
+
 pub(crate) fn render_count(locale: &str, id: &str, count: i64) -> String {
+    let formatted = if count < 0 {
+        format!("-{}", format_grouped_count(count.unsigned_abs()))
+    } else {
+        format_grouped_count(count as u64)
+    };
     render(
         locale,
         id,
         &[
-            ("count", CatalogValue::String(&count.to_string())),
+            ("count", CatalogValue::String(&formatted)),
             ("quantity", cardinal_quantity(count)),
         ],
     )
@@ -512,5 +533,14 @@ mod tests {
         );
         assert_eq!(links[0]["text"], "2 document runs didn't finish.");
         assert_eq!(links[0]["href"], "/app/thinking/#runs/20260813/documents");
+    }
+
+    #[test]
+    fn grouped_counts_add_thousands_separators_above_999() {
+        assert_eq!(format_grouped_count(0), "0");
+        assert_eq!(format_grouped_count(999), "999");
+        assert_eq!(format_grouped_count(1000), "1,000");
+        assert_eq!(format_grouped_count(2885), "2,885");
+        assert_eq!(format_grouped_count(1_234_567), "1,234,567");
     }
 }

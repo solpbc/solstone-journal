@@ -5,9 +5,9 @@
 <section class="search-app" id="journal-search">
 <h1>{{journal.window.search.heading}}</h1>
 <p>{{journal.window.search.intro}}</p>
-<form action="/app/search/" method="get" role="search">
+<form action="/app/search/" method="get" role="search" novalidate>
 <label for="journal-search-query">{{journal.window.search.query.label}}</label>
-<div class="search-query-row"><input id="journal-search-query" name="q" type="search" required placeholder="{{journal.window.search.query.placeholder}}" autocomplete="off"><button type="submit">{{journal.window.search.query.submit}}</button></div>
+<div class="search-query-row"><input id="journal-search-query" name="q" type="search" placeholder="{{journal.window.search.query.placeholder}}" autocomplete="off"><button type="submit">{{journal.window.search.query.submit}}</button></div>
 <details id="search-date-options"><summary>{{journal.window.search.date.range}}</summary><div class="search-dates"><div><label for="search-from">{{journal.window.search.date.from}}</label><input id="search-from" name="from" type="date"></div><div><label for="search-to">{{journal.window.search.date.through}}</label><input id="search-to" name="to" type="date"></div></div></details>
 </form>
 <div class="search-index-banner" role="status" aria-live="polite" hidden></div>
@@ -686,6 +686,12 @@
 
   form.addEventListener('submit',(event)=>{
    event.preventDefault();
+   if(!query.value.trim()){
+    const statusEl=root.querySelector('.search-status');
+    if(statusEl)statusEl.textContent=window.JournalI18n.render('journal.window.search.status.empty.query');
+    if(typeof query.focus==='function')query.focus();
+    return;
+   }
    // The address the browser builds from this form, in its order.
    const search='?'+new URLSearchParams([['q',query.value],['from',from.value],['to',to.value]]).toString();
    // On a phone the page no longer changes under the keyboard, so it would

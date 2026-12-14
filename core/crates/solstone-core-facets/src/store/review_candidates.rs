@@ -112,6 +112,25 @@ pub fn dismiss_candidate(
     })
 }
 
+/// Reopen a previously dismissed facet review candidate (undo dismissal).
+pub fn reopen_candidate(
+    journal_root: &Path,
+    name_key: &str,
+) -> Result<Option<Value>, FacetReviewCandidateError> {
+    modify_candidates(journal_root, &|| Ok(()), |rows| {
+        let row = rows
+            .iter_mut()
+            .find(|row| row.get("name_key").and_then(Value::as_str) == Some(name_key))?;
+        let object = row
+            .as_object_mut()
+            .expect("candidate reader returns objects");
+        object.insert("status".to_owned(), Value::String("open".to_owned()));
+        object.remove("dismissed_count");
+        object.insert("updated_at".to_owned(), Value::String(now_iso()));
+        Some(row.clone())
+    })
+}
+
 /// Record a batch of recurring speculative facet candidates.
 ///
 /// Unlike Python's `record_facet_candidate`, this records the complete batch in
@@ -283,5 +302,29 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["kept", "garden"]
         );
+    }
+
+    #[test]
+    fn reopen_candidate_restores_dismissed_row_to_open() {
+        let journal = tempfile::tempdir().unwrap();
+        let candidate = SpeculativeFacetCandidate {
+            name: "Garden".to_owned(),
+            name_key: "garden".to_owned(),
+            count: 4,
+            window_days: 14,
+            samples: Vec::new(),
+        };
+        record_facet_candidates(journal.path(), "20260810", &[candidate]).unwrap();
+        let dismissed = dismiss_candidate(journal.path(), "garden")
+            .unwrap()
+            .expect("dismissed row");
+        assert_eq!(dismissed["status"], "dismissed");
+        assert_eq!(dismissed["dismissed_count"], 4);
+
+        let reopened = reopen_candidate(journal.path(), "garden")
+            .unwrap()
+            .expect("reopened row");
+        assert_eq!(reopened["status"], "open");
+        assert!(reopened.get("dismissed_count").is_none());
     }
 }

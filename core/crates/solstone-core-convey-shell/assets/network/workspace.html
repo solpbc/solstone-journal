@@ -6,6 +6,7 @@
 <main id="link-workspace-root" class="link-dashboard" tabindex="-1" data-arrival-focus="main">
   <div id="link-state-gate" class="link-state-gate" aria-live="polite"></div>
   <div id="link-dashboard-content" hidden>
+  <h1 class="link-page-title">{{journal.window.view.network.label}}</h1>
   <p class="link-brandlock"><span class="link-lockdot" aria-hidden="true"></span><span data-copy="BRANDLOCK_LINE"></span></p>
 
   <section id="link-identity-header" class="link-identity" hidden>
@@ -299,7 +300,7 @@ systemctl --user start solstone-linux</code></div>
       <div id="link-pairing-unavailable" hidden>
         <p data-copy="PAIR_START_FAIL_BODY" tabindex="-1"></p>
         <div class="modal-actions">
-          <button type="button" class="modal-primary-btn" data-pairing-action="regenerate" data-copy="CHECK_AGAIN_LABEL"></button>
+          <button type="button" class="modal-primary-btn" data-pairing-action="regenerate" data-copy="PRIVATE_LINK_RETRY_CTA"></button>
           <button type="button" class="modal-primary-btn" data-pairing-action="local-network-open" data-copy="LOCAL_NETWORK_OPEN_CTA" hidden></button>
           <button type="button" class="modal-primary-btn" data-pairing-action="this-computer" data-copy="PAIR_THIS_COMPUTER_CTA" hidden></button>
           <button type="button" class="modal-primary-btn" data-pairing-action="private-link-repair" data-copy="SPL_NOT_ENROLLED_REPAIR_CTA" hidden></button>
@@ -345,10 +346,11 @@ systemctl --user start solstone-linux</code></div>
   .link-status-skeleton { display: inline-block; width: 14em; max-width: 60vw; height: 1em; }
   #link-status-text[hidden], #link-status-skeleton[hidden] { display: none; }
 
+  .link-page-title { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.65rem; line-height: 1.15; margin: 0 0 0.5rem; color: var(--ink); }
   .link-identity { margin: 0 0 1.5em; padding: 1.15em 1.3em; border: 1px solid var(--hairline); border-radius: 12px; background: var(--cream-bright); text-align: center; }
   .link-identity-title { margin: 0 0 0.7em; font-size: 0.95rem; font-weight: 600; color: var(--orange-text-aa); }
   .link-identity-mark { min-height: 48px; }
-  .link-mark-chips { display: flex; gap: 0.7em; justify-content: center; }
+  .link-mark-chips { display: flex; gap: 1.5rem; justify-content: center; padding: 0.45rem 0; }
   .link-mark-chip { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--hairline-2); border-radius: 12px; box-sizing: border-box; }
   .link-mark-chip svg { width: 28px; height: 28px; display: block; }
   .link-mark-chip-generic { width: 48px; height: 48px; }
@@ -699,16 +701,19 @@ systemctl --user start solstone-linux</code></div>
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 2em;
+  gap: 0.45em 2em;
 }
 .client-stats dl > div {
   display: flex;
-  gap: 0.3em;
+  align-items: baseline;
+  gap: 0.35em;
 }
 .client-stats dt {
   color: var(--ink-faint);
   font-weight: 500;
   font-size: 0.85em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .client-stats dt::after {
   content: ':';
@@ -1096,7 +1101,7 @@ systemctl --user start solstone-linux</code></div>
   transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 .client-stat-note{display:block;margin-top:4px;color: var(--ink-faint);font-size:.82rem;line-height:1.35}
-.client-card.neutral{border-left-color: var(--hairline-2)}.client-status.neutral{background: var(--cream);color: var(--ink-soft)}.client-status.neutral::before{display:none}.client-details summary,.client-group-collapsed>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;list-style:none}.client-details summary::-webkit-details-marker,.client-group-collapsed>summary::-webkit-details-marker{display:none}.client-details summary::before,.client-group-collapsed>summary::before{content:'\25B8';color: var(--ink-faint);font-size:.9em;line-height:1}.client-details[open] summary::before,.client-group-collapsed[open]>summary::before{content:'\25BE'}.client-details summary:focus-visible,.client-group-collapsed>summary:focus-visible{outline: 2px solid var(--focus);outline-offset: 3px}.client-stats dd{overflow-wrap:anywhere}.client-last-material{color: var(--ink-soft-paper);font-size:.9rem;margin:8px 0}.client-paired{color: var(--ink-faint);font-size:.85rem;margin:4px 0 10px}.client-details .client-actions{margin-top:12px}
+.client-card.neutral{border-left-color: var(--hairline-2)}.client-status.neutral{background: var(--paper);border: 1px solid var(--hairline);color: var(--ink-soft)}.client-status.neutral::before{display:none}.client-details summary,.client-group-collapsed>summary{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;list-style:none}.client-details summary::-webkit-details-marker,.client-group-collapsed>summary::-webkit-details-marker{display:none}.client-details summary::before,.client-group-collapsed>summary::before{content:'\25B8';color: var(--ink-faint);font-size:.9em;line-height:1}.client-details[open] summary::before,.client-group-collapsed[open]>summary::before{content:'\25BE'}.client-details summary:focus-visible,.client-group-collapsed>summary:focus-visible{outline: 2px solid var(--focus);outline-offset: 3px}.client-stats dd{overflow-wrap:anywhere}.client-last-material{color: var(--ink-soft-paper);font-size:.9rem;margin:8px 0}.client-paired{color: var(--ink-faint);font-size:.85rem;margin:4px 0 10px}.client-details .client-actions{margin-top:12px}
 .client-label-section { margin: 12px 0; }
 .client-label-section label { display: block; margin-bottom: 6px; }
 .client-label-section input { box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; }

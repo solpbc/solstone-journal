@@ -83,10 +83,15 @@
 
   function run() {
     // grouping is by delivery, never by the connection flag
-    equal('active delivery groups as adding', R.deliveryGroupFor(deliveringButStaleHeartbeat), 'adding');
-    equal('stale delivery groups as recent', R.deliveryGroupFor(recent), 'recent');
-    equal('offline delivery with an ingest groups as quiet', R.deliveryGroupFor(quiet), 'quiet');
-    equal('no ingest ever groups as never', R.deliveryGroupFor(neverDelivered), 'never');
+    equal('active delivery groups as adding', R.deliveryGroupFor(deliveringButStaleHeartbeat, NOW), 'adding');
+    equal('stale delivery groups as recent', R.deliveryGroupFor(recent, NOW), 'recent');
+    equal('offline delivery with an old ingest groups as quiet', R.deliveryGroupFor(quiet, NOW), 'quiet');
+    const brieflyQuiet = { ...quiet, cid: 'sha256:z', last_accepted_ingest_at: '2026-09-06T02:58:00Z' };
+    equal('offline delivery within 2h grace window groups as recent', R.deliveryGroupFor(brieflyQuiet, NOW), 'recent');
+    const olderQuiet = { ...quiet, cid: 'sha256:0', display_label: 'older', last_accepted_ingest_at: '2026-06-01T00:00:00Z' };
+    const quietSorted = R.groupClientsByDelivery([olderQuiet, quiet], NOW).find((s) => s.group === 'quiet');
+    equal('devices within a delivery group sort newest-first', quietSorted.clients.map((c) => c.cid).join(','), `${quiet.cid},${olderQuiet.cid}`);
+    equal('no ingest ever groups as never', R.deliveryGroupFor(neverDelivered, NOW), 'never');
     equal('rejecting device groups as failing', R.deliveryGroupFor(failing), 'failing');
     equal('unassessable delivery groups as unknown', R.deliveryGroupFor(unknown), 'unknown');
     assert(

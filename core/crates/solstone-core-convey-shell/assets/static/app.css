@@ -966,6 +966,11 @@ body.has-managed-dialog .workspace {
     bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap));
     left: var(--chrome-gap);
   }
+
+  /* No side rail exists below 700px; rail-pin offers do nothing on phone. */
+  .pin-offer {
+    display: none;
+  }
 }
 
 /* One-time quiet pin offer bar */
@@ -1284,6 +1289,8 @@ a.notification-card:active {
   top: 0;
   width: 100%;
   height: 100%;
+  padding: 0 1rem;
+  box-sizing: border-box;
   background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
 }
 
@@ -1296,6 +1303,18 @@ a.notification-card:active {
   max-height: 80vh;
   overflow: auto;
   position: relative;
+}
+
+@media (max-width: 640px) {
+  .modal {
+    padding: 1rem;
+  }
+
+  .modal-content {
+    margin: 0.75rem auto;
+    width: 100%;
+    max-height: calc(100dvh - 3.5rem);
+  }
 }
 
 .report-error-modal .modal-content {

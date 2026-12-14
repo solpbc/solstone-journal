@@ -1,0 +1,16 @@
+{
+  "description": "Display label in the items source dropdown for generic file imports that carry no original filename.",
+  "context": "Journal window, items view. Source dropdown entry label paired with the import date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "968c4f7d05fe9b2dbff506bd7fa8cae6592c7657a1d8e2158bbb5c238d53e4e1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

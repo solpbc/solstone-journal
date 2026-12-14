@@ -195,8 +195,8 @@ pub fn integrity_slot_from_receipt(receipt: &IntegrityReceipt, locale: &str) -> 
                 receipt.days_unreadable as i64,
             )
         } else {
-            let checked = receipt.days_checked.to_string();
-            let total = receipt.days_total.to_string();
+            let checked = crate::formatting::format_grouped_count(receipt.days_checked as u64);
+            let total = crate::formatting::format_grouped_count(receipt.days_total as u64);
             render(
                 locale,
                 "journal.window.home.integrity.incomplete.days",
