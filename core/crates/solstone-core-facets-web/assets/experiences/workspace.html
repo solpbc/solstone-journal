@@ -8,7 +8,6 @@
 .exp-shell {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 32px);
   max-width: 1200px;
   margin: 16px auto;
   background: var(--cream-bright);
@@ -22,7 +21,6 @@
 
 @media (max-width: 768px) {
   .exp-shell {
-    min-height: 100vh;
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -222,8 +220,8 @@
 }
 
 .exp-btn--primary:hover:not(:disabled) {
-  background: var(--orange-ink);
-  border-color: var(--orange-ink);
+  background: #DB8330;
+  border-color: #DB8330;
   color: var(--ink-on-brand);
 }
 
@@ -557,7 +555,7 @@
 .exp-detail-pane {
   position: sticky;
   top: 0;
-  height: calc(100vh - var(--exp-detail-top, 0px));
+  max-height: calc(100vh - var(--exp-detail-top, 0px));
   overflow-y: auto;
   border-left: 1px solid var(--hairline);
   background: var(--paper);
@@ -739,7 +737,8 @@
 .exp-media-link {
   font-size: 0.76rem;
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 500;
 }
 
@@ -838,7 +837,8 @@
 
 .exp-inline-link {
   color: var(--orange-text-aa);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -858,6 +858,8 @@
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1050,7 +1052,7 @@
 }
 
 .exp-textarea {
-  min-height: 88px;
+  min-height: 108px;
   resize: vertical;
   line-height: 1.48;
 }
@@ -1126,6 +1128,14 @@
 .exp-photo-toggle[aria-pressed="true"] {
   border: 2px solid var(--orange-ink);
   background: var(--orange-wash);
+}
+
+.exp-photo-toggle .exp-media-caption {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .exp-photo-toggle-state {
@@ -1230,12 +1240,16 @@
 }
 
 .exp-form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--cream-bright);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.55rem;
-  padding-top: 0.5rem;
+  padding: 0.75rem 0 0.25rem;
   border-top: 1px solid var(--hairline);
 }
 
@@ -1323,6 +1337,7 @@
           </button>
           <ul class="exp-scope-listbox" role="listbox" tabindex="-1" hidden data-exp-scope-listbox></ul>
         </div>
+        <button type="button" class="exp-btn exp-btn--sm" data-exp-toggle-hidden data-exp-header-hidden-toggle hidden></button>
       </div>
       <button type="button" class="exp-btn exp-btn--primary" data-exp-new>{{journal.window.facets.experiences.action.new}}</button>
     </div>
@@ -1660,9 +1675,18 @@
     root.classList.toggle('exp-shell--detail-open', open);
   }
 
+  function formatCount(n) {
+    try {
+      return new Intl.NumberFormat(window.JournalI18n?.formatLocale || undefined).format(n);
+    } catch (_) {
+      return String(n);
+    }
+  }
+
   function renderHeader() {
     const labelEl = document.querySelector('[data-exp-scope-label]');
     const listboxEl = document.querySelector('[data-exp-scope-listbox]');
+    const hiddenBtn = document.querySelector('[data-exp-header-hidden-toggle]');
     const facets = state.facets || [];
     const selectedObj = state.facet ? facets.find((f) => f.name === state.facet) : null;
     if (labelEl) {
@@ -1670,14 +1694,25 @@
         ? t('scope.facet', [['facet_name', selectedObj.title || selectedObj.name]])
         : t('scope.all');
     }
+    if (hiddenBtn) {
+      if (state.hiddenCount > 0) {
+        hiddenBtn.hidden = false;
+        hiddenBtn.textContent = state.includeHidden
+          ? t('action.stop.showing.hidden')
+          : `${t('action.show.hidden')} (${formatCount(state.hiddenCount)})`;
+        hiddenBtn.setAttribute('aria-pressed', String(Boolean(state.includeHidden)));
+      } else {
+        hiddenBtn.hidden = true;
+      }
+    }
     if (listboxEl) {
       const total = facets.filter((f) => !f.muted).reduce((sum, f) => sum + (f.count || 0), 0);
-      let html = `<li class="exp-scope-option" role="option" data-facet="" aria-selected="${!state.facet}"><span>${esc(t('scope.all'))}</span><span class="exp-scope-count">${total}</span></li>`;
+      let html = `<li class="exp-scope-option" role="option" data-facet="" aria-selected="${!state.facet}"><span>${esc(t('scope.all'))}</span><span class="exp-scope-count">${esc(formatCount(total))}</span></li>`;
       facets.forEach((f) => {
         if (f.muted && f.name !== state.facet) return;
         const mark = window.ConveyFacetMark ? window.ConveyFacetMark.html(f, 'sm') : (f.color ? `<span class="exp-facet-dot" style="background:${esc(f.color)}"></span>` : '');
         const sel = state.facet === f.name;
-        html += `<li class="exp-scope-option" role="option" data-facet="${esc(f.name)}" aria-selected="${sel}"><span>${mark}<span>${esc(f.title || f.name)}</span></span><span class="exp-scope-count">${f.count || 0}</span></li>`;
+        html += `<li class="exp-scope-option" role="option" data-facet="${esc(f.name)}" aria-selected="${sel}"><span>${mark}<span>${esc(f.title || f.name)}</span></span><span class="exp-scope-count">${esc(formatCount(f.count || 0))}</span></li>`;
       });
       listboxEl.innerHTML = html;
     }
@@ -1940,12 +1975,15 @@
       html += '</div>';
     }
 
+    const receiptShowsThisExp = Boolean(
+      state.receipt
+      && state.receipt.id === exp.id
+      && state.receipt.primary_facet === exp.primary_facet
+    );
     html += `<div class="exp-detail-actions">`
       + sharingHtml('detailActionsHtml', exp)
       + `<button type="button" class="exp-btn exp-btn--sm" data-exp-edit>${esc(t('action.edit'))}</button>`
-      + (exp.hidden
-        ? `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`
-        : `<button type="button" class="exp-btn exp-btn--sm" data-exp-hide>${esc(t('action.hide'))}</button>`)
+      + (exp.hidden ? '' : `<button type="button" class="exp-btn exp-btn--sm" data-exp-hide>${esc(t('action.hide'))}</button>`)
       + `</div>`
       + `</div>`;
 
@@ -1956,7 +1994,7 @@
     if (exp.hidden) {
       html += `<div class="exp-status-banner exp-status-banner--hidden" role="status">`
         + `<span>${esc(t('hidden.banner'))}</span>`
-        + `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`
+        + (receiptShowsThisExp ? '' : `<button type="button" class="exp-btn exp-btn--sm" data-exp-unhide>${esc(t('action.unhide'))}</button>`)
         + `</div>`;
     }
 
@@ -2570,7 +2608,10 @@
   async function openCreateMode(preset) {
     const day = (preset && preset.day) || state.day || todayKey();
     const unmuted = (state.facets || []).filter((f) => !f.muted);
-    let primaryFacet = (preset && preset.facet) || state.facet || (unmuted[0] && unmuted[0].name) || '';
+    const detailFacet = state.detail && unmuted.some((f) => f.name === state.detail.primary_facet)
+      ? state.detail.primary_facet
+      : '';
+    let primaryFacet = (preset && preset.facet) || state.facet || detailFacet || (unmuted[0] && unmuted[0].name) || '';
     const selectedKeys = new Set();
     if (preset && preset.preselectKey) selectedKeys.add(preset.preselectKey);
 

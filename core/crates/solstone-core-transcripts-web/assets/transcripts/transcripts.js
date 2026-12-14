@@ -3266,10 +3266,32 @@
       return a;
     }
 
-    function selectLocationSegment(seg, updateHash = true) {
+    function selectLocationSegment(seg, updateHash = true, { recenter = false } = {}) {
       const previous = selectedSegment;
       selectedSegment = { ...seg, locationRow: true };
       segmentPicker.value = '';
+
+      // Recenter the detail zoom rail around the linked location reading's start
+      // time (ignoring any raw duration/end) when arriving via a deep link from Map
+      // so the detail timeline is not stuck at another hour.
+      const segStart = recenter ? parseTime(seg.start) : NaN;
+      if (Number.isFinite(segStart)) {
+        if (segStart < timelineStart || segStart > timelineEnd) {
+          timelineStart = Math.min(timelineStart, Math.max(0, Math.floor((segStart - BUFFER) / 60) * 60));
+          timelineEnd = Math.max(timelineEnd, Math.min(1440, Math.ceil((segStart + BUFFER) / 60) * 60));
+          timeline.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.day.range', [['start_time', clockLabel(timelineStart)], ['end_time', clockLabel(timelineEnd)]]));
+          ppm = height / (timelineEnd - timelineStart);
+          buildGrid();
+        }
+        if (segStart < range.start || segStart >= range.end) {
+          const rangeLen = range.end - range.start;
+          let newStart = snap(Math.max(timelineStart, segStart - rangeLen / 2));
+          newStart = Math.min(newStart, timelineEnd - rangeLen);
+          range = { start: newStart, end: newStart + rangeLen };
+          renderTimeline();
+          updateZoom();
+        }
+      }
 
       if (updateHash) {
         const tab = activeTab || 'transcript';
@@ -3906,11 +3928,13 @@
         desc = window.JournalI18n.render('journal.window.transcripts.location.only.readings', transcriptCount('readings', readings));
       }
       const countAttr = (hasReadings && readings > 0) ? ` data-location-count="${readings}"` : '';
+      const mapHref = `/app/map/${encodeURIComponent(day)}`;
       panel.innerHTML = `
         <div class="tr-location-only-detail" data-location-only="true">
           <div class="surface-state surface-state--empty">
             <div class="surface-state-icon" aria-hidden="true">${window.ConveyIcons.svg('map-pin')}</div>
             <p class="surface-state-desc"${countAttr}>${escapeHtml(desc)}</p>
+            <p class="tr-location-map-back"><a class="tr-location-map-link" href="${mapHref}">${window.JournalI18n.renderHtml('journal.window.transcripts.link.label.open.in.map')}</a></p>
           </div>
         </div>
       `;
@@ -9319,7 +9343,7 @@
     // Rail content is inset below the header and keeps a compact bottom
     // gutter; the zoom rail also reserves the band naming its stream columns.
     const RAIL_BOTTOM = 12;          // the rails' `bottom: 12px` insets
-    const ZOOM_STREAMS_HEIGHT = 18;  // must equal .tr-zoom-streams' height
+    const ZOOM_STREAMS_HEIGHT = 34;  // must equal .tr-zoom-streams' height
     const DAY_PADDING = HEADER_HEIGHT + RAIL_BOTTOM;
     const ZOOM_PADDING = HEADER_HEIGHT + ZOOM_STREAMS_HEIGHT + RAIL_BOTTOM;
 
@@ -9414,6 +9438,67 @@
         const reason = modalityReasonCode(seg, 'glow');
         kindOf(addSegmentIndicator('glow', parseTime(seg.start), parseTime(seg.end), 0, [seg.stream], state, seg.think, seg, reason), 'transcripts');
       });
+      layoutOverlappingDaySegments();
+    }
+
+    // Separate segments whose rendered boxes or 14px ::after click targets
+    // overlap inside the same day-rail column into side-by-side sub-lanes so
+    // no segment blocks clicks on another.
+    function layoutOverlappingDaySegments() {
+      const MIN_HIT_PX = 14;
+      for (const colClass of ['tr-seg-col-0', 'tr-seg-col-1']) {
+        const nodes = Array.from(segmentsLane.querySelectorAll('.' + colClass));
+        if (nodes.length < 2) continue;
+        const items = nodes.map((el, order) => {
+          const top = parseFloat(el.style.top) || 0;
+          const height = parseFloat(el.style.height) || 2;
+          const mid = top + height / 2;
+          const half = Math.max(height, MIN_HIT_PX) / 2;
+          return { el, order, hitStart: mid - half, hitEnd: mid + half };
+        }).sort((a, b) => a.hitStart - b.hitStart || a.hitEnd - b.hitEnd || a.order - b.order);
+
+        let cluster = [];
+        let clusterEnd = -Infinity;
+        const flush = () => {
+          if (cluster.length < 2) { cluster = []; return; }
+          const laneEnds = [];
+          const assigned = [];
+          for (const item of cluster) {
+            let lane = laneEnds.findIndex(end => end <= item.hitStart);
+            if (lane === -1) {
+              lane = laneEnds.length;
+              laneEnds.push(item.hitEnd);
+            } else {
+              laneEnds[lane] = item.hitEnd;
+            }
+            assigned.push({ el: item.el, lane });
+          }
+          const lanes = laneEnds.length;
+          if (lanes > 1) {
+            for (const { el, lane } of assigned) {
+              el.dataset.segLanes = String(lanes);
+              if (typeof el.style?.setProperty === 'function') {
+                el.style.setProperty('--seg-lanes', String(lanes));
+                el.style.setProperty('--seg-lane', String(lane));
+              } else if (el.style) {
+                el.style['--seg-lanes'] = String(lanes);
+                el.style['--seg-lane'] = String(lane);
+              }
+            }
+          }
+          cluster = [];
+        };
+
+        for (const item of items) {
+          if (cluster.length && item.hitStart >= clusterEnd) {
+            flush();
+            clusterEnd = -Infinity;
+          }
+          cluster.push(item);
+          if (item.hitEnd > clusterEnd) clusterEnd = item.hitEnd;
+        }
+        flush();
+      }
     }
 
     // The key above the rails names only the kinds this day draws, on either
@@ -9426,6 +9511,7 @@
       for (const kind of ['audio', 'screen', 'browser', 'image', 'social', 'glow']) {
         if (segmentsLane.querySelector('.tr-seg-' + kind)) drawn.add(kind);
       }
+      if (segmentsLane.querySelector('.tr-seg-failed') || zoomSegments.querySelector('.tr-seg-failed')) drawn.add('failed');
       if (Array.from(segmentsLane.querySelectorAll('.tr-seg-markdown')).some(el => !el.classList.contains('tr-seg-social'))) drawn.add('markdown');
       for (const kind of ['sleep', 'workout']) {
         if (bodyEventsLane.querySelector('.tr-body-event-' + kind)) drawn.add(kind);
@@ -10087,7 +10173,7 @@
             const stream = new URLSearchParams(window.location.search).get('stream');
             const matching = locationSegments.filter(s => s.key === segKey && (!stream || s.stream === stream));
             if (matching.length === 1) {
-              selectLocationSegment(matching[0], false);
+              selectLocationSegment(matching[0], false, { recenter: true });
             }
           }
         })
@@ -10147,7 +10233,7 @@
           const stream = new URLSearchParams(window.location.search).get('stream');
           const locSeg = locationSegments.find(s => s.key === segKey && (!stream || s.stream === stream));
           if (locSeg) {
-            selectLocationSegment(locSeg, false);
+            selectLocationSegment(locSeg, false, { recenter: true });
             return;
           }
           resetSegmentSelection();

@@ -1,0 +1,29 @@
+{
+  "description": "Explanation note when a photo location's margin of error reaches a nearby named place.",
+  "context": "Journal window, map view. Why-these-words note for a photo visit near a place.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "distance_meters",
+      "type": "string"
+    },
+    {
+      "name": "margin_meters",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2d3ed667b10c9911f1cd1f317fdc747d7b9dcd027259881b4dcf89f56ab3ac1f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

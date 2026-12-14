@@ -1,0 +1,25 @@
+{
+  "description": "Explanation note when a photo location's margin of error falls entirely inside a named place.",
+  "context": "Journal window, map view. Why-these-words note for a photo visit inside a place.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "margin_meters",
+      "type": "string"
+    },
+    {
+      "name": "place",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8544032775fe93fad1fe4803bc86537552fd3782a056e6c97771d59957bb8cc4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

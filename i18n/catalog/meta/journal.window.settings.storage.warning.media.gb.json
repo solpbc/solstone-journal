@@ -1,0 +1,25 @@
+{
+  "description": "Storage warning message reporting raw media size and threshold in GB.",
+  "context": "Journal window, settings view. Storage section warning banner for raw media size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    },
+    {
+      "name": "threshold",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cf51c9ceebb79d43da37a8069c47cd36abcd380301b382934d5ed98c6170e9b2",
+  "max_length": 340,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

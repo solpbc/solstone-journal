@@ -1,0 +1,33 @@
+{
+  "description": "Explanation note when a photo location's margin of error reaches a nearby named place with a category.",
+  "context": "Journal window, map view. Why-these-words note for a photo visit near a categorized place.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "place",
+      "type": "string"
+    },
+    {
+      "name": "distance_meters",
+      "type": "string"
+    },
+    {
+      "name": "margin_meters",
+      "type": "string"
+    },
+    {
+      "name": "category",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4965cb025f50744761b579da0d9e2a785c36de2f113e2185e237785c675e34a2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

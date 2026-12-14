@@ -1,0 +1,21 @@
+{
+  "description": "Explanation note when a photo location's margin of error is too wide to name a specific building or nearby places.",
+  "context": "Journal window, map view. Why-these-words note for an imprecise photo visit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "margin_meters",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "af01153677cf4c4c751099965dc9c0f008cb6c9d000e3fe5e151cf196d29d1cc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

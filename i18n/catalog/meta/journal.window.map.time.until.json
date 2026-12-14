@@ -1,0 +1,21 @@
+{
+  "description": "Open-ended time label when a departure or end time is known without an arrival or start time.",
+  "context": "Journal window, map view. Time label replacing a leading ellipsis for open-ended stays.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f881f5a3a7c631668f9d2bcafdfe4bebae182dba8cecdfa32c160d51c3bbe99f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

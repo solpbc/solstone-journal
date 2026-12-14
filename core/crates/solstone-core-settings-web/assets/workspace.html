@@ -1501,12 +1501,15 @@ input:checked + .slider:before {
 
 .vision-extraction-input {
   width: 100%;
-  padding: 0.4em 0.6em;
+  box-sizing: border-box;
+  min-height: 4.5em;
+  padding: 0.45em 0.6em;
   font-size: 0.85em;
   border: 2px solid var(--facet-color, var(--orange));
   border-radius: 4px;
   font-family: inherit;
-  line-height: 1.4;
+  line-height: 1.45;
+  resize: vertical;
 }
 
 /* Vision importance sections */
@@ -2229,10 +2232,12 @@ button:focus:not(:focus-visible) {
   align-items: center;
   display: inline-flex;
   gap: 0.35rem;
-  color: var(--ink-soft);
+  color: var(--orange-text-aa);
   font-size: 0.9rem;
+  font-weight: 500;
   margin-bottom: 1.5rem;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .facet-mobile-back {
@@ -3746,7 +3751,7 @@ button:focus:not(:focus-visible) {
             <option value="auto" selected>{{journal.window.settings.option.label.auto.use.gpu.if.available.else}}</option>
             <option value="cpu">{{journal.window.settings.option.label.cpu.force.processor.runtime}}</option>
           </select>
-          <small>{{journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp}}</small>
+          <small>{{journal.window.settings.visible.text.runtime.preference.for.local.helper}}</small>
         </div>
         <details class="settings-field-note" id="parakeetCppInstallNote">
           <summary>{{journal.window.settings.disclosure.label.installation.and.licenses}}</summary>
@@ -3948,8 +3953,9 @@ button:focus:not(:focus-visible) {
 
     <!-- Storage Section -->
     <section class="settings-section" id="section-storage" role="tabpanel" aria-labelledby="tab-storage">
-      <h2>{{journal.window.settings.section.heading.your.original.media.audio.video.screen}}</h2>
+      <h2>{{journal.window.settings.section.heading.storage}}</h2>
       <p class="settings-section-desc">{{journal.window.settings.visible.text.manage.original.media.retention.and.view}}</p>
+      <h3>{{journal.window.settings.section.heading.your.original.media.audio.video.screen}}</h3>
       <div id="storageLoadState" class="settings-load-state" aria-live="polite">{{journal.window.settings.visible.text.loading.storage.settings}}</div>
       <div id="storageWarnings"></div>
 
@@ -4261,7 +4267,7 @@ button:focus:not(:focus-visible) {
     </section>
 
     <section class="facet-delete" id="facetDeleteFoot" hidden>
-      <button type="button" class="btn btn-secondary" id="facetDeleteBtn" hidden></button>
+      <button type="button" class="btn trash-danger-outline" id="facetDeleteBtn" hidden></button>
       <p class="facet-delete-note" id="facetDeleteNote" hidden></p>
     </section>
 
@@ -5098,6 +5104,11 @@ document.getElementById('settingsAboutCopy').addEventListener('click', () => {
 document.getElementById('settingsAboutRetry').addEventListener('click', loadAbout);
 document.getElementById('settingsAboutDevicesRetry').addEventListener('click', loadAbout);
 
+let currentSettingsSection = 'guide';
+let storageSectionRequested = false;
+let ownerVoiceRequested = false;
+let lastSettingsErrorToastId = null;
+
 function switchSection(sectionId, updateHash = true, loadSection = true, replaceHash = false) {
   if (sectionId === 'support') {
     if (replaceHash) window.location.replace('/app/support/');
@@ -5107,6 +5118,13 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   // Validate section exists
   if (!VALID_SECTIONS.includes(sectionId)) {
     sectionId = 'guide';
+  }
+  const changed = currentSettingsSection !== sectionId;
+  currentSettingsSection = sectionId;
+
+  if (changed && lastSettingsErrorToastId != null) {
+    window.AppServices?.notifications?.dismiss?.(lastSettingsErrorToastId);
+    lastSettingsErrorToastId = null;
   }
 
   if (settingsIndexView) {
@@ -5129,13 +5147,26 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
     section.classList.toggle('active', section.id === 'section-' + sectionId);
   });
 
+  if (changed && typeof window.scrollTo === 'function') {
+    window.scrollTo(0, 0);
+  }
 
   if (sectionId === 'lock') loadDashboardPin();
   else leaveDashboardPin();
   if (loadSection && sectionId === 'about') loadAbout();
   if (loadSection && sectionId === 'trash') loadTrash();
-  if (loadSection && sectionId === 'storage' && storageLoadedOnce && storageMeasurementFailed) {
-    void measureStorage();
+  if (loadSection && sectionId === 'transcription' && !ownerVoiceRequested) {
+    ownerVoiceRequested = true;
+    loadOwnerVoiceStatus();
+  }
+  if (loadSection && sectionId === 'storage') {
+    if (!storageSectionRequested) {
+      storageSectionRequested = true;
+      loadStorage();
+      loadRemovalHistory();
+    } else if (storageLoadedOnce && storageMeasurementFailed) {
+      void measureStorage();
+    }
   }
   if (loadSection && sectionId === 'facets') {
     loadFacetsList();
@@ -5528,7 +5559,10 @@ async function loadConfig() {
     ownerVoice.stored = configData?.transcribe?.owner_voice_only === true;
     ownerVoice.known = true;
     renderOwnerVoice();
-    loadOwnerVoiceStatus();
+    if (currentSettingsSection === 'transcription' && !ownerVoiceRequested) {
+      ownerVoiceRequested = true;
+      loadOwnerVoiceStatus();
+    }
     // On unless the owner turned it off; a journal that never set it is on.
     facesSetting.stored = configData?.faces?.enabled !== false;
     facesSetting.available = configData?.faces?.available !== false;
@@ -8562,13 +8596,22 @@ document.querySelectorAll('.password-toggle').forEach(btn => {
 });
 
 // ========== NOTIFICATIONS ==========
+function sanitizeSettingsError(message) {
+  const raw = String(message ?? '').trim();
+  if (!raw || /^(failed to fetch|load failed|networkerror\b|the internet connection appears to be offline|fetch failed|typeerror\b)/i.test(raw)) {
+    return window.JournalI18n.render('journal.window.settings.request.failed.network');
+  }
+  return raw;
+}
+
 function notifyError(title, message) {
   if (window.AppServices?.notifications) {
-    window.AppServices.notifications.show({
+    lastSettingsErrorToastId = window.AppServices.notifications.show({
+      key: 'settings-error',
       app: 'settings',
       icon: 'circle-x',
       title,
-      message,
+      message: sanitizeSettingsError(message),
       dismissible: true,
       autoDismiss: 5000
     });
@@ -10984,7 +11027,7 @@ function renderVisionCategories(data) {
         } else {
           html += `<span class="vision-extraction-display vision-extraction-empty" data-category="${item.name}" data-default="" tabindex="0" role="button" title="${editHint}">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}</span>`;
         }
-        html += `<input type="text" class="vision-extraction-input" data-category="${item.name}" value="${escapeAttr(extraction)}" data-default="${escapeAttr(defaultExtraction)}" style="display:none;">`;
+        html += `<textarea rows="3" class="vision-extraction-input" data-category="${item.name}" data-default="${escapeAttr(defaultExtraction)}" style="display:none;">${escapeHtml(extraction)}</textarea>`;
         html += `</div>`;
 
         html += `</div>`;
@@ -11040,10 +11083,14 @@ function setupVisionEventListeners() {
       const input = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
       if (!input) return;
       const defaultVal = display.dataset.default || '';
+      const showingDefault = display.classList.contains('vision-extraction-default') || display.classList.contains('vision-extraction-empty');
       // If showing default, populate input with it for easy editing
-      if (display.classList.contains('vision-extraction-default') || display.classList.contains('vision-extraction-empty')) {
+      if (showingDefault) {
         input.value = defaultVal;
       }
+      input.dataset.initialValue = input.value.trim();
+      input.dataset.hadOverride = showingDefault ? '0' : '1';
+      input.dataset.cancelled = '0';
       display.style.display = 'none';
       input.style.display = 'block';
       input.focus();
@@ -11058,19 +11105,44 @@ function setupVisionEventListeners() {
     });
   });
 
-  // Blur to save and return to display mode
+  // Blur to save and return to display mode (skip write when unchanged or cancelled)
   document.querySelectorAll('.vision-extraction-input').forEach(input => {
     input.addEventListener('blur', () => {
       const category = input.dataset.category;
       const display = document.querySelector(`.vision-extraction-display[data-category="${category}"]`);
       const item = document.querySelector(`.vision-category-item[data-category="${category}"]`);
       const currentLevel = item.dataset.importance;
-      const value = input.value.trim();
       const defaultVal = input.dataset.default || '';
+      const cancelled = input.dataset.cancelled === '1';
+      const initialVal = input.dataset.initialValue ?? '';
+      const hadOverride = input.dataset.hadOverride === '1';
+      const value = input.value.trim();
+      const unchanged = cancelled || value === initialVal || (!hadOverride && value === defaultVal);
 
+      // Switch back to display mode
+      input.style.display = 'none';
+      display.style.display = 'block';
+
+      if (unchanged) {
+        if (!hadOverride) {
+          input.value = '';
+          if (defaultVal) {
+            display.textContent = defaultVal;
+            display.classList.remove('vision-extraction-empty');
+            display.classList.add('vision-extraction-default');
+          } else {
+            display.textContent = window.JournalI18n.render('journal.window.settings.visible.text.no.extraction.guidance');
+            display.classList.remove('vision-extraction-default');
+            display.classList.add('vision-extraction-empty');
+          }
+        }
+        return;
+      }
+
+      const saveVal = (!hadOverride && value === defaultVal) ? '' : value;
       // Update display
-      if (value) {
-        display.textContent = value;
+      if (saveVal) {
+        display.textContent = saveVal;
         display.classList.remove('vision-extraction-default', 'vision-extraction-empty');
       } else if (defaultVal) {
         display.textContent = defaultVal;
@@ -11082,22 +11154,19 @@ function setupVisionEventListeners() {
         display.classList.add('vision-extraction-empty');
       }
 
-      // Switch back to display mode
-      input.style.display = 'none';
-      display.style.display = 'block';
-
       // Save
-      saveVisionCategory(category, currentLevel, value);
+      saveVisionCategory(category, currentLevel, saveVal);
     });
 
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         input.blur();
       } else if (e.key === 'Escape') {
-        // Cancel edit - restore original value
+        // Cancel edit - restore original value without saving
         const category = input.dataset.category;
         const override = visionData?.categories?.[category]?.extraction || '';
+        input.dataset.cancelled = '1';
         input.value = override;
         input.blur();
       }
@@ -14468,13 +14537,10 @@ function setupTrash() {
 function initSettings() {
   if (settingsInitialized) return;
   settingsInitialized = true;
+  setupTrash();
   initFromHash();
   loadConfig();
   loadVision();
-  loadStorage();
-  loadRemovalHistory();
-  setupTrash();
-  loadTrash();
   showStashedFacetReceipt();
   loadLocalAccess();
   setupAutoSave();

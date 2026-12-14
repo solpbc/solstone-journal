@@ -1,0 +1,16 @@
+{
+  "description": "Field helper text explaining the hardware acceleration selector for local transcription.",
+  "context": "Journal window, settings view. Transcription hardware preference description.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1c43ad8636d15c09c951939115e68e07ac7c3f679a4e58475664db720806869c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

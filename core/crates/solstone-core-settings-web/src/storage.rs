@@ -16,6 +16,21 @@ use crate::http::{invalid_config_value, json_response, settings_operation_failed
 use crate::request_body::{JsonBody, json_body};
 use solstone_core_system::schedule;
 
+fn human_gb(bytes: u64) -> String {
+    let mut value = bytes as f64;
+    for unit in ["B", "KB", "MB", "GB", "TB"] {
+        if value < 1024.0 {
+            return if unit == "B" {
+                format!("{} B", bytes)
+            } else {
+                format!("{value:.1} {unit}")
+            };
+        }
+        value /= 1024.0;
+    }
+    format!("{value:.1} PB")
+}
+
 pub async fn get(locale: &'static str, journal_root: PathBuf) -> Response {
     match tokio::task::spawn_blocking(move || {
         let summary = solstone_core_retention::compute_storage_summary(&journal_root)
@@ -24,9 +39,9 @@ pub async fn get(locale: &'static str, journal_root: PathBuf) -> Response {
         let mut payload = config_payload(&journal_root, &config);
         payload["summary"] = json!({
             "raw_media_bytes": summary.raw_media_bytes,
-            "raw_media_human": summary.raw_media_human(),
+            "raw_media_human": human_gb(summary.raw_media_bytes),
             "derived_bytes": summary.derived_bytes,
-            "derived_human": summary.derived_human(),
+            "derived_human": human_gb(summary.derived_bytes),
             "total_segments": summary.total_segments,
             "segments_with_raw": summary.segments_with_raw,
             "segments_purged": summary.segments_purged,
@@ -240,7 +255,7 @@ fn storage_warnings(
         if current >= threshold {
             let mut message = strings(
                 locale,
-                "journal.window.settings.storage.warning.media",
+                "journal.window.settings.storage.warning.media.gb",
                 [
                     ("current", &current.to_string()),
                     ("threshold", &threshold.to_string()),
@@ -444,7 +459,7 @@ mod tests {
         assert_eq!(warnings[1]["type"], "raw_media_gb");
         assert_eq!(warnings[1]["current"], 1.0);
         assert_eq!(warnings[1]["threshold"], 1.0);
-        assert!(warnings[1]["message"].as_str().unwrap().contains("1 GiB"));
+        assert!(warnings[1]["message"].as_str().unwrap().contains("1 GB"));
         let history_only = storage_warnings(
             ENGLISH,
             &summary,

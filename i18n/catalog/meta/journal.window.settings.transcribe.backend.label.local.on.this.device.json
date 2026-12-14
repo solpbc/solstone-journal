@@ -1,0 +1,16 @@
+{
+  "description": "Label for the embedded local speech recognition option on mobile devices.",
+  "context": "Journal window, settings view. Transcription engine selector option on mobile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23a25742bf0be815c98c57df18e49c4485dca447bcdb3b75b25596ba7c9ecb49",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

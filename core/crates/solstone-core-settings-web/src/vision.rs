@@ -27,10 +27,21 @@ pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
     let registry = solstone_core_describe_categories::category_registry();
     let mut defaults = Map::new();
     for (name, metadata) in registry.as_object().expect("category registry") {
+        let extraction = category_default_extraction(
+            name,
+            metadata
+                .get("extraction")
+                .and_then(Value::as_str)
+                .unwrap_or(""),
+        );
         defaults.insert(name.clone(), json!({
             "label": category_label(locale, name, metadata),
-            "group": metadata.get("group").cloned().unwrap_or_else(|| json!("Screen Analysis")),
-            "extraction": metadata.get("extraction").cloned().unwrap_or_else(|| json!("")),
+            "group": metadata
+                .get("group")
+                .and_then(Value::as_str)
+                .map(str::to_lowercase)
+                .unwrap_or_else(|| "screen analysis".to_owned()),
+            "extraction": extraction,
             "importance": metadata.get("importance").cloned().unwrap_or_else(|| json!("normal")),
         }));
     }
@@ -40,6 +51,27 @@ pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
         "categories": describe.and_then(|value| value.get("categories")).cloned().unwrap_or(json!({})),
         "category_defaults": defaults,
     }))
+}
+
+fn category_default_extraction(name: &str, raw: &str) -> String {
+    match name {
+        "media" => {
+            "keep one frame only; video playback doesn't benefit from reading text".to_owned()
+        }
+        "productivity" => "extract when a different app or service is shown".to_owned(),
+        "social" => "extract when the platform, feed context, or visible thread changes".to_owned(),
+        "terminal" => {
+            "extract when showing distinctly different content (code diffs, logs, or documentation)"
+                .to_owned()
+        }
+        _ => {
+            let mut chars = raw.chars();
+            match chars.next() {
+                Some(first) => first.to_lowercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        }
+    }
 }
 
 fn category_label(locale: &str, name: &str, metadata: &Value) -> Value {

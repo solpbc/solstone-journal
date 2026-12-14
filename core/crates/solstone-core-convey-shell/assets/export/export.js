@@ -39,12 +39,29 @@
     return `${formatBytes(n)}/s`;
   }
 
+  function formatCount(count) {
+    const n = Math.max(0, Number(count) || 0);
+    try {
+      return new Intl.NumberFormat(global.JournalI18n?.formatLocale || undefined).format(n);
+    } catch (_) {
+      return String(n);
+    }
+  }
+
   function formatDays(count) {
-    return t('journal.window.export.days.count', [['count', Math.max(0, Number(count) || 0)]]);
+    const n = Math.max(0, Number(count) || 0);
+    return t('journal.window.export.days.formatted', [
+      ['quantity', global.JournalI18n.cardinalQuantity(n)],
+      ['count', formatCount(n)],
+    ]);
   }
 
   function formatFiles(count) {
-    return t('journal.window.export.files.count', [['count', Math.max(0, Number(count) || 0)]]);
+    const n = Math.max(0, Number(count) || 0);
+    return t('journal.window.export.files.formatted', [
+      ['quantity', global.JournalI18n.cardinalQuantity(n)],
+      ['count', formatCount(n)],
+    ]);
   }
 
   function formatPreparedTime(isoString) {
