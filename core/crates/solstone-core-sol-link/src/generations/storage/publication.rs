@@ -348,6 +348,36 @@ pub(super) fn backup_cut(
     result
 }
 
+/// Recover the exact committed pair without reattaching a proof view.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn restore_source(store: &mut impl LockedRecords, now: u64) -> Result<(Records, u64)> {
+    let clock = store.clock();
+    clock.invalidate();
+    clock.latest.state().1 = Default::default();
+    let (committed, _, _) = recover(store, now, false)?;
+    let records = Records {
+        history: committed.checked_bytes()?,
+        protected: store.protected()?.ok_or(BAD)?,
+    };
+    store.barrier()?;
+    Ok((records, store.clock().latest()))
+}
+
+/// Pre-copy only. The stage is the recovery authority for expiry.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(super) fn matches_source(store: &mut impl LockedRecords, expected: [u8; 32]) -> Result<()> {
+    let bytes = store.history()?.ok_or(BAD)?;
+    let Manifest::Committed(h) = Manifest::read(store.jid(), &bytes)? else {
+        return Err(BAD);
+    };
+    if sha256(&h.checked_bytes()?) != expected
+        || sha256(&store.protected()?.ok_or(BAD)?) != h.digest
+    {
+        return Err(BAD);
+    }
+    store.barrier()
+}
+
 /// Reserved for a verified fresh installation or first upgrade, never restore.
 pub fn initialize(store: &mut impl LockedRecords, now: u64) -> Result<()> {
     let (_, home, _) = recover(store, now, true)?;

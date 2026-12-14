@@ -13,6 +13,8 @@ mod storage;
 mod succession;
 #[cfg(unix)]
 pub use storage::unix::HomeFiles;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub use storage::unix::restore as unix_restore;
 #[cfg(windows)]
 pub use storage::windows::HomeFiles;
 pub use storage::{Records, publication, restore_import};

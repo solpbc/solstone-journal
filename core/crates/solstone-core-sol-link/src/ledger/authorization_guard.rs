@@ -33,6 +33,25 @@ impl AuthorizationGuard {
         Ok(guard)
     }
 
+    pub(crate) fn restore(hold: &io::whole_journal_restore::TargetRestoreHold) -> Result<Self, ()> {
+        if io::read_only_locks_enabled() {
+            return Err(());
+        }
+        let root = hold.drained_root().map_err(|_| ())?;
+        let link = io::FlatDirectory::open(&root, Path::new("link")).map_err(|_| ())?;
+        let held = io::open_existing_parent_lock_bound(
+            &link,
+            OsStr::new("authorized_clients.json.lock"),
+            std::time::Duration::ZERO,
+            io::DEFAULT_LOCK_POLL_INTERVAL,
+        )
+        .map_err(|_| ())?
+        .ok_or(())?;
+        let guard = Self { root, link, held };
+        guard.check()?;
+        Ok(guard)
+    }
+
     pub(crate) fn check(&self) -> Result<(), ()> {
         same(&self.root, &self.link)?;
         self.held

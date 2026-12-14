@@ -26,6 +26,10 @@ use std::{
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod backup;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod installation;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub mod restore;
 
 const LOCK: &str = "lock";
 const KEYS: &str = "credentials";
@@ -116,6 +120,20 @@ fn child(parent: &FlatDirectory, name: &str, create: bool) -> Result<FlatDirecto
 }
 
 impl HomeFiles {
+    fn clocks(jid: Id) -> Result<(Arc<Mutex<HomeClock>>, Watermark)> {
+        Ok(CLOCKS
+            .get_or_init(Mutex::default)
+            .lock()
+            .map_err(|_| BAD)?
+            .entry(jid)
+            .or_insert_with(|| {
+                let state = HomeClock::default();
+                let watermark = state.watermark();
+                (Arc::new(Mutex::new(state)), watermark)
+            })
+            .clone())
+    }
+
     pub fn open(journal: &Path, account: &Path, jid: Id) -> Result<Self> {
         let root = retained(journal, false)?;
         let external = retained(account, true)?;
@@ -126,17 +144,7 @@ impl HomeFiles {
             return Err(BAD);
         }
         let name = jid.iter().map(|b| format!("{b:02x}")).collect::<String>();
-        let (clock, watermark) = CLOCKS
-            .get_or_init(Mutex::default)
-            .lock()
-            .map_err(|_| BAD)?
-            .entry(jid)
-            .or_insert_with(|| {
-                let state = HomeClock::default();
-                let watermark = state.watermark();
-                (Arc::new(Mutex::new(state)), watermark)
-            })
-            .clone();
+        let (clock, watermark) = Self::clocks(jid)?;
         let home = Self {
             #[cfg(test)]
             interrupt_protected: Default::default(),

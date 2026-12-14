@@ -492,3 +492,5 @@ async fn selected_leg_is_registered_inside_both_guards() {
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod backup;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod source;
