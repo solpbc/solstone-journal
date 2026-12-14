@@ -35,7 +35,7 @@ module.exports = async function homeAssistantCases(dir) {
     input.value = 'http://localhost:8123';
     input.dispatchEvent({ type: 'input' });
     h.root.querySelector('input[type="checkbox"]').checked = true;
-    await click('button.pri');
+    await click('.pri');
     assert.strictEqual(h.root.querySelector('select').value, 'first');
     assert.strictEqual(calls.find(c => c.action === 'start').trusted, true);
   };
@@ -46,10 +46,10 @@ module.exports = async function homeAssistantCases(dir) {
   assert.strictEqual(calls.at(-1).action, 'cancel');
   await begin();
   h.root.querySelector('select').value = '';
-  await click('button.pri');
+  await click('.pri');
   assert.strictEqual(calls.at(-1).action, 'confirm');
   assert.strictEqual(calls.at(-1).person, null);
-  await click('button.pri');
+  await click('.pri');
   assert.strictEqual(calls.at(-1).action, 'sync');
   assert.strictEqual(calls.at(-1).id, 'home');
   h.dispose();

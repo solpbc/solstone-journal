@@ -4,7 +4,6 @@
 'use strict';
 
 const assert = require('assert');
-const { journalContext } = require('./journal_catalog_dom.js');
 
 let cases = 0;
 async function test(name, fn) {
