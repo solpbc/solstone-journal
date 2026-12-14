@@ -34,6 +34,18 @@ fn state(root: &Path, week: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+fn weekly_targets(root: &Path) -> Vec<String> {
+    let bytes = std::fs::read(root.join("health/notifications.json")).unwrap();
+    let history: Value = serde_json::from_slice(&bytes).unwrap();
+    history["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["kind"] == "weekly")
+        .filter_map(|item| item["target"].as_str().map(str::to_owned))
+        .collect()
+}
+
 fn week(root: &Path, day: &str, finished: bool) {
     write(
         root,
@@ -222,7 +234,7 @@ async fn weekly_fixture() -> (
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn embedded_weekly_catches_up_resumes_pending_and_retry_and_obeys_current_recipients() {
+async fn embedded_weekly_catches_up_closes_legacy_reselect_silently_and_obeys_recipients() {
     let (root, portal, receiver, server) = weekly_fixture().await;
     week(root.path(), "20260802", false);
     write(
@@ -273,14 +285,19 @@ async fn embedded_weekly_catches_up_resumes_pending_and_retry_and_obeys_current_
         )),
         receiver.count.load(Ordering::Acquire)
     );
-    assert_eq!(receiver.count.load(Ordering::Acquire), 3);
+    assert_eq!(receiver.count.load(Ordering::Acquire), 1);
+    assert_eq!(weekly_targets(root.path()), ["/app/home/week/20260802"]);
     until(|| bus.client_count() > 0).await;
     week(root.path(), "20260823", false);
     // Exercise the actual callable owner, including its durable completion
     // row and bus publication, rather than synthesizing a finish envelope.
     complete_week(root.path(), "20260823");
     until(|| state(root.path(), "20260823").as_deref() == Some("done")).await;
-    assert_eq!(receiver.count.load(Ordering::Acquire), 4);
+    assert_eq!(receiver.count.load(Ordering::Acquire), 2);
+    assert_eq!(
+        weekly_targets(root.path()),
+        ["/app/home/week/20260802", "/app/home/week/20260823"]
+    );
     stop.send_replace(true);
     task.await.unwrap();
     let (stop, stopped) = tokio::sync::watch::channel(false);
@@ -301,8 +318,16 @@ async fn embedded_weekly_catches_up_resumes_pending_and_retry_and_obeys_current_
     until(|| state(root.path(), "20260830").as_deref() == Some("done")).await;
     assert_eq!(
         receiver.count.load(Ordering::Acquire),
-        4,
+        2,
         "reopen must neither duplicate nor send after opt-out"
+    );
+    assert_eq!(
+        weekly_targets(root.path()),
+        [
+            "/app/home/week/20260802",
+            "/app/home/week/20260823",
+            "/app/home/week/20260830",
+        ]
     );
     stop.send_replace(true);
     task.await.unwrap();
