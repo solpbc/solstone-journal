@@ -141,6 +141,40 @@ journal mutations in Rust under `local_ops.rs` and the relevant owner crate.
 | `core/crates/solstone-core-journal-cli/src/processes.rs` | Register a retained process or an explicit native cutover |
 | `core/crates/solstone-core-journal-cli/src/local_ops.rs` | Compose a same-device Rust authority |
 
+## Home Assistant
+
+run `solstone journal importer --connect home-assistant` on the computer running
+your journal. enter one JSON object per line. use your Home Assistant address without the dashboard path.
+if you use a browser on a different device, include `"paste":true` in the first line.
+
+```json
+{"action":"connect","address":"https://homeassistant.local:8123"}
+```
+
+Home Assistant gives your journal the same access you have, including control
+of devices. your journal uses it only to read Home Assistant. for HTTP on a
+trusted home network, include `"trusted":true`. someone who can read that
+traffic could sign in as you and control your devices.
+
+open `authorize_url` and sign in. only if you included `"paste":true`,
+copy the full address of the last page and enter `{"callback":"RETURN_ADDRESS"}`.
+do this even if the browser can't open the page. keep that address private.
+
+choose your entry from `people` and enter `{"confirm":true,"person":"KEY"}`
+using its `key`. changes between home, away and named zones go into your journal.
+for household events alone, enter `{"confirm":true}`. your journal checks
+the last ten days, then checks every five minutes while running. Home
+Assistant may keep less history.
+
+use `solstone journal importer --sync home-assistant` for status. add
+`--save` to check now. to pause, run the connect command again and enter
+`{"action":"pause","id":"ID"}` using the account ID from status. use
+`resume` to catch up or `disconnect` to stop checks and remove the sign-in.
+if `revoked` is false, revoke access in your Home Assistant profile.
+saved moments stay in your journal until you move them to the trash.
+to sign in again after an address change, include the same `id` in the
+first line with the new address.
+
 ## Call Commands (`solstone call <app> <cmd>`)
 
 ### How they work
