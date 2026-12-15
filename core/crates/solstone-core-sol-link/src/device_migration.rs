@@ -21,10 +21,13 @@ mod host;
 #[cfg(all(feature = "host", any(target_os = "linux", target_os = "macos")))]
 pub(crate) use host::pending_rekeys;
 #[cfg(all(feature = "host", any(target_os = "linux", target_os = "macos")))]
-pub use host::{
-    ChoiceAccess, ContinuityPublisher, RekeyAccess, RemovalCaller, Revocation, recover_retirements,
-    rekey_checked,
-};
+pub use host::{ChoiceAccess, ContinuityPublisher, RemovalCaller, Revocation, recover_retirements};
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+pub use host::{RekeyAccess, rekey_checked};
 
 #[cfg(feature = "host")]
 pub(crate) use host::{certificate_digest, valid_uuid};

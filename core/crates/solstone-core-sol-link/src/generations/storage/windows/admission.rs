@@ -21,6 +21,16 @@ pub struct AdmissionLedger<'a> {
 }
 
 impl HomeFiles {
+    pub fn owns_journal(&self, root: &io::JournalRoot) -> bool {
+        self.root.identity() == root.identity()
+            && root.revalidate_canonical_binding().is_ok()
+            && self.check_identity().is_ok()
+    }
+
+    pub(crate) fn validate_inventory(&self, bytes: &[u8]) -> Result<()> {
+        seed_inventory(self.jid, bytes).map(|_| ())
+    }
+
     fn ledger_binding(&self, target: &TargetUse, link: &WindowsFlatDirectory) -> Result<()> {
         let root = target.root();
         if io::read_only_locks_enabled()

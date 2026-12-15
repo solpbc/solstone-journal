@@ -7,7 +7,9 @@ use crate::generations::{
     publication::{self, ProofView},
 };
 use solstone_core_journal_io::whole_journal_restore::{TargetUse, begin_target_use};
-use std::{cell::RefCell, os::unix::fs::PermissionsExt, sync::Arc};
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
+use std::{cell::RefCell, sync::Arc};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in super::super) enum Event {
@@ -15,11 +17,18 @@ pub(in super::super) enum Event {
     BeforeRecord,
     BeforeAdd,
     AfterAdd,
+    Confirmed,
+    #[cfg(unix)]
     Barrier,
+    #[cfg(unix)]
     Discard,
+    #[cfg(unix)]
     Independent,
+    #[cfg(unix)]
     Streams,
+    #[cfg(unix)]
     Ledger,
+    #[cfg(unix)]
     Push,
 }
 
@@ -65,7 +74,7 @@ fn seed_pending_rekeys(
     store: &mut impl publication::LockedRecords,
 ) -> Result<(), MigrationError> {
     let root = target.root();
-    let link = solstone_core_journal_io::FlatDirectory::open(&root, Path::new("link")).unwrap();
+    let link = crate::ledger::authorization_guard::open_link(&root).unwrap();
     for (parent, child) in pending_rekeys(target, store.jid(), &link)? {
         publication::legacy_issue(store, parent, child, 3).unwrap();
     }
@@ -77,12 +86,21 @@ fn dig(s: &str) -> [u8; 32] {
 }
 impl Home {
     fn new() -> Self {
-        let journal = Journal::new();
-        let account = Journal::new();
+        #[cfg(unix)]
+        let fixture = Journal::new;
+        #[cfg(windows)]
+        let fixture = || {
+            let mut dir = Journal(tempfile::tempdir().unwrap().keep());
+            dir.0 = dir.path().canonicalize().unwrap();
+            dir
+        };
+        let journal = fixture();
+        let account = fixture();
         for dir in ["streams", "config"] {
             fs::create_dir_all(journal.path().join(dir)).unwrap();
         }
         let (ca, id) = identity(journal.path());
+        #[cfg(unix)]
         for path in [journal.path(), account.path(), &journal.path().join("link")] {
             fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
         }
@@ -183,6 +201,30 @@ impl Home {
             })
             .unwrap()
             .unwrap();
+    }
+}
+
+#[test]
+fn superseded_view_withholds_fresh_and_replayed_child() {
+    for event in [Event::AfterAdd, Event::Confirmed] {
+        let h = Arc::new(Home::new());
+        let view = h.view();
+        if event == Event::Confirmed {
+            h.run(Some(&view)).unwrap();
+        }
+        let other = h.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        on(event, move || {
+            tx.send(other.view()).unwrap();
+            Ok(())
+        });
+        assert_eq!(h.run(Some(&view)).unwrap_err().status_code(), 503);
+        let current = rx.try_recv().unwrap();
+        let op = h.stored();
+        let replay = h.run(Some(&current)).unwrap();
+        assert!(!replay.created && replay.response == rekey_response(&op).unwrap());
+        assert_eq!(h.rows(), 2);
+        h.assert_edge(&replay.response.cid, true);
     }
 }
 
@@ -501,6 +543,7 @@ fn older_signer_cannot_replay_the_winner_after_issuer_enforcement() {
     assert!(AuthorizationLedger::new(h.journal.path()).is_authorized(&winner.cid));
 }
 
+#[cfg(unix)]
 #[test]
 fn failed_edge_publication_cannot_commit_or_return_the_signed_child() {
     let h = Home::new();
@@ -553,7 +596,7 @@ fn stale_service_before_ledger_add_withholds_the_child() {
     assert_eq!(h.rows(), 2);
 }
 
-#[cfg(feature = "test-hooks")]
+#[cfg(all(unix, feature = "test-hooks"))]
 #[test]
 fn failed_directory_sync_never_advances_the_next_checkpoint() {
     use solstone_core_journal_io::{
@@ -608,4 +651,7 @@ fn partial_candidate_is_ignored_but_invalid_published_record_blocks_repair() {
     assert_eq!(h.rows(), 2);
 }
 
+#[cfg(unix)]
 mod choices;
+#[cfg(windows)]
+mod windows;

@@ -164,6 +164,18 @@ impl WindowsFlatDirectory {
         self.diagnostic_path.join(name)
     }
 
+    pub fn is_local_ntfs(&self) -> bool {
+        self.revalidate_bound().is_ok() && crate::atomic::local_ntfs(self)
+    }
+
+    pub fn open_child_bound(&self, name: &OsStr) -> Result<Option<Self>, FlatDirectoryError> {
+        open_windows_flat_directory_bound(self, name, self.diagnostic_path())
+    }
+
+    pub fn create_child_bound(&self, name: &OsStr) -> Result<Self, FlatDirectoryError> {
+        create_or_open_windows_flat_directory_bound(self, name, self.diagnostic_path())
+    }
+
     /// Revalidate the retained directory before a descriptor-relative operation.
     pub fn revalidate_bound(&self) -> Result<(), FlatDirectoryError> {
         self.revalidate()
@@ -817,6 +829,14 @@ pub struct RetainedRead {
 impl RetainedRead {
     pub fn bytes(&self) -> &[u8] {
         &self.observation.bytes
+    }
+
+    pub fn identity(&self) -> WindowsFileIdentity {
+        self.identity
+    }
+
+    pub fn observation(&self) -> &FileObservation {
+        &self.observation
     }
 
     /// Keep this guard through verification of every related file.

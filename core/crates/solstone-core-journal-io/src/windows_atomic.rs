@@ -47,8 +47,8 @@ use crate::windows_sync_dir::WindowsFlatDirectory;
 mod ntfs;
 pub(crate) use ntfs::local_ntfs;
 pub use ntfs::{
-    NtfsPublicationError, checkpoint_ntfs_ledger, confirm_ntfs_record, preflight_ntfs_ledger,
-    publish_ntfs_record, remove_ntfs_stage, replace_ntfs_observed,
+    NtfsPublicationError, checkpoint_ntfs_ledger, checkpoint_ntfs_operation, confirm_ntfs_record,
+    preflight_ntfs_ledger, publish_ntfs_record, remove_ntfs_stage, replace_ntfs_observed,
 };
 
 const MAX_PUBLICATION_ATTEMPTS: usize = 4;

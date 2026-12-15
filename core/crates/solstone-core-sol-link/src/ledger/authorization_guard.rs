@@ -1,12 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+#[cfg(unix)]
+use io::FlatDirectory as Directory;
+#[cfg(windows)]
+use io::WindowsFlatDirectory as Directory;
 use solstone_core_journal_io::{self as io, whole_journal_restore::TargetUse};
-use std::{ffi::OsStr, path::Path, sync::Arc};
+use std::{ffi::OsStr, sync::Arc};
+
+pub(crate) fn open_link(root: &io::JournalRoot) -> Result<Directory, ()> {
+    #[cfg(unix)]
+    {
+        Directory::open(root, std::path::Path::new("link")).map_err(|_| ())
+    }
+    #[cfg(windows)]
+    {
+        io::open_windows_flat_directory_bound(root, OsStr::new("link"), root.canonical_path())
+            .map_err(|_| ())?
+            .ok_or(())
+    }
+}
 
 pub(crate) struct AuthorizationGuard {
     root: Arc<io::JournalRoot>,
-    link: io::FlatDirectory,
+    link: Directory,
     held: io::BoundParentLock,
 }
 
@@ -23,7 +40,11 @@ impl AuthorizationGuard {
             return Err(());
         }
         let root = target.root();
-        let link = io::FlatDirectory::open(&root, Path::new("link")).map_err(|_| ())?;
+        let link = open_link(&root)?;
+        #[cfg(windows)]
+        if !link.is_local_ntfs() {
+            return Err(());
+        }
         let held = io::hold_exclusive_parent_lock_bound_checked(
             &link,
             OsStr::new("authorized_clients.json"),
@@ -44,12 +65,18 @@ impl AuthorizationGuard {
         Ok(guard)
     }
 
+    #[cfg(windows)]
+    pub(crate) fn held(&self) -> &io::BoundParentLock {
+        &self.held
+    }
+
+    #[cfg(unix)]
     pub(crate) fn restore(hold: &io::whole_journal_restore::TargetRestoreHold) -> Result<Self, ()> {
         if io::read_only_locks_enabled() {
             return Err(());
         }
         let root = hold.drained_root().map_err(|_| ())?;
-        let link = io::FlatDirectory::open(&root, Path::new("link")).map_err(|_| ())?;
+        let link = open_link(&root)?;
         let held = io::open_existing_parent_lock_bound(
             &link,
             OsStr::new("authorized_clients.json.lock"),
@@ -63,7 +90,7 @@ impl AuthorizationGuard {
         Ok(guard)
     }
 
-    pub(crate) fn link(&self) -> &io::FlatDirectory {
+    pub(crate) fn link(&self) -> &Directory {
         &self.link
     }
 
@@ -108,6 +135,7 @@ impl AuthorizationGuard {
 
     // Revocation has already fenced this set. Retry each metadata
     // cleanup even when an earlier attempt removed the ledger rows.
+    #[cfg(unix)]
     pub(crate) fn retire_metadata(
         &self,
         cids: &[String],
@@ -140,15 +168,19 @@ impl AuthorizationGuard {
 
     pub(crate) fn check(&self) -> Result<(), ()> {
         same(&self.root, &self.link)?;
+        #[cfg(windows)]
+        if !io::preflight_ntfs_ledger(&self.link, &self.held) {
+            return Err(());
+        }
         self.held
             .revalidate_bound(&self.link, OsStr::new("authorized_clients.json.lock"))
             .map_err(|_| ())
     }
 }
 
-fn same(root: &io::JournalRoot, link: &io::FlatDirectory) -> Result<(), ()> {
+fn same(root: &io::JournalRoot, link: &Directory) -> Result<(), ()> {
     root.revalidate_canonical_binding().map_err(|_| ())?;
-    let current = io::FlatDirectory::open(root, Path::new("link")).map_err(|_| ())?;
+    let current = open_link(root)?;
     (current.identity() == link.identity())
         .then_some(())
         .ok_or(())

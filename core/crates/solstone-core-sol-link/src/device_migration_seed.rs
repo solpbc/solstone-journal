@@ -3,12 +3,55 @@
 
 //! Read only unfinished pre-upgrade operations under authorization.
 use super::*;
-use crate::{
-    committed::{CommittedIdentity, load_committed_identity_bound},
-    generations::{Cid, restore_import::ledger::seed_inventory},
-};
-use solstone_core_journal_io::{self as io, FlatDirectory, whole_journal_restore::TargetUse};
-use std::{ffi::OsStr, os::unix::fs::MetadataExt};
+use crate::{committed::CommittedIdentity, generations::Cid};
+#[cfg(windows)]
+pub(super) use io::WindowsFlatDirectory as FlatDirectory;
+#[cfg(unix)]
+pub(super) use io::{FileObservation, FlatDirectory};
+use solstone_core_journal_io::{self as io, whole_journal_restore::TargetUse};
+use std::ffi::OsStr;
+#[cfg(unix)]
+use std::os::unix::fs::MetadataExt;
+
+#[cfg(windows)]
+pub(super) struct FileObservation(pub(super) io::windows_sync_dir::RetainedRead);
+
+#[cfg(windows)]
+impl std::ops::Deref for FileObservation {
+    type Target = io::FileObservation;
+    fn deref(&self) -> &Self::Target {
+        self.0.observation()
+    }
+}
+
+#[cfg(windows)]
+pub(super) fn read(
+    dir: &FlatDirectory,
+    name: &OsStr,
+) -> Result<Option<FileObservation>, MigrationError> {
+    io::windows_sync_dir::read_single_link_file(dir, name)
+        .map(|file| file.map(FileObservation))
+        .map_err(|_| OFF)
+}
+
+#[cfg(windows)]
+pub(super) fn child(
+    parent: &FlatDirectory,
+    name: &str,
+) -> Result<Option<FlatDirectory>, MigrationError> {
+    parent.open_child_bound(OsStr::new(name)).map_err(|_| OFF)
+}
+
+fn revalidate(dir: &FlatDirectory) -> Result<(), MigrationError> {
+    #[cfg(unix)]
+    {
+        dir.revalidate().map_err(|_| OFF)
+    }
+    #[cfg(windows)]
+    {
+        dir.revalidate_bound().map_err(|_| OFF)
+    }
+}
 
 const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
@@ -82,6 +125,7 @@ pub(super) fn verify_child(
     Ok(cid)
 }
 
+#[cfg(unix)]
 fn child(parent: &FlatDirectory, name: &str) -> Result<Option<FlatDirectory>, MigrationError> {
     if parent.observe(OsStr::new(name)).map_err(|_| OFF)?.is_none() {
         return Ok(None);
@@ -92,6 +136,7 @@ fn child(parent: &FlatDirectory, name: &str) -> Result<Option<FlatDirectory>, Mi
         .map_err(|_| OFF)
 }
 
+#[cfg(unix)]
 pub(super) fn read(
     dir: &FlatDirectory,
     name: &OsStr,
@@ -114,13 +159,26 @@ fn records<T: serde::de::DeserializeOwned>(
     let Some(dir) = child(base, name)? else {
         return Ok(Vec::new());
     };
-    let mut entries = io::list_flat_directory(&dir, usize::MAX)
+    #[cfg(unix)]
+    use io::list_flat_directory;
+    #[cfg(windows)]
+    use io::windows_sync_dir::list_with_identities as list_flat_directory;
+    let mut entries = list_flat_directory(&dir, usize::MAX)
         .map_err(|_| OFF)?
         .ok_or(OFF)?;
+    #[cfg(unix)]
     entries.sort_by(|a, b| a.name.cmp(&b.name));
+    #[cfg(windows)]
+    entries.sort_by(|a, b| a.entry.name.cmp(&b.entry.name));
     let mut rows = Vec::new();
     for entry in entries {
+        #[cfg(windows)]
+        let (entry, id_expected) = (entry.entry, entry.identity);
         let file = read(&dir, &entry.name)?.ok_or(OFF)?;
+        #[cfg(windows)]
+        if file.0.identity() != id_expected {
+            return Err(OFF);
+        }
         if file.entry != entry {
             return Err(OFF);
         }
@@ -137,7 +195,7 @@ fn records<T: serde::de::DeserializeOwned>(
         }
         rows.push(row);
     }
-    dir.revalidate().map_err(|_| OFF)?;
+    revalidate(&dir)?;
     Ok(rows)
 }
 
@@ -146,7 +204,7 @@ fn records<T: serde::de::DeserializeOwned>(
 pub(super) fn checked_records(target: &TargetUse) -> Result<MigrationRecords, MigrationError> {
     let root = target.root();
     root.revalidate_canonical_binding().map_err(|_| OFF)?;
-    let link = FlatDirectory::open(&root, Path::new("link")).map_err(|_| OFF)?;
+    let link = crate::ledger::authorization_guard::open_link(&root).map_err(|_| OFF)?;
     let Some(base) = child(&link, RECORD_DIR)? else {
         return Ok(MigrationRecords::default());
     };
@@ -156,13 +214,14 @@ pub(super) fn checked_records(target: &TargetUse) -> Result<MigrationRecords, Mi
     };
     out.operations.sort_by_key(|r| r.order);
     out.decisions.sort_by_key(|r| r.order);
-    base.revalidate().map_err(|_| OFF)?;
-    link.revalidate().map_err(|_| OFF)?;
+    revalidate(&base)?;
+    revalidate(&link)?;
     root.revalidate_canonical_binding().map_err(|_| OFF)?;
     Ok(out)
 }
 
 /// Caller holds the authorization sidecar and excludes migration writers.
+#[cfg(any(unix, test))]
 pub(crate) fn pending_rekeys(
     target: &TargetUse,
     instance: [u8; 16],
@@ -179,9 +238,11 @@ pub(crate) fn pending_rekeys(
     }
     operations.sort_by_key(|op| op.order);
     let decisions = records(&base, DECISION_DIR, |r: &DecisionRecord| &r.decision_id)?;
-    let home = load_committed_identity_bound(&root).map_err(|_| OFF)?;
+    let home = crate::committed::load_committed_identity_bound(&root).map_err(|_| OFF)?;
     let ledger = read(link, OsStr::new("authorized_clients.json"))?.ok_or(OFF)?;
-    let entries = seed_inventory(instance, &ledger.bytes).map_err(|_| OFF)?;
+    let entries =
+        crate::generations::restore_import::ledger::seed_inventory(instance, &ledger.bytes)
+            .map_err(|_| OFF)?;
     let mut edges = Vec::new();
     for record in &operations {
         let issuer = certificate_digest(&record.caller_cid).ok_or(OFF)?;
@@ -201,7 +262,7 @@ pub(crate) fn pending_rekeys(
         }
         edges.push((issuer, child));
     }
-    base.revalidate().map_err(|_| OFF)?;
-    link.revalidate().map_err(|_| OFF)?;
+    revalidate(&base)?;
+    revalidate(link)?;
     Ok(edges)
 }

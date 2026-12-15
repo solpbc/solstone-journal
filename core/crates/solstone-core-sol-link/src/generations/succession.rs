@@ -26,7 +26,7 @@ impl Generations {
         Ok(())
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn eligible_replay(&self, issuer: Cid, child: Cid, repair: bool) -> bool {
         issuer != child
             && self.permits_legacy(issuer)

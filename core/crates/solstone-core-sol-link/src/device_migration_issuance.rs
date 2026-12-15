@@ -9,9 +9,11 @@ use crate::generations::{
     Cid, Denied, HomeFiles,
     publication::{self, Failure, ProofView},
 };
+#[cfg(unix)]
 use nix::unistd::fsync;
+use seed::{FileObservation, FlatDirectory};
+use solstone_core_journal_io as io;
 use solstone_core_journal_io::whole_journal_restore::TargetUse;
-use solstone_core_journal_io::{self as io, FileObservation, FlatDirectory};
 use std::ffi::OsStr;
 
 const OFF: MigrationError = MigrationError {
@@ -145,7 +147,9 @@ pub(super) fn replay(
         guard.confirm_record(record)?;
         guard.confirm_row(record)?;
     }
-    access.current(journal, caller)?;
+    #[cfg(test)]
+    tests::issuance::event(tests::issuance::Event::Confirmed)?;
+    access.check(journal, caller, Some((child, repair)))?;
     Ok(RekeyOutcome {
         response,
         created: false,
@@ -158,6 +162,20 @@ pub(super) struct Transaction<'a> {
     lock: crate::ledger::AuthorizationGuard,
 }
 
+#[cfg(windows)]
+fn directory(
+    parent: &FlatDirectory,
+    name: &str,
+    create: bool,
+) -> Result<FlatDirectory, MigrationError> {
+    if create {
+        parent.create_child_bound(OsStr::new(name)).map_err(|_| OFF)
+    } else {
+        seed::child(parent, name)?.ok_or(OFF)
+    }
+}
+
+#[cfg(unix)]
 fn directory(
     parent: &FlatDirectory,
     name: &str,
@@ -222,6 +240,7 @@ impl<'a> Transaction<'a> {
         let ops = directory(&base, OPERATION_DIR, create)?;
         // Repeat the mkdir barriers on retry, including after interrupted
         // first creation. The row must never outlive its winning operation.
+        #[cfg(unix)]
         for dir in [&ops, &base, link] {
             fsync(dir).map_err(|_| OFF)?;
         }
@@ -241,6 +260,54 @@ impl<'a> Transaction<'a> {
         Ok(())
     }
 
+    #[cfg(windows)]
+    fn checkpoint(
+        &self,
+        dir: &FlatDirectory,
+        name: &OsStr,
+        prior: Option<&FileObservation>,
+        bytes: Option<&[u8]>,
+    ) -> Result<(), MigrationError> {
+        let authority = || self.bound(dir).map_err(|_| String::new());
+        let previous = prior.map(|v| &v.0);
+        let link = self.lock.link();
+        if dir.identity() == link.identity() {
+            if name != OsStr::new(LEDGER) {
+                return Err(OFF);
+            }
+            io::checkpoint_ntfs_ledger(link, self.lock.held(), previous, bytes, &authority)
+        } else {
+            io::checkpoint_ntfs_operation(
+                link,
+                self.lock.held(),
+                dir,
+                name,
+                previous,
+                bytes,
+                &authority,
+            )
+        }
+        .map_err(|_| OFF)?;
+        self.bound(dir)
+    }
+
+    #[cfg(windows)]
+    fn publish(
+        &self,
+        dir: &FlatDirectory,
+        name: &OsStr,
+        prior: Option<&FileObservation>,
+        bytes: &[u8],
+    ) -> Result<(), MigrationError> {
+        self.checkpoint(dir, name, prior, Some(bytes))
+    }
+
+    #[cfg(windows)]
+    fn confirm(&self, dir: &FlatDirectory, file: &FileObservation) -> Result<(), MigrationError> {
+        self.checkpoint(dir, &file.entry.name, Some(file), None)
+    }
+
+    #[cfg(unix)]
     fn publish(
         &self,
         dir: &FlatDirectory,
@@ -269,6 +336,7 @@ impl<'a> Transaction<'a> {
 
     // A prior writer may have renamed successfully but failed to sync.
     // Re-establish durability from the retained file before proceeding.
+    #[cfg(unix)]
     fn confirm(&self, dir: &FlatDirectory, file: &FileObservation) -> Result<(), MigrationError> {
         self.bound(dir)?;
         let held = dir.open_regular_file(&file.entry).map_err(|_| OFF)?;

@@ -543,7 +543,7 @@ pub fn legacy_pair(store: &mut impl LockedRecords, cid: Cid, now: u64) -> Operat
     change(store, now, |home, _| home.legacy_pair(cid))
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// Reservation is serialized with the caller's ledger check. Only a
 /// recorded winning operation may reuse an existing edge on replay.
 pub(crate) fn fresh_legacy_issue(

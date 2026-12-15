@@ -33,11 +33,13 @@ use super::{
     MigrationState as State, MigrationStateResponse, RekeyRequest, RekeyResponse, ReplacesCid,
 };
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[path = "device_migration_seed.rs"]
 mod seed;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) use seed::pending_rekeys;
+#[cfg(all(test, windows))]
+use seed::pending_rekeys;
 
 const RECORD_DIR: &str = "device-migrations";
 const OPERATION_DIR: &str = "operations";
@@ -163,10 +165,10 @@ pub struct MigrationIssuanceContext {
     pub relay_access: Option<RelayAccessSnapshot>,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[path = "device_migration_issuance.rs"]
 mod issuance_guard;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub use issuance_guard::RekeyAccess;
 
 #[path = "device_migration_lock.rs"]
@@ -186,12 +188,12 @@ pub fn rekey(
         leaf_spki,
         raw_body,
         issuance,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         None,
     )
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub fn rekey_checked(
     journal: &Path,
     caller_cid: &str,
@@ -216,7 +218,7 @@ fn rekey_inner(
     leaf_spki: &[u8],
     raw_body: &[u8],
     issuance: &MigrationIssuanceContext,
-    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&RekeyAccess<'_>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))] access: Option<&RekeyAccess<'_>>,
 ) -> Result<RekeyOutcome, MigrationError> {
     let request: RekeyRequest = parse_request(raw_body)?;
     if request.protocol_version != 1 {
@@ -236,7 +238,7 @@ fn rekey_inner(
     let lock = || {
         RekeyLock::acquire(
             journal,
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             access,
         )
     };
@@ -248,9 +250,18 @@ fn rekey_inner(
             .iter()
             .find(|entry| entry.fingerprint == caller_cid)
             .ok_or_else(|| MigrationError::new(Code::MigrationForbidden))?;
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         if let Some(access) = access {
             access.check(journal, caller, None)?;
+        }
+        #[cfg(windows)]
+        if access.is_some()
+            && records.operations.iter().any(|record| {
+                record.operation_id != operation_id
+                    && record.operation_id.eq_ignore_ascii_case(&operation_id)
+            })
+        {
+            return Err(MigrationError::new(Code::MigrationOperationConflict));
         }
         if let Some(index) = records
             .operations
@@ -265,7 +276,7 @@ fn rekey_inner(
             if record.raw_body != raw_body {
                 return Err(MigrationError::new(Code::MigrationOperationConflict));
             }
-            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
             if let Some(access) = access
                 && (record.checkpoint != OperationCheckpoint::Reserved
                     || record.issued_pem.is_some())
@@ -350,7 +361,7 @@ fn rekey_inner(
     let pairing = pair_response_json(&response, issuance.relay_access.as_ref())
         .map_err(|_| MigrationError::new(Code::MigrationStateUnavailable))?;
 
-    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
     tests::issuance::event(tests::issuance::Event::Signed)?;
     let guard = lock()?;
     let entries = guard.entries()?;
@@ -367,7 +378,7 @@ fn rekey_inner(
     if record.caller_cid != caller_cid || record.raw_body != raw_body {
         return Err(MigrationError::new(Code::MigrationReplayForbidden));
     }
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if let Some(access) = access {
         if record.issued_pem.is_some() || record.checkpoint != OperationCheckpoint::Reserved {
             // This also covers a slower signer after a winning CertRecorded.
@@ -404,13 +415,13 @@ fn rekey_inner(
     record.issued_pem = Some(issued.pem().to_owned());
     record.issued_cid = Some(issued.cid().to_owned());
     record.pairing = Some(pairing);
-    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
     tests::issuance::event(tests::issuance::Event::BeforeRecord)?;
     record.checkpoint = OperationCheckpoint::CertRecorded;
     guard.save(record)?;
-    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
     tests::issuance::event(tests::issuance::Event::BeforeAdd)?;
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if let Some(access) = access {
         access.check(
             journal,
@@ -423,13 +434,21 @@ fn rekey_inner(
         )?;
     }
     guard.add(caller, record)?;
-    #[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
+    #[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
     tests::issuance::event(tests::issuance::Event::AfterAdd)?;
     record.checkpoint = OperationCheckpoint::Issued;
     guard.save(record)?;
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if let Some(access) = access {
-        access.current(journal, caller)?;
+        access.check(
+            journal,
+            caller,
+            Some((
+                certificate_digest(issued.cid())
+                    .ok_or_else(|| MigrationError::new(Code::MigrationStateUnavailable))?,
+                true,
+            )),
+        )?;
     }
     Ok(RekeyOutcome {
         response: rekey_response(record)?,
@@ -1597,7 +1616,7 @@ mod tests {
     use crate::ledger::{ClientRole, DeviceActivityRead};
     use crate::pairing_identity::Platform;
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(super) mod issuance;
 
     static NEXT: AtomicU64 = AtomicU64::new(0);

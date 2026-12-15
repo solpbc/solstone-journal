@@ -94,6 +94,11 @@ pub(crate) fn local_ntfs(parent: &WindowsFlatDirectory) -> bool {
 enum Parent<'a> {
     Private(&'a PrivateDirectory),
     Ledger(&'a WindowsFlatDirectory, &'a crate::BoundParentLock),
+    Operation(
+        &'a WindowsFlatDirectory,
+        &'a WindowsFlatDirectory,
+        &'a crate::BoundParentLock,
+    ),
 }
 
 impl std::ops::Deref for Parent<'_> {
@@ -102,7 +107,7 @@ impl std::ops::Deref for Parent<'_> {
     fn deref(&self) -> &Self::Target {
         match self {
             Self::Private(dir) => dir,
-            Self::Ledger(dir, _) => dir,
+            Self::Ledger(dir, _) | Self::Operation(dir, ..) => dir,
         }
     }
 }
@@ -119,6 +124,22 @@ impl Record<'_> {
         (self.authority)().ok()?;
         match self.parent {
             Parent::Private(parent) => private_parent(parent).then_some(())?,
+            Parent::Operation(parent, link, lock) => {
+                if !preflight_ntfs_ledger(link, lock) {
+                    return None;
+                }
+                let base = link
+                    .open_child_bound(OsStr::new("device-migrations"))
+                    .ok()??;
+                let current = base.open_child_bound(OsStr::new("operations")).ok()??;
+                parent.revalidate_bound().ok()?;
+                if current.identity() != parent.identity()
+                    || !local_ntfs(parent)
+                    || !super::current_parent(parent)
+                {
+                    return None;
+                }
+            }
             Parent::Ledger(parent, lock) => {
                 parent.revalidate_bound().ok()?;
                 if !local_ntfs(parent) || !super::current_parent(parent) {
@@ -134,7 +155,7 @@ impl Record<'_> {
     fn identify(&self, file: &OwnedHandle) -> Option<WindowsFileIdentity> {
         match self.parent {
             Parent::Private(_) => private_file(file.as_raw_handle()).then_some(())?,
-            Parent::Ledger(..) => {
+            Parent::Ledger(..) | Parent::Operation(..) => {
                 (crate::windows_identity::file_link_count(file.as_raw_handle()).ok()? == 1)
                     .then_some(())?;
             }
@@ -184,7 +205,12 @@ impl Record<'_> {
         let access = GENERIC_READ | GENERIC_WRITE | SYNCHRONIZE;
         // Force the actual FlushFileBuffers call on the matching file to fail.
         #[cfg(any(test, feature = "test-hooks"))]
-        let access = if checkpoint("ntfs-writable").is_err() {
+        let access = if checkpoint("ntfs-writable").is_err()
+            || match self.parent {
+                Parent::Ledger(..) => checkpoint("ledger-writable").is_err(),
+                Parent::Operation(..) => checkpoint("operation-writable").is_err(),
+                Parent::Private(_) => false,
+            } {
             access & !GENERIC_WRITE
         } else {
             access
@@ -284,13 +310,55 @@ pub fn checkpoint_ntfs_ledger(
     replacement: Option<&[u8]>,
     authority: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), NtfsPublicationError> {
-    use NtfsPublicationError::{Uncertain, Unpublished};
     let name = OsStr::new("authorized_clients.json");
     let record = Record {
         parent: Parent::Ledger(parent, lock),
         name,
         authority,
     };
+    checkpoint_public(record, previous, replacement)
+}
+
+/// The caller holds the home ledger lock while publishing a checked rekey.
+pub fn checkpoint_ntfs_operation(
+    link: &WindowsFlatDirectory,
+    lock: &crate::BoundParentLock,
+    operations: &WindowsFlatDirectory,
+    name: &OsStr,
+    previous: Option<&crate::windows_sync_dir::RetainedRead>,
+    replacement: Option<&[u8]>,
+    authority: &dyn Fn() -> Result<(), String>,
+) -> Result<(), NtfsPublicationError> {
+    let id = name
+        .to_str()
+        .and_then(|s| s.strip_suffix(".json"))
+        .ok_or(NtfsPublicationError::Unpublished)?;
+    if id.len() != 36
+        || !id.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 8 | 13 | 18 | 23) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
+    {
+        return Err(NtfsPublicationError::Unpublished);
+    }
+    let record = Record {
+        parent: Parent::Operation(operations, link, lock),
+        name,
+        authority,
+    };
+    checkpoint_public(record, previous, replacement)
+}
+
+fn checkpoint_public(
+    record: Record<'_>,
+    previous: Option<&crate::windows_sync_dir::RetainedRead>,
+    replacement: Option<&[u8]>,
+) -> Result<(), NtfsPublicationError> {
+    use NtfsPublicationError::{Uncertain, Unpublished};
+    let parent = &*record.parent;
     let old_target = || match previous {
         Some(read) => {
             let file = read.verify_and_hold(parent).map_err(|_| String::new())?;
