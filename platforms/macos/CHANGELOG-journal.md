@@ -7,13 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.110 (build 162)] - 2026-12-15
+
 ### Changed
 
-- first-run setup now prefills your name from your mac beside your journal mark so you can confirm or edit it, and asks for your name when none is available.
+- updated the bundled journal to [2.0.110](https://solstone.app/releases#v2.0.110) →
+- first-run setup now prefills your name from your mac so you can confirm or edit it, and asks for your name when none is available.
 
 ### Fixed
 
 - opening run state in the journal app could report your journal's status as unknown while it was running, and waited several seconds before showing the journal version. run state now gives the status check enough time to finish and shows the journal version right away.
+- when a paired device cancels a request or drops its connection while your journal is still sending it a large reply, your journal now stops that reply right away instead of holding it for up to a minute.
+- on a computer paired with your journal, `solstone link serve` now answers header-only (HEAD) requests without a body or an invented content length of 0, and keeps the date of the replies it passes along.
+- your journal no longer replaces its delivery record (the one file for when each paired device was last seen and what it delivered) when that file is a link. it leaves the link alone, and forgetting a device is refused until you replace the link with the real file or remove the link.
 
 ## [2.0.109 (build 161)] - 2026-12-13
 
