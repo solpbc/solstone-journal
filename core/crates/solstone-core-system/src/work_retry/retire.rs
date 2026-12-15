@@ -2333,9 +2333,10 @@ mod tests {
             "after_segment: coexisting long-s talents",
             DocumentsAbsentHookStage::AfterSegmentList,
             &|_| {},
-            Box::new(|seg| {
-                fs::create_dir(seg.join("talent\u{017f}")).unwrap();
-                true
+            Box::new(|seg| match fs::create_dir(seg.join("talent\u{017f}")) {
+                Ok(()) => true,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
+                Err(error) => panic!("{error}"),
             }),
         );
         assert_refused(
@@ -2438,9 +2439,10 @@ mod tests {
             "after_talents: coexisting long-s talents",
             DocumentsAbsentHookStage::AfterTalentsList,
             &|_| {},
-            Box::new(|seg| {
-                fs::create_dir(seg.join("talent\u{017f}")).unwrap();
-                true
+            Box::new(|seg| match fs::create_dir(seg.join("talent\u{017f}")) {
+                Ok(()) => true,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
+                Err(error) => panic!("{error}"),
             }),
         );
         assert_refused(

@@ -1789,7 +1789,7 @@ mod tests {
             assert!(result.is_err());
         }
 
-        // 4. Non-canonical talents alias in AfterSegmentList: coexisting `talent\u{017f}` (all FS),
+        // 4. Non-canonical talents alias in AfterSegmentList: coexisting `talent\u{017f}` (case-sensitive FS; the same entry as `talents` on APFS),
         //    in-place rename `talents` -> `TALENTS` (all FS), and coexisting `TALENTS` (case-sensitive FS).
         for mode in ["long_s", "rename_upper", "coexist_upper"] {
             let (_root, _paths, context, request) = fixture("entities:detection", "notes");
@@ -1806,7 +1806,13 @@ mod tests {
                 || {
                     fired = true;
                     match mode {
-                        "long_s" => fs::create_dir(seg_path.join("talent\u{017f}")).unwrap(),
+                        "long_s" => match fs::create_dir(seg_path.join("talent\u{017f}")) {
+                            Ok(()) => {}
+                            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                                skipped_case_insensitive = true;
+                            }
+                            Err(error) => panic!("{error}"),
+                        },
                         "rename_upper" => fs::rename(&talents, seg_path.join("TALENTS")).unwrap(),
                         "coexist_upper" => match fs::create_dir(seg_path.join("TALENTS")) {
                             Ok(()) => {}
@@ -1961,7 +1967,13 @@ mod tests {
                 || {
                     fired = true;
                     match mode {
-                        "long_s" => fs::create_dir(seg_path.join("talent\u{017f}")).unwrap(),
+                        "long_s" => match fs::create_dir(seg_path.join("talent\u{017f}")) {
+                            Ok(()) => {}
+                            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                                skipped_case_insensitive = true;
+                            }
+                            Err(error) => panic!("{error}"),
+                        },
                         "rename_upper" => fs::rename(&talents, seg_path.join("TALENTS")).unwrap(),
                         "coexist_upper" => match fs::create_dir(seg_path.join("TALENTS")) {
                             Ok(()) => {}
