@@ -41,13 +41,17 @@ pub(crate) fn set_test_clock(time: Option<OffsetDateTime>) {
 /// Durable device-registration store owned by this crate.
 #[derive(Clone, Debug)]
 pub(crate) struct PushRegistry {
+    journal_root: PathBuf,
     path: PathBuf,
 }
 
 impl PushRegistry {
     pub(crate) fn new(journal_root: impl AsRef<Path>) -> Self {
+        let root = journal_root.as_ref().to_path_buf();
+        let path = root.join("config").join(REGISTRY_FILE);
         Self {
-            path: journal_root.as_ref().join("config").join(REGISTRY_FILE),
+            journal_root: root,
+            path,
         }
     }
 
@@ -57,6 +61,20 @@ impl PushRegistry {
 
     pub(crate) fn read_devices_unlocked(&self) -> Result<Vec<StoredDevice>, PushStoreError> {
         Ok(self.read_registry()?.registry.devices)
+    }
+
+    pub(crate) fn read_devices_and_grants_unlocked(
+        &self,
+    ) -> Result<(Vec<StoredDevice>, Vec<CapabilityGrant>), PushStoreError> {
+        let loaded = self.read_registry()?;
+        let cap_path = self.path.with_file_name("push-capabilities.json");
+        let grants = match read_capability_document(&cap_path) {
+            CapabilityReadStatus::Ready(g) => g,
+            CapabilityReadStatus::Missing
+            | CapabilityReadStatus::Malformed
+            | CapabilityReadStatus::Unreadable => Vec::new(),
+        };
+        Ok((loaded.registry.devices, grants))
     }
 
     pub(crate) fn register_ios(
@@ -499,6 +517,8 @@ impl PushRegistry {
                 self.write_registry(&registry)
             })?;
         }
+        // Always clean up per-pairing pause state even if no push token was registered.
+        crate::pause::remove_cid_locked(&self.journal_root, cid)?;
         Ok(removed)
     }
 

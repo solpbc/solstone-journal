@@ -6,48 +6,28 @@ use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use serde_json::{Value, json};
 use solstone_core_convey_http::identity::AccessBasis;
-use tempfile::TempDir;
 use time::OffsetDateTime;
 use tower::ServiceExt;
 
-use super::install_before_post;
-use crate::envelope::format_notification_at;
+use crate::envelope::{Notification, PushKey, format_notification_at, open_push};
 use crate::history::{
-    TestPending, TestingRow, testing_delete, testing_insert, testing_mark_read,
+    TestPending, TestingRow, WeeklyEnsure, testing_delete, testing_insert, testing_mark_read,
     testing_mark_unread, testing_push_pending, testing_set_state,
 };
 use crate::owner_notice::{NoticeText, Transition, clear_with_transport, raise_with_transport};
 use crate::relay::{RelayFault, RelayReply, RelayTransport};
-use crate::router::{
-    DeliveryProbe, RecipientSnapshot, install_delivery_probe, reason_is_transient,
-    recipient_snapshot,
+use crate::router::reason_is_transient;
+use crate::test_support::{
+    PUSH_KEY, add_ios_device, history_json as history, phoenix_journal as journal,
+    selected_hashes as selected, stamp, utc, write_week_file as week_file,
 };
 use crate::weekly::{
     OnceState, WeeklyHeadsUpRecord, next_due, observe_with_transport, poll_with_transport,
 };
-
-fn journal() -> TempDir {
-    let root = TempDir::new_in("/var/tmp").expect("journal");
-    fs::create_dir_all(root.path().join("config")).unwrap();
-    fs::write(
-        root.path().join("config/journal.json"),
-        r#"{"identity":{"timezone":"America/Phoenix"}}"#,
-    )
-    .unwrap();
-    root
-}
-
-fn utc(year: i32, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> OffsetDateTime {
-    let date =
-        time::Date::from_calendar_date(year, time::Month::try_from(month).unwrap(), day).unwrap();
-    OffsetDateTime::new_utc(date, time::Time::from_hms(hour, minute, second).unwrap())
-}
-
-fn stamp(now: OffsetDateTime, minutes: i64) -> String {
-    format_notification_at(now.checked_add(time::Duration::minutes(minutes)).unwrap())
-}
 
 fn notice(title: &str) -> NoticeText {
     NoticeText {
@@ -60,59 +40,7 @@ fn notice(title: &str) -> NoticeText {
 }
 
 fn write_ios(root: &Path, cid: &str, token: &str) {
-    let ca_dir = root.join("link/ca");
-    fs::create_dir_all(&ca_dir).unwrap();
-    if !ca_dir.join("cert.pem").exists() {
-        let ca = solstone_core_sol_link::ca::generate_ca().expect("ca");
-        let spki_der = ca.spki_der().to_vec();
-        let instance_id = solstone_core_sol_link::ca::jid_from_spki(&spki_der).expect("jid");
-        fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
-        fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
-        fs::write(
-            root.join("link/state.json"),
-            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
-        )
-        .unwrap();
-    }
-    let mut ledger = solstone_core_sol_link::ledger::AuthorizationLedger::new(root);
-    let _ = ledger.add(solstone_core_sol_link::ledger::ClientEntry::new(
-        cid,
-        "Test Device",
-        "2026-08-01T00:00:00Z",
-        "inst-1",
-        solstone_core_sol_link::ledger::ClientRole::Roleless,
-    ));
-    let path = root.join("config/push-registry.json");
-    let mut reg = if path.exists() {
-        serde_json::from_slice::<Value>(&fs::read(&path).unwrap()).unwrap()
-    } else {
-        json!({"version": 2, "devices": []})
-    };
-    reg["devices"].as_array_mut().unwrap().push(json!({
-        "platform": "ios",
-        "cid": cid,
-        "device_token": token,
-        "bundle_id": "com.solstone.test",
-        "environment": "development",
-        "push_key": "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio",
-        "registered_at": "2026-08-10T12:00:00Z"
-    }));
-    fs::write(path, serde_json::to_string(&reg).unwrap()).unwrap();
-}
-
-fn selected(root: &Path) -> Vec<String> {
-    match recipient_snapshot(root) {
-        RecipientSnapshot::Selected(hashes) => hashes,
-        other => panic!("expected a device snapshot, got {other:?}"),
-    }
-}
-
-fn history(root: &Path) -> Value {
-    let path = root.join("health/notifications.json");
-    if !path.exists() {
-        return Value::Null;
-    }
-    serde_json::from_slice(&fs::read(path).unwrap()).unwrap()
+    add_ios_device(root, cid, token, "Test Device");
 }
 
 fn pending_len(root: &Path) -> usize {
@@ -146,16 +74,6 @@ fn arm(root: &Path, now: OffsetDateTime, pending: TestPending) -> String {
     );
     testing_push_pending(root, &id, pending, now);
     id
-}
-
-fn week_file(root: &Path, day: &str) {
-    let dir = root.join("reflections/weekly");
-    fs::create_dir_all(&dir).unwrap();
-    fs::write(
-        dir.join(format!("{day}.json")),
-        r#"{"memories":[{"id":"mem-0"}]}"#,
-    )
-    .unwrap();
 }
 
 fn write_week_row(root: &Path, day: &str, due: &str, state: OnceState, reselect: bool) {
@@ -195,6 +113,7 @@ struct Relay {
     journal: PathBuf,
     posts: AtomicUsize,
     dispatches: Mutex<Vec<Vec<String>>>,
+    opens: Mutex<Vec<Option<String>>>,
     history_at_dispatch: Mutex<Vec<Vec<u8>>>,
     week_at_dispatch: Mutex<Vec<Option<Vec<u8>>>>,
     kind: Kind,
@@ -207,6 +126,7 @@ impl Relay {
             journal: journal.to_path_buf(),
             posts: AtomicUsize::new(0),
             dispatches: Mutex::new(Vec::new()),
+            opens: Mutex::new(Vec::new()),
             history_at_dispatch: Mutex::new(Vec::new()),
             week_at_dispatch: Mutex::new(Vec::new()),
             kind,
@@ -256,12 +176,18 @@ impl RelayTransport for Relay {
         }
         self.capture();
         let parsed: Value = serde_json::from_slice(body).unwrap();
-        let tokens: Vec<String> = parsed["devices"]
-            .as_array()
-            .unwrap()
+        let devices = parsed["devices"].as_array().unwrap();
+        let tokens: Vec<String> = devices
             .iter()
             .map(|device| device["token"].as_str().unwrap().to_owned())
             .collect();
+        if let Some(env_b64) = devices.first().and_then(|d| d["envelope"].as_str())
+            && let Ok(env_bytes) = URL_SAFE_NO_PAD.decode(env_b64)
+            && let Ok(key) = PushKey::from_base64url(PUSH_KEY)
+            && let Ok(opened) = open_push(&key, &env_bytes)
+        {
+            self.opens.lock().unwrap().push(opened.notification.open);
+        }
         let attempt = self.dispatches.lock().unwrap().len();
         self.dispatches.lock().unwrap().push(tokens.clone());
         match self.kind {
@@ -384,25 +310,14 @@ fn owner_raise_sends_once_and_a_later_poll_is_quiet() {
     write_ios(root.path(), CID, TOKEN);
     let now = utc(2026, 8, 16, 18, 0, 0);
     let relay = Relay::new(root.path(), Kind::Sent);
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
-    let committed = Arc::new(Mutex::new(None));
-    let committed_hook = committed.clone();
-    let probe_hook = probe.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        assert_eq!(probe_hook.calls.load(Ordering::SeqCst), 0);
-        let stored = history(journal);
-        *committed_hook.lock().unwrap() = Some(stored["pending"][0].clone());
-    })));
     assert_eq!(
         raise(root.path(), "disk_low:journal", now, &relay),
         Transition::Raised
     );
-    install_before_post(None);
-    install_delivery_probe(None);
-    let committed = committed.lock().unwrap().clone().expect("commit image");
-    assert_eq!(committed["starts"], 1);
-    assert_eq!(committed["recorded"], false);
+    let committed_bytes = relay.history_at_dispatch.lock().unwrap()[0].clone();
+    let committed: Value = serde_json::from_slice(&committed_bytes).unwrap();
+    assert_eq!(committed["pending"][0]["starts"], 1);
+    assert_eq!(committed["pending"][0]["recorded"], false);
     assert_eq!(pending_len(root.path()), 0);
     assert_eq!(relay.dispatches.lock().unwrap().len(), 1);
     assert_eq!(relay.dispatches.lock().unwrap()[0], vec![TOKEN.to_owned()]);
@@ -612,22 +527,43 @@ fn a_read_between_choice_and_post_sends_nothing() {
     let root = journal();
     write_ios(root.path(), CID, TOKEN);
     let now = utc(2026, 8, 16, 18, 0, 0);
-    let path = root.path().to_path_buf();
-    install_before_post(Some(Box::new(move |journal| {
-        let stored = history(journal);
-        let id = stored["items"][0]["id"].as_str().unwrap();
-        assert!(testing_mark_read(journal, id, now));
-    })));
-    let relay = Relay::new(&path, Kind::Sent);
-    assert_eq!(
-        raise(&path, "disk_low:journal", now, &relay),
-        Transition::Raised
+    let id = arm(
+        root.path(),
+        now,
+        TestPending {
+            hashes: selected(root.path()),
+            starts: 0,
+            recorded: false,
+            due: stamp(now, 0),
+            occurrence_end: Some(stamp(now, 60)),
+            week: None,
+        },
     );
-    install_before_post(None);
+    let relay = Relay::new(root.path(), Kind::Sent);
+    let notif = Notification {
+        at: now,
+        kind: "disk_low".to_owned(),
+        title: "title".to_owned(),
+        body: "body".to_owned(),
+        open: Some("/app/settings".to_owned()),
+    };
+    let id_for_hook = id.clone();
+    super::dispatch_id_with(
+        root.path(),
+        "https://portal.test",
+        &id,
+        &notif,
+        now,
+        &relay,
+        now.checked_add(time::Duration::minutes(5)),
+        |journal| {
+            assert!(testing_mark_read(journal, &id_for_hook, now));
+        },
+    );
     assert!(relay.dispatches.lock().unwrap().is_empty());
     assert_eq!(relay.posts.load(Ordering::SeqCst), 0);
-    assert_eq!(pending_len(&path), 0);
-    assert_eq!(history(&path)["items"][0]["read"], true);
+    assert_eq!(pending_len(root.path()), 0);
+    assert_eq!(history(root.path())["items"][0]["read"], true);
 }
 
 #[test]
@@ -829,7 +765,10 @@ fn a_restored_due_week_does_not_ring() {
     ] {
         let root = journal();
         write_ios(root.path(), CID, TOKEN);
-        let id = crate::history::ensure_weekly(root.path(), day, now, true).unwrap();
+        let id = match crate::history::ensure_weekly(root.path(), day, now, true).unwrap() {
+            WeeklyEnsure::Active(id) => id,
+            WeeklyEnsure::Retired => panic!("expected active week"),
+        };
         assert_eq!(item_count(root.path()), 1, "{label}");
         if with_pending {
             testing_push_pending(
@@ -971,22 +910,6 @@ fn weekly_crash_bytes_send_one_recovery_and_the_next_image_sends_none() {
     week_file(root.path(), "20260809");
     let now = utc(2026, 8, 16, 19, 0, 0);
     let relay = Relay::new(root.path(), Kind::Sent);
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
-    let images = Arc::new(Mutex::new(Vec::<(Vec<u8>, Vec<u8>)>::new()));
-    let calls_at_commit = Arc::new(Mutex::new(Vec::<usize>::new()));
-    let images_hook = images.clone();
-    let calls_hook = calls_at_commit.clone();
-    let probe_hook = probe.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        calls_hook
-            .lock()
-            .unwrap()
-            .push(probe_hook.calls.load(Ordering::SeqCst));
-        let history = fs::read(journal.join("health/notifications.json")).unwrap();
-        let week = fs::read(journal.join("health/weekly-heads-up/20260809.json")).unwrap();
-        images_hook.lock().unwrap().push((history, week));
-    })));
     observe_with_transport(
         root.path(),
         "https://portal.test",
@@ -997,8 +920,10 @@ fn weekly_crash_bytes_send_one_recovery_and_the_next_image_sends_none() {
     );
     assert_eq!(relay.dispatches.lock().unwrap().len(), 1);
     assert_eq!(pending_len(root.path()), 0);
-    assert_eq!(calls_at_commit.lock().unwrap().as_slice(), &[0]);
-    let (history_image, week_image) = images.lock().unwrap()[0].clone();
+    let history_image = relay.history_at_dispatch.lock().unwrap()[0].clone();
+    let week_image = relay.week_at_dispatch.lock().unwrap()[0]
+        .clone()
+        .expect("week image");
     let image: Value = serde_json::from_slice(&history_image).unwrap();
     assert_eq!(image["pending"][0]["starts"], 1);
     assert_eq!(image["pending"][0]["recorded"], false);
@@ -1016,8 +941,10 @@ fn weekly_crash_bytes_send_one_recovery_and_the_next_image_sends_none() {
     poll_with_transport(root.path(), "https://portal.test", now, &relay);
     assert_eq!(relay.dispatches.lock().unwrap().len(), 2);
     assert_eq!(relay.dispatches.lock().unwrap()[1], vec![TOKEN.to_owned()]);
-    assert_eq!(calls_at_commit.lock().unwrap().as_slice(), &[0, 1]);
-    let (second_history, second_week) = images.lock().unwrap()[1].clone();
+    let second_history = relay.history_at_dispatch.lock().unwrap()[1].clone();
+    let second_week = relay.week_at_dispatch.lock().unwrap()[1]
+        .clone()
+        .expect("second week image");
     let second: Value = serde_json::from_slice(&second_history).unwrap();
     assert_eq!(second["pending"][0]["starts"], 2);
     fs::write(
@@ -1031,8 +958,6 @@ fn weekly_crash_bytes_send_one_recovery_and_the_next_image_sends_none() {
     )
     .unwrap();
     poll_with_transport(root.path(), "https://portal.test", now, &relay);
-    install_before_post(None);
-    install_delivery_probe(None);
     assert_eq!(relay.dispatches.lock().unwrap().len(), 2);
     assert_eq!(pending_len(root.path()), 0);
     assert_eq!(next_due(root.path(), now), None);
@@ -1583,7 +1508,6 @@ async fn public_notification_json_omits_pending_and_the_device_token() {
 
 #[test]
 fn an_access_notice_keeps_the_phone_path_across_retry() {
-    install_delivery_probe(None);
     for (surface, open) in [("network", "/app/network"), ("agents", "/app/agents")] {
         let root = journal();
         write_ios(root.path(), CID, TOKEN);
@@ -1596,8 +1520,6 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
             history_target: Some(highlight.clone()),
             record_as_event: true,
         };
-        let probe = Arc::new(DeliveryProbe::default());
-        install_delivery_probe(Some(probe.clone()));
         let relay = Relay::new(root.path(), Kind::DispatchTimeout);
         let now = utc(2026, 8, 16, 18, 0, 0);
         assert_eq!(
@@ -1620,13 +1542,13 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
             Some(open.to_owned())
         };
         assert_eq!(
-            probe.opens.lock().expect("opens").as_slice(),
+            relay.opens.lock().expect("opens").as_slice(),
             std::slice::from_ref(&expected_open),
             "{surface}"
         );
         assert_eq!(stored["items"][0]["target"], highlight, "{surface}");
         assert_eq!(stored["pending"][0]["open"], open, "{surface}");
-        probe.opens.lock().expect("opens").clear();
+        relay.opens.lock().expect("opens").clear();
         poll_with_transport(
             root.path(),
             "https://portal.test",
@@ -1634,7 +1556,7 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
             &relay,
         );
         assert_eq!(
-            probe.opens.lock().expect("opens").as_slice(),
+            relay.opens.lock().expect("opens").as_slice(),
             &[expected_open],
             "{surface} retry"
         );
@@ -1643,7 +1565,6 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
             highlight,
             "{surface}"
         );
-        install_delivery_probe(None);
     }
 
     let root = journal();
@@ -1656,8 +1577,6 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
         history_target: Some(format!("/app/network?highlight={occurrence}")),
         record_as_event: true,
     };
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
     let relay = Relay::new(root.path(), Kind::DispatchTimeout);
     let now = utc(2026, 8, 16, 18, 0, 0);
     assert_eq!(
@@ -1671,7 +1590,7 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
         ),
         Transition::Raised
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(relay.dispatches.lock().unwrap().len(), 1);
     let id = history(root.path())["items"][0]["id"]
         .as_str()
         .unwrap()
@@ -1684,8 +1603,7 @@ fn an_access_notice_keeps_the_phone_path_across_retry() {
         now.checked_add(time::Duration::minutes(5)).unwrap(),
         &relay,
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-    install_delivery_probe(None);
+    assert_eq!(relay.dispatches.lock().unwrap().len(), 1);
 
     let root = journal();
     write_ios(root.path(), CID, TOKEN);

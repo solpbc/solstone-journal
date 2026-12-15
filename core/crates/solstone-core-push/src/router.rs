@@ -17,6 +17,7 @@ use serde_json::Value;
 use sha2::Digest;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::{AccessBasis, LinkedDeviceCid};
+use solstone_core_journal_io::{LockOptions, hold_lock};
 use solstone_core_sol_link::ledger::{AuthorizedClientsRead, read_authorized_clients};
 use time::OffsetDateTime;
 
@@ -302,64 +303,6 @@ pub(crate) struct DeliveredItem {
     pub device_hash: String,
 }
 
-#[cfg(test)]
-#[derive(Default)]
-pub(crate) struct DeliveryProbe {
-    pub opens: std::sync::Mutex<Vec<Option<String>>>,
-    pub calls: std::sync::atomic::AtomicUsize,
-    pub no_recipient: std::sync::atomic::AtomicUsize,
-    pub journal: std::sync::Mutex<Option<PathBuf>>,
-    pub file_ready: std::sync::atomic::AtomicBool,
-}
-
-#[cfg(test)]
-thread_local! {
-    static DELIVERY_PROBE: std::cell::RefCell<Option<std::sync::Arc<DeliveryProbe>>> =
-        const { std::cell::RefCell::new(None) };
-}
-
-#[cfg(test)]
-pub(crate) fn install_delivery_probe(probe: Option<std::sync::Arc<DeliveryProbe>>) {
-    DELIVERY_PROBE.with(|cell| *cell.borrow_mut() = probe);
-}
-
-#[cfg(test)]
-fn note_delivery_open(open: &Option<String>) {
-    DELIVERY_PROBE.with(|cell| {
-        let Some(probe) = cell.borrow().as_ref().cloned() else {
-            return;
-        };
-        probe
-            .calls
-            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        if let Ok(mut opens) = probe.opens.lock() {
-            opens.push(open.clone());
-        }
-        if let Ok(journal) = probe.journal.lock()
-            && let Some(journal) = journal.as_ref()
-        {
-            let ready = std::fs::read(journal.join("health/notifications.json"))
-                .map(|bytes| !bytes.is_empty())
-                .unwrap_or(false);
-            probe
-                .file_ready
-                .store(ready, std::sync::atomic::Ordering::SeqCst);
-        }
-    });
-}
-
-#[cfg(test)]
-fn note_delivery_no_recipient() {
-    DELIVERY_PROBE.with(|cell| {
-        let Some(probe) = cell.borrow().as_ref().cloned() else {
-            return;
-        };
-        probe
-            .no_recipient
-            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    });
-}
-
 #[derive(Debug)]
 pub(crate) enum RecipientSnapshot {
     Selected(Vec<String>),
@@ -376,22 +319,109 @@ pub(crate) fn registration_hash(kind: &[u8], cid: &str, material: &str) -> Strin
     format!("{:x}", sha2::Digest::finalize(hasher))
 }
 
-/// Whether the push registry and authorization ledger can both be read without
-/// store errors. Separate from pause state so a paired test distinguishes
-/// unreadable stores (503) from pause-file refusals (409).
-pub(crate) fn push_stores_readable(journal_root: &Path) -> bool {
-    if PushRegistry::new(journal_root)
-        .read_devices_locked()
-        .is_err()
-    {
-        return false;
-    }
-    !matches!(
-        read_authorized_clients(&journal_root.join("link/authorized_clients.json")),
+pub(crate) struct PreparedPairedTarget {
+    device: StoredDevice,
+    capable: bool,
+    device_hash: String,
+}
+
+pub(crate) enum PreparedPairedTest {
+    Ready(PreparedPairedTarget),
+    Conflict,
+    Unavailable,
+}
+
+/// Resolve and authorize one paired-test target under a single `push-registry.json`
+/// lock, dropping the lock before returning.
+pub(crate) fn prepare_paired_test(journal_root: &Path, fingerprint: &str) -> PreparedPairedTest {
+    let registry = PushRegistry::new(journal_root);
+    let Ok(_lock) = hold_lock(
+        registry.path(),
+        LockOptions {
+            mode: Some(0o600),
+            ..LockOptions::default()
+        },
+    ) else {
+        return PreparedPairedTest::Unavailable;
+    };
+    let Ok((devices, grants)) = registry.read_devices_and_grants_unlocked() else {
+        return PreparedPairedTest::Unavailable;
+    };
+    match read_authorized_clients(&journal_root.join("link/authorized_clients.json")) {
+        AuthorizedClientsRead::Present(clients) => {
+            if clients
+                .iter()
+                .filter(|client| client.fingerprint == fingerprint)
+                .count()
+                != 1
+            {
+                return PreparedPairedTest::Conflict;
+            }
+        }
+        AuthorizedClientsRead::Missing => return PreparedPairedTest::Conflict,
         AuthorizedClientsRead::Unreadable
-            | AuthorizedClientsRead::Malformed
-            | AuthorizedClientsRead::DuplicateCid
-    )
+        | AuthorizedClientsRead::Malformed
+        | AuthorizedClientsRead::DuplicateCid => return PreparedPairedTest::Unavailable,
+    }
+    match crate::pause::is_paused_unlocked(journal_root, fingerprint) {
+        Ok(false) => {}
+        Ok(true) => return PreparedPairedTest::Conflict,
+        Err(()) => return PreparedPairedTest::Unavailable,
+    }
+    let mut matching = devices.into_iter().filter(|device| match device {
+        StoredDevice::Ios { cid, .. } | StoredDevice::Android { cid, .. } => cid == fingerprint,
+    });
+    let Some(device) = matching.next() else {
+        return PreparedPairedTest::Conflict;
+    };
+    if matching.next().is_some() {
+        return PreparedPairedTest::Conflict;
+    }
+    let (capable, device_hash) = match &device {
+        StoredDevice::Ios {
+            cid,
+            device_token,
+            push_key,
+            registered_at,
+            ..
+        } => (
+            grants.iter().any(|g| {
+                grant_matches(
+                    g,
+                    PushPlatform::Ios,
+                    cid,
+                    device_token,
+                    push_key,
+                    registered_at,
+                )
+            }),
+            registration_hash(b"ios\0", cid, device_token),
+        ),
+        StoredDevice::Android {
+            cid,
+            endpoint,
+            push_key,
+            registered_at,
+            ..
+        } => (
+            grants.iter().any(|g| {
+                grant_matches(
+                    g,
+                    PushPlatform::Android,
+                    cid,
+                    endpoint,
+                    push_key,
+                    registered_at,
+                )
+            }),
+            registration_hash(b"android\0", cid, endpoint),
+        ),
+    };
+    PreparedPairedTest::Ready(PreparedPairedTarget {
+        device,
+        capable,
+        device_hash,
+    })
 }
 
 /// Authorized registration hashes, or why none can be chosen. This is the
@@ -476,8 +506,6 @@ pub(crate) fn deliver_notification(
     transport: &dyn RelayTransport,
     only_failed: Option<&HashSet<String>>,
 ) -> DeliveryOutcome {
-    #[cfg(test)]
-    note_delivery_open(&notification.open);
     let registry = PushRegistry::new(journal_root);
     let (loaded_devices, grants) = match registry.read_devices_locked() {
         Ok(res) => res,
@@ -485,8 +513,6 @@ pub(crate) fn deliver_notification(
     };
 
     if loaded_devices.is_empty() {
-        #[cfg(test)]
-        note_delivery_no_recipient();
         return DeliveryOutcome::Refused(Refused::NoRecipient);
     }
 
@@ -633,200 +659,18 @@ pub(crate) fn deliver_notification(
         for (_cid, endpoint, p256dh_b64, auth_b64, push_key, dev_hash, capable) in
             to_dispatch_android
         {
-            let (target, origin) = match crate::endpoint::endpoint_target(&endpoint) {
-                Some((host, Some(port))) => {
-                    let origin = format!("https://{host}:{port}");
-                    (host, origin)
-                }
-                Some((host, None)) => {
-                    let origin = format!("https://{host}");
-                    (host, origin)
-                }
-                None => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target: "invalid".to_owned(),
-                            outcome: "failed".to_owned(),
-                            reason: Some("endpoint_invalid".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let Some(vapid) = vapid_key.as_ref() else {
-                delivered_items.push(DeliveredItem {
-                    item: TestItem {
-                        platform: PushPlatform::Android,
-                        target,
-                        outcome: "failed".to_owned(),
-                        reason: Some("vapid_key_unavailable".to_owned()),
-                    },
-                    device_hash: dev_hash,
-                });
-                continue;
-            };
-
-            let sealed = match seal_for_recipient(&push_key, notification, capable) {
-                Ok(s) => s,
-                Err(_) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("unspecified".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let p256dh_bytes: [u8; 65] = match base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(&p256dh_b64)
-                .ok()
-                .and_then(|v| v.try_into().ok())
-            {
-                Some(b) => b,
-                None => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("encrypt_failed".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let auth_bytes: [u8; 16] = match base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(&auth_b64)
-                .ok()
-                .and_then(|v| v.try_into().ok())
-            {
-                Some(b) => b,
-                None => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("encrypt_failed".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let encrypted_body = match crate::web_push::encrypt_web_push(
-                &p256dh_bytes,
-                &auth_bytes,
-                sealed.as_bytes(),
-            ) {
-                Ok(b) => b,
-                Err(_) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("encrypt_failed".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let jwt = match vapid.sign_jwt(&origin, now.unix_timestamp()) {
-                Ok(j) => j,
-                Err(_) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("vapid_key_unavailable".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                    continue;
-                }
-            };
-
-            let auth_header_val = format!("vapid t={jwt}, k={}", vapid.public_key_base64url());
-            let headers = [
-                ("Content-Encoding", "aes128gcm"),
-                ("Content-Type", "application/octet-stream"),
-                ("TTL", "86400"),
-                ("Urgency", "high"),
-                ("Authorization", auth_header_val.as_str()),
-            ];
-
-            match transport.post_bytes(&endpoint, &headers, &encrypted_body) {
-                Ok(status) if (200..=299).contains(&status) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "sent".to_owned(),
-                            reason: None,
-                        },
-                        device_hash: dev_hash,
-                    });
-                }
-                Ok(404) | Ok(410) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "revoked".to_owned(),
-                            reason: None,
-                        },
-                        device_hash: dev_hash,
-                    });
-                }
-                Ok(status) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some(format!("endpoint_rejected_{status}")),
-                        },
-                        device_hash: dev_hash,
-                    });
-                }
-                Err(RelayFault::Timeout) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("endpoint_timeout".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                }
-                Err(_) => {
-                    delivered_items.push(DeliveredItem {
-                        item: TestItem {
-                            platform: PushPlatform::Android,
-                            target,
-                            outcome: "failed".to_owned(),
-                            reason: Some("endpoint_unreachable".to_owned()),
-                        },
-                        device_hash: dev_hash,
-                    });
-                }
-            }
+            delivered_items.push(deliver_android_device(
+                &endpoint,
+                &p256dh_b64,
+                &auth_b64,
+                &push_key,
+                dev_hash,
+                capable,
+                vapid_key.as_ref(),
+                now,
+                notification,
+                transport,
+            ));
         }
     }
 
@@ -865,50 +709,178 @@ pub(crate) fn deliver_notification(
     DeliveryOutcome::Delivered(delivered_items)
 }
 
-/// Send a test to the one registration `paired_registration_allowed` just
-/// accepted. The check runs again immediately before the transport, and a
-/// false result posts to nobody.
-pub(crate) fn deliver_one_registration(
+/// Deliver one notification directly to an already-prepared device with zero
+/// registry or history locks held.
+pub(crate) fn deliver_single_device(
     journal_root: &Path,
     portal_base: &str,
     now: OffsetDateTime,
     notification: &Notification,
     transport: &dyn RelayTransport,
-    fingerprint: &str,
-) -> DeliveryOutcome {
-    if !crate::pause::paired_registration_allowed(journal_root, fingerprint) {
-        return DeliveryOutcome::Refused(Refused::NoRecipient);
+    prepared: PreparedPairedTarget,
+) -> DeliveredItem {
+    match prepared.device {
+        StoredDevice::Ios {
+            cid,
+            device_token,
+            bundle_id,
+            environment,
+            push_key,
+            ..
+        } => {
+            let target = mask_target(&device_token);
+            let dev_hash = prepared.device_hash.clone();
+            let batch = [(
+                cid,
+                device_token,
+                bundle_id,
+                environment,
+                push_key,
+                target.clone(),
+                prepared.device_hash,
+                prepared.capable,
+            )];
+            dispatch_ios_push_tests_inner(
+                journal_root,
+                portal_base,
+                transport,
+                &batch,
+                now,
+                notification,
+            )
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| DeliveredItem {
+                item: TestItem {
+                    platform: PushPlatform::Ios,
+                    target,
+                    outcome: "failed".to_owned(),
+                    reason: Some("relay_response_unverifiable".to_owned()),
+                },
+                device_hash: dev_hash,
+            })
+        }
+        StoredDevice::Android {
+            endpoint,
+            p256dh,
+            auth,
+            push_key,
+            ..
+        } => {
+            let vapid_key = match crate::vapid::read_vapid_key(journal_root) {
+                Ok(key) => Some(key),
+                Err(e) => {
+                    log::warn!("could not read push VAPID key for test delivery: {e:?}");
+                    None
+                }
+            };
+            deliver_android_device(
+                &endpoint,
+                &p256dh,
+                &auth,
+                &push_key,
+                prepared.device_hash,
+                prepared.capable,
+                vapid_key.as_ref(),
+                now,
+                notification,
+                transport,
+            )
+        }
     }
-    let Some(hash) = one_registration_hash(journal_root, fingerprint) else {
-        return DeliveryOutcome::Refused(Refused::NoRecipient);
-    };
-    let only = HashSet::from([hash]);
-    deliver_notification(
-        journal_root,
-        portal_base,
-        now,
-        notification,
-        transport,
-        Some(&only),
-    )
 }
 
-fn one_registration_hash(journal_root: &Path, fingerprint: &str) -> Option<String> {
-    let (devices, _) = PushRegistry::new(journal_root).read_devices_locked().ok()?;
-    let mut hashes = devices.into_iter().filter_map(|device| match device {
-        StoredDevice::Ios {
-            cid, device_token, ..
-        } if cid == fingerprint => Some(registration_hash(b"ios\0", &cid, &device_token)),
-        StoredDevice::Android { cid, endpoint, .. } if cid == fingerprint => {
-            Some(registration_hash(b"android\0", &cid, &endpoint))
+#[allow(clippy::too_many_arguments)]
+fn deliver_android_device(
+    endpoint: &str,
+    p256dh_b64: &str,
+    auth_b64: &str,
+    push_key: &PushKey,
+    dev_hash: String,
+    capable: bool,
+    vapid_key: Option<&crate::vapid::VapidKey>,
+    now: OffsetDateTime,
+    notification: &Notification,
+    transport: &dyn RelayTransport,
+) -> DeliveredItem {
+    let fail = |target: String, reason: &str| DeliveredItem {
+        item: TestItem {
+            platform: PushPlatform::Android,
+            target,
+            outcome: "failed".to_owned(),
+            reason: Some(reason.to_owned()),
+        },
+        device_hash: dev_hash.clone(),
+    };
+    let (target, origin) = match crate::endpoint::endpoint_target(endpoint) {
+        Some((host, Some(port))) => {
+            let origin = format!("https://{host}:{port}");
+            (host, origin)
         }
-        _ => None,
-    });
-    let hash = hashes.next()?;
-    if hashes.next().is_some() {
-        None
-    } else {
-        Some(hash)
+        Some((host, None)) => {
+            let origin = format!("https://{host}");
+            (host, origin)
+        }
+        None => return fail("invalid".to_owned(), "endpoint_invalid"),
+    };
+    let Some(vapid) = vapid_key else {
+        return fail(target, "vapid_key_unavailable");
+    };
+    let Ok(sealed) = seal_for_recipient(push_key, notification, capable) else {
+        return fail(target, "unspecified");
+    };
+    let Some(p256dh_bytes): Option<[u8; 65]> = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(p256dh_b64)
+        .ok()
+        .and_then(|v| v.try_into().ok())
+    else {
+        return fail(target, "encrypt_failed");
+    };
+    let Some(auth_bytes): Option<[u8; 16]> = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(auth_b64)
+        .ok()
+        .and_then(|v| v.try_into().ok())
+    else {
+        return fail(target, "encrypt_failed");
+    };
+    let Ok(encrypted_body) =
+        crate::web_push::encrypt_web_push(&p256dh_bytes, &auth_bytes, sealed.as_bytes())
+    else {
+        return fail(target, "encrypt_failed");
+    };
+    let Ok(jwt) = vapid.sign_jwt(&origin, now.unix_timestamp()) else {
+        return fail(target, "vapid_key_unavailable");
+    };
+    let auth_header_val = format!("vapid t={jwt}, k={}", vapid.public_key_base64url());
+    let headers = [
+        ("Content-Encoding", "aes128gcm"),
+        ("Content-Type", "application/octet-stream"),
+        ("TTL", "86400"),
+        ("Urgency", "high"),
+        ("Authorization", auth_header_val.as_str()),
+    ];
+    match transport.post_bytes(endpoint, &headers, &encrypted_body) {
+        Ok(status) if (200..=299).contains(&status) => DeliveredItem {
+            item: TestItem {
+                platform: PushPlatform::Android,
+                target,
+                outcome: "sent".to_owned(),
+                reason: None,
+            },
+            device_hash: dev_hash,
+        },
+        Ok(404) | Ok(410) => DeliveredItem {
+            item: TestItem {
+                platform: PushPlatform::Android,
+                target,
+                outcome: "revoked".to_owned(),
+                reason: None,
+            },
+            device_hash: dev_hash,
+        },
+        Ok(status) => fail(target, &format!("endpoint_rejected_{status}")),
+        Err(RelayFault::Timeout) => fail(target, "endpoint_timeout"),
+        Err(_) => fail(target, "endpoint_unreachable"),
     }
 }
 
@@ -5838,7 +5810,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         let generation = listed["generation"].as_str().unwrap().to_owned();
         let since = listed["revision"].as_u64().unwrap();
-        let parked = crate::history::changes_parked(root);
+        let parked = crate::history::notification_listener_count(root);
         let app_wait = app.clone();
         let cid = cid.to_owned();
         let handle = tokio::spawn(async move {
@@ -5854,7 +5826,7 @@ mod tests {
             .await
         });
         let started = std::time::Instant::now();
-        while crate::history::changes_parked(root) == parked {
+        while crate::history::notification_listener_count(root) == parked {
             assert!(
                 started.elapsed() < Duration::from_secs(5),
                 "changes wait parked"
@@ -6228,8 +6200,9 @@ mod tests {
             register_ios(&app, CID_A, TOKEN_A1, false).await;
             fs::create_dir(root.path().join("config/push-alert-pause.json")).unwrap();
             transport.calls.lock().unwrap().clear();
-            let (status, _) = post_paired(&app, CID_A).await;
-            assert_eq!(status, StatusCode::CONFLICT);
+            let (status, body) = post_paired(&app, CID_A).await;
+            assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+            assert_eq!(body["reason_code"], "notifications_unavailable");
             assert!(!root.path().join("health/notifications.json").exists());
             assert!(!transport_text(&transport).contains(TOKEN_A1));
 
@@ -6255,8 +6228,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn paired_notification_keeps_a_row_when_the_send_fails() {
-        for (label, response) in [
+    async fn paired_notification_rolls_back_row_and_maps_status_on_send_failure() {
+        for (label, response, expected_status, expected_reason) in [
             (
                 "revoked",
                 Ok(RelayReply {
@@ -6266,6 +6239,8 @@ mod tests {
                     }))
                     .unwrap(),
                 }),
+                StatusCode::CONFLICT,
+                "conflict",
             ),
             (
                 "failed",
@@ -6276,8 +6251,15 @@ mod tests {
                     }))
                     .unwrap(),
                 }),
+                StatusCode::SERVICE_UNAVAILABLE,
+                "notifications_unavailable",
             ),
-            ("relay_timeout", Err(RelayFault::Timeout)),
+            (
+                "relay_timeout",
+                Err(RelayFault::Timeout),
+                StatusCode::SERVICE_UNAVAILABLE,
+                "notifications_unavailable",
+            ),
         ] {
             let root = fresh_root();
             setup_authorized_client(root.path(), CID_A);
@@ -6286,35 +6268,25 @@ mod tests {
             set_test_clock(None);
             register_ios(&app, CID_A, TOKEN_A1, false).await;
             *transport.dispatch_response.lock().unwrap() = Some(response);
-            let waiting = if label == "failed" {
-                Some(await_changes(&app, root.path(), CID_A).await)
-            } else {
-                None
-            };
             transport.calls.lock().unwrap().clear();
             let (status, body) = post_paired(&app, CID_A).await;
-            assert_eq!(status, StatusCode::CONFLICT, "{label}");
+            assert_eq!(status, expected_status, "{label}");
+            assert_eq!(body["reason_code"], expected_reason, "{label}");
             assert!(!body.as_object().unwrap().contains_key("requested"));
             let stored = history_file(root.path());
-            let item = &stored["items"][0];
-            assert_eq!(item["kind"], "test");
-            assert_eq!(item["read"], false);
-            assert!(item["viewed_at"].is_null());
+            assert!(
+                stored["items"].as_array().unwrap().is_empty(),
+                "{label}: failed paired test must not leave an orphan row"
+            );
             assert!(
                 stored["pending"]
                     .as_array()
                     .map(|rows| rows.is_empty())
                     .unwrap_or(true)
             );
-            let change = &stored["changes"][0];
-            assert_eq!(change["op"], "upsert");
-            assert_eq!(change["alert"], false);
-            if let Some(waiting) = waiting {
-                let (change_status, changes) = waiting.await.unwrap();
-                assert_eq!(change_status, StatusCode::OK);
-                assert_eq!(changes["items"][0]["alert"], false);
-                assert_eq!(changes["items"][0]["op"], "upsert");
-            }
+            let changes = stored["changes"].as_array().unwrap();
+            assert_eq!(changes.last().unwrap()["op"], "cancel");
+            assert_eq!(changes.last().unwrap()["alert"], false);
             let calls_before = transport.calls.lock().unwrap().len();
             let later = OffsetDateTime::now_utc()
                 .checked_add(time::Duration::days(1))
@@ -6336,6 +6308,34 @@ mod tests {
             );
             assert_eq!(transport.calls.lock().unwrap().len(), calls_before);
         }
+
+        // Mid-flight generation rotation during a failing transport does not emit a phantom cancel
+        // or mutate the rotated store.
+        let root = fresh_root();
+        setup_authorized_client(root.path(), CID_A);
+        let transport = Arc::new(MockTransport::default());
+        let app = api_router_with_transport(root.path(), PORTAL_URL, transport.clone());
+        set_test_clock(None);
+        register_ios(&app, CID_A, TOKEN_A1, false).await;
+        let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+        let (release_tx, release_rx) = std::sync::mpsc::channel();
+        *transport.gate.lock().unwrap() = Some((entered_tx, release_rx));
+        *transport.dispatch_response.lock().unwrap() = Some(Err(RelayFault::Timeout));
+        let app_post = app.clone();
+        let handle = tokio::spawn(async move { post_paired(&app_post, CID_A).await });
+        tokio::task::spawn_blocking(move || entered_rx.recv_timeout(Duration::from_secs(5)))
+            .await
+            .unwrap()
+            .expect("entered transport");
+        let rotated_gen = "99999999999999999999999999999999";
+        crate::history::testing_set_generation(root.path(), rotated_gen);
+        release_tx.send(()).unwrap();
+        let (status, _) = handle.await.unwrap();
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        let after = history_file(root.path());
+        assert_eq!(after["generation"], rotated_gen);
+        assert_eq!(after["revision"], 0);
+        assert!(after["changes"].as_array().unwrap().is_empty());
     }
 
     #[tokio::test]

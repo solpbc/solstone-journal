@@ -1,20 +1,24 @@
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Barrier};
 use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode, header};
 use serde_json::{Value, json};
-use solstone_core_convey_http::identity::{AccessBasis, Carrier, LinkedDeviceCid};
+use solstone_core_convey_http::identity::{AccessBasis, Carrier};
 use tempfile::TempDir;
 use time::{Duration as TimeSpan, OffsetDateTime};
 use tower::ServiceExt;
 
-use super::{TestingRow, changes_parked, testing_insert};
+use super::{TestingRow, notification_listener_count, testing_insert};
 use crate::envelope::format_notification_at;
 use crate::owner_notice::{NoticeText, Transition, raise_with_transport};
-use crate::relay::{RelayFault, RelayReply, RelayTransport};
-use crate::router::{DeliveryProbe, api_router, api_router_with_transport, install_delivery_probe};
+use crate::router::{api_router, api_router_with_transport};
+use crate::test_support::{
+    CID_A, CID_B, CountingRelay, PORTAL_URL, QuietRelay, ScriptedRelay, TOKEN_A, add_ios_device,
+    authorize_device, call, history_json, linked_basis, localhost, phoenix_journal, stamp,
+    temp_journal,
+};
 use crate::weekly::observe_with_transport;
 
 const FIXTURE: &str = include_str!("../../../../contracts/notifications/v1-cases.json");
@@ -22,72 +26,16 @@ const TEST_FIXTURE: &str = include_str!("../../../../contracts/notifications/tes
 const DEVICE_FIXTURE: &str =
     include_str!("../../../../contracts/notifications/device-endpoint.json");
 
-struct CountingRelay {
-    posts: AtomicUsize,
-}
-
-impl RelayTransport for CountingRelay {
-    fn post_json(
-        &self,
-        _url: &str,
-        _body: &[u8],
-        _bearer_token: Option<&str>,
-    ) -> Result<RelayReply, RelayFault> {
-        self.posts.fetch_add(1, Ordering::SeqCst);
-        Ok(RelayReply {
-            status: 200,
-            body: Vec::new(),
-        })
-    }
-
-    fn post_bytes(
-        &self,
-        _url: &str,
-        _headers: &[(&str, &str)],
-        _body: &[u8],
-    ) -> Result<u16, RelayFault> {
-        self.posts.fetch_add(1, Ordering::SeqCst);
-        Ok(201)
-    }
-}
-
 fn counted(root: &std::path::Path) -> (axum::Router, Arc<CountingRelay>) {
-    let transport = Arc::new(CountingRelay {
-        posts: AtomicUsize::new(0),
-    });
-    let app = api_router_with_transport(root, "https://portal.test", transport.clone());
+    let transport = CountingRelay::new();
+    let app = api_router_with_transport(root, PORTAL_URL, transport.clone());
     (app, transport)
 }
 
 static OPERATION_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
-struct QuietRelay;
-
-impl RelayTransport for QuietRelay {
-    fn post_json(
-        &self,
-        _url: &str,
-        _body: &[u8],
-        _bearer_token: Option<&str>,
-    ) -> Result<RelayReply, RelayFault> {
-        Ok(RelayReply {
-            status: 200,
-            body: Vec::new(),
-        })
-    }
-
-    fn post_bytes(
-        &self,
-        _url: &str,
-        _headers: &[(&str, &str)],
-        _body: &[u8],
-    ) -> Result<u16, RelayFault> {
-        Ok(201)
-    }
-}
-
 fn journal() -> TempDir {
-    TempDir::new_in("/var/tmp").expect("journal")
+    temp_journal()
 }
 
 fn text(title: &str, body: &str, open: &str) -> NoticeText {
@@ -100,62 +48,14 @@ fn text(title: &str, body: &str, open: &str) -> NoticeText {
     }
 }
 
-fn localhost() -> AccessBasis {
-    AccessBasis::Localhost
-}
-
 fn linked() -> AccessBasis {
-    AccessBasis::LinkedDevice {
-        carrier: Carrier::Direct,
-        cid: LinkedDeviceCid::try_from(
-            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        )
-        .expect("cid"),
-        leaf_spki: vec![0x30, 0x00],
-    }
-}
-
-async fn call(
-    app: &axum::Router,
-    method: &str,
-    uri: &str,
-    basis: Option<AccessBasis>,
-    body: Option<Value>,
-) -> (StatusCode, Value, Option<String>) {
-    let request = Request::builder().method(method).uri(uri);
-    let mut request = if let Some(body) = body {
-        request
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(body.to_string()))
-            .expect("request")
-    } else {
-        request.body(Body::empty()).expect("request")
-    };
-    if let Some(basis) = basis {
-        request.extensions_mut().insert(basis);
-    }
-    let response = app.clone().oneshot(request).await.expect("response");
-    let status = response.status();
-    let cache = response
-        .headers()
-        .get(header::CACHE_CONTROL)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned);
-    let bytes = to_bytes(response.into_body(), usize::MAX)
-        .await
-        .expect("body");
-    let value = if bytes.is_empty() {
-        Value::Null
-    } else {
-        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
-    };
-    (status, value, cache)
+    linked_basis(CID_A)
 }
 
 fn raise(root: &std::path::Path, key: &str, title: &str, body: &str, open: &str) -> Transition {
     raise_with_transport(
         root,
-        "https://portal.test",
+        PORTAL_URL,
         key,
         &text(title, body, open),
         OffsetDateTime::UNIX_EPOCH,
@@ -169,27 +69,7 @@ async fn park_changes(
     generation: &str,
     since: u64,
 ) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
-    let before = changes_parked(journal);
-    let app_wait = app.clone();
-    let generation = generation.to_owned();
-    let waiting = tokio::spawn(async move {
-        call(
-            &app_wait,
-            "GET",
-            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=25"),
-            Some(localhost()),
-            None,
-        )
-        .await
-    });
-    tokio::time::timeout(Duration::from_secs(2), async {
-        while changes_parked(journal) == before {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("changes wait parked");
-    waiting
+    crate::test_support::park_changes(app, journal, generation, since, localhost()).await
 }
 
 fn assert_live_then_catch_up(changed: &Value, caught: &Value, id: &str) {
@@ -216,15 +96,10 @@ fn assert_live_then_catch_up(changed: &Value, caught: &Value, id: &str) {
 #[tokio::test]
 async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     let root = journal();
-    let probe = Arc::new(DeliveryProbe {
-        journal: std::sync::Mutex::new(Some(root.path().to_path_buf())),
-        ..DeliveryProbe::default()
-    });
-    install_delivery_probe(Some(probe.clone()));
     let open = "/app/settings";
     let title = "disk is full";
     let body = "free some space";
-    let app = api_router(root.path(), "https://portal.test");
+    let app = api_router(root.path(), PORTAL_URL);
     let (status, listed, cache) =
         call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     assert_eq!(status, StatusCode::OK);
@@ -234,13 +109,19 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     assert!(listed["items"].as_array().unwrap().is_empty());
     let generation = listed["generation"].as_str().unwrap().to_owned();
     let waiting = park_changes(&app, root.path(), &generation, 0).await;
+    let no_recipient_relay = CountingRelay::new();
     assert_eq!(
-        raise(root.path(), "disk_low:journal", title, body, open),
+        raise_with_transport(
+            root.path(),
+            PORTAL_URL,
+            "disk_low:journal",
+            &text(title, body, open),
+            OffsetDateTime::UNIX_EPOCH,
+            no_recipient_relay.as_ref(),
+        ),
         Transition::Raised
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-    assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
-    assert!(probe.file_ready.load(Ordering::SeqCst));
+    assert_eq!(no_recipient_relay.count(), 0);
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -262,15 +143,6 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
     assert_eq!(stored["items"][0]["state"], "active");
     let id = stored["items"][0]["id"].as_str().unwrap();
     assert_eq!(id.len(), 32);
-    let expected_open = if cfg!(feature = "sealed-notice-links") {
-        Some(format!("/app/notifications/{id}"))
-    } else {
-        Some(open.to_owned())
-    };
-    assert_eq!(
-        probe.opens.lock().expect("opens").as_slice(),
-        &[expected_open]
-    );
     let (status, caught, _) = call(
         &app,
         "GET",
@@ -289,36 +161,56 @@ async fn a_notice_is_stored_before_delivery_and_survives_no_recipient() {
         assert!(caught.get("sealed_notice_links").is_none());
     }
     assert_eq!(
-        raise(root.path(), "disk_low:journal", title, body, open),
+        raise_with_transport(
+            root.path(),
+            PORTAL_URL,
+            "disk_low:journal",
+            &text(title, body, open),
+            OffsetDateTime::UNIX_EPOCH,
+            no_recipient_relay.as_ref(),
+        ),
         Transition::AlreadyActive
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-    install_delivery_probe(None);
+    assert_eq!(no_recipient_relay.count(), 0);
+
+    // With a registered recipient, history is committed before delivery and the
+    // encrypted wire envelope carries the expected open target.
+    let wired = journal();
+    add_ios_device(wired.path(), CID_A, TOKEN_A, "Phone");
+    let relay = ScriptedRelay::with_journal(wired.path());
+    assert_eq!(
+        raise_with_transport(
+            wired.path(),
+            PORTAL_URL,
+            "disk_low:journal",
+            &text(title, body, open),
+            OffsetDateTime::now_utc(),
+            relay.as_ref(),
+        ),
+        Transition::Raised
+    );
+    assert_eq!(*relay.file_ready_at_dispatch.lock().unwrap(), vec![true]);
+    assert_eq!(relay.sent_tokens(), vec![vec![TOKEN_A.to_owned()]]);
+    let wired_id = history_json(wired.path())["items"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let expected_open = if cfg!(feature = "sealed-notice-links") {
+        Some(format!("/app/notifications/{wired_id}"))
+    } else {
+        Some(open.to_owned())
+    };
+    let envelopes = relay.open_envelopes();
+    assert_eq!(envelopes.len(), 1);
+    assert_eq!(envelopes[0].open, expected_open);
 }
 
 #[tokio::test]
 async fn a_due_week_is_stored_before_no_recipient_delivery() {
-    let root = journal();
-    std::fs::create_dir_all(root.path().join("config")).unwrap();
-    std::fs::write(
-        root.path().join("config/journal.json"),
-        r#"{"identity":{"timezone":"America/Phoenix"}}"#,
-    )
-    .unwrap();
+    let root = phoenix_journal();
     let day = "20260809";
-    let week_dir = root.path().join("reflections/weekly");
-    std::fs::create_dir_all(&week_dir).unwrap();
-    std::fs::write(
-        week_dir.join(format!("{day}.json")),
-        r#"{"version":1,"memories":[{"id":"mem-0"}]}"#,
-    )
-    .unwrap();
-    let probe = Arc::new(DeliveryProbe {
-        journal: std::sync::Mutex::new(Some(root.path().to_path_buf())),
-        ..DeliveryProbe::default()
-    });
-    install_delivery_probe(Some(probe.clone()));
-    let app = api_router(root.path(), "https://portal.test");
+    crate::test_support::write_week_file(root.path(), day);
+    let app = api_router(root.path(), PORTAL_URL);
     let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     let generation = listed["generation"].as_str().unwrap().to_owned();
     let waiting = park_changes(&app, root.path(), &generation, 0).await;
@@ -326,18 +218,17 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
         OffsetDateTime::now_utc().date(),
         time::Time::from_hms(21, 0, 0).expect("time"),
     );
+    let relay = CountingRelay::new();
     observe_with_transport(
         root.path(),
-        "https://portal.test",
+        PORTAL_URL,
         "weekly_reflection",
         day,
         now,
-        &QuietRelay,
+        relay.as_ref(),
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-    assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 1);
+    assert_eq!(relay.count(), 0);
     let open = format!("/app/home/week/{day}");
-    assert!(probe.file_ready.load(Ordering::SeqCst));
     let (status, changed, _) = waiting.await.expect("changes");
     assert_eq!(status, StatusCode::OK);
     let (_, stored, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
@@ -347,15 +238,6 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
     assert_eq!(stored["items"][0]["target"], open);
     assert_eq!(stored["items"][0]["state"], "event");
     let id = stored["items"][0]["id"].as_str().unwrap();
-    let expected_open = if cfg!(feature = "sealed-notice-links") {
-        Some(format!("/app/notifications/{id}"))
-    } else {
-        Some(open.clone())
-    };
-    assert_eq!(
-        probe.opens.lock().expect("opens").as_slice(),
-        &[expected_open]
-    );
     let (_, caught, _) = call(
         &app,
         "GET",
@@ -372,40 +254,39 @@ async fn a_due_week_is_stored_before_no_recipient_delivery() {
         assert!(caught.get("sealed_notice_links").is_none());
     }
     assert_live_then_catch_up(&changed, &caught, id);
-    install_delivery_probe(None);
 }
 
 #[tokio::test]
 async fn corrupt_history_is_not_replaced_and_does_not_mark_the_episode() {
     let root = journal();
+    add_ios_device(root.path(), CID_A, TOKEN_A, "Phone");
     std::fs::create_dir_all(root.path().join("health")).unwrap();
     let episode = root.path().join("health/owner-notices.json");
     std::fs::write(&episode, br#"{"version":1,"active":{}}"#).unwrap();
     let before = std::fs::read(&episode).unwrap();
     std::fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
+    let relay = CountingRelay::new();
     assert_eq!(
-        raise(
+        raise_with_transport(
             root.path(),
+            PORTAL_URL,
             "disk_low:journal",
-            "disk is full",
-            "free some space",
-            "/app/settings"
+            &text("disk is full", "free some space", "/app/settings"),
+            OffsetDateTime::now_utc(),
+            relay.as_ref(),
         ),
         Transition::Unavailable
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(relay.count(), 0);
     assert_eq!(std::fs::read(&episode).unwrap(), before);
     assert_eq!(
         std::fs::read(root.path().join("health/notifications.json")).unwrap(),
         b"{"
     );
-    let app = api_router(root.path(), "https://portal.test");
+    let app = api_router(root.path(), PORTAL_URL);
     let (status, body, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(body["reason_code"], "notifications_unavailable");
-    install_delivery_probe(None);
 }
 
 #[test]
@@ -426,10 +307,7 @@ fn old_episode_keys_are_not_rewritten_into_history() {
         raise(root.path(), "disk_low:new", "new", "words", "/app/settings"),
         Transition::Raised
     );
-    let history: Value = serde_json::from_slice(
-        &std::fs::read(root.path().join("health/notifications.json")).unwrap(),
-    )
-    .unwrap();
+    let history = history_json(root.path());
     assert_eq!(history["items"].as_array().unwrap().len(), 1);
     assert_eq!(history["items"][0]["title"], "new");
     let episode: Value = serde_json::from_slice(
@@ -449,19 +327,22 @@ fn old_episode_keys_are_not_rewritten_into_history() {
 #[tokio::test]
 async fn read_state_resolution_and_deletion_stay_distinct() {
     let root = journal();
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
+    add_ios_device(root.path(), CID_A, TOKEN_A, "Phone");
+    let relay = ScriptedRelay::new();
+    let now = OffsetDateTime::now_utc();
     assert_eq!(
-        raise(
+        raise_with_transport(
             root.path(),
+            PORTAL_URL,
             "disk_low:journal",
-            "disk is full",
-            "free some space",
-            "/app/settings"
+            &text("disk is full", "free some space", "/app/settings"),
+            now,
+            relay.as_ref(),
         ),
         Transition::Raised
     );
-    let app = api_router(root.path(), "https://portal.test");
+    assert_eq!(relay.sent_tokens().len(), 1);
+    let app = api_router(root.path(), PORTAL_URL);
     let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     let item = &listed["items"][0];
     let id = item["id"].as_str().unwrap();
@@ -490,19 +371,19 @@ async fn read_state_resolution_and_deletion_stay_distinct() {
     assert_eq!(
         crate::owner_notice::clear_with_transport(
             root.path(),
-            "https://portal.test",
+            PORTAL_URL,
             "disk_low:journal",
             Some(&text(
                 "space is free",
                 "the disk recovered",
                 "/app/settings"
             )),
-            OffsetDateTime::now_utc(),
-            &QuietRelay,
+            now,
+            relay.as_ref(),
         ),
         Transition::Cleared
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
+    assert_eq!(relay.sent_tokens().len(), 2);
     let (_, after, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     let rows = after["items"].as_array().unwrap();
     assert_eq!(rows.len(), 2);
@@ -530,25 +411,26 @@ async fn read_state_resolution_and_deletion_stay_distinct() {
         change["id"] == original["id"] && change["op"] == "cancel" && change["alert"] == false
     }));
     assert_eq!(original["id"], id);
-    install_delivery_probe(None);
 }
 
 #[tokio::test]
 async fn deleting_history_does_not_let_the_episode_raise_again() {
     let root = journal();
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
+    add_ios_device(root.path(), CID_A, TOKEN_A, "Phone");
+    let relay = ScriptedRelay::new();
     assert_eq!(
-        raise(
+        raise_with_transport(
             root.path(),
+            PORTAL_URL,
             "disk_low:journal",
-            "disk is full",
-            "free some space",
-            "/app/settings"
+            &text("disk is full", "free some space", "/app/settings"),
+            OffsetDateTime::now_utc(),
+            relay.as_ref(),
         ),
         Transition::Raised
     );
-    let app = api_router(root.path(), "https://portal.test");
+    assert_eq!(relay.sent_tokens().len(), 1);
+    let app = api_router(root.path(), PORTAL_URL);
     let (_, listed, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
     let item = &listed["items"][0];
     let (status, _, _) = call(
@@ -567,22 +449,22 @@ async fn deleting_history_does_not_let_the_episode_raise_again() {
     .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
-        raise(
+        raise_with_transport(
             root.path(),
+            PORTAL_URL,
             "disk_low:journal",
-            "disk is full",
-            "again",
-            "/app/settings"
+            &text("disk is full", "again", "/app/settings"),
+            OffsetDateTime::now_utc(),
+            relay.as_ref(),
         ),
         Transition::AlreadyActive
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(relay.sent_tokens().len(), 1);
     let episode: Value = serde_json::from_slice(
         &std::fs::read(root.path().join("health/owner-notices.json")).unwrap(),
     )
     .unwrap();
     assert!(episode["active"]["disk_low:journal"].is_object());
-    install_delivery_probe(None);
 }
 
 #[tokio::test]
@@ -1571,16 +1453,14 @@ async fn notification_test_local_records_one_removable_row_and_does_not_deliver(
             .map(|rows| rows.is_empty())
             .unwrap_or(true)
     );
-    let due = CountingRelay {
-        posts: AtomicUsize::new(0),
-    };
+    let due = CountingRelay::new();
     crate::delivery::dispatch_due_owners(
         root.path(),
-        "https://portal.test",
+        PORTAL_URL,
         OffsetDateTime::now_utc()
             .checked_add(TimeSpan::days(1))
             .unwrap(),
-        &due,
+        due.as_ref(),
         &|_| {
             Some(crate::envelope::Notification {
                 at: OffsetDateTime::UNIX_EPOCH,
@@ -1591,8 +1471,8 @@ async fn notification_test_local_records_one_removable_row_and_does_not_deliver(
             })
         },
     );
-    assert_eq!(due.posts.load(Ordering::SeqCst), 0);
-    assert_eq!(transport.posts.load(Ordering::SeqCst), 0);
+    assert_eq!(due.count(), 0);
+    assert_eq!(transport.count(), 0);
 
     let item = all["items"]
         .as_array()
@@ -2267,10 +2147,6 @@ fn history_bytes(root: &std::path::Path) -> Vec<u8> {
     std::fs::read(root.join("health/notifications.json")).expect("history")
 }
 
-fn history_json(root: &std::path::Path) -> Value {
-    serde_json::from_slice(&history_bytes(root)).expect("history json")
-}
-
 fn quiet(root: &std::path::Path, code: &str, title: &str, body: &str) -> super::QuietMemory {
     super::remember_quiet(
         root,
@@ -2291,27 +2167,7 @@ async fn park_since(
     generation: &str,
     since: u64,
 ) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
-    let before = super::changes_parked(journal);
-    let app_wait = app.clone();
-    let generation = generation.to_owned();
-    let waiting = tokio::spawn(async move {
-        call(
-            &app_wait,
-            "GET",
-            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=25"),
-            Some(localhost()),
-            None,
-        )
-        .await
-    });
-    tokio::time::timeout(Duration::from_secs(2), async {
-        while super::changes_parked(journal) == before {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("changes wait parked");
-    waiting
+    park_changes(app, journal, generation, since).await
 }
 
 fn write_body(generation: &str, item: &Value, operation: &str, read: Option<bool>) -> Value {
@@ -2905,24 +2761,22 @@ async fn withdrawal_keeps_a_remapped_episode_and_stamps_resolved_at() {
 #[test]
 fn quiet_history_does_not_deliver_or_register_a_device() {
     let throwaway = journal();
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
+    add_ios_device(throwaway.path(), CID_A, TOKEN_A, "Phone");
+    let relay = ScriptedRelay::new();
     assert_eq!(
-        raise(
+        raise_with_transport(
             throwaway.path(),
+            PORTAL_URL,
             "disk_low:journal",
-            "Disk",
-            "Free space",
-            "/app/settings"
+            &text("Disk", "Free space", "/app/settings"),
+            OffsetDateTime::now_utc(),
+            relay.as_ref(),
         ),
         Transition::Raised
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-    install_delivery_probe(None);
+    assert_eq!(relay.sent_tokens().len(), 1);
 
     let root = journal();
-    let probe = Arc::new(DeliveryProbe::default());
-    install_delivery_probe(Some(probe.clone()));
     assert_eq!(
         quiet(
             root.path(),
@@ -2937,10 +2791,25 @@ fn quiet_history_does_not_deliver_or_register_a_device() {
         super::withdraw_describe_episodes(root.path(), &snapshot),
         Ok(true)
     );
-    assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+    let stored = history_json(root.path());
+    assert!(
+        stored["pending"]
+            .as_array()
+            .map(|rows| rows.is_empty())
+            .unwrap_or(true)
+    );
     assert!(!root.path().join("config/push_devices.json").exists());
+    assert!(!root.path().join("config/push-registry.json").exists());
     assert!(!root.path().join("health/owner-notices.json").exists());
-    install_delivery_probe(None);
+    let idle = CountingRelay::new();
+    crate::delivery::dispatch_due_owners(
+        root.path(),
+        PORTAL_URL,
+        OffsetDateTime::now_utc(),
+        idle.as_ref(),
+        &|_| None,
+    );
+    assert_eq!(idle.count(), 0);
 }
 
 #[test]
@@ -2964,44 +2833,15 @@ fn an_unreadable_history_file_is_left_unchanged() {
     assert_eq!(std::fs::read(&path).unwrap(), before);
 }
 
-const DEVICE_CID_A: &str =
-    "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const DEVICE_CID_B: &str =
-    "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const DEVICE_CID_A: &str = CID_A;
+const DEVICE_CID_B: &str = CID_B;
 
 fn linked_cid(cid: &str) -> AccessBasis {
-    AccessBasis::LinkedDevice {
-        carrier: Carrier::Direct,
-        cid: LinkedDeviceCid::try_from(cid).expect("cid"),
-        leaf_spki: vec![0x30, 0x00],
-    }
+    linked_basis(cid)
 }
 
 fn authorize_ledger_device(root: &std::path::Path, cid: &str, label: &str) {
-    let ca_dir = root.join("link/ca");
-    std::fs::create_dir_all(&ca_dir).unwrap();
-    if !ca_dir.join("cert.pem").exists() {
-        let ca = solstone_core_sol_link::ca::generate_ca().expect("ca");
-        let spki_der = ca.spki_der().to_vec();
-        let instance_id = solstone_core_sol_link::ca::jid_from_spki(&spki_der).expect("jid");
-        std::fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
-        std::fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
-        std::fs::write(
-            root.join("link/state.json"),
-            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
-        )
-        .unwrap();
-    }
-    let mut ledger = solstone_core_sol_link::ledger::AuthorizationLedger::new(root);
-    ledger
-        .add(solstone_core_sol_link::ledger::ClientEntry::new(
-            cid,
-            label,
-            "2026-08-01T00:00:00Z",
-            "inst-1",
-            solstone_core_sol_link::ledger::ClientRole::Roleless,
-        ))
-        .expect("authorize");
+    authorize_device(root, cid, label);
 }
 
 async fn call_raw(
@@ -3917,7 +3757,7 @@ async fn device_notification_covers_separation_retry_read_delete_recovery_retent
     .await;
     assert_eq!(combined_detail["item"]["state"], "resolved");
 
-    // Delete A -> device episode key moves from episodes into bounded operations,
+    // Delete A -> device episode key moves from episodes into bounded retired_episodes,
     // and retrying A returns 410 gone without resurrecting the row.
     let (status, _, _) = call(
         &app,
@@ -3943,14 +3783,14 @@ async fn device_notification_covers_separation_retry_read_delete_recovery_retent
             .any(|v| v == &id_a),
         "deleted device episode key must be retired from episodes"
     );
-    let expected_key_a = super::device_episode_key(DEVICE_CID_A, shared_event);
+    let expected_key_a = super::routes::device_episode_key(DEVICE_CID_A, shared_event);
     assert!(
-        after_delete["operations"]
+        after_delete["retired_episodes"]
             .as_array()
             .unwrap()
             .iter()
-            .any(|op| op == &expected_key_a),
-        "retired device key must move into bounded operations"
+            .any(|key| key == &expected_key_a),
+        "retired device key must move into bounded retired_episodes"
     );
     let (status, gone, cache) = call(
         &app,
@@ -4067,6 +3907,14 @@ async fn device_notification_covers_separation_retry_read_delete_recovery_retent
         "expired device episode key must be retired from episodes"
     );
     assert!(
+        stored_after_exp["retired_episodes"]
+            .as_array()
+            .unwrap()
+            .len()
+            <= super::RETIRED_EPISODE_CAP,
+        "retired_episodes tombstone list stays bounded"
+    );
+    assert!(
         stored_after_exp["operations"].as_array().unwrap().len() <= super::OPERATION_CAP,
         "operations dedup list stays bounded"
     );
@@ -4107,4 +3955,913 @@ async fn device_notification_covers_separation_retry_read_delete_recovery_retent
     assert_eq!(body["reason_code"], "notifications_unavailable");
     assert_eq!(cache.as_deref(), Some("no-store"));
     assert_eq!(std::fs::read(&history_path).unwrap(), before_corrupt);
+}
+
+#[tokio::test]
+async fn read_only_endpoints_leave_fresh_and_read_only_journals_untouched() {
+    let root = journal();
+    let app = api_router(root.path(), PORTAL_URL);
+
+    // Brand-new journal with neither health/ nor config/ present.
+    let (status, first_list, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    let generation = first_list["generation"].as_str().unwrap().to_owned();
+    assert_eq!(first_list["revision"], 0);
+
+    let (status, second_list, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(second_list["generation"], generation);
+
+    let (status, detail, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/{}", "1".repeat(32)),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(detail["reason_code"], "not_found");
+
+    let (status, changes, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0&live=1"),
+        Some(linked()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(changes["reset"], false);
+    assert_eq!(changes["generation"], generation);
+
+    let (status, paired, _) = call(
+        &app,
+        "GET",
+        "/api/push/paired-alerts",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(paired["items"].as_array().unwrap().is_empty());
+
+    assert!(
+        super::current_describe_episodes(root.path())
+            .unwrap()
+            .is_empty()
+    );
+    assert!(!super::has_target(root.path(), "/app/settings"));
+    assert!(!root.path().join("health").exists());
+    assert!(!root.path().join("config").exists());
+
+    // Seed one fresh unread notice and append one expired (>90d) notice directly
+    // to notifications.json (so retain() does not evict it before the read-only checks).
+    let seeded = journal();
+    let now = OffsetDateTime::now_utc();
+    let old_at = format_notification_at(now.saturating_sub(TimeSpan::days(95)));
+    let fresh_at = format_notification_at(now.saturating_sub(TimeSpan::minutes(1)));
+    let fresh_id = testing_insert(
+        seeded.path(),
+        TestingRow {
+            kind: "disk",
+            title: "fresh row",
+            body: "now",
+            target: Some("/app/fresh"),
+            state: "active",
+            created_at: &fresh_at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    let expired_id = "e".repeat(32);
+    let mut seeded_doc = history_json(seeded.path());
+    seeded_doc["items"].as_array_mut().unwrap().push(json!({
+        "id": expired_id,
+        "kind": "disk",
+        "title": "expired row",
+        "body": "old",
+        "created_at": old_at,
+        "target": "/app/expired",
+        "state": "event",
+        "read": false,
+        "viewed_at": null,
+        "revision": 1,
+        "attention_revision": 1
+    }));
+    std::fs::write(
+        seeded.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&seeded_doc).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        history_json(seeded.path())["items"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2,
+        "both fresh and expired items must be on disk before read-only checks"
+    );
+    let seeded_gen = history_json(seeded.path())["generation"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let before_bytes = history_bytes(seeded.path());
+
+    #[cfg(unix)]
+    struct RestorePerms(Vec<std::path::PathBuf>);
+    #[cfg(unix)]
+    impl Drop for RestorePerms {
+        fn drop(&mut self) {
+            use std::os::unix::fs::PermissionsExt;
+            for dir in &self.0 {
+                let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o755));
+            }
+        }
+    }
+    #[cfg(unix)]
+    let _guard = {
+        use std::os::unix::fs::PermissionsExt;
+        let health_dir = seeded.path().join("health");
+        std::fs::set_permissions(&health_dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        std::fs::set_permissions(seeded.path(), std::fs::Permissions::from_mode(0o555)).unwrap();
+        RestorePerms(vec![seeded.path().to_path_buf(), health_dir])
+    };
+
+    let seeded_app = api_router(seeded.path(), PORTAL_URL);
+    let (status, listed, _) = call(
+        &seeded_app,
+        "GET",
+        "/api/notifications",
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(listed["unread_total"], 1);
+    let ids: Vec<&str> = listed["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, vec![fresh_id.as_str()]);
+
+    let (status, _, _) = call(
+        &seeded_app,
+        "GET",
+        &format!("/api/notifications/{expired_id}"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(!super::has_target(seeded.path(), "/app/expired"));
+    assert!(super::has_target(seeded.path(), "/app/fresh"));
+
+    // LinkedDevice caller on wait=0&live=1&since=0 receives alert:true even when
+    // config/ does not exist and the journal root is read-only.
+    let (status, live_changes, _) = call(
+        &seeded_app,
+        "GET",
+        &format!("/api/notifications/changes?generation={seeded_gen}&since=0&wait=0&live=1"),
+        Some(linked()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let fresh_change = live_changes["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == fresh_id)
+        .expect("fresh change");
+    assert_eq!(fresh_change["alert"], true);
+    assert_eq!(history_bytes(seeded.path()), before_bytes);
+}
+
+#[tokio::test]
+async fn live_changes_contract_since_freshness_window_and_validation() {
+    let root = journal();
+    let app = api_router(root.path(), PORTAL_URL);
+    let now = OffsetDateTime::now_utc();
+
+    // First alert on a fresh journal (since=0) must alert under wait=0&live=1 and wait>0.
+    let (_, initial, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let generation = initial["generation"].as_str().unwrap().to_owned();
+    assert_eq!(
+        raise_with_transport(
+            root.path(),
+            PORTAL_URL,
+            "disk_low:first",
+            &text("first", "body", "/app/settings"),
+            now.saturating_sub(TimeSpan::minutes(4)),
+            &QuietRelay,
+        ),
+        Transition::Raised
+    );
+    let first_id = history_json(root.path())["items"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    // Invalid live parameter fails closed with 400 + Cache-Control: no-store.
+    let (status, bad_live, cache) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0&live=2"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(bad_live["reason_code"], "request_invalid");
+    assert_eq!(cache.as_deref(), Some("no-store"));
+
+    // wait=0 without live=1 forces alert: false.
+    let (_, plain_catchup, _) = call(
+        &app,
+        "GET",
+        &format!("/api/notifications/changes?generation={generation}&since=0&wait=0"),
+        Some(localhost()),
+        None,
+    )
+    .await;
+    assert_eq!(plain_catchup["items"][0]["alert"], false);
+
+    // Omitted since forces alert: false on BOTH wait=0&live=1 and wait=25.
+    for uri in [
+        format!("/api/notifications/changes?generation={generation}&wait=0&live=1"),
+        format!("/api/notifications/changes?generation={generation}&wait=25"),
+    ] {
+        let (status, feed, _) = call(&app, "GET", &uri, Some(localhost()), None).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+        assert_eq!(feed["items"][0]["id"], first_id, "{uri}");
+        assert_eq!(feed["items"][0]["alert"], false, "{uri}");
+    }
+
+    // Explicit since=0 with fresh committed_at (now - 4m) preserves alert: true on both
+    // wait=0&live=1 and immediate wait=25 turnaround.
+    for uri in [
+        format!("/api/notifications/changes?generation={generation}&since=0&wait=0&live=1"),
+        format!("/api/notifications/changes?generation={generation}&since=0&wait=25"),
+    ] {
+        let (status, feed, _) = call(&app, "GET", &uri, Some(localhost()), None).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+        assert_eq!(feed["items"][0]["id"], first_id, "{uri}");
+        assert_eq!(feed["items"][0]["alert"], true, "{uri}");
+    }
+
+    // Add a second alert (since=1 > 0) and test stale (-6m), future-skewed (+2m),
+    // and pre-upgrade missing committed_at -> all must return alert: false.
+    let stale_cases = [
+        ("stale_6m", Some(stamp(now, -6))),
+        ("future_2m", Some(stamp(now, 2))),
+        ("missing_committed_at", None),
+    ];
+    for (label, committed_at) in stale_cases {
+        let mut stored = history_json(root.path());
+        let last = stored["changes"]
+            .as_array_mut()
+            .unwrap()
+            .last_mut()
+            .unwrap();
+        match committed_at {
+            Some(ts) => last["committed_at"] = json!(ts),
+            None => {
+                last.as_object_mut().unwrap().remove("committed_at");
+            }
+        }
+        std::fs::write(
+            root.path().join("health/notifications.json"),
+            serde_json::to_vec_pretty(&stored).unwrap(),
+        )
+        .unwrap();
+        for uri in [
+            format!("/api/notifications/changes?generation={generation}&since=0&wait=0&live=1"),
+            format!("/api/notifications/changes?generation={generation}&since=0&wait=25"),
+        ] {
+            let (status, feed, _) = call(&app, "GET", &uri, Some(localhost()), None).await;
+            assert_eq!(status, StatusCode::OK, "{label} {uri}");
+            assert_eq!(feed["items"][0]["alert"], false, "{label} {uri}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn slot_canonical_keys_missing_generation_adoption_and_listener_drop() {
+    let root = journal();
+    let app = api_router(root.path(), PORTAL_URL);
+
+    // First GET creates no file and caches a stable missing_generation.
+    let (_, initial, _) = call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    let generation = initial["generation"].as_str().unwrap().to_owned();
+    assert!(!root.path().join("health/notifications.json").exists());
+
+    // A failed write (404 on missing file) must NOT discard missing_generation.
+    let (status, _, _) = call(
+        &app,
+        "POST",
+        &format!("/api/notifications/{}/view", "a".repeat(32)),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": "b".repeat(32),
+            "revision": 1,
+            "attention_revision": 1,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(!root.path().join("health/notifications.json").exists());
+    let (_, still_missing, _) =
+        call(&app, "GET", "/api/notifications", Some(localhost()), None).await;
+    assert_eq!(still_missing["generation"], generation);
+
+    // Listener drop must decrement count cleanly back to zero after arming.
+    {
+        let mut waiter = super::notifications_changed(root.path());
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), &mut waiter)
+                .await
+                .is_err()
+        );
+        assert_eq!(notification_listener_count(root.path()), 1);
+        drop(waiter);
+    }
+    assert_eq!(notification_listener_count(root.path()), 0);
+
+    // Symlinked path on Unix shares the same Slot and claim keys as canonical path.
+    #[cfg(unix)]
+    let alias_path = {
+        let parent = temp_journal();
+        let link = parent.path().join("journal-link");
+        std::os::unix::fs::symlink(root.path(), &link).unwrap();
+        let _claim_canonical = super::try_claim_weekly(root.path(), "20260809").expect("claim");
+        assert!(super::try_claim_weekly(&link, "20260809").is_none());
+        let _occ_canonical = super::try_claim_occurrence(root.path(), "id-1").expect("occ");
+        assert!(super::try_claim_occurrence(&link, "id-1").is_none());
+        (parent, link)
+    };
+
+    // Parked wait on missing file adopts missing_generation on first real write
+    // and wakes with reset:false, alert:true (even when woken via symlink alias).
+    let waiting = park_changes(&app, root.path(), &generation, 0).await;
+    assert_eq!(notification_listener_count(root.path()), 1);
+    #[cfg(unix)]
+    let write_root: &std::path::Path = &alias_path.1;
+    #[cfg(not(unix))]
+    let write_root: &std::path::Path = root.path();
+
+    assert_eq!(
+        raise_with_transport(
+            write_root,
+            PORTAL_URL,
+            "disk_low:first",
+            &text("adopted", "body", "/app/settings"),
+            OffsetDateTime::now_utc(),
+            &QuietRelay,
+        ),
+        Transition::Raised
+    );
+    let (status, changed, _) = waiting.await.expect("woken");
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(changed["reset"], false);
+    assert_eq!(changed["generation"], generation);
+    assert_eq!(changed["items"][0]["alert"], true);
+    assert_eq!(notification_listener_count(root.path()), 0);
+
+    // Concurrent writers serialized by notifications.lock publish into SlotState
+    // in exact lock order without regressing revision.
+    let writer_barrier = Arc::new(Barrier::new(2));
+    let mut handles = Vec::new();
+    for idx in 0..2 {
+        let dir = root.path().to_path_buf();
+        let barrier = Arc::clone(&writer_barrier);
+        handles.push(std::thread::spawn(move || {
+            barrier.wait();
+            raise_with_transport(
+                &dir,
+                PORTAL_URL,
+                &format!("disk_low:concurrent-{idx}"),
+                &text("concurrent", "body", "/app/settings"),
+                OffsetDateTime::now_utc(),
+                &QuietRelay,
+            )
+        }));
+    }
+    for handle in handles {
+        assert_eq!(handle.join().unwrap(), Transition::Raised);
+    }
+    let disk_rev = history_json(root.path())["revision"].as_u64().unwrap();
+    let slot = super::slot::slot_for(root.path());
+    let slot_state = slot.state.lock().unwrap();
+    assert_eq!(slot_state.revision, disk_rev);
+    assert_eq!(
+        slot_state.published_generation.as_deref(),
+        Some(generation.as_str())
+    );
+}
+
+#[tokio::test]
+async fn cold_slot_pending_noop_and_replay_do_not_wake_or_rewrite() {
+    // Prepare a pre-existing revision > 0 history file BEFORE initializing any Slot
+    // for a brand-new directory path (copying bytes to a fresh temp dir guarantees a cold Slot).
+    let seed = journal();
+    let now = OffsetDateTime::now_utc();
+    let old_at = format_notification_at(now.saturating_sub(TimeSpan::days(95)));
+    let fresh_at = format_notification_at(now.saturating_sub(TimeSpan::minutes(1)));
+    let id_live = testing_insert(
+        seed.path(),
+        TestingRow {
+            kind: "disk",
+            title: "live",
+            body: "body",
+            target: Some("/app/settings"),
+            state: "active",
+            created_at: &fresh_at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    let _id_expired = testing_insert(
+        seed.path(),
+        TestingRow {
+            kind: "disk",
+            title: "expired",
+            body: "body",
+            target: None,
+            state: "event",
+            created_at: &old_at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    super::testing_push_pending(
+        seed.path(),
+        &id_live,
+        super::TestPending {
+            hashes: vec!["h1".to_owned()],
+            starts: 0,
+            recorded: false,
+            due: format_notification_at(now),
+            occurrence_end: None,
+            week: None,
+        },
+        now,
+    );
+    let seed_json = history_json(seed.path());
+    let generation = seed_json["generation"].as_str().unwrap().to_owned();
+
+    // Copy to a fresh cold directory so its Slot has published_generation == None.
+    let cold = journal();
+    std::fs::create_dir_all(cold.path().join("health")).unwrap();
+    std::fs::write(
+        cold.path().join("health/notifications.json"),
+        history_bytes(seed.path()),
+    )
+    .unwrap();
+
+    // 1. Cold-Slot pending-only commit (begin_send -> finish_send) must NOT wake waiter.
+    let mut waiter = super::notifications_changed(cold.path());
+    let handoff = super::begin_send(cold.path(), &id_live, now);
+    assert!(matches!(handoff, super::Handoff::Send { .. }));
+    let _ = super::finish_send(cold.path(), &id_live, 1, Vec::new(), None, now);
+    assert!(
+        tokio::time::timeout(Duration::from_millis(40), &mut waiter)
+            .await
+            .is_err(),
+        "pending-only commit on cold Slot must not wake NotificationChanged"
+    );
+    drop(waiter);
+
+    // 2. Fresh-operation_id no-op Read (already read=true) on a cold Slot must NOT wake waiter.
+    let cold2 = journal();
+    std::fs::create_dir_all(cold2.path().join("health")).unwrap();
+    let mut no_pending = history_json(seed.path());
+    no_pending["pending"] = json!([]);
+    // Remove expired row so no-op Read doesn't trigger retention compaction, and mark
+    // id_live already read so Read{read: true} is a no-op with a fresh operation_id.
+    no_pending["items"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|row| row["id"] == id_live);
+    no_pending["items"][0]["read"] = json!(true);
+    let op_id = "c".repeat(32);
+    std::fs::write(
+        cold2.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&no_pending).unwrap(),
+    )
+    .unwrap();
+    let app2 = api_router(cold2.path(), PORTAL_URL);
+    let mut waiter2 = super::notifications_changed(cold2.path());
+    let (status, _, _) = call(
+        &app2,
+        "POST",
+        &format!("/api/notifications/{id_live}/read"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": op_id,
+            "revision": 1,
+            "attention_revision": 1,
+            "read": true,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(
+        tokio::time::timeout(Duration::from_millis(40), &mut waiter2)
+            .await
+            .is_err(),
+        "no-op Read on cold Slot must not wake NotificationChanged"
+    );
+    drop(waiter2);
+
+    // 3. Idempotent operation_id replay with an >90d expired item on disk must return 200 OK
+    //    without changing on-disk bytes, revision, or waking NotificationChanged.
+    let replay_dir = journal();
+    std::fs::create_dir_all(replay_dir.path().join("health")).unwrap();
+    let mut with_op = history_json(seed.path());
+    with_op["operations"] = json!([op_id]);
+    let expired_replay_id = "f".repeat(32);
+    with_op["items"].as_array_mut().unwrap().push(json!({
+        "id": expired_replay_id,
+        "kind": "disk",
+        "title": "expired on disk",
+        "body": "must stay untouched on replay",
+        "created_at": old_at,
+        "target": null,
+        "state": "event",
+        "read": false,
+        "viewed_at": null,
+        "revision": 1,
+        "attention_revision": 1
+    }));
+    let replay_bytes = serde_json::to_vec_pretty(&with_op).unwrap();
+    let expected_rev = with_op["revision"].as_u64().unwrap();
+    std::fs::write(
+        replay_dir.path().join("health/notifications.json"),
+        &replay_bytes,
+    )
+    .unwrap();
+    assert_eq!(
+        history_json(replay_dir.path())["items"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2,
+        "expired item must be present on disk before replay"
+    );
+    let replay_app = api_router(replay_dir.path(), PORTAL_URL);
+    let mut replay_waiter = super::notifications_changed(replay_dir.path());
+    let (status, body, _) = call(
+        &replay_app,
+        "POST",
+        &format!("/api/notifications/{id_live}/read"),
+        Some(localhost()),
+        Some(json!({
+            "protocol_version": 1,
+            "generation": generation,
+            "operation_id": op_id,
+            "revision": 999,
+            "attention_revision": 999,
+            "read": true,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["revision"], expected_rev);
+    assert_eq!(history_bytes(replay_dir.path()), replay_bytes);
+    assert_eq!(
+        history_json(replay_dir.path())["items"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2,
+        "expired item must remain on disk after idempotent replay"
+    );
+    assert!(
+        tokio::time::timeout(Duration::from_millis(40), &mut replay_waiter)
+            .await
+            .is_err(),
+        "idempotent replay must not wake NotificationChanged"
+    );
+}
+
+#[test]
+fn sync_external_change_bails_on_concurrent_slot_advance() {
+    let root = journal();
+    let gen_old = "1".repeat(32);
+    let gen_new = "2".repeat(32);
+
+    // First publish G1@1 into the slot.
+    let _ = super::slot::publish_commit(root.path(), false, &gen_old, 0, &gen_old, 1);
+    let mut attempt = 0usize;
+    super::slot::sync_external_change_with(root.path(), || {
+        attempt += 1;
+        if attempt == 1 {
+            // Simulate another writer publishing G2@5 while this read was in flight.
+            let _ = super::slot::publish_commit(root.path(), true, &gen_old, 1, &gen_new, 5);
+            // Return stale G1@1 snapshot from before the concurrent publish.
+            let mut stale = super::Store::fresh_with_generation(gen_old.clone());
+            stale.revision = 1;
+            Ok(super::ReadStore {
+                store: stale,
+                existed: true,
+            })
+        } else {
+            // Retry observes current G2@5 and stops without advancing stamp again.
+            let mut fresh = super::Store::fresh_with_generation(gen_new.clone());
+            fresh.revision = 5;
+            Ok(super::ReadStore {
+                store: fresh,
+                existed: true,
+            })
+        }
+    });
+    assert_eq!(attempt, 2);
+    let slot = super::slot::slot_for(root.path());
+    let state = slot.state.lock().unwrap();
+    assert_eq!(
+        state.published_generation.as_deref(),
+        Some(gen_new.as_str())
+    );
+    assert_eq!(state.revision, 5);
+}
+
+#[test]
+fn remember_raise_event_skips_owner_notices_and_stateful_rolls_back_on_persist_error() {
+    let now = OffsetDateTime::now_utc();
+    let event_text = NoticeText {
+        title: "New device access".to_owned(),
+        body: "Connected".to_owned(),
+        open: Some("/app/network".to_owned()),
+        history_target: Some("/app/network?highlight=1".to_owned()),
+        record_as_event: true,
+    };
+
+    // 1. record_as_event == true does not write owner-notices.json.
+    let ev_root = journal();
+    assert!(matches!(
+        super::remember_raise(ev_root.path(), "access:ev1", &event_text, now, None),
+        super::RaiseMemory::Fresh { .. }
+    ));
+    assert!(!ev_root.path().join("health/owner-notices.json").exists());
+
+    // 2. record_as_event == true fails closed (Unavailable) when owner-notices.json is unreadable.
+    let corrupt_root = journal();
+    std::fs::create_dir_all(corrupt_root.path().join("health/owner-notices.json")).unwrap();
+    assert!(matches!(
+        super::remember_raise(corrupt_root.path(), "access:ev2", &event_text, now, None),
+        super::RaiseMemory::Unavailable
+    ));
+    assert!(
+        !corrupt_root
+            .path()
+            .join("health/notifications.json")
+            .exists()
+    );
+
+    // 3. Stateful remember_raise returns Unavailable without invoking commit or writing
+    //    notifications.json when activate_episode fails after episode_contains succeeds.
+    let activate_fail_root = journal();
+    let commit_called = std::sync::atomic::AtomicBool::new(false);
+    assert!(matches!(
+        super::episodes::remember_raise_with(
+            activate_fail_root.path(),
+            "disk_low:activate_fail",
+            &text("Disk low", "Free space", "/app/settings"),
+            now,
+            None,
+            |_, _, _| None,
+            |_, _| {
+                commit_called.store(true, Ordering::SeqCst);
+                Ok(())
+            },
+        ),
+        super::RaiseMemory::Unavailable
+    ));
+    assert!(!commit_called.load(Ordering::SeqCst));
+    assert!(
+        !activate_fail_root
+            .path()
+            .join("health/notifications.json")
+            .exists()
+    );
+
+    // 4. Stateful remember_raise rolls back owner-notices.json::active if persist() fails
+    //    after activate_episode() has succeeded.
+    let rollback_root = journal();
+    assert!(matches!(
+        super::episodes::remember_raise_with(
+            rollback_root.path(),
+            "disk_low:rollback",
+            &text("Disk low", "Free space", "/app/settings"),
+            now,
+            None,
+            crate::owner_notice::activate_episode,
+            |_, _| Err(()),
+        ),
+        super::RaiseMemory::Unavailable
+    ));
+    let after_owner: Value = serde_json::from_slice(
+        &std::fs::read(rollback_root.path().join("health/owner-notices.json")).unwrap(),
+    )
+    .unwrap();
+    assert!(after_owner["active"].as_object().unwrap().is_empty());
+    assert!(
+        !rollback_root
+            .path()
+            .join("health/notifications.json")
+            .exists()
+    );
+}
+
+#[tokio::test]
+async fn retired_episodes_cap_survives_operations_churn_and_reads_legacy_tombstones() {
+    let root = journal();
+    authorize_ledger_device(root.path(), DEVICE_CID_A, "Work PC");
+    let app = api_router(root.path(), PORTAL_URL);
+    let now = OffsetDateTime::now_utc();
+    let at = format_notification_at(now.saturating_sub(TimeSpan::minutes(5)));
+
+    // 1. Direct unit check of retired_episodes cap at 512.
+    let mut capped_store = super::Store::fresh_with_generation("a".repeat(32));
+    for i in 0..(super::RETIRED_EPISODE_CAP + 40) {
+        super::retire_episode(&mut capped_store, &format!("device:key-{i:04}"));
+    }
+    assert_eq!(
+        capped_store.retired_episodes.len(),
+        super::RETIRED_EPISODE_CAP
+    );
+    assert_eq!(
+        capped_store.retired_episodes.first().map(String::as_str),
+        Some("device:key-0040")
+    );
+
+    // 2. Delete a device notice, churn 260 operations (> OPERATION_CAP = 256), and confirm
+    //    retrying the deleted device event still returns 410 Gone (never resurrected).
+    let event_a = "55555555555555555555555555555501";
+    let (status, created, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": event_a,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let id_a = created["id"].as_str().unwrap().to_owned();
+    assert!(super::testing_delete(root.path(), &id_a, now));
+
+    // Churn > 256 operation_ids into store.operations via a separate live item.
+    let keeper_id = testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk",
+            title: "keeper",
+            body: "body",
+            target: None,
+            state: "active",
+            created_at: &at,
+            resolved_at: None,
+            read: false,
+        },
+    );
+    let mut stored = history_json(root.path());
+    let ops = stored["operations"].as_array_mut().unwrap();
+    ops.clear();
+    for i in 0..270u64 {
+        ops.push(json!(format!("{i:032x}")));
+    }
+    std::fs::write(
+        root.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&stored).unwrap(),
+    )
+    .unwrap();
+    let _ = keeper_id;
+
+    let (status, gone, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": event_a,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::GONE);
+    assert_eq!(gone["reason_code"], "gone");
+
+    // 3. Pre-upgrade JSON fixture with legacy device tombstone in `operations` (no `retired_episodes`)
+    //    must still return 410 Gone.
+    let legacy_event = "55555555555555555555555555555502";
+    let legacy_key = super::routes::device_episode_key(DEVICE_CID_A, legacy_event);
+    let legacy_json = json!({
+        "version": 1,
+        "generation": "7".repeat(32),
+        "revision": 2,
+        "changes_floor": 0,
+        "changes": [],
+        "items": [],
+        "episodes": {},
+        "operations": [legacy_key],
+    });
+    std::fs::write(
+        root.path().join("health/notifications.json"),
+        serde_json::to_vec_pretty(&legacy_json).unwrap(),
+    )
+    .unwrap();
+    let (status, legacy_gone, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": legacy_event,
+            "kind": "windows_offline",
+            "at": at,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::GONE);
+    assert_eq!(legacy_gone["reason_code"], "gone");
+}
+
+#[tokio::test]
+async fn device_notice_enforces_five_minute_future_timestamp_bound() {
+    let root = journal();
+    authorize_ledger_device(root.path(), DEVICE_CID_A, "Work PC");
+    let app = api_router(root.path(), PORTAL_URL);
+    let now = OffsetDateTime::now_utc();
+    let ok_at = stamp(now, 4);
+    let ok_rec = stamp(now, 4);
+    let bad_future = stamp(now, 6);
+
+    // +4m for both at and recovered_at succeeds.
+    let (status, _, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "66666666666666666666666666666601",
+            "kind": "windows_offline",
+            "at": ok_at,
+            "recovered_at": ok_rec,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    // +6m on `at` -> 400 request_invalid.
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "66666666666666666666666666666602",
+            "kind": "windows_offline",
+            "at": bad_future,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
+
+    // +6m on `recovered_at` -> 400 request_invalid.
+    let (status, body, _) = call(
+        &app,
+        "POST",
+        "/api/notifications/device",
+        Some(linked_cid(DEVICE_CID_A)),
+        Some(json!({
+            "event_id": "66666666666666666666666666666603",
+            "kind": "windows_offline",
+            "at": stamp(now, -1),
+            "recovered_at": bad_future,
+            "read": false,
+        })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["reason_code"], "request_invalid");
 }

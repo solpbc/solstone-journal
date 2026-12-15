@@ -200,6 +200,23 @@ pub(crate) async fn subscribe_weekly_heads_up_until_stopped(
                     }
                     continue;
                 }
+                if envelope.tract == "notifications" && envelope.event == "changed" {
+                    let journal = journal_root.clone();
+                    if let Err(error) = run_pass(
+                        Arc::clone(&root),
+                        stop.clone(),
+                        Arc::clone(&active),
+                        move || {
+                            solstone_core_push::sync_external_change(&journal);
+                        },
+                    )
+                    .await
+                    {
+                        log::warn!("notifications change sync: {error}");
+                        return;
+                    }
+                    continue;
+                }
                 if !is_weekly_finish(&envelope) {
                     continue;
                 }

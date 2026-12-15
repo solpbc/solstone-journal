@@ -11,7 +11,7 @@
 //! the same words in the journal. A transient push failure retries once. The
 //! journal's own pages keep showing the fact.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,6 @@ use time::OffsetDateTime;
 use crate::delivery::OwnerGate;
 use crate::envelope::{Notification, format_notification_at};
 use crate::relay::{RelayTransport, UreqRelay};
-use crate::router::deliver_notification;
 
 const OWNER_ONLY_MODE: u32 = 0o600;
 const STATE_VERSION: u32 = 1;
@@ -142,24 +141,18 @@ pub(crate) fn raise_with_transport(
     };
     match crate::history::remember_raise(journal, key, text, now, plan) {
         crate::history::RaiseMemory::Fresh { id } => {
-            let notification = notification_for(key, text, now);
-            match gate {
-                OwnerGate::Ready(_) => {
-                    let retry_due = now.checked_add(time::Duration::minutes(5));
-                    let _ = crate::delivery::dispatch_id(
-                        journal,
-                        portal,
-                        &id,
-                        &notification,
-                        now,
-                        transport,
-                        retry_due,
-                    );
-                }
-                OwnerGate::Empty => {
-                    deliver_without_recipients(journal, portal, &id, now, &notification, transport);
-                }
-                OwnerGate::Refused => {}
+            if let OwnerGate::Ready(_) = gate {
+                let notification = notification_for(key, text, now);
+                let retry_due = now.checked_add(time::Duration::minutes(5));
+                let _ = crate::delivery::dispatch_id(
+                    journal,
+                    portal,
+                    &id,
+                    &notification,
+                    now,
+                    transport,
+                    retry_due,
+                );
             }
             Transition::Raised
         }
@@ -188,44 +181,22 @@ pub(crate) fn clear_with_transport(
     if !cleared.happened {
         return Transition::AlreadyClear;
     }
-    if let (Some(text), Some(id)) = (cleared.recovery, cleared.recovery_id) {
+    if let (Some(text), Some(id)) = (cleared.recovery, cleared.recovery_id)
+        && let Some(OwnerGate::Ready(_)) = gate
+    {
         let notification = notification_for(key, &text, now);
-        match gate {
-            Some(OwnerGate::Ready(_)) => {
-                let retry_due = now.checked_add(time::Duration::minutes(5));
-                let _ = crate::delivery::dispatch_id(
-                    journal,
-                    portal,
-                    &id,
-                    &notification,
-                    now,
-                    transport,
-                    retry_due,
-                );
-            }
-            Some(OwnerGate::Empty) => {
-                deliver_without_recipients(journal, portal, &id, now, &notification, transport);
-            }
-            Some(OwnerGate::Refused) | None => {}
-        }
+        let retry_due = now.checked_add(time::Duration::minutes(5));
+        let _ = crate::delivery::dispatch_id(
+            journal,
+            portal,
+            &id,
+            &notification,
+            now,
+            transport,
+            retry_due,
+        );
     }
     Transition::Cleared
-}
-
-fn deliver_without_recipients(
-    journal: &Path,
-    portal: &str,
-    id: &str,
-    now: OffsetDateTime,
-    notification: &Notification,
-    transport: &dyn RelayTransport,
-) {
-    // An empty filter keeps the no-recipient result when nothing is registered,
-    // and does not select a device that registers after the snapshot.
-    let none = HashSet::<String>::new();
-    let mut notification = notification.clone();
-    notification.open = crate::sealed_open_for_occurrence(id, notification.open);
-    let _ = deliver_notification(journal, portal, now, &notification, transport, Some(&none));
 }
 
 fn notification_for(key: &str, text: &NoticeText, now: OffsetDateTime) -> Notification {

@@ -2182,7 +2182,6 @@ async fn read_only_guard(
         "/app/export/api/estimate"
             | "/app/import/api/journal-archive/export"
             | "/api/push/vapid-key"
-            | "/api/push/paired-alerts"
             | "/init"
     ) || trimmed.starts_with("/init/");
     if !matches!(*method, axum::http::Method::GET | axum::http::Method::HEAD) || blocked_get_path {
@@ -4237,8 +4236,6 @@ mod tests {
                 "/app/import/api/journal-archive/export/",
                 "/api/push/vapid-key",
                 "/api/push/vapid-key/",
-                "/api/push/paired-alerts",
-                "/api/push/paired-alerts/",
                 "/init",
                 "/init/",
                 "/init/api/state",
@@ -4270,6 +4267,35 @@ mod tests {
                 }
             }
         }
+
+        // GET /api/push/paired-alerts is strictly read-only (200, zero writes); POST stays 405 read_only.
+        let mut get_paired = Request::get("/api/push/paired-alerts")
+            .header(header::HOST, "localhost")
+            .body(Body::empty())
+            .unwrap();
+        get_paired
+            .extensions_mut()
+            .insert(solstone_core_convey_http::identity::AccessBasis::Localhost);
+        let paired_get = app.clone().oneshot(get_paired).await.unwrap();
+        assert_eq!(paired_get.status(), StatusCode::OK);
+        assert!(!journal.path().join("config/push-alert-pause.json").exists());
+        assert!(
+            !journal
+                .path()
+                .join("config/push-registry.json.lock")
+                .exists()
+        );
+        let paired_post = app
+            .clone()
+            .oneshot(
+                Request::post("/api/push/paired-alerts")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(paired_post.status(), StatusCode::METHOD_NOT_ALLOWED);
 
         // /sse/events stays live and returns text/event-stream (not 204 or 405).
         let sse = app

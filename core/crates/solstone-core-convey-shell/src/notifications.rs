@@ -47,15 +47,8 @@ async fn ready() -> Response {
     response
 }
 
-fn notice_id(id: &str) -> bool {
-    id.len() == 32
-        && id
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-}
-
 async fn detail(Path(id): Path<String>) -> Response {
-    if notice_id(&id) {
+    if solstone_core_push::valid_hex_id(&id) {
         asset_response("/static/shell.html")
     } else {
         StatusCode::NOT_FOUND.into_response()

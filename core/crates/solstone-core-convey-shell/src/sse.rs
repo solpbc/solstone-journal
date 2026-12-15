@@ -50,57 +50,69 @@ struct LiveEvents {
 fn next_event(
     mut connection: CallosumSocketConnection,
     mut startup: Option<StartupReader>,
+    journal: Option<PathBuf>,
 ) -> NextEvent {
     Box::pin(async move {
         let mut terminal = false;
-        let received = if let Some(reader) = &mut startup {
-            tokio::select! {
-                biased;
-                event = reader.capture.next(&mut reader.cursor) => Received::Startup(event),
-                event = connection.next_event() => Received::Bus(event),
-            }
-        } else {
-            Received::Bus(connection.next_event().await)
-        };
-        let event = match received {
-            Received::Startup(Some(event)) => {
-                terminal = event.terminal;
-                Some(Event::default().event(event.name).data(event.data))
-            }
-            Received::Startup(None) => {
-                terminal = true;
-                None
-            }
-            Received::Bus(event) => match event {
-                Some(CallosumReceiveEvent::Envelope { envelope, .. }) => {
-                    Some(Event::default().json_data(envelope).expect("JSON envelope"))
+        let event = loop {
+            let received = if let Some(reader) = &mut startup {
+                tokio::select! {
+                    biased;
+                    event = reader.capture.next(&mut reader.cursor) => Received::Startup(event),
+                    event = connection.next_event() => Received::Bus(event),
                 }
-                Some(CallosumReceiveEvent::Continuity {
-                    generation,
-                    epoch,
-                    phase,
-                }) => {
-                    let state = match phase {
-                        CallosumConnectionPhase::Connecting { .. } => "connecting",
-                        CallosumConnectionPhase::Unavailable { .. } => "unavailable",
-                        CallosumConnectionPhase::Connected => "connected",
-                        CallosumConnectionPhase::Gapped { .. } => "gapped",
-                        CallosumConnectionPhase::Stopped { .. } => {
-                            terminal = true;
-                            "stopped"
+            } else {
+                Received::Bus(connection.next_event().await)
+            };
+            match received {
+                Received::Startup(Some(event)) => {
+                    terminal = event.terminal;
+                    break Some(Event::default().event(event.name).data(event.data));
+                }
+                Received::Startup(None) => {
+                    terminal = true;
+                    break None;
+                }
+                Received::Bus(event) => match event {
+                    Some(CallosumReceiveEvent::Envelope { envelope, .. }) => {
+                        if envelope.tract == "notifications" && envelope.event == "changed" {
+                            if let Some(path) = journal.clone() {
+                                let _ = tokio::task::spawn_blocking(move || {
+                                    solstone_core_push::sync_external_change(&path);
+                                })
+                                .await;
+                            }
+                            continue;
                         }
-                    };
-                    Some(
-                        Event::default()
-                            .event("continuity")
-                            .json_data(json!({
-                                "state": state, "generation": generation, "epoch": epoch,
-                            }))
-                            .expect("JSON continuity"),
-                    )
-                }
-                None => None,
-            },
+                        break Some(Event::default().json_data(envelope).expect("JSON envelope"));
+                    }
+                    Some(CallosumReceiveEvent::Continuity {
+                        generation,
+                        epoch,
+                        phase,
+                    }) => {
+                        let state = match phase {
+                            CallosumConnectionPhase::Connecting { .. } => "connecting",
+                            CallosumConnectionPhase::Unavailable { .. } => "unavailable",
+                            CallosumConnectionPhase::Connected => "connected",
+                            CallosumConnectionPhase::Gapped { .. } => "gapped",
+                            CallosumConnectionPhase::Stopped { .. } => {
+                                terminal = true;
+                                "stopped"
+                            }
+                        };
+                        break Some(
+                            Event::default()
+                                .event("continuity")
+                                .json_data(json!({
+                                    "state": state, "generation": generation, "epoch": epoch,
+                                }))
+                                .expect("JSON continuity"),
+                        );
+                    }
+                    None => break None,
+                },
+            }
         };
         (connection, startup, event, terminal)
     })
@@ -121,7 +133,7 @@ impl LiveEvents {
             cursor: BrainStartupCursor::default(),
         });
         Self {
-            next: Some(next_event(connection, startup)),
+            next: Some(next_event(connection, startup, journal.clone())),
             journal,
         }
     }
@@ -148,7 +160,9 @@ impl Stream for LiveEvents {
         self.next = if terminal {
             None
         } else {
-            event.as_ref().map(|_| next_event(connection, startup))
+            event
+                .as_ref()
+                .map(|_| next_event(connection, startup, self.journal.clone()))
         };
         Poll::Ready(event.map(Ok))
     }
@@ -164,12 +178,14 @@ pub const RECONNECT_DELAY: Duration = Duration::from_secs(2);
 /// browser's reconnect delay, with a named heartbeat at a steady interval. The heartbeat frame also carries the plain comment line older
 /// readers and intermediaries rely on. Ends when the live events end.
 type NoteWait = Pin<Box<dyn Future<Output = (Event, u64)> + Send>>;
+type NoteArmer = Box<dyn FnMut(Option<PathBuf>, Option<u64>) -> NoteWait + Send>;
 
 struct Heartbeating<S> {
     hello: Option<Event>,
     inner: S,
     heartbeat: Pin<Box<dyn Future<Output = Event> + Send>>,
     notes: NoteWait,
+    arm_note: NoteArmer,
     period: Duration,
     changed: Arc<tokio::sync::Notify>,
     done: bool,
@@ -184,16 +200,36 @@ impl<S> Heartbeating<S> {
         journal: Option<PathBuf>,
         changed: Arc<tokio::sync::Notify>,
     ) -> Self {
+        Self::with_note_armer(
+            inner,
+            build,
+            period,
+            journal,
+            changed,
+            Box::new(next_notification),
+        )
+    }
+
+    fn with_note_armer(
+        inner: S,
+        build: &str,
+        period: Duration,
+        journal: Option<PathBuf>,
+        changed: Arc<tokio::sync::Notify>,
+        mut arm_note: NoteArmer,
+    ) -> Self {
         let hello = Event::default()
             .event("hello")
             .retry(RECONNECT_DELAY)
             .json_data(json!({ "server_build": build }))
             .expect("JSON hello");
+        let notes = arm_note(journal.clone(), None);
         Self {
             hello: Some(hello),
             inner,
             heartbeat: next_heartbeat(period, journal.clone(), changed.clone()),
-            notes: next_notification(journal.clone(), None),
+            notes,
+            arm_note,
             period,
             changed,
             done: false,
@@ -226,31 +262,6 @@ fn next_notification(journal: Option<PathBuf>, after: Option<u64>) -> NoteWait {
             .expect("JSON notification change");
         (event, stamp)
     })
-}
-
-#[cfg(test)]
-type RearmAction = Box<dyn FnOnce() + Send>;
-
-#[cfg(test)]
-static REARM_HOOK: std::sync::Mutex<Option<(PathBuf, RearmAction)>> = std::sync::Mutex::new(None);
-
-#[cfg(test)]
-fn run_rearm_hook(journal: &Option<PathBuf>) {
-    let taken = {
-        let mut hook = REARM_HOOK.lock().unwrap_or_else(|err| err.into_inner());
-        let matches = match (&*hook, journal) {
-            (Some((path, _)), Some(current)) => path == current,
-            _ => false,
-        };
-        if matches {
-            hook.take().map(|(_, hook)| hook)
-        } else {
-            None
-        }
-    };
-    if let Some(hook) = taken {
-        hook();
-    }
 }
 
 fn next_heartbeat(
@@ -314,9 +325,8 @@ where
             return Poll::Ready(Some(Ok(event)));
         }
         if let Poll::Ready((event, stamp)) = self.notes.as_mut().poll(cx) {
-            #[cfg(test)]
-            run_rearm_hook(&self.journal);
-            self.notes = next_notification(self.journal.clone(), Some(stamp));
+            let journal = self.journal.clone();
+            self.notes = (self.arm_note)(journal, Some(stamp));
             return Poll::Ready(Some(Ok(event)));
         }
         match Pin::new(&mut self.inner).poll_next(cx) {
@@ -784,71 +794,59 @@ mod tests {
         }
     }
 
-    struct ClearRearm;
-
-    impl Drop for ClearRearm {
-        fn drop(&mut self) {
-            let _ = super::REARM_HOOK
-                .lock()
-                .unwrap_or_else(|err| err.into_inner())
-                .take();
-        }
+    async fn render_event(event: Event) -> String {
+        let resp = Sse::new(futures_util::stream::once(async {
+            Ok::<_, Infallible>(event)
+        }))
+        .into_response();
+        let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        String::from_utf8(bytes.to_vec()).unwrap()
     }
 
     #[tokio::test]
     async fn a_notice_committed_during_rearm_still_wakes_the_stream() {
-        let _clear = ClearRearm;
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path().to_path_buf();
-        let response = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
-        let mut body = response.into_body().into_data_stream();
-        let hello = read_wire(&mut body, "\n\n").await;
-        assert!(hello.starts_with("event: hello\n"), "{hello}");
-        let before = solstone_core_push::notification_listener_count(&journal);
-        let journal_for_hook = journal.clone();
-        *super::REARM_HOOK
-            .lock()
-            .unwrap_or_else(|err| err.into_inner()) = Some((
-            journal.clone(),
-            Box::new(move || {
-                let text = solstone_core_push::owner_notice::NoticeText {
-                    title: "second notice".to_owned(),
-                    body: "landed in the gap".to_owned(),
-                    open: None,
-                    history_target: None,
-                    record_as_event: false,
-                };
-                assert_eq!(
-                    solstone_core_push::owner_notice::raise(
-                        &journal_for_hook,
-                        "https://portal.test",
-                        "disk_low:gap",
-                        &text,
-                        time::OffsetDateTime::UNIX_EPOCH,
-                    ),
-                    solstone_core_push::owner_notice::Transition::Raised
-                );
-            }),
-        ));
-        let reader = tokio::spawn(async move {
-            let mut wire = String::new();
-            tokio::time::timeout(Duration::from_secs(3), async {
-                while wire.matches("event: changed").count() < 2 {
-                    let chunk = body.next().await.expect("stream open").unwrap();
-                    wire.push_str(std::str::from_utf8(&chunk).unwrap());
+        let mut raised_in_gap = false;
+        let mut stream = Heartbeating::with_note_armer(
+            futures_util::stream::pending::<Result<Event, Infallible>>(),
+            "test-build",
+            Duration::from_secs(60),
+            Some(journal.clone()),
+            Arc::new(tokio::sync::Notify::new()),
+            Box::new(move |path, after| {
+                // Commit the second notice *inside* the rearm boundary, right after the
+                // first wait resolves and right before the follow-up wait is constructed.
+                // Dropping `Some(stamp)` to `None` would sample the post-gap stamp and miss it.
+                if after.is_some() && !raised_in_gap {
+                    raised_in_gap = true;
+                    let second_text = solstone_core_push::owner_notice::NoticeText {
+                        title: "second notice".to_owned(),
+                        body: "landed in the gap".to_owned(),
+                        open: None,
+                        history_target: None,
+                        record_as_event: false,
+                    };
+                    assert_eq!(
+                        solstone_core_push::owner_notice::raise(
+                            path.as_deref().unwrap(),
+                            "https://portal.test",
+                            "disk_low:gap",
+                            &second_text,
+                            time::OffsetDateTime::UNIX_EPOCH,
+                        ),
+                        solstone_core_push::owner_notice::Transition::Raised
+                    );
                 }
-                wire
-            })
-            .await
-        });
-        tokio::time::timeout(Duration::from_secs(2), async {
-            while solstone_core_push::notification_listener_count(&journal) == before {
-                tokio::task::yield_now().await;
-            }
-        })
-        .await
-        .expect("notes waiter did not arm");
-        let text = solstone_core_push::owner_notice::NoticeText {
+                next_notification(path, after)
+            }),
+        );
+        let hello = render_event(stream.next().await.unwrap().unwrap()).await;
+        assert!(hello.starts_with("event: hello\n"), "{hello}");
+
+        let first_text = solstone_core_push::owner_notice::NoticeText {
             title: "first notice".to_owned(),
             body: "opens the stream".to_owned(),
             open: None,
@@ -860,16 +858,29 @@ mod tests {
                 &journal,
                 "https://portal.test",
                 "disk_low:first",
-                &text,
+                &first_text,
                 time::OffsetDateTime::UNIX_EPOCH,
             ),
             solstone_core_push::owner_notice::Transition::Raised
         );
-        let wire = reader.await.expect("reader").expect("second changed frame");
-        let _ = super::REARM_HOOK
-            .lock()
-            .unwrap_or_else(|err| err.into_inner())
-            .take();
+        let first_wire = render_event(
+            tokio::time::timeout(Duration::from_secs(2), stream.next())
+                .await
+                .expect("first frame")
+                .unwrap()
+                .unwrap(),
+        )
+        .await;
+        let second_wire = render_event(
+            tokio::time::timeout(Duration::from_secs(2), stream.next())
+                .await
+                .expect("second frame")
+                .unwrap()
+                .unwrap(),
+        )
+        .await;
+
+        let wire = format!("{first_wire}{second_wire}");
         let changed: Vec<_> = frames(&wire)
             .into_iter()
             .filter(|(event, _)| *event == Some("changed"))
@@ -925,7 +936,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_callosum_notifications_changed_envelope_reaches_sse_without_words() {
+    async fn a_callosum_notifications_changed_envelope_emits_one_unified_event_and_wakes_changes() {
+        use axum::body::Body;
+        use axum::http::Request;
+        use tower::ServiceExt;
+
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path().to_path_buf();
         let socket = journal.join("health/callosum.sock");
@@ -936,41 +951,198 @@ mod tests {
         let bus = solstone_core_callosum::CallosumSocketServer::bind(&socket)
             .await
             .unwrap();
+
+        // Connect both weekly_heads_up and /sse/events to Callosum simultaneously.
+        let root = Arc::new(solstone_core_journal_io::JournalRoot::open(&journal).unwrap());
+        let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+        let bg = tokio::spawn(
+            crate::weekly_heads_up::subscribe_weekly_heads_up_until_stopped(
+                Arc::clone(&root),
+                "https://portal.test".to_owned(),
+                stop_rx,
+                Arc::new(|| true),
+            ),
+        );
         let response = events(journal.clone(), None, Arc::new(tokio::sync::Notify::new())).await;
         let mut body = response.into_body().into_data_stream();
         let hello = read_wire(&mut body, "\n\n").await;
         assert!(hello.starts_with("event: hello\n"), "{hello}");
-        let reader = tokio::spawn(async move { read_wire(&mut body, "\"notifications\"").await });
-        tokio::time::timeout(Duration::from_secs(2), async {
-            while bus.client_count() == 0 {
+
+        tokio::time::timeout(Duration::from_secs(3), async {
+            while bus.client_count() < 2 {
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
         .await
-        .expect("SSE connected to Callosum");
-        let sender =
-            solstone_core_callosum::CallosumOneShotSender::new(&socket, Duration::from_secs(2));
-        tokio::task::spawn_blocking(move || {
-            sender
-                .send_line("{\"tract\":\"notifications\",\"event\":\"changed\"}\n")
+        .expect("both SSE and weekly_heads_up connected to Callosum");
+
+        // Send Callosum notifications/changed while history is missing: must not emit a frame.
+        let send_changed = |sock: PathBuf| async move {
+            let sender =
+                solstone_core_callosum::CallosumOneShotSender::new(&sock, Duration::from_secs(2));
+            tokio::task::spawn_blocking(move || {
+                sender
+                    .send_line("{\"tract\":\"notifications\",\"event\":\"changed\"}\n")
+                    .unwrap();
+            })
+            .await
+            .unwrap();
+        };
+        send_changed(socket.clone()).await;
+
+        // Park a /api/notifications/changes?wait=25 client against the fresh journal generation.
+        let push_app = solstone_core_push::api_router(&journal, "https://portal.test").layer(
+            axum::Extension(solstone_core_convey_http::identity::AccessBasis::Localhost),
+        );
+        let list_resp = push_app
+            .clone()
+            .oneshot(
+                Request::get("/api/notifications")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let list_bytes = axum::body::to_bytes(list_resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let list_json: serde_json::Value = serde_json::from_slice(&list_bytes).unwrap();
+        let initial_gen = list_json["generation"].as_str().unwrap().to_owned();
+        let before_listeners = solstone_core_push::notification_listener_count(&journal);
+        let parked_app = push_app.clone();
+        let parked_uri =
+            format!("/api/notifications/changes?generation={initial_gen}&since=0&wait=25");
+        let parked = tokio::spawn(async move {
+            let resp = parked_app
+                .oneshot(Request::get(&parked_uri).body(Body::empty()).unwrap())
+                .await
                 .unwrap();
+            let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()
+        });
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while solstone_core_push::notification_listener_count(&journal) <= before_listeners {
+                tokio::task::yield_now().await;
+            }
         })
         .await
+        .expect("changes waiter parked");
+
+        // Simulate an out-of-process write to health/notifications.json + Callosum changed signal.
+        let ext_gen = "11111111111111111111111111111111";
+        std::fs::write(
+            journal.join("health/notifications.json"),
+            serde_json::to_vec(&json!({
+                "version": 1,
+                "generation": ext_gen,
+                "revision": 7,
+                "changes_floor": 0,
+                "changes": [{"revision": 7, "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "op": "upsert", "alert": false}],
+                "items": [{
+                    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "kind": "observe.describe",
+                    "title": "secret notice title",
+                    "body": "secret notice body",
+                    "created_at": "2026-08-16T12:00:00Z",
+                    "target": "/app/thinking",
+                    "state": "active",
+                    "read": false,
+                    "viewed_at": null,
+                    "revision": 1,
+                    "attention_revision": 1
+                }],
+                "episodes": {}
+            }))
+            .unwrap(),
+        )
         .unwrap();
-        let wire = reader.await.expect("reader");
-        let delivered = frames(&wire)
-            .into_iter()
-            .find(|(_, data)| data["tract"] == "notifications" && data["event"] == "changed")
-            .unwrap_or_else(|| panic!("missing notifications/changed frame: {wire}"));
-        assert_eq!(delivered.0, None, "bus envelope uses default SSE message");
-        let object = delivered.1.as_object().expect("JSON object");
-        assert_eq!(object.get("tract"), Some(&json!("notifications")));
-        assert_eq!(object.get("event"), Some(&json!("changed")));
-        assert!(
-            object
-                .keys()
-                .all(|key| matches!(key.as_str(), "tract" | "event" | "ts")),
-            "unexpected fields on Callosum notifications/changed: {object:?}"
+        send_changed(socket.clone()).await;
+
+        let changes_json = tokio::time::timeout(Duration::from_secs(3), parked)
+            .await
+            .expect("parked changes woke")
+            .unwrap();
+        assert_eq!(changes_json["generation"], ext_gen);
+        assert_eq!(changes_json["revision"], 7);
+        assert_eq!(changes_json["reset"], true);
+
+        let send_marker = |sock: PathBuf, name: &'static str| async move {
+            tokio::task::spawn_blocking(move || {
+                let sender = solstone_core_callosum::CallosumOneShotSender::new(
+                    &sock,
+                    Duration::from_secs(2),
+                );
+                sender
+                    .send_line(&format!("{{\"tract\":\"test\",\"event\":\"{name}\"}}\n"))
+                    .unwrap();
+            })
+            .await
+            .unwrap();
+        };
+
+        // AC 2(a)+(c): send a duplicate unchanged Callosum signal, then marker-1, and
+        // prove exactly ONE unified changed frame arrived for the external rev=7 write.
+        send_changed(socket.clone()).await;
+        send_marker(socket.clone(), "marker-1").await;
+
+        let wire1 =
+            tokio::time::timeout(Duration::from_secs(3), read_wire(&mut body, "\"marker-1\""))
+                .await
+                .expect("read up to marker-1");
+        let parsed1 = frames(&wire1);
+        let notif_frames1: Vec<_> = parsed1
+            .iter()
+            .filter(|(_, data)| data["tract"] == "notifications" && data["event"] == "changed")
+            .collect();
+        assert_eq!(
+            notif_frames1.len(),
+            1,
+            "expected exactly one unified changed frame for external write, got: {wire1}"
         );
+        assert_eq!(notif_frames1[0].0, Some("changed"));
+        assert_eq!(notif_frames1[0].1["generation"], ext_gen);
+        assert_eq!(notif_frames1[0].1["revision"], 7);
+        assert!(!wire1.contains("secret notice title"), "{wire1}");
+        assert!(!wire1.contains("secret notice body"), "{wire1}");
+
+        // AC 2(b): in-process write followed by a Callosum notifications/changed echo
+        // must emit exactly ONE unified changed frame at rev=8 (zero duplicate frame).
+        assert_eq!(
+            solstone_core_push::remember_quiet(
+                &journal,
+                "observe.describe:in_process_echo",
+                "quiet notice title",
+                "quiet notice body",
+                "/app/thinking",
+            ),
+            solstone_core_push::QuietMemory::Fresh
+        );
+        send_changed(socket.clone()).await;
+        send_marker(socket.clone(), "marker-2").await;
+
+        let wire2 =
+            tokio::time::timeout(Duration::from_secs(3), read_wire(&mut body, "\"marker-2\""))
+                .await
+                .expect("read up to marker-2");
+        let parsed2 = frames(&wire2);
+        let notif_frames2: Vec<_> = parsed2
+            .iter()
+            .filter(|(_, data)| data["tract"] == "notifications" && data["event"] == "changed")
+            .collect();
+        assert_eq!(
+            notif_frames2.len(),
+            1,
+            "expected exactly one unified changed frame for in-process write + echo, got: {wire2}"
+        );
+        assert_eq!(notif_frames2[0].0, Some("changed"));
+        assert_eq!(notif_frames2[0].1["generation"], ext_gen);
+        assert_eq!(notif_frames2[0].1["revision"], 8);
+        assert!(!wire2.contains("quiet notice title"), "{wire2}");
+        assert!(!wire2.contains("quiet notice body"), "{wire2}");
+
+        let _ = stop_tx.send(true);
+        let _ = tokio::time::timeout(Duration::from_secs(2), bg).await;
     }
 }

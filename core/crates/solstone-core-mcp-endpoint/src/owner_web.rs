@@ -12,7 +12,7 @@ use crate::{
     RecordedOutcome, TokenStore, read_activity, resolve_permission_facet_names_for, tally,
 };
 use axum::body::Body;
-use axum::extract::{Extension, Path, Query};
+use axum::extract::{Extension, Path, Query, RawQuery};
 use axum::http::{Request, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
@@ -120,62 +120,26 @@ fn agents_access_highlight_routes(journal: Arc<PathBuf>) -> Router {
         .layer(Extension(journal))
 }
 
-#[allow(clippy::unused_async)]
 async fn agents_access_highlight(
     Extension(journal): Extension<Arc<PathBuf>>,
-    Extension(basis): Extension<AccessBasis>,
+    basis: Option<Extension<AccessBasis>>,
     headers: axum::http::HeaderMap,
-    Query(query): Query<std::collections::HashMap<String, String>>,
+    raw_query: RawQuery,
     Path(occurrence): Path<String>,
 ) -> Response {
-    // Axum implements Handler for async functions. The lookup does not await.
-    agents_access_highlight_sync(&journal, &basis, &headers, &query, &occurrence)
-}
-
-fn agents_access_highlight_sync(
-    journal: &std::path::Path,
-    basis: &AccessBasis,
-    headers: &axum::http::HeaderMap,
-    query: &std::collections::HashMap<String, String>,
-    occurrence: &str,
-) -> Response {
-    if !require_access(basis) {
-        let locale = highlight_locale(headers);
-        return (
-            StatusCode::FORBIDDEN,
-            solstone_core_convey_http::window_catalog::text(
-                locale,
-                "journal.window.network.error.pairing.request.invalid.owner.access.is.required",
-            ),
-        )
-            .into_response();
-    }
-    if !query.is_empty() || !occurrence_hex(occurrence) {
-        return (StatusCode::NOT_FOUND, "not found").into_response();
-    }
-    let target = format!("/app/agents?highlight={occurrence}");
-    let facts = match solstone_core_journal_io::access_facts::read_facts(journal) {
-        solstone_core_journal_io::access_facts::FactsRead::Missing => {
-            return (StatusCode::NOT_FOUND, "not found").into_response();
-        }
-        solstone_core_journal_io::access_facts::FactsRead::Unreadable => {
-            if !solstone_core_push::has_target(journal, &target) {
-                return (StatusCode::NOT_FOUND, "not found").into_response();
-            }
-            return json_highlight(json!({}));
-        }
-        solstone_core_journal_io::access_facts::FactsRead::Ready(facts) => facts,
-    };
-    let Some(fact) = facts.into_iter().find(|fact| fact.occurrence == occurrence) else {
-        return (StatusCode::NOT_FOUND, "not found").into_response();
-    };
-    if fact.kind != "agent" {
-        return (StatusCode::NOT_FOUND, "not found").into_response();
-    }
-    if !solstone_core_push::has_target(journal, &target) {
-        return (StatusCode::NOT_FOUND, "not found").into_response();
-    }
-    json_highlight(agent_grant_highlight(journal, &fact))
+    solstone_core_push::access_highlight::respond(
+        "agents",
+        "agent",
+        solstone_core_push::access_highlight::RequestContext {
+            journal: (*journal).clone(),
+            basis,
+            headers,
+            raw_query,
+            occurrence,
+        },
+        agent_grant_highlight,
+    )
+    .await
 }
 
 fn agent_grant_highlight(
@@ -201,37 +165,6 @@ fn agent_grant_highlight(
     } else {
         json!({"banner": "removed", "label": fact.label})
     }
-}
-
-fn json_highlight(body: Value) -> Response {
-    let mut response = (
-        StatusCode::OK,
-        serde_json::to_string(&body).unwrap_or_else(|_| "{}".to_owned()),
-    )
-        .into_response();
-    response.headers_mut().insert(
-        axum::http::header::CONTENT_TYPE,
-        axum::http::HeaderValue::from_static("application/json"),
-    );
-    response
-}
-
-fn highlight_locale(headers: &axum::http::HeaderMap) -> &'static str {
-    let mut values = headers.get_all("x-solstone-locale").iter();
-    let Some(value) = values.next().and_then(|value| value.to_str().ok()) else {
-        return solstone_core_convey_http::window_catalog::ENGLISH;
-    };
-    if values.next().is_some() {
-        return solstone_core_convey_http::window_catalog::ENGLISH;
-    }
-    solstone_core_convey_http::window_catalog::packaged_locale(Some(value))
-}
-
-fn occurrence_hex(occurrence: &str) -> bool {
-    occurrence.len() == 32
-        && occurrence
-            .bytes()
-            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 fn with_byo_routes(router: Router) -> Router {
@@ -7304,5 +7237,91 @@ mod tests {
         let after_linked_unix: Value =
             serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
         assert_eq!(after_linked_unix["mcp_endpoint"]["lan_door"], true);
+    }
+
+    #[tokio::test]
+    async fn agents_access_highlight_enforces_optional_basis_and_no_store_on_all_statuses() {
+        let dir = tempfile::Builder::new()
+            .prefix("solstone-mcp-highlight-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let root = dir.path();
+        let recorded = solstone_core_journal_io::access_facts::record_agent(
+            root,
+            "grant-1",
+            "https://agent.example/cimd.json",
+            "Agent",
+        )
+        .unwrap();
+        let occ = recorded.occurrence;
+        let _ = solstone_core_push::owner_notice::raise(
+            root,
+            "https://portal.test",
+            &format!("access:{occ}"),
+            &solstone_core_push::owner_notice::NoticeText {
+                title: "Agent".to_owned(),
+                body: "Connected".to_owned(),
+                open: Some("/app/agents".to_owned()),
+                history_target: Some(format!("/app/agents?highlight={occ}")),
+                record_as_event: true,
+            },
+            time::OffsetDateTime::now_utc(),
+        );
+        let app = owner_routes(root.to_path_buf());
+
+        // Missing AccessBasis -> 403 with Cache-Control: no-store (never 500).
+        let no_basis = app
+            .clone()
+            .oneshot(
+                Request::get(format!("/app/agents/api/access-highlight/{occ}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(no_basis.status(), StatusCode::FORBIDDEN);
+        assert_eq!(
+            no_basis.headers().get(axum::http::header::CACHE_CONTROL),
+            Some(&axum::http::HeaderValue::from_static("no-store"))
+        );
+
+        // Malformed percent-encoding in query -> 404 plain text with Cache-Control: no-store.
+        let malformed = app
+            .clone()
+            .oneshot(
+                Request::get(format!("/app/agents/api/access-highlight/{occ}?%ZZ"))
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(malformed.status(), StatusCode::NOT_FOUND);
+        assert_eq!(
+            malformed.headers().get(axum::http::header::CACHE_CONTROL),
+            Some(&axum::http::HeaderValue::from_static("no-store"))
+        );
+
+        // Bare trailing `?` and clean path -> 200 with Cache-Control: no-store.
+        for uri in [
+            format!("/app/agents/api/access-highlight/{occ}"),
+            format!("/app/agents/api/access-highlight/{occ}?"),
+        ] {
+            let ok = app
+                .clone()
+                .oneshot(
+                    Request::get(uri)
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(ok.status(), StatusCode::OK);
+            assert_eq!(
+                ok.headers().get(axum::http::header::CACHE_CONTROL),
+                Some(&axum::http::HeaderValue::from_static("no-store"))
+            );
+        }
     }
 }

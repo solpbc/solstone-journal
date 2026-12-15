@@ -9,6 +9,7 @@
 
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod access_highlight;
 mod capability;
 mod delivery;
 mod endpoint;
@@ -22,6 +23,8 @@ mod router;
 mod store;
 #[cfg(test)]
 mod test_log;
+#[cfg(test)]
+mod test_support;
 mod vapid;
 mod web_push;
 pub mod weekly;
@@ -29,7 +32,7 @@ pub mod weekly;
 pub use history::{
     DescribeEpisode, QuietMemory, current_describe_episodes, has_target,
     notification_listener_count, notifications_changed, notifications_changed_after,
-    remember_quiet, withdraw_describe_episodes,
+    remember_quiet, sync_external_change, valid_hex_id, withdraw_describe_episodes,
 };
 pub use router::api_router;
 #[cfg(any(target_os = "linux", target_os = "macos"))]

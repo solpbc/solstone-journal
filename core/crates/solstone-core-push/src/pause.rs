@@ -16,16 +16,16 @@ use axum::body::to_bytes;
 use axum::extract::{Extension, Request};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
 use solstone_core_sol_link::ledger::{AuthorizedClientsRead, ClientEntry, read_authorized_clients};
 
-use crate::history::notifications_lock_path;
+use crate::history::{self, PauseResumeSample};
 use crate::store::{PushRegistry, StoredDevice};
 
 const OWNER_ONLY_MODE: u32 = 0o600;
@@ -64,9 +64,27 @@ enum PauseLoad {
     Damaged,
 }
 
-struct HistorySample {
+struct ResumeSample {
     floor: Option<PauseFloor>,
     pending_ids: Vec<String>,
+}
+
+impl ResumeSample {
+    fn from_history(sample: Option<&PauseResumeSample>) -> Self {
+        match sample {
+            Some(sample) => Self {
+                floor: Some(PauseFloor {
+                    generation: sample.generation.clone(),
+                    revision: sample.revision,
+                }),
+                pending_ids: sample.pending_ids.clone(),
+            },
+            None => Self {
+                floor: None,
+                pending_ids: Vec::new(),
+            },
+        }
+    }
 }
 
 enum PostOutcome {
@@ -88,8 +106,21 @@ struct Listed {
     comparison: String,
 }
 
+/// Deterministic 32-character lowercase hex handle derived from a pairing CID.
+pub(crate) fn handle_for_cid(cid: &str) -> String {
+    let digest = Sha256::digest(cid.as_bytes());
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(32);
+    for byte in &digest[..16] {
+        out.push(char::from(HEX[(byte >> 4) as usize]));
+        out.push(char::from(HEX[(byte & 0x0f) as usize]));
+    }
+    out
+}
+
 pub(crate) fn paused_fingerprints(journal: &Path) -> Result<HashSet<String>, ()> {
-    match load(journal) {
+    let _lock = registry_lock(journal)?;
+    match load_unlocked(journal) {
         PauseLoad::Missing => Ok(HashSet::new()),
         PauseLoad::Damaged => Err(()),
         PauseLoad::Ready(file) => Ok(file
@@ -98,6 +129,19 @@ pub(crate) fn paused_fingerprints(journal: &Path) -> Result<HashSet<String>, ()>
             .filter(|entry| entry.paused)
             .map(|entry| entry.fingerprint)
             .collect()),
+    }
+}
+
+/// Check whether `fingerprint` is paused while the caller already holds the
+/// `push-registry.json` lock. Returns `Err(())` if `push-alert-pause.json` is damaged.
+pub(crate) fn is_paused_unlocked(journal: &Path, fingerprint: &str) -> Result<bool, ()> {
+    match load_unlocked(journal) {
+        PauseLoad::Missing => Ok(false),
+        PauseLoad::Damaged => Err(()),
+        PauseLoad::Ready(file) => Ok(file
+            .entries
+            .iter()
+            .any(|entry| entry.fingerprint == fingerprint && entry.paused)),
     }
 }
 
@@ -151,55 +195,22 @@ pub(crate) fn test_allowlist(journal: &Path) -> Option<HashSet<String>> {
     )
 }
 
-pub(crate) fn paired_registration_allowed(journal: &Path, fingerprint: &str) -> bool {
-    let Ok(_lock) = registry_lock(journal) else {
-        return false;
-    };
-    if blocked_fingerprints_unlocked(journal, None)
-        .map(|blocked| blocked.contains(fingerprint))
-        .unwrap_or(true)
-    {
-        return false;
-    }
-    let Ok(devices) = read_registry(journal) else {
-        return false;
-    };
-    if devices
-        .iter()
-        .filter(|device| device_cid(device) == fingerprint)
-        .count()
-        != 1
-    {
-        return false;
-    }
-    let entries = match read_authorized_clients(&ledger_path(journal)) {
-        AuthorizedClientsRead::Present(entries) => entries,
-        _ => return false,
-    };
-    entries
-        .iter()
-        .filter(|entry| entry.fingerprint == fingerprint)
-        .count()
-        == 1
-}
-
 pub(crate) fn mask_alerts(
     journal: &Path,
     caller: Option<&str>,
     view_generation: &str,
     items: &mut [Value],
 ) {
-    let entry = match (caller, load(journal)) {
-        (_, PauseLoad::Damaged) => {
+    let Some(caller) = caller else {
+        return;
+    };
+    let entry = match load_unlocked(journal) {
+        PauseLoad::Damaged => {
             force_alert_false(items);
             return;
         }
-        (None, _) => return,
-        (Some(caller), PauseLoad::Missing) => {
-            let _ = caller;
-            return;
-        }
-        (Some(caller), PauseLoad::Ready(file)) => file
+        PauseLoad::Missing => return,
+        PauseLoad::Ready(file) => file
             .entries
             .into_iter()
             .find(|entry| entry.fingerprint == caller),
@@ -241,10 +252,7 @@ pub(crate) async fn list_paired(journal: &Path, basis: Option<Extension<AccessBa
 }
 
 fn list_paired_sync(journal: &Path, caller: Option<&str>) -> Response {
-    let Ok(_lock) = registry_lock(journal) else {
-        return unavailable();
-    };
-    let mut file = match load_unlocked(journal) {
+    let file = match load_unlocked(journal) {
         PauseLoad::Damaged => return unavailable(),
         PauseLoad::Missing => PauseFile {
             version: 1,
@@ -257,7 +265,6 @@ fn list_paired_sync(journal: &Path, caller: Option<&str>) -> Response {
         Err(true) => return unavailable(),
         Err(false) => return ok_items(Vec::new()),
     };
-    let mut dirty = false;
     let mut items = Vec::new();
     for row in &listed {
         let show = shows_handle(&row.comparison, &listed);
@@ -265,14 +272,7 @@ fn list_paired_sync(journal: &Path, caller: Option<&str>) -> Response {
             .entries
             .iter()
             .any(|entry| entry.fingerprint == row.fingerprint && entry.paused);
-        let handle = if show {
-            match ensure_handle(&mut file, &row.fingerprint, &mut dirty) {
-                Ok(handle) => Some(handle),
-                Err(()) => return unavailable(),
-            }
-        } else {
-            None
-        };
+        let handle = show.then(|| handle_for_cid(&row.fingerprint));
         items.push(item_json(
             handle.as_deref(),
             &row.label,
@@ -280,9 +280,6 @@ fn list_paired_sync(journal: &Path, caller: Option<&str>) -> Response {
             show.then_some(paused),
             caller == Some(row.fingerprint.as_str()),
         ));
-    }
-    if dirty && save_unlocked(journal, &file).is_err() {
-        return unavailable();
     }
     ok_items(items)
 }
@@ -303,7 +300,7 @@ pub(crate) async fn set_paired(journal: &Path, request: Request) -> Response {
         Err(_) => return invalid(),
     };
     let parsed = match serde_json::from_slice::<PauseBody>(&bytes) {
-        Ok(parsed) if valid_handle(&parsed.handle) => parsed,
+        Ok(parsed) if crate::valid_hex_id(&parsed.handle) => parsed,
         _ => return invalid(),
     };
     let journal = journal.to_path_buf();
@@ -313,13 +310,15 @@ pub(crate) async fn set_paired(journal: &Path, request: Request) -> Response {
 }
 
 fn set_paired_sync(journal: &Path, parsed: &PauseBody, caller: Option<&str>) -> Response {
-    let wants_resume = match load(journal) {
+    let wants_resume = match load_unlocked(journal) {
         PauseLoad::Damaged => return unavailable(),
         PauseLoad::Missing => false,
-        PauseLoad::Ready(file) => file
-            .entries
-            .iter()
-            .any(|entry| entry.handle == parsed.handle && entry.paused && !parsed.paused),
+        PauseLoad::Ready(file) => {
+            !parsed.paused
+                && file.entries.iter().any(|entry| {
+                    entry.paused && handle_for_cid(&entry.fingerprint) == parsed.handle
+                })
+        }
     };
     if !wants_resume {
         match apply_post(journal, parsed, None, caller) {
@@ -327,10 +326,10 @@ fn set_paired_sync(journal: &Path, parsed: &PauseBody, caller: Option<&str>) -> 
             PostOutcome::NeedsResumeSample => {}
         }
     }
-    let Ok(_history) = history_lock(journal) else {
+    let Ok(resume_guard) = history::lock_for_pause_resume(journal) else {
         return unavailable();
     };
-    let sample = history_sample(journal);
+    let sample = ResumeSample::from_history(resume_guard.sample());
     match apply_post(journal, parsed, Some(sample), caller) {
         PostOutcome::Responded(response) => response,
         PostOutcome::NeedsResumeSample => unavailable(),
@@ -340,7 +339,7 @@ fn set_paired_sync(journal: &Path, parsed: &PauseBody, caller: Option<&str>) -> 
 fn apply_post(
     journal: &Path,
     parsed: &PauseBody,
-    sample: Option<Result<HistorySample, ()>>,
+    sample: Option<ResumeSample>,
     caller: Option<&str>,
 ) -> PostOutcome {
     let Ok(_lock) = registry_lock(journal) else {
@@ -348,28 +347,59 @@ fn apply_post(
     };
     let mut file = match load_unlocked(journal) {
         PauseLoad::Damaged => return PostOutcome::Responded(unavailable()),
-        PauseLoad::Missing => return PostOutcome::Responded(conflict()),
+        PauseLoad::Missing => PauseFile {
+            version: 1,
+            entries: Vec::new(),
+        },
         PauseLoad::Ready(file) => file,
     };
-    let Some(index) = file
-        .entries
-        .iter()
-        .position(|entry| entry.handle == parsed.handle)
-    else {
-        return PostOutcome::Responded(conflict());
-    };
-    let fingerprint = file.entries[index].fingerprint.clone();
     let listed = match listed_rows(journal) {
         Ok(rows) => rows,
         Err(true) => return PostOutcome::Responded(unavailable()),
         Err(false) => return PostOutcome::Responded(conflict()),
     };
-    let Some(row) = listed.iter().find(|row| row.fingerprint == fingerprint) else {
+    let Some(row) = listed
+        .iter()
+        .find(|row| handle_for_cid(&row.fingerprint) == parsed.handle)
+    else {
         return PostOutcome::Responded(conflict());
     };
     if !shows_handle(&row.comparison, &listed) {
         return PostOutcome::Responded(conflict());
     }
+    let fingerprint = row.fingerprint.clone();
+    let existing = file
+        .entries
+        .iter()
+        .position(|entry| entry.fingerprint == fingerprint);
+    let Some(index) = existing else {
+        if !parsed.paused {
+            return PostOutcome::Responded(ok_items(vec![item_json(
+                Some(&parsed.handle),
+                &row.label,
+                &row.registered_at,
+                Some(false),
+                caller == Some(fingerprint.as_str()),
+            )]));
+        }
+        file.entries.push(PauseEntry {
+            handle: parsed.handle.clone(),
+            fingerprint: fingerprint.clone(),
+            paused: true,
+            floor: None,
+            withheld: Vec::new(),
+        });
+        if save_unlocked(journal, &file).is_err() {
+            return PostOutcome::Responded(unavailable());
+        }
+        return PostOutcome::Responded(ok_items(vec![item_json(
+            Some(&parsed.handle),
+            &row.label,
+            &row.registered_at,
+            Some(true),
+            caller == Some(fingerprint.as_str()),
+        )]));
+    };
     let entry = &mut file.entries[index];
     if entry.paused == parsed.paused {
         let paused = entry.paused;
@@ -378,25 +408,20 @@ fn apply_post(
             &row.label,
             &row.registered_at,
             Some(paused),
-            caller == Some(row.fingerprint.as_str()),
+            caller == Some(fingerprint.as_str()),
         )]));
     }
     if parsed.paused {
+        entry.handle = parsed.handle.clone();
         entry.paused = true;
     } else {
         let Some(sample) = sample else {
             return PostOutcome::NeedsResumeSample;
         };
-        let Ok(sample) = sample else {
-            return PostOutcome::Responded(unavailable());
-        };
+        entry.handle = parsed.handle.clone();
         entry.paused = false;
         entry.floor = sample.floor;
-        for id in sample.pending_ids {
-            if !entry.withheld.iter().any(|kept| kept == &id) {
-                entry.withheld.push(id);
-            }
-        }
+        entry.withheld = sample.pending_ids;
     }
     let paused = file.entries[index].paused;
     if save_unlocked(journal, &file).is_err() {
@@ -496,92 +521,6 @@ fn shows_handle(comparison: &str, rows: &[Listed]) -> bool {
             == 1
 }
 
-fn ensure_handle(file: &mut PauseFile, fingerprint: &str, dirty: &mut bool) -> Result<String, ()> {
-    if let Some(entry) = file
-        .entries
-        .iter()
-        .find(|entry| entry.fingerprint == fingerprint)
-    {
-        return Ok(entry.handle.clone());
-    }
-    let handle = fresh_handle(&file.entries)?;
-    file.entries.push(PauseEntry {
-        handle: handle.clone(),
-        fingerprint: fingerprint.to_owned(),
-        paused: false,
-        floor: None,
-        withheld: Vec::new(),
-    });
-    *dirty = true;
-    Ok(handle)
-}
-
-fn fresh_handle(entries: &[PauseEntry]) -> Result<String, ()> {
-    for _ in 0..4 {
-        let handle = random_hex()?;
-        if !entries.iter().any(|entry| entry.handle == handle) {
-            return Ok(handle);
-        }
-    }
-    Err(())
-}
-
-fn history_sample(journal: &Path) -> Result<HistorySample, ()> {
-    let path = journal.join("health/notifications.json");
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(HistorySample {
-                floor: None,
-                pending_ids: Vec::new(),
-            });
-        }
-        Err(_) => return Err(()),
-    };
-    if bytes.is_empty() {
-        return Err(());
-    }
-    let value: Value = serde_json::from_slice(&bytes).map_err(|_| ())?;
-    let object = value.as_object().ok_or(())?;
-    if object.get("version").and_then(Value::as_u64) != Some(1) {
-        return Err(());
-    }
-    let generation = object
-        .get("generation")
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-        .ok_or(())?
-        .to_owned();
-    let revision = object.get("revision").and_then(Value::as_u64).ok_or(())?;
-    let mut pending_ids = Vec::new();
-    if let Some(pending) = object.get("pending") {
-        let rows = pending.as_array().ok_or(())?;
-        for row in rows {
-            let id = row
-                .get("id")
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty())
-                .ok_or(())?;
-            pending_ids.push(id.to_owned());
-        }
-    }
-    Ok(HistorySample {
-        floor: Some(PauseFloor {
-            generation,
-            revision,
-        }),
-        pending_ids,
-    })
-}
-
-fn load(journal: &Path) -> PauseLoad {
-    let _lock = match registry_lock(journal) {
-        Ok(lock) => lock,
-        Err(_) => return PauseLoad::Damaged,
-    };
-    load_unlocked(journal)
-}
-
 fn pause_file_valid(file: &PauseFile) -> bool {
     if file.version != 1 {
         return false;
@@ -590,7 +529,7 @@ fn pause_file_valid(file: &PauseFile) -> bool {
     let mut handles = HashSet::new();
     for entry in &file.entries {
         if entry.fingerprint.is_empty()
-            || !valid_handle(&entry.handle)
+            || !crate::valid_hex_id(&entry.handle)
             || !fingerprints.insert(entry.fingerprint.as_str())
             || !handles.insert(entry.handle.as_str())
         {
@@ -605,10 +544,10 @@ fn pause_file_valid(file: &PauseFile) -> bool {
     true
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-pub(crate) fn revoke_locked(journal: &Path, cid: &str) -> Result<(), crate::PushStoreError> {
+/// Remove a pairing CID from `config/push-alert-pause.json` while the caller
+/// already holds the `push-registry.json` lock.
+pub(crate) fn remove_cid_locked(journal: &Path, cid: &str) -> Result<(), crate::PushStoreError> {
     let path = pause_path(journal);
-    crate::store::check_cleanup_entry(&path, false)?;
     let mut file = match load_unlocked(journal) {
         PauseLoad::Ready(file) => file,
         PauseLoad::Missing => return Ok(()),
@@ -628,6 +567,13 @@ pub(crate) fn revoke_locked(journal: &Path, cid: &str) -> Result<(), crate::Push
         .map_err(crate::PushStoreError::Write)?;
     }
     Ok(())
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub(crate) fn revoke_locked(journal: &Path, cid: &str) -> Result<(), crate::PushStoreError> {
+    let path = pause_path(journal);
+    crate::store::check_cleanup_entry(&path, false)?;
+    remove_cid_locked(journal, cid)
 }
 
 fn load_unlocked(journal: &Path) -> PauseLoad {
@@ -662,17 +608,6 @@ fn registry_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, (
     let registry = PushRegistry::new(journal);
     hold_lock(
         registry.path(),
-        LockOptions {
-            mode: Some(OWNER_ONLY_MODE),
-            ..LockOptions::default()
-        },
-    )
-    .map_err(|_| ())
-}
-
-fn history_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, ()> {
-    hold_lock(
-        notifications_lock_path(journal),
         LockOptions {
             mode: Some(OWNER_ONLY_MODE),
             ..LockOptions::default()
@@ -795,31 +730,12 @@ fn caller_cid(basis: Option<&Extension<AccessBasis>>) -> Option<String> {
     }
 }
 
-fn valid_handle(handle: &str) -> bool {
-    handle.len() == 32
-        && handle
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-}
-
 fn force_alert_false(items: &mut [Value]) {
     for item in items {
         if let Some(alert) = item.get_mut("alert") {
             *alert = Value::Bool(false);
         }
     }
-}
-
-fn random_hex() -> Result<String, ()> {
-    let mut bytes = [0u8; 16];
-    SystemRandom::new().fill(&mut bytes).map_err(|_| ())?;
-    const HEX: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(32);
-    for byte in bytes {
-        out.push(char::from(HEX[(byte >> 4) as usize]));
-        out.push(char::from(HEX[(byte & 0x0f) as usize]));
-    }
-    Ok(out)
 }
 
 #[cfg(test)]

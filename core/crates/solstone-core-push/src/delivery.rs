@@ -22,31 +22,6 @@ use crate::router::{
 const OWNER_HOUR: time::Duration = time::Duration::hours(1);
 const OWNER_SLOT: time::Duration = time::Duration::minutes(5);
 
-#[cfg(test)]
-type BeforePostHook = Box<dyn Fn(&Path)>;
-
-#[cfg(test)]
-thread_local! {
-    static BEFORE_POST: std::cell::RefCell<Option<BeforePostHook>> =
-        const { std::cell::RefCell::new(None) };
-}
-
-#[cfg(test)]
-pub(crate) fn install_before_post(hook: Option<BeforePostHook>) {
-    BEFORE_POST.with(|cell| *cell.borrow_mut() = hook);
-}
-
-fn before_post(journal: &Path) {
-    #[cfg(test)]
-    BEFORE_POST.with(|cell| {
-        if let Some(hook) = cell.borrow().as_ref() {
-            hook(journal);
-        }
-    });
-    #[cfg(not(test))]
-    let _ = journal;
-}
-
 pub(crate) fn owner_plan(now: OffsetDateTime, hashes: Vec<String>) -> DeliveryPlan {
     DeliveryPlan {
         hashes,
@@ -83,6 +58,32 @@ pub(crate) fn dispatch_id(
     transport: &dyn RelayTransport,
     retry_due: Option<OffsetDateTime>,
 ) -> Settled {
+    dispatch_id_with(
+        journal,
+        portal,
+        id,
+        notification,
+        now,
+        transport,
+        retry_due,
+        |_| {},
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn dispatch_id_with<F>(
+    journal: &Path,
+    portal: &str,
+    id: &str,
+    notification: &Notification,
+    now: OffsetDateTime,
+    transport: &dyn RelayTransport,
+    retry_due: Option<OffsetDateTime>,
+    before_send: F,
+) -> Settled
+where
+    F: FnOnce(&Path),
+{
     let Some(_claim) = history::try_claim_occurrence(journal, id) else {
         return Settled::Busy;
     };
@@ -91,7 +92,7 @@ pub(crate) fn dispatch_id(
         Handoff::Wait => return Settled::Busy,
         Handoff::Stop => return Settled::Done,
     };
-    before_post(journal);
+    before_send(journal);
     if !history::still_pending(journal, id, now) {
         history::cancel_send(journal, id, now);
         return Settled::Done;

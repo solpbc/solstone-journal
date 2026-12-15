@@ -3,124 +3,39 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use axum::body::{Body, to_bytes};
-use axum::http::{Request, StatusCode, header};
+use axum::http::StatusCode;
 use serde_json::{Value, json};
-use sha2::Digest;
-use solstone_core_convey_http::identity::{AccessBasis, Carrier, LinkedDeviceCid};
+use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_io::{LockOptions, hold_lock};
 use tempfile::TempDir;
 use time::OffsetDateTime;
-use tower::ServiceExt;
 
-use super::paired_registration_allowed;
-use crate::delivery::{dispatch_id, install_before_post};
+use crate::delivery::{dispatch_id, dispatch_id_with};
 use crate::envelope::{Notification, format_notification_at, parse_notification_at};
 use crate::history::{
-    TestPending, TestingRow, changes_parked, due_owner_ids, notifications_lock_path,
-    testing_insert, testing_insert_quiet, testing_notify, testing_push_pending,
-    testing_set_generation,
+    TestPending, TestingRow, due_owner_ids, notifications_lock_path, testing_insert,
+    testing_insert_quiet, testing_notify, testing_push_pending, testing_set_generation,
 };
 use crate::owner_notice::{NoticeText, Transition, raise_with_transport};
 use crate::relay::{RelayFault, RelayReply, RelayTransport};
-use crate::router::{RecipientSnapshot, api_router, api_router_with_transport, recipient_snapshot};
+use crate::router::{
+    PreparedPairedTest, RecipientSnapshot, api_router, api_router_with_transport,
+    prepare_paired_test, recipient_snapshot,
+};
+use crate::test_support::{
+    CID_A, CID_B, CID_C, PUSH_KEY, TOKEN_A, TOKEN_A2, TOKEN_B, add_ios_device as add_device, call,
+    history_json as history, linked_basis as basis, park_changes as park,
+    phoenix_journal as journal, selected_hashes as selected, stamp, temp_journal, utc,
+    write_week_file as week_file,
+};
 use crate::weekly::{OnceState, WeeklyHeadsUpRecord, observe_with_transport, poll_with_transport};
-
-const CID_A: &str = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const CID_B: &str = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-const CID_C: &str = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
-const TOKEN_A: &str = "0123456789abcdef";
-const TOKEN_B: &str = "fedcba9876543210";
-const TOKEN_A2: &str = "0011223344556677";
-const PUSH_KEY: &str = "KioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKio";
 
 fn noon() -> OffsetDateTime {
     utc(2026, 8, 10, 19, 0, 0)
 }
 
-fn utc(year: i32, month: u8, day: u8, hour: u8, minute: u8, second: u8) -> OffsetDateTime {
-    let date =
-        time::Date::from_calendar_date(year, time::Month::try_from(month).unwrap(), day).unwrap();
-    OffsetDateTime::new_utc(date, time::Time::from_hms(hour, minute, second).unwrap())
-}
-
-fn stamp(now: OffsetDateTime, minutes: i64) -> String {
-    format_notification_at(now.checked_add(time::Duration::minutes(minutes)).unwrap())
-}
-
-fn journal() -> TempDir {
-    let root = TempDir::new_in("/var/tmp").expect("journal");
-    fs::create_dir_all(root.path().join("config")).unwrap();
-    fs::write(
-        root.path().join("config/journal.json"),
-        r#"{"identity":{"timezone":"America/Phoenix"}}"#,
-    )
-    .unwrap();
-    root
-}
-
 fn registration_hash(cid: &str, token: &str) -> String {
-    let mut hasher = sha2::Sha256::new();
-    sha2::Digest::update(&mut hasher, b"ios\0");
-    sha2::Digest::update(&mut hasher, cid.as_bytes());
-    sha2::Digest::update(&mut hasher, b"\0");
-    sha2::Digest::update(&mut hasher, token.as_bytes());
-    format!("{:x}", sha2::Digest::finalize(hasher))
-}
-
-fn basis(cid: &str) -> AccessBasis {
-    AccessBasis::LinkedDevice {
-        carrier: Carrier::Direct,
-        cid: LinkedDeviceCid::try_from(cid).expect("cid"),
-        leaf_spki: vec![0x30, 0x00],
-    }
-}
-
-fn add_device(root: &Path, cid: &str, token: &str, label: &str) {
-    let ca_dir = root.join("link/ca");
-    fs::create_dir_all(&ca_dir).unwrap();
-    if !ca_dir.join("cert.pem").exists() {
-        let ca = solstone_core_sol_link::ca::generate_ca().expect("ca");
-        let spki_der = ca.spki_der().to_vec();
-        let instance_id = solstone_core_sol_link::ca::jid_from_spki(&spki_der).expect("jid");
-        fs::write(ca_dir.join("cert.pem"), ca.certificate_pem()).unwrap();
-        fs::write(ca_dir.join("private.pem"), ca.private_key_pem()).unwrap();
-        fs::write(
-            root.join("link/state.json"),
-            format!(r#"{{"instance_id":"{instance_id}","home_label":"Test Home"}}"#),
-        )
-        .unwrap();
-    }
-    let mut ledger = solstone_core_sol_link::ledger::AuthorizationLedger::new(root);
-    ledger
-        .add(solstone_core_sol_link::ledger::ClientEntry::new(
-            cid,
-            label,
-            "2026-08-01T00:00:00Z",
-            "inst-1",
-            solstone_core_sol_link::ledger::ClientRole::Roleless,
-        ))
-        .expect("ledger");
-    let path = root.join("config/push-registry.json");
-    let mut reg = if path.exists() {
-        serde_json::from_slice::<Value>(&fs::read(&path).unwrap()).unwrap()
-    } else {
-        json!({"version": 2, "devices": []})
-    };
-    reg["devices"].as_array_mut().unwrap().push(json!({
-        "platform": "ios",
-        "cid": cid,
-        "device_token": token,
-        "bundle_id": "com.solstone.test",
-        "environment": "development",
-        "push_key": PUSH_KEY,
-        "registered_at": "2026-08-10T12:00:00Z"
-    }));
-    fs::write(&path, serde_json::to_vec(&reg).unwrap()).unwrap();
-}
-
-fn history(root: &Path) -> Value {
-    serde_json::from_slice(&fs::read(root.join("health/notifications.json")).unwrap()).unwrap()
+    crate::router::registration_hash(b"ios\0", cid, token)
 }
 
 fn pause_value(root: &Path) -> Value {
@@ -131,15 +46,8 @@ fn pause_bytes(root: &Path) -> Vec<u8> {
     fs::read(root.join("config/push-alert-pause.json")).unwrap_or_default()
 }
 
-fn selected(root: &Path) -> Vec<String> {
-    match recipient_snapshot(root) {
-        RecipientSnapshot::Selected(hashes) => hashes,
-        other => panic!("expected devices, got {other:?}"),
-    }
-}
-
 fn snapshot_without_pause(root: &Path) -> Vec<String> {
-    let copy = TempDir::new_in("/var/tmp").unwrap();
+    let copy = temp_journal();
     fs::create_dir_all(copy.path().join("config")).unwrap();
     fs::create_dir_all(copy.path().join("link")).unwrap();
     fs::copy(
@@ -180,6 +88,7 @@ fn locks_free(root: &Path) -> bool {
 struct Relay {
     journal: PathBuf,
     dispatches: Mutex<Vec<Vec<String>>>,
+    history_at_post: Mutex<Vec<Value>>,
     fail: bool,
     check_locks: bool,
     locks_during_post: Mutex<Option<bool>>,
@@ -190,6 +99,7 @@ impl Relay {
         Self {
             journal: journal.to_path_buf(),
             dispatches: Mutex::new(Vec::new()),
+            history_at_post: Mutex::new(Vec::new()),
             fail: false,
             check_locks: false,
             locks_during_post: Mutex::new(None),
@@ -198,6 +108,10 @@ impl Relay {
 
     fn tokens(&self) -> Vec<Vec<String>> {
         self.dispatches.lock().unwrap().clone()
+    }
+
+    fn history_snapshots(&self) -> Vec<Value> {
+        self.history_at_post.lock().unwrap().clone()
     }
 }
 
@@ -226,6 +140,10 @@ impl RelayTransport for Relay {
         if self.check_locks {
             *self.locks_during_post.lock().unwrap() = Some(locks_free(&self.journal));
         }
+        self.history_at_post
+            .lock()
+            .unwrap()
+            .push(history(&self.journal));
         let parsed: Value = serde_json::from_slice(body).unwrap();
         let tokens: Vec<String> = parsed["devices"]
             .as_array()
@@ -266,13 +184,6 @@ impl RelayTransport for Relay {
     }
 }
 
-struct ClearHook;
-impl Drop for ClearHook {
-    fn drop(&mut self) {
-        install_before_post(None);
-    }
-}
-
 fn notice(title: &str) -> NoticeText {
     NoticeText {
         title: title.to_owned(),
@@ -288,43 +199,6 @@ fn raise(root: &Path, key: &str, now: OffsetDateTime, relay: &Relay) {
         raise_with_transport(root, "https://portal.test", key, &notice(key), now, relay,),
         Transition::Raised
     );
-}
-
-async fn call(
-    app: &axum::Router,
-    method: &str,
-    uri: &str,
-    basis: Option<AccessBasis>,
-    body: Option<Value>,
-) -> (StatusCode, Value, Option<String>) {
-    let request = Request::builder().method(method).uri(uri);
-    let mut request = if let Some(body) = body {
-        request
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(body.to_string()))
-            .expect("request")
-    } else {
-        request.body(Body::empty()).expect("request")
-    };
-    if let Some(basis) = basis {
-        request.extensions_mut().insert(basis);
-    }
-    let response = app.clone().oneshot(request).await.expect("response");
-    let status = response.status();
-    let cache = response
-        .headers()
-        .get(header::CACHE_CONTROL)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned);
-    let bytes = to_bytes(response.into_body(), usize::MAX)
-        .await
-        .expect("body");
-    let value = if bytes.is_empty() {
-        Value::Null
-    } else {
-        serde_json::from_slice(&bytes).unwrap_or(Value::Null)
-    };
-    (status, value, cache)
 }
 
 fn call_blocking(
@@ -373,19 +247,7 @@ fn handle_for(root: &Path, cid: &str) -> String {
 }
 
 fn set_paused(root: &Path, cid: &str, paused: bool) -> (StatusCode, Value) {
-    let handle = if paused {
-        handle_for(root, cid)
-    } else {
-        pause_value(root)["entries"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|entry| entry["fingerprint"] == cid)
-            .unwrap()["handle"]
-            .as_str()
-            .unwrap()
-            .to_owned()
-    };
+    let handle = super::handle_for_cid(cid);
     let (status, body, _) = call_blocking(
         root,
         "POST",
@@ -452,37 +314,6 @@ fn withheld(file: &Value, cid: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-async fn park(
-    app: &axum::Router,
-    journal: &Path,
-    generation: &str,
-    since: u64,
-    who: AccessBasis,
-) -> tokio::task::JoinHandle<(StatusCode, Value, Option<String>)> {
-    let before = changes_parked(journal);
-    let app = app.clone();
-    let generation = generation.to_owned();
-    let journal = journal.to_path_buf();
-    let waiting = tokio::spawn(async move {
-        call(
-            &app,
-            "GET",
-            &format!("/api/notifications/changes?generation={generation}&since={since}&wait=25"),
-            Some(who),
-            None,
-        )
-        .await
-    });
-    tokio::time::timeout(Duration::from_secs(2), async {
-        while changes_parked(&journal) == before {
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("changes wait parked");
-    waiting
-}
-
 fn alert_for(body: &Value, id: &str) -> bool {
     body["items"]
         .as_array()
@@ -496,7 +327,6 @@ fn alert_for(body: &Value, id: &str) -> bool {
 
 #[tokio::test]
 async fn a_paused_pairing_is_omitted_from_the_raise() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -526,22 +356,16 @@ async fn a_paused_pairing_is_omitted_from_the_raise() {
     let generation = listed["generation"].as_str().unwrap().to_owned();
     let waiting_a = park(&app, root.path(), &generation, 0, basis(CID_A)).await;
     let waiting_b = park(&app, root.path(), &generation, 0, basis(CID_B)).await;
-    let seen = Arc::new(Mutex::new(None));
-    let seen_hook = seen.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let row = &history(journal)["pending"][0];
-        let hashes: Vec<String> = row["hashes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|value| value.as_str().unwrap().to_owned())
-            .collect();
-        let control = snapshot_without_pause(journal);
-        *seen_hook.lock().unwrap() = Some((hashes, control));
-    })));
     let relay = Relay::new(root.path());
     raise(root.path(), "disk_low:one", noon(), &relay);
-    let (hashes, control) = seen.lock().unwrap().clone().unwrap();
+    let snap = &relay.history_snapshots()[0];
+    let hashes: Vec<String> = snap["pending"][0]["hashes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    let control = snapshot_without_pause(root.path());
     assert!(!hashes.contains(&hash_a));
     assert!(control.contains(&hash_a));
     let posts = relay.tokens();
@@ -571,7 +395,6 @@ async fn a_paused_pairing_is_omitted_from_the_raise() {
 
 #[test]
 fn a_new_token_stays_paused_and_an_old_retry_does_not_gain_it() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -626,35 +449,27 @@ fn a_new_token_stays_paused_and_an_old_retry_does_not_gain_it() {
     assert_eq!(mine.len(), 1);
     let handle = mine[0]["handle"].as_str().unwrap().to_owned();
     let known = pending_ids(root.path());
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let seen_hook = seen.clone();
-    let known_hook = known.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let row = history(journal)["pending"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|row| !known_hook.iter().any(|id| row["id"] == *id))
-            .cloned()
-            .unwrap();
-        let hashes: Vec<String> = row["hashes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|value| value.as_str().unwrap().to_owned())
-            .collect();
-        let control = snapshot_without_pause(journal);
-        seen_hook.lock().unwrap().push((hashes, control));
-    })));
     let relay = Relay::new(root.path());
     raise(root.path(), "disk_low:second", now, &relay);
-    let observed = seen.lock().unwrap().clone();
-    let (hashes, control) = &observed[0];
+    let snap0 = &relay.history_snapshots()[0];
+    let row = snap0["pending"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| !known.iter().any(|id| row["id"] == *id))
+        .unwrap();
+    let hashes: Vec<String> = row["hashes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    let control = snapshot_without_pause(root.path());
     assert!(!hashes.contains(&hash_a));
     assert!(!hashes.contains(&hash_a2));
     assert!(control.contains(&hash_a) && control.contains(&hash_a2));
     assert_eq!(relay.tokens(), vec![vec![TOKEN_B.to_owned()]]);
-    install_before_post(None);
+
     let (status, _) = set_paused(root.path(), CID_A, false);
     assert_eq!(status, StatusCode::OK);
     let after = relay.tokens().len();
@@ -662,34 +477,29 @@ fn a_new_token_stays_paused_and_an_old_retry_does_not_gain_it() {
     let posts = relay.tokens();
     assert!(posts[after].contains(&TOKEN_A2.to_owned()));
     assert!(posts[after].contains(&TOKEN_B.to_owned()));
-    let retry_seen = Arc::new(Mutex::new(None));
-    let retry_hook = retry_seen.clone();
-    let retry_id = retry.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let row = history(journal)["pending"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|row| row["id"] == retry_id)
-            .cloned()
-            .unwrap();
-        let hashes: Vec<String> = row["hashes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|value| value.as_str().unwrap().to_owned())
-            .collect();
-        let control = snapshot_without_pause(journal);
-        *retry_hook.lock().unwrap() = Some((hashes, control));
-    })));
+
     let before = relay.tokens().len();
+    let before_snaps = relay.history_snapshots().len();
     poll_with_transport(
         root.path(),
         "https://portal.test",
         now.checked_add(time::Duration::minutes(30)).unwrap(),
         &relay,
     );
-    let (hashes, control) = retry_seen.lock().unwrap().clone().unwrap();
+    let retry_snap = &relay.history_snapshots()[before_snaps];
+    let retry_row = retry_snap["pending"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == retry)
+        .unwrap();
+    let hashes: Vec<String> = retry_row["hashes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    let control = snapshot_without_pause(root.path());
     assert!(hashes.contains(&hash_a));
     assert!(!hashes.contains(&hash_a2));
     assert!(control.contains(&hash_a2));
@@ -706,7 +516,6 @@ fn a_new_token_stays_paused_and_an_old_retry_does_not_gain_it() {
 
 #[tokio::test]
 async fn resume_does_not_replay_and_a_second_resume_keeps_the_floor() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -797,7 +606,6 @@ async fn resume_does_not_replay_and_a_second_resume_keeps_the_floor() {
 
 #[tokio::test]
 async fn the_park_and_the_post_do_not_hold_either_lock() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -834,7 +642,6 @@ async fn the_park_and_the_post_do_not_hold_either_lock() {
 
 #[test]
 fn resume_on_the_last_send_posts_the_other_pairing_only() {
-    let _hook = ClearHook;
     let now = noon();
     for fail in [false, true] {
         let root = journal();
@@ -859,33 +666,46 @@ fn resume_on_the_last_send_posts_the_other_pairing_only() {
             },
             now,
         );
-        let relay = Relay::new(root.path());
-        // fail flag
-        let relay = set_fail(relay, fail);
+        let relay = set_fail(Relay::new(root.path()), fail);
+        let notif = Notification {
+            at: now,
+            kind: "disk_low".to_owned(),
+            title: "title".to_owned(),
+            body: "body".to_owned(),
+            open: Some("/app/settings".to_owned()),
+        };
         let id_hook = id.clone();
-        install_before_post(Some(Box::new(move |journal| {
-            let row = history(journal)["pending"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|row| row["id"] == id_hook)
-                .cloned()
-                .unwrap();
-            assert_eq!(row["starts"], 2);
-            let (status, _, _) = call_blocking(
-                journal,
-                "POST",
-                "/api/push/paired-alerts",
-                Some(basis(CID_A)),
-                Some(json!({
-                    "handle": entry(&pause_value(journal), CID_A)["handle"].as_str().unwrap(),
-                    "paused": false
-                })),
-            );
-            assert_eq!(status, StatusCode::OK);
-            assert!(withheld(&pause_value(journal), CID_A).contains(&id_hook));
-        })));
-        poll_with_transport(root.path(), "https://portal.test", now, &relay);
+        let _ = dispatch_id_with(
+            root.path(),
+            "https://portal.test",
+            &id,
+            &notif,
+            now,
+            &relay,
+            now.checked_add(time::Duration::minutes(5)),
+            |journal| {
+                let row = history(journal)["pending"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|row| row["id"] == id_hook)
+                    .cloned()
+                    .unwrap();
+                assert_eq!(row["starts"], 2);
+                let (status, _, _) = call_blocking(
+                    journal,
+                    "POST",
+                    "/api/push/paired-alerts",
+                    Some(basis(CID_A)),
+                    Some(json!({
+                        "handle": super::handle_for_cid(CID_A),
+                        "paused": false
+                    })),
+                );
+                assert_eq!(status, StatusCode::OK);
+                assert!(withheld(&pause_value(journal), CID_A).contains(&id_hook));
+            },
+        );
         let posts = relay.tokens();
         assert_eq!(posts.len(), 1, "fail={fail}");
         assert!(posts[0].contains(&TOKEN_B.to_owned()));
@@ -899,7 +719,6 @@ fn resume_on_the_last_send_posts_the_other_pairing_only() {
             &relay,
         );
         assert_eq!(relay.tokens().len(), before);
-        install_before_post(None);
     }
 
     let root = journal();
@@ -940,7 +759,6 @@ fn set_fail(mut relay: Relay, fail: bool) -> Relay {
 
 #[test]
 fn the_later_poll_dispatches_the_copied_weekly_and_owner_rows() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -1039,54 +857,33 @@ fn the_later_poll_dispatches_the_copied_weekly_and_owner_rows() {
     for id in [&owner, &weekly.to_owned(), &advanced] {
         assert!(withheld(&file, CID_A).contains(id), "{id}");
     }
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let seen_hook = seen.clone();
-    let owner_hook = owner.clone();
-    let weekly_hook = weekly.to_owned();
-    install_before_post(Some(Box::new(move |journal| {
-        let pending = history(journal)["pending"].clone();
-        let rows = pending.as_array().unwrap();
-        if let Some(row) = rows
-            .iter()
-            .find(|row| row["id"] == owner_hook && row["starts"] == 2)
-        {
-            seen_hook.lock().unwrap().push((
-                "owner",
-                row["hashes"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|value| value.as_str().unwrap().to_owned())
-                    .collect::<Vec<_>>(),
-            ));
-        } else if let Some(row) = rows
-            .iter()
-            .find(|row| row["id"] == weekly_hook && row["starts"] == 1)
-        {
-            seen_hook.lock().unwrap().push((
-                "weekly",
-                row["hashes"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|value| value.as_str().unwrap().to_owned())
-                    .collect::<Vec<_>>(),
-            ));
-        }
-    })));
     let later = now.checked_add(time::Duration::minutes(11)).unwrap();
     assert!(due_owner_ids(root.path(), later).contains(&owner));
     let relay = Relay::new(root.path());
     poll_with_transport(root.path(), "https://portal.test", later, &relay);
-    let seen = seen.lock().unwrap().clone();
-    assert!(
-        seen.iter()
-            .any(|(kind, hashes)| kind == &"owner" && hashes.contains(&hash_a))
-    );
-    assert!(
-        seen.iter()
-            .any(|(kind, hashes)| kind == &"weekly" && hashes.contains(&hash_a))
-    );
+    let snaps = relay.history_snapshots();
+    assert!(snaps.iter().any(|snap| {
+        snap["pending"].as_array().unwrap().iter().any(|row| {
+            row["id"] == owner
+                && row["starts"] == 2
+                && row["hashes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|h| h == &hash_a)
+        })
+    }));
+    assert!(snaps.iter().any(|snap| {
+        snap["pending"].as_array().unwrap().iter().any(|row| {
+            row["id"] == weekly
+                && row["starts"] == 1
+                && row["hashes"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|h| h == &hash_a)
+        })
+    }));
     let posts = relay.tokens();
     assert!(posts.len() >= 2, "{posts:?}");
     for post in posts.iter().take(2) {
@@ -1276,7 +1073,6 @@ async fn floor_case(strip_floor: bool) -> TempDir {
 
 #[test]
 fn a_weekly_snapshot_omits_a_paused_pairing() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -1284,18 +1080,6 @@ fn a_weekly_snapshot_omits_a_paused_pairing() {
     assert_eq!(status, StatusCode::OK);
     let hash_a = registration_hash(CID_A, TOKEN_A);
     week_file(root.path(), "20260809");
-    let seen = Arc::new(Mutex::new(None));
-    let seen_hook = seen.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let hashes: Vec<String> = history(journal)["pending"][0]["hashes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|value| value.as_str().unwrap().to_owned())
-            .collect();
-        let control = snapshot_without_pause(journal);
-        *seen_hook.lock().unwrap() = Some((hashes, control));
-    })));
     let relay = Relay::new(root.path());
     observe_with_transport(
         root.path(),
@@ -1305,7 +1089,13 @@ fn a_weekly_snapshot_omits_a_paused_pairing() {
         noon(),
         &relay,
     );
-    let (hashes, control) = seen.lock().unwrap().clone().unwrap();
+    let hashes: Vec<String> = relay.history_snapshots()[0]["pending"][0]["hashes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    let control = snapshot_without_pause(root.path());
     assert!(!hashes.contains(&hash_a));
     assert!(control.contains(&hash_a));
     assert_eq!(relay.tokens(), vec![vec![TOKEN_B.to_owned()]]);
@@ -1333,26 +1123,19 @@ fn a_weekly_snapshot_omits_a_paused_pairing() {
     .unwrap();
     let due = parse_notification_at(&record.due).unwrap();
     let hash_a = registration_hash(CID_A, TOKEN_A);
-    let seen = Arc::new(Mutex::new(None));
-    let seen_hook = seen.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let row = history(journal)["pending"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|row| row["week"] == "20260809")
-            .cloned()
-            .unwrap();
-        let hashes: Vec<String> = row["hashes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|value| value.as_str().unwrap().to_owned())
-            .collect();
-        *seen_hook.lock().unwrap() = Some(hashes);
-    })));
     poll_with_transport(root.path(), "https://portal.test", due, &relay);
-    assert!(seen.lock().unwrap().as_ref().unwrap().contains(&hash_a));
+    let week_hashes: Vec<String> = relay.history_snapshots()[0]["pending"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["week"] == "20260809")
+        .unwrap()["hashes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap().to_owned())
+        .collect();
+    assert!(week_hashes.contains(&hash_a));
     assert_eq!(relay.tokens(), vec![vec![TOKEN_B.to_owned()]]);
     let (status, _) = set_paused(root.path(), CID_A, false);
     assert_eq!(status, StatusCode::OK);
@@ -1363,16 +1146,6 @@ fn a_weekly_snapshot_omits_a_paused_pairing() {
         &relay,
     );
     assert_eq!(relay.tokens().len(), 1);
-}
-
-fn week_file(root: &Path, day: &str) {
-    let dir = root.join("reflections/weekly");
-    fs::create_dir_all(&dir).unwrap();
-    fs::write(
-        dir.join(format!("{day}.json")),
-        r#"{"memories":[{"id":"mem-0"}]}"#,
-    )
-    .unwrap();
 }
 
 #[test]
@@ -1545,7 +1318,6 @@ fn indistinct_rows_have_no_handle_and_a_stale_handle_conflicts() {
 
 #[test]
 fn a_damaged_pause_file_posts_to_nobody() {
-    let _hook = ClearHook;
     let now = noon();
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
@@ -1724,12 +1496,18 @@ fn a_damaged_pause_file_posts_to_nobody() {
 }
 
 #[test]
-fn push_test_and_paired_registration_allowed_follow_the_pause() {
+fn push_test_and_prepare_paired_test_follow_the_pause() {
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "iPad");
     add_device(root.path(), CID_B, TOKEN_B, "iPad ");
-    assert!(paired_registration_allowed(root.path(), CID_A));
-    assert!(paired_registration_allowed(root.path(), CID_B));
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_A),
+        PreparedPairedTest::Ready(_)
+    ));
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_B),
+        PreparedPairedTest::Ready(_)
+    ));
 
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
@@ -1747,23 +1525,39 @@ fn push_test_and_paired_registration_allowed_follow_the_pause() {
         row["device_label"] = json!(label);
     }
     fs::write(&path, serde_json::to_vec(&rows).unwrap()).unwrap();
-    assert!(!paired_registration_allowed(root.path(), CID_A));
-    assert!(paired_registration_allowed(root.path(), CID_B));
-    // Add a second registration to unpaused B so it flips true -> false on count alone.
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_A),
+        PreparedPairedTest::Conflict
+    ));
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_B),
+        PreparedPairedTest::Ready(_)
+    ));
+    // Add a second registration to unpaused B so it flips Ready -> Conflict on count alone.
     add_device(root.path(), CID_B, TOKEN_A2, "iPad ");
-    assert!(!paired_registration_allowed(root.path(), CID_B));
-    // Separate unpaused single-registration pairing flips true -> false on damaged pause file.
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_B),
+        PreparedPairedTest::Conflict
+    ));
+    // Separate unpaused single-registration pairing flips Ready -> Unavailable on damaged pause file.
     add_device(root.path(), CID_C, "1122334455667788", "Phone C");
-    assert!(paired_registration_allowed(root.path(), CID_C));
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_C),
+        PreparedPairedTest::Ready(_)
+    ));
     fs::write(root.path().join("config/push-alert-pause.json"), b"[]").unwrap();
-    assert!(!paired_registration_allowed(root.path(), CID_C));
+    assert!(matches!(
+        prepare_paired_test(root.path(), CID_C),
+        PreparedPairedTest::Unavailable
+    ));
 
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
-    // Listing mints handles and writes push-alert-pause.json with nobody paused.
-    let _ = handle_for(root.path(), CID_A);
-    assert!(root.path().join("config/push-alert-pause.json").exists());
+    // Listing returns deterministic handles without writing push-alert-pause.json.
+    let listed_handle = handle_for(root.path(), CID_A);
+    assert_eq!(listed_handle, super::handle_for_cid(CID_A));
+    assert!(!root.path().join("config/push-alert-pause.json").exists());
     let relay = Arc::new(Relay::new(root.path()));
     let app = api_router_with_transport(root.path(), "https://portal.test", relay.clone());
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -1845,8 +1639,7 @@ fn filter_committed_fails_closed_when_registry_is_unreadable() {
 }
 
 #[test]
-fn first_post_timeout_after_resume_withholds_on_retry_and_preserves_withheld_union() {
-    let _hook = ClearHook;
+fn first_post_timeout_after_resume_withholds_on_retry_and_bounds_withheld_to_pending() {
     let now = noon();
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
@@ -1870,24 +1663,38 @@ fn first_post_timeout_after_resume_withholds_on_retry_and_preserves_withheld_uni
         },
         now,
     );
-    let id_hook = id.clone();
-    install_before_post(Some(Box::new(move |journal| {
-        let (status, _, _) = call_blocking(
-            journal,
-            "POST",
-            "/api/push/paired-alerts",
-            Some(basis(CID_A)),
-            Some(json!({
-                "handle": entry(&pause_value(journal), CID_A)["handle"].as_str().unwrap(),
-                "paused": false
-            })),
-        );
-        assert_eq!(status, StatusCode::OK);
-        assert!(withheld(&pause_value(journal), CID_A).contains(&id_hook));
-    })));
     let failing = set_fail(Relay::new(root.path()), true);
-    poll_with_transport(root.path(), "https://portal.test", now, &failing);
-    install_before_post(None);
+    let notif = Notification {
+        at: now,
+        kind: "disk_low".to_owned(),
+        title: "title".to_owned(),
+        body: "body".to_owned(),
+        open: Some("/app/settings".to_owned()),
+    };
+    let id_hook = id.clone();
+    let _ = dispatch_id_with(
+        root.path(),
+        "https://portal.test",
+        &id,
+        &notif,
+        now,
+        &failing,
+        now.checked_add(time::Duration::minutes(5)),
+        |journal| {
+            let (status, _, _) = call_blocking(
+                journal,
+                "POST",
+                "/api/push/paired-alerts",
+                Some(basis(CID_A)),
+                Some(json!({
+                    "handle": super::handle_for_cid(CID_A),
+                    "paused": false
+                })),
+            );
+            assert_eq!(status, StatusCode::OK);
+            assert!(withheld(&pause_value(journal), CID_A).contains(&id_hook));
+        },
+    );
     assert_eq!(failing.tokens(), vec![vec![TOKEN_B.to_owned()]]);
     assert!(pending_ids(root.path()).contains(&id));
 
@@ -1901,7 +1708,8 @@ fn first_post_timeout_after_resume_withholds_on_retry_and_preserves_withheld_uni
     assert_eq!(succeeding.tokens(), vec![vec![TOKEN_B.to_owned()]]);
     assert!(!pending_ids(root.path()).contains(&id));
 
-    // Second pause/resume cycle preserves earlier withheld id and rejects malformed JSON store.
+    // Second pause/resume cycle bounds `withheld` strictly to currently-pending IDs
+    // (the completed `id` is already covered by `floor`) and rejects malformed history.
     let (status, _) = set_paused(root.path(), CID_A, true);
     assert_eq!(status, StatusCode::OK);
     let id_second = arm_pending(
@@ -1929,8 +1737,11 @@ fn first_post_timeout_after_resume_withholds_on_retry_and_preserves_withheld_uni
     let (status, _) = set_paused(root.path(), CID_A, false);
     assert_eq!(status, StatusCode::OK);
     let kept = withheld(&pause_value(root.path()), CID_A);
-    assert!(kept.contains(&id));
-    assert!(kept.contains(&id_second));
+    assert!(
+        !kept.contains(&id),
+        "completed pending id must be pruned on next resume"
+    );
+    assert_eq!(kept, vec![id_second]);
 }
 
 #[tokio::test]
@@ -2054,7 +1865,6 @@ async fn paired_test_obeys_live_pause_and_resume_for_requested_pairing_only() {
 
 #[test]
 fn pause_and_resume_do_not_rewrite_history_or_status() {
-    let _hook = ClearHook;
     let root = journal();
     add_device(root.path(), CID_A, TOKEN_A, "Phone A");
     add_device(root.path(), CID_B, TOKEN_B, "Phone B");
@@ -2188,7 +1998,10 @@ fn paired_alerts_validates_registry_timestamps_and_pause_file_invariants() {
             serde_json::to_vec(&bad).unwrap(),
         )
         .unwrap();
-        assert!(!paired_registration_allowed(root.path(), CID_A));
+        assert!(matches!(
+            prepare_paired_test(root.path(), CID_A),
+            PreparedPairedTest::Unavailable
+        ));
         let (status, _, _) = call_blocking(
             root.path(),
             "GET",
@@ -2203,7 +2016,6 @@ fn paired_alerts_validates_registry_timestamps_and_pause_file_invariants() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
 fn strict_revocation_retries_pause_cleanup_after_registry_removal() {
-    let _hook = ClearHook;
     let root = journal();
     for (cid, token, label) in [(CID_A, TOKEN_A, "Phone A"), (CID_B, TOKEN_B, "Phone B")] {
         add_device(root.path(), cid, token, label);
@@ -2226,4 +2038,197 @@ fn strict_revocation_retries_pause_cleanup_after_registry_removal() {
         crate::revoke_cid_registrations(root.path(), CID_A).unwrap();
         assert_eq!(pause_value(root.path())["entries"], json!([unrelated]));
     }
+}
+
+#[test]
+fn read_only_get_first_time_post_and_pre_upgrade_random_handle_resume() {
+    let root = journal();
+    add_device(root.path(), CID_A, TOKEN_A, "Phone A");
+    let expected_handle = super::handle_for_cid(CID_A);
+    assert!(crate::valid_hex_id(&expected_handle));
+
+    // GET creates neither push-alert-pause.json nor push-registry.json.lock.
+    let handle = handle_for(root.path(), CID_A);
+    assert_eq!(handle, expected_handle);
+    assert!(!root.path().join("config/push-alert-pause.json").exists());
+    assert!(!root.path().join("config/push-registry.json.lock").exists());
+
+    // First-time POST { paused: false } on absent pause file is idempotent 200 with zero writes.
+    let (status, body, _) = call_blocking(
+        root.path(),
+        "POST",
+        "/api/push/paired-alerts",
+        Some(basis(CID_A)),
+        Some(json!({"handle": expected_handle, "paused": false})),
+    );
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["items"][0]["paused"], false);
+    assert!(!root.path().join("config/push-alert-pause.json").exists());
+
+    // First-time POST { paused: true } lazily creates push-alert-pause.json.
+    let (status, body, _) = call_blocking(
+        root.path(),
+        "POST",
+        "/api/push/paired-alerts",
+        Some(basis(CID_A)),
+        Some(json!({"handle": expected_handle, "paused": true})),
+    );
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["items"][0]["paused"], true);
+    assert_eq!(
+        entry(&pause_value(root.path()), CID_A)["handle"],
+        expected_handle
+    );
+
+    // Pre-upgrade random 32-hex handle on disk: GET returns deterministic handle,
+    // POST resume matches by fingerprint, succeeds, and normalizes handle on disk.
+    let legacy_handle = "deadbeefdeadbeefdeadbeefdeadbeef";
+    assert_ne!(legacy_handle, expected_handle);
+    fs::write(
+        root.path().join("config/push-alert-pause.json"),
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "entries": [{
+                "handle": legacy_handle,
+                "fingerprint": CID_A,
+                "paused": true
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(handle_for(root.path(), CID_A), expected_handle);
+    let (status, body, _) = call_blocking(
+        root.path(),
+        "POST",
+        "/api/push/paired-alerts",
+        Some(basis(CID_A)),
+        Some(json!({"handle": expected_handle, "paused": false})),
+    );
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["items"][0]["paused"], false);
+    assert_eq!(
+        entry(&pause_value(root.path()), CID_A)["handle"],
+        expected_handle
+    );
+}
+
+#[test]
+fn remove_cid_registrations_always_clears_pause_entry_even_without_push_token() {
+    // Case 1: CID_A paused, push-registry.json has zero tokens for CID_A (only CID_B).
+    let root = journal();
+    add_device(root.path(), CID_B, TOKEN_B, "Phone B");
+    fs::write(
+        root.path().join("config/push-alert-pause.json"),
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "entries": [
+                {"handle": super::handle_for_cid(CID_A), "fingerprint": CID_A, "paused": true},
+                {"handle": super::handle_for_cid(CID_B), "fingerprint": CID_B, "paused": true}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    crate::remove_cid_registrations(root.path(), CID_A).unwrap();
+    let remaining = pause_value(root.path())["entries"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0]["fingerprint"], CID_B);
+
+    // Case 2: push-registry.json completely absent, pause entry for CID_A still present.
+    let root = journal();
+    fs::write(
+        root.path().join("config/push-alert-pause.json"),
+        serde_json::to_vec(&json!({
+            "version": 1,
+            "entries": [
+                {"handle": super::handle_for_cid(CID_A), "fingerprint": CID_A, "paused": true},
+                {"handle": super::handle_for_cid(CID_B), "fingerprint": CID_B, "paused": true}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    crate::remove_cid_registrations(root.path(), CID_A).unwrap();
+    let remaining = pause_value(root.path())["entries"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0]["fingerprint"], CID_B);
+}
+
+#[test]
+fn resume_waits_for_notifications_lock_across_sample_and_commit() {
+    let root = journal();
+    add_device(root.path(), CID_A, TOKEN_A, "Phone A");
+    assert_eq!(set_paused(root.path(), CID_A, true).0, StatusCode::OK);
+    let now = noon();
+    let created = stamp(now, 0);
+    let _ = testing_insert(
+        root.path(),
+        TestingRow {
+            kind: "disk_low",
+            title: "t",
+            body: "b",
+            target: Some("/app/settings"),
+            state: "active",
+            created_at: &created,
+            resolved_at: None,
+            read: false,
+        },
+    );
+
+    // Hold config/push-registry.json lock before starting resume, then verify
+    // notifications.lock is ALREADY held while resume blocks on registry_lock
+    // (proving notifications.lock spans the sample AND the pause-file commit).
+    let reg_lock = hold_lock(
+        root.path().join("config/push-registry.json"),
+        LockOptions {
+            mode: Some(0o600),
+            ..LockOptions::default()
+        },
+    )
+    .unwrap();
+    let path = root.path().to_path_buf();
+    let handle = super::handle_for_cid(CID_A);
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let res = call_blocking(
+            &path,
+            "POST",
+            "/api/push/paired-alerts",
+            Some(basis(CID_A)),
+            Some(json!({"handle": handle, "paused": false})),
+        );
+        let _ = done_tx.send(res.0);
+    });
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let mut saw_notif_lock = false;
+    while std::time::Instant::now() < deadline {
+        if solstone_core_journal_io::lock_is_held(notifications_lock_path(root.path()))
+            .unwrap_or(false)
+        {
+            saw_notif_lock = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(
+        saw_notif_lock,
+        "resume must hold notifications.lock while waiting on push-registry.json lock"
+    );
+    assert!(
+        done_rx.try_recv().is_err(),
+        "resume must not complete before push-registry.json lock is released"
+    );
+    drop(reg_lock);
+    let status = done_rx
+        .recv_timeout(Duration::from_secs(5))
+        .expect("resume completes after lock release");
+    assert_eq!(status, StatusCode::OK);
+    worker.join().unwrap();
 }

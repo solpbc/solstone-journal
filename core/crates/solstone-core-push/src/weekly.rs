@@ -41,7 +41,9 @@ pub struct WeeklyHeadsUpRecord {
     pub week: String,
     pub state: OnceState,
     pub due: String,
+    #[serde(default)]
     pub reselect: bool,
+    #[serde(default)]
     pub failed: Vec<String>,
 }
 
@@ -204,6 +206,36 @@ pub(crate) fn observe_with_transport(
         return;
     };
 
+    let due_time = initial_due(journal, now);
+    let due_str = format_notification_at(due_time);
+
+    // Stage in history BEFORE writing the weekly once-record so a history failure
+    // leaves no orphaned Pending file that a later poll would silently close.
+    // The recipient set is chosen here, whether the week is already due or not.
+    let (target_state, should_deliver) = match delivery::weekly_snapshot(journal) {
+        RecipientSnapshot::Unreadable => {
+            if history::ensure_weekly(journal, day, now, true).is_err() {
+                log::warn!("weekly heads-up history ensure failed for {day}; will retry");
+                return;
+            }
+            (OnceState::Done, false)
+        }
+        RecipientSnapshot::Selected(hashes) => {
+            if history::stage_weekly(journal, day, hashes, &due_str, now).is_err() {
+                log::warn!("weekly heads-up history stage failed for {day}; will retry");
+                return;
+            }
+            (OnceState::Pending, true)
+        }
+        RecipientSnapshot::NoneRegistered => {
+            if history::stage_weekly(journal, day, Vec::new(), &due_str, now).is_err() {
+                log::warn!("weekly heads-up history stage failed for {day}; will retry");
+                return;
+            }
+            (OnceState::Pending, true)
+        }
+    };
+
     let lock = match hold_lock(
         lock_path(journal),
         LockOptions {
@@ -219,14 +251,11 @@ pub(crate) fn observe_with_transport(
         return;
     }
 
-    let due_time = initial_due(journal, now);
-    let due_str = format_notification_at(due_time);
-
     let initial_record = WeeklyHeadsUpRecord {
         version: 1,
         week: day.to_owned(),
-        state: OnceState::Pending,
-        due: due_str.clone(),
+        state: target_state,
+        due: due_str,
         reselect: false,
         failed: Vec::new(),
     };
@@ -253,22 +282,7 @@ pub(crate) fn observe_with_transport(
     }
 
     drop(lock);
-    // The recipient set is chosen here, whether the week is already due or not.
-    // A later poll sends that set or closes the week. It does not look again.
-    match delivery::weekly_snapshot(journal) {
-        RecipientSnapshot::Unreadable => {
-            mark_done(&path, &initial_record);
-            let _ = history::ensure_weekly(journal, day, now, true);
-            return;
-        }
-        RecipientSnapshot::Selected(hashes) => {
-            let _ = history::stage_weekly(journal, day, hashes, &due_str, now);
-        }
-        RecipientSnapshot::NoneRegistered => {
-            let _ = history::stage_weekly(journal, day, Vec::new(), &due_str, now);
-        }
-    }
-    if now < due_time {
+    if !should_deliver || now < due_time {
         return;
     }
     // Poll claims this week for itself. The create-file claim has to be gone
@@ -358,7 +372,7 @@ fn deliver_due_record(
     }
     drop(_lock);
     if record.reselect {
-        mark_done(path, &record);
+        mark_done(journal, path, &record);
         return;
     }
     match history::week_choice(journal, &record.week, now) {
@@ -368,17 +382,25 @@ fn deliver_due_record(
                 history::cancel_send(journal, &id, now);
             }
             // One quiet history row, and no recipient lookup. A deleted episode stays deleted.
-            let _ = history::ensure_weekly(journal, &record.week, now, false);
-            mark_done(path, &record);
+            if history::ensure_weekly(journal, &record.week, now, false).is_err() {
+                return;
+            }
+            mark_done(journal, path, &record);
         }
         history::WeekChoice::Send(id) => {
-            let Ok(committed_id) = history::ensure_weekly(journal, &record.week, now, true) else {
-                return;
-            };
-            if committed_id != id {
-                history::cancel_send(journal, &id, now);
-                mark_done(path, &record);
-                return;
+            match history::ensure_weekly(journal, &record.week, now, true) {
+                Err(()) => return,
+                Ok(history::WeeklyEnsure::Retired) => {
+                    history::cancel_send(journal, &id, now);
+                    mark_done(journal, path, &record);
+                    return;
+                }
+                Ok(history::WeeklyEnsure::Active(committed_id)) if committed_id != id => {
+                    history::cancel_send(journal, &id, now);
+                    mark_done(journal, path, &record);
+                    return;
+                }
+                Ok(history::WeeklyEnsure::Active(_)) => {}
             }
             settle_week(journal, portal, path, &record, &id, now, transport);
         }
@@ -406,22 +428,8 @@ fn settle_week(
     );
     match settled {
         Settled::Busy => {}
-        Settled::Retry { due, hashes } => {
-            let mut updated = record.clone();
-            updated.state = OnceState::Retry;
-            updated.reselect = false;
-            updated.failed = hashes;
-            updated.due = due;
-            let _ = write_json(
-                path,
-                &updated,
-                JsonWriteOptions {
-                    mode: Some(OWNER_ONLY_MODE),
-                    ..JsonWriteOptions::default()
-                },
-            );
-        }
-        Settled::Done => mark_done(path, record),
+        Settled::Retry { due, hashes } => write_retry(journal, path, record, due, hashes),
+        Settled::Done => mark_done(journal, path, record),
     }
 }
 
@@ -435,7 +443,53 @@ fn weekly_notification(day: &str, now: OffsetDateTime) -> Notification {
     }
 }
 
-fn mark_done(path: &Path, record: &WeeklyHeadsUpRecord) {
+fn write_retry(
+    journal: &Path,
+    path: &Path,
+    record: &WeeklyHeadsUpRecord,
+    due: String,
+    hashes: Vec<String>,
+) {
+    let Ok(_lock) = hold_lock(
+        lock_path(journal),
+        LockOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..LockOptions::default()
+        },
+    ) else {
+        return;
+    };
+    if read_weekly_record(path).is_some_and(|current| current.state == OnceState::Done) {
+        return;
+    }
+    let mut updated = record.clone();
+    updated.state = OnceState::Retry;
+    updated.reselect = false;
+    updated.failed = hashes;
+    updated.due = due;
+    let _ = write_json(
+        path,
+        &updated,
+        JsonWriteOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..JsonWriteOptions::default()
+        },
+    );
+}
+
+fn mark_done(journal: &Path, path: &Path, record: &WeeklyHeadsUpRecord) {
+    let Ok(_lock) = hold_lock(
+        lock_path(journal),
+        LockOptions {
+            mode: Some(OWNER_ONLY_MODE),
+            ..LockOptions::default()
+        },
+    ) else {
+        return;
+    };
+    if read_weekly_record(path).is_some_and(|current| current.state == OnceState::Done) {
+        return;
+    }
     let mut updated = record.clone();
     updated.state = OnceState::Done;
     updated.reselect = false;
@@ -647,15 +701,7 @@ mod tests {
     }
 
     fn setup_test_journal() -> TempDir {
-        let root = TempDir::new_in("/var/tmp").expect("temp dir");
-        let config_dir = root.path().join("config");
-        fs::create_dir_all(&config_dir).unwrap();
-        fs::write(
-            config_dir.join("journal.json"),
-            r#"{"identity":{"timezone":"America/Phoenix"}}"#,
-        )
-        .unwrap();
-        root
+        crate::test_support::phoenix_journal()
     }
 
     fn write_week_file(root: &Path, day: &str, memories_count: usize, sentinel: Option<&str>) {
@@ -1771,8 +1817,7 @@ mod tests {
     fn not_due_week_stays_pending_without_a_history_row() {
         let root = setup_test_journal();
         write_week_file(root.path(), "20260809", 1, None);
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe::default());
-        crate::router::install_delivery_probe(Some(probe.clone()));
+        let transport = MockTransport::new(200, vec![]);
         let now = utc_dt(2026, 8, 16, 10, 15, 0);
         observe_with_transport(
             root.path(),
@@ -1780,7 +1825,7 @@ mod tests {
             "weekly_reflection",
             "20260809",
             now,
-            &MockTransport::new(200, vec![]),
+            &transport,
         );
         let record: WeeklyHeadsUpRecord = serde_json::from_str(
             &fs::read_to_string(record_path(root.path(), "20260809")).unwrap(),
@@ -1800,8 +1845,7 @@ mod tests {
                 .map(|pending| !pending.is_empty())
                 .unwrap_or(false)
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
-        crate::router::install_delivery_probe(None);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
     }
 
     #[test]
@@ -1813,17 +1857,15 @@ mod tests {
             "2026-08-16T16:00:00Z",
             OnceState::Done,
         );
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe::default());
-        crate::router::install_delivery_probe(Some(probe.clone()));
+        let transport = MockTransport::new(200, vec![]);
         poll_with_transport(
             root.path(),
             "https://portal.test",
             utc_dt(2026, 8, 16, 21, 0, 0),
-            &MockTransport::new(200, vec![]),
+            &transport,
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
         assert!(history_value(root.path()).is_null());
-        crate::router::install_delivery_probe(None);
     }
 
     #[test]
@@ -1837,15 +1879,14 @@ mod tests {
         );
         fs::create_dir_all(root.path().join("health")).unwrap();
         fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe::default());
-        crate::router::install_delivery_probe(Some(probe.clone()));
+        let transport = MockTransport::new(200, vec![]);
         poll_with_transport(
             root.path(),
             "https://portal.test",
             utc_dt(2026, 8, 16, 21, 0, 0),
-            &MockTransport::new(200, vec![]),
+            &transport,
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
         let record: WeeklyHeadsUpRecord = serde_json::from_str(
             &fs::read_to_string(record_path(root.path(), "20260809")).unwrap(),
         )
@@ -1855,7 +1896,6 @@ mod tests {
             fs::read(root.path().join("health/notifications.json")).unwrap(),
             b"{"
         );
-        crate::router::install_delivery_probe(None);
     }
 
     #[test]
@@ -1873,17 +1913,10 @@ mod tests {
             1
         );
         assert_eq!(alert_rows(root.path()), 1);
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe::default());
-        crate::router::install_delivery_probe(Some(probe.clone()));
+        let transport = MockTransport::new(200, vec![]);
         let now = utc_dt(2026, 8, 16, 21, 0, 0);
-        poll_with_transport(
-            root.path(),
-            "https://portal.test",
-            now,
-            &MockTransport::new(200, vec![]),
-        );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
-        assert_eq!(probe.no_recipient.load(Ordering::SeqCst), 0);
+        poll_with_transport(root.path(), "https://portal.test", now, &transport);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
         let record: WeeklyHeadsUpRecord =
             serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
                 .unwrap();
@@ -1898,14 +1931,8 @@ mod tests {
             1
         );
         assert_eq!(alert_rows(root.path()), 1);
-        poll_with_transport(
-            root.path(),
-            "https://portal.test",
-            now,
-            &MockTransport::new(200, vec![]),
-        );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
-        crate::router::install_delivery_probe(None);
+        poll_with_transport(root.path(), "https://portal.test", now, &transport);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
     }
 
     #[test]
@@ -1914,15 +1941,14 @@ mod tests {
         let day = "20260809";
         write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
         fs::write(root.path().join("config/push-registry.json"), b"{").unwrap();
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe::default());
-        crate::router::install_delivery_probe(Some(probe.clone()));
+        let transport = MockTransport::new(200, vec![]);
         poll_with_transport(
             root.path(),
             "https://portal.test",
             utc_dt(2026, 8, 16, 21, 30, 0),
-            &MockTransport::new(200, vec![]),
+            &transport,
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
         let record: WeeklyHeadsUpRecord =
             serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
                 .unwrap();
@@ -1946,9 +1972,9 @@ mod tests {
             root.path(),
             "https://portal.test",
             utc_dt(2026, 8, 16, 22, 0, 0),
-            &MockTransport::new(200, vec![]),
+            &transport,
         );
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -1957,7 +1983,6 @@ mod tests {
             1
         );
         assert_eq!(alert_rows(root.path()), 0);
-        crate::router::install_delivery_probe(None);
     }
 
     #[test]
@@ -1987,25 +2012,20 @@ mod tests {
             release: release.clone(),
             history_held: std::sync::atomic::AtomicBool::new(false),
             weekly_held: std::sync::atomic::AtomicBool::new(false),
+            file_ready: std::sync::atomic::AtomicBool::new(false),
+            history_file: root.path().join("health/notifications.json"),
             history_lock: root.path().join("health/notifications.lock"),
             weekly_lock: lock_path(root.path()),
-        });
-        let probe = std::sync::Arc::new(crate::router::DeliveryProbe {
-            journal: Mutex::new(Some(root.path().to_path_buf())),
-            ..crate::router::DeliveryProbe::default()
         });
         let finished = std::sync::Arc::new(AtomicUsize::new(0));
         let mut handles = Vec::new();
         for _ in 0..2 {
             let transport = transport.clone();
-            let probe = probe.clone();
             let finished = finished.clone();
             let journal = root.path().to_path_buf();
             handles.push(std::thread::spawn(move || {
-                crate::router::install_delivery_probe(Some(probe));
                 poll_with_transport(&journal, "https://portal.test", now, transport.as_ref());
                 finished.fetch_add(1, Ordering::SeqCst);
-                crate::router::install_delivery_probe(None);
             }));
         }
         entered_rx
@@ -2026,8 +2046,7 @@ mod tests {
         for handle in handles {
             handle.join().unwrap();
         }
-        assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
-        assert!(probe.file_ready.load(Ordering::SeqCst));
+        assert!(transport.file_ready.load(Ordering::SeqCst));
         assert_eq!(
             history_value(root.path())["items"]
                 .as_array()
@@ -2040,6 +2059,192 @@ mod tests {
             "/app/home/week/20260809"
         );
         assert_eq!(alert_rows(root.path()), 1);
+    }
+
+    #[test]
+    fn failed_stage_leaves_no_pending_record_and_recovers_on_next_observe() {
+        let root = setup_test_journal();
+        let day = "20260809";
+        write_week_file(root.path(), day, 1, None);
+        fs::create_dir_all(root.path().join("health")).unwrap();
+        fs::write(root.path().join("health/notifications.json"), b"{").unwrap();
+        let transport = MockTransport::new(200, vec![]);
+        let now = utc_dt(2026, 8, 16, 10, 15, 0);
+        observe_with_transport(
+            root.path(),
+            "https://portal.test",
+            "weekly_reflection",
+            day,
+            now,
+            &transport,
+        );
+        assert!(
+            !record_path(root.path(), day).exists(),
+            "failed stage_weekly must not leave a Pending once-record"
+        );
+
+        // Once history is healthy, a subsequent observe stages cleanly.
+        fs::remove_file(root.path().join("health/notifications.json")).unwrap();
+        observe_with_transport(
+            root.path(),
+            "https://portal.test",
+            "weekly_reflection",
+            day,
+            now,
+            &transport,
+        );
+        assert!(record_path(root.path(), day).exists());
+        assert_eq!(
+            history_value(root.path())["pending"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn retired_week_drops_pending_and_settles_done_without_sending() {
+        let root = setup_test_journal();
+        let day = "20260809";
+        let now = utc_dt(2026, 8, 16, 21, 0, 0);
+        let cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        write_device_and_ledger(root.path(), cid, "0123456789abcdef", "2026-08-10T12:00:00Z");
+        let hashes = match crate::delivery::weekly_snapshot(root.path()) {
+            crate::router::RecipientSnapshot::Selected(hashes) => hashes,
+            other => panic!("expected devices, got {other:?}"),
+        };
+        let id = match crate::history::ensure_weekly(root.path(), day, now, true).unwrap() {
+            crate::history::WeeklyEnsure::Active(id) => id,
+            crate::history::WeeklyEnsure::Retired => panic!("expected active"),
+        };
+        // Delete the weekly item -> moves `weekly:<day>` into `retired_episodes`.
+        assert!(crate::history::testing_delete(root.path(), &id, now));
+        assert!(
+            history_value(root.path())["episodes"]
+                .get(format!("weekly:{day}"))
+                .is_none()
+        );
+        // Simulate a stale staged pending row and Pending once-record for the retired week.
+        crate::history::testing_push_pending(
+            root.path(),
+            &id,
+            crate::history::TestPending {
+                hashes,
+                starts: 0,
+                recorded: false,
+                due: "2026-08-16T16:00:00Z".to_owned(),
+                occurrence_end: None,
+                week: Some(day.to_owned()),
+            },
+            now,
+        );
+        write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
+
+        let transport = MockTransport::new(200, vec![]);
+        poll_with_transport(root.path(), "https://portal.test", now, &transport);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
+        let record: WeeklyHeadsUpRecord =
+            serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
+                .unwrap();
+        assert_eq!(record.state, OnceState::Done);
+        let after = history_value(root.path());
+        assert!(after["items"].as_array().unwrap().is_empty());
+        assert!(
+            after["pending"]
+                .as_array()
+                .map(|rows| rows.is_empty())
+                .unwrap_or(true)
+        );
+    }
+
+    #[test]
+    fn legacy_weekly_record_fixture_deserializes_and_unknown_fields_are_rejected() {
+        let root = setup_test_journal();
+        let day = "20260809";
+        fs::create_dir_all(heads_up_dir(root.path())).unwrap();
+        // Raw v2.0.109 fixture with `reselect: true` and `failed` hashes.
+        let v2_109 = r#"{
+            "version": 1,
+            "week": "20260809",
+            "state": "pending",
+            "due": "2026-08-16T16:00:00Z",
+            "reselect": true,
+            "failed": ["deadbeef"]
+        }"#;
+        fs::write(record_path(root.path(), day), v2_109).unwrap();
+        let parsed: WeeklyHeadsUpRecord = serde_json::from_str(v2_109).unwrap();
+        assert!(parsed.reselect);
+        assert_eq!(parsed.failed, vec!["deadbeef"]);
+
+        // Minimal fixture omitting defaulted fields also parses cleanly.
+        let minimal = r#"{
+            "version": 1,
+            "week": "20260809",
+            "state": "pending",
+            "due": "2026-08-16T16:00:00Z"
+        }"#;
+        let parsed_min: WeeklyHeadsUpRecord = serde_json::from_str(minimal).unwrap();
+        assert!(!parsed_min.reselect);
+        assert!(parsed_min.failed.is_empty());
+
+        // Unknown fields stay rejected.
+        let unknown = r#"{
+            "version": 1,
+            "week": "20260809",
+            "state": "pending",
+            "due": "2026-08-16T16:00:00Z",
+            "unexpected": 1
+        }"#;
+        assert!(serde_json::from_str::<WeeklyHeadsUpRecord>(unknown).is_err());
+
+        // Polling settles the legacy `reselect: true` record cleanly to Done.
+        let transport = MockTransport::new(200, vec![]);
+        poll_with_transport(
+            root.path(),
+            "https://portal.test",
+            utc_dt(2026, 8, 16, 21, 0, 0),
+            &transport,
+        );
+        let settled: WeeklyHeadsUpRecord =
+            serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
+                .unwrap();
+        assert_eq!(settled.state, OnceState::Done);
+        assert!(!settled.reselect);
+        assert_eq!(transport.calls.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn failed_ensure_weekly_on_close_keeps_pending_record_until_history_is_writable() {
+        let root = setup_test_journal();
+        let day = "20260809";
+        let now = utc_dt(2026, 8, 16, 21, 0, 0);
+        write_pending(root.path(), day, "2026-08-16T16:00:00Z", OnceState::Pending);
+        // With notifications.json absent, week_choice returns Close(None) without
+        // touching the history lock sidecar; obstructing the lock sidecar as a directory
+        // makes ensure_weekly fail cleanly and must leave <day>.json Pending.
+        let lock_dir = root.path().join("health/notifications.lock.lock");
+        fs::create_dir_all(&lock_dir).unwrap();
+        let transport = MockTransport::new(200, vec![]);
+        poll_with_transport(root.path(), "https://portal.test", now, &transport);
+        let still_pending: WeeklyHeadsUpRecord =
+            serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
+                .unwrap();
+        assert_eq!(still_pending.state, OnceState::Pending);
+
+        // Removing the lock obstruction lets the next poll record the quiet weekly row and settle.
+        fs::remove_dir(&lock_dir).unwrap();
+        poll_with_transport(root.path(), "https://portal.test", now, &transport);
+        let settled: WeeklyHeadsUpRecord =
+            serde_json::from_str(&fs::read_to_string(record_path(root.path(), day)).unwrap())
+                .unwrap();
+        assert_eq!(settled.state, OnceState::Done);
+        let stored = history_value(root.path());
+        assert_eq!(stored["items"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            stored["items"][0]["target"],
+            format!("/app/home/week/{day}")
+        );
     }
 
     struct Release(std::sync::Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>);
@@ -2057,6 +2262,8 @@ mod tests {
         release: std::sync::Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
         history_held: std::sync::atomic::AtomicBool,
         weekly_held: std::sync::atomic::AtomicBool,
+        file_ready: std::sync::atomic::AtomicBool,
+        history_file: PathBuf,
         history_lock: PathBuf,
         weekly_lock: PathBuf,
     }
@@ -2091,6 +2298,12 @@ mod tests {
             if self.posts.fetch_add(1, Ordering::SeqCst) != 0 {
                 return;
             }
+            self.file_ready.store(
+                fs::read(&self.history_file)
+                    .map(|bytes| !bytes.is_empty())
+                    .unwrap_or(false),
+                Ordering::SeqCst,
+            );
             self.history_held.store(
                 solstone_core_journal_io::lock_is_held(&self.history_lock).unwrap(),
                 Ordering::SeqCst,

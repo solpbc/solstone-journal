@@ -141,22 +141,10 @@ pub(crate) struct IssuedTokens {
     #[allow(dead_code)]
     pub(crate) token_id: String,
     pub(crate) expires_in: i64,
-    /// Present only when this exchange is the first grant the store has ever
-    /// held for the client id, in any cohort: no client record with that id
-    /// had redeemed a code before and no grant for it was held. A refresh
-    /// never sets it. The access notice does not read this marker.
-    #[allow(dead_code)]
-    pub(crate) first_grant: Option<FirstGrant>,
     /// Present when this exchange inserted a grant and no grant row for that
     /// client id existed immediately before the insert. A still-stored row
     /// suppresses it. A refresh never sets it.
     pub(crate) access_notice: Option<AccessNotice>,
-}
-
-/// The owner-visible name of a client receiving its first grant.
-pub(crate) struct FirstGrant {
-    #[allow(dead_code)]
-    pub(crate) client_name: Option<String>,
 }
 
 /// The grant row a new access notice belongs to.
@@ -1262,19 +1250,6 @@ impl OAuthStore {
             let client_record_id = client.id.clone();
             let stored_client_id = client.client_id.clone();
             let revocation_generation = client.revocation_generation;
-            // A redemption sets `last_used_at`, and a client record that has
-            // one is never pruned, so its absence across every record with
-            // this id is the store's own fact that none was granted before.
-            let first_grant =
-                (!store.clients.iter().any(|known| {
-                    known.client_id == stored_client_id && known.last_used_at.is_some()
-                }) && !store
-                    .grants
-                    .iter()
-                    .any(|grant| grant.client_id == stored_client_id))
-                .then(|| FirstGrant {
-                    client_name: client.client_name.clone(),
-                });
             let access_notice = new_grant_notice(
                 &store.grants,
                 &stored_client_id,
@@ -1307,7 +1282,6 @@ impl OAuthStore {
                 refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                 token_id: grant_id,
                 expires_in: ACCESS_TTL_SECS,
-                first_grant,
                 access_notice,
             })
         })?;
@@ -1642,7 +1616,6 @@ impl OAuthStore {
                     refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                     token_id: grant_id,
                     expires_in: ACCESS_TTL_SECS,
-                    first_grant: None,
                     access_notice: None,
                 })
             }
@@ -1665,7 +1638,6 @@ impl OAuthStore {
                     refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                     token_id: grant_id,
                     expires_in: ACCESS_TTL_SECS,
-                    first_grant: None,
                     access_notice,
                 })
             }
@@ -1811,7 +1783,6 @@ impl OAuthStore {
                 refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                 token_id: target_grant_id,
                 expires_in: ACCESS_TTL_SECS,
-                first_grant: None,
                 access_notice: None,
             })
         } else if let Some(hex) = target.strip_prefix("source:") {
@@ -1871,7 +1842,6 @@ impl OAuthStore {
                 refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                 token_id: grant_id,
                 expires_in: ACCESS_TTL_SECS,
-                first_grant: None,
                 access_notice: None,
             })
         } else {
@@ -1968,7 +1938,6 @@ impl OAuthStore {
                                 refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                                 token_id: store.grants[index].id.clone(),
                                 expires_in: ACCESS_TTL_SECS,
-                                first_grant: None,
                                 access_notice: None,
                             }),
                         );
@@ -2032,7 +2001,6 @@ impl OAuthStore {
                         refresh_token: URL_SAFE_NO_PAD.encode(refresh_bytes),
                         token_id: grant.id.clone(),
                         expires_in: ACCESS_TTL_SECS,
-                        first_grant: None,
                         access_notice: None,
                     }),
                 )
@@ -3508,7 +3476,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_client_ids_first_grant_ever_is_marked_first() {
+    fn access_notice_marks_new_grants_only() {
         let _guard = NowGuard;
         let start = "2026-09-27T12:00:00Z".parse::<jiff::Timestamp>().unwrap();
         set_now(start.as_second());
@@ -3528,8 +3496,6 @@ mod tests {
         };
         let client = register(agent, "192.0.2.1");
         let first = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
-        let marked = first.first_grant.as_ref().expect("first grant is marked");
-        assert_eq!(marked.client_name.as_deref(), Some("Agent"));
         let notice = first.access_notice.as_ref().expect("a new grant row");
         assert_eq!(notice.grant_id, first.token_id);
         assert_eq!(notice.client_name.as_deref(), Some("Agent"));
@@ -3537,7 +3503,6 @@ mod tests {
         let refreshed = store
             .refresh_grant(&first.refresh_token, agent, &binding)
             .unwrap();
-        assert!(refreshed.first_grant.is_none(), "a refresh is not a grant");
         assert!(
             refreshed.access_notice.is_none(),
             "a refresh is the same grant"
@@ -3549,7 +3514,6 @@ mod tests {
         assert!(grace.access_notice.is_none(), "grace stays the same grant");
         assert_eq!(grace.token_id, first.token_id);
         let again = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
-        assert!(again.first_grant.is_none(), "pairing again while connected");
         assert!(
             again.access_notice.is_none(),
             "a stored row suppresses the notice"
@@ -3559,10 +3523,6 @@ mod tests {
             store.revoke_grant_by_id(grant).unwrap();
         }
         let after_disconnect = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
-        assert!(
-            after_disconnect.first_grant.is_none(),
-            "after disconnecting"
-        );
         let renewed = after_disconnect
             .access_notice
             .as_ref()
@@ -3573,7 +3533,6 @@ mod tests {
         // revoked before the lapse; `after_disconnect` stays.
         set_now(start.as_second() + super::REFRESH_TTL_SECS + 1);
         let after_lapse = issue_tokens(&store, &client.id, agent, &binding, "relay", None);
-        assert!(after_lapse.first_grant.is_none(), "after its access lapsed");
         assert!(
             after_lapse.access_notice.is_none(),
             "a lapsed row that is still stored is the same grant"
@@ -3593,16 +3552,11 @@ mod tests {
         let other_cohort = register(agent, "byo:example");
         assert_ne!(other_cohort.id, client.id);
         let elsewhere = issue_tokens(&store, &other_cohort.id, agent, &binding, "relay", None);
-        assert!(
-            elsewhere.first_grant.is_none(),
-            "the same client id elsewhere"
-        );
         assert!(elsewhere.access_notice.is_none());
 
         let other = "https://other.example/cimd.json";
         let other_client = register(other, "192.0.2.1");
         let first_other = issue_tokens(&store, &other_client.id, other, &binding, "relay", None);
-        assert!(first_other.first_grant.is_some(), "a different client");
         assert_eq!(
             first_other
                 .access_notice

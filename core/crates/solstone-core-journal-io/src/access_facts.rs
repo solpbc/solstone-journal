@@ -137,7 +137,6 @@ pub fn mark_published(journal: &Path, occurrence: &str) -> Result<(), RecordErro
 }
 
 pub fn unpublished(journal: &Path) -> Result<Vec<UnpublishedFact>, RecordError> {
-    let _lock = lock(journal)?;
     let Some(document) = load(journal)? else {
         return Ok(Vec::new());
     };
@@ -174,13 +173,6 @@ pub fn drop_published_absent(journal: &Path, live: &[String]) -> Result<(), Reco
 }
 
 pub fn read_facts(journal: &Path) -> FactsRead {
-    let Ok(_lock) = lock(journal) else {
-        return if facts_path(journal).exists() {
-            FactsRead::Unreadable
-        } else {
-            FactsRead::Missing
-        };
-    };
     match load(journal) {
         Ok(None) => FactsRead::Missing,
         Ok(Some(document)) => FactsRead::Ready(document.facts.into_iter().map(into_fact).collect()),
@@ -471,6 +463,15 @@ mod tests {
         let bytes = fs::read(facts_path(journal.path())).unwrap();
         let document: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(document["facts"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn read_facts_and_unpublished_do_not_create_health_dir_or_lock_files() {
+        let journal = journal();
+        assert!(matches!(read_facts(journal.path()), FactsRead::Missing));
+        assert!(unpublished(journal.path()).unwrap().is_empty());
+        assert!(!journal.path().join("health").exists());
+        assert!(!held_lock(journal.path()).exists());
     }
 
     #[test]
