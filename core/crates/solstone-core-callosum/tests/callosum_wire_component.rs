@@ -1381,3 +1381,110 @@ async fn encode_envelope_is_compact_and_ascii_escapes_non_ascii() {
     sender.stop().await;
     server.stop().await;
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn retained_status_does_not_evict_oneshot_senders() {
+    let socket = TempSocket::new("retained-oneshot");
+    let server = CallosumSocketServer::bind(&socket.path).await.unwrap();
+    let mut observer = connection(&socket.path, Map::new());
+    wait_for_clients(&server, 1).await;
+
+    assert!(server.broadcast_retained_status(
+        CallosumEnvelope {
+            tract: "supervisor".into(),
+            event: "status".into(),
+            ts: None,
+            extra: fields([("uptime_seconds", json!(42))]),
+        },
+        Duration::from_secs(30),
+    ));
+    let status = next(&mut observer).await;
+    assert_eq!(status.tract, "supervisor");
+    assert_eq!(status.event, "status");
+
+    let mut late = connection(&socket.path, Map::new());
+    let replayed = next(&mut late).await;
+    assert_eq!(replayed.tract, "supervisor");
+    assert_eq!(replayed.event, "status");
+    assert_eq!(replayed.extra["uptime_seconds"], json!(42));
+
+    for ordinal in 0..8 {
+        let sender = solstone_core_callosum::CallosumOneShotSender::new(
+            &socket.path,
+            Duration::from_secs(2),
+        );
+        let line = format!("{{\"tract\":\"oneshot\",\"event\":\"ping\",\"ordinal\":{ordinal}}}\n");
+        #[cfg(unix)]
+        {
+            // Synchronous connect + write + close on this current-thread runtime
+            // completes before accept/run_client polls, so RetainedReplay hits
+            // WriteFailed deterministically rather than racing a Live echo.
+            assert!(sender.send_line(&line).is_ok());
+        }
+        #[cfg(not(unix))]
+        {
+            let send_task = tokio::task::spawn_blocking(move || sender.send_line(&line));
+            assert!(send_task.await.unwrap().is_ok());
+        }
+        timeout(Duration::from_secs(2), async {
+            loop {
+                let msg = next(&mut observer).await;
+                if msg.tract == "oneshot" && msg.event == "ping" {
+                    assert_eq!(msg.extra["ordinal"], json!(ordinal));
+                    break;
+                }
+            }
+        })
+        .await
+        .expect("oneshot envelope delivered");
+        wait_for_clients(&server, 2).await;
+    }
+    assert_eq!(
+        server.stalled_client_evictions(),
+        0,
+        "fire-and-close one-shot senders must not count as stalled client evictions"
+    );
+
+    late.stop().await;
+    observer.stop().await;
+    server.stop().await;
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[tokio::test(flavor = "current_thread")]
+async fn retained_status_larger_than_skip_buffer_still_serves_local_inference_snapshot() {
+    use solstone_core_callosum::{LocalInferenceSnapshot, LocalInferenceSnapshotOffer};
+
+    let socket = TempSocket::new("retained-local-inf");
+    let server = CallosumSocketServer::bind(&socket.path).await.unwrap();
+    server.set_local_inference_snapshot_source(|| {
+        LocalInferenceSnapshotOffer::Ready(
+            LocalInferenceSnapshot::try_new(7, 9123, b"retained-snap-token").unwrap(),
+        )
+    });
+    assert!(server.broadcast_retained_status(
+        CallosumEnvelope {
+            tract: "supervisor".into(),
+            event: "status".into(),
+            ts: None,
+            extra: fields([("padding", json!("x".repeat(512)))]),
+        },
+        Duration::from_secs(30),
+    ));
+    // Ensure dispatcher has stored the retained frame before the private client connects.
+    let mut probe = connection(&socket.path, Map::new());
+    let replayed = next(&mut probe).await;
+    assert_eq!(replayed.event, "status");
+    probe.stop().await;
+
+    let deadline = std::time::Instant::now() + Duration::from_secs(2);
+    let snapshot = solstone_core_callosum::request_local_inference_snapshot(&socket.path, deadline)
+        .await
+        .expect("snapshot exchange must succeed alongside >128-byte retained status");
+    assert_eq!(snapshot.generation(), 7);
+    assert_eq!(snapshot.port(), 9123);
+    assert_eq!(snapshot.token(), b"retained-snap-token");
+    assert_eq!(server.stalled_client_evictions(), 0);
+
+    server.stop().await;
+}

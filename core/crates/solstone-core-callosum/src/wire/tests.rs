@@ -272,8 +272,8 @@ async fn private_request_routing_isolates_reply_and_counts_source_calls() {
     let (sd3, _) = tokio::sync::watch::channel(false);
 
     {
-        let mut clients = server.inner.clients.lock().unwrap();
-        clients.insert(
+        let mut registry = server.inner.registry.lock().unwrap();
+        registry.clients.insert(
             1,
             super::server::ClientEntry {
                 outbound: tx1,
@@ -282,7 +282,7 @@ async fn private_request_routing_isolates_reply_and_counts_source_calls() {
                 _task: tokio::spawn(async {}),
             },
         );
-        clients.insert(
+        registry.clients.insert(
             2,
             super::server::ClientEntry {
                 outbound: tx2,
@@ -291,7 +291,7 @@ async fn private_request_routing_isolates_reply_and_counts_source_calls() {
                 _task: tokio::spawn(async {}),
             },
         );
-        clients.insert(
+        registry.clients.insert(
             3,
             super::server::ClientEntry {
                 outbound: tx3,
@@ -325,13 +325,15 @@ async fn private_request_routing_isolates_reply_and_counts_source_calls() {
     assert!(rx3.try_recv().is_err(), "client 3 must receive no bytes");
 
     let snap1 =
-        ExchangeSession::verify_and_decode_response(&secret, &nonce1, 101, &reply1).unwrap();
+        ExchangeSession::verify_and_decode_response(&secret, &nonce1, 101, reply1.as_bytes())
+            .unwrap();
     assert_eq!(snap1.generation(), 1);
     assert_eq!(snap1.port(), 8001);
     assert_eq!(snap1.token(), b"token-client-1");
 
     let snap2 =
-        ExchangeSession::verify_and_decode_response(&secret, &nonce2, 202, &reply2).unwrap();
+        ExchangeSession::verify_and_decode_response(&secret, &nonce2, 202, reply2.as_bytes())
+            .unwrap();
     assert_eq!(snap2.generation(), 2);
     assert_eq!(snap2.port(), 8002);
     assert_eq!(snap2.token(), b"token-client-2");
@@ -369,7 +371,7 @@ async fn successive_offers_return_latest_snapshot_and_call_source_each_time() {
 
     let (tx1, mut rx1) = tokio::sync::mpsc::channel(64);
     let (sd1, _) = tokio::sync::watch::channel(false);
-    server.inner.clients.lock().unwrap().insert(
+    server.inner.registry.lock().unwrap().clients.insert(
         1,
         super::server::ClientEntry {
             outbound: tx1,
@@ -386,7 +388,8 @@ async fn successive_offers_return_latest_snapshot_and_call_source_each_time() {
     };
     route_client_frame(&server.inner, 1, ReadFrame::PrivateRequest(req1));
     let reply1 = rx1.try_recv().unwrap();
-    let snap1 = ExchangeSession::verify_and_decode_response(&secret, &nonce1, 1, &reply1).unwrap();
+    let snap1 = ExchangeSession::verify_and_decode_response(&secret, &nonce1, 1, reply1.as_bytes())
+        .unwrap();
     assert_eq!(snap1.generation(), 1);
     assert_eq!(snap1.token(), b"token-A");
 
@@ -397,7 +400,8 @@ async fn successive_offers_return_latest_snapshot_and_call_source_each_time() {
     };
     route_client_frame(&server.inner, 1, ReadFrame::PrivateRequest(req2));
     let reply2 = rx1.try_recv().unwrap();
-    let snap2 = ExchangeSession::verify_and_decode_response(&secret, &nonce2, 2, &reply2).unwrap();
+    let snap2 = ExchangeSession::verify_and_decode_response(&secret, &nonce2, 2, reply2.as_bytes())
+        .unwrap();
     assert_eq!(snap2.generation(), 2);
     assert_eq!(snap2.token(), b"token-B");
 
@@ -425,7 +429,7 @@ async fn removed_connection_drops_reply_and_correlation_reuse_is_not_misrouted()
     // Client 1 connects
     let (tx1, mut rx1) = tokio::sync::mpsc::channel(64);
     let (sd1, _) = tokio::sync::watch::channel(false);
-    server.inner.clients.lock().unwrap().insert(
+    server.inner.registry.lock().unwrap().clients.insert(
         1,
         super::server::ClientEntry {
             outbound: tx1,
@@ -436,7 +440,7 @@ async fn removed_connection_drops_reply_and_correlation_reuse_is_not_misrouted()
     );
 
     // Client 1 is removed
-    server.inner.clients.lock().unwrap().remove(&1);
+    server.inner.registry.lock().unwrap().clients.remove(&1);
 
     // Request routed to old client ID 1 -> reply cannot be delivered
     let req1 = LocalInferencePrivateRequest {
@@ -449,7 +453,7 @@ async fn removed_connection_drops_reply_and_correlation_reuse_is_not_misrouted()
     // Later client ID 2 connects and reuses correlation ID 100
     let (tx2, mut rx2) = tokio::sync::mpsc::channel(64);
     let (sd2, _) = tokio::sync::watch::channel(false);
-    server.inner.clients.lock().unwrap().insert(
+    server.inner.registry.lock().unwrap().clients.insert(
         2,
         super::server::ClientEntry {
             outbound: tx2,
@@ -468,7 +472,8 @@ async fn removed_connection_drops_reply_and_correlation_reuse_is_not_misrouted()
 
     // The new connection's own later reply is the only bytes it receives
     let reply = rx2.try_recv().expect("client 2 receives its reply");
-    let snap = ExchangeSession::verify_and_decode_response(&secret, &nonce2, 100, &reply).unwrap();
+    let snap = ExchangeSession::verify_and_decode_response(&secret, &nonce2, 100, reply.as_bytes())
+        .unwrap();
     assert_eq!(snap.generation(), 1);
     assert!(rx2.try_recv().is_err(), "client 2 receives no extra bytes");
 }
@@ -488,7 +493,7 @@ async fn unconfigured_source_and_secret_absent_behaviors() {
 
     let (tx, mut rx) = tokio::sync::mpsc::channel(64);
     let (sd, _) = tokio::sync::watch::channel(false);
-    server.inner.clients.lock().unwrap().insert(
+    server.inner.registry.lock().unwrap().clients.insert(
         1,
         super::server::ClientEntry {
             outbound: tx,
@@ -508,7 +513,8 @@ async fn unconfigured_source_and_secret_absent_behaviors() {
         .try_recv()
         .expect("receives authenticated unavailable reply");
     let err =
-        ExchangeSession::verify_and_decode_response(&secret, &[1_u8; 32], 1, &reply).unwrap_err();
+        ExchangeSession::verify_and_decode_response(&secret, &[1_u8; 32], 1, reply.as_bytes())
+            .unwrap_err();
     assert_eq!(err, LocalInferenceReadError::Unavailable);
 
     // If secret is None (unadmitted client ID) -> no reply, refusal counted on desktop Unix.
@@ -558,7 +564,7 @@ async fn private_rejected_frames_feed_through_read_and_route_frame() {
 
     let (tx1, mut rx1) = tokio::sync::mpsc::channel(64);
     let (sd1, _) = tokio::sync::watch::channel(false);
-    server.inner.clients.lock().unwrap().insert(
+    server.inner.registry.lock().unwrap().clients.insert(
         1,
         super::server::ClientEntry {
             outbound: tx1,
@@ -632,12 +638,13 @@ async fn full_outbound_evicts_stalled_client_without_affecting_peers() {
 
     // Fill client 1's channel to SERVER_CLIENT_OUTBOUND_CAPACITY
     for i in 0..super::SERVER_CLIENT_OUTBOUND_CAPACITY {
-        tx1.try_send(vec![i as u8]).unwrap();
+        tx1.try_send(super::server::OutboundFrame::Live(vec![i as u8]))
+            .unwrap();
     }
 
     {
-        let mut clients = server.inner.clients.lock().unwrap();
-        clients.insert(
+        let mut registry = server.inner.registry.lock().unwrap();
+        registry.clients.insert(
             1,
             super::server::ClientEntry {
                 outbound: tx1,
@@ -646,7 +653,7 @@ async fn full_outbound_evicts_stalled_client_without_affecting_peers() {
                 _task: tokio::spawn(async {}),
             },
         );
-        clients.insert(
+        registry.clients.insert(
             2,
             super::server::ClientEntry {
                 outbound: tx2,
@@ -665,9 +672,9 @@ async fn full_outbound_evicts_stalled_client_without_affecting_peers() {
 
     // Client 1 should be evicted due to full outbound channel
     {
-        let clients = server.inner.clients.lock().unwrap();
-        assert!(!clients.contains_key(&1));
-        assert!(clients.contains_key(&2));
+        let registry = server.inner.registry.lock().unwrap();
+        assert!(!registry.clients.contains_key(&1));
+        assert!(registry.clients.contains_key(&2));
     }
 
     // Route an ordinary envelope and show the other client still receives it
@@ -680,7 +687,7 @@ async fn full_outbound_evicts_stalled_client_without_affecting_peers() {
     route_client_frame(&server.inner, 2, ReadFrame::Envelope(env.clone()));
     let line = super::frame::encode_envelope(&env).unwrap();
     super::server::enqueue_client_bytes(&server.inner, 2, line.clone());
-    assert_eq!(rx2.try_recv().unwrap(), line);
+    assert_eq!(rx2.try_recv().unwrap().as_bytes(), line.as_slice());
 }
 
 #[cfg(feature = "full-tests")]
@@ -804,5 +811,147 @@ async fn rejected_private_body_cannot_resume_as_an_envelope() {
             ReadFrame::PrivateRejected
         ));
         assert!(broadcasts.try_recv().is_err());
+    }
+}
+
+#[cfg(unix)]
+mod retained_status_tests {
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use serde_json::{Map, Value, json};
+    use tokio::io::AsyncBufReadExt as _;
+    use tokio::net::UnixStream;
+
+    use crate::CallosumEnvelope;
+
+    use super::super::server::{CallosumSocketServer, dispatch_one, start_client};
+
+    fn status_envelope(tag: &str) -> CallosumEnvelope {
+        CallosumEnvelope {
+            tract: "supervisor".into(),
+            event: "status".into(),
+            ts: None,
+            extra: Map::from_iter([("tag".into(), json!(tag))]),
+        }
+    }
+
+    fn sentinel_envelope(tag: &str) -> CallosumEnvelope {
+        CallosumEnvelope {
+            tract: "test".into(),
+            event: "sentinel".into(),
+            ts: None,
+            extra: Map::from_iter([("tag".into(), json!(tag))]),
+        }
+    }
+
+    fn attach_client(server: &CallosumSocketServer, id: u64) -> tokio::io::BufReader<UnixStream> {
+        let (peer, accepted) = UnixStream::pair().expect("unix stream pair");
+        start_client(Arc::clone(&server.inner), id, accepted, None);
+        tokio::io::BufReader::new(peer)
+    }
+
+    async fn read_json_line(reader: &mut tokio::io::BufReader<UnixStream>) -> Value {
+        let mut line = String::new();
+        let n = reader.read_line(&mut line).await.expect("read line");
+        assert!(n > 0, "unexpected EOF before expected frame");
+        serde_json::from_str(line.trim()).expect("valid json frame")
+    }
+
+    #[tokio::test(flavor = "current_thread", start_paused = true)]
+    async fn retained_status_replays_immediately_and_preconnected_receives_once() {
+        let (server, mut broadcasts) = CallosumSocketServer::new_routing_test();
+        let mut pre = attach_client(&server, 1);
+
+        assert!(server.broadcast_retained_status(status_envelope("v1"), Duration::from_secs(7)));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+        assert!(server.broadcast(sentinel_envelope("after-v1")));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let first = read_json_line(&mut pre).await;
+        let second = read_json_line(&mut pre).await;
+        assert_eq!(first["event"], json!("status"));
+        assert_eq!(first["tag"], json!("v1"));
+        assert_eq!(second["event"], json!("sentinel"));
+        assert_eq!(second["tag"], json!("after-v1"));
+
+        let mut late = attach_client(&server, 2);
+        assert!(server.broadcast(sentinel_envelope("for-late")));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let late_first = read_json_line(&mut late).await;
+        let late_second = read_json_line(&mut late).await;
+        assert_eq!(late_first["event"], json!("status"));
+        assert_eq!(late_first["tag"], json!("v1"));
+        assert_eq!(late_second["event"], json!("sentinel"));
+        assert_eq!(late_second["tag"], json!("for-late"));
+
+        server.stop().await;
+    }
+
+    #[tokio::test(flavor = "current_thread", start_paused = true)]
+    async fn retained_status_expires_after_ttl() {
+        let (server, mut broadcasts) = CallosumSocketServer::new_routing_test();
+        assert!(server.broadcast_retained_status(status_envelope("fresh"), Duration::from_secs(7)));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        tokio::time::advance(Duration::from_secs(7) + Duration::from_millis(1)).await;
+
+        let mut late = attach_client(&server, 1);
+        assert!(server.broadcast(sentinel_envelope("after-expiry")));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let first = read_json_line(&mut late).await;
+        assert_eq!(first["event"], json!("sentinel"));
+        assert_eq!(first["tag"], json!("after-expiry"));
+
+        server.stop().await;
+    }
+
+    #[tokio::test(flavor = "current_thread", start_paused = true)]
+    async fn clear_retained_status_prevents_queued_update_resurrection() {
+        let (server, mut broadcasts) = CallosumSocketServer::new_routing_test();
+        assert!(
+            server.broadcast_retained_status(status_envelope("queued"), Duration::from_secs(7))
+        );
+        server.clear_retained_status();
+        // Dispatching the stale queued item must not resurrect the cleared frame.
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let mut late = attach_client(&server, 1);
+        assert!(server.broadcast(sentinel_envelope("after-clear")));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let first = read_json_line(&mut late).await;
+        assert_eq!(first["event"], json!("sentinel"));
+        assert_eq!(first["tag"], json!("after-clear"));
+
+        server.stop().await;
+    }
+
+    #[tokio::test(flavor = "current_thread", start_paused = true)]
+    async fn saturation_on_retained_broadcast_clears_prior_frame() {
+        let (server, mut broadcasts) = CallosumSocketServer::new_routing_test();
+        assert!(server.broadcast_retained_status(status_envelope("stale"), Duration::from_secs(7)));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        for i in 0..super::super::SERVER_BROADCAST_CAPACITY {
+            assert!(server.broadcast(sentinel_envelope(&format!("fill-{i}"))));
+        }
+        assert!(
+            !server
+                .broadcast_retained_status(status_envelope("dropped-new"), Duration::from_secs(7))
+        );
+        while broadcasts.try_recv().is_ok() {}
+
+        let mut late = attach_client(&server, 1);
+        assert!(server.broadcast(sentinel_envelope("after-saturation")));
+        dispatch_one(&server.inner, broadcasts.try_recv().unwrap());
+
+        let first = read_json_line(&mut late).await;
+        assert_eq!(first["event"], json!("sentinel"));
+        assert_eq!(first["tag"], json!("after-saturation"));
+
+        server.stop().await;
     }
 }

@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 #[cfg(windows)]
 use tokio::io::AsyncReadExt;
@@ -86,8 +86,8 @@ pub(crate) struct ServerInner {
     legacy_identity: std::sync::OnceLock<(u64, u64)>,
     #[cfg(any(target_os = "linux", target_os = "android"))]
     bound_endpoint: Mutex<Option<solstone_core_journal_io::socket_endpoint::JournalSocketEndpoint>>,
-    pub(crate) broadcasts: mpsc::Sender<CallosumEnvelope>,
-    pub(crate) clients: Mutex<HashMap<u64, ClientEntry>>,
+    pub(crate) broadcasts: mpsc::Sender<DispatchItem>,
+    pub(crate) registry: Mutex<ClientRegistry>,
     pub(crate) shutdown: watch::Sender<bool>,
     pub(crate) tasks: Mutex<Vec<JoinHandle<()>>>,
     retired_clients: Mutex<Vec<JoinHandle<()>>>,
@@ -114,8 +114,45 @@ pub(crate) struct ServerInner {
     pub(crate) hooks: Option<Arc<ServerTestHooks>>,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) enum OutboundFrame {
+    Live(Vec<u8>),
+    RetainedReplay(Vec<u8>),
+}
+
+impl OutboundFrame {
+    pub(crate) fn as_bytes(&self) -> &[u8] {
+        match self {
+            Self::Live(bytes) | Self::RetainedReplay(bytes) => bytes,
+        }
+    }
+}
+
+#[derive(Clone)]
+struct RetainedFrame {
+    line: Vec<u8>,
+    expires_at: Instant,
+}
+
+#[derive(Default)]
+pub(crate) struct ClientRegistry {
+    pub(crate) clients: HashMap<u64, ClientEntry>,
+    retained_status: Option<RetainedFrame>,
+    retained_epoch: u64,
+}
+
+#[derive(Debug)]
+pub(crate) enum DispatchItem {
+    Broadcast(CallosumEnvelope),
+    BroadcastRetained {
+        envelope: CallosumEnvelope,
+        expires_at: Instant,
+        epoch: u64,
+    },
+}
+
 pub(crate) struct ClientEntry {
-    pub(crate) outbound: mpsc::Sender<Vec<u8>>,
+    pub(crate) outbound: mpsc::Sender<OutboundFrame>,
     pub(crate) shutdown: watch::Sender<bool>,
     /// The peer's process id where the platform reports it: telemetry that
     /// names a client in the eviction log, never an admission input.
@@ -132,7 +169,7 @@ fn new_server_inner(
     #[cfg(unix)] local_root: Option<Arc<solstone_core_journal_io::JournalRoot>>,
     #[cfg(windows)] pipe_secret: [u8; crate::windows::PIPE_CHALLENGE_LEN],
     #[cfg(any(test, feature = "test-hooks"))] hooks: Option<Arc<ServerTestHooks>>,
-) -> (Arc<ServerInner>, mpsc::Receiver<CallosumEnvelope>) {
+) -> (Arc<ServerInner>, mpsc::Receiver<DispatchItem>) {
     let (broadcasts, broadcast_rx) = mpsc::channel(SERVER_BROADCAST_CAPACITY);
     let (shutdown, _) = watch::channel(false);
     let inner = Arc::new(ServerInner {
@@ -150,7 +187,7 @@ fn new_server_inner(
         #[cfg(any(target_os = "linux", target_os = "android"))]
         bound_endpoint: Mutex::new(bound_endpoint),
         broadcasts,
-        clients: Mutex::new(HashMap::new()),
+        registry: Mutex::new(ClientRegistry::default()),
         shutdown,
         tasks: Mutex::new(Vec::new()),
         retired_clients: Mutex::new(Vec::new()),
@@ -421,27 +458,57 @@ impl CallosumSocketServer {
             return false;
         }
         stamp_timestamp(&mut envelope);
-        match self.inner.broadcasts.try_send(envelope) {
-            Ok(()) => true,
-            Err(mpsc::error::TrySendError::Full(_)) => {
-                if self
-                    .inner
-                    .broadcast_saturation_drops
-                    .fetch_add(1, Ordering::AcqRel)
-                    == 0
-                {
-                    log::warn!("callosum wire: broadcast queue saturated; dropping events");
-                }
-                false
-            }
-            Err(mpsc::error::TrySendError::Closed(_)) => false,
+        queue_dispatch_item(&self.inner, DispatchItem::Broadcast(envelope))
+    }
+
+    /// Queue a status envelope for broadcast and retain it for `ttl` so newly
+    /// connected clients receive the latest snapshot immediately without
+    /// waiting for the next periodic tick.
+    ///
+    /// Retention fails closed: if the broadcast queue is saturated or closed,
+    /// any previously retained status is cleared so callers never observe a
+    /// stale healthy frame after a dropped update.
+    pub fn broadcast_retained_status(&self, mut envelope: CallosumEnvelope, ttl: Duration) -> bool {
+        if self.inner.stopped.load(Ordering::Acquire) || !bound_root_valid(&self.inner) {
+            return false;
         }
+        stamp_timestamp(&mut envelope);
+        let epoch = {
+            let mut registry = lock(&self.inner.registry);
+            registry.retained_epoch = registry.retained_epoch.wrapping_add(1);
+            registry.retained_epoch
+        };
+        let expires_at = Instant::now() + ttl;
+        let queued = queue_dispatch_item(
+            &self.inner,
+            DispatchItem::BroadcastRetained {
+                envelope,
+                expires_at,
+                epoch,
+            },
+        );
+        if !queued {
+            let mut registry = lock(&self.inner.registry);
+            if registry.retained_epoch == epoch {
+                registry.retained_epoch = registry.retained_epoch.wrapping_add(1);
+                registry.retained_status = None;
+            }
+        }
+        queued
+    }
+
+    /// Clear any retained status frame and invalidate older queued retained
+    /// updates so they cannot resurrect it when dispatched.
+    pub fn clear_retained_status(&self) {
+        let mut registry = lock(&self.inner.registry);
+        registry.retained_epoch = registry.retained_epoch.wrapping_add(1);
+        registry.retained_status = None;
     }
 
     /// Number of clients currently in the broadcast set.
     #[must_use]
     pub fn client_count(&self) -> usize {
-        lock(&self.inner.clients).len()
+        lock(&self.inner.registry).clients.len()
     }
 
     /// Count malformed JSON, schema, and UTF-8 frames dropped by peer readers.
@@ -487,7 +554,12 @@ impl CallosumSocketServer {
         }
         // Unlike connection stop, server stop intentionally abandons every queued frame.
         let _ = self.inner.shutdown.send(true);
-        let clients = std::mem::take(&mut *lock(&self.inner.clients));
+        let clients = {
+            let mut registry = lock(&self.inner.registry);
+            registry.retained_epoch = registry.retained_epoch.wrapping_add(1);
+            registry.retained_status = None;
+            std::mem::take(&mut registry.clients)
+        };
         let mut tasks = JoiningTasks {
             owner: &self.inner,
             tasks: std::mem::take(&mut *lock(&self.inner.tasks)),
@@ -527,7 +599,7 @@ impl CallosumSocketServer {
     }
 
     #[cfg(all(test, unix))]
-    pub(crate) fn new_routing_test() -> (Self, mpsc::Receiver<CallosumEnvelope>) {
+    pub(crate) fn new_routing_test() -> (Self, mpsc::Receiver<DispatchItem>) {
         let (mut inner, broadcast_rx) = new_server_inner(
             PathBuf::from("test/routing/callosum.sock"),
             #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -618,7 +690,12 @@ impl Drop for CallosumSocketServer {
         }
         if !self.inner.stopped.swap(true, Ordering::AcqRel) {
             let _ = self.inner.shutdown.send(true);
-            let clients = std::mem::take(&mut *lock(&self.inner.clients));
+            let clients = {
+                let mut registry = lock(&self.inner.registry);
+                registry.retained_epoch = registry.retained_epoch.wrapping_add(1);
+                registry.retained_status = None;
+                std::mem::take(&mut registry.clients)
+            };
             for entry in clients.into_values() {
                 let _ = entry.shutdown.send(true);
             }
@@ -838,8 +915,13 @@ async fn run_local_accept_loop(
     }
 }
 
-fn start_client(inner: Arc<ServerInner>, id: u64, stream: ServerStream, peer_pid: Option<u32>) {
-    let mut clients = lock(&inner.clients);
+pub(crate) fn start_client(
+    inner: Arc<ServerInner>,
+    id: u64,
+    stream: ServerStream,
+    peer_pid: Option<u32>,
+) {
+    let mut registry = lock(&inner.registry);
     if inner.stopped.load(Ordering::Acquire) || !bound_root_valid(&inner) {
         return;
     }
@@ -850,6 +932,13 @@ fn start_client(inner: Arc<ServerInner>, id: u64, stream: ServerStream, peer_pid
     let (outbound, outbound_rx) = mpsc::channel(SERVER_CLIENT_OUTBOUND_CAPACITY);
     let (shutdown, shutdown_rx) = watch::channel(false);
     let (registered, registered_rx) = oneshot::channel();
+    if let Some(retained) = registry.retained_status.as_ref() {
+        if Instant::now() < retained.expires_at {
+            let _ = outbound.try_send(OutboundFrame::RetainedReplay(retained.line.clone()));
+        } else {
+            registry.retained_status = None;
+        }
+    }
     let task = tokio::spawn(run_client(
         Arc::clone(&inner),
         id,
@@ -858,7 +947,7 @@ fn start_client(inner: Arc<ServerInner>, id: u64, stream: ServerStream, peer_pid
         shutdown_rx,
         registered_rx,
     ));
-    clients.insert(
+    registry.clients.insert(
         id,
         ClientEntry {
             outbound,
@@ -873,7 +962,7 @@ fn start_client(inner: Arc<ServerInner>, id: u64, stream: ServerStream, peer_pid
     let _ = registered.send(());
 }
 
-async fn run_dispatcher(inner: Arc<ServerInner>, mut broadcasts: mpsc::Receiver<CallosumEnvelope>) {
+async fn run_dispatcher(inner: Arc<ServerInner>, mut broadcasts: mpsc::Receiver<DispatchItem>) {
     let mut shutdown = inner.shutdown.subscribe();
     loop {
         tokio::select! {
@@ -882,19 +971,72 @@ async fn run_dispatcher(inner: Arc<ServerInner>, mut broadcasts: mpsc::Receiver<
                 let _ = changed;
                 return;
             }
-            message = broadcasts.recv() => {
-                let Some(message) = message else { return; };
-                let Ok(line) = encode_envelope(&message) else { continue; };
-                let clients: Vec<(u64, mpsc::Sender<Vec<u8>>)> = lock(&inner.clients)
-                    .iter()
-                    .map(|(id, entry)| (*id, entry.outbound.clone()))
-                    .collect();
-                for (id, outbound) in clients {
-                    if matches!(outbound.try_send(line.clone()), Err(mpsc::error::TrySendError::Full(_))) {
-                        evict_client(&inner, id, ClientStall::QueueFull);
-                    }
-                }
+            item = broadcasts.recv() => {
+                let Some(item) = item else { return; };
+                dispatch_one(&inner, item);
             }
+        }
+    }
+}
+
+pub(crate) fn dispatch_one(inner: &ServerInner, item: DispatchItem) {
+    let (line, clients) = match item {
+        DispatchItem::Broadcast(message) => {
+            let Ok(line) = encode_envelope(&message) else {
+                return;
+            };
+            let clients: Vec<(u64, mpsc::Sender<OutboundFrame>)> = lock(&inner.registry)
+                .clients
+                .iter()
+                .map(|(id, entry)| (*id, entry.outbound.clone()))
+                .collect();
+            (line, clients)
+        }
+        DispatchItem::BroadcastRetained {
+            envelope,
+            expires_at,
+            epoch,
+        } => {
+            let encoded = encode_envelope(&envelope);
+            let mut registry = lock(&inner.registry);
+            let line = match encoded {
+                Ok(line) => {
+                    if registry.retained_epoch == epoch {
+                        if !inner.stopped.load(Ordering::Acquire)
+                            && bound_root_valid(inner)
+                            && Instant::now() < expires_at
+                        {
+                            registry.retained_status = Some(RetainedFrame {
+                                line: line.clone(),
+                                expires_at,
+                            });
+                        } else {
+                            registry.retained_status = None;
+                        }
+                    }
+                    line
+                }
+                Err(_) => {
+                    if registry.retained_epoch == epoch {
+                        registry.retained_status = None;
+                    }
+                    return;
+                }
+            };
+            let clients: Vec<(u64, mpsc::Sender<OutboundFrame>)> = registry
+                .clients
+                .iter()
+                .map(|(id, entry)| (*id, entry.outbound.clone()))
+                .collect();
+            (line, clients)
+        }
+    };
+    for (id, outbound) in clients {
+        if matches!(
+            outbound.try_send(OutboundFrame::Live(line.clone())),
+            Err(mpsc::error::TrySendError::Full(_))
+        ) {
+            evict_client(inner, id, ClientStall::QueueFull);
         }
     }
 }
@@ -903,7 +1045,7 @@ async fn run_client(
     inner: Arc<ServerInner>,
     id: u64,
     stream: ServerStream,
-    mut outbound: mpsc::Receiver<Vec<u8>>,
+    mut outbound: mpsc::Receiver<OutboundFrame>,
     mut shutdown: watch::Receiver<bool>,
     registered: oneshot::Receiver<()>,
 ) {
@@ -927,9 +1069,14 @@ async fn run_client(
                 }
                 Err(_) => break,
             },
-            line = outbound.recv() => match line {
-                Some(line) => {
-                    let result = timeout(SERVER_SEND_TIMEOUT, write_client_line(&inner, id, &mut write_half, &line)).await;
+            frame = outbound.recv() => match frame {
+                Some(frame) => {
+                    let is_retained_replay = matches!(frame, OutboundFrame::RetainedReplay(_));
+                    let result = timeout(
+                        SERVER_SEND_TIMEOUT,
+                        write_client_line(&inner, id, &mut write_half, frame.as_bytes()),
+                    )
+                    .await;
                     let stall = match result {
                         Ok(Ok(())) => None,
                         Ok(Err(_)) => Some(ClientStall::WriteFailed),
@@ -938,6 +1085,12 @@ async fn run_client(
                     if let Some(stall) = stall {
                         if stall == ClientStall::WriteFailed {
                             route_after_hang_up(&inner, id, &mut reader, &mut accum).await;
+                            if is_retained_replay {
+                                // Fire-and-close one-shot senders close without
+                                // reading; failing the eager retained replay is
+                                // not a stalled-client eviction.
+                                break;
+                            }
                         }
                         evict_client(&inner, id, stall);
                         break;
@@ -1080,11 +1233,14 @@ fn accept_private_request(
 
 pub(crate) fn enqueue_client_bytes(inner: &ServerInner, id: u64, bytes: Vec<u8>) {
     let sender = {
-        let clients = lock(&inner.clients);
-        clients.get(&id).map(|entry| entry.outbound.clone())
+        let registry = lock(&inner.registry);
+        registry
+            .clients
+            .get(&id)
+            .map(|entry| entry.outbound.clone())
     };
     if let Some(sender) = sender {
-        let sent = sender.try_send(bytes);
+        let sent = sender.try_send(OutboundFrame::Live(bytes));
         if matches!(sent, Err(mpsc::error::TrySendError::Full(_))) {
             evict_client(inner, id, ClientStall::QueueFull);
         }
@@ -1208,7 +1364,11 @@ fn record_unauthenticated_peer(inner: &ServerInner, peer_pid: Option<u32>) {
 }
 
 fn queue_broadcast(inner: &ServerInner, envelope: CallosumEnvelope) -> bool {
-    match inner.broadcasts.try_send(envelope) {
+    queue_dispatch_item(inner, DispatchItem::Broadcast(envelope))
+}
+
+fn queue_dispatch_item(inner: &ServerInner, item: DispatchItem) -> bool {
+    match inner.broadcasts.try_send(item) {
         Ok(()) => true,
         Err(mpsc::error::TrySendError::Full(_)) => {
             if inner
@@ -1274,8 +1434,8 @@ impl ClientStall {
 fn evict_client(inner: &ServerInner, id: u64, stall: ClientStall) {
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     lock(&inner.private_peers).remove(&id);
-    let mut clients = lock(&inner.clients);
-    let Some(entry) = clients.remove(&id) else {
+    let mut registry = lock(&inner.registry);
+    let Some(entry) = registry.clients.remove(&id) else {
         return;
     };
     let _ = entry.shutdown.send(true);
@@ -1311,8 +1471,8 @@ fn eviction_line(id: u64, peer_pid: Option<u32>, stall: ClientStall, count: u64)
 fn remove_client(inner: &ServerInner, id: u64) {
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     lock(&inner.private_peers).remove(&id);
-    let mut clients = lock(&inner.clients);
-    if let Some(entry) = clients.remove(&id) {
+    let mut registry = lock(&inner.registry);
+    if let Some(entry) = registry.clients.remove(&id) {
         let mut retired = lock(&inner.retired_clients);
         retired.retain(|task| !task.is_finished());
         retired.push(entry._task);
@@ -1887,7 +2047,7 @@ mod unix_hardening_tests {
         assert_eq!(server.unauthenticated_connection_drops(), 0);
         admit_unix_peer(&server.inner, accepted, Some(4242), false);
         assert_eq!(server.unauthenticated_connection_drops(), 1);
-        assert!(lock(&server.inner.clients).is_empty());
+        assert!(lock(&server.inner.registry).clients.is_empty());
         let mut buf = [0_u8; 8];
         assert_eq!(client.read(&mut buf).await.unwrap(), 0);
         server.stop().await;

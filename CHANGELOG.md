@@ -30,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- checking whether your journal is running now responds right away instead of waiting up to five seconds for the next status update, preventing occasional timeouts.
 - changing your name, aliases, or email addresses in settings now updates your own person card in the journal instead of keeping the old name.
 - when your name isn't set in your journal, stories, daily briefings, and experience summaries no longer show placeholder labels like "Owner" or raw "$name" text.
 - in the journal window of the solstone app for linux, screen frames on the transcripts view could appear as a dark rectangle with only object boxes drawn over it, and their thumbnails could appear blank. screen frames and thumbnails now appear normally.

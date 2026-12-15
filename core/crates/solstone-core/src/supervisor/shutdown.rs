@@ -47,6 +47,7 @@ pub(crate) struct SupervisorShutdownDriver {
 }
 impl ShutdownDriver for SupervisorShutdownDriver {
     fn reap_managed(&mut self, cap: Duration) -> ShutdownDisposition {
+        self.state.server.clear_retained_status();
         self.state.discovery.stop();
         if self.parent_loss_bounded {
             let deadline = Instant::now() + cap;

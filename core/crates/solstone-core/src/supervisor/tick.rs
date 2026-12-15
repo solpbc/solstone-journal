@@ -2,10 +2,13 @@
 // Copyright (c) 2026 sol pbc
 
 use std::path::Path;
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value, json};
-use solstone_core_callosum::{CallosumEnvelope, DurableEvent, append_durable_event};
+use solstone_core_callosum::{
+    CallosumEnvelope, CallosumSocketServer, DurableEvent, append_durable_event,
+};
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_io::day_path;
 use solstone_core_local::{LocalEndpointResolution, resolve_local_endpoint};
@@ -311,6 +314,14 @@ fn host_session_ending(
         || solstone_core_system::process::windows_session_end_requested()
 }
 
+struct ClearRetainedStatusOnDrop(Arc<CallosumSocketServer>);
+
+impl Drop for ClearRetainedStatusOnDrop {
+    fn drop(&mut self) {
+        self.0.clear_retained_status();
+    }
+}
+
 pub(crate) async fn run(
     state: &mut SupervisorState,
     lifecycle: &mut SupervisorLifecycle,
@@ -320,6 +331,7 @@ pub(crate) async fn run(
         &solstone_core_system::process::AdmittedInstalledTaskLaunch,
     >,
 ) -> SupervisorStopReason {
+    let _clear_retained_on_exit = ClearRetainedStatusOnDrop(Arc::clone(&state.server));
     let mut last_stats_check = None;
     let mut last_status = Instant::now() - state.timing.status_interval;
     let mut last_sync = Instant::now() - Duration::from_secs_f64(DEFAULT_INTERVAL_SECONDS);
@@ -471,6 +483,7 @@ pub(crate) async fn run(
                 now: status_now,
             }) {
                 StatusEmissionPlan::Errors(services) => {
+                    state.server.clear_retained_status();
                     for service in services {
                         emit(
                             &state.server,
@@ -484,11 +497,14 @@ pub(crate) async fn run(
                     }
                 }
                 StatusEmissionPlan::Status(input) => {
-                    emit(
-                        &state.server,
-                        "supervisor",
-                        "status",
-                        project_supervisor_status(input),
+                    let _ = state.server.broadcast_retained_status(
+                        CallosumEnvelope {
+                            tract: "supervisor".into(),
+                            event: "status".into(),
+                            ts: None,
+                            extra: project_supervisor_status(input),
+                        },
+                        state.timing.status_interval + Duration::from_secs(2),
                     );
                 }
             }
@@ -667,18 +683,20 @@ fn reconcile_app_processes(state: &mut SupervisorState) -> Vec<AppProcessSample>
             && app
                 .restart_at
                 .is_some_and(|restart_at| Instant::now() >= restart_at)
-            && let Err(error) = super::runtime::spawn_app_process(
+        {
+            server.clear_retained_status();
+            if let Err(error) = super::runtime::spawn_app_process(
                 app,
                 &journal,
                 server.clone(),
                 &sense_child_environment,
-            )
-        {
-            log::warn!(
-                "supervisor: failed to restart {}: {error}",
-                app.service.as_str()
-            );
-            apply_app_exit(app, &journal, AppExit::SpawnFailure);
+            ) {
+                log::warn!(
+                    "supervisor: failed to restart {}: {error}",
+                    app.service.as_str()
+                );
+                apply_app_exit(app, &journal, AppExit::SpawnFailure);
+            }
         }
         if let Some(process) = app.process.as_mut() {
             let reference = format!("supervisor-app-{}", app.service.as_str());
@@ -687,6 +705,7 @@ fn reconcile_app_processes(state: &mut SupervisorState) -> Vec<AppProcessSample>
             let poll = process.poll();
             match &poll {
                 Ok(Some(exit_code)) => {
+                    server.clear_retained_status();
                     process.cleanup();
                     log::warn!(
                         "supervisor: {} exited with {}; scheduling restart",
@@ -2910,5 +2929,124 @@ mod tests {
         assert_eq!(input.sense_pending_queue_depth, Some(7));
         assert_eq!(input.sense_pending_age_ms, Some(3000));
         assert!(input.sense_pending_received);
+    }
+
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test(flavor = "current_thread")]
+    async fn supervisor_tick_replays_retained_status_immediately_and_clears_on_exit() {
+        let dir = TempDir::new().expect("tempdir");
+        let journal = dir.path();
+        let mut state = queue_only_state(journal).await;
+        state.timing.tick_interval = Duration::from_millis(20);
+        state.timing.status_interval = Duration::from_secs(30);
+        let socket_path = journal.join("callosum.sock");
+        let server = Arc::clone(&state.server);
+
+        let mut observer = CallosumSocketConnection::new(&socket_path, Map::new());
+        observer.start();
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while server.client_count() == 0 {
+            assert!(Instant::now() < deadline, "observer failed to connect");
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+
+        let mut lifecycle = SupervisorLifecycle::boot(
+            journal,
+            solstone_core_system::lifecycle::WriterId::parse("0123456789abcdef0123456789abcdef")
+                .expect("writer id"),
+        )
+        .expect("lifecycle boot");
+        let mut shutdown = ShutdownSignals::install().expect("shutdown signals");
+
+        let tick_task = tokio::spawn(async move {
+            let _ = run(&mut state, &mut lifecycle, &mut shutdown, None).await;
+            state
+        });
+
+        // Wait for the initial status broadcast on the first tick.
+        tokio::time::timeout(Duration::from_secs(2), async {
+            loop {
+                let message = observer.next_message().await.expect("observer message");
+                if message.tract == "supervisor" && message.event == "status" {
+                    break;
+                }
+            }
+        })
+        .await
+        .expect("initial supervisor status broadcast");
+
+        // A new health client connects immediately while status_interval is 30s:
+        // it must receive the retained status well under 1s instead of waiting 30s.
+        let mut health_client = CallosumSocketConnection::new(&socket_path, Map::new());
+        health_client.start();
+        let started = Instant::now();
+        let replayed = tokio::time::timeout(Duration::from_secs(2), async {
+            loop {
+                let message = health_client
+                    .next_message()
+                    .await
+                    .expect("health client message");
+                if message.tract == "supervisor" && message.event == "status" {
+                    break message;
+                }
+            }
+        })
+        .await
+        .expect("retained status must arrive immediately");
+        assert!(
+            started.elapsed() < Duration::from_secs(1),
+            "retained status took {:?}",
+            started.elapsed()
+        );
+        assert_eq!(replayed.tract, "supervisor");
+        assert_eq!(replayed.event, "status");
+        health_client.stop().await;
+        let disconnect_deadline = Instant::now() + Duration::from_secs(2);
+        while server.client_count() != 1 {
+            assert!(
+                Instant::now() < disconnect_deadline,
+                "health_client did not disconnect from server"
+            );
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+
+        // Abort tick::run (dropping ClearRetainedStatusOnDrop BEFORE server.stop()):
+        // a newly connected client must NOT receive the pre-shutdown retained frame.
+        tick_task.abort();
+        let _ = tick_task.await;
+
+        let mut post_exit = CallosumSocketConnection::new(&socket_path, Map::new());
+        post_exit.start();
+        let wait_deadline = Instant::now() + Duration::from_secs(2);
+        while server.client_count() < 2 {
+            assert!(
+                Instant::now() < wait_deadline,
+                "post_exit client failed to connect"
+            );
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert!(server.broadcast(CallosumEnvelope {
+            tract: "test".into(),
+            event: "sentinel".into(),
+            ts: None,
+            extra: Map::new(),
+        }));
+        let first_after_exit = tokio::time::timeout(Duration::from_secs(2), async {
+            post_exit.next_message().await.expect("post_exit message")
+        })
+        .await
+        .expect("sentinel after tick exit");
+        assert_eq!(
+            (
+                first_after_exit.tract.as_str(),
+                first_after_exit.event.as_str()
+            ),
+            ("test", "sentinel"),
+            "retained status must be cleared when tick::run exits"
+        );
+
+        post_exit.stop().await;
+        observer.stop().await;
+        server.stop().await;
     }
 }
