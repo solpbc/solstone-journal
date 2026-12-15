@@ -814,3 +814,179 @@ fn an_older_days_settled_activities_are_never_grown_folded_or_thought_again() {
     // Nothing is left to check there: the day is not looked at again.
     assert!(!crate::settle::holds_day(&bed.journal, DAY));
 }
+
+#[test]
+fn unsensed_interior_segment_never_bridges_and_holds_both_sides_including_open_tail() {
+    let idle = serde_json::json!({"density":"idle","content_type":"idle","facets":[]});
+
+    // Case A: Closed post-gap run (09:15 idle) with pending 09:05 interior segment
+    // within LIVE_ORDER_HOLD_MS. Neither 09:00 nor 09:10 publishes early or bridges.
+    let closed_bed = bed();
+    closed_bed.deliver(DAY, "090000_300", &work_with("First errand."), at(9, 6));
+    let mid = closed_bed.segment(DAY, "090500_300");
+    fs::create_dir_all(mid.join("talents")).unwrap();
+    fs::write(mid.join("audio.flac"), b"audio").unwrap();
+    set_ms(&mid.join("audio.flac"), at(9, 11));
+    closed_bed.deliver(DAY, "091000_300", &work_with("Second errand."), at(9, 16));
+    closed_bed.deliver(DAY, "091500_300", &idle, at(9, 21));
+    closed_bed.settle(at(9, 30));
+    assert!(
+        closed_bed.records(DAY).is_empty(),
+        "both sides stay held while 0905 is pending: {:?}",
+        closed_bed.records(DAY)
+    );
+
+    // When 09:05 finally senses as idle, both sides start their settle window
+    // and publish as two distinct activities once SETTLE_WINDOW_MS elapses.
+    let mid_sense = mid.join("talents/sense.json");
+    fs::write(&mid_sense, serde_json::to_vec(&idle).unwrap()).unwrap();
+    set_ms(&mid_sense, at(9, 31));
+    closed_bed.settle(at(9, 40));
+    closed_bed.settle(at(9, 46));
+    assert_eq!(
+        closed_bed.records(DAY),
+        [
+            ("work_090000_300".to_owned(), keys(&["090000_300"])),
+            ("work_091000_300".to_owned(), keys(&["091000_300"])),
+        ]
+    );
+
+    // Case B: Open-tail post-gap run (NO 09:15 idle). Even across supervisor idle
+    // flush (after 5m) and QUIET_CLOSE_MS (1h), 09:10 stays held while 09:05 is
+    // within LIVE_ORDER_HOLD_MS (2h); if 09:05 senses active, they merge into one.
+    let tail_bed = bed();
+    tail_bed.deliver(DAY, "090000_300", &work_with("Part one."), at(9, 6));
+    let tail_mid = tail_bed.segment(DAY, "090500_300");
+    fs::create_dir_all(tail_mid.join("talents")).unwrap();
+    fs::write(tail_mid.join("audio.flac"), b"audio").unwrap();
+    set_ms(&tail_mid.join("audio.flac"), at(9, 11));
+    tail_bed.deliver(DAY, "091000_300", &work_with("Part two."), at(9, 16));
+    // Supervisor idle flush after 5m: idle == true sets close_tail == true,
+    // yet interior_gap_moving holds the bridged candidate while 09:05 is pending.
+    let ctx_idle = tail_bed.context(DAY, at(9, 25));
+    let mut log_idle = test_log(&ctx_idle, "settle");
+    crate::settle::check(&ctx_idle, &mut log_idle, STREAM, true, false, 1).unwrap();
+    assert!(
+        tail_bed.records(DAY).is_empty(),
+        "open tail must stay held across idle flush: {:?}",
+        tail_bed.records(DAY)
+    );
+    // Past QUIET_CLOSE_MS (1h) but still inside LIVE_ORDER_HOLD_MS (2h): still held.
+    tail_bed.settle(at(10, 20));
+    assert!(
+        tail_bed.records(DAY).is_empty(),
+        "open tail must stay held across QUIET_CLOSE_MS while interior is <2h: {:?}",
+        tail_bed.records(DAY)
+    );
+    // 09:05 now senses as active: all three merge into one activity on settle.
+    tail_bed.deliver(DAY, "090500_300", &work_with("Bridge."), at(10, 25));
+    tail_bed.settle(at(11, 35));
+    assert_eq!(
+        tail_bed.records(DAY),
+        [(
+            "work_090000_300".to_owned(),
+            keys(&["090000_300", "090500_300", "091000_300"])
+        )]
+    );
+}
+
+#[test]
+fn leading_unsensed_location_only_tombstone_and_corrupt_sense_interior_cases() {
+    let idle = serde_json::json!({"density":"idle","content_type":"idle","facets":[]});
+
+    // 1. Leading unsensed segment does not latch a false split between 09:00 and 09:05.
+    let leading_bed = bed();
+    let lead = leading_bed.segment(DAY, "085500_300");
+    fs::create_dir_all(lead.join("talents")).unwrap();
+    fs::write(lead.join("audio.flac"), b"audio").unwrap();
+    set_ms(&lead.join("audio.flac"), at(8, 56));
+    leading_bed.deliver(DAY, "090000_300", &work_with("One."), at(9, 6));
+    leading_bed.deliver(DAY, "090500_300", &work_with("Two."), at(9, 11));
+    leading_bed.deliver(DAY, "091000_300", &idle, at(9, 16));
+    // Past LIVE_ORDER_HOLD_MS for 08:55 -> 09:00 and 09:05 settle as ONE activity.
+    leading_bed.settle(at(11, 30));
+    assert_eq!(
+        leading_bed.records(DAY),
+        [(
+            "work_090000_300".to_owned(),
+            keys(&["090000_300", "090500_300"])
+        )]
+    );
+
+    // 2. Location-only interior segment does NOT split or stall for LIVE_ORDER_HOLD_MS.
+    let loc_bed = bed();
+    loc_bed.deliver(DAY, "090000_300", &work_with("Start."), at(9, 6));
+    let loc_mid = loc_bed.segment(DAY, "090500_300");
+    fs::create_dir_all(&loc_mid).unwrap();
+    fs::write(
+        loc_mid.join("location.jsonl"),
+        b"{\"lat\":40.0,\"lon\":-105.0}\n",
+    )
+    .unwrap();
+    set_ms(&loc_mid.join("location.jsonl"), at(9, 11));
+    loc_bed.deliver(DAY, "091000_300", &work_with("Continue."), at(9, 16));
+    loc_bed.deliver(DAY, "091500_300", &idle, at(9, 21));
+    loc_bed.settle(at(9, 30));
+    assert_eq!(
+        loc_bed.records(DAY),
+        [(
+            "work_090000_300".to_owned(),
+            keys(&["090000_300", "091000_300"])
+        )]
+    );
+
+    // 3. Deleted interior segment (tombstone.json) narrows without splitting or stalling 2h.
+    let tomb_bed = bed();
+    tomb_bed.deliver(DAY, "090000_300", &work_with("Start."), at(9, 6));
+    let tomb_mid = tomb_bed.segment(DAY, "090500_300");
+    fs::create_dir_all(&tomb_mid).unwrap();
+    fs::write(tomb_mid.join("tombstone.json"), b"{}").unwrap();
+    set_ms(&tomb_mid.join("tombstone.json"), at(9, 11));
+    tomb_bed.deliver(DAY, "091000_300", &work_with("Continue."), at(9, 16));
+    tomb_bed.deliver(DAY, "091500_300", &idle, at(9, 21));
+    tomb_bed.settle(at(9, 30));
+    assert_eq!(
+        tomb_bed.records(DAY),
+        [(
+            "work_090000_300".to_owned(),
+            keys(&["090000_300", "091000_300"])
+        )]
+    );
+
+    // 4. Corrupt and semantically invalid interior sense.json hold consistently
+    // across Pass 1 and Pass 2 (within LIVE_ORDER_HOLD_MS) without publishing
+    // a bridged activity while repair/rethink can still resolve 09:05; once
+    // 09:05 is replaced with idle sense, both sides publish cleanly as two
+    // distinct activities.
+    for bad_sense in [b"not valid json".as_slice(), b"{}".as_slice()] {
+        let bad_bed = bed();
+        bad_bed.deliver(DAY, "090000_300", &work_with("Before."), at(9, 6));
+        let bad_mid = bad_bed.segment(DAY, "090500_300");
+        fs::create_dir_all(bad_mid.join("talents")).unwrap();
+        fs::write(bad_mid.join("audio.flac"), b"audio").unwrap();
+        set_ms(&bad_mid.join("audio.flac"), at(9, 11));
+        fs::write(bad_mid.join("talents/sense.json"), bad_sense).unwrap();
+        set_ms(&bad_mid.join("talents/sense.json"), at(9, 12));
+        bad_bed.deliver(DAY, "091000_300", &work_with("After."), at(9, 16));
+        bad_bed.deliver(DAY, "091500_300", &idle, at(9, 21));
+        // Pass 1 (within 2h): held consistently even before/during durable set-aside.
+        bad_bed.settle(at(9, 30));
+        assert!(bad_bed.records(DAY).is_empty());
+        // Pass 2 (still within 2h): still held consistently.
+        bad_bed.settle(at(9, 40));
+        assert!(bad_bed.records(DAY).is_empty());
+        // Once 09:05 resolves as idle, both sides settle as two distinct activities.
+        let recovered = bad_mid.join("talents/sense.json");
+        fs::write(&recovered, serde_json::to_vec(&idle).unwrap()).unwrap();
+        set_ms(&recovered, at(9, 41));
+        bad_bed.settle(at(9, 50));
+        bad_bed.settle(at(9, 56));
+        assert_eq!(
+            bad_bed.records(DAY),
+            [
+                ("work_090000_300".to_owned(), keys(&["090000_300"])),
+                ("work_091000_300".to_owned(), keys(&["091000_300"])),
+            ]
+        );
+    }
+}

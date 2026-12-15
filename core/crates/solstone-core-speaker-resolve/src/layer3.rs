@@ -34,6 +34,9 @@ pub struct Layer3Inputs<'a> {
 pub struct Layer3Result {
     pub labels: BTreeMap<i64, Label>,
     pub voiceprint_versions: HashMap<String, usize>,
+    /// Sorted unique entity IDs whose usable voiceprint centroid was actually
+    /// scored against at least one normalizable utterance embedding in Layer 3.
+    pub tested_voiceprints: Vec<String>,
 }
 
 /// Apply hybrid-cluster and per-sentence acoustic speaker attribution.
@@ -57,6 +60,7 @@ pub fn apply_acoustic_matching(
         return Layer3Result {
             labels,
             voiceprint_versions: HashMap::new(),
+            tested_voiceprints: Vec::new(),
         };
     }
 
@@ -116,6 +120,7 @@ pub fn apply_acoustic_matching(
         .enumerate()
         .map(|(index, (sentence_id, _))| (*sentence_id, index))
         .collect::<HashMap<_, _>>();
+    let mut tested_voiceprints = BTreeSet::new();
     confirm_structural_labels(
         &mut labels,
         &structural,
@@ -125,6 +130,7 @@ pub fn apply_acoustic_matching(
         &matching_centroids,
         &rivals,
         inputs.margin_declined_sids,
+        &mut tested_voiceprints,
     );
     let unresolved = inputs
         .non_owner_sids
@@ -140,7 +146,17 @@ pub fn apply_acoustic_matching(
         return Layer3Result {
             labels,
             voiceprint_versions,
+            tested_voiceprints: tested_voiceprints.into_iter().collect(),
         };
+    }
+    let has_normalizable_unresolved = unresolved.iter().any(|sentence_id| {
+        sid_to_idx
+            .get(sentence_id)
+            .and_then(|index| normalize_embedding(&inputs.statements[*index].1))
+            .is_some()
+    });
+    if has_normalizable_unresolved {
+        tested_voiceprints.extend(matching_centroids.keys().cloned());
     }
     apply_cluster_matches(
         &mut labels,
@@ -167,6 +183,7 @@ pub fn apply_acoustic_matching(
     Layer3Result {
         labels,
         voiceprint_versions,
+        tested_voiceprints: tested_voiceprints.into_iter().collect(),
     }
 }
 
@@ -474,6 +491,7 @@ fn confirm_structural_labels(
     matching_centroids: &BTreeMap<String, Vec<f32>>,
     rivals: &BTreeMap<String, Vec<f32>>,
     margin_declined_sids: &HashSet<i64>,
+    tested_voiceprints: &mut BTreeSet<String>,
 ) {
     let mut by_entity = BTreeMap::<&str, Vec<i64>>::new();
     for (sentence_id, entity_id) in structural {
@@ -484,6 +502,7 @@ fn confirm_structural_labels(
             .get(entity_id)
             .or_else(|| rivals.get(entity_id))
         {
+            let mut compared = false;
             for sentence_id in sentence_ids {
                 let embedding = sid_to_idx
                     .get(&sentence_id)
@@ -492,6 +511,7 @@ fn confirm_structural_labels(
                     clear_label(labels, sentence_id);
                     continue;
                 };
+                compared = true;
                 let score = dot(&embedding, centroid);
                 let others = matching_centroids
                     .iter()
@@ -535,6 +555,9 @@ fn confirm_structural_labels(
                 } else {
                     clear_label(labels, sentence_id);
                 }
+            }
+            if compared {
+                tested_voiceprints.insert(entity_id.to_owned());
             }
             continue;
         }

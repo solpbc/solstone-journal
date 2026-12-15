@@ -44,6 +44,10 @@ pub struct ResolveMetadata {
     pub source_sha256: Option<String>,
     pub owner_centroid_last_refreshed_at: Option<String>,
     pub voiceprint_versions: HashMap<String, usize>,
+    /// Sorted unique entity IDs whose usable voiceprint centroid was actually
+    /// compared against utterance embeddings on a complete, transcript-bound
+    /// attribution run.
+    pub tested_voiceprints: Vec<String>,
     pub candidate_evidence: Vec<CandidateEvidence>,
     /// Evidence-loader and resolution gaps. Voiceprint failures stay separate
     /// because they use a distinct type and the retired Python implementation had no unified gap output.
@@ -363,6 +367,12 @@ pub fn resolve(
         source: Some(source),
         candidates: layer2.resolved_candidate_names,
         metadata: ResolveMetadata {
+            tested_voiceprints: if voiceprint_gaps.is_empty() && transcript.source_sha256.is_some()
+            {
+                layer3.tested_voiceprints
+            } else {
+                Vec::new()
+            },
             source_sha256: transcript.source_sha256,
             owner_centroid_last_refreshed_at: owner.last_refreshed_at,
             voiceprint_versions: layer3.voiceprint_versions,

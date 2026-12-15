@@ -722,6 +722,18 @@ pub fn metadata_json(output: &crate::resolve::ResolveOutput) -> Map<String, Valu
                 .collect(),
         ),
     );
+    if metadata.source_sha256.is_some() && !metadata.tested_voiceprints.is_empty() {
+        value.insert(
+            "tested_voiceprints".to_owned(),
+            Value::Array(
+                metadata
+                    .tested_voiceprints
+                    .iter()
+                    .map(|entity_id| Value::String(entity_id.clone()))
+                    .collect(),
+            ),
+        );
+    }
     if let Some(gaps) = &metadata.candidate_evidence_gaps {
         value.insert(
             "candidate_evidence_gaps".to_owned(),
@@ -909,6 +921,7 @@ mod tests {
                 source_sha256: Some("a".repeat(64)),
                 owner_centroid_last_refreshed_at: Some("2026-08-08T00:00:00Z".to_owned()),
                 voiceprint_versions: HashMap::from([("fresh".to_owned(), 3)]),
+                tested_voiceprints: vec!["fresh".to_owned()],
                 candidate_evidence: vec![CandidateEvidence {
                     entity_id: "fresh".to_owned(),
                     sources: vec!["screen".to_owned()],
@@ -938,6 +951,12 @@ mod tests {
             metadata_json(&before_transcription)["source_sha256"],
             Value::Null
         );
+        assert!(
+            metadata_json(&before_transcription)
+                .get("tested_voiceprints")
+                .is_none(),
+            "unbound pre-transcript runs must omit tested_voiceprints"
+        );
         write_resolved_backfill_labels(&segment, &output).unwrap();
         let saved: Value =
             serde_json::from_slice(&fs::read(segment.join("talents/speaker_labels.json")).unwrap())
@@ -955,6 +974,7 @@ mod tests {
             "2026-08-08T00:00:00Z"
         );
         assert_eq!(saved["voiceprint_versions"], serde_json::json!({"fresh":3}));
+        assert_eq!(saved["tested_voiceprints"], serde_json::json!(["fresh"]));
         assert_eq!(
             saved["candidate_evidence"],
             serde_json::json!([{"entity_id":"fresh","sources":["screen"]}])
@@ -1874,6 +1894,7 @@ mod publication_fence {
                 source_sha256: Some("a".repeat(64)),
                 owner_centroid_last_refreshed_at: None,
                 voiceprint_versions: HashMap::new(),
+                tested_voiceprints: Vec::new(),
                 candidate_evidence: Vec::new(),
                 candidate_evidence_gaps: None,
                 voiceprint_gaps: None,

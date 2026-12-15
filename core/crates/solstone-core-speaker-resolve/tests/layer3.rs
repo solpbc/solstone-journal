@@ -384,7 +384,60 @@ fn voiceprint_versions_include_unusable_centroids() {
         &HashMap::new(),
     );
     assert_eq!(result.voiceprint_versions.get("zero"), Some(&1));
+    assert!(
+        result.tested_voiceprints.is_empty(),
+        "unusable centroid must stay out of tested_voiceprints"
+    );
     assert_eq!(result.labels[&1].speaker, None);
+}
+
+#[test]
+fn tested_voiceprints_tracks_only_actually_compared_usable_centroids() {
+    // 1. Usable centroid compared against an unresolved utterance is recorded;
+    // unusable centroid alongside it is excluded.
+    let temporary = TempDir::new();
+    write_entity(temporary.path(), "usable", Some("Person"), false);
+    write_entity(temporary.path(), "unusable", Some("Person"), false);
+    write_voiceprint(temporary.path(), "usable", embedding(0.0, 1.0));
+    write_voiceprint(temporary.path(), "unusable", vec![0.0; 256]);
+    let loaded_entities = entities(temporary.path());
+    let result = run(
+        &temporary,
+        labels(&[1]),
+        &[1],
+        &BTreeSet::new(),
+        &loaded_entities,
+        &[(1, embedding(1.0, 0.0))],
+        &HashMap::new(),
+    );
+    assert_eq!(result.tested_voiceprints, vec!["usable".to_owned()]);
+    assert_eq!(result.voiceprint_versions.get("unusable"), Some(&1));
+
+    // 2. Un-enrolled structural early-return does NOT stamp an unrelated
+    // enrolled centroid that was never compared against any utterance.
+    let early = TempDir::new();
+    write_entity(early.path(), "guest", Some("Person"), false);
+    write_entity(early.path(), "bystander", Some("Person"), false);
+    write_voiceprint(early.path(), "bystander", embedding(0.0, 1.0));
+    let early_entities = entities(early.path());
+    let mut structural = labels(&[1]);
+    let row = structural.get_mut(&1).expect("label");
+    row.speaker = Some("guest".to_owned());
+    row.method = Some("structural_single_speaker".to_owned());
+    let early_result = run(
+        &early,
+        structural,
+        &[1],
+        &BTreeSet::from(["guest".to_owned(), "bystander".to_owned()]),
+        &early_entities,
+        &[(1, embedding(1.0, 0.0))],
+        &HashMap::from([(1, 1)]),
+    );
+    assert_eq!(early_result.labels[&1].speaker.as_deref(), Some("guest"));
+    assert!(
+        early_result.tested_voiceprints.is_empty(),
+        "uncompared centroid must not appear in tested_voiceprints on early return"
+    );
 }
 
 #[test]

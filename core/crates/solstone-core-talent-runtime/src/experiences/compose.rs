@@ -246,23 +246,24 @@ pub fn inspect_prose_violations_for_language(
     }
 }
 
+fn normalize_prose_for_dedup(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if c.is_alphanumeric() {
+            for lc in c.to_lowercase() {
+                out.push(lc);
+            }
+        } else {
+            out.push(' ');
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// Check whether `title` repeats or duplicates `summary`'s opening sentence.
 pub fn title_duplicates_summary_opening(title: &str, summary: &str) -> bool {
-    let norm = |s: &str| -> String {
-        let mut out = String::with_capacity(s.len());
-        for c in s.chars() {
-            if c.is_alphanumeric() {
-                for lc in c.to_lowercase() {
-                    out.push(lc);
-                }
-            } else {
-                out.push(' ');
-            }
-        }
-        out.split_whitespace().collect::<Vec<_>>().join(" ")
-    };
-    let t = norm(title);
-    let s = norm(summary);
+    let t = normalize_prose_for_dedup(title);
+    let s = normalize_prose_for_dedup(summary);
     if t.is_empty() || s.is_empty() {
         return false;
     }
@@ -273,8 +274,60 @@ pub fn title_duplicates_summary_opening(title: &str, summary: &str) -> bool {
         ])
         .next()
         .unwrap_or("");
-    let fs = norm(first_sent);
+    let fs = normalize_prose_for_dedup(first_sent);
     t == fs || (t.chars().count() >= 20 && s.starts_with(&t))
+}
+
+/// Check whether a 1-moment experience repeats the top-level `summary` verbatim
+/// (or as an `>= 80%` word-boundary prefix of `>= 40` normalized characters).
+pub fn single_moment_duplicates_summary(summary: &str, moments: &[ExperienceMoment]) -> bool {
+    if moments.len() != 1 {
+        return false;
+    }
+    let s = normalize_prose_for_dedup(summary);
+    let m = normalize_prose_for_dedup(&moments[0].summary);
+    if s.is_empty() || m.is_empty() {
+        return false;
+    }
+    if m == s {
+        return true;
+    }
+    let (shorter, longer) = if m.len() <= s.len() {
+        (&m, &s)
+    } else {
+        (&s, &m)
+    };
+    let short_chars = shorter.chars().count();
+    let long_chars = longer.chars().count();
+    short_chars >= 40
+        && short_chars.saturating_mul(5) >= long_chars.saturating_mul(4)
+        && longer.starts_with(shorter)
+        && longer[shorter.len()..].starts_with(' ')
+}
+
+/// Decide whether a corrective retry attempt (`second`) strictly improves on
+/// `first` without dropping required structure or trading a stylistic warning
+/// for a hard prose/grounding defect.
+pub fn should_accept_retry(
+    first: &ComposedExperienceUpdate,
+    first_audit: &ComposeAudit,
+    second: &ComposedExperienceUpdate,
+    second_audit: &ComposeAudit,
+) -> bool {
+    if second.title.trim().is_empty() || second.summary.trim().is_empty() {
+        return false;
+    }
+    if !first.moments.is_empty() && second.moments.is_empty() {
+        return false;
+    }
+    let hard_issues = |audit: &ComposeAudit| -> usize {
+        let stylistic = usize::from(audit.title_duplicates_summary)
+            + usize::from(audit.single_moment_duplicates_summary);
+        audit.retry_reasons.len().saturating_sub(stylistic)
+    };
+    let first_rank = (hard_issues(first_audit), first_audit.retry_reasons.len());
+    let second_rank = (hard_issues(second_audit), second_audit.retry_reasons.len());
+    second_rank < first_rank
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -351,6 +404,8 @@ pub struct ComposePreState {
 pub struct ComposeAudit {
     pub violations: ProseViolations,
     pub title_duplicates_summary: bool,
+    #[serde(default)]
+    pub single_moment_duplicates_summary: bool,
     pub needs_retry: bool,
     pub retry_reasons: Vec<String>,
     pub invalid_act_refs: usize,
@@ -1504,6 +1559,7 @@ pub fn postprocess_compose_output(
     let violations =
         inspect_prose_violations_for_language(&joined, packet.output_language.as_deref());
     let dup_title = title_duplicates_summary_opening(&title, &summary);
+    let dup_single_moment = single_moment_duplicates_summary(&summary, &clean_moments);
 
     let has_owner_name = !packet.owner.preferred.trim().is_empty();
     let mut retry_reasons = Vec::new();
@@ -1568,6 +1624,11 @@ pub fn postprocess_compose_output(
     if dup_title {
         retry_reasons.push("title repeats summary opening sentence".to_owned());
     }
+    if dup_single_moment {
+        retry_reasons.push(
+            "single moment repeats the top-level summary verbatim; either split distinct chronological beats into 2+ moments or make the single moment a shorter concrete highlight distinct from the overview summary".to_owned(),
+        );
+    }
     for reason in outside_moment {
         retry_reasons.push(format!(
             "{reason}; name a person only in moments citing an activity whose `people:` line lists them"
@@ -1576,6 +1637,7 @@ pub fn postprocess_compose_output(
 
     audit.violations = violations;
     audit.title_duplicates_summary = dup_title;
+    audit.single_moment_duplicates_summary = dup_single_moment;
     audit.needs_retry = !retry_reasons.is_empty();
     audit.retry_reasons = retry_reasons;
 
@@ -1602,7 +1664,7 @@ pub fn build_corrective_retry_suffix(audit: &ComposeAudit, owner_preferred: &str
         )
     };
     format!(
-        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. {voice_rule}, no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, keep `moments` to 1-5 chronological stages (max 6 key segment_refs per moment), and ensure `title` is a short heading distinct from `summary`'s opening sentence.",
+        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. {voice_rule}, no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, keep `moments` to 1-5 chronological stages (max 6 key segment_refs per moment), ensure `title` is a short heading distinct from `summary`'s opening sentence, and never repeat the top-level summary verbatim as a single moment.",
         audit.retry_reasons.join("\n- "),
     )
 }
@@ -1910,6 +1972,15 @@ pub fn apply_prompt_override_compose(
     Ok(())
 }
 
+/// Whether a raw composer JSON value carries all required schema fields
+/// (`title` string, `summary` string, and `moments` array) expected by
+/// [`parse_compose`].
+pub fn has_required_compose_fields(val: &Value) -> bool {
+    val.get("title").is_some_and(Value::is_string)
+        && val.get("summary").is_some_and(Value::is_string)
+        && val.get("moments").is_some_and(Value::is_array)
+}
+
 pub fn parse_compose(
     output: &str,
     prepared: &PreparedTalent,
@@ -1923,10 +1994,7 @@ pub fn parse_compose(
             format!("invalid compose JSON: {e}"),
         )
     })?;
-    if !val.get("title").is_some_and(Value::is_string)
-        || !val.get("summary").is_some_and(Value::is_string)
-        || !val.get("moments").is_some_and(Value::is_array)
-    {
+    if !has_required_compose_fields(&val) {
         return Err(stage_error(
             "parse",
             "experience_compose",
@@ -2953,5 +3021,198 @@ mod tests {
         let suffix = build_corrective_retry_suffix(&retry_audit, "");
         assert!(!suffix.contains("using ''"));
         assert!(suffix.contains("without inventing an owner name"));
+    }
+
+    #[test]
+    fn single_moment_duplication_detection_retry_ranking_and_repair_preservation() {
+        let mk_moment = |text: &str| ExperienceMoment {
+            id: "m1".to_owned(),
+            started_at: "2026-12-14T16:33:00Z".to_owned(),
+            ended_at: "2026-12-14T16:45:00Z".to_owned(),
+            summary: text.to_owned(),
+            activity_refs: vec![ActivityRef {
+                day: "20261214".to_owned(),
+                facet: Some("personal".to_owned()),
+                stream: "audio".to_owned(),
+                id: "social_163300_300".to_owned(),
+            }],
+            segment_refs: vec!["163300_300".to_owned()],
+            media_refs: vec![],
+        };
+
+        let overview = "Alex ran errands across town and picked up groceries before returning home for dinner.";
+        // Exact match (ignoring punctuation/case) flags duplication.
+        assert!(single_moment_duplicates_summary(
+            overview,
+            &[mk_moment(overview)]
+        ));
+        // >=40 chars and >=80% word-boundary prefix also flags duplication.
+        let near_copy =
+            "Alex ran errands across town and picked up groceries before returning home";
+        assert!(single_moment_duplicates_summary(
+            overview,
+            &[mk_moment(near_copy)]
+        ));
+        // Negative twins: short summary + longer expansion, long overview + short opening highlight, 2 moments.
+        assert!(!single_moment_duplicates_summary(
+            "Morning walk.",
+            &[mk_moment(
+                "Morning walk along the creek trail before buying coffee at the corner shop."
+            )]
+        ));
+        assert!(!single_moment_duplicates_summary(
+            "Alex spent the morning reviewing architecture notes, walking along the river trail, picking up coffee, and drafting the release checklist for Friday.",
+            &[mk_moment(
+                "Alex spent the morning reviewing architecture notes."
+            )]
+        ));
+        assert!(!single_moment_duplicates_summary(
+            overview,
+            &[mk_moment(overview), mk_moment("Later unpacked groceries.")]
+        ));
+
+        // Backward-compatible Deserialize when field is absent.
+        let legacy_audit: ComposeAudit = serde_json::from_value(json!({
+            "violations": ProseViolations::default(),
+            "title_duplicates_summary": false,
+            "needs_retry": false,
+            "retry_reasons": [],
+            "invalid_act_refs": 0,
+            "invalid_seg_refs": 0,
+            "invalid_media_refs": 0,
+            "dropped_people": 0,
+            "ungrounded_locations_dropped": 0,
+            "clamped_moment_timestamps": 0
+        }))
+        .unwrap();
+        assert!(!legacy_audit.single_moment_duplicates_summary);
+
+        // Postprocess + deterministic repair preserves moments[0] and its refs.
+        let packet = ComposePacket {
+            experience_id: "exp-dup".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20261214".to_owned(),
+            owner: OwnerIdentity {
+                full_name: "Alex Rivera".to_owned(),
+                preferred: "Alex".to_owned(),
+                entity_id: "owner".to_owned(),
+                aliases: vec!["alex".to_owned()],
+            },
+            act_entries: vec![],
+            valid_act_handles: BTreeMap::from([(
+                "PE01".to_owned(),
+                ActivityRef {
+                    day: "20261214".to_owned(),
+                    facet: Some("personal".to_owned()),
+                    stream: "audio".to_owned(),
+                    id: "social_163300_300".to_owned(),
+                },
+            )]),
+            valid_seg_refs: BTreeSet::from(["163300_300".to_owned()]),
+            valid_media_refs: BTreeSet::new(),
+            corroborated_people: vec![],
+            person_activity_handles: BTreeMap::new(),
+            grounding_corpus: String::new(),
+            prompt_text: String::new(),
+            output_language: None,
+        };
+        let raw_dup = json!({
+            "title": "Afternoon errands",
+            "summary": overview,
+            "locations": [],
+            "people_refs": [],
+            "moments": [{
+                "started_at": "2026-12-14T16:33:00Z",
+                "ended_at": "2026-12-14T16:45:00Z",
+                "summary": overview,
+                "activity_handles": ["PE01"],
+                "segment_refs": ["163300_300"],
+                "media_refs": []
+            }]
+        });
+        let (mut composed_dup, audit_dup) = postprocess_compose_output(&raw_dup, &packet);
+        assert!(audit_dup.single_moment_duplicates_summary);
+        assert!(audit_dup.needs_retry);
+        let before_repair = composed_dup.clone();
+        apply_deterministic_repair_for_language(&mut composed_dup, "Alex", None);
+        assert_eq!(composed_dup.moments.len(), 1);
+        assert_eq!(
+            composed_dup.moments[0].activity_refs,
+            before_repair.moments[0].activity_refs
+        );
+        assert_eq!(
+            composed_dup.moments[0].segment_refs,
+            before_repair.moments[0].segment_refs
+        );
+
+        // Retry ranking: clean fix wins; destructive empty/dropped-moment/malformed,
+        // stylistic-for-hard trade, and unimproved tie are all rejected.
+        let (clean_2, audit_clean_2) = postprocess_compose_output(
+            &json!({
+                "title": "Afternoon errands",
+                "summary": overview,
+                "locations": [],
+                "people_refs": [],
+                "moments": [{
+                    "started_at": "2026-12-14T16:33:00Z",
+                    "ended_at": "2026-12-14T16:45:00Z",
+                    "summary": "Picked up groceries before heading home.",
+                    "activity_handles": ["PE01"],
+                    "segment_refs": ["163300_300"],
+                    "media_refs": []
+                }]
+            }),
+            &packet,
+        );
+        assert!(should_accept_retry(
+            &before_repair,
+            &audit_dup,
+            &clean_2,
+            &audit_clean_2
+        ));
+
+        for bad_retry in [
+            // Drops moments to [] to silence duplication
+            json!({"title": "Afternoon errands", "summary": overview, "moments": []}),
+            // Empty object {}
+            json!({}),
+            // Empty summary
+            json!({"title": "Afternoon errands", "summary": "", "moments": [{"summary": "Short."}]}),
+            // Clears echo while introducing hard first_person defect
+            json!({"title": "Afternoon errands", "summary": "I ran errands across town.", "moments": [{"summary": "Picked up groceries."}]}),
+            // Unimproved tie (still duplicating)
+            raw_dup.clone(),
+        ] {
+            let (cand, cand_audit) = postprocess_compose_output(&bad_retry, &packet);
+            assert!(
+                !should_accept_retry(&before_repair, &audit_dup, &cand, &cand_audit),
+                "must reject retry: {bad_retry}"
+            );
+        }
+
+        // Also reject trading repairable title_duplicates_summary for hard first_person.
+        let (title_dup, audit_title_dup) = postprocess_compose_output(
+            &json!({
+                "title": "Alex walked to the coffee shop",
+                "summary": "Alex walked to the coffee shop. Later Alex read at home.",
+                "moments": [{"summary": "Stopped for an espresso."}]
+            }),
+            &packet,
+        );
+        assert!(audit_title_dup.title_duplicates_summary);
+        let (hard_reg, audit_hard_reg) = postprocess_compose_output(
+            &json!({
+                "title": "Coffee walk",
+                "summary": "I walked to the coffee shop and read at home.",
+                "moments": [{"summary": "Stopped for an espresso."}]
+            }),
+            &packet,
+        );
+        assert!(!should_accept_retry(
+            &title_dup,
+            &audit_title_dup,
+            &hard_reg,
+            &audit_hard_reg
+        ));
     }
 }

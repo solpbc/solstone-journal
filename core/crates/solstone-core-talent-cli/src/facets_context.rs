@@ -10,8 +10,8 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_facets::{
-    ScopedFacetEntity, clues_roster, list_scoped_facet_entities_tolerant, observation_summary,
-    observe_declared_facet_inventory, observe_facet_declaration,
+    ScopedFacetEntity, clues_roster, is_placeholder_name, list_scoped_facet_entities_tolerant,
+    observation_summary, observe_declared_facet_inventory, observe_facet_declaration,
 };
 use solstone_core_journal_config::{read_journal_config, validate_owner_name};
 
@@ -179,7 +179,7 @@ fn render_focused_entities(journal_root: &Path, facet_dir: &str) -> String {
     for entity in live {
         if is_principal_identity(&entity.identity) {
             principals.push(entity);
-        } else {
+        } else if !is_placeholder_name(&identity_field(&entity.identity, "name")) {
             others.push(entity);
         }
     }
@@ -358,8 +358,40 @@ fn truncate_to_line_budget(prefix: &str, description: &str) -> String {
     let separator = " - ";
     let used = prefix.chars().count() + separator.chars().count();
     let budget = MAX_ENTITY_LINE_CHARS.saturating_sub(used);
-    let description = description.chars().take(budget).collect::<String>();
-    format!("{prefix}{separator}{description}")
+    if description.is_empty() || budget == 0 {
+        return prefix.to_owned();
+    }
+    if description.chars().count() <= budget {
+        return format!("{prefix}{separator}{description}");
+    }
+    if budget <= 1 {
+        return prefix.to_owned();
+    }
+    let max_body = budget - 1;
+    let cut_byte = description
+        .char_indices()
+        .nth(max_body)
+        .map_or(description.len(), |(idx, _)| idx);
+    let head = &description[..cut_byte];
+    let next_ch = description[cut_byte..].chars().next();
+    let base = if next_ch.is_some_and(char::is_whitespace) {
+        head
+    } else if let Some((ws_idx, _)) = head.char_indices().rev().find(|(_, c)| c.is_whitespace())
+        && !head[..ws_idx].is_empty()
+        && head[..ws_idx].chars().count() >= max_body / 2
+    {
+        &head[..ws_idx]
+    } else {
+        head
+    };
+    let trimmed = base.trim_end_matches(|c: char| {
+        c.is_whitespace() || matches!(c, ',' | ';' | ':' | '-' | '–' | '—')
+    });
+    if trimmed.is_empty() {
+        prefix.to_owned()
+    } else {
+        format!("{prefix}{separator}{trimmed}…")
+    }
 }
 
 #[cfg(test)]
@@ -1418,5 +1450,98 @@ mod tests {
                 "{rejected:?}"
             );
         }
+    }
+
+    #[test]
+    fn focused_summary_excludes_placeholder_entities_and_truncates_on_word_boundaries() {
+        let root = tempfile::tempdir().expect("root");
+        declaration(root.path(), "work", r#"{"title":"Work"}"#);
+        attach(
+            root.path(),
+            "work",
+            "speaker_2",
+            "link_speaker_2",
+            r#"{"id":"speaker_2","name":"Speaker 2","type":"Person"}"#,
+            r#"{"entity_id":"speaker_2","description":"Unidentified voice from a call."}"#,
+        );
+        observations(
+            root.path(),
+            "work",
+            "link_speaker_2",
+            &observation_lines(99, 5_000),
+        );
+        let long_desc = "Co-leads infrastructure reviews, coordinates weekly release readiness checks, manages on-call handoffs, maintains deployment playbooks, mentors new contributors, and reviews production incident timelines every Friday afternoon across teams.";
+        attach(
+            root.path(),
+            "work",
+            "ada",
+            "link_ada",
+            r#"{"id":"ada","name":"Ada","type":"Person"}"#,
+            &format!(r#"{{"entity_id":"ada","description":"{long_desc}"}}"#),
+        );
+        observations(
+            root.path(),
+            "work",
+            "link_ada",
+            &observation_lines(5, 4_000),
+        );
+
+        let focused = resolve_facets(root.path(), Some("work")).expect("focused");
+        assert!(!focused.contains("Speaker 2"), "{focused}");
+        let ada_line = focused
+            .lines()
+            .find(|line| line.contains("**Person**: Ada"))
+            .expect("Ada line");
+        assert!(ada_line.chars().count() <= MAX_ENTITY_LINE_CHARS);
+        assert!(ada_line.ends_with('…'), "{ada_line}");
+        assert!(
+            !ada_line.ends_with("afternoo…") && !ada_line.ends_with("contributo…"),
+            "must not slice mid-word: {ada_line}"
+        );
+    }
+
+    #[test]
+    fn truncate_to_line_budget_handles_exact_fit_small_budgets_urls_and_punctuation() {
+        // Exact fit and short description: verbatim, no ellipsis.
+        let short_prefix = "- **Person**: Ada";
+        assert_eq!(
+            truncate_to_line_budget(short_prefix, "Engineer"),
+            "- **Person**: Ada - Engineer"
+        );
+        let exact_budget = MAX_ENTITY_LINE_CHARS - short_prefix.chars().count() - 3;
+        let exact_desc = "a".repeat(exact_budget);
+        assert_eq!(
+            truncate_to_line_budget(short_prefix, &exact_desc),
+            format!("{short_prefix} - {exact_desc}")
+        );
+
+        // budget == 0 (both empty and non-empty), budget == 1, and prefix > MAX_ENTITY_LINE_CHARS.
+        let zero_prefix = "p".repeat(MAX_ENTITY_LINE_CHARS - 3);
+        assert_eq!(truncate_to_line_budget(&zero_prefix, ""), zero_prefix);
+        assert_eq!(truncate_to_line_budget(&zero_prefix, "hello"), zero_prefix);
+        let one_prefix = "p".repeat(MAX_ENTITY_LINE_CHARS - 4);
+        assert_eq!(truncate_to_line_budget(&one_prefix, "hello"), one_prefix);
+        let over_prefix = "p".repeat(MAX_ENTITY_LINE_CHARS + 10);
+        assert_eq!(truncate_to_line_budget(&over_prefix, "hello"), over_prefix);
+
+        // Word ending right at budget - 1 (next char is whitespace) keeps full word + ellipsis.
+        // budget = 10 -> max_body = 9 -> "alpha one" (9 chars) followed by ' '.
+        let p10 = "p".repeat(MAX_ENTITY_LINE_CHARS - 13);
+        assert_eq!(
+            truncate_to_line_budget(&p10, "alpha one two"),
+            format!("{p10} - alpha one…")
+        );
+
+        // Trailing punctuation before cut is stripped cleanly.
+        assert_eq!(
+            truncate_to_line_budget(&p10, "alpha, extra words"),
+            format!("{p10} - alpha…")
+        );
+
+        // Single unbroken space-free token fills max_body chars + ellipsis without collapsing.
+        let token = "https://example.invalid/very/long/path";
+        let out_token = truncate_to_line_budget(&p10, token);
+        assert_eq!(out_token.chars().count(), MAX_ENTITY_LINE_CHARS);
+        assert_eq!(out_token, format!("{p10} - https://e…"));
     }
 }

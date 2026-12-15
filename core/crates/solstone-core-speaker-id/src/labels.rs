@@ -543,6 +543,14 @@ pub fn build_repaired_label_payload(
     } else {
         result.remove("candidate_evidence_gaps");
     }
+    if let Some(tested) = metadata
+        .get("tested_voiceprints")
+        .filter(|value| py_truthy(value))
+    {
+        result.insert("tested_voiceprints".to_owned(), tested.clone());
+    } else {
+        result.remove("tested_voiceprints");
+    }
 
     Ok(Value::Object(result))
 }

@@ -1981,11 +1981,10 @@ pub(crate) fn generate_and_write(
         && let PrePostState::ExperienceCompose(compose_state) = state
         && let Ok(raw_val) = serde_json::from_str::<Value>(&response)
     {
-        let (_first_composed, first_audit) =
-            crate::experiences::compose::postprocess_compose_output(
-                &raw_val,
-                &compose_state.packet,
-            );
+        let (first_composed, first_audit) = crate::experiences::compose::postprocess_compose_output(
+            &raw_val,
+            &compose_state.packet,
+        );
         if first_audit.needs_retry {
             let suffix = crate::experiences::compose::build_corrective_retry_suffix(
                 &first_audit,
@@ -1999,13 +1998,19 @@ pub(crate) fn generate_and_write(
                 generate_response(&mut retry_prepared, generate, writer)
                 && !cancellation.is_cancelled()
                 && let Ok(retry_val) = serde_json::from_str::<Value>(&retry_resp)
+                && crate::experiences::compose::has_required_compose_fields(&retry_val)
             {
-                let (_second_composed, second_audit) =
+                let (second_composed, second_audit) =
                     crate::experiences::compose::postprocess_compose_output(
                         &retry_val,
                         &compose_state.packet,
                     );
-                if second_audit.retry_reasons.len() <= first_audit.retry_reasons.len() {
+                if crate::experiences::compose::should_accept_retry(
+                    &first_composed,
+                    &first_audit,
+                    &second_composed,
+                    &second_audit,
+                ) {
                     response = retry_resp;
                 }
             }
@@ -6905,5 +6910,115 @@ mod entity_detection_trust_retry_tests {
         // Real owner forms still work.
         assert_eq!(owner.actor("Jordy"), NamedActor::Owner);
         assert!(owner.sounds_like("Jordie"));
+    }
+
+    #[test]
+    fn experience_compose_retry_in_generate_and_write_rejects_empty_and_missing_moments_json() {
+        use std::collections::{BTreeMap, BTreeSet};
+
+        for bad_retry in [
+            "{}",
+            r#"{"title":"Morning walk","summary":"Alex walked around the park."}"#,
+            r#"{"title":"Morning walk","summary":"Alex walked around the park.","moments":null}"#,
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let journal = root.path();
+            solstone_core_facets::create_facet(journal, "personal", "Personal", "", "", "", None)
+                .unwrap();
+            let exp_id = "exp_20261214_retrytest";
+            let exp_dir = journal.join("facets/personal/experiences");
+            fs::create_dir_all(&exp_dir).unwrap();
+            let exp_row = json!({
+                "id": exp_id,
+                "primary_facet": "personal",
+                "anchor_day": "20261214",
+                "started_at": "2026-12-14T09:00:00Z",
+                "ended_at": "2026-12-14T09:30:00Z",
+                "title": "Draft",
+                "category": "outing"
+            });
+            fs::write(exp_dir.join("20261214.jsonl"), format!("{exp_row}\n")).unwrap();
+
+            let packet = crate::experiences::ComposePacket {
+                experience_id: exp_id.to_owned(),
+                primary_facet: "personal".to_owned(),
+                anchor_day: "20261214".to_owned(),
+                owner: crate::experiences::OwnerIdentity {
+                    full_name: "Alex Rivera".to_owned(),
+                    preferred: "Alex".to_owned(),
+                    entity_id: "owner".to_owned(),
+                    aliases: vec!["alex".to_owned()],
+                },
+                act_entries: vec![],
+                valid_act_handles: BTreeMap::new(),
+                valid_seg_refs: BTreeSet::new(),
+                valid_media_refs: BTreeSet::new(),
+                corroborated_people: vec![],
+                person_activity_handles: BTreeMap::new(),
+                grounding_corpus: String::new(),
+                prompt_text: String::new(),
+                output_language: None,
+            };
+            let state =
+                PrePostState::ExperienceCompose(Box::new(crate::experiences::ComposePreState {
+                    packet,
+                }));
+            let mut prepared = PreparedTalent::new(
+                "experience_compose".to_owned(),
+                json!({
+                    "prompt": "Compose JSON.",
+                    "max_output_tokens": 1024,
+                    "day": "20261214",
+                    "facet": "personal",
+                    "experience_id": exp_id
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let context = ExecutionContext {
+                journal: journal.to_path_buf(),
+            };
+            // Pass 1 is valid with moments: [] and a 1st-person violation triggering retry.
+            let pass_1 =
+                r#"{"title":"Morning walk","summary":"I walked around the park.","moments":[]}"#;
+            let call_idx = AtomicUsize::new(0);
+            let executor = |_: &GenerateRequest| {
+                let text = if call_idx.fetch_add(1, Ordering::SeqCst) == 0 {
+                    pass_1
+                } else {
+                    bad_retry
+                };
+                Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+                    id: None,
+                    text: text.to_owned(),
+                    model: "test-model".into(),
+                    finish_reason: "stop".into(),
+                    usage: json!({}),
+                    thinking: None,
+                    schema_validation: None,
+                    input_budget: None,
+                    request_budget: None,
+                    inference: None,
+                    hints_applied: vec![],
+                })))
+            };
+            let outcome = generate_and_write(
+                &mut prepared,
+                &context,
+                &executor,
+                &mut Vec::new(),
+                Some((
+                    contract::resolve_hook("experience_compose").expect("compose hook"),
+                    state,
+                )),
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert_eq!(call_idx.load(Ordering::SeqCst), 2, "bad_retry={bad_retry}");
+            assert!(
+                matches!(outcome, RuntimeOutcome::Finished { .. }),
+                "malformed retry must not overwrite valid pass 1 (bad_retry={bad_retry}): {outcome:?}"
+            );
+        }
     }
 }

@@ -50,7 +50,9 @@ use solstone_core_journal_io::{
     iter_segments,
 };
 use solstone_core_system::activity_state::{ActivityStateMachine, Rederived, rederive};
-use solstone_core_system_health::newest_segment_input_ms;
+use solstone_core_system_health::{
+    is_location_only, newest_segment_input_ms, read_segment_data_state,
+};
 
 use crate::context::ThinkContext;
 use crate::dispatch::ModeResult;
@@ -517,13 +519,55 @@ fn local_day(journal: &Path, now_ms: i64) -> String {
     )
 }
 
-/// One segment of the stream's day: when its input last changed and when its
-/// Sense was written.
+/// One non-deleted, senseable segment of the stream's day: when its input last
+/// changed and its validated Sense output (if present and valid).
 struct Segment {
     key: String,
     dir: PathBuf,
     arrived: Option<i64>,
     sensed: Option<i64>,
+    sense: Option<Value>,
+}
+
+fn is_deleted_segment(segment_dir: &Path) -> bool {
+    std::fs::symlink_metadata(segment_dir.join("tombstone.json")).is_ok()
+}
+
+/// Whether a segment without a valid `talents/sense.json` is intentionally
+/// never sensed by Think (GPS-only location pings, unpublished glow stubs,
+/// private library photos with no other modality, or Strava body-data tiles).
+fn is_non_senseable_segment(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+    dir: &Path,
+    now_ts: Timestamp,
+) -> bool {
+    if stream == solstone_core_format::content::strava_body::STRAVA_STREAM {
+        return true;
+    }
+    let parent_name = dir
+        .parent()
+        .and_then(Path::file_name)
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    if is_location_only(dir, parent_name, now_ts).unwrap_or(false) {
+        return true;
+    }
+    if dir.join("glow.json").try_exists().unwrap_or(false)
+        && solstone_core_segment::glow::load(dir).is_none()
+    {
+        return true;
+    }
+    if solstone_core_segment::photo_observation::private_library_photo_segment(dir) {
+        let stream_opt = (stream != DEFAULT_STREAM).then_some(stream);
+        let state = read_segment_data_state(journal, day, key, stream_opt, now_ts);
+        if state.0.keys().all(|kind| kind == "image") {
+            return true;
+        }
+    }
+    false
 }
 
 /// Settle one stream-day. Returns when it next needs a check, or `None` when
@@ -540,16 +584,51 @@ fn settle_day(
     talents: &mut Vec<EndedActivity>,
 ) -> Result<Option<i64>, String> {
     let now = context.now_ms;
+    let now_ts = Timestamp::from_millisecond(now).unwrap_or_else(|_| Timestamp::now());
     let day = context.day.as_str();
     let mut segments = iter_segments(&context.journal, PathOrDay::Day(day))
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|entry| stream_coordinate(entry.path(), day) == stream)
-        .map(|entry| Segment {
-            key: entry.name().to_string_lossy().into_owned(),
-            dir: entry.path().to_path_buf(),
-            arrived: newest_segment_input_ms(entry.path()).ok().flatten(),
-            sensed: modified_ms(&entry.path().join("talents/sense.json")),
+        .filter_map(|entry| {
+            let dir = entry.path().to_path_buf();
+            if is_deleted_segment(&dir) {
+                return None;
+            }
+            let key = entry.name().to_string_lossy().into_owned();
+            let sense_path = dir.join("talents/sense.json");
+            let sense_mtime = modified_ms(&sense_path);
+            let (sense, had_invalid_sense) = if sense_mtime.is_some() {
+                match solstone_core_journal_io::durability::read_json_durable::<Value>(
+                    solstone_core_journal_io::durability::ArtifactId::SegmentSense,
+                    &sense_path,
+                ) {
+                    Ok(solstone_core_journal_io::durability::DurableRead::Present(value))
+                        if valid_activity_sense(&value) =>
+                    {
+                        (Some(value), false)
+                    }
+                    Ok(solstone_core_journal_io::durability::DurableRead::Absent) => (None, false),
+                    _ => (None, true),
+                }
+            } else {
+                (None, false)
+            };
+            if sense.is_none()
+                && !had_invalid_sense
+                && is_non_senseable_segment(&context.journal, day, stream, &key, &dir, now_ts)
+            {
+                return None;
+            }
+            let sensed = sense.is_some().then_some(sense_mtime).flatten();
+            let arrived = newest_segment_input_ms(&dir).ok().flatten();
+            Some(Segment {
+                key,
+                dir,
+                arrived,
+                sensed,
+                sense,
+            })
         })
         .collect::<Vec<_>>();
     segments.sort_by(|a, b| a.key.cmp(&b.key));
@@ -585,19 +664,11 @@ fn settle_day(
     let inventory =
         observe_declared_facet_inventory(&context.journal).map_err(|error| error.to_string())?;
     let mut machine = ActivityStateMachine::default();
-    for segment in segments.iter().filter(|segment| segment.sensed.is_some()) {
-        let Ok(solstone_core_journal_io::durability::DurableRead::Present(sense)) =
-            solstone_core_journal_io::durability::read_json_durable::<Value>(
-                solstone_core_journal_io::durability::ArtifactId::SegmentSense,
-                &segment.dir.join("talents/sense.json"),
-            )
-        else {
+    for segment in &segments {
+        let Some(sense) = segment.sense.as_ref() else {
             continue;
         };
-        if !valid_activity_sense(&sense) {
-            continue;
-        }
-        let mut filtered = sense;
+        let mut filtered = sense.clone();
         if let Some(object) = filtered.as_object_mut() {
             let (facets, _) = filter_declared_facets(
                 object.get("facets"),
@@ -650,7 +721,10 @@ fn settle_day(
             continue;
         };
         let record_segments = segments_of(record);
-        let Some(last) = record_segments.iter().max().cloned() else {
+        let (Some(first), Some(last)) = (
+            record_segments.iter().next().cloned(),
+            record_segments.iter().max().cloned(),
+        ) else {
             continue;
         };
         let key = format!("{facet}/{id}");
@@ -722,10 +796,12 @@ fn settle_day(
         }
         let tail_closed = index >= ended;
         let since = entry.since;
-        let moving = gap_moving(&segments, &last, now);
+        let trailing_moving = gap_moving(&segments, &last, now);
+        let interior_moving = interior_gap_moving(&segments, &first, &last, now);
+        let moving = trailing_moving.max(interior_moving);
         let settled = at_once()
             || finished
-            || tail_closed
+            || (tail_closed && interior_moving.is_none())
             || (now - since >= SETTLE_WINDOW_MS && moving.is_none());
         if !settled {
             let next = (since + SETTLE_WINDOW_MS).max(moving.unwrap_or(0));
@@ -784,6 +860,27 @@ fn gap_moving(segments: &[Segment], last: &str, now: i64) -> Option<i64> {
                     return Some(now + SETTLE_WINDOW_MS);
                 }
             }
+        }
+    }
+    None
+}
+
+/// When a candidate spanning `first..=last` bridges across an arrived,
+/// un-sensed senseable segment strictly inside `(first, last)` that is still
+/// within [`LIVE_ORDER_HOLD_MS`], hold publication until that interior segment
+/// senses or the hold window expires. Prevents irreversibly gluing across
+/// deferred interior segments while preserving day-rollover coalescing if a
+/// segment permanently never produces `sense.json`.
+fn interior_gap_moving(segments: &[Segment], first: &str, last: &str, now: i64) -> Option<i64> {
+    for segment in segments
+        .iter()
+        .filter(|segment| segment.key.as_str() > first && segment.key.as_str() < last)
+    {
+        if segment.sensed.is_none()
+            && let Some(arrived) = segment.arrived
+            && now - arrived < LIVE_ORDER_HOLD_MS
+        {
+            return Some(now + SETTLE_WINDOW_MS);
         }
     }
     None

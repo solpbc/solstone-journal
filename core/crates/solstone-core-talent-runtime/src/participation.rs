@@ -586,6 +586,14 @@ pub(crate) fn apply_result_cancellable(
     Ok(())
 }
 
+/// Named speakers extracted for one segment together with entity IDs whose
+/// usable voiceprint was acoustically compared on that segment with no
+/// positive or tentative match.
+struct SegmentNamedSpeakers {
+    names: Vec<String>,
+    negatively_tested: BTreeSet<String>,
+}
+
 /// What an activity's recordings show of who spoke in it.
 struct Spoken {
     /// People whose voice was heard: two or more matched lines, or one the
@@ -593,7 +601,7 @@ struct Spoken {
     attributed: BTreeSet<String>,
     heard: Vec<solstone_core_entity::EntityResolutionEntity>,
     sentences: Vec<String>,
-    named_speakers: Vec<String>,
+    named_speakers: Vec<SegmentNamedSpeakers>,
 }
 
 fn spoken_in(
@@ -618,7 +626,15 @@ fn spoken_in(
             }
             *voice_lines.entry(speaker).or_default() += 1;
         }
-        named_speakers.extend(named_speakers_for_segment(journal, day, segment, stream));
+        let names = named_speakers_for_segment(journal, day, segment, stream);
+        if !names.is_empty() {
+            named_speakers.push(SegmentNamedSpeakers {
+                names,
+                negatively_tested: negatively_tested_voiceprints_for_segment(
+                    journal, day, segment, stream,
+                ),
+            });
+        }
     }
     let attributed = voice_lines
         .into_iter()
@@ -640,7 +656,9 @@ fn spoken_in(
 
 impl Spoken {
     /// Whether the recordings bear out a voice-sourced attendee: their voice
-    /// was heard, they introduced themselves, or a named speaker is them.
+    /// was heard, they introduced themselves, or a named speaker is them
+    /// (unless acoustic matching already tested their usable voiceprint on
+    /// that segment without matching or proposing them as a candidate).
     #[allow(
         clippy::too_many_arguments,
         reason = "the entry, and where the question about its name is recorded"
@@ -655,24 +673,33 @@ impl Spoken {
         name: &str,
         entity_id: Option<&str>,
     ) -> Result<bool, String> {
-        // An introduction keeps an unresolved name, which names no one, and a
-        // resolved person only when no other admitted person answers to the
-        // name as introduced: "I'm Alex" does not tell two Alexes apart.
-        Ok(entity_id.is_some_and(|id| self.attributed.contains(id))
+        if entity_id.is_some_and(|id| self.attributed.contains(id))
             || introduced(&self.sentences, name).is_some_and(|spoken| {
                 entity_id.is_none_or(|id| only_person_answering(people, &spoken) == Some(id))
             })
-            || name_resolves_to(
-                &SpeakerEvidence {
-                    journal,
-                    people,
-                    facet,
-                    day,
-                    record_id,
-                    names: &self.named_speakers,
-                },
-                entity_id,
-            )?)
+        {
+            return Ok(true);
+        }
+        let eligible_names = self
+            .named_speakers
+            .iter()
+            .filter(|segment| entity_id.is_none_or(|id| !segment.negatively_tested.contains(id)))
+            .flat_map(|segment| segment.names.iter().cloned())
+            .collect::<Vec<_>>();
+        if eligible_names.is_empty() {
+            return Ok(false);
+        }
+        name_resolves_to(
+            &SpeakerEvidence {
+                journal,
+                people,
+                facet,
+                day,
+                record_id,
+                names: &eligible_names,
+            },
+            entity_id,
+        )
     }
 }
 
@@ -1437,6 +1464,65 @@ fn named_speakers_for_segment(
         .filter(|speaker| !speaker.trim().is_empty())
         .map(str::to_owned)
         .collect()
+}
+
+/// Entity IDs whose usable voiceprint was compared on `segment` without either
+/// a confirmed `speaker` match or a tentative acoustic `candidate` proposal.
+///
+/// Mirrors `load_who_spoke`'s source-binding, policy, and retired-model guards
+/// so stale, unbound, skipped, or retired `speaker_labels.json` files are never
+/// treated as negative acoustic proof ("unknown is not no").
+fn negatively_tested_voiceprints_for_segment(
+    journal: &std::path::Path,
+    day: &str,
+    segment: &str,
+    stream: Option<&str>,
+) -> BTreeSet<String> {
+    let Some(directory) = find_segment_dir(journal, day, segment, stream) else {
+        return BTreeSet::new();
+    };
+    let Some(labels_doc) =
+        segment_talent_json(journal, day, segment, stream, "speaker_labels.json")
+    else {
+        return BTreeSet::new();
+    };
+    if labels_doc.get("skipped") == Some(&Value::Bool(true))
+        || !labels_doc
+            .get("attribution_policy")
+            .is_none_or(|value| value.as_u64() == Some(2))
+    {
+        return BTreeSet::new();
+    }
+    let source = solstone_core_transcripts::labelled_audio_source(&directory);
+    if !solstone_core_transcripts::label_source_matches(&labels_doc, source.as_deref(), &directory)
+        || solstone_core_transcripts::retired_machine_source(&directory, source.as_deref())
+    {
+        return BTreeSet::new();
+    }
+    let mut tested = labels_doc
+        .get("tested_voiceprints")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|id| !id.trim().is_empty())
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+    if tested.is_empty() {
+        return tested;
+    }
+    let Some(rows) = labels_doc.get("labels").and_then(Value::as_array) else {
+        return BTreeSet::new();
+    };
+    for row in rows {
+        if let Some(speaker) = row.get("speaker").and_then(Value::as_str) {
+            tested.remove(speaker);
+        }
+        if let Some(candidate) = row.get("candidate").and_then(Value::as_str) {
+            tested.remove(candidate);
+        }
+    }
+    tested
 }
 
 /// The name as a sentence introduces it explicitly: "I'm Dana", "I am Dana",
@@ -5530,5 +5616,167 @@ mod tests {
         assert!(roster.corroborates("Alex", Some("alex_chen"), &people));
         assert!(!roster.corroborates("Alex", Some("alex_rivera"), &people));
         assert!(!roster.corroborates("Alex Rivera", Some("alex_rivera"), &people));
+    }
+
+    #[test]
+    fn negatively_tested_voiceprint_blocks_speakers_json_override_in_apply_and_judge_again() {
+        // Enrolled contact listed in speakers.json whose usable voiceprint was
+        // tested with zero matches is demoted from attendee to mentioned.
+        let root = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            root.path(),
+            &["alex-stone"],
+            json!({"labels": [], "tested_voiceprints": ["alex-stone"]}),
+            json!(["Alex Stone"]),
+        );
+        let entry = apply(root.path(), alex_stone());
+        assert_eq!(entry["entity_id"], "alex-stone");
+        assert_eq!(entry["role"], "mentioned");
+
+        // Same negative proof blocks judge_again from promoting an answered
+        // ambiguity to attendee via speakers.json.
+        let judge_root = tempfile::tempdir().expect("temporary journal");
+        let jr = judge_root.path();
+        heard_ada(jr);
+        write_json(
+            &jr.join(format!(
+                "chronicle/{DAY}/{SEGMENT}/talents/speaker_labels.json"
+            )),
+            json!({"labels": [], "tested_voiceprints": ["person"]}),
+        );
+        answer_ada(jr, "person");
+        assert_eq!(judged(jr), Rejudged::Changed);
+        let rejudged = stored_record(jr)["participation"][0].clone();
+        assert_eq!(rejudged["entity_id"], "person");
+        assert_eq!(rejudged["role"], "mentioned");
+    }
+
+    #[test]
+    fn tentative_candidate_or_positive_second_segment_or_absent_tested_keeps_attendee() {
+        // 1. Tentative acoustic candidate (speaker: null, candidate: "alex-stone")
+        // is NOT negative acoustic proof, so speakers.json still corroborates.
+        let tentative = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            tentative.path(),
+            &["alex-stone"],
+            json!({
+                "labels": [{"sentence_id": 1, "speaker": null, "candidate": "alex-stone", "method": "acoustic", "confidence": "medium", "attribution_policy": 2}],
+                "tested_voiceprints": ["alex-stone"]
+            }),
+            json!(["Alex Stone"]),
+        );
+        let entry = apply(tentative.path(), alex_stone());
+        assert_eq!(entry["role"], "attendee");
+
+        // 2. Older speaker_labels.json without tested_voiceprints (or empty)
+        // preserves speakers.json corroboration ("unknown is not no").
+        let older = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            older.path(),
+            &["alex-stone"],
+            json!({"labels": [], "voiceprint_versions": {"alex-stone": 4}}),
+            json!(["Alex Stone"]),
+        );
+        let entry = apply(older.path(), alex_stone());
+        assert_eq!(entry["role"], "attendee");
+
+        // 3. Negative proof on segment 1 combined with >= HEARD_LINES acoustic
+        // matches on segment 2 still corroborates via Branch 1.
+        let multi = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            multi.path(),
+            &["alex-stone"],
+            json!({"labels": [], "tested_voiceprints": ["alex-stone"]}),
+            json!(["Alex Stone"]),
+        );
+        let seg2 = "090500_300";
+        let seg2_talents = multi.path().join(format!("chronicle/{DAY}/{seg2}/talents"));
+        fs::create_dir_all(&seg2_talents).unwrap();
+        write_json(
+            &seg2_talents.join("speaker_labels.json"),
+            json!({
+                "labels": [
+                    {"sentence_id": 1, "speaker": "alex-stone", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                    {"sentence_id": 2, "speaker": "alex-stone", "method": "acoustic", "confidence": "high", "attribution_policy": 2}
+                ],
+                "tested_voiceprints": ["alex-stone"]
+            }),
+        );
+        write_json(&seg2_talents.join("speakers.json"), json!([]));
+        let mut record = stored_record(multi.path());
+        record.insert("segments".into(), json!([SEGMENT, seg2]));
+        fs::write(
+            multi
+                .path()
+                .join(format!("facets/{FACET}/activities/{DAY}.jsonl")),
+            format!("{}\n", Value::Object(record.clone())),
+        )
+        .unwrap();
+        apply_result(
+            multi.path(),
+            &json!({"participation": [alex_stone()]}).to_string(),
+            FACET,
+            &solstone_core_facets::observe_facet_write_identity(multi.path(), FACET).unwrap(),
+            DAY,
+            &record,
+        )
+        .unwrap();
+        let entry = stored_record(multi.path())["participation"][0].clone();
+        assert_eq!(entry["role"], "attendee");
+
+        // 4. A single confirmed acoustic speaker line (< HEARD_LINES) is positive
+        // acoustic evidence, NOT negative proof, so speakers.json still corroborates.
+        let one_line = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            one_line.path(),
+            &["alex-stone"],
+            json!({
+                "labels": [{"sentence_id": 1, "speaker": "alex-stone", "method": "acoustic", "confidence": "high", "attribution_policy": 2}],
+                "tested_voiceprints": ["alex-stone"]
+            }),
+            json!(["Alex Stone"]),
+        );
+        let entry = apply(one_line.path(), alex_stone());
+        assert_eq!(entry["role"], "attendee");
+
+        // 5. Stale speaker_labels.json whose source_sha256 does not match the
+        // current transcript bytes is ignored rather than treated as negative proof.
+        let stale = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            stale.path(),
+            &["alex-stone"],
+            json!({
+                "source": "audio",
+                "source_sha256": "0".repeat(64),
+                "attribution_policy": 2,
+                "labels": [],
+                "tested_voiceprints": ["alex-stone"]
+            }),
+            json!(["Alex Stone"]),
+        );
+        fs::write(
+            stale
+                .path()
+                .join(format!("chronicle/{DAY}/{SEGMENT}/audio.jsonl")),
+            "{\"sentence_id\":1,\"text\":\"Hello from Alex Stone\"}\n",
+        )
+        .unwrap();
+        let entry = apply(stale.path(), alex_stone());
+        assert_eq!(entry["role"], "attendee");
+
+        // 6. Damaged speaker_labels.json missing `"labels"` fails closed
+        // (never treated as negative acoustic proof).
+        let damaged = tempfile::tempdir().expect("temporary journal");
+        write_alex_fixture(
+            damaged.path(),
+            &["alex-stone"],
+            json!({
+                "attribution_policy": 2,
+                "tested_voiceprints": ["alex-stone"]
+            }),
+            json!(["Alex Stone"]),
+        );
+        let entry = apply(damaged.path(), alex_stone());
+        assert_eq!(entry["role"], "attendee");
     }
 }

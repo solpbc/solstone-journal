@@ -158,6 +158,101 @@ fn social_action_text(record: &Value, locale: &str) -> Option<String> {
     }
 }
 
+/// Ground and clean `output["speakers"]`: keep valid numbered speaker labels
+/// (`Speaker N`) and grounded non-owner person names, dropping owner labels,
+/// self-pronouns, generic placeholders, pure-filler tokens, ungrounded names,
+/// non-strings, and case-insensitive duplicates.
+fn ground_speakers(
+    output: &mut Value,
+    journal: &Path,
+    written: Option<&Written>,
+    heard: Option<&Heard>,
+    owner: &mut Option<Option<JournalOwner>>,
+) -> bool {
+    let Some(speakers) = output.get_mut("speakers").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let mut cleaned: Vec<Value> = Vec::with_capacity(speakers.len());
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    for entry in speakers.iter() {
+        let Some(raw) = entry.as_str() else {
+            continue;
+        };
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let folded = crate::fold_name(trimmed);
+        if folded.is_empty() {
+            continue;
+        }
+        let is_numbered = solstone_core_speaker_resolve::activity_reresolution::speaker_number(
+            &trimmed.to_lowercase(),
+        )
+        .is_some();
+        if !is_numbered {
+            if solstone_core_entity::is_placeholder_name(trimmed)
+                || crate::is_owner_self_pronoun(trimmed)
+                || matches!(
+                    folded.as_str(),
+                    "owner"
+                        | "the owner"
+                        | "user"
+                        | "the user"
+                        | "your agent"
+                        | "assistant"
+                        | "ai assistant"
+                )
+            {
+                continue;
+            }
+            let loaded = owner.get_or_insert_with(|| JournalOwner::load(journal).ok());
+            if loaded.as_ref().is_some_and(|owner| {
+                owner.actor(trimmed) != NamedActor::Other || owner.sounds_like(trimmed)
+            }) {
+                continue;
+            }
+            if let Some(written) = written
+                && !speaker_grounded(trimmed, written, heard)
+            {
+                continue;
+            }
+        }
+        if seen.insert(folded) {
+            cleaned.push(Value::String(trimmed.to_owned()));
+        }
+    }
+    if cleaned == *speakers {
+        return false;
+    }
+    *speakers = cleaned;
+    true
+}
+
+fn speaker_grounded(name: &str, written: &Written, heard: Option<&Heard>) -> bool {
+    let name_words = words(name);
+    if name_words.is_empty()
+        || name_words
+            .iter()
+            .all(|word| FILLER.contains(&word.as_str()))
+    {
+        return false;
+    }
+    let has_significant = name_words
+        .iter()
+        .any(|word| word.chars().count() >= MIN_WORD && !FILLER.contains(&word.as_str()));
+    if has_significant {
+        written.names(name) || heard.is_some_and(|heard| heard.misheard(name))
+    } else {
+        let joined = name_words.concat();
+        written.words.contains(&joined)
+            || written.pairs.contains(&joined)
+            || written
+                .joined
+                .contains(&format!(" {} ", name_words.join(" ")))
+    }
+}
+
 /// The response with grounded entity sources and roles, or `None` when nothing changed.
 pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) -> Option<String> {
     if prepared.name != "sense" {
@@ -192,6 +287,49 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
         .get("meeting_detected")
         .and_then(Value::as_bool)
         .unwrap_or(false);
+    let counts = prepared.config.get("source_counts");
+    let transcripts = counts
+        .and_then(|counts| counts.get("transcripts"))
+        .and_then(Value::as_u64);
+    // Evidence and the owner are read only when needed: the owner means
+    // reading every entity. Either one missing changes nothing.
+    let mut evidence: Option<Option<Evidence>> = None;
+    let mut owner: Option<Option<JournalOwner>> = None;
+    let transcript_input = prepared
+        .config
+        .get("transcript")
+        .and_then(Value::as_str)
+        .filter(|input| !input.trim().is_empty());
+    let written = transcript_input.map(Written::new);
+    let mut whole_heard: Option<Heard> = None;
+    let has_entities = output.get("entities").is_some_and(Value::is_array);
+    let has_speakers = output.get("speakers").is_some_and(Value::is_array);
+    let needs_heard =
+        transcript_input.is_some() && transcripts != Some(0) && (has_entities || has_speakers);
+    if needs_heard
+        && evidence
+            .get_or_insert_with(|| Evidence::read(prepared))
+            .is_none()
+        && let Some(input) = transcript_input
+    {
+        whole_heard = Some(Heard::new(input));
+    }
+    let heard_ref = if transcripts == Some(0) {
+        None
+    } else if let Some(Some(ev)) = evidence.as_ref() {
+        Some(&ev.heard)
+    } else {
+        whole_heard.as_ref()
+    };
+
+    changed |= ground_speakers(
+        &mut output,
+        journal,
+        written.as_ref(),
+        heard_ref,
+        &mut owner,
+    );
+
     let Some(entities) = output.get_mut("entities").and_then(Value::as_array_mut) else {
         return changed.then(|| output.to_string());
     };
@@ -216,45 +354,18 @@ pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) 
             }
         }
     }
-    let counts = prepared.config.get("source_counts");
-    let transcripts = counts
-        .and_then(|counts| counts.get("transcripts"))
-        .and_then(Value::as_u64);
-    // Evidence and the owner are read only when needed: the owner means
-    // reading every entity. Either one missing changes nothing.
-    let mut evidence = None;
-    if let Some(input) = prepared
-        .config
-        .get("transcript")
-        .and_then(Value::as_str)
-        .filter(|input| !input.trim().is_empty())
-    {
-        let written = Written::new(input);
-        // With no transcript nothing was heard, so nothing was misheard either.
-        let whole;
-        let heard = if transcripts == Some(0) {
-            None
-        } else if let Some(evidence) = evidence
-            .get_or_insert_with(|| Evidence::read(prepared))
-            .as_ref()
-        {
-            Some(&evidence.heard)
-        } else {
-            whole = Heard::new(input);
-            Some(&whole)
-        };
+    if let Some(written) = written.as_ref() {
         let before = entities.len();
         entities.retain(|entity| {
             let name = entity
                 .get("name")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            written.names(name) || heard.is_some_and(|heard| heard.misheard(name))
+            written.names(name) || heard_ref.is_some_and(|heard| heard.misheard(name))
         });
         changed |= entities.len() != before;
     }
     // The journal owner is in every segment and is never listed as an entity.
-    let mut owner: Option<Option<JournalOwner>> = None;
     let before_owner = entities.len();
     entities.retain(|entity| {
         let Some(row) = entity.as_object() else {
@@ -1619,5 +1730,101 @@ mod tests {
             .map(|e| e["name"].as_str().unwrap())
             .collect::<Vec<_>>();
         assert_eq!(names, vec!["May", "Don"]);
+    }
+
+    #[test]
+    fn ground_cleans_speakers_across_missing_entities_missing_counts_and_owner_load_failure() {
+        let j = tempfile::tempdir().unwrap();
+        let owner_dir = j.path().join("entities/owner_person");
+        std::fs::create_dir_all(&owner_dir).unwrap();
+        std::fs::write(
+            owner_dir.join("entity.json"),
+            r#"{"id":"owner_person","name":"Jordan Rivera","aka":["Jord"],"type":"Person","is_principal":true}"#,
+        )
+        .unwrap();
+
+        // Include owner names, sounds_like variant, and role/placeholder words
+        // directly in the transcript so Rule 0 alone would admit them; each
+        // non-person / owner / filler / whole-word guard must independently
+        // reject them.
+        let prepared = PreparedTalent::new(
+            "sense".into(),
+            json!({
+                "day": "20261118",
+                "stream": "watch-audio",
+                "segment": "122000_300",
+                "transcript": "You: Jordan Rivera, Jord, Jorden Rivera, Owner, Your Agent, Unknown, Speaker — the meeting for Li and Alice went well."
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        // Entities omitted AND source_counts omitted (transcripts: None).
+        let response = json!({
+            "density": "active",
+            "content_type": "social",
+            "meeting_detected": false,
+            "facets": [{"facet": "personal", "activity": "Chatted with Alice and Li.", "level": "high"}],
+            "speakers": [
+                null,
+                42,
+                "   ",
+                "the",
+                "and",
+                "for",
+                "Al",
+                "Owner",
+                "You",
+                "Your Agent",
+                "Unknown",
+                "Speaker",
+                "Jordan Rivera",
+                "Jord",
+                "Jorden Rivera",
+                "Hallucinated",
+                "Alice",
+                "alice",
+                "Li",
+                "Speaker 1",
+                "SPEAKER 2"
+            ]
+        })
+        .to_string();
+        let out: Value =
+            serde_json::from_str(&ground(&prepared, j.path(), &response).unwrap()).unwrap();
+        assert_eq!(
+            out["speakers"],
+            json!(["Alice", "Li", "Speaker 1", "SPEAKER 2"])
+        );
+
+        // Clean speakers with no other changes returns None (no-op).
+        let clean = json!({
+            "density": "active",
+            "content_type": "social",
+            "meeting_detected": false,
+            "facets": [{"facet": "personal", "activity": "Chatted with Alice.", "level": "high"}],
+            "entities": [],
+            "speakers": ["Alice", "Speaker 1"]
+        })
+        .to_string();
+        assert!(ground(&prepared, j.path(), &clean).is_none());
+
+        // Even when JournalOwner::load fails (no entities dir / invalid path),
+        // self-pronouns and role placeholders are still stripped.
+        let missing_journal = j.path().join("does-not-exist");
+        let missing_entities_null = json!({
+            "density": "active",
+            "content_type": "social",
+            "meeting_detected": false,
+            "facets": [],
+            "entities": null,
+            "speakers": ["You", "Owner", "Your Agent", "Alice"]
+        })
+        .to_string();
+        let out_missing: Value = serde_json::from_str(
+            &ground(&prepared, &missing_journal, &missing_entities_null).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(out_missing["speakers"], json!(["Alice"]));
     }
 }

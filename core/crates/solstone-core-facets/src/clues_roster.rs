@@ -203,6 +203,9 @@ pub fn compute_facet_clues_roster(
                 has_principal = true;
                 continue;
             }
+            if is_placeholder_identity(&entity.identity) {
+                continue;
+            }
             let (count, observed_at) = observation_signal(journal_root, facet, &entity);
             let facet_counts = notes_by_entity.entry(entity.entity_id.clone()).or_default();
             let entry = facet_counts.entry(facet.clone()).or_insert(0);
@@ -380,6 +383,7 @@ pub fn clue_facet_for_entity(
     if active_facet_count < 2
         || entity_identity.get("blocked") == Some(&Value::Bool(true))
         || is_principal_identity(entity_identity)
+        || is_placeholder_identity(entity_identity)
     {
         return Ok(EntityClueStatus {
             clue_facet: None,
@@ -423,7 +427,7 @@ pub fn clue_facet_for_entity(
     .unwrap_or_default();
     let winner_live: Vec<ScopedFacetEntity> = winner_links
         .into_iter()
-        .filter(|e| !is_principal_identity(&e.identity))
+        .filter(|e| !is_principal_identity(&e.identity) && !is_placeholder_identity(&e.identity))
         .collect();
 
     if !winner_live.iter().any(|e| e.entity_id == entity_id) {
@@ -632,6 +636,10 @@ fn identity_field(identity: &Value, key: &str) -> String {
 
 fn is_principal_identity(identity: &Value) -> bool {
     identity.get("is_principal").is_some_and(value_is_truthy)
+}
+
+fn is_placeholder_identity(identity: &Value) -> bool {
+    solstone_core_entity::is_placeholder_name(&identity_field(identity, "name"))
 }
 
 fn value_is_truthy(value: &Value) -> bool {
@@ -885,6 +893,117 @@ mod tests {
             )
             .unwrap();
             assert_eq!(status.active_facet_count, 2, "entity={entity_id}");
+            assert_eq!(
+                status.clue_facet.as_deref(),
+                roster
+                    .clue_facet_by_entity
+                    .get(entity_id)
+                    .map(String::as_str),
+                "clue_facet_for_entity diverged for entity={entity_id}"
+            );
+        }
+    }
+
+    #[test]
+    fn placeholder_entities_are_excluded_from_clues_roster_and_single_entity_parity() {
+        let root = tempfile::tempdir().unwrap();
+        declaration(root.path(), "work", r#"{"title":"Work"}"#);
+        declaration(root.path(), "home", r#"{"title":"Home"}"#);
+
+        // High-observation placeholder attached to both facets must never take
+        // a top-20 clue slot or show up as listed, waiting, or shared.
+        attach(
+            root.path(),
+            "work",
+            "speaker_2",
+            "Speaker 2",
+            "Person",
+            "",
+            200,
+            9_000,
+        );
+        attach(
+            root.path(),
+            "home",
+            "speaker_2",
+            "Speaker 2",
+            "Person",
+            "",
+            50,
+            9_000,
+        );
+
+        // 21 real entities on work so winner_live.len() == 21 > MAX_CLUES_PER_FACET,
+        // exercising the over-cap ranking loop in clue_facet_for_entity.
+        for idx in 1..=21usize {
+            let id = format!("person_{idx:02}");
+            let name = format!("Person {idx:02}");
+            attach(
+                root.path(),
+                "work",
+                &id,
+                &name,
+                "Person",
+                "",
+                50 - idx,
+                1_000 + idx as i64,
+            );
+        }
+
+        let roster = compute_facet_clues_roster(root.path()).unwrap();
+        let work = roster.facets.iter().find(|f| f.facet == "work").unwrap();
+        let home = roster.facets.iter().find(|f| f.facet == "home").unwrap();
+        assert_eq!(work.attached_count, 21);
+        assert_eq!(work.listed.len(), MAX_CLUES_PER_FACET);
+        assert_eq!(work.waiting.len(), 1);
+        assert_eq!(work.waiting[0].entity_id, "person_21");
+        assert!(work.listed.iter().any(|e| e.entity_id == "person_20"));
+        assert!(!work.listed.iter().any(|e| e.entity_id == "speaker_2"));
+        assert!(!work.waiting.iter().any(|e| e.entity_id == "speaker_2"));
+        assert!(!work.shared.iter().any(|e| e.entity_id == "speaker_2"));
+        assert!(!home.shared.iter().any(|e| e.entity_id == "speaker_2"));
+        assert_eq!(roster.clue_facet_by_entity.get("speaker_2"), None);
+        assert_eq!(
+            roster
+                .clue_facet_by_entity
+                .get("person_20")
+                .map(String::as_str),
+            Some("work")
+        );
+        assert_eq!(roster.clue_facet_by_entity.get("person_21"), None);
+
+        // Single-entity fast path must match compute_facet_clues_roster for all 22 entities.
+        let (_, resolved_identities) =
+            every_journal_entity_with_resolved_identities(root.path()).unwrap();
+        for (entity_id, (_, identity)) in &resolved_identities {
+            let mut active_links: EntityFacetActiveLinks = BTreeMap::new();
+            for facet in ["work", "home"] {
+                let links = crate::list_scoped_facet_links_for_entity(
+                    root.path(),
+                    facet,
+                    entity_id,
+                    entity_id,
+                    identity,
+                    false,
+                )
+                .unwrap();
+                for link in links {
+                    let (count, obs) = observation_signal(root.path(), facet, &link);
+                    active_links.entry(facet.to_owned()).or_default().push((
+                        link.relationship_dir,
+                        count,
+                        obs,
+                    ));
+                }
+            }
+            let status = clue_facet_for_entity(
+                root.path(),
+                entity_id,
+                identity,
+                &active_links,
+                &resolved_identities,
+            )
+            .unwrap();
             assert_eq!(
                 status.clue_facet.as_deref(),
                 roster

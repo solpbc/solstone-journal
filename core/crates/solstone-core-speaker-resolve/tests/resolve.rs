@@ -811,6 +811,10 @@ fn ac9_malformed_person_rival_still_loads_and_non_persons_do_not() {
         gaps.iter()
             .any(|gap| gap.entity_id == "rival" && gap.reason == "unreadable")
     );
+    assert!(
+        output.metadata.tested_voiceprints.is_empty(),
+        "incomplete voiceprint gallery must never emit tested_voiceprints"
+    );
 
     for (id, name, entity_type, blocked) in [
         ("tool", "Terminal", Some("Tool"), false),
@@ -832,4 +836,40 @@ fn ac9_malformed_person_rival_still_loads_and_non_persons_do_not() {
             "{id} must not be loaded for a voiceprint gap"
         );
     }
+}
+
+#[test]
+fn resolve_populates_tested_voiceprints_only_on_complete_transcript_bound_runs() {
+    // 1. Unbound run (no mic_audio.jsonl -> source_sha256 is None) must keep
+    // tested_voiceprints empty even when a usable rival voiceprint was scored.
+    let unbound = TempDir::new();
+    seed_owner_with_margin(unbound.path());
+    entity_typed(unbound.path(), "rival", "Rival", "Person", false);
+    write_rival_row_in(unbound.path(), "rival", embedding(0.0, 1.0), true);
+    let unbound_out = resolve_statement(unbound.path(), embedding(-1.0, 0.0));
+    assert!(unbound_out.metadata.source_sha256.is_none());
+    assert!(
+        unbound_out.metadata.tested_voiceprints.is_empty(),
+        "unbound pre-transcript resolve must keep tested_voiceprints empty"
+    );
+
+    // 2. Complete, transcript-bound run (mic_audio.jsonl present, empty
+    // voiceprint_gaps) records the usable centroid that Layer 3 scored.
+    let bound = TempDir::new();
+    seed_owner_with_margin(bound.path());
+    entity_typed(bound.path(), "rival", "Rival", "Person", false);
+    write_rival_row_in(bound.path(), "rival", embedding(0.0, 1.0), true);
+    let seg = segment(bound.path());
+    fs::write(
+        seg.join("mic_audio.jsonl"),
+        "{\"sentence_id\":1,\"speaker\":1,\"text\":\"Hello there.\"}\n",
+    )
+    .expect("write transcript");
+    let bound_out = resolve_statement(bound.path(), embedding(-1.0, 0.0));
+    assert!(bound_out.metadata.source_sha256.is_some());
+    assert!(bound_out.metadata.voiceprint_gaps.is_none());
+    assert_eq!(
+        bound_out.metadata.tested_voiceprints,
+        vec!["rival".to_owned()]
+    );
 }

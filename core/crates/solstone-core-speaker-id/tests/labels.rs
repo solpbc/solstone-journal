@@ -568,6 +568,7 @@ fn ac15_full_rewrite_preserves_margin_flags_without_normalizing_absence() {
         r#"{
           "owner_centroid_last_refreshed_at":"now",
           "voiceprint_versions":{"owner":1},
+          "tested_voiceprints":["alice"],
           "candidate_evidence":[{"source":"audio"}],
           "candidate_evidence_gaps":[{"reason":"gap"}]
         }"#,
@@ -597,6 +598,7 @@ fn ac15_full_rewrite_preserves_margin_flags_without_normalizing_absence() {
     );
     assert_eq!(result["owner_centroid_last_refreshed_at"], "now");
     assert_eq!(result["voiceprint_versions"]["owner"], 1);
+    assert_eq!(result["tested_voiceprints"], serde_json::json!(["alice"]));
     assert_eq!(result["candidate_evidence"][0]["source"], "audio");
     assert_eq!(result["candidate_evidence_gaps"][0]["reason"], "gap");
     fs::remove_dir_all(segment).expect("temporary segment is removed");

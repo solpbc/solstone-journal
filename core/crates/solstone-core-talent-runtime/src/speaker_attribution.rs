@@ -738,6 +738,7 @@ pub(crate) mod tests {
                 source_sha256: Some("a".repeat(64)),
                 owner_centroid_last_refreshed_at: None,
                 voiceprint_versions: HashMap::new(),
+                tested_voiceprints: Vec::new(),
                 candidate_evidence: Vec::new(),
                 candidate_evidence_gaps: None,
                 voiceprint_gaps: None,

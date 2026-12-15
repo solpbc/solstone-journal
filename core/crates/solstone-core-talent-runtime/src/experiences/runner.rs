@@ -450,8 +450,15 @@ pub fn run_compose_experience(
             max_out,
         ) {
             let (composed_2, audit_2) = postprocess_compose_output(&raw_2, &packet);
-            // Prefer pass 2 if it reduced or eliminated violations.
-            if audit_2.retry_reasons.len() <= audit.retry_reasons.len() {
+            // Prefer pass 2 only when it strictly improves audit quality
+            // without dropping required structure or trading stylistic echoes
+            // for hard violations.
+            if crate::experiences::compose::should_accept_retry(
+                &composed,
+                &audit,
+                &composed_2,
+                &audit_2,
+            ) {
                 composed = composed_2;
                 audit = audit_2;
             }
@@ -460,12 +467,13 @@ pub fn run_compose_experience(
 
     let mut repaired = false;
     if audit.needs_retry {
-        repaired = true;
+        let before = composed.clone();
         apply_deterministic_repair_for_language(
             &mut composed,
             &packet.owner.preferred,
             packet.output_language.as_deref(),
         );
+        repaired = composed != before;
     }
 
     let now_iso =
@@ -851,5 +859,40 @@ mod tests {
         )
         .unwrap();
         assert_eq!(*recording.1.lock().unwrap(), vec!["experience_compose"]);
+    }
+
+    #[test]
+    fn compose_runner_rejects_destructive_retry_and_leaves_repaired_false_when_unchanged() {
+        let (dir, exp_id) = journal_with_whole_day();
+        const PASS_1: &str = r#"{"title":"Quarterly planning","summary":"Alex worked through quarterly milestones across several sessions and wrapped up planning.","locations":[],"people_refs":[],"moments":[{"started_at":"2026-08-08T09:00:00Z","ended_at":"2026-08-08T09:30:00Z","summary":"Alex worked through quarterly milestones across several sessions and wrapped up planning.","activity_handles":["WO01"],"segment_refs":[],"media_refs":[]}]}"#;
+        // Pass 2 tries to silence single_moment_duplicates_summary by dropping moments to [].
+        const DESTRUCTIVE_PASS_2: &str = r#"{"title":"Quarterly planning","summary":"Alex worked through quarterly milestones across several sessions and wrapped up planning.","locations":[],"people_refs":[],"moments":[]}"#;
+        let script = Script(Default::default(), &[PASS_1, DESTRUCTIVE_PASS_2]);
+        let report = run_compose_experience(
+            dir.path(),
+            "work",
+            DAY,
+            &exp_id,
+            &script,
+            &payload("talent"),
+            &payload("apps"),
+        )
+        .unwrap();
+        assert!(report.retried);
+        assert!(
+            !report.repaired,
+            "repaired must stay false when deterministic repair made no change"
+        );
+        assert!(report.audit.single_moment_duplicates_summary);
+        let stored = solstone_core_facets::load_experiences(dir.path(), "work", DAY, false)
+            .unwrap()
+            .into_iter()
+            .find(|e| e.id == exp_id)
+            .unwrap();
+        assert_eq!(
+            stored.moments.len(),
+            1,
+            "destructive empty-moments retry must not overwrite valid pass 1"
+        );
     }
 }
