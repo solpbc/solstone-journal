@@ -1746,7 +1746,7 @@ impl StopWaitRuntime {
         self.runtime.block_on(async move {
             tokio::select! {
                 reason = parent.await_parent_loss() => reason,
-                _ = wait_for_retire_expected_request(parent) => ParentLossReason::ExitedOrReused,
+                _ = parent.await_retire_expected_request() => ParentLossReason::ExitedOrReused,
                 _ = wait_for_termination_signal(
                     #[cfg(unix)]
                     terminate.as_mut(),
@@ -2044,18 +2044,6 @@ fn finish_convey_shutdown<T>(
     stop_listeners();
     server_runtime.shutdown();
     after_runtime_stopped()
-}
-
-#[cfg(feature = "host")]
-async fn wait_for_retire_expected_request(
-    parent: &Arc<solstone_core_system::lifecycle::HostedServiceParentRuntime>,
-) {
-    loop {
-        if parent.retire_expected_requested() {
-            return;
-        }
-        tokio::time::sleep(Duration::from_millis(25)).await;
-    }
 }
 
 #[cfg(feature = "host")]

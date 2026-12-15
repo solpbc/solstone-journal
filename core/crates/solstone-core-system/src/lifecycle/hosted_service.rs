@@ -34,6 +34,7 @@ const RETIRE_EXPECTED_REQUEST_POLL_INTERVAL: Duration = Duration::from_millis(25
 /// command invocation so those commands keep their pre-existing lifecycle.
 pub struct HostedServiceParentRuntime {
     journal: PathBuf,
+    retire_expected_path: PathBuf,
     kind: HostedServiceKind,
     parent: ParentWatch,
     instance: ProcessInstance,
@@ -89,7 +90,7 @@ impl HostedServiceParentRuntime {
     /// `retired_expected`; this merely lets the service take its normal
     /// listener/runner cleanup path instead of being killed mid-cleanup.
     pub fn retire_expected_requested(&self) -> bool {
-        retire_expected_requested(&self.journal, self.admission.generation)
+        self.retire_expected_path.is_file()
     }
 
     /// Resolve once the supervisor has asked this service to retire. A hosted
@@ -109,8 +110,7 @@ impl HostedServiceParentRuntime {
     /// an immediate filesystem check can race the supervisor's control drop.
     pub async fn await_parent_loss_or_retire_expected_request(&self) -> Option<ParentLossReason> {
         await_parent_loss_or_retire_expected_request(
-            &self.journal,
-            self.admission.generation,
+            &self.retire_expected_path,
             Some(&self.loss_signal),
             RETIRE_EXPECTED_REQUEST_TIMEOUT,
         )
@@ -153,20 +153,14 @@ impl HostedServiceParentRuntime {
     }
 }
 
-fn retire_expected_requested(journal: &Path, generation: u64) -> bool {
-    ParentLossLedger::open(journal)
-        .map(|ledger| {
-            ledger
-                .generation_path(generation)
-                .join("control/retire-expected.json")
-                .is_file()
-        })
-        .unwrap_or(false)
+fn retire_expected_path(ledger: &ParentLossLedger, generation: u64) -> PathBuf {
+    ledger
+        .generation_path(generation)
+        .join("control/retire-expected.json")
 }
 
 async fn await_parent_loss_or_retire_expected_request(
-    journal: &Path,
-    generation: u64,
+    retire_expected_path: &Path,
     loss_signal: Option<&ParentLossSignal>,
     timeout: Duration,
 ) -> Option<ParentLossReason> {
@@ -175,7 +169,7 @@ async fn await_parent_loss_or_retire_expected_request(
         if let Some(reason) = loss_signal.and_then(ParentLossSignal::reason) {
             return Some(reason);
         }
-        if retire_expected_requested(journal, generation) {
+        if retire_expected_path.is_file() {
             return Some(ParentLossReason::ExitedOrReused);
         }
         let now = Instant::now();
@@ -281,8 +275,11 @@ pub fn admit_hosted_service_parent(
         .map_err(HostedServiceWatchError::Thread)
         .map_err(HostedServiceAdmissionFailure::Watch)?;
 
+    let retire_expected_path = retire_expected_path(&ledger, admission.generation);
+
     Ok(Some(HostedServiceParentRuntime {
         journal: journal.to_path_buf(),
+        retire_expected_path,
         kind,
         parent,
         instance,
@@ -318,15 +315,81 @@ impl ParentLossSignal {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::process::{ExecutionState, InstanceCensus, ProcessBirth};
+
+    struct FakeParentSource {
+        parent: ProcessInstance,
+        self_instance: ProcessInstance,
+    }
+
+    impl ProcessInstanceSource for FakeParentSource {
+        fn inspect(&self, pid: u32) -> InspectResult {
+            if pid == std::process::id() {
+                InspectResult::Present {
+                    instance: self.self_instance,
+                    ppid: Some(self.parent.pid),
+                    pgid: None,
+                    uid: 1000,
+                    execution: ExecutionState::Running,
+                }
+            } else if pid == self.parent.pid {
+                InspectResult::Present {
+                    instance: self.parent,
+                    ppid: Some(1),
+                    pgid: None,
+                    uid: 1000,
+                    execution: ExecutionState::Running,
+                }
+            } else {
+                InspectResult::Absent
+            }
+        }
+
+        fn census(&self) -> InstanceCensus {
+            InstanceCensus::Incomplete(Vec::new())
+        }
+    }
+
+    fn runtime_for_test(journal: &Path, generation: u64) -> HostedServiceParentRuntime {
+        let ledger = ParentLossLedger::open(journal).expect("parent-loss ledger");
+        let parent_instance = ProcessInstance {
+            pid: 4242,
+            birth: ProcessBirth::linux(77, 1, 100),
+        };
+        let self_instance = ProcessInstance {
+            pid: std::process::id(),
+            birth: ProcessBirth::linux(88, 1, 100),
+        };
+        let source = FakeParentSource {
+            parent: parent_instance,
+            self_instance,
+        };
+        let parent = ParentWatch::admit(DeclaredParent::from_instance(parent_instance), &source)
+            .expect("admit fake parent");
+        HostedServiceParentRuntime {
+            journal: journal.to_path_buf(),
+            retire_expected_path: retire_expected_path(&ledger, generation),
+            kind: HostedServiceKind::Convey,
+            parent,
+            instance: self_instance,
+            uid: 1000,
+            admission: AdmissionIdentity {
+                generation,
+                launch_id: "test-launch".to_owned(),
+                instance: self_instance,
+                uid: 1000,
+                parent_launch_id: None,
+            },
+            loss_signal: Arc::new(ParentLossSignal::default()),
+        }
+    }
 
     #[tokio::test]
     async fn delayed_retire_expected_request_is_observed() {
         let journal = tempfile::TempDir::new().expect("temporary journal");
         let generation = 7;
-        let control = ParentLossLedger::open(journal.path())
-            .expect("parent-loss ledger")
-            .generation_path(generation)
-            .join("control/retire-expected.json");
+        let ledger = ParentLossLedger::open(journal.path()).expect("parent-loss ledger");
+        let control = retire_expected_path(&ledger, generation);
         std::fs::create_dir_all(control.parent().expect("control parent"))
             .expect("create control directory");
         let writer = control.clone();
@@ -336,13 +399,8 @@ mod tests {
         });
 
         assert_eq!(
-            await_parent_loss_or_retire_expected_request(
-                journal.path(),
-                generation,
-                None,
-                Duration::from_secs(1),
-            )
-            .await,
+            await_parent_loss_or_retire_expected_request(&control, None, Duration::from_secs(1),)
+                .await,
             Some(ParentLossReason::ExitedOrReused)
         );
         write.await.expect("delayed control task");
@@ -351,15 +409,12 @@ mod tests {
     #[tokio::test]
     async fn absent_retire_expected_request_times_out() {
         let journal = tempfile::TempDir::new().expect("temporary journal");
+        let ledger = ParentLossLedger::open(journal.path()).expect("parent-loss ledger");
+        let control = retire_expected_path(&ledger, 7);
 
         assert_eq!(
-            await_parent_loss_or_retire_expected_request(
-                journal.path(),
-                7,
-                None,
-                Duration::from_millis(5),
-            )
-            .await,
+            await_parent_loss_or_retire_expected_request(&control, None, Duration::from_millis(5),)
+                .await,
             None
         );
     }
@@ -367,6 +422,8 @@ mod tests {
     #[tokio::test]
     async fn parent_loss_is_observed_while_retirement_control_is_absent() {
         let journal = tempfile::TempDir::new().expect("temporary journal");
+        let ledger = ParentLossLedger::open(journal.path()).expect("parent-loss ledger");
+        let control = retire_expected_path(&ledger, 7);
         let signal = Arc::new(ParentLossSignal::default());
         let publisher = Arc::clone(&signal);
         let publish = tokio::spawn(async move {
@@ -376,8 +433,7 @@ mod tests {
 
         assert_eq!(
             await_parent_loss_or_retire_expected_request(
-                journal.path(),
-                7,
+                &control,
                 Some(&signal),
                 Duration::from_secs(1),
             )
@@ -385,5 +441,61 @@ mod tests {
             Some(ParentLossReason::Unverifiable)
         );
         publish.await.expect("parent-loss publication task");
+    }
+
+    #[tokio::test]
+    async fn retire_expected_poll_uses_admitted_canonical_path_without_reopening_journal_alias() {
+        let dir = tempfile::TempDir::new().expect("tempdir");
+        let canonical = dir.path().join("canonical-journal");
+        let decoy = dir.path().join("decoy-journal");
+        let alias = dir.path().join("journal-alias");
+        std::fs::create_dir_all(&canonical).expect("canonical dir");
+        std::fs::create_dir_all(&decoy).expect("decoy dir");
+        std::os::unix::fs::symlink(&canonical, &alias).expect("initial symlink");
+
+        let generation = 11;
+        let runtime = runtime_for_test(&alias, generation);
+        assert!(!runtime.retire_expected_requested());
+
+        // Retarget the symlink alias to a decoy journal containing the control file.
+        // Because the runtime checks the canonical path resolved at admission, it
+        // must ignore the decoy instead of reopening `self.journal`.
+        let decoy_control = ParentLossLedger::open(&decoy)
+            .expect("decoy ledger")
+            .generation_path(generation)
+            .join("control/retire-expected.json");
+        std::fs::create_dir_all(decoy_control.parent().expect("decoy control parent"))
+            .expect("decoy control dir");
+        std::fs::write(&decoy_control, b"{}\n").expect("write decoy control");
+        std::fs::remove_file(&alias).expect("remove initial symlink");
+        std::os::unix::fs::symlink(&decoy, &alias).expect("retarget symlink to decoy");
+        assert!(
+            !runtime.retire_expected_requested(),
+            "retire_expected_requested must not reopen the retargeted journal alias"
+        );
+
+        // Remove the symlink alias altogether (so reopening `alias` fails with ENOENT)
+        // and write the control file inside the admitted canonical journal.
+        std::fs::remove_file(&alias).expect("remove decoy symlink");
+        let canonical_control = ParentLossLedger::open(&canonical)
+            .expect("canonical ledger")
+            .generation_path(generation)
+            .join("control/retire-expected.json");
+        std::fs::create_dir_all(
+            canonical_control
+                .parent()
+                .expect("canonical control parent"),
+        )
+        .expect("canonical control dir");
+        std::fs::write(&canonical_control, b"{}\n").expect("write canonical control");
+
+        assert!(
+            runtime.retire_expected_requested(),
+            "retire_expected_requested must observe control under the admitted canonical path"
+        );
+        assert_eq!(
+            runtime.await_parent_loss_or_retire_expected_request().await,
+            Some(ParentLossReason::ExitedOrReused),
+        );
     }
 }
