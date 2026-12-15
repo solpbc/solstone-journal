@@ -47,7 +47,7 @@ use solstone_core_journal_io::paths::{
 use solstone_core_segment::photo_observation::library_photo_is_private;
 use solstone_core_segment::{
     OwnerDeletionState, PHOTOS_SOURCE, is_safe_stream_component, list_stream_bindings,
-    owner_deletion_state,
+    owner_deletion_state_with_mtime,
 };
 
 use crate::asset_response;
@@ -60,6 +60,8 @@ const MAX_SCAN_FILE_BYTES: usize = 4 * 1024 * 1024;
 const DEFAULT_LIMIT: usize = 200;
 /// Hard ceiling on `GET /app/items/api/list` page size.
 const MAX_LIMIT: usize = 500;
+/// Bounded worker pool for per-day key scans and cache validation.
+const ITEMS_SCAN_WORKERS: usize = 4;
 /// Canonical display order of the five item kinds.
 const KINDS: [&str; 5] = ["documents", "notes", "transcripts", "photos", "screenshots"];
 
@@ -98,6 +100,7 @@ struct CachedDayScan {
 #[derive(Default)]
 struct ItemsScanCache {
     locale: String,
+    today_year: String,
     config_stamp: Option<ConfigStamp>,
     days: HashMap<String, Arc<CachedDayScan>>,
 }
@@ -536,8 +539,62 @@ struct ScanContext {
     folder_id_by_source: HashMap<String, String>,
     imports_by_id: BTreeMap<String, ImportInfo>,
     import_by_segment: HashMap<(String, String, String), String>,
-    facets_cache: HashMap<String, Option<FacetBadge>>,
     degraded: bool,
+}
+
+#[derive(Default)]
+struct FacetBadgeCache {
+    by_slug: HashMap<String, Option<FacetBadge>>,
+}
+
+impl FacetBadgeCache {
+    fn facet_badge(&mut self, root: &Path, slug: &str) -> Option<FacetBadge> {
+        if let Some(cached) = self.by_slug.get(slug) {
+            return cached.clone();
+        }
+        let badge = read_facet_badge(root, slug);
+        self.by_slug.insert(slug.to_owned(), badge.clone());
+        badge
+    }
+
+    fn segment_facet(
+        &mut self,
+        root: &Path,
+        seg_dir: &Path,
+        owner_facet: Option<&str>,
+    ) -> Option<FacetBadge> {
+        if let Some(slug) = owner_facet
+            && let Some(badge) = self.facet_badge(root, slug)
+        {
+            return Some(badge);
+        }
+        let facets_path = seg_dir.join("talents/facets.json");
+        if !is_regular_file(&facets_path) {
+            return None;
+        }
+        let raw = read_bounded_string(&facets_path, 64 * 1024).ok()?.0;
+        let parsed: Value = serde_json::from_str(&raw).ok()?;
+        let slug = parsed.as_array()?.iter().find_map(|row| {
+            row.get("facet")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+        })?;
+        self.facet_badge(root, slug)
+    }
+}
+
+/// The facet badge for a list row; `RowDetail::Keys` rows carry none.
+fn row_facet(
+    facets: Option<&mut FacetBadgeCache>,
+    root: &Path,
+    seg_dir: &Path,
+    owner_facet: Option<&str>,
+    detail: RowDetail,
+) -> Option<FacetBadge> {
+    match (detail, facets) {
+        (RowDetail::Full, Some(cache)) => cache.segment_facet(root, seg_dir, owner_facet),
+        _ => None,
+    }
 }
 
 impl ScanContext {
@@ -592,7 +649,6 @@ impl ScanContext {
             folder_id_by_source,
             imports_by_id,
             import_by_segment,
-            facets_cache: HashMap::new(),
             degraded,
         }
     }
@@ -628,54 +684,6 @@ impl ScanContext {
             return Some(id.as_str());
         }
         None
-    }
-
-    fn facet_badge(&mut self, root: &Path, slug: &str) -> Option<FacetBadge> {
-        if let Some(cached) = self.facets_cache.get(slug) {
-            return cached.clone();
-        }
-        let badge = read_facet_badge(root, slug);
-        self.facets_cache.insert(slug.to_owned(), badge.clone());
-        badge
-    }
-
-    /// The facet badge for a list row; `RowDetail::Keys` rows carry none.
-    fn row_facet(
-        &mut self,
-        root: &Path,
-        seg_dir: &Path,
-        owner_facet: Option<&str>,
-        detail: RowDetail,
-    ) -> Option<FacetBadge> {
-        match detail {
-            RowDetail::Full => self.segment_facet(root, seg_dir, owner_facet),
-            RowDetail::Keys => None,
-        }
-    }
-
-    fn segment_facet(
-        &mut self,
-        root: &Path,
-        seg_dir: &Path,
-        owner_facet: Option<&str>,
-    ) -> Option<FacetBadge> {
-        if let Some(slug) = owner_facet
-            && let Some(badge) = self.facet_badge(root, slug)
-        {
-            return Some(badge);
-        }
-        let facets_path = seg_dir.join("talents/facets.json");
-        if !is_regular_file(&facets_path) {
-            return None;
-        }
-        let raw = read_bounded_string(&facets_path, 64 * 1024).ok()?.0;
-        let parsed: Value = serde_json::from_str(&raw).ok()?;
-        let slug = parsed.as_array()?.iter().find_map(|row| {
-            row.get("facet")
-                .and_then(Value::as_str)
-                .filter(|s| !s.is_empty())
-        })?;
-        self.facet_badge(root, slug)
     }
 }
 
@@ -1134,11 +1142,18 @@ fn list_live_days(root: &Path, today: &str, degraded: &mut bool) -> Vec<String> 
     days
 }
 
-fn segment_is_live(seg_dir: &Path) -> bool {
-    if !is_real_dir(seg_dir) {
-        return false;
+fn segment_mtime_and_live(seg_dir: &Path) -> (Option<SystemTime>, bool) {
+    match owner_deletion_state_with_mtime(seg_dir) {
+        Ok(stamp) => (
+            stamp.modified,
+            stamp.is_real_dir && stamp.state == OwnerDeletionState::Live,
+        ),
+        Err(_) => (dir_mtime(seg_dir), false),
     }
-    matches!(owner_deletion_state(seg_dir), Ok(OwnerDeletionState::Live))
+}
+
+fn segment_is_live(seg_dir: &Path) -> bool {
+    segment_mtime_and_live(seg_dir).1
 }
 
 /// How much of each row a segment scan builds.
@@ -1175,11 +1190,13 @@ struct ScannedRow {
 /// the two scans is dropped rather than shown with an empty title.
 fn hydrate_page(
     root: &Path,
-    ctx: &mut ScanContext,
+    ctx: &ScanContext,
     segments: &[ScannedSegment],
     page: Vec<ScannedRow>,
     locale: &str,
+    degraded: &mut bool,
 ) -> Vec<ItemRow> {
+    let mut facets = FacetBadgeCache::default();
     let mut full_rows: HashMap<usize, Vec<Option<ItemRow>>> = HashMap::new();
     let mut out = Vec::with_capacity(page.len());
     for scanned in page {
@@ -1188,6 +1205,8 @@ fn hydrate_page(
             extract_segment_items(
                 root,
                 ctx,
+                Some(&mut facets),
+                degraded,
                 &seg.day,
                 &seg.stream,
                 &seg.key,
@@ -1244,14 +1263,15 @@ fn cached_day_still_valid(root: &Path, day: &str, cached: &CachedDayScan) -> boo
         return false;
     }
     for (seg_dir, expected_mtime, expected_live) in &cached.stamp.segment_mtimes {
-        if dir_mtime(seg_dir) != *expected_mtime || segment_is_live(seg_dir) != *expected_live {
+        let (actual_mtime, actual_live) = segment_mtime_and_live(seg_dir);
+        if actual_mtime != *expected_mtime || actual_live != *expected_live {
             return false;
         }
     }
     true
 }
 
-fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) -> CachedDayScan {
+fn scan_day_keys(root: &Path, ctx: &ScanContext, day: &str, locale: &str) -> CachedDayScan {
     let day_dir = root.join("chronicle").join(day);
     let day_mtime = dir_mtime(&day_dir);
     let stream_mtimes = dir_child_mtimes(&day_dir);
@@ -1264,8 +1284,7 @@ fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) ->
         Ok(segments) => {
             for seg in segments {
                 let seg_path = seg.path().to_path_buf();
-                let seg_mtime = dir_mtime(&seg_path);
-                let live = segment_is_live(&seg_path);
+                let (seg_mtime, live) = segment_mtime_and_live(&seg_path);
                 segment_mtimes.push((seg_path.clone(), seg_mtime, live));
                 let stream = stream_name_of(seg.stream());
                 if !live {
@@ -1274,6 +1293,8 @@ fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) ->
                 let extracted = extract_segment_items(
                     root,
                     ctx,
+                    None,
+                    &mut degraded,
                     day,
                     &stream,
                     seg.key(),
@@ -1327,6 +1348,107 @@ fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) ->
         segments: segments_out,
         rows: rows_out,
     }
+}
+
+fn scan_days_keys_with_cache(
+    root: &Path,
+    ctx: &ScanContext,
+    today: &str,
+    days: &[String],
+    locale: &str,
+    scan_cache: Option<&Mutex<ItemsScanCache>>,
+    config_stamp: Option<ConfigStamp>,
+) -> (Vec<Arc<CachedDayScan>>, bool) {
+    let today_year = today.get(..4).unwrap_or(today);
+    let prior_days: HashMap<String, Arc<CachedDayScan>> =
+        if let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp.as_ref()) {
+            let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+            if !ctx.degraded
+                && guard.locale == locale
+                && guard.today_year == today_year
+                && guard.config_stamp.as_ref() == Some(stamp)
+            {
+                guard.days.clone()
+            } else {
+                guard.days.clear();
+                guard.config_stamp = None;
+                HashMap::new()
+            }
+        } else {
+            HashMap::new()
+        };
+
+    let eval_day = |day: &str| -> Arc<CachedDayScan> {
+        if day < today
+            && let Some(cached) = prior_days.get(day)
+            && cached_day_still_valid(root, day, cached)
+        {
+            Arc::clone(cached)
+        } else {
+            Arc::new(scan_day_keys(root, ctx, day, locale))
+        }
+    };
+
+    let day_scans: Vec<Arc<CachedDayScan>> = if days.len() <= ITEMS_SCAN_WORKERS {
+        days.iter().map(|day| eval_day(day)).collect()
+    } else {
+        let worker_count = ITEMS_SCAN_WORKERS.min(days.len());
+        let next_idx = std::sync::atomic::AtomicUsize::new(0);
+        let worker_outputs: Vec<Vec<(usize, Arc<CachedDayScan>)>> = std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(worker_count);
+            for _ in 0..worker_count {
+                handles.push(scope.spawn(|| {
+                    let mut local = Vec::new();
+                    loop {
+                        let idx = next_idx.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if idx >= days.len() {
+                            break;
+                        }
+                        local.push((idx, eval_day(&days[idx])));
+                    }
+                    local
+                }));
+            }
+            let mut results = Vec::with_capacity(worker_count);
+            for handle in handles {
+                match handle.join() {
+                    Ok(local) => results.push(local),
+                    Err(payload) => std::panic::resume_unwind(payload),
+                }
+            }
+            results
+        });
+        let mut ordered: Vec<Option<Arc<CachedDayScan>>> = vec![None; days.len()];
+        for local in worker_outputs {
+            for (idx, scan) in local {
+                ordered[idx] = Some(scan);
+            }
+        }
+        ordered
+            .into_iter()
+            .map(|slot| slot.expect("every day index scanned"))
+            .collect()
+    };
+
+    let any_degraded = day_scans.iter().any(|scan| scan.degraded);
+    if !ctx.degraded
+        && let (Some(cache_lock), Some(stamp)) = (scan_cache, config_stamp)
+    {
+        let mut updated_days: HashMap<String, Arc<CachedDayScan>> =
+            HashMap::with_capacity(days.len());
+        for (day, scan) in days.iter().zip(&day_scans) {
+            if day.as_str() < today && !scan.degraded {
+                updated_days.insert(day.clone(), Arc::clone(scan));
+            }
+        }
+        let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+        guard.locale = locale.to_owned();
+        guard.today_year = today_year.to_owned();
+        guard.config_stamp = Some(stamp);
+        guard.days = updated_days;
+    }
+
+    (day_scans, any_degraded)
 }
 
 #[cfg(test)]
@@ -1430,10 +1552,31 @@ fn build_list_response_scanning_with_cache(
     scan_cache: Option<&Mutex<ItemsScanCache>>,
 ) -> Value {
     let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
-    let mut ctx = ScanContext::load(root, !count_only, locale, today);
+    // A search matches on titles and snippets, so it needs every row in full.
+    // Otherwise rows carry only what decides counts, scopes and order, and the
+    // returned page is rebuilt in full from its own segments.
+    let detail = if query_text.is_some() {
+        RowDetail::Full
+    } else {
+        scan_detail
+    };
+    // Stamp config directories before loading `ScanContext` so a concurrent edit
+    // cannot pin pre-edit classification under a post-edit stamp.
+    let config_stamp = if scan_cache.is_some() && (count_only || detail == RowDetail::Keys) {
+        Some(compute_config_stamp(root))
+    } else {
+        None
+    };
+    // Always load imports so `limit=0` populates `scan_cache` with the exact same
+    // `source_id` / `source_label` / `degraded` state as full list requests.
+    let ctx = ScanContext::load(root, true, locale, today);
+    let mut degraded = ctx.degraded;
 
-    let days = list_live_days(root, today, &mut ctx.degraded);
+    let days = list_live_days(root, today, &mut degraded);
     if count_only {
+        let (day_scans, scan_degraded) =
+            scan_days_keys_with_cache(root, &ctx, today, &days, locale, scan_cache, config_stamp);
+        degraded |= scan_degraded;
         let mut counts = BTreeMap::from([
             ("documents", 0usize),
             ("notes", 0usize),
@@ -1441,41 +1584,9 @@ fn build_list_response_scanning_with_cache(
             ("photos", 0usize),
             ("screenshots", 0usize),
         ]);
-        let prior_days: HashMap<String, Arc<CachedDayScan>> = if let Some(cache_lock) = scan_cache {
-            let config_stamp = compute_config_stamp(root);
-            let guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
-            if guard.locale == locale && guard.config_stamp.as_ref() == Some(&config_stamp) {
-                guard.days.clone()
-            } else {
-                HashMap::new()
-            }
-        } else {
-            HashMap::new()
-        };
-        for day in &days {
-            if day.as_str() < today
-                && let Some(cached) = prior_days.get(day)
-                && cached_day_still_valid(root, day, cached)
-            {
-                if cached.degraded {
-                    ctx.degraded = true;
-                }
-                for (kind, n) in &cached.counts {
-                    *counts.entry(*kind).or_insert(0) += *n;
-                }
-                continue;
-            }
-            let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
-            else {
-                ctx.degraded = true;
-                continue;
-            };
-            for seg in segments {
-                let stream = stream_name_of(seg.stream());
-                if !segment_is_live(seg.path()) {
-                    continue;
-                }
-                count_segment_items(&ctx, day, &stream, seg.key(), seg.path(), &mut counts);
+        for day_scan in &day_scans {
+            for (kind, n) in &day_scan.counts {
+                *counts.entry(*kind).or_insert(0) += *n;
             }
         }
         let total_all: usize = counts.values().sum();
@@ -1496,52 +1607,21 @@ fn build_list_response_scanning_with_cache(
             "total_all": total_all,
             "total_matching": 0,
             "has_more": false,
-            "degraded": ctx.degraded,
+            "degraded": degraded,
             "items": [],
         });
     }
 
-    // A search matches on titles and snippets, so it needs every row in full.
-    // Otherwise rows carry only what decides counts, scopes and order, and the
-    // returned page is rebuilt in full from its own segments.
-    let detail = if query_text.is_some() {
-        RowDetail::Full
-    } else {
-        scan_detail
-    };
     let mut scanned_segments: Vec<ScannedSegment> = Vec::new();
     let mut all_items: Vec<ScannedRow> = Vec::new();
     let mut folder_item_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut import_item_counts: BTreeMap<String, usize> = BTreeMap::new();
 
-    if detail == RowDetail::Keys
-        && let Some(cache_lock) = scan_cache
-    {
-        let config_stamp = compute_config_stamp(root);
-        let prior_days: HashMap<String, Arc<CachedDayScan>> = {
-            let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
-            if guard.locale == locale && guard.config_stamp.as_ref() == Some(&config_stamp) {
-                guard.days.clone()
-            } else {
-                guard.days.clear();
-                HashMap::new()
-            }
-        };
-        let mut updated_days: HashMap<String, Arc<CachedDayScan>> =
-            HashMap::with_capacity(days.len());
-
-        for day in &days {
-            let day_scan = if day.as_str() < today
-                && let Some(cached) = prior_days.get(day)
-                && cached_day_still_valid(root, day, cached)
-            {
-                Arc::clone(cached)
-            } else {
-                Arc::new(scan_day_keys(root, &mut ctx, day, locale))
-            };
-            if day_scan.degraded {
-                ctx.degraded = true;
-            }
+    if detail == RowDetail::Keys {
+        let (day_scans, scan_degraded) =
+            scan_days_keys_with_cache(root, &ctx, today, &days, locale, scan_cache, config_stamp);
+        degraded |= scan_degraded;
+        for day_scan in &day_scans {
             let seg_base = scanned_segments.len();
             scanned_segments.extend(day_scan.segments.iter().cloned());
             for row in &day_scan.rows {
@@ -1560,19 +1640,13 @@ fn build_list_response_scanning_with_cache(
                     position: row.position,
                 });
             }
-            if day.as_str() < today {
-                updated_days.insert(day.clone(), day_scan);
-            }
         }
-        let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
-        guard.locale = locale.to_owned();
-        guard.config_stamp = Some(config_stamp);
-        guard.days = updated_days;
     } else {
+        let mut facets = FacetBadgeCache::default();
         for day in &days {
             let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
             else {
-                ctx.degraded = true;
+                degraded = true;
                 continue;
             };
             for seg in segments {
@@ -1582,7 +1656,9 @@ fn build_list_response_scanning_with_cache(
                 }
                 let extracted = extract_segment_items(
                     root,
-                    &mut ctx,
+                    &ctx,
+                    Some(&mut facets),
+                    &mut degraded,
                     day,
                     &stream,
                     seg.key(),
@@ -1770,7 +1846,7 @@ fn build_list_response_scanning_with_cache(
     let has_more = offset.saturating_add(page.len()) < total_matching;
     let page_items: Vec<ItemRow> = match detail {
         RowDetail::Full => page.into_iter().map(|item| item.row).collect(),
-        RowDetail::Keys => hydrate_page(root, &mut ctx, &scanned_segments, page, locale),
+        RowDetail::Keys => hydrate_page(root, &ctx, &scanned_segments, page, locale, &mut degraded),
     };
 
     let mut folder_scopes: Vec<Value> = ctx
@@ -1823,7 +1899,7 @@ fn build_list_response_scanning_with_cache(
         "total_all": total_all,
         "total_matching": total_matching,
         "has_more": has_more,
-        "degraded": ctx.degraded,
+        "degraded": degraded,
         "items": page_items,
     })
 }
@@ -2227,66 +2303,6 @@ fn push_day_one_entry(notes: &mut Vec<SplitNote>, lines: &[&str]) {
     }
 }
 
-fn count_split_docs_fast(path: &Path) -> usize {
-    let Ok((raw, _)) = read_bounded_string(path, MAX_SCAN_FILE_BYTES) else {
-        return 0;
-    };
-    let lines: Vec<&str> = raw.lines().collect();
-    let mut count = 0usize;
-    let mut in_fence = false;
-    for idx in 0..lines.len() {
-        let trimmed = lines[idx].trim_start();
-        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
-            in_fence = !in_fence;
-            continue;
-        }
-        if !in_fence
-            && lines[idx].starts_with("# ")
-            && next_non_empty_line(&lines, idx + 1) == Some("**Type:** Document")
-        {
-            count += 1;
-        }
-    }
-    if count > 0 {
-        count
-    } else if raw.trim().is_empty() {
-        0
-    } else {
-        1
-    }
-}
-
-fn count_split_notes_fast(path: &Path) -> usize {
-    let Ok((raw, _)) = read_bounded_string(path, MAX_SCAN_FILE_BYTES) else {
-        return 0;
-    };
-    let lines: Vec<&str> = raw.lines().collect();
-    let mut count = 0usize;
-    let mut in_fence = false;
-    for idx in 0..lines.len() {
-        let trimmed = lines[idx].trim_start();
-        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
-            in_fence = !in_fence;
-            continue;
-        }
-        if !in_fence
-            && lines[idx].starts_with("## ")
-            && lines
-                .get(idx + 1)
-                .is_some_and(|next| next.starts_with("Source: "))
-        {
-            count += 1;
-        }
-    }
-    if count > 0 {
-        count
-    } else if raw.trim().is_empty() {
-        0
-    } else {
-        1
-    }
-}
-
 fn basename_of(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
@@ -2649,10 +2665,10 @@ fn is_spoken_jsonl_line(line: &str) -> bool {
 
 /// Same answer as `jsonl_has_spoken_lines(path, max_bytes)`, but it stops
 /// reading at the first spoken line, which is usually the second line of a
-/// long transcript. Each newline-terminated, valid UTF-8 line inside the first
-/// `max_bytes` that follows only such lines is read exactly as the bounded
-/// read would see it. Anything else, or no spoken line among those, defers to
-/// the bounded read.
+/// long transcript, and returns `false` directly when every line up to clean
+/// EOF or `max_bytes` is newline-terminated valid UTF-8 with no spoken line.
+/// Truncated trailing lines, missing trailing newlines, invalid UTF-8, or read
+/// errors defer to the bounded read for exact parity.
 fn jsonl_has_spoken_lines_early(path: &Path, max_bytes: usize) -> bool {
     use std::io::BufRead;
     if !is_regular_file(path) {
@@ -2666,7 +2682,8 @@ fn jsonl_has_spoken_lines_early(path: &Path, max_bytes: usize) -> bool {
     loop {
         line.clear();
         match reader.read_until(b'\n', &mut line) {
-            Ok(0) | Err(_) => break,
+            Ok(0) => return false,
+            Err(_) => break,
             Ok(_) => {}
         }
         if line.last() != Some(&b'\n') {
@@ -2761,116 +2778,6 @@ fn list_segment_images(seg_dir: &Path) -> Vec<String> {
 fn is_screenshot_filename(name: &str) -> bool {
     let lower = name.to_lowercase();
     lower.starts_with("screenshot") || lower.contains("_screen.")
-}
-
-fn count_segment_items(
-    ctx: &ScanContext,
-    _day: &str,
-    stream: &str,
-    seg_key: &str,
-    seg_dir: &Path,
-    counts: &mut BTreeMap<&'static str, usize>,
-) {
-    if seg_key.starts_with(".library-photo-") {
-        return;
-    }
-    if excluded_import_stream(stream) {
-        return;
-    }
-    if ctx.is_photos_stream(stream) && library_photo_is_private(seg_dir) {
-        return;
-    }
-
-    let is_folder = ctx.folder_id_for_stream(stream).is_some()
-        || seg_dir.join("talents").join(FOLDER_ACTIVITY_FILE).exists();
-    if is_folder {
-        let doc_path = seg_dir.join(DOCUMENT_TRANSCRIPT_FILE);
-        if is_regular_file(&doc_path) {
-            *counts.entry("documents").or_insert(0) += count_split_docs_fast(&doc_path);
-        }
-        let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
-        if is_regular_file(&note_path) {
-            *counts.entry("notes").or_insert(0) += count_split_notes_fast(&note_path);
-        }
-        let tr_path = seg_dir.join(FOLDER_TRANSCRIPT_FILE);
-        if is_regular_file(&tr_path) && jsonl_has_spoken_lines(&tr_path, 64 * 1024) {
-            *counts.entry("transcripts").or_insert(0) += 1;
-        }
-        for name in list_segment_images(seg_dir) {
-            if is_screenshot_filename(&name) {
-                *counts.entry("screenshots").or_insert(0) += 1;
-            } else {
-                *counts.entry("photos").or_insert(0) += 1;
-            }
-        }
-        return;
-    }
-
-    if stream == "import.email" {
-        if let Ok(paths) = segment_items::list(seg_dir) {
-            for p in paths {
-                if let Some(kind) = email_item_kind(&p) {
-                    *counts.entry(kind).or_insert(0) += 1;
-                }
-            }
-        }
-        return;
-    }
-
-    if stream.starts_with("import.") {
-        if let Some(kind) = classify_import_segment_kind(stream, seg_dir) {
-            let count = if matches!(stream, "import.day_one" | "import.daylio")
-                && let Ok((raw, _)) =
-                    read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), MAX_SCAN_FILE_BYTES)
-            {
-                split_import_notes(&raw, stream).len()
-            } else {
-                1
-            };
-            *counts.entry(kind).or_insert(0) += count;
-        }
-        return;
-    }
-
-    if ctx.is_obsidian_stream(stream) {
-        let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
-        if is_regular_file(&note_path) {
-            *counts.entry("notes").or_insert(0) += count_split_notes_fast(&note_path);
-        }
-        return;
-    }
-
-    if ctx.is_photos_stream(stream) {
-        let images = list_segment_images(seg_dir);
-        if !images.is_empty() {
-            *counts.entry("photos").or_insert(0) += images.len();
-        } else if is_regular_file(&seg_dir.join("image_transcript.md")) {
-            *counts.entry("photos").or_insert(0) += 1;
-        }
-        return;
-    }
-
-    if ctx.is_screenshots_stream(stream) {
-        let images = list_segment_images(seg_dir);
-        if !images.is_empty() {
-            *counts.entry("screenshots").or_insert(0) += images.len();
-        } else if is_regular_file(&seg_dir.join("screenshot_transcript.md")) {
-            *counts.entry("screenshots").or_insert(0) += 1;
-        }
-        return;
-    }
-
-    // Live audio / generic segment with spoken transcript or standalone screenshots.
-    if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
-        && jsonl_has_spoken_lines(&tr_path, 64 * 1024)
-    {
-        *counts.entry("transcripts").or_insert(0) += 1;
-    }
-    for name in list_segment_images(seg_dir) {
-        if is_screenshot_filename(&name) {
-            *counts.entry("screenshots").or_insert(0) += 1;
-        }
-    }
 }
 
 fn email_item_kind(path: &Path) -> Option<&'static str> {
@@ -2968,7 +2875,9 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
 #[allow(clippy::too_many_arguments)]
 fn extract_segment_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    ctx: &ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
+    degraded: &mut bool,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -2984,12 +2893,13 @@ fn extract_segment_items(
     }
 
     let bound_folder_id = ctx.folder_id_for_stream(stream).map(str::to_owned);
-    let activity = read_folder_activity(seg_dir, &mut ctx.degraded);
+    let activity = read_folder_activity(seg_dir, degraded);
 
     if bound_folder_id.is_some() || activity.is_some() {
         return extract_folder_segment_items(
             root,
             ctx,
+            facets,
             day,
             stream,
             seg_key,
@@ -3001,40 +2911,43 @@ fn extract_segment_items(
     }
 
     if stream == "import.email" {
-        return extract_email_segment_items(root, ctx, day, seg_key, seg_dir, locale, detail);
+        return extract_email_segment_items(
+            root, ctx, facets, day, seg_key, seg_dir, locale, detail,
+        );
     }
 
     if stream.starts_with("import.") {
         return extract_import_segment_items(
-            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+            root, ctx, facets, day, stream, seg_key, seg_dir, locale, detail,
         );
     }
 
     if ctx.is_obsidian_stream(stream) {
         return extract_obsidian_segment_items(
-            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+            root, facets, day, stream, seg_key, seg_dir, locale, detail,
         );
     }
 
     if ctx.is_photos_stream(stream) {
         return extract_device_photo_items(
-            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+            root, facets, day, stream, seg_key, seg_dir, locale, detail,
         );
     }
 
     if ctx.is_screenshots_stream(stream) {
         return extract_device_screenshot_items(
-            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+            root, facets, day, stream, seg_key, seg_dir, locale, detail,
         );
     }
 
-    extract_live_generic_items(root, ctx, day, stream, seg_key, seg_dir, locale, detail)
+    extract_live_generic_items(root, facets, day, stream, seg_key, seg_dir, locale, detail)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn extract_folder_segment_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    ctx: &ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -3060,7 +2973,7 @@ fn extract_folder_segment_items(
             .and_then(|id| ctx.folders_by_id.get(id))
             .and_then(|f| f.facet.clone())
     });
-    let facet = ctx.row_facet(root, seg_dir, owner_facet.as_deref(), detail);
+    let facet = row_facet(facets, root, seg_dir, owner_facet.as_deref(), detail);
     let events: &[StoredFolderEvent] = activity.map(|a| a.events.as_slice()).unwrap_or(&[]);
     let time = segment_time_hm(seg_key);
 
@@ -3267,9 +3180,11 @@ fn extract_folder_segment_items(
     items
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_email_segment_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    ctx: &ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     seg_key: &str,
     seg_dir: &Path,
@@ -3282,7 +3197,7 @@ fn extract_email_segment_items(
     if paths.is_empty() {
         return Vec::new();
     }
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.email");
     let import_id = ctx
@@ -3371,7 +3286,8 @@ fn extract_email_segment_items(
 #[allow(clippy::too_many_arguments)]
 fn extract_import_segment_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    ctx: &ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -3389,7 +3305,7 @@ fn extract_import_segment_items(
         .and_then(|id| ctx.imports_by_id.get(id))
         .map(|info| info.label.clone())
         .unwrap_or_else(|| friendly_import_stream_label(stream, locale));
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
 
     match kind {
@@ -3703,7 +3619,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
 #[allow(clippy::too_many_arguments)]
 fn extract_obsidian_segment_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -3718,7 +3634,7 @@ fn extract_obsidian_segment_items(
     let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES) else {
         return Vec::new();
     };
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.obsidian");
     split_note_markdown(&raw)
@@ -3762,7 +3678,7 @@ fn extract_obsidian_segment_items(
 #[allow(clippy::too_many_arguments)]
 fn extract_device_photo_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -3779,7 +3695,7 @@ fn extract_device_photo_items(
     } else {
         None
     };
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.photos");
     // Standalone photo segments hide tabs in /app/transcripts/{day}.
@@ -3881,7 +3797,7 @@ fn extract_device_photo_items(
 #[allow(clippy::too_many_arguments)]
 fn extract_device_screenshot_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -3901,7 +3817,7 @@ fn extract_device_screenshot_items(
     } else {
         None
     };
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label =
         crate::window_catalog::text(locale, "journal.window.items.source.screenshots");
@@ -3991,7 +3907,7 @@ fn extract_device_screenshot_items(
 #[allow(clippy::too_many_arguments)]
 fn extract_live_generic_items(
     root: &Path,
-    ctx: &mut ScanContext,
+    facets: Option<&mut FacetBadgeCache>,
     day: &str,
     stream: &str,
     seg_key: &str,
@@ -4000,7 +3916,7 @@ fn extract_live_generic_items(
     detail: RowDetail,
 ) -> Vec<ItemRow> {
     let mut out = Vec::new();
-    let facet = ctx.row_facet(root, seg_dir, None, detail);
+    let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
 
     if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
@@ -4132,14 +4048,18 @@ fn read_item_detail(
         return None;
     }
 
-    let mut ctx = ScanContext::load(root, item_id.stream.starts_with("import."), locale, today);
+    let ctx = ScanContext::load(root, item_id.stream.starts_with("import."), locale, today);
     if ctx.is_photos_stream(&item_id.stream) && library_photo_is_private(&seg_dir) {
         return None;
     }
 
+    let mut facets = FacetBadgeCache::default();
+    let mut degraded = ctx.degraded;
     let rows = extract_segment_items(
         root,
-        &mut ctx,
+        &ctx,
+        Some(&mut facets),
+        &mut degraded,
         &item_id.day,
         &item_id.stream,
         &item_id.segment,
@@ -4150,7 +4070,7 @@ fn read_item_detail(
     let wanted_id = item_id.encode();
     let row = rows.into_iter().find(|r| r.id == wanted_id)?;
 
-    let activity = read_folder_activity(&seg_dir, &mut ctx.degraded);
+    let activity = read_folder_activity(&seg_dir, &mut degraded);
     let matched_event = activity.as_ref().and_then(|act| {
         row.filename.as_deref().and_then(|name| {
             act.events
@@ -5309,9 +5229,11 @@ mod tests {
         let today = "20261202";
 
         // Every scanned row keeps its place and key fields; the costly fields wait for the page.
-        let mut ctx = ScanContext::load(root, true, crate::window_catalog::ENGLISH, today);
+        let ctx = ScanContext::load(root, true, crate::window_catalog::ENGLISH, today);
+        let mut facets = FacetBadgeCache::default();
+        let mut degraded = ctx.degraded;
         let mut key_rows = 0;
-        for day in list_live_days(root, today, &mut ctx.degraded) {
+        for day in list_live_days(root, today, &mut degraded) {
             for seg in
                 iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(&day)).unwrap()
             {
@@ -5319,7 +5241,9 @@ mod tests {
                 let args = (&day, stream.as_str(), seg.key(), seg.path());
                 let full = extract_segment_items(
                     root,
-                    &mut ctx,
+                    &ctx,
+                    Some(&mut facets),
+                    &mut degraded,
                     args.0,
                     args.1,
                     args.2,
@@ -5329,7 +5253,9 @@ mod tests {
                 );
                 let keys = extract_segment_items(
                     root,
-                    &mut ctx,
+                    &ctx,
+                    None,
+                    &mut degraded,
                     args.0,
                     args.1,
                     args.2,
@@ -5582,5 +5508,576 @@ mod tests {
         );
         assert_eq!(counts_only["total_all"], 1);
         assert_eq!(counts_only["counts"]["transcripts"], 1);
+    }
+
+    #[test]
+    fn count_only_matches_full_list_on_64_to_256kib_transcript_and_screen_text() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261202";
+
+        // Spoken line starts past 64 KiB but before 256 KiB.
+        let mid_seg = root.join("chronicle/20261201/090000_300");
+        fs::create_dir_all(&mid_seg).unwrap();
+        let mut mid_body = String::from("{\"title\":\"Late speech\"}\n");
+        let filler = "{\"text\":\"   \",\"meta\":\"padding_padding_padding_padding\"}\n";
+        while mid_body.len() < 80 * 1024 {
+            mid_body.push_str(filler);
+        }
+        mid_body.push_str("{\"text\":\"finally spoken\"}\n");
+        fs::write(mid_seg.join("audio.jsonl"), &mid_body).unwrap();
+
+        // Negative twin: silent past 256 KiB before spoken text.
+        let late_seg = root.join("chronicle/20261201/090500_300");
+        fs::create_dir_all(&late_seg).unwrap();
+        let mut late_body = String::from("{\"title\":\"Too late\"}\n");
+        while late_body.len() < 260 * 1024 {
+            late_body.push_str(filler);
+        }
+        late_body.push_str("{\"text\":\"past window\"}\n");
+        fs::write(late_seg.join("audio.jsonl"), &late_body).unwrap();
+
+        // Negative twin: purely silent transcript ending on clean newline EOF.
+        let silent_seg = root.join("chronicle/20261201/091000_300");
+        fs::create_dir_all(&silent_seg).unwrap();
+        let silent_path = silent_seg.join("audio.jsonl");
+        fs::write(
+            &silent_path,
+            "{\"title\":\"Silence\"}\n{\"text\":\"   \"}\n",
+        )
+        .unwrap();
+        assert!(!jsonl_has_spoken_lines_early(&silent_path, 256 * 1024));
+
+        // Screenshot segment with only `talents/screen_text.md`.
+        let screen_seg = root.join("chronicle/20261201/screenshots/100000_300");
+        fs::create_dir_all(screen_seg.join("talents")).unwrap();
+        fs::write(
+            screen_seg.join("talents/screen_text.md"),
+            "# Screen capture\n\nNotes on screen.\n",
+        )
+        .unwrap();
+
+        // Negative twin: empty screenshot segment without image or text files.
+        let bare_screen_seg = root.join("chronicle/20261201/screenshots/100500_300");
+        fs::create_dir_all(&bare_screen_seg).unwrap();
+
+        let counts_only =
+            build_list_response(root, today, &ScopeQuery::All, None, None, None, 0, 0, "en");
+        let full_list = build_list_response_scanning(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            RowDetail::Full,
+        );
+        assert_eq!(counts_only["counts"], full_list["counts"]);
+        assert_eq!(counts_only["total_all"], full_list["total_all"]);
+        assert_eq!(counts_only["counts"]["transcripts"], 1);
+        assert_eq!(counts_only["counts"]["screenshots"], 1);
+    }
+
+    #[test]
+    fn jsonl_has_spoken_lines_early_matches_bounded_reader_on_eof_and_edge_cases() {
+        let tmp = tempfile::tempdir().unwrap();
+        let cases: &[(&str, &[u8], usize)] = &[
+            ("empty", b"", 64),
+            (
+                "clean_eof_silent",
+                b"{\"title\":\"h\"}\n{\"text\":\"\"}\n",
+                64,
+            ),
+            ("no_trailing_nl_spoken", b"{\"text\":\"spoken\"}", 64),
+            ("no_trailing_nl_silent", b"{\"text\":\"  \"}", 64),
+            (
+                "exact_boundary_silent",
+                b"{\"text\":\"\"}\n{\"text\":\"\"}\n",
+                12,
+            ),
+            (
+                "invalid_utf8_then_spoken",
+                b"\xff\xfe\n{\"text\":\"ok\"}\n",
+                64,
+            ),
+            (
+                "mid_utf8_truncation",
+                "{\"text\":\"héllo\"}\n".as_bytes(),
+                12,
+            ),
+        ];
+        for (name, bytes, max_bytes) in cases {
+            let p = tmp.path().join(format!("{name}.jsonl"));
+            fs::write(&p, bytes).unwrap();
+            assert_eq!(
+                jsonl_has_spoken_lines_early(&p, *max_bytes),
+                jsonl_has_spoken_lines(&p, *max_bytes),
+                "case {name}"
+            );
+        }
+    }
+
+    #[test]
+    fn scan_cache_detects_same_tick_tombstone_and_staged_removal() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261211";
+        let day_dir = root.join("chronicle/20261201");
+        let stream_dir = day_dir.join("import.audio");
+        let seg_a = stream_dir.join("090000_300");
+        let seg_b = stream_dir.join("100000_300");
+        fs::create_dir_all(&seg_a).unwrap();
+        fs::create_dir_all(&seg_b).unwrap();
+        fs::write(seg_a.join("audio.jsonl"), "{\"text\":\"alpha\"}\n").unwrap();
+        fs::write(seg_b.join("audio.jsonl"), "{\"text\":\"beta\"}\n").unwrap();
+
+        let fixed = filetime::FileTime::from_unix_time(1_764_590_400, 0);
+        for p in [&seg_a, &seg_b, &stream_dir, &day_dir] {
+            filetime::set_file_mtime(p, fixed).unwrap();
+        }
+        let before_day_mtime = dir_mtime(&day_dir);
+        let before_stream_mtime = dir_mtime(&stream_dir);
+        let before_a_mtime = dir_mtime(&seg_a);
+        let before_b_mtime = dir_mtime(&seg_b);
+
+        let cache = Mutex::new(ItemsScanCache::default());
+        let initial = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(initial["counts"]["transcripts"], 2);
+
+        // Write tombstone inside `seg_a`, then restore its mtime so it mimics a same-tick write.
+        fs::write(seg_a.join("tombstone.json"), "{}").unwrap();
+        filetime::set_file_mtime(&seg_a, fixed).unwrap();
+        assert_eq!(dir_mtime(&seg_a), before_a_mtime);
+        assert_eq!(dir_mtime(&stream_dir), before_stream_mtime);
+        assert_eq!(dir_mtime(&day_dir), before_day_mtime);
+
+        let after_tomb = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(after_tomb["counts"]["transcripts"], 1);
+
+        // Stage sibling removal `.removing_100000_300` and pin stream + day + seg_b mtimes.
+        fs::create_dir_all(stream_dir.join(".removing_100000_300")).unwrap();
+        filetime::set_file_mtime(&seg_b, fixed).unwrap();
+        filetime::set_file_mtime(&stream_dir, fixed).unwrap();
+        filetime::set_file_mtime(&day_dir, fixed).unwrap();
+        assert_eq!(dir_mtime(&seg_b), before_b_mtime);
+        assert_eq!(dir_mtime(&stream_dir), before_stream_mtime);
+        assert_eq!(dir_mtime(&day_dir), before_day_mtime);
+
+        let after_staged = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(after_staged["counts"]["transcripts"], 0);
+    }
+
+    #[test]
+    fn cold_count_only_populates_scan_cache_and_list_reuses_exact_arc() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261202";
+
+        let past_seg = root.join("chronicle/20261201/import.audio/090000_300");
+        fs::create_dir_all(&past_seg).unwrap();
+        fs::write(
+            past_seg.join("audio.jsonl"),
+            "{\"title\":\"Imported talk\"}\n{\"text\":\"hello from import\"}\n",
+        )
+        .unwrap();
+        let today_seg = root.join("chronicle/20261202/090000_300");
+        fs::create_dir_all(&today_seg).unwrap();
+        fs::write(today_seg.join("audio.jsonl"), "{\"text\":\"live today\"}\n").unwrap();
+
+        let import_id = "20261201_090000";
+        let import_dir = root.join("imports").join(import_id);
+        fs::create_dir_all(&import_dir).unwrap();
+        fs::write(
+            import_dir.join("imported.json"),
+            serde_json::to_string(&json!({
+                "source_type": "audio",
+                "segments": [{
+                    "day": "20261201",
+                    "stream": "import.audio",
+                    "segment": "090000_300"
+                }]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let cache = Mutex::new(ItemsScanCache::default());
+        let cold_counts = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            None,
+            None,
+            None,
+            0,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(cold_counts["total_all"], 2);
+        assert_eq!(cold_counts["counts"]["transcripts"], 2);
+
+        let arc_after_count = {
+            let guard = cache.lock().unwrap();
+            assert!(!guard.days.contains_key(today), "today must not be cached");
+            Arc::clone(
+                guard
+                    .days
+                    .get("20261201")
+                    .expect("past day cached by cold limit=0"),
+            )
+        };
+
+        let warm_list = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        let arc_after_list = {
+            let guard = cache.lock().unwrap();
+            Arc::clone(guard.days.get("20261201").expect("past day still cached"))
+        };
+        assert!(
+            Arc::ptr_eq(&arc_after_count, &arc_after_list),
+            "limit=200 must reuse exact CachedDayScan populated by cold limit=0"
+        );
+
+        let uncached_list = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+        );
+        assert_eq!(warm_list, uncached_list);
+        assert_eq!(warm_list["scopes"]["imports"].as_array().unwrap().len(), 1);
+        assert_eq!(warm_list["scopes"]["imports"][0]["id"], import_id);
+
+        // Year rollover invalidates the cache because import labels switch from "Dec 1" to "Dec 1, 2026".
+        let next_year = build_list_response_cached(
+            root,
+            "20270102",
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        let arc_next_year = {
+            let guard = cache.lock().unwrap();
+            Arc::clone(guard.days.get("20261201").expect("re-cached for 2027"))
+        };
+        assert!(!Arc::ptr_eq(&arc_after_count, &arc_next_year));
+        let uncached_next_year = build_list_response(
+            root,
+            "20270102",
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+        );
+        assert_eq!(next_year, uncached_next_year);
+        assert!(
+            next_year["scopes"]["imports"][0]["label"]
+                .as_str()
+                .unwrap()
+                .contains("2026")
+        );
+    }
+
+    #[test]
+    fn parallel_multi_day_scan_matches_full_scan_and_degraded_day_recovers() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261201";
+
+        // 16 past days exceed ITEMS_SCAN_WORKERS (4) and exercise the parallel thread scope.
+        for day_num in 1..=16u32 {
+            let day = format!("202611{day_num:02}");
+            let seg = root.join("chronicle").join(&day).join("090000_300");
+            fs::create_dir_all(&seg).unwrap();
+            fs::write(
+                seg.join("audio.jsonl"),
+                format!("{{\"text\":\"day {day_num} line\"}}\n"),
+            )
+            .unwrap();
+            if day_num % 2 == 0 {
+                let doc_seg = root
+                    .join("chronicle")
+                    .join(&day)
+                    .join("import.document/100000_300");
+                fs::create_dir_all(&doc_seg).unwrap();
+                fs::write(
+                    doc_seg.join(DOCUMENT_TRANSCRIPT_FILE),
+                    format!(
+                        "# Doc {day_num}\n\n**Type:** Document\n**Source:** d{day_num}.pdf\n\n---\n\nBody {day_num}.\n"
+                    ),
+                )
+                .unwrap();
+            }
+        }
+
+        let cache = Mutex::new(ItemsScanCache::default());
+        let parallel_list = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        let full_seq = build_list_response_scanning(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            RowDetail::Full,
+        );
+        assert_eq!(parallel_list, full_seq);
+        assert_eq!(parallel_list["counts"]["transcripts"], 16);
+        assert_eq!(parallel_list["counts"]["documents"], 8);
+        assert_eq!(parallel_list["degraded"], false);
+
+        let parallel_counts = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            None,
+            None,
+            None,
+            0,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(parallel_counts["counts"], full_seq["counts"]);
+        assert_eq!(parallel_counts["total_all"], full_seq["total_all"]);
+
+        // Corrupt folder_activity.json on one past day: must report degraded=true on
+        // repeated calls, must not cache the degraded day, and must recover when fixed.
+        let bad_seg = root.join("chronicle/20261105/090000_300");
+        let talents_dir = bad_seg.join("talents");
+        fs::create_dir_all(&talents_dir).unwrap();
+        let activity_path = talents_dir.join(FOLDER_ACTIVITY_FILE);
+        fs::write(&activity_path, "{corrupt json").unwrap();
+
+        let degraded_first = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(degraded_first["degraded"], true);
+        assert!(
+            !cache.lock().unwrap().days.contains_key("20261105"),
+            "degraded day must not be retained in cache"
+        );
+
+        let degraded_second = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            None,
+            None,
+            None,
+            0,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(degraded_second["degraded"], true);
+
+        let fixed_day_mtime = dir_mtime(&root.join("chronicle/20261105"));
+        let fixed_seg_mtime = dir_mtime(&bad_seg);
+        fs::remove_file(&activity_path).unwrap();
+        if let Some(t) = fixed_seg_mtime {
+            let _ = filetime::set_file_mtime(&bad_seg, filetime::FileTime::from_system_time(t));
+        }
+        if let Some(t) = fixed_day_mtime {
+            let _ = filetime::set_file_mtime(
+                root.join("chronicle/20261105"),
+                filetime::FileTime::from_system_time(t),
+            );
+        }
+
+        let recovered = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(recovered["degraded"], false);
+        assert!(cache.lock().unwrap().days.contains_key("20261105"));
+    }
+
+    #[test]
+    fn degraded_scan_context_does_not_poison_scan_cache_and_recovers_in_place() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261202";
+
+        let seg = root.join("chronicle/20261201/import.audio/090000_300");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(seg.join("audio.jsonl"), "{\"text\":\"hello\"}\n").unwrap();
+
+        let import_id = "20261201_090000";
+        let imports_dir = root.join("imports");
+        let import_dir = imports_dir.join(import_id);
+        fs::create_dir_all(&import_dir).unwrap();
+        let imported_json = import_dir.join("imported.json");
+        fs::write(&imported_json, "{corrupt json").unwrap();
+
+        let fixed = filetime::FileTime::from_unix_time(1_764_590_400, 0);
+        filetime::set_file_mtime(&import_dir, fixed).unwrap();
+        filetime::set_file_mtime(&imports_dir, fixed).unwrap();
+
+        let cache = Mutex::new(ItemsScanCache::default());
+        let degraded_count = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            None,
+            None,
+            None,
+            0,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(degraded_count["degraded"], true);
+        {
+            let guard = cache.lock().unwrap();
+            assert!(guard.days.is_empty());
+            assert!(guard.config_stamp.is_none());
+        }
+
+        let degraded_list = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(degraded_list["degraded"], true);
+        assert!(
+            degraded_list["scopes"]["imports"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert!(cache.lock().unwrap().days.is_empty());
+
+        // Repair nested `imported.json` in place without changing parent directory mtimes.
+        fs::write(
+            &imported_json,
+            serde_json::to_string(&json!({
+                "source_type": "audio",
+                "segments": [{
+                    "day": "20261201",
+                    "stream": "import.audio",
+                    "segment": "090000_300"
+                }]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        filetime::set_file_mtime(&import_dir, fixed).unwrap();
+        filetime::set_file_mtime(&imports_dir, fixed).unwrap();
+
+        let recovered = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(recovered["degraded"], false);
+        assert_eq!(recovered["scopes"]["imports"].as_array().unwrap().len(), 1);
+        assert_eq!(recovered["items"][0]["source_id"], import_id);
+        assert!(cache.lock().unwrap().days.contains_key("20261201"));
     }
 }

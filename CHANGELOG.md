@@ -30,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.
 - checking whether your journal is running now responds right away instead of waiting up to five seconds for the next status update, preventing occasional timeouts.
 - changing your name, aliases, or email addresses in settings now updates your own person card in the journal instead of keeping the old name.
 - when your name isn't set in your journal, stories, daily briefings, and experience summaries no longer show placeholder labels like "Owner" or raw "$name" text.

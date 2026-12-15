@@ -313,9 +313,26 @@ pub fn owner_deleted(segment_dir: &Path) -> Result<bool, SegmentError> {
     Ok(owner_deletion_state(segment_dir)? != OwnerDeletionState::Live)
 }
 
+/// Single-stat live-directory metadata paired with owner-deletion state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SegmentLiveStamp {
+    pub is_real_dir: bool,
+    pub modified: Option<std::time::SystemTime>,
+    pub state: OwnerDeletionState,
+}
+
 /// Distinguish a live segment, a tombstoned segment, a staged removal, and an
 /// occupied marker without acquiring the retention lock or creating state.
 pub fn owner_deletion_state(segment_dir: &Path) -> Result<OwnerDeletionState, SegmentError> {
+    owner_deletion_state_with_mtime(segment_dir).map(|stamp| stamp.state)
+}
+
+/// Same deletion classification as [`owner_deletion_state`], also returning
+/// whether `segment_dir` is a non-symlink directory and its `modified` time
+/// from the single `symlink_metadata` call on `segment_dir`.
+pub fn owner_deletion_state_with_mtime(
+    segment_dir: &Path,
+) -> Result<SegmentLiveStamp, SegmentError> {
     let parent = segment_dir.parent().ok_or(SegmentError::StreamInput(
         "segment directory must have a parent",
     ))?;
@@ -323,19 +340,26 @@ pub fn owner_deletion_state(segment_dir: &Path) -> Result<OwnerDeletionState, Se
         "segment directory must have a final component",
     ))?;
 
-    match std::fs::symlink_metadata(segment_dir) {
+    let (is_real_dir, modified) = match std::fs::symlink_metadata(segment_dir) {
         Ok(metadata) => {
+            let real_dir = metadata.is_dir() && !metadata.file_type().is_symlink();
+            let modified = metadata.modified().ok();
             if metadata.is_dir() {
                 let tombstone = segment_dir.join(TOMBSTONE_NAME);
                 match std::fs::symlink_metadata(&tombstone) {
                     Ok(metadata) if metadata.file_type().is_symlink() => {
-                        return Ok(classify_owner_markers(
-                            Some(JournalEntryKind::Symlink),
-                            None,
-                        ));
+                        return Ok(SegmentLiveStamp {
+                            is_real_dir: real_dir,
+                            modified,
+                            state: classify_owner_markers(Some(JournalEntryKind::Symlink), None),
+                        });
                     }
                     Ok(_) => {
-                        return Ok(classify_owner_markers(Some(JournalEntryKind::Other), None));
+                        return Ok(SegmentLiveStamp {
+                            is_real_dir: real_dir,
+                            modified,
+                            state: classify_owner_markers(Some(JournalEntryKind::Other), None),
+                        });
                     }
                     Err(source) if source.kind() == std::io::ErrorKind::NotFound => {}
                     Err(source) => {
@@ -346,12 +370,14 @@ pub fn owner_deletion_state(segment_dir: &Path) -> Result<OwnerDeletionState, Se
                     }
                 }
             }
+            (real_dir, modified)
         }
         Err(source) if source.kind() == std::io::ErrorKind::NotFound => {
             check_missing_segment_ancestors(segment_dir).map_err(|source| SegmentError::Io {
                 path: segment_dir.to_path_buf(),
                 source,
             })?;
+            (false, None)
         }
         Err(source) => {
             return Err(SegmentError::Io {
@@ -359,29 +385,34 @@ pub fn owner_deletion_state(segment_dir: &Path) -> Result<OwnerDeletionState, Se
                 source,
             });
         }
-    }
+    };
 
     let mut staged_name = OsString::from(STAGED_PREFIX);
     staged_name.push(file_name);
     let staged_path = parent.join(staged_name);
-    match std::fs::symlink_metadata(&staged_path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => Ok(classify_owner_markers(
-            None,
-            Some(JournalEntryKind::Symlink),
-        )),
-        Ok(metadata) if metadata.is_dir() => Ok(classify_owner_markers(
-            None,
-            Some(JournalEntryKind::Directory),
-        )),
-        Ok(_) => Ok(classify_owner_markers(None, Some(JournalEntryKind::Other))),
-        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {
-            Ok(classify_owner_markers(None, None))
+    let state = match std::fs::symlink_metadata(&staged_path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => {
+            classify_owner_markers(None, Some(JournalEntryKind::Symlink))
         }
-        Err(source) => Err(SegmentError::Io {
-            path: staged_path,
-            source,
-        }),
-    }
+        Ok(metadata) if metadata.is_dir() => {
+            classify_owner_markers(None, Some(JournalEntryKind::Directory))
+        }
+        Ok(_) => classify_owner_markers(None, Some(JournalEntryKind::Other)),
+        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {
+            classify_owner_markers(None, None)
+        }
+        Err(source) => {
+            return Err(SegmentError::Io {
+                path: staged_path,
+                source,
+            });
+        }
+    };
+    Ok(SegmentLiveStamp {
+        is_real_dir,
+        modified,
+        state,
+    })
 }
 
 // Windows can report a missing path when an ancestor is a file. This only
@@ -2693,5 +2724,55 @@ mod effective_stream_tests {
             DAY,
             &record(json!({"id": "b", "segments": ["101000_300"]}))
         ));
+    }
+
+    #[test]
+    fn owner_deletion_state_with_mtime_matches_owner_deletion_state() {
+        let root = TempDir::new();
+        let day_dir = root.path().join("chronicle/20261201");
+        fs::create_dir_all(&day_dir).unwrap();
+
+        let live = day_dir.join("090000_300");
+        fs::create_dir_all(&live).unwrap();
+        let expected_mtime = fs::symlink_metadata(&live).unwrap().modified().ok();
+        let live_stamp = owner_deletion_state_with_mtime(&live).unwrap();
+        assert!(live_stamp.is_real_dir);
+        assert_eq!(live_stamp.modified, expected_mtime);
+        assert_eq!(live_stamp.state, OwnerDeletionState::Live);
+        assert_eq!(live_stamp.state, owner_deletion_state(&live).unwrap());
+
+        let tomb = day_dir.join("090500_300");
+        fs::create_dir_all(&tomb).unwrap();
+        fs::write(tomb.join(TOMBSTONE_NAME), b"{}").unwrap();
+        let tomb_stamp = owner_deletion_state_with_mtime(&tomb).unwrap();
+        assert!(tomb_stamp.is_real_dir);
+        assert_eq!(tomb_stamp.state, OwnerDeletionState::Deleted);
+        assert_eq!(tomb_stamp.state, owner_deletion_state(&tomb).unwrap());
+
+        let staged = day_dir.join("091000_300");
+        fs::create_dir_all(&staged).unwrap();
+        fs::create_dir_all(day_dir.join(".removing_091000_300")).unwrap();
+        let staged_stamp = owner_deletion_state_with_mtime(&staged).unwrap();
+        assert!(staged_stamp.is_real_dir);
+        assert_eq!(staged_stamp.state, OwnerDeletionState::Staged);
+        assert_eq!(staged_stamp.state, owner_deletion_state(&staged).unwrap());
+
+        let missing = day_dir.join("091500_300");
+        let missing_stamp = owner_deletion_state_with_mtime(&missing).unwrap();
+        assert!(!missing_stamp.is_real_dir);
+        assert_eq!(missing_stamp.modified, None);
+        assert_eq!(missing_stamp.state, OwnerDeletionState::Live);
+        assert_eq!(missing_stamp.state, owner_deletion_state(&missing).unwrap());
+
+        #[cfg(unix)]
+        {
+            let target = root.path().join("outside");
+            fs::create_dir_all(&target).unwrap();
+            let link = day_dir.join("092000_300");
+            std::os::unix::fs::symlink(&target, &link).unwrap();
+            let link_stamp = owner_deletion_state_with_mtime(&link).unwrap();
+            assert!(!link_stamp.is_real_dir);
+            assert_eq!(link_stamp.state, owner_deletion_state(&link).unwrap());
+        }
     }
 }
