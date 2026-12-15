@@ -726,11 +726,13 @@ pub use windows_install::{
 };
 
 #[cfg(all(windows, feature = "test-hooks"))]
-pub use windows_atomic::run_with_windows_detailed_atomic_faults_and_two_barriers;
-#[cfg(all(windows, feature = "test-hooks"))]
 pub use windows_atomic::{
     run_with_windows_detailed_atomic_backoffs, run_with_windows_detailed_atomic_barrier,
     run_with_windows_detailed_atomic_faults, run_with_windows_detailed_atomic_faults_and_barrier,
+};
+#[cfg(all(windows, feature = "test-hooks"))]
+pub use windows_atomic::{
+    run_with_windows_detailed_atomic_faults_and_two_barriers, take_failed_ntfs_flush,
 };
 
 /// Atomically replace a regular destination beneath an already-bound parent.

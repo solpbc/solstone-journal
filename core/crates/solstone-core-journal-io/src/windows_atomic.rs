@@ -929,6 +929,17 @@ fn attribute_tag(handle: RawHandle) -> io::Result<FILE_ATTRIBUTE_TAG_INFO> {
         .ok_or_else(io::Error::last_os_error)
 }
 
+#[cfg(feature = "test-hooks")]
+thread_local! {
+    static FAILED_FLUSH: std::cell::Cell<Option<WindowsFileIdentity>> = const { std::cell::Cell::new(None) };
+}
+
+/// Consume the last failed native flush identity on this test thread.
+#[cfg(feature = "test-hooks")]
+pub fn take_failed_ntfs_flush() -> Option<WindowsFileIdentity> {
+    FAILED_FLUSH.take()
+}
+
 fn flush_handle(handle: RawHandle) -> io::Result<()> {
     // SAFETY: `handle` remains valid for the synchronous FlushFileBuffers call.
     #[allow(unsafe_code)]
@@ -938,6 +949,10 @@ fn flush_handle(handle: RawHandle) -> io::Result<()> {
         .ok_or_else(io::Error::last_os_error);
     #[cfg(all(test, feature = "full-tests"))]
     ntfs::record_flush(handle, status.is_ok());
+    #[cfg(feature = "test-hooks")]
+    if status.is_err() {
+        FAILED_FLUSH.set(file_identity(handle).ok());
+    }
     status
 }
 

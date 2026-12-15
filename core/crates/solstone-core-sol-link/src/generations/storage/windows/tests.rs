@@ -13,6 +13,9 @@ use io::atomic::{
 use std::{fs, path::PathBuf};
 use tempfile::TempDir;
 
+#[cfg(all(test, feature = "full-tests"))]
+mod restart;
+
 struct Fixture {
     _temp: TempDir,
     journal: PathBuf,
