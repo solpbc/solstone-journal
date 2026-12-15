@@ -7,10 +7,29 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. the messages permission covers these chats and earlier imports from ChatGPT, Claude and Gemini.
-
 - your journal could miss people and projects in longer glows. it also spent extra time trying to describe the same front camera pictures over and over.
+
+### Changed
+
+- when the connection to your journal drops, the journal dashboard now dims behind a centered reconnecting dialog instead of showing a corner notice over the page. it keeps trying automatically with live attempt status and a "try now" button, and clears as soon as your journal is back.
+
+### Fixed
+
+- if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.
+- in a large journal, the speakers view, its calendar grid, and the speakers summary on the more view now load faster instead of timing out.
+- in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.
+- on the entities view, your own person card no longer offers a hide option. unhiding from the hidden banner now shows errors right in the banner and confirms when it succeeds, hiding refreshes the list cleanly, and its confirmation notice shows the hide icon.
+- on the entities view, the hidden folder no longer shows unrelated tidy-up cards. on phones, entity rows, facet-picker rows, and manage fields are easier to tap, the facet picker dims the bottom bar and marks the current facet with a checkmark, and detail tabs wrap without clipping.
+- on the items view, device screenshot cards now skip the "text recognized from your screens" line when picking titles and previews, and quick-imported audio recordings appear under transcripts instead of notes.
+- on the stats view, the audio processing bar no longer rounds up to 100% while items are still pending, the token-activity next-day arrow disables on today, the "exact model ids" toggle shows an arrow, storage sizes use GB, MB, and KB consistently with settings and backup, and tapping refresh shows "checked just now" when stats are already up to date.
+- on the settings view, phones now show a settings heading and full-width labeled section picker at the top, and the guide's link to held-back errors in status is titled "quiet notifications" so it stays distinct from the notifications tab.
+- on the today view, devices with turned-away uploads and active devices now sort ahead of older quiet devices, "what this summary covers" is easier to tap with plainer wording, and names wrapped in backticks in activity lines format cleanly instead of showing raw backticks.
+- on the transcripts view on phones, the hour labels at the bottom of the day timeline stay clear of "midnight" without overlapping.
+- on the tiles and network views, tile sizes use KB and MB, technical details tuck into an expandable section, and network device details display readable app names.
+
+## [2.0.110] - 2026-12-15
+
 - confirmation dialogs on the entities and imports views (such as merging an entity) now open visibly instead of staying hidden and leaving the page unresponsive.
-- on tablets, the speakers view now fits within the screen beside the navigation rail instead of pushing cards, sample links, and inline voice player controls past the right edge.
 - on the year view, tapping a day now separates the date label from "open →", wraps inside its pill without spilling onto the grid, and stays inside the screen near the right edge.
 - on tablets, the backup view no longer leaves a wide empty gap beside the navigation rail, and backup storage sizes now use GB and MB consistently with settings and thinking.
 - on the imports view on tablets, import history now stacks into readable cards instead of hiding columns off-screen behind tall blank rows, the search placeholder fits without clipping, and back links are easier to tap.
@@ -25,18 +44,18 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - connect Home Assistant in sources to see arrivals, doorbell rings and other changes at home alongside the rest of your day. agents can read these moments only when you turn on home for that connection.
+- your journal now keeps a history of its notifications in a new notifications view, opened from today, the status pane, or more. it holds weekly reflections, notices about devices and agents that can reach your journal, and warnings. you can mark notifications read or remove them, and reading one there closes its alert in browsers where you turned alerts on.
+- in settings, a new notifications section lets you turn on alerts in this browser, send yourself a test alert, and pause alerts for one paired device without unpairing it.
 
 ### Changed
 
-- when the connection to your journal drops, the journal dashboard now dims behind a centered reconnecting dialog instead of showing a corner notice over the page. it keeps trying automatically with live attempt status and a "try now" button, and clears as soon as your journal is back.
 - first-run setup across the journal apps, browser setup, and `solstone journal init` now prefills your name from your computer so you can confirm or edit it, and asks for your name when none is available.
-- on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.
+- on linux, the install script now speaks the language of the solstone install page you copied the command from, and stays in english when it cannot show that language.
+- in the nine languages the dashboard follows (when it opens from an updated app or `solstone` command that passes your language), glow, ChatGPT plugin setup, import statuses, and parts of the map, speakers and suggestions views now show in your language instead of english, and the telugu import and export wording is corrected.
+- settings now won't save a generic name like "owner" or "user", or a name with line breaks or tabs in it.
 
 ### Fixed
 
-- if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.
-- in a large journal, the speakers view, its calendar grid, and the speakers summary on the more view now load faster instead of timing out.
-- in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.
 - checking whether your journal is running now responds right away instead of waiting up to five seconds for the next status update, preventing occasional timeouts.
 - changing your name, aliases, or email addresses in settings now updates your own person card in the journal instead of keeping the old name.
 - when your name isn't set in your journal, stories, daily briefings, and experience summaries no longer show placeholder labels like "Owner" or raw "$name" text.
@@ -77,14 +96,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today and week views, the connections card gives names room so badges no longer overlap them, and badges are larger and easier to read. links beside text stay underlined, and the week view has desktop card margins and a link back to today.
 - on the settings view, storage, "leave out other voices", and trash no longer scan until you open those sections. vision category instructions edit in a multiline box and only save when changed, and network errors show plain wording instead of raw browser messages. transcription, profile, storage, and vision settings use plainer wording and consistent GB units, the facet detail view's back link and delete button stand out clearly, and switching sections resets scroll to the top.
 - on the sources view, desktop layouts now center within a readable width instead of stretching edge to edge. large counts in the export, experiences, and more views now format with commas.
-- on the entities view, your own person card no longer offers a hide option. unhiding from the hidden banner now shows errors right in the banner and confirms when it succeeds, hiding refreshes the list cleanly, and its confirmation notice shows the hide icon.
-- on the entities view, the hidden folder no longer shows unrelated tidy-up cards. on phones, entity rows, facet-picker rows, and manage fields are easier to tap, the facet picker dims the bottom bar and marks the current facet with a checkmark, and detail tabs wrap without clipping.
-- on the items view, device screenshot cards now skip the "text recognized from your screens" line when picking titles and previews, and quick-imported audio recordings appear under transcripts instead of notes.
-- on the stats view, the audio processing bar no longer rounds up to 100% while items are still pending, the token-activity next-day arrow disables on today, the "exact model ids" toggle shows an arrow, storage sizes use GB, MB, and KB consistently with settings and backup, and tapping refresh shows "checked just now" when stats are already up to date.
-- on the settings view, phones now show a settings heading and full-width labeled section picker at the top, and the guide's link to held-back errors in status is titled "quiet notifications" so it stays distinct from the notifications tab.
-- on the today view, devices with turned-away uploads and active devices now sort ahead of older quiet devices, "what this summary covers" is easier to tap with plainer wording, and names wrapped in backticks in activity lines format cleanly instead of showing raw backticks.
-- on the transcripts view on phones, the hour labels at the bottom of the day timeline stay clear of "midnight" without overlapping.
-- on the tiles and network views, tile sizes use KB and MB, technical details tuck into an expandable section, and network device details display readable app names.
+- when a paired device cancels a request or drops its connection while your journal is still sending it a large reply, your journal now stops that reply right away instead of holding it for up to a minute.
+- on a computer paired with your journal, `solstone link serve` now answers header-only (HEAD) requests without a body or an invented content length of 0, and keeps the date of the replies it passes along.
+- your journal no longer replaces its delivery record (the one file for when each paired device was last seen and what it delivered) when that file is a link. it leaves the link alone, and forgetting a device is refused until you replace the link with the real file or remove the link.
 
 ## [2.0.109] - 2026-12-13
 

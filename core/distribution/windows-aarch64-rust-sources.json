@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "c0c325e4e696add98691fb18efdada18f399167a1b7e8c286fb454cd9432d7a4",
+  "cargo_lock_sha256": "ca94eb0a2a9a78a4138d352074fd63c632b115edb5eb6b2128fc3c954156f8d8",
   "filter_platform": "aarch64-pc-windows-msvc",
   "notice_texts": [
     {
@@ -18022,7 +18022,7 @@
       ]
     },
     {
-      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
+      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18032,14 +18032,14 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
+            "revision": "1564a195885409c5a452e4a1e8700ce5dd697fc0",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/1564a195885409c5a452e4a1e8700ce5dd697fc0/LICENSE"
           }
         }
       ]
     },
     {
-      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
+      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18049,14 +18049,14 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
+            "revision": "1564a195885409c5a452e4a1e8700ce5dd697fc0",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/1564a195885409c5a452e4a1e8700ce5dd697fc0/LICENSE"
           }
         }
       ]
     },
     {
-      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
+      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18066,8 +18066,8 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
+            "revision": "1564a195885409c5a452e4a1e8700ce5dd697fc0",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/1564a195885409c5a452e4a1e8700ce5dd697fc0/LICENSE"
           }
         }
       ]
