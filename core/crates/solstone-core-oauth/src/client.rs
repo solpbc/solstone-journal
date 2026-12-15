@@ -63,6 +63,8 @@ pub struct TokenResponse {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id_token: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dpop_nonce: Option<String>,
 }
 
@@ -303,6 +305,11 @@ pub fn parse_token_response_body(
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
         .map(ToOwned::to_owned);
+    let id_token = json
+        .get("id_token")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned);
 
     Ok(TokenResponse {
         access_token,
@@ -311,6 +318,7 @@ pub fn parse_token_response_body(
         expires_in,
         scopes,
         subject,
+        id_token,
         dpop_nonce,
     })
 }

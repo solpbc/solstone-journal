@@ -618,6 +618,14 @@ pub trait ImapSource {
         ))
     }
 
+    /// Lazily refresh inline attachment metadata onto `header.tree` after a chosen
+    /// message's HTML body is fetched (for providers such as Microsoft Graph where
+    /// `hasAttachments` can be `false` on inline-only `cid:` messages). Returns `true`
+    /// when `header.tree` was updated and should be persisted to the header cache.
+    fn refresh_inline_attachments(&mut self, _header: &mut Header, _html: &str) -> Result<bool> {
+        Ok(false)
+    }
+
     /// Authoritatively check whether previously processed messages are still
     /// live, moved to provider Trash, or permanently deleted.
     ///
@@ -846,6 +854,18 @@ where
         })
     }
 
+    fn refresh_inline_attachments(&mut self, header: &mut Header, html: &str) -> Result<bool> {
+        let mb_name = header.location.mailbox.clone();
+        let pin = (
+            mb_name.as_str(),
+            header.mailbox_role,
+            header.location.uid_validity,
+        );
+        self.call_with_reconnect(Some(pin), |src| {
+            src.refresh_inline_attachments(header, html)
+        })
+    }
+
     fn verify_live_messages(
         &mut self,
         mailboxes: &[MailboxInfo],
@@ -1029,6 +1049,7 @@ impl<S: Read + Write> ImapClient<S> {
         let cfg = ImapConnectionConfig {
             provider: crate::store::PROVIDER_GMAIL.to_owned(),
             account: email.trim().to_owned(),
+            account_subject: None,
             username: email.trim().to_owned(),
             password: app_password.to_owned(),
             auth_mode: AuthMode::Password,
@@ -4171,6 +4192,7 @@ fn parse_bodystructure(val: &ImapVal, path: Vec<u32>) -> Part {
         encoding,
         disposition,
         filename: disp_filename.or_else(|| filename_param(&params, "name")),
+        provider_part_id: None,
         size,
         children: Vec::new(),
     }
@@ -4593,6 +4615,7 @@ mod attachment_tests {
         let cfg = ImapConnectionConfig {
             provider: crate::store::PROVIDER_IMAP.to_owned(),
             account: "alice@example.org".into(),
+            account_subject: None,
             username: "alice@example.org".into(),
             password: "secret".into(),
             auth_mode: AuthMode::Password,
@@ -4662,6 +4685,7 @@ mod attachment_tests {
         let make_cfg = || ImapConnectionConfig {
             provider: crate::store::PROVIDER_IMAP.to_owned(),
             account: "alice@example.org".into(),
+            account_subject: None,
             username: "alice@example.org".into(),
             password: "secret".into(),
             auth_mode: AuthMode::Password,

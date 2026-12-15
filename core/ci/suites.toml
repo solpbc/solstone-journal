@@ -3263,6 +3263,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-email::microsoft_custody_tiers"
+package = "solstone-core-email"
+target = "microsoft_custody_tiers"
+set = "component"
+areas = ["import"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-entity::entity_trust_lock_component"
 package = "solstone-core-entity"
 target = "entity_trust_lock_component"

@@ -79,8 +79,8 @@ pub enum MemoryTierPolicy {
     PlainFile,
 }
 
-/// Mail sign-ins (Google and the open sign-in mail providers) go memory-only
-/// on a memory-only host; every other sign-in keeps its file there.
+/// Mail sign-ins (Google, Microsoft, and the open sign-in mail providers) go
+/// memory-only on a memory-only host; every other sign-in keeps its file there.
 #[must_use]
 pub fn memory_tier_policy(rel: &str) -> MemoryTierPolicy {
     // Phone development journals keep their sign-ins as they always have.
@@ -88,7 +88,10 @@ pub fn memory_tier_policy(rel: &str) -> MemoryTierPolicy {
         return MemoryTierPolicy::PlainFile;
     }
     let name = rel.rsplit('/').next().unwrap_or(rel);
-    if name.starts_with("email-sign-in.json") || name.starts_with("gmail-sign-in.json") {
+    if name.starts_with("email-sign-in.json")
+        || name.starts_with("gmail-sign-in.json")
+        || name.starts_with("microsoft-sign-in.json")
+    {
         MemoryTierPolicy::Memory
     } else {
         MemoryTierPolicy::PlainFile

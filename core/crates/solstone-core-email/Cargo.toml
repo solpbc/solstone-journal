@@ -37,6 +37,7 @@ webpki-roots.workspace = true
 
 [dev-dependencies]
 rcgen.workspace = true
+solstone-core-oauth = { workspace = true, features = ["test-oidc-signer"] }
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 solstone-core-system.workspace = true
 tempfile = "3.27.0"

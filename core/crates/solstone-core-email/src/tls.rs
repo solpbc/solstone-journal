@@ -392,6 +392,7 @@ mod tests {
         ImapConnectionConfig {
             provider: PROVIDER_IMAP.to_owned(),
             account: "alice@example.org".into(),
+            account_subject: None,
             username: "alice@example.org".into(),
             password: "secret".into(),
             auth_mode: crate::store::AuthMode::Password,

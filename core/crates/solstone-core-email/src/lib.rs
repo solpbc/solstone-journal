@@ -22,6 +22,8 @@ pub mod gmail_sign_in;
 pub mod headers;
 pub mod html;
 pub mod imap;
+pub mod microsoft;
+pub mod microsoft_sign_in;
 pub mod model;
 pub mod oauth;
 pub mod reconcile;

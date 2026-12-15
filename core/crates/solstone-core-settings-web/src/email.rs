@@ -14,6 +14,10 @@
 //! - `GET    /app/sources/api/email/gmail/status/{attempt_id}`
 //! - `POST   /app/sources/api/email/gmail/finish/{attempt_id}`
 //! - `POST   /app/sources/api/email/gmail/cancel`
+//! - `POST   /app/sources/api/email/microsoft/start`
+//! - `GET    /app/sources/api/email/microsoft/status/{attempt_id}`
+//! - `POST   /app/sources/api/email/microsoft/finish/{attempt_id}`
+//! - `POST   /app/sources/api/email/microsoft/cancel`
 //! - `GET    /app/sources/api/email/choice-preview`
 //! - `POST   /app/sources/api/email/connect`
 //! - `POST   /app/sources/api/email/scan/resume`
@@ -56,14 +60,25 @@ use solstone_core_email::gmail_sign_in::{
 use solstone_core_email::imap::{
     DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapSource, ReconnectingImapSource,
 };
+use solstone_core_email::microsoft::{
+    CustodyMicrosoftTokenStore, MicrosoftClient, MicrosoftTokenStore,
+};
+use solstone_core_email::microsoft_sign_in::{
+    self, BrowserReceiveError, DeviceCodeClock, DevicePollTerminal, GrantedMicrosoftSignIn,
+    MicrosoftAttemptLookupError, MicrosoftAttemptState, MicrosoftBeginError,
+    MicrosoftSignInAttempt, MicrosoftSignInFailure, MicrosoftSignInMode, MicrosoftSignInPurpose,
+    MicrosoftSignInReason, SystemDeviceCodeClock,
+};
 use solstone_core_email::model::{MessageType, RangePreset};
 use solstone_core_email::oauth::{
     self as email_oauth, BeginEmailOAuthRequest, CallbackCopy, EmailOAuthAttempt,
     EmailOAuthAttemptState, EmailOAuthBeginError, EmailOAuthOutcome,
 };
 use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPlan};
+use solstone_core_email::sign_in::{MICROSOFT_SIGN_IN_REL, MICROSOFT_SIGN_IN_RENEWAL_REL};
 use solstone_core_email::store::{
-    self, AuthMode, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP, TlsMode,
+    self, AuthMode, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP,
+    PROVIDER_MICROSOFT, TlsMode,
 };
 use solstone_core_email::sync::{
     self, CreatedEmailSegment, SyncOptions, find_run, is_valid_run_id, run_day_bounds,
@@ -76,11 +91,12 @@ use solstone_core_import::email_delete::{
 use solstone_core_import::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_journal_io::whole_journal_restore::{TargetUse, TargetUseOwner};
+use solstone_core_oauth::oidc::JwksCache;
 use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::notify::IndexNotify;
 use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
-use solstone_core_sign_in_custody::{self as custody, Tier};
+use solstone_core_sign_in_custody::{self as custody, Loaded, Tier};
 
 use crate::http::json_response;
 use crate::request_body::{JsonBody, json_body};
@@ -96,7 +112,7 @@ pub(crate) type ImapOpener = Arc<
 /// Injectable discovery hook so production uses live zero-leak system DNS
 /// + SSRF-safe domain HTTPS while unit tests can stay offline.
 pub(crate) type EmailDiscoverer =
-    Arc<dyn Fn(&str) -> solstone_core_email::error::Result<DiscoveryResult> + Send + Sync>;
+    Arc<dyn Fn(&str, bool) -> solstone_core_email::error::Result<DiscoveryResult> + Send + Sync>;
 
 /// What Sign in with Google needs: whether this build offers it, the
 /// build's desktop client, and the way to reach Google.
@@ -117,6 +133,33 @@ impl GoogleSignIn {
     }
 }
 
+/// What Sign in with Microsoft needs: offer gate, public Entra client, HTTP client,
+/// JWKS cache, and RFC 8628 Device Code polling clock.
+#[derive(Clone)]
+pub(crate) struct MicrosoftSignIn {
+    offered: bool,
+    client: Option<MicrosoftClient>,
+    http: Arc<dyn OAuthHttpClient>,
+    jwks_cache: Arc<JwksCache>,
+    clock: Arc<dyn DeviceCodeClock>,
+    #[cfg(test)]
+    fail_commit_once: Arc<AtomicBool>,
+}
+
+impl MicrosoftSignIn {
+    fn compiled() -> Self {
+        Self {
+            offered: solstone_core_email::microsoft::compiled_sign_in_offered(),
+            client: solstone_core_email::microsoft::compiled_microsoft_client(),
+            http: Arc::new(SsrfHttpsClient::new()),
+            jwks_cache: Arc::new(JwksCache::new()),
+            clock: Arc::new(SystemDeviceCodeClock),
+            #[cfg(test)]
+            fail_commit_once: Arc::new(AtomicBool::new(false)),
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct EmailService {
     target_use: TargetUseOwner,
@@ -127,6 +170,7 @@ pub(crate) struct EmailService {
     discoverer: EmailDiscoverer,
     reconnect_backoff: Duration,
     google: GoogleSignIn,
+    microsoft: MicrosoftSignIn,
 }
 
 impl EmailService {
@@ -140,11 +184,13 @@ impl EmailService {
         let opener: ImapOpener = Arc::new(move |cfg| {
             if cfg.auth_mode.is_gmail_api() {
                 solstone_core_email::gmail::open_live(&opener_root, cfg)
+            } else if cfg.auth_mode.is_microsoft_graph() {
+                solstone_core_email::microsoft::open_live(&opener_root, cfg)
             } else {
                 email_oauth::open_live_imap(&opener_root, cfg)
             }
         });
-        let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email);
+        let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email_with_options);
         Self {
             target_use,
             root,
@@ -154,6 +200,7 @@ impl EmailService {
             discoverer,
             reconnect_backoff: DEFAULT_RECONNECT_BACKOFF,
             google: GoogleSignIn::compiled(),
+            microsoft: MicrosoftSignIn::compiled(),
         }
     }
 
@@ -165,9 +212,10 @@ impl EmailService {
             busy: Arc::new(AtomicBool::new(false)),
             resync_requested: Arc::new(AtomicBool::new(false)),
             opener,
-            discoverer: Arc::new(discovery::discover_email),
+            discoverer: Arc::new(discovery::discover_email_with_options),
             reconnect_backoff: Duration::ZERO,
             google: GoogleSignIn::compiled(),
+            microsoft: MicrosoftSignIn::compiled(),
         }
     }
 
@@ -181,6 +229,25 @@ impl EmailService {
             offered: true,
             client: Some(client),
             http,
+        };
+        self
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_microsoft(
+        mut self,
+        offered: bool,
+        client: Option<MicrosoftClient>,
+        http: Arc<dyn OAuthHttpClient>,
+        clock: Arc<dyn DeviceCodeClock>,
+    ) -> Self {
+        self.microsoft = MicrosoftSignIn {
+            offered,
+            client,
+            http,
+            jwks_cache: Arc::new(JwksCache::new()),
+            clock,
+            fail_commit_once: Arc::new(AtomicBool::new(false)),
         };
         self
     }
@@ -322,6 +389,9 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
     let s_gmail_start = svc.clone();
     let s_gmail_status = svc.clone();
     let s_gmail_finish = svc.clone();
+    let s_ms_start = svc.clone();
+    let s_ms_status = svc.clone();
+    let s_ms_finish = svc.clone();
     let s_get = svc.clone();
     let s_delete = svc.clone();
     let s_discover = svc.clone();
@@ -382,6 +452,24 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         .route(
             "/app/sources/api/email/gmail/cancel",
             post(gmail_cancel_route),
+        )
+        .route(
+            "/app/sources/api/email/microsoft/start",
+            post(move |basis, body| microsoft_start_route(s_ms_start.clone(), basis, body)),
+        )
+        .route(
+            "/app/sources/api/email/microsoft/status/{attempt_id}",
+            get(move |basis, path| microsoft_status_route(s_ms_status.clone(), basis, path)),
+        )
+        .route(
+            "/app/sources/api/email/microsoft/finish/{attempt_id}",
+            post(move |basis, path, body| {
+                microsoft_finish_route(s_ms_finish.clone(), basis, path, body)
+            }),
+        )
+        .route(
+            "/app/sources/api/email/microsoft/cancel",
+            post(microsoft_cancel_route),
         )
         .route(
             "/app/sources/api/email/choice-preview",
@@ -920,6 +1008,888 @@ async fn gmail_cancel_route(Extension(basis): Extension<AccessBasis>) -> Respons
     json_response(json!({ "success": true }))
 }
 
+fn microsoft_error_response(
+    status: StatusCode,
+    reason_code: MicrosoftSignInReason,
+    message: &str,
+    extra: Option<serde_json::Map<String, Value>>,
+) -> Response {
+    let code = reason_code.as_str();
+    let mut obj = serde_json::Map::new();
+    obj.insert("reason_code".to_owned(), json!(code));
+    obj.insert("code".to_owned(), json!(code));
+    obj.insert("error".to_owned(), json!(message));
+    if let Some(extra) = extra {
+        for (k, v) in extra {
+            obj.insert(k, v);
+        }
+    }
+    (status, axum::Json(Value::Object(obj))).into_response()
+}
+
+fn microsoft_failure_response(failure: &MicrosoftSignInFailure) -> Response {
+    let status = match failure.reason_code {
+        MicrosoftSignInReason::MicrosoftSignInUnavailable
+        | MicrosoftSignInReason::OwnerRequired
+        | MicrosoftSignInReason::AttemptOwnerMismatch => StatusCode::FORBIDDEN,
+        MicrosoftSignInReason::Busy
+        | MicrosoftSignInReason::MailboxSwitchConfirmationRequired
+        | MicrosoftSignInReason::AccountMismatch => StatusCode::CONFLICT,
+        MicrosoftSignInReason::NoMailbox => StatusCode::UNPROCESSABLE_ENTITY,
+        MicrosoftSignInReason::Expired => StatusCode::GONE,
+        MicrosoftSignInReason::Network => StatusCode::SERVICE_UNAVAILABLE,
+        MicrosoftSignInReason::ExchangeFailed => StatusCode::BAD_GATEWAY,
+        MicrosoftSignInReason::ScopeMismatch
+        | MicrosoftSignInReason::AccessDenied
+        | MicrosoftSignInReason::CallbackInvalid
+        | MicrosoftSignInReason::InvalidRedirectUri => StatusCode::BAD_REQUEST,
+    };
+    let mut extra = serde_json::Map::new();
+    if let Some(expected) = &failure.expected_account {
+        extra.insert("expected_account".to_owned(), json!(expected));
+    }
+    if let Some(actual) = &failure.actual_account {
+        extra.insert("actual_account".to_owned(), json!(actual));
+    }
+    if failure.keep_active {
+        extra.insert("keep_active".to_owned(), json!(true));
+    }
+    microsoft_error_response(status, failure.reason_code, &failure.error, Some(extra))
+}
+
+fn microsoft_switch_required_response(root: &Path) -> Result<Option<Response>, EmailError> {
+    let Some(creds) = store::read_credentials(root)? else {
+        return Ok(None);
+    };
+    let meta = store::read_account(root)?;
+    let mut extra = serde_json::Map::new();
+    extra.insert("current_provider".to_owned(), json!(creds.provider));
+    extra.insert("current_account".to_owned(), json!(creds.account));
+    extra.insert(
+        "current_auth_mode".to_owned(),
+        json!(creds.auth_mode.as_str()),
+    );
+    if let Some(m) = meta {
+        extra.insert("current_provider".to_owned(), json!(m.provider));
+        extra.insert("current_account".to_owned(), json!(m.account));
+    }
+    Ok(Some(microsoft_error_response(
+        StatusCode::CONFLICT,
+        MicrosoftSignInReason::MailboxSwitchConfirmationRequired,
+        "another mailbox is connected; confirm switching mailboxes before continuing",
+        Some(extra),
+    )))
+}
+
+async fn microsoft_start_route(
+    svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
+    body: Bytes,
+) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::OwnerRequired,
+            "only the owner or a paired device may manage Microsoft sign-in",
+            None,
+        );
+    };
+    if !svc.microsoft.offered {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::MicrosoftSignInUnavailable,
+            "sign in with Microsoft is not offered",
+            None,
+        );
+    }
+    let Some(client) = svc.microsoft.client.clone() else {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::MicrosoftSignInUnavailable,
+            "sign in with Microsoft is not offered",
+            None,
+        );
+    };
+    let JsonBody::Value(Value::Object(map)) = json_body(body) else {
+        return microsoft_error_response(
+            StatusCode::BAD_REQUEST,
+            MicrosoftSignInReason::ExchangeFailed,
+            "expected a JSON body",
+            None,
+        );
+    };
+    let Some(purpose) = map
+        .get("purpose")
+        .and_then(Value::as_str)
+        .map(MicrosoftSignInPurpose::parse)
+        .unwrap_or(Some(MicrosoftSignInPurpose::Connect))
+    else {
+        return microsoft_error_response(
+            StatusCode::BAD_REQUEST,
+            MicrosoftSignInReason::ExchangeFailed,
+            "purpose must be connect or reconnect",
+            None,
+        );
+    };
+    let Some(mode) = map
+        .get("mode")
+        .and_then(Value::as_str)
+        .map(MicrosoftSignInMode::parse)
+        .unwrap_or(Some(MicrosoftSignInMode::Browser))
+    else {
+        return microsoft_error_response(
+            StatusCode::BAD_REQUEST,
+            MicrosoftSignInReason::ExchangeFailed,
+            "mode must be browser or device_code",
+            None,
+        );
+    };
+    let replace_existing = map
+        .get("replace_existing")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let prompt_select_account = map
+        .get("prompt_select_account")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let login_hint = map
+        .get("login_hint")
+        .or_else(|| map.get("email"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+    let broker_redirect_uri = match map.get("broker_redirect_uri") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(raw)) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                None
+            } else if microsoft_sign_in::is_allowed_microsoft_broker_redirect_uri(trimmed) {
+                Some(trimmed.to_owned())
+            } else {
+                return microsoft_error_response(
+                    StatusCode::BAD_REQUEST,
+                    MicrosoftSignInReason::InvalidRedirectUri,
+                    "broker_redirect_uri is outside allowed loopback or custom-scheme shapes",
+                    None,
+                );
+            }
+        }
+        Some(_) => {
+            return microsoft_error_response(
+                StatusCode::BAD_REQUEST,
+                MicrosoftSignInReason::InvalidRedirectUri,
+                "broker_redirect_uri must be a string or null",
+                None,
+            );
+        }
+    };
+
+    if svc.is_busy() {
+        return microsoft_error_response(
+            StatusCode::CONFLICT,
+            MicrosoftSignInReason::Busy,
+            "another email scan or sync is already running",
+            None,
+        );
+    }
+
+    let root = svc.root.clone();
+    let http = Arc::clone(&svc.microsoft.http);
+    let prep = tokio::task::spawn_blocking(move || -> Result<_, Box<Response>> {
+        if purpose == MicrosoftSignInPurpose::Connect
+            && !replace_existing
+            && let Some(resp) = microsoft_switch_required_response(&root).map_err(|e| {
+                Box::new(microsoft_error_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    &e.to_string(),
+                    None,
+                ))
+            })?
+        {
+            return Err(Box::new(resp));
+        }
+        let (expected_subject, expected_account) = if purpose == MicrosoftSignInPurpose::Reconnect {
+            let creds = store::read_credentials(&root)
+                .map_err(|e| {
+                    Box::new(microsoft_error_response(
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        MicrosoftSignInReason::ExchangeFailed,
+                        &e.to_string(),
+                        None,
+                    ))
+                })?
+                .filter(|c| {
+                    c.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+                        || c.auth_mode.is_microsoft_graph()
+                });
+            let meta = store::read_account(&root).map_err(|e| {
+                Box::new(microsoft_error_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    &e.to_string(),
+                    None,
+                ))
+            })?;
+            let Some(creds) = creds else {
+                return Err(Box::new(microsoft_error_response(
+                    StatusCode::BAD_REQUEST,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    "no Microsoft mailbox is connected to reconnect",
+                    None,
+                )));
+            };
+            let subject = creds
+                .account_subject
+                .clone()
+                .or_else(|| meta.as_ref().and_then(|m| m.account_subject.clone()));
+            let Some(subject) = subject.filter(|s| !s.is_empty()) else {
+                return Err(Box::new(microsoft_error_response(
+                    StatusCode::BAD_REQUEST,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    "connected Microsoft mailbox is missing its immutable account subject",
+                    None,
+                )));
+            };
+            let account = meta.map_or(creds.account, |m| m.account);
+            (Some(subject), Some(account))
+        } else {
+            (None, None)
+        };
+
+        let attempt = match mode {
+            MicrosoftSignInMode::Browser => microsoft_sign_in::begin_browser_attempt(
+                &client,
+                purpose,
+                replace_existing,
+                expected_subject,
+                expected_account,
+                login_hint.as_deref(),
+                prompt_select_account,
+                broker_redirect_uri.as_deref(),
+                owner_id.as_deref(),
+            ),
+            MicrosoftSignInMode::DeviceCode => microsoft_sign_in::begin_device_code_attempt(
+                http.as_ref(),
+                &client,
+                purpose,
+                replace_existing,
+                expected_subject,
+                expected_account,
+                owner_id.as_deref(),
+            ),
+        };
+        attempt.map_err(|err| {
+            Box::new(match err {
+                MicrosoftBeginError::InvalidRedirectUri => microsoft_error_response(
+                    StatusCode::BAD_REQUEST,
+                    MicrosoftSignInReason::InvalidRedirectUri,
+                    &err.to_string(),
+                    None,
+                ),
+                MicrosoftBeginError::Busy => microsoft_error_response(
+                    StatusCode::CONFLICT,
+                    MicrosoftSignInReason::Busy,
+                    &err.to_string(),
+                    None,
+                ),
+                MicrosoftBeginError::Network(msg) => microsoft_error_response(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    MicrosoftSignInReason::Network,
+                    &msg,
+                    None,
+                ),
+                MicrosoftBeginError::ExchangeFailed(msg) => microsoft_error_response(
+                    StatusCode::BAD_GATEWAY,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    &msg,
+                    None,
+                ),
+                MicrosoftBeginError::StartFailed(e) => microsoft_error_response(
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    MicrosoftSignInReason::ExchangeFailed,
+                    &e.to_string(),
+                    None,
+                ),
+            })
+        })
+    })
+    .await;
+
+    let attempt = match prep {
+        Ok(Ok(attempt)) => attempt,
+        Ok(Err(resp)) => return *resp,
+        Err(_) => {
+            return microsoft_error_response(
+                StatusCode::SERVICE_UNAVAILABLE,
+                MicrosoftSignInReason::ExchangeFailed,
+                "could not start sign in with Microsoft",
+                None,
+            );
+        }
+    };
+
+    match attempt.mode {
+        MicrosoftSignInMode::Browser => {
+            if attempt.listener.is_some() {
+                let bg_svc = svc;
+                let bg_attempt = attempt.clone();
+                let copy = CallbackCopy {
+                    success: text("en-US", "journal.window.oauth.callback.success"),
+                    failure: text("en-US", "journal.window.oauth.callback.failure"),
+                };
+                let handle = tokio::runtime::Handle::current();
+                std::thread::spawn(move || {
+                    let _enter = handle.enter();
+                    match finish_microsoft_browser_and_commit(
+                        &bg_svc,
+                        &bg_attempt,
+                        None,
+                        Duration::from_secs(bg_attempt.expires_in_secs),
+                        &copy,
+                    ) {
+                        Ok(_) => microsoft_sign_in::finish_completed(&bg_attempt),
+                        Err(BrowserReceiveError::ClaimLost) => {}
+                        Err(BrowserReceiveError::Cancelled) => {
+                            microsoft_sign_in::finish_cancelled(&bg_attempt);
+                        }
+                        Err(BrowserReceiveError::Failed(failure)) => {
+                            microsoft_sign_in::finish_failed(&bg_attempt, &failure);
+                        }
+                    }
+                });
+            }
+            json_response(json!({
+                "attempt_id": attempt.attempt_id,
+                "mode": "browser",
+                "authorize_url": attempt.authorize_url,
+                "expected_state": attempt.expected_state,
+                "redirect_uri": attempt.redirect_uri,
+                "brokered": attempt.listener.is_none(),
+                "expires_in": attempt.expires_in_secs,
+            }))
+        }
+        MicrosoftSignInMode::DeviceCode => {
+            let auth = attempt
+                .device_auth
+                .clone()
+                .expect("device_code attempt holds DeviceAuthorization");
+            let bg_svc = svc;
+            let bg_attempt = attempt.clone();
+            let handle = tokio::runtime::Handle::current();
+            std::thread::spawn(move || {
+                let _enter = handle.enter();
+                let Some(client) = bg_svc.microsoft.client.clone() else {
+                    microsoft_sign_in::finish_failed(
+                        &bg_attempt,
+                        &MicrosoftSignInFailure::new(
+                            MicrosoftSignInReason::MicrosoftSignInUnavailable,
+                            "sign in with Microsoft is not offered",
+                        ),
+                    );
+                    return;
+                };
+                match microsoft_sign_in::poll_device_code_and_exchange(
+                    bg_svc.microsoft.http.as_ref(),
+                    bg_svc.microsoft.jwks_cache.as_ref(),
+                    &client,
+                    &bg_attempt,
+                    bg_svc.microsoft.clock.as_ref(),
+                ) {
+                    Ok(granted) => match keep_microsoft_sign_in(&bg_svc, &bg_attempt, granted) {
+                        Ok(_) => microsoft_sign_in::finish_completed(&bg_attempt),
+                        Err(CommitMicrosoftError::Cancelled) => {
+                            microsoft_sign_in::finish_cancelled(&bg_attempt);
+                        }
+                        Err(CommitMicrosoftError::Failed(failure)) => {
+                            microsoft_sign_in::finish_failed(&bg_attempt, &failure);
+                        }
+                    },
+                    Err(DevicePollTerminal::Cancelled) => {
+                        microsoft_sign_in::finish_cancelled(&bg_attempt);
+                    }
+                    Err(DevicePollTerminal::Failed(failure)) => {
+                        microsoft_sign_in::finish_failed(&bg_attempt, &failure);
+                    }
+                }
+            });
+            json_response(json!({
+                "attempt_id": attempt.attempt_id,
+                "mode": "device_code",
+                "user_code": auth.user_code,
+                "verification_uri": auth.verification_uri,
+                "verification_uri_complete": auth.verification_uri_complete,
+                "expires_in": auth.expires_in,
+                "interval": auth.interval,
+            }))
+        }
+    }
+}
+
+enum CommitMicrosoftError {
+    Cancelled,
+    Failed(MicrosoftSignInFailure),
+}
+
+impl From<MicrosoftSignInFailure> for CommitMicrosoftError {
+    fn from(failure: MicrosoftSignInFailure) -> Self {
+        Self::Failed(failure)
+    }
+}
+
+fn finish_microsoft_browser_and_commit(
+    svc: &EmailService,
+    attempt: &MicrosoftSignInAttempt,
+    callback_input: Option<&str>,
+    timeout: Duration,
+    copy: &CallbackCopy,
+) -> Result<Value, BrowserReceiveError> {
+    let client = svc.microsoft.client.clone().ok_or_else(|| {
+        BrowserReceiveError::Failed(MicrosoftSignInFailure::new(
+            MicrosoftSignInReason::MicrosoftSignInUnavailable,
+            "sign in with Microsoft is not offered",
+        ))
+    })?;
+    let granted = microsoft_sign_in::receive_and_exchange_browser(
+        svc.microsoft.http.as_ref(),
+        svc.microsoft.jwks_cache.as_ref(),
+        &client,
+        attempt,
+        callback_input,
+        timeout,
+        copy,
+    )?;
+    keep_microsoft_sign_in(svc, attempt, granted).map_err(|err| match err {
+        CommitMicrosoftError::Cancelled => BrowserReceiveError::Cancelled,
+        CommitMicrosoftError::Failed(f) => BrowserReceiveError::Failed(f),
+    })
+}
+
+/// Atomically commit a verified Microsoft sign-in under `sync.lock`, rolling back
+/// custody cleanly on any failure without disturbing an existing mailbox's `.renewal`
+/// sidecar or leaking Account B's live tokens into an unopenable Account A journal.
+fn keep_microsoft_sign_in(
+    svc: &EmailService,
+    attempt: &MicrosoftSignInAttempt,
+    granted: GrantedMicrosoftSignIn,
+) -> Result<Value, CommitMicrosoftError> {
+    if attempt.wake.is_signalled() {
+        return Err(CommitMicrosoftError::Cancelled);
+    }
+    if svc.is_busy() {
+        return Err(MicrosoftSignInFailure::new(
+            MicrosoftSignInReason::Busy,
+            "another email scan or sync is already running",
+        )
+        .into());
+    }
+
+    let _sync_lock = store::try_hold_sync_lock(&svc.root).map_err(|err| match err {
+        EmailError::Busy => MicrosoftSignInFailure::new(
+            MicrosoftSignInReason::Busy,
+            "another email scan or sync is already running",
+        ),
+        other => {
+            MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, other.to_string())
+        }
+    })?;
+
+    // Re-check cancellation under `_sync_lock` before touching custody or config so a
+    // `POST /cancel` or same-owner supersede racing with network verification can never commit.
+    if attempt.wake.is_signalled() {
+        return Err(CommitMicrosoftError::Cancelled);
+    }
+
+    let live_creds = store::read_credentials(&svc.root).map_err(|e| {
+        MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
+    })?;
+    let live_meta = store::read_account(&svc.root).map_err(|e| {
+        MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
+    })?;
+
+    // Step 5(a): Re-check live mailbox state under sync.lock (closes TOCTOU).
+    match attempt.purpose {
+        MicrosoftSignInPurpose::Reconnect => {
+            let Some(ref creds) = live_creds else {
+                return Err(MicrosoftSignInFailure::new(
+                    MicrosoftSignInReason::ExchangeFailed,
+                    "connected Microsoft mailbox was disconnected during sign-in",
+                )
+                .into());
+            };
+            if !creds.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+                && !creds.auth_mode.is_microsoft_graph()
+            {
+                return Err(MicrosoftSignInFailure::new(
+                    MicrosoftSignInReason::ExchangeFailed,
+                    "connected mailbox changed to another provider during sign-in",
+                )
+                .into());
+            }
+            let live_sub = creds.account_subject.as_deref().or_else(|| {
+                live_meta
+                    .as_ref()
+                    .and_then(|m| m.account_subject.as_deref())
+            });
+            if live_sub != Some(granted.subject.as_str()) {
+                let expected = live_meta
+                    .as_ref()
+                    .map_or(creds.account.as_str(), |m| m.account.as_str());
+                return Err(
+                    MicrosoftSignInFailure::account_mismatch(expected, &granted.account).into(),
+                );
+            }
+        }
+        MicrosoftSignInPurpose::Connect => {
+            if let Some(ref creds) = live_creds {
+                let same_ms = (creds.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+                    || creds.auth_mode.is_microsoft_graph())
+                    && creds.account_subject.as_deref().or_else(|| {
+                        live_meta
+                            .as_ref()
+                            .and_then(|m| m.account_subject.as_deref())
+                    }) == Some(granted.subject.as_str());
+                if !same_ms && !attempt.replace_existing {
+                    return Err(MicrosoftSignInFailure::new(
+                        MicrosoftSignInReason::MailboxSwitchConfirmationRequired,
+                        "another mailbox is connected; confirm switching mailboxes before continuing",
+                    )
+                    .into());
+                }
+            }
+        }
+    }
+
+    // Step 5(b): Snapshot previous custody state preserving full `Loaded` enum.
+    let prev_loaded = match custody::load(&svc.root, MICROSOFT_SIGN_IN_REL) {
+        Ok(Loaded::Unavailable) => {
+            return Err(MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::ExchangeFailed,
+                "sign-in key store is temporarily unavailable",
+            )
+            .into());
+        }
+        Ok(loaded) => loaded,
+        Err(err) => {
+            return Err(MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::ExchangeFailed,
+                err.to_string(),
+            )
+            .into());
+        }
+    };
+
+    // Step 5(c): Store new tokens in custody WITHOUT deleting `.renewal` yet.
+    CustodyMicrosoftTokenStore::new(&svc.root)
+        .store(&granted.tokens)
+        .map_err(|e| {
+            MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
+        })?;
+
+    let mut cfg = ImapConnectionConfig::microsoft_graph(&granted.account, &granted.subject)
+        .map_err(|e| {
+            rollback_microsoft_custody(&svc.root, &prev_loaded);
+            MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
+        })?;
+    if let Some(meta) = live_meta
+        .as_ref()
+        .filter(|m| m.account_subject.as_deref() == Some(granted.subject.as_str()))
+    {
+        cfg.sent_folder_override = meta.sent_folder_override.clone();
+        cfg.extra_owner_aliases = meta.extra_owner_aliases.clone();
+    }
+
+    // Step 5(d): Commit config/metadata/cache cleanup while holding sync.lock.
+    // Once credentials are written (`saved = true`), later metadata errors must
+    // not put the previous grant back under the newly saved mailbox address.
+    let mut saved = false;
+    #[cfg(test)]
+    let commit_res = if svc.microsoft.fail_commit_once.swap(false, Ordering::SeqCst) {
+        Err(EmailError::Storage("injected commit failure".into()))
+    } else {
+        sync::connect_and_verify_config_locked(
+            &svc.root,
+            &cfg,
+            &granted.mailboxes,
+            Timestamp::now(),
+            svc.google.http.as_ref(),
+            || saved = true,
+        )
+    };
+    #[cfg(not(test))]
+    let commit_res = sync::connect_and_verify_config_locked(
+        &svc.root,
+        &cfg,
+        &granted.mailboxes,
+        Timestamp::now(),
+        svc.google.http.as_ref(),
+        || saved = true,
+    );
+
+    if let Err(err) = commit_res {
+        // Step 5(f): Roll back custody cleanly based on full `prev_loaded` only
+        // if credentials were not already moved to the new mailbox.
+        if !saved {
+            rollback_microsoft_custody(&svc.root, &prev_loaded);
+        } else {
+            let _ = custody::remove(&svc.root, MICROSOFT_SIGN_IN_RENEWAL_REL);
+        }
+        let reason = match err {
+            EmailError::Busy => MicrosoftSignInReason::Busy,
+            EmailError::Unreachable(_) => MicrosoftSignInReason::Network,
+            _ => MicrosoftSignInReason::ExchangeFailed,
+        };
+        return Err(MicrosoftSignInFailure::new(reason, err.to_string()).into());
+    }
+
+    // Step 5(e): Clear any stale `.renewal` sidecar only AFTER step 5(d) succeeded.
+    let _ = custody::remove(&svc.root, MICROSOFT_SIGN_IN_RENEWAL_REL);
+    drop(_sync_lock);
+
+    // Step 6: Launch fresh background scan or sync (never carrying prior account's UidMap).
+    let has_choice = store::read_choice(&svc.root)
+        .map_err(|e| {
+            MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string())
+        })?
+        .is_some();
+    if has_choice {
+        if let Err(err) = update_email_schedule(&svc.root, true) {
+            log::warn!("could not enable email sync schedule after Microsoft sign-in: {err}");
+        }
+        if let Err(err) = spawn_background_sync_with_optional_source(svc, None) {
+            log::warn!("could not start background email sync after Microsoft sign-in: {err}");
+        }
+    } else if let Err(err) = spawn_background_scan(svc) {
+        log::warn!("could not start background header scan after Microsoft sign-in: {err}");
+    }
+
+    snapshot_value(svc).map_err(|e| {
+        MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, e.to_string()).into()
+    })
+}
+
+fn rollback_microsoft_custody(root: &Path, prev_loaded: &Loaded) {
+    match prev_loaded {
+        Loaded::Present(prev_bytes) => {
+            if let Err(err) = custody::store(root, MICROSOFT_SIGN_IN_REL, prev_bytes) {
+                log::warn!("could not restore previous Microsoft sign-in after rollback: {err}");
+            }
+        }
+        Loaded::Absent | Loaded::Unopenable => {
+            // Remove newly written Account B tokens so Account A never holds Account B's live
+            // sign-in (returning an unopenable Account A journal to `MicrosoftSignInNeeded`).
+            if let Err(err) = custody::remove(root, MICROSOFT_SIGN_IN_REL) {
+                log::warn!("could not remove unverified Microsoft sign-in after rollback: {err}");
+            }
+        }
+        Loaded::Unavailable => {}
+    }
+}
+
+async fn microsoft_status_route(
+    svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(attempt_id): AxumPath<String>,
+) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::OwnerRequired,
+            "only the owner or a paired device may inspect Microsoft sign-in",
+            None,
+        );
+    };
+    let st = match microsoft_sign_in::attempt_status_for_owner(&attempt_id, owner_id.as_deref()) {
+        Ok(st) => st,
+        Err(_) => {
+            return microsoft_error_response(
+                StatusCode::FORBIDDEN,
+                MicrosoftSignInReason::AttemptOwnerMismatch,
+                "Microsoft sign-in belongs to another device",
+                None,
+            );
+        }
+    };
+    let mut payload = serde_json::to_value(&st).unwrap_or_else(|_| json!({}));
+    if st.state == MicrosoftAttemptState::Completed {
+        let svc_clone = svc.clone();
+        if let Ok(Ok(snap)) = tokio::task::spawn_blocking(move || snapshot_value(&svc_clone)).await
+            && let Some(obj) = payload.as_object_mut()
+        {
+            obj.insert("snapshot".to_owned(), snap);
+        }
+    }
+    json_response(payload)
+}
+
+async fn microsoft_finish_route(
+    svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(attempt_id): AxumPath<String>,
+    body: Bytes,
+) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::OwnerRequired,
+            "only the owner or a paired device may finish Microsoft sign-in",
+            None,
+        );
+    };
+    let JsonBody::Value(Value::Object(map)) = json_body(body) else {
+        return microsoft_failure_response(&MicrosoftSignInFailure::callback_invalid_keep_active(
+            "invalid sign-in callback address",
+        ));
+    };
+    let Some(callback_url) = map
+        .get("callback_url")
+        .or_else(|| map.get("redirect_url"))
+        .or_else(|| map.get("url"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+    else {
+        return microsoft_failure_response(&MicrosoftSignInFailure::callback_invalid_keep_active(
+            "missing sign-in callback address",
+        ));
+    };
+
+    let attempt =
+        match microsoft_sign_in::active_attempt_named_for_owner(&attempt_id, owner_id.as_deref()) {
+            Ok(attempt) => attempt,
+            Err(MicrosoftAttemptLookupError::OwnerMismatch) => {
+                return microsoft_error_response(
+                    StatusCode::FORBIDDEN,
+                    MicrosoftSignInReason::AttemptOwnerMismatch,
+                    "Microsoft sign-in belongs to another device",
+                    None,
+                );
+            }
+            Err(MicrosoftAttemptLookupError::Ended(MicrosoftAttemptState::Completed, _)) => {
+                let svc_clone = svc.clone();
+                let snap = tokio::task::spawn_blocking(move || snapshot_value(&svc_clone))
+                    .await
+                    .ok()
+                    .and_then(Result::ok)
+                    .unwrap_or(Value::Null);
+                return json_response(json!({
+                    "state": "completed",
+                    "snapshot": snap,
+                }));
+            }
+            Err(MicrosoftAttemptLookupError::Ended(_, Some(failure))) => {
+                return microsoft_failure_response(&failure);
+            }
+            Err(MicrosoftAttemptLookupError::Ended(_, None)) => {
+                return microsoft_failure_response(&MicrosoftSignInFailure::new(
+                    MicrosoftSignInReason::Expired,
+                    "Microsoft sign-in attempt has ended",
+                ));
+            }
+        };
+
+    if attempt.mode != MicrosoftSignInMode::Browser {
+        return microsoft_failure_response(&MicrosoftSignInFailure::callback_invalid_keep_active(
+            "short-code sign-in completes automatically without a callback address",
+        ));
+    }
+
+    let copy = CallbackCopy::english();
+    let svc_bg = svc.clone();
+    let attempt_bg = attempt.clone();
+    match tokio::task::spawn_blocking(move || {
+        finish_microsoft_browser_and_commit(
+            &svc_bg,
+            &attempt_bg,
+            Some(&callback_url),
+            OAUTH_PASTE_TIMEOUT,
+            &copy,
+        )
+    })
+    .await
+    {
+        Ok(Ok(snapshot)) => {
+            microsoft_sign_in::finish_completed(&attempt);
+            json_response(json!({
+                "state": "completed",
+                "snapshot": snapshot,
+            }))
+        }
+        Ok(Err(BrowserReceiveError::ClaimLost)) => {
+            // Do NOT overwrite FINISHED_ATTEMPTS or clear ACTIVE_ATTEMPT: the winning
+            // handler owns the attempt outcome.
+            microsoft_failure_response(&MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::Busy,
+                "Microsoft sign-in was already claimed",
+            ))
+        }
+        Ok(Err(BrowserReceiveError::Cancelled)) => {
+            microsoft_sign_in::finish_cancelled(&attempt);
+            microsoft_failure_response(&MicrosoftSignInFailure::new(
+                MicrosoftSignInReason::Expired,
+                "Microsoft sign-in was cancelled",
+            ))
+        }
+        Ok(Err(BrowserReceiveError::Failed(failure))) => {
+            if failure.keep_active {
+                // Never poison FINISHED_ATTEMPTS or signal `attempt.wake` on a non-terminal
+                // paste rejection (even if another handler has already claimed the attempt).
+                if attempt.gate.is_claimed() {
+                    return microsoft_failure_response(&MicrosoftSignInFailure::new(
+                        MicrosoftSignInReason::Busy,
+                        "Microsoft sign-in was already claimed",
+                    ));
+                }
+                return microsoft_failure_response(&failure);
+            }
+            microsoft_sign_in::finish_failed(&attempt, &failure);
+            microsoft_failure_response(&failure)
+        }
+        Err(_) => microsoft_error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            MicrosoftSignInReason::ExchangeFailed,
+            "failed to finish sign in with Microsoft",
+            None,
+        ),
+    }
+}
+
+async fn microsoft_cancel_route(Extension(basis): Extension<AccessBasis>, body: Bytes) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::OwnerRequired,
+            "only the owner or a paired device may cancel Microsoft sign-in",
+            None,
+        );
+    };
+    let attempt_id = if body.is_empty() {
+        None
+    } else if let JsonBody::Value(Value::Object(map)) = json_body(body) {
+        map.get("attempt_id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+    } else {
+        None
+    };
+    if microsoft_sign_in::cancel_attempt_for_owner(owner_id.as_deref(), attempt_id.as_deref())
+        .is_err()
+    {
+        return microsoft_error_response(
+            StatusCode::FORBIDDEN,
+            MicrosoftSignInReason::AttemptOwnerMismatch,
+            "Microsoft sign-in belongs to another device",
+            None,
+        );
+    }
+    json_response(json!({ "state": "cancelled" }))
+}
+
 fn error_response(status: StatusCode, code: &str, message: &str) -> Response {
     (
         status,
@@ -952,6 +1922,8 @@ fn map_email_error(err: &EmailError) -> Response {
         | EmailError::OAuthRequired
         | EmailError::GmailSignInStopped
         | EmailError::GmailSignInNeeded
+        | EmailError::MicrosoftSignInStopped
+        | EmailError::MicrosoftSignInNeeded
         | EmailError::MailSignInNeeded
         | EmailError::AllMailHidden
         | EmailError::ImapDisabled
@@ -959,6 +1931,7 @@ fn map_email_error(err: &EmailError) -> Response {
         | EmailError::TlsUntrustedCert { .. }
         | EmailError::InvalidInput(_)
         | EmailError::NotConnected => StatusCode::BAD_REQUEST,
+        EmailError::MicrosoftNoMailbox => StatusCode::UNPROCESSABLE_ENTITY,
         EmailError::Busy | EmailError::SignInHeldByJournal => StatusCode::CONFLICT,
         EmailError::SignInStoreUnavailable => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
@@ -1158,6 +2131,7 @@ fn snapshot_value(svc: &EmailService) -> Result<Value, EmailError> {
         snap.syncing = true;
     }
     snap.gmail_sign_in_offered = svc.google.offered;
+    snap.microsoft_sign_in_offered = svc.microsoft.offered;
     snap.gmail_switch_receipt = take_switch_receipt(&svc.root);
     serde_json::to_value(snap).map_err(|e| EmailError::Storage(e.to_string()))
 }
@@ -1608,6 +2582,7 @@ fn parse_connect_config(value: &Value) -> Result<ImapConnectionConfig, EmailErro
     Ok(ImapConnectionConfig {
         provider: PROVIDER_IMAP.to_owned(),
         account: norm_email,
+        account_subject: None,
         username,
         password: norm_password,
         auth_mode: AuthMode::Password,
@@ -1639,7 +2614,8 @@ async fn discover_email_route(svc: EmailService, body: Bytes) -> Response {
         .unwrap_or("")
         .to_owned();
     let discoverer = Arc::clone(&svc.discoverer);
-    match tokio::task::spawn_blocking(move || (discoverer)(&email)).await {
+    let ms_offered = svc.microsoft.offered;
+    match tokio::task::spawn_blocking(move || (discoverer)(&email, ms_offered)).await {
         Ok(Ok(res)) => match serde_json::to_value(res) {
             Ok(val) => json_response(val),
             Err(_) => error_response(
@@ -2314,9 +3290,10 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
             ImapConnectionConfig {
                 provider: m.provider.clone(),
                 account: m.account.clone(),
+                account_subject: m.account_subject.clone(),
                 username: m.username.clone().unwrap_or_else(|| m.account.clone()),
                 password: String::new(),
-                auth_mode: AuthMode::Password,
+                auth_mode: m.auth_mode,
                 oauth_access_token: None,
                 oauth_provider_id: None,
                 oauth_issuer: None,
@@ -2334,6 +3311,11 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
         } else {
             return Err(EmailError::NotConnected);
         };
+        if cfg.is_microsoft() {
+            return Err(EmailError::InvalidInput(
+                "Microsoft accounts sign in with Microsoft rather than a password".into(),
+            ));
+        }
         let norm_password = store::normalize_password_for_provider(&cfg.provider, &raw_password)?;
         cfg.password = norm_password.clone();
         // A password reads over IMAP, whatever sign-in the mailbox had before
@@ -2833,6 +3815,7 @@ mod tests {
             Some(&store::Credentials {
                 provider: "gmail".into(),
                 account: "owner@example.invalid".into(),
+                account_subject: None,
                 username: None,
                 app_password: "fixture".into(),
                 auth_mode: AuthMode::Password,
@@ -3899,7 +4882,8 @@ mod tests {
     async fn discover_and_oauth_cancel_routes_handle_presets_and_validation() {
         let dir = tempfile::TempDir::new().unwrap();
         let opener: ImapOpener = Arc::new(|_| Err(EmailError::NotConnected));
-        let discoverer: EmailDiscoverer = Arc::new(solstone_core_email::discovery::discover_email);
+        let discoverer: EmailDiscoverer =
+            Arc::new(solstone_core_email::discovery::discover_email_with_options);
         let svc =
             EmailService::with_opener(dir.path().to_path_buf(), opener).with_discoverer(discoverer);
         let router = routes_with_service(svc);
@@ -5638,5 +6622,1488 @@ mod tests {
         drain_pending_resync(&svc);
         wait_until_idle(&svc).await;
         assert_eq!(opener_calls.load(Ordering::SeqCst), 1);
+    }
+
+    use solstone_core_oauth::ssrf::{HttpRequest, HttpResponse, SsrfFetchError};
+
+    static MICROSOFT_ROUTE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+    struct ScriptedMicrosoftHttp {
+        account: Mutex<String>,
+        subject: Mutex<String>,
+        scope: Mutex<String>,
+        expected_nonce: Mutex<Option<String>>,
+        no_mailbox: AtomicBool,
+        probe_hook: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+        device_start_resp: Mutex<Option<std::result::Result<HttpResponse, SsrfFetchError>>>,
+        device_poll_resps: Mutex<Vec<std::result::Result<HttpResponse, SsrfFetchError>>>,
+        client_id: String,
+    }
+
+    impl ScriptedMicrosoftHttp {
+        fn new(account: &str, subject: &str) -> Self {
+            Self {
+                account: Mutex::new(account.to_owned()),
+                subject: Mutex::new(subject.to_owned()),
+                scope: Mutex::new("Mail.Read openid".to_owned()),
+                expected_nonce: Mutex::new(None),
+                no_mailbox: AtomicBool::new(false),
+                probe_hook: Mutex::new(None),
+                device_start_resp: Mutex::new(None),
+                device_poll_resps: Mutex::new(Vec::new()),
+                client_id: "00000000-0000-0000-0000-000000000002".to_owned(),
+            }
+        }
+
+        fn set_nonce_from_authorize_url(&self, auth_url: &str) {
+            let nonce = auth_url.split_once('?').and_then(|(_, q)| {
+                q.split('&').find_map(|pair| {
+                    let (k, v) = pair.split_once('=')?;
+                    (k == "nonce").then(|| v.to_owned())
+                })
+            });
+            *self.expected_nonce.lock().unwrap() = nonce;
+        }
+
+        fn token_json(&self, nonce: Option<&str>) -> Value {
+            let now = Timestamp::now().as_second();
+            let sub = self.subject.lock().unwrap().clone();
+            let acct = self.account.lock().unwrap().clone();
+            let scope = self.scope.lock().unwrap().clone();
+            let mut claims = json!({
+                "iss": solstone_core_oauth::oidc::MICROSOFT_CONSUMERS_ISSUER,
+                "aud": &self.client_id,
+                "sub": &sub,
+                "exp": now + 3600,
+                "iat": now,
+                "email": &acct,
+            });
+            if let Some(n) = nonce {
+                claims["nonce"] = json!(n);
+            }
+            let id_token =
+                solstone_core_oauth::oidc::test_signer::sign_rs256_id_token("ms-web-kid", &claims);
+            json!({
+                "token_type": "Bearer",
+                "access_token": format!("ms-access-{sub}"),
+                "refresh_token": format!("ms-refresh-{sub}"),
+                "expires_in": 3600,
+                "scope": scope,
+                "id_token": id_token
+            })
+        }
+    }
+
+    impl OAuthHttpClient for ScriptedMicrosoftHttp {
+        fn send(&self, request: &HttpRequest) -> std::result::Result<HttpResponse, SsrfFetchError> {
+            use solstone_core_email::microsoft::{DEVICE_CODE_URL, TOKEN_URL};
+            use solstone_core_oauth::oidc::MICROSOFT_CONSUMERS_JWKS_URL;
+
+            if request.url == MICROSOFT_CONSUMERS_JWKS_URL {
+                return Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: solstone_core_oauth::oidc::test_signer::jwks_json("ms-web-kid")
+                        .into_bytes(),
+                });
+            }
+            if request.url == DEVICE_CODE_URL {
+                if let Some(custom) = self.device_start_resp.lock().unwrap().take() {
+                    return custom;
+                }
+                return Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: serde_json::to_vec(&json!({
+                        "device_code": "DEV-CODE-1",
+                        "user_code": "ABCD-1234",
+                        "verification_uri": "https://www.microsoft.com/link",
+                        "verification_uri_complete": "https://www.microsoft.com/link?otc=ABCD-1234",
+                        "expires_in": 900,
+                        "interval": 5
+                    }))
+                    .unwrap(),
+                });
+            }
+            if request.url == TOKEN_URL {
+                let body_str = String::from_utf8_lossy(request.body.as_deref().unwrap_or_default());
+                if body_str
+                    .contains("grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code")
+                {
+                    let mut q = self.device_poll_resps.lock().unwrap();
+                    if !q.is_empty() {
+                        return q.remove(0);
+                    }
+                    return Ok(HttpResponse {
+                        status: 200,
+                        headers: vec![("content-type".into(), "application/json".into())],
+                        body: serde_json::to_vec(&self.token_json(None)).unwrap(),
+                    });
+                }
+                let nonce = self.expected_nonce.lock().unwrap().clone();
+                return Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: serde_json::to_vec(&self.token_json(nonce.as_deref())).unwrap(),
+                });
+            }
+            if request
+                .url
+                .starts_with("https://graph.microsoft.com/v1.0/me?")
+            {
+                let acct = self.account.lock().unwrap().clone();
+                return Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: serde_json::to_vec(&json!({
+                        "id": "me-1",
+                        "mail": acct,
+                        "userPrincipalName": acct
+                    }))
+                    .unwrap(),
+                });
+            }
+            if request
+                .url
+                .starts_with("https://graph.microsoft.com/v1.0/me/mailFolders/sentitems")
+            {
+                let hook = self.probe_hook.lock().unwrap().take();
+                if let Some(f) = hook {
+                    f();
+                }
+                if self.no_mailbox.load(Ordering::SeqCst) {
+                    return Ok(HttpResponse {
+                        status: 404,
+                        headers: vec![("content-type".into(), "application/json".into())],
+                        body: serde_json::to_vec(&json!({
+                            "error": { "code": "MailboxNotEnabledForRESTAPI", "message": "No mailbox" }
+                        }))
+                        .unwrap(),
+                    });
+                }
+                return Ok(HttpResponse {
+                    status: 200,
+                    headers: vec![("content-type".into(), "application/json".into())],
+                    body: serde_json::to_vec(&json!({
+                        "id": "F-SENT",
+                        "displayName": "Sent Items",
+                        "totalItemCount": 0
+                    }))
+                    .unwrap(),
+                });
+            }
+            Ok(HttpResponse {
+                status: 404,
+                headers: Vec::new(),
+                body: b"{}".to_vec(),
+            })
+        }
+    }
+
+    struct DeterministicClock {
+        now: std::sync::atomic::AtomicU64,
+        waits: Mutex<Vec<Duration>>,
+        block_until_signal: AtomicBool,
+    }
+
+    impl DeterministicClock {
+        fn new() -> Self {
+            Self {
+                now: std::sync::atomic::AtomicU64::new(solstone_core_oauth::store::now_unix_secs()),
+                waits: Mutex::new(Vec::new()),
+                block_until_signal: AtomicBool::new(false),
+            }
+        }
+    }
+
+    impl DeviceCodeClock for DeterministicClock {
+        fn now_unix(&self) -> u64 {
+            self.now.load(Ordering::SeqCst)
+        }
+
+        fn wait(
+            &self,
+            dur: Duration,
+            wake: &solstone_core_email::microsoft_sign_in::DeviceCodeWake,
+        ) -> bool {
+            self.waits.lock().unwrap().push(dur);
+            if self.block_until_signal.load(Ordering::SeqCst) {
+                return wake.wait_timeout(Duration::from_secs(5));
+            }
+            self.now.fetch_add(dur.as_secs().max(1), Ordering::SeqCst);
+            wake.is_signalled()
+        }
+    }
+
+    async fn wait_for_ms_status(router: &Router, attempt_id: &str, basis: AccessBasis) -> Value {
+        for _ in 0..200 {
+            let mut req = Request::get(format!(
+                "/app/sources/api/email/microsoft/status/{attempt_id}"
+            ))
+            .body(Body::empty())
+            .unwrap();
+            req.extensions_mut().insert(basis.clone());
+            let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::OK, "{body}");
+            if body["state"] != "pending" {
+                return body;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        panic!("timed out waiting for Microsoft sign-in attempt {attempt_id} to settle");
+    }
+
+    #[tokio::test]
+    async fn microsoft_routes_offer_gate_auth_owner_scoping_wire_contract_and_password_refusal() {
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let dev_a = linked_device("a");
+        let dev_b = linked_device("b");
+        let peer = pairing_peer();
+        let redirect = "http://localhost:49156/auth/callback";
+
+        // 1. Offer OFF: PairingPeer gets 403 owner_required on all 4 routes; owner gets 403 microsoft_sign_in_unavailable.
+        let off_root = crate::test_support::established_root();
+        let off_svc = EmailService::with_opener(
+            off_root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        );
+        let off_router = crate::routes_with_email_service(
+            off_root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            off_svc,
+        );
+        let (st, snap) = read_json(
+            off_router
+                .clone()
+                .oneshot(
+                    Request::get("/app/sources/api/email")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(snap["microsoft_sign_in_offered"], false);
+
+        for (method, path, payload) in [
+            ("POST", "/app/sources/api/email/microsoft/start", json!({})),
+            (
+                "GET",
+                "/app/sources/api/email/microsoft/status/abc",
+                json!(null),
+            ),
+            (
+                "POST",
+                "/app/sources/api/email/microsoft/finish/abc",
+                json!({"callback_url": "http://localhost:49156/auth/callback?code=1&state=2"}),
+            ),
+            ("POST", "/app/sources/api/email/microsoft/cancel", json!({})),
+        ] {
+            let mut req = if method == "GET" {
+                Request::get(path).body(Body::empty()).unwrap()
+            } else {
+                Request::post(path)
+                    .header("content-type", "application/json")
+                    .body(Body::from(payload.to_string()))
+                    .unwrap()
+            };
+            req.extensions_mut().insert(peer.clone());
+            let (st, body) = read_json(off_router.clone().oneshot(req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::FORBIDDEN, "{path}: {body}");
+            assert_eq!(body["reason_code"], "owner_required");
+            assert_eq!(body["code"], "owner_required");
+        }
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(off_router.oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "microsoft_sign_in_unavailable");
+        assert_eq!(body["code"], "microsoft_sign_in_unavailable");
+
+        // 2. Offer ON: redirect validation, prompt_select_account, cross-owner scoping, wrong-state paste, stale cancel, finish.
+        let root = crate::test_support::established_root();
+        let opener_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let opener_bg = Arc::clone(&opener_calls);
+        let http = Arc::new(ScriptedMicrosoftHttp::new("maya@outlook.com", "sub-ac11"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(move |_| {
+                opener_bg.fetch_add(1, Ordering::SeqCst);
+                Err(EmailError::Cancelled)
+            }),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http.clone(),
+            clock,
+        );
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        let (st, snap) = read_json(
+            router
+                .clone()
+                .oneshot(
+                    Request::get("/app/sources/api/email")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(snap["microsoft_sign_in_offered"], true);
+
+        // Invalid redirect URI rejected with 400 invalid_redirect_uri.
+        for bad_redirect in [
+            "https://evil.example/auth/callback",
+            "http://127.0.0.1:80/auth/callback",
+            "http://localhost:49156/wrong-path",
+        ] {
+            let mut req = Request::post("/app/sources/api/email/microsoft/start")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({ "broker_redirect_uri": bad_redirect }).to_string(),
+                ))
+                .unwrap();
+            req.extensions_mut().insert(dev_a.clone());
+            let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "{bad_redirect}: {body}");
+            assert_eq!(body["reason_code"], "invalid_redirect_uri");
+            assert_eq!(body["code"], "invalid_redirect_uri");
+        }
+
+        // Custom scheme redirect solstone://oauth/callback accepted, prompt_select_account wired!
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({
+                    "broker_redirect_uri": "solstone://oauth/callback",
+                    "prompt_select_account": true
+                })
+                .to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert!(
+            body["authorize_url"]
+                .as_str()
+                .unwrap()
+                .contains("prompt=select_account")
+        );
+
+        // Start browser attempt with loopback broker redirect for dev_a.
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({ "broker_redirect_uri": redirect }).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{started}");
+        let attempt_id = started["attempt_id"].as_str().unwrap().to_owned();
+        let expected_state = started["expected_state"].as_str().unwrap().to_owned();
+        http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+
+        // Cross-owner dev_b: start -> 409 busy; status/finish/cancel -> 403 attempt_owner_mismatch.
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({ "broker_redirect_uri": redirect }).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(dev_b.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::CONFLICT);
+        assert_eq!(body["reason_code"], "busy");
+        assert_eq!(body["code"], "busy");
+
+        let mut req = Request::get(format!(
+            "/app/sources/api/email/microsoft/status/{attempt_id}"
+        ))
+        .body(Body::empty())
+        .unwrap();
+        req.extensions_mut().insert(dev_b.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "attempt_owner_mismatch");
+
+        let mut req = Request::post(format!(
+            "/app/sources/api/email/microsoft/finish/{attempt_id}"
+        ))
+        .header("content-type", "application/json")
+        .body(Body::from(
+            json!({"callback_url": format!("{redirect}?code=c&state={expected_state}")})
+                .to_string(),
+        ))
+        .unwrap();
+        req.extensions_mut().insert(dev_b.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "attempt_owner_mismatch");
+
+        let mut req = Request::post("/app/sources/api/email/microsoft/cancel")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(dev_b.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(body["reason_code"], "attempt_owner_mismatch");
+
+        // Unknown attempt_id -> 200 { state: "failed", reason_code: "expired" }.
+        let mut req = Request::get("/app/sources/api/email/microsoft/status/does-not-exist")
+            .body(Body::empty())
+            .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["state"], "failed");
+        assert_eq!(body["reason_code"], "expired");
+
+        // Wrong-state paste -> 400 callback_invalid keep_active: true; attempt stays pending!
+        let mut req = Request::post(format!(
+            "/app/sources/api/email/microsoft/finish/{attempt_id}"
+        ))
+        .header("content-type", "application/json")
+        .body(Body::from(
+            json!({"callback_url": format!("{redirect}?code=c&state=WRONG-STATE")}).to_string(),
+        ))
+        .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["reason_code"], "callback_invalid");
+        assert_eq!(body["code"], "callback_invalid");
+        assert_eq!(body["keep_active"], true);
+
+        // Stale attempt_id cancel does NOT cancel the active attempt!
+        let mut req = Request::post("/app/sources/api/email/microsoft/cancel")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"attempt_id": "stale-older-id"}).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, _) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+
+        let mut req = Request::get(format!(
+            "/app/sources/api/email/microsoft/status/{attempt_id}"
+        ))
+        .body(Body::empty())
+        .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["state"], "pending");
+
+        // Finish succeeds -> 200 { state: "completed", snapshot }.
+        let mut req = Request::post(format!(
+            "/app/sources/api/email/microsoft/finish/{attempt_id}"
+        ))
+        .header("content-type", "application/json")
+        .body(Body::from(
+            json!({"callback_url": format!("{redirect}?code=valid-code&state={expected_state}")})
+                .to_string(),
+        ))
+        .unwrap();
+        req.extensions_mut().insert(dev_a.clone());
+        let (st, done) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{done}");
+        assert_eq!(done["state"], "completed");
+        assert_eq!(done["snapshot"]["provider"], "microsoft");
+        assert_eq!(done["snapshot"]["auth_mode"], "microsoft_graph");
+        assert_eq!(done["snapshot"]["account"], "maya@outlook.com");
+        wait_until_idle(&svc).await;
+
+        // 3. PUT /app/sources/api/email/password refused with 400 and 0 opener calls across ALL THREE states:
+        //    steady, microsoft_sign_in_stopped, AND disconnected (creds == None, account.json provider == microsoft)!
+        opener_calls.store(0, Ordering::SeqCst);
+        let check_password_refused = |label: &'static str, r: Router| async move {
+            let (st, body) = read_json(
+                r.oneshot(
+                    Request::put("/app/sources/api/email/password")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({"password": "abcd efgh ijkl mnop"}).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+            )
+            .await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "{label}: {body}");
+        };
+        // (i) steady
+        check_password_refused("steady", router.clone()).await;
+        assert_eq!(opener_calls.load(Ordering::SeqCst), 0);
+        // (ii) stopped
+        sync::record_attention(root.path(), "microsoft_sign_in_stopped").unwrap();
+        check_password_refused("stopped", router.clone()).await;
+        assert_eq!(opener_calls.load(Ordering::SeqCst), 0);
+        // (iii) disconnected (account.json still remembers provider == microsoft)
+        sync::disconnect(root.path(), Timestamp::now()).unwrap();
+        assert!(store::read_credentials(root.path()).unwrap().is_none());
+        check_password_refused("disconnected", router.clone()).await;
+        assert_eq!(opener_calls.load(Ordering::SeqCst), 0);
+
+        microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn microsoft_switch_guard_zero_disk_probe_post_store_rollback_and_reconnect_toctou() {
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let root = crate::test_support::established_root();
+        let redirect = "http://localhost:49157/auth/callback";
+        let http = Arc::new(ScriptedMicrosoftHttp::new("alice@outlook.com", "sub-a"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http.clone(),
+            clock,
+        );
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        let http_for_flow = Arc::clone(&http);
+        let finish_flow = move |r: Router, payload: Value| {
+            let http_flow = Arc::clone(&http_for_flow);
+            async move {
+                let mut req = Request::post("/app/sources/api/email/microsoft/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(payload.to_string()))
+                    .unwrap();
+                req.extensions_mut().insert(AccessBasis::Localhost);
+                let (st, started) = read_json(r.clone().oneshot(req).await.unwrap()).await;
+                assert_eq!(st, StatusCode::OK, "start failed: {started}");
+                let aid = started["attempt_id"].as_str().unwrap().to_owned();
+                let state = started["expected_state"].as_str().unwrap().to_owned();
+                http_flow.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+                let mut fin =
+                    Request::post(format!("/app/sources/api/email/microsoft/finish/{aid}"))
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({"callback_url": format!("{redirect}?code=ok&state={state}")})
+                                .to_string(),
+                        ))
+                        .unwrap();
+                fin.extensions_mut().insert(AccessBasis::Localhost);
+                read_json(r.oneshot(fin).await.unwrap()).await
+            }
+        };
+
+        // 1. Connect Account A.
+        let (st, _) = finish_flow(
+            router.clone(),
+            json!({"purpose": "connect", "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        wait_until_idle(&svc).await;
+
+        // Seed Account A's microsoft-uids.json and a sealed .renewal sidecar to verify rollback preserves both!
+        let uids_path = store::cache_dir(root.path()).join("microsoft-uids.json");
+        std::fs::create_dir_all(uids_path.parent().unwrap()).unwrap();
+        std::fs::write(
+            &uids_path,
+            b"{\"uid_validity\":7,\"next_uid\":2,\"active_ids\":{\"A\":1}}\n",
+        )
+        .unwrap();
+        let renewal_payload = b"{\"version\":1,\"spent_refresh_token\":\"old\",\"doc\":{}}";
+        solstone_core_sign_in_custody::store(
+            root.path(),
+            solstone_core_email::sign_in::MICROSOFT_SIGN_IN_RENEWAL_REL,
+            renewal_payload,
+        )
+        .unwrap();
+        let token_file_path = root
+            .path()
+            .join(solstone_core_email::sign_in::MICROSOFT_SIGN_IN_REL);
+        let token_bytes_before = std::fs::read(&token_file_path).ok();
+        let uids_before = std::fs::read(&uids_path).unwrap();
+
+        // 2. Switch guard without replace_existing -> 409 mailbox_switch_confirmation_required.
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["reason_code"], "mailbox_switch_confirmation_required");
+        assert_eq!(body["current_provider"], "microsoft");
+        assert_eq!(body["current_account"], "alice@outlook.com");
+        assert_eq!(body["current_auth_mode"], "microsoft_graph");
+
+        // 3. Pre-commit failures with replace_existing: true leave Account A byte-identical!
+        *http.account.lock().unwrap() = "bob@outlook.com".into();
+        *http.subject.lock().unwrap() = "sub-b".into();
+        // (a) no_mailbox
+        http.no_mailbox.store(true, Ordering::SeqCst);
+        let (st, body) = finish_flow(
+            router.clone(),
+            json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(body["reason_code"], "no_mailbox");
+        assert_eq!(body["actual_account"], "bob@outlook.com");
+        http.no_mailbox.store(false, Ordering::SeqCst);
+        assert_eq!(std::fs::read(&token_file_path).ok(), token_bytes_before);
+        assert_eq!(std::fs::read(&uids_path).unwrap(), uids_before);
+
+        // (b) scope_mismatch
+        *http.scope.lock().unwrap() = "Mail.Read Mail.Send".into();
+        let (st, body) = finish_flow(
+            router.clone(),
+            json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["reason_code"], "scope_mismatch");
+        *http.scope.lock().unwrap() = "Mail.Read openid".into();
+        assert_eq!(std::fs::read(&token_file_path).ok(), token_bytes_before);
+        assert_eq!(std::fs::read(&uids_path).unwrap(), uids_before);
+
+        // (c) sync.lock held -> 409 busy, Account A untouched!
+        {
+            let _sync_lock = store::hold_sync_lock(root.path()).unwrap();
+            let (st, body) = finish_flow(
+                router.clone(),
+                json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+            )
+            .await;
+            assert_eq!(st, StatusCode::CONFLICT, "{body}");
+            assert_eq!(body["reason_code"], "busy");
+        }
+        assert_eq!(std::fs::read(&token_file_path).ok(), token_bytes_before);
+        assert_eq!(std::fs::read(&uids_path).unwrap(), uids_before);
+
+        // 4. Post-store commit failure (Loaded::Present) restores Account A decrypted tokens AND preserves .renewal!
+        svc.microsoft.fail_commit_once.store(true, Ordering::SeqCst);
+        let (st, body) = finish_flow(
+            router.clone(),
+            json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_GATEWAY, "{body}");
+        let restored = CustodyMicrosoftTokenStore::new(root.path())
+            .load()
+            .unwrap()
+            .expect("Account A tokens restored");
+        assert_eq!(restored.subject, "sub-a");
+        assert_eq!(restored.account, "alice@outlook.com");
+        let renewal_after = solstone_core_sign_in_custody::load(
+            root.path(),
+            solstone_core_email::sign_in::MICROSOFT_SIGN_IN_RENEWAL_REL,
+        )
+        .unwrap();
+        assert!(
+            matches!(renewal_after, solstone_core_sign_in_custody::Loaded::Present(b) if b == renewal_payload),
+            "rollback must preserve Account A's .renewal sidecar untouched"
+        );
+
+        // 5. Post-store commit failure when Account A custody is Loaded::Unopenable removes newly written Account B tokens!
+        let key_file_path = root.path().join(solstone_core_sign_in_custody::KEY_FILE);
+        assert!(
+            token_file_path.is_file() && key_file_path.is_file(),
+            "persistent custody files must exist so Loaded::Unopenable rollback is always exercised"
+        );
+        {
+            std::fs::remove_file(&key_file_path).unwrap();
+            assert!(matches!(
+                solstone_core_sign_in_custody::load(
+                    root.path(),
+                    solstone_core_email::sign_in::MICROSOFT_SIGN_IN_REL
+                )
+                .unwrap(),
+                solstone_core_sign_in_custody::Loaded::Unopenable
+            ));
+            svc.microsoft.fail_commit_once.store(true, Ordering::SeqCst);
+            let (st, _) = finish_flow(
+                router.clone(),
+                json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+            )
+            .await;
+            assert_eq!(st, StatusCode::BAD_GATEWAY);
+            assert!(
+                matches!(
+                    solstone_core_sign_in_custody::load(
+                        root.path(),
+                        solstone_core_email::sign_in::MICROSOFT_SIGN_IN_REL
+                    )
+                    .unwrap(),
+                    solstone_core_sign_in_custody::Loaded::Absent
+                ),
+                "Unopenable rollback must remove newly written Account B tokens so Account A never holds them"
+            );
+        }
+
+        // 6. Reconnect wrong subject -> 409 account_mismatch with expected_account & actual_account!
+        let (st, body) = finish_flow(
+            router.clone(),
+            json!({"purpose": "reconnect", "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["reason_code"], "account_mismatch");
+        assert_eq!(body["expected_account"], "alice@outlook.com");
+        assert_eq!(body["actual_account"], "bob@outlook.com");
+
+        // 7. Reconnect TOCTOU: start reconnect for sub-a, disconnect before finish acquires _sync_lock -> fails closed!
+        *http.account.lock().unwrap() = "alice@outlook.com".into();
+        *http.subject.lock().unwrap() = "sub-a".into();
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"purpose": "reconnect", "broker_redirect_uri": redirect}).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        let aid = started["attempt_id"].as_str().unwrap().to_owned();
+        let state = started["expected_state"].as_str().unwrap().to_owned();
+        http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+        sync::disconnect(root.path(), Timestamp::now()).unwrap();
+        let mut fin = Request::post(format!("/app/sources/api/email/microsoft/finish/{aid}"))
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"callback_url": format!("{redirect}?code=ok&state={state}")}).to_string(),
+            ))
+            .unwrap();
+        fin.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(fin).await.unwrap()).await;
+        assert_eq!(
+            st,
+            StatusCode::BAD_GATEWAY,
+            "reconnect TOCTOU must fail closed: {body}"
+        );
+        assert!(store::read_credentials(root.path()).unwrap().is_none());
+
+        // 8. Successful switch from Gmail (with landed exchange) -> Microsoft Account B keeps Gmail landed record!
+        let mut gmail_cfg = ImapConnectionConfig::gmail_api("maya@gmail.com").unwrap();
+        gmail_cfg.account = "maya@gmail.com".into();
+        store::write_credentials(root.path(), Some(&gmail_cfg.to_credentials())).unwrap();
+        store::write_landed(
+            root.path(),
+            &[store::LandedRecord {
+                key: "gm:legacy-1".into(),
+                day: "2026-12-01".into(),
+                segment: "seg-gmail-1".into(),
+                segment_rel: "2026-12-01/seg-gmail-1".into(),
+                sha256: "deadbeef".into(),
+                landed_at: "2026-12-01T12:00:00Z".into(),
+                run_id: "run-g1".into(),
+            }],
+        )
+        .unwrap();
+        *http.account.lock().unwrap() = "bob@outlook.com".into();
+        *http.subject.lock().unwrap() = "sub-b".into();
+        let (st, done) = finish_flow(
+            router,
+            json!({"purpose": "connect", "replace_existing": true, "broker_redirect_uri": redirect}),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{done}");
+        assert_eq!(done["snapshot"]["provider"], "microsoft");
+        assert_eq!(done["snapshot"]["account"], "bob@outlook.com");
+        assert!(
+            !uids_path.exists(),
+            "old Account A microsoft-uids.json must be cleared on switch"
+        );
+        assert!(
+            store::read_landed(root.path())
+                .unwrap()
+                .iter()
+                .any(|r| r.key == "gm:legacy-1"),
+            "switching Gmail -> Microsoft must keep previously landed Gmail exchanges"
+        );
+        wait_until_idle(&svc).await;
+        microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn microsoft_device_code_flow_deterministic_clock_errors_cancel_and_supersede() {
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let root = crate::test_support::established_root();
+        let http = Arc::new(ScriptedMicrosoftHttp::new("maya@outlook.com", "sub-dc"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http.clone(),
+            clock.clone(),
+        );
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        // 1. start_device_authorization network error -> 503 network; HTTP 400 -> 502 exchange_failed.
+        *http.device_start_resp.lock().unwrap() = Some(Err(SsrfFetchError::Connect));
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"mode": "device_code"}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body["reason_code"], "network");
+
+        *http.device_start_resp.lock().unwrap() = Some(Ok(HttpResponse {
+            status: 400,
+            headers: Vec::new(),
+            body: br#"{"error":"invalid_client"}"#.to_vec(),
+        }));
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"mode": "device_code"}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::BAD_GATEWAY);
+        assert_eq!(body["reason_code"], "exchange_failed");
+
+        // 2. Happy path: authorization_pending -> slow_down (+5s) -> Authorized!
+        *http.device_poll_resps.lock().unwrap() = vec![
+            Ok(HttpResponse {
+                status: 400,
+                headers: Vec::new(),
+                body: br#"{"error":"authorization_pending"}"#.to_vec(),
+            }),
+            Ok(HttpResponse {
+                status: 400,
+                headers: Vec::new(),
+                body: br#"{"error":"slow_down"}"#.to_vec(),
+            }),
+        ];
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"mode": "device_code"}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{started}");
+        assert_eq!(started["mode"], "device_code");
+        assert_eq!(started["user_code"], "ABCD-1234");
+        assert_eq!(
+            started["verification_uri"],
+            "https://www.microsoft.com/link"
+        );
+        assert_eq!(
+            started["verification_uri_complete"],
+            "https://www.microsoft.com/link?otc=ABCD-1234"
+        );
+        assert_eq!(started["expires_in"], 900);
+        assert_eq!(started["interval"], 5);
+        let aid = started["attempt_id"].as_str().unwrap().to_owned();
+        let settled = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
+        assert_eq!(settled["state"], "completed", "{settled}");
+        assert_eq!(settled["snapshot"]["provider"], "microsoft");
+        assert_eq!(settled["snapshot"]["account"], "maya@outlook.com");
+        // Verify slow_down raised interval from 5s -> 10s!
+        let waits = clock.waits.lock().unwrap().clone();
+        assert!(waits.contains(&Duration::from_secs(5)));
+        assert!(waits.contains(&Duration::from_secs(10)));
+        wait_until_idle(&svc).await;
+
+        // 3. Error matrix through background poller (access_denied, expired_token, network, no_mailbox, busy).
+        for (err_resp, expected_reason, set_no_mailbox, hold_lock) in [
+            (
+                Some(Ok(HttpResponse {
+                    status: 400,
+                    headers: Vec::new(),
+                    body: br#"{"error":"access_denied"}"#.to_vec(),
+                })),
+                "access_denied",
+                false,
+                false,
+            ),
+            (
+                Some(Ok(HttpResponse {
+                    status: 400,
+                    headers: Vec::new(),
+                    body: br#"{"error":"expired_token"}"#.to_vec(),
+                })),
+                "expired",
+                false,
+                false,
+            ),
+            (Some(Err(SsrfFetchError::Connect)), "network", false, false),
+            (None, "no_mailbox", true, false),
+            (None, "busy", false, true),
+        ] {
+            if let Some(resp) = err_resp {
+                *http.device_poll_resps.lock().unwrap() = vec![resp];
+            } else {
+                http.device_poll_resps.lock().unwrap().clear();
+            }
+            http.no_mailbox.store(set_no_mailbox, Ordering::SeqCst);
+            let _held = if hold_lock {
+                Some(store::hold_sync_lock(root.path()).unwrap())
+            } else {
+                None
+            };
+            let mut req = Request::post("/app/sources/api/email/microsoft/start")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({"mode": "device_code", "replace_existing": true}).to_string(),
+                ))
+                .unwrap();
+            req.extensions_mut().insert(AccessBasis::Localhost);
+            let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::OK, "{expected_reason}: {started}");
+            let aid = started["attempt_id"].as_str().unwrap().to_owned();
+            let settled = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
+            assert_eq!(settled["state"], "failed", "{expected_reason}: {settled}");
+            assert_eq!(settled["reason_code"], expected_reason, "{settled}");
+            if set_no_mailbox {
+                assert_eq!(settled["actual_account"], "maya@outlook.com");
+            }
+            http.no_mailbox.store(false, Ordering::SeqCst);
+        }
+
+        // 4. Blocking device-code attempt: finish -> 400 callback_invalid keep_active: true; cancel wakes immediately!
+        clock.block_until_signal.store(true, Ordering::SeqCst);
+        *http.device_poll_resps.lock().unwrap() = vec![
+            Ok(HttpResponse {
+                status: 400,
+                headers: Vec::new(),
+                body: br#"{"error":"authorization_pending"}"#.to_vec(),
+            }),
+            Ok(HttpResponse {
+                status: 400,
+                headers: Vec::new(),
+                body: br#"{"error":"authorization_pending"}"#.to_vec(),
+            }),
+        ];
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"mode": "device_code", "replace_existing": true}).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        let aid1 = started["attempt_id"].as_str().unwrap().to_owned();
+
+        let mut fin = Request::post(format!("/app/sources/api/email/microsoft/finish/{aid1}"))
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"callback_url": "http://localhost:49156/auth/callback?code=1&state=2"})
+                    .to_string(),
+            ))
+            .unwrap();
+        fin.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(fin).await.unwrap()).await;
+        assert_eq!(st, StatusCode::BAD_REQUEST);
+        assert_eq!(body["reason_code"], "callback_invalid");
+        assert_eq!(body["keep_active"], true);
+
+        // Same-owner supersede cancels aid1 cleanly!
+        let mut req2 = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"mode": "device_code", "replace_existing": true}).to_string(),
+            ))
+            .unwrap();
+        req2.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started2) = read_json(router.clone().oneshot(req2).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        let aid2 = started2["attempt_id"].as_str().unwrap().to_owned();
+        assert_ne!(aid1, aid2);
+        let s1 = wait_for_ms_status(&router, &aid1, AccessBasis::Localhost).await;
+        assert_eq!(s1["state"], "cancelled");
+
+        // Explicit cancel wakes aid2 immediately!
+        let mut cancel_req = Request::post("/app/sources/api/email/microsoft/cancel")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"attempt_id": aid2}).to_string()))
+            .unwrap();
+        cancel_req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, body) = read_json(router.clone().oneshot(cancel_req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["state"], "cancelled");
+        let s2 = wait_for_ms_status(&router, &aid2, AccessBasis::Localhost).await;
+        assert_eq!(s2["state"], "cancelled");
+
+        microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn discover_route_respects_runtime_microsoft_offered_flag() {
+        let root = crate::test_support::established_root();
+        let http = Arc::new(ScriptedMicrosoftHttp::new("maya@outlook.com", "sub-d"));
+        let clock = Arc::new(DeterministicClock::new());
+
+        // offered == false -> legacy `kind: "microsoft"` + `microsoft_oauth_required`.
+        let svc_off = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(false, None, http.clone(), clock.clone());
+        let router_off = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc_off,
+        );
+        let (st, body) = read_json(
+            router_off
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({"email": "maya@outlook.com"}).to_string()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["kind"], "microsoft");
+        assert_eq!(body["provider_name"], "Microsoft Outlook");
+        assert_eq!(body["unsupported_reason"], "microsoft_oauth_required");
+
+        // offered == true -> `kind: "microsoft_personal"`, unsupported_reason absent/null.
+        let svc_on = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http,
+            clock,
+        );
+        let router_on = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc_on,
+        );
+        let (st, body) = read_json(
+            router_on
+                .oneshot(
+                    Request::post("/app/sources/api/email/discover")
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({"email": "maya@outlook.com"}).to_string()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["kind"], "microsoft_personal");
+        assert!(body.get("unsupported_reason").is_none() || body["unsupported_reason"].is_null());
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[tokio::test]
+    async fn microsoft_loopback_post_claim_failure_surfaces_without_hanging() {
+        use std::io::{Read, Write};
+
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let root = crate::test_support::established_root();
+        let http = Arc::new(ScriptedMicrosoftHttp::new("nomail@outlook.com", "sub-loop"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http.clone(),
+            clock,
+        );
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc,
+        );
+
+        // Desktop non-brokered loopback (`broker_redirect_uri: None`): post-claim `no_mailbox`
+        // must record `failed / no_mailbox` and clear ACTIVE_ATTEMPT (never stuck in `pending`).
+        http.no_mailbox.store(true, Ordering::SeqCst);
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"purpose": "connect"}).to_string()))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{started}");
+        assert_eq!(started["brokered"], false);
+        let aid = started["attempt_id"].as_str().unwrap().to_owned();
+        let state = started["expected_state"].as_str().unwrap().to_owned();
+        let redirect_uri = started["redirect_uri"].as_str().unwrap().to_owned();
+        http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+
+        let host_port = redirect_uri
+            .strip_prefix("http://")
+            .unwrap()
+            .split('/')
+            .next()
+            .unwrap()
+            .to_owned();
+        let port = host_port.rsplit(':').next().unwrap().to_owned();
+        tokio::task::spawn_blocking(move || {
+            let mut stream =
+                std::net::TcpStream::connect(format!("127.0.0.1:{port}")).expect("connect loopback");
+            let req_line = format!(
+                "GET /auth/callback?code=loopback-code&state={state} HTTP/1.1\r\nHost: {host_port}\r\nConnection: close\r\n\r\n"
+            );
+            stream.write_all(req_line.as_bytes()).unwrap();
+            let mut resp = Vec::new();
+            let _ = stream.read_to_end(&mut resp);
+        })
+        .await
+        .unwrap();
+
+        let settled = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
+        assert_eq!(settled["state"], "failed", "{settled}");
+        assert_eq!(settled["reason_code"], "no_mailbox", "{settled}");
+        assert_eq!(settled["actual_account"], "nomail@outlook.com", "{settled}");
+        microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn microsoft_finish_claim_race_and_inflight_device_code_cancel_stay_consistent() {
+        use std::sync::Barrier;
+
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let root = crate::test_support::established_root();
+        let http = Arc::new(ScriptedMicrosoftHttp::new("winner@outlook.com", "sub-win"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = EmailService::with_opener(
+            root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        )
+        .with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: http.client_id.clone(),
+            }),
+            http.clone(),
+            clock.clone(),
+        );
+        let router = crate::routes_with_email_service(
+            root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        // 1. Concurrent /finish claim-race: valid-code loser, malformed/wrong-state loser, AND
+        //    ProviderError loser all get 409 busy WITHOUT poisoning FINISHED_ATTEMPTS or aborting
+        //    the winning handler, which finishes as `completed`!
+        let redirect = "http://localhost:49158/auth/callback";
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        let aid = started["attempt_id"].as_str().unwrap().to_owned();
+        let state = started["expected_state"].as_str().unwrap().to_owned();
+        http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        let entered_hook = Arc::clone(&entered);
+        let release_hook = Arc::clone(&release);
+        *http.probe_hook.lock().unwrap() = Some(Box::new(move || {
+            entered_hook.wait();
+            release_hook.wait();
+        }));
+
+        let r_win = router.clone();
+        let aid_win = aid.clone();
+        let cb_url = format!("{redirect}?code=win-code&state={state}");
+        let cb_win = cb_url.clone();
+        let win_task = tokio::spawn(async move {
+            let mut fin =
+                Request::post(format!("/app/sources/api/email/microsoft/finish/{aid_win}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(json!({"callback_url": cb_win}).to_string()))
+                    .unwrap();
+            fin.extensions_mut().insert(AccessBasis::Localhost);
+            read_json(r_win.oneshot(fin).await.unwrap()).await
+        });
+
+        // Wait until the winning request has claimed the attempt and is paused inside probe_mailbox_in_memory.
+        tokio::task::spawn_blocking(move || entered.wait())
+            .await
+            .unwrap();
+
+        // Losing concurrent /finish (valid code, wrong-state paste, AND access_denied error)
+        // must all return 409 busy without poisoning FINISHED_ATTEMPTS or waking/cancelling the winner!
+        for losing_url in [
+            cb_url.clone(),
+            format!("{redirect}?code=bad&state=wrong-state"),
+            format!("{redirect}?error=access_denied&state={state}"),
+        ] {
+            let mut lose_req =
+                Request::post(format!("/app/sources/api/email/microsoft/finish/{aid}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(json!({"callback_url": losing_url}).to_string()))
+                    .unwrap();
+            lose_req.extensions_mut().insert(AccessBasis::Localhost);
+            let (lose_st, lose_body) =
+                read_json(router.clone().oneshot(lose_req).await.unwrap()).await;
+            assert_eq!(lose_st, StatusCode::CONFLICT, "{losing_url}: {lose_body}");
+            assert_eq!(
+                lose_body["reason_code"], "busy",
+                "{losing_url}: {lose_body}"
+            );
+        }
+
+        // Release winner -> succeeds and status reports `completed` (not poisoned by loser)!
+        tokio::task::spawn_blocking(move || release.wait())
+            .await
+            .unwrap();
+        let (win_st, win_body) = win_task.await.unwrap();
+        assert_eq!(win_st, StatusCode::OK, "{win_body}");
+        assert_eq!(win_body["state"], "completed");
+        let final_st = wait_for_ms_status(&router, &aid, AccessBasis::Localhost).await;
+        assert_eq!(final_st["state"], "completed", "{final_st}");
+        wait_until_idle(&svc).await;
+
+        // 3. In-flight Device Code cancel during probe_mailbox_in_memory must NOT overwrite connected mailbox!
+        *http.account.lock().unwrap() = "intruder@outlook.com".into();
+        *http.subject.lock().unwrap() = "sub-intruder".into();
+        http.device_poll_resps.lock().unwrap().clear();
+        let dc_entered = Arc::new(Barrier::new(2));
+        let dc_release = Arc::new(Barrier::new(2));
+        let dc_entered_hook = Arc::clone(&dc_entered);
+        let dc_release_hook = Arc::clone(&dc_release);
+        *http.probe_hook.lock().unwrap() = Some(Box::new(move || {
+            dc_entered_hook.wait();
+            dc_release_hook.wait();
+        }));
+        let mut dc_req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"mode": "device_code", "replace_existing": true}).to_string(),
+            ))
+            .unwrap();
+        dc_req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, dc_started) = read_json(router.clone().oneshot(dc_req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK);
+        let dc_aid = dc_started["attempt_id"].as_str().unwrap().to_owned();
+
+        // Wait until Device Code poller has received Authorized and entered probe_mailbox_in_memory.
+        tokio::task::spawn_blocking(move || dc_entered.wait())
+            .await
+            .unwrap();
+
+        // Cancel while in flight, then release probe!
+        let mut cancel_req = Request::post("/app/sources/api/email/microsoft/cancel")
+            .header("content-type", "application/json")
+            .body(Body::from(json!({"attempt_id": dc_aid}).to_string()))
+            .unwrap();
+        cancel_req.extensions_mut().insert(AccessBasis::Localhost);
+        let (cst, _) = read_json(router.clone().oneshot(cancel_req).await.unwrap()).await;
+        assert_eq!(cst, StatusCode::OK);
+        tokio::task::spawn_blocking(move || dc_release.wait())
+            .await
+            .unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+
+        let dc_status = wait_for_ms_status(&router, &dc_aid, AccessBasis::Localhost).await;
+        assert_eq!(dc_status["state"], "cancelled", "{dc_status}");
+        let creds_after = store::read_credentials(root.path()).unwrap().unwrap();
+        assert_eq!(
+            creds_after.account, "winner@outlook.com",
+            "cancelled Device Code attempt must never overwrite connected credentials"
+        );
+        let tokens_after = CustodyMicrosoftTokenStore::new(root.path())
+            .load()
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            tokens_after.subject, "sub-win",
+            "cancelled Device Code attempt must never overwrite custody tokens"
+        );
+
+        microsoft_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn switching_google_to_microsoft_withdraws_google_grant_and_late_state_error_keeps_saved_tokens()
+     {
+        let _lock = MICROSOFT_ROUTE_LOCK.lock().await;
+        microsoft_sign_in::cancel_active_attempt();
+
+        let mailbox = google_mailbox();
+        keep_gmail_sign_in(
+            &mailbox.svc,
+            GmailSignInPurpose::Connect,
+            granted(GOOGLE_ACCOUNT),
+        )
+        .unwrap();
+        wait_until_idle(&mailbox.svc).await;
+
+        let ms_http = Arc::new(ScriptedMicrosoftHttp::new("maya@outlook.com", "sub-switch"));
+        let clock = Arc::new(DeterministicClock::new());
+        let svc = mailbox.svc.clone().with_microsoft(
+            true,
+            Some(MicrosoftClient {
+                id: ms_http.client_id.clone(),
+            }),
+            ms_http.clone(),
+            clock,
+        );
+        let router = crate::routes_with_email_service(
+            mailbox.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        let redirect = "http://localhost:49159/auth/callback";
+        let mut req = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({
+                    "purpose": "connect",
+                    "replace_existing": true,
+                    "broker_redirect_uri": redirect
+                })
+                .to_string(),
+            ))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started) = read_json(router.clone().oneshot(req).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{started}");
+        let aid = started["attempt_id"].as_str().unwrap().to_owned();
+        let state = started["expected_state"].as_str().unwrap().to_owned();
+        ms_http.set_nonce_from_authorize_url(started["authorize_url"].as_str().unwrap());
+
+        let mut fin = Request::post(format!("/app/sources/api/email/microsoft/finish/{aid}"))
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"callback_url": format!("{redirect}?code=ms-1&state={state}")}).to_string(),
+            ))
+            .unwrap();
+        fin.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, fin_body) = read_json(router.clone().oneshot(fin).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{fin_body}");
+        wait_until_idle(&svc).await;
+
+        // Switching from Google to Microsoft withdrew the replaced Google grant and cleared gmail-sign-in.json.
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
+        assert!(!mailbox.path().join("config/gmail-sign-in.json").exists());
+        assert_eq!(
+            store::read_credentials(mailbox.path())
+                .unwrap()
+                .unwrap()
+                .account,
+            "maya@outlook.com"
+        );
+
+        // A late state.json write failure AFTER write_credentials must not roll back the newly saved Microsoft tokens.
+        let state_path = mailbox.path().join("config/email/state.json");
+        std::fs::remove_file(&state_path).unwrap();
+        std::fs::create_dir(&state_path).unwrap();
+        *ms_http.account.lock().unwrap() = "second@outlook.com".into();
+        *ms_http.subject.lock().unwrap() = "sub-second".into();
+        let mut req2 = Request::post("/app/sources/api/email/microsoft/start")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({
+                    "purpose": "connect",
+                    "replace_existing": true,
+                    "broker_redirect_uri": redirect
+                })
+                .to_string(),
+            ))
+            .unwrap();
+        req2.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, started2) = read_json(router.clone().oneshot(req2).await.unwrap()).await;
+        assert_eq!(st, StatusCode::OK, "{started2}");
+        let aid2 = started2["attempt_id"].as_str().unwrap().to_owned();
+        let state2 = started2["expected_state"].as_str().unwrap().to_owned();
+        ms_http.set_nonce_from_authorize_url(started2["authorize_url"].as_str().unwrap());
+
+        let mut fin2 = Request::post(format!("/app/sources/api/email/microsoft/finish/{aid2}"))
+            .header("content-type", "application/json")
+            .body(Body::from(
+                json!({"callback_url": format!("{redirect}?code=ms-2&state={state2}")}).to_string(),
+            ))
+            .unwrap();
+        fin2.extensions_mut().insert(AccessBasis::Localhost);
+        let (st, _) = read_json(router.clone().oneshot(fin2).await.unwrap()).await;
+        assert_ne!(st, StatusCode::OK);
+        assert_eq!(
+            store::read_credentials(mailbox.path())
+                .unwrap()
+                .unwrap()
+                .account,
+            "second@outlook.com"
+        );
+        assert_eq!(
+            CustodyMicrosoftTokenStore::new(mailbox.path())
+                .load()
+                .unwrap()
+                .unwrap()
+                .subject,
+            "sub-second"
+        );
+
+        microsoft_sign_in::cancel_active_attempt();
     }
 }

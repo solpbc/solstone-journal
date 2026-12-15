@@ -31,6 +31,17 @@ pub enum EmailError {
     /// a key this computer cannot open (a moved or restored journal).
     #[error("this journal needs a fresh Google sign-in")]
     GmailSignInNeeded,
+    /// Microsoft refused or revoked the view-only sign-in (`invalid_grant` / AADSTS).
+    /// Already synced mail stays; the owner must sign in with Microsoft again.
+    #[error("Microsoft stopped this sign-in")]
+    MicrosoftSignInStopped,
+    /// A Microsoft mailbox whose sign-in is not held here, or is held under
+    /// a key this computer cannot open (a moved or restored journal or memory-only restart).
+    #[error("this journal needs a fresh Microsoft sign-in")]
+    MicrosoftSignInNeeded,
+    /// The signed-in Microsoft account has no Outlook.com mailbox.
+    #[error("this Microsoft account does not have an Outlook.com mailbox")]
+    MicrosoftNoMailbox,
     /// An open-provider sign-in mailbox whose sign-in is not held here, or is
     /// held under a key this computer cannot open.
     #[error("this journal needs a fresh sign-in with the mail provider")]
@@ -104,6 +115,9 @@ impl EmailError {
             Self::OAuthRequired => "auth_oauth_required",
             Self::GmailSignInStopped => "gmail_sign_in_stopped",
             Self::GmailSignInNeeded => "gmail_sign_in_needed",
+            Self::MicrosoftSignInStopped => "microsoft_sign_in_stopped",
+            Self::MicrosoftSignInNeeded => "microsoft_sign_in_needed",
+            Self::MicrosoftNoMailbox => "no_mailbox",
             Self::MailSignInNeeded => "mail_sign_in_needed",
             Self::SignInStoreUnavailable => "sign_in_store_unavailable",
             Self::SignInHeldByJournal => "sign_in_held_by_journal",
@@ -135,6 +149,8 @@ impl EmailError {
             Self::OAuthRequired => Some("auth_oauth_required"),
             Self::GmailSignInStopped => Some("gmail_sign_in_stopped"),
             Self::GmailSignInNeeded => Some("gmail_sign_in_needed"),
+            Self::MicrosoftSignInStopped => Some("microsoft_sign_in_stopped"),
+            Self::MicrosoftSignInNeeded => Some("microsoft_sign_in_needed"),
             Self::MailSignInNeeded => Some("mail_sign_in_needed"),
             Self::AllMailHidden => Some("all_mail_hidden"),
             Self::ImapDisabled => Some("imap_disabled"),

@@ -226,6 +226,18 @@ impl HeaderCache {
         Ok(())
     }
 
+    /// Update the serialized JSON of a single cached message in place (used after
+    /// lazily discovering inline attachment parts on a chosen message).
+    pub fn update_header(&mut self, header: &Header) -> Result<()> {
+        let encoded =
+            serde_json::to_string(header).map_err(|e| EmailError::Storage(e.to_string()))?;
+        self.conn.execute(
+            "UPDATE messages SET json = ?1 WHERE key = ?2",
+            params![encoded, header.key],
+        )?;
+        Ok(())
+    }
+
     /// Store one scanned UID batch and advance the folder's scan cursor atomically.
     pub fn put_page(
         &mut self,

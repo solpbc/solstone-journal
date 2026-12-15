@@ -27,7 +27,9 @@ use crate::error::Result;
 use crate::imap::{ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage};
 use crate::model::Location;
 use crate::select::{Decision, ParentOutcome};
-use crate::store::{self, DeletionGuardState, LandedRecord, ParentLinkRecord, VanishedFolderState};
+use crate::store::{
+    self, AccountIdentity, DeletionGuardState, LandedRecord, ParentLinkRecord, VanishedFolderState,
+};
 
 /// Minimum elapsed time between two `PermanentlyDeleted` sightings before a
 /// non-Trash disappearance is confirmed and removed.
@@ -197,7 +199,7 @@ pub(crate) fn reconcile_mailbox_deletions(
     source: &mut dyn ImapSource,
     mailboxes: &[MailboxInfo],
     uid_validity_changed: &BTreeSet<String>,
-    account: &str,
+    identity: &AccountIdentity,
     folder_cap_active: bool,
     now: Timestamp,
     decisions: &mut Vec<Decision>,
@@ -222,7 +224,7 @@ pub(crate) fn reconcile_mailbox_deletions(
             }
             *seg_owner_match
                 .entry(r.segment_rel.as_str())
-                .or_insert_with(|| segment_belongs_to_account(root, &r.segment_rel, account))
+                .or_insert_with(|| segment_belongs_to_account(root, &r.segment_rel, identity))
         })
         .collect();
     if live_landed.is_empty() {
@@ -337,13 +339,12 @@ pub(crate) fn reconcile_mailbox_deletions(
 
     let statuses = source.verify_live_messages(mailboxes, &tracked, folder_cap_active)?;
     let mut persisted_guard = store::read_deletion_guard(root)?;
-    let mut guard = if !persisted_guard.account.is_empty()
-        && !persisted_guard.account.eq_ignore_ascii_case(account)
-    {
-        DeletionGuardState::for_account(account)
+    let mut guard = if !persisted_guard.belongs_to(identity) {
+        DeletionGuardState::for_identity(identity)
     } else {
         let mut g = persisted_guard.clone();
-        g.account = account.to_owned();
+        g.account = identity.account.clone();
+        g.account_subject = identity.account_subject.clone();
         g
     };
 
@@ -671,9 +672,10 @@ pub(crate) fn reconcile_mailbox_deletions(
             .filter(|id| !relocated_item_ids.contains(id.as_str()))
             .cloned()
             .collect();
+        let storage_key = identity.storage_key();
         attachment_sync::forget_deleted_state(
             root,
-            account,
+            &storage_key,
             &applied.deleted_sent_keys,
             &deleted_parent_list,
             &deleted_items_to_forget,
@@ -735,7 +737,10 @@ fn save_guard_if_changed(
     persisted: &mut DeletionGuardState,
 ) -> Result<()> {
     if guard.is_empty() {
-        if !persisted.is_empty() || !persisted.account.is_empty() {
+        if !persisted.is_empty()
+            || !persisted.account.is_empty()
+            || persisted.account_subject.is_some()
+        {
             store::clear_deletion_guard(root);
             *persisted = DeletionGuardState::default();
         }
@@ -1094,10 +1099,10 @@ fn collect_removed_item_ids(
 }
 
 /// Return true iff `chronicle/<seg_rel>/conversation_transcript.jsonl` header
-/// line 0 names `account` at `/email/account` (case-insensitive). Missing or
-/// unreadable headers fail closed (return false) so unknown provenance is
-/// never deleted.
-fn segment_belongs_to_account(root: &Path, seg_rel: &str, account: &str) -> bool {
+/// line 0 belongs to `identity` (matching immutable `/email/account_subject` when
+/// present, otherwise case-insensitive `/email/account`). Missing or unreadable
+/// headers fail closed (return false) so unknown provenance is never deleted.
+fn segment_belongs_to_account(root: &Path, seg_rel: &str, identity: &AccountIdentity) -> bool {
     let transcript = root
         .join("chronicle")
         .join(seg_rel)
@@ -1113,10 +1118,7 @@ fn segment_belongs_to_account(root: &Path, seg_rel: &str, account: &str) -> bool
     let Ok(header) = serde_json::from_str::<Value>(&first_line) else {
         return false;
     };
-    header
-        .pointer("/email/account")
-        .and_then(Value::as_str)
-        .is_some_and(|seg_acct| seg_acct.eq_ignore_ascii_case(account))
+    identity.owns_transcript_header(&header)
 }
 
 #[cfg(test)]

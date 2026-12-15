@@ -39,7 +39,7 @@ fn ids(value: &HeaderValue<'_>) -> Vec<String> {
     }
 }
 
-fn split_ids(raw: &str) -> Vec<String> {
+pub(crate) fn split_ids(raw: &str) -> Vec<String> {
     raw.split(|c: char| c.is_whitespace() || c == ',')
         .map(|t| t.trim().trim_matches(['<', '>']).to_owned())
         .filter(|t| !t.is_empty())
@@ -256,6 +256,7 @@ pub(crate) fn describe_part(part: &MessagePart<'_>, path: Vec<u32>, size: u64) -
         encoding: None,
         disposition,
         filename,
+        provider_part_id: None,
         size,
         children: Vec::new(),
     }

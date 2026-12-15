@@ -2624,7 +2624,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     crate::attachment_sync::enrich(
         root,
         &mut mail,
-        "maya@example.com",
+        &store::AccountIdentity::from_account("maya@example.com"),
         &store::read_choice(root).unwrap().unwrap(),
         &[],
         &[],
@@ -2966,6 +2966,7 @@ fn test_imap_cfg(username: &str, password: &str) -> store::ImapConnectionConfig 
     store::ImapConnectionConfig {
         provider: store::PROVIDER_IMAP.to_owned(),
         account: "maya@example.org".to_owned(),
+        account_subject: None,
         username: username.to_owned(),
         password: password.to_owned(),
         auth_mode: store::AuthMode::Password,
@@ -3908,6 +3909,7 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
     let cfg = ImapConnectionConfig {
         provider: PROVIDER_IMAP.into(),
         account: "maya@example.org".into(),
+        account_subject: None,
         username: "maya@example.org".into(),
         password: "secret".into(),
         auth_mode: store::AuthMode::Password,

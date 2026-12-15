@@ -17,6 +17,7 @@ pub mod callback;
 pub mod client;
 pub mod device_code;
 pub mod discovery;
+pub mod oidc;
 pub mod registration;
 pub mod ssrf;
 pub mod store;

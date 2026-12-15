@@ -29,7 +29,7 @@ use crate::error::{EmailError, Result};
 use crate::imap::ImapSource;
 use crate::model::{Header, choose_body};
 use crate::select::Decision;
-use crate::store::{self, LandedRecord};
+use crate::store::{self, AccountIdentity, LandedRecord};
 use crate::sync::{BatchPublishHook, CreatedEmailSegment};
 
 mod choices;
@@ -150,7 +150,7 @@ fn initial_state(candidate: &AttachmentCandidate<'_>, allowed: bool) -> &'static
 /// freshly built exchange turn (or its `reply_to` parent) at landing time.
 pub(crate) fn populate_initial_attachments(
     side: &mut Value,
-    account: &str,
+    identity: &AccountIdentity,
     header: &Header,
     html: Option<&str>,
     allowed: bool,
@@ -159,11 +159,12 @@ pub(crate) fn populate_initial_attachments(
     if list.is_empty() {
         return;
     }
+    let storage_key = identity.storage_key();
     let rows: Vec<Value> = list
         .into_iter()
         .map(|c| {
-            let id = occurrence_id(account, header, &c);
-            let mut row = occurrence_metadata(account, header, &c, &id);
+            let id = occurrence_id(&storage_key, header, &c);
+            let mut row = occurrence_metadata(&identity.account, header, &c, &id);
             row["state"] = initial_state(&c, allowed).into();
             row
         })
@@ -197,14 +198,43 @@ impl Worker<'_> {
         added_by_host: &mut BTreeMap<(String, String), Vec<PathBuf>>,
         completed_requested: &mut Vec<String>,
     ) -> Result<bool> {
-        let Some(h) = self.headers.get(header_key)? else {
+        let Some(mut h) = self.headers.get(header_key)? else {
             return Ok(false);
         };
-        let list = candidates(&h, prefetched_html);
-        if list.is_empty() {
-            return Ok(false);
-        }
         let stored_arr = side.get("attachments").and_then(Value::as_array);
+        let mut list = candidates(&h, prefetched_html);
+        if list.is_empty() {
+            let has_stored_inline = stored_arr.is_some_and(|arr| {
+                arr.iter()
+                    .any(|r| r.get("inline").and_then(Value::as_bool) == Some(true))
+            });
+            if !has_stored_inline {
+                return Ok(false);
+            }
+            match self
+                .source
+                .refresh_inline_attachments(&mut h, prefetched_html.unwrap_or("cid:"))
+            {
+                Ok(true) => {
+                    self.headers.update_header(&h)?;
+                    list = candidates(&h, prefetched_html);
+                    if list.is_empty() {
+                        return Ok(false);
+                    }
+                }
+                Ok(false) => return Ok(false),
+                Err(err) => {
+                    if let Some(reason) = err.attention_reason() {
+                        let _ = crate::sync::record_attention(self.root, reason);
+                        return Err(err);
+                    }
+                    if err.is_transient() {
+                        return Ok(true);
+                    }
+                    return Ok(false);
+                }
+            }
+        }
         let mut known_by_id: HashMap<String, &Value> = HashMap::new();
         if let Some(arr) = stored_arr {
             for (raw_idx, r) in arr.iter().enumerate() {
@@ -403,7 +433,7 @@ type SegmentRecordGroups<'a> =
 pub(crate) fn land_new_segments(
     root: &Path,
     source: &mut dyn ImapSource,
-    account: &str,
+    identity: &AccountIdentity,
     choice: &Choice,
     decisions: &[Decision],
     batch_landed: &[LandedRecord],
@@ -413,12 +443,13 @@ pub(crate) fn land_new_segments(
     if choice.attachments == AttachmentScope::Names || batch_landed.is_empty() {
         return Ok(());
     }
+    let storage_key = identity.storage_key();
     let db = open_db(root)?;
     let policy = policy_key(choice);
     let selected: HashMap<&str, &Decision> = decisions
         .iter()
         .filter(|d| {
-            choice.includes_decision(d) && d.reference.account.eq_ignore_ascii_case(account)
+            choice.includes_decision(d) && identity.matches_decision_account(&d.reference.account)
         })
         .map(|d| (d.key.as_str(), d))
         .collect();
@@ -436,7 +467,7 @@ pub(crate) fn land_new_segments(
     }
     let mut worker = Worker {
         root,
-        account,
+        account: &storage_key,
         requested: HashSet::new(),
         source,
         choice,
@@ -531,7 +562,7 @@ pub(crate) fn land_new_segments(
                      WHERE NOT EXISTS (
                          SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
                      )",
-                    params![account, key, policy, pkey],
+                    params![storage_key, key, policy, pkey],
                 )?;
             }
             tx.commit()?;
@@ -566,23 +597,24 @@ pub(crate) fn has_unattempted_requests(root: &Path, attempted: &HashSet<String>)
 pub(crate) fn enrich(
     root: &Path,
     source: &mut dyn ImapSource,
-    account: &str,
+    identity: &AccountIdentity,
     choice: &Choice,
     decisions: &[Decision],
     landed: &[LandedRecord],
     on_batch: Option<BatchPublishHook<'_>>,
     attempted_requests: &mut HashSet<String>,
 ) -> Result<()> {
+    let storage_key = identity.storage_key();
     let db = open_db(root)?;
     let policy = policy_key(choice);
     let checked: HashSet<String> = db
         .prepare("SELECT key FROM checked WHERE account=?1 AND policy=?2")?
-        .query_map(params![account, policy], |r| r.get(0))?
+        .query_map(params![storage_key, policy], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
     let selected: HashMap<_, _> = decisions
         .iter()
         .filter(|d| {
-            choice.includes_decision(d) && d.reference.account.eq_ignore_ascii_case(account)
+            choice.includes_decision(d) && identity.matches_decision_account(&d.reference.account)
         })
         .map(|d| (d.key.as_str(), d))
         .collect();
@@ -611,7 +643,7 @@ pub(crate) fn enrich(
                 .insert(rec.key.as_str(), (rec, d));
         }
     }
-    upsert_reports(&db, account, done, eligible)?;
+    upsert_reports(&db, &storage_key, done, eligible)?;
     let save_progress = |history_done: usize| -> Result<()> {
         let mut state = store::read_state(root)?;
         if (state.file_history_done, state.file_history_total) != (history_done, history_total) {
@@ -633,7 +665,7 @@ pub(crate) fn enrich(
 
     let mut worker = Worker {
         root,
-        account,
+        account: &storage_key,
         requested,
         source,
         choice,
@@ -649,7 +681,7 @@ pub(crate) fn enrich(
             // A segment can come back through the owner's Restore action.
             // Leave the check open without bringing any content back ourselves.
             done += group.len();
-            upsert_reports(&worker.db, account, done, eligible)?;
+            upsert_reports(&worker.db, &storage_key, done, eligible)?;
             if is_history {
                 history_done += group.len();
                 save_progress(history_done)?;
@@ -659,11 +691,9 @@ pub(crate) fn enrich(
         let file = dir.join("conversation_transcript.jsonl");
         let before = fs::read_to_string(&file).map_err(storage)?;
         let rows = parse_rows(&before)?;
-        if rows
+        if !rows
             .first()
-            .and_then(|r| r.pointer("/email/account"))
-            .and_then(Value::as_str)
-            != Some(account)
+            .is_some_and(|r| identity.owns_transcript_header(r))
         {
             continue;
         }
@@ -762,14 +792,14 @@ pub(crate) fn enrich(
                  WHERE NOT EXISTS (
                      SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
                  )",
-                params![account, key, policy, pkey],
+                params![storage_key, key, policy, pkey],
             )?;
             if inserted > 0 {
                 newly_checked += 1;
             }
         }
         done += newly_checked;
-        upsert_reports(&tx, account, done, eligible)?;
+        upsert_reports(&tx, &storage_key, done, eligible)?;
         tx.commit()?;
         if is_history && newly_checked > 0 {
             history_done += newly_checked;

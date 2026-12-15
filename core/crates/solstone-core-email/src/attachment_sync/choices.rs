@@ -73,8 +73,8 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
         return Ok(out);
     }
     let cache = HeaderCache::open(&store::header_cache_path(root))?;
-    let account = store::read_account(root)?
-        .map(|a| a.account)
+    let storage_key = store::read_account(root)?
+        .map(|a| store::AccountIdentity::from_meta(&a).storage_key())
         .unwrap_or_default();
     let db = read_db(root)?;
     let mut exists = db
@@ -106,7 +106,7 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
                     let pdf = c.kind == Some(AttachmentKind::Pdf);
                     counts.images += usize::from(image);
                     counts.pdfs += usize::from(pdf);
-                    let id = super::occurrence_id(&account, &h, &c);
+                    let id = super::occurrence_id(&storage_key, &h, &c);
                     let processed: bool = match &mut exists {
                         Some(statement) => statement.query_row([&id], |r| r.get(0))?,
                         None => false,
@@ -165,9 +165,16 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     if !valid_id(id) {
         return Err(EmailError::InvalidInput("invalid file".into()));
     }
-    let account = store::read_credentials(root)?
-        .ok_or(EmailError::NotConnected)?
-        .account;
+    let creds = store::read_credentials(root)?.ok_or(EmailError::NotConnected)?;
+    let identity = match store::read_account(root)? {
+        Some(meta) => store::AccountIdentity::from_meta(&meta),
+        None => store::AccountIdentity {
+            account: creds.account.clone(),
+            account_subject: creds.account_subject.clone(),
+            owner_aliases: Vec::new(),
+        },
+    };
+    let storage_key = identity.storage_key();
     let choice = store::read_choice(root)?
         .ok_or_else(|| EmailError::InvalidInput("choose email first".into()))?;
     let dir = segment_dir(root, day, seg)
@@ -176,11 +183,9 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     let rows = parse_rows(
         &fs::read_to_string(dir.join("conversation_transcript.jsonl")).map_err(storage)?,
     )?;
-    if rows
+    if !rows
         .first()
-        .and_then(|r| r.pointer("/email/account"))
-        .and_then(Value::as_str)
-        != Some(&account)
+        .is_some_and(|r| identity.owns_transcript_header(r))
     {
         return Err(EmailError::NotConnected);
     }
@@ -229,7 +234,7 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
         .iter()
         .find(|d| {
             d.key == owner_key
-                && d.reference.account.eq_ignore_ascii_case(&account)
+                && identity.matches_decision_account(&d.reference.account)
                 && choice.includes_decision(d)
         })
         .ok_or_else(|| {
@@ -256,7 +261,7 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     {
         tx.execute(
             "DELETE FROM checked WHERE account=?1 AND key=?2",
-            params![account, d.key],
+            params![storage_key, d.key],
         )?;
     }
     tx.commit()?;
