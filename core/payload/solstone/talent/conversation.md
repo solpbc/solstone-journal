@@ -17,7 +17,7 @@
   }
 }
 
-$facets
+$facets_names
 
 $activity_context
 
@@ -61,7 +61,8 @@ In email and messages, say who wrote to whom. Reading a message is not writing i
 
 ## The body
 
-- Start with one sentence that begins with "You" and says what this activity was and how it came out, for example "You met with Mina to settle the launch date and agreed on May 4." It is the line the morning briefing shows.
+- Start with one sentence that begins with "You" and says what this activity was and how it came out, matching its actual scale — for example "You met with Mina to settle the launch date and agreed on May 4" for a substantive meeting, or "You had a brief exchange while picking up an order" for a short casual interaction. Never call a brief or casual exchange a "meeting" or "gathering", and never invent a role or relationship (such as "colleague", "visitor", "friend", or "family") that the activity does not state. It is the line the morning briefing shows.
+- Never import background facts, biographies, or relationships from the facet reference list into the story or relations; only use names from it when the activity itself names or recognizes that person. Never write numbered speaker labels ("Speaker 1", "Speaker 2") in the story.
 - Then tell what happened in order, in your own words: the main points, who raised them, what was decided or left open, and any follow-ups someone took on. Never recite the transcript, and never string quoted lines together one after another.
 - Keep to this activity as its description tells it. Leave out a show, video or broadcast playing nearby, another conversation, and other work happening at the same time.
 - Quote at most 3 short phrases, copied exactly, only when the words themselves matter (a decision, a disagreement, a promise), each credited to whoever said it.

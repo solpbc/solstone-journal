@@ -203,7 +203,7 @@ pub fn compute_facet_clues_roster(
                 has_principal = true;
                 continue;
             }
-            if is_placeholder_identity(&entity.identity) {
+            if is_placeholder_identity(&entity.entity_id, &entity.identity) {
                 continue;
             }
             let (count, observed_at) = observation_signal(journal_root, facet, &entity);
@@ -383,7 +383,7 @@ pub fn clue_facet_for_entity(
     if active_facet_count < 2
         || entity_identity.get("blocked") == Some(&Value::Bool(true))
         || is_principal_identity(entity_identity)
-        || is_placeholder_identity(entity_identity)
+        || is_placeholder_identity(entity_id, entity_identity)
     {
         return Ok(EntityClueStatus {
             clue_facet: None,
@@ -427,7 +427,10 @@ pub fn clue_facet_for_entity(
     .unwrap_or_default();
     let winner_live: Vec<ScopedFacetEntity> = winner_links
         .into_iter()
-        .filter(|e| !is_principal_identity(&e.identity) && !is_placeholder_identity(&e.identity))
+        .filter(|e| {
+            !is_principal_identity(&e.identity)
+                && !is_placeholder_identity(&e.entity_id, &e.identity)
+        })
         .collect();
 
     if !winner_live.iter().any(|e| e.entity_id == entity_id) {
@@ -638,8 +641,9 @@ fn is_principal_identity(identity: &Value) -> bool {
     identity.get("is_principal").is_some_and(value_is_truthy)
 }
 
-fn is_placeholder_identity(identity: &Value) -> bool {
-    solstone_core_entity::is_placeholder_name(&identity_field(identity, "name"))
+fn is_placeholder_identity(entity_id: &str, identity: &Value) -> bool {
+    solstone_core_entity::is_placeholder_name_or_slug(entity_id)
+        || solstone_core_entity::is_placeholder_name_or_slug(&identity_field(identity, "name"))
 }
 
 fn value_is_truthy(value: &Value) -> bool {

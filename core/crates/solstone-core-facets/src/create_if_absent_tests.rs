@@ -850,3 +850,164 @@ fn ensure_handles_retired_owner_legacy_owner_and_damaged_files() {
         assert_eq!(snapshot(root), before);
     }
 }
+
+#[test]
+fn placeholder_and_non_entity_person_labels_decline_and_never_respawn() {
+    // 1. Unclaimed placeholder names and underscore/punctuation variants decline with zero writes.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        for placeholder in [
+            "Speaker 1",
+            "Speaker 12",
+            "speaker_1",
+            "SPEAKER_01",
+            "Speaker-1",
+            "Speaker 1:",
+            "unknown_speaker",
+            "Unknown",
+            "Participant 3",
+            "Colleague A",
+        ] {
+            assert_ensure_declined_and_nothing_written(root, "Person", placeholder);
+            let before = snapshot(root);
+            assert_eq!(
+                create_facet_entity_if_absent(root, "work", "Person", placeholder, "note").unwrap(),
+                FacetEntityCreateOutcome::Exists,
+                "{placeholder}"
+            );
+            assert_eq!(snapshot(root), before, "{placeholder}");
+        }
+    }
+
+    // 2. Legacy placeholder identities (named, nameless, and already actively attached)
+    //    decline across name, slug, and alias queries (never returning AlreadyAttached).
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        write_identity(
+            root,
+            "speaker_1",
+            json!({"id": "speaker_1", "name": "Speaker 1", "type": "Person", "aka": ["Voice A"]}),
+        );
+        write_json(
+            root,
+            "facets/work/entities/speaker_1/entity.json",
+            &json!({"entity_id": "speaker_1", "description": "legacy"}),
+        );
+        write_identity(
+            root,
+            "speaker_2",
+            json!({"id": "speaker_2", "name": "", "type": "Person", "aka": ["Anon Voice"]}),
+        );
+        for query in [
+            "Speaker 1",
+            "speaker_1",
+            "Voice A",
+            "speaker_2",
+            "Anon Voice",
+        ] {
+            assert_ensure_declined_and_nothing_written(root, "Person", query);
+        }
+    }
+
+    // 3. Deleted placeholder slugs in retired.json never respawn as speaker_1_2.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        write_json(
+            root,
+            "entities/retired.json",
+            &json!({"ids": {"speaker_1": {"state": "deleted", "dir": "speaker_1"}}}),
+        );
+        for variant in ["Speaker 1", "speaker_1", "SPEAKER_01", "Speaker-1"] {
+            assert_ensure_declined_and_nothing_written(root, "Person", variant);
+            let before = snapshot(root);
+            assert_eq!(
+                create_facet_entity_if_absent(root, "work", "Person", variant, "note").unwrap(),
+                FacetEntityCreateOutcome::Exists,
+                "{variant}"
+            );
+            assert_eq!(snapshot(root), before, "{variant}");
+        }
+        assert!(!root.join("entities/speaker_1_2").exists());
+    }
+
+    // 4. Shared non-entity Person role/self-pronoun labels decline while real names and
+    //    non-Person entities carrying those words succeed.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        for label in [
+            "You",
+            "Owner",
+            "The Owner",
+            "User",
+            "The User",
+            "Your Agent",
+            "AI Assistant",
+            "Another Person",
+            "woman",
+            "someone",
+            "your_agent",
+            "the-owner",
+            "You:",
+        ] {
+            assert_ensure_declined_and_nothing_written(root, "Person", label);
+            let before = snapshot(root);
+            assert_eq!(
+                create_facet_entity_if_absent(root, "work", "Person", label, "note").unwrap(),
+                FacetEntityCreateOutcome::Exists,
+                "{label}"
+            );
+            assert_eq!(snapshot(root), before, "{label}");
+        }
+        // Real multi-word names, non-Person generic titles, and non-ASCII/diacritic
+        // personal names whose unidecode transliteration collides with short English words
+        // ("Mân" -> "man", "尤" -> "you", "이" -> "i") must still succeed.
+        for (etype, allowed) in [
+            ("Person", "Sara Guest"),
+            ("Person", "Guy Stranger"),
+            ("Person", "Mân"),
+            ("Person", "尤"),
+            ("Person", "이"),
+            ("Project", "Guest"),
+        ] {
+            let outcome =
+                create_or_attach_facet_entity(root, "work", etype, allowed, "Valid").unwrap();
+            assert!(
+                matches!(outcome, FacetEntityEnsureOutcome::Created { .. }),
+                "{etype} {allowed:?} should be created, got {outcome:?}"
+            );
+        }
+    }
+
+    // 5. Fail-closed negative twins: unreadable hidden-names.json still fails closed on
+    //    placeholders, and unreadable journal.json / retired.json still fail closed on real names.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        fs::write(root.join("facets/work/hidden-names.json"), b"{broken").unwrap();
+        let err =
+            create_or_attach_facet_entity(root, "work", "Person", "Speaker 1", "note").unwrap_err();
+        assert!(
+            matches!(err, FacetEntityWriteError::HiddenUndecidable(_)),
+            "got {err:?}"
+        );
+    }
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        create_test_facet(root, "work");
+        fs::create_dir_all(root.join("entities")).unwrap();
+        fs::write(root.join("entities/retired.json"), b"{broken").unwrap();
+        let err =
+            create_or_attach_facet_entity(root, "work", "Person", "Sam Chen", "note").unwrap_err();
+        assert!(matches!(err, FacetEntityWriteError::Io(_)), "got {err:?}");
+    }
+}

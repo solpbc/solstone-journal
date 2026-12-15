@@ -4360,6 +4360,12 @@ fn consolidate_span_days(
                         emails: item_emails,
                     },
                 );
+            } else if solstone_core_entity::is_placeholder_name_or_slug(&item.entity_id)
+                || solstone_core_entity::is_placeholder_name_or_slug(&item_name)
+            {
+                // Legacy placeholder entities never receive span observations,
+                // aliases, or emails, and never collide real lookups.
+                continue;
             } else {
                 let target = ActiveFacetTarget {
                     entity_id: item.entity_id.clone(),
@@ -4454,6 +4460,8 @@ fn consolidate_span_days(
                             .is_some_and(|em| owner_or_blocked.contains(em))
                         || hides.is_hidden(name)
                         || detached_or_blocked.contains(name)
+                        || solstone_core_entity::is_placeholder_name_or_slug(name)
+                        || solstone_core_entity::is_non_entity_person_label(name)
                         || signs_as_a_service(name)
                         || is_bulk_or_automated_actor(name, email.as_deref())
                     {
@@ -4544,6 +4552,8 @@ fn consolidate_span_days(
                 if owner_or_blocked.contains(name)
                     || hides.is_hidden(name)
                     || detached_or_blocked.contains(name)
+                    || solstone_core_entity::is_placeholder_name_or_slug(name)
+                    || (etype == "Person" && solstone_core_entity::is_non_entity_person_label(name))
                     || (etype == "Person" && signs_as_a_service(name))
                     || is_bulk_or_automated_actor(name, None)
                 {
@@ -10905,5 +10915,194 @@ mod transient_detection_retry_tests {
                 "case code={code} retryable={retryable} expected held={expect_held}"
             );
         }
+    }
+
+    #[test]
+    fn consolidate_historical_backfill_span_skips_placeholders_and_generic_roles_without_respawn() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            r#"{"identity":{"name":"Jordan Hale","preferred":"Jordan","timezone":"UTC"}}"#,
+        )
+        .unwrap();
+        solstone_core_facets::create_facet(journal, "work", "Work", "Engineering", "", "", None)
+            .unwrap();
+
+        // Phase A: seed a pre-existing legacy `speaker_1` attached to `work` with alias "Voice A"
+        // alongside a real Person "Voice A" so we verify legacy placeholders are excluded from
+        // `active_index` (no observations/aliases/emails added, and no Ambiguous collision).
+        std::fs::create_dir_all(journal.join("entities/speaker_1")).unwrap();
+        std::fs::write(
+            journal.join("entities/speaker_1/entity.json"),
+            serde_json::json!({
+                "id": "speaker_1",
+                "name": "Speaker 1",
+                "type": "Person",
+                "aka": ["Voice A"],
+                "emails": []
+            })
+            .to_string(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(journal.join("facets/work/entities/speaker_1")).unwrap();
+        std::fs::write(
+            journal.join("facets/work/entities/speaker_1/entity.json"),
+            serde_json::json!({"entity_id": "speaker_1", "description": "legacy"}).to_string(),
+        )
+        .unwrap();
+
+        std::fs::create_dir_all(journal.join("entities/voice_a")).unwrap();
+        std::fs::write(
+            journal.join("entities/voice_a/entity.json"),
+            serde_json::json!({
+                "id": "voice_a",
+                "name": "Voice A",
+                "type": "Person",
+                "aka": [],
+                "emails": []
+            })
+            .to_string(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(journal.join("facets/work/entities/voice_a")).unwrap();
+        std::fs::write(
+            journal.join("facets/work/entities/voice_a/entity.json"),
+            serde_json::json!({"entity_id": "voice_a", "description": "Real contact"}).to_string(),
+        )
+        .unwrap();
+
+        // Write historical activities (participation) and detections across 3 days so every
+        // recurring candidate crosses SPAN_PERSON_MIN_DAYS (2) and SPAN_ORGANIZATION_MIN_EPISODES (3).
+        for (day, act_id, note) in [
+            ("20210510", "act_1", "Sprint review on release readiness."),
+            ("20210512", "act_2", "Follow-up on release milestones."),
+            ("20210514", "act_3", "Launch checklist sign-off."),
+        ] {
+            let seg = journal
+                .join("chronicle")
+                .join(day)
+                .join("import.email/100000_0");
+            std::fs::create_dir_all(&seg).unwrap();
+            span_exchange(
+                &seg,
+                &[
+                    ("Elena Park", "elena@example.com"),
+                    ("Voice A", "voice.a@example.com"),
+                ],
+            );
+
+            let act_dir = journal.join("facets/work/activities");
+            std::fs::create_dir_all(&act_dir).unwrap();
+            std::fs::write(
+                act_dir.join(format!("{day}.jsonl")),
+                format!(
+                    "{}\n",
+                    serde_json::json!({
+                        "id": act_id,
+                        "facet": "work",
+                        "activity": "email",
+                        "stream": "import.email",
+                        "segments": ["100000_0"],
+                        "summary": note,
+                        "participation": [
+                            {"name": "Speaker 1", "role": "heard", "source": "voice", "confidence": 0.9, "context": note},
+                            {"name": "speaker_1", "role": "heard", "source": "voice", "confidence": 0.9, "context": note},
+                            {"name": "Speaker 14", "role": "heard", "source": "voice", "confidence": 0.9, "context": note},
+                            {"name": "woman", "role": "heard", "source": "transcript", "confidence": 0.9, "context": note},
+                            {"name": "your agent", "role": "attendee", "source": "transcript", "confidence": 0.9, "context": note},
+                            {"name": "someone", "role": "heard", "source": "transcript", "confidence": 0.9, "context": note},
+                            {"name": "Voice A", "role": "corresponded", "source": "transcript", "confidence": 1.0, "context": note},
+                            {"name": "Elena Park", "role": "corresponded", "source": "transcript", "confidence": 1.0, "context": note},
+                            {"name": "Sara Guest", "role": "attendee", "source": "transcript", "confidence": 1.0, "context": note}
+                        ]
+                    })
+                ),
+            )
+            .unwrap();
+
+            let det_dir = journal.join("facets/work/entities");
+            std::fs::create_dir_all(&det_dir).unwrap();
+            std::fs::write(
+                det_dir.join(format!("{day}.jsonl")),
+                [
+                    serde_json::json!({"name": "Speaker 1", "type": "Person", "centrality": "high", "description": note, "segments": ["import.email/100000_0"]}),
+                    serde_json::json!({"name": "Speaker-14", "type": "Person", "centrality": "high", "description": note, "segments": ["import.email/100000_0"]}),
+                    serde_json::json!({"name": "Unknown", "type": "Person", "centrality": "high", "description": note, "segments": ["import.email/100000_0"]}),
+                    serde_json::json!({"name": "woman", "type": "Person", "centrality": "high", "description": note, "segments": ["import.email/100000_0"]}),
+                    serde_json::json!({"name": "Guest", "type": "Project", "centrality": "high", "description": "Guest portal project.", "segments": ["import.email/100000_0"]}),
+                ]
+                .into_iter()
+                .map(|row| row.to_string())
+                .collect::<Vec<_>>()
+                .join("\n")
+                    + "\n",
+            )
+            .unwrap();
+        }
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+        let scoped =
+            solstone_core_facets::list_scoped_facet_entities(journal, "work", false, false)
+                .expect("scoped entities");
+        let ids: BTreeSet<&str> = scoped.iter().map(|e| e.entity_id.as_str()).collect();
+        for expected in ["elena_park", "sara_guest", "voice_a", "guest"] {
+            assert!(ids.contains(expected), "missing {expected} in {ids:?}");
+        }
+        for forbidden in ["speaker_14", "unknown", "woman", "your_agent", "someone"] {
+            assert!(
+                !ids.contains(forbidden),
+                "unexpected {forbidden} in {ids:?}"
+            );
+        }
+        // Legacy `speaker_1` must have received zero observations and zero emails.
+        assert!(
+            !journal
+                .join("facets/work/entities/speaker_1/observations.jsonl")
+                .exists(),
+            "legacy speaker_1 must not accumulate span observations"
+        );
+        let legacy_speaker: Value = serde_json::from_str(
+            &std::fs::read_to_string(journal.join("entities/speaker_1/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(legacy_speaker["emails"], serde_json::json!([]));
+        // Real `voice_a` must have received observations cleanly (no Ambiguous collision).
+        assert!(
+            journal
+                .join("facets/work/entities/voice_a/observations.jsonl")
+                .exists(),
+            "real Voice A must receive span observations without colliding on legacy speaker_1"
+        );
+
+        // Phase B: delete legacy `speaker_1` and record RetiredState::Deleted in retired.json,
+        // changing backfill_span_fingerprint so consolidate_historical_backfill_span re-runs.
+        std::fs::remove_dir_all(journal.join("entities/speaker_1")).unwrap();
+        std::fs::remove_dir_all(journal.join("facets/work/entities/speaker_1")).unwrap();
+        std::fs::write(
+            journal.join("entities/retired.json"),
+            serde_json::json!({
+                "ids": {
+                    "speaker_1": {"state": "deleted", "dir": "speaker_1"}
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+        assert!(
+            !journal.join("entities/speaker_1").exists()
+                && !journal.join("entities/speaker_1_2").exists(),
+            "deleted speaker_1 must never respawn after retired.json digest churn"
+        );
+        assert!(
+            !journal.join("facets/work/entities/speaker_1").exists()
+                && !journal.join("facets/work/entities/speaker_1_2").exists(),
+            "deleted speaker_1 must never re-link into work facet"
+        );
     }
 }

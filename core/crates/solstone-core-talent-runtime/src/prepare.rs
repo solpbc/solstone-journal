@@ -2243,4 +2243,136 @@ mod tests {
             "{transcript}"
         );
     }
+
+    #[test]
+    fn shipped_conversation_talent_uses_facets_names_without_descriptions_across_prepare_paths() {
+        let root = tempfile::tempdir().expect("root");
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let talent_root = root.path().join("talent");
+        let journal = root.path().join("journal");
+        for directory in [
+            talent_root.clone(),
+            root.path().join("apps"),
+            journal.join("config"),
+            journal.join("entities/ada"),
+            journal.join("chronicle/20260101/090000_60"),
+        ] {
+            fs::create_dir_all(directory).expect("fixture directory");
+        }
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"identity":{"preferred":"Soleil"},"providers":{"active":{"provider":"local","model":"test"}}}"#,
+        )
+        .expect("journal config");
+        solstone_core_facets::create_facet(&journal, "work", "Work", "Work", "", "", None)
+            .expect("facet");
+        let work_id =
+            solstone_core_facets::observe_facet_write_identity(&journal, "work").expect("work id");
+        fs::create_dir_all(journal.join("facets/work/entities/ada")).expect("link dir");
+        fs::write(
+            journal.join("entities/ada/entity.json"),
+            r#"{"id":"ada","name":"Ada","type":"Person","aka":["A."]}"#,
+        )
+        .expect("entity");
+        fs::write(
+            journal.join("facets/work/entities/ada/entity.json"),
+            r#"{"entity_id":"ada","description":"Stale facet biography that must not enter conversation."}"#,
+        )
+        .expect("link");
+        fs::write(
+            journal.join("chronicle/20260101/090000_60/audio.jsonl"),
+            r#"{"start":"00:00:01","sentence_id":1,"speaker":1,"text":"Quick check-in on release timing."}"#,
+        )
+        .expect("audio");
+        for entry in fs::read_dir(payload.join("talent")).expect("talents") {
+            let path = entry.expect("talent").path();
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            if name == "conversation.md" || name.ends_with(".schema.json") {
+                fs::copy(&path, talent_root.join(&name)).expect("talent copy");
+            }
+        }
+        let paths = RuntimePaths {
+            talent_root,
+            apps_root: root.path().join("apps"),
+            templates_dir: payload.join("think/templates"),
+        };
+        let exec_ctx = ExecutionContext { journal };
+
+        // (a) Execution path (`day` + `facet: Some("work")` + `activity`).
+        let execution = prepare(
+            json!({
+                "name": "conversation",
+                "day": "20260101",
+                "facet": "work",
+                "span": ["090000_60"],
+                "activity": {
+                    "id": "social_090000_60",
+                    "activity": "social",
+                    "destination_id": work_id,
+                    "segments": ["090000_60"]
+                }
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+            &paths,
+            &exec_ctx,
+            PrepareMode::Execute,
+        )
+        .expect("execute prepare");
+        let exec_instr = execution.config["user_instruction"].as_str().unwrap();
+        assert!(exec_instr.contains("## Facet Focus"), "{exec_instr}");
+        assert!(
+            exec_instr.contains("- **Person**: Ada (A.)"),
+            "{exec_instr}"
+        );
+        assert!(
+            !exec_instr.contains("Stale facet biography"),
+            "{exec_instr}"
+        );
+        assert!(!exec_instr.contains("$facets_names"), "{exec_instr}");
+
+        // (b) Focused preview path (no `day`, `facet: Some("work")`).
+        let focused_preview = prepare(
+            json!({"name": "conversation", "facet": "work"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &paths,
+            &exec_ctx,
+            PrepareMode::Preview,
+        )
+        .expect("focused preview");
+        let focused_instr = focused_preview.config["user_instruction"].as_str().unwrap();
+        assert!(focused_instr.contains("## Facet Focus"), "{focused_instr}");
+        assert!(
+            focused_instr.contains("- **Person**: Ada (A.)"),
+            "{focused_instr}"
+        );
+        assert!(
+            !focused_instr.contains("Stale facet biography"),
+            "{focused_instr}"
+        );
+        assert!(!focused_instr.contains("$facets_names"), "{focused_instr}");
+
+        // (c) Unfocused preview path (no `day`, `facet: None`).
+        let unfocused_preview = prepare(
+            json!({"name": "conversation"}).as_object().unwrap().clone(),
+            &paths,
+            &exec_ctx,
+            PrepareMode::Preview,
+        )
+        .expect("unfocused preview");
+        let unfocused_instr = unfocused_preview.config["user_instruction"]
+            .as_str()
+            .unwrap();
+        assert!(
+            unfocused_instr.contains("## Available Facets"),
+            "{unfocused_instr}"
+        );
+        assert!(
+            !unfocused_instr.contains("$facets_names"),
+            "{unfocused_instr}"
+        );
+    }
 }

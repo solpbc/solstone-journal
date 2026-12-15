@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use crate::facets_context::resolve_facets_in;
+use crate::facets_context::resolve_facets_pair_in;
 use crate::schema::load_talent_schema_in;
 use crate::templates::compose_prompt_body_in;
 use solstone_core_talent_config::{TalentConfig, validate_access_tier_in, validate_cwd_in};
@@ -142,9 +142,10 @@ pub fn compose_prompt_body_with_facets_in(
     focused_facet: Option<&str>,
     context: &BTreeMap<String, String>,
 ) -> Result<String, String> {
-    let facets = resolve_facets_in(locale, journal_root, focused_facet)?;
+    let (facets, facets_names) = resolve_facets_pair_in(locale, journal_root, focused_facet)?;
     let mut context = context.clone();
     context.insert("facets".to_owned(), facets);
+    context.insert("facets_names".to_owned(), facets_names);
     compose_prompt_body_in(locale, body, journal_root, templates_dir, &context)
 }
 
@@ -345,5 +346,113 @@ mod tests {
         );
         assert!(composed.get("schema").is_none());
         assert!(composed.get("json_schema").is_none());
+    }
+
+    #[test]
+    fn compose_prompt_body_substitutes_facets_and_facets_names_including_nested_templates() {
+        let root = setup();
+        fs::create_dir_all(root.path().join("entities/ada")).expect("entity dir");
+        fs::write(
+            root.path().join("entities/ada/entity.json"),
+            r#"{"id":"ada","name":"Ada","type":"Person","aka":["A."]}"#,
+        )
+        .expect("entity");
+        fs::create_dir_all(root.path().join("facets/work/entities/ada")).expect("link dir");
+        fs::write(
+            root.path().join("facets/work/entities/ada/entity.json"),
+            r#"{"entity_id":"ada","description":"Long bio that must not leak into facets_names."}"#,
+        )
+        .expect("link");
+        fs::write(
+            root.path().join("think/templates/nested_full.md"),
+            "NESTED_FULL:\n$facets\n",
+        )
+        .expect("nested template");
+
+        // Body uses $facets_names, braced ${facets_names}, capitalized $Facets_names,
+        // and a nested template referencing $facets — all must expand from one load.
+        let rendered = compose_prompt_body_with_facets_in(
+            solstone_core_cli_copy::ENGLISH,
+            "NAMES:\n$facets_names\nBRACED:\n${facets_names}\nCAP:\n$Facets_names\n$nested_full",
+            root.path(),
+            &root.path().join("think/templates"),
+            Some("work"),
+            &BTreeMap::new(),
+        )
+        .expect("composed");
+        assert!(
+            !rendered.contains("$facets")
+                && !rendered.contains("${facets")
+                && !rendered.contains("$Facets"),
+            "{rendered}"
+        );
+        let (names_part, nested_part) = rendered
+            .split_once("NESTED_FULL:\n")
+            .expect("nested section");
+        let (plain_part, rest) = names_part.split_once("BRACED:\n").expect("braced section");
+        let (braced_part, cap_part) = rest.split_once("CAP:\n").expect("capitalized section");
+        for (label, section, expected_entity, forbidden_bio) in [
+            (
+                "plain",
+                plain_part,
+                "- **Person**: Ada (A.)",
+                "Long bio that must not leak",
+            ),
+            (
+                "braced",
+                braced_part,
+                "- **Person**: Ada (A.)",
+                "Long bio that must not leak",
+            ),
+            (
+                "cap",
+                cap_part,
+                "- **person**: ada (a.)",
+                "long bio that must not leak",
+            ),
+        ] {
+            assert!(section.contains(expected_entity), "{label}: {section}");
+            assert!(!section.contains(forbidden_bio), "{label}: {section}");
+        }
+        assert!(
+            nested_part.contains("Long bio that must not leak"),
+            "{nested_part}"
+        );
+
+        // Unfocused (`None`) expands cleanly.
+        let unfocused = compose_prompt_body_with_facets_in(
+            solstone_core_cli_copy::ENGLISH,
+            "$facets_names",
+            root.path(),
+            &root.path().join("think/templates"),
+            None,
+            &BTreeMap::new(),
+        )
+        .expect("unfocused");
+        assert!(
+            unfocused.contains("## Available Facets") && !unfocused.contains("$facets_names"),
+            "{unfocused}"
+        );
+
+        // Missing focused facet propagates the same localized error on a $facets_names-only body.
+        let err_names = compose_prompt_body_with_facets_in(
+            solstone_core_cli_copy::ENGLISH,
+            "$facets_names",
+            root.path(),
+            &root.path().join("think/templates"),
+            Some("missing"),
+            &BTreeMap::new(),
+        )
+        .expect_err("missing facet");
+        let err_full = compose_prompt_body_with_facets_in(
+            solstone_core_cli_copy::ENGLISH,
+            "$facets",
+            root.path(),
+            &root.path().join("think/templates"),
+            Some("missing"),
+            &BTreeMap::new(),
+        )
+        .expect_err("missing facet");
+        assert_eq!(err_names, err_full);
     }
 }

@@ -612,8 +612,9 @@ pub enum FacetEntityEnsureOutcome {
         identity: Value,
     },
     /// The name was declined (ambiguous, detached in this facet, blocked,
-    /// hidden, owner/principal, cross-type, collided, merged retired id, or
-    /// empty slug). Nothing was written.
+    /// hidden, owner/principal, placeholder, non-entity `Person` label,
+    /// cross-type, collided, merged retired id, or empty slug). Nothing was
+    /// written.
     Declined,
 }
 
@@ -627,7 +628,9 @@ pub enum FacetEntityEnsureOutcome {
 ///   a tie between identities counts, since either may be the one meant;
 /// - its slug is a live identity's id, or one merged away;
 /// - it is one of the owner's configured names or emails and `entity_type` is
-///   `Person`. The owner's principal entity is covered by the first rule.
+///   `Person`. The owner's principal entity is covered by the first rule;
+/// - it is a placeholder name/slug (e.g. `Speaker 1`, `speaker_1`, `Unknown`)
+///   or a non-entity `Person` self-pronoun / generic role label.
 ///
 /// A slug kept from a deleted entity isn't taken: the new entity is made
 /// under the next free id, so it never inherits what still names the one
@@ -707,9 +710,9 @@ fn create_facet_entity_if_absent_inner(
 /// Unlike [`attach_or_reactivate_entity`], this matches across display name,
 /// alias, email, and id/slug in one pass, never reactivates a detached link,
 /// never modifies an existing identity on attach, never crosses entity types,
-/// declines hidden, blocked, owner/principal, ambiguous, collided, or merged
-/// retired names, and fails closed when hidden names, journal config, or
-/// retired-entity records cannot be read.
+/// declines hidden, blocked, owner/principal, placeholder, non-entity `Person`
+/// label, ambiguous, collided, or merged retired names, and fails closed when
+/// hidden names, journal config, or retired-entity records cannot be read.
 pub fn create_or_attach_facet_entity(
     journal_root: &Path,
     facet_dir: &str,
@@ -879,6 +882,12 @@ fn classify_name_claim(
     let query_norm = normalize_resolution_query(name);
     let query_is_email = name.contains('@');
 
+    if solstone_core_entity::is_placeholder_name_or_slug(name)
+        || (entity_type == "Person" && solstone_core_entity::is_non_entity_person_label(name))
+    {
+        return Ok(NameClaim::Unavailable);
+    }
+
     let (owner_names, owner_emails) = if entity_type == "Person" {
         solstone_core_entity::journal_identity_names_and_emails(journal_root)
             .map_err(|error| FacetEntityWriteError::Io(io::Error::other(error.to_string())))?
@@ -959,8 +968,13 @@ fn classify_name_claim(
         if !matched.is_winner || matched.group_collided {
             return Ok(NameClaim::Unavailable);
         }
+        let display_name = identity_display_name(&matched.identity);
+        if solstone_core_entity::is_placeholder_name_or_slug(&matched.entity_id)
+            || solstone_core_entity::is_placeholder_name_or_slug(&display_name)
+        {
+            return Ok(NameClaim::Unavailable);
+        }
         if entity_type == "Person" {
-            let display_name = identity_display_name(&matched.identity);
             let aliases = identity_aliases(&matched.identity);
             let emails = identity_emails(&matched.identity);
             let matches_owner = owner_matches_name(&matched.entity_id)

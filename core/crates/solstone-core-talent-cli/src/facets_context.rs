@@ -10,13 +10,15 @@ use std::path::Path;
 
 use serde_json::Value;
 use solstone_core_facets::{
-    ScopedFacetEntity, clues_roster, is_placeholder_name, list_scoped_facet_entities_tolerant,
-    observation_summary, observe_declared_facet_inventory, observe_facet_declaration,
+    ScopedFacetEntity, clues_roster, is_placeholder_name_or_slug,
+    list_scoped_facet_entities_tolerant, observation_summary, observe_declared_facet_inventory,
+    observe_facet_declaration,
 };
 use solstone_core_journal_config::{read_journal_config, validate_owner_name};
 
 const MAX_ENTITIES_PER_FACET: usize = clues_roster::MAX_CLUES_PER_FACET;
 const MAX_ENTITY_LINE_CHARS: usize = 240;
+const MAX_DISPLAY_ALIASES: usize = 8;
 
 /// The facet names a talent is allowed to choose from, in the same sense the
 /// `$facets` prompt context uses: a facet directory with a readable declaration
@@ -101,21 +103,42 @@ pub(crate) fn resolve_facets(
     journal_root: &Path,
     focused_facet: Option<&str>,
 ) -> Result<String, String> {
-    resolve_facets_in(solstone_core_cli_copy::ENGLISH, journal_root, focused_facet)
+    resolve_facets_pair_in(solstone_core_cli_copy::ENGLISH, journal_root, focused_facet)
+        .map(|(facets, _)| facets)
 }
 
-pub(crate) fn resolve_facets_in(
-    locale: &str,
+#[cfg(test)]
+pub(crate) fn resolve_facets_names(
     journal_root: &Path,
     focused_facet: Option<&str>,
 ) -> Result<String, String> {
+    resolve_facets_pair_in(solstone_core_cli_copy::ENGLISH, journal_root, focused_facet)
+        .map(|(_, facets_names)| facets_names)
+}
+
+/// Resolve both `$facets` (full focused entity descriptions) and `$facets_names`
+/// (focused entity types, names, and aliases without descriptions) from a single
+/// facet load. Unfocused summaries are already names-only, so both variables
+/// carry the same output when `focused_facet` is `None`.
+pub(crate) fn resolve_facets_pair_in(
+    locale: &str,
+    journal_root: &Path,
+    focused_facet: Option<&str>,
+) -> Result<(String, String), String> {
     match focused_facet {
-        Some(facet) => focused_summary(locale, journal_root, facet),
-        None => all_summaries(locale, journal_root),
+        Some(facet) => focused_summary_pair(locale, journal_root, facet),
+        None => {
+            let all = all_summaries(locale, journal_root)?;
+            Ok((all.clone(), all))
+        }
     }
 }
 
-fn focused_summary(locale: &str, journal_root: &Path, facet: &str) -> Result<String, String> {
+fn focused_summary_pair(
+    locale: &str,
+    journal_root: &Path,
+    facet: &str,
+) -> Result<(String, String), String> {
     let declaration = observe_facet_declaration(journal_root, facet)
         .map_err(|error| crate::preview::facet_detail(locale, &error))?
         .ok_or_else(|| {
@@ -125,11 +148,24 @@ fn focused_summary(locale: &str, journal_root: &Path, facet: &str) -> Result<Str
                 [("facet", &(facet))],
             )
         })?;
-    let mut output = format!(
+    let header = format!(
         "## Facet Focus\n# {}\n_Reference context only — not part of the activity. Never quote, paraphrase, or report this section as work performed._\n",
         declaration.title
     );
-    let entities = render_focused_entities(journal_root, facet);
+    let (role, ranked, omitted) = load_ranked_focused_entities(journal_root, facet);
+    let full = append_entities_section(
+        &header,
+        &render_ranked_entities(role.as_deref(), &ranked, omitted, true, ""),
+    );
+    let names = append_entities_section(
+        &header,
+        &render_ranked_entities(role.as_deref(), &ranked, omitted, false, ""),
+    );
+    Ok((full, names))
+}
+
+fn append_entities_section(header: &str, entities: &str) -> String {
+    let mut output = header.to_owned();
     if !entities.is_empty() {
         if !output.ends_with('\n') {
             output.push('\n');
@@ -137,9 +173,9 @@ fn focused_summary(locale: &str, journal_root: &Path, facet: &str) -> Result<Str
         if !output.ends_with("\n\n") {
             output.push('\n');
         }
-        output.push_str(&entities);
+        output.push_str(entities);
     }
-    Ok(output)
+    output
 }
 
 fn all_summaries(locale: &str, journal_root: &Path) -> Result<String, String> {
@@ -171,7 +207,10 @@ fn all_summaries(locale: &str, journal_root: &Path) -> Result<String, String> {
     Ok(output.trim().to_owned())
 }
 
-fn render_focused_entities(journal_root: &Path, facet_dir: &str) -> String {
+fn load_ranked_focused_entities(
+    journal_root: &Path,
+    facet_dir: &str,
+) -> (Option<String>, Vec<ScopedFacetEntity>, usize) {
     let live = list_scoped_facet_entities_tolerant(journal_root, facet_dir, false, false)
         .unwrap_or_default();
     let mut principals = Vec::new();
@@ -179,7 +218,9 @@ fn render_focused_entities(journal_root: &Path, facet_dir: &str) -> String {
     for entity in live {
         if is_principal_identity(&entity.identity) {
             principals.push(entity);
-        } else if !is_placeholder_name(&identity_field(&entity.identity, "name")) {
+        } else if !is_placeholder_name_or_slug(&entity.entity_id)
+            && !is_placeholder_name_or_slug(&identity_field(&entity.identity, "name"))
+        {
             others.push(entity);
         }
     }
@@ -196,25 +237,10 @@ fn render_focused_entities(journal_root: &Path, facet_dir: &str) -> String {
     // A focused render keeps a principal that formed no role line, so the owner
     // is still described there.
     others.extend(principals);
-    let entries = others
+    let mut ranked = others
         .into_iter()
         .map(|entity| {
             let (count, observed_at) = observation_signal(journal_root, facet_dir, &entity);
-            (count, observed_at, entity)
-        })
-        .collect();
-    render_ranked_entities(role, entries, true, "")
-}
-
-fn render_ranked_entities(
-    role: Option<String>,
-    entries: Vec<(usize, Option<i64>, ScopedFacetEntity)>,
-    include_descriptions: bool,
-    indent: &str,
-) -> String {
-    let mut ranked = entries
-        .into_iter()
-        .map(|(count, observed_at, entity)| {
             let name = identity_field(&entity.identity, "name").to_lowercase();
             (
                 Reverse(count),
@@ -227,22 +253,31 @@ fn render_ranked_entities(
     ranked.sort_by(|left, right| (left.0, left.1, &left.2).cmp(&(right.0, right.1, &right.2)));
     let omitted = ranked.len().saturating_sub(MAX_ENTITIES_PER_FACET);
     ranked.truncate(MAX_ENTITIES_PER_FACET);
+    let entities = ranked.into_iter().map(|(_, _, _, entity)| entity).collect();
+    (role, entities, omitted)
+}
+
+fn render_ranked_entities(
+    role: Option<&str>,
+    ranked: &[ScopedFacetEntity],
+    omitted: usize,
+    include_descriptions: bool,
+    indent: &str,
+) -> String {
     if role.is_none() && ranked.is_empty() {
         return String::new();
     }
     let mut output = String::new();
     if let Some(role) = role {
-        output.push_str(&role);
+        output.push_str(role);
         output.push('\n');
     }
     if !ranked.is_empty() {
-        if include_descriptions {
-            if !output.is_empty() {
-                output.push('\n');
-            }
-            output.push_str("## Entities\n\n");
+        if !output.is_empty() {
+            output.push('\n');
         }
-        for (_, _, _, entity) in &ranked {
+        output.push_str("## Entities\n\n");
+        for entity in ranked {
             output.push_str(&format_entity_line(entity, include_descriptions, indent));
             output.push('\n');
         }
@@ -322,7 +357,9 @@ fn display_name(identity: &Value) -> String {
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
+        .map(str::trim)
         .filter(|value| !value.is_empty())
+        .take(MAX_DISPLAY_ALIASES)
         .collect::<Vec<_>>();
     if aka.is_empty() {
         name
@@ -336,11 +373,11 @@ fn format_entity_line(
     include_descriptions: bool,
     indent: &str,
 ) -> String {
-    if !include_descriptions {
-        return format!("{indent}- {}", identity_field(&entity.identity, "name"));
-    }
     let type_name = identity_field(&entity.identity, "type");
     let prefix = format!("- **{type_name}**: {}", display_name(&entity.identity));
+    if !include_descriptions {
+        return format!("{indent}{prefix}");
+    }
     let description = entity
         .relationship
         .get("description")
@@ -1543,5 +1580,141 @@ mod tests {
         let out_token = truncate_to_line_budget(&p10, token);
         assert_eq!(out_token.chars().count(), MAX_ENTITY_LINE_CHARS);
         assert_eq!(out_token, format!("{p10} - https://e…"));
+    }
+
+    #[test]
+    fn focused_summary_names_omits_descriptions_keeps_types_and_aliases_and_excludes_placeholders()
+    {
+        let root = tempfile::tempdir().expect("root");
+        fs::create_dir_all(root.path().join("config")).expect("config dir");
+        fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"name":"Soleil Rivera","preferred":"Soleil"}}"#,
+        )
+        .expect("journal config");
+        declaration(root.path(), "work", r#"{"title":"Work"}"#);
+        attach(
+            root.path(),
+            "work",
+            "soleil",
+            "link_soleil",
+            r#"{"id":"soleil","name":"Soleil Rivera","type":"Person","is_principal":true}"#,
+            r#"{"entity_id":"soleil","description":"Principal architect"}"#,
+        );
+        attach(
+            root.path(),
+            "work",
+            "speaker_2",
+            "link_speaker_2",
+            r#"{"id":"speaker_2","name":"Speaker 2","type":"Person"}"#,
+            r#"{"entity_id":"speaker_2","description":"Unidentified voice"}"#,
+        );
+        observations(
+            root.path(),
+            "work",
+            "link_speaker_2",
+            &observation_lines(99, 9_000),
+        );
+        attach(
+            root.path(),
+            "work",
+            "ada",
+            "link_ada",
+            r#"{"id":"ada","name":"Ada","type":"Person","aka":["A.","Ada L."]}"#,
+            r#"{"entity_id":"ada","description":"Stale historical biography from last year."}"#,
+        );
+        observations(
+            root.path(),
+            "work",
+            "link_ada",
+            &observation_lines(50, 8_000),
+        );
+        for index in 0..20 {
+            let id = format!("member_{index:02}");
+            let name = format!("Member{index:02}");
+            attach(
+                root.path(),
+                "work",
+                &id,
+                &format!("link_{id}"),
+                &format!(r#"{{"id":"{id}","name":"{name}","type":"Person"}}"#),
+                &format!(r#"{{"entity_id":"{id}","description":"Bio {index}"}}"#),
+            );
+            observations(
+                root.path(),
+                "work",
+                &format!("link_{id}"),
+                &observation_lines(20 - index, 5_000),
+            );
+        }
+
+        let names = resolve_facets_names(root.path(), Some("work")).expect("focused names");
+        assert!(names.contains("## Facet Focus\n# Work\n"), "{names}");
+        assert!(
+            names.contains("**Soleil's Role**: Principal architect"),
+            "{names}"
+        );
+        assert!(names.contains("## Entities\n\n"), "{names}");
+        assert!(
+            names.contains("- **Person**: Ada (A., Ada L.)\n"),
+            "expected type + name + aliases without description: {names}"
+        );
+        assert!(
+            !names.contains("Stale historical biography"),
+            "focused names must omit descriptions: {names}"
+        );
+        assert!(!names.contains("Speaker 2"), "{names}");
+        assert!(names.contains("- _and 1 more entities_"), "{names}");
+
+        // Unfocused parity with `$facets` and missing-facet error parity.
+        assert_eq!(
+            resolve_facets_names(root.path(), None).expect("unfocused names"),
+            resolve_facets(root.path(), None).expect("unfocused full")
+        );
+        assert_eq!(
+            resolve_facets_names(root.path(), Some("missing")),
+            resolve_facets(root.path(), Some("missing"))
+        );
+    }
+
+    #[test]
+    fn display_name_caps_aliases_at_max_display_aliases_and_skips_blank_entries() {
+        let root = tempfile::tempdir().expect("root");
+        declaration(root.path(), "work", r#"{"title":"Work"}"#);
+        attach(
+            root.path(),
+            "work",
+            "exact8",
+            "link_exact8",
+            r#"{"id":"exact8","name":"Exact","type":"Project","aka":["E1","E2","E3","E4","E5","E6","E7","E8"]}"#,
+            r#"{"entity_id":"exact8","description":"Exact eight"}"#,
+        );
+        attach(
+            root.path(),
+            "work",
+            "many",
+            "link_many",
+            r#"{"id":"many","name":"Many","type":"Project","aka":["","   "," A1 ","A2","A3","A4","A5","A6","A7","A8","A9","A10"]}"#,
+            r#"{"entity_id":"many","description":"Over cap"}"#,
+        );
+
+        let full = resolve_facets(root.path(), Some("work")).expect("full");
+        let names = resolve_facets_names(root.path(), Some("work")).expect("names");
+        for rendered in [&full, &names] {
+            assert!(
+                rendered.contains("- **Project**: Exact (E1, E2, E3, E4, E5, E6, E7, E8)"),
+                "{rendered}"
+            );
+            assert!(
+                rendered.contains("- **Project**: Many (A1, A2, A3, A4, A5, A6, A7, A8)"),
+                "{rendered}"
+            );
+            assert!(
+                !rendered.contains("A9") && !rendered.contains("A10"),
+                "{rendered}"
+            );
+        }
+        assert!(full.contains("Over cap"), "{full}");
+        assert!(!names.contains("Over cap"), "{names}");
     }
 }

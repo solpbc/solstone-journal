@@ -56,7 +56,10 @@ pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_lin
 pub use moment_copies::{Moment, merge_moment_copies, moment_key};
 pub use solstone_core_entity::facet_links;
 pub use solstone_core_entity::hidden_names;
-pub use solstone_core_entity::{EntityIdentityMap, is_placeholder_name, read_identity_map};
+pub use solstone_core_entity::{
+    EntityIdentityMap, is_non_entity_person_label, is_placeholder_name,
+    is_placeholder_name_or_slug, read_identity_map,
+};
 pub use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, JournalAddition,
     MembershipSource, OwnerEditRevisions, OwnerHolds, ShareDetailPolicy, experience_field_held,

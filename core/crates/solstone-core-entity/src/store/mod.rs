@@ -63,7 +63,8 @@ pub use identity::{
 };
 pub use journal_entities::{
     JournalEntity, ResolvedEntityIdentities, every_journal_entity,
-    every_journal_entity_with_resolved_identities, is_admissible_person, is_placeholder_name,
+    every_journal_entity_with_resolved_identities, is_admissible_person,
+    is_non_entity_person_label, is_placeholder_name, is_placeholder_name_or_slug,
     live_journal_entities, load_all_journal_entities, load_all_journal_entities_in,
 };
 pub use lifecycle::{

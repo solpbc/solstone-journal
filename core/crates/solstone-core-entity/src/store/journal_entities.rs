@@ -71,6 +71,66 @@ pub fn is_placeholder_name(name: &str) -> bool {
     )
 }
 
+/// Return whether an entity name or its normalized slug form is a placeholder label.
+///
+/// Catches underscore and punctuation forms such as `"speaker_1"`, `"SPEAKER_01"`,
+/// `"Speaker-1"`, `"Speaker 1:"`, and `"unknown_speaker"` whose entity slugs collide
+/// with placeholder entity ids even when `normalize_resolution_query` keeps punctuation.
+pub fn is_placeholder_name_or_slug(name: &str) -> bool {
+    if is_placeholder_name(name) {
+        return true;
+    }
+    let slug = solstone_core_entity_matching::entity_slug(name);
+    !slug.is_empty() && is_placeholder_name(&slug.replace('_', " "))
+}
+
+/// Return whether a `Person` name is an owner self-pronoun or generic
+/// non-name role label rather than a real person's name.
+pub fn is_non_entity_person_label(name: &str) -> bool {
+    let matches_label = |candidate: &str| {
+        matches!(
+            candidate,
+            "you"
+                | "yourself"
+                | "me"
+                | "myself"
+                | "i"
+                | "owner"
+                | "the owner"
+                | "user"
+                | "the user"
+                | "assistant"
+                | "ai assistant"
+                | "your agent"
+                | "someone"
+                | "somebody"
+                | "anyone"
+                | "nobody"
+                | "another person"
+                | "stranger"
+                | "visitor"
+                | "guest"
+                | "person"
+                | "man"
+                | "woman"
+                | "narrator"
+                | "announcer"
+                | "interviewer"
+        )
+    };
+    let normalized = solstone_core_entity_matching::normalize_resolution_query(name);
+    if matches_label(normalized.as_str()) {
+        return true;
+    }
+    // Fold ASCII separators/punctuation (e.g. "your_agent", "the-owner", "You:")
+    // without ever transliterating non-ASCII or diacritic personal names via unidecode.
+    if name.is_ascii() {
+        let slug = solstone_core_entity_matching::entity_slug(name);
+        return !slug.is_empty() && matches_label(slug.replace('_', " ").as_str());
+    }
+    false
+}
+
 /// The journal's entities, one per effective id, in id order: the entity the
 /// identity map resolves each id to. Of two folders claiming one id, only that
 /// one is listed; the map reports the other. A missing, damaged or unreadable
