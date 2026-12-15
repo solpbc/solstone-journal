@@ -35,7 +35,7 @@ use crate::imap::{MailboxInfo, WireAudit};
 use crate::microsoft::{
     DEVICE_CODE_URL, MICROSOFT_REQUEST_SCOPES, MicrosoftClient, MicrosoftProbeError,
     MicrosoftWireError, StoredMicrosoftTokens, TOKEN_URL, authorization_url, exchange_code,
-    is_view_only_scope, probe_mailbox_in_memory, verify_consumer_id_token,
+    is_view_only_scope, probe_mailbox_in_memory_with_reconnect_hint, verify_consumer_id_token,
 };
 
 pub const MICROSOFT_LOOPBACK_PATH: &str = "/auth/callback";
@@ -927,18 +927,24 @@ fn verify_and_probe_tokens(
         }
     }
 
+    let reconnect_hint = if purpose == MicrosoftSignInPurpose::Reconnect {
+        expected_account
+    } else {
+        None
+    };
     let probed =
-        probe_mailbox_in_memory(http, &access_token, id_email).map_err(|err| match err {
-            MicrosoftProbeError::NoMailbox { actual_account } => {
-                MicrosoftSignInFailure::no_mailbox(actual_account)
-            }
-            MicrosoftProbeError::Network(msg) => {
-                MicrosoftSignInFailure::new(MicrosoftSignInReason::Network, msg)
-            }
-            MicrosoftProbeError::Failed(msg) => {
-                MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, msg)
-            }
-        })?;
+        probe_mailbox_in_memory_with_reconnect_hint(http, &access_token, id_email, reconnect_hint)
+            .map_err(|err| match err {
+                MicrosoftProbeError::NoMailbox { actual_account } => {
+                    MicrosoftSignInFailure::no_mailbox(actual_account)
+                }
+                MicrosoftProbeError::Network(msg) => {
+                    MicrosoftSignInFailure::new(MicrosoftSignInReason::Network, msg)
+                }
+                MicrosoftProbeError::Failed(msg) => {
+                    MicrosoftSignInFailure::new(MicrosoftSignInReason::ExchangeFailed, msg)
+                }
+            })?;
 
     let tokens = StoredMicrosoftTokens {
         access_token,
@@ -1538,5 +1544,117 @@ mod tests {
         assert_eq!(granted.subject, "sub-device-001");
         let waits = clock.waits.lock().unwrap().clone();
         assert_eq!(waits, vec![Duration::from_secs(5), Duration::from_secs(10)]);
+    }
+
+    #[test]
+    fn verify_and_probe_reconnect_hint_honors_verified_subject_boundary_only() {
+        let now_unix = Timestamp::now().as_second();
+        let openid_only_token = |sub: &str| {
+            sign_rs256_id_token(
+                "kid-1",
+                &json!({
+                    "iss": MICROSOFT_CONSUMERS_ISSUER,
+                    "aud": CLIENT_ID,
+                    "sub": sub,
+                    "exp": now_unix + 3600,
+                }),
+            )
+        };
+        let client = MicrosoftClient {
+            id: CLIENT_ID.to_owned(),
+        };
+        let jwks_resp = || {
+            Ok(HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: jwks_json("kid-1").into_bytes(),
+            })
+        };
+        let shadow_sentitems = || {
+            ScriptedHttp::ok_json(json!({
+                "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('outlook_FF0582EF67273CD7%40outlook.com')/mailFolders/$entity",
+                "id": "folder-sent",
+                "displayName": "Sent Items",
+                "totalItemCount": 0
+            }))
+        };
+
+        // (a) Reconnect with matching `sub`, `/me` 403, openid-only ID token, empty Sent Items,
+        //     and shadow `@odata.context` preserves `expected_account`.
+        let jwks = JwksCache::new();
+        let http_ok = ScriptedHttp::new(vec![
+            jwks_resp(),
+            ScriptedHttp::err_json(403, json!({"error": {"code": "UnknownError"}})),
+            shadow_sentitems(),
+            ScriptedHttp::ok_json(json!({"value": []})),
+        ]);
+        let granted = verify_and_probe_tokens(
+            &http_ok,
+            &jwks,
+            &client,
+            MicrosoftSignInPurpose::Reconnect,
+            Some("sub-bound-1"),
+            Some("maya.alias@outlook.com"),
+            None,
+            "at-1".into(),
+            Some("rt-1".into()),
+            Some(9_999_999_999_000),
+            "https://graph.microsoft.com/Mail.Read openid",
+            Some(&openid_only_token("sub-bound-1")),
+        )
+        .expect("matching reconnect preserves expected_account");
+        assert_eq!(granted.account, "maya.alias@outlook.com");
+        assert_eq!(granted.subject, "sub-bound-1");
+
+        // (b) Reconnect with mismatched `sub` and openid-only ID token fails with AccountMismatch
+        //     BEFORE probing Graph (0 Graph requests consumed).
+        let http_mismatch = ScriptedHttp::new(vec![jwks_resp()]);
+        let err = verify_and_probe_tokens(
+            &http_mismatch,
+            &JwksCache::new(),
+            &client,
+            MicrosoftSignInPurpose::Reconnect,
+            Some("sub-bound-1"),
+            Some("maya.alias@outlook.com"),
+            None,
+            "at-2".into(),
+            Some("rt-2".into()),
+            Some(9_999_999_999_000),
+            "https://graph.microsoft.com/Mail.Read openid",
+            Some(&openid_only_token("sub-different-2")),
+        )
+        .expect_err("mismatched subject must fail");
+        assert_eq!(err.reason_code, MicrosoftSignInReason::AccountMismatch);
+        assert_eq!(
+            err.expected_account.as_deref(),
+            Some("maya.alias@outlook.com")
+        );
+
+        // (c) Connect NEVER inherits `expected_account` as a reconnect hint (falls back to shadow @odata.context).
+        let http_connect = ScriptedHttp::new(vec![
+            jwks_resp(),
+            ScriptedHttp::err_json(403, json!({"error": {"code": "UnknownError"}})),
+            shadow_sentitems(),
+            ScriptedHttp::ok_json(json!({"value": []})),
+        ]);
+        let granted_connect = verify_and_probe_tokens(
+            &http_connect,
+            &JwksCache::new(),
+            &client,
+            MicrosoftSignInPurpose::Connect,
+            None,
+            Some("must.not.inherit@outlook.com"),
+            None,
+            "at-3".into(),
+            Some("rt-3".into()),
+            Some(9_999_999_999_000),
+            "https://graph.microsoft.com/Mail.Read openid",
+            Some(&openid_only_token("sub-new-3")),
+        )
+        .expect("connect resolves from mailbox probe without expected_account");
+        assert_eq!(
+            granted_connect.account,
+            "outlook_ff0582ef67273cd7@outlook.com"
+        );
     }
 }

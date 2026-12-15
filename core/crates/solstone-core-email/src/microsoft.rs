@@ -660,6 +660,10 @@ pub fn classify_request(method: &str, url: &str, during_scan: bool) -> Result<&'
     let verb = match seg_refs.as_slice() {
         ["me"] => "GET me",
         ["me", "mailfolders", _role] => "GET mailFolders.get",
+        ["me", "mailfolders", "sentitems", "messages"] => {
+            assert_scan_select_safe(query)?;
+            "GET mailFolders.sentitems.messages"
+        }
         ["me", "messages"] => {
             if during_scan {
                 assert_scan_select_safe(query)?;
@@ -1039,16 +1043,83 @@ fn extract_me_email(body: &[u8]) -> Option<String> {
     None
 }
 
-/// Probe `GET /v1.0/me` and `GET /v1.0/me/mailFolders/sentitems` using ONLY an
+fn is_microsoft_shadow_address(addr: &str) -> bool {
+    let Some((local, domain)) = addr.split_once('@') else {
+        return false;
+    };
+    domain.eq_ignore_ascii_case("outlook.com")
+        && local
+            .strip_prefix("outlook_")
+            .or_else(|| local.strip_prefix("OUTLOOK_"))
+            .is_some_and(|hex| !hex.is_empty() && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+fn extract_sent_sender_email(v: &Value) -> Option<String> {
+    let items = v.get("value").and_then(Value::as_array)?;
+    let mut fallback_shadow: Option<String> = None;
+    for item in items {
+        for field in ["from", "sender"] {
+            if let Some(raw) = item
+                .get(field)
+                .and_then(|o| o.get("emailAddress"))
+                .and_then(|o| o.get("address"))
+                .and_then(Value::as_str)
+                && let Ok(norm) = store::normalize_email_address(raw)
+            {
+                if !is_microsoft_shadow_address(&norm) {
+                    return Some(norm);
+                }
+                if fallback_shadow.is_none() {
+                    fallback_shadow = Some(norm);
+                }
+            }
+        }
+    }
+    fallback_shadow
+}
+
+fn extract_odata_context_user_email(v: &Value) -> Option<String> {
+    let ctx = v.get("@odata.context").and_then(Value::as_str)?;
+    let start = ctx.find("users('")? + "users('".len();
+    let rest = &ctx[start..];
+    // OData string literals escape single quotes as `''`; stop at the closing `')`.
+    let end = rest.find("')")?;
+    let raw = &rest[..end];
+    // URI fragment percent-decoding must preserve literal `+` (not form-decode `+` -> `' '`).
+    let decoded = headers::percent_decoded(raw)
+        .and_then(|bytes| String::from_utf8(bytes).ok())
+        .unwrap_or_else(|| raw.to_owned())
+        .replace("''", "'");
+    store::normalize_email_address(&decoded).ok()
+}
+
+/// Probe `GET /v1.0/me` (best-effort) and `GET /v1.0/me/mailFolders/sentitems` using ONLY an
 /// in-memory access token (zero disk reads/writes, zero `MicrosoftUidMap` mutation).
+///
+/// Under read-only `Mail.Read openid offline_access` (without `User.Read` or OIDC `email`),
+/// `/v1.0/me` returns HTTP 403 and the OIDC ID token contains only `sub`. In that case we
+/// resolve the mailbox address from a headers-only `sentitems/messages?$top=5&$select=from,sender`
+/// read (preferring a real alias over Microsoft's internal `outlook_<hex>@outlook.com` PUID
+/// address), falling back to verified `reconnect_account` (when reconnecting an already-bound
+/// subject) and finally `@odata.context`'s `users('...')` (for brand-new 0-message mailboxes).
 pub fn probe_mailbox_in_memory(
     http: &dyn OAuthHttpClient,
     access_token: &str,
     fallback_email: Option<&str>,
 ) -> std::result::Result<ProbedMicrosoftMailbox, MicrosoftProbeError> {
+    probe_mailbox_in_memory_with_reconnect_hint(http, access_token, fallback_email, None)
+}
+
+pub(crate) fn probe_mailbox_in_memory_with_reconnect_hint(
+    http: &dyn OAuthHttpClient,
+    access_token: &str,
+    fallback_email: Option<&str>,
+    reconnect_account: Option<&str>,
+) -> std::result::Result<ProbedMicrosoftMailbox, MicrosoftProbeError> {
     let mut audit = WireAudit::default();
 
-    // Best-effort `/me` lookup first so even a `no_mailbox` response can report `actual_account`.
+    // Best-effort `/me` lookup first so even a `no_mailbox` response can report `actual_account`
+    // if `/me` happens to be readable. Under `Mail.Read openid offline_access`, HTTP 403 is normal.
     let me_req = HttpRequest::get(format!(
         "{GRAPH_ORIGIN}/v1.0/me?$select=id,mail,userPrincipalName"
     ))
@@ -1064,7 +1135,7 @@ pub fn probe_mailbox_in_memory(
             ));
         }
     };
-    let resolved_account =
+    let mut resolved_account =
         me_email.or_else(|| fallback_email.and_then(|e| store::normalize_email_address(e).ok()));
 
     // Verify the account actually has an active Outlook.com mailbox via `sentitems`.
@@ -1105,6 +1176,47 @@ pub fn probe_mailbox_in_memory(
             actual_account: resolved_account,
         });
     }
+
+    if resolved_account.is_none() {
+        let sent_msgs_req = HttpRequest::get(format!(
+            "{GRAPH_ORIGIN}/v1.0/me/mailFolders/sentitems/messages?$top=5&$select=from,sender"
+        ))
+        .with_header("Authorization", format!("Bearer {access_token}"))
+        .with_max_body_bytes(MICROSOFT_TOKEN_MAX_BYTES);
+        let sent_msgs_resp = match send_allowed_raw(http, &mut audit, sent_msgs_req, true) {
+            Ok(resp) => resp,
+            Err(MicrosoftWireError::Network(msg)) => return Err(MicrosoftProbeError::Network(msg)),
+            Err(err) => {
+                return Err(MicrosoftProbeError::Failed(
+                    EmailError::from(err).to_string(),
+                ));
+            }
+        };
+        if sent_msgs_resp.status != 200 {
+            return Err(MicrosoftProbeError::Failed(format!(
+                "Microsoft Graph sentitems messages probe returned HTTP {}",
+                sent_msgs_resp.status
+            )));
+        }
+        let sent_msgs_json: Value = serde_json::from_slice(&sent_msgs_resp.body)
+            .map_err(|_| MicrosoftProbeError::Failed("invalid sentitems messages JSON".into()))?;
+        check_scan_response_has_no_body(&sent_msgs_json)
+            .map_err(|err| MicrosoftProbeError::Failed(err.to_string()))?;
+        let sent_sender = extract_sent_sender_email(&sent_msgs_json);
+        let odata_email = extract_odata_context_user_email(&sent_json);
+        let verified_reconnect =
+            reconnect_account.and_then(|e| store::normalize_email_address(e).ok());
+        // Always prefer any real non-shadow alias across [sent_sender, verified_reconnect, odata_email]
+        // before falling back to Microsoft's internal `outlook_<hex>@outlook.com` PUID address.
+        let candidates = [sent_sender, verified_reconnect, odata_email];
+        resolved_account = candidates
+            .iter()
+            .flatten()
+            .find(|addr| !is_microsoft_shadow_address(addr))
+            .cloned()
+            .or_else(|| candidates.into_iter().flatten().next());
+    }
+
     let account = resolved_account.ok_or_else(|| {
         MicrosoftProbeError::Failed("could not resolve Microsoft mailbox email address".into())
     })?;
@@ -4935,6 +5047,209 @@ mod tests {
             discover_email_with_net_and_options("alice@live.agency", &empty_net, true).unwrap();
         assert_ne!(vanity.kind, DiscoveryKind::MicrosoftPersonal);
         assert_ne!(vanity.kind, DiscoveryKind::Microsoft);
+    }
+
+    #[test]
+    fn probe_mailbox_resolves_address_under_mail_read_only_without_me_or_email_claim() {
+        // Guard checks on the new headers-only sentitems probe route.
+        assert_eq!(
+            classify_request(
+                "GET",
+                "https://graph.microsoft.com/v1.0/me/mailFolders/sentitems/messages?$top=5&$select=from,sender",
+                true
+            )
+            .unwrap(),
+            "GET mailFolders.sentitems.messages"
+        );
+        assert!(
+            classify_request(
+                "GET",
+                "https://graph.microsoft.com/v1.0/me/mailFolders/sentitems/messages?$select=body",
+                false
+            )
+            .is_err()
+        );
+        assert!(
+            classify_request(
+                "GET",
+                "https://graph.microsoft.com/v1.0/me/mailFolders/sentitems/messages",
+                false
+            )
+            .is_err()
+        );
+        assert!(
+            classify_request(
+                "GET",
+                "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?$select=from,sender",
+                false
+            )
+            .is_err()
+        );
+
+        struct QueueHttp(Mutex<Vec<HttpResponse>>);
+        impl OAuthHttpClient for QueueHttp {
+            fn send(
+                &self,
+                _req: &HttpRequest,
+            ) -> std::result::Result<HttpResponse, SsrfFetchError> {
+                Ok(self.0.lock().unwrap().remove(0))
+            }
+        }
+        let resp = |status: u16, body: Value| HttpResponse {
+            status,
+            headers: Vec::new(),
+            body: body.to_string().into_bytes(),
+        };
+
+        // 1. Live Mail.Read + openid shape: /me returns 403, ID token has no email claim,
+        //    sentitems has shadow @odata.context, sentitems/messages lists shadow then real alias.
+        let http = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('outlook_FF0582EF67273CD7%40outlook.com')/mailFolders(id,displayName,totalItemCount)/$entity",
+                    "id": "sent-id",
+                    "displayName": "Sent Items",
+                    "totalItemCount": 2
+                }),
+            ),
+            resp(
+                200,
+                json!({
+                    "value": [
+                        {"from": {"emailAddress": {"address": "outlook_FF0582EF67273CD7@outlook.com"}}},
+                        {"from": {"emailAddress": {"address": "Real.Alias@Outlook.com"}}}
+                    ]
+                }),
+            ),
+        ]));
+        let probed = probe_mailbox_in_memory(&http, "at-live", None).unwrap();
+        assert_eq!(probed.account, "real.alias@outlook.com");
+        assert!(http.0.lock().unwrap().is_empty());
+
+        // 2. Brand-new empty mailbox (0 sent messages) with plus-addressed @odata.context
+        //    preserves literal `+` (never form-decoded to space).
+        let http_empty = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('alice+tag%40outlook.com')/mailFolders/$entity",
+                    "id": "sent-id",
+                    "totalItemCount": 0
+                }),
+            ),
+            resp(200, json!({"value": []})),
+        ]));
+        let probed_empty = probe_mailbox_in_memory(&http_empty, "at-empty", None).unwrap();
+        assert_eq!(probed_empty.account, "alice+tag@outlook.com");
+
+        // 2b. Shadow sent_sender never overrides a real non-shadow @odata.context address.
+        let http_shadow_vs_real = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('real.primary%40outlook.com')/mailFolders/$entity",
+                    "id": "sent-id",
+                    "totalItemCount": 1
+                }),
+            ),
+            resp(
+                200,
+                json!({
+                    "value": [
+                        {"from": {"emailAddress": {"address": "outlook_FF0582EF67273CD7@outlook.com"}}}
+                    ]
+                }),
+            ),
+        ]));
+        let probed_real = probe_mailbox_in_memory(&http_shadow_vs_real, "at-sr", None).unwrap();
+        assert_eq!(probed_real.account, "real.primary@outlook.com");
+
+        // 2c. Non-200 or bodyPreview leak on sentitems/messages fails closed instead of falling back.
+        let http_503 = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('outlook_FF0582EF67273CD7%40outlook.com')/mailFolders/$entity",
+                    "id": "sent-id",
+                    "totalItemCount": 1
+                }),
+            ),
+            resp(503, json!({"error": {"code": "ServiceUnavailable"}})),
+        ]));
+        assert!(matches!(
+            probe_mailbox_in_memory(&http_503, "at-503", None),
+            Err(MicrosoftProbeError::Failed(msg)) if msg.contains("HTTP 503")
+        ));
+
+        let http_leaked_body = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('maya%40outlook.com')/mailFolders/$entity",
+                    "id": "sent-id",
+                    "totalItemCount": 1
+                }),
+            ),
+            resp(
+                200,
+                json!({
+                    "value": [
+                        {
+                            "from": {"emailAddress": {"address": "maya@outlook.com"}},
+                            "bodyPreview": "must be refused"
+                        }
+                    ]
+                }),
+            ),
+        ]));
+        assert!(matches!(
+            probe_mailbox_in_memory(&http_leaked_body, "at-leak", None),
+            Err(MicrosoftProbeError::Failed(_))
+        ));
+
+        // 3. Verified reconnect with empty Sent Items and shadow @odata.context preserves known alias.
+        let http_recon = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                200,
+                json!({
+                    "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('outlook_FF0582EF67273CD7%40outlook.com')/mailFolders/$entity",
+                    "id": "sent-id",
+                    "totalItemCount": 0
+                }),
+            ),
+            resp(200, json!({"value": []})),
+        ]));
+        let probed_recon = probe_mailbox_in_memory_with_reconnect_hint(
+            &http_recon,
+            "at-recon",
+            None,
+            Some("real.alias@outlook.com"),
+        )
+        .unwrap();
+        assert_eq!(probed_recon.account, "real.alias@outlook.com");
+
+        // 4. No mailbox on /me 403 + openid-only returns NoMailbox { actual_account: None } without extra calls.
+        let http_nomail = QueueHttp(Mutex::new(vec![
+            resp(403, json!({"error": {"code": "UnknownError"}})),
+            resp(
+                404,
+                json!({"error": {"code": "MailboxNotEnabledForRESTAPI"}}),
+            ),
+        ]));
+        assert!(matches!(
+            probe_mailbox_in_memory(&http_nomail, "at-nomail", None),
+            Err(MicrosoftProbeError::NoMailbox {
+                actual_account: None
+            })
+        ));
+        assert!(http_nomail.0.lock().unwrap().is_empty());
     }
 
     #[test]
