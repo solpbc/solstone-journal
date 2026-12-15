@@ -530,6 +530,18 @@ pub fn while_service_posture_current<T>(
     .then(operation)
 }
 
+/// Storage callers already hold journal locks. Refuse contention rather
+/// than waiting on a configuration writer that could need those locks.
+pub fn try_while_service_posture_current<T>(
+    root: &Path,
+    expected: &ServicePostureVersion,
+    operation: impl FnOnce() -> T,
+) -> Option<T> {
+    let boundary = configuration_boundary(root);
+    let gens = boundary.try_lock().ok()?;
+    (version_unlocked(root, &gens).ok()?.1 == *expected).then(operation)
+}
+
 #[derive(Clone)]
 pub struct CurrentRelayAccess {
     pub snapshot: RelayAccessSnapshot,
@@ -648,6 +660,26 @@ impl RelayAccessCache {
         root: &Path,
         now: i64,
     ) -> Result<CurrentRelayAccess, RelayAccessError> {
+        self.acquire_from(root, now, None).await
+    }
+
+    /// Restrict the refresh itself to the selected origin. A check on
+    /// the returned token alone would be too late.
+    pub async fn acquire_hosted(
+        &self,
+        root: &Path,
+        now: i64,
+    ) -> Result<CurrentRelayAccess, RelayAccessError> {
+        self.acquire_from(root, now, Some(crate::private_link::DEFAULT_RELAY_URL))
+            .await
+    }
+
+    async fn acquire_from(
+        &self,
+        root: &Path,
+        now: i64,
+        origin: Option<&str>,
+    ) -> Result<CurrentRelayAccess, RelayAccessError> {
         let started = Instant::now();
         let mut stale = None;
         let (mut rx, attempt_id, epoch, configuration) = {
@@ -668,6 +700,9 @@ impl RelayAccessCache {
                         identity,
                     } => (instance_id, relay_origin, service_token, identity),
                 };
+            if origin.is_some_and(|expected| expected != relay_origin) {
+                return Err(unavailable_change());
+            }
             let configuration = ServiceConfigurationVersion {
                 generation: gens.token_generation,
                 identity,
@@ -822,4 +857,41 @@ impl Default for RelayAccessCache {
     fn default() -> Self {
         Self::new()
     }
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn hosted_access_rejects_a_custom_origin_before_starting_a_refresh() {
+    use std::fs;
+
+    let root = std::env::temp_dir().join(format!("solstone-hosted-access-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    fs::create_dir(root.join("config")).unwrap();
+    fs::create_dir_all(root.join("link/tokens")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        br#"{"link":{"posture":"spl","relay_url":"https://other.invalid"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("link/state.json"),
+        br#"{"instance_id":"home-1","home_label":"Study"}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("link/tokens/account.json"),
+        br#"{"service_token":"fixture"}"#,
+    )
+    .unwrap();
+
+    let configured = resolve_journal_relay_state(&root);
+    let cache = RelayAccessCache::new();
+    let rejected = matches!(configured, ResolvedServiceState::Configured { relay_origin, .. } if relay_origin == "https://other.invalid")
+        && matches!(
+            cache.acquire_hosted(&root, 1).await,
+            Err(RelayAccessError::Unavailable(_))
+        );
+    fs::remove_dir_all(root).unwrap();
+    assert!(rejected);
+    assert_eq!(cache.inner.next_attempt_id.load(Ordering::SeqCst), 0);
 }

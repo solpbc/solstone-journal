@@ -2,13 +2,13 @@
 // Copyright (c) 2026 sol pbc
 
 use super::*;
-use solstone_core_sol_link::generations::publication::admission::pairing::Direct;
-#[cfg(test)]
+use solstone_core_sol_link::generations::publication::admission::pairing::PairWindow as Direct;
 use spl_core::pairing::Secret;
 
 struct Window {
     direct: Arc<Direct>,
     expiry: tokio::task::JoinHandle<()>,
+    _closed: watch::Sender<()>,
 }
 
 impl Drop for Window {
@@ -58,7 +58,19 @@ impl Windows {
         )
     }
 
-    fn current(&self) -> Option<Arc<Direct>> {
+    pub(super) fn close_if_current(&self, expected: &Arc<Direct>) {
+        let mut held = self.slot.lock().unwrap_or_else(|e| e.into_inner());
+        if held
+            .as_ref()
+            .is_some_and(|w| Arc::ptr_eq(&w.direct, expected))
+        {
+            held.take();
+            #[cfg(test)]
+            self.expired.notify_one();
+        }
+    }
+
+    pub(super) fn current(&self) -> Option<Arc<Direct>> {
         Some(self.slot.lock().ok()?.as_ref()?.direct.clone())
     }
 
@@ -102,19 +114,25 @@ impl Windows {
 }
 
 impl Service {
-    // Owner window creation remains disabled until pairing activation.
-    #[cfg(test)]
     pub(in crate::door) fn open_direct(
         self: &Arc<Self>,
         id: [u8; 16],
         secret: Secret,
     ) -> Option<()> {
+        self.install_window(Arc::new(Direct::open(&self.view, id, secret)))
+            .map(|_| ())
+    }
+
+    pub(in crate::door) fn install_window(
+        self: &Arc<Self>,
+        direct: Arc<Direct>,
+    ) -> Option<watch::Receiver<()>> {
         let mut held = self.direct.slot.lock().ok()?;
         if self.stopped.load(Ordering::Acquire) {
             return None;
         }
         held.take();
-        let direct = Arc::new(Direct::open(&self.view, id, secret));
+
         let deadline = direct.deadline();
         let service = Arc::downgrade(self);
         let expected = Arc::downgrade(&direct);
@@ -122,25 +140,18 @@ impl Service {
             tokio::time::sleep_until(deadline).await;
             let _ = tokio::task::spawn_blocking(move || {
                 if let (Some(service), Some(expected)) = (service.upgrade(), expected.upgrade()) {
-                    let mut held = service
-                        .direct
-                        .slot
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner());
-                    if held
-                        .as_ref()
-                        .is_some_and(|w| Arc::ptr_eq(&w.direct, &expected))
-                    {
-                        held.take();
-                        #[cfg(test)]
-                        service.direct.expired.notify_one();
-                    }
+                    service.direct.close_if_current(&expected);
                 }
             })
             .await;
         });
-        *held = Some(Window { direct, expiry });
-        Some(())
+        let (tx, rx) = watch::channel(());
+        *held = Some(Window {
+            direct,
+            expiry,
+            _closed: tx,
+        });
+        Some(rx)
     }
 }
 
@@ -153,6 +164,7 @@ enum Step {
 fn with_guard<T>(
     window: &Arc<Direct>,
     step: Step,
+    hosted: Option<&hosted::Grant>,
     config: &DoorConnectionConfig,
     active: &dyn Fn() -> bool,
     run: impl FnOnce(&Locked<'_>, &dyn Fn() -> bool) -> Option<T>,
@@ -163,12 +175,15 @@ fn with_guard<T>(
         return None;
     }
     let guard = Locked::acquire(config)?;
-    let current = || active() && guard.current();
     guard.service.direct.decide(window, step, || {
-        if !current() {
-            return None;
+        let authorized = |fresh: &dyn Fn() -> bool| {
+            let current = || active() && guard.current() && fresh();
+            current().then(|| run(&guard, &current))?
+        };
+        match hosted {
+            Some(grant) => grant.decide(authorized),
+            None => authorized(&|| true),
         }
-        run(&guard, &current)
     })
 }
 
@@ -187,28 +202,60 @@ pub(in crate::door) async fn pair<S: AsyncRead + AsyncWrite + Unpin + Send + 'st
         active().then_some((window, claim))
     })
     .await?;
+    exchange(config, slot, scope, window, claim, None).await
+}
+
+pub(super) async fn exchange<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    config: Arc<DoorConnectionConfig>,
+    slot: &Arc<preauth::Slot>,
+    scope: &mut recovery::Scope,
+    window: Arc<Direct>,
+    claim: solstone_core_sol_link::generations::publication::admission::pairing::Claim<S>,
+    hosted: Option<Arc<hosted::Grant>>,
+) -> Option<()> {
     let end = window.deadline();
     let start = config.clone();
     let first = window.clone();
+    let grant = hosted.clone();
     let challenge = blocking_until(scope, slot, end, move |active| {
-        with_guard(&first, Step::Challenge, &start, active, |guard, current| {
-            guard
-                .ledger
-                .pair_challenge(&guard.service.view, claim, current)
-                .ok()
-        })
+        with_guard(
+            &first,
+            Step::Challenge,
+            grant.as_deref(),
+            &start,
+            active,
+            |guard, current| {
+                guard
+                    .ledger
+                    .pair_challenge(&guard.service.view, claim, current)
+                    .ok()
+            },
+        )
     })
     .await?;
+    if let Some(grant) = hosted.as_ref()
+        && !grant.verify(scope).await
+    {
+        return None;
+    }
     let requested = challenge.request().await.ok()?;
     let issue = config.clone();
     let issuing = window.clone();
+    let grant = hosted.clone();
     let offer = blocking_until(scope, slot, end, move |active| {
-        with_guard(&issuing, Step::Issue, &issue, active, |guard, current| {
-            guard
-                .ledger
-                .issue_pair(&guard.service.view, requested, current)
-                .ok()
-        })
+        with_guard(
+            &issuing,
+            Step::Issue,
+            grant.as_deref(),
+            &issue,
+            active,
+            |guard, current| {
+                guard
+                    .ledger
+                    .issue_pair(&guard.service.view, requested, current)
+                    .ok()
+            },
+        )
     })
     .await?;
     let Ok(pending) = offer.verify().await else {
@@ -217,12 +264,19 @@ pub(in crate::door) async fn pair<S: AsyncRead + AsyncWrite + Unpin + Send + 'st
         return None;
     };
     let stored = blocking_until(scope, slot, end, move |active| {
-        with_guard(&window, Step::Commit, &config, active, |guard, current| {
-            guard
-                .ledger
-                .commit_pair(&guard.service.view, pending, current)
-                .ok()
-        })
+        with_guard(
+            &window,
+            Step::Commit,
+            hosted.as_deref(),
+            &config,
+            active,
+            |guard, current| {
+                guard
+                    .ledger
+                    .commit_pair(&guard.service.view, pending, current)
+                    .ok()
+            },
+        )
     })
     .await?;
     stored.acknowledge().await.ok()

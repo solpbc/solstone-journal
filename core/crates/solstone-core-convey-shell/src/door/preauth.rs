@@ -152,8 +152,25 @@ pub(super) struct Slot {
     pub(super) end: Instant,
 }
 
+static SHARED: OnceLock<Arc<Budget>> = OnceLock::new();
+
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos")
+))]
+impl Slot {
+    pub(super) fn assert_shared_loopback(&self) {
+        assert!(self._group.key.is_none());
+        assert!(Arc::ptr_eq(&self._group.budget, SHARED.get().unwrap()));
+        assert!(Arc::ptr_eq(
+            self._active._source.semaphore(),
+            &self._group.source.active
+        ));
+    }
+}
+
 pub(super) fn reserve(peer: SocketAddr, accepted: Instant, limit: Duration) -> Option<Attempt> {
-    static SHARED: OnceLock<Arc<Budget>> = OnceLock::new();
     SHARED
         .get_or_init(|| Arc::new(Budget::new()))
         .reserve(peer, accepted, limit)

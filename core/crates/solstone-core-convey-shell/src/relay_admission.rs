@@ -78,6 +78,11 @@ struct DoorState {
 pub(crate) struct RelayAdmissionRegistry {
     entries: Mutex<HashMap<SocketAddr, RelayAdmissionEntry>>,
     door: Mutex<DoorState>,
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pub(crate) access: Arc<solstone_core_spl::relay_access::RelayAccessCache>,
     service_epoch: AtomicU64,
 }
 
@@ -86,6 +91,11 @@ impl RelayAdmissionRegistry {
         Self {
             entries: Mutex::new(HashMap::new()),
             door: Mutex::new(DoorState::default()),
+            #[cfg(all(
+                any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            access: Default::default(),
             service_epoch: AtomicU64::new(0),
         }
     }
@@ -128,6 +138,23 @@ impl RelayAdmissionRegistry {
             && door.generation == availability.generation
             && self.service_epoch.load(Ordering::SeqCst) == service_epoch)
             .then(operation)
+    }
+
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    pub(crate) fn try_while_current<T>(
+        &self,
+        availability: DoorAvailability,
+        epoch: u64,
+        run: impl FnOnce() -> T,
+    ) -> Option<T> {
+        let door = self.door.try_lock().ok()?;
+        (door.port == Some(availability.port)
+            && door.generation == availability.generation
+            && self.service_epoch() == epoch)
+            .then(run)
     }
 
     pub(crate) fn insert_while_current(

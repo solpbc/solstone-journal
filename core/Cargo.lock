@@ -3955,12 +3955,14 @@ version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75e669e5202259b5314d1ea5397316ad400819437857b90861765f24c4cf80a2"
 dependencies = [
+ "aws-lc-rs",
  "pem 3.0.6",
  "ring",
  "rustls-pki-types",
  "time",
  "x509-parser 0.16.0",
  "yasna 0.5.2",
+ "zeroize",
 ]
 
 [[package]]
@@ -5263,6 +5265,7 @@ version = "2.0.109"
 dependencies = [
  "argon2 0.5.3",
  "axum",
+ "base64 0.22.1",
  "brotli",
  "filetime",
  "flate2",
@@ -5360,6 +5363,7 @@ dependencies = [
  "tower",
  "ureq",
  "x509-parser 0.16.0",
+ "zeroize",
  "zip",
 ]
 
@@ -8426,7 +8430,7 @@ dependencies = [
 [[package]]
 name = "spl-core"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0"
 dependencies = [
  "argon2 0.5.3",
  "base64 0.22.1",
@@ -8437,15 +8441,17 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "subtle",
  "thiserror 2.0.20",
  "time",
+ "url",
  "zeroize",
 ]
 
 [[package]]
 name = "spl-home"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0"
 dependencies = [
  "getrandom 0.2.17",
  "rcgen 0.13.2",
@@ -8459,7 +8465,7 @@ dependencies = [
 [[package]]
 name = "spl-transport"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.20.0#2f6821e165e5efe73910877e2b5712f214fd8394"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.21.0#1564a195885409c5a452e4a1e8700ce5dd697fc0"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -8468,6 +8474,7 @@ dependencies = [
  "rustls-webpki",
  "serde",
  "serde_json",
+ "socket2",
  "spl-core",
  "spl-home",
  "thiserror 2.0.20",
@@ -8476,6 +8483,7 @@ dependencies = [
  "tokio-tungstenite",
  "tracing",
  "webpki-roots 1.0.10",
+ "zeroize",
 ]
 
 [[package]]

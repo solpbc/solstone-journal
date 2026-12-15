@@ -125,6 +125,12 @@ impl Drop for PairWindowSecret {
 pub struct RelayPairKey(String);
 
 impl RelayPairKey {
+    /// SPL/2 already supplies a random rendezvous identifier independent
+    /// of the pairing secret. Only this identifier goes to the relay.
+    pub fn from_window(window: [u8; 16]) -> Self {
+        Self(hex_lower(&window))
+    }
+
     fn as_str(&self) -> &str {
         &self.0
     }

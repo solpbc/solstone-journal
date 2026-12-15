@@ -18,6 +18,7 @@ use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
 use tokio::sync::oneshot;
 
 mod direct;
+pub(super) mod hosted;
 pub(super) mod migration;
 pub(super) use direct::pair;
 

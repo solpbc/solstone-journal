@@ -5,7 +5,7 @@
 
 use super::*;
 use solstone_core_sol_link::generations::{
-    AdmissionLedger, publication::admission::pairing::Direct,
+    AdmissionLedger, publication::admission::pairing::PairWindow as Direct,
 };
 use spl_core::{
     frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame},
@@ -143,14 +143,24 @@ fn fixture_jid(f: &Fixture) -> [u8; 16] {
 }
 
 async fn handshake(addr: SocketAddr, f: &Fixture) -> (Client, spl_core::pairing::Transcript) {
+    routed_handshake(addr, f, None).await
+}
+
+async fn routed_handshake(
+    addr: SocketAddr,
+    f: &Fixture,
+    invitation: Option<&spl_core::pairlink::v2::Invitation>,
+) -> (Client, spl_core::pairing::Transcript) {
     let mut peer = tls(TcpStream::connect(addr).await.unwrap(), device(&[SPL])).await;
     let cb = peer
         .get_ref()
         .1
         .export_keying_material([0; 32], b"EXPORTER-Channel-Binding", Some(&[]))
         .unwrap();
-    let (pending, hello) =
-        Hello::begin(Version::Direct, W, Arc::new(Secret::new(KEY)), cb).unwrap();
+    let (pending, hello) = match invitation {
+        None => Hello::begin(Version::Direct, W, Arc::new(Secret::new(KEY)), cb).unwrap(),
+        Some(link) => link.begin(cb).unwrap(),
+    };
     peer.write_all(&hello).await.unwrap();
     peer.flush().await.unwrap();
     let mut head = [0; 3];
@@ -159,14 +169,37 @@ async fn handshake(addr: SocketAddr, f: &Fixture) -> (Client, spl_core::pairing:
     wire[..3].copy_from_slice(&head);
     peer.read_exact(&mut wire[3..]).await.unwrap();
     let home = pending.verify_home(&wire).unwrap();
-    assert!(home.ca == f.ca_der() && home.bundle.is_empty());
+    assert!(home.ca == f.ca_der());
+    if let Some(link) = invitation
+        && matches!(link.route(), spl_core::pairlink::v2::Route::Relay(_))
+    {
+        assert!(
+            spl_core::pairlink::v2::Access::decode(
+                home.bundle,
+                link.route(),
+                &f.instance_id,
+                now()
+            )
+            .is_some()
+        );
+    } else {
+        assert!(home.bundle.is_empty());
+    }
     (peer, home.transcript)
 }
 
 type Observation = ([u8; 16], Option<([u8; 32], spl_core::generation::Parents)>);
 async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observation> {
+    routed_client(addr, f, case, None).await
+}
+async fn routed_client(
+    addr: SocketAddr,
+    f: &Fixture,
+    case: &str,
+    invitation: Option<&spl_core::pairlink::v2::Invitation>,
+) -> Option<Observation> {
     use rustls::pki_types::pem::PemObject;
-    let (mut peer, transcript) = handshake(addr, f).await;
+    let (mut peer, transcript) = routed_handshake(addr, f, invitation).await;
     if case == "delayed" {
         tokio::time::pause();
         tokio::time::advance(Duration::from_secs(12)).await;
@@ -718,4 +751,243 @@ async fn replacement_refuses_queued_issuance_before_it_can_exclude_a_leaf() {
         })
         .unwrap()
         .unwrap();
+}
+
+use solstone_core_spl::{
+    ServiceToken,
+    relay_access::{CurrentRelayAccess, current_service_configuration, current_service_posture},
+};
+use tokio::sync::{mpsc, oneshot};
+
+struct Network {
+    snapshot: solstone_core_sol_link::pairing::RelayAccessSnapshot,
+    calls: mpsc::UnboundedSender<Call>,
+}
+enum Call {
+    Register([u8; 16], Instant, oneshot::Sender<()>),
+    Attach([u8; 16], oneshot::Sender<TcpStream>),
+}
+impl linked::hosted::Relay for Network {
+    type Registered = ();
+    type Offer = ();
+    type Tunnel = TcpStream;
+    async fn access(&self, c: &DoorConnectionConfig) -> Option<CurrentRelayAccess> {
+        Some(CurrentRelayAccess {
+            snapshot: self.snapshot.clone(),
+            configuration: current_service_configuration(&c.journal_root).ok()?,
+            posture: current_service_posture(&c.journal_root).ok()?,
+        })
+    }
+    async fn register(&self, _token: &ServiceToken, id: [u8; 16], deadline: Instant) -> Option<()> {
+        let (tx, rx) = oneshot::channel();
+        self.calls.send(Call::Register(id, deadline, tx)).ok()?;
+        rx.await.ok()
+    }
+    async fn offer(&self, _reg: &mut ()) -> Option<()> {
+        Some(())
+    }
+    async fn attach(&self, _token: &ServiceToken, id: [u8; 16], (): ()) -> Option<TcpStream> {
+        let (tx, rx) = oneshot::channel();
+        self.calls.send(Call::Attach(id, tx)).ok()?;
+        rx.await.ok()
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn real_port_and_registered_tunnel_select_distinct_ceremonies() {
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as b64};
+    use spl_core::pairlink::{
+        DEFAULT_RELAY_ORIGIN as ORIGIN,
+        v2::{Route, parse},
+    };
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Empty);
+    let addresses = vec![Ipv4Addr::new(192, 168, 1, 9)];
+    assert!(d.invitation(Some(addresses.clone())).await.is_none());
+    assert!(d.ensure_started().await);
+    let direct = d.invitation(Some(addresses)).await.unwrap();
+    let link = parse(direct.expose()).unwrap();
+    assert!(matches!(link.route(),Route::Direct{port,..} if *port==local(&d).port()));
+    routed_client(local(&d), &f, "one-ack", Some(&link))
+        .await
+        .unwrap();
+    let c = active_config(&d);
+    let service = c.dual.proofs.as_ref().unwrap();
+    std::fs::write(
+        f.root.join("config/journal.json"),
+        br#"{"setup":{"completed_at":1},"link":{"posture":"spl"}}"#,
+    )
+    .unwrap();
+    std::fs::create_dir_all(f.root.join("link/tokens")).unwrap();
+    std::fs::write(
+        f.root.join("link/tokens/account.json"),
+        br#"{"service_token":"fixture"}"#,
+    )
+    .unwrap();
+    let uuid = "01984d90-3210-7143-b97e-201a446a1661";
+    let exp = now() + 900;
+    let head = json!({"alg":"EdDSA","typ":"JWT","kid":uuid});
+    let payload = json!({"ver":2,"scope":"session.dial","iss":"link.solstone.app","sub":format!("instance:{}",f.instance_id),"instance_id":f.instance_id,"aud":"spl-relay","iat":now(),"exp":exp,"jti":uuid});
+    let token = format!(
+        "{}.{}.{}",
+        b64.encode(head.to_string()),
+        b64.encode(payload.to_string()),
+        b64.encode([0; 64])
+    );
+    // A known matching W and secret still cannot claim the registered
+    // route through the ordinary listener, even with no competing lease.
+    let hosted = Arc::new(Direct::hosted(&service.view, W, Secret::new(KEY)));
+    let _closed = service.install_window(hosted).unwrap();
+    refused_hello(&d).await;
+    let snapshot = solstone_core_sol_link::pairing::RelayAccessSnapshot {
+        protocol_version: 2,
+        status: "ready".into(),
+        relay_origin: ORIGIN.into(),
+        instance_id: f.instance_id.clone(),
+        device_token: token,
+        expires_at: time::OffsetDateTime::from_unix_timestamp(exp as i64)
+            .unwrap()
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap(),
+    };
+    for action in [
+        "replace-register",
+        "retire-door",
+        "replace-attach",
+        "retire-attach",
+        "retire-commit",
+        "commit",
+    ] {
+        let (calls, mut rx) = mpsc::unbounded_channel();
+        let door = d.clone();
+        let relay = Network {
+            snapshot: snapshot.clone(),
+            calls,
+        };
+        let opening = tokio::spawn(async move { door.invitation_using(None, relay).await });
+        let Call::Register(id, deadline, mut ready) =
+            timeout(LIMIT, rx.recv()).await.unwrap().unwrap()
+        else {
+            panic!()
+        };
+        assert!(!opening.is_finished());
+        if action == "replace-register" {
+            service.open_direct(W, Secret::new(KEY)).unwrap();
+            timeout(LIMIT, ready.closed()).await.unwrap();
+            assert!(opening.await.unwrap().is_none());
+            continue;
+        }
+        if action == "retire-door" {
+            c.relay_admissions.set_door_port(local(&d).port());
+            ready.send(()).unwrap();
+            assert!(opening.await.unwrap().is_none());
+            continue;
+        }
+        ready.send(()).unwrap();
+        let fragment = timeout(LIMIT, opening).await.unwrap().unwrap().unwrap();
+        let invitation = parse(fragment.expose()).unwrap();
+        assert_eq!(id, invitation.window());
+        refused_hello(&d).await;
+        let Call::Attach(attached, mut tunnel) = timeout(LIMIT, rx.recv()).await.unwrap().unwrap()
+        else {
+            panic!()
+        };
+        assert_eq!(attached, id);
+        if action == "replace-attach" {
+            service.open_direct(W, Secret::new(KEY)).unwrap();
+            timeout(LIMIT, tunnel.closed()).await.unwrap();
+            continue;
+        }
+        if action == "retire-attach" {
+            c.relay_admissions.bump_service_epoch();
+            let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+            let mut peer = TcpStream::connect(l.local_addr().unwrap()).await.unwrap();
+            tunnel.send(l.accept().await.unwrap().0).unwrap();
+            closed(&mut peer).await;
+        } else if action == "retire-commit" {
+            let (notify, ready) = oneshot::channel();
+            let (release, hold) = std::sync::mpsc::channel();
+            *service.direct.hold.lock().unwrap() = Some((true, (notify, hold)));
+            let retire = async {
+                timeout(LIMIT, ready).await.unwrap().unwrap();
+                c.relay_admissions.bump_service_epoch();
+                release.send(()).unwrap();
+            };
+            let (observed, ()) = tokio::join!(
+                over_tunnel(tunnel, &f, "cancel-commit", &invitation),
+                retire
+            );
+            let (issued, material) = observed;
+            let (cid, _) = material.unwrap();
+            service
+                .files
+                .with_lock(false, |s| {
+                    publication::inspect(s, now(), |home, t| {
+                        assert!(home.issued_for_test(issued) == Some(cid));
+                        assert!(!home.permits_legacy(cid));
+                        assert!(matches!(
+                            home.lookup(issued, ProofKind::Traffic, t),
+                            spl_core::proof::Lookup::Unknown
+                        ));
+                        Ok(())
+                    })
+                })
+                .unwrap()
+                .unwrap();
+        } else {
+            over_tunnel(tunnel, &f, "lost", &invitation).await;
+            let Call::Register(again, end, ready) =
+                timeout(LIMIT, rx.recv()).await.unwrap().unwrap()
+            else {
+                panic!()
+            };
+            assert_eq!((again, end), (id, deadline));
+            ready.send(()).unwrap();
+            let Call::Attach(attached, tunnel) = timeout(LIMIT, rx.recv()).await.unwrap().unwrap()
+            else {
+                panic!()
+            };
+            assert_eq!(attached, id);
+            let (id, material) = over_tunnel(tunnel, &f, "two-ack", &invitation).await;
+            let (cid, parents) = material.unwrap();
+            let digest = cid.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            let device = successor_tests::Device {
+                id,
+                parents,
+                cid: format!("sha256:{digest}"),
+            };
+            assert!(!lock(&c).permits(cid).unwrap());
+            ping(&mut device.connect(&d).await).await;
+        }
+        assert!(timeout(LIMIT, rx.recv()).await.unwrap().is_none());
+    }
+    std::fs::write(
+        f.root.join("config/journal.json"),
+        br#"{"setup":{"completed_at":1},"link":{"posture":"spl","relay_url":"https://other.invalid"}}"#,
+    ).unwrap();
+    assert_eq!(
+        solstone_core_spl::relay_url(&f.root),
+        "https://other.invalid"
+    );
+    assert!(d.invitation(None).await.is_none());
+    assert!(service.direct.idle());
+    d.shutdown_and_wait().await;
+}
+
+async fn over_tunnel(
+    tunnel: oneshot::Sender<TcpStream>,
+    f: &Fixture,
+    case: &str,
+    invitation: &spl_core::pairlink::v2::Invitation,
+) -> Observation {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = async { tunnel.send(listener.accept().await.unwrap().0).unwrap() };
+    let client = routed_client(addr, f, case, Some(invitation));
+    timeout(LIMIT, async { tokio::join!(server, client) })
+        .await
+        .unwrap()
+        .1
+        .unwrap()
 }

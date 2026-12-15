@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! One direct window, one committed signing identity and one restricted leg.
+//! One pairing window, one committed signing identity and one restricted leg.
 //! Only the application decoder participates in network I/O. The caller
 //! drops the admission guard before driving each async phase.
 
@@ -9,6 +9,7 @@ use super::*;
 use crate::generations::AdmissionLedger;
 use crate::pairing_identity::CeremonyPairingIdentity;
 use spl_core::pairing::{Secret as WindowSecret, Version};
+use spl_core::pairlink::{DEFAULT_RELAY_ORIGIN, v2::RelayBundle};
 use spl_home::{Claimed, Issuance, JournalSigner, PairLeg, VerifiedCommit, Window};
 use std::sync::{Mutex, Weak};
 use tokio::{
@@ -22,18 +23,33 @@ pub use persist::Stored;
 
 type Service = Weak<Mutex<Option<Generations>>>;
 
-/// Created for the listener's installed proof view. Only direct claims.
-pub struct Direct {
+/// Created for the listener's installed proof view. The transport enforces the chosen route.
+pub struct PairWindow {
     service: Service,
     window: Window,
 }
-impl Direct {
+impl PairWindow {
     pub fn open(view: &ProofView, window: Id, secret: WindowSecret) -> Self {
         Self {
             service: Arc::downgrade(&view.rows),
             window: Window::open(Version::Direct, window, secret),
         }
     }
+    pub fn hosted(view: &ProofView, window: Id, secret: WindowSecret) -> Self {
+        Self {
+            service: Arc::downgrade(&view.rows),
+            window: Window::open(Version::Relay, window, secret),
+        }
+    }
+
+    pub fn register(&self, access: Arc<RelayBundle>) -> Option<Registration> {
+        Some(Registration {
+            lease: self.window.register()?,
+            service: self.service.clone(),
+            access,
+        })
+    }
+
     pub fn deadline(&self) -> Instant {
         self.window.deadline()
     }
@@ -46,13 +62,37 @@ impl Direct {
     pub fn claim<S>(&self, leg: PairLeg<S>) -> Option<Claim<S>> {
         Some(Claim {
             leg: self.window.direct(leg)?,
+            access: None,
             service: self.service.clone(),
             deadline: self.deadline(),
         })
     }
 }
 
+/// A registration authorizes only its own bridge. No direct claim
+/// can inject a bundle or claim a hosted window.
+pub struct Registration {
+    lease: spl_home::Registration,
+    service: Service,
+    access: Arc<RelayBundle>,
+}
+impl Registration {
+    pub fn rendezvous(&self) -> Option<(Id, Instant)> {
+        self.lease.rendezvous()
+    }
+    pub fn claim<S>(self, leg: PairLeg<S>) -> Option<Claim<S>> {
+        let (_, deadline) = self.rendezvous()?;
+        Some(Claim {
+            leg: self.lease.claim(leg)?,
+            service: self.service,
+            deadline,
+            access: Some(self.access),
+        })
+    }
+}
+
 pub struct Claim<S> {
+    access: Option<Arc<RelayBundle>>,
     leg: Claimed<S>,
     service: Service,
     deadline: Instant,
@@ -73,6 +113,8 @@ impl Binding {
 }
 
 pub struct Challenge<S> {
+    jid: Id,
+    access: Option<Arc<RelayBundle>>,
     leg: Claimed<S>,
     signer: JournalSigner,
     binding: Binding,
@@ -103,9 +145,17 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Challenge<S> {
             leg,
             signer,
             binding,
+            jid,
+            access,
         } = self;
+        let wire = match access.as_ref() {
+            Some(bundle) => bundle
+                .wire(DEFAULT_RELAY_ORIGIN, jid, wall_clock()?)
+                .ok_or(BAD)?,
+            None => &[],
+        };
         let exchange = leg
-            .begin(&signer, binding.id, &binding.ca, &[])
+            .begin(&signer, binding.id, &binding.ca, wire)
             .await
             .map_err(|_| BAD)?;
         drop(signer);
@@ -148,6 +198,7 @@ impl AdmissionLedger<'_> {
         active: &dyn Fn() -> bool,
     ) -> Result<Challenge<S>> {
         let Claim {
+            access,
             leg,
             service,
             deadline,
@@ -174,6 +225,8 @@ impl AdmissionLedger<'_> {
             return Err(BAD);
         }
         Ok(Challenge {
+            jid: view.journal_id(),
+            access,
             leg,
             signer,
             binding,

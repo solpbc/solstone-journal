@@ -2641,6 +2641,15 @@ fn router_with_roots_and_options(
         })
     };
     let relay_admissions = relay_admission::admission_registry_for(&journal_root);
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let relay_access = relay_admissions.access.clone();
+    #[cfg(not(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos")
+    )))]
     let relay_access = Arc::new(solstone_core_spl::relay_access::RelayAccessCache::new());
     let pair_windows = Arc::new(pair_window_manager::PairWindowManager::new(
         relay_admissions,
