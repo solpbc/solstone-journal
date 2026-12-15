@@ -36,6 +36,9 @@ struct State {
 }
 
 pub(in crate::door) struct Carriers {
+    #[cfg(test)]
+    pub(in crate::door) managed_fixture:
+        std::sync::OnceLock<(crate::door::installed::UnixDesktop, std::path::PathBuf)>,
     // Keep installation exclusive with removal, including a request
     // on a network carrier accepted by a previous listener.
     pub(in crate::door) installation: std::sync::RwLock<()>,
@@ -59,6 +62,8 @@ impl Carriers {
     pub(in crate::door) fn new() -> Self {
         let (stop, _) = watch::channel(false);
         Self {
+            #[cfg(test)]
+            managed_fixture: Default::default(),
             installation: Default::default(),
             connection: Default::default(),
             transport: Default::default(),
@@ -72,6 +77,37 @@ impl Carriers {
                 pairing: None,
             }),
         }
+    }
+
+    pub(in crate::door) fn managed(&self) -> bool {
+        #[cfg(test)]
+        return self.managed_fixture.get().is_some();
+        #[cfg(not(test))]
+        true
+    }
+
+    // Rebind must keep the original population. Recovery is allowed a new
+    // service only after the old one's carriers have drained.
+    pub(in crate::door) fn reopen(&self, journal: &std::path::Path, jid: &str) -> Result<(), ()> {
+        let _install = self.installation.write().map_err(|_| ())?;
+        #[cfg(test)]
+        let (desktop, home) = self.managed_fixture.get().ok_or(())?.clone();
+        #[cfg(not(test))]
+        let (desktop, home) = (
+            crate::door::installed::UnixDesktop::current().map_err(|_| ())?,
+            std::path::PathBuf::from(std::env::var_os("HOME").ok_or(())?),
+        );
+        let previous = self.proofs();
+        let live = || !*self.stop.borrow();
+        let service = desktop
+            .reopen(&home, journal, jid, previous.as_ref(), &live)
+            .map_err(|_| ())?;
+        let mut state = self.state.lock().map_err(|_| ())?;
+        if state.stopped || (previous.is_none() && !state.tasks.is_empty()) {
+            return Err(());
+        }
+        state.proofs = Some(service);
+        Ok(())
     }
 
     // Shared by all configurations of the loopback population, including
@@ -92,6 +128,7 @@ impl Carriers {
             .clone()
     }
 
+    #[cfg(test)]
     pub(in crate::door) fn attach(&self, service: Arc<crate::door::linked::Service>) {
         let _install = self.installation.write().unwrap();
         let mut state = self.state.lock().unwrap();
@@ -115,6 +152,7 @@ impl Carriers {
         tls
     }
 
+    #[cfg(test)]
     pub(in crate::door) fn fail_transport(&self, jid: &str) {
         *self.transport.lock().unwrap() = Some((jid.to_owned(), None));
     }
@@ -225,6 +263,9 @@ impl Carriers {
             .map_err(|_| "paired door is unavailable")?;
         if !state.tasks.is_empty() {
             return Err("paired door has not drained".into());
+        }
+        if self.managed() {
+            state.proofs = None;
         }
         state.pairing = None;
         state.live = Default::default();

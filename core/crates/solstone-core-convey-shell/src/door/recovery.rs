@@ -3,15 +3,13 @@
 
 use super::{DoorLifecycle, Ordering};
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 #[path = "population.rs"]
 mod population;
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 mod population {
@@ -103,8 +101,7 @@ mod population {
 }
 pub(super) use population::Carriers;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 pub(super) use population::Scope;
@@ -125,8 +122,7 @@ impl DoorLifecycle {
         let _rebinding = self.rebinding.lock().await;
         self.recovery_paused.store(true, Ordering::Release);
         #[cfg(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         ))]
         self.loopback_carriers.request_stop();
@@ -220,8 +216,7 @@ mod tests {
     use crate::door::{DoorOutcome, DoorStart};
 
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
@@ -277,8 +272,7 @@ mod tests {
         let guard = Dropped(Arc::clone(&dropped));
         let (ready, started) = tokio::sync::oneshot::channel();
         #[cfg(not(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         )))]
         carriers.spawn(async move {
@@ -287,8 +281,7 @@ mod tests {
             std::future::pending::<()>().await;
         });
         #[cfg(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         ))]
         carriers.spawn(move |_| {

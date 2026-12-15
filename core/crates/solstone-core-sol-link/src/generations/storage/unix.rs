@@ -53,9 +53,11 @@ static CLOCKS: OnceLock<Mutex<Clocks>> = OnceLock::new();
 /// Calls use the admitted roots and the jid derived from the committed CA.
 /// The account root must persist independently of journal replacement.
 pub struct HomeFiles {
+    #[cfg(feature = "test-hooks")]
+    pub(in crate::generations::storage) migration_pause: Mutex<Option<Box<dyn FnOnce() + Send>>>,
     #[cfg(test)]
     pub(crate) interrupt_protected: Mutex<Option<bool>>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-hooks"))]
     pub(crate) fail_history: std::sync::atomic::AtomicBool,
     root: JournalRoot,
     external: JournalRoot,
@@ -130,6 +132,19 @@ fn child(parent: &FlatDirectory, name: &str, create: bool) -> Result<FlatDirecto
 }
 
 impl HomeFiles {
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn pause_after_migration_read(&self, pause: impl FnOnce() + Send + 'static) {
+        *self.migration_pause.lock().unwrap() = Some(Box::new(pause));
+    }
+
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn fail_next_history_write(&self) {
+        self.fail_history
+            .store(true, std::sync::atomic::Ordering::Release);
+    }
+
     fn clocks(jid: Id) -> Result<(Arc<Mutex<HomeClock>>, Watermark)> {
         Ok(CLOCKS
             .get_or_init(Mutex::default)
@@ -158,7 +173,9 @@ impl HomeFiles {
         let home = Self {
             #[cfg(test)]
             interrupt_protected: Default::default(),
-            #[cfg(test)]
+            #[cfg(feature = "test-hooks")]
+            migration_pause: Default::default(),
+            #[cfg(any(test, feature = "test-hooks"))]
             fail_history: Default::default(),
             root,
             external,
@@ -462,7 +479,7 @@ impl LockedRecords for UnixRecords<'_> {
             .map(|h| h.observed.bytes.clone()))
     }
     fn write_history(&mut self, bytes: &[u8]) -> Publication {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-hooks"))]
         if self
             .home
             .fail_history

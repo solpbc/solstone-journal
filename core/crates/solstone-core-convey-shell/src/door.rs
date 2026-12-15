@@ -55,75 +55,63 @@ use crate::relay_admission::{RelayAdmissionClaim, RelayAdmissionRegistry, RelayN
 use crate::session::{SessionState, classify_session};
 use crate::{DoorOutcome, DoorWithheldReason};
 
-// Exercise the replacement carrier only in the desktop Unix test suite.
-// Release and integration builds retain the shipped acceptor.
+// The opt-in desktop build and the listener suite share the same transport.
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 use solstone_core_sol_link::generations::carriers::Registry;
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 use spl_home::HomeConnection;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 mod dual;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 mod linked;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 use dual::serve_carrier;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
-pub(crate) use linked::RekeyContext;
+pub(crate) use linked::{RekeyContext, migration::route as migration_route};
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 mod installed;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 mod removal;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 pub(crate) use removal::RemovalContext;
 
 // Builds without the dual listener retain the uninstalled writer.
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 #[derive(Clone)]
 pub(crate) struct RemovalContext;
 
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 impl RemovalContext {
@@ -148,12 +136,14 @@ impl RemovalContext {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(
+    test,
+    all(feature = "spl2", any(target_os = "linux", target_os = "macos"))
+))]
 mod preauth;
 mod recovery;
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 mod selection;
@@ -553,16 +543,14 @@ impl DoorLifecycle {
     }
 
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     pub(super) async fn stop_pairing_reaper(&self) {
         self.loopback_carriers.stop_pairing_reaper().await;
     }
     #[cfg(not(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     )))]
     pub(super) async fn stop_pairing_reaper(&self) {
@@ -837,8 +825,7 @@ impl PairingCarrierRegistry {
 #[derive(Clone, Debug)]
 struct AcceptedIdentity {
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     digest: [u8; 32],
@@ -918,8 +905,7 @@ impl ClientCertVerifier for DoorIdentityVerifier {
                     cid,
                     leaf_spki,
                     #[cfg(all(
-                        test,
-                        feature = "full-tests",
+                        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
                         any(target_os = "linux", target_os = "macos")
                     ))]
                     digest: spl_core::ca::sha256(end_entity.as_ref()),
@@ -987,14 +973,33 @@ async fn start_with_carriers(
         }
     };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
-    let proofs = loopback_carriers.proofs();
+    let proofs = {
+        if loopback_carriers.managed() {
+            let home = options.journal_root.clone();
+            let jid = identity.instance_id().to_owned();
+            let population = loopback_carriers.clone();
+            if !matches!(
+                tokio::task::spawn_blocking(move || population.reopen(&home, &jid)).await,
+                Ok(Ok(()))
+            ) {
+                log::error!("paired-device door withheld: installed journal unavailable");
+                return DoorStart {
+                    outcome: DoorOutcome::Withheld(DoorWithheldReason::JournalUnavailable),
+                    refresh_task: None,
+                    accept_task: None,
+                    network_carriers: None,
+                    pairing_reaper_task: None,
+                    pairing_cap_refusals: None,
+                };
+            }
+        }
+        loopback_carriers.proofs()
+    };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let transport = if proofs.as_ref().is_some_and(|service| {
@@ -1006,8 +1011,7 @@ async fn start_with_carriers(
         loopback_carriers.transport_for(identity.instance_id())
     };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let Some(transport) = transport else {
@@ -1172,8 +1176,7 @@ async fn start_with_carriers(
         AUTHORIZATION_REFRESH_INTERVAL,
     );
     #[cfg(not(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     )))]
     let (pairing_registry, pairing_reaper_task) = {
@@ -1185,24 +1188,26 @@ async fn start_with_carriers(
         (registry, Some(task))
     };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let (pairing_registry, pairing_reaper_task) =
         (loopback_carriers.pairing(&options.journal_root), None);
     let config = Arc::new(DoorConnectionConfig {
         #[cfg(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         ))]
         dual: dual::Config {
+            #[cfg(test)]
             hold_presence: Default::default(),
             population: Arc::downgrade(&loopback_carriers),
             proofs,
+            #[cfg(test)]
             buffered: Default::default(),
+            #[cfg(test)]
             reporting: Default::default(),
+            #[cfg(test)]
             closed: watch::channel(None).0,
             target: solstone_core_journal_io::whole_journal_restore::TargetUseOwner::new(
                 &options.journal_root,
@@ -1222,8 +1227,7 @@ async fn start_with_carriers(
         relay_admissions: options.relay_admissions,
     });
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     {
@@ -1251,8 +1255,7 @@ async fn start_with_carriers(
 
 struct DoorConnectionConfig {
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     dual: dual::Config,
@@ -1302,6 +1305,10 @@ impl ServerIdentity {
     }
 }
 
+#[cfg(any(
+    test,
+    not(all(feature = "spl2", any(target_os = "linux", target_os = "macos")))
+))]
 async fn server_identity_for_admission(
     identity: Arc<Mutex<ServerIdentity>>,
     now: i64,
@@ -1430,8 +1437,7 @@ async fn accept_loop(
             continue;
         };
         #[cfg(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         ))]
         {
@@ -1469,8 +1475,7 @@ async fn accept_loop(
             });
         }
         #[cfg(not(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         )))]
         {
@@ -1500,8 +1505,7 @@ fn carrier_peer_label(peer: Option<SocketAddr>, relay_bridged: bool) -> String {
 }
 
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 async fn serve_carrier(
@@ -1936,8 +1940,7 @@ fn report_carrier_close(cid: Option<&LinkedDeviceCid>, counts: CarrierCounts) {
 }
 
 #[cfg(not(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 )))]
 fn report_carrier_refusals(
@@ -2227,8 +2230,7 @@ mod tests {
                 Some(!interface.unwrap_or(Ipv4Addr::UNSPECIFIED).is_loopback())
             );
             #[cfg(not(all(
-                test,
-                feature = "full-tests",
+                any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
                 any(target_os = "linux", target_os = "macos")
             )))]
             {
@@ -2241,8 +2243,7 @@ mod tests {
                     .expect("selected network accepts");
             }
             #[cfg(all(
-                test,
-                feature = "full-tests",
+                any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
                 any(target_os = "linux", target_os = "macos")
             ))]
             {

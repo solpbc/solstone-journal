@@ -52,9 +52,9 @@ impl RemovalContext {
 
     pub(crate) fn guarded(&self) -> bool {
         match &self.0 {
-            Source::Owner(door) => door
-                .upgrade()
-                .is_none_or(|d| d.loopback_carriers.proofs().is_some()),
+            Source::Owner(door) => door.upgrade().is_none_or(|d| {
+                d.loopback_carriers.managed() || d.loopback_carriers.proofs().is_some()
+            }),
             Source::Linked(config, ..) => {
                 config.dual.proofs.is_some()
                     || config
@@ -89,6 +89,7 @@ impl RemovalContext {
                 let door = weak.upgrade().ok_or(OFF)?;
                 let target = door.target_use.begin().map_err(|_| OFF)?;
                 if door.journal_root() != journal
+                    || (population.managed() && !door.is_bound())
                     || door.is_stopped()
                     || door.recovery_paused.load(Ordering::Acquire)
                 {
@@ -130,6 +131,7 @@ impl RemovalContext {
                 && match &self.0 {
                     Source::Owner(weak) => weak.upgrade().is_some_and(|door| {
                         !door.is_stopped()
+                            && (!door.loopback_carriers.managed() || door.is_bound())
                             && !door.recovery_paused.load(Ordering::Acquire)
                             && door
                                 .loopback_carriers
@@ -209,6 +211,9 @@ impl RemovalContext {
                 .bind(&journal, &population)
                 .map_err(|error| Box::new(crate::clients::migration_error(error)))?;
             let Some(service) = population.proofs() else {
+                if population.managed() {
+                    return Err(Box::new(crate::clients::migration_error(OFF)));
+                }
                 return uninstalled();
             };
             let bound = Bound {
@@ -314,16 +319,24 @@ pub(super) fn service(
 ) -> Arc<linked::Service> {
     Arc::new(linked::Service {
         direct: Default::default(),
+        migration: Default::default(),
         files,
         view,
         stopped: Default::default(),
+        #[cfg(test)]
         locking: Default::default(),
+        #[cfg(test)]
         lose_registration: Default::default(),
+        #[cfg(test)]
         interrupt_pair: Default::default(),
+        #[cfg(test)]
         registered: Default::default(),
+        #[cfg(test)]
         draining: Default::default(),
         choice_drain_limit: std::time::Duration::from_secs(10),
+        #[cfg(test)]
         hold_legacy: Default::default(),
+        #[cfg(test)]
         hold_move: Default::default(),
     })
 }

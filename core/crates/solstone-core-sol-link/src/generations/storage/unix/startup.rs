@@ -108,6 +108,40 @@ impl HomeFiles {
         )
     }
 
+    /// Check the installed records under the retained service without
+    /// replacing the proof view used by live carriers on an ordinary rebind.
+    pub fn recheck_installed(
+        &self,
+        target: &TargetUse,
+        lineage: &JournalRoot,
+        witness: &JournalRoot,
+        view: &publication::ProofView,
+        authorized: &dyn Fn() -> bool,
+    ) -> Result<()> {
+        let journal = target.root();
+        if self.external.identity() != lineage.identity() {
+            return Err(BAD);
+        }
+        let marker = self.startup_marker(&journal, witness, false, authorized)?;
+        let granted = || authorized() && marker.current(&journal);
+        self.with_unix_generation_start(target, witness, false, None, &granted, |ready| {
+            let auth = crate::ledger::AuthorizationGuard::acquire(target).map_err(|_| BAD)?;
+            self.with_lock(false, |s| {
+                if !ready() {
+                    return Err(BAD);
+                }
+                auth.check().map_err(|_| BAD)?;
+                let now = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map_err(|_| BAD)?
+                    .as_secs();
+                publication::inspect_legacy(s, view, now, |_| ())?;
+                auth.check().map_err(|_| BAD)?;
+                s.authority()
+            })?
+        })
+    }
+
     fn first_receipt(
         &self,
         journal: &JournalRoot,

@@ -149,10 +149,7 @@ pub(crate) fn omit_retired(
     encode(&kept).map(Some)
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(in crate::generations::storage) fn move_fingerprint(
     jid: Id,
     bytes: &[u8],
@@ -182,10 +179,7 @@ pub(in crate::generations::storage) fn move_fingerprint(
     encode(&raw)
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(in crate::generations::storage) fn pair_row(
     jid: Id,
     ledger: Option<&[u8]>,

@@ -284,3 +284,95 @@ fn installed_excludes_provider_inodes_before_publication() {
     assert_eq!(fs::read_dir(registry).unwrap().count(), 2);
     assert!(fs::read_dir(lineage).unwrap().next().is_none());
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn managed_listener_verifies_before_bind_and_reopens_only_after_drain() {
+    use solstone_core_setup::wrapper::{WrapperCommand, render_wrapper, wrapper_paths};
+    let f = Fixture::established(2);
+    let mut h = Host::new(&f);
+    stage(&mut h, &f);
+    let door = identity_door(&f);
+    let pop = &door.loopback_carriers;
+    assert!(
+        pop.managed_fixture
+            .set((h.desktop.clone(), h.home.path().to_owned()))
+            .is_ok()
+    );
+    let wrapper = wrapper_paths(h.home.path()).solstone;
+    let exe = h.desktop.exe_dir.join("solstone");
+    fs::write(&exe, b"fixture").unwrap();
+    private(wrapper.parent().unwrap());
+    let body = json!({"fingerprint":target(&f,0)}).to_string();
+    let remove = || owner_remove(&f, &door, "/app/link/unpair", &body, "POST");
+    assert_eq!(remove().await, 503);
+    assert!(!door.ensure_started().await);
+    assert!(pop.proofs().is_none());
+    assert_eq!(remove().await, 503);
+    assert!(
+        AuthorizationLedger::new(&f.root)
+            .get(&target(&f, 0))
+            .is_some()
+    );
+    let text = render_wrapper(WrapperCommand::Solstone, &f.root, &exe, &h.desktop.guard).unwrap();
+    fs::write(&wrapper, text).unwrap();
+    assert!(door.rebind().await);
+    let old = pop.proofs().unwrap();
+    for missing in [
+        wrapper.clone(),
+        h.path("spl-witness"),
+        f.root.join("config/journal.json"),
+    ] {
+        let parked = missing.with_extension("parked");
+        fs::rename(&missing, &parked).unwrap();
+        if missing.ends_with("journal.json") {
+            let mut config: serde_json::Value =
+                serde_json::from_slice(&fs::read(&parked).unwrap()).unwrap();
+            config
+                .as_object_mut()
+                .unwrap()
+                .remove("spl_backup_version")
+                .unwrap();
+            fs::write(&missing, serde_json::to_vec(&config).unwrap()).unwrap();
+            fs::set_permissions(&missing, fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        assert!(!door.rebind().await);
+        assert_eq!(remove().await, 503);
+        assert!(
+            AuthorizationLedger::new(&f.root)
+                .get(&target(&f, 0))
+                .is_some()
+        );
+        fs::rename(&parked, &missing).unwrap();
+        assert!(door.rebind().await);
+        assert!(Arc::ptr_eq(&old, &pop.proofs().unwrap()));
+    }
+    let mut peer = accepted(open(&door).await, &f, Carrier::ViaSpl).await;
+    let mut sibling = legacy(&f, &door, 1).await;
+    ping(&mut peer).await;
+    assert!(door.rebind().await);
+    assert!(Arc::ptr_eq(&old, &pop.proofs().unwrap()));
+    ping(&mut peer).await;
+    ping(&mut sibling).await;
+    door.pause_for_recovery(&f.root).await.unwrap();
+    closed(&mut peer).await;
+    closed(&mut sibling).await;
+    door.resume_after_recovery(&f.root).await.unwrap();
+    assert!(!Arc::ptr_eq(&old, &pop.proofs().unwrap()));
+    let credentials = f.root.join("link/spl2/credentials");
+    let saved = credentials.with_extension("parked");
+    fs::rename(&credentials, &saved).unwrap();
+    assert!(!door.rebind().await);
+    assert_eq!(remove().await, 503);
+    fs::rename(&saved, &credentials).unwrap();
+    door.pause_for_recovery(&f.root).await.unwrap();
+    door.resume_after_recovery(&f.root).await.unwrap();
+    let mut fresh = accepted(open(&door).await, &f, Carrier::ViaSpl).await;
+    ping(&mut fresh).await;
+    assert_eq!(remove().await, 200);
+    closed(&mut fresh).await;
+    door.pause_for_recovery(&f.root).await.unwrap();
+    fs::write(&wrapper, b"incomplete").unwrap();
+    assert!(door.resume_after_recovery(&f.root).await.is_err());
+    assert!(pop.proofs().is_none());
+    door.shutdown_and_wait().await;
+}

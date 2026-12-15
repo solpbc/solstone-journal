@@ -5329,6 +5329,7 @@ dependencies = [
  "solstone-core-removals",
  "solstone-core-segment",
  "solstone-core-settings-web",
+ "solstone-core-setup",
  "solstone-core-sol-link",
  "solstone-core-speaker-id",
  "solstone-core-speaker-resolve",

@@ -107,8 +107,7 @@ pub(crate) fn router(prefix: &str, pair_windows: Arc<PairWindowManager>) -> Rout
 
 async fn rekey_device(
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     context: Option<Extension<crate::door::RekeyContext>>,
@@ -155,8 +154,7 @@ async fn rekey_device(
         relay_access,
     };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let result = match context {
@@ -164,8 +162,7 @@ async fn rekey_device(
         None => return migration_state_unavailable(),
     };
     #[cfg(not(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     )))]
     let result = solstone_core_sol_link::device_migration::rekey(
@@ -206,8 +203,7 @@ async fn get_migration(
 
 async fn put_migration(
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     context: Option<Extension<crate::door::RekeyContext>>,
@@ -225,8 +221,7 @@ async fn put_migration(
         }),
     };
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let result = match context {
@@ -234,8 +229,7 @@ async fn put_migration(
         None => return migration_state_unavailable(),
     };
     #[cfg(not(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     )))]
     let result = crate::device_migration::decide_and_resume(&root.0, &cid, &body);
@@ -1036,8 +1030,7 @@ mod tests {
                 let (cid, _, csr) = migration_identity(journal.0.path());
                 let app = crate::router(journal.0.path().to_path_buf());
                 #[cfg(all(
-                    test,
-                    feature = "full-tests",
+                    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
                     any(target_os = "linux", target_os = "macos")
                 ))]
                 let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));
@@ -1104,8 +1097,7 @@ mod tests {
         let (cid, leaf_spki, csr) = migration_identity(journal.0.path());
         let app = crate::router(journal.0.path().to_path_buf());
         #[cfg(all(
-            test,
-            feature = "full-tests",
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos")
         ))]
         let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));

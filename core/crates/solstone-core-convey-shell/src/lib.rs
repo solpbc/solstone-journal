@@ -860,8 +860,7 @@ async fn bind_embedded_router(
             embedded_admission_gate,
         ));
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let owner_router = owner_router.layer(Extension(door::RemovalContext::owner(&door)));
@@ -1157,8 +1156,7 @@ pub async fn bind_with_authorization(
             door::open_after_finalize,
         ));
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let loopback_router = loopback_router.layer(Extension(door::RemovalContext::owner(&door)));
@@ -2101,8 +2099,7 @@ fn remove_port_file(journal_root: &FsPath) -> Result<(), String> {
 fn uninstalled_network_test_router(journal_root: PathBuf) -> Router {
     let app = router(journal_root);
     #[cfg(all(
-        test,
-        feature = "full-tests",
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
         any(target_os = "linux", target_os = "macos")
     ))]
     let app = app.layer(Extension(door::RemovalContext::fixture()));

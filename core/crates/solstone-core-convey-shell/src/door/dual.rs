@@ -17,8 +17,11 @@ pub(super) struct Config {
     pub(super) population: std::sync::Weak<recovery::Carriers>,
     pub(super) proofs: Option<Arc<linked::Service>>,
     pub(super) live: Arc<Registry>,
+    #[cfg(test)]
     pub(super) buffered: selection_tests::Buffered,
+    #[cfg(test)]
     pub(super) reporting: Arc<tokio::sync::Notify>,
+    #[cfg(test)]
     pub(super) closed: watch::Sender<Option<spl_home::CarrierClose>>,
     pub(super) target: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
     pub(super) transport: spl_home::InnerTls,
@@ -156,6 +159,7 @@ pub(super) async fn serve_carrier(
         linked::Ready {
             basis,
             mut connection,
+            migration,
             driver,
             lease,
         },
@@ -199,18 +203,6 @@ pub(super) async fn serve_carrier(
             let _lease = pairing_control
                 .as_ref()
                 .map(|(id, _, _)| selection::PairingLease(config.pairing_registry.clone(), *id));
-            let Ok(spl_home::LegacyAdmission {
-                connection,
-                driver,
-                stop,
-                migration: _,
-            }) = legacy.admit(None)
-            else {
-                return;
-            };
-            if tokio::time::Instant::now() >= slot.end {
-                return;
-            }
             let digest = match &basis {
                 AccessBasis::LinkedDevice { .. } => {
                     let Some(digest) = identity
@@ -225,6 +217,26 @@ pub(super) async fn serve_carrier(
                 AccessBasis::PairingPeer { .. } => None,
                 AccessBasis::Localhost => return,
             };
+            let enabled = digest.and_then(|cid| {
+                config
+                    .dual
+                    .proofs
+                    .as_ref()?
+                    .migration
+                    .identity(&config, cid)
+            });
+            let Ok(spl_home::LegacyAdmission {
+                connection,
+                driver,
+                stop,
+                migration,
+            }) = legacy.admit(enabled)
+            else {
+                return;
+            };
+            if tokio::time::Instant::now() >= slot.end {
+                return;
+            }
             let Some(lease) = linked::legacy(config.clone(), &slot, scope, digest, stop).await
             else {
                 return;
@@ -235,6 +247,7 @@ pub(super) async fn serve_carrier(
                     connection,
                     driver,
                     lease,
+                    migration: digest.zip(migration),
                 },
                 pairing_control,
                 _lease,
@@ -319,6 +332,10 @@ pub(super) async fn serve_carrier(
                     let router = router.clone()
                         .layer(Extension(RemovalContext::linked(&config, &work, &basis)))
                         .layer(Extension(linked::RekeyContext::new(&config, &work)));
+                    let router = if let Some((cid,source))=&migration {
+                        let Some(bound)=source.bind(&stream) else {continue;};
+                        router.layer(Extension(linked::migration::Request::new(&config,&work,*cid,bound)))
+                    }else {router};
                     // Jobs dispatched before attachment can run afterwards.
                     // Track writers from the first linked stream on this door.
                     let router = if matches!(&basis, AccessBasis::LinkedDevice { .. }) {

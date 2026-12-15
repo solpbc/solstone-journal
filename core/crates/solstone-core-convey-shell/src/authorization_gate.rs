@@ -146,6 +146,11 @@ fn authorized_router_with_router_inner(
     let authorized_clients_path = AuthorizationLedger::new(&journal_root)
         .authorized_clients_path()
         .to_path_buf();
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    let router = crate::door::migration_route(router);
     // [check] Axum 0.8.9 `Router::route_layer` runs only for a matching route,
     // so router()'s existing fallback still returns 404 rather than this gate's
     // 403. It still applies before a matched route's 405 method response; using

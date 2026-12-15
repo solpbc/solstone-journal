@@ -41,10 +41,7 @@ impl HomeFiles {
 }
 
 impl AdmissionLedger<'_> {
-    #[cfg(all(
-        any(target_os = "linux", target_os = "macos"),
-        any(feature = "test-hooks", all(test, feature = "full-tests"))
-    ))]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(in crate::generations::storage) fn move_context(
         &self,
     ) -> Result<(&HomeFiles, crate::committed::CommittedIdentity)> {
@@ -80,14 +77,8 @@ impl AdmissionLedger<'_> {
     }
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod successor;
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod pairing;

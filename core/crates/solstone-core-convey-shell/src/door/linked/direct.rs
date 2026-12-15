@@ -3,6 +3,7 @@
 
 use super::*;
 use solstone_core_sol_link::generations::publication::admission::pairing::Direct;
+#[cfg(test)]
 use spl_core::pairing::Secret;
 
 struct Window {
@@ -23,25 +24,33 @@ impl Drop for Window {
 #[derive(Default)]
 pub(in crate::door) struct Windows {
     slot: Mutex<Option<Window>>,
+    #[cfg(test)]
     pub(in crate::door) hold: Mutex<Option<(bool, Hold)>>,
+    #[cfg(test)]
     pub(in crate::door) queued_issue: Mutex<Option<Hold>>,
+    #[cfg(test)]
     pub(in crate::door) waiting: tokio::sync::Notify,
+    #[cfg(test)]
     pub(in crate::door) abandoned: tokio::sync::Notify,
+    #[cfg(test)]
     pub(in crate::door) expired: tokio::sync::Notify,
 }
 
 impl Windows {
     pub(in crate::door) fn close(&self) {
+        #[cfg(test)]
         if self.busy() {
             self.waiting.notify_one();
         }
         self.slot.lock().unwrap_or_else(|e| e.into_inner()).take();
     }
 
+    #[cfg(test)]
     pub(in crate::door) fn idle(&self) -> bool {
         self.slot.try_lock().is_ok_and(|held| held.is_none())
     }
 
+    #[cfg(test)]
     pub(in crate::door) fn busy(&self) -> bool {
         matches!(
             self.slot.try_lock(),
@@ -59,6 +68,7 @@ impl Windows {
         step: Step,
         run: impl FnOnce() -> Option<T>,
     ) -> Option<T> {
+        #[cfg(test)]
         let pause = |inside| {
             if let Some((_, (notify, release))) =
                 self.hold.lock().ok()?.take_if(|(at, _)| *at == inside)
@@ -68,6 +78,7 @@ impl Windows {
             }
             Some(())
         };
+        #[cfg(test)]
         match step {
             Step::Challenge => (),
             Step::Issue => {
@@ -78,8 +89,11 @@ impl Windows {
             }
             Step::Commit => pause(false)?,
         }
+        #[cfg(not(test))]
+        let _ = step;
         let held = self.slot.lock().ok()?;
         Arc::ptr_eq(&held.as_ref()?.direct, expected).then_some(())?;
+        #[cfg(test)]
         if matches!(step, Step::Commit) {
             pause(true)?;
         }
@@ -88,6 +102,8 @@ impl Windows {
 }
 
 impl Service {
+    // Owner window creation remains disabled until pairing activation.
+    #[cfg(test)]
     pub(in crate::door) fn open_direct(
         self: &Arc<Self>,
         id: [u8; 16],
@@ -116,6 +132,7 @@ impl Service {
                         .is_some_and(|w| Arc::ptr_eq(&w.direct, &expected))
                     {
                         held.take();
+                        #[cfg(test)]
                         service.direct.expired.notify_one();
                     }
                 }
@@ -195,6 +212,7 @@ pub(in crate::door) async fn pair<S: AsyncRead + AsyncWrite + Unpin + Send + 'st
     })
     .await?;
     let Ok(pending) = offer.verify().await else {
+        #[cfg(test)]
         config.dual.proofs.as_ref()?.direct.abandoned.notify_one();
         return None;
     };

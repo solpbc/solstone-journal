@@ -17,6 +17,7 @@ const MIG: [u8; 32] = [43; 32];
 type Client = TlsStream<TcpStream>;
 
 enum Seed {
+    Empty,
     Migration,
     Provisional,
     Expired,
@@ -62,6 +63,7 @@ fn install_with_limit(
             publication::initialize(store, t).unwrap();
             let keys = Parents { dev: DEV, mig: MIG };
             match seed {
+                Seed::Empty => (),
                 Seed::Migration => publication::migrate(store, ID, cid, keys, t).unwrap(),
                 Seed::Provisional | Seed::Expired => {
                     let ticket = publication::issue(store, ID, cid, t).unwrap();
@@ -73,6 +75,7 @@ fn install_with_limit(
         .unwrap();
     d.loopback_carriers.attach(Arc::new(linked::Service {
         direct: Default::default(),
+        migration: Default::default(),
         files,
         view,
         stopped: Default::default(),
@@ -166,6 +169,8 @@ async fn verdict(peer: &mut Client, pending: Pending, expected: u8) {
         closed(peer).await;
     }
 }
+#[path = "migration_tests.rs"]
+mod migration_tests;
 #[path = "pair_issue_tests.rs"]
 mod pair_issue_tests;
 #[path = "successor_tests.rs"]
@@ -725,6 +730,9 @@ async fn choose_device(peer: &mut Client, cid: &str) {
     peer.flush().await.unwrap();
 }
 async fn choice_response(peer: &mut Client, status: u16) -> serde_json::Value {
+    serde_json::from_slice(&binary_response(peer, status).await).unwrap()
+}
+async fn binary_response(peer: &mut Client, status: u16) -> Vec<u8> {
     let mut response = spl_core::mux::ResponseAssembler::new(1);
     let mut bytes = [0; 8192];
     timeout(LIMIT, async {
@@ -738,7 +746,7 @@ async fn choice_response(peer: &mut Client, status: u16) -> serde_json::Value {
     .unwrap();
     let result = response.into_response().unwrap();
     assert_eq!(result.status, status);
-    serde_json::from_slice(&result.body).unwrap()
+    result.body
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 5)]

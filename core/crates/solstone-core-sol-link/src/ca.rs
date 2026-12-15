@@ -203,19 +203,13 @@ pub fn sign_csr(
     })
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) fn move_signer(ca: &LocalCa) -> Option<spl_home::JournalSigner> {
     let key = rustls::pki_types::PrivatePkcs8KeyDer::from(ca.key.serialize_der());
     spl_home::JournalSigner::new(key.into()).ok()
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) fn move_leaf(ca: &LocalCa, raw: &[u8]) -> Option<Vec<u8>> {
     let leaf = pair_leaf(ca, raw, "solstone link")?;
     #[cfg(all(test, feature = "full-tests"))]
@@ -223,10 +217,7 @@ pub(crate) fn move_leaf(ca: &LocalCa, raw: &[u8]) -> Option<Vec<u8>> {
     Some(leaf)
 }
 
-#[cfg(all(
-    any(target_os = "linux", target_os = "macos"),
-    any(feature = "test-hooks", all(test, feature = "full-tests"))
-))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) fn pair_leaf(ca: &LocalCa, raw: &[u8], label: &str) -> Option<Vec<u8>> {
     use x509_parser::certification_request::X509CertificationRequest;
     let ([], parsed) = X509CertificationRequest::from_der(raw).ok()? else {

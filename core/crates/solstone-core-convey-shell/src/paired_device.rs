@@ -36,8 +36,7 @@ pub(crate) fn remove_paired_device(
 }
 
 #[cfg(all(
-    test,
-    feature = "full-tests",
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
 pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool) -> bool {

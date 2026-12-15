@@ -35,12 +35,12 @@ pub(super) struct UnixStartupEvidence {
     pub first_upgrade: bool,
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub(super) struct UnixDesktop {
     pub(super) owner: install::OwnerBase,
     pub(super) exe_dir: PathBuf,
     pub(super) guard: install::GuardFields,
-    #[cfg(any(test, feature = "test-hooks"))]
+    #[cfg(test)]
     fixture: bool,
 }
 
@@ -75,17 +75,59 @@ impl UnixDesktop {
                 .ok_or(OFF)?
                 .to_owned(),
             guard: inherited(|key| std::env::var_os(key))?,
-            #[cfg(any(test, feature = "test-hooks"))]
+            #[cfg(test)]
             fixture: false,
         })
     }
 
     fn unchanged(&self) -> bool {
-        #[cfg(any(test, feature = "test-hooks"))]
+        #[cfg(test)]
         if self.fixture {
             return true;
         }
         Self::current().is_ok_and(|c| c == *self)
+    }
+
+    // Compare the service launch fields to the actual managed wrapper and
+    // the installation registry. Never bootstrap from inherited fields.
+    pub(super) fn reopen(
+        &self,
+        home: &Path,
+        journal: &Path,
+        expected: &str,
+        previous: Option<&Arc<linked::Service>>,
+        running: &dyn Fn() -> bool,
+    ) -> StartupResult<Arc<linked::Service>> {
+        use solstone_core_setup::wrapper::{WrapperCommand, parse_wrapper, wrapper_paths};
+        let root = Arc::new(retain(journal)?);
+        let _usage = begin_target_use_bound(root.clone()).map_err(|_| OFF)?;
+        let wrapper = wrapper_paths(home).solstone;
+        let inspect = || {
+            let m = fs::symlink_metadata(&wrapper).ok()?;
+            if !m.is_file()
+                || m.uid() != geteuid().as_raw()
+                || m.mode() & 0o022 != 0
+                || m.len() > 65536
+            {
+                return None;
+            }
+            let content = fs::read_to_string(&wrapper).ok()?;
+            let parsed = parse_wrapper(WrapperCommand::Solstone, &content)?;
+            if Path::new(&parsed.journal) != journal
+                || parsed.sol_bin.canonicalize().ok()? != self.exe_dir.join("solstone")
+            {
+                return None;
+            }
+            parsed.guard
+        };
+        let evidence = UnixStartupEvidence {
+            installation: inspect().ok_or(OFF)?,
+            jid: expected.to_owned(),
+            first_upgrade: false,
+        };
+        let current =
+            |e: &UnixStartupEvidence| running() && inspect().as_ref() == Some(&e.installation);
+        self.install(&root, &evidence, &current, previous)
     }
 
     pub(super) fn profile(&self) -> StartupResult<PathBuf> {
@@ -100,11 +142,22 @@ impl UnixDesktop {
 
     /// The caller retains desktop restore exclusion before entering.
     /// All callbacks are synchronous and must not take installation locks.
+    #[cfg(test)]
     pub(super) fn start(
         &self,
         root: &Arc<JournalRoot>,
         evidence: &UnixStartupEvidence,
         live: &dyn Fn(&UnixStartupEvidence) -> bool,
+    ) -> StartupResult<Arc<linked::Service>> {
+        self.install(root, evidence, live, None)
+    }
+
+    fn install(
+        &self,
+        root: &Arc<JournalRoot>,
+        evidence: &UnixStartupEvidence,
+        live: &dyn Fn(&UnixStartupEvidence) -> bool,
+        previous: Option<&Arc<linked::Service>>,
     ) -> StartupResult<Arc<linked::Service>> {
         if self.guard != evidence.installation || !self.unchanged() || !live(evidence) {
             return Err(OFF);
@@ -174,6 +227,19 @@ impl UnixDesktop {
             };
             if !held() {
                 return Err(OFF);
+            }
+            if let Some(service) = previous {
+                if evidence.first_upgrade || !service.matches(root, &evidence.jid) {
+                    return Err(OFF);
+                }
+                service.files.recheck_installed(
+                    &usage,
+                    &lineage,
+                    &witness,
+                    &service.view,
+                    &held,
+                )?;
+                return Ok(service.clone());
             }
             let files = HomeFiles::open(
                 root.canonical_path(),
@@ -350,7 +416,7 @@ fn ancestry(path: &Path) -> Option<Vec<((u64, u64), PathBuf)>> {
     Some(result)
 }
 
-#[cfg(any(test, feature = "test-hooks"))]
+#[cfg(test)]
 impl UnixDesktop {
     #[doc(hidden)]
     pub(super) fn synthetic(home: &Path, journal: &Path) -> (Self, UnixStartupEvidence) {

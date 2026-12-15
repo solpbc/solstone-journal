@@ -18,10 +18,12 @@ use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
 use tokio::sync::oneshot;
 
 mod direct;
+pub(super) mod migration;
 pub(super) use direct::pair;
 
 pub(super) struct Service {
     pub(super) direct: direct::Windows,
+    pub(super) migration: migration::Switch,
     pub(super) files: HomeFiles,
     pub(super) view: ProofView,
     pub(super) stopped: AtomicBool,
@@ -33,10 +35,12 @@ pub(super) struct Service {
     pub(super) interrupt_pair: std::sync::atomic::AtomicU8,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) registered: tokio::sync::Notify,
+    #[cfg(test)]
     pub(super) draining: tokio::sync::Notify,
     pub(super) choice_drain_limit: Duration,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) hold_legacy: Mutex<Option<Hold>>,
+    #[cfg(test)]
     pub(super) hold_move: Mutex<Option<Hold>>,
 }
 
@@ -231,6 +235,7 @@ pub(super) struct Ready {
     pub(super) connection: spl_home::HomeConnection,
     pub(super) driver: Pin<Box<dyn Future<Output = ()> + Send>>,
     pub(super) lease: Lease,
+    pub(super) migration: Option<(Cid, spl_home::MigrationSource)>,
 }
 
 // A cancelled leg drops the receiver. Retain the pre-auth permit and
@@ -383,6 +388,7 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
                     })
                     .ok()?;
                 drop(guard);
+                #[cfg(test)]
                 if let Some((notify, release)) = service.hold_move.lock().unwrap().take() {
                     notify.send(()).ok()?;
                     release.recv_timeout(Duration::from_secs(10)).ok()?;
@@ -407,6 +413,7 @@ pub(super) async fn proof<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
         connection,
         driver,
         lease,
+        migration: None,
     })
 }
 
@@ -514,6 +521,7 @@ impl RekeyContext {
         };
         if let Some(drain) = drain {
             let service = config.dual.proofs.as_ref().expect("attached service");
+            #[cfg(test)]
             service.draining.notify_one();
             // Cancellation and the stored decision survive a slow worker.
             // A retry joins the same retirement after the worker exits.

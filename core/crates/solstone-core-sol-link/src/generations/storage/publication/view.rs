@@ -43,6 +43,13 @@ pub struct ProofView {
     pub(super) rows: Arc<Rows>,
 }
 
+impl ProofView {
+    /// Fixed when the service is installed. Rechecked under lock at publication.
+    pub fn journal_id(&self) -> Id {
+        self.jid
+    }
+}
+
 impl fmt::Debug for ProofView {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("ProofView([redacted])")
