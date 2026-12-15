@@ -763,3 +763,27 @@ fn issuance_floor_has_no_authority_and_survives_lost_replies() {
 
 #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
 mod provisional;
+
+#[cfg(all(windows, feature = "test-hooks", feature = "full-tests"))]
+pub(in crate::generations::storage) fn exclude_first_pair(s: &mut impl LockedRecords) -> Issued {
+    admission::pairing::exclude(s, A, X, 5, &|| true).unwrap()
+}
+
+#[cfg(all(windows, feature = "test-hooks", feature = "full-tests"))]
+pub(in crate::generations::storage) fn commit_first_pair(
+    s: &mut impl LockedRecords,
+    ticket: Issued,
+) {
+    let ready = recover(s, 6, false).unwrap();
+    let stage = Staging {
+        label: "Device".into(),
+        client_label: None,
+        platform: Some("windows".into()),
+        role: String::new(),
+        at: 0,
+    };
+    assert!(
+        admission::pairing::persist::stage_pair(s, ready, ticket, keys(7), stage, Ok(6))
+            == spl_home::Persistence::Stored
+    );
+}

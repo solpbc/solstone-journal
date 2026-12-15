@@ -8,11 +8,11 @@ use super::*;
 use spl_home::{AuthLeg, HomeError, MuxLimits, Reply};
 use tokio::sync::oneshot;
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 mod migration;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 mod movement;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub mod pairing;
 
 type Decision<S> = std::result::Result<Reply<S>, HomeError>;

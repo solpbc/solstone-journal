@@ -47,7 +47,7 @@ impl AdmissionLedger<'_> {
             // Finish blocking authority checks before the driver checks
             // stream liveness and its deadline. Only memory checks follow.
             let authorized = self.current();
-            #[cfg(feature = "test-hooks")]
+            #[cfg(all(unix, feature = "test-hooks"))]
             if let Some(pause) = files.migration_pause.lock().unwrap().take() {
                 pause();
             }

@@ -24,6 +24,9 @@ use std::{
     time::Duration,
 };
 
+mod admission;
+pub use admission::AdmissionLedger;
+
 const LOCK: &str = "lock";
 const HISTORY: &str = "history";
 const KEYS: &str = "credentials";
