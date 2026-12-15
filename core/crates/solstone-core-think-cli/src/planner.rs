@@ -5694,6 +5694,62 @@ mod tests {
         }
     }
 
+    #[test]
+    fn torn_oplog_does_not_hide_historical_daily_work() {
+        use solstone_core_journal_io::{
+            JournalRoot,
+            operational_log::{OplogFormat, create_oplog_at},
+        };
+        use std::io::Write;
+
+        let day = "19990101";
+        for terminated in [false, true] {
+            let root = fixture("local");
+            thought_without_receipt(root.path(), day, &["090000_60"]);
+            let opened = jiff::civil::date(1999, 1, 1)
+                .at(13, 0, 0, 0)
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                .unwrap();
+            let mut log = create_oplog_at(
+                JournalRoot::open(root.path()).unwrap(),
+                "think",
+                "segment",
+                OplogFormat::Jsonl,
+                &opened,
+            )
+            .unwrap();
+            log.write_all(&[0; 2817]).unwrap();
+            if terminated {
+                log.write_all(b"\n").unwrap();
+            }
+            drop(log);
+
+            let queue = queue(root.path());
+            let pass = reconcile_pass(root.path(), &queue, &AtomicBool::new(false), false).unwrap();
+            let report = solstone_core_system::work_inventory::read(root.path())
+                .unwrap()
+                .unwrap();
+            let reference = "supervisor-work-19990101-daily";
+            if terminated {
+                assert!(report.unreadable.iter().any(|reason| reason.contains(day)));
+                assert!(!queue.contains_reference(reference));
+                continue;
+            }
+            assert!(report.unreadable.is_empty(), "{:?}", report.unreadable);
+            assert!(report.history.unwrap().daily_units_owed > 0);
+            assert!(queue.contains_reference(reference));
+            assert!(pass.offered.iter().any(|task| {
+                task.request.reference == reference
+                    && task
+                        .request
+                        .cmd
+                        .as_wire()
+                        .iter()
+                        .any(|arg| arg == "--daily-only")
+            }));
+        }
+    }
+
     /// Segments thought before their publication was recorded must not hold
     /// their day's close behind one repair each: the daily work that closes
     /// the day is queued in the first pass, and publishes them itself.

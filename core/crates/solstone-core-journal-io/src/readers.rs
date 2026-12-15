@@ -279,7 +279,23 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
     default: Vec<T>,
     on_error: MalformedPolicy,
 ) -> Result<JsonlReadReport<T>, ReadError> {
-    let path = path.as_ref();
+    read_jsonl_report(path.as_ref(), default, on_error, false)
+}
+
+/// Read health events for work discovery, tolerating an interrupted final
+/// append only in a validated JSONL oplog. Leave the bytes intact for diagnostics.
+pub fn read_health_log_with_report<T: DeserializeOwned>(
+    path: &Path,
+) -> Result<JsonlReadReport<T>, ReadError> {
+    read_jsonl_report(path, Vec::new(), MalformedPolicy::Skip, true)
+}
+
+fn read_jsonl_report<T: DeserializeOwned>(
+    path: &Path,
+    default: Vec<T>,
+    on_error: MalformedPolicy,
+    tolerate_torn_append: bool,
+) -> Result<JsonlReadReport<T>, ReadError> {
     let contents = read_missing_as_empty(path)?;
     if contents.is_empty() {
         return Ok(JsonlReadReport {
@@ -293,23 +309,36 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
             malformed_line_count: 0,
         });
     }
-    let (payload, first_line) = oplog_payload(path, &contents).unwrap_or((&contents, 1));
+    let admitted = oplog_payload(path, &contents);
+    let recover_tail = tolerate_torn_append
+        && admitted.is_some()
+        && path.extension().is_some_and(|ext| ext == "jsonl");
+    let (payload, first_line) = admitted.unwrap_or((&contents, 1));
     let mut records = Vec::new();
     let mut malformed_line_count = 0;
-    for (index, line) in payload.split(|byte| *byte == b'\n').enumerate() {
-        if line.iter().all(u8::is_ascii_whitespace) {
+    for line in crate::jsonl_integrity::jsonl_lines(payload) {
+        let line_number = first_line + line.number - 1;
+        let tail = recover_tail && !line.terminated;
+        let mut bytes = line.bytes;
+        if tail && bytes.ends_with(&[0]) {
+            // A power loss can leave the end of the file zero-filled.
+            log::debug!("zero padding at end of health log, line {line_number}");
+            let end = bytes.iter().rposition(|&b| b != 0).map_or(0, |i| i + 1);
+            bytes = &bytes[..end];
+        }
+        if bytes.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        match serde_json::from_slice(line) {
-            Ok(value) => records.push(JsonlRecord {
-                value,
-                line_number: first_line + index,
-            }),
+        match serde_json::from_slice(bytes) {
+            Ok(value) => records.push(JsonlRecord { value, line_number }),
+            Err(source) if tail && source.is_eof() && is_event_prefix(bytes) => {
+                log::debug!("incomplete health event at end of log, line {line_number}");
+            }
             Err(source) => match on_error {
                 MalformedPolicy::Raise => {
                     return Err(ReadError::Malformed(MalformedDataError {
                         path: path.to_path_buf(),
-                        line: Some(first_line + index),
+                        line: Some(line_number),
                         source,
                     }));
                 }
@@ -321,7 +350,7 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
                     log::warn!(
                         "malformed JSONL record in {} at line {}: {source}",
                         path.display(),
-                        first_line + index
+                        line_number
                     );
                 }
             },
@@ -331,6 +360,23 @@ pub fn read_jsonl_with_report<T: DeserializeOwned>(
         records,
         malformed_line_count,
     })
+}
+
+// The parser can report EOF inside a string before checking its UTF-8
+// or the digits of a short Unicode escape. Reject already-invalid bytes.
+fn is_event_prefix(bytes: &[u8]) -> bool {
+    if !bytes.trim_ascii_start().starts_with(b"{")
+        || std::str::from_utf8(bytes).is_err_and(|e| e.error_len().is_some())
+    {
+        return false;
+    }
+    let Some(i) = bytes.windows(2).rposition(|pair| pair == br"\u") else {
+        return true;
+    };
+    let digits = &bytes[i + 2..];
+    digits.len() >= 4
+        || digits.iter().all(u8::is_ascii_hexdigit)
+        || bytes[..i].iter().rev().take_while(|&&b| b == b'\\').count() % 2 == 1
 }
 
 /// Return the payload after a validated canonical oplog admission record.
