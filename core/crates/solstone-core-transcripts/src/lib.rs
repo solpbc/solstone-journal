@@ -350,12 +350,6 @@ pub fn is_speech_transcript_file(path: &Path) -> bool {
 
 pub fn conversation_relative(path: &Path) -> Option<String> {
     let name = path.file_name()?.to_str()?;
-    if !matches!(
-        name,
-        "conversation_transcript.jsonl" | "imported_audio.jsonl"
-    ) {
-        return None;
-    }
     let origin = solstone_core_journal_io::paths::segment_origin(path.parent()?);
     let stream = origin.split('/').rev().nth(1).unwrap_or_default();
     conversation::is_conversation_jsonl(stream, name).then(|| format!("{origin}/{name}"))
@@ -3315,6 +3309,12 @@ mod tests {
     fn thinking_keeps_written_authors_without_creating_speech_evidence() {
         let root = TempDir::new().unwrap();
         for (stream, file, label) in [
+            ("desktop", "codex_transcript.jsonl", "Written Messages"),
+            (
+                "desktop2",
+                "claude_code_transcript.jsonl",
+                "Written Messages",
+            ),
             ("import.chatgpt", "imported_audio.jsonl", "Written Messages"),
             (
                 "import.text",
@@ -3333,7 +3333,11 @@ mod tests {
             fs::write(
                 &path,
                 [
-                    json!({"imported":{"id":"a"}}),
+                    if stream.starts_with("desktop") {
+                        json!({"source":"coding"})
+                    } else {
+                        json!({"imported":{"id":"a"}})
+                    },
                     json!({"start":"00:00:00","speaker":"Sam","text":"line one\n\nline two"}),
                     json!({"start":"00:00:01","speaker":4,"text":"numeric label"}),
                 ]

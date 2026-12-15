@@ -11,7 +11,7 @@ use solstone_core_import::{
     ManifestWriteRequest, SourceHash, allocate_import_id, validate_timestamp, write_manifest,
 };
 
-#[derive(Deserialize)]
+#[derive(Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 struct Batch {
     v: u8,
@@ -19,7 +19,7 @@ struct Batch {
     import: Option<String>,
     turns: Vec<Turn>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 struct Turn {
     id: String,
@@ -88,7 +88,7 @@ pub(super) fn validate(
 }
 
 type ResultOf<T> = Result<T, Box<dyn std::error::Error>>;
-fn render(batch: &Batch, import_id: Option<&str>) -> ResultOf<Vec<u8>> {
+fn render(batch: &Batch, import_id: Option<&str>, root: &Path) -> ResultOf<Vec<u8>> {
     let time = |t: &Turn| jiff::Timestamp::from_millisecond(t.ms).map(|ts| ts.to_string());
     let mut header = json!({"source":batch.source,"first_sent_at":time(&batch.turns[0])?,
         "last_sent_at":time(batch.turns.last().ok_or("empty")?)?});
@@ -99,16 +99,22 @@ fn render(batch: &Batch, import_id: Option<&str>) -> ResultOf<Vec<u8>> {
     out.push(b'\n');
     for t in &batch.turns {
         let at = time(t)?;
+        let clock = jiff::Timestamp::from_millisecond(t.ms)?
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
+            .strftime("%H:%M:%S")
+            .to_string();
         for (owner, text) in [(false, t.reply.as_ref()), (true, Some(&t.input))] {
             let Some(text) = text else { continue };
             let speaker = if owner { "You" } else { "Assistant" };
-            let mut row = json!({"start":(t.ms%300000) as f64/1000.0,
+            let mut row = json!({"start":if owner {json!(clock)}else{Value::Null},
                 "text":text,"speaker":speaker,"is_owner":owner,"source":batch.source,
                 "conversation_id":t.thread,"message_id":format!("{}-{speaker}",t.id),
                 "source_ms":t.ms});
             // Context is attached to the prompt. The answer's own send time is unknown.
             if owner {
                 row["sent_at"] = json!(at)
+            } else {
+                row["sent_at"] = Value::Null;
             }
             serde_json::to_writer(&mut out, &row)?;
             out.push(b'\n');
@@ -118,7 +124,8 @@ fn render(batch: &Batch, import_id: Option<&str>) -> ResultOf<Vec<u8>> {
 }
 
 pub(super) fn receive(state: &IngestState, cid: &str, envelope: Envelope) -> IngestCompletion {
-    save(state, cid, envelope).unwrap_or_else(|_| {
+    save(state, cid, envelope).unwrap_or_else(|error| {
+        log::warn!("agent session receipt failed: {error}");
         let code = ReasonCode::JournalWriteFailed;
         IngestCompletion::rejected(
             code,
@@ -132,15 +139,43 @@ pub(super) fn receive(state: &IngestState, cid: &str, envelope: Envelope) -> Ing
     })
 }
 
-fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<IngestCompletion> {
+fn save(state: &IngestState, cid: &str, envelope: Envelope) -> ResultOf<IngestCompletion> {
     let root = &state.journal_root;
     let mut batch: Batch = serde_json::from_slice(&envelope.files[0].bytes)?;
     let dir = root.join("config/agent-sessions");
     solstone_core_journal_io::create_directory_with_mode(&dir, 0o700)?;
     let mut db = Connection::open(dir.join(format!("{}.sqlite3", batch.source)))?;
-    db.execute_batch("CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY);
+    db.execute_batch("PRAGMA secure_delete=ON;
+        CREATE TABLE IF NOT EXISTS pending(singleton INTEGER PRIMARY KEY CHECK(singleton=1),cid TEXT,day TEXT,segment TEXT,batch BLOB);
+        CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS jobs(job TEXT PRIMARY KEY, stamp TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS members(path TEXT PRIMARY KEY, job TEXT NOT NULL, entries INTEGER NOT NULL);")?;
+    // Finish the one in-flight write under its original device binding before
+    // filtering any overlapping delivery. No new batch can pass it, even
+    // across a restart. Its filtered body is erased with the receipt commit.
+    let interrupted: Option<(String, String, String, Vec<u8>)> = db
+        .query_row("SELECT cid,day,segment,batch FROM pending", [], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+        })
+        .optional()?;
+    if let Some((old, day, segment, bytes)) = interrupted {
+        let retry = Envelope {
+            day,
+            segment,
+            source: batch.source.clone(),
+            meta: Map::new(),
+            files: Vec::new(),
+            note_changes: None,
+            screenshot: None,
+            folder: None,
+            photo: None,
+            calendar: None,
+        };
+        let recovered = apply(state, &old, retry, serde_json::from_slice(&bytes)?, &mut db)?;
+        if !matches!(recovered.activity, IngestActivity::Accepted(_)) {
+            return Err("cannot complete pending receipt".into());
+        }
+    }
     let mut fresh = Vec::new();
     {
         let mut seen = db.prepare("SELECT 1 FROM received WHERE id=?1")?;
@@ -160,6 +195,26 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
     }
     batch.turns = fresh;
     batch.turns.sort_by_key(|t| t.ms);
+    db.execute(
+        "INSERT INTO pending VALUES(1,?1,?2,?3,?4)",
+        params![
+            cid,
+            envelope.day,
+            envelope.segment,
+            serde_json::to_vec(&batch)?
+        ],
+    )?;
+    apply(state, cid, envelope, batch, &mut db)
+}
+
+fn apply(
+    state: &IngestState,
+    cid: &str,
+    mut envelope: Envelope,
+    batch: Batch,
+    db: &mut Connection,
+) -> ResultOf<IngestCompletion> {
+    let root = &state.journal_root;
     // Reserve the import stamp before apply, so a failed acknowledgement
     // produces identical bytes on retry even when the wall clock advances.
     let stamp = if let Some(job) = &batch.import {
@@ -180,7 +235,7 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
     let file = format!("{}_transcript.jsonl", batch.source);
     envelope.files = vec![IncomingFile {
         submitted: file.clone(),
-        bytes: render(&batch, stamp.as_deref())?,
+        bytes: render(&batch, stamp.as_deref(), root)?,
         descriptor_extra: Map::new(),
     }];
     let result = write_envelope_inner(state, cid, envelope, None);
@@ -213,6 +268,51 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
             count += u64::try_from(row.get::<_, i64>(1)?)?;
         }
         days.dedup();
+        let import_dir = root.join("imports").join(id);
+        let mut record = solstone_core_import::read_publication_record(&import_dir)?
+            .unwrap_or_else(|| solstone_core_import::PublicationRecord {
+                schema: solstone_core_import::publish::PUBLICATION_SCHEMA.to_owned(),
+                status: solstone_core_import::PublicationStatus::Success,
+                segments: Vec::new(),
+                indexing: Default::default(),
+                day_markers: Vec::new(),
+            });
+        if !record
+            .segments
+            .iter()
+            .any(|s| s.day == accepted.day && s.stream == stream && s.segment == accepted.name)
+        {
+            let marker = root
+                .join("chronicle")
+                .join(&relative)
+                .with_file_name("stream.json");
+            let advance: solstone_core_segment::StreamAdvance =
+                serde_json::from_slice(&std::fs::read(marker)?)?;
+            record
+                .segments
+                .push(solstone_core_import::SegmentPublicationOutcome {
+                    day: accepted.day.clone(),
+                    segment: accepted.name.clone(),
+                    stream,
+                    outcome: solstone_core_import::SegmentBindingOutcome::Bound {
+                        prev_day: advance.prev_day,
+                        prev_segment: advance.prev_segment,
+                        seq: advance.seq,
+                    },
+                    body_only: false,
+                });
+            record
+                .indexing
+                .queued
+                .push(solstone_core_import::QueuedFile {
+                    path: relative.into(),
+                    warnings: Vec::new(),
+                });
+        }
+        let mut metadata = solstone_core_import::read_import_metadata(root, id)?;
+        metadata.insert("source_type".to_owned(), json!(batch.source));
+        metadata.insert("imported_via".to_owned(), json!("device"));
+        solstone_core_import::write_import_metadata(root, id, &metadata)?;
         write_manifest(&ManifestWriteRequest {
             journal_root: root,
             import_id: id,
@@ -227,7 +327,9 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
             raw_retention: None,
             span: None,
         })?;
+        solstone_core_import::write_publication_record(Some(&import_dir), &record)?;
     }
+    tx.execute("DELETE FROM pending", [])?;
     tx.commit()?;
     Ok(result)
 }

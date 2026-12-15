@@ -5125,12 +5125,65 @@ mod tests {
             json!([format!("chronicle/{path}")])
         );
         let removed = dir.path().join("chronicle").join(path);
-        std::fs::remove_file(&removed).unwrap();
+        use solstone_core_removals::{Action, Page, Surface};
+        solstone_core_import::import_trash::Imports::new(
+            &solstone_core_retention::NoIndex,
+            &solstone_core_retention::made_from::NothingMade,
+        )
+        .trash(
+            dir.path(),
+            id,
+            Action::ImportDelete,
+            Surface::Web { page: Page::Import },
+        )
+        .unwrap();
         assert_eq!(send(&batch, "codex").await.1["status"], "duplicate");
         assert!(!removed.exists());
         assert_eq!(rows(&synced).len(), 3);
     }
 
+    #[tokio::test]
+    async fn overlapping_agent_batch_completes_old_receipt_on_original_device() {
+        use sha2::{Digest, Sha256};
+        let dir = root();
+        let app = router(dir.path());
+        let mut old: Value =
+            serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
+        old["import"] = Value::Null;
+        let send = async |cid: &str, batch: &Value| {
+            let bytes = serde_json::to_vec(batch).unwrap();
+            let name = format!(
+                "agent_20260804-120000_300-{:x}.json",
+                Sha256::digest(&bytes)
+            );
+            call_upload_as(&app,cid,json!({"day":"20260804","segment":"120000_300","source":"codex","files":[{"submitted":name}]}),&name,&bytes).await
+        };
+        let todo = dir.path().join("indexer/todo");
+        std::fs::create_dir_all(todo.parent().unwrap()).unwrap();
+        std::fs::write(&todo, b"blocked").unwrap();
+        assert!(send(CID_A, &old).await.0.is_server_error());
+        std::fs::remove_file(todo).unwrap();
+        let mut overlap = old.clone();
+        let mut second = old["turns"][0].clone();
+        second["id"] = json!("e".repeat(64));
+        second["input"] = json!("another input");
+        overlap["turns"].as_array_mut().unwrap().push(second);
+        assert_eq!(send(CID_B, &overlap).await.0, StatusCode::OK);
+        for (cid, expected) in [(CID_A, "continue"), (CID_B, "another input")] {
+            let stream = solstone_core_segment::lookup_stream(dir.path(), cid, "codex")
+                .unwrap()
+                .unwrap();
+            let file = dir.path().join(format!(
+                "chronicle/20260804/{stream}/120000_300/codex_transcript.jsonl"
+            ));
+            let data = std::fs::read_to_string(file).unwrap();
+            assert_eq!(data.lines().count(), 3);
+            assert_eq!(
+                serde_json::from_str::<Value>(data.lines().last().unwrap()).unwrap()["text"],
+                expected
+            );
+        }
+    }
     async fn upload_terminal_sessions(app: &axum::Router, sessions: usize) -> (StatusCode, Value) {
         let mut names = vec!["112409_desktop_activity.jsonl".to_owned()];
         names.extend((0..sessions).map(|index| format!("tmux_session{index}_screen.jsonl")));
