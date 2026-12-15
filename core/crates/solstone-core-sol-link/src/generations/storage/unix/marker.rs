@@ -158,6 +158,55 @@ impl Marker {
 }
 
 impl HomeFiles {
+    /// One explicit installation, never recovery. Validate legacy inputs
+    /// under authorization before consuming a first-run marker. A marked
+    /// snapshot with no local witnesses requires restore reconciliation.
+    pub(super) fn mark_first_install(
+        &self,
+        target: &io::whole_journal_restore::TargetUse,
+        witness: &JournalRoot,
+        authorized: &dyn Fn() -> bool,
+    ) -> Result<Marker> {
+        let root = target.root();
+        if !authorized()
+            || !self.owns_journal(&root)
+            || !self.before_first_upgrade(&root, witness)?
+        {
+            return Err(BAD);
+        }
+        let auth = crate::ledger::AuthorizationGuard::acquire(target).map_err(|_| BAD)?;
+        let link = self.check_identity()?;
+        let ledger = Held::capture(&link, "authorized_clients.json")?;
+        if let Some(file) = &ledger {
+            self.validate_inventory(&file.observed.bytes)?;
+        }
+        let pending =
+            crate::device_migration::pending_rekeys(target, self.jid, &link).map_err(|_| BAD)?;
+        let mut preview = crate::generations::Generations::new(self.jid);
+        for &(issuer, child) in &pending {
+            preview.legacy_issue(issuer, child)?;
+        }
+        let marker = Marker::read(&root)?;
+        if marked(&marker.observed.bytes)? {
+            return Err(BAD);
+        }
+        let after = marker.after(true)?;
+        marker.install(&root, after, &|| {
+            if !authorized()
+                || !self.owns_journal(&root)
+                || self.check_identity()?.identity() != link.identity()
+                || !self.before_first_upgrade(&root, witness)?
+                || pending
+                    != crate::device_migration::pending_rekeys(target, self.jid, &link)
+                        .map_err(|_| BAD)?
+            {
+                return Err(BAD);
+            }
+            auth.check().map_err(|_| BAD)?;
+            Held::verify(&ledger, &link, "authorized_clients.json")
+        })
+    }
+
     /// Caller holds installation, target and startup exclusion throughout.
     pub(super) fn startup_marker(
         &self,

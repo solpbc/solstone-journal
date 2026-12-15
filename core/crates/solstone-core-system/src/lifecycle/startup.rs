@@ -581,6 +581,21 @@ fn admission_wait_scan_failure(failure: sync::SyncScanFailure) -> LifecycleError
 }
 
 impl PreReadySupervisorLifecycle {
+    /// Recheck the retained singleton and its physical journal before
+    /// offline startup work. No additional lease or renewal is granted.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub fn holds_startup_for(&self, root: &JournalRoot) -> bool {
+        self.root.identity() == root.identity()
+            && self.root.revalidate_canonical_binding().is_ok()
+            && root.revalidate_canonical_binding().is_ok()
+            && FlatDirectory::open(root, Path::new("health"))
+                .is_ok_and(|h| h.identity() == self.health.identity())
+            && self
+                .lease
+                .revalidate_bound(&self.health, OsStr::new("supervisor.lock"))
+                .is_ok()
+    }
+
     pub fn heartbeat_filename(&self) -> &str {
         &self.heartbeat_filename
     }

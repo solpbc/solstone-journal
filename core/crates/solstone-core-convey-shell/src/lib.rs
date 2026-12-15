@@ -145,6 +145,11 @@ mod device_migration;
 mod devices_source_retired;
 #[cfg(feature = "host")]
 mod door;
+#[cfg(all(
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+    any(target_os = "linux", target_os = "macos")
+))]
+pub use door::install_managed_link_store;
 #[cfg(feature = "host")]
 #[cfg(all(test, feature = "full-tests"))]
 mod embedded_producer_tests;

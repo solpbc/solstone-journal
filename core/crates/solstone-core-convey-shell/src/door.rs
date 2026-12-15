@@ -95,6 +95,11 @@ mod installed;
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
     any(target_os = "linux", target_os = "macos")
 ))]
+pub use installed::install_managed_link_store;
+#[cfg(all(
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+    any(target_os = "linux", target_os = "macos")
+))]
 mod removal;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),

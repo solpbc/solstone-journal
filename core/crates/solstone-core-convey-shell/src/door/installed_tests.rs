@@ -376,3 +376,179 @@ async fn managed_listener_verifies_before_bind_and_reopens_only_after_drain() {
     assert!(pop.proofs().is_none());
     door.shutdown_and_wait().await;
 }
+
+use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
+use solstone_core_system::lifecycle::{
+    PreReadySupervisorLifecycle, SupervisorBootAdmission, WriterId,
+};
+
+fn ready(f: &Fixture) -> PreReadySupervisorLifecycle {
+    SupervisorBootAdmission::acquire(
+        &f.root,
+        WriterId::parse("0123456789abcdef0123456789abcdef").unwrap(),
+    )
+    .unwrap()
+    .activate()
+    .unwrap()
+}
+
+fn prepared(f: &Fixture) -> Host {
+    use solstone_core_setup::wrapper::{WrapperCommand, render_wrapper, wrapper_paths};
+    let h = Host::new(f);
+    let wrapper = wrapper_paths(h.home.path()).solstone;
+    let exe = h.desktop.exe_dir.join("solstone");
+    fs::write(&exe, b"fixture").unwrap();
+    private(wrapper.parent().unwrap());
+    let text = render_wrapper(WrapperCommand::Solstone, &f.root, &exe, &h.desktop.guard).unwrap();
+    fs::write(&wrapper, text).unwrap();
+    h
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn first_managed_install_requires_exclusive_startup_and_preserves_legacy() {
+    for count in [0, 2] {
+        let f = Fixture::established(count);
+        let h = prepared(&f);
+        let ledger = f.root.join("link/authorized_clients.json");
+        if count == 0 {
+            fs::remove_file(&ledger).unwrap();
+        }
+        let original = fs::read(&ledger).ok();
+        let config = f.root.join("config/journal.json");
+        let before = fs::read(&config).unwrap();
+        let attempt = |l: &PreReadySupervisorLifecycle, live: &dyn Fn() -> bool| {
+            h.desktop
+                .initialize(l, h.home.path(), &f.root, &f.instance_id, live)
+        };
+        let first = ready(&f);
+        let archive = ActivityLease::try_acquire(h.root.clone()).unwrap();
+        assert!(attempt(&first, &|| true).is_err());
+        assert!(fs::read(&config).unwrap() == before);
+        drop(archive);
+        first.abort_pre_ready().unwrap();
+
+        let startup = ready(&f);
+        let challenged = std::cell::Cell::new(false);
+        let live = || {
+            if !challenged.get() && fs::read(&config).unwrap() != before {
+                assert!(matches!(
+                    ActivityLease::try_acquire(h.root.clone()),
+                    Err(ActivityAdmissionError::Busy)
+                ));
+                assert!(
+                    !h.path("spl-witness")
+                        .join(f.instance_id.replace('-', ""))
+                        .exists()
+                );
+                challenged.set(true);
+            }
+            true
+        };
+        attempt(&startup, &live).unwrap();
+        assert!(challenged.get());
+        ActivityLease::try_acquire(h.root.clone())
+            .unwrap()
+            .revalidate()
+            .unwrap();
+        assert!(fs::read(&ledger).ok() == original);
+        let marked = fs::read(&config).unwrap();
+        assert!(marked != before);
+        let door = identity_door(&f);
+        assert!(
+            door.loopback_carriers
+                .managed_fixture
+                .set((h.desktop.clone(), h.home.path().to_owned()))
+                .is_ok()
+        );
+        assert!(door.ensure_started().await);
+        let old = door.loopback_carriers.proofs().unwrap();
+        let mut peer = if count == 0 {
+            None
+        } else {
+            Some(legacy(&f, &door, 0).await)
+        };
+        assert!(attempt(&startup, &|| true).is_err());
+        assert!(fs::read(&config).unwrap() == marked);
+        assert!(Arc::ptr_eq(&old, &door.loopback_carriers.proofs().unwrap()));
+        if let Some(peer) = &mut peer {
+            ping(peer).await;
+        }
+        drop(peer);
+        door.shutdown_and_wait().await;
+        startup.abort_pre_ready().unwrap();
+        let restart = ready(&f);
+        assert!(
+            h.desktop
+                .reopen(h.home.path(), &f.root, &f.instance_id, None, &|| true)
+                .is_ok()
+        );
+        restart.abort_pre_ready().unwrap();
+    }
+}
+
+#[test]
+fn first_managed_install_rejects_unverified_or_interrupted_inputs() {
+    let f = Fixture::established(1);
+    let h = prepared(&f);
+    let config = f.root.join("config/journal.json");
+    let ledger = f.root.join("link/authorized_clients.json");
+    let ops = f.root.join("link/device-migrations/operations");
+    let origin = f.root.join("config/backup-origins.json");
+    let before = fs::read(&config).unwrap();
+    let valid = fs::read(&ledger).unwrap();
+    let install = |live: &dyn Fn() -> bool| {
+        let lifecycle = ready(&f);
+        let result = h
+            .desktop
+            .initialize(&lifecycle, h.home.path(), &f.root, &f.instance_id, live);
+        lifecycle.abort_pre_ready().unwrap();
+        assert!(result.is_err());
+        for name in ["spl-lineage", "spl-witness"] {
+            assert!(!h.path(name).join(f.instance_id.replace('-', "")).exists());
+        }
+        assert!(!f.root.join("link/spl2").exists());
+    };
+    let other = Fixture::established(1);
+    let wrong = ready(&other);
+    assert!(
+        h.desktop
+            .initialize(&wrong, h.home.path(), &f.root, &f.instance_id, &|| true)
+            .is_err()
+    );
+    wrong.abort_pre_ready().unwrap();
+    let wrapper = solstone_core_setup::wrapper::wrapper_paths(h.home.path()).solstone;
+    let original = fs::read(&wrapper).unwrap();
+    let other_host = prepared(&other);
+    let wrong_wrapper =
+        fs::read(solstone_core_setup::wrapper::wrapper_paths(other_host.home.path()).solstone)
+            .unwrap();
+    fs::write(&wrapper, wrong_wrapper).unwrap();
+    install(&|| true);
+    fs::write(&wrapper, original).unwrap();
+    install(&|| false);
+    fs::write(&origin, b"{}").unwrap();
+    install(&|| true);
+    fs::remove_file(origin).unwrap();
+    fs::write(&ledger, b"broken").unwrap();
+    install(&|| true);
+    assert!(fs::read(&ledger).unwrap() == b"broken");
+    fs::write(&ledger, valid).unwrap();
+    private(ops.parent().unwrap());
+    private(&ops);
+    let op = ops.join("01984d90-3210-7143-b97e-201a446a1661.json");
+    fs::write(&op, b"{").unwrap();
+    fs::set_permissions(&op, fs::Permissions::from_mode(0o600)).unwrap();
+    install(&|| true);
+    fs::remove_file(op).unwrap();
+    assert!(fs::read(&config).unwrap() == before);
+    install(&|| fs::read(&config).unwrap() == before);
+    let interrupted = fs::read(&config).unwrap();
+    assert!(interrupted != before);
+    install(&|| true);
+    assert!(
+        h.desktop
+            .reopen(h.home.path(), &f.root, &f.instance_id, None, &|| true)
+            .is_err()
+    );
+    assert!(fs::read(&config).unwrap() == interrupted);
+}

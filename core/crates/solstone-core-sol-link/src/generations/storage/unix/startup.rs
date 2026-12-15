@@ -66,6 +66,34 @@ impl HomeFiles {
         let journal = target.root();
         let current = || authorized() && !whole_journal_restore_blocks(journal.canonical_path());
         let marker = self.startup_marker(&journal, witness, first_upgrade, &current)?;
+        self.start_marked(target, witness, first_upgrade, marker, &current, recover)
+    }
+
+    /// Managed installer only, with startup, archive and restore exclusion.
+    /// Refuse any existing marker including an incomplete installation.
+    pub fn install_first(
+        &self,
+        target: &TargetUse,
+        witness: &JournalRoot,
+        authorized: &dyn Fn() -> bool,
+        recover: impl FnOnce(&dyn Fn() -> bool) -> Result<()>,
+    ) -> Result<publication::ProofView> {
+        let journal = target.root();
+        let current = || authorized() && !whole_journal_restore_blocks(journal.canonical_path());
+        let marker = self.mark_first_install(target, witness, &current)?;
+        self.start_marked(target, witness, true, marker, &current, recover)
+    }
+
+    fn start_marked(
+        &self,
+        target: &TargetUse,
+        witness: &JournalRoot,
+        first_upgrade: bool,
+        marker: Marker,
+        current: &dyn Fn() -> bool,
+        recover: impl FnOnce(&dyn Fn() -> bool) -> Result<()>,
+    ) -> Result<publication::ProofView> {
+        let journal = target.root();
         let granted = || current() && marker.current(&journal);
         let receipt = if self.before_first_upgrade(&journal, witness)? {
             if !first_upgrade {

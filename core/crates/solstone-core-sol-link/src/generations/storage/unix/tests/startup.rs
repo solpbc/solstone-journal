@@ -333,3 +333,49 @@ fn replacement_intent_excludes_missing_child_and_aliases_are_not_absence() {
         assert!(!f.f.keys().exists() && !f.f.lineage().join(HISTORY).exists());
     }
 }
+
+#[test]
+fn first_install_checks_ordered_issuance_before_publishing_settings() {
+    for valid in [false, true] {
+        let f = Startup::new();
+        let child = f.seed(1);
+        let cid = format!(
+            "sha256:{}",
+            child.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        );
+        let identity = load_committed_identity_bound(&f.target.root()).unwrap();
+        AuthorizationLedger::new(&f.f.journal)
+            .add(ClientEntry::new(
+                &cid,
+                "Second",
+                "2026-12-12",
+                identity.instance_id(),
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        if !valid {
+            let path = f.f.journal.join(
+                "link/device-migrations/operations/123e4567-e89b-42d3-a456-426614174001.json",
+            );
+            let mut op: serde_json::Value =
+                serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            op["caller_cid"] = json!(cid);
+            op["previous_cid"] = json!(cid);
+            fs::write(path, serde_json::to_vec(&op).unwrap()).unwrap();
+        }
+        let before = fs::read(f.config()).unwrap();
+        let result = f
+            .home
+            .install_first(&f.target, &f.witness, &|| true, |_| Ok(()));
+        if valid {
+            assert!(result.is_ok());
+            assert!(f.start(false).is_ok());
+        } else {
+            assert_eq!(result.err(), Some(crate::generations::Denied::Ineligible));
+            assert!(fs::read(f.config()).unwrap() == before);
+            assert!(!f.outside().exists());
+            assert!(!f.f.account.join(&f.home.name).exists());
+            assert!(!f.f.journal.join("link/spl2").exists());
+        }
+    }
+}

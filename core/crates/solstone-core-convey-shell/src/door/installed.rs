@@ -13,6 +13,7 @@ use solstone_core_journal_io::{
 };
 use solstone_core_sol_link::committed::load_committed_identity_bound;
 use solstone_core_sol_link::generations::{Denied, HomeFiles};
+use solstone_core_system::lifecycle::PreReadySupervisorLifecycle;
 use std::{
     collections::BTreeMap,
     ffi::{OsStr, OsString},
@@ -65,6 +66,22 @@ pub(super) fn inherited(
         .ok_or(OFF)
 }
 
+/// Only an offline installer selecting a fresh or verified pre-upgrade
+/// journal can request first installation. No listener is returned.
+/// Supply the existing coordinator's previous-generation cleanup grant
+/// after bootstrap and before launching application children. On refusal
+/// the supervisor retains responsibility for pre-ready abort cleanup.
+pub fn install_managed_link_store(
+    lifecycle: &PreReadySupervisorLifecycle,
+    journal: &Path,
+    expected_jid: &str,
+    cleanup_complete: &dyn Fn() -> bool,
+) -> Result<(), Denied> {
+    let desktop = UnixDesktop::current()?;
+    let home = PathBuf::from(std::env::var_os("HOME").ok_or(OFF)?);
+    desktop.initialize(lifecycle, &home, journal, expected_jid, cleanup_complete)
+}
+
 impl UnixDesktop {
     pub(super) fn current() -> StartupResult<Self> {
         Ok(Self {
@@ -98,9 +115,61 @@ impl UnixDesktop {
         previous: Option<&Arc<linked::Service>>,
         running: &dyn Fn() -> bool,
     ) -> StartupResult<Arc<linked::Service>> {
-        use solstone_core_setup::wrapper::{WrapperCommand, parse_wrapper, wrapper_paths};
         let root = Arc::new(retain(journal)?);
         let _usage = begin_target_use_bound(root.clone()).map_err(|_| OFF)?;
+        self.managed(home, &root, expected, previous, running, false)
+    }
+
+    pub(super) fn initialize(
+        &self,
+        lifecycle: &PreReadySupervisorLifecycle,
+        home: &Path,
+        journal: &Path,
+        expected: &str,
+        live: &dyn Fn() -> bool,
+    ) -> StartupResult<()> {
+        use solstone_core_journal_io::{
+            activity::ActivityLease, activity_obligations::observe_obligations,
+        };
+        let root = Arc::new(retain(journal)?);
+        if !lifecycle.holds_startup_for(&root) || !live() {
+            return Err(OFF);
+        }
+        let _usage = begin_target_use_bound(root.clone()).map_err(|_| OFF)?;
+        let activity = ActivityLease::try_acquire(root.clone()).map_err(|_| OFF)?;
+        let current = || {
+            live()
+                && lifecycle.holds_startup_for(&root)
+                && activity.revalidate().is_ok()
+                && FlatDirectory::open(&root, Path::new("config")).is_ok_and(|dir| {
+                    dir.observe(OsStr::new("backup-origins.json"))
+                        .is_ok_and(|entry| entry.is_none())
+                })
+        };
+        if !current()
+            || !observe_obligations(&root)
+                .map_err(|_| OFF)?
+                .entries()
+                .is_empty()
+        {
+            return Err(OFF);
+        }
+        let service = self.managed(home, &root, expected, None, &current, true)?;
+        service.stop();
+        current().then_some(()).ok_or(OFF)
+    }
+
+    fn managed(
+        &self,
+        home: &Path,
+        root: &Arc<JournalRoot>,
+        expected: &str,
+        previous: Option<&Arc<linked::Service>>,
+        running: &dyn Fn() -> bool,
+        first: bool,
+    ) -> StartupResult<Arc<linked::Service>> {
+        use solstone_core_setup::wrapper::{WrapperCommand, parse_wrapper, wrapper_paths};
+        let journal = root.canonical_path();
         let wrapper = wrapper_paths(home).solstone;
         let inspect = || {
             let m = fs::symlink_metadata(&wrapper).ok()?;
@@ -123,11 +192,11 @@ impl UnixDesktop {
         let evidence = UnixStartupEvidence {
             installation: inspect().ok_or(OFF)?,
             jid: expected.to_owned(),
-            first_upgrade: false,
+            first_upgrade: first,
         };
         let current =
             |e: &UnixStartupEvidence| running() && inspect().as_ref() == Some(&e.installation);
-        self.install(&root, &evidence, &current, previous)
+        self.install(root, &evidence, &current, previous, first)
     }
 
     pub(super) fn profile(&self) -> StartupResult<PathBuf> {
@@ -149,7 +218,7 @@ impl UnixDesktop {
         evidence: &UnixStartupEvidence,
         live: &dyn Fn(&UnixStartupEvidence) -> bool,
     ) -> StartupResult<Arc<linked::Service>> {
-        self.install(root, evidence, live, None)
+        self.install(root, evidence, live, None, false)
     }
 
     fn install(
@@ -158,6 +227,7 @@ impl UnixDesktop {
         evidence: &UnixStartupEvidence,
         live: &dyn Fn(&UnixStartupEvidence) -> bool,
         previous: Option<&Arc<linked::Service>>,
+        first: bool,
     ) -> StartupResult<Arc<linked::Service>> {
         if self.guard != evidence.installation || !self.unchanged() || !live(evidence) {
             return Err(OFF);
@@ -247,16 +317,16 @@ impl UnixDesktop {
                 jid(&evidence.jid)?,
             )
             .map_err(|_| OFF)?;
-            let view = files.start_installed(
-                &usage,
-                &witness,
-                evidence.first_upgrade,
-                &held,
-                |ready| {
-                    removal::recover(&files, &usage, ready).map_err(|_| OFF)?;
-                    Ok(())
-                },
-            )?;
+            let recover = |ready: &dyn Fn() -> bool| {
+                removal::recover(&files, &usage, ready)
+                    .map(drop)
+                    .map_err(|_| OFF)
+            };
+            let view = if first {
+                files.install_first(&usage, &witness, &held, recover)?
+            } else {
+                files.start_installed(&usage, &witness, evidence.first_upgrade, &held, recover)?
+            };
             if !held() {
                 return Err(OFF);
             }
