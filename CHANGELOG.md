@@ -6,8 +6,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.110] - 2026-12-15
+
 - confirmation dialogs on the entities and imports views (such as merging an entity) now open visibly instead of staying hidden and leaving the page unresponsive.
-- on tablets, the speakers view now fits within the screen beside the navigation rail instead of pushing cards, sample links, and inline voice player controls past the right edge.
 - on the year view, tapping a day now separates the date label from "open →", wraps inside its pill without spilling onto the grid, and stays inside the screen near the right edge.
 - on tablets, the backup view no longer leaves a wide empty gap beside the navigation rail, and backup storage sizes now use GB and MB consistently with settings and thinking.
 - on the imports view on tablets, import history now stacks into readable cards instead of hiding columns off-screen behind tall blank rows, the search placeholder fits without clipping, and back links are easier to tap.
@@ -22,11 +23,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - connect Home Assistant in sources to see arrivals, doorbell rings and other changes at home alongside the rest of your day. agents can read these moments only when you turn on home for that connection.
+- your journal now keeps a history of its notifications in a new notifications view, opened from today, the status pane, or more. it holds weekly reflections, notices about devices and agents that can reach your journal, and warnings. you can mark notifications read or remove them, and reading one there closes its alert in browsers where you turned alerts on.
+- in settings, a new notifications section lets you turn on alerts in this browser, send yourself a test alert, and pause alerts for one paired device without unpairing it.
 
 ### Changed
 
 - first-run setup across the journal apps, browser setup, and `solstone journal init` now prefills your name from your computer so you can confirm or edit it, and asks for your name when none is available.
-- on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.
+- on linux, the install script now speaks the language of the solstone install page you copied the command from, and stays in english when it cannot show that language.
+- in the nine languages the dashboard follows (when it opens from an updated app or `solstone` command that passes your language), glow, ChatGPT plugin setup, import statuses, and parts of the map, speakers and suggestions views now show in your language instead of english, and the telugu import and export wording is corrected.
+- settings now won't save a generic name like "owner" or "user", or a name with line breaks or tabs in it.
 
 ### Fixed
 
@@ -70,6 +75,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today and week views, the connections card gives names room so badges no longer overlap them, and badges are larger and easier to read. links beside text stay underlined, and the week view has desktop card margins and a link back to today.
 - on the settings view, storage, "leave out other voices", and trash no longer scan until you open those sections. vision category instructions edit in a multiline box and only save when changed, and network errors show plain wording instead of raw browser messages. transcription, profile, storage, and vision settings use plainer wording and consistent GB units, the facet detail view's back link and delete button stand out clearly, and switching sections resets scroll to the top.
 - on the sources view, desktop layouts now center within a readable width instead of stretching edge to edge. large counts in the export, experiences, and more views now format with commas.
+- when a paired device cancels a request or drops its connection while your journal is still sending it a large reply, your journal now stops that reply right away instead of holding it for up to a minute.
+- on a computer paired with your journal, `solstone link serve` now answers header-only (HEAD) requests without a body or an invented content length of 0, and keeps the date of the replies it passes along.
+- your journal no longer replaces its delivery record (the one file for when each paired device was last seen and what it delivered) when that file is a link. it leaves the link alone, and forgetting a device is refused until you replace the link with the real file or remove the link.
 
 ## [2.0.109] - 2026-12-13
 
