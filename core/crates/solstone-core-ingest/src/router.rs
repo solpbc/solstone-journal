@@ -5267,6 +5267,16 @@ mod tests {
         use sha2::{Digest, Sha256};
         use solstone_core_removals::{Action, Page, Surface};
         let dir = root();
+        let set_zone = |zone: &str| {
+            use solstone_core_journal_config::{owner_zone, zone_name};
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                json!({"identity":{"timezone":zone}}).to_string(),
+            )
+            .unwrap();
+            assert_eq!(zone_name(&owner_zone(dir.path())), Some(zone));
+        };
+        set_zone("UTC");
         let app = router(dir.path());
         let mut batch: Value =
             serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
@@ -5308,11 +5318,7 @@ mod tests {
         assert!(trash().is_err());
         std::fs::remove_file(&todo).unwrap();
         std::fs::rename(held, todo).unwrap();
-        std::fs::write(
-            dir.path().join("config/journal.json"),
-            br#"{"timezone":"Pacific/Auckland"}"#,
-        )
-        .unwrap();
+        set_zone("Pacific/Auckland");
         assert_eq!(send(&batch).await.0, StatusCode::OK);
         trash().unwrap();
         assert_eq!(send(&batch).await.1["status"], "duplicate");
