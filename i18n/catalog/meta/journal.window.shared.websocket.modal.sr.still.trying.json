@@ -1,0 +1,16 @@
+{
+  "description": "Screen reader status announcement after 30 seconds of continued reconnection attempts.",
+  "context": "Journal window, reconnect modal polite live region announcement at 30 seconds.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee54ba6dccbc772f44be3e73c1863cbcd7d6ff42d8842305e81aaaa9abc3ce0f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

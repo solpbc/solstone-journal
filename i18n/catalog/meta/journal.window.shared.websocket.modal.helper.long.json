@@ -1,0 +1,16 @@
+{
+  "description": "Calm helper text shown beneath the reconnect progress bar after 30 seconds disconnected.",
+  "context": "Journal window, reconnect modal helper copy during an extended disconnection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d4f2801e236fc8504e4f9e91b9c96024b3c0065a9bc744cac05ab5fcdd95b8b7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Disabled button label while a reconnect attempt is actively in flight.",
+  "context": "Journal window, reconnect modal button while a connection attempt is in flight.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f6ac2cc92794a5e0cf3dca9655f450b73f824a490e0207ad44ae1b21ae889fbe",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

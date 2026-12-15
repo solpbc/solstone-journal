@@ -2587,6 +2587,109 @@ asyncCase('websocket and status_pane update live region, solShellStatus, and she
   assert.strictEqual(harness.chrome.getBadge('home')?.count, 2);
 });
 
+asyncCase('websocket recovery live announcement is not overwritten by status_pane updating status-live-region', async () => {
+  const harness = createHarness({
+    fetchResponses: {
+      '/api/system/status': {
+        status: 200,
+        body: JSON.stringify({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+      },
+      '/api/system/about': { status: 200, body: '{}' },
+      '/api/shell/badges': {
+        status: 200,
+        body: JSON.stringify({ home: { issues: 0, severity: null }, curation: 0, import: 0 }),
+      },
+    },
+  });
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  const sources = [];
+  harness.window.EventSource = class EventSource {
+    constructor() {
+      this.readyState = 0;
+      this.listeners = {};
+      sources.push(this);
+      if (sources.length === 1) {
+        setImmediate(() => {
+          this.readyState = 1;
+          if (this.onopen) this.onopen();
+          for (const listener of this.listeners.continuity || []) {
+            listener({ data: JSON.stringify({ state: 'connected' }) });
+          }
+        });
+      }
+    }
+    addEventListener(type, listener) { (this.listeners[type] ||= []).push(listener); }
+    close() { this.readyState = 2; }
+  };
+  harness.context.EventSource = harness.window.EventSource;
+  let allowProbe = false;
+  const baseFetch = harness.window.fetch;
+  harness.window.fetch = (url, opts) => {
+    if (String(url) === '/api/system/about' && !allowProbe) {
+      return Promise.reject(new TypeError('offline'));
+    }
+    return baseFetch(url, opts);
+  };
+  harness.context.fetch = harness.window.fetch;
+  harness.window.setInterval = () => 0;
+  const timers = [];
+  const realSetTimeout = harness.window.setTimeout;
+  const realClearTimeout = harness.window.clearTimeout;
+  harness.window.setTimeout = (fn, ms) => {
+    if (ms >= 1000) {
+      const id = timers.length + 1;
+      timers.push({ id, fn, ms, cleared: false });
+      return id;
+    }
+    return realSetTimeout(fn, ms);
+  };
+  harness.window.clearTimeout = (id) => {
+    const entry = timers.find((t) => t.id === id);
+    if (entry) entry.cleared = true;
+    else realClearTimeout(id);
+  };
+  harness.context.setTimeout = harness.window.setTimeout;
+  harness.context.clearTimeout = harness.window.clearTimeout;
+
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/websocket.js'), 'utf8'), harness.context, { filename: 'websocket.js' });
+  vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'), harness.context, { filename: 'status_pane.js' });
+  await new Promise((r) => setTimeout(r, 30));
+
+  // Trigger disconnect and fire the 5s modal open timer.
+  sources[0].readyState = 2;
+  sources[0].onerror({ type: 'error' });
+  const modalTimer = timers.find((t) => t.ms === 5000 && !t.cleared);
+  assert.ok(modalTimer, '5s reconnect modal timer scheduled');
+  modalTimer.fn();
+  assert.ok(harness.document.getElementById('reconnect-modal'), 'reconnect modal opened');
+
+  // Reconnect and allow status_pane to finish refreshing /api/system/status into #status-live-region.
+  allowProbe = true;
+  harness.window.dispatchEvent(new harness.window.CustomEvent('online'));
+  await new Promise((r) => setTimeout(r, 30));
+  const next = sources[sources.length - 1];
+  next.readyState = 1;
+  for (const listener of next.listeners.continuity || []) {
+    listener({ data: JSON.stringify({ state: 'connected' }) });
+  }
+  await new Promise((r) => setTimeout(r, 90));
+  harness.window.updateStatusLabel();
+
+  const recoveryLive = harness.document.getElementById('reconnect-recovery-live');
+  assert.ok(recoveryLive, 'dedicated recovery live region mounted');
+  assert.strictEqual(
+    recoveryLive.textContent,
+    harness.window.JournalI18n.render('journal.window.shared.websocket.modal.sr.reconnected'),
+    'recovery announcement is not overwritten by status_pane updating #status-live-region'
+  );
+  assert.notStrictEqual(
+    harness.document.getElementById('status-live-region').textContent,
+    recoveryLive.textContent,
+    'status-live-region stays owned by status_pane'
+  );
+});
+
 asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live delta when count is zero', async () => {
   const badgeEvents = [];
   const harness = createHarness({

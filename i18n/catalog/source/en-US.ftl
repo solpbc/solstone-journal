@@ -13230,6 +13230,33 @@ journal.window.shared.websocket.message.reconnecting.some.features.may.be.delaye
 
 journal.window.shared.websocket.title.connection.lost = connection lost
 
+journal.window.shared.websocket.modal.title = reconnecting to your journal
+
+journal.window.shared.websocket.modal.action.try.now = try now
+
+journal.window.shared.websocket.modal.action.trying = trying…
+
+journal.window.shared.websocket.modal.helper.long = still trying. check that your journal is running and your network is up.
+
+journal.window.shared.websocket.modal.offline.status = this device is offline
+
+journal.window.shared.websocket.modal.offline.helper = will try again automatically when you're back online.
+
+journal.window.shared.websocket.modal.status.trying = trying now · attempt { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] trying again in { $seconds }s · 1 try so far
+       *[other] trying again in { $seconds }s · { $attempts } tries so far
+    }
+
+journal.window.shared.websocket.modal.sr.lost = connection lost. reconnecting to your journal.
+
+journal.window.shared.websocket.modal.sr.still.trying = still trying to reconnect to your journal.
+
+journal.window.shared.websocket.modal.sr.offline = this device is offline. will try again when you're back online.
+
+journal.window.shared.websocket.modal.sr.reconnected = reconnected to your journal.
+
 journal.window.shell.error.pinned.must.be.a.boolean = pinned must be a boolean
 
 journal.window.shell.error.pins.request.must.be.an.object = pins request must be an object

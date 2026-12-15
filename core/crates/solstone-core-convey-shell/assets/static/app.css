@@ -1381,6 +1381,259 @@ a.notification-card:active {
 .convey-question [data-question-accept] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .convey-question :is(button, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* Reconnect modal — covers the inert shell while auto-reconnecting */
+.reconnect-modal {
+  position: fixed;
+  inset: 0;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--surface-dark) 52%, transparent);
+  z-index: var(--z-active-dialog);
+}
+.reconnect-modal:not([hidden]),
+.modal.reconnect-modal:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reconnect-modal[hidden],
+.modal.reconnect-modal[hidden] {
+  display: none;
+}
+.reconnect-modal:focus-visible {
+  outline: none;
+}
+.reconnect-modal-card {
+  width: min(368px, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px 26px 24px;
+  border-radius: 16px;
+  background: var(--cream-bright);
+  border: 1px solid var(--hairline-2);
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgb(20 16 12 / 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.reconnect-modal-ring {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reconnect-modal-ring svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.reconnect-ring-track {
+  fill: none;
+  stroke: var(--hairline-2);
+  stroke-width: 2.5;
+}
+.reconnect-ring-arc {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  transform-origin: 20px 20px;
+  opacity: 0;
+}
+.reconnect-modal[data-phase="trying"] .reconnect-ring-arc {
+  opacity: 1;
+  animation: reconnect-spin 1.05s linear infinite;
+}
+.reconnect-ring-core {
+  fill: var(--ink-faint);
+  opacity: 0.55;
+}
+.reconnect-modal[data-phase="trying"] .reconnect-ring-core {
+  fill: var(--orange);
+  opacity: 0.9;
+}
+.reconnect-ring-offline {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  display: none;
+}
+.reconnect-modal[data-phase="offline"] .reconnect-ring-track,
+.reconnect-modal[data-phase="offline"] .reconnect-ring-arc,
+.reconnect-modal[data-phase="offline"] .reconnect-ring-core {
+  display: none;
+}
+.reconnect-modal[data-phase="offline"] .reconnect-ring-offline {
+  display: inline;
+}
+.reconnect-modal-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  margin: 0;
+}
+.reconnect-modal-status {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.reconnect-modal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  display: inline-block;
+  background: var(--ink-faint);
+  opacity: 0.7;
+}
+.reconnect-modal[data-phase="trying"] .reconnect-modal-dot {
+  background: var(--orange);
+  opacity: 1;
+  animation: reconnect-pulse 1.1s ease-in-out infinite;
+}
+.reconnect-modal[data-phase="offline"] .reconnect-modal-dot {
+  background: transparent;
+  opacity: 1;
+  border: 1.75px solid var(--ink-faint);
+  box-sizing: border-box;
+}
+.reconnect-modal-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--hairline);
+  overflow: hidden;
+  margin-top: 14px;
+  position: relative;
+}
+.reconnect-modal-track-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--orange-ink);
+  transition: width 0.35s linear;
+}
+.reconnect-modal[data-phase="trying"] .reconnect-modal-track-bar {
+  width: 38%;
+  background: var(--orange);
+  transition: none;
+  animation: reconnect-glide 1.35s ease-in-out infinite;
+}
+.reconnect-modal[data-phase="offline"] .reconnect-modal-track-bar {
+  width: 0;
+  transition: none;
+}
+.reconnect-modal-helper {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.48;
+  max-width: 30ch;
+}
+.reconnect-modal-helper[hidden] {
+  display: none;
+}
+.reconnect-modal-actions {
+  margin-top: 18px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.reconnect-modal-try-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 136px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, opacity 0.14s ease;
+}
+.reconnect-modal-try-now:hover:not(:disabled) {
+  border-color: var(--ink-faint);
+}
+.reconnect-modal-try-now:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.reconnect-modal-try-now:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@keyframes reconnect-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes reconnect-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.38; transform: scale(0.82); }
+}
+@keyframes reconnect-glide {
+  0%, 100% { transform: translateX(12%); }
+  50% { transform: translateX(150%); }
+}
+
+@media (max-width: 640px) {
+  .reconnect-modal {
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .reconnect-modal-card {
+    padding: 24px 20px 20px;
+  }
+  .reconnect-modal-try-now {
+    width: 100%;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .reconnect-modal {
+    background: rgb(10 8 6 / 0.72);
+  }
+  .reconnect-modal-card {
+    box-shadow: 0 22px 54px rgb(0 0 0 / 0.58);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reconnect-modal[data-phase="trying"] .reconnect-ring-arc,
+  .reconnect-modal[data-phase="trying"] .reconnect-modal-dot,
+  .reconnect-modal[data-phase="trying"] .reconnect-modal-track-bar {
+    animation: none;
+  }
+  .reconnect-modal[data-phase="trying"] .reconnect-modal-track-bar {
+    width: 100%;
+    opacity: 0.55;
+    transform: none;
+  }
+  .reconnect-modal-track-bar {
+    transition: none;
+  }
+}
+
 .report-error-review {
   margin: 1rem 0;
   border: 1px solid var(--hairline);

@@ -182,14 +182,15 @@
     modal.addEventListener('click', event => {
       if (event.target === modal) closeModal();
     });
-    // One Escape closes one dialog: the error box listens first and stops
-    // this one when it is on top, and this one stops anything after it.
+    // One Escape closes one dialog: only the active top dialog responds.
     keydownHandler = event => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        closeModal();
+      if (event.key !== 'Escape') return;
+      if (!modal.hasAttribute('data-convey-active-dialog') && document.querySelector('[data-convey-active-dialog]')) {
+        return;
       }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeModal();
     };
     document.addEventListener('keydown', keydownHandler, true);
     document.body.appendChild(modal);

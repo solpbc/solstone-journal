@@ -561561,6 +561561,90 @@
       ]
     },
     {
+      "id": "journal.window.shared.websocket.modal.action.try.now",
+      "source": "af65ff122149c1e5df9b445d1a9a256d6f41657e1eced81f262376e176bb4a62",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.action.trying",
+      "source": "f6ac2cc92794a5e0cf3dca9655f450b73f824a490e0207ad44ae1b21ae889fbe",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.helper.long",
+      "source": "d4f2801e236fc8504e4f9e91b9c96024b3c0065a9bc744cac05ab5fcdd95b8b7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.offline.helper",
+      "source": "f56589c2385acb29af6ec7976393660085b690946bfce3d942e88f5d418118a2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.offline.status",
+      "source": "90f4fc4d0c2f5d4fc0bc604b158ff7f0ec2ed31db1e8251da1b196480a1f74d9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.sr.lost",
+      "source": "d137e9b8e441fe0b34d4653553c390dd9e7ce3910e5ede25d40011c0436191b3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.sr.offline",
+      "source": "8503489a43fb5b48e5de804b3be4a72d4a94d6533e4afcdaac6992d6c50a3d46",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.sr.reconnected",
+      "source": "23503bf978e39597d77199ee57c52d3083daa27ef11dab1f076828d710ae46ea",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.sr.still.trying",
+      "source": "ee54ba6dccbc772f44be3e73c1863cbcd7d6ff42d8842305e81aaaa9abc3ce0f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.status.trying",
+      "source": "c1dc89fa9636616037c8f1d34ece4ba4dbaeca5921f2e2f20fc18acbd1560d34",
+      "contract": "5550778524af8a376fec59a092ada5ec40f34b6acac147c95ad820ac1bb59a8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.status.waiting",
+      "source": "436632a9f4540431f3efb4d6ca26415c686f93ae55e65ed934afcc3ee347c1e1",
+      "contract": "77b56f9e5bdecb82fcf02052867996bbc8d02d638a05507ef07d6b129186bfcb",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.shared.websocket.modal.title",
+      "source": "b9c4afaa2b02d346aca6a0f9c5c36e432b51c25be39c755e1a099a1768d52799",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.shared.websocket.reconnect.failed.history",
       "source": "b03486adbce3c0d120f90ef7f5df4b647871c6894d1c0ffce97cd86c4d167ae8",
       "contract": "262a1c87e49df4dab59eff8be4036ae431401146d632094e95b73c975e3521b6",

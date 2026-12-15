@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the reconnect modal shown while the journal window is reconnecting.",
+  "context": "Journal window, reconnect modal dialog heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b9c4afaa2b02d346aca6a0f9c5c36e432b51c25be39c755e1a099a1768d52799",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

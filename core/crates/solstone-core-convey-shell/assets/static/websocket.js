@@ -22,6 +22,8 @@
   })();
   const DISCONNECT_FIRST_PHASE_MS = 5000;
   const DISCONNECT_SECOND_PHASE_MS = 30000;
+  const RECONNECT_TICK_MS = 250;
+  const RECONNECT_ANNOUNCE_DELAY_MS = 50;
   const listeners = {};
   const parseErrorHandlers = new Set();
   const connectionStateHandlers = new Set();
@@ -35,12 +37,24 @@
   let lastCaptureStatus = null;
   let lastRenderedStem = null;
   let lastRenderedConnecting = null;
-  let disconnectTimerId = null;
-  let disconnectCardId = null;
-  let disconnectSecondPhaseTimerId = null;
+  let disconnectModalTimerId = null;
+  let disconnectLongOutageTimerId = null;
+  let reconnectTickTimerId = null;
+  let reconnectAnnounceTimerId = null;
+  let reconnectRecoveryAnnounceTimerId = null;
   let firstDisconnectAt = null;
-  let disconnectSecondPhase = false;
-  let reconnectAttempts = [];
+  let reconnectLongOutage = false;
+  let reconnectModalOpen = false;
+  let reconnectModalRefs = null;
+  let reconnectPhase = 'trying';
+  let reconnectAttemptCount = 0;
+  let reconnectNextProbeAt = 0;
+  let reconnectWaitTotalMs = 0;
+  let announcedLongOutage = false;
+  let announcedOffline = false;
+  let stoppedForExit = false;
+  let manualProbeConnecting = false;
+  let transportLost = false;
 
   function getTractListeners(tract) {
     if (!listeners[tract]) {
@@ -370,48 +384,379 @@
     renderStatusMark();
   }
 
-	  function reconnectAttemptDetails() {
-	    if (!reconnectAttempts.length) return window.JournalI18n.render('journal.window.shared.websocket.reconnect.failed.no.history');
-	    const formatTime = ts => {
-	      if (window.JournalClock) {
-	        return window.JournalClock.formatInstant(ts, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-	      }
-	      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-	    };
-	    return window.JournalI18n.render('journal.window.shared.websocket.reconnect.failed.history', [['attempt_times', reconnectAttempts.map(formatTime).join(', ')]]);
-	  }
+  function isBrowserOffline() {
+    return typeof navigator !== 'undefined' && navigator !== null && navigator.onLine === false;
+  }
 
-	  function enterDisconnectSecondPhase() {
-	    if (
-	      disconnectSecondPhase
-	      || disconnectCardId === null
-	      || firstDisconnectAt === null
-	      || Date.now() - firstDisconnectAt < DISCONNECT_SECOND_PHASE_MS
-	    ) {
-	      return;
-	    }
-	    disconnectSecondPhase = true;
-	    window.AppServices?.notifications?.update(disconnectCardId, {
-	      title: window.JournalI18n.render('journal.window.shared.websocket.title.connection.lost'),
-	      message: window.JournalI18n.render('journal.window.shared.websocket.message.last.reconnect.attempt.failed'),
-	      buttons: [
-	        {
-	          label: window.JournalI18n.render('journal.window.shared.websocket.label.reconnect.now'),
-	          onClick: () => reconnectNow(),
-	          dismiss: false
-	        },
-	        {
-	          label: window.JournalI18n.render('journal.window.shared.websocket.label.show.details'),
-	          onClick: (notification) => {
-	            window.AppServices?.notifications?.update(notification.id, {
-	              message: reconnectAttemptDetails()
-	            });
-	          },
-	          dismiss: false
-	        }
-	      ]
-	    });
-	  }
+  function canMountReconnectModal() {
+    return typeof document !== 'undefined'
+      && document !== null
+      && Boolean(document.body)
+      && typeof document.createElement === 'function';
+  }
+
+  function ensureReconnectModal() {
+    if (reconnectModalRefs) return reconnectModalRefs;
+    if (!canMountReconnectModal()) return null;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'reconnect-modal';
+    overlay.className = 'modal reconnect-modal';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'reconnect-modal-title');
+    overlay.setAttribute('tabindex', '-1');
+    overlay.setAttribute('data-phase', 'trying');
+
+    const card = document.createElement('div');
+    card.className = 'reconnect-modal-card';
+
+    const ring = document.createElement('div');
+    ring.className = 'reconnect-modal-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    ring.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">'
+      + '<circle class="reconnect-ring-track" cx="20" cy="20" r="16"/>'
+      + '<circle class="reconnect-ring-arc" cx="20" cy="20" r="16" stroke-dasharray="30 100.53" stroke-dashoffset="0"/>'
+      + '<circle class="reconnect-ring-core" cx="20" cy="20" r="3"/>'
+      + '<g class="reconnect-ring-offline">'
+      + '<path d="M 10.5 32.5 A 16 16 0 0 1 10.5 7.5"/>'
+      + '<path d="M 29.5 7.5 A 16 16 0 0 1 29.5 32.5"/>'
+      + '<line x1="15" y1="25" x2="25" y2="15"/>'
+      + '</g></svg>';
+
+    const titleEl = document.createElement('h2');
+    titleEl.id = 'reconnect-modal-title';
+    titleEl.className = 'reconnect-modal-title';
+
+    const statusEl = document.createElement('p');
+    statusEl.className = 'reconnect-modal-status';
+    statusEl.setAttribute('aria-live', 'off');
+
+    const dotEl = document.createElement('span');
+    dotEl.className = 'reconnect-modal-dot';
+    dotEl.setAttribute('aria-hidden', 'true');
+
+    const statusTextEl = document.createElement('span');
+    statusTextEl.className = 'reconnect-modal-status-text';
+    statusEl.appendChild(dotEl);
+    statusEl.appendChild(statusTextEl);
+
+    const trackEl = document.createElement('div');
+    trackEl.className = 'reconnect-modal-track';
+    trackEl.setAttribute('aria-hidden', 'true');
+
+    const trackBarEl = document.createElement('div');
+    trackBarEl.className = 'reconnect-modal-track-bar';
+    trackEl.appendChild(trackBarEl);
+
+    const helperEl = document.createElement('p');
+    helperEl.className = 'reconnect-modal-helper';
+    helperEl.hidden = true;
+
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'reconnect-modal-actions';
+
+    const tryBtn = document.createElement('button');
+    tryBtn.type = 'button';
+    tryBtn.className = 'reconnect-modal-try-now';
+    tryBtn.addEventListener('click', () => reconnectNow());
+    actionsEl.appendChild(tryBtn);
+
+    const liveEl = document.createElement('span');
+    liveEl.id = 'reconnect-modal-live';
+    liveEl.className = 'visually-hidden';
+    liveEl.setAttribute('role', 'status');
+    liveEl.setAttribute('aria-live', 'polite');
+    liveEl.setAttribute('aria-atomic', 'true');
+
+    card.appendChild(ring);
+    card.appendChild(titleEl);
+    card.appendChild(statusEl);
+    card.appendChild(trackEl);
+    card.appendChild(helperEl);
+    card.appendChild(actionsEl);
+    card.appendChild(liveEl);
+    overlay.appendChild(card);
+
+    reconnectModalRefs = {
+      overlay,
+      titleEl,
+      statusTextEl,
+      trackBarEl,
+      helperEl,
+      tryBtn,
+      liveEl
+    };
+    return reconnectModalRefs;
+  }
+
+  function isReconnectModalTop(overlay) {
+    if (overlay.hasAttribute('data-convey-active-dialog')) return true;
+    return !document.querySelector('[data-convey-active-dialog]');
+  }
+
+  // Intercept Escape in capture phase before lower dialogs (error box, report dialog).
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !reconnectModalOpen || !reconnectModalRefs) return;
+    if (document.documentElement?.hasAttribute?.('data-dashboard-covered')) return;
+    if (!isReconnectModalTop(reconnectModalRefs.overlay)) return;
+    event.preventDefault();
+    if (typeof event.stopImmediatePropagation === 'function') {
+      event.stopImmediatePropagation();
+    } else if (typeof event.stopPropagation === 'function') {
+      event.stopPropagation();
+    }
+  }, true);
+
+  function announceInReconnectModal(messageKey) {
+    if (!reconnectModalRefs || !reconnectModalOpen) return;
+    if (reconnectAnnounceTimerId !== null) {
+      window.clearTimeout(reconnectAnnounceTimerId);
+      reconnectAnnounceTimerId = null;
+    }
+    const text = window.JournalI18n.render(messageKey);
+    reconnectModalRefs.liveEl.textContent = '';
+    reconnectAnnounceTimerId = window.setTimeout(() => {
+      reconnectAnnounceTimerId = null;
+      if (!reconnectModalOpen || !reconnectModalRefs) return;
+      reconnectModalRefs.liveEl.textContent = text;
+    }, RECONNECT_ANNOUNCE_DELAY_MS);
+  }
+
+  function stopReconnectTick() {
+    if (reconnectTickTimerId !== null) {
+      window.clearInterval(reconnectTickTimerId);
+      reconnectTickTimerId = null;
+    }
+  }
+
+  function startReconnectTick() {
+    if (
+      reconnectTickTimerId !== null
+      || document.hidden
+      || probeTimer === null
+      || typeof window.setInterval !== 'function'
+    ) {
+      return;
+    }
+    reconnectTickTimerId = window.setInterval(() => {
+      if (!reconnectModalOpen || reconnectPhase !== 'waiting' || document.hidden || probeTimer === null) {
+        stopReconnectTick();
+        return;
+      }
+      renderReconnectModal();
+    }, RECONNECT_TICK_MS);
+  }
+
+  function renderReconnectModal() {
+    if (!reconnectModalOpen || !reconnectModalRefs) return;
+    const refs = reconnectModalRefs;
+    const connectingActive = connectionState === 'connecting'
+      && probeTimer === null
+      && Boolean(eventSource && eventSource.readyState !== 2)
+      && (manualProbeConnecting || !isBrowserOffline());
+    const phase = (probing || connectingActive)
+      ? 'trying'
+      : (isBrowserOffline() ? 'offline' : 'waiting');
+    reconnectPhase = phase;
+    refs.overlay.setAttribute('data-phase', phase);
+    refs.titleEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.title');
+
+    if (phase === 'trying') {
+      stopReconnectTick();
+      const attempt = Math.max(1, reconnectAttemptCount);
+      refs.statusTextEl.textContent = window.JournalI18n.render(
+        'journal.window.shared.websocket.modal.status.trying',
+        [['attempt', String(attempt)]]
+      );
+      if (refs.trackBarEl.style) refs.trackBarEl.style.width = '';
+      // Capture focus before disabling the button: real browsers drop focus to <body> on disable.
+      const hadTryFocus = document.activeElement === refs.tryBtn;
+      refs.tryBtn.disabled = true;
+      refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.trying');
+      if (reconnectLongOutage) {
+        refs.helperEl.hidden = false;
+        refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.helper.long');
+      } else {
+        refs.helperEl.hidden = true;
+        refs.helperEl.textContent = '';
+      }
+      if (hadTryFocus && typeof refs.overlay.focus === 'function') {
+        refs.overlay.focus();
+      }
+      return;
+    }
+
+    if (phase === 'offline') {
+      stopReconnectTick();
+      refs.statusTextEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.offline.status');
+      if (refs.trackBarEl.style) refs.trackBarEl.style.width = '';
+      refs.helperEl.hidden = false;
+      refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.offline.helper');
+      refs.tryBtn.disabled = false;
+      refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.try.now');
+      if (!announcedOffline) {
+        announcedOffline = true;
+        announceInReconnectModal('journal.window.shared.websocket.modal.sr.offline');
+      }
+      return;
+    }
+
+    // Waiting between automatic reconnect attempts.
+    const remainingMs = Math.max(0, reconnectNextProbeAt - Date.now());
+    const remainingSec = Math.max(1, Math.ceil(remainingMs / 1000));
+    const attempts = Math.max(1, reconnectAttemptCount);
+    const quantity = typeof window.JournalI18n.cardinalQuantity === 'function'
+      ? window.JournalI18n.cardinalQuantity(attempts)
+      : attempts;
+    refs.statusTextEl.textContent = window.JournalI18n.render(
+      'journal.window.shared.websocket.modal.status.waiting',
+      [
+        ['quantity', quantity],
+        ['seconds', String(remainingSec)],
+        ['attempts', String(attempts)]
+      ]
+    );
+    const pct = reconnectWaitTotalMs > 0
+      ? Math.max(4, Math.min(100, Math.round((remainingMs / reconnectWaitTotalMs) * 100)))
+      : 0;
+    if (refs.trackBarEl.style) refs.trackBarEl.style.width = `${pct}%`;
+    refs.tryBtn.disabled = false;
+    refs.tryBtn.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.action.try.now');
+    if (reconnectLongOutage) {
+      refs.helperEl.hidden = false;
+      refs.helperEl.textContent = window.JournalI18n.render('journal.window.shared.websocket.modal.helper.long');
+    } else {
+      refs.helperEl.hidden = true;
+      refs.helperEl.textContent = '';
+    }
+    startReconnectTick();
+  }
+
+  function armDisconnectTimers(modalDelayMs) {
+    if (document.hidden || connectionState === 'connected' || stoppedForExit) return;
+    if (firstDisconnectAt === null) {
+      firstDisconnectAt = Date.now();
+      reconnectLongOutage = false;
+      announcedLongOutage = false;
+      announcedOffline = false;
+    }
+    if (!disconnectModalTimerId && !reconnectModalOpen) {
+      disconnectModalTimerId = window.setTimeout(() => {
+        disconnectModalTimerId = null;
+        openReconnectModal();
+      }, modalDelayMs);
+    }
+    if (!disconnectLongOutageTimerId && !reconnectLongOutage) {
+      const remainingLong = Math.max(0, DISCONNECT_SECOND_PHASE_MS - (Date.now() - firstDisconnectAt));
+      disconnectLongOutageTimerId = window.setTimeout(() => {
+        disconnectLongOutageTimerId = null;
+        enterLongOutagePhase();
+      }, remainingLong);
+    }
+  }
+
+  function openReconnectModal() {
+    if (reconnectModalOpen || connectionState === 'connected' || stoppedForExit || document.hidden) return;
+    const returnWait = visibleSince ? RETURN_GRACE_MS - (Date.now() - visibleSince) : 0;
+    if (returnWait > 0) {
+      if (!disconnectModalTimerId) {
+        disconnectModalTimerId = window.setTimeout(() => {
+          disconnectModalTimerId = null;
+          openReconnectModal();
+        }, returnWait);
+      }
+      return;
+    }
+    const refs = ensureReconnectModal();
+    if (!refs) return;
+    if (reconnectRecoveryAnnounceTimerId !== null) {
+      window.clearTimeout(reconnectRecoveryAnnounceTimerId);
+      reconnectRecoveryAnnounceTimerId = null;
+    }
+    reconnectModalOpen = true;
+    refs.overlay.hidden = false;
+    // Place last in <body> so the modal layer stacks it above any open view dialog.
+    document.body.appendChild(refs.overlay);
+    renderReconnectModal();
+    if (typeof window.ConveyModalLayer?.reconcile === 'function') {
+      window.ConveyModalLayer.reconcile();
+    }
+    if (reconnectPhase !== 'offline') {
+      announceInReconnectModal('journal.window.shared.websocket.modal.sr.lost');
+    }
+  }
+
+  function ensureRecoveryLiveRegion() {
+    if (!canMountReconnectModal()) return null;
+    let el = document.getElementById('reconnect-recovery-live');
+    if (!el) {
+      el = document.createElement('span');
+      el.id = 'reconnect-recovery-live';
+      el.className = 'visually-hidden';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function closeReconnectModal(announceRecovered) {
+    stopReconnectTick();
+    if (reconnectAnnounceTimerId !== null) {
+      window.clearTimeout(reconnectAnnounceTimerId);
+      reconnectAnnounceTimerId = null;
+    }
+    const wasOpen = reconnectModalOpen;
+    reconnectModalOpen = false;
+    reconnectPhase = 'trying';
+    if (reconnectModalRefs) {
+      reconnectModalRefs.overlay.hidden = true;
+      reconnectModalRefs.overlay.remove();
+      reconnectModalRefs.liveEl.textContent = '';
+    }
+    if (wasOpen) {
+      if (typeof window.ConveyModalLayer?.reconcile === 'function') {
+        window.ConveyModalLayer.reconcile();
+      }
+      if (announceRecovered) {
+        if (reconnectRecoveryAnnounceTimerId !== null) {
+          window.clearTimeout(reconnectRecoveryAnnounceTimerId);
+          reconnectRecoveryAnnounceTimerId = null;
+        }
+        const liveRegion = ensureRecoveryLiveRegion();
+        if (liveRegion) {
+          const text = window.JournalI18n.render('journal.window.shared.websocket.modal.sr.reconnected');
+          liveRegion.textContent = '';
+          reconnectRecoveryAnnounceTimerId = window.setTimeout(() => {
+            reconnectRecoveryAnnounceTimerId = null;
+            if (reconnectModalOpen || stoppedForExit) return;
+            liveRegion.textContent = text;
+          }, RECONNECT_ANNOUNCE_DELAY_MS);
+        }
+      }
+    }
+  }
+
+  function enterLongOutagePhase() {
+    if (
+      reconnectLongOutage
+      || firstDisconnectAt === null
+      || connectionState === 'connected'
+      || stoppedForExit
+      || document.hidden
+      || Date.now() - firstDisconnectAt < DISCONNECT_SECOND_PHASE_MS
+    ) {
+      return;
+    }
+    reconnectLongOutage = true;
+    renderReconnectModal();
+    if (reconnectModalOpen && !announcedLongOutage && reconnectPhase !== 'offline') {
+      announcedLongOutage = true;
+      announceInReconnectModal('journal.window.shared.websocket.modal.sr.still.trying');
+    }
+  }
 
   // The stream sends a named heartbeat every few seconds, so silence means
   // something. After SUSPECT_SILENCE_MS with no event the page asks the
@@ -427,7 +772,7 @@
   const RETURN_GRACE_MS = 3000;
   const PROBE_URL = '/api/system/about';
   const PROBE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  const PROBE_DELAYS_MS = [1000, 2000, 4000, 8000, 15000];
+  const PROBE_DELAYS_MS = [2000, 4000, 8000, 12000, 15000];
   let lastEventAt = 0;
   let busConnected = false;
   let watchTimer = null;
@@ -441,7 +786,6 @@
 
   function heardFromStream() {
     lastEventAt = Date.now();
-    probeAttempt = 0;
     window.clearTimeout(probeTimer);
     probeTimer = null;
   }
@@ -466,50 +810,63 @@
     }
   }
 
+  function clearDisconnectState(announceRecovered) {
+    if (disconnectModalTimerId) {
+      window.clearTimeout(disconnectModalTimerId);
+      disconnectModalTimerId = null;
+    }
+    if (disconnectLongOutageTimerId) {
+      window.clearTimeout(disconnectLongOutageTimerId);
+      disconnectLongOutageTimerId = null;
+    }
+    transportLost = false;
+    firstDisconnectAt = null;
+    reconnectLongOutage = false;
+    reconnectAttemptCount = 0;
+    reconnectNextProbeAt = 0;
+    reconnectWaitTotalMs = 0;
+    announcedLongOutage = false;
+    announcedOffline = false;
+    manualProbeConnecting = false;
+    reconnectPhase = 'trying';
+    closeReconnectModal(announceRecovered);
+  }
+
   function linkLost() {
     connectedAt = null;
     lastMessageAt = null;
+    manualProbeConnecting = false;
+    transportLost = true;
     updateStatusIcon('disconnected');
-    if (firstDisconnectAt === null) {
-      firstDisconnectAt = Date.now();
-      disconnectSecondPhase = false;
+    if (!document.hidden || reconnectModalOpen) {
+      armDisconnectTimers(DISCONNECT_FIRST_PHASE_MS);
+      enterLongOutagePhase();
+      renderReconnectModal();
     }
-    reconnectAttempts.push(Date.now());
-    reconnectAttempts = reconnectAttempts.slice(-5);
-
-    if (!disconnectTimerId && disconnectCardId === null) {
-      disconnectTimerId = setTimeout(() => {
-        disconnectTimerId = null;
-        const id = window.AppServices?.notifications?.show({
-          app: 'system',
-          icon: 'triangle-alert',
-          title: window.JournalI18n.render('journal.window.shared.websocket.title.connection.lost'),
-          message: window.JournalI18n.render('journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed'),
-          dismissible: false
-        });
-        if (id != null) {
-          disconnectCardId = id;
-        }
-      }, DISCONNECT_FIRST_PHASE_MS);
-    }
-
-    if (!disconnectSecondPhaseTimerId) {
-      disconnectSecondPhaseTimerId = setTimeout(() => {
-        disconnectSecondPhaseTimerId = null;
-        enterDisconnectSecondPhase();
-      }, DISCONNECT_SECOND_PHASE_MS);
-    }
-    enterDisconnectSecondPhase();
   }
 
   function scheduleProbe() {
-    const base = PROBE_DELAYS_MS[Math.min(probeAttempt, PROBE_DELAYS_MS.length - 1)];
+    if (stoppedForExit) return;
+    if (isBrowserOffline()) {
+      window.clearTimeout(probeTimer);
+      probeTimer = null;
+      reconnectNextProbeAt = 0;
+      reconnectWaitTotalMs = 0;
+      renderReconnectModal();
+      return;
+    }
+    const index = Math.min(Math.max(0, probeAttempt - 1), PROBE_DELAYS_MS.length - 1);
+    const delay = PROBE_DELAYS_MS[index];
     probeAttempt += 1;
+    reconnectWaitTotalMs = delay;
+    reconnectNextProbeAt = Date.now() + delay;
     window.clearTimeout(probeTimer);
     probeTimer = window.setTimeout(() => {
       probeTimer = null;
+      reconnectNextProbeAt = 0;
       probe();
-    }, Math.round(base * (0.7 + Math.random() * 0.6)));
+    }, delay);
+    renderReconnectModal();
   }
 
   // One question, asked on as many connections as a browser keeps to one
@@ -547,8 +904,13 @@
   }
 
   async function probe() {
-    if (probing) return;
+    if (probing || stoppedForExit) return;
     probing = true;
+    window.clearTimeout(probeTimer);
+    probeTimer = null;
+    reconnectNextProbeAt = 0;
+    reconnectAttemptCount += 1;
+    renderReconnectModal();
     let request = null;
     try {
       request = await ask();
@@ -558,14 +920,21 @@
       probing = false;
     }
     window.appEvents.probeCount += 1;
+    if (
+      stoppedForExit
+      || connectionState === 'connected'
+      || (!transportLost && eventSource && eventSource.readyState !== 2)
+    ) {
+      return;
+    }
     const response = request?.response;
     const askAgainNow = wokeDuringProbe;
     wokeDuringProbe = false;
     if (!response) {
       // No answer: the link is down. Ask again later, or at once if the
       // network came back while this question was out.
-      if (connectionState !== 'disconnected') linkLost();
-      if (askAgainNow) probe();
+      if (connectionState !== 'disconnected' || firstDisconnectAt === null) linkLost();
+      if (askAgainNow && !isBrowserOffline()) probe();
       else scheduleProbe();
       return;
     }
@@ -586,22 +955,37 @@
       return;
     }
     if (!response.ok) {
-      if (connectionState !== 'disconnected') linkLost();
+      if (connectionState !== 'disconnected' || firstDisconnectAt === null) linkLost();
       scheduleProbe();
       return;
     }
     // The journal answers, so the stream alone is dead: open a new one.
+    manualProbeConnecting = isBrowserOffline();
     connect();
   }
 
   // The page is leaving for sign-in or setup: nothing more to ask.
   function stopWatching() {
+    stoppedForExit = true;
     if (watchTimer !== null) {
       window.clearInterval(watchTimer);
       watchTimer = null;
     }
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    if (disconnectModalTimerId) {
+      window.clearTimeout(disconnectModalTimerId);
+      disconnectModalTimerId = null;
+    }
+    if (disconnectLongOutageTimerId) {
+      window.clearTimeout(disconnectLongOutageTimerId);
+      disconnectLongOutageTimerId = null;
+    }
+    if (reconnectRecoveryAnnounceTimerId !== null) {
+      window.clearTimeout(reconnectRecoveryAnnounceTimerId);
+      reconnectRecoveryAnnounceTimerId = null;
+    }
+    closeReconnectModal(false);
     eventSource?.close();
     eventSource = null;
   }
@@ -614,13 +998,24 @@
       linkLost();
     }
     if (probing || probeTimer !== null) return;
+    if (connectionState === 'disconnected' && isBrowserOffline()) return;
     if (now - visibleSince < RETURN_GRACE_MS) return;
     if (eventSource.readyState === 2 || silence > SUSPECT_SILENCE_MS) {
-      // A silent stream is no longer trusted: it is closed, and the mark says
-      // it is connecting until a new one is heard from.
+      // A silent stream is no longer trusted: it is closed. If the stream was
+      // already trying to open/reconnect, treat the stall as a lost link so
+      // disconnect timers and waiting/offline state update cleanly.
+      const wasConnected = connectionState === 'connected';
       if (eventSource.readyState !== 2) {
         eventSource.close();
-        if (connectionState === 'connected') updateStatusIcon('connecting');
+      }
+      if (wasConnected) {
+        updateStatusIcon('connecting');
+      } else {
+        linkLost();
+      }
+      if (isBrowserOffline() && connectionState === 'disconnected') {
+        renderReconnectModal();
+        return;
       }
       // The first question goes at once; a stream that keeps failing after
       // the journal answered is asked about on the backoff, never in a loop.
@@ -642,16 +1037,26 @@
 
   function streamKnownLost() {
     return probeTimer !== null
-      || connectionState === 'disconnected'
+      || transportLost
       || (eventSource && eventSource.readyState === 2);
   }
 
   function wake() {
+    if (stoppedForExit) return;
     if (!eventSource && watchTimer === null) return;
     if (!streamKnownLost()) return;
-    probeAttempt = 0;
+    if (connectionState === 'connecting' && eventSource && eventSource.readyState !== 2) {
+      return;
+    }
+    if (isBrowserOffline()) {
+      renderReconnectModal();
+      return;
+    }
+    announcedOffline = false;
+    probeAttempt = 1;
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    reconnectNextProbeAt = 0;
     if (probing) {
       wokeDuringProbe = true;
       return;
@@ -659,30 +1064,60 @@
     probe();
   }
 
+  function handleOffline() {
+    if (stoppedForExit) return;
+    if (!reconnectModalOpen && !streamKnownLost() && connectionState !== 'connecting') return;
+    manualProbeConnecting = false;
+    if (connectionState === 'connecting' && eventSource && eventSource.readyState !== 2) {
+      eventSource.close();
+    }
+    window.clearTimeout(probeTimer);
+    probeTimer = null;
+    reconnectNextProbeAt = 0;
+    reconnectWaitTotalMs = 0;
+    linkLost();
+  }
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return;
+    if (document.hidden) {
+      stopReconnectTick();
+      return;
+    }
     visibleSince = Date.now();
+    if (streamKnownLost() && !reconnectModalOpen) {
+      // Give wake() RETURN_GRACE_MS to heal silently before mounting the modal.
+      armDisconnectTimers(RETURN_GRACE_MS);
+    } else if (reconnectModalOpen) {
+      enterLongOutagePhase();
+      renderReconnectModal();
+    }
     wake();
   });
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('online', wake);
+    window.addEventListener('offline', handleOffline);
   }
 
   function connect() {
+    stoppedForExit = false;
     if (eventSource) {
       eventSource.close();
     }
     window.clearTimeout(probeTimer);
     probeTimer = null;
+    reconnectNextProbeAt = 0;
     busConnected = false;
     lastEventAt = Date.now();
     updateStatusIcon('connecting');
-    eventSource = new EventSource('/sse/events');
+    const source = new EventSource('/sse/events');
+    eventSource = source;
     if (watchTimer === null && typeof window.setInterval === 'function') {
       watchTimer = window.setInterval(watchStream, WATCH_INTERVAL_MS);
     }
+    renderReconnectModal();
 
-    eventSource.onopen = () => {
+    source.onopen = () => {
+      if (source !== eventSource) return;
       window.solDashboardLock?.refresh();
       lastEventAt = Date.now();
       updateStatusIcon('connecting');
@@ -691,35 +1126,11 @@
     function connected() {
       if (connectionState === 'connected') return;
       connectedAt = Date.now();
+      probeAttempt = 0;
+
       updateStatusIcon('connected');
       prefetchStatusMarks();
-
-      if (disconnectTimerId) {
-        clearTimeout(disconnectTimerId);
-        disconnectTimerId = null;
-      }
-      if (disconnectSecondPhaseTimerId) {
-        clearTimeout(disconnectSecondPhaseTimerId);
-        disconnectSecondPhaseTimerId = null;
-      }
-      firstDisconnectAt = null;
-      disconnectSecondPhase = false;
-      reconnectAttempts = [];
-
-      if (disconnectCardId !== null) {
-        window.AppServices?.notifications?.dismiss(disconnectCardId);
-        const reconnectedId = window.AppServices?.notifications?.show({
-          app: 'system',
-          icon: 'check',
-          title: window.JournalI18n.render('journal.window.shared.websocket.title.reconnected'),
-          message: window.JournalI18n.render('journal.window.shared.websocket.message.live.updates.connected'),
-          dismissible: true
-        });
-        if (reconnectedId != null) {
-          setTimeout(() => window.AppServices?.notifications?.dismiss(reconnectedId), 3000);
-        }
-        disconnectCardId = null;
-      }
+      clearDisconnectState(true);
 
       console.debug('[SSE] Connected to /sse/events');
     }
@@ -727,7 +1138,8 @@
     // The journal names its build when the stream opens. A page that sees
     // the name change was loaded from an older build; its next mount loads
     // the whole page instead (mount-workspace.js).
-    eventSource.addEventListener('hello', event => {
+    source.addEventListener('hello', event => {
+      if (source !== eventSource) return;
       heardFromStream();
       let hello;
       try {
@@ -745,7 +1157,8 @@
       }
     });
 
-    eventSource.addEventListener('heartbeat', event => {
+    source.addEventListener('heartbeat', event => {
+      if (source !== eventSource) return;
       if (window.solDashboardLock) {
         let revision = null;
         try { revision = JSON.parse(event.data).dashboard_lock_revision; } catch (_) {}
@@ -755,7 +1168,8 @@
       if (busConnected && connectionState !== 'connected') connected();
     });
 
-    eventSource.addEventListener('continuity', event => {
+    source.addEventListener('continuity', event => {
+      if (source !== eventSource) return;
       heardFromStream();
       let continuity;
       try {
@@ -772,12 +1186,19 @@
         connectedAt = null;
         lastMessageAt = null;
         updateStatusIcon(continuity.state === 'connecting' ? 'connecting' : 'disconnected');
+        if (continuity.state === 'unavailable' || continuity.state === 'gapped') {
+          // The HTTP stream to the dashboard is live and serving; only the internal
+          // event bus is unavailable/gapped, so clear any transport-lost modal.
+          probeAttempt = 0;
+          clearDisconnectState(false);
+        }
       }
     });
 
     // Notice history names its invalidation. A default envelope is what marks
     // the bus connected; this event only tells the notice listeners to re-read.
-    eventSource.addEventListener('changed', event => {
+    source.addEventListener('changed', event => {
+      if (source !== eventSource) return;
       let msg;
       try {
         msg = JSON.parse(event.data);
@@ -788,15 +1209,30 @@
       dispatchToRecords('notifications', msg);
     });
 
-    eventSource.onerror = err => {
+    source.onerror = err => {
+      if (source !== eventSource) return;
       busConnected = false;
+      if (source.readyState !== 2) {
+        source.close();
+      }
       linkLost();
+      if (!document.hidden && !probing && probeTimer === null) {
+        if (isBrowserOffline()) {
+          renderReconnectModal();
+        } else if (probeAttempt === 0) {
+          probeAttempt = 1;
+          probe();
+        } else {
+          scheduleProbe();
+        }
+      }
       // A lost stream is expected and handled here, so it isn't logged as
       // an error.
       console.warn('[SSE] stream lost; reconnecting', err);
     };
 
-    eventSource.onmessage = event => {
+    source.onmessage = event => {
+      if (source !== eventSource) return;
       heardFromStream();
 
       let msg;
@@ -822,7 +1258,12 @@
   }
 
   function reconnectNow() {
-    probeAttempt = 0;
+    if (probing || connectionState === 'connected' || stoppedForExit) return;
+    announcedOffline = false;
+    probeAttempt = 1;
+    window.clearTimeout(probeTimer);
+    probeTimer = null;
+    reconnectNextProbeAt = 0;
     probe();
   }
 

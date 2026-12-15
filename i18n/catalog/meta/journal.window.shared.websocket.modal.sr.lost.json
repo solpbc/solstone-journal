@@ -1,0 +1,16 @@
+{
+  "description": "Screen reader status announcement when the reconnect modal opens.",
+  "context": "Journal window, reconnect modal polite live region announcement on open.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d137e9b8e441fe0b34d4653553c390dd9e7ce3910e5ede25d40011c0436191b3",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

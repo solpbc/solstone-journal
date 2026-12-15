@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown in the reconnect modal when the browser reports the device is offline.",
+  "context": "Journal window, reconnect modal status line when navigator.onLine is false.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "90f4fc4d0c2f5d4fc0bc604b158ff7f0ec2ed31db1e8251da1b196480a1f74d9",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

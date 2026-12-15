@@ -1,0 +1,16 @@
+{
+  "description": "Helper text shown in the reconnect modal when the device is offline.",
+  "context": "Journal window, reconnect modal helper copy when navigator.onLine is false.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f56589c2385acb29af6ec7976393660085b690946bfce3d942e88f5d418118a2",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

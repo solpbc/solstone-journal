@@ -1,0 +1,16 @@
+{
+  "description": "Screen reader status announcement when the journal reconnects and the reconnect modal closes.",
+  "context": "Journal window, polite live region announcement on recovery from disconnection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23503bf978e39597d77199ee57c52d3083daa27ef11dab1f076828d710ae46ea",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

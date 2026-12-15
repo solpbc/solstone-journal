@@ -1,0 +1,21 @@
+{
+  "description": "Live status line in the reconnect modal while a connection attempt is actively in flight.",
+  "context": "Journal window, reconnect modal live status while probing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "attempt",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c1dc89fa9636616037c8f1d34ece4ba4dbaeca5921f2e2f20fc18acbd1560d34",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

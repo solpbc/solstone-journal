@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when the connection to your journal drops, the journal dashboard now dims behind a centered reconnecting dialog instead of showing a corner notice over the page. it keeps trying automatically with live attempt status and a "try now" button, and clears as soon as your journal is back.
 - first-run setup across the journal apps, browser setup, and `solstone journal init` now prefills your name from your computer so you can confirm or edit it, and asks for your name when none is available.
 - on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.
 

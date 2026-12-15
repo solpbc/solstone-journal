@@ -159,7 +159,12 @@ class FakeElement extends FakeEventTarget {
     this.parent = null;
     this.text = '';
     this._html = '';
+    this.style = {};
+    this.hidden = false;
+    this.disabled = false;
   }
+  get id() { return this.getAttribute('id') || ''; }
+  set id(value) { this.setAttribute('id', value); }
   get attributes() {
     return Array.from(this.attributeMap, ([name, value]) => ({ name, value }));
   }
@@ -170,6 +175,8 @@ class FakeElement extends FakeEventTarget {
   get textContent() { return this.text; }
   set textContent(value) { this.text = String(value); }
   get className() { return this.getAttribute('class') || ''; }
+  set className(value) { this.setAttribute('class', value); }
+  focus() { this.ownerDocument.activeElement = this; }
   appendChild(child) {
     child.parent = this;
     this.children.push(child);
@@ -1273,6 +1280,489 @@ asyncCase('stream: a page back from the background waits for its buffered events
   await page.clock.advance(5000);
   assert.strictEqual(aboutCalls(page).length, 0, 'the stream was fine');
   assert.strictEqual(page.window.appEvents.getMetrics().state, 'connected');
+});
+
+function walkElements(node, predicate) {
+  if (!node) return null;
+  if (predicate(node)) return node;
+  for (const child of node.children || []) {
+    const hit = walkElements(child, predicate);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function reconnectModalPage({ online = true } = {}) {
+  const page = makePage({ scripts: ['api.js'] });
+  const body = page.document.createElement('body');
+  const liveRegion = page.document.createElement('span');
+  liveRegion.id = 'status-live-region';
+  body.appendChild(liveRegion);
+  page.document.body = body;
+  page.document.activeElement = null;
+  const baseGetById = page.document.getElementById;
+  page.document.getElementById = (id) => (
+    walkElements(body, (el) => el.id === id) || baseGetById(id)
+  );
+  const navigatorState = { onLine: online };
+  page.context.navigator = navigatorState;
+  page.window.navigator = navigatorState;
+  const reconciles = [];
+  page.window.ConveyModalLayer = { reconcile: (opts) => reconciles.push(opts || null) };
+  const notificationsShown = [];
+  page.window.AppServices = {
+    notifications: {
+      show: (msg) => { notificationsShown.push(msg); return notificationsShown.length; },
+      dismiss: () => {},
+      update: () => {},
+    },
+  };
+  vm.runInContext(staticSource('websocket.js'), page.context, { filename: 'websocket.js' });
+  return {
+    ...page,
+    body,
+    liveRegion,
+    navigatorState,
+    reconciles,
+    notificationsShown,
+    modal: () => walkElements(body, (el) => el.id === 'reconnect-modal'),
+    byClass: (cls) => walkElements(body, (el) => el.className.split(/\s+/).includes(cls)),
+    t: (key, args) => page.window.JournalI18n.render(key, args),
+  };
+}
+
+asyncCase('reconnect modal: brief drop recovering within 5s heals silently without opening modal or toast', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(false);
+  assert.strictEqual(page.eventSources[0].closed, true, 'non-closed errored stream is closed immediately');
+  assert.strictEqual(probeRounds(page), 1, 'probe starts right away without waiting 15s');
+  await page.clock.advance(2000);
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  openStream(page.eventSources[1]);
+  await page.clock.advance(10000);
+  assert.strictEqual(page.modal(), null, 'modal never opened during grace window');
+  assert.strictEqual(page.notificationsShown.length, 0, 'no corner toast shown');
+  assert.strictEqual(page.liveRegion.textContent, '', 'no recovery announcement when modal never opened');
+});
+
+asyncCase('reconnect modal: opens dimmed dialog after 5s, tracks live trying/waiting phases, honors try now, and clears cleanly', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await flush();
+  assert.strictEqual(probeRounds(page), 1, 'attempt 1 starts immediately');
+  for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+  await flush();
+  // Advance past 5s grace window while waiting/probing continuously.
+  await page.clock.advance(2000); // fires attempt 2 at t=2s
+  for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+  await flush(); // schedules 4s wait until t=6s
+  await page.clock.advance(3000); // now at t=5s -> modal opens in waiting phase
+
+  const modal = page.modal();
+  assert.ok(modal, 'reconnect modal mounted in body after 5s');
+  assert.strictEqual(modal.getAttribute('role'), 'dialog');
+  assert.strictEqual(modal.getAttribute('aria-modal'), 'true');
+  assert.strictEqual(modal.getAttribute('aria-labelledby'), 'reconnect-modal-title');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'waiting');
+  assert.strictEqual(page.notificationsShown.length, 0, 'never opens legacy corner notification');
+  assert.ok(page.reconciles.length >= 1, 'reconciles ConveyModalLayer on open');
+  assert.strictEqual(page.byClass('reconnect-modal-title').textContent, page.t('journal.window.shared.websocket.modal.title'));
+  assert.strictEqual(
+    page.byClass('reconnect-modal-status-text').textContent,
+    page.t('journal.window.shared.websocket.modal.status.waiting', [['quantity', 2], ['seconds', '1'], ['attempts', '2']])
+  );
+  await page.clock.advance(60); // flush deferred polite live-region announcement
+  assert.strictEqual(page.document.getElementById('reconnect-modal-live').textContent, page.t('journal.window.shared.websocket.modal.sr.lost'));
+
+  const tryBtn = page.byClass('reconnect-modal-try-now');
+  assert.strictEqual(tryBtn.disabled, false);
+  assert.strictEqual(tryBtn.textContent, page.t('journal.window.shared.websocket.modal.action.try.now'));
+
+  // Escape is swallowed in document capture phase and does not dismiss the modal while disconnected.
+  let prevented = false;
+  let stopped = false;
+  page.document.dispatchEvent({
+    type: 'keydown',
+    key: 'Escape',
+    preventDefault() { prevented = true; },
+    stopImmediatePropagation() { stopped = true; },
+  });
+  assert.strictEqual(prevented, true);
+  assert.strictEqual(stopped, true);
+  assert.ok(page.modal(), 'Escape cannot dismiss while disconnected');
+
+  // Clicking try now interrupts countdown immediately and switches button to disabled trying state.
+  const beforeCalls = aboutCalls(page).length;
+  tryBtn.click();
+  assert.strictEqual(aboutCalls(page).length, beforeCalls + FANOUT, 'try now fires a probe immediately');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
+  assert.strictEqual(tryBtn.disabled, true);
+  assert.strictEqual(tryBtn.textContent, page.t('journal.window.shared.websocket.modal.action.trying'));
+  assert.strictEqual(
+    page.byClass('reconnect-modal-status-text').textContent,
+    page.t('journal.window.shared.websocket.modal.status.trying', [['attempt', '3']])
+  );
+
+  // Clicking while disabled / probing does not start a second concurrent round.
+  tryBtn.click();
+  assert.strictEqual(aboutCalls(page).length, beforeCalls + FANOUT);
+
+  // Probe succeeds -> opens new stream -> continuity:connecting keeps modal trying until continuity:connected removes it.
+  aboutCalls(page)[aboutCalls(page).length - 1].respond(200, '{}');
+  await flush();
+  const latest = page.eventSources[page.eventSources.length - 1];
+  latest.open();
+  latest.send('hello', { server_build: 'aaaa' });
+  latest.send('continuity', { state: 'connecting' });
+  assert.ok(page.modal(), 'continuity:connecting keeps modal mounted until connected is confirmed');
+  assert.strictEqual(page.modal().getAttribute('data-phase'), 'trying');
+  latest.send('continuity', { state: 'connected', generation: 2, epoch: 1 });
+  assert.strictEqual(page.modal(), null, 'modal removed on verified reconnect');
+  assert.strictEqual(page.notificationsShown.length, 0, 'no post-recovery toast');
+  await page.clock.advance(60); // flush deferred post-inert live-region recovery announcement
+  assert.strictEqual(
+    page.document.getElementById('reconnect-recovery-live').textContent,
+    page.t('journal.window.shared.websocket.modal.sr.reconnected')
+  );
+  assert.strictEqual(page.liveRegion.textContent, '', 'keeps status-live-region free for status_pane updates');
+});
+
+asyncCase('reconnect modal: after 30s adds calm helper while continuing bounded 15s retries forever', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  for (let elapsed = 0; elapsed < 35000; elapsed += 500) {
+    for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+    await page.clock.advance(500);
+  }
+  for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+  await flush();
+
+  const modal = page.modal();
+  assert.ok(modal, 'modal stays open past 30s');
+  const helper = page.byClass('reconnect-modal-helper');
+  assert.strictEqual(helper.hidden, false, 'long-outage helper line shown after 30s');
+  assert.strictEqual(helper.textContent, page.t('journal.window.shared.websocket.modal.helper.long'));
+  await page.clock.advance(60); // flush deferred polite live-region announcement
+  assert.strictEqual(
+    page.document.getElementById('reconnect-modal-live').textContent,
+    page.t('journal.window.shared.websocket.modal.sr.still.trying')
+  );
+
+  // Continues auto-reconnecting on capped 15s backoff well past 30s.
+  const roundsAt35 = probeRounds(page);
+  await page.clock.advance(16000);
+  assert.ok(probeRounds(page) > roundsAt35, 'never stops auto-reconnecting');
+});
+
+asyncCase('reconnect modal: offline device state pauses backoff cleanly and wakes immediately on online', async () => {
+  const page = reconnectModalPage({ online: false });
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+
+  const modal = page.modal();
+  assert.ok(modal, 'modal opens after 5s while offline');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'offline');
+  assert.strictEqual(page.byClass('reconnect-modal-status-text').textContent, page.t('journal.window.shared.websocket.modal.offline.status'));
+  assert.strictEqual(page.byClass('reconnect-modal-helper').hidden, false);
+  assert.strictEqual(page.byClass('reconnect-modal-helper').textContent, page.t('journal.window.shared.websocket.modal.offline.helper'));
+  assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false, 'try now stays clickable for LAN/localhost overrides');
+  assert.strictEqual(aboutCalls(page).length, 0, 'does not spin failing probes while device reports offline');
+
+  page.navigatorState.onLine = true;
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  assert.strictEqual(probeRounds(page), 1, 'online event wakes probe immediately');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
+});
+
+asyncCase('reconnect modal: 401 auth exit closes modal and stops retry loop', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+  assert.ok(page.modal(), 'modal opened while probe pending');
+  aboutCalls(page)[0].respond(401, '');
+  await page.clock.advance(30000);
+  assert.deepStrictEqual(page.assigned, ['/']);
+  assert.strictEqual(page.modal(), null, 'modal closed on auth redirect');
+  assert.strictEqual(probeRounds(page), 1, 'no further probes after 401');
+});
+
+asyncCase('reconnect modal: background disconnect does not open while hidden and heals silently inside return grace', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.document.hidden = true;
+  page.document.visibilityState = 'hidden';
+  page.eventSources[0].error(false);
+  assert.strictEqual(page.eventSources[0].closed, true, 'non-closed errored stream closes immediately while hidden');
+  await page.clock.advance(45000);
+  assert.strictEqual(page.modal(), null, 'modal never mounts while page is hidden');
+  assert.strictEqual(page.notificationsShown.length, 0, 'no legacy corner toast shown while hidden');
+  assert.strictEqual(aboutCalls(page).length, 0, 'no probes while hidden');
+
+  page.document.hidden = false;
+  page.document.visibilityState = 'visible';
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  await flush();
+  assert.strictEqual(page.modal(), null, 'return grace prevents immediate flash on return');
+  assert.strictEqual(probeRounds(page), 1, 'wake probes immediately on return');
+
+  await page.clock.advance(500);
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  openStream(page.eventSources[1]);
+  await page.clock.advance(10000);
+  assert.strictEqual(page.modal(), null, 'silent recovery within return grace never shows modal');
+  assert.strictEqual(page.notificationsShown.length, 0, 'no post-recovery toast');
+});
+
+asyncCase('reconnect modal: background disconnect opens after return grace if still unreachable, with fresh long-outage timer', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.document.hidden = true;
+  page.document.visibilityState = 'hidden';
+  page.eventSources[0].error(true);
+  await page.clock.advance(45000);
+  assert.strictEqual(page.modal(), null, 'no modal while hidden');
+
+  page.document.hidden = false;
+  page.document.visibilityState = 'visible';
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  await page.clock.advance(2900);
+  assert.strictEqual(page.modal(), null, 'still inside 3s return grace');
+  await page.clock.advance(200);
+  const modal = page.modal();
+  assert.ok(modal, 'modal opens after return grace if still unreachable');
+  assert.strictEqual(page.byClass('reconnect-modal-helper').hidden, true, 'long-outage helper waits for foreground outage time');
+});
+
+asyncCase('reconnect modal: offline during connecting wakes cleanly on online, and manual try now while offline stays trying', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+  const modal = page.modal();
+  assert.ok(modal, 'modal open');
+  // Probe succeeds -> opens new stream (connecting state), then browser drops offline before SSE finishes.
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  assert.strictEqual(page.eventSources.length, 2);
+  page.navigatorState.onLine = false;
+  page.window.dispatchEvent({ type: 'offline' });
+  assert.strictEqual(modal.getAttribute('data-phase'), 'offline');
+  assert.strictEqual(page.eventSources[1].closed, true, 'stalled connecting stream closed on offline');
+
+  // Online event immediately probes rather than wedging on offline for 15s.
+  const callsBeforeOnline = aboutCalls(page).length;
+  page.navigatorState.onLine = true;
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, callsBeforeOnline + FANOUT);
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
+  for (const call of aboutCalls(page)) if (!call.settled) call.failTransport();
+  await flush();
+
+  // Manual try now LAN override while navigator.onLine is false keeps trying through connect().
+  page.navigatorState.onLine = false;
+  page.window.dispatchEvent({ type: 'offline' });
+  assert.strictEqual(modal.getAttribute('data-phase'), 'offline');
+  page.byClass('reconnect-modal-try-now').click();
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
+  aboutCalls(page)[aboutCalls(page).length - 1].respond(200, '{}');
+  await flush();
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying', 'stays trying while manually triggered stream opens');
+
+  // If that manually triggered stream then stalls silently for 15s while still offline,
+  // watchStream closes it and returns cleanly to offline with try now enabled (no deadlock).
+  await page.clock.advance(18000);
+  assert.strictEqual(modal.getAttribute('data-phase'), 'offline', 'stalled offline connect returns to offline phase');
+  assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false, 'try now re-enables cleanly');
+});
+
+asyncCase('reconnect modal: online stalled connecting stream after probe 200 transitions to waiting with try now enabled', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+  const modal = page.modal();
+  assert.ok(modal, 'modal open');
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  assert.strictEqual(page.eventSources.length, 2);
+  assert.strictEqual(modal.getAttribute('data-phase'), 'trying');
+
+  // New stream stalls silently for >15s without firing onerror -> watchStream enters waiting backoff.
+  await page.clock.advance(17500);
+  assert.strictEqual(page.eventSources[1].closed, true, 'stalled stream closed');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'waiting', 'enters waiting backoff instead of false trying');
+  assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false, 'try now enabled during backoff');
+});
+
+asyncCase('reconnect modal: offline arriving during initial connecting mounts modal in offline state after 5s', async () => {
+  const page = reconnectModalPage();
+  // Stream is still in initial connecting state (never opened) when device goes offline.
+  page.navigatorState.onLine = false;
+  page.window.dispatchEvent({ type: 'offline' });
+  assert.strictEqual(page.eventSources[0].closed, true, 'connecting stream closed on offline');
+  await page.clock.advance(4900);
+  assert.strictEqual(page.modal(), null, 'respects 5s grace window');
+  await page.clock.advance(200);
+  const modal = page.modal();
+  assert.ok(modal, 'modal mounts after 5s when offline arrived during connecting');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'offline');
+  assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false);
+
+  // If connection later recovers directly from offline, healthy stream stays unaffected by visibilitychange.
+  page.navigatorState.onLine = true;
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  openStream(page.eventSources[page.eventSources.length - 1]);
+  assert.strictEqual(page.modal(), null, 'modal closed on recovery');
+  const callsAfterRecovery = aboutCalls(page).length;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, callsAfterRecovery, 'stale offline phase does not trigger probes on healthy stream');
+});
+
+asyncCase('reconnect modal: streams that emit hello then drop while /api/system/about answers 200 stay on bounded backoff', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(false);
+  await flush();
+  // Answer 200 to every probe, but each new /sse/events emits hello + continuity:stopped then drops.
+  for (let t = 0; t < 30000; t += 250) {
+    for (const call of aboutCalls(page)) if (!call.settled) call.respond(200, '{}');
+    await flush();
+    const latest = page.eventSources[page.eventSources.length - 1];
+    if (latest.readyState === 0 && !latest.closed) {
+      latest.open();
+      latest.send('hello', { server_build: 'aaaa' });
+      latest.send('continuity', { state: 'stopped' });
+      latest.error(false);
+    }
+    await page.clock.advance(250);
+  }
+  assert.ok(page.eventSources.length <= 8, `expected bounded backoff, opened ${page.eventSources.length} streams in 30s`);
+  const modal = page.modal();
+  assert.ok(modal, 'modal mounted during repeated post-hello drops');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'waiting', 'enters waiting backoff instead of tight-loop trying');
+  assert.strictEqual(page.byClass('reconnect-modal-try-now').disabled, false);
+});
+
+asyncCase('reconnect modal: probe 200 opening a live continuity-unavailable stream clears modal cleanly without wedging', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+  assert.ok(page.modal(), 'modal open during transport outage');
+
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  const next = page.eventSources[page.eventSources.length - 1];
+  next.open();
+  next.send('hello', { server_build: 'aaaa' });
+  next.send('continuity', { state: 'unavailable' });
+  await page.clock.advance(5000);
+  beat(next);
+
+  assert.strictEqual(page.modal(), null, 'live HTTP stream clears transport-lost modal instead of wedging on trying');
+  assert.strictEqual(page.document.getElementById('reconnect-recovery-live'), null, 'does not announce reconnected while bus continuity is unavailable');
+});
+
+asyncCase('reconnect modal: live continuity-unavailable stream ignores visibilitychange return and does not wedge modal', async () => {
+  const page = reconnectModalPage();
+  const src = page.eventSources[0];
+  src.open();
+  src.send('hello', { server_build: 'aaaa' });
+  src.send('continuity', { state: 'unavailable' });
+  assert.strictEqual(page.window.appEvents.getMetrics().state, 'disconnected');
+
+  page.document.hidden = true;
+  page.document.visibilityState = 'hidden';
+  await page.clock.advance(5000);
+  page.document.hidden = false;
+  page.document.visibilityState = 'visible';
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  await page.clock.advance(4000);
+  beat(src);
+
+  assert.strictEqual(aboutCalls(page).length, 0, 'does not probe a live heartbeating stream on tab return');
+  assert.strictEqual(page.modal(), null, 'does not mount transport-lost modal on continuity-unavailable tab return');
+
+  // Turning off Wi-Fi while on a live heartbeating continuity-unavailable stream does not hijack with an offline modal.
+  page.navigatorState.onLine = false;
+  page.window.dispatchEvent({ type: 'offline' });
+  await page.clock.advance(6000);
+  beat(src);
+  assert.strictEqual(src.closed, false, 'live stream stays open');
+  assert.strictEqual(page.modal(), null, 'does not mount offline modal over live continuity-unavailable stream');
+});
+
+asyncCase('reconnect modal: streams that emit hello and continuity:connecting then drop stay on bounded backoff and open modal', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(false);
+  await flush();
+  for (let t = 0; t < 30000; t += 250) {
+    for (const call of aboutCalls(page)) if (!call.settled) call.respond(200, '{}');
+    await flush();
+    const latest = page.eventSources[page.eventSources.length - 1];
+    if (latest.readyState === 0 && !latest.closed) {
+      latest.open();
+      latest.send('hello', { server_build: 'aaaa' });
+      latest.send('continuity', { state: 'connecting' });
+      latest.error(false);
+    }
+    await page.clock.advance(250);
+  }
+  assert.ok(page.eventSources.length <= 8, `expected bounded backoff after continuity:connecting drops, opened ${page.eventSources.length} streams`);
+  const modal = page.modal();
+  assert.ok(modal, 'modal mounted during repeated post-connecting drops');
+  assert.strictEqual(modal.getAttribute('data-phase'), 'waiting');
+});
+
+asyncCase('reconnect modal: online/visibilitychange during active connect does not start a racing probe, and late probes cannot disrupt recovery', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  page.eventSources[0].error(true);
+  await page.clock.advance(5000);
+  assert.ok(page.modal(), 'modal open during outage');
+
+  // Probe answers 200 and connect() starts a new EventSource handshake.
+  aboutCalls(page)[0].respond(200, '{}');
+  await flush();
+  assert.strictEqual(page.eventSources.length, 2);
+  const callsWhileConnecting = aboutCalls(page).length;
+
+  // online and visibilitychange while the new EventSource is connecting must not spawn a competing probe.
+  page.window.dispatchEvent({ type: 'online' });
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, callsWhileConnecting, 'no racing probe during active connect handshake');
+
+  // Separate race: if an in-flight probe settles AFTER a stream already recovered, it must not tear down or mark disconnected.
+  openStream(page.eventSources[1]);
+  assert.strictEqual(page.modal(), null);
+  page.eventSources[1].error(false);
+  await flush();
+  assert.strictEqual(aboutCalls(page).length, callsWhileConnecting + FANOUT, 'probe is in flight');
+  // Simulate a live stream delivering connected before the in-flight probe settles.
+  const probeCalls = aboutCalls(page).slice(callsWhileConnecting);
+  page.eventSources[1].readyState = 1;
+  page.eventSources[1].closed = false;
+  page.eventSources[1].send('continuity', { state: 'connected', generation: 3, epoch: 1 });
+  assert.strictEqual(page.window.appEvents.getMetrics().state, 'connected');
+  for (const call of probeCalls) call.failTransport();
+  await page.clock.advance(6000);
+  assert.strictEqual(page.window.appEvents.getMetrics().state, 'connected', 'stale failed probe does not flip recovered stream back to disconnected');
+  assert.strictEqual(page.modal(), null, 'stale failed probe does not mount modal');
 });
 
 // ---- hidden pages

@@ -324,6 +324,7 @@ function makePage(options = {}) {
   doc.displayOf = (el) => {
     if (el.style.display) return el.style.display;
     if (el.classList.contains('convey-question')) return 'flex';
+    if (el.classList.contains('reconnect-modal')) return el.hidden ? 'none' : 'flex';
     if (el.classList.contains('modal')) return 'none';
     return 'block';
   };
@@ -1198,6 +1199,114 @@ async function main() {
     p.frame();
     p.tick(LIFE * 2);
     assert.ok(up(p, id), 'it stays, as a notice with no autoDismiss does');
+  });
+
+  await test('real websocket reconnect modal takes top focus over error box and report dialog, blocks Escape, keeps focus on try now, and restores on reconnect', async () => {
+    const p = makePage({ notices: true });
+    const sources = [];
+    const probeResolvers = [];
+    class FakeEventSource {
+      constructor(url) {
+        this.url = url;
+        this.readyState = 0;
+        this.closed = false;
+        this.listeners = {};
+        sources.push(this);
+      }
+      addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+      close() { this.closed = true; this.readyState = 2; }
+      open() { this.readyState = 1; this.onopen?.({}); }
+      send(type, data) {
+        const ev = { type, data: JSON.stringify(data) };
+        (this.listeners[type] || []).forEach((fn) => fn(ev));
+      }
+      error(closed) { this.readyState = closed ? 2 : 0; this.onerror?.({ type: 'error' }); }
+    }
+    const baseFetch = p.win.fetch;
+    p.win.fetch = (url, opts) => {
+      if (String(url) === '/api/system/about') {
+        return new Promise((resolve, reject) => {
+          probeResolvers.push({ resolve, reject });
+        });
+      }
+      return baseFetch(url, opts);
+    };
+    p.win.EventSource = FakeEventSource;
+    p.run('Object.assign(window, { EventSource: window.EventSource, fetch: window.fetch, setTimeout, clearTimeout, setInterval, clearInterval }); globalThis.EventSource = window.EventSource; globalThis.fetch = window.fetch;');
+    p.run(fs.readFileSync(path.join(staticDir, 'websocket.js'), 'utf8'));
+
+    // Connect initially, then open both the error box and the report-error dialog underneath.
+    sources[0].open();
+    sources[0].send('continuity', { state: 'connected' });
+    p.win.showError('something failed');
+    const reportModal = await p.openReport();
+    p.frame();
+    assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog starts on top');
+
+    // Drop the SSE link, fail first probe so modal opens in waiting state with try now enabled.
+    sources[0].error(true);
+    while (probeResolvers.length) probeResolvers.shift().reject(new TypeError('offline'));
+    await settle();
+    p.tick(2000);
+    while (probeResolvers.length) probeResolvers.shift().reject(new TypeError('offline'));
+    await settle();
+    p.tick(3100);
+    p.frame();
+
+    const reconnect = p.el('reconnect-modal');
+    assert.ok(reconnect, 'websocket.js mounted #reconnect-modal after 5s');
+    assert.ok(reconnect.hasAttribute('data-convey-active-dialog'), 'reconnect modal becomes active top dialog');
+    assert.ok(!reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog yields active marker');
+    assert.strictEqual(reportModal.inert, true, 'underlying report dialog is inert');
+    assert.strictEqual(p.el('errorModal').inert, true, 'underlying error box is inert');
+    assert.strictEqual(p.el('app-rail').inert, true, 'rail is inert');
+    assert.strictEqual(p.el('main-content').inert, true, 'workspace is inert');
+
+    const tryBtn = reconnect.querySelector('.reconnect-modal-try-now');
+    assert.ok(tryBtn && !tryBtn.disabled, 'try now button enabled while waiting');
+    assert.strictEqual(p.doc.activeElement, tryBtn, 'focus moves to try now control');
+
+    // Escape must NOT dismiss the reconnect modal, the report dialog, or the error box underneath.
+    p.key('Escape');
+    p.frame();
+    assert.ok(p.el('reconnect-modal'), 'Escape leaves reconnect modal open');
+    assert.ok(p.doc.querySelector('.report-error-modal'), 'Escape does not close underlying report dialog');
+    assert.strictEqual(p.errorOpen(), true, 'Escape does not close underlying error box');
+
+    // Clicking try now disables the button and moves focus onto the modal container rather than dropping to BODY.
+    tryBtn.click();
+    assert.strictEqual(tryBtn.disabled, true, 'try now disables while probing');
+    assert.strictEqual(p.doc.activeElement, reconnect, 'focus stays on reconnect modal instead of dropping to body');
+
+    // Probe succeeds and stream reconnects -> reconnect modal closes and report dialog regains focus cleanly.
+    probeResolvers.shift().resolve({ ok: true, status: 200 });
+    await settle();
+    const nextStream = sources[sources.length - 1];
+    nextStream.open();
+    nextStream.send('continuity', { state: 'connected' });
+    p.frame();
+
+    assert.strictEqual(p.el('reconnect-modal'), null, 'reconnect modal removed on reconnect');
+    assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains top dialog');
+    assert.strictEqual(reportModal.inert, false, 'report dialog is interactive again');
+  });
+
+  await test('Escape with a question stacked above report-error closes only the question, not the report dialog', async () => {
+    const p = makePage({ notices: true });
+    const reportModal = await p.openReport();
+    p.frame();
+    const pending = p.win.SolQuestion.ask({ message: 'confirm?', action: 'yes' });
+    p.frame();
+    const question = p.doc.querySelector('.convey-question');
+    assert.ok(question && question.hasAttribute('data-convey-active-dialog'), 'question is active top dialog');
+
+    // report-error registered a document-capture keydown handler before SolQuestion's bubble handler;
+    // its active-dialog guard must keep reportModal open while SolQuestion handles Escape.
+    p.key('Escape');
+    p.frame();
+    assert.strictEqual(await pending, null, 'question cancelled by Escape');
+    assert.ok(p.doc.querySelector('.report-error-modal'), 'underlying report dialog stayed open');
+    assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains active marker');
   });
 
   if (failed.length) {

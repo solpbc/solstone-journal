@@ -1,0 +1,16 @@
+{
+  "description": "Button label to attempt reconnecting immediately.",
+  "context": "Journal window, reconnect modal primary action button while waiting between automatic attempts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "af65ff122149c1e5df9b445d1a9a256d6f41657e1eced81f262376e176bb4a62",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

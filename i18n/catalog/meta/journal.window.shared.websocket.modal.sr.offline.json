@@ -1,0 +1,16 @@
+{
+  "description": "Screen reader status announcement when the device goes offline while reconnecting.",
+  "context": "Journal window, reconnect modal polite live region announcement on offline state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8503489a43fb5b48e5de804b3be4a72d4a94d6533e4afcdaac6992d6c50a3d46",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
