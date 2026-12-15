@@ -2495,6 +2495,80 @@ pub fn render_windows_component_evidence_for_target(
         .map_err(|e| EvidenceError::new(e.to_string()))?
         + "\n";
 
+    // Use the product build's signed receipt even when rendering evidence on another host.
+    #[derive(Deserialize)]
+    struct CargoInputs {
+        source: crate::provenance::Provenance,
+        target: String,
+        build_inputs: Vec<crate::produce::build_inputs::PublicInput>,
+    }
+    let dest = inventory
+        .entry
+        .iter()
+        .find_map(|entry| match entry {
+            crate::inventory::Entry::WindowsBuildEvidence { targets, dest, .. }
+                if targets.iter().any(|id| id == target) =>
+            {
+                Some(dest)
+            }
+            _ => None,
+        })
+        .ok_or_else(|| EvidenceError::new("missing Windows Cargo evidence entry"))?;
+    let read_member = |member: &str, limit| -> Result<Vec<u8>, EvidenceError> {
+        // The manifest uses '/'. Rebuild with native separators for JournalRoot.
+        let path: std::path::PathBuf = verified
+            .declared_path(member)
+            .map_err(|e| EvidenceError::new(e.to_string()))?
+            .components()
+            .collect();
+        let bytes = crate::produce::windows_build::read_bounded(&path, limit)
+            .map_err(EvidenceError::new)?;
+        if !verified
+            .manifest()
+            .files
+            .iter()
+            .any(|file| file.path == member && file.sha256 == crate::digest::sha256_hex(&bytes))
+        {
+            return Err(EvidenceError::new(
+                "Windows payload evidence digest mismatch",
+            ));
+        }
+        Ok(bytes)
+    };
+    let bytes = read_member(dest, 1024 * 1024)?;
+    // Serde also accepts positional structs. Require named fields, then parse
+    // the original bytes so duplicate fields still fail.
+    let shape: serde_json::Value = serde_json::from_slice(&bytes)
+        .map_err(|_| EvidenceError::new("invalid Windows Cargo evidence"))?;
+    if !shape["source"].is_object()
+        || !shape["build_inputs"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().all(|row| row["name"].is_string()))
+    {
+        return Err(EvidenceError::new(
+            "invalid Windows Cargo build input objects",
+        ));
+    }
+    let receipt: CargoInputs = serde_json::from_slice(&bytes)
+        .map_err(|_| EvidenceError::new("invalid Windows Cargo build inputs"))?;
+    if receipt.target != architecture.rust_triple()
+        || receipt.source.commit != observed_head
+        || receipt.source.lock_sha256 != verified.manifest().cargo_lock_sha256
+    {
+        return Err(EvidenceError::new(
+            "Windows Cargo evidence does not match payload",
+        ));
+    }
+
+    if !receipt.build_inputs.is_empty() {
+        let exe = read_member(
+            "bin/solstone-core.exe",
+            crate::produce::windows_build::PE_LIMIT,
+        )?;
+        crate::produce::build_inputs::verify_executable(&receipt.build_inputs, Some(&exe))
+            .map_err(EvidenceError::new)?;
+    }
+
     let parent = out_dir.parent().unwrap_or(Path::new("."));
     let partial = parent.join(format!(
         "{}.partial",
@@ -2504,6 +2578,8 @@ pub fn render_windows_component_evidence_for_target(
         let _ = std::fs::remove_dir_all(&partial);
     }
     std::fs::create_dir_all(&partial).map_err(|e| EvidenceError::new(e.to_string()))?;
+    crate::produce::build_inputs::write_evidence(&partial, &version, target, &receipt.build_inputs)
+        .map_err(EvidenceError::new)?;
     std::fs::write(
         partial.join(components_file_name(&version, target)),
         &comp_json,
@@ -3120,6 +3196,7 @@ mod tests {
             apple: None,
             inventory: test_inventory(),
             archives: Vec::new(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -3135,6 +3212,14 @@ mod tests {
             "evidence directory is not inside dest"
         );
 
+        let name = format!("solstone-journal-{version}-linux-aarch64.build-inputs.json");
+        assert!(!dest.join(&name).exists());
+        let sidecar: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(evidence_dir.join(name)).unwrap()).unwrap();
+        assert_eq!(
+            sidecar,
+            serde_json::json!({"product":"solstone-journal","version":version,"target":"linux-aarch64","build_inputs":[]})
+        );
         let comp_name = components_file_name(version, "linux-aarch64");
         let comp_content =
             fs::read_to_string(evidence_dir.join(comp_name)).expect("read components");
@@ -3218,6 +3303,7 @@ mod tests {
                 apple: None,
                 inventory: test_inventory(),
                 archives: Vec::new(),
+                build_inputs: Vec::new(),
                 fail_evidence_install: false,
                 stage_mutator: None,
             };
@@ -3284,6 +3370,7 @@ mod tests {
             apple: None,
             inventory: test_inventory(),
             archives: Vec::new(),
+            build_inputs: Vec::new(),
             fail_evidence_install: true,
             stage_mutator: None,
         };
@@ -3371,6 +3458,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: Vec::new(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -3503,6 +3591,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(archive_name.to_string(), archive_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -3610,6 +3699,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: Vec::new(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -3723,6 +3813,7 @@ mod tests {
                 ("decoy-model.gguf".to_string(), b"not this input".to_vec()),
                 ("ced-tiny-q8_0.gguf".to_string(), model.clone()),
             ],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -3852,6 +3943,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(archive_name.to_string(), archive_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4009,6 +4101,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(archive_name.to_string(), archive_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4163,6 +4256,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(archive_name.to_string(), archive_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: Some(mutate_macos_macho),
         };
@@ -4306,6 +4400,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![("ced-tiny-q8_0.gguf".to_string(), model.clone())],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4433,6 +4528,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(archive_name.to_string(), archive_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: Some(mutate_linux_payload),
         };
@@ -4529,6 +4625,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(other_name.to_string(), other_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4652,6 +4749,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(source_file_name.to_string(), input_tar_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4761,6 +4859,7 @@ mod tests {
                 apple: None,
                 inventory: inv,
                 archives: vec![(source_file_name.to_string(), archive)],
+                build_inputs: Vec::new(),
                 fail_evidence_install: false,
                 stage_mutator: None,
             };
@@ -4892,6 +4991,7 @@ mod tests {
             apple: None,
             inventory: inv.clone(),
             archives: vec![(source_file_name.to_string(), input_tar_bytes.clone())],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };
@@ -4974,6 +5074,7 @@ mod tests {
             apple: None,
             inventory: inv,
             archives: vec![(source_file_name.to_string(), input_tar_bytes)],
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             stage_mutator: None,
         };

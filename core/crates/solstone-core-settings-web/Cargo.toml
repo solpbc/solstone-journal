@@ -58,6 +58,7 @@ serde_json.workspace = true
 
 [dev-dependencies]
 solstone-core-convey-shell.workspace = true
+solstone-core-oauth = { workspace = true, features = ["test-oidc-signer"] }
 solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 tempfile = "3.24.0"
 temp-env = "0.3.6"

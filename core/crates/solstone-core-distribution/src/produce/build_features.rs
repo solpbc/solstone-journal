@@ -5,7 +5,6 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::process::Command;
 
 use super::{ProduceError, bins_for_resolved_lane};
 use crate::inventory::{Inventory, OS_WINDOWS};
@@ -71,7 +70,7 @@ pub(super) fn check_batch(
     if !bins.iter().any(|(_, bin)| requires_linked_ort(bin)) {
         return Ok(false);
     }
-    let mut command = Command::new("cargo");
+    let mut command = super::build_inputs::cargo();
     command.current_dir(checkout).args([
         "tree",
         "--manifest-path",

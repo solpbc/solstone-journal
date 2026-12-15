@@ -41,6 +41,30 @@ it runs anything.
 refuses an unknown schema, an unsafe version, a malformed digest or a repeated
 version.
 
+### Public OAuth client IDs
+
+The command `solstone-distribution produce` clears inherited OAuth settings
+before running Cargo. To configure a target, append `--build-inputs FILE`
+with an absolute path to a JSON object. The optional keys are
+`SOLSTONE_GMAIL_CLIENT_ID`, `SOLSTONE_MICROSOFT_CLIENT_ID` and their respective
+`SOLSTONE_GMAIL_SIGN_IN_OFFERED` and `SOLSTONE_MICROSOFT_SIGN_IN_OFFERED`
+boolean switches. Each enabled switch requires its provider's public ID.
+Use 1 to 256 printable ASCII characters without spaces. Never put secrets in
+this file. The producer checks for each configured ID in the built executable.
+
+Keep `solstone-journal-<version>-<target>.build-inputs.json` beside the
+components file in the evidence directory. On Windows,
+`windows-component-evidence` reads the public IDs from the verified payload's
+Cargo receipt. Each sidecar contains `product`, `version`, `target` and
+`build_inputs`, an array of `{name, value}` rows sorted by name, empty if
+no IDs were supplied. Keep sidecars out of the release set and origin uploads.
+
+Pass one `--build-inputs FILE` per manifest to the pinned adapter. If any
+target embeds an ID, also pass `--declared-build-inputs FILE` with the
+publisher's independent JSON array of `{target, name, value}` rows sorted by
+target and name. The adapter requires an exact match. With no IDs, it omits
+`build_inputs` from the signed predicate.
+
 ## Origin pins
 
 `core/crates/solstone-core-origin/pins/v<version>.json` lists, for one release,

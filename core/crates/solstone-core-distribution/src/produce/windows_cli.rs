@@ -24,7 +24,7 @@ use super::windows_stage::{AdmittedWindowsNativeInputs, stage_windows_payload};
 
 mod arm64;
 
-const USAGE: &str = "produce WINDOWS_TARGET DEST --inputs LOCAL_JSON --logs FRESH_DIRECTORY (absolute paths required)";
+const USAGE: &str = "produce WINDOWS_TARGET DEST --inputs LOCAL_JSON --logs FRESH_DIRECTORY [--build-inputs FILE] (absolute paths required)";
 
 #[derive(Debug, Deserialize)]
 struct LockPackage {
@@ -666,6 +666,7 @@ pub fn run_verify_cli(start: &Path, args: &[String]) -> Result<String, String> {
 
 #[derive(Debug)]
 struct Args {
+    build_inputs: Option<PathBuf>,
     destination: PathBuf,
     inputs: PathBuf,
     logs: PathBuf,
@@ -677,10 +678,14 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     };
     let mut inputs = None;
     let mut logs = None;
+    let mut build_inputs = None;
     let mut flags = args[1..].chunks_exact(2);
     for flag in &mut flags {
         match flag[0].as_str() {
             "--inputs" if inputs.is_none() => inputs = Some(PathBuf::from(&flag[1])),
+            "--build-inputs" if build_inputs.is_none() => {
+                build_inputs = Some(PathBuf::from(&flag[1]))
+            }
             "--logs" if logs.is_none() => logs = Some(PathBuf::from(&flag[1])),
             _ => {
                 return Err(format!(
@@ -694,6 +699,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         return Err(USAGE.into());
     }
     let result = Args {
+        build_inputs,
         destination: destination.into(),
         inputs: inputs.ok_or(USAGE)?,
         logs: logs.ok_or(USAGE)?,
@@ -713,6 +719,7 @@ pub fn run_cli(
     expected: WindowsArchitecture,
 ) -> Result<String, String> {
     let args = parse_args(args)?;
+    let build_inputs = super::build_inputs::BuildInputs::load(args.build_inputs.as_deref())?;
     if !cfg!(windows) {
         return Err("Windows production requires its native MSVC host".into());
     }
@@ -795,6 +802,7 @@ pub fn run_cli(
         &args.logs,
         inputs.ffmpeg_archive(),
         expected,
+        &build_inputs,
     )?;
     // Retain the actual operator file, including original spelling, independently
     // of the inventory and original dependency receipts. No input file is a grant.

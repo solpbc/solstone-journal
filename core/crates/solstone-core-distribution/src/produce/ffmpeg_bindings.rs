@@ -13,7 +13,6 @@ use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::{
     FFMPEG_ARCHIVE_OVERRIDE, OFFLINE, OS_LINUX, OS_MACOS, ProduceError, apply_lane_toolchain,
@@ -141,7 +140,7 @@ pub fn run(target_id: &str, start: &Path) -> Result<Vec<PathBuf>, ProduceError> 
     for (triple, vars, zig_dir) in lanes_to_build {
         let path = out.join(format!("{triple}.rs"));
         let _ = fs::remove_file(&path);
-        let mut command = Command::new("cargo");
+        let mut command = super::build_inputs::cargo();
         command
             .current_dir(&project)
             .env("CARGO_TARGET_DIR", work.join("target"))

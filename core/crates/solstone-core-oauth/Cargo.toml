@@ -14,6 +14,7 @@ workspace = true
 
 [features]
 full-tests = []
+test-oidc-signer = []
 
 [dependencies]
 getrandom.workspace = true

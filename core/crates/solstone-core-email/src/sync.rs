@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 
@@ -39,8 +39,8 @@ use crate::select::{
     learn_owner_aliases,
 };
 use crate::store::{
-    self, AccountMeta, AuthMode, EMAIL_STREAM, ImapConnectionConfig, LandedRecord, PROVIDER_GMAIL,
-    ParentLinkRecord, SourceState, SyncRunRecord, TlsMode,
+    self, AccountIdentity, AccountMeta, AuthMode, EMAIL_STREAM, ImapConnectionConfig, LandedRecord,
+    PROVIDER_GMAIL, PROVIDER_MICROSOFT, ParentLinkRecord, SourceState, SyncRunRecord, TlsMode,
 };
 
 const SCAN_PAGE_SIZE: u32 = 250;
@@ -124,6 +124,9 @@ pub struct StatusSnapshot {
     /// View-only Gmail sign-in is shown only when this build offers it.
     #[serde(default)]
     pub gmail_sign_in_offered: bool,
+    /// View-only Microsoft Outlook sign-in is shown only when this build offers it.
+    #[serde(default)]
+    pub microsoft_sign_in_offered: bool,
     /// How this journal keeps provider sign-ins on this computer.
     pub sign_in_custody: crate::sign_in::SignInCustody,
     /// Set once, in the first snapshot after an app password was switched to
@@ -415,9 +418,9 @@ pub fn connect_and_verify(
         .ok_or(EmailError::AllMailHidden)
 }
 
-/// Verify any Gmail or general IMAP [`ImapConnectionConfig`] against a read-only
-/// IMAP source, persist credentials and non-secret metadata, and prepare the
-/// account for its multi-folder header-only scan (0 bodies read).
+/// Verify any Gmail, Microsoft Graph, or general IMAP [`ImapConnectionConfig`]
+/// against a read-only source, persist credentials and non-secret metadata, and
+/// prepare the account for its header-only scan (0 bodies read).
 pub fn connect_and_verify_config(
     root: &Path,
     config: &ImapConnectionConfig,
@@ -440,8 +443,9 @@ pub fn connect_and_verify_config_with_google(
     Ok(mailboxes)
 }
 
-/// The caller holds the sync lock. Once the credentials change, later
-/// metadata errors must not put an old grant back under the new address.
+/// Commit verified `mailboxes` and connection metadata while the caller already
+/// holds `config/email/sync.lock`. Once the credentials change, later metadata
+/// errors must not put an old grant back under the new address.
 pub fn connect_and_verify_config_locked(
     root: &Path,
     config: &ImapConnectionConfig,
@@ -461,12 +465,18 @@ pub fn connect_and_verify_config_locked(
 
     let prev_account = store::read_account(root)?;
     let same_account = prev_account.as_ref().is_some_and(|a| {
-        a.account.eq_ignore_ascii_case(&config.account)
-            && a.provider.eq_ignore_ascii_case(&config.provider)
-            && (config.is_gmail()
-                || a.host
-                    .as_deref()
-                    .is_some_and(|h| h.eq_ignore_ascii_case(&config.host)))
+        if config.is_microsoft() {
+            a.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+                && a.account_subject.is_some()
+                && a.account_subject == config.account_subject
+        } else {
+            a.account.eq_ignore_ascii_case(&config.account)
+                && a.provider.eq_ignore_ascii_case(&config.provider)
+                && (config.is_gmail()
+                    || a.host
+                        .as_deref()
+                        .is_some_and(|h| h.eq_ignore_ascii_case(&config.host)))
+        }
     });
 
     let choice_lock = if same_account {
@@ -481,9 +491,18 @@ pub fn connect_and_verify_config_locked(
         // Switching accounts resets the rebuildable header cache, pending
         // decisions, and choice, while leaving previously landed exchanges intact.
         let cache_path = store::header_cache_path(root);
-        if cache_path.exists() {
-            let _ = std::fs::remove_file(&cache_path);
+        for suffix in ["", "-wal", "-shm"] {
+            let p = if suffix.is_empty() {
+                cache_path.clone()
+            } else {
+                PathBuf::from(format!("{}{suffix}", cache_path.display()))
+            };
+            if p.exists() {
+                let _ = std::fs::remove_file(&p);
+            }
         }
+        let _ = std::fs::remove_file(store::cache_dir(root).join("gmail-uids.json"));
+        let _ = std::fs::remove_file(store::cache_dir(root).join("microsoft-uids.json"));
         let _ = std::fs::remove_file(store::config_dir(root).join("decisions.jsonl"));
         let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
         store::clear_deletion_guard(root);
@@ -496,6 +515,9 @@ pub fn connect_and_verify_config_locked(
     if !config.auth_mode.is_gmail_api() {
         crate::gmail::sign_out(root, google)?;
     }
+    if !config.auth_mode.is_microsoft_graph() {
+        crate::sign_in::remove_microsoft(root)?;
+    }
     if !same_account && store::read_choice(root)?.is_some() {
         return Err(EmailError::Storage(
             "could not clear the previous mailbox choice".into(),
@@ -505,7 +527,13 @@ pub fn connect_and_verify_config_locked(
     let mut aliases = prev_account
         .as_ref()
         .filter(|_| same_account)
-        .map(|a| a.owner_aliases.clone())
+        .map(|a| {
+            let mut list = a.owner_aliases.clone();
+            if !a.account.is_empty() && !list.iter().any(|x| x.eq_ignore_ascii_case(&a.account)) {
+                list.push(a.account.clone());
+            }
+            list
+        })
         .unwrap_or_default();
     if !aliases
         .iter()
@@ -526,10 +554,12 @@ pub fn connect_and_verify_config_locked(
         .unwrap_or_default();
     let scanned_mailboxes: Vec<String> = mailboxes.iter().map(|m| m.name.clone()).collect();
     let custom_username = !config.username.eq_ignore_ascii_case(&config.account);
+    let has_imap_coords = !config.is_gmail() && !config.is_microsoft();
 
     let meta = AccountMeta {
         provider: config.provider.clone(),
         account: config.account.clone(),
+        account_subject: config.account_subject.clone(),
         mailbox: primary_mailbox,
         owner_aliases: aliases,
         connected_at: now.to_string(),
@@ -537,9 +567,9 @@ pub fn connect_and_verify_config_locked(
         auth_mode: config.auth_mode,
         oauth_provider_id: config.oauth_provider_id.clone(),
         oauth_issuer: config.oauth_issuer.clone(),
-        host: (!config.is_gmail()).then(|| config.host.clone()),
-        port: (!config.is_gmail()).then_some(config.port),
-        tls_mode: (!config.is_gmail()).then_some(config.tls_mode),
+        host: has_imap_coords.then(|| config.host.clone()),
+        port: has_imap_coords.then_some(config.port),
+        tls_mode: has_imap_coords.then_some(config.tls_mode),
         username: custom_username.then(|| config.username.clone()),
         sent_folder_override: config.sent_folder_override.clone(),
         extra_owner_aliases: config.extra_owner_aliases.clone(),
@@ -565,7 +595,9 @@ pub fn connect_and_verify_config_locked(
     state.attention_reason = None;
     clear_sync_faults(&mut state);
     state.scan_paused = false;
-    state.scan_total = total_exists;
+    if !same_account || total_exists > 0 {
+        state.scan_total = total_exists;
+    }
     state.folder_cap_warning = folder_cap_warning;
     state.phase = if same_account && state.scan_complete {
         if store::read_choice(root)?.is_some() {
@@ -599,6 +631,13 @@ pub fn update_password_locked(
     google: &dyn OAuthHttpClient,
 ) -> Result<MailboxInfo> {
     let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
+    if account.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+        || account.auth_mode.is_microsoft_graph()
+    {
+        return Err(EmailError::InvalidInput(
+            "Microsoft accounts sign in with Microsoft rather than a password".into(),
+        ));
+    }
     let normalized = store::normalize_password_for_provider(&account.provider, new_password)?;
     let mailboxes = source.list_mailboxes()?;
     let mb = mailboxes
@@ -608,6 +647,7 @@ pub fn update_password_locked(
     let mut creds = store::read_credentials(root)?.unwrap_or(store::Credentials {
         provider: account.provider.clone(),
         account: account.account.clone(),
+        account_subject: None,
         username: account.username.clone(),
         app_password: String::new(),
         auth_mode: AuthMode::Password,
@@ -666,6 +706,9 @@ pub fn disconnect_with_google(
         let _ = crate::oauth::sign_out(root);
     }
     crate::gmail::sign_out(root, google)?;
+    // Already under sync.lock so an in-flight token refresh that completed
+    // concurrently with disconnect cannot leave tokens behind.
+    crate::sign_in::remove_microsoft(root)?;
     store::clear_transient_bodies(root);
     store::clear_cancel(root);
     store::clear_deletion_guard(root);
@@ -1292,6 +1335,7 @@ fn run_sync_locked(
         });
     };
     let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
+    let identity = AccountIdentity::from_meta(&account);
     let mut decisions = store::read_decisions(root)?;
     let mut landed = store::read_landed(root)?;
 
@@ -1306,7 +1350,7 @@ fn run_sync_locked(
             source,
             &mailboxes,
             &uid_validity_changed,
-            &account.account,
+            &identity,
             false,
             now,
             &mut decisions,
@@ -1384,7 +1428,7 @@ fn run_sync_locked(
             let enrich_res = crate::attachment_sync::enrich(
                 root,
                 source,
-                &account.account,
+                &identity,
                 &current_choice,
                 &decisions,
                 &landed,
@@ -1421,15 +1465,6 @@ fn run_sync_locked(
             let cache = HeaderCache::open(&store::header_cache_path(root))?;
             loaded_headers = Some(cache.all()?);
         }
-        let all_headers = loaded_headers.as_deref().unwrap_or(&[]);
-        let by_key: HashMap<&str, &Header> =
-            all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
-        let mut by_msg_id: HashMap<&str, Vec<&Header>> = HashMap::new();
-        for h in all_headers {
-            for id in h.all_message_ids() {
-                by_msg_id.entry(id).or_default().push(h);
-            }
-        }
 
         let active_run_id = run_id
             .get_or_insert_with(|| make_run_id(&account.account, now, pending.len()))
@@ -1460,61 +1495,124 @@ fn run_sync_locked(
             }
         }
 
-        let mut plan: Vec<(&Header, BodyChoice)> = Vec::new();
-        let mut fetch_reqs: Vec<(&Header, &Part)> = Vec::new();
-        for key in &needed_keys {
-            if let Some(&h) = by_key.get(key.as_str()) {
-                plan.push((h, choose_body(&h.tree)));
-            }
-        }
-        for (h, body_choice) in &plan {
-            if let Some(p) = &body_choice.plain {
-                fetch_reqs.push((h, p));
-            }
-            if let Some(p) = &body_choice.html {
-                fetch_reqs.push((h, p));
-            }
-        }
-
-        let fetched_parts = match source.fetch_texts(&fetch_reqs) {
-            Ok(v) => v,
-            Err(err) => {
-                if let Some(reason) = err.attention_reason() {
-                    let _ = record_attention(root, reason);
-                } else if let Ok(mut state) = store::read_state(root) {
-                    state.fetching_active = false;
-                    state.phase = "steady".to_owned();
-                    let _ = store::write_state(root, &state);
+        let bodies: HashMap<String, FetchedBody> = {
+            let all_headers = loaded_headers.as_deref().unwrap_or(&[]);
+            let by_key: HashMap<&str, &Header> =
+                all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
+            let mut plan: Vec<(&Header, BodyChoice)> = Vec::new();
+            let mut fetch_reqs: Vec<(&Header, &Part)> = Vec::new();
+            for key in &needed_keys {
+                if let Some(&h) = by_key.get(key.as_str()) {
+                    plan.push((h, choose_body(&h.tree)));
                 }
-                return Err(err);
             }
+            for (h, body_choice) in &plan {
+                if let Some(p) = &body_choice.plain {
+                    fetch_reqs.push((h, p));
+                }
+                if let Some(p) = &body_choice.html {
+                    fetch_reqs.push((h, p));
+                }
+            }
+
+            let fetched_parts = match source.fetch_texts(&fetch_reqs) {
+                Ok(v) => v,
+                Err(err) => {
+                    if let Some(reason) = err.attention_reason() {
+                        let _ = record_attention(root, reason);
+                    } else if let Ok(mut state) = store::read_state(root) {
+                        state.fetching_active = false;
+                        state.phase = "steady".to_owned();
+                        let _ = store::write_state(root, &state);
+                    }
+                    return Err(err);
+                }
+            };
+
+            let mut out: HashMap<String, FetchedBody> = HashMap::new();
+            let mut cursor_idx = 0usize;
+            for (h, body_choice) in &plan {
+                let mut fb = FetchedBody::default();
+                if let Some(p) = &body_choice.plain {
+                    fb.plain = fetched_parts.get(cursor_idx).cloned().flatten();
+                    if p.format
+                        .as_deref()
+                        .is_some_and(|f| f.eq_ignore_ascii_case("flowed"))
+                    {
+                        fb.flowed = Some(
+                            p.delsp
+                                .as_deref()
+                                .is_some_and(|d| d.eq_ignore_ascii_case("yes")),
+                        );
+                    }
+                    cursor_idx += 1;
+                }
+                if body_choice.html.is_some() {
+                    fb.html = fetched_parts.get(cursor_idx).cloned().flatten();
+                    cursor_idx += 1;
+                }
+                let had_requested_text = body_choice.plain.is_some() || body_choice.html.is_some();
+                fb.missing_from_server =
+                    had_requested_text && fb.plain.is_none() && fb.html.is_none();
+                out.insert(h.key.clone(), fb);
+            }
+            out
         };
 
-        let mut bodies: HashMap<String, FetchedBody> = HashMap::new();
-        let mut cursor_idx = 0usize;
-        for (h, body_choice) in &plan {
-            let mut fb = FetchedBody::default();
-            if let Some(p) = &body_choice.plain {
-                fb.plain = fetched_parts.get(cursor_idx).cloned().flatten();
-                if p.format
-                    .as_deref()
-                    .is_some_and(|f| f.eq_ignore_ascii_case("flowed"))
-                {
-                    fb.flowed = Some(
-                        p.delsp
-                            .as_deref()
-                            .is_some_and(|d| d.eq_ignore_ascii_case("yes")),
-                    );
+        // Providers such as Microsoft Graph may omit inline-only `cid:` attachments
+        // during header scan when `hasAttachments == false`. Refresh those parts now
+        // (for both selected owner messages and answered parents) and persist them
+        // before building attachment rows or running `land_new_segments`.
+        if let Some(hdrs) = loaded_headers.as_mut() {
+            let mut cache_opt: Option<HeaderCache> = None;
+            for h in hdrs.iter_mut() {
+                if !needed_keys.contains(&h.key) {
+                    continue;
                 }
-                cursor_idx += 1;
+                let Some(html) = bodies.get(&h.key).and_then(|b| b.html.as_deref()) else {
+                    continue;
+                };
+                if !contains_cid_ref(html) || header_has_inline_part(&h.tree) {
+                    continue;
+                }
+                match source.refresh_inline_attachments(h, html) {
+                    Ok(true) => {
+                        let cache = match cache_opt.as_mut() {
+                            Some(c) => c,
+                            None => {
+                                cache_opt =
+                                    Some(HeaderCache::open(&store::header_cache_path(root))?);
+                                cache_opt.as_mut().expect("opened")
+                            }
+                        };
+                        cache.update_header(h)?;
+                    }
+                    Ok(false) => {}
+                    Err(err) => {
+                        if let Some(reason) = err.attention_reason() {
+                            let _ = record_attention(root, reason);
+                            return Err(err);
+                        }
+                        if err.is_transient() {
+                            let mut state = store::read_state(root)?;
+                            state.fetching_active = false;
+                            state.phase = "steady".to_owned();
+                            let _ = store::write_state(root, &state);
+                            return Err(err);
+                        }
+                    }
+                }
             }
-            if body_choice.html.is_some() {
-                fb.html = fetched_parts.get(cursor_idx).cloned().flatten();
-                cursor_idx += 1;
+        }
+
+        let all_headers = loaded_headers.as_deref().unwrap_or(&[]);
+        let by_key: HashMap<&str, &Header> =
+            all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
+        let mut by_msg_id: HashMap<&str, Vec<&Header>> = HashMap::new();
+        for h in all_headers {
+            for id in h.all_message_ids() {
+                by_msg_id.entry(id).or_default().push(h);
             }
-            let had_requested_text = body_choice.plain.is_some() || body_choice.html.is_some();
-            fb.missing_from_server = had_requested_text && fb.plain.is_none() && fb.html.is_none();
-            bodies.insert(h.key.clone(), fb);
         }
 
         // Accumulate recurring signature samples across owner messages.
@@ -1640,12 +1738,12 @@ fn run_sync_locked(
             if let Some(ts) = last_sent_at {
                 header_obj.insert("last_sent_at".into(), Value::String(ts));
             }
-            header_obj.insert(
-                "email".into(),
-                json!({
-                    "account": account.account,
-                }),
-            );
+            let mut email_meta = Map::new();
+            email_meta.insert("account".into(), Value::String(account.account.clone()));
+            if let Some(sub) = &account.account_subject {
+                email_meta.insert("account_subject".into(), Value::String(sub.clone()));
+            }
+            header_obj.insert("email".into(), Value::Object(email_meta));
             let header_line = Value::Object(header_obj);
             jsonl.push_str(&header_line.to_string());
             jsonl.push('\n');
@@ -1656,7 +1754,7 @@ fn run_sync_locked(
                 let mut row = build_turn_row(ex, start_ts, &account.provider);
                 crate::attachment_sync::populate_initial_attachments(
                     &mut row,
-                    &account.account,
+                    &identity,
                     &ex.owner_hdr,
                     bodies.get(&ex.decision.key).and_then(|b| b.html.as_deref()),
                     current_choice.attachments != AttachmentScope::Names,
@@ -1666,7 +1764,7 @@ fn run_sync_locked(
                 {
                     crate::attachment_sync::populate_initial_attachments(
                         reply,
-                        &account.account,
+                        &identity,
                         ph,
                         bodies.get(pk).and_then(|b| b.html.as_deref()),
                         current_choice.attachments == AttachmentScope::Both,
@@ -1772,7 +1870,7 @@ fn run_sync_locked(
             if let Err(err) = crate::attachment_sync::land_new_segments(
                 root,
                 source,
-                &account.account,
+                &identity,
                 &current_choice,
                 &decisions,
                 &newly_landed_slice,
@@ -1962,6 +2060,7 @@ pub fn status_snapshot_with_activity(
             .or_else(|| account.as_ref().map(|a| a.auth_mode))
             .unwrap_or(AuthMode::Password),
         gmail_sign_in_offered: crate::gmail::compiled_sign_in_offered(),
+        microsoft_sign_in_offered: crate::microsoft::compiled_sign_in_offered(),
         sign_in_custody: crate::sign_in::custody_status(root),
         gmail_switch_receipt: false,
         oauth_provider_id: creds
@@ -1974,7 +2073,10 @@ pub fn status_snapshot_with_activity(
             .or_else(|| account.as_ref().and_then(|a| a.oauth_issuer.clone())),
         file_progress: account
             .as_ref()
-            .map(|a| crate::attachment_sync::progress(root, &a.account))
+            .map(|a| {
+                let key = AccountIdentity::from_meta(a).storage_key();
+                crate::attachment_sync::progress(root, &key)
+            })
             .transpose()?
             .flatten(),
         host: account.as_ref().and_then(|a| a.host.clone()),
@@ -2447,6 +2549,8 @@ pub fn sync_live_email_with_hooks(
     let open_source = |root: &std::path::Path, cfg: &ImapConnectionConfig| {
         if cfg.auth_mode.is_gmail_api() {
             crate::gmail::open_live(root, cfg)
+        } else if cfg.auth_mode.is_microsoft_graph() {
+            crate::microsoft::open_live(root, cfg)
         } else {
             crate::oauth::open_live_imap(root, cfg)
         }
@@ -2517,4 +2621,21 @@ pub fn run_live_message_count(root: &Path, run_id: &str) -> Result<usize> {
         .iter()
         .filter(|r| r.run_id == run_id && live.get(&r.key).copied().unwrap_or(false))
         .count())
+}
+
+fn contains_cid_ref(html: &str) -> bool {
+    html.as_bytes()
+        .windows(4)
+        .any(|w| w.eq_ignore_ascii_case(b"cid:"))
+}
+
+fn header_has_inline_part(tree: &Part) -> bool {
+    let mut parts = Vec::new();
+    tree.walk(&mut parts);
+    parts.into_iter().any(|p| {
+        p.content_id.is_some()
+            || p.disposition
+                .as_deref()
+                .is_some_and(|d| d.eq_ignore_ascii_case("inline"))
+    })
 }

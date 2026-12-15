@@ -2,11 +2,11 @@
   "schema": "solstone-journal/transparency-tool-pin/v1",
   "repository": "https://github.com/solpbc/solstone-transparency.git",
   "version": "0.1.0",
-  "commit": "b7d5939acd2fd9892a6d3d4e121e2e520b42c96b",
+  "commit": "a3e8062d5db2062acb8f192adb618b30063b9446",
   "executables": {
     "journal_artifacts": {
       "path": "bin/journal-artifacts.ts",
-      "sha256": "b085ba256ddb1d50748378eae13cd9cadf387e073de4c55a2bc165dd939f1594"
+      "sha256": "381be383ffb1ad36962f518466e7f0bcf579096cc843a30b3cea480d10450d66"
     },
     "verify_release": {
       "path": "bin/verify-release.ts",

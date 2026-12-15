@@ -177,11 +177,17 @@ fn on_a_memory_only_host_a_mail_sign_in_is_never_written() {
         let dir = tempfile::tempdir().unwrap();
         store(dir.path(), "config/email-sign-in.json", DOC).unwrap();
         store(dir.path(), "config/gmail-sign-in.json", DOC).unwrap();
+        store(dir.path(), "config/microsoft-sign-in.json", DOC).unwrap();
         assert!(!dir.path().join("config/email-sign-in.json").exists());
         assert!(!dir.path().join("config/gmail-sign-in.json").exists());
+        assert!(!dir.path().join("config/microsoft-sign-in.json").exists());
         assert!(!dir.path().join(KEY_FILE).exists());
         assert_eq!(
             load(dir.path(), "config/email-sign-in.json").unwrap(),
+            Loaded::Present(DOC.to_vec())
+        );
+        assert_eq!(
+            load(dir.path(), "config/microsoft-sign-in.json").unwrap(),
             Loaded::Present(DOC.to_vec())
         );
         assert_eq!(status(dir.path()).tier, Tier::MemoryOnly);
@@ -251,6 +257,14 @@ fn the_memory_tier_policy_covers_mail_only() {
     );
     assert_eq!(
         memory_tier_policy("config/gmail-sign-in.json"),
+        MemoryTierPolicy::Memory
+    );
+    assert_eq!(
+        memory_tier_policy("config/microsoft-sign-in.json"),
+        MemoryTierPolicy::Memory
+    );
+    assert_eq!(
+        memory_tier_policy("config/microsoft-sign-in.json.renewal"),
         MemoryTierPolicy::Memory
     );
     assert_eq!(

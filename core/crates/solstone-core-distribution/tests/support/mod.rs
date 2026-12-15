@@ -118,6 +118,7 @@ pub fn linux_produce_dir(root: &Path, version: &str) -> (PathBuf, String) {
         fail_after: None,
         apple: None,
         inventory: test_inventory(),
+        build_inputs: Vec::new(),
         fail_evidence_install: false,
         archives: Vec::new(),
     })

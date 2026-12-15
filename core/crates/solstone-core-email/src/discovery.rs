@@ -50,6 +50,8 @@ const PROTON_BRIDGE_PORT: u16 = 1143;
 pub enum DiscoveryKind {
     Gmail,
     Microsoft,
+    MicrosoftPersonal,
+    MicrosoftWork,
     OauthAndPassword,
     AppPassword,
     Password,
@@ -190,25 +192,54 @@ impl DiscoveryNet for LiveDiscoveryNet {
 /// Discover email connection settings for `raw_email` using the live system
 /// resolver and domain-only SSRF-safe HTTPS probes (zero third-party lookups).
 pub fn discover_email(raw_email: &str) -> Result<DiscoveryResult> {
+    discover_email_with_options(raw_email, crate::microsoft::compiled_sign_in_offered())
+}
+
+/// Discover email connection settings for `raw_email` with an explicit Microsoft
+/// personal sign-in offer flag.
+pub fn discover_email_with_options(
+    raw_email: &str,
+    microsoft_sign_in_offered: bool,
+) -> Result<DiscoveryResult> {
     let net = LiveDiscoveryNet::new();
-    discover_email_with(raw_email, &net)
+    discover_email_with_net_and_options(raw_email, &net, microsoft_sign_in_offered)
 }
 
 /// Run the full 4-tier zero-leak discovery cascade using `net`.
 pub fn discover_email_with(raw_email: &str, net: &dyn DiscoveryNet) -> Result<DiscoveryResult> {
+    discover_email_with_net_and_options(
+        raw_email,
+        net,
+        crate::microsoft::compiled_sign_in_offered(),
+    )
+}
+
+/// Run the full 4-tier zero-leak discovery cascade using `net` and an explicit
+/// Microsoft personal sign-in offer flag.
+pub fn discover_email_with_net_and_options(
+    raw_email: &str,
+    net: &dyn DiscoveryNet,
+    microsoft_sign_in_offered: bool,
+) -> Result<DiscoveryResult> {
     let email = normalize_email_address(raw_email)?;
     let (local, domain) = email
         .split_once('@')
         .expect("normalize_email_address guarantees @");
 
     // Tier 0: Exact domain & well-known suffix presets (0 network).
-    if let Some(hit) = match_tier0_domain(&email, local, domain) {
+    if let Some(hit) = match_tier0_domain(&email, local, domain, microsoft_sign_in_offered) {
         return Ok(hit);
     }
 
     // Tier 1A: System-resolver MX lookup matched against curated MX suffix rules.
     let mx_records = net.lookup_mx(domain);
-    if let Some(hit) = match_mx_records(&email, local, domain, &mx_records) {
+    if let Some(hit) = match_mx_records(
+        &email,
+        local,
+        domain,
+        &mx_records,
+        microsoft_sign_in_offered,
+    ) {
         return Ok(hit);
     }
 
@@ -484,7 +515,108 @@ fn forwardemail_split_result(
     }
 }
 
-fn match_tier0_domain(email: &str, local: &str, domain: &str) -> Option<DiscoveryResult> {
+/// Curated Microsoft personal consumer domains and regional ccTLDs.
+/// Never matches arbitrary vanity TLDs (e.g. `live.agency`).
+#[must_use]
+pub fn is_microsoft_consumer_domain(domain: &str) -> bool {
+    matches!(
+        domain,
+        "outlook.com"
+            | "hotmail.com"
+            | "live.com"
+            | "msn.com"
+            | "windowslive.com"
+            | "passport.com"
+            | "outlook.co.uk"
+            | "outlook.fr"
+            | "outlook.de"
+            | "outlook.es"
+            | "outlook.it"
+            | "outlook.jp"
+            | "outlook.com.au"
+            | "outlook.com.br"
+            | "outlook.in"
+            | "outlook.ca"
+            | "outlook.nl"
+            | "outlook.be"
+            | "outlook.at"
+            | "outlook.ch"
+            | "outlook.dk"
+            | "outlook.ie"
+            | "outlook.pt"
+            | "outlook.se"
+            | "outlook.sa"
+            | "outlook.co.id"
+            | "outlook.co.il"
+            | "outlook.co.th"
+            | "outlook.com.ar"
+            | "outlook.com.gr"
+            | "outlook.com.tr"
+            | "outlook.com.vn"
+            | "outlook.cz"
+            | "outlook.hu"
+            | "outlook.kr"
+            | "outlook.lv"
+            | "outlook.my"
+            | "outlook.ph"
+            | "outlook.sg"
+            | "outlook.sk"
+            | "hotmail.co.uk"
+            | "hotmail.fr"
+            | "hotmail.de"
+            | "hotmail.es"
+            | "hotmail.it"
+            | "hotmail.co.jp"
+            | "hotmail.com.au"
+            | "hotmail.com.br"
+            | "hotmail.ca"
+            | "hotmail.nl"
+            | "hotmail.be"
+            | "hotmail.ch"
+            | "hotmail.dk"
+            | "hotmail.fi"
+            | "hotmail.no"
+            | "hotmail.se"
+            | "hotmail.co.za"
+            | "hotmail.co.nz"
+            | "hotmail.com.ar"
+            | "hotmail.com.mx"
+            | "hotmail.com.tr"
+            | "hotmail.gr"
+            | "hotmail.sg"
+            | "live.co.uk"
+            | "live.fr"
+            | "live.de"
+            | "live.it"
+            | "live.nl"
+            | "live.be"
+            | "live.ca"
+            | "live.com.au"
+            | "live.com.mx"
+            | "live.com.ar"
+            | "live.com.pt"
+            | "live.cn"
+            | "live.dk"
+            | "live.ie"
+            | "live.jp"
+            | "live.no"
+            | "live.se"
+            | "live.ru"
+            | "live.at"
+            | "live.cl"
+            | "live.co.za"
+            | "live.hk"
+            | "live.in"
+            | "live.com.sg"
+    )
+}
+
+fn match_tier0_domain(
+    email: &str,
+    local: &str,
+    domain: &str,
+    microsoft_sign_in_offered: bool,
+) -> Option<DiscoveryResult> {
     // Gmail / Googlemail
     if matches!(domain, "gmail.com" | "googlemail.com") {
         return Some(simple_result(
@@ -509,16 +641,15 @@ fn match_tier0_domain(email: &str, local: &str, domain: &str) -> Option<Discover
         ));
     }
 
-    // Microsoft consumer domains (handled by dedicated Microsoft OAuth lane; IMAP basic auth retired)
-    if matches!(
-        domain,
-        "outlook.com" | "hotmail.com" | "live.com" | "msn.com" | "passport.com"
-    ) || domain.starts_with("outlook.")
-        || domain.starts_with("hotmail.")
-        || domain.starts_with("live.")
-    {
+    // Microsoft personal consumer domains (dedicated Microsoft Graph lane; IMAP basic auth retired)
+    if is_microsoft_consumer_domain(domain) {
+        let (kind, unsupported_reason) = if microsoft_sign_in_offered {
+            (DiscoveryKind::MicrosoftPersonal, None)
+        } else {
+            (DiscoveryKind::Microsoft, Some("microsoft_oauth_required"))
+        };
         return Some(simple_result(
-            DiscoveryKind::Microsoft,
+            kind,
             DiscoverySource::Preset,
             email,
             domain,
@@ -528,7 +659,7 @@ fn match_tier0_domain(email: &str, local: &str, domain: &str) -> Option<Discover
             None,
             None,
             None,
-            Some("microsoft_oauth_required"),
+            unsupported_reason,
         ));
     }
 
@@ -1443,6 +1574,7 @@ fn match_mx_records(
     local: &str,
     domain: &str,
     records: &[MxRecord],
+    microsoft_sign_in_offered: bool,
 ) -> Option<DiscoveryResult> {
     for mx in records {
         let ex = mx.exchange.as_str();
@@ -1471,12 +1603,22 @@ fn match_mx_records(
             ));
         }
 
-        // Microsoft 365 / Outlook
+        // Microsoft 365 work/school MX
         if host_matches_suffix(ex, "mail.protection.outlook.com")
             || host_matches_suffix(ex, "outlook.com")
+            || host_matches_suffix(ex, "mail.protection.outlook.de")
+            || host_matches_suffix(ex, "mail.protection.office365.us")
         {
+            let (kind, unsupported_reason) = if microsoft_sign_in_offered {
+                (
+                    DiscoveryKind::MicrosoftWork,
+                    Some("microsoft_work_unsupported"),
+                )
+            } else {
+                (DiscoveryKind::Microsoft, Some("microsoft_oauth_required"))
+            };
             return Some(simple_result(
-                DiscoveryKind::Microsoft,
+                kind,
                 DiscoverySource::Mx,
                 email,
                 domain,
@@ -1486,7 +1628,7 @@ fn match_mx_records(
                 None,
                 None,
                 None,
-                Some("microsoft_oauth_required"),
+                unsupported_reason,
             ));
         }
 

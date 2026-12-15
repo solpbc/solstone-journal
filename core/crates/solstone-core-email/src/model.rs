@@ -60,6 +60,10 @@ pub struct Part {
     pub encoding: Option<String>,
     pub disposition: Option<String>,
     pub filename: Option<String>,
+    /// Provider-native attachment identifier (e.g. Microsoft Graph attachment id),
+    /// allowing direct `/$value` fetch without downloading full raw MIME.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_part_id: Option<String>,
     /// Encoded octets, as the server reports them.
     pub size: u64,
     pub children: Vec<Part>,

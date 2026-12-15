@@ -454,6 +454,7 @@ targets = ["linux-x86_64", "linux-aarch64", "macos-arm64", "windows-x86_64"]
             fail_after: None,
             apple: None,
             inventory,
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,

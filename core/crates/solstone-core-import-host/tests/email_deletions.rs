@@ -1744,6 +1744,7 @@ fn setup_connected_imap(
     let cfg = store::ImapConnectionConfig {
         provider: store::PROVIDER_IMAP.to_owned(),
         account: account.to_owned(),
+        account_subject: None,
         username: account.to_owned(),
         password: "test-password-123".to_owned(),
         auth_mode: store::AuthMode::Password,
@@ -2571,4 +2572,252 @@ fn publish_email_batch_excludes_raw_att_from_thinking_count_and_late_landing_ski
             transcript_created: false,
         }],
     );
+}
+
+#[test]
+fn microsoft_graph_deletions_recovery_folders_zero_trash_and_restored_backup_empty_mailbox() {
+    use solstone_core_email::microsoft::{
+        MemoryMicrosoftTokenStore, MicrosoftClient, MicrosoftGraphSource, RetrySleeper,
+        StoredMicrosoftTokens,
+    };
+    use solstone_core_oauth::oidc::JwksCache;
+    use solstone_core_oauth::ssrf::{HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError};
+    use std::sync::{Arc, Mutex};
+
+    struct NoSleep;
+    impl RetrySleeper for NoSleep {
+        fn sleep(&self, _dur: std::time::Duration) {}
+    }
+
+    #[derive(Clone)]
+    struct Msg {
+        id: String,
+        folder: String,
+        subject: String,
+        body: String,
+    }
+
+    #[derive(Clone)]
+    struct GraphFixture {
+        msgs: Arc<Mutex<Vec<Msg>>>,
+    }
+
+    impl OAuthHttpClient for GraphFixture {
+        fn send(&self, request: &HttpRequest) -> std::result::Result<HttpResponse, SsrfFetchError> {
+            let rest = request
+                .url
+                .strip_prefix("https://graph.microsoft.com/v1.0/")
+                .unwrap_or("");
+            let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+            let json_ok = |val: serde_json::Value| HttpResponse {
+                status: 200,
+                headers: vec![("content-type".into(), "application/json".into())],
+                body: serde_json::to_vec(&val).unwrap(),
+            };
+            if let Some(role) = path.strip_prefix("me/mailFolders/") {
+                let id = match role {
+                    "sentitems" => "F-SENT",
+                    "drafts" => "F-DRAFTS",
+                    "deleteditems" => "F-DELETED",
+                    "junkemail" => "F-JUNK",
+                    "archive" => "F-ARCHIVE",
+                    "inbox" => "F-INBOX",
+                    "recoverableitemsdeletions" => "F-RECOV-DEL",
+                    "recoverableitemspurges" => "F-RECOV-PURGE",
+                    _ => {
+                        return Ok(HttpResponse {
+                            status: 404,
+                            headers: Vec::new(),
+                            body: b"{}".to_vec(),
+                        });
+                    }
+                };
+                return Ok(json_ok(serde_json::json!({
+                    "id": id,
+                    "displayName": role,
+                    "totalItemCount": 0
+                })));
+            }
+            if path == "me/messages" {
+                let msgs = self.msgs.lock().unwrap();
+                let rows: Vec<serde_json::Value> = msgs
+                    .iter()
+                    .filter(|m| m.folder != "F-RECOV-DEL" && m.folder != "F-RECOV-PURGE")
+                    .map(|m| serde_json::json!({"id": m.id, "parentFolderId": m.folder}))
+                    .collect();
+                return Ok(json_ok(serde_json::json!({ "value": rows })));
+            }
+            if let Some(id) = path.strip_prefix("me/messages/") {
+                let msgs = self.msgs.lock().unwrap();
+                let Some(m) = msgs.iter().find(|x| x.id == id) else {
+                    return Ok(HttpResponse {
+                        status: 404,
+                        headers: Vec::new(),
+                        body: b"{}".to_vec(),
+                    });
+                };
+                if query.contains("$select=id,body") {
+                    return Ok(json_ok(serde_json::json!({
+                        "id": m.id,
+                        "body": { "contentType": "html", "content": format!("<p>{}</p>", m.body) }
+                    })));
+                }
+                if query == "$select=id,parentFolderId" {
+                    return Ok(json_ok(serde_json::json!({
+                        "id": m.id,
+                        "parentFolderId": m.folder
+                    })));
+                }
+                return Ok(json_ok(serde_json::json!({
+                    "id": m.id,
+                    "parentFolderId": m.folder,
+                    "subject": m.subject,
+                    "from": { "emailAddress": { "address": "maya@outlook.com" } },
+                    "toRecipients": [{ "emailAddress": { "address": "sam@example.test" } }],
+                    "ccRecipients": [],
+                    "bccRecipients": [],
+                    "sentDateTime": "2026-12-10T12:00:00Z",
+                    "receivedDateTime": "2026-12-10T12:00:00Z",
+                    "isDraft": false,
+                    "internetMessageId": format!("<{}@outlook.test>", m.id),
+                    "internetMessageHeaders": [
+                        { "name": "Message-ID", "value": format!("<{}@outlook.test>", m.id) }
+                    ],
+                    "hasAttachments": false
+                })));
+            }
+            Ok(HttpResponse {
+                status: 404,
+                headers: Vec::new(),
+                body: b"{}".to_vec(),
+            })
+        }
+    }
+
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let t0: Timestamp = "2026-12-12T12:00:00-07:00".parse().unwrap();
+
+    let fixture = GraphFixture {
+        msgs: Arc::new(Mutex::new(vec![
+            Msg {
+                id: "MS-1".into(),
+                folder: "F-SENT".into(),
+                subject: "One".into(),
+                body: "ms_token_cypress".into(),
+            },
+            Msg {
+                id: "MS-2".into(),
+                folder: "F-SENT".into(),
+                subject: "Two".into(),
+                body: "ms_token_sequoia".into(),
+            },
+            Msg {
+                id: "MS-3".into(),
+                folder: "F-SENT".into(),
+                subject: "Three".into(),
+                body: "ms_token_redwood".into(),
+            },
+        ])),
+    };
+
+    let open = |r: &Path| {
+        let tokens = StoredMicrosoftTokens {
+            access_token: "ms-tok".into(),
+            refresh_token: Some("ms-ref".into()),
+            expires_at_ms: Some(Timestamp::now().as_millisecond() + 3_600_000),
+            account: "maya@outlook.com".into(),
+            subject: "sub-import-host".into(),
+        };
+        MicrosoftGraphSource::with_dependencies(
+            fixture.clone(),
+            MemoryMicrosoftTokenStore::new(Some(tokens)),
+            r,
+            "maya@outlook.com",
+            "sub-import-host",
+            MicrosoftClient {
+                id: "00000000-0000-0000-0000-000000000003".into(),
+            },
+            Arc::new(JwksCache::new()),
+            Arc::new(NoSleep),
+        )
+        .unwrap()
+    };
+
+    let cfg = store::ImapConnectionConfig::microsoft_graph("maya@outlook.com", "sub-import-host")
+        .unwrap();
+    {
+        let mut src = open(root);
+        sync::connect_and_verify_config(root, &cfg, &mut src, t0).unwrap();
+        sync::run_header_scan(root, &mut src, t0, &tz, false).unwrap();
+        sync::save_choice_with_files(
+            root,
+            RangePreset::All,
+            MessageType::ALL.to_vec(),
+            t0,
+            &tz,
+            Some(AttachmentScope::Both),
+            Some(false),
+        )
+        .unwrap();
+        let r0 = run_full_sync_source(root, &mut src, t0, &tz);
+        assert_eq!(r0.landed_messages, 3);
+    }
+    scan_journal(root, true).unwrap();
+    assert!(!query_hits(root, "ms_token_cypress").is_empty());
+    assert!(!query_hits(root, "ms_token_sequoia").is_empty());
+    assert!(!query_hits(root, "ms_token_redwood").is_empty());
+
+    // Move MS-1 -> deleteditems, MS-2 -> recoverableitemsdeletions, MS-3 -> archive.
+    {
+        let mut msgs = fixture.msgs.lock().unwrap();
+        msgs[0].folder = "F-DELETED".into();
+        msgs[1].folder = "F-RECOV-DEL".into();
+        msgs[2].folder = "F-ARCHIVE".into();
+    }
+    let t1 = t0 + jiff::SignedDuration::from_hours(1);
+    {
+        let mut src = open(root);
+        let r1 = run_full_sync_source(root, &mut src, t1, &tz);
+        assert_eq!(r1.deleted_in_mailbox, 2);
+    }
+    assert!(query_hits(root, "ms_token_cypress").is_empty());
+    assert!(query_hits(root, "ms_token_sequoia").is_empty());
+    assert!(!query_hits(root, "ms_token_redwood").is_empty());
+    // Mailbox deletion must NEVER create journal Trash entries!
+    assert!(solstone_core_trash::list(root).unwrap().is_empty());
+
+    // Restored-backup empty-mailbox 3-sync release: delete BOTH microsoft-uids.json and headers.sqlite,
+    // clear all messages (MS-3 returns 404), and run 3 syncs with a FRESH MicrosoftGraphSource each time!
+    fixture.msgs.lock().unwrap().clear();
+    let _ = fs::remove_file(store::cache_dir(root).join("microsoft-uids.json"));
+    let _ = fs::remove_file(store::header_cache_path(root));
+
+    let t2 = t1 + jiff::SignedDuration::from_hours(1);
+    {
+        let mut src = open(root);
+        let r2 = run_full_sync_source(root, &mut src, t2, &tz);
+        assert_eq!(r2.deleted_in_mailbox, 0);
+    }
+    assert!(store::cache_dir(root).join("microsoft-uids.json").is_file());
+    assert!(!query_hits(root, "ms_token_redwood").is_empty());
+
+    let t3 = t2 + jiff::SignedDuration::from_hours(12);
+    {
+        let mut src = open(root);
+        let r3 = run_full_sync_source(root, &mut src, t3, &tz);
+        assert_eq!(r3.deleted_in_mailbox, 0);
+    }
+    assert!(!query_hits(root, "ms_token_redwood").is_empty());
+
+    let t4 = t2 + jiff::SignedDuration::from_hours(25);
+    {
+        let mut src = open(root);
+        let r4 = run_full_sync_source(root, &mut src, t4, &tz);
+        assert_eq!(r4.deleted_in_mailbox, 1);
+    }
+    assert!(query_hits(root, "ms_token_redwood").is_empty());
+    assert!(solstone_core_trash::list(root).unwrap().is_empty());
 }

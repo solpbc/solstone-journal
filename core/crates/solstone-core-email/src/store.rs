@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock, lock_is_held};
 
@@ -25,6 +26,7 @@ use crate::select::Decision;
 pub const EMAIL_STREAM: &str = "import.email";
 pub const PROVIDER_GMAIL: &str = "gmail";
 pub const PROVIDER_IMAP: &str = "imap";
+pub const PROVIDER_MICROSOFT: &str = "microsoft";
 
 pub const DEFAULT_IMPLICIT_TLS_PORT: u16 = 993;
 pub const DEFAULT_STARTTLS_PORT: u16 = 143;
@@ -96,6 +98,10 @@ pub enum AuthMode {
     /// View-only Gmail API. The token is not stored in `journal.json`.
     #[serde(rename = "gmail_api")]
     GmailApi,
+    /// View-only Microsoft Graph API for personal Outlook/Hotmail/Live/MSN accounts.
+    /// The token stays in sign-in custody (`config/microsoft-sign-in.json`), never `journal.json`.
+    #[serde(rename = "microsoft_graph")]
+    MicrosoftGraph,
 }
 
 impl AuthMode {
@@ -105,6 +111,7 @@ impl AuthMode {
             Self::Password => "password",
             Self::OAuth => "oauth",
             Self::GmailApi => "gmail_api",
+            Self::MicrosoftGraph => "microsoft_graph",
         }
     }
 
@@ -113,6 +120,7 @@ impl AuthMode {
             "" | "password" | "app_password" => Some(Self::Password),
             "oauth" | "oauth2" | "oauthbearer" => Some(Self::OAuth),
             "gmail_api" | "gmail-api" => Some(Self::GmailApi),
+            "microsoft_graph" | "microsoft-graph" => Some(Self::MicrosoftGraph),
             _ => None,
         }
     }
@@ -131,6 +139,11 @@ impl AuthMode {
     pub const fn is_gmail_api(self) -> bool {
         matches!(self, Self::GmailApi)
     }
+
+    #[must_use]
+    pub const fn is_microsoft_graph(self) -> bool {
+        matches!(self, Self::MicrosoftGraph)
+    }
 }
 
 fn is_password_auth(mode: &AuthMode) -> bool {
@@ -143,6 +156,9 @@ fn is_password_auth(mode: &AuthMode) -> bool {
 pub struct ImapConnectionConfig {
     pub provider: String,
     pub account: String,
+    /// Immutable provider subject identifier (OIDC `sub` for Microsoft consumer accounts),
+    /// binding continuity across primary email alias renames.
+    pub account_subject: Option<String>,
     pub username: String,
     pub password: String,
     /// Authentication mode (`Password` or `OAuth`).
@@ -171,6 +187,7 @@ impl fmt::Debug for ImapConnectionConfig {
         f.debug_struct("ImapConnectionConfig")
             .field("provider", &self.provider)
             .field("account", &self.account)
+            .field("has_account_subject", &self.account_subject.is_some())
             .field("username", &self.username)
             .field("auth_mode", &self.auth_mode)
             .field("has_password", &(!self.password.is_empty()))
@@ -197,6 +214,7 @@ impl ImapConnectionConfig {
             provider: PROVIDER_GMAIL.to_owned(),
             username: account.clone(),
             account,
+            account_subject: None,
             password,
             auth_mode: AuthMode::Password,
             oauth_access_token: None,
@@ -219,6 +237,7 @@ impl ImapConnectionConfig {
             provider: PROVIDER_GMAIL.to_owned(),
             username: account.clone(),
             account,
+            account_subject: None,
             password: String::new(),
             auth_mode: AuthMode::GmailApi,
             oauth_access_token: None,
@@ -226,6 +245,36 @@ impl ImapConnectionConfig {
             oauth_issuer: None,
             host: GMAIL_IMAP_HOST.to_owned(),
             port: GMAIL_IMAP_PORT,
+            tls_mode: TlsMode::ImplicitTls,
+            ca_cert_pem: None,
+            cert_sha256: None,
+            sent_folder_override: None,
+            extra_owner_aliases: Vec::new(),
+        })
+    }
+
+    /// Microsoft Graph API sign-in for a personal Outlook/Hotmail/Live/MSN account.
+    /// No password is stored; tokens live strictly in sign-in custody.
+    pub fn microsoft_graph(email: &str, subject: &str) -> Result<Self> {
+        let account = normalize_email_address(email)?;
+        let subject = subject.trim();
+        if subject.is_empty() {
+            return Err(EmailError::InvalidInput(
+                "Microsoft account subject is missing".into(),
+            ));
+        }
+        Ok(Self {
+            provider: PROVIDER_MICROSOFT.to_owned(),
+            username: account.clone(),
+            account,
+            account_subject: Some(subject.to_owned()),
+            password: String::new(),
+            auth_mode: AuthMode::MicrosoftGraph,
+            oauth_access_token: None,
+            oauth_provider_id: Some(PROVIDER_MICROSOFT.to_owned()),
+            oauth_issuer: Some(solstone_core_oauth::oidc::MICROSOFT_CONSUMERS_ISSUER.to_owned()),
+            host: String::new(),
+            port: 0,
             tls_mode: TlsMode::ImplicitTls,
             ca_cert_pem: None,
             cert_sha256: None,
@@ -265,6 +314,7 @@ impl ImapConnectionConfig {
         Ok(Self {
             provider: PROVIDER_IMAP.to_owned(),
             account,
+            account_subject: None,
             username: norm_user,
             password: String::new(),
             auth_mode: AuthMode::OAuth,
@@ -292,7 +342,10 @@ impl ImapConnectionConfig {
     pub fn from_credentials(creds: &Credentials, meta: Option<&AccountMeta>) -> Result<Self> {
         if let Some(meta) = meta
             && (!meta.account.eq_ignore_ascii_case(&creds.account)
-                || !meta.provider.eq_ignore_ascii_case(&creds.provider))
+                || !meta.provider.eq_ignore_ascii_case(&creds.provider)
+                || (creds.account_subject.is_some()
+                    && meta.account_subject.is_some()
+                    && creds.account_subject != meta.account_subject))
         {
             return Err(EmailError::Storage("mailbox change is incomplete".into()));
         }
@@ -321,7 +374,10 @@ impl ImapConnectionConfig {
         } else {
             String::new()
         };
-        let (host, port, tls_mode) = if provider == PROVIDER_GMAIL {
+        let is_microsoft = provider == PROVIDER_MICROSOFT || auth_mode.is_microsoft_graph();
+        let (host, port, tls_mode) = if is_microsoft {
+            (String::new(), 0, TlsMode::ImplicitTls)
+        } else if provider == PROVIDER_GMAIL {
             (
                 creds
                     .host
@@ -350,7 +406,6 @@ impl ImapConnectionConfig {
                 .unwrap_or_else(|| tls_mode.default_port());
             (host, port, tls_mode)
         };
-        validate_port(port)?;
         let ca_cert_pem = creds
             .ca_cert_pem
             .as_deref()
@@ -364,10 +419,18 @@ impl ImapConnectionConfig {
             .filter(|s| !s.is_empty())
             .map(normalize_cert_sha256)
             .transpose()?;
-        validate_loopback_trust(&host, ca_cert_pem.as_deref(), cert_sha256.as_deref())?;
+        if !is_microsoft {
+            validate_port(port)?;
+            validate_loopback_trust(&host, ca_cert_pem.as_deref(), cert_sha256.as_deref())?;
+        }
+        let account_subject = creds
+            .account_subject
+            .clone()
+            .or_else(|| meta.and_then(|m| m.account_subject.clone()));
         Ok(Self {
             provider,
             account,
+            account_subject,
             username,
             password,
             auth_mode,
@@ -397,15 +460,23 @@ impl ImapConnectionConfig {
         self.provider.eq_ignore_ascii_case(PROVIDER_GMAIL)
     }
 
+    #[must_use]
+    pub fn is_microsoft(&self) -> bool {
+        self.provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT)
+            || self.auth_mode.is_microsoft_graph()
+    }
+
     /// Convert into durable [`Credentials`] for storage under `config/journal.json`.
     /// OAuth bearer tokens are never written into `journal.json`.
     #[must_use]
     pub fn to_credentials(&self) -> Credentials {
         let is_gmail = self.is_gmail();
+        let is_microsoft = self.is_microsoft();
         let custom_username = !self.username.eq_ignore_ascii_case(&self.account);
         Credentials {
             provider: self.provider.clone(),
             account: self.account.clone(),
+            account_subject: self.account_subject.clone(),
             username: custom_username.then(|| self.username.clone()),
             app_password: if self.auth_mode.is_password() {
                 self.password.clone()
@@ -415,11 +486,14 @@ impl ImapConnectionConfig {
             auth_mode: self.auth_mode,
             oauth_provider_id: self.oauth_provider_id.clone(),
             oauth_issuer: self.oauth_issuer.clone(),
-            host: (!is_gmail || self.host != GMAIL_IMAP_HOST).then(|| self.host.clone()),
-            port: (!is_gmail || self.port != GMAIL_IMAP_PORT).then_some(self.port),
-            tls_mode: (!is_gmail || self.tls_mode != TlsMode::ImplicitTls).then_some(self.tls_mode),
-            ca_cert_pem: self.ca_cert_pem.clone(),
-            cert_sha256: self.cert_sha256.clone(),
+            host: (!is_microsoft && (!is_gmail || self.host != GMAIL_IMAP_HOST))
+                .then(|| self.host.clone()),
+            port: (!is_microsoft && (!is_gmail || self.port != GMAIL_IMAP_PORT))
+                .then_some(self.port),
+            tls_mode: (!is_microsoft && (!is_gmail || self.tls_mode != TlsMode::ImplicitTls))
+                .then_some(self.tls_mode),
+            ca_cert_pem: (!is_microsoft).then(|| self.ca_cert_pem.clone()).flatten(),
+            cert_sha256: (!is_microsoft).then(|| self.cert_sha256.clone()).flatten(),
         }
     }
 }
@@ -429,6 +503,8 @@ impl ImapConnectionConfig {
 pub struct Credentials {
     pub provider: String,
     pub account: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_subject: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -456,6 +532,7 @@ impl fmt::Debug for Credentials {
         f.debug_struct("Credentials")
             .field("provider", &self.provider)
             .field("account", &self.account)
+            .field("has_account_subject", &self.account_subject.is_some())
             .field("username", &self.username)
             .field("auth_mode", &self.auth_mode)
             .field("has_app_password", &(!self.app_password.is_empty()))
@@ -476,6 +553,8 @@ impl fmt::Debug for Credentials {
 pub struct AccountMeta {
     pub provider: String,
     pub account: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_subject: Option<String>,
     pub mailbox: String,
     pub owner_aliases: Vec<String>,
     pub connected_at: String,
@@ -503,6 +582,102 @@ pub struct AccountMeta {
     pub scanned_mailboxes: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cert_sha256: Option<String>,
+}
+
+/// Stable account ownership identity across sync, reconciliation, and attachment
+/// enrichment. For providers with an immutable subject (Microsoft OIDC `sub`),
+/// `storage_key()` is alias-stable (`ms:<32-hex>`) while `account` remains the
+/// current display address and `owner_aliases` retains prior aliases.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AccountIdentity {
+    pub account: String,
+    pub account_subject: Option<String>,
+    pub owner_aliases: Vec<String>,
+}
+
+impl AccountIdentity {
+    #[must_use]
+    pub fn from_meta(meta: &AccountMeta) -> Self {
+        Self {
+            account: meta.account.clone(),
+            account_subject: meta.account_subject.clone(),
+            owner_aliases: meta.owner_aliases.clone(),
+        }
+    }
+
+    #[must_use]
+    pub fn from_account(account: &str) -> Self {
+        Self {
+            account: account.to_owned(),
+            account_subject: None,
+            owner_aliases: Vec::new(),
+        }
+    }
+
+    /// Stable key for SQLite attachment bookkeeping (`checked`, `reports`,
+    /// `forecast_images`, `occurrence_id`). Unchanged (`account`) for Gmail/IMAP;
+    /// alias-stable (`ms:<short_sha256(sub)>`) when `account_subject` is present.
+    #[must_use]
+    pub fn storage_key(&self) -> String {
+        if let Some(sub) = self
+            .account_subject
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            let digest = Sha256::digest(sub.as_bytes());
+            let mut hex = String::with_capacity(35);
+            hex.push_str("ms:");
+            for byte in &digest[..16] {
+                use std::fmt::Write as _;
+                let _ = write!(hex, "{byte:02x}");
+            }
+            hex
+        } else {
+            self.account.clone()
+        }
+    }
+
+    /// True iff `decision_account` (from `decisions.jsonl`) belongs to this mailbox.
+    #[must_use]
+    pub fn matches_decision_account(&self, decision_account: &str) -> bool {
+        if self.account.eq_ignore_ascii_case(decision_account) {
+            return true;
+        }
+        if self.account_subject.is_some() {
+            return self
+                .owner_aliases
+                .iter()
+                .any(|alias| alias.eq_ignore_ascii_case(decision_account));
+        }
+        false
+    }
+
+    /// True iff a transcript header line 0 (`conversation_transcript.jsonl`) belongs
+    /// to this mailbox. Fails closed when subject ownership disagrees.
+    #[must_use]
+    pub fn owns_transcript_header(&self, header_line: &Value) -> bool {
+        let header_sub = header_line
+            .pointer("/email/account_subject")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        if let Some(sub) = self
+            .account_subject
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            return header_sub == Some(sub);
+        }
+        if header_sub.is_some() {
+            return false;
+        }
+        header_line
+            .pointer("/email/account")
+            .and_then(Value::as_str)
+            .is_some_and(|seg_acct| seg_acct.eq_ignore_ascii_case(&self.account))
+    }
 }
 
 /// Durable scan/sync progress and attention state (`config/email/state.json`).
@@ -620,6 +795,8 @@ pub struct VanishedFolderState {
 #[serde(default)]
 pub struct DeletionGuardState {
     pub account: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_subject: Option<String>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub pending_deletions: BTreeMap<String, i64>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -631,9 +808,36 @@ impl DeletionGuardState {
     pub fn for_account(account: &str) -> Self {
         Self {
             account: account.to_owned(),
+            account_subject: None,
             pending_deletions: BTreeMap::new(),
             vanished_folders: BTreeMap::new(),
         }
+    }
+
+    #[must_use]
+    pub fn for_identity(identity: &AccountIdentity) -> Self {
+        Self {
+            account: identity.account.clone(),
+            account_subject: identity.account_subject.clone(),
+            pending_deletions: BTreeMap::new(),
+            vanished_folders: BTreeMap::new(),
+        }
+    }
+
+    #[must_use]
+    pub fn belongs_to(&self, identity: &AccountIdentity) -> bool {
+        if let Some(sub) = identity
+            .account_subject
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            return self.account_subject.as_deref() == Some(sub);
+        }
+        if self.account_subject.is_some() {
+            return false;
+        }
+        self.account.is_empty() || self.account.eq_ignore_ascii_case(&identity.account)
     }
 
     #[must_use]
@@ -726,6 +930,20 @@ pub fn hold_sync_lock(root: &Path) -> Result<FileLock> {
     .map_err(|_| EmailError::Busy)
 }
 
+/// Immediately try to acquire `config/email/sync.lock` without waiting.
+pub fn try_hold_sync_lock(root: &Path) -> Result<FileLock> {
+    ensure_private_dir(&config_dir(root))?;
+    hold_lock(
+        root.join(LOCK_REL),
+        LockOptions {
+            timeout: std::time::Duration::ZERO,
+            poll_interval: std::time::Duration::ZERO,
+            mode: Some(0o600),
+        },
+    )
+    .map_err(|_| EmailError::Busy)
+}
+
 /// Acquire the short-lived lock guarding read-modify-write / removal of
 /// `config/email/choice.json`. Never held across network I/O or sync batches.
 pub fn hold_choice_lock(root: &Path) -> Result<FileLock> {
@@ -745,13 +963,15 @@ pub fn is_sync_locked(root: &Path) -> bool {
     lock_is_held(root.join(LOCK_REL)).unwrap_or(false)
 }
 
-/// Normalize a provider token (`"gmail"` or `"imap"`).
+/// Normalize a provider token (`"gmail"`, `"imap"`, or `"microsoft"`).
 pub fn normalize_provider(raw: &str) -> Result<String> {
     let trimmed = raw.trim().to_ascii_lowercase();
     if trimmed.is_empty() || trimmed == PROVIDER_GMAIL {
         Ok(PROVIDER_GMAIL.to_owned())
     } else if trimmed == PROVIDER_IMAP {
         Ok(PROVIDER_IMAP.to_owned())
+    } else if trimmed == PROVIDER_MICROSOFT {
+        Ok(PROVIDER_MICROSOFT.to_owned())
     } else {
         Err(EmailError::InvalidInput(format!(
             "unsupported email provider: {trimmed}"
@@ -762,10 +982,16 @@ pub fn normalize_provider(raw: &str) -> Result<String> {
 /// Normalize and validate a password using provider-appropriate rules:
 /// - `gmail`: Google's 16-char app passwords are displayed in 4x4 groups with
 ///   spaces; strip whitespace/hyphens and require ASCII graphic characters.
+/// - `microsoft`: rejected (personal Microsoft accounts sign in via OAuth, never password).
 /// - `imap` (any non-Gmail server): preserve hyphens, internal spaces, and
 ///   UTF-8 characters verbatim (RFC 7613), rejecting only empty values,
 ///   oversized values (> 512 bytes), and NUL/CR/LF control characters.
 pub fn normalize_password_for_provider(provider: &str, raw: &str) -> Result<String> {
+    if provider.eq_ignore_ascii_case(PROVIDER_MICROSOFT) {
+        return Err(EmailError::InvalidInput(
+            "Microsoft accounts sign in with Microsoft rather than a password".into(),
+        ));
+    }
     if provider.eq_ignore_ascii_case(PROVIDER_GMAIL) {
         let cleaned: String = raw
             .chars()
@@ -938,6 +1164,12 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
         .and_then(Value::as_str)
         .unwrap_or(PROVIDER_GMAIL)
         .to_owned();
+    let account_subject = sec
+        .get("account_subject")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
     let username = sec
         .get("username")
         .and_then(Value::as_str)
@@ -985,6 +1217,7 @@ pub fn read_credentials(root: &Path) -> Result<Option<Credentials>> {
     Ok(Some(Credentials {
         provider,
         account: account.trim().to_owned(),
+        account_subject,
         username,
         app_password: app_password.to_owned(),
         auth_mode,
@@ -1009,6 +1242,9 @@ pub fn write_credentials(root: &Path, creds: Option<&Credentials>) -> Result<()>
                     let mut obj = Map::new();
                     obj.insert("provider".to_owned(), Value::String(c.provider.clone()));
                     obj.insert("account".to_owned(), Value::String(c.account.clone()));
+                    if let Some(sub) = &c.account_subject {
+                        obj.insert("account_subject".to_owned(), Value::String(sub.clone()));
+                    }
                     if let Some(u) = &c.username {
                         obj.insert("username".to_owned(), Value::String(u.clone()));
                     }

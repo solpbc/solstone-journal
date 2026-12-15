@@ -18,6 +18,10 @@ use crate::store::AuthMode;
 
 /// Journal-relative path of the view-only Gmail sign-in.
 pub const GMAIL_SIGN_IN_REL: &str = "config/gmail-sign-in.json";
+/// Journal-relative path of the view-only Microsoft Graph sign-in.
+pub const MICROSOFT_SIGN_IN_REL: &str = "config/microsoft-sign-in.json";
+/// Journal-relative path of the Microsoft Graph rotating-refresh crash sidecar.
+pub const MICROSOFT_SIGN_IN_RENEWAL_REL: &str = "config/microsoft-sign-in.json.renewal";
 /// Journal-relative path of an open-provider mail sign-in.
 pub const MAIL_SIGN_IN_REL: &str = "config/email-sign-in.json";
 
@@ -41,6 +45,7 @@ pub fn sign_in_rel(mode: AuthMode) -> Option<&'static str> {
         AuthMode::Password => None,
         AuthMode::OAuth => Some(MAIL_SIGN_IN_REL),
         AuthMode::GmailApi => Some(GMAIL_SIGN_IN_REL),
+        AuthMode::MicrosoftGraph => Some(MICROSOFT_SIGN_IN_REL),
     }
 }
 
@@ -83,10 +88,10 @@ pub fn presence_of(loaded: &Loaded) -> Presence {
 pub fn presence_error(mode: AuthMode, presence: Presence) -> Option<EmailError> {
     match presence {
         Presence::Held => None,
-        Presence::Needed => Some(if mode.is_gmail_api() {
-            EmailError::GmailSignInNeeded
-        } else {
-            EmailError::MailSignInNeeded
+        Presence::Needed => Some(match mode {
+            AuthMode::GmailApi => EmailError::GmailSignInNeeded,
+            AuthMode::MicrosoftGraph => EmailError::MicrosoftSignInNeeded,
+            AuthMode::OAuth | AuthMode::Password => EmailError::MailSignInNeeded,
         }),
         Presence::StoreUnavailable => Some(EmailError::SignInStoreUnavailable),
         Presence::HeldByJournal => Some(EmailError::SignInHeldByJournal),
@@ -112,6 +117,15 @@ pub fn attention(root: &Path, mode: AuthMode) -> Option<&'static str> {
 /// Forget the Gmail sign-in, wherever it is held.
 pub fn remove_gmail(root: &Path) -> crate::error::Result<()> {
     custody::remove(root, GMAIL_SIGN_IN_REL).map_err(|err| EmailError::Storage(err.to_string()))
+}
+
+/// Forget the Microsoft sign-in and any crash-recovery renewal sidecar, wherever
+/// they are held. Never unlinks the sidecar `.lock` file.
+pub fn remove_microsoft(root: &Path) -> crate::error::Result<()> {
+    custody::remove(root, MICROSOFT_SIGN_IN_REL)
+        .map_err(|err| EmailError::Storage(err.to_string()))?;
+    custody::remove(root, MICROSOFT_SIGN_IN_RENEWAL_REL)
+        .map_err(|err| EmailError::Storage(err.to_string()))
 }
 
 /// How this journal keeps sign-ins, as the pages show it.
@@ -144,6 +158,11 @@ mod tests {
             assert_eq!(presence, Presence::Needed);
             let gmail = presence_error(AuthMode::GmailApi, presence).unwrap();
             assert_eq!(gmail.attention_reason(), Some("gmail_sign_in_needed"));
+            let microsoft = presence_error(AuthMode::MicrosoftGraph, presence).unwrap();
+            assert_eq!(
+                microsoft.attention_reason(),
+                Some("microsoft_sign_in_needed")
+            );
             let open = presence_error(AuthMode::OAuth, presence).unwrap();
             assert_eq!(open.attention_reason(), Some("mail_sign_in_needed"));
         }
@@ -152,18 +171,27 @@ mod tests {
     #[test]
     fn a_key_store_that_is_down_is_retried_without_attention() {
         let presence = presence_of(&Loaded::Unavailable);
-        for mode in [AuthMode::GmailApi, AuthMode::OAuth] {
+        for mode in [
+            AuthMode::GmailApi,
+            AuthMode::MicrosoftGraph,
+            AuthMode::OAuth,
+        ] {
             let err = presence_error(mode, presence).unwrap();
             assert_eq!(err.code(), "sign_in_store_unavailable");
             assert_eq!(err.attention_reason(), None);
             assert!(err.is_transient());
         }
         assert!(presence_error(AuthMode::GmailApi, Presence::Held).is_none());
+        assert!(presence_error(AuthMode::MicrosoftGraph, Presence::Held).is_none());
     }
 
     #[test]
     fn only_another_process_on_a_memory_only_computer_leaves_a_sign_in_mailbox_alone() {
-        for mode in [AuthMode::GmailApi, AuthMode::OAuth] {
+        for mode in [
+            AuthMode::GmailApi,
+            AuthMode::MicrosoftGraph,
+            AuthMode::OAuth,
+        ] {
             assert!(held_by_running_journal(mode, Tier::MemoryOnly, false));
             assert!(!held_by_running_journal(mode, Tier::MemoryOnly, true));
             assert!(!held_by_running_journal(mode, Tier::Hardware, false));

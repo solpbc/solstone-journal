@@ -511,6 +511,18 @@ fn sample_controlled_receipt(outputs: &[(&str, &str)]) -> ControlledBuildReceipt
 }
 
 fn setup_evidence_tree(root: &std::path::Path) {
+    fs::write(root.join("bin/solstone-core.exe"), b"MZ fixture-id").unwrap();
+    fs::create_dir_all(root.join("share/provenance")).unwrap();
+    fs::write(
+        root.join("share/provenance/cargo-evidence.json"),
+        serde_json::json!({
+            "target": compiled_windows_architecture().rust_triple(),
+            "source":{"commit":COMMIT,"lock_sha256":LOCK},
+            "build_inputs":[{"name":"SOLSTONE_GMAIL_CLIENT_ID","value":"fixture-id"}]
+        })
+        .to_string(),
+    )
+    .unwrap();
     for (comp, outputs) in [
         (
             "ced",
@@ -628,6 +640,46 @@ fn setup_evidence_tree(root: &std::path::Path) {
 }
 
 #[test]
+fn receipt_alone_cannot_declare_build_inputs() {
+    let root = fixture();
+    setup_evidence_tree(root.path());
+    let exe = root.path().join("bin/solstone-core.exe");
+    let receipt = root.path().join("share/provenance/cargo-evidence.json");
+    let refuse = || {
+        sign_payload_manifest(root.path());
+        let tmp = tempfile::tempdir().unwrap();
+        let dest = tmp.path().join("evidence");
+        let result =
+            solstone_core_distribution::component_evidence::render_windows_component_evidence(
+                root.path(),
+                COMMIT,
+                false,
+                None,
+                &dest,
+            );
+        assert!(result.is_err());
+        assert!(!dest.exists());
+    };
+    fs::remove_file(&exe).unwrap();
+    refuse();
+    fs::write(&exe, b"MZ other-id").unwrap();
+    refuse();
+    fs::write(&exe, b"MZ fixture-id").unwrap();
+    let mut body: serde_json::Value = serde_json::from_slice(&fs::read(&receipt).unwrap()).unwrap();
+    let source = body["source"].take();
+    body["source"] = serde_json::json!([COMMIT, LOCK]);
+    fs::write(&receipt, body.to_string()).unwrap();
+    refuse();
+    body["source"] = source;
+    body["build_inputs"][0]["name"] = serde_json::json!({"SOLSTONE_GMAIL_CLIENT_ID":null});
+    fs::write(&receipt, body.to_string()).unwrap();
+    refuse();
+    body["build_inputs"] = serde_json::json!([["SOLSTONE_GMAIL_CLIENT_ID", "fixture-id"]]);
+    fs::write(receipt, body.to_string()).unwrap();
+    refuse();
+}
+
+#[test]
 fn windows_component_evidence_happy_path() {
     let root = fixture();
     setup_evidence_tree(root.path());
@@ -651,6 +703,17 @@ fn windows_component_evidence_happy_path() {
         serde_json::from_slice(&manifest_bytes).unwrap();
 
     let workspace_ver = env!("CARGO_PKG_VERSION");
+    let sidecar: serde_json::Value = serde_json::from_slice(
+        &fs::read(out_dir.path().join(format!(
+            "solstone-journal-{workspace_ver}-windows-x86_64.build-inputs.json"
+        )))
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        sidecar,
+        serde_json::json!({"product":"solstone-journal","version":workspace_ver,"target":"windows-x86_64","build_inputs":[{"name":"SOLSTONE_GMAIL_CLIENT_ID","value":"fixture-id"}]})
+    );
 
     let prov_path = out_dir.path().join(
         solstone_core_distribution::component_evidence::provenance_file_name(
