@@ -193,9 +193,9 @@ impl Relay for Hosted {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 impl DoorLifecycle {
-    // Only merge into the account-checked Unix socket. The application
+    // Only merge into an account-checked socket or pipe. The application
     // supplies the identity it showed, never an address or a port.
     pub(crate) fn local_invitation_routes(self: &Arc<Self>) -> Router {
         use axum::{

@@ -1217,7 +1217,16 @@ pub async fn bind_with_authorization(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
         ))]
         let socket_router = socket_router.merge(door.local_invitation_routes());
-        let socket = local_endpoint::start(&options.journal_root, &record, socket_router);
+        let socket = local_endpoint::start(
+            &options.journal_root,
+            &record,
+            socket_router,
+            #[cfg(all(
+                windows,
+                any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
+            ))]
+            door.local_invitation_routes(),
+        );
         access.set_socket_live(browser_access::can_close(socket.is_some()));
         if socket.is_none() {
             live_record

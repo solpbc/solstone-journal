@@ -237,3 +237,52 @@ async fn network_windows_managed_preserves_the_running_population_on_rebind() {
     closed(&mut next).await;
     listener.shutdown_and_wait().await;
 }
+
+#[tokio::test]
+async fn local_invitation_over_the_account_pipe_tracks_the_open_journal() {
+    use solstone_core_local_endpoint::{fresh_generation, pipe_request};
+    use spl_core::pairlink::v2::{Route, parse};
+
+    let h = Host::new();
+    let f = &h.journal;
+    crate::local_network::save(&f.root, false).unwrap();
+    let life = boot(&f.root);
+    let listener = door(f, LIMIT);
+    assert!(
+        listener
+            .loopback_carriers
+            .managed_fixture
+            .set((h.desktop.clone(), h.home()))
+            .is_ok()
+    );
+    assert!(h.initialize(&life));
+    let name = PathBuf::from(format!(r"\\.\pipe\solstone-local-{}", fresh_generation()));
+    let _pipe =
+        crate::local_endpoint::start_pipe(&name, Router::new(), listener.local_invitation_routes())
+            .unwrap();
+    let ask = |jid: &str| {
+        let body = jid.as_bytes().to_vec();
+        let pipe = name.clone();
+        tokio::task::spawn_blocking(move || {
+            pipe_request(&pipe, "POST", "/app/network/spl-local", Some(&body), LIMIT).unwrap()
+        })
+    };
+    assert_eq!(ask(&f.instance_id).await.unwrap().status, 503);
+    assert!(listener.ensure_started().await);
+    let reply = ask(&f.instance_id).await.unwrap();
+    assert_eq!(reply.status, 200);
+    let reply: serde_json::Value = serde_json::from_slice(&reply.body).unwrap();
+    assert_eq!(reply["jid"], f.instance_id);
+    let link = parse(reply["fragment"].as_str().unwrap()).unwrap();
+    assert!(matches!(link.route(), Route::Direct {addresses, port}
+        if addresses == &[std::net::Ipv4Addr::LOCALHOST] && *port == local(&listener).port()));
+    assert_eq!(
+        ask("01984d90-3210-7143-b97e-201a446a1661")
+            .await
+            .unwrap()
+            .status,
+        409
+    );
+    assert_eq!(listener.listening_on_network(), Some(false));
+    listener.shutdown_and_wait().await;
+}

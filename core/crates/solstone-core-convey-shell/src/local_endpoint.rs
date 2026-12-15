@@ -134,46 +134,27 @@ impl Drop for OwnerSocket {
     }
 }
 
-/// The owner's pipe. Its name carries this account's SID and its DACL admits
-/// only that SID, so there is no peer to check once a client has connected.
+/// The owner's pipe admits only the local account. Pairing also requires
+/// a positive check of the connected process's token.
 #[cfg(windows)]
 pub(crate) fn start(
     journal: &Path,
     _record: &RuntimeRecord,
     router: Router,
+    #[cfg(any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")))]
+    invitations: Router,
 ) -> Option<OwnerSocket> {
-    use solstone_core_convey_http::{
-        identity::AccessBasis,
-        serve::{serve_connection, tcp_builder},
-    };
-    let result = (|| -> std::io::Result<Option<OwnerSocket>> {
-        let Some(name) = solstone_core_local_endpoint::socket_for_journal(journal)? else {
-            return Ok(None);
-        };
-        let mut listener = solstone_core_local_endpoint::PipeListener::bind(&name)?;
-        let task = tokio::spawn(async move {
-            loop {
-                let stream = match listener.accept().await {
-                    Ok(stream) => stream,
-                    Err(error) => {
-                        log::warn!("journal pipe accept failed: {error}");
-                        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-                        continue;
-                    }
-                };
-                let router = router.clone();
-                tokio::spawn(async move {
-                    if let Err(error) =
-                        serve_connection(stream, router, AccessBasis::Localhost, &tcp_builder())
-                            .await
-                    {
-                        log::debug!("journal pipe connection failed: {error}");
-                    }
-                });
-            }
-        });
-        Ok(Some(OwnerSocket { task }))
-    })();
+    let result = solstone_core_local_endpoint::socket_for_journal(journal).and_then(|name| {
+        name.map(|name| {
+            start_pipe(
+                &name,
+                router,
+                #[cfg(any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")))]
+                invitations,
+            )
+        })
+        .transpose()
+    });
     match result {
         Ok(socket) => socket,
         Err(error) => {
@@ -181,6 +162,49 @@ pub(crate) fn start(
             None
         }
     }
+}
+
+#[cfg(windows)]
+pub(crate) fn start_pipe(
+    name: &Path,
+    router: Router,
+    #[cfg(any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")))]
+    invitations: Router,
+) -> std::io::Result<OwnerSocket> {
+    use solstone_core_convey_http::{
+        identity::AccessBasis,
+        serve::{serve_connection, tcp_builder},
+    };
+    let mut listener = solstone_core_local_endpoint::PipeListener::bind(name)?;
+    #[cfg(any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")))]
+    let with_pairing = router.clone().merge(invitations);
+    let task = tokio::spawn(async move {
+        loop {
+            let stream = match listener.accept().await {
+                Ok(stream) => stream,
+                Err(error) => {
+                    log::warn!("journal pipe accept failed: {error}");
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                    continue;
+                }
+            };
+            #[cfg(any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")))]
+            let router = if solstone_core_local_endpoint::pipe_client_is_owner(&stream) {
+                &with_pairing
+            } else {
+                &router
+            };
+            let router = router.clone();
+            tokio::spawn(async move {
+                if let Err(error) =
+                    serve_connection(stream, router, AccessBasis::Localhost, &tcp_builder()).await
+                {
+                    log::debug!("journal pipe connection failed: {error}");
+                }
+            });
+        }
+    });
+    Ok(OwnerSocket { task })
 }
 
 #[cfg(not(windows))]
