@@ -227,7 +227,6 @@ pub(super) fn checked_records(target: &TargetUse) -> Result<MigrationRecords, Mi
 }
 
 /// Caller holds the authorization sidecar and excludes migration writers.
-#[cfg(any(unix, test))]
 pub(crate) fn pending_rekeys(
     target: &TargetUse,
     instance: [u8; 16],

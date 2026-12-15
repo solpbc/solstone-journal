@@ -260,6 +260,28 @@ pub fn open_private_directory(
         }
         Err(_) => return Err(CustodyError),
     };
+    bind_private(root, name, handle)
+}
+
+/// Consume a first installation only when the private name was absent.
+pub fn create_private_directory(
+    root: &WindowsFlatDirectory,
+    name: &OsStr,
+) -> Result<PrivateDirectory> {
+    portable(name)?;
+    root.revalidate_bound().map_err(|_| CustodyError)?;
+    if !local_ntfs(root) || !crate::atomic::current_parent(root) {
+        return Err(CustodyError);
+    }
+    let handle = create(root.handle(), name, GENERIC_READ, true).map_err(|_| CustodyError)?;
+    bind_private(root, name, handle)
+}
+
+fn bind_private(
+    root: &WindowsFlatDirectory,
+    name: &OsStr,
+    handle: OwnedHandle,
+) -> Result<PrivateDirectory> {
     let dir =
         bind_flat_directory(handle, root.diagnostic_entry_path(name)).map_err(|_| CustodyError)?;
     let dir = PrivateDirectory {

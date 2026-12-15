@@ -17,6 +17,7 @@ use tempfile::TempDir;
 mod admission;
 #[cfg(all(test, feature = "full-tests"))]
 mod restart;
+mod startup;
 
 struct Fixture {
     _temp: TempDir,

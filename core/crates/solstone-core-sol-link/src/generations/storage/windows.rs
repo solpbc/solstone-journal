@@ -25,6 +25,7 @@ use std::{
 };
 
 mod admission;
+mod startup;
 pub use admission::AdmissionLedger;
 
 const LOCK: &str = "lock";

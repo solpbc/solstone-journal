@@ -36,10 +36,8 @@ use super::{
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[path = "device_migration_seed.rs"]
 mod seed;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) use seed::pending_rekeys;
-#[cfg(all(test, windows))]
-use seed::pending_rekeys;
 
 const RECORD_DIR: &str = "device-migrations";
 const OPERATION_DIR: &str = "operations";

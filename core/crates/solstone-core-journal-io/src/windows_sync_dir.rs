@@ -1002,7 +1002,16 @@ pub fn read_single_link_file(
     directory: &WindowsFlatDirectory,
     name: &OsStr,
 ) -> Result<Option<RetainedRead>, FlatDirectoryError> {
-    let Some((observation, file)) = read_with_handle(directory, name, usize::MAX)? else {
+    read_single_link_file_bounded(directory, name, usize::MAX)
+}
+
+/// Enforce the size limit before allocating the retained observation.
+pub fn read_single_link_file_bounded(
+    directory: &WindowsFlatDirectory,
+    name: &OsStr,
+    limit: usize,
+) -> Result<Option<RetainedRead>, FlatDirectoryError> {
+    let Some((observation, file)) = read_with_handle(directory, name, limit)? else {
         return Ok(None);
     };
     let path = directory.diagnostic_entry(name);
