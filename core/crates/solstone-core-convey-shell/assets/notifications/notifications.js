@@ -457,14 +457,14 @@
         detailHtml = weekBar(open, weekPhase || 'loading', wide);
       } else if (open) {
         detailHtml = ordinaryDetail(open, wide);
-      } else if (wide) {
+      } else if (wide && rows.length) {
         detailHtml = '<div data-notice-state="placeholder"><p class="notices-title">' + esc(text('journal.window.notifications.placeholder.title')) + '</p><p class="notices-body">' + esc(text('journal.window.notifications.placeholder.body')) + '</p></div>';
       }
       if (writeNote) {
         detailHtml += '<p role="status" data-notice-write="' + esc(writeNote) + '">' + esc(text('journal.window.notifications.' + writeNote)) + '</p>';
       }
       const showList = !openId || wide;
-      const showDetail = Boolean(openId) || wide;
+      const showDetail = Boolean(openId) || (wide && Boolean(detailHtml));
       root.innerHTML = '<div class="notices-split">'
         + '<div class="notices-list"' + (showList ? '' : ' hidden') + '>'
         + listChrome(rows)

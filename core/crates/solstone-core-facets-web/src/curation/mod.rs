@@ -113,7 +113,7 @@ async fn state(
     if let Some(response) = corrupt_config(&root) {
         return response;
     }
-    let value = match load_state(&root, locale, query.owner_view) {
+    let value = match load_state(&root, locale, &query) {
         Ok(value) => value,
         Err(error) => {
             return http::error(
@@ -124,31 +124,26 @@ async fn state(
             );
         }
     };
-    match (&query.group, query.limit) {
-        (None, None) => {
+    match query.group.as_deref() {
+        None => {
             let mut value = value;
             strip_missing_pair_audio_in_state(&root, &mut value);
             Json(value).into_response()
         }
-        (None, Some(limit)) => {
-            let mut value = first_pages(value, Some(limit));
-            strip_missing_pair_audio_in_state(&root, &mut value);
-            Json(value).into_response()
+        Some("pair") => {
+            let mut page = value;
+            strip_missing_pair_audio_in_page(&root, &mut page);
+            Json(page).into_response()
         }
-        (Some(group), limit) => match group_page(value, group, query.offset.unwrap_or(0), limit) {
-            Some(mut page) => {
-                if group == "pair" {
-                    strip_missing_pair_audio_in_page(&root, &mut page);
-                }
-                Json(page).into_response()
-            }
+        Some(group) => match group_page(value, group, query.offset.unwrap_or(0), query.limit) {
+            Some(page) => Json(page).into_response(),
             None => http::error(
                 "unknown_group",
                 "journal.window.facets.curation.response.error.message.that.list.isn.t.one.curation",
                 http::Detail::with_arg(
                     "journal.window.facets.curation.response.detail.unknown.group",
                     "group",
-                    group.clone(),
+                    group.to_owned(),
                 ),
                 StatusCode::BAD_REQUEST,
             ),
@@ -395,7 +390,13 @@ pub(crate) fn open_entity_merge_row_is_live(
         && entity_slug_is_live_and_shown(root, identity_map, target_slug)
 }
 
-fn load_state(root: &Path, locale: &str, owner_view: bool) -> Result<Value, String> {
+fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, String> {
+    if query.group.as_deref() == Some("pair") {
+        let offset = query.offset.unwrap_or(0);
+        let (items, total) = pair_page(root, offset, page_limit(query.limit))?;
+        return Ok(json!({"group":"pair", "items":items, "total":total,"offset":offset}));
+    }
+    let owner_view = query.owner_view;
     let existing_facets = declared_facet_slugs(root);
     let facet_items = solstone_core_facets::load_candidates(root)
         .map_err(|error| error.to_string())?
@@ -546,25 +547,29 @@ fn load_state(root: &Path, locale: &str, owner_view: bool) -> Result<Value, Stri
     )
     .map(speaker_item)
     .collect::<Vec<_>>();
-    // Pairs share recordings: each one is checked against the trash once.
-    let mut removed_segments = std::collections::HashMap::new();
-    let pair_items = pair_store::load_candidates(root)
-        .map_err(|error| error.to_string())?
-        .into_iter()
-        .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
-        .map(|row| pair_item(root, row, &mut removed_segments))
-        .collect::<Vec<_>>();
-    Ok(json!({
+    let mut state = json!({
         "facet_items": sorted(facet_items),
         "entity_items": sorted(entity_items),
         "ambiguity_items": sorted(ambiguity_items),
         "ambiguity_groups": sorted(ambiguity_groups),
         "set_aside_items": sorted(set_aside_items),
         "speaker_items": sorted(speaker_items),
-        "speaker_candidate_pair_items": sorted(pair_items),
         "facet_titles": facet_titles(root),
         "copy": copy::payload(locale),
-    }))
+    });
+    if query.group.is_none() {
+        let limit = query
+            .limit
+            .map(|n| page_limit(Some(n)))
+            .unwrap_or(usize::MAX);
+        let (items, total) = pair_page(root, 0, limit)?;
+        if query.limit.is_some() {
+            state = first_pages(state, query.limit);
+            state["totals"]["pair"] = json!(total);
+        }
+        state["speaker_candidate_pair_items"] = Value::Array(items);
+    }
+    Ok(state)
 }
 
 // G2-35: resolve facet slugs to the owner-declared title through the same
@@ -883,9 +888,50 @@ fn speaker_item(row: Value) -> Value {
     )
 }
 
+// Rank by the same rounded score and canonical key as the full list. Only the
+// requested rows need recording lookups and copies of the evidence.
+fn pair_page(root: &Path, offset: usize, limit: usize) -> Result<(Vec<Value>, usize), String> {
+    let mut rows = pair_store::load_candidates(root)
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
+        .map(|row| {
+            let similarity = row["similarity"]
+                .as_f64()
+                .or_else(|| row["evidence"]["similarity"].as_f64())
+                .unwrap_or_default();
+            let score = (similarity * 100.0).round() as i64;
+            let key = pair_key(&string(&row, "anchor_a"), &string(&row, "anchor_b"));
+            (score, key, similarity, row)
+        })
+        .collect::<Vec<_>>();
+    rows.sort_by(|left, right| {
+        solstone_core_entity::cmp_composite_then_key(
+            left.0 as f64,
+            &left.1,
+            right.0 as f64,
+            &right.1,
+        )
+    });
+    let total = rows.len();
+    let mut removed_segments = std::collections::HashMap::new();
+    let items = rows
+        .into_iter()
+        .skip(offset)
+        .take(limit)
+        .map(|(score, key, similarity, row)| {
+            pair_item(root, row, key, similarity, score, &mut removed_segments)
+        })
+        .collect();
+    Ok((items, total))
+}
+
 fn pair_item(
     root: &Path,
     row: Value,
+    key: String,
+    similarity: f64,
+    score: i64,
     removed_segments: &mut std::collections::HashMap<(String, String, String), bool>,
 ) -> Value {
     let mut evidence = object(&row, "evidence");
@@ -910,17 +956,12 @@ fn pair_item(
             });
         }
     }
-    let similarity = row
-        .get("similarity")
-        .and_then(Value::as_f64)
-        .or_else(|| evidence.get("similarity").and_then(Value::as_f64))
-        .unwrap_or_default();
     evidence.insert("similarity".to_owned(), Value::from(similarity));
     let source_slug = string(&row, "anchor_a");
     let target_slug = string(&row, "anchor_b");
     item(
         "speaker_candidate_pair",
-        pair_key(&source_slug, &target_slug),
+        key,
         None,
         None,
         Some("candidate A".to_owned()),
@@ -928,7 +969,7 @@ fn pair_item(
         Some("candidate B".to_owned()),
         Some(target_slug),
         Value::Object(evidence),
-        (similarity * 100.0).round() as i64,
+        score,
     )
 }
 
@@ -2128,7 +2169,7 @@ mod tests {
         let before = load_state(
             root.path(),
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("state");
         let ambiguity_id = before["ambiguity_items"][0]["key"]
@@ -2151,7 +2192,7 @@ mod tests {
         let after = load_state(
             root.path(),
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("state");
         assert!(
@@ -2702,7 +2743,7 @@ mod tests {
         let state = load_state(
             root.path(),
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("load_state");
         let amb_items = state["ambiguity_items"]
@@ -2753,7 +2794,7 @@ mod tests {
         let state = load_state(
             root.path(),
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("load_state");
         let items = state["entity_items"].as_array().expect("entity_items");
@@ -2818,6 +2859,52 @@ mod tests {
     }
 
     #[test]
+    fn pair_pages_use_rounded_scores_and_canonical_keys() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        fs::create_dir_all(root.join("speakers")).unwrap();
+        let rows = [
+            ("c", 0.704, "open"),
+            ("b", 0.70, "open"),
+            ("d", 0.81, "open"),
+            ("e", 0.90, "closed"),
+        ]
+        .into_iter()
+        .map(|(a, score, status)| {
+            format!(
+                "{}\n",
+                json!({
+                    "key":pair_key(a,"a"),"anchor_a":a,"anchor_b":"a","status":status,
+                    "evidence":{"similarity":score}
+                })
+            )
+        })
+        .collect::<String>();
+        fs::write(
+            root.join("speakers/candidate-pair-review-candidates.jsonl"),
+            rows,
+        )
+        .unwrap();
+        let mut query = StateQuery {
+            limit: Some(1),
+            ..Default::default()
+        };
+        let first = load_state(root, "en-US", &query).unwrap();
+        assert_eq!(first["totals"]["pair"], 3);
+        assert_eq!(
+            first["speaker_candidate_pair_items"][0]["key"],
+            pair_key("a", "d")
+        );
+        query.group = Some("pair".into());
+        query.offset = Some(1);
+        let page = load_state(root, "en-US", &query).unwrap();
+        assert_eq!(page["total"], 3);
+        assert_eq!(page["items"].as_array().unwrap().len(), 1);
+        assert_eq!(page["items"][0]["key"], pair_key("a", "b"));
+        assert!(pair_page(root, 3, 1).unwrap().0.is_empty());
+    }
+
+    #[test]
     fn a_recording_in_the_trash_leaves_every_pair_that_shares_it() {
         let temp = tempfile::tempdir().expect("tempdir");
         let root = temp.path();
@@ -2854,7 +2941,7 @@ mod tests {
         let state = load_state(
             root,
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("state");
         let pairs = state["speaker_candidate_pair_items"]
@@ -2910,7 +2997,7 @@ mod tests {
         let state = load_state(
             root,
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("load_state");
         let expected = suggestions_to_review(&state);
@@ -2970,7 +3057,7 @@ mod tests {
         let state = load_state(
             root.path(),
             solstone_core_convey_http::window_catalog::ENGLISH,
-            false,
+            &StateQuery::default(),
         )
         .expect("load_state");
         let items = state["entity_items"].as_array().expect("entity_items");
@@ -3071,7 +3158,10 @@ mod tests {
         let state = load_state(
             root,
             solstone_core_convey_http::window_catalog::ENGLISH,
-            true,
+            &StateQuery {
+                owner_view: true,
+                ..Default::default()
+            },
         )
         .expect("load_state");
         let keys: Vec<&str> = state["facet_items"]

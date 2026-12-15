@@ -57,6 +57,7 @@
 
 .spk-segments-list {
   flex: 1;
+  max-height: 70vh;
   overflow-y: auto;
 }
 
@@ -4229,7 +4230,15 @@ function runDay(ctx, page) {
 
   function selectSegmentByHash(hash) {
     const seg = segmentForHash(hash);
-    if (seg) selectSegment(seg);
+    if (seg) {
+      selectSegment(seg);
+      const row = segmentList.querySelector('.spk-segment[aria-selected="true"]');
+      if (row && row.getBoundingClientRect) {
+        // Move only the list so the player stays in view.
+        const delta = row.getBoundingClientRect().top - segmentList.getBoundingClientRect().top;
+        segmentList.scrollTop += delta - (segmentList.clientHeight - row.offsetHeight) / 2;
+      }
+    }
     return !!seg;
   }
 

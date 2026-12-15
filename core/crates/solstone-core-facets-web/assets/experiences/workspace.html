@@ -16,7 +16,7 @@
   color: var(--ink);
   font-family: inherit;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: clip;
 }
 
 @media (max-width: 768px) {
@@ -3042,6 +3042,11 @@
         if (found) syncUrlHash(found);
         renderStream();
         renderDetail();
+        const pane = root.querySelector('[data-exp-detail]');
+        if (pane) {
+          pane.scrollTop = 0;
+          if (window.matchMedia?.('(max-width: 960px)').matches) pane.scrollIntoView?.({ block: 'start' });
+        }
         loadDetail(day, facet, id, { silent: Boolean(found) });
         return;
       }
@@ -3363,7 +3368,12 @@
     state.detail = null;
     state.quietDayActivities = null;
     const createHint = readUrlState();
+    const linkedId = state.selectedId;
     fetchList().then(() => {
+      if (live() && linkedId && linkedId === state.selectedId && window.matchMedia?.('(min-width: 961px)').matches) {
+        document.querySelector('.exp-card--selected')?.scrollIntoView?.({ block: 'nearest' });
+        fitDetailPane();
+      }
       if (live() && createHint && createHint.createFrom) {
         const parts = createHint.createFrom.split('/');
         openCreateMode({

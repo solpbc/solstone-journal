@@ -933,29 +933,9 @@
   justify-content: flex-start;
 }
 
-/* Narrow & tablet breakpoint — stack timeline and use bottom-sheet detail
-   whenever the workspace minus the side rail is too narrow for two legible columns. */
-@media (max-width: 960px) {
-  .act-panel-title--correcting {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .act-top-bar {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .act-scope-btn {
-    white-space: nowrap;
-  }
-
-  .act-timeline-wrap {
-    display: block;
-  }
+.act-timeline-wrap--stacked {
+  display: block;
+  height: auto !important;
 
   .act-time-axis,
   .act-grid-lines,
@@ -1015,6 +995,68 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-width: 100%;
+  }
+}
+
+@media (min-width: 961px) {
+  .act-block:not(.act-block--scheduled) .act-block-time {
+    display: none;
+  }
+
+  .act-timeline-wrap--stacked {
+    .act-blocks {
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr);
+      column-gap: 0;
+    }
+
+    .act-block,
+    .act-block-outline {
+      grid-column: 2;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .act-stack-time {
+      display: block;
+      grid-column: 1;
+      position: static;
+      transform: none;
+      align-self: center;
+      color: var(--ink-soft);
+    }
+  }
+
+  .act-timeline-wrap:not(.act-timeline-wrap--stacked) .act-block-source {
+    max-width: 32%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.act-stack-time {
+  display: none;
+}
+
+/* Narrow & tablet breakpoint — stack timeline and use bottom-sheet detail
+   whenever the workspace minus the side rail is too narrow for two legible columns. */
+@media (max-width: 960px) {
+  .act-panel-title--correcting {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .act-top-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .act-scope-btn {
+    white-space: nowrap;
   }
 
   .act-panel {
@@ -1949,6 +1991,7 @@
       const data = await readJson(url);
       if (seq !== state.fetchSequence || epoch !== dayEpoch || state.day !== day || !live()) return;
       state.view = data;
+      const arriving = !viewLoadedOnce;
       viewLoadedOnce = true;
       showContent();
 
@@ -1990,6 +2033,7 @@
       }
       scheduleUpdatingPoll();
       reportActivitiesReady((data.items || []).length ? 'content' : 'empty');
+      if (arriving) revealLinkedActivity();
     } catch (err) {
       if (seq !== state.fetchSequence || epoch !== dayEpoch || state.day !== day || !live()) return;
       const stateArea = document.querySelector('[data-state-area]');
@@ -2107,6 +2151,25 @@
         noteEl.hidden = true;
       }
     }
+  }
+
+  function fitTimeline() {
+    const wrap = document.querySelector('[data-timeline-wrap]');
+    if (!wrap) return;
+    const lanes = Number(wrap.getAttribute('data-lanes')) || 1;
+    const narrow = window.matchMedia?.('(max-width: 960px)').matches;
+    wrap.classList.toggle('act-timeline-wrap--stacked', narrow || (wrap.clientWidth - 50) / lanes < 240);
+  }
+
+  function revealLinkedActivity() {
+    if (!state.selectedId || !window.matchMedia?.('(min-width: 961px)').matches) return;
+    const block = document.querySelector('.act-block--selected');
+    // The router resets the page scroll as soon as the view reports ready.
+    if (block) window.requestAnimationFrame(() => {
+      if (!block.isConnected || !live()) return;
+      block.scrollIntoView({ block: 'center' });
+      fitPanel();
+    });
   }
 
   function renderMain() {
@@ -2335,13 +2398,22 @@
       return a.lane - b.lane;
     });
 
-    // Render blocks
+    timelineWrap.setAttribute('data-lanes', String(Math.max(1, ...processed.map(item => item.cluster_lanes))));
+    fitTimeline();
+
+    // Aligned start times replace the proportional axis when rows stack.
+    let lastStart = null;
     let bhtml = '';
     processed.forEach(item => {
       const top = ((item.start_min - startHour * 60) / 60) * hourHeight;
       const height = (item.drawn_span / 60) * hourHeight;
       const leftPct = (item.lane / item.cluster_lanes) * 100;
       const widthPct = (1 / item.cluster_lanes) * 100;
+
+      if (item.start_min !== lastStart) {
+        lastStart = item.start_min;
+        bhtml += `<span class="act-time-label act-stack-time" aria-hidden="true">${esc(item.start)}</span>`;
+      }
 
       if (item._outline) {
         const undoIcon = window.ConveyIcons ? window.ConveyIcons.svg('undo-2') : '';
@@ -4224,6 +4296,7 @@
   function setupEvents() {
     ctx.on(window, 'scroll', fitPanel, { passive: true });
     ctx.on(window, 'resize', fitPanel);
+    ctx.on(window, 'resize', fitTimeline);
 
     // Listbox keydown listener directly on listbox
     const listbox = document.querySelector('[data-scope-listbox]');
@@ -4434,6 +4507,7 @@
       const prevSelectedFacet = state.selectedFacet;
       readUrlParams();
       if (state.facet !== oldFacet) {
+        viewLoadedOnce = false;
         state.editing = false;
         state.isDirty = false;
         fetchView();
@@ -4448,6 +4522,7 @@
         }
         renderMain();
         renderPanel();
+        revealLinkedActivity();
       }
     });
   }
