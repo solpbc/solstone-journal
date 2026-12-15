@@ -508,7 +508,9 @@ async fn lost_waiter_cannot_release_ok_while_a_legacy_handler_is_running() {
     let _account = install(&f, &d, Seed::Migration);
     assert!(d.ensure_started().await);
     let mut old = legacy(&f, &d, 0).await;
+    handshake_recorded(&d).await;
     let mut control = legacy(&f, &d, 1).await;
+    handshake_recorded(&d).await;
     ping(&mut old).await;
     ping(&mut control).await;
     let (mut first, _, _) = controlled(&d, true, device(&[SPL])).await;
@@ -808,9 +810,13 @@ async fn held_replacement(expire: bool, remove: bool) {
     let service = d.loopback_carriers.proofs().unwrap();
     let target = format!("sha256:{}", spl_core::ca::sha256_hex(f.client_der(0)));
     let mut old = legacy(&f, &d, 0).await;
+    handshake_recorded(&d).await;
     let mut control = legacy(&f, &d, 2).await;
+    handshake_recorded(&d).await;
     let (mut first, _, _) = controlled(&d, true, f.client_config(1)).await;
+    handshake_recorded(&d).await;
     let mut second = legacy(&f, &d, 1).await;
+    handshake_recorded(&d).await;
     for leg in [&mut first, &mut second, &mut old, &mut control] {
         ping(leg).await;
     }

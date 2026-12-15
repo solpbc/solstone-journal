@@ -473,6 +473,15 @@ async fn controlled_until(
     (tls(client, cfg).await, park, waiting)
 }
 
+// TLS finishes before ledger admission. In fixtures with one new leg at a
+// time, separate its presence write from the next handshake or timed drain.
+async fn handshake_recorded(d: &DoorLifecycle) {
+    let config = active_config(d);
+    timeout(LIMIT, config.dual.buffered.handshake_recorded.notified())
+        .await
+        .expect("handshake presence");
+}
+
 async fn blocked(f: &Fixture, d: &DoorLifecycle, network: bool) -> TlsStream<TcpStream> {
     let (mut peer, park, waiting) = controlled(d, network, f.client_config(0)).await;
     assert_eq!(
@@ -509,10 +518,13 @@ async fn network_rebind_and_shutdown_join_drivers_even_on_blocked_output() {
     let d = door(&f, LIMIT);
     assert!(d.ensure_started().await);
     let mut network = blocked(&f, &d, true).await;
+    handshake_recorded(&d).await;
     let mut local = blocked(&f, &d, false).await;
+    handshake_recorded(&d).await;
     assert!(timeout(Duration::from_secs(2), d.rebind()).await.unwrap());
     closed(&mut network).await;
     let mut replacement = blocked(&f, &d, true).await;
+    handshake_recorded(&d).await;
     timeout(Duration::from_secs(2), d.shutdown_and_wait())
         .await
         .unwrap();
@@ -553,23 +565,27 @@ async fn certless(f: &Fixture, d: &DoorLifecycle) -> TlsStream<TcpStream> {
     tls(TcpStream::connect(local(d)).await.unwrap(), cfg).await
 }
 
-async fn ping(peer: &mut TlsStream<TcpStream>) {
-    let ping = spl_core::frame::Frame::control_ping([5; 8])
-        .encode()
-        .unwrap();
-    peer.write_all(&ping).await.unwrap();
-    peer.flush().await.unwrap();
-    let mut bytes = vec![0; ping.len()];
-    timeout(Duration::from_secs(2), peer.read_exact(&mut bytes))
-        .await
-        .unwrap()
-        .unwrap();
-    let mut decoder = spl_core::frame::FrameDecoder::new();
-    decoder.feed(&bytes);
-    assert_eq!(
-        decoder.drain().unwrap()[0].control_pong_nonce(),
-        Some([5; 8])
-    );
+#[track_caller]
+fn ping(peer: &mut TlsStream<TcpStream>) -> impl Future<Output = ()> + '_ {
+    let caller = std::panic::Location::caller();
+    async move {
+        let ping = spl_core::frame::Frame::control_ping([5; 8])
+            .encode()
+            .unwrap();
+        peer.write_all(&ping).await.unwrap();
+        peer.flush().await.unwrap();
+        let mut bytes = vec![0; ping.len()];
+        timeout(Duration::from_secs(2), peer.read_exact(&mut bytes))
+            .await
+            .unwrap_or_else(|_| panic!("pong deadline at {caller}"))
+            .unwrap_or_else(|error| panic!("pong at {caller}: {error}"));
+        let mut decoder = spl_core::frame::FrameDecoder::new();
+        decoder.feed(&bytes);
+        assert_eq!(
+            decoder.drain().unwrap()[0].control_pong_nonce(),
+            Some([5; 8])
+        );
+    }
 }
 
 #[tokio::test]
