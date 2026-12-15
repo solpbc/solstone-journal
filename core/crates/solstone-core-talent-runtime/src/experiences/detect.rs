@@ -233,6 +233,11 @@ pub fn render_stage1a_facet_digest(
                        omitted_exhaust: usize,
                        base_cap: usize|
      -> String {
+        let owner_line = if pool.owner.preferred.trim().is_empty() {
+            "Owner: (not configured)".to_owned()
+        } else {
+            format!("Owner: {} ({})", pool.owner.preferred, pool.owner.full_name)
+        };
         let mut lines = vec![
             format!(
                 "Target day: {} | Facet: {} — {}",
@@ -240,7 +245,7 @@ pub fn render_stage1a_facet_digest(
                 facet,
                 truncate_chars(&fmeta.description, 140)
             ),
-            format!("Owner: {} ({})", pool.owner.preferred, pool.owner.full_name),
+            owner_line,
         ];
         if !prev_items.is_empty() {
             let rel_open: Vec<&OpenPrevExperience> = open_prev
@@ -1297,13 +1302,13 @@ pub fn render_stage1b_arbitration_packet(
 
     let mut rendered = String::new();
     for excerpt_cap in [130usize, 85, 50] {
+        let owner_part = if pool.owner.preferred.trim().is_empty() {
+            "Owner: (not configured)".to_owned()
+        } else {
+            format!("Owner: {} ({})", pool.owner.preferred, pool.owner.full_name)
+        };
         let mut lines = vec![
-            format!(
-                "Target day: {} | Owner: {} ({})",
-                format_iso_day(&pool.day),
-                pool.owner.preferred,
-                pool.owner.full_name
-            ),
+            format!("Target day: {} | {owner_part}", format_iso_day(&pool.day)),
             "Enabled facets:".to_owned(),
         ];
         for (fn_name, fm) in &pool.facets {
@@ -2890,5 +2895,81 @@ mod tests {
                 row_ids(rejected.path(), facet)
             );
         }
+    }
+
+    #[test]
+    fn detect_packets_render_not_configured_when_owner_name_is_empty() {
+        let mut facets = BTreeMap::new();
+        facets.insert(
+            "personal".to_owned(),
+            crate::experiences::ActiveFacetInfo {
+                slug: "personal".to_owned(),
+                id: "personal".to_owned(),
+                description: "Personal life".to_owned(),
+            },
+        );
+        let item = PoolItem {
+            handle: "PE01".to_owned(),
+            day: "20261214".to_owned(),
+            is_prev_evening: false,
+            facet: "personal".to_owned(),
+            stream: "notes".to_owned(),
+            id: "a1".to_owned(),
+            activity: "notes".to_owned(),
+            start_s: 36000,
+            end_s: 37800,
+            start_hm: "10:00".to_owned(),
+            end_hm: "10:30".to_owned(),
+            duration_min: 30,
+            segments: vec!["20261214/notes/100000_0".to_owned()],
+            has_story: true,
+            has_media: false,
+            playback: None,
+            cross_facet_twins: vec![],
+            people: vec![],
+            corroborated_entity_ids: vec![],
+            has_unnamed_voice_attendees: false,
+            location_hints: vec![],
+            topics: vec![],
+            description: "Morning notes".to_owned(),
+            summary: "Wrote morning notes.".to_owned(),
+        };
+        let pool = DayPool {
+            day: "20261214".to_owned(),
+            prev_day: "20261213".to_owned(),
+            owner: super::super::prefilter::OwnerIdentity {
+                full_name: String::new(),
+                preferred: String::new(),
+                entity_id: String::new(),
+                aliases: vec![],
+            },
+            facets,
+            facet_prefixes: BTreeMap::new(),
+            items: vec![item.clone()],
+            excluded_keys: BTreeSet::new(),
+            open_prev_experiences: vec![],
+        };
+        let (p1, _) =
+            render_stage1a_facet_digest(&pool, "personal", &[], 4096, 512).expect("stage1a digest");
+        assert!(p1.contains("Owner: (not configured)"), "{p1}");
+        assert!(!p1.contains("Owner:  ()"), "{p1}");
+
+        let mut cands = vec![DetectedCandidate {
+            cand_id: "C1".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20261214".to_owned(),
+            topic_anchor: "morning notes".to_owned(),
+            title_hint: "Morning notes".to_owned(),
+            category: "solo_milestone".to_owned(),
+            extends_experience_id: None,
+            started_at: "2026-12-14T10:00:00".to_owned(),
+            ended_at: "2026-12-14T10:30:00".to_owned(),
+            activities: vec![],
+            handles: vec!["PE01".to_owned()],
+            items: vec![item],
+        }];
+        let p2 = render_stage1b_arbitration_packet(&pool, &mut cands, 4096, 512);
+        assert!(p2.contains("Owner: (not configured)"), "{p2}");
+        assert!(!p2.contains("Owner:  ()"), "{p2}");
     }
 }

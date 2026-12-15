@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation printed after saving the owner name via solstone journal init name.",
+  "context": "Stdout line from solstone journal init name.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2d248d4dbc79491105df16486ef7773165df1555f289929542eaffab78176b20",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

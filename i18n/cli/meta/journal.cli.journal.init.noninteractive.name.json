@@ -1,0 +1,28 @@
+{
+  "description": "Error when non-interactive init runs without a confirmed or suggested owner name.",
+  "context": "Stderr line for non-TTY solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "96d93a94373c1e4342b2cfda057d6950d8b7447a86d07f1cd01bf38c4c6ca195",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag",
+      "kind": "flag",
+      "value": "--name <name>"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init name <name>"
+    }
+  ]
+}

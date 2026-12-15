@@ -1,0 +1,16 @@
+{
+  "description": "Label for the owner name field during journal setup.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7acf5e1022b630d252071045d74f8ac8fdf8f7c5ef9acfea9ef616de2cb80aa8",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

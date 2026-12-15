@@ -5954,6 +5954,55 @@
       ]
     },
     {
+      "id": "journal.setup.name.error.invalid",
+      "source": "3db3ee18919e9ff4fd7dd55c496791f899c4ccb535254df2e3e3801a35744189",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.error.path",
+      "source": "60c8b299b436ddcb823c9a708c50145e54114e61797be749e8c78632ff3127df",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.error.placeholder",
+      "source": "319d70a5269b95b7e6781c09fdfca8c6340a5bb25919a2490bbbd25ff65db168",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.error.required",
+      "source": "103a62cec6143da3dc6321d1abcdcbdc91ab9cc129c5289b58225a01e6eb1e5e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.help",
+      "source": "04248e0813438cce890532bcd4f2780dc45d4a5f047271419f135d878e869cc2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.label",
+      "source": "7acf5e1022b630d252071045d74f8ac8fdf8f7c5ef9acfea9ef616de2cb80aa8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.setup.name.placeholder",
+      "source": "d593157736fe98b3bc3e85cb43e159a11ec14280c5b39778553d33fd2d5ce46a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.setup.refusal.action.is.required",
       "source": "4ebc1990bb42fb9cc934d58783ca35e5de414b2d90d11ae746fa9ab10cb119fc",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -465273,8 +465322,15 @@
       ]
     },
     {
+      "id": "journal.window.settings.config.detail.owner.name.invalid",
+      "source": "3db3ee18919e9ff4fd7dd55c496791f899c4ccb535254df2e3e3801a35744189",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.settings.config.detail.owner.name.must.not.be.a",
-      "source": "7e5a37840fc6173ecbd548e3675344d599e6887b5ecc2d6559167243ae79e980",
+      "source": "60c8b299b436ddcb823c9a708c50145e54114e61797be749e8c78632ff3127df",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -465333,6 +465389,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.settings.config.detail.owner.name.placeholder",
+      "source": "319d70a5269b95b7e6781c09fdfca8c6340a5bb25919a2490bbbd25ff65db168",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.settings.config.detail.photo.suggestions.run.only.in.a",

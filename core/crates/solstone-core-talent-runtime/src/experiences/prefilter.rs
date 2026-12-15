@@ -46,29 +46,35 @@ impl OwnerIdentity {
         let cfg_name = ident
             .and_then(|o| o.get("name"))
             .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
+            .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
         let cfg_preferred = ident
             .and_then(|o| o.get("preferred"))
             .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_owned);
+            .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
         let cfg_entity = ident
             .and_then(|o| o.get("entity"))
             .and_then(Value::as_str)
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
+        let principal_name = principal
+            .as_ref()
+            .and_then(|p| p.name.as_deref())
+            .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok());
 
         let full_name = cfg_name
-            .or_else(|| principal.as_ref().and_then(|p| p.name.clone()))
+            .or(principal_name)
             .or_else(|| cfg_preferred.clone())
-            .unwrap_or_else(|| "Owner".to_owned());
+            .unwrap_or_default();
         let preferred = cfg_preferred
-            .or_else(|| full_name.split_whitespace().next().map(str::to_owned))
-            .unwrap_or_else(|| "Owner".to_owned());
+            .or_else(|| {
+                full_name
+                    .split_whitespace()
+                    .next()
+                    .and_then(|raw| solstone_core_journal_config::validate_owner_name(raw).ok())
+            })
+            .or_else(|| (!full_name.is_empty()).then(|| full_name.clone()))
+            .unwrap_or_default();
         let entity_id = cfg_entity
             .or_else(|| principal.as_ref().and_then(|p| p.id.clone()))
             .unwrap_or_default();
@@ -1901,5 +1907,41 @@ mod tests {
         .unwrap()
         .clone();
         assert!(extract_row_fallback_summary(root, &multi_mixed, day, "personal", 200).2);
+    }
+
+    #[test]
+    fn owner_identity_load_leaves_empty_or_invalid_profiles_empty_and_falls_back_to_principal() {
+        for cfg in [
+            json!({"identity": {"name": "", "preferred": ""}}),
+            json!({"identity": {"name": "Owner", "preferred": "User"}}),
+            json!({"identity": {"name": "~/secret", "preferred": "Ada\nBad"}}),
+        ] {
+            let tmp = tempfile::tempdir().unwrap();
+            fs::create_dir_all(tmp.path().join("config")).unwrap();
+            fs::write(tmp.path().join("config/journal.json"), cfg.to_string()).unwrap();
+            let owner = OwnerIdentity::load(tmp.path());
+            assert_eq!(owner.full_name, "", "{cfg}");
+            assert_eq!(owner.preferred, "", "{cfg}");
+            assert!(!owner.aliases.iter().any(|a| a == "owner"), "{cfg}");
+        }
+
+        // Stored placeholder config falls through to a valid principal Person.
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir_all(tmp.path().join("config")).unwrap();
+        fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({"identity": {"name": "Owner", "preferred": "User"}}).to_string(),
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            tmp.path(),
+            "ada",
+            &json!({"id": "ada", "name": "Ada Lovelace", "type": "Person", "is_principal": true}),
+            None,
+        )
+        .unwrap();
+        let owner = OwnerIdentity::load(tmp.path());
+        assert_eq!(owner.full_name, "Ada Lovelace");
+        assert_eq!(owner.preferred, "Ada");
     }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when the entered owner name is a generic placeholder label.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "319d70a5269b95b7e6781c09fdfca8c6340a5bb25919a2490bbbd25ff65db168",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -40,13 +40,19 @@ const UNICODE_USER_PADDED: &str = "\u{001c}  adá  \u{001f}";
 const UNICODE_USER: &str = "adá";
 
 #[test]
-fn ios_process_account_does_not_supply_owner_names() {
+fn mobile_shared_process_accounts_do_not_supply_owner_names() {
     let identity = fallback_identity(
         account_owner_name(ok("Mobile User"), true),
         account_owner_name(ok("mobile"), true),
         ok(TZ),
     );
     assert_eq!(identity, (String::new(), String::new(), TZ.to_owned()));
+    let android_uid = fallback_identity(
+        account_owner_name(ok("u0_a241"), true),
+        account_owner_name(ok("u0_a241"), true),
+        ok(TZ),
+    );
+    assert_eq!(android_uid, (String::new(), String::new(), TZ.to_owned()));
     let desktop = fallback_identity(
         account_owner_name(ok(REAL), false),
         account_owner_name(ok(USER), false),

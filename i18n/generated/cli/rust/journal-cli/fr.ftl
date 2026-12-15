@@ -7992,6 +7992,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = la confi
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }configurer un nouveau journal depuis le terminal sans ouvrir de navigateur.{ "\u000a" }{ "\u000a" }sous-commandes :{ "\u000a" }  { "status" }    afficher la progression actuelle et la marque{ "\u000a" }  { "mark [--regenerate]" }      afficher ou régénérer une proposition de marque{ "\u000a" }  { "lock <proposal-id>" }      verrouiller de façon permanente la marque proposée{ "\u000a" }  { "thinking <choice>" }  enregistrer un choix de réflexion ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  terminer la configuration ({ "--timezone <iana>" } facultatif){ "\u000a" }{ "\u000a" }choix de réflexion :{ "\u000a" }  { "local" }         exécuter un modèle sur cet ordinateur{ "\u000a" }  { "byo" }           utiliser ton propre modèle{ "\u000a" }  { "confidential" }  utiliser le traitement confidentiel{ "\u000a" }  { "later" }         choisir plus tard{ "\u000a" }{ "\u000a" }options :{ "\u000a" }  { "--accept-mark" }      verrouiller la proposition de marque actuelle ou nouvellement générée{ "\u000a" }  { "--proposal-id <id>" }  verrouiller un identifiant de proposition précis{ "\u000a" }  { "--thinking <choice>" }     choisir la réflexion ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     définir un nom de fuseau horaire IANA{ "\u000a" }  { "--json" }             afficher une sortie lisible par machine
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = la marque de ton journal est déjà verrouillée et ne peut pas être régénérée.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e636f6e666c696374 = cette proposition de marque n’est plus actuelle. exécute { "solstone journal init mark" } pour voir l’identifiant de proposition actuel.
@@ -8000,7 +8002,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = Marq
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = la marque de ton journal est déjà verrouillée sur un autre identifiant ({ $current }).
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = la marque de ton journal n’est pas encore verrouillée. passe { "--accept-mark" } ou { "--proposal-id <id>" }, ou exécute d’abord { "solstone journal init mark" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = aucune option de réflexion n’est encore enregistrée. passe { "--thinking <local|byo|confidential|later>" }.
 
@@ -8009,6 +8023,10 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7061727469616c2e6d61726b2e6c6
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = verrouiller cette marque, en régénérer une nouvelle ou quitter ? { "[l/r/q]" } :
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = saisis { "l" } pour verrouiller, { "r" } pour régénérer ou { "q" } pour quitter.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = choisis la réflexion ({ "local" }, { "byo" }, { "confidential" }, { "later" }) :
 
@@ -8025,6 +8043,12 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e70726
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e617661696c61626c65 = Marque : indisponible pour l’instant
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = Marque : pas encore configurée
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = Configuration : incomplète
 
@@ -8049,6 +8073,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e7361766564 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6e666c696374 = choisis { "--accept-mark" } ou { "--proposal-id" }, pas les deux.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = option de réflexion inconnue "{ $choice }". options valides : { "local" }, { "byo" } (ton propre modèle), { "confidential" } (traitement confidentiel) ou { "later" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = passe l’identifiant de proposition obtenu avec { "solstone journal init mark" }.
 

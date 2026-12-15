@@ -719,6 +719,7 @@ mod tests {
                         self.first_read = false;
                         (self.state(), slow)
                     }
+                    ("POST", "/init/api/action", Some("save_name")) => (self.state(), false),
                     ("POST", "/init/api/action", Some("regenerate_mark")) => {
                         self.mark = "proposed";
                         (self.state(), false)

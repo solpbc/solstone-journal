@@ -36,6 +36,10 @@ struct JournalSetupCopyLoaderTests {
         for key in ["title", "help", "error", "permanence", "try_another", "continue"] {
             #expect(mark[key] is String)
         }
+        let name = try #require(document["name"] as? [String: Any])
+        for key in ["label", "placeholder", "help", "error_required", "error_path", "error_invalid", "error_placeholder"] {
+            #expect(name[key] is String)
+        }
         let thinking = try #require(document["thinking"] as? [String: Any])
         #expect((thinking["default_line"] as? String)?.contains("{size}") == true)
         for key in ["size_unknown", "later", "change", "continue", "choose_later"] {
@@ -113,6 +117,22 @@ struct JournalSetupCopyLoaderTests {
         await #expect(throws: JournalSetupCopyLoaderError.unqualified) {
             try await loader.load()
         }
+    }
+
+    @Test func legacyDocumentWithoutNameStillDecodes() throws {
+        var object = try #require(JSONSerialization.jsonObject(with: fixtureData()) as? [String: Any])
+        object.removeValue(forKey: "name")
+        let data = try JSONSerialization.data(withJSONObject: object)
+        let copy = try JournalSetupCopy.decodeQualified(data)
+        #expect(copy.name == nil)
+    }
+
+    @Test func currentFixtureDecodesNameGroup() throws {
+        let copy = try JournalSetupCopy.decodeQualified(try fixtureData())
+        let name = try #require(copy.name)
+        #expect(!name.label.isEmpty)
+        #expect(!name.errorRequired.isEmpty)
+        #expect(!name.errorPlaceholder.isEmpty)
     }
 
     @Test func cancelCallsCancelAllAndFails() async throws {

@@ -810,13 +810,18 @@ fn render_composer_packet_fitted(
         (0, 260),
     ];
 
+    let owner_line = if owner.preferred.trim().is_empty() {
+        "Owner name: (not configured — write neutrally without inventing a name or using \"Owner\" as a proper name)".to_owned()
+    } else {
+        format!(
+            "Owner name (ALWAYS refer to the owner in 3rd person using this name): {} (full name: {})",
+            owner.preferred, owner.full_name
+        )
+    };
     let mut rendered = String::new();
     for &(max_notes, max_story_chars) in tiers {
         let mut lines = vec![
-            format!(
-                "Owner name (ALWAYS refer to the owner in 3rd person using this name): {} (full name: {})",
-                owner.preferred, owner.full_name
-            ),
+            owner_line.clone(),
             // Omit facet.description completely so facet-level venues never bleed.
             format!("Primary facet: {primary_facet}"),
             format!(
@@ -1500,8 +1505,9 @@ pub fn postprocess_compose_output(
         inspect_prose_violations_for_language(&joined, packet.output_language.as_deref());
     let dup_title = title_duplicates_summary_opening(&title, &summary);
 
+    let has_owner_name = !packet.owner.preferred.trim().is_empty();
     let mut retry_reasons = Vec::new();
-    if !violations.second_person.is_empty() {
+    if has_owner_name && !violations.second_person.is_empty() {
         let uniq: BTreeSet<&str> = violations
             .second_person
             .iter()
@@ -1542,7 +1548,7 @@ pub fn postprocess_compose_output(
             uniq.into_iter().collect::<Vec<_>>().join(", ")
         ));
     }
-    if !violations.generic_owner_labels.is_empty() {
+    if has_owner_name && !violations.generic_owner_labels.is_empty() {
         let uniq: BTreeSet<&str> = violations
             .generic_owner_labels
             .iter()
@@ -1587,10 +1593,17 @@ pub fn postprocess_compose_output(
 
 /// Build a concise 1-shot corrective retry instruction when post-hooks fire.
 pub fn build_corrective_retry_suffix(audit: &ComposeAudit, owner_preferred: &str) -> String {
+    let voice_rule = if owner_preferred.trim().is_empty() {
+        "Write neutrally without inventing an owner name or using 'Owner' as a proper name (no unquoted I/my/me/we/our)".to_owned()
+    } else {
+        format!(
+            "Write strictly in third person using '{}' (no unquoted you/your/I/my/we/our and never 'the user'/'the owner')",
+            owner_preferred.trim()
+        )
+    };
     format!(
-        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. Write strictly in third person using '{}' (no unquoted you/your/I/my/we/our and never 'the user'/'the owner'), no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, keep `moments` to 1-5 chronological stages (max 6 key segment_refs per moment), and ensure `title` is a short heading distinct from `summary`'s opening sentence.",
+        "\n\nCORRECTION REQUIRED — your previous JSON draft violated mandatory rules:\n- {}\n\nRegenerate the complete JSON object fixing every issue above. {voice_rule}, no Speaker N labels, no verbatim '>' transcript dumps, no raw internal stream names (use natural words like notes/photo/terminal/screenshot), no sensitive codes/addresses/order IDs, keep `moments` to 1-5 chronological stages (max 6 key segment_refs per moment), and ensure `title` is a short heading distinct from `summary`'s opening sentence.",
         audit.retry_reasons.join("\n- "),
-        owner_preferred
     )
 }
 
@@ -2879,5 +2892,66 @@ mod tests {
             "Mina เช้าวันใหม่",
             "Mina เลื่อนการซ่อมประตูสวนไปวันพฤหัสบดี."
         ));
+    }
+
+    #[test]
+    fn empty_owner_identity_avoids_owner_rewrites_and_empty_name_retry_directives() {
+        let empty_owner = OwnerIdentity {
+            full_name: String::new(),
+            preferred: String::new(),
+            entity_id: String::new(),
+            aliases: vec![],
+        };
+        let packet_text = render_composer_packet_fitted(
+            &empty_owner,
+            "personal",
+            &[],
+            &BTreeMap::new(),
+            &[],
+            4096,
+        );
+        assert!(packet_text.contains("Owner name: (not configured"));
+        assert!(!packet_text.contains("(full name: )"));
+
+        let packet = ComposePacket {
+            experience_id: "exp-1".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: "20261214".to_owned(),
+            owner: empty_owner,
+            act_entries: vec![],
+            valid_act_handles: BTreeMap::new(),
+            valid_seg_refs: BTreeSet::new(),
+            valid_media_refs: BTreeSet::new(),
+            corroborated_people: vec![],
+            person_activity_handles: BTreeMap::new(),
+            grounding_corpus: String::new(),
+            prompt_text: packet_text,
+            output_language: None,
+        };
+        let raw = json!({
+            "title": "Evening walk",
+            "summary": "You walked around the park while the owner noted trail repairs.",
+            "locations": [],
+            "people_refs": [],
+            "moments": []
+        });
+        let (mut composed, audit) = postprocess_compose_output(&raw, &packet);
+        assert!(
+            !audit.needs_retry,
+            "unexpected retry: {:?}",
+            audit.retry_reasons
+        );
+
+        apply_deterministic_repair_for_owner(&mut composed, "");
+        assert!(!composed.summary.contains("Owner"));
+
+        let retry_audit = ComposeAudit {
+            needs_retry: true,
+            retry_reasons: vec!["literal Speaker N tokens: Speaker 1".to_owned()],
+            ..ComposeAudit::default()
+        };
+        let suffix = build_corrective_retry_suffix(&retry_audit, "");
+        assert!(!suffix.contains("using ''"));
+        assert!(suffix.contains("without inventing an owner name"));
     }
 }

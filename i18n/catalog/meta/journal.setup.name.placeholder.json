@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder inside the owner name field during journal setup.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d593157736fe98b3bc3e85cb43e159a11ec14280c5b39778553d33fd2d5ce46a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

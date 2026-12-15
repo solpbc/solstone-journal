@@ -300,6 +300,15 @@ const stubCopy = {
     try_another: "stub-try-another",
     continue: "stub-mark-continue"
   },
+  name: {
+    label: "stub-name-label",
+    placeholder: "stub-name-placeholder",
+    help: "stub-name-help",
+    error_required: "stub-name-required",
+    error_path: "stub-name-path",
+    error_invalid: "stub-name-invalid",
+    error_placeholder: "stub-name-placeholder-error"
+  },
   thinking: {
     title: "stub-thinking-title",
     choices: [
@@ -337,6 +346,9 @@ function defaultState() {
     schema: "solstone.setup-state.v1",
     done: false,
     redirect: "/app/home",
+    identity_name: "Ada",
+    identity_preferred: "Ada",
+    identity: { name: "Ada", suggested_name: null, confirmed: true, has_valid_name: true },
     mark: { render: null, state: "unavailable", proposal_id: null },
     thinking: { choice: null, saved: false, capability: "ok", download_bytes: null },
     downloads: { speech: { state: "idle" }, thinking: { state: "idle" } },
@@ -3321,6 +3333,183 @@ async function runTests(manifestDir) {
       await env.flush();
       assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
       assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+    }
+  }
+
+  // OWNER NAME ON STEP 3 (PRE-FILL, VALIDATION, SAVE ORDER, CONFLICT, RESTORE, LOCKED-MARK RESUME)
+  {
+    const unconfirmedState = (overrides = {}) => ({
+      ...defaultState(),
+      identity_name: 'Jane Doe',
+      identity_preferred: 'jdoe',
+      identity: { name: 'Jane Doe', suggested_name: 'Jane Doe', confirmed: false, has_valid_name: true },
+      mark: { state: 'proposed', proposal_id: 'P1', render: makeMark(['alpha', 'beta']) },
+      ...overrides,
+    });
+
+    // 1. Pre-fills OS-guessed name, preserves edited draft across polls, clears error on input,
+    //    rejects empty locally & server 400 owner_name_* without calling commit_mark,
+    //    then calls save_name BEFORE commit_mark and preserves name on proposal_conflict.
+    {
+      const env = createPageEnvironment(markup, scriptCode);
+      env.boot();
+      await settle();
+      env.nextPending('/init/api/state').resolve(unconfirmedState({
+        downloads: { thinking: { state: 'idle' }, speech: { state: 'downloading', attempt_id: 's1', bytes_done: 1, bytes_total: 10 } }
+      }));
+      await settle();
+
+      const input = env.doc.getElementById('setup-name');
+      const errEl = env.doc.getElementById('name-error');
+      const contBtn = env.doc.getElementById('mark-continue');
+      assert.strictEqual(input.value, 'Jane Doe');
+      assert.strictEqual(contBtn.disabled, false);
+
+      // Edit draft and verify poll does not overwrite it.
+      input.value = '   ';
+      for (const fn of input.listeners.input || []) fn({ target: input });
+      env.advanceTime(1000);
+      env.nextPending('/init/api/state').resolve(unconfirmedState());
+      await settle();
+      assert.strictEqual(input.value, '   ');
+      assert.strictEqual(contBtn.disabled, false);
+
+      // Empty submit shows inline error client-side, focuses input, never sends save_name/commit_mark.
+      contBtn.click();
+      await settle();
+      assert.strictEqual(errEl.hidden, false);
+      assert.strictEqual(errEl.textContent, stubCopy.name.error_required);
+      assert.strictEqual(input.getAttribute('aria-invalid'), 'true');
+      assert.strictEqual(input.getAttribute('aria-describedby'), 'name-error name-help');
+      assert.strictEqual(env.doc.activeElement, input);
+      assert.strictEqual(env.allRequests.filter(r => r.url === '/init/api/action').length, 0);
+
+      // Typing clears error and ARIA state.
+      input.value = '~/bad';
+      for (const fn of input.listeners.input || []) fn({ target: input });
+      assert.strictEqual(errEl.hidden, true);
+      assert.strictEqual(input.getAttribute('aria-invalid'), 'false');
+      assert.strictEqual(input.getAttribute('aria-describedby'), 'name-help');
+
+      // Non-empty invalid name goes to save_name; server 400 displays in #name-error and skips commit_mark.
+      contBtn.click();
+      await settle();
+      const badSave = env.nextPending('/init/api/action');
+      assert.deepStrictEqual(JSON.parse(badSave.opts.body), { action: 'save_name', name: '~/bad' });
+      badSave.reject({ reasonCode: 'owner_name_path', rawDetail: stubCopy.name.error_path });
+      await settle();
+      assert.strictEqual(errEl.hidden, false);
+      assert.strictEqual(errEl.textContent, stubCopy.name.error_path);
+      assert.strictEqual(input.getAttribute('aria-invalid'), 'true');
+      assert.strictEqual(env.doc.activeElement, input);
+      assert.strictEqual(
+        env.allRequests.filter(r => r.opts && r.opts.body && JSON.parse(r.opts.body).action === 'commit_mark').length,
+        0
+      );
+
+      // Valid name sends save_name BEFORE commit_mark; proposal_conflict preserves edited name across refresh.
+      input.value = 'Jane';
+      for (const fn of input.listeners.input || []) fn({ target: input });
+      contBtn.click();
+      await settle();
+      const goodSave = env.nextPending('/init/api/action');
+      assert.deepStrictEqual(JSON.parse(goodSave.opts.body), { action: 'save_name', name: 'Jane' });
+      goodSave.resolve({
+        ...unconfirmedState(),
+        identity_name: 'Jane',
+        identity_preferred: 'Jane',
+        identity: { name: 'Jane', suggested_name: null, confirmed: true, has_valid_name: true },
+      });
+      await settle();
+      const commitReq = env.nextPending('/init/api/action');
+      assert.deepStrictEqual(JSON.parse(commitReq.opts.body), { action: 'commit_mark', proposal_id: 'P1' });
+      commitReq.reject({ reasonCode: 'proposal_conflict', rawDetail: 'mark rotated' });
+      await settle();
+      env.nextPending('/init/api/state').resolve({
+        ...defaultState(),
+        identity_name: 'Jane',
+        identity_preferred: 'Jane',
+        identity: { name: 'Jane', suggested_name: null, confirmed: true, has_valid_name: true },
+        mark: { state: 'proposed', proposal_id: 'P2', render: makeMark(['gamma', 'delta']) },
+      });
+      await settle();
+      assert.strictEqual(input.value, 'Jane');
+      assert.strictEqual(env.doc.getElementById('setup-thinking').hidden, true);
+    }
+
+    // 2. Restore door works with empty name without triggering name validation.
+    {
+      const env = createPageEnvironment(markup, scriptCode);
+      env.boot();
+      await settle();
+      env.nextPending('/init/api/state').resolve(unconfirmedState({
+        identity_name: '',
+        identity_preferred: '',
+        identity: { name: '', suggested_name: null, confirmed: false, has_valid_name: false },
+        remaining_required_steps: ['mark', 'name', 'thinking'],
+      }));
+      await settle();
+      assert.strictEqual(env.doc.getElementById('setup-name').value, '');
+      env.doc.getElementById('restore-door').click();
+      await settle();
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, false);
+      assert.strictEqual(env.doc.getElementById('name-error').hidden, true);
+    }
+
+    // 3. Locked mark + unconfirmed name (including unavailable mark.render) keeps #setup-mark open
+    //    with #mark-continue enabled, hides try-another/permanence/restore, and advances on save_name alone.
+    {
+      const env = createPageEnvironment(markup, scriptCode);
+      env.boot();
+      await settle();
+      env.nextPending('/init/api/state').resolve({
+        ...defaultState(),
+        identity_name: '',
+        identity_preferred: '',
+        identity: { name: '', suggested_name: null, confirmed: false, has_valid_name: false },
+        mark: { state: 'locked', proposal_id: 'P_locked', render: null },
+        remaining_required_steps: ['name', 'thinking'],
+      });
+      await settle();
+      assert.strictEqual(env.doc.getElementById('setup-mark').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-thinking').hidden, true);
+      assert.strictEqual(env.doc.getElementById('mark-try-another').hidden, true);
+      assert.strictEqual(env.doc.getElementById('mark-permanence').hidden, true);
+      assert.strictEqual(env.doc.getElementById('restore-door').hidden, true);
+      assert.strictEqual(env.doc.getElementById('mark-continue').disabled, false);
+
+      // During locked-mark resume #name-help is hidden and #mark-help holds the name help copy;
+      // aria-describedby must reference mark-help rather than the hidden name-help.
+      const input = env.doc.getElementById('setup-name');
+      assert.strictEqual(env.doc.getElementById('name-help').hidden, true);
+      assert.strictEqual(input.getAttribute('aria-describedby'), 'mark-help');
+      env.doc.getElementById('mark-continue').click();
+      await settle();
+      assert.strictEqual(input.getAttribute('aria-invalid'), 'true');
+      assert.strictEqual(input.getAttribute('aria-describedby'), 'name-error mark-help');
+
+      input.value = 'Grace';
+      for (const fn of input.listeners.input || []) fn({ target: input });
+      assert.strictEqual(input.getAttribute('aria-describedby'), 'mark-help');
+      env.doc.getElementById('mark-continue').click();
+      await settle();
+      const saveReq = env.nextPending('/init/api/action');
+      assert.deepStrictEqual(JSON.parse(saveReq.opts.body), { action: 'save_name', name: 'Grace' });
+      saveReq.resolve({
+        ...defaultState(),
+        identity_name: 'Grace',
+        identity_preferred: 'Grace',
+        identity: { name: 'Grace', suggested_name: null, confirmed: true, has_valid_name: true },
+        mark: { state: 'locked', proposal_id: 'P_locked', render: null },
+        remaining_required_steps: ['thinking'],
+      });
+      await settle();
+      assert.strictEqual(env.doc.getElementById('setup-thinking').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-mark').hidden, true);
+      assert.strictEqual(
+        env.allRequests.filter(r => r.opts && r.opts.body && JSON.parse(r.opts.body).action === 'commit_mark').length,
+        0
+      );
     }
   }
 

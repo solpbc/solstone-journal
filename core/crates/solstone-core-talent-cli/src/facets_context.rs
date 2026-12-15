@@ -13,7 +13,7 @@ use solstone_core_facets::{
     ScopedFacetEntity, clues_roster, list_scoped_facet_entities_tolerant, observation_summary,
     observe_declared_facet_inventory, observe_facet_declaration,
 };
-use solstone_core_journal_config::{is_path_shaped_name, read_journal_config};
+use solstone_core_journal_config::{read_journal_config, validate_owner_name};
 
 const MAX_ENTITIES_PER_FACET: usize = clues_roster::MAX_CLUES_PER_FACET;
 const MAX_ENTITY_LINE_CHARS: usize = 240;
@@ -276,12 +276,9 @@ fn owner_display_name(journal_root: &Path) -> Option<String> {
 }
 
 fn usable_identity_label(value: Option<&Value>) -> Option<String> {
-    let value = value.and_then(Value::as_str)?;
-    if value.trim().is_empty() || is_path_shaped_name(value) {
-        None
-    } else {
-        Some(value.trim().to_owned())
-    }
+    value
+        .and_then(Value::as_str)
+        .and_then(|raw| validate_owner_name(raw).ok())
 }
 
 fn principal_role_line(
@@ -1397,5 +1394,29 @@ mod tests {
             !past_block.contains("more entities"),
             "filtered shared entities should not inflate omitted count: {past_block}"
         );
+    }
+
+    #[test]
+    fn usable_identity_label_rejects_placeholders_paths_and_control_chars() {
+        assert_eq!(
+            usable_identity_label(Some(&Value::String("  Ada  ".to_owned()))),
+            Some("Ada".to_owned())
+        );
+        for rejected in [
+            "",
+            "   ",
+            "~/secret",
+            "a/b",
+            "Ada\nBad",
+            "Owner",
+            "User",
+            "Speaker 1",
+        ] {
+            assert_eq!(
+                usable_identity_label(Some(&Value::String(rejected.to_owned()))),
+                None,
+                "{rejected:?}"
+            );
+        }
     }
 }

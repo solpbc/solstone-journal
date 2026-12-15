@@ -13839,6 +13839,32 @@ journal.cli.journal.init.error.utf8 = arguments to { $cmd } must be valid UTF-8.
 
 journal.cli.journal.init.error.request = setup request failed: { $message }
 
+journal.cli.journal.init.help.v2 = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }set up a new journal from the terminal without opening a browser.{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }    show current setup progress, name, and mark{ $line_break }  { $sub_name }      save the name your journal uses for you{ $line_break }  { $sub_mark }      show or regenerate a mark proposal{ $line_break }  { $sub_lock }      permanently lock the proposed mark{ $line_break }  { $sub_thinking }  save a thinking choice ({ $choices }){ $line_break }  { $sub_finalize }  finish setup (optional { $flag_name }, { $flag_tz }){ $line_break }{ $line_break }thinking choices:{ $line_break }  { $tok_local }         run a model on this computer{ $line_break }  { $tok_byo }           use your own model{ $line_break }  { $tok_conf }  use confidential processing{ $line_break }  { $tok_later }         choose later{ $line_break }{ $line_break }options:{ $line_break }  { $flag_name }          set the name your journal uses for you{ $line_break }  { $flag_accept }      lock the current or newly generated mark proposal{ $line_break }  { $flag_prop }  lock a specific proposal ID{ $line_break }  { $flag_think }     choose thinking ({ $choices }){ $line_break }  { $flag_tz }     set an IANA time zone name{ $line_break }  { $flag_json }             print machine-readable output
+
+journal.cli.journal.init.prompt.name.default = your name [{ $default }] (press Enter to keep):
+
+journal.cli.journal.init.prompt.name.required = your name (first name, or what you go by):
+
+journal.cli.journal.init.name.error.required = enter the name you want your journal to use.
+
+journal.cli.journal.init.name.error.path = enter a name, not a file path.
+
+journal.cli.journal.init.name.error.invalid = enter your name as plain text.
+
+journal.cli.journal.init.name.error.placeholder = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+journal.cli.journal.init.noninteractive.name = no name is confirmed yet. pass { $flag } or run { $cmd } first.
+
+journal.cli.journal.init.usage.missing.name = pass a name after { $cmd } (for example: { $example }).
+
+journal.cli.journal.init.name.saved = saved name: { $name }
+
+journal.cli.journal.init.status.name.confirmed = Name: { $name }
+
+journal.cli.journal.init.status.name.suggested = Name: not confirmed yet (suggested: { $name })
+
+journal.cli.journal.init.status.name.unset = Name: not set yet
+
 journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }inspect, retry, or stop paused journal recovery on this computer without a paired device.{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }  show whether your journal is paused in recovery{ $line_break }  { $sub_retry }   retry a pending recovery restore{ $line_break }  { $sub_stop }    stop an active recovery restore{ $line_break }{ $line_break }retry options:{ $line_break }  { $flag_file }     read recovery key from a file{ $line_break }  { $flag_stdin }           read recovery key from standard input{ $line_break }  { $flag_snap }              verify expected snapshot ID{ $line_break }  { $flag_sub }          verify expected subtree{ $line_break }  { $flag_byo }  read own-storage credentials from a file{ $line_break }  { $flag_broker }       confirm the services portal URL to refresh saved backup credentials{ $line_break }  { $flag_json }                         print machine-readable output
 
 journal.cli.journal.recovery.not.paused = your journal isn't paused in recovery.

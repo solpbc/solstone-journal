@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value};
-use solstone_core_journal_config::{is_path_shaped_name, plain_defaults, read_journal_config};
+use solstone_core_journal_config::{plain_defaults, read_journal_config, validate_owner_name};
 
 use solstone_core_talent_config::read_frontmatter;
 
@@ -129,12 +129,33 @@ fn template_vars(
     let config = read.config.unwrap_or_else(plain_defaults);
     let identity = config.get("identity").and_then(Value::as_object);
     let mut vars = identity.map_or_else(BTreeMap::new, flatten_identity);
+    ensure_owner_name_vars(&mut vars);
     vars.insert("now".to_owned(), format_current_datetime());
     for (key, value) in context {
         vars.insert(key.clone(), value.clone());
         vars.insert(python_capitalize(key), python_capitalize(value));
     }
     Ok(vars)
+}
+
+const FALLBACK_OWNER_LABEL: &str = "the journal owner";
+
+fn ensure_owner_name_vars(vars: &mut BTreeMap<String, String>) {
+    let valid_name = vars.get("name").cloned();
+    let valid_preferred = vars.get("preferred").cloned();
+    let (name, preferred) = match (valid_name, valid_preferred) {
+        (Some(name), Some(preferred)) => (name, preferred),
+        (Some(name), None) => (name.clone(), name),
+        (None, Some(preferred)) => (preferred.clone(), preferred),
+        (None, None) => (
+            FALLBACK_OWNER_LABEL.to_owned(),
+            FALLBACK_OWNER_LABEL.to_owned(),
+        ),
+    };
+    vars.insert("name".to_owned(), name.clone());
+    vars.insert("Name".to_owned(), python_capitalize(&name));
+    vars.insert("preferred".to_owned(), preferred.clone());
+    vars.insert("Preferred".to_owned(), python_capitalize(&preferred));
 }
 
 fn flatten_identity(identity: &Map<String, Value>) -> BTreeMap<String, String> {
@@ -151,9 +172,12 @@ fn flatten_identity(identity: &Map<String, Value>) -> BTreeMap<String, String> {
             // Only name/preferred are owner display labels. Timezone is IANA
             // (`America/Denver`) and is slash-containing by design; bio is
             // prompt prose; aliases is a list and never enters this branch.
-            if matches!(key.as_str(), "name" | "preferred")
-                && (value.trim().is_empty() || is_path_shaped_name(&value))
-            {
+            if matches!(key.as_str(), "name" | "preferred") {
+                let Ok(valid) = validate_owner_name(&value) else {
+                    continue;
+                };
+                vars.insert(key.clone(), valid.clone());
+                vars.insert(python_capitalize(key), python_capitalize(&valid));
                 continue;
             }
             vars.insert(key.clone(), value.clone());
@@ -388,18 +412,30 @@ mod tests {
     }
 
     #[test]
-    fn path_shaped_identity_name_is_left_unsubstituted() {
+    fn path_shaped_identity_name_cross_falls_back_to_usable_preferred() {
         assert_eq!(
             compose_identity_labels(r#"{"name":"~/secret","preferred":"Ada"}"#),
-            "$name/$Name|Ada/Ada"
+            "Ada/Ada|Ada/Ada"
         );
     }
 
     #[test]
-    fn path_shaped_identity_preferred_is_left_unsubstituted() {
+    fn path_shaped_identity_preferred_cross_falls_back_to_usable_name() {
         assert_eq!(
             compose_identity_labels(r#"{"name":"Rae","preferred":"a/b"}"#),
-            "Rae/Rae|$preferred/$Preferred"
+            "Rae/Rae|Rae/Rae"
+        );
+    }
+
+    #[test]
+    fn single_field_identity_populates_both_name_and_preferred() {
+        assert_eq!(
+            compose_identity_labels(r#"{"name":"Rae","preferred":""}"#),
+            "Rae/Rae|Rae/Rae"
+        );
+        assert_eq!(
+            compose_identity_labels(r#"{"name":"","preferred":"Ada"}"#),
+            "Ada/Ada|Ada/Ada"
         );
     }
 
@@ -412,15 +448,75 @@ mod tests {
     }
 
     #[test]
-    fn missing_empty_and_whitespace_identity_labels_are_left_unsubstituted() {
+    fn missing_empty_placeholder_and_control_identity_labels_fall_back_cleanly() {
+        let expected = "the journal owner/The journal owner|the journal owner/The journal owner";
+        for identity in [
+            "{}",
+            r#"{"name":"","preferred":"   "}"#,
+            r#"{"name":"Owner","preferred":"User"}"#,
+            r#"{"name":"~/secret","preferred":"a/b"}"#,
+            r#"{"name":"Ada\u0000Lovelace","preferred":"Ada\nLovelace"}"#,
+        ] {
+            assert_eq!(compose_identity_labels(identity), expected, "{identity}");
+        }
+
+        // Config with no `identity` section at all also avoids literal `$name`/`$preferred`,
+        // while explicit context overrides still take precedence.
+        let root = tempfile::tempdir().expect("root");
+        fs::create_dir_all(root.path().join("config")).expect("config");
+        fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"setup":{"completed_at":1}}"#,
+        )
+        .expect("config");
+        let rendered = compose_prompt_body(
+            "$name/$Name|$preferred/$Preferred",
+            root.path(),
+            &root.path().join("templates"),
+            &BTreeMap::new(),
+        )
+        .expect("compose");
+        assert_eq!(rendered, expected);
+
+        let context = vars(&[("name", "context")]);
+        let overridden = compose_prompt_body(
+            "$name/$Name|$preferred/$Preferred",
+            root.path(),
+            &root.path().join("templates"),
+            &context,
+        )
+        .expect("compose");
         assert_eq!(
-            compose_identity_labels("{}"),
-            "$name/$Name|$preferred/$Preferred"
+            overridden,
+            "context/Context|the journal owner/The journal owner"
         );
-        assert_eq!(
-            compose_identity_labels(r#"{"name":"","preferred":"   "}"#),
-            "$name/$Name|$preferred/$Preferred"
-        );
+    }
+
+    #[test]
+    fn sense_static_template_never_leaves_owner_placeholders_unsubstituted() {
+        let sense_static = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../payload/solstone/think/templates/sense_static.md");
+        let body = fs::read_to_string(&sense_static).expect("sense_static.md exists");
+
+        for config_json in [
+            r#"{"identity":{"name":"Ada Lovelace","preferred":"Ada"}}"#,
+            r#"{"setup":{"completed_at":1}}"#,
+            r#"{"identity":{"name":"","preferred":""}}"#,
+        ] {
+            let root = tempfile::tempdir().expect("root");
+            fs::create_dir_all(root.path().join("config")).expect("config");
+            fs::write(root.path().join("config/journal.json"), config_json).expect("config");
+            let rendered = compose_prompt_body(
+                &body,
+                root.path(),
+                &root.path().join("templates"),
+                &BTreeMap::new(),
+            )
+            .expect("compose sense_static");
+            assert!(!rendered.contains("$owner_name"), "{config_json}");
+            assert!(!rendered.contains("$preferred"), "{config_json}");
+            assert!(!rendered.contains("$name"), "{config_json}");
+        }
     }
 
     #[test]

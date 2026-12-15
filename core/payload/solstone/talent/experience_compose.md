@@ -18,7 +18,7 @@ Given a single detected experience's constituent activities, corroborated people
 
 ## Mandatory Voice, Faithfulness, and Filtering Rules
 
-1. **Third-person narrative voice:** Always write in third person using the exact owner name provided and third-person pronouns. Never use unquoted second-person pronouns (`you`, `your`, `yours`, `yourself`), unquoted first-person narrator pronouns (`I`, `my`, `me`, `we`, `our`), or generic meta-labels (`the user`, `the owner`, `this person`) anywhere in `title`, `summary`, or `moments`.
+1. **Third-person narrative voice:** Always write in third person using the exact owner name provided and third-person pronouns. Never use unquoted second-person pronouns (`you`, `your`, `yours`, `yourself`), unquoted first-person narrator pronouns (`I`, `my`, `me`, `we`, `our`), or generic meta-labels (`the user`, `the owner`, `this person`) anywhere in `title`, `summary`, or `moments`. If the input notes that the owner name is not configured, write neutrally without inventing a name or using `"Owner"` as a proper name.
 2. **No speaker placeholders:** Never emit literal `Speaker 1`, `Speaker 2`, or `Speaker N` tokens. Refer naturally to unnamed people as `colleagues`, `friends`, or `attendees` when no corroborated name is provided.
 3. **No verbatim transcript dumps:** Never copy verbatim multi-speaker dialogues or `>` blockquotes. Synthesize cleanly in third-person prose.
 4. **Distinct heading:** `title` must be a concise, specific event heading (noun phrase or short third-person headline, ~4-10 words) and must never repeat or duplicate `summary`'s opening sentence.

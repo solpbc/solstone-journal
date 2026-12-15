@@ -1208,11 +1208,11 @@ mod tests {
         let _ = solstone_core_sol_link::establish::current_candidate(temp.path());
         let _ = solstone_core_sol_link::establish::lock_in(temp.path());
 
-        // 5. POST /init/finalize with body {"lane":"local"}. Response JSON success is true.
+        // 5. POST /init/finalize with body {"lane":"later","name":"Ada"}. Response JSON success is true.
         let (status, fin_json) = make_request(
             Method::POST,
             "/init/finalize",
-            Some(serde_json::json!({"lane": "later"})),
+            Some(serde_json::json!({"lane": "later", "name": "Ada"})),
         )
         .await;
         assert_eq!(status, StatusCode::OK);

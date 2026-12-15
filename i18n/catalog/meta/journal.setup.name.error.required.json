@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when continuing setup with an empty name.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "103a62cec6143da3dc6321d1abcdcbdc91ab9cc129c5289b58225a01e6eb1e5e",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

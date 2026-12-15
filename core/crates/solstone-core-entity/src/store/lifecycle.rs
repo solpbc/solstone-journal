@@ -552,7 +552,7 @@ fn map_restore_guard_error(error: EntityStoreError) -> EntityLifecycleError {
     }
 }
 
-fn update_operation() -> EntityOperationContext {
+pub(super) fn update_operation() -> EntityOperationContext {
     EntityOperationContext {
         kind: EntityOperationKind::Update,
         caller: Value::Null,
@@ -561,7 +561,7 @@ fn update_operation() -> EntityOperationContext {
     }
 }
 
-fn now_iso() -> String {
+pub(super) fn now_iso() -> String {
     utc_z(Timestamp::now(), Precision::Micros)
 }
 

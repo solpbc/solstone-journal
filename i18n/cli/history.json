@@ -76652,6 +76652,119 @@
       "selector": null
     },
     {
+      "id": "journal.cli.journal.init.help.v2",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632",
+      "namespace": "journal.cli.journal.init.help",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        },
+        {
+          "name": "cmd_flow",
+          "kind": "command",
+          "value": "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]"
+        },
+        {
+          "name": "cmd_sub",
+          "kind": "command",
+          "value": "solstone journal init <status|name|mark|lock|thinking|finalize> [options]"
+        },
+        {
+          "name": "sub_status",
+          "kind": "command",
+          "value": "status"
+        },
+        {
+          "name": "sub_name",
+          "kind": "command",
+          "value": "name <name>"
+        },
+        {
+          "name": "sub_mark",
+          "kind": "command",
+          "value": "mark [--regenerate]"
+        },
+        {
+          "name": "sub_lock",
+          "kind": "command",
+          "value": "lock <proposal-id>"
+        },
+        {
+          "name": "sub_thinking",
+          "kind": "command",
+          "value": "thinking <choice>"
+        },
+        {
+          "name": "sub_finalize",
+          "kind": "command",
+          "value": "finalize"
+        },
+        {
+          "name": "choices",
+          "kind": "accepted-input",
+          "value": "local|byo|confidential|later"
+        },
+        {
+          "name": "tok_local",
+          "kind": "accepted-input",
+          "value": "local"
+        },
+        {
+          "name": "tok_byo",
+          "kind": "accepted-input",
+          "value": "byo"
+        },
+        {
+          "name": "tok_conf",
+          "kind": "accepted-input",
+          "value": "confidential"
+        },
+        {
+          "name": "tok_later",
+          "kind": "accepted-input",
+          "value": "later"
+        },
+        {
+          "name": "flag_name",
+          "kind": "flag",
+          "value": "--name <name>"
+        },
+        {
+          "name": "flag_accept",
+          "kind": "flag",
+          "value": "--accept-mark"
+        },
+        {
+          "name": "flag_prop",
+          "kind": "flag",
+          "value": "--proposal-id <id>"
+        },
+        {
+          "name": "flag_think",
+          "kind": "flag",
+          "value": "--thinking <choice>"
+        },
+        {
+          "name": "flag_tz",
+          "kind": "flag",
+          "value": "--timezone <iana>"
+        },
+        {
+          "name": "flag_json",
+          "kind": "flag",
+          "value": "--json"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.journal.init.mark.already.locked",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564",
       "namespace": "journal.cli.journal.init.mark.already",
@@ -76722,6 +76835,74 @@
       "selector": null
     },
     {
+      "id": "journal.cli.journal.init.name.error.invalid",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964",
+      "namespace": "journal.cli.journal.init.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.name.error.path",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468",
+      "namespace": "journal.cli.journal.init.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.name.error.placeholder",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572",
+      "namespace": "journal.cli.journal.init.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.name.error.required",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564",
+      "namespace": "journal.cli.journal.init.name.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.name.saved",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564",
+      "namespace": "journal.cli.journal.init.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.journal.init.noninteractive.mark",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b",
       "namespace": "journal.cli.journal.init.noninteractive",
@@ -76745,6 +76926,29 @@
           "name": "cmd",
           "kind": "command",
           "value": "solstone journal init mark"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.noninteractive.name",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65",
+      "namespace": "journal.cli.journal.init.noninteractive",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "flag",
+          "kind": "flag",
+          "value": "--name <name>"
+        },
+        {
+          "name": "cmd",
+          "kind": "command",
+          "value": "solstone journal init name <name>"
         }
       ],
       "selector": null
@@ -76831,6 +77035,38 @@
           "value": "q"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.prompt.name.default",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74",
+      "namespace": "journal.cli.journal.init.prompt.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "default",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.prompt.name.required",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564",
+      "namespace": "journal.cli.journal.init.prompt.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -76964,6 +77200,58 @@
       "id": "journal.cli.journal.init.status.mark.uncommitted",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564",
       "namespace": "journal.cli.journal.init.status.mark",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.status.name.confirmed",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564",
+      "namespace": "journal.cli.journal.init.status.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.status.name.suggested",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564",
+      "namespace": "journal.cli.journal.init.status.name",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.status.name.unset",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574",
+      "namespace": "journal.cli.journal.init.status.name",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -77214,6 +77502,29 @@
           "name": "tok_later",
           "kind": "accepted-input",
           "value": "later"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.init.usage.missing.name",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65",
+      "namespace": "journal.cli.journal.init.usage.missing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "cmd",
+          "kind": "command",
+          "value": "solstone journal init name"
+        },
+        {
+          "name": "example",
+          "kind": "command",
+          "value": "solstone journal init name Ada"
         }
       ],
       "selector": null

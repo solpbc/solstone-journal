@@ -404,6 +404,9 @@ async function startNewJournalAction() {
     firstRun.holdsJournal = false;
     firstRun.adopted = false;
     firstRun.steps = [];
+    firstRun.ownerName = '';
+    firstRun.ownerNameTouched = false;
+    firstRun.lastNameError = null;
     if (reply?.flow) renderFlow(reply.flow);
   } catch (error) {
     state.folderBusy = false;
@@ -429,6 +432,9 @@ async function switchJournalAction(targetPath, fromSetup = false) {
     firstRun.holdsJournal = false;
     firstRun.adopted = false;
     firstRun.steps = [];
+    firstRun.ownerName = '';
+    firstRun.ownerNameTouched = false;
+    firstRun.lastNameError = null;
     if (reply?.status) applyStatus(reply.status);
     if (reply?.folders !== undefined) state.folders = reply.folders;
     state.switchingJournal = true;
@@ -858,7 +864,47 @@ const firstRun = {
   steps: [],
   adopted: false,
   error: null,
+  ownerName: '',
+  ownerNameTouched: false,
+  lastNameError: null,
 };
+
+function canContinueMarkStep(view) {
+  if (!view || view.authoritative === false) return false;
+  return view.mark?.state === 'locked' || displayableMark(view.mark?.render);
+}
+
+function syncSetupNameFieldUi(nameInput, nameErrorEl, nameHelpEl, errorText, busy) {
+  if (!nameInput) return;
+  nameInput.disabled = Boolean(busy);
+  const hasError = typeof errorText === 'string' && errorText.length > 0;
+  nameInput.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+  nameInput.classList.toggle('input-error', hasError);
+  const describedBy = [];
+  if (hasError && nameErrorEl) describedBy.push(nameErrorEl.id);
+  if (nameHelpEl && !nameHelpEl.hidden) describedBy.push(nameHelpEl.id);
+  if (describedBy.length > 0) {
+    nameInput.setAttribute('aria-describedby', describedBy.join(' '));
+  } else {
+    nameInput.removeAttribute('aria-describedby');
+  }
+  if (nameErrorEl) {
+    nameErrorEl.textContent = hasError ? errorText : '';
+    nameErrorEl.hidden = !hasError;
+  }
+}
+
+function submitMarkStep() {
+  const currentView = state.flow;
+  if (!currentView || currentView.phase !== 'mark') return;
+  if (Boolean(currentView.busy) || !canContinueMarkStep(currentView)) return;
+  const proposalId = typeof currentView.mark?.proposal_id === 'string' ? currentView.mark.proposal_id : '';
+  call('flow', {
+    intent: 'continue-mark',
+    proposal_id: proposalId,
+    name: firstRun.ownerName,
+  });
+}
 
 let downloadWatchTimer = null;
 function syncDownloadWatch(watch) {
@@ -1171,11 +1217,19 @@ function renderSetupStatusError(check) {
 function renderFlow(view) {
   if (!view) return;
   const previousPhase = state.flow?.phase ?? null;
+  const previousMarkState = state.flow?.mark?.state ?? null;
+  const previousProposalId = state.flow?.mark?.proposal_id ?? null;
+  const previousAuthoritative = state.flow?.authoritative ?? null;
+  const previousError = state.flow?.error ?? null;
   state.flow = view;
   const resting = view.resting && view.creating_new_journal !== true;
   const finishing = setupRunningArmed && view.phase === 'home' && !resting;
   if (!finishing) setupHomeCheck = null;
   syncDownloadWatch(!finishing && view.watch_downloads);
+
+  if (view.phase === 'mark' && !firstRun.ownerNameTouched) {
+    firstRun.ownerName = typeof view.identity?.name === 'string' ? view.identity.name : '';
+  }
 
   if (view.phase !== 'welcome' && view.phase !== 'sign-in') {
     signInTouched = false;
@@ -1232,7 +1286,32 @@ function renderFlow(view) {
   const root = $('firstrun');
   const focused = document.activeElement;
   if (view.phase === previousPhase && focused && focused.tagName === 'INPUT' && root.contains(focused)) {
-    return;
+    if (view.phase === 'mark' && focused.id === 'setup-name') {
+      const structuralChange =
+        previousMarkState !== (view.mark?.state ?? null)
+        || previousProposalId !== (view.mark?.proposal_id ?? null)
+        || previousAuthoritative !== (view.authoritative ?? null)
+        || previousError !== (view.error ?? null);
+      if (!structuralChange) {
+        syncSetupNameFieldUi(
+          focused,
+          $('setup-name-error'),
+          $('setup-name-help'),
+          view.name_error,
+          view.busy
+        );
+        const primaryBtn = root.querySelector('[data-focus-key="primary"]');
+        if (primaryBtn) primaryBtn.disabled = Boolean(view.busy) || !canContinueMarkStep(view);
+        const tryBtn = root.querySelector('[data-focus-key="mark:try"]');
+        if (tryBtn) tryBtn.disabled = Boolean(view.busy) || view.authoritative === false;
+        const restoreBtn = root.querySelector('[data-setup-action="open-restore"]');
+        if (restoreBtn) restoreBtn.disabled = Boolean(view.busy) || view.authoritative === false;
+        firstRun.lastNameError = typeof view.name_error === 'string' && view.name_error.length > 0 ? view.name_error : null;
+        return;
+      }
+    } else {
+      return;
+    }
   }
 
   if (view.phase !== previousPhase) {
@@ -1458,37 +1537,39 @@ function renderFlow(view) {
     }
   } else if (view.phase === 'mark') {
     const markCopy = copy.mark || {};
-    const proposalId = typeof view.mark?.proposal_id === 'string' ? view.mark.proposal_id : '';
+    const nameCopy = copy.name || {};
+    const markLocked = view.mark?.state === 'locked';
     const markBox = el('div');
     const markMissing = view.mark?.render == null;
     if (!markMissing) renderMarkCard(markBox, view.mark.render);
-    const canCommit = view.authoritative !== false && displayableMark(view.mark?.render);
+    const canCommit = canContinueMarkStep(view);
 
-    put(lead,
-      el('h1', {}, document.createTextNode(markCopy.title || '')),
-      markCopy.help ? el('p', { class: 'muted' }, document.createTextNode(markCopy.help)) : null
-    );
+    const nameLabelText = nameCopy.label || 'your name';
+    const namePlaceholderText = nameCopy.placeholder || 'first name, or what you go by';
+    const nameHelpText = nameCopy.help || 'your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.';
 
-    card.classList.add('setup-card-center');
-    put(card,
+    if (markLocked) {
+      put(lead,
+        el('h1', {}, document.createTextNode(nameLabelText)),
+        el('p', { class: 'muted' }, document.createTextNode(nameHelpText))
+      );
+    } else {
+      put(lead,
+        el('h1', {}, document.createTextNode(markCopy.title || '')),
+        markCopy.help ? el('p', { class: 'muted' }, document.createTextNode(markCopy.help)) : null
+      );
+    }
+
+    const markBand = el('div', { class: 'setup-mark-band' });
+    put(markBand,
       markMissing
         ? (view.busy
           ? el('progress', { 'aria-label': markCopy.title || COPY.setupTitle })
-          : (markCopy.error ? el('p', { class: 'error' }, document.createTextNode(markCopy.error)) : null))
-        : markBox,
-      markCopy.permanence ? el('p', { class: 'faint' }, document.createTextNode(markCopy.permanence)) : null
+          : (!markLocked && markCopy.error ? el('p', { class: 'error' }, document.createTextNode(markCopy.error)) : null))
+        : markBox
     );
-
-    if (view.authoritative === false) {
-      card.append(el('button', {
-        type: 'button',
-        disabled: Boolean(view.busy),
-        'data-focus-key': 'retry-state',
-        on: { click: () => call('flow', { intent: 'retry-state' }) }
-      }, document.createTextNode(COPY.tryAgain)));
-    }
-    if (markCopy.try_another) {
-      card.append(el('button', {
+    if (!markLocked && markCopy.try_another) {
+      markBand.append(el('button', {
         type: 'button',
         class: 'setup-secondary',
         'data-focus-key': 'mark:try',
@@ -1501,7 +1582,66 @@ function renderFlow(view) {
         }
       }, document.createTextNode(markCopy.try_another)));
     }
-    if (view.mark?.state !== 'locked') {
+    if (!markLocked && markCopy.permanence) {
+      markBand.append(el('p', { class: 'faint' }, document.createTextNode(markCopy.permanence)));
+    }
+    if (view.authoritative === false) {
+      markBand.append(el('button', {
+        type: 'button',
+        disabled: Boolean(view.busy),
+        'data-focus-key': 'retry-state',
+        on: { click: () => call('flow', { intent: 'retry-state' }) }
+      }, document.createTextNode(COPY.tryAgain)));
+    }
+    if (view.error) {
+      markBand.append(el('p', { class: 'error setup-mark-error', role: 'alert' }, document.createTextNode(view.error)));
+    }
+
+    const nameHelpEl = el('p', { id: 'setup-name-help', class: 'faint' }, document.createTextNode(nameHelpText));
+    nameHelpEl.hidden = markLocked;
+    const nameErrorEl = el('p', { id: 'setup-name-error', class: 'error', role: 'alert' });
+    const nameInput = el('input', {
+      id: 'setup-name',
+      type: 'text',
+      value: firstRun.ownerName,
+      placeholder: namePlaceholderText,
+      required: true,
+      'aria-required': 'true',
+      autocomplete: 'name',
+      'data-focus-key': 'setup-name',
+      disabled: Boolean(view.busy),
+      on: {
+        input: () => {
+          const hadNameError = Boolean(state.flow?.name_error || firstRun.lastNameError);
+          firstRun.ownerName = nameInput.value;
+          firstRun.ownerNameTouched = true;
+          firstRun.lastNameError = null;
+          if (state.flow) state.flow.name_error = null;
+          syncSetupNameFieldUi(nameInput, nameErrorEl, nameHelpEl, null, state.flow?.busy);
+          if (hadNameError) {
+            call('flow', { intent: 'dismiss-name-error' }).catch(() => {});
+          }
+        },
+        keydown: event => {
+          if (event.key === 'Enter') {
+            if (typeof event.preventDefault === 'function') event.preventDefault();
+            submitMarkStep();
+          }
+        },
+      },
+    });
+    syncSetupNameFieldUi(nameInput, nameErrorEl, nameHelpEl, view.name_error, view.busy);
+
+    const nameBand = el('div', { class: 'setup-name-band' },
+      el('label', { for: 'setup-name', class: 'setup-card-h' }, document.createTextNode(nameLabelText)),
+      nameInput,
+      nameHelpEl,
+      nameErrorEl
+    );
+
+    put(card, markBand, el('hr', { class: 'setup-sep' }), nameBand);
+
+    if (!markLocked) {
       card.append(el('button', {
         type: 'button',
         class: 'link setup-restore-link',
@@ -1519,9 +1659,6 @@ function renderFlow(view) {
     if (view.waiting_for_restore === true) {
       card.append(el('p', { class: 'faint setup-restore-waiting' }, document.createTextNode(COPY.browserLine)));
     }
-    if (view.error) {
-      card.append(el('p', { class: 'error' }, document.createTextNode(view.error)));
-    }
 
     footerPrimary = el('button', {
       type: 'button',
@@ -1530,8 +1667,7 @@ function renderFlow(view) {
       disabled: Boolean(view.busy) || !canCommit,
       on: {
         click: () => {
-          if (!canCommit) return;
-          call('flow', { intent: 'commit-mark', proposal_id: proposalId });
+          submitMarkStep();
         }
       }
     }, document.createTextNode(markCopy.continue || COPY.continueButton));
@@ -1702,7 +1838,15 @@ function renderFlow(view) {
   root.append(band, sheet);
 
   show('firstrun');
-  if (view.phase !== previousPhase) {
+  const hasNameError = view.phase === 'mark' && typeof view.name_error === 'string' && view.name_error.length > 0;
+  firstRun.lastNameError = hasNameError ? view.name_error : null;
+  if (hasNameError) {
+    const nameInput = $('setup-name');
+    if (nameInput && !nameInput.disabled) {
+      nameInput.focus();
+    }
+    flowFocus = null;
+  } else if (view.phase !== previousPhase) {
     const heading = lead.querySelector('h1');
     if (heading) {
       heading.tabIndex = -1;
@@ -1722,6 +1866,9 @@ function renderFlow(view) {
 
 function landHome(view) {
   state.flow = view;
+  firstRun.ownerName = '';
+  firstRun.ownerNameTouched = false;
+  firstRun.lastNameError = null;
   clearSetupFrame();
   if (!homeLanded) {
     homeLanded = true;

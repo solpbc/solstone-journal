@@ -214,6 +214,15 @@ class DomElement extends DomNode {
     for (const handler of this.listeners.click || []) handler(event);
   }
 
+  dispatchEvent(event) {
+    const type = typeof event === 'string' ? event : event?.type;
+    const payload = typeof event === 'string'
+      ? { type, currentTarget: this, target: this, preventDefault() {} }
+      : { preventDefault() {}, ...event, currentTarget: this, target: this };
+    for (const handler of this.listeners[type] || []) handler(payload);
+    return true;
+  }
+
   querySelector(selector) {
     return query(this, selector);
   }
@@ -498,6 +507,8 @@ function view(extra) {
   return {
     busy: false,
     error: null,
+    name_error: null,
+    identity: { name: 'Ada', suggested_name: 'Ada', confirmed: false, has_valid_name: true },
     resting: false,
     sign_in: true,
     step: 1,
@@ -529,6 +540,15 @@ function view(extra) {
       login: { label: 'Sign in', help: 'Help' },
       folder: { title: 'Folder', help: 'Where' },
       mark: { title: 'Mark', help: 'Mh', error: 'mark-err', permanence: 'perm', try_another: 'Try', continue: 'Keep' },
+      name: {
+        label: 'your name',
+        placeholder: 'first name, or what you go by',
+        help: 'used in your stories',
+        error_required: 'enter the name you want your journal to use.',
+        error_path: 'enter a name, not a file path.',
+        error_invalid: 'enter your name as plain text.',
+        error_placeholder: 'enter a name you go by.',
+      },
       thinking: {
         title: 'Thinking',
         change: 'Change',
@@ -1263,7 +1283,7 @@ paint(view({
   mark: { proposal_id: 'prop-1', render: null, state: 'proposed' },
 }));
 click('Keep');
-if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error('null render committed');
+if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error('null render committed');
 pass('proposed null does not commit');
 
 // 7. empty mark does not commit
@@ -1273,7 +1293,7 @@ paint(view({
   mark: { proposal_id: 'prop-1', render: {}, state: 'proposed' },
 }));
 click('Keep');
-if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error('empty mark committed');
+if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error('empty mark committed');
 pass('empty mark does not commit');
 
 // 8. malformed mark does not commit
@@ -1289,7 +1309,7 @@ for (const bm of badMarks) {
     mark: { proposal_id: 'prop-1', render: bm, state: 'proposed' },
   }));
   click('Keep');
-  if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error('bad mark committed');
+  if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error('bad mark committed');
 }
 pass('malformed mark does not commit');
 
@@ -1312,8 +1332,8 @@ if (!query(root(), 'path') || !query(root(), 'circle')) {
 }
 click('Keep');
 const commitMsg = inbox.shift();
-if (commitMsg?.cmd !== 'flow' || commitMsg?.args?.intent !== 'commit-mark' || commitMsg?.args?.proposal_id !== 'prop-painted-id') {
-  throw new Error(`commit-mark did not post painted id: ${JSON.stringify(commitMsg)}`);
+if (commitMsg?.cmd !== 'flow' || commitMsg?.args?.intent !== 'continue-mark' || commitMsg?.args?.proposal_id !== 'prop-painted-id' || commitMsg?.args?.name !== 'Ada') {
+  throw new Error(`continue-mark did not post painted id and name: ${JSON.stringify(commitMsg)}`);
 }
 pass('literal mark shows both glyphs and both words and commits the painted id');
 
@@ -1329,7 +1349,7 @@ paint(view({
   mark: { proposal_id: 'prop-strip', render: stripRender, state: 'proposed' },
 }));
 click('Keep');
-if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error('stripped mark committed');
+if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error('stripped mark committed');
 pass('mark whose glyphs strip does not commit');
 for (const svg of ['<path/>', '<path d=""/>', '<path d="M0 0"/>', '<circle r="0"/>']) {
   paint(view({ phase: 'mark', step: 3,
@@ -1338,7 +1358,7 @@ for (const svg of ['<path/>', '<path d=""/>', '<path d="M0 0"/>', '<circle r="0"
     } },
   }));
   click('Keep');
-  if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error(`empty geometry committed: ${svg}`);
+  if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error(`empty geometry committed: ${svg}`);
 }
 pass('empty geometry never enables commit');
 const catalog = JSON.parse(readFileSync(join(here, '../../solstone-core-sol-link/assets/mark_assets/glyphs.json'), 'utf8'));
@@ -1565,7 +1585,7 @@ paint(view({
 }));
 if (!buttons().some(b => b.textContent.trim() === 'try again')) throw new Error('mark missing try again on unauthoritative');
 click('Keep');
-if (inbox.some(m => m.args?.intent === 'commit-mark')) throw new Error('unauthoritative mark committed');
+if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) throw new Error('unauthoritative mark committed');
 click('try again');
 const retryMarkMsg = inbox.shift();
 if (retryMarkMsg?.cmd !== 'flow' || retryMarkMsg?.args?.intent !== 'retry-state') {
@@ -2172,7 +2192,7 @@ const tryAnotherMsg = inbox.shift();
 if (tryAnotherMsg?.cmd !== 'flow' || tryAnotherMsg?.args?.intent !== 'regenerate-mark') {
   throw new Error(`expected regenerate-mark, got ${JSON.stringify(tryAnotherMsg)}`);
 }
-if (inbox.some(m => m.args?.intent === 'commit-mark')) {
+if (inbox.some(m => m.args?.intent === 'continue-mark' || m.args?.intent === 'commit-mark')) {
   throw new Error('pressEnter committed mark instead of regenerating');
 }
 pass('pressEnter on try another triggers regenerate-mark');
@@ -2416,6 +2436,157 @@ pass('tight and blocked hardware fit bands preselect byo with fit summary on Win
   }
 }
 pass('mark step restore-from-backup visibility, lock gating, and waiting state');
+
+// Step 3 owner name field: pre-fill, in-place error/ARIA patch on focused input,
+// unfocused footer Continue moves focus to #setup-name, input clears error, Enter submits,
+// restore bypasses empty name, and locked-mark resume keeps Continue enabled.
+{
+  // Reset via home transition so ownerNameTouched starts false.
+  paint(view({ phase: 'home', step: null }));
+  const markRender = cachedSeedMark();
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    identity: { name: 'Ada', suggested_name: 'Ada', confirmed: false, has_valid_name: true },
+    mark: { state: 'proposed', proposal_id: 'prop-name-1', render: markRender },
+  }));
+  const input = $('setup-name');
+  if (!input || input.value !== 'Ada') {
+    throw new Error(`expected #setup-name pre-filled with Ada, got ${input?.value}`);
+  }
+  if (input.getAttribute('aria-invalid') !== 'false' || input.getAttribute('aria-describedby') !== 'setup-name-help') {
+    throw new Error(`unexpected initial ARIA on #setup-name: ${input.getAttribute('aria-invalid')} / ${input.getAttribute('aria-describedby')}`);
+  }
+
+  // Focused input: typing bad value, pressing Enter sends continue-mark; error patches in place without replacing input or losing draft/focus.
+  input.focus();
+  input.value = 'a/b';
+  input.dispatchEvent({ type: 'input' });
+  inbox.length = 0;
+  flowPlan.push({ manual: true });
+  input.dispatchEvent({ type: 'keydown', key: 'Enter' });
+  const enterMsg = inbox.shift();
+  if (enterMsg?.cmd !== 'flow' || enterMsg?.args?.intent !== 'continue-mark' || enterMsg?.args?.name !== 'a/b' || enterMsg?.args?.proposal_id !== 'prop-name-1') {
+    throw new Error(`Enter on #setup-name did not post continue-mark: ${JSON.stringify(enterMsg)}`);
+  }
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    name_error: 'enter a name, not a file path.',
+    identity: { name: 'Ada', suggested_name: 'Ada', confirmed: false, has_valid_name: true },
+    mark: { state: 'proposed', proposal_id: 'prop-name-1', render: markRender },
+  }));
+  if ($('setup-name') !== input) {
+    throw new Error('focused #setup-name node was replaced on name_error repaint');
+  }
+  if (document.activeElement !== input || input.value !== 'a/b') {
+    throw new Error(`focused #setup-name lost focus or draft: active=${document.activeElement?.id} val=${input.value}`);
+  }
+  const errEl = $('setup-name-error');
+  if (!errEl || errEl.hidden || errEl.textContent !== 'enter a name, not a file path.') {
+    throw new Error(`#setup-name-error not patched in place: hidden=${errEl?.hidden} text=${errEl?.textContent}`);
+  }
+  if (input.getAttribute('aria-invalid') !== 'true' || input.getAttribute('aria-describedby') !== 'setup-name-error setup-name-help') {
+    throw new Error(`ARIA not updated in place: ${input.getAttribute('aria-invalid')} / ${input.getAttribute('aria-describedby')}`);
+  }
+
+  // Input event clears error, restores ARIA, and tells Rust to dismiss session.name_error
+  // so a background download-watch repaint cannot resurrect the cleared error.
+  inbox.length = 0;
+  flowPlan.push({ manual: true });
+  input.value = '';
+  input.dispatchEvent({ type: 'input' });
+  if (!$('setup-name-error')?.hidden || input.getAttribute('aria-invalid') !== 'false' || input.getAttribute('aria-describedby') !== 'setup-name-help') {
+    throw new Error('input event did not clear error and restore ARIA');
+  }
+  const dismissMsg = inbox.shift();
+  if (dismissMsg?.cmd !== 'flow' || dismissMsg?.args?.intent !== 'dismiss-name-error') {
+    throw new Error(`input after name_error did not send dismiss-name-error: ${JSON.stringify(dismissMsg)}`);
+  }
+  // Subsequent typing with no active name_error must not spam dismiss-name-error.
+  input.dispatchEvent({ type: 'input' });
+  if (inbox.length !== 0) {
+    throw new Error(`input without active name_error unexpectedly sent flow intent: ${JSON.stringify(inbox)}`);
+  }
+
+  // Clicking unfocused footer Continue with empty name keeps Continue enabled and moves focus to #setup-name on error (not primary button).
+  const continueBtn = root().querySelector('[data-focus-key="primary"]');
+  if (!continueBtn || continueBtn.disabled) {
+    throw new Error('footer Continue button should stay enabled when #setup-name is empty');
+  }
+  continueBtn.focus();
+  flowPlan.push({ manual: true });
+  continueBtn.click();
+  const emptyClickMsg = inbox.shift();
+  if (emptyClickMsg?.args?.intent !== 'continue-mark' || emptyClickMsg?.args?.name !== '') {
+    throw new Error(`clicking Continue with empty name did not send continue-mark: ${JSON.stringify(emptyClickMsg)}`);
+  }
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    name_error: 'enter the name you want your journal to use.',
+    identity: { name: 'Ada', suggested_name: 'Ada', confirmed: false, has_valid_name: true },
+    mark: { state: 'proposed', proposal_id: 'prop-name-1', render: markRender },
+  }));
+  if (document.activeElement?.id !== 'setup-name') {
+    throw new Error(`expected focus on #setup-name after unfocused Continue name_error, got ${document.activeElement?.id || document.activeElement?.getAttribute?.('data-focus-key')}`);
+  }
+  if ($('setup-name')?.value !== '') {
+    throw new Error(`cleared draft was overwritten by server suggestion: ${$('setup-name')?.value}`);
+  }
+
+  // Restore link works with empty #setup-name without blocking on name validation.
+  const beforeRestoreCalls = calls.length;
+  const restoreLink = root().querySelector('[data-setup-action="open-restore"]');
+  if (!restoreLink || restoreLink.disabled) throw new Error('restore link disabled when name is empty');
+  restoreLink.click();
+  if (!calls.slice(beforeRestoreCalls).some(c => c.cmd === 'flow' && c.args?.intent === 'open-restore')) {
+    throw new Error('restore link did not emit open-restore when name is empty');
+  }
+
+  // Locked-mark resume (even with render === null): switches heading to name label, hides try another/restore/help, keeps Continue enabled.
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    name_error: null,
+    identity: { name: 'Ada', suggested_name: 'Ada', confirmed: false, has_valid_name: true },
+    mark: { state: 'locked', proposal_id: null, render: null },
+  }));
+  if (root().querySelector('h1')?.textContent.trim() !== 'your name') {
+    throw new Error(`locked-mark resume did not switch heading to your name: ${root().querySelector('h1')?.textContent}`);
+  }
+  if (root().querySelector('[data-focus-key="mark:try"]') || root().querySelector('[data-setup-action="open-restore"]')) {
+    throw new Error('locked-mark resume should hide try another and restore');
+  }
+  if (!$('setup-name-help')?.hidden) {
+    throw new Error('locked-mark resume should hide duplicate #setup-name-help');
+  }
+  if (root().querySelector('.setup-mark-band .error')) {
+    throw new Error('locked-mark resume with render === null should not render mark load error');
+  }
+  const resumeBtn = root().querySelector('[data-focus-key="primary"]');
+  if (!resumeBtn || resumeBtn.disabled) {
+    throw new Error('locked-mark resume disabled footer Continue when render is null');
+  }
+  $('setup-name').value = 'Grace';
+  $('setup-name').dispatchEvent({ type: 'input' });
+  inbox.length = 0;
+  flowPlan.push({ manual: true });
+  resumeBtn.click();
+  const resumeMsg = inbox.shift();
+  if (resumeMsg?.args?.intent !== 'continue-mark' || resumeMsg?.args?.name !== 'Grace') {
+    throw new Error(`locked-mark resume did not post continue-mark with Grace: ${JSON.stringify(resumeMsg)}`);
+  }
+}
+pass('Step 3 owner name field pre-fill, in-place error patch, focus move, input clear, Enter, restore bypass, and locked resume');
 
 // Location pane: start-new confirmation, stop error, second-run folder reset, switch confirmation,
 // gating, setup footer return link (incl. setup_failed), stale diskUsage discard, and homeLanded reload.

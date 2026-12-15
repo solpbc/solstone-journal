@@ -1924,6 +1924,15 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             "try_another": text(locale, "journal.setup.mark.try.another"),
             "continue": text(locale, "journal.setup.folder.continue")
         },
+        "name": {
+            "label": text(locale, "journal.setup.name.label"),
+            "placeholder": text(locale, "journal.setup.name.placeholder"),
+            "help": text(locale, "journal.setup.name.help"),
+            "error_required": text(locale, "journal.setup.name.error.required"),
+            "error_path": text(locale, "journal.setup.name.error.path"),
+            "error_invalid": text(locale, "journal.setup.name.error.invalid"),
+            "error_placeholder": text(locale, "journal.setup.name.error.placeholder")
+        },
         "thinking": {
             "title": text(locale, "journal.setup.fits.thinking.term"),
             "choices": choices,
@@ -2039,6 +2048,7 @@ mod tests {
         assert!(copy.get("login").is_some());
         assert!(copy.get("folder").is_some());
         assert!(copy.get("mark").is_some());
+        assert!(copy.get("name").is_some());
         assert!(copy.get("thinking").is_some());
         assert!(copy.get("downloads").is_some());
         assert!(copy.get("footer").is_some());
@@ -2063,6 +2073,22 @@ mod tests {
                 .as_str()
                 .is_some_and(|text| !text.is_empty())
         );
+        for key in [
+            "label",
+            "placeholder",
+            "help",
+            "error_required",
+            "error_path",
+            "error_invalid",
+            "error_placeholder",
+        ] {
+            assert!(
+                copy["name"][key]
+                    .as_str()
+                    .is_some_and(|text| !text.is_empty()),
+                "missing setup copy name.{key}"
+            );
+        }
 
         let welcome = &copy["welcome"];
         assert_eq!(welcome["title"], "welcome to solstone.");

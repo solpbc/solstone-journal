@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- first-run setup now prefills your name from your mac beside your journal mark so you can confirm or edit it, and asks for your name when none is available.
+
 ## [2.0.109 (build 161)] - 2026-12-13
 
 ### Changed

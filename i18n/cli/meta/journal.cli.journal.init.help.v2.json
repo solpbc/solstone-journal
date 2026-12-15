@@ -1,0 +1,118 @@
+{
+  "description": "Help text for solstone journal init including owner name setup.",
+  "context": "Displayed when the owner runs solstone journal init --help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31cdc36d32029b550324e90ff4250833ccfb11029f2b2d696c237ab2019a393b",
+  "max_length": 2200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    },
+    {
+      "name": "cmd_flow",
+      "kind": "command",
+      "value": "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]"
+    },
+    {
+      "name": "cmd_sub",
+      "kind": "command",
+      "value": "solstone journal init <status|name|mark|lock|thinking|finalize> [options]"
+    },
+    {
+      "name": "sub_status",
+      "kind": "command",
+      "value": "status"
+    },
+    {
+      "name": "sub_name",
+      "kind": "command",
+      "value": "name <name>"
+    },
+    {
+      "name": "sub_mark",
+      "kind": "command",
+      "value": "mark [--regenerate]"
+    },
+    {
+      "name": "sub_lock",
+      "kind": "command",
+      "value": "lock <proposal-id>"
+    },
+    {
+      "name": "sub_thinking",
+      "kind": "command",
+      "value": "thinking <choice>"
+    },
+    {
+      "name": "sub_finalize",
+      "kind": "command",
+      "value": "finalize"
+    },
+    {
+      "name": "choices",
+      "kind": "accepted-input",
+      "value": "local|byo|confidential|later"
+    },
+    {
+      "name": "tok_local",
+      "kind": "accepted-input",
+      "value": "local"
+    },
+    {
+      "name": "tok_byo",
+      "kind": "accepted-input",
+      "value": "byo"
+    },
+    {
+      "name": "tok_conf",
+      "kind": "accepted-input",
+      "value": "confidential"
+    },
+    {
+      "name": "tok_later",
+      "kind": "accepted-input",
+      "value": "later"
+    },
+    {
+      "name": "flag_name",
+      "kind": "flag",
+      "value": "--name <name>"
+    },
+    {
+      "name": "flag_accept",
+      "kind": "flag",
+      "value": "--accept-mark"
+    },
+    {
+      "name": "flag_prop",
+      "kind": "flag",
+      "value": "--proposal-id <id>"
+    },
+    {
+      "name": "flag_think",
+      "kind": "flag",
+      "value": "--thinking <choice>"
+    },
+    {
+      "name": "flag_tz",
+      "kind": "flag",
+      "value": "--timezone <iana>"
+    },
+    {
+      "name": "flag_json",
+      "kind": "flag",
+      "value": "--json"
+    }
+  ]
+}

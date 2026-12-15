@@ -11,6 +11,7 @@ public struct JournalSetupCopy: Equatable, Sendable {
     public var login: Login
     public var folder: Folder
     public var mark: Mark
+    public var name: Name?
     public var thinking: Thinking
     public var downloads: Downloads
 
@@ -49,6 +50,34 @@ public struct JournalSetupCopy: Equatable, Sendable {
         public var permanence: String
         public var tryAnother: String
         public var continueLabel: String
+    }
+
+    public struct Name: Equatable, Sendable {
+        public var label: String
+        public var placeholder: String
+        public var help: String
+        public var errorRequired: String
+        public var errorPath: String
+        public var errorInvalid: String
+        public var errorPlaceholder: String
+
+        public init(
+            label: String,
+            placeholder: String,
+            help: String,
+            errorRequired: String,
+            errorPath: String,
+            errorInvalid: String,
+            errorPlaceholder: String
+        ) {
+            self.label = label
+            self.placeholder = placeholder
+            self.help = help
+            self.errorRequired = errorRequired
+            self.errorPath = errorPath
+            self.errorInvalid = errorInvalid
+            self.errorPlaceholder = errorPlaceholder
+        }
     }
 
     public struct Choice: Equatable, Sendable {
@@ -127,6 +156,7 @@ public struct JournalSetupCopy: Equatable, Sendable {
             && login.isQualified
             && folder.isQualified
             && mark.isQualified
+            && (name?.isQualified ?? true)
             && thinking.isQualified
             && downloads.isQualified
     }
@@ -160,6 +190,14 @@ extension JournalSetupCopy.Mark {
     var isQualified: Bool {
         !title.isEmpty && !help.isEmpty && !error.isEmpty && !permanence.isEmpty
             && !tryAnother.isEmpty && !continueLabel.isEmpty
+    }
+}
+
+extension JournalSetupCopy.Name {
+    var isQualified: Bool {
+        !label.isEmpty && !placeholder.isEmpty && !help.isEmpty
+            && !errorRequired.isEmpty && !errorPath.isEmpty
+            && !errorInvalid.isEmpty && !errorPlaceholder.isEmpty
     }
 }
 
@@ -294,7 +332,7 @@ private struct Document: Decodable {
     var copy: JournalSetupCopy
 
     private enum CodingKeys: String, CodingKey {
-        case schema, heading, footer, welcome, fits, login, folder, mark, thinking, downloads
+        case schema, heading, footer, welcome, fits, login, folder, mark, name, thinking, downloads
     }
 
     init(from decoder: Decoder) throws {
@@ -308,6 +346,7 @@ private struct Document: Decodable {
             login: try container.decode(LoginDocument.self, forKey: .login).value,
             folder: try container.decode(FolderDocument.self, forKey: .folder).value,
             mark: try container.decode(MarkDocument.self, forKey: .mark).value,
+            name: try container.decodeIfPresent(NameDocument.self, forKey: .name)?.value,
             thinking: try container.decode(ThinkingDocument.self, forKey: .thinking).value,
             downloads: try container.decode(DownloadsDocument.self, forKey: .downloads).value
         )
@@ -401,6 +440,29 @@ private struct MarkDocument: Decodable {
             permanence: try container.decode(String.self, forKey: .permanence),
             tryAnother: try container.decode(String.self, forKey: .tryAnother),
             continueLabel: try container.decode(String.self, forKey: .continueLabel)
+        )
+    }
+}
+
+private struct NameDocument: Decodable {
+    var value: JournalSetupCopy.Name
+    private enum CodingKeys: String, CodingKey {
+        case label, placeholder, help
+        case errorRequired = "error_required"
+        case errorPath = "error_path"
+        case errorInvalid = "error_invalid"
+        case errorPlaceholder = "error_placeholder"
+    }
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        value = JournalSetupCopy.Name(
+            label: try container.decode(String.self, forKey: .label),
+            placeholder: try container.decode(String.self, forKey: .placeholder),
+            help: try container.decode(String.self, forKey: .help),
+            errorRequired: try container.decode(String.self, forKey: .errorRequired),
+            errorPath: try container.decode(String.self, forKey: .errorPath),
+            errorInvalid: try container.decode(String.self, forKey: .errorInvalid),
+            errorPlaceholder: try container.decode(String.self, forKey: .errorPlaceholder)
         )
     }
 }

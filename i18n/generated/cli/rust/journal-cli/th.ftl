@@ -7582,6 +7582,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = ตั�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ตั้งค่า journal ใหม่จากเทอร์มินัลโดยไม่ต้องเปิดเบราว์เซอร์{ "\u000a" }{ "\u000a" }คำสั่งย่อย:{ "\u000a" }  { "status" }    แสดงความคืบหน้าการตั้งค่าปัจจุบันและเครื่องหมาย{ "\u000a" }  { "mark [--regenerate]" }      แสดงหรือสร้างเครื่องหมายที่เสนอใหม่{ "\u000a" }  { "lock <proposal-id>" }      ล็อกเครื่องหมายที่เสนออย่างถาวร{ "\u000a" }  { "thinking <choice>" }  บันทึกตัวเลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  เสร็จสิ้นการตั้งค่า (ไม่บังคับ { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }ตัวเลือกการคิด:{ "\u000a" }  { "local" }         รันโมเดลบนคอมพิวเตอร์เครื่องนี้{ "\u000a" }  { "byo" }           ใช้โมเดลของคุณเอง{ "\u000a" }  { "confidential" }  ใช้ confidential processing{ "\u000a" }  { "later" }         เลือกภายหลัง{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }  { "--accept-mark" }      ล็อกเครื่องหมายที่เสนอในปัจจุบันหรือที่สร้างใหม่{ "\u000a" }  { "--proposal-id <id>" }  ล็อกรหัสข้อเสนอที่ระบุ{ "\u000a" }  { "--thinking <choice>" }     เลือกการคิด ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     กำหนดชื่อเขตเวลาแบบ IANA{ "\u000a" }  { "--json" }             แสดงผลเป็นข้อมูลที่เครื่องอ่านได้
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = เครื่องหมายของ journal ของคุณถูกล็อกแล้ว จึงสร้างใหม่ไม่ได้
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e636f6e666c696374 = ข้อเสนอเครื่องหมายนั้นไม่เป็นปัจจุบันแล้ว รัน { "solstone journal init mark" } เพื่อดูรหัสข้อเสนอปัจจุบัน
@@ -7590,7 +7592,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = ล�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = เครื่องหมายของ journal ของคุณถูกล็อกไว้กับรหัสอื่นแล้ว ({ $current })
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = เครื่องหมายของ journal ของคุณยังไม่ถูกล็อก ส่ง { "--accept-mark" } หรือ { "--proposal-id <id>" } หรือรัน { "solstone journal init mark" } ก่อน
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = ยังไม่มีตัวเลือกการคิดที่บันทึกไว้ ส่ง { "--thinking <local|byo|confidential|later>" }
 
@@ -7599,6 +7613,10 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7061727469616c2e6d61726b2e6c6
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ล็อกเครื่องหมายนี้ สร้างใหม่ หรือออก? { "[l/r/q]" }:
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = ป้อน { "l" } เพื่อล็อก { "r" } เพื่อสร้างใหม่ หรือ { "q" } เพื่อออก
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = เลือกการคิด ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -7615,6 +7633,12 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e70726
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e617661696c61626c65 = เครื่องหมาย: ใช้งานไม่ได้ตอนนี้
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = เครื่องหมาย: ยังไม่ได้ตั้งค่า
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = การตั้งค่า: ยังไม่เสร็จ
 
@@ -7639,6 +7663,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e7361766564 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6e666c696374 = เลือกใช้ { "--accept-mark" } หรือ { "--proposal-id" } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = ไม่รู้จักตัวเลือกการคิด "{ $choice }" ตัวเลือกที่ใช้ได้: { "local" }, { "byo" } (โมเดลของคุณเอง) { "confidential" } (confidential processing) หรือ { "later" }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = ส่งรหัสข้อเสนอจาก { "solstone journal init mark" }
 

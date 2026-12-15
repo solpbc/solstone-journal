@@ -194,25 +194,29 @@ struct SystemIdentitySource;
 
 pub(crate) fn account_owner_name(
     name: Result<String, IdentityError>,
-    is_ios: bool,
+    suppress_os_account_name: bool,
 ) -> Result<String, IdentityError> {
-    // iOS runs apps as a shared system account, not the journal's owner.
+    // iOS and Android run apps as a shared system account, not the journal's owner.
     // Leave fresh names empty until the owner supplies a profile.
-    if is_ios { Ok(String::new()) } else { name }
+    if suppress_os_account_name {
+        Ok(String::new())
+    } else {
+        name
+    }
 }
 
 impl IdentitySource for SystemIdentitySource {
     fn real_name(&self) -> Result<String, IdentityError> {
         account_owner_name(
             whoami::realname().map_err(IdentityError::from),
-            cfg!(target_os = "ios"),
+            cfg!(any(target_os = "ios", target_os = "android")),
         )
     }
 
     fn user_name(&self) -> Result<String, IdentityError> {
         account_owner_name(
             whoami::username().map_err(IdentityError::from),
-            cfg!(target_os = "ios"),
+            cfg!(any(target_os = "ios", target_os = "android")),
         )
     }
 

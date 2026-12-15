@@ -1,0 +1,21 @@
+{
+  "description": "Status line showing an unconfirmed OS-suggested owner name during setup.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d271219a424305b039c7bc8f3256bbed5f1bb344039626138688293ba9c84711",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

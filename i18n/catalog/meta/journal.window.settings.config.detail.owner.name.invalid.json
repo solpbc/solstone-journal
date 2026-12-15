@@ -1,0 +1,16 @@
+{
+  "description": "Response text in the journal's settings view when the owner name has control characters.",
+  "context": "Journal window, settings view. Response text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3db3ee18919e9ff4fd7dd55c496791f899c4ccb535254df2e3e3801a35744189",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

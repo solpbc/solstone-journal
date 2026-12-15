@@ -153,7 +153,7 @@ class Qualification:
         if not mark['locked']:
             locked = self.owner('POST', '/init/mark/lock', {'proposal_id': mark['proposal_id']})
             assert locked['mark'] == mark['mark'], (locked, mark)
-        self.owner('POST', '/init/finalize', {})
+        self.owner('POST', '/init/finalize', {'name': 'Synthetic Android LAN', 'timezone': 'America/Denver'})
         state = self.control('status')['native']['value']
         assert state['door_address'] == f'{self.args.host}:{self.args.port}', state
         identity = self.owner('GET', '/app/network/api/identity')

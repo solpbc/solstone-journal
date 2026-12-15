@@ -17414,7 +17414,11 @@ journal.window.settings.config.detail.macos.backend = Invalid backend: { $slot1 
 
 journal.window.settings.config.detail.no.section.specified = No section specified
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = owner name must not be a path
+journal.window.settings.config.detail.owner.name.must.not.be.a = enter a name, not a file path.
+
+journal.window.settings.config.detail.owner.name.invalid = enter your name as plain text.
+
+journal.window.settings.config.detail.owner.name.placeholder = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = profile pic suggestions run only in a journal on a computer
 
@@ -21061,6 +21065,20 @@ journal.setup.mark.permanence = continue makes this your journal's mark for good
 journal.setup.mark.title = your journal mark
 
 journal.setup.mark.try.another = try another
+
+journal.setup.name.label = your name
+
+journal.setup.name.placeholder = first name, or what you go by
+
+journal.setup.name.help = your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.
+
+journal.setup.name.error.required = enter the name you want your journal to use.
+
+journal.setup.name.error.path = enter a name, not a file path.
+
+journal.setup.name.error.invalid = enter your name as plain text.
+
+journal.setup.name.error.placeholder = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
 
 journal.setup.thinking.change = change
 

@@ -25,10 +25,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- first-run setup across the journal apps, browser setup, and `solstone journal init` now prefills your name from your computer so you can confirm or edit it, and asks for your name when none is available.
 - on linux, the install script now follows the language chosen for solstone, and stays in english when it cannot show that language.
 
 ### Fixed
 
+- changing your name, aliases, or email addresses in settings now updates your own person card in the journal instead of keeping the old name.
+- when your name isn't set in your journal, stories, daily briefings, and experience summaries no longer show placeholder labels like "Owner" or raw "$name" text.
 - in the journal window of the solstone app for linux, screen frames on the transcripts view could appear as a dark rectangle with only object boxes drawn over it, and their thumbnails could appear blank. screen frames and thumbnails now appear normally.
 - on linux computers with newer nvidia drivers and a supported RTX 30, 40, or 50 series GPU, local built-in thinking could fall back to Vulkan instead of using CUDA. your journal now detects CUDA on those drivers and uses it.
 - when you asked your journal to process a day again, the request could stay queued for good if all that was left on the day was a recording it can't read. the request now finishes once nothing left on that day can be retried. if that recording changes, the journal still tries it again.

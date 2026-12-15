@@ -1,0 +1,28 @@
+{
+  "description": "Usage error when solstone journal init name is invoked without a name.",
+  "context": "Stderr line from solstone journal init name.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d23173fae193227b78c6ccd3262d36b33b4235c3bb3aeed34b13a6d92279af97",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init name"
+    },
+    {
+      "name": "example",
+      "kind": "command",
+      "value": "solstone journal init name Ada"
+    }
+  ]
+}

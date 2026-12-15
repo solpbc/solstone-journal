@@ -6353,6 +6353,7 @@ dependencies = [
  "solstone-core-about",
  "solstone-core-https",
  "solstone-core-installed-payload",
+ "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-local-endpoint",
  "solstone-core-update",

@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when the entered owner name contains control characters.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3db3ee18919e9ff4fd7dd55c496791f899c4ccb535254df2e3e3801a35744189",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

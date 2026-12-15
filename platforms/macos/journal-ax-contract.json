@@ -134,6 +134,8 @@
       "journal.ritual.mark.error.state",
       "journal.ritual.mark.proposal.state",
       "journal.ritual.mark.regenerate",
+      "journal.ritual.name.error.state",
+      "journal.ritual.name.field",
       "journal.ritual.nameLocation.continue",
       "journal.ritual.nameLocation.error.state",
       "journal.ritual.operation.error.state",
@@ -283,6 +285,9 @@
       "kind" : "freeform"
     },
     "journal.ritual.mark.proposal.state" : {
+      "kind" : "freeform"
+    },
+    "journal.ritual.name.error.state" : {
       "kind" : "freeform"
     },
     "journal.ritual.nameLocation.error.state" : {

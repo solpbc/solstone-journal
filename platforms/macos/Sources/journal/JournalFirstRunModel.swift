@@ -118,8 +118,12 @@ final class JournalFirstRunModel {
     var handoffError: String?
     var loginFailure: String?
     var markFailure: String?
+    var nameFailure: String?
     var thinkingFailure: String?
     var speechFailure: String?
+    var ownerNameInput = ""
+    var ownerNameTouched = false
+    private(set) var nameFocusRequestID = 0
     var nativeFolderSetup = false
     /// The other journal folders this app has kept, most recent first, that are still on disk.
     private(set) var otherJournalRoots: [URL] = []
@@ -178,6 +182,8 @@ final class JournalFirstRunModel {
         draftThinkingChoice: JournalThinkingChoice? = nil,
         loginFailure: String? = nil,
         errorMessage: String? = nil,
+        nameFailure: String? = nil,
+        ownerNameInput: String? = nil,
         thinkingFailure: String? = nil,
         speechFailure: String? = nil,
         operationError: JournalRitualOperationToken = .none,
@@ -191,6 +197,12 @@ final class JournalFirstRunModel {
         self.draftThinkingChoice = draftThinkingChoice
         self.loginFailure = loginFailure
         self.errorMessage = errorMessage
+        self.nameFailure = nameFailure
+        if let ownerNameInput {
+            self.ownerNameInput = ownerNameInput
+        } else if let identity = setupState?.identity {
+            self.ownerNameInput = identity.name
+        }
         self.thinkingFailure = thinkingFailure
         self.speechFailure = speechFailure
         self.operationError = operationError
@@ -357,6 +369,9 @@ final class JournalFirstRunModel {
         guard journalRoot.standardizedFileURL.path != oldValue.standardizedFileURL.path else { return }
         guard !suppressRootEpoch else { return }
         draftThinkingChoice = nil
+        ownerNameInput = ""
+        ownerNameTouched = false
+        nameFailure = nil
         epoch &+= 1
     }
 
@@ -571,8 +586,11 @@ final class JournalFirstRunModel {
         adoptMessage = nil
         handoffError = nil
         markFailure = nil
+        nameFailure = nil
         thinkingFailure = nil
         speechFailure = nil
+        ownerNameInput = ""
+        ownerNameTouched = false
         setupState = nil
         displayedProposalID = nil
         draftThinkingChoice = nil
@@ -834,6 +852,9 @@ final class JournalFirstRunModel {
         stopRefresh()
         actionInFlight = false
         handoffError = nil
+        nameFailure = nil
+        ownerNameInput = ""
+        ownerNameTouched = false
         windowModel?.applyFirstRunLanding()
         route = .home
         startLaunchAtLoginOnce()
@@ -914,9 +935,24 @@ final class JournalFirstRunModel {
     }
 
     var canCommitDisplayedMark: Bool {
-        guard handoffError == nil, setupState?.mark.state == .proposed,
+        guard handoffError == nil else { return false }
+        if setupState?.mark.state == .locked {
+            return true
+        }
+        guard setupState?.mark.state == .proposed,
               validatedMark != nil, let displayedProposalID, !displayedProposalID.isEmpty else { return false }
         return setupState?.mark.proposalID == displayedProposalID
+    }
+
+    var isLockedMarkNameResume: Bool {
+        setupState?.mark.state == .locked
+    }
+
+    func updateOwnerNameInput(_ value: String) {
+        guard ownerNameInput != value else { return }
+        ownerNameInput = value
+        ownerNameTouched = true
+        nameFailure = nil
     }
 
     var offersLocalReady: Bool {
@@ -1152,11 +1188,58 @@ final class JournalFirstRunModel {
     }
 
     func commitDisplayedMark() async {
-        guard canCommitDisplayedMark, let proposalID = displayedProposalID else { return }
+        guard !userOperationInFlight, !isTerminating else { return }
+        guard canCommitDisplayedMark else { return }
+        let markAlreadyLocked = setupState?.mark.state == .locked
+        let proposalID = displayedProposalID
+        if !markAlreadyLocked {
+            guard let proposalID, !proposalID.isEmpty else { return }
+        }
+        let needsSaveName = (setupState.map(requiresNameConfirmation) ?? false) || ownerNameTouched
+        let trimmedName = ownerNameInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        if needsSaveName && trimmedName.isEmpty {
+            nameFailure = setupCopy?.name?.errorRequired ?? "enter the name you want your journal to use."
+            nameFocusRequestID &+= 1
+            return
+        }
         guard beginUserAction(.mark) else { return }
 
         defer { finishWholeOperation() }
         let captured = epoch
+        var currentState = setupState
+        if needsSaveName {
+            do {
+                let saved = try await setupClient.perform(.saveName(trimmedName))
+                guard stillCurrent(captured) else {
+                    _ = endUserAction(captured)
+                    return
+                }
+                guard stateIsConsistent(saved, root: journalRoot) else {
+                    _ = endUserAction(captured)
+                    return
+                }
+                setupState = saved
+                displayedProposalID = saved.mark.proposalID
+                ownerNameInput = saved.identity?.name ?? trimmedName
+                ownerNameTouched = false
+                nameFailure = nil
+                currentState = saved
+            } catch {
+                await handleNameSaveError(error, captured: captured)
+                return
+            }
+        }
+        if currentState?.mark.state == .locked {
+            guard endUserAction(captured) else { return }
+            if let currentState {
+                presentInteractiveState(currentState)
+            }
+            return
+        }
+        guard let proposalID, !proposalID.isEmpty else {
+            _ = endUserAction(captured)
+            return
+        }
         do {
             let state = try await setupClient.perform(.commitMark(proposalID: proposalID))
             guard endUserAction(captured) else { return }
@@ -1164,6 +1247,39 @@ final class JournalFirstRunModel {
             presentInteractiveState(state)
         } catch {
             await handleActionError(error, captured: captured, operation: .mark, conflictStaysOnMark: true)
+        }
+    }
+
+    private func handleNameSaveError(_ error: Error, captured: UInt64) async {
+        guard failUserAction(captured, operation: .mark) else { return }
+        if let clientError = error as? JournalSetupClientError,
+           case .server(let envelope) = clientError {
+            nameFailure = firstNonEmpty(envelope.detail, envelope.error)
+                ?? setupCopy?.name?.errorInvalid
+                ?? "enter your name as plain text."
+        } else {
+            nameFailure = readableMessage(for: error)
+        }
+        handoffError = nil
+        route = .ritual(.mark)
+        nameFocusRequestID &+= 1
+        syncRefresh()
+    }
+
+    private func requiresNameConfirmation(_ state: JournalSetupState) -> Bool {
+        if state.identity?.confirmed == false {
+            return true
+        }
+        if state.remainingRequiredSteps?.contains("name") == true {
+            return true
+        }
+        return false
+    }
+
+    private func syncOwnerNameFromState(_ state: JournalSetupState) {
+        guard !ownerNameTouched else { return }
+        if let identity = state.identity {
+            ownerNameInput = identity.name
         }
     }
 
@@ -1786,6 +1902,7 @@ final class JournalFirstRunModel {
     private func presentInteractiveState(_ state: JournalSetupState) {
         setupState = state
         displayedProposalID = state.mark.proposalID
+        syncOwnerNameFromState(state)
         if state.mark.state == .unavailable, state.mark.render == nil, !didAutoRegenerate {
             didAutoRegenerate = true
             Task { await self.regenerateMark(userInitiated: false) }
@@ -1793,7 +1910,8 @@ final class JournalFirstRunModel {
         }
         handoffError = nil
         markFailure = nil
-        if state.mark.state == .locked {
+        if state.mark.state == .locked && !requiresNameConfirmation(state) {
+            nameFailure = nil
             route = .ritual(.thinking)
         } else {
             route = .ritual(.mark)
@@ -1870,6 +1988,7 @@ final class JournalFirstRunModel {
             if ok, let refreshed, stateIsConsistent(refreshed, root: journalRoot) {
                 setupState = refreshed
                 displayedProposalID = refreshed.mark.proposalID
+                syncOwnerNameFromState(refreshed)
                 markFailure = nil
                 handoffError = nil
                 if conflictStaysOnMark {
@@ -1984,6 +2103,7 @@ final class JournalFirstRunModel {
 
     private func applyRefreshedState(_ state: JournalSetupState) {
         setupState = state
+        syncOwnerNameFromState(state)
         if handoffError == nil {
             displayedProposalID = state.mark.proposalID
         }
@@ -2028,6 +2148,7 @@ final class JournalFirstRunModel {
             errorMessage = nil
         case .mark:
             markFailure = nil
+            nameFailure = nil
         case .thinkingSave, .thinkingFinalize, .thinkingDownload:
             thinkingFailure = nil
         case .speechDownload:

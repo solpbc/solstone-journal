@@ -1,0 +1,16 @@
+{
+  "description": "Status line when no owner name is set or suggested yet during setup.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "254f20947c58ea0f6cd2227f6073197286eb53e1f50b66f7d24ee246a22b059a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

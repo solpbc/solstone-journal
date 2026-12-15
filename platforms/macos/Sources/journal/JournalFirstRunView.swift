@@ -14,6 +14,7 @@ struct JournalFirstRunView: View {
     var minSize: CGSize = CGSize(width: 880, height: 580)
     var background: SunArcBackgroundView = SunArcBackgroundView()
     @State private var returnTarget: URL?
+    @FocusState private var nameFieldFocused: Bool
 
     var body: some View {
         Group {
@@ -347,73 +348,148 @@ struct JournalFirstRunView: View {
     private var markView: some View {
         if let copy = model.setupCopy {
             let locked = model.userOperationInFlight || model.pendingOperation != .none
+            let isLockedResume = model.isLockedMarkNameResume
+            let nameLabel = copy.name?.label ?? "your name"
+            let namePlaceholder = copy.name?.placeholder ?? "first name, or what you go by"
+            let nameHelp = copy.name?.help ?? "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings."
             let progress = JournalSetupChrome.progress(
                 route: model.route,
                 hasRefusal: model.handoffRefusal != nil,
                 handoffError: model.handoffError
             )
             SetupStep(
-                headline: copy.mark.title,
-                explanations: [copy.mark.help]
+                headline: isLockedResume ? nameLabel : copy.mark.title,
+                explanations: [isLockedResume ? nameHelp : copy.mark.help]
             ) {
                 SetupCard {
-                    VStack(alignment: .center, spacing: 14) {
-                        if let mark = model.validatedMark {
-                            JournalMarkView(mark: mark, isConfirmed: model.setupState?.mark.state == .locked)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        } else if model.lockedMarkIsUnreadable {
-                            JournalMarkUnavailableView()
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        } else {
-                            JournalMarkView(mark: nil)
-                                .frame(maxWidth: .infinity, alignment: .center)
-                        }
-
-                        if model.showsMarkRegenerate {
-                            Button(copy.mark.tryAnother) {
-                                Task { await model.regenerateDisplayedMark() }
+                    VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .center, spacing: 6) {
+                            if let mark = model.validatedMark {
+                                JournalMarkView(mark: mark, isConfirmed: isLockedResume)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            } else if model.lockedMarkIsUnreadable {
+                                JournalMarkUnavailableView()
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            } else {
+                                JournalMarkView(mark: nil)
+                                    .frame(maxWidth: .infinity, alignment: .center)
                             }
-                            .buttonStyle(SetupSecondaryButtonStyle())
-                            .accessibilityIdentifier(AXID.Journal.Ritual.markRegenerate)
+
+                            if model.showsMarkRegenerate {
+                                Button(copy.mark.tryAnother) {
+                                    Task { await model.regenerateDisplayedMark() }
+                                }
+                                .buttonStyle(SetupSecondaryButtonStyle())
+                                .accessibilityIdentifier(AXID.Journal.Ritual.markRegenerate)
+                                .disabled(locked)
+                            }
+
+                            if !isLockedResume, model.validatedMark != nil {
+                                Text(copy.mark.permanence)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(SetupChromeColor.faintInk(for: colorScheme))
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+
+                            if let failure = model.markFailure, !failure.isEmpty {
+                                SetupErrorText(failure)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            } else if !isLockedResume, model.validatedMark == nil {
+                                SetupErrorText(copy.mark.error)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
+
+                        Rectangle()
+                            .fill(SetupChromeColor.hairline(for: colorScheme))
+                            .frame(height: 1)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(nameLabel)
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(SetupChromeColor.softInk(for: colorScheme))
+
+                            TextField(
+                                namePlaceholder,
+                                text: Binding(
+                                    get: { model.ownerNameInput },
+                                    set: { model.updateOwnerNameInput($0) }
+                                )
+                            )
+                            .textFieldStyle(.roundedBorder)
+                            .focused($nameFieldFocused)
                             .disabled(locked)
-                        }
+                            .overlay {
+                                if let failure = model.nameFailure, !failure.isEmpty {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .stroke(Color(nsColor: .systemRed), lineWidth: 1.5)
+                                }
+                            }
+                            .accessibilityIdentifier(AXID.Journal.Ritual.nameField)
+                            .accessibilityLabel(nameLabel)
+                            .accessibilityHint(nameHelp)
 
-                        if model.validatedMark != nil {
-                            Text(copy.mark.permanence)
-                                .font(.system(size: 13))
-                                .foregroundStyle(SetupChromeColor.faintInk(for: colorScheme))
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                            if !isLockedResume {
+                                Text(nameHelp)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(SetupChromeColor.faintInk(for: colorScheme))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
 
-                        if model.setupState?.mark.state != .locked {
+                            if let failure = model.nameFailure, !failure.isEmpty {
+                                SetupErrorText(failure)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        if !isLockedResume {
                             Button(JournalFirstRunCopy.restoreFromBackup) {
                                 model.openRestoreInBrowser()
                             }
                             .buttonStyle(.link)
                             .disabled(locked)
+                            .frame(maxWidth: .infinity, alignment: .center)
                         }
-
-                        if let failure = model.markFailure, !failure.isEmpty {
-                            SetupErrorText(failure)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        } else if model.validatedMark == nil {
-                            SetupErrorText(copy.mark.error)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-
-                        AXStateCompanion(
-                            id: AXID.Journal.Ritual.markProposalState,
-                            value: model.displayedProposalID ?? ""
-                        )
-                        AXStateCompanion(
-                            id: AXID.Journal.Ritual.markErrorState,
-                            value: model.markFailure ?? ""
-                        )
                     }
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Keep AX companions out of the layout stack so the card stays above the footer at 880 x 580.
+                    .background(alignment: .topLeading) {
+                        ZStack(alignment: .topLeading) {
+                            AXStateCompanion(
+                                id: AXID.Journal.Ritual.markProposalState,
+                                value: model.displayedProposalID ?? ""
+                            )
+                            AXStateCompanion(
+                                id: AXID.Journal.Ritual.markErrorState,
+                                value: model.markFailure ?? ""
+                            )
+                            AXStateCompanion(
+                                id: AXID.Journal.Ritual.nameErrorState,
+                                value: model.nameFailure ?? ""
+                            )
+                        }
+                    }
+                    .onChange(of: model.nameFocusRequestID) { _, _ in
+                        nameFieldFocused = true
+                    }
+                    .onChange(of: model.nameFailure) { _, newValue in
+                        if let message = newValue, !message.isEmpty {
+                            NSAccessibility.post(
+                                element: NSApp as Any,
+                                notification: .announcementRequested,
+                                userInfo: [
+                                    .announcement: message,
+                                    .priority: NSAccessibilityPriorityLevel.high.rawValue
+                                ]
+                            )
+                        }
+                    }
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(AXID.Journal.Ritual.card)

@@ -391,7 +391,7 @@ assert gpu == [expected], (expected, gpu)
             # the refusal is expected, first prove setup refuses "local".
             if [ "$LOCAL_THINKING_EXPECT" = "refusal" ]; then
                 code=$(curl --silent --output /tmp/init-finalize-local.json --write-out "%{http_code}" \
-                    -X POST -H "Content-Type: application/json" -d "{\"lane\":\"local\"}" \
+                    -X POST -H "Content-Type: application/json" -d "{\"lane\":\"local\",\"name\":\"Ada\"}" \
                     "$origin/init/finalize")
                 test "$code" = 400
                 grep -q local_unavailable /tmp/init-finalize-local.json
@@ -399,7 +399,7 @@ assert gpu == [expected], (expected, gpu)
             lane=later
             if [ "$LOCAL_THINKING_EXPECT" = "unknown" ]; then lane=local; fi
             curl --fail-with-body --silent --show-error \
-                -X POST -H "Content-Type: application/json" -d "{\"lane\":\"${lane}\"}" \
+                -X POST -H "Content-Type: application/json" -d "{\"lane\":\"${lane}\",\"name\":\"Ada\"}" \
                 "$origin/init/finalize" >/tmp/init-finalize.json
             curl --fail-with-body --silent --show-error \
                 "$origin/init/api/state" >/var/tmp/init-state-after.json

@@ -2265,7 +2265,7 @@ async fn finalize_starts_the_door_boot_withheld_for_an_unestablished_journal() {
         "locking the journal id does not start the door"
     );
     assert_eq!(
-        loopback_post(loopback, "/init/finalize", b"{}").await,
+        loopback_post(loopback, "/init/finalize", br#"{"name":"Ada"}"#).await,
         200,
         "wizard finalize"
     );
@@ -2346,8 +2346,12 @@ async fn action_finalize_starts_the_door_boot_withheld_for_an_unestablished_jour
         "locking the journal id does not start the door"
     );
 
-    let (status, _) =
-        loopback_post_with_body(loopback, "/init/api/action", br#"{"action":"finalize"}"#).await;
+    let (status, _) = loopback_post_with_body(
+        loopback,
+        "/init/api/action",
+        br#"{"action":"finalize","name":"Ada"}"#,
+    )
+    .await;
     assert_ne!(status, 200, "finalize without saved choice is non-2xx");
     assert!(
         handle.live_door_addr().is_none(),
@@ -2362,16 +2366,24 @@ async fn action_finalize_starts_the_door_boot_withheld_for_an_unestablished_jour
     .await;
     assert_eq!(status, 200, "save_thinking later");
 
-    let (status, _) =
-        loopback_post_with_body(loopback, "/init/api/action", br#"{"action":"finalize"}"#).await;
+    let (status, _) = loopback_post_with_body(
+        loopback,
+        "/init/api/action",
+        br#"{"action":"finalize","name":"Ada"}"#,
+    )
+    .await;
     assert_eq!(status, 200, "finalize starts the door");
     assert!(
         handle.live_door_addr().is_some(),
         "finalize starts the withheld door"
     );
 
-    let (status, _) =
-        loopback_post_with_body(loopback, "/init/api/action", br#"{"action":"finalize"}"#).await;
+    let (status, _) = loopback_post_with_body(
+        loopback,
+        "/init/api/action",
+        br#"{"action":"finalize","name":"Ada"}"#,
+    )
+    .await;
     assert_eq!(status, 200, "second finalize is 2xx");
     assert!(
         handle.live_door_addr().is_some(),

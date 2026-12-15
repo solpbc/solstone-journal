@@ -1,0 +1,16 @@
+{
+  "description": "Response text in the journal's settings view when the owner name is a generic placeholder.",
+  "context": "Journal window, settings view. Response text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "319d70a5269b95b7e6781c09fdfca8c6340a5bb25919a2490bbbd25ff65db168",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

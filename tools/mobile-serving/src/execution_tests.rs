@@ -1185,7 +1185,7 @@ fn owner_settings_and_source_cards_share_alias_choices_audit_and_root_refusal() 
         .0,
         200
     );
-    let (code, finalized) = call(&server, "POST", "/init/finalize", json!({}));
+    let (code, finalized) = call(&server, "POST", "/init/finalize", json!({"name": "Ada"}));
     assert_eq!(code, 200, "{finalized}");
     let settings = "/app/settings/api/sync";
     let plaud = "/api/journal/recurrences/source/plaud";

@@ -1,0 +1,16 @@
+{
+  "description": "Error when the owner name entered during CLI init looks like a file path.",
+  "context": "Interactive or non-interactive error from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60c8b299b436ddcb823c9a708c50145e54114e61797be749e8c78632ff3127df",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

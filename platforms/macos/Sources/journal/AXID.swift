@@ -48,6 +48,8 @@ enum AXID {
             static let markRegenerate = "journal.ritual.mark.regenerate"
             static let markProposalState = "journal.ritual.mark.proposal.state"
             static let markErrorState = "journal.ritual.mark.error.state"
+            static let nameField = "journal.ritual.name.field"
+            static let nameErrorState = "journal.ritual.name.error.state"
             static let thinkingContinue = "journal.ritual.thinking.continue"
             static let thinkingLater = "journal.ritual.thinking.later"
             static let thinkingChoiceState = "journal.ritual.thinking.choice.state"

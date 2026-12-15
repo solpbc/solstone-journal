@@ -181,10 +181,19 @@ struct JournalSetupChromeSnapshotTests {
                 model.applySnapshotState(route: .ritual(.folder), setupCopy: copy)
             },
             StateFixture(name: "mark-proposed") { model in
-                model.applySnapshotState(route: .ritual(.mark), setupState: markProposed, setupCopy: copy)
+                model.applySnapshotState(route: .ritual(.mark), setupState: markProposed, setupCopy: copy, ownerNameInput: "Ada")
+            },
+            StateFixture(name: "mark-proposed-name-error") { model in
+                model.applySnapshotState(
+                    route: .ritual(.mark),
+                    setupState: markProposed,
+                    setupCopy: copy,
+                    nameFailure: copy.name?.errorPlaceholder ?? "enter a name you go by, not a generic label. your journal uses it to tell you apart from others.",
+                    ownerNameInput: "Owner"
+                )
             },
             StateFixture(name: "mark-locked") { model in
-                model.applySnapshotState(route: .ritual(.mark), setupState: markLocked, setupCopy: copy)
+                model.applySnapshotState(route: .ritual(.mark), setupState: markLocked, setupCopy: copy, ownerNameInput: "Ada")
             },
             StateFixture(name: "mark-locked-unreadable") { model in
                 model.applySnapshotState(route: .ritual(.mark), setupState: markLockedUnreadable, setupCopy: copy)

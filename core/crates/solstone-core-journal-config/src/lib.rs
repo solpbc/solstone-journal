@@ -56,7 +56,10 @@ pub use mcp_endpoint::{
     local_door_enabled, mcp_endpoint_capability, mcp_endpoint_certificate_environment,
     mcp_endpoint_force_staging_renewal, transition_byo_hostname,
 };
-pub use name::is_path_shaped_name;
+pub use name::{
+    OwnerNameError, is_path_shaped_name, is_placeholder_owner_name,
+    suggested_owner_name_from_config, validate_owner_name,
+};
 pub use notification_labels::{
     SYSTEM_NOTIFICATIONS, SYSTEM_NOTIFICATIONS_LINUX, SYSTEM_NOTIFICATIONS_MACOS,
 };

@@ -7771,6 +7771,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = से�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = इस्तेमाल: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }         { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }ब्राउज़र खोले बिना टर्मिनल से नया जर्नल सेट अप करें।{ "\u000a" }{ "\u000a" }उप-कमांड:{ "\u000a" }  { "status" }    मौजूदा सेटअप स्थिति और निशान दिखाएँ{ "\u000a" }  { "mark [--regenerate]" }      निशान का प्रस्ताव दिखाएँ या फिर से बनाएँ{ "\u000a" }  { "lock <proposal-id>" }      प्रस्तावित निशान को स्थायी रूप से लॉक करें{ "\u000a" }  { "thinking <choice>" }  विश्लेषण का विकल्प सहेजें ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  सेटअप पूरा करें (वैकल्पिक { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }विश्लेषण के विकल्प:{ "\u000a" }  { "local" }         इस कंप्यूटर पर मॉडल चलाएँ{ "\u000a" }  { "byo" }           अपना खुद का मॉडल इस्तेमाल करें{ "\u000a" }  { "confidential" }  गोपनीय प्रोसेसिंग इस्तेमाल करें{ "\u000a" }  { "later" }         बाद में चुनें{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }  { "--accept-mark" }      मौजूदा या नए बने निशान के प्रस्ताव को लॉक करें{ "\u000a" }  { "--proposal-id <id>" }  किसी खास प्रस्ताव ID को लॉक करें{ "\u000a" }  { "--thinking <choice>" }     विश्लेषण चुनें ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA समय क्षेत्र का नाम सेट करें{ "\u000a" }  { "--json" }             मशीन-पठनीय आउटपुट दें
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = आपके जर्नल का निशान पहले से लॉक है और उसे फिर से नहीं बनाया जा सकता।
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e636f6e666c696374 = निशान का वह प्रस्ताव अब मौजूदा नहीं रहा। मौजूदा प्रस्ताव ID देखने के लिए { "solstone journal init mark" } चलाएँ।
@@ -7779,7 +7781,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = ल�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = आपके जर्नल का निशान पहले से एक अलग ID ({ $current }) पर लॉक है।
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = आपके जर्नल का निशान अभी लॉक नहीं है। { "--accept-mark" } या { "--proposal-id <id>" } दें, या पहले { "solstone journal init mark" } चलाएँ।
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = अभी विश्लेषण का कोई विकल्प सहेजा नहीं गया है। { "--thinking <local|byo|confidential|later>" } दें।
 
@@ -7788,6 +7802,10 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7061727469616c2e6d61726b2e6c6
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = यह निशान लॉक करें, नया बनाएँ, या बाहर निकलें? { "[l/r/q]" }:
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = लॉक करने के लिए { "l" }, फिर बनाने के लिए { "r" }, या बाहर निकलने के लिए { "q" } दर्ज करें।
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = विश्लेषण चुनें ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -7804,6 +7822,12 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e70726
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e617661696c61626c65 = निशान: अभी उपलब्ध नहीं
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = निशान: अभी सेट अप नहीं हुआ
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = सेटअप: अधूरा
 
@@ -7828,6 +7852,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e7361766564 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6e666c696374 = { "--accept-mark" } या { "--proposal-id" } में से कोई एक चुनें, दोनों नहीं।
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = अज्ञात विश्लेषण विकल्प '{ $choice }'। मान्य विकल्प: { "local" }, { "byo" } (आपका अपना मॉडल), { "confidential" } (गोपनीय प्रोसेसिंग), या { "later" }।
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = { "solstone journal init mark" } से मिला प्रस्ताव ID दें।
 

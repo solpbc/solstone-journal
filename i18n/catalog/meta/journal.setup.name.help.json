@@ -1,0 +1,16 @@
+{
+  "description": "Helper text under the owner name field explaining why setup asks for it.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04248e0813438cce890532bcd4f2780dc45d4a5f047271419f135d878e869cc2",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

@@ -573,7 +573,7 @@ async fn init_redirects_after_finalize() {
         AccessBasis::Localhost,
         Method::POST,
         "/init/finalize",
-        Some(json!({"lane":"later"})),
+        Some(json!({"lane":"later","name":"Ada"})),
     )
     .await;
     assert_eq!(finalize.status(), StatusCode::OK);
@@ -667,6 +667,9 @@ async fn finalize_writes_journal_config_with_the_python_response_shape() {
 #[tokio::test]
 async fn finalize_does_not_write_convey_config() {
     let temporary = committed_journal();
+    let config_path = temporary.path().join("config").join("journal.json");
+    fs::create_dir_all(config_path.parent().unwrap()).unwrap();
+    fs::write(&config_path, json!({"identity":{"name":"Ada"}}).to_string()).unwrap();
     let convey_path = temporary.path().join("config").join("convey.json");
     let response = request(
         temporary.path(),
@@ -1183,7 +1186,7 @@ async fn save_thinking_choices_persist_without_active_provider() {
                 AccessBasis::Localhost,
                 Method::POST,
                 "/init/api/action",
-                Some(json!({"action": "finalize"})),
+                Some(json!({"action": "finalize", "name": "Ada"})),
             )
             .await,
         )
@@ -1544,7 +1547,7 @@ async fn old_finalize_lane_redirects_and_choice_storage() {
             AccessBasis::Localhost,
             Method::POST,
             "/init/finalize",
-            Some(json!({"lane": "confidential"})),
+            Some(json!({"lane": "confidential", "name": "Ada"})),
         )
         .await,
     )
@@ -1564,7 +1567,7 @@ async fn old_finalize_lane_redirects_and_choice_storage() {
             AccessBasis::Localhost,
             Method::POST,
             "/init/finalize",
-            Some(json!({"lane": "byo"})),
+            Some(json!({"lane": "byo", "name": "Ada"})),
         )
         .await,
     )
@@ -1582,7 +1585,7 @@ async fn old_finalize_lane_redirects_and_choice_storage() {
         AccessBasis::Localhost,
         Method::POST,
         "/init/finalize",
-        Some(json!({"lane": "local"})),
+        Some(json!({"lane": "local", "name": "Ada"})),
     )
     .await;
     assert_eq!(res_local.status(), StatusCode::OK);
@@ -1703,7 +1706,7 @@ async fn mark_and_saved_choice_are_not_done_until_finalize_commits() {
         AccessBasis::Localhost,
         Method::POST,
         "/init/api/action",
-        Some(json!({"action":"finalize"})),
+        Some(json!({"action":"finalize","name":"Ada"})),
     )
     .await;
     assert_eq!(finished.status(), StatusCode::OK);
@@ -1756,6 +1759,7 @@ async fn retained_finalize_releases_only_its_own_local_selection() {
             fs::write(
                 temporary.path().join("config/journal.json"),
                 serde_json::to_vec(&json!({
+                    "identity":{"name":"Ada"},
                     "setup":{"thinking_choice":"local","thinking_selection":local},
                     "providers":{"active":if owner_changed { &owner } else { &local }}
                 }))
@@ -1879,7 +1883,7 @@ async fn retained_finalize_rechecks_provider_eligibility_after_probe() {
             AccessBasis::Localhost,
             Method::POST,
             "/init/finalize",
-            Some(json!({"lane":"local"})),
+            Some(json!({"lane":"local","name":"Ada"})),
         )
         .await
     });
@@ -2067,4 +2071,335 @@ async fn neither_finalize_path_picks_an_owner_among_two_matching_people() {
         people.sort();
         assert_eq!(people, ["ada_one", "ada_two"], "{uri}: no person is added");
     }
+}
+
+#[tokio::test]
+async fn setup_state_projects_identity_and_name_step_requirement() {
+    // 1. Empty identity includes "name" in remaining_required_steps.
+    let empty = TempDir::new();
+    fs::create_dir_all(empty.path().join("config")).unwrap();
+    fs::write(
+        empty.path().join("config/journal.json"),
+        json!({"identity":{"name":"","preferred":""}}).to_string(),
+    )
+    .unwrap();
+    let state = response_json(
+        request(
+            empty.path(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/state",
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(state["schema"], "solstone.setup-state.v1");
+    assert_eq!(state["identity"]["name"], "");
+    assert_eq!(state["identity"]["suggested_name"], Value::Null);
+    assert_eq!(state["identity"]["confirmed"], false);
+    assert_eq!(state["identity"]["has_valid_name"], false);
+    let steps = state["remaining_required_steps"].as_array().unwrap();
+    assert!(steps.contains(&json!("name")), "{steps:?}");
+
+    // 2. Unconfirmed desktop OS defaults surface real name over login and omit "name" from remaining_required_steps.
+    let guessed = TempDir::new();
+    fs::create_dir_all(guessed.path().join("config")).unwrap();
+    fs::write(
+        guessed.path().join("config/journal.json"),
+        json!({"identity":{"name":"Jane Doe","preferred":"jdoe"}}).to_string(),
+    )
+    .unwrap();
+    let state = response_json(
+        request(
+            guessed.path(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/state",
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(state["identity"]["name"], "Jane Doe");
+    assert_eq!(state["identity"]["suggested_name"], "Jane Doe");
+    assert_eq!(state["identity"]["confirmed"], false);
+    assert_eq!(state["identity"]["has_valid_name"], true);
+    let steps = state["remaining_required_steps"].as_array().unwrap();
+    assert!(!steps.contains(&json!("name")), "{steps:?}");
+
+    // 3. name_confirmed=true with cleared/placeholder names flips back to unconfirmed + requires "name".
+    let cleared = TempDir::new();
+    fs::create_dir_all(cleared.path().join("config")).unwrap();
+    fs::write(
+        cleared.path().join("config/journal.json"),
+        json!({"setup":{"name_confirmed":true},"identity":{"name":"","preferred":"Owner"}})
+            .to_string(),
+    )
+    .unwrap();
+    let state = response_json(
+        request(
+            cleared.path(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/state",
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(state["identity"]["confirmed"], false);
+    assert_eq!(state["identity"]["has_valid_name"], false);
+    assert!(
+        state["remaining_required_steps"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("name"))
+    );
+}
+
+#[tokio::test]
+async fn save_name_validates_persists_and_enforces_guards() {
+    let temporary = TempDir::new();
+    fs::create_dir_all(temporary.path().join("config")).unwrap();
+    fs::write(
+        temporary.path().join("config/journal.json"),
+        json!({"identity":{"name":"","preferred":""}}).to_string(),
+    )
+    .unwrap();
+
+    // Rejects empty, path-shaped, control chars, and placeholders with distinct reason codes.
+    for (bad, expected_code) in [
+        ("   ", "owner_name_required"),
+        ("~/ada", "owner_name_path"),
+        ("a/b", "owner_name_path"),
+        ("Ada\nBad", "owner_name_invalid"),
+        ("Owner", "owner_name_placeholder"),
+        ("User", "owner_name_placeholder"),
+        ("Speaker 1", "owner_name_placeholder"),
+    ] {
+        let resp = request(
+            temporary.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action":"save_name","name":bad})),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST, "{bad:?}");
+        let body = response_json(resp).await;
+        assert_eq!(body["reason_code"], expected_code, "{bad:?}");
+    }
+
+    // Valid name writes both identity.name and identity.preferred and sets setup.name_confirmed.
+    let resp = request(
+        temporary.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"save_name","name":"  Ada  "})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = response_json(resp).await;
+    assert_eq!(body["identity"]["name"], "Ada");
+    assert_eq!(body["identity"]["suggested_name"], Value::Null);
+    assert_eq!(body["identity"]["confirmed"], true);
+    assert_eq!(body["identity"]["has_valid_name"], true);
+    assert_eq!(body["identity_name"], "Ada");
+    assert_eq!(body["identity_preferred"], "Ada");
+    assert!(
+        !body["remaining_required_steps"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("name"))
+    );
+
+    // Non-object identity/setup returns 500 corrupt_config instead of panicking.
+    let corrupt = TempDir::new();
+    fs::create_dir_all(corrupt.path().join("config")).unwrap();
+    fs::write(
+        corrupt.path().join("config/journal.json"),
+        json!({"identity": null, "setup": "bad"}).to_string(),
+    )
+    .unwrap();
+    let resp = request(
+        corrupt.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"save_name","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(response_json(resp).await["reason_code"], "corrupt_config");
+
+    // Completed journal treats save_name as a 200 no-op preserving config.
+    let done = TempDir::new();
+    fs::create_dir_all(done.path().join("config")).unwrap();
+    fs::write(
+        done.path().join("config/journal.json"),
+        json!({"setup":{"completed_at":1},"identity":{"name":"Grace","preferred":"Grace"}})
+            .to_string(),
+    )
+    .unwrap();
+    let resp = request(
+        done.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"save_name","name":"Other"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = response_json(resp).await;
+    assert_eq!(body["identity_name"], "Grace");
+
+    // LinkedDevice is refused 403 init_local_only.
+    let linked = request(
+        temporary.path(),
+        AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(VALID_CID).unwrap(),
+            leaf_spki: vec![0x30, 0x00],
+        },
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"save_name","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(linked.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        response_json(linked).await["reason_code"],
+        "init_local_only"
+    );
+}
+
+#[tokio::test]
+async fn both_finalize_paths_require_valid_name_and_overwrite_stale_desktop_preferred() {
+    // 1. Both paths refuse when no valid name exists (leaving completed_at unset).
+    for (uri, body) in [
+        ("/init/api/action", json!({"action":"finalize"})),
+        ("/init/finalize", json!({"lane":"later"})),
+    ] {
+        let tmp = committed_journal();
+        fs::create_dir_all(tmp.path().join("config")).unwrap();
+        fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({"identity":{"name":"","preferred":""},"setup":{"thinking_choice":"later"}})
+                .to_string(),
+        )
+        .unwrap();
+        let resp = request(
+            tmp.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            uri,
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST, "{uri}");
+        assert_eq!(
+            response_json(resp).await["reason_code"],
+            "owner_name_required",
+            "{uri}"
+        );
+        let cfg = solstone_core_journal_config::read_journal_config(tmp.path())
+            .unwrap()
+            .config
+            .unwrap();
+        assert!(
+            cfg.get("setup")
+                .and_then(|s| s.get("completed_at"))
+                .is_none(),
+            "{uri}"
+        );
+    }
+
+    // 2. Supplying invalid name on either finalize path refuses 400.
+    for (uri, body, expected) in [
+        (
+            "/init/api/action",
+            json!({"action":"finalize","name":"~/bad"}),
+            "owner_name_path",
+        ),
+        (
+            "/init/api/action",
+            json!({"action":"finalize","name":"Owner"}),
+            "owner_name_placeholder",
+        ),
+        (
+            "/init/finalize",
+            json!({"lane":"later","name":"~/bad"}),
+            "owner_name_path",
+        ),
+        (
+            "/init/finalize",
+            json!({"lane":"later","preferred":"Owner"}),
+            "owner_name_placeholder",
+        ),
+    ] {
+        let tmp = ready_to_finalize_with_configured_name(&[]).await;
+        let resp = request(
+            tmp.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            uri,
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST, "{uri}");
+        assert_eq!(response_json(resp).await["reason_code"], expected, "{uri}");
+    }
+
+    // 3. Pre-seeded unconfirmed desktop journal with {"name":"Jane Doe","preferred":"jdoe"}:
+    //    passing {"name":"Ada"} on /init/finalize or action=finalize overwrites stale "jdoe"
+    //    so principal Person is named "Ada".
+    for (uri, body) in [
+        ("/init/finalize", json!({"lane":"later","name":"Ada"})),
+        (
+            "/init/api/action",
+            json!({"action":"finalize","name":"Ada"}),
+        ),
+    ] {
+        let tmp = committed_journal();
+        fs::create_dir_all(tmp.path().join("config")).unwrap();
+        fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({"identity":{"name":"Jane Doe","preferred":"jdoe"},"setup":{"thinking_choice":"later"}}).to_string(),
+        )
+        .unwrap();
+        let resp = request(
+            tmp.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            uri,
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK, "{uri}");
+        let principal = solstone_core_entity::read_journal_principal(tmp.path())
+            .unwrap()
+            .expect("principal created");
+        assert_eq!(principal["name"], "Ada", "{uri}");
+        assert_ne!(principal["id"], "jdoe", "{uri}");
+    }
+
+    // 4. Legacy empty-body /init/finalize still succeeds on a pre-seeded desktop journal with valid OS guess.
+    let legacy = committed_journal();
+    fs::create_dir_all(legacy.path().join("config")).unwrap();
+    fs::write(
+        legacy.path().join("config/journal.json"),
+        json!({"identity":{"name":"Jane Doe","preferred":"jdoe"}}).to_string(),
+    )
+    .unwrap();
+    let resp = request(
+        legacy.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/finalize",
+        Some(json!({})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
 }

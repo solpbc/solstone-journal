@@ -7,7 +7,6 @@ use std::path::PathBuf;
 
 use axum::{body::Bytes, response::Response};
 use serde_json::{Map, Value, json};
-use solstone_core_journal_config::is_path_shaped_name;
 use solstone_core_journal_config_write::{
     BoundConfigRefusal, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
     mutate_journal_config_at_root_checked,
@@ -535,20 +534,41 @@ async fn update_inner(
             ),
         );
     }
-    if section == "identity"
-        && ["name", "preferred"].iter().any(|key| {
-            data.get(*key)
-                .and_then(Value::as_str)
-                .is_some_and(is_path_shaped_name)
-        })
-    {
-        return invalid_config_value(
-            locale,
-            text(
-                locale,
-                "journal.window.settings.config.detail.owner.name.must.not.be.a",
-            ),
-        );
+    if section == "identity" {
+        for key in ["name", "preferred"] {
+            if let Some(raw) = data.get(key).and_then(Value::as_str) {
+                match solstone_core_journal_config::validate_owner_name(raw) {
+                    Ok(_) | Err(solstone_core_journal_config::OwnerNameError::Empty) => {}
+                    Err(solstone_core_journal_config::OwnerNameError::PathShaped) => {
+                        return invalid_config_value(
+                            locale,
+                            text(
+                                locale,
+                                "journal.window.settings.config.detail.owner.name.must.not.be.a",
+                            ),
+                        );
+                    }
+                    Err(solstone_core_journal_config::OwnerNameError::ControlChars) => {
+                        return invalid_config_value(
+                            locale,
+                            text(
+                                locale,
+                                "journal.window.settings.config.detail.owner.name.invalid",
+                            ),
+                        );
+                    }
+                    Err(solstone_core_journal_config::OwnerNameError::Placeholder) => {
+                        return invalid_config_value(
+                            locale,
+                            text(
+                                locale,
+                                "journal.window.settings.config.detail.owner.name.placeholder",
+                            ),
+                        );
+                    }
+                }
+            }
+        }
     }
     if section == "identity"
         && let Some(timezone) = data.get("timezone")
@@ -639,43 +659,49 @@ async fn update_inner(
             solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
         );
 
-    let (config, changed_fields) = if touches_speech_packs {
-        let locale_owned = locale.to_owned();
-        let journal_root_blocking = journal_root.clone();
-        let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
-            let (_target_guard, root) =
-                begin_bound_speech_use(&target_use, &journal_root_blocking)?;
-            let policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
-            revalidate_root(&root)?;
-            let serving_binding =
-                solstone_core_system::speech_routing::journal_binding_id_for(root.canonical_path());
-            crate::speech_packs::materialize_pending_cold_cancel_receipts(
-                &root,
-                &serving_binding,
-                &speech_packs,
-                lock_options,
-            )?;
-            let root_for_checkpoint = std::sync::Arc::clone(&root);
-            let checkpoint = move || {
-                root_for_checkpoint
-                    .revalidate_canonical_binding()
-                    .map_err(|_| "journal_binding_mismatch".to_owned())
-            };
-            let tx =
-                mutate_journal_config_at_root_checked(&root, lock_options, &checkpoint, |config| {
-                    apply_settings_config_mutation(
-                        config,
-                        &locale_owned,
-                        &section_for_write,
-                        allowed,
-                        &data_for_write,
-                        owner_voice_consent,
-                        &speech_packs.catalog,
-                        &speech_packs.hosted_caps,
-                        speech_packs.os,
-                        speech_packs.arch,
-                    )
-                })
+    let (config, changed_fields, previous_identity_names, previous_identity_emails) =
+        if touches_speech_packs {
+            let locale_owned = locale.to_owned();
+            let journal_root_blocking = journal_root.clone();
+            let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
+                let (_target_guard, root) =
+                    begin_bound_speech_use(&target_use, &journal_root_blocking)?;
+                let policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
+                revalidate_root(&root)?;
+                let serving_binding = solstone_core_system::speech_routing::journal_binding_id_for(
+                    root.canonical_path(),
+                );
+                crate::speech_packs::materialize_pending_cold_cancel_receipts(
+                    &root,
+                    &serving_binding,
+                    &speech_packs,
+                    lock_options,
+                )?;
+                let root_for_checkpoint = std::sync::Arc::clone(&root);
+                let checkpoint = move || {
+                    root_for_checkpoint
+                        .revalidate_canonical_binding()
+                        .map_err(|_| "journal_binding_mismatch".to_owned())
+                };
+                let tx = mutate_journal_config_at_root_checked(
+                    &root,
+                    lock_options,
+                    &checkpoint,
+                    |config| {
+                        apply_settings_config_mutation(
+                            config,
+                            &locale_owned,
+                            &section_for_write,
+                            allowed,
+                            &data_for_write,
+                            owner_voice_consent,
+                            &speech_packs.catalog,
+                            &speech_packs.hosted_caps,
+                            speech_packs.os,
+                            speech_packs.arch,
+                        )
+                    },
+                )
                 .map_err(|error| {
                     if root.revalidate_canonical_binding().is_err() {
                         return Box::new(speech_error(
@@ -692,75 +718,85 @@ async fn update_inner(
                         _ => settings_operation_failed(&locale_owned),
                     })
                 })?;
-            let values = match tx.value {
-                Ok(values) => values,
-                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
-                    return Err(Box::new(owner_voice_consent_required(&locale_owned)));
-                }
-                Err(error) => return Err(Box::new(invalid_config_value(&locale_owned, error))),
-            };
-            if values.old_auto_download != values.new_auto_download {
-                revalidate_root(&root)?;
-                speech_packs
-                    .control
-                    .on_auto_download_changed(&serving_binding, values.new_auto_download);
-                // Release ONLY L2 policy lock while keeping L1 `_target_guard` held so
-                // `ensure_demand` acquires L2 cleanly without self-deadlock and restore stays
-                // fenced across waiting-intent scans and wakes.
-                drop(policy_lock);
-                if values.new_auto_download {
-                    drive_waiting_intents_after_auto_download_enabled(&root, &speech_packs);
-                }
-            } else {
-                drop(policy_lock);
-            }
-            Ok((values.config, values.changed_fields))
-        })
-        .await;
-        match blocking_result {
-            Ok(Ok(values)) => values,
-            Ok(Err(response)) => return *response,
-            Err(_) => return settings_operation_failed(locale),
-        }
-    } else {
-        let speech_catalog = speech_packs.catalog;
-        let hosted_caps = speech_packs.hosted_caps;
-        let os = speech_packs.os;
-        let arch = speech_packs.arch;
-        let result = mutate_journal_config(&journal_root, lock_options, move |config| {
-            apply_settings_config_mutation(
-                config,
-                locale,
-                &section_for_write,
-                allowed,
-                &data_for_write,
-                owner_voice_consent,
-                &speech_catalog,
-                &hosted_caps,
-                os,
-                arch,
-            )
-        });
-        match result {
-            Ok(value) => match value.value {
-                Ok(values) => (values.config, values.changed_fields),
-                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
-                    return owner_voice_consent_required(locale);
-                }
-                Err(error) => return invalid_config_value(locale, error),
-            },
-            Err(error) => {
-                return match error {
-                    solstone_core_journal_config_write::ConfigMutationError::Lock(
-                        LockError::Timeout(_),
-                    ) => config_busy(locale),
-                    _ => settings_operation_failed(locale),
+                let values = match tx.value {
+                    Ok(values) => values,
+                    Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                        return Err(Box::new(owner_voice_consent_required(&locale_owned)));
+                    }
+                    Err(error) => return Err(Box::new(invalid_config_value(&locale_owned, error))),
                 };
+                if values.old_auto_download != values.new_auto_download {
+                    revalidate_root(&root)?;
+                    speech_packs
+                        .control
+                        .on_auto_download_changed(&serving_binding, values.new_auto_download);
+                    // Release ONLY L2 policy lock while keeping L1 `_target_guard` held so
+                    // `ensure_demand` acquires L2 cleanly without self-deadlock and restore stays
+                    // fenced across waiting-intent scans and wakes.
+                    drop(policy_lock);
+                    if values.new_auto_download {
+                        drive_waiting_intents_after_auto_download_enabled(&root, &speech_packs);
+                    }
+                } else {
+                    drop(policy_lock);
+                }
+                Ok((values.config, values.changed_fields, Vec::new(), Vec::new()))
+            })
+            .await;
+            match blocking_result {
+                Ok(Ok(values)) => values,
+                Ok(Err(response)) => return *response,
+                Err(_) => return settings_operation_failed(locale),
             }
-        }
-    };
+        } else {
+            let speech_catalog = speech_packs.catalog;
+            let hosted_caps = speech_packs.hosted_caps;
+            let os = speech_packs.os;
+            let arch = speech_packs.arch;
+            let result = mutate_journal_config(&journal_root, lock_options, move |config| {
+                apply_settings_config_mutation(
+                    config,
+                    locale,
+                    &section_for_write,
+                    allowed,
+                    &data_for_write,
+                    owner_voice_consent,
+                    &speech_catalog,
+                    &hosted_caps,
+                    os,
+                    arch,
+                )
+            });
+            match result {
+                Ok(value) => match value.value {
+                    Ok(values) => (
+                        values.config,
+                        values.changed_fields,
+                        values.previous_identity_names,
+                        values.previous_identity_emails,
+                    ),
+                    Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                        return owner_voice_consent_required(locale);
+                    }
+                    Err(error) => return invalid_config_value(locale, error),
+                },
+                Err(error) => {
+                    return match error {
+                        solstone_core_journal_config_write::ConfigMutationError::Lock(
+                            LockError::Timeout(_),
+                        ) => config_busy(locale),
+                        _ => settings_operation_failed(locale),
+                    };
+                }
+            }
+        };
     if section == "identity"
-        && solstone_core_entity::ensure_configured_principal(&journal_root).is_err()
+        && solstone_core_entity::sync_configured_principal(
+            &journal_root,
+            &previous_identity_names,
+            &previous_identity_emails,
+        )
+        .is_err()
     {
         return settings_operation_failed(locale);
     }
@@ -818,13 +854,23 @@ async fn update_inner(
     }
 }
 
-type ConfigBlockingResult = Result<(Map<String, Value>, Map<String, Value>), Box<Response>>;
+type ConfigBlockingResult = Result<
+    (
+        Map<String, Value>,
+        Map<String, Value>,
+        Vec<String>,
+        Vec<String>,
+    ),
+    Box<Response>,
+>;
 
 struct ConfigMutationValues {
     config: Map<String, Value>,
     changed_fields: Map<String, Value>,
     old_auto_download: bool,
     new_auto_download: bool,
+    previous_identity_names: Vec<String>,
+    previous_identity_emails: Vec<String>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -840,6 +886,11 @@ fn apply_settings_config_mutation(
     os: &str,
     arch: &str,
 ) -> JournalConfigMutation<Result<ConfigMutationValues, String>> {
+    let (previous_identity_names, previous_identity_emails) = if section_for_write == "identity" {
+        solstone_core_entity::extract_identity_names_and_emails_from_config(Some(config))
+    } else {
+        (Vec::new(), Vec::new())
+    };
     let old_auto_download =
         solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(config)
             .auto_download;
@@ -1063,6 +1114,8 @@ fn apply_settings_config_mutation(
             changed_fields,
             old_auto_download,
             new_auto_download,
+            previous_identity_names,
+            previous_identity_emails,
         }),
     }
 }
@@ -2290,6 +2343,103 @@ mod tests {
             assert_eq!(identity_field(root.path(), "name"), None);
             assert_eq!(identity_field(root.path(), "preferred"), None);
         }
+    }
+
+    #[tokio::test]
+    async fn identity_refuses_control_chars_and_placeholders_without_mutating_principal() {
+        let root = crate::test_support::established_root();
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"name":"Ada Lovelace","preferred":"Ada"}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let before = solstone_core_entity::read_journal_principal(root.path())
+            .unwrap()
+            .unwrap();
+
+        for bad in [
+            "Ada\0Lovelace",
+            "Ada\nLovelace",
+            "Owner",
+            "User",
+            "Speaker 1",
+        ] {
+            let (status, body) = post_identity(
+                root.path(),
+                json!({"section":"identity","data":{"preferred":bad}}),
+            )
+            .await;
+            assert_eq!(status, axum::http::StatusCode::BAD_REQUEST, "{bad:?}");
+            assert_eq!(body["reason_code"], "invalid_config_value", "{bad:?}");
+        }
+        assert_eq!(
+            identity_field(root.path(), "preferred").as_deref(),
+            Some("Ada")
+        );
+        assert_eq!(
+            solstone_core_entity::read_journal_principal(root.path()).unwrap(),
+            Some(before)
+        );
+    }
+
+    #[tokio::test]
+    async fn identity_profile_rename_syncs_existing_principal_in_place() {
+        let root = crate::test_support::established_root();
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"name":"Jane Doe","preferred":"jdoe","email_addresses":["old@example.org"]}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let initial = solstone_core_entity::read_journal_principal(root.path())
+            .unwrap()
+            .unwrap();
+        let original_id = initial["id"].as_str().unwrap().to_owned();
+        assert_eq!(initial["name"], "jdoe");
+
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"name":"Jane Smith","preferred":"Jane","aliases":["Jay"],"email_addresses":["jane@example.org"]}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let updated = solstone_core_entity::read_journal_principal(root.path())
+            .unwrap()
+            .unwrap();
+        assert_eq!(updated["id"], original_id);
+        assert_eq!(updated["name"], "Jane");
+        assert_eq!(updated["aka"], json!(["Jane Smith", "Jay"]));
+        assert_eq!(updated["emails"], json!(["jane@example.org"]));
+
+        // Clearing all configured name fields saves and leaves the established principal intact.
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"name":"","preferred":"","aliases":[]}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(
+            solstone_core_entity::read_journal_principal(root.path())
+                .unwrap()
+                .unwrap()["name"],
+            "Jane"
+        );
+    }
+
+    #[tokio::test]
+    async fn unrelated_profile_fields_save_on_empty_name_journal() {
+        let root = crate::test_support::established_root();
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"timezone":"America/Denver","bio":"builder"}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(
+            identity_field(root.path(), "timezone").as_deref(),
+            Some("America/Denver")
+        );
     }
 
     #[tokio::test]

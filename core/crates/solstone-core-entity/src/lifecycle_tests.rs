@@ -1158,3 +1158,134 @@ fn profile_save_adopts_an_existing_match_but_never_bypasses_ambiguity_or_a_hidde
         );
     }
 }
+
+#[test]
+fn sync_configured_principal_updates_existing_principal_preserving_id_and_custom_aliases() {
+    let journal = TempDir::new();
+    write_identity_config(
+        journal.path(),
+        json!({
+            "name": "Jordan Rivera",
+            "preferred": "jrivera",
+            "email_addresses": ["old@example.org"]
+        }),
+    );
+    let id = crate::ensure_configured_principal(journal.path())
+        .unwrap()
+        .unwrap();
+
+    // Simulate a custom alias added directly on the entity outside config.
+    let mut existing = read_journal_principal(journal.path()).unwrap().unwrap();
+    existing["aka"] = json!(["Jordan Rivera", "CustomNickname"]);
+    save_entity_identity(journal.path(), &id, &existing, None).unwrap();
+
+    let (prev_names, prev_emails) =
+        crate::journal_identity_names_and_emails(journal.path()).unwrap();
+    write_identity_config(
+        journal.path(),
+        json!({
+            "name": "Jordan Smith",
+            "preferred": "Jordan",
+            "aliases": ["Jordy"],
+            "email_addresses": ["jordan@example.org"]
+        }),
+    );
+
+    let synced =
+        crate::sync_configured_principal(journal.path(), &prev_names, &prev_emails).unwrap();
+    assert_eq!(synced.as_deref(), Some(id.as_str()));
+
+    let updated = read_journal_principal(journal.path()).unwrap().unwrap();
+    assert_eq!(updated["id"], id);
+    assert_eq!(updated["is_principal"], true);
+    assert_eq!(updated["name"], "Jordan");
+    assert_eq!(
+        updated["aka"],
+        json!(["CustomNickname", "Jordan Smith", "Jordy"])
+    );
+    assert_eq!(updated["emails"], json!(["jordan@example.org"]));
+    assert_eq!(
+        crate::load_all_journal_entities(journal.path())
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn sync_configured_principal_handles_placeholders_cleared_names_hidden_and_multi_principals() {
+    // Placeholder owner names are never treated as configured or written to the principal.
+    for placeholder in ["Owner", "User", "Admin", "Speaker 1"] {
+        let journal = TempDir::new();
+        write_identity_config(journal.path(), json!({"name": placeholder}));
+        assert!(!crate::owner_name_configured(journal.path()).unwrap());
+        assert_eq!(
+            crate::ensure_configured_principal(journal.path()).unwrap(),
+            None
+        );
+        assert_eq!(
+            crate::sync_configured_principal(journal.path(), &[], &[]).unwrap(),
+            None
+        );
+    }
+
+    // Clearing both names leaves an existing principal intact.
+    let cleared = TempDir::new();
+    write_identity_config(cleared.path(), json!({"name": "Ada Lovelace"}));
+    let id = crate::ensure_configured_principal(cleared.path())
+        .unwrap()
+        .unwrap();
+    let before = read_journal_principal(cleared.path()).unwrap().unwrap();
+    write_identity_config(cleared.path(), json!({"name": "", "preferred": ""}));
+    assert_eq!(
+        crate::sync_configured_principal(cleared.path(), &["Ada Lovelace".to_owned()], &[])
+            .unwrap(),
+        None
+    );
+    assert_eq!(
+        read_journal_principal(cleared.path()).unwrap(),
+        Some(before)
+    );
+
+    // Hidden principal is left untouched without erroring.
+    let hidden = TempDir::new();
+    seed_person(
+        hidden.path(),
+        "ada_hidden",
+        "Ada",
+        json!({"is_principal": true, "blocked": true}),
+    );
+    write_identity_config(hidden.path(), json!({"name": "Ada Lovelace"}));
+    assert_eq!(
+        crate::sync_configured_principal(hidden.path(), &["Ada".to_owned()], &[]).unwrap(),
+        None
+    );
+    assert_eq!(
+        read_entity_identity(hidden.path(), "ada_hidden")
+            .unwrap()
+            .unwrap()
+            .value()["name"],
+        "Ada"
+    );
+
+    // Multiple principals remain untouched.
+    let multi = TempDir::new();
+    seed_person(
+        multi.path(),
+        "first_p",
+        "Ada",
+        json!({"is_principal": true}),
+    );
+    seed_person(
+        multi.path(),
+        "second_p",
+        "Grace",
+        json!({"is_principal": true}),
+    );
+    write_identity_config(multi.path(), json!({"name": "Ada Lovelace"}));
+    assert_eq!(
+        crate::sync_configured_principal(multi.path(), &["Ada".to_owned()], &[]).unwrap(),
+        None
+    );
+    assert_eq!(id, "ada_lovelace");
+}

@@ -542,6 +542,9 @@ On Linux, check, move, start beside, or switch between journal folders with the 
   ```bash
   solstone journal config journal ~/journal-2 --switch --yes
   solstone journal init
+  # or non-interactively:
+  solstone journal init --name "Ada" --accept-mark --thinking later
+  # or step by step: solstone journal init name "Ada", mark, lock <id>, thinking <choice>, finalize [--name "Ada"]
   # or restore an encrypted backup operated by sol pbc into the empty folder:
   solstone journal backup restore --hosted
   ```

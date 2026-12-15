@@ -41,6 +41,7 @@ fluent-langneg = { version = "=0.13.1", features = ["cldr"] }
 unic-langid = "=0.9.6"
 solstone-core-about.workspace = true
 solstone-core-installed-payload.workspace = true
+solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-update.workspace = true
 log.workspace = true

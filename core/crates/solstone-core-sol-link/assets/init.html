@@ -62,6 +62,12 @@
     .mark-words .mark-sep { color: var(--ink-faint); }
     .mark-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.25rem; }
     .mark-permanence { flex-basis: 100%; text-align: center; font-size: 0.85rem; color: var(--ink-soft-paper); margin: 0; }
+    .setup-identity-band { border-top: 1px solid var(--hairline); margin-top: 1.25rem; padding-top: 1.25rem; }
+    #setup-identity-form label { display: block; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; color: var(--ink); margin-bottom: 0.4rem; }
+    #setup-name { display: block; box-sizing: border-box; width: 100%; min-height: 46px; padding: 0.6rem 0.75rem; font: inherit; font-size: 1rem; border-radius: 8px; }
+    #setup-name[aria-invalid="true"] { border-color: var(--danger); }
+    #name-help { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.45; color: var(--ink-soft-paper); }
+    .setup-identity-actions { display: flex; justify-content: center; margin-top: 0.25rem; }
     @media (prefers-reduced-motion: no-preference) {
       .mark-card.pop { animation: mark-pop .26s ease-out; }
       @keyframes mark-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -283,8 +289,18 @@
         <button type="button" id="setup-retry" class="settings-preset-btn" hidden></button>
         <div class="mark-actions">
           <button type="button" id="mark-try-another" class="settings-preset-btn"></button>
-          <button type="button" id="mark-continue" class="cta-button" disabled></button>
           <p id="mark-permanence" class="mark-permanence"></p>
+        </div>
+        <div class="setup-identity-band">
+          <form id="setup-identity-form" novalidate>
+            <label for="setup-name" id="name-label"></label>
+            <input id="setup-name" name="name" type="text" required aria-required="true" autocomplete="name" aria-describedby="name-help">
+            <p id="name-help"></p>
+            <div id="name-error" class="error-message" role="alert" hidden></div>
+            <div class="setup-identity-actions">
+              <button type="submit" id="mark-continue" class="cta-button" disabled></button>
+            </div>
+          </form>
         </div>
         <div class="setup-restore-door"><button type="button" id="restore-door" class="setup-linkish">restore from a backup</button></div>
       </section>
@@ -342,6 +358,8 @@
     let markRefreshSeq = 0;
     let displayedProposalId = null;
     let markIsLocked = false;
+    let identityConfirmed = false;
+    let nameTouched = false;
     let proposalMutationInFlight = false;
     let localCapability = null;
     let capabilityLoaded = false;
@@ -566,12 +584,99 @@
       }
     }
 
+    function syncNameDescribedBy(hasError) {
+      const inputEl = document.getElementById('setup-name');
+      if (!inputEl) return;
+      const nameHelpEl = document.getElementById('name-help');
+      const markHelpEl = document.getElementById('mark-help');
+      const describedBy = [];
+      if (hasError) describedBy.push('name-error');
+      if (nameHelpEl && !nameHelpEl.hidden) {
+        describedBy.push('name-help');
+      } else if (markHelpEl && !markHelpEl.hidden) {
+        describedBy.push('mark-help');
+      }
+      if (describedBy.length > 0) {
+        inputEl.setAttribute('aria-describedby', describedBy.join(' '));
+      } else {
+        inputEl.removeAttribute('aria-describedby');
+      }
+    }
+
+    function showNameError(msg) {
+      const errorEl = document.getElementById('name-error');
+      const inputEl = document.getElementById('setup-name');
+      if (errorEl) {
+        errorEl.textContent = msg || '';
+        errorEl.hidden = !msg;
+      }
+      if (inputEl) {
+        if (msg) {
+          inputEl.setAttribute('aria-invalid', 'true');
+          syncNameDescribedBy(true);
+          if (typeof inputEl.focus === 'function') inputEl.focus();
+        } else {
+          inputEl.setAttribute('aria-invalid', 'false');
+          syncNameDescribedBy(false);
+        }
+      }
+    }
+
+    function clearNameError() {
+      showNameError('');
+    }
+
+    function stateNeedsName(state) {
+      if (!state) return false;
+      if (state.identity && typeof state.identity === 'object') {
+        if (state.identity.confirmed === false) return true;
+      }
+      return Array.isArray(state.remaining_required_steps)
+        && state.remaining_required_steps.includes('name');
+    }
+
+    function syncIdentityFromState(state) {
+      if (!state) return;
+      const inputEl = document.getElementById('setup-name');
+      if (state.identity && typeof state.identity === 'object') {
+        identityConfirmed = state.identity.confirmed === true;
+        if (inputEl && !nameTouched) {
+          inputEl.value = typeof state.identity.name === 'string' ? state.identity.name : '';
+        }
+      } else {
+        identityConfirmed = !stateNeedsName(state);
+        if (inputEl && !nameTouched) {
+          inputEl.value = state.identity_name || state.identity_preferred || '';
+        }
+      }
+    }
+
     function updateRestoreDoor() {
-      document.getElementById('restore-door').hidden = markIsLocked;
+      const door = document.getElementById('restore-door');
+      if (door) door.hidden = markIsLocked;
     }
 
     function updateMarkButtons() {
       updateRestoreDoor();
+      const lockedResume = markIsLocked && !identityConfirmed;
+      const titleEl = document.getElementById('mark-title');
+      const helpEl = document.getElementById('mark-help');
+      const nameHelpEl = document.getElementById('name-help');
+      const permanenceEl = document.getElementById('mark-permanence');
+      if (lockedResume && setupCopy && setupCopy.name) {
+        if (titleEl && setupCopy.name.label) titleEl.textContent = setupCopy.name.label;
+        if (helpEl && setupCopy.name.help) helpEl.textContent = setupCopy.name.help;
+        if (nameHelpEl) nameHelpEl.hidden = true;
+      } else {
+        if (titleEl && setupCopy && setupCopy.mark) titleEl.textContent = setupCopy.mark.title || '';
+        if (helpEl && setupCopy && setupCopy.mark) helpEl.textContent = setupCopy.mark.help || '';
+        if (nameHelpEl) nameHelpEl.hidden = false;
+      }
+      if (permanenceEl) {
+        permanenceEl.hidden = markIsLocked;
+      }
+      const nameErrorEl = document.getElementById('name-error');
+      syncNameDescribedBy(Boolean(nameErrorEl && !nameErrorEl.hidden));
       const tryAnother = document.getElementById('mark-try-another');
       const continueBtn = document.getElementById('mark-continue');
       if (tryAnother) {
@@ -583,7 +688,7 @@
       const retry = document.getElementById('setup-retry');
       if (retry) retry.disabled = proposalMutationInFlight;
       if (continueBtn) {
-        continueBtn.disabled = proposalMutationInFlight || !displayedProposalId;
+        continueBtn.disabled = proposalMutationInFlight || (!lockedResume && !displayedProposalId);
       }
     }
 
@@ -708,6 +813,18 @@
         const cont = document.getElementById('mark-continue');
         if (cont) cont.textContent = setupCopy.mark.continue || '';
       }
+      if (setupCopy.name) {
+        const nameLabel = document.getElementById('name-label');
+        if (nameLabel) nameLabel.textContent = setupCopy.name.label || '';
+        const nameInput = document.getElementById('setup-name');
+        if (nameInput && setupCopy.name.placeholder) {
+          nameInput.placeholder = setupCopy.name.placeholder;
+          nameInput.setAttribute('placeholder', setupCopy.name.placeholder);
+        }
+        const nameHelp = document.getElementById('name-help');
+        if (nameHelp) nameHelp.textContent = setupCopy.name.help || '';
+      }
+      updateMarkButtons();
       if (setupCopy.thinking) {
         const tTitle = document.getElementById('thinking-title');
         if (tTitle) tTitle.textContent = setupCopy.thinking.title || '';
@@ -1691,6 +1808,7 @@
         if (setupRetry) setupRetry.hidden = true;
 
         setupState = freshState;
+        syncIdentityFromState(freshState);
         if (freshState && freshState.copy) {
           setupCopy = freshState.copy;
           applyCopy();
@@ -1703,7 +1821,12 @@
         if (!mark) {
           adoptMark(null);
         } else if (mark.state === 'locked') {
-          if (adoptMark(mark)) showThinkingSection();
+          const adopted = adoptMark(mark);
+          if (!stateNeedsName(freshState)) {
+            if (adopted) showThinkingSection();
+          } else {
+            updateMarkButtons();
+          }
         } else if (mark.state === 'unavailable') {
           proposalMutationInFlight = true;
           updateMarkButtons();
@@ -1840,69 +1963,125 @@
         });
       }
 
-      const markContinueBtn = document.getElementById('mark-continue');
-      if (markContinueBtn) {
-        markContinueBtn.addEventListener('click', async () => {
-          if (proposalMutationInFlight) return;
-          if (!displayedProposalId) return;
-          proposalMutationInFlight = true;
-          updateMarkButtons();
-          clearMarkError();
-          const postingProposalId = displayedProposalId;
-          const actionSeq = ++requestSeq;
+      const nameInputEl = document.getElementById('setup-name');
+      if (nameInputEl) {
+        nameInputEl.addEventListener('input', () => {
+          nameTouched = true;
+          clearNameError();
+        });
+      }
+
+      async function handleMarkAndNameSubmit(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        if (proposalMutationInFlight) return;
+        const lockedResume = markIsLocked && !identityConfirmed;
+        if (!lockedResume && !displayedProposalId) return;
+
+        const rawName = nameInputEl && typeof nameInputEl.value === 'string'
+          ? nameInputEl.value.trim()
+          : '';
+        if (!rawName) {
+          showNameError(
+            (setupCopy && setupCopy.name && setupCopy.name.error_required)
+              || 'enter the name you want your journal to use.'
+          );
+          return;
+        }
+
+        proposalMutationInFlight = true;
+        updateMarkButtons();
+        clearMarkError();
+        clearNameError();
+
+        const needsSaveName = !identityConfirmed || nameTouched;
+        let savedNameRes = null;
+        if (needsSaveName) {
+          const nameSeq = ++requestSeq;
           try {
-            const res = await postAction({ action: 'commit_mark', proposal_id: postingProposalId });
-            proposalMutationInFlight = false;
-            mergeSetupResponse(res);
-            if (res.downloads) applyActionDownloads(res.downloads, actionSeq);
-            if (res.mark && res.mark.state === 'locked') {
-              if (adoptMark(res.mark)) showThinkingSection();
-            } else {
-              updateMarkButtons();
+            savedNameRes = await postAction({ action: 'save_name', name: rawName });
+            nameTouched = false;
+            mergeSetupResponse(savedNameRes);
+            syncIdentityFromState(savedNameRes);
+            if (savedNameRes && savedNameRes.downloads) {
+              applyActionDownloads(savedNameRes.downloads, nameSeq);
             }
           } catch (err) {
-            if (err && err.reasonCode === 'proposal_conflict') {
-              showMarkError(err.rawDetail || errorText(err));
-              const startMarkSeq = ++markRefreshSeq;
-              const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              let deadlineTimeout = null;
-              let didAbort = false;
-              if (controller) {
-                deadlineTimeout = setTimeout(() => {
-                  didAbort = true;
-                  controller.abort();
-                }, STATE_READ_DEADLINE_MS);
+            proposalMutationInFlight = false;
+            updateMarkButtons();
+            showNameError(errorText(err));
+            return;
+          }
+        }
+
+        if (markIsLocked || (savedNameRes && savedNameRes.mark && savedNameRes.mark.state === 'locked')) {
+          markIsLocked = true;
+          proposalMutationInFlight = false;
+          updateMarkButtons();
+          showThinkingSection();
+          return;
+        }
+
+        const postingProposalId = displayedProposalId;
+        const actionSeq = ++requestSeq;
+        try {
+          const res = await postAction({ action: 'commit_mark', proposal_id: postingProposalId });
+          proposalMutationInFlight = false;
+          mergeSetupResponse(res);
+          syncIdentityFromState(res);
+          if (res.downloads) applyActionDownloads(res.downloads, actionSeq);
+          if (res.mark && res.mark.state === 'locked') {
+            if (adoptMark(res.mark)) showThinkingSection();
+          } else {
+            updateMarkButtons();
+          }
+        } catch (err) {
+          if (err && err.reasonCode === 'proposal_conflict') {
+            showMarkError(err.rawDetail || errorText(err));
+            const startMarkSeq = ++markRefreshSeq;
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            let deadlineTimeout = null;
+            let didAbort = false;
+            if (controller) {
+              deadlineTimeout = setTimeout(() => {
+                didAbort = true;
+                controller.abort();
+              }, STATE_READ_DEADLINE_MS);
+            }
+            try {
+              const readSeq = ++requestSeq;
+              const opts = controller ? { signal: controller.signal } : {};
+              const freshState = await apiCall('/init/api/state', opts);
+              if (deadlineTimeout) clearTimeout(deadlineTimeout);
+              if (didAbort || (controller && controller.signal.aborted)) {
+                return;
               }
-              try {
-                const readSeq = ++requestSeq;
-                const opts = controller ? { signal: controller.signal } : {};
-                const freshState = await apiCall('/init/api/state', opts);
-                if (deadlineTimeout) clearTimeout(deadlineTimeout);
-                if (didAbort || (controller && controller.signal.aborted)) {
-                  return;
-                }
-                if (startMarkSeq < markRefreshSeq) {
-                  return;
-                }
-                mergeSetupResponse(freshState);
-                if (freshState && freshState.downloads) applyDownloadsSnapshot(freshState.downloads, readSeq);
-                if (freshState && freshState.mark) {
-                  if (adoptMark(freshState.mark)) showMarkError(err.rawDetail || errorText(err));
-                }
-              } catch (readErr) {
-                if (deadlineTimeout) clearTimeout(deadlineTimeout);
-                showMarkError(errorText(readErr));
-              } finally {
-                proposalMutationInFlight = false;
-                updateMarkButtons();
+              if (startMarkSeq < markRefreshSeq) {
+                return;
               }
-            } else {
+              mergeSetupResponse(freshState);
+              syncIdentityFromState(freshState);
+              if (freshState && freshState.downloads) applyDownloadsSnapshot(freshState.downloads, readSeq);
+              if (freshState && freshState.mark) {
+                if (adoptMark(freshState.mark)) showMarkError(err.rawDetail || errorText(err));
+              }
+            } catch (readErr) {
+              if (deadlineTimeout) clearTimeout(deadlineTimeout);
+              showMarkError(errorText(readErr));
+            } finally {
               proposalMutationInFlight = false;
               updateMarkButtons();
-              showMarkError(errorText(err));
             }
+          } else {
+            proposalMutationInFlight = false;
+            updateMarkButtons();
+            showMarkError(errorText(err));
           }
-        });
+        }
+      }
+
+      const identityForm = document.getElementById('setup-identity-form');
+      if (identityForm) {
+        identityForm.addEventListener('submit', handleMarkAndNameSubmit);
       }
 
       const thinkingChangeBtn = document.getElementById('thinking-change');

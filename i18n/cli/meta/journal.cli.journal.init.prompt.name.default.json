@@ -1,0 +1,21 @@
+{
+  "description": "Interactive prompt for the owner's name when an OS-guessed default is available.",
+  "context": "Interactive TTY prompt from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "default",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a4ae3a44708382dcacffc7e23ebcf10d6dbc2d0189767a43a0147648a3b6a8ef",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use solstone_core_journal_config::{OwnerNameError, validate_owner_name};
 
 /// Windows publication requires setup qualification on the signed candidate.
 pub const SETUP_SEQUENCE_ENABLED: bool = true;
@@ -48,6 +49,7 @@ pub enum ContinueOutcome {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum SetupAction {
+    SaveName { name: String },
     RegenerateMark,
     CommitMark { proposal_id: String },
     SaveThinking { choice: String },
@@ -55,6 +57,13 @@ pub enum SetupAction {
     CancelThinkingDownload { attempt_id: String },
     RetrySpeechDownload,
     Finalize { timezone: Option<String> },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PendingSetupAction {
+    SaveName,
+    CommitMark,
+    Other,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -125,6 +134,10 @@ pub enum Event {
         result: Result<Value, ActionErrorPayload>,
     },
     RegenerateMarkClicked,
+    ContinueMark {
+        name: String,
+        proposal_id: String,
+    },
     CommitMarkClicked {
         proposal_id: String,
     },
@@ -155,6 +168,7 @@ pub enum Event {
     RetryState,
     Refresh,
     DismissError,
+    DismissNameError,
     PendingRecorded {
         generation: u64,
         timezone: Option<String>,
@@ -212,7 +226,10 @@ pub struct Session {
     pub setup_running: bool,
     pub authoritative: bool,
     pub initial_mark_pending: bool,
+    pub pending_action: Option<PendingSetupAction>,
+    pub continue_after_name: Option<String>,
     pub continue_after_save: Option<(String, Option<String>)>,
+    pub name_error: Option<String>,
     pub error: Option<String>,
     pub continuation_pending: bool,
     pub solstone_download: bool,
@@ -241,7 +258,10 @@ impl Default for Session {
             setup_running: false,
             authoritative: false,
             initial_mark_pending: false,
+            pending_action: None,
+            continue_after_name: None,
             continue_after_save: None,
+            name_error: None,
             error: None,
             continuation_pending: false,
             solstone_download: false,
@@ -337,7 +357,10 @@ pub fn withhold_remote(
         session.busy = false;
         session.inflight = None;
         session.authoritative = false;
+        session.pending_action = None;
+        session.continue_after_name = None;
         session.continue_after_save = None;
+        session.name_error = None;
         session.waiting_for_restore = false;
         if session.phase == Phase::Opening && session.snapshot.is_none() && session.task_installed {
             session.resting = true;
@@ -410,6 +433,10 @@ pub fn event_from_intent(intent: &str, args: &Value) -> Result<Event, String> {
         "retry-setup" | "retrySetup" => Event::RetrySetup,
         "retry-state" | "retryState" => Event::RetryState,
         "regenerate-mark" | "regenerateMark" => Event::RegenerateMarkClicked,
+        "continue-mark" | "continueMark" => Event::ContinueMark {
+            name: arg_string(args, "name"),
+            proposal_id: arg_string(args, "proposal_id"),
+        },
         "commit-mark" | "commitMark" => Event::CommitMarkClicked {
             proposal_id: arg_string(args, "proposal_id"),
         },
@@ -439,6 +466,7 @@ pub fn event_from_intent(intent: &str, args: &Value) -> Result<Event, String> {
         "retry-models" | "retryModels" => Event::RetryModelsInstallClicked,
         "refresh" => Event::Refresh,
         "dismiss-error" | "dismissError" => Event::DismissError,
+        "dismiss-name-error" | "dismissNameError" => Event::DismissNameError,
         "continue-solstone" => Event::ContinueInSolstone,
         "download-solstone" => Event::DownloadSolstoneClicked,
         _ => {
@@ -583,6 +611,10 @@ pub fn filled_default_line(
 
 pub fn action_body(action: &SetupAction) -> Value {
     match action {
+        SetupAction::SaveName { name } => json!({
+            "action": "save_name",
+            "name": name
+        }),
         SetupAction::RegenerateMark => json!({
             "action": "regenerate_mark"
         }),
@@ -775,12 +807,42 @@ pub fn view(session: &Session) -> Value {
         Phase::Home | Phase::Opening | Phase::Setup => None,
     };
 
+    let identity = session
+        .snapshot
+        .as_ref()
+        .and_then(|s| s.get("identity"))
+        .and_then(Value::as_object)
+        .map(|id| {
+            json!({
+                "name": id.get("name").and_then(Value::as_str).unwrap_or(""),
+                "suggested_name": id.get("suggested_name").and_then(Value::as_str),
+                "confirmed": id.get("confirmed").and_then(Value::as_bool).unwrap_or(false),
+                "has_valid_name": id.get("has_valid_name").and_then(Value::as_bool).unwrap_or(false),
+            })
+        })
+        .unwrap_or_else(|| {
+            let name = session
+                .snapshot
+                .as_ref()
+                .and_then(|s| s.get("identity_name"))
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            json!({
+                "name": name,
+                "suggested_name": if name.is_empty() { Value::Null } else { json!(name) },
+                "confirmed": true,
+                "has_valid_name": !name.is_empty(),
+            })
+        });
+
     json!({
         "phase": session.phase,
         "step": step,
         "busy": session.busy,
         "resting": session.resting,
         "error": session.error,
+        "name_error": session.name_error,
+        "identity": identity,
         "sign_in": session.start_at_sign_in,
         "copy": session.copy,
         "mark": {
@@ -836,6 +898,9 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.start_at_sign_in = true;
             next.busy = true;
             next.error = None;
+            next.name_error = None;
+            next.pending_action = None;
+            next.continue_after_name = None;
             next.generation += 1;
             next.inflight = Some(next.generation);
             if *task_installed {
@@ -983,6 +1048,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
             next.inflight = None;
             next.busy = false;
+            next.pending_action = None;
             match result {
                 Ok(state) => {
                     apply_snapshot(&mut next, &mut effects, state);
@@ -1015,11 +1081,25 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
             next.inflight = None;
             next.busy = false;
+            let pending_action = next.pending_action.take();
+            let continue_name_mark = next.continue_after_name.take();
             let continuation = next.continue_after_save.take();
             match result {
                 Ok(state) => {
+                    if pending_action == Some(PendingSetupAction::SaveName) {
+                        next.name_error = None;
+                    }
                     apply_snapshot(&mut next, &mut effects, state);
-                    if let Some((choice, timezone)) = continuation
+                    if pending_action == Some(PendingSetupAction::SaveName)
+                        && let Some(proposal_id) = continue_name_mark
+                        && next.authoritative
+                        && next.phase == Phase::Mark
+                        && state.pointer("/mark/state").and_then(Value::as_str) != Some("locked")
+                    {
+                        let commit = reduce(&next, &Event::CommitMarkClicked { proposal_id });
+                        next = commit.session;
+                        effects.extend(commit.effects);
+                    } else if let Some((choice, timezone)) = continuation
                         && next.authoritative
                         && next.phase == Phase::Thinking
                         && state.pointer("/thinking/saved").and_then(Value::as_bool) == Some(true)
@@ -1032,7 +1112,11 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
                     }
                 }
                 Err(payload) => {
-                    next.error = Some(payload.message.clone());
+                    if pending_action == Some(PendingSetupAction::SaveName) {
+                        next.name_error = Some(payload.message.clone());
+                    } else {
+                        next.error = Some(payload.message.clone());
+                    }
                     next.generation += 1;
                     next.inflight = Some(next.generation);
                     next.busy = true;
@@ -1064,7 +1148,65 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.busy = true;
             next.waiting_for_restore = false;
             next.error = None;
+            next.name_error = None;
+            next.pending_action = Some(PendingSetupAction::Other);
+            next.continue_after_name = None;
             effects.push(Effect::PostAction(SetupAction::RegenerateMark));
+        }
+        Event::ContinueMark { name, proposal_id } => {
+            if !next.authoritative || next.inflight.is_some() || next.phase != Phase::Mark {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
+            let valid_name = match validate_owner_name(name) {
+                Ok(valid) => valid,
+                Err(err) => {
+                    next.name_error = Some(copy_name_error(next.copy.as_ref(), err));
+                    return Step {
+                        session: next,
+                        effects,
+                    };
+                }
+            };
+            let mark_locked = next
+                .snapshot
+                .as_ref()
+                .and_then(|s| s.pointer("/mark/state"))
+                .and_then(Value::as_str)
+                == Some("locked");
+            if !mark_locked {
+                if proposal_id.trim().is_empty() {
+                    next.error = Some(crate::i18n::text("error.mark.changed"));
+                    return Step {
+                        session: next,
+                        effects,
+                    };
+                }
+                let render_ok = next
+                    .snapshot
+                    .as_ref()
+                    .and_then(|s| s.pointer("/mark/render"))
+                    .is_some_and(|r| admit_mark_render(r).is_ok());
+                if !render_ok {
+                    return Step {
+                        session: next,
+                        effects,
+                    };
+                }
+            }
+            next.generation += 1;
+            next.inflight = Some(next.generation);
+            next.busy = true;
+            next.waiting_for_restore = false;
+            next.error = None;
+            next.name_error = None;
+            next.pending_action = Some(PendingSetupAction::SaveName);
+            next.continue_after_name = (!mark_locked).then(|| proposal_id.clone());
+            effects.push(Effect::PostAction(SetupAction::SaveName {
+                name: valid_name,
+            }));
         }
         Event::CommitMarkClicked { proposal_id } => {
             if !next.authoritative || next.inflight.is_some() || next.phase != Phase::Mark {
@@ -1096,6 +1238,8 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.busy = true;
             next.waiting_for_restore = false;
             next.error = None;
+            next.pending_action = Some(PendingSetupAction::CommitMark);
+            next.continue_after_name = None;
             effects.push(Effect::PostAction(SetupAction::CommitMark {
                 proposal_id: proposal_id.clone(),
             }));
@@ -1132,6 +1276,8 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.inflight = Some(next.generation);
             next.busy = true;
             next.error = None;
+            next.pending_action = Some(PendingSetupAction::Other);
+            next.continue_after_name = None;
             effects.push(Effect::PostAction(SetupAction::SaveThinking {
                 choice: choice.clone(),
             }));
@@ -1344,6 +1490,10 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
         }
         Event::DismissError => {
             next.error = None;
+            next.name_error = None;
+        }
+        Event::DismissNameError => {
+            next.name_error = None;
         }
         Event::PendingRecorded {
             generation,
@@ -1358,6 +1508,8 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
             match result {
                 Ok(()) => {
+                    next.pending_action = Some(PendingSetupAction::Other);
+                    next.continue_after_name = None;
                     effects.push(Effect::PostAction(SetupAction::Finalize {
                         timezone: timezone.clone(),
                     }));
@@ -1447,11 +1599,14 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.stored_redirect = None;
             next.models_notice = None;
             next.error = None;
+            next.name_error = None;
             next.resting = false;
             next.setup_failed = false;
             next.setup_running = false;
             next.authoritative = false;
             next.initial_mark_pending = false;
+            next.pending_action = None;
+            next.continue_after_name = None;
             next.continue_after_save = None;
             if next.copy.is_none() {
                 next.inflight = Some(next.generation);
@@ -1476,11 +1631,14 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.stored_redirect = None;
             next.models_notice = None;
             next.error = None;
+            next.name_error = None;
             next.resting = false;
             next.setup_failed = false;
             next.setup_running = false;
             next.authoritative = false;
             next.initial_mark_pending = false;
+            next.pending_action = None;
+            next.continue_after_name = None;
             next.continue_after_save = None;
             next.inflight = Some(next.generation);
             next.busy = true;
@@ -1552,6 +1710,26 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
         session: next,
         effects,
     }
+}
+
+fn copy_name_error(copy: Option<&Value>, error: OwnerNameError) -> String {
+    let (key, fallback) = match error {
+        OwnerNameError::Empty => (
+            "/name/error_required",
+            "enter the name you want your journal to use.",
+        ),
+        OwnerNameError::PathShaped => ("/name/error_path", "enter a name, not a file path."),
+        OwnerNameError::ControlChars => ("/name/error_invalid", "enter your name as plain text."),
+        OwnerNameError::Placeholder => (
+            "/name/error_placeholder",
+            "enter a name you go by, not a generic label. your journal uses it to tell you apart from others.",
+        ),
+    };
+    copy.and_then(|c| c.pointer(key))
+        .and_then(Value::as_str)
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or(fallback)
+        .to_owned()
 }
 
 fn string_or_null(value: Option<&Value>) -> Option<Option<&str>> {
@@ -1841,6 +2019,9 @@ fn apply_snapshot(session: &mut Session, effects: &mut Vec<Effect>, state: &Valu
         session.busy = false;
         session.creating_new_journal = false;
         session.waiting_for_restore = false;
+        session.pending_action = None;
+        session.continue_after_name = None;
+        session.name_error = None;
         let already_home = session.phase == Phase::Home;
         session.phase = Phase::Home;
         if !already_home {
@@ -1853,12 +2034,20 @@ fn apply_snapshot(session: &mut Session, effects: &mut Vec<Effect>, state: &Valu
     }
 
     let mark_locked = state.pointer("/mark/state").and_then(Value::as_str) == Some("locked");
+    let identity_unconfirmed = state
+        .pointer("/identity/confirmed")
+        .and_then(Value::as_bool)
+        == Some(false);
+    let name_remaining = state
+        .get("remaining_required_steps")
+        .and_then(Value::as_array)
+        .is_some_and(|steps| steps.iter().any(|s| s.as_str() == Some("name")));
     session.inflight = None;
     session.busy = false;
     if mark_locked {
         session.waiting_for_restore = false;
     }
-    session.phase = if mark_locked {
+    session.phase = if mark_locked && !identity_unconfirmed && !name_remaining {
         Phase::Thinking
     } else {
         Phase::Mark
@@ -4367,6 +4556,331 @@ mod tests {
         );
         assert!(!failed.session.waiting_for_restore);
         assert_eq!(failed.session.error.as_deref(), Some("browser failed"));
+    }
+
+    #[test]
+    fn owner_name_flow_validates_chains_save_and_commit_handles_errors_and_clears_state() {
+        let mut state = setup_state();
+        state["mark"] = json!({
+            "state": "proposed",
+            "proposal_id": "prop-1",
+            "render": sample_render(),
+        });
+        state["identity"] = json!({
+            "name": "",
+            "suggested_name": null,
+            "confirmed": false,
+            "has_valid_name": false,
+        });
+        state["remaining_required_steps"] = json!(["name", "mark", "thinking"]);
+        state["copy"] = json!({
+            "name": {
+                "label": "your name",
+                "placeholder": "first name",
+                "help": "used in your stories",
+                "error_required": "name-required-copy",
+                "error_path": "name-path-copy",
+                "error_invalid": "name-invalid-copy",
+                "error_placeholder": "name-placeholder-copy",
+            }
+        });
+
+        let mut session = Session {
+            phase: Phase::Opening,
+            inflight: Some(1),
+            generation: 1,
+            ..Default::default()
+        };
+        let loaded = reduce(
+            &session,
+            &Event::StateLoaded {
+                generation: 1,
+                result: Ok(state.clone()),
+            },
+        );
+        session = loaded.session;
+        assert_eq!(session.phase, Phase::Mark);
+        assert_eq!(view(&session)["step"], json!(3));
+
+        // Invalid names set name_error from copy with zero effects.
+        for (bad, expected) in [
+            ("   ", "name-required-copy"),
+            ("a/b", "name-path-copy"),
+            ("Ada\nB", "name-invalid-copy"),
+            ("Owner", "name-placeholder-copy"),
+        ] {
+            let rejected = reduce(
+                &session,
+                &Event::ContinueMark {
+                    name: bad.to_owned(),
+                    proposal_id: "prop-1".to_owned(),
+                },
+            );
+            assert!(rejected.effects.is_empty(), "bad={bad:?}");
+            assert_eq!(rejected.session.name_error.as_deref(), Some(expected));
+            assert!(rejected.session.error.is_none());
+            assert_eq!(view(&rejected.session)["name_error"], json!(expected));
+        }
+
+        // Valid ContinueMark emits SaveName first and tracks pending_action + continue_after_name.
+        let save_step = reduce(
+            &session,
+            &Event::ContinueMark {
+                name: "  Ada  ".to_owned(),
+                proposal_id: "prop-1".to_owned(),
+            },
+        );
+        assert_eq!(
+            save_step.effects,
+            vec![Effect::PostAction(SetupAction::SaveName {
+                name: "Ada".to_owned()
+            })]
+        );
+        assert_eq!(
+            save_step.session.pending_action,
+            Some(PendingSetupAction::SaveName)
+        );
+        assert_eq!(
+            save_step.session.continue_after_name.as_deref(),
+            Some("prop-1")
+        );
+
+        // SaveName server failure routes to name_error (not error) and does NOT fire CommitMark.
+        let save_failed = reduce(
+            &save_step.session,
+            &Event::ActionCompleted {
+                generation: save_step.session.inflight.unwrap(),
+                result: Err(ActionErrorPayload {
+                    reason_code: Some("owner_name_placeholder".to_owned()),
+                    message: "server-name-err".to_owned(),
+                    is_transport: false,
+                }),
+            },
+        );
+        assert_eq!(
+            save_failed.session.name_error.as_deref(),
+            Some("server-name-err")
+        );
+        assert!(save_failed.session.error.is_none());
+        assert!(save_failed.session.continue_after_name.is_none());
+        assert_eq!(save_failed.effects, vec![Effect::FetchState]);
+
+        // SaveName success chains into CommitMark.
+        let mut after_name = state.clone();
+        after_name["identity"] = json!({
+            "name": "Ada",
+            "suggested_name": "Ada",
+            "confirmed": true,
+            "has_valid_name": true,
+        });
+        after_name["remaining_required_steps"] = json!(["mark", "thinking"]);
+        let chained = reduce(
+            &save_step.session,
+            &Event::ActionCompleted {
+                generation: save_step.session.inflight.unwrap(),
+                result: Ok(after_name.clone()),
+            },
+        );
+        assert_eq!(
+            chained.effects,
+            vec![Effect::PostAction(SetupAction::CommitMark {
+                proposal_id: "prop-1".to_owned()
+            })]
+        );
+        assert_eq!(
+            chained.session.pending_action,
+            Some(PendingSetupAction::CommitMark)
+        );
+        assert!(chained.session.name_error.is_none());
+
+        // CommitMark proposal_conflict routes to error (not name_error) while preserving saved identity.
+        let conflict = reduce(
+            &chained.session,
+            &Event::ActionCompleted {
+                generation: chained.session.inflight.unwrap(),
+                result: Err(ActionErrorPayload {
+                    reason_code: Some("proposal_conflict".to_owned()),
+                    message: "proposal changed".to_owned(),
+                    is_transport: false,
+                }),
+            },
+        );
+        assert_eq!(conflict.session.error.as_deref(), Some("proposal changed"));
+        assert!(conflict.session.name_error.is_none());
+        assert_eq!(view(&conflict.session)["identity"]["name"], json!("Ada"));
+
+        // Locked mark with unconfirmed identity stays in Phase::Mark and only calls SaveName.
+        let mut locked_unconfirmed = state.clone();
+        locked_unconfirmed["mark"] = json!({
+            "state": "locked",
+            "proposal_id": "prop-1",
+            "render": sample_render(),
+        });
+        locked_unconfirmed["identity"] = json!({
+            "name": "Ada",
+            "suggested_name": "Ada",
+            "confirmed": false,
+            "has_valid_name": true,
+        });
+        locked_unconfirmed["remaining_required_steps"] = json!(["thinking"]);
+        let resume_session = Session {
+            phase: Phase::Opening,
+            generation: 1,
+            inflight: Some(1),
+            ..Default::default()
+        };
+        let resumed = reduce(
+            &resume_session,
+            &Event::StateLoaded {
+                generation: 1,
+                result: Ok(locked_unconfirmed.clone()),
+            },
+        );
+        assert_eq!(resumed.session.phase, Phase::Mark);
+
+        let resume_save = reduce(
+            &resumed.session,
+            &Event::ContinueMark {
+                name: "Ada".to_owned(),
+                proposal_id: String::new(),
+            },
+        );
+        assert_eq!(
+            resume_save.effects,
+            vec![Effect::PostAction(SetupAction::SaveName {
+                name: "Ada".to_owned()
+            })]
+        );
+        assert!(resume_save.session.continue_after_name.is_none());
+
+        // Locked-mark resume SaveName failure STILL routes to name_error (not error)!
+        let resume_err = reduce(
+            &resume_save.session,
+            &Event::ActionCompleted {
+                generation: resume_save.session.inflight.unwrap(),
+                result: Err(ActionErrorPayload {
+                    reason_code: Some("owner_name_invalid".to_owned()),
+                    message: "locked-resume-name-err".to_owned(),
+                    is_transport: false,
+                }),
+            },
+        );
+        assert_eq!(
+            resume_err.session.name_error.as_deref(),
+            Some("locked-resume-name-err")
+        );
+        assert!(resume_err.session.error.is_none());
+
+        // Locked-mark resume SaveName success advances directly to Phase::Thinking (no CommitMark).
+        let mut locked_confirmed = locked_unconfirmed.clone();
+        locked_confirmed["identity"]["confirmed"] = json!(true);
+        let resume_ok = reduce(
+            &resume_save.session,
+            &Event::ActionCompleted {
+                generation: resume_save.session.inflight.unwrap(),
+                result: Ok(locked_confirmed),
+            },
+        );
+        assert_eq!(resume_ok.session.phase, Phase::Thinking);
+        assert!(resume_ok.effects.is_empty());
+
+        // Locked mark with `"name"` in remaining_required_steps holds in Phase::Mark.
+        let mut locked_name_rem = state.clone();
+        locked_name_rem["mark"]["state"] = json!("locked");
+        locked_name_rem["identity"] = json!({
+            "name": "",
+            "suggested_name": null,
+            "confirmed": false,
+            "has_valid_name": false,
+        });
+        locked_name_rem["remaining_required_steps"] = json!(["name", "thinking"]);
+        let rem_session = Session {
+            phase: Phase::Opening,
+            generation: 1,
+            inflight: Some(1),
+            ..Default::default()
+        };
+        let rem_loaded = reduce(
+            &rem_session,
+            &Event::StateLoaded {
+                generation: 1,
+                result: Ok(locked_name_rem),
+            },
+        );
+        assert_eq!(rem_loaded.session.phase, Phase::Mark);
+
+        // withhold_remote, BeginNewJournal, and SwitchedJournal clear pending_action, continue_after_name, and name_error.
+        let mut with_pending = save_step.clone();
+        with_pending.session.name_error = Some("stale".to_owned());
+        assert!(
+            withhold_remote(&mut with_pending.session, &mut with_pending.effects, || {
+                None
+            })
+            .is_err()
+        );
+        assert!(with_pending.session.pending_action.is_none());
+        assert!(with_pending.session.continue_after_name.is_none());
+        assert!(with_pending.session.name_error.is_none());
+
+        let mut dirty = save_step.session.clone();
+        dirty.name_error = Some("stale".to_owned());
+        let new_j = reduce(
+            &dirty,
+            &Event::BeginNewJournal {
+                default_folder: PathBuf::from("C:/new"),
+            },
+        );
+        assert!(new_j.session.pending_action.is_none());
+        assert!(new_j.session.continue_after_name.is_none());
+        assert!(new_j.session.name_error.is_none());
+
+        let switched = reduce(
+            &dirty,
+            &Event::SwitchedJournal {
+                journal: PathBuf::from("C:/other"),
+                task_installed: true,
+            },
+        );
+        assert!(switched.session.pending_action.is_none());
+        assert!(switched.session.continue_after_name.is_none());
+        assert!(switched.session.name_error.is_none());
+
+        // DismissNameError clears name_error without touching general error, so a subsequent
+        // download-watch Refresh / StateLoaded cannot resurrect a cleared validation banner.
+        assert!(matches!(
+            event_from_intent("dismiss-name-error", &json!({})),
+            Ok(Event::DismissNameError)
+        ));
+        let mut with_both_errors = session.clone();
+        with_both_errors.error = Some("general".to_owned());
+        with_both_errors.name_error = Some("enter a name".to_owned());
+        let dismissed = reduce(&with_both_errors, &Event::DismissNameError);
+        assert!(dismissed.session.name_error.is_none());
+        assert_eq!(dismissed.session.error.as_deref(), Some("general"));
+        assert!(dismissed.effects.is_empty());
+
+        let mut downloading_state = state.clone();
+        downloading_state["downloads"] = json!({
+            "speech": {"state": "downloading", "attempt_id": "s1", "bytes_done": 1, "bytes_total": 10},
+            "thinking": {"state": "idle"}
+        });
+        let mut after_dismiss = dismissed.session.clone();
+        after_dismiss.snapshot = Some(downloading_state.clone());
+        let refreshed = reduce(&after_dismiss, &Event::Refresh);
+        let polled = reduce(
+            &refreshed.session,
+            &Event::StateLoaded {
+                generation: refreshed.session.inflight.unwrap(),
+                result: Ok(downloading_state),
+            },
+        );
+        assert!(polled.session.name_error.is_none());
+
+        // RegenerateMarkClicked also clears any stale name_error.
+        let mut regen_ready = session.clone();
+        regen_ready.name_error = Some("enter a name".to_owned());
+        let regen = reduce(&regen_ready, &Event::RegenerateMarkClicked);
+        assert!(regen.session.name_error.is_none());
     }
 }
 

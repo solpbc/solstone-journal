@@ -26,7 +26,10 @@ use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::window_catalog::{
     ENGLISH, packaged_locale, response_locale, strings, text,
 };
-use solstone_core_journal_config::{IDENTITY_LANGUAGE_KEY, load_mutation_base};
+use solstone_core_journal_config::{
+    IDENTITY_LANGUAGE_KEY, OwnerNameError, load_mutation_base, suggested_owner_name_from_config,
+    validate_owner_name,
+};
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, mutate_journal_config,
 };
@@ -192,6 +195,14 @@ pub struct SetupMarkState {
 }
 
 #[derive(Serialize)]
+pub struct SetupIdentityState {
+    pub name: String,
+    pub suggested_name: Option<String>,
+    pub confirmed: bool,
+    pub has_valid_name: bool,
+}
+
+#[derive(Serialize)]
 pub struct SetupThinkingState {
     pub choice: Option<String>,
     pub saved: bool,
@@ -231,6 +242,7 @@ struct InitStateResponse {
     journal_path: String,
     identity_name: String,
     identity_preferred: String,
+    identity: SetupIdentityState,
     retention_mode: String,
     retention_days: Value,
     lanes: [Lane; 3],
@@ -731,10 +743,27 @@ async fn build_setup_state(
     let catalog_facts = state.host.catalog_facts();
 
     let completed = setup_is_complete(config) && !recovery_paused(&state.journal_root);
+    let suggested = suggested_owner_name_from_config(config);
+    let has_valid_name = suggested.is_some();
+    let name_confirmed = has_valid_name
+        && (completed
+            || nested_value(config, "setup", "name_confirmed")
+                .and_then(|value| value.as_bool())
+                .unwrap_or(false));
+    let identity = SetupIdentityState {
+        name: suggested.clone().unwrap_or_default(),
+        suggested_name: if name_confirmed { None } else { suggested },
+        confirmed: name_confirmed,
+        has_valid_name,
+    };
+
     let mut remaining_required_steps = Vec::new();
     if !completed {
         if !mark_is_locked {
             remaining_required_steps.push("mark");
+        }
+        if !has_valid_name {
+            remaining_required_steps.push("name");
         }
         if !saved {
             remaining_required_steps.push("thinking");
@@ -755,6 +784,7 @@ async fn build_setup_state(
         journal_path: state.journal_root.display().to_string(),
         identity_name: nested_string(config, "identity", "name"),
         identity_preferred: nested_string(config, "identity", "preferred"),
+        identity,
         retention_mode: if retention_mode.is_empty() {
             "keep".to_owned()
         } else {
@@ -1179,10 +1209,57 @@ async fn init_mark_lock(
 struct SetupActionRequest {
     action: Option<String>,
     proposal_id: Option<String>,
+    name: Option<String>,
     choice: Option<String>,
     attempt_id: Option<String>,
     timezone: Option<String>,
     language: Option<String>,
+}
+
+fn owner_name_choice_error(error: OwnerNameError) -> ChoiceError {
+    match error {
+        OwnerNameError::Empty => (
+            "owner_name_required",
+            "journal.setup.name.error.required",
+            StatusCode::BAD_REQUEST,
+        ),
+        OwnerNameError::PathShaped => (
+            "owner_name_path",
+            "journal.setup.name.error.path",
+            StatusCode::BAD_REQUEST,
+        ),
+        OwnerNameError::ControlChars => (
+            "owner_name_invalid",
+            "journal.setup.name.error.invalid",
+            StatusCode::BAD_REQUEST,
+        ),
+        OwnerNameError::Placeholder => (
+            "owner_name_placeholder",
+            "journal.setup.name.error.placeholder",
+            StatusCode::BAD_REQUEST,
+        ),
+    }
+}
+
+fn normalize_valid_owner_identity_in_config(
+    config: &mut Map<String, Value>,
+) -> Result<bool, ChoiceError> {
+    let Some(fallback) = suggested_owner_name_from_config(config) else {
+        return Err(owner_name_choice_error(OwnerNameError::Empty));
+    };
+    let identity = object_mut(config, "identity");
+    let mut changed = false;
+    for key in ["name", "preferred"] {
+        let valid = identity
+            .get(key)
+            .and_then(Value::as_str)
+            .is_some_and(|raw| validate_owner_name(raw).is_ok());
+        if !valid {
+            identity.insert(key.to_owned(), Value::String(fallback.clone()));
+            changed = true;
+        }
+    }
+    Ok(changed)
 }
 
 fn resolve_setup_language<'a>(
@@ -1384,6 +1461,60 @@ async fn init_action(
     };
 
     match action {
+        "save_name" => {
+            let valid_name = match validate_owner_name(req.name.as_deref().unwrap_or("")) {
+                Ok(name) => name,
+                Err(error) => return choice_error(locale, owner_name_choice_error(error)),
+            };
+            let mutation = mutate_journal_config(
+                &state.journal_root,
+                solstone_core_journal_config_write::LockOptions::default(),
+                |config| {
+                    if !finalize_config_sections_are_objects(config) {
+                        return JournalConfigMutation {
+                            changed: false,
+                            value: Err((
+                                "corrupt_config",
+                                "journal.setup.refusal.your.journal.settings.could.not.be.read",
+                                StatusCode::INTERNAL_SERVER_ERROR,
+                            )),
+                        };
+                    }
+                    if setup_is_complete(config) {
+                        return JournalConfigMutation {
+                            changed: false,
+                            value: Ok(()),
+                        };
+                    }
+                    let mut changed = false;
+                    let identity = object_mut(config, "identity");
+                    for key in ["name", "preferred"] {
+                        let next = Value::String(valid_name.clone());
+                        if identity.get(key) != Some(&next) {
+                            identity.insert(key.to_owned(), next);
+                            changed = true;
+                        }
+                    }
+                    let setup = object_mut(config, "setup");
+                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
+                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
+                        changed = true;
+                    }
+                    JournalConfigMutation {
+                        changed,
+                        value: Ok(()),
+                    }
+                },
+            );
+            match mutation {
+                Ok(transaction) => {
+                    if let Err(error) = transaction.value {
+                        return choice_error(locale, error);
+                    }
+                }
+                Err(error) => return config_error(locale, error),
+            }
+        }
         "commit_mark" => {
             let Some(proposal_id) = req.proposal_id.filter(|s| !s.trim().is_empty()) else {
                 return error_envelope(
@@ -1658,6 +1789,13 @@ async fn init_action(
             }
         }
         "finalize" => {
+            let valid_name = match req.name.as_deref() {
+                Some(raw) => match validate_owner_name(raw) {
+                    Ok(name) => Some(name),
+                    Err(error) => return choice_error(locale, owner_name_choice_error(error)),
+                },
+                None => None,
+            };
             let mut valid_tz = None;
             if let Some(tz) = req.timezone.filter(|s| !s.trim().is_empty()) {
                 if solstone_core_journal_config::parse_zone(&tz).is_none() {
@@ -1701,6 +1839,10 @@ async fn init_action(
                     )
                     .into_response();
                 }
+                if valid_name.is_none() && suggested_owner_name_from_config(&base_config).is_none()
+                {
+                    return choice_error(locale, owner_name_choice_error(OwnerNameError::Empty));
+                }
             }
 
             let mutation = mutate_journal_config(
@@ -1717,10 +1859,14 @@ async fn init_action(
                             )),
                         };
                     }
+                    let previous =
+                        solstone_core_entity::extract_identity_names_and_emails_from_config(Some(
+                            config,
+                        ));
                     if setup_is_complete(config) {
                         return JournalConfigMutation {
                             changed: false,
-                            value: Ok(false),
+                            value: Ok((false, previous)),
                         };
                     }
                     let choice = nested_string(config, "setup", "thinking_choice");
@@ -1732,6 +1878,17 @@ async fn init_action(
                                 "journal.setup.refusal.choose.thinking.before.finishing.setup",
                                 StatusCode::BAD_REQUEST,
                             )),
+                        };
+                    }
+                    if let Some(name) = valid_name.as_ref() {
+                        let identity = object_mut(config, "identity");
+                        identity.insert("name".into(), json!(name));
+                        identity.insert("preferred".into(), json!(name));
+                        object_mut(config, "setup").insert("name_confirmed".into(), json!(true));
+                    } else if let Err(error) = normalize_valid_owner_identity_in_config(config) {
+                        return JournalConfigMutation {
+                            changed: false,
+                            value: Err(error),
                         };
                     }
                     object_mut(config, "setup").insert("completed_at".into(), json!(now_ms()));
@@ -1746,23 +1903,24 @@ async fn init_action(
                     record_setup_language(config, setup_locale);
                     JournalConfigMutation {
                         changed: true,
-                        value: Ok(true),
+                        value: Ok((true, previous)),
                     }
                 },
             );
-            match mutation {
-                Ok(transaction) => {
-                    if let Err(error) = transaction.value {
-                        return choice_error(locale, error);
-                    }
-                }
+            let (previous_names, previous_emails) = match mutation {
+                Ok(transaction) => match transaction.value {
+                    Ok((_, previous)) => previous,
+                    Err(error) => return choice_error(locale, error),
+                },
                 Err(error) => return config_error(locale, error),
-            }
+            };
             // Finishing setup here is the same step as `/init/finalize`, so it
             // makes the owner's person from their configured name the same way.
-            if let Err(error) =
-                solstone_core_entity::ensure_configured_principal(&state.journal_root)
-            {
+            if let Err(error) = solstone_core_entity::sync_configured_principal(
+                &state.journal_root,
+                &previous_names,
+                &previous_emails,
+            ) {
                 log::warn!("setup owner identity failed: {error}");
                 let detail = if locale == ENGLISH {
                     error
@@ -1876,6 +2034,33 @@ async fn init_finalize(
         .into_response();
     }
 
+    let parsed_name = match request.name.as_ref() {
+        None | Some(Value::Null) => None,
+        Some(Value::String(raw)) => match validate_owner_name(raw) {
+            Ok(valid) => Some(valid),
+            Err(error) => return choice_error(locale, owner_name_choice_error(error)),
+        },
+        Some(_) => {
+            return choice_error(
+                locale,
+                owner_name_choice_error(OwnerNameError::ControlChars),
+            );
+        }
+    };
+    let parsed_preferred = match request.preferred.as_ref() {
+        None | Some(Value::Null) => None,
+        Some(Value::String(raw)) => match validate_owner_name(raw) {
+            Ok(valid) => Some(valid),
+            Err(error) => return choice_error(locale, owner_name_choice_error(error)),
+        },
+        Some(_) => {
+            return choice_error(
+                locale,
+                owner_name_choice_error(OwnerNameError::ControlChars),
+            );
+        }
+    };
+
     let config = match materialize_config(&state.journal_root) {
         Ok(config) => config,
         Err(error) => return config_error(locale, error),
@@ -1885,6 +2070,13 @@ async fn init_finalize(
     }
 
     let completed_at_existing = setup_is_complete(&config);
+    if !completed_at_existing
+        && parsed_name.is_none()
+        && parsed_preferred.is_none()
+        && suggested_owner_name_from_config(&config).is_none()
+    {
+        return choice_error(locale, owner_name_choice_error(OwnerNameError::Empty));
+    }
 
     let local_available = if !completed_at_existing && choice == "local" {
         compute_local_capability(&state.journal_root)
@@ -1908,10 +2100,12 @@ async fn init_finalize(
                     )),
                 };
             }
+            let previous =
+                solstone_core_entity::extract_identity_names_and_emails_from_config(Some(config));
             if setup_is_complete(config) {
                 return JournalConfigMutation {
                     changed: false,
-                    value: Ok((false, false)),
+                    value: Ok((false, false, previous)),
                 };
             }
             let (mut changed, start_local) =
@@ -1928,21 +2122,58 @@ async fn init_finalize(
             if convey.remove("allow_network_access").is_some() {
                 changed = true;
             }
-            let identity = object_mut(config, "identity");
-            for (key, value) in [
-                ("name", request.name.as_ref()),
-                ("preferred", request.preferred.as_ref()),
-                ("timezone", request.timezone.as_ref()),
-            ] {
-                let usable = |text: &str| {
-                    !text.is_empty()
-                        && (key != "timezone"
-                            || solstone_core_journal_config::parse_zone(text).is_some())
-                };
-                if value.is_some_and(|value| value.as_str().is_some_and(usable))
-                    && identity.get(key) != value
-                {
-                    identity.insert(key.to_owned(), value.unwrap().clone());
+            match (parsed_name.as_ref(), parsed_preferred.as_ref()) {
+                (Some(name), Some(preferred)) => {
+                    let identity = object_mut(config, "identity");
+                    if identity.get("name") != Some(&json!(name)) {
+                        identity.insert("name".to_owned(), json!(name));
+                        changed = true;
+                    }
+                    if identity.get("preferred") != Some(&json!(preferred)) {
+                        identity.insert("preferred".to_owned(), json!(preferred));
+                        changed = true;
+                    }
+                    let setup = object_mut(config, "setup");
+                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
+                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
+                        changed = true;
+                    }
+                }
+                (Some(single), None) | (None, Some(single)) => {
+                    let identity = object_mut(config, "identity");
+                    for key in ["name", "preferred"] {
+                        if identity.get(key) != Some(&json!(single)) {
+                            identity.insert(key.to_owned(), json!(single));
+                            changed = true;
+                        }
+                    }
+                    let setup = object_mut(config, "setup");
+                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
+                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
+                        changed = true;
+                    }
+                }
+                (None, None) => match normalize_valid_owner_identity_in_config(config) {
+                    Ok(normalized) => changed |= normalized,
+                    Err(error) => {
+                        return JournalConfigMutation {
+                            changed: false,
+                            value: Err(error),
+                        };
+                    }
+                },
+            }
+            if let Some(tz) = request
+                .timezone
+                .as_ref()
+                .and_then(Value::as_str)
+                .filter(|text| {
+                    !text.is_empty() && solstone_core_journal_config::parse_zone(text).is_some()
+                })
+            {
+                let identity = object_mut(config, "identity");
+                if identity.get("timezone") != Some(&json!(tz)) {
+                    identity.insert("timezone".to_owned(), json!(tz));
                     changed = true;
                 }
             }
@@ -1968,17 +2199,18 @@ async fn init_finalize(
             }
             JournalConfigMutation {
                 changed,
-                value: Ok((true, start_local)),
+                value: Ok((true, start_local, previous)),
             }
         },
     );
-    let (wrote_first_completion, should_start_local) = match result {
-        Ok(transaction) => match transaction.value {
-            Ok(first) => first,
-            Err(error) => return choice_error(locale, error),
-        },
-        Err(error) => return config_error(locale, error),
-    };
+    let (wrote_first_completion, should_start_local, (previous_names, previous_emails)) =
+        match result {
+            Ok(transaction) => match transaction.value {
+                Ok(first) => first,
+                Err(error) => return choice_error(locale, error),
+            },
+            Err(error) => return config_error(locale, error),
+        };
 
     if wrote_first_completion && should_start_local {
         let journal = state.journal_root.clone();
@@ -2006,7 +2238,11 @@ async fn init_finalize(
         }
     }
 
-    if let Err(error) = solstone_core_entity::ensure_configured_principal(&state.journal_root) {
+    if let Err(error) = solstone_core_entity::sync_configured_principal(
+        &state.journal_root,
+        &previous_names,
+        &previous_emails,
+    ) {
         log::warn!("setup finalize owner identity failed: {error}");
         let detail = if locale == ENGLISH {
             error
@@ -2814,7 +3050,20 @@ mod recovery_route_tests {
             .is_some()
         );
 
-        // Lock mark, save thinking choice, and finalize.
+        // Save name, lock mark, save thinking choice, and finalize.
+        let (st, named_body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action": "save_name", "name": "Ada"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{named_body}");
+        assert_eq!(named_body["identity"]["name"], "Ada");
+        assert_eq!(named_body["identity"]["confirmed"], true);
+
         let (st, locked_body, _) = call(
             journal.path(),
             host.clone(),
@@ -3306,7 +3555,8 @@ mod recovery_route_tests {
             std::fs::create_dir_all(dir.path().join("config")).unwrap();
             std::fs::write(
                 dir.path().join("config/journal.json"),
-                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+                json!({"identity": {"name": "Ada"}, "setup": {"thinking_choice": "later"}})
+                    .to_string(),
             )
             .unwrap();
             let (status, body) = post(
@@ -3325,14 +3575,15 @@ mod recovery_route_tests {
         }
 
         // 2. /init/api/action finalize under en-US or absent ResponseLocale does NOT
-        // synthesize an empty identity object when none existed.
+        // synthesize identity.language when none existed.
         for locale in [Some("en-US"), None] {
             let dir = tempfile::tempdir().unwrap();
             lock_mark(dir.path().to_path_buf()).await;
             std::fs::create_dir_all(dir.path().join("config")).unwrap();
             std::fs::write(
                 dir.path().join("config/journal.json"),
-                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+                json!({"identity": {"name": "Ada"}, "setup": {"thinking_choice": "later"}})
+                    .to_string(),
             )
             .unwrap();
             let (status, body) = post(
@@ -3347,7 +3598,13 @@ mod recovery_route_tests {
                 &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
             )
             .unwrap();
-            assert!(saved.get("identity").is_none(), "{saved}");
+            assert!(
+                saved
+                    .get("identity")
+                    .and_then(|id| id.get("language"))
+                    .is_none(),
+                "{saved}"
+            );
         }
 
         // 3. Existing non-empty identity.language is preserved; null/blank is replaced.
@@ -3363,7 +3620,7 @@ mod recovery_route_tests {
                 dir.path().join("config/journal.json"),
                 json!({
                     "setup": {"thinking_choice": "later"},
-                    "identity": {"language": initial}
+                    "identity": {"name": "Ada", "language": initial}
                 })
                 .to_string(),
             )
@@ -3391,7 +3648,8 @@ mod recovery_route_tests {
             std::fs::create_dir_all(dir.path().join("config")).unwrap();
             std::fs::write(
                 dir.path().join("config/journal.json"),
-                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+                json!({"identity": {"name": "Ada"}, "setup": {"thinking_choice": "later"}})
+                    .to_string(),
             )
             .unwrap();
             let (status, body) = post(
@@ -3450,9 +3708,9 @@ mod recovery_route_tests {
             let dir = tempfile::tempdir().unwrap();
             lock_mark(dir.path().to_path_buf()).await;
             std::fs::create_dir_all(dir.path().join("config")).unwrap();
-            let mut seed = json!({});
+            let mut seed = json!({"identity": {"name": "Ada"}});
             if let Some(lang) = initial {
-                seed["identity"] = json!({"language": lang});
+                seed["identity"]["language"] = json!(lang);
             }
             std::fs::write(dir.path().join("config/journal.json"), seed.to_string()).unwrap();
             let (status, body) = post(

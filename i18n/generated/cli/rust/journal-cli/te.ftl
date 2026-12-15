@@ -7771,6 +7771,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = సె�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ "\u000a" }{ "\u000a" }సబ్‌కమాండ్‌లు:{ "\u000a" }  { "status" }    ప్రస్తుత సెటప్ ప్రోగ్రెస్, మార్క్ చూపండి{ "\u000a" }  { "mark [--regenerate]" }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ "\u000a" }  { "lock <proposal-id>" }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ "\u000a" }  { "thinking <choice>" }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  సెటప్ పూర్తి చేయండి ({ "--timezone <iana>" } ఐచ్ఛికం){ "\u000a" }{ "\u000a" }ఆలోచన ఎంపికలు:{ "\u000a" }  { "local" }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ "\u000a" }  { "byo" }           మీ సొంత మోడల్ వాడండి{ "\u000a" }  { "confidential" }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ "\u000a" }  { "later" }         తర్వాత ఎంచుకోండి{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }  { "--accept-mark" }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ "\u000a" }  { "--proposal-id <id>" }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ "\u000a" }  { "--thinking <choice>" }     ఆలోచన ఎంచుకోండి ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ "\u000a" }  { "--json" }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c702e7632 = usage: { "solstone journal init [--name <name>] [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|name|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress, name, and mark{ "\u000a" }  { "name <name>" }      save the name your journal uses for you{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--name <name>" }, { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--name <name>" }          set the name your journal uses for you{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = మీ జర్నల్ మార్క్ ఇప్పటికే లాక్ అయింది, మళ్ళీ తయారు చేయలేరు.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e636f6e666c696374 = ఆ మార్క్ ప్రతిపాదన ఇక ప్రస్తుతది కాదు. ప్రస్తుత ప్రతిపాదన ID చూడటానికి { "solstone journal init mark" } నడపండి.
@@ -7779,7 +7781,19 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = ల�
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = మీ జర్నల్ మార్క్ ఇప్పటికే వేరే ID ({ $current }) కు లాక్ అయింది.
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e696e76616c6964 = enter your name as plain text.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e70617468 = enter a name, not a file path.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e706c616365686f6c646572 = enter a name you go by, not a generic label. your journal uses it to tell you apart from others.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e6572726f722e7265717569726564 = enter the name you want your journal to use.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e616d652e7361766564 = saved name: { $name }
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = మీ జర్నల్ మార్క్ ఇంకా లాక్ కాలేదు. { "--accept-mark" } లేదా { "--proposal-id <id>" } ఇవ్వండి, లేదా ముందు { "solstone journal init mark" } నడపండి.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6e616d65 = no name is confirmed yet. pass { "--name <name>" } or run { "solstone journal init name <name>" } first.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = ఇంకా ఆలోచన ఎంపిక సేవ్ కాలేదు. { "--thinking <local|byo|confidential|later>" } ఇవ్వండి.
 
@@ -7788,6 +7802,10 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7061727469616c2e6d61726b2e6c6
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = ఈ మార్క్‌ను లాక్ చేయాలా, కొత్తది తయారు చేయాలా, లేక నిష్క్రమించాలా? { "[l/r/q]" }:
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = లాక్ చేయడానికి { "l" }, కొత్తది తయారు చేయడానికి { "r" }, నిష్క్రమించడానికి { "q" } ఎంటర్ చేయండి.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e64656661756c74 = your name [{ $default }] (press Enter to keep):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6e616d652e7265717569726564 = your name (first name, or what you go by):
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = ఆలోచన ఎంచుకోండి ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
 
@@ -7804,6 +7822,12 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e70726
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e617661696c61626c65 = మార్క్: ఇప్పుడు అందుబాటులో లేదు
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = మార్క్: ఇంకా సెటప్ కాలేదు
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e636f6e6669726d6564 = Name: { $name }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e737567676573746564 = Name: not confirmed yet (suggested: { $name })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6e616d652e756e736574 = Name: not set yet
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = సెటప్: పూర్తి కాలేదు
 
@@ -7828,6 +7852,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e7361766564 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6e666c696374 = { "--accept-mark" } లేదా { "--proposal-id" } రెండింటిలో ఒకదాన్ని ఎంచుకోండి, రెండూ కాదు.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = తెలియని ఆలోచన ఎంపిక '{ $choice }'. చెల్లుబాటు అయ్యే ఎంపికలు: { "local" }, { "byo" } (మీ సొంత మోడల్), { "confidential" } (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్), లేదా { "later" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e6e616d65 = pass a name after { "solstone journal init name" } (for example: { "solstone journal init name Ada" }).
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = { "solstone journal init mark" } నుండి వచ్చిన ప్రతిపాదన ID ని ఇవ్వండి.
 

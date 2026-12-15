@@ -37,6 +37,15 @@
     "try_another": "try another",
     "continue": "continue"
   },
+  "name": {
+    "label": "your name",
+    "placeholder": "first name, or what you go by",
+    "help": "your journal uses this in summaries and transcripts, and to tell which voice is yours. you can change it anytime in settings.",
+    "error_required": "enter the name you want your journal to use.",
+    "error_path": "enter a name, not a file path.",
+    "error_invalid": "enter your name as plain text.",
+    "error_placeholder": "enter a name you go by, not a generic label. your journal uses it to tell you apart from others."
+  },
   "thinking": {
     "title": "thinking",
     "choices": [

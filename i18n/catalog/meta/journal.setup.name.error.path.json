@@ -1,0 +1,16 @@
+{
+  "description": "Validation error when the entered owner name looks like a file path.",
+  "context": "Journal setup, Step 3 (mark and name).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60c8b299b436ddcb823c9a708c50145e54114e61797be749e8c78632ff3127df",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-setup"
+  ]
+}

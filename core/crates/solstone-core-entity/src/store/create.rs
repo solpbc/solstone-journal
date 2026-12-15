@@ -11,7 +11,9 @@ use serde_json::{Map, Value};
 use crate::hold_entity_trust_lock;
 
 use super::derived::entity_matches_identity_name;
-use super::lifecycle::{EntityLifecycleError, has_journal_principal};
+use super::lifecycle::{
+    EntityLifecycleError, has_journal_principal, journal_principal_entry, now_iso, update_operation,
+};
 use super::map::read_identity_map;
 use super::write::{EntityOperationContext, EntitySaveResult, save_entity_identity};
 
@@ -114,18 +116,27 @@ fn extract_identity_names(config: Option<&Map<String, Value>>) -> Vec<String> {
         .flatten()
         .chain(aliases)
     {
-        let Some(name) = value
-            .as_str()
-            .map(str::trim)
-            .filter(|name| !name.is_empty())
-        else {
+        let Some(raw) = value.as_str() else {
             continue;
         };
-        if !names.iter().any(|existing| existing == name) {
-            names.push(name.to_owned());
+        let Ok(name) = solstone_core_journal_config::validate_owner_name(raw) else {
+            continue;
+        };
+        if !names.iter().any(|existing| existing == &name) {
+            names.push(name);
         }
     }
     names
+}
+
+/// Extract validated owner names and trimmed email addresses from a config object.
+pub fn extract_identity_names_and_emails_from_config(
+    config: Option<&Map<String, Value>>,
+) -> (Vec<String>, Vec<String>) {
+    (
+        extract_identity_names(config),
+        extract_identity_emails(config),
+    )
 }
 
 /// The owner's configured names: preferred name, full name, then aliases,
@@ -153,7 +164,9 @@ pub fn ensure_configured_principal(journal_root: &Path) -> Result<Option<String>
     let Some(name) = names.first() else {
         return Ok(None);
     };
-    if super::journal_entities::is_placeholder_name(name) {
+    if super::journal_entities::is_placeholder_name(name)
+        || solstone_core_journal_config::validate_owner_name(name).is_err()
+    {
         return Ok(None);
     }
     let matches = super::journal_entities::load_all_journal_entities(journal_root)
@@ -193,6 +206,134 @@ pub fn ensure_configured_principal(journal_root: &Path) -> Result<Option<String>
     Ok(Some(id))
 }
 
+/// Ensure the owner's principal Person exists and sync its `name`, `aka`, and
+/// `emails` with the current configured identity after an explicit profile or
+/// setup save.
+///
+/// Preserves the principal's existing `id` and folder (so voiceprints, edges,
+/// and entity references stay intact), drops names/emails removed from config
+/// while retaining custom entity-only aliases/emails, and leaves hidden,
+/// ambiguous, or cleared-name states untouched.
+pub fn sync_configured_principal(
+    journal_root: &Path,
+    previous_names: &[String],
+    previous_emails: &[String],
+) -> Result<Option<String>, String> {
+    let _trust = hold_entity_trust_lock(journal_root).map_err(|error| error.to_string())?;
+    if !has_journal_principal(journal_root).map_err(|error| error.to_string())? {
+        return ensure_configured_principal(journal_root);
+    }
+    let Some((_, existing)) =
+        journal_principal_entry(journal_root).map_err(|error| error.to_string())?
+    else {
+        return Ok(None);
+    };
+    let (names, emails) =
+        journal_identity_names_and_emails(journal_root).map_err(|error| error.to_string())?;
+    let Some(primary) = names.first() else {
+        return Ok(None);
+    };
+    if super::journal_entities::is_placeholder_name(primary)
+        || solstone_core_journal_config::validate_owner_name(primary).is_err()
+    {
+        return Ok(None);
+    }
+    let Some(principal_id) = existing
+        .get("id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+    else {
+        return Ok(None);
+    };
+
+    let removed_names: Vec<&str> = previous_names
+        .iter()
+        .map(String::as_str)
+        .filter(|old| !names.iter().any(|cur| cur == old))
+        .collect();
+    let mut merged_aka: Vec<String> = Vec::new();
+    if let Some(existing_aka) = existing.get("aka").and_then(Value::as_array) {
+        for raw in existing_aka.iter().filter_map(Value::as_str) {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() || trimmed == primary || removed_names.contains(&trimmed) {
+                continue;
+            }
+            if !merged_aka.iter().any(|item| item == trimmed) {
+                merged_aka.push(trimmed.to_owned());
+            }
+        }
+    }
+    for name in &names[1..] {
+        if name != primary && !merged_aka.contains(name) {
+            merged_aka.push(name.clone());
+        }
+    }
+
+    let new_emails_lower: Vec<String> = emails
+        .iter()
+        .map(|email| email.trim().to_lowercase())
+        .filter(|email| !email.is_empty())
+        .collect();
+    let removed_emails: Vec<String> = previous_emails
+        .iter()
+        .map(|email| email.trim().to_lowercase())
+        .filter(|old| !old.is_empty() && !new_emails_lower.contains(old))
+        .collect();
+    let mut merged_emails: Vec<String> = Vec::new();
+    if let Some(existing_emails) = existing.get("emails").and_then(Value::as_array) {
+        for raw in existing_emails.iter().filter_map(Value::as_str) {
+            let lower = raw.trim().to_lowercase();
+            if lower.is_empty() || removed_emails.contains(&lower) {
+                continue;
+            }
+            if !merged_emails.contains(&lower) {
+                merged_emails.push(lower);
+            }
+        }
+    }
+    for email in new_emails_lower {
+        if !merged_emails.contains(&email) {
+            merged_emails.push(email);
+        }
+    }
+
+    let mut updated = existing.clone();
+    {
+        let Some(object) = updated.as_object_mut() else {
+            return Ok(None);
+        };
+        object.insert("name".to_owned(), Value::String(primary.clone()));
+        if merged_aka.is_empty() {
+            object.remove("aka");
+        } else {
+            object.insert(
+                "aka".to_owned(),
+                Value::Array(merged_aka.into_iter().map(Value::String).collect()),
+            );
+        }
+        if merged_emails.is_empty() {
+            object.remove("emails");
+        } else {
+            object.insert(
+                "emails".to_owned(),
+                Value::Array(merged_emails.into_iter().map(Value::String).collect()),
+            );
+        }
+    }
+
+    if updated == existing {
+        return Ok(None);
+    }
+    if let Some(object) = updated.as_object_mut() {
+        object.insert("updated_at".to_owned(), Value::String(now_iso()));
+    }
+    let operation = update_operation();
+    save_entity_identity(journal_root, &principal_id, &updated, Some(&operation))
+        .map_err(|error| error.to_string())?;
+    Ok(Some(principal_id))
+}
+
 /// Whether the owner has configured a name a profile save would make into
 /// their principal: the same first name `ensure_configured_principal` uses,
 /// and not a placeholder. A config that can't be read is an error, so a
@@ -202,7 +343,10 @@ pub fn owner_name_configured(
 ) -> Result<bool, solstone_core_journal_config::ConfigLoadError> {
     Ok(read_owner_names_for_principal_grant(journal_root)?
         .first()
-        .is_some_and(|name| !super::journal_entities::is_placeholder_name(name)))
+        .is_some_and(|name| {
+            !super::journal_entities::is_placeholder_name(name)
+                && solstone_core_journal_config::validate_owner_name(name).is_ok()
+        }))
 }
 
 fn extract_identity_emails(config: Option<&Map<String, Value>>) -> Vec<String> {

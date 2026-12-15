@@ -1976,6 +1976,212 @@ extension JournalFirstRunModelTests {
         )
         #expect(world.fixture.model.downloadProgressText(for: unknown) == bounded)
     }
+
+    @Test func ownerNamePrefillsSurvivesClearAcrossRefreshAndResetsOnRootChangeOrSwitch() async throws {
+        let world = try makeSetupWorld(configureRoot: true, supervisorLive: true, probes: [.incomplete])
+        defer { world.refresh.release() }
+        try seedContinuation(world.fixture.continuation, root: world.root)
+        let unconfirmed = setupState(
+            root: world.root,
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: false, hasValidName: true),
+            remainingRequiredSteps: ["mark", "thinking"]
+        )
+        world.client.setGets([unconfirmed, unconfirmed])
+        await world.fixture.model.reconcileActivation()
+        #expect(world.fixture.model.route == .ritual(.mark))
+        #expect(world.fixture.model.ownerNameInput == "Ada")
+        #expect(!world.fixture.model.ownerNameTouched)
+
+        // Clearing pre-filled name survives background refreshOnce() without refilling.
+        world.fixture.model.updateOwnerNameInput("")
+        #expect(world.fixture.model.ownerNameInput == "")
+        #expect(world.fixture.model.ownerNameTouched)
+        let callsBefore = world.client.stateCalls
+        world.refresh.release()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while world.client.stateCalls == callsBefore, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(world.client.stateCalls > callsBefore)
+        #expect(world.fixture.model.ownerNameInput == "")
+
+        // Empty submit sets nameFailure (not markFailure), bumps focus request, and calls zero actions.
+        let focusBefore = world.fixture.model.nameFocusRequestID
+        await world.fixture.model.commitDisplayedMark()
+        #expect(world.fixture.model.nameFailure?.isEmpty == false)
+        #expect(world.fixture.model.markFailure == nil)
+        #expect(world.fixture.model.nameFocusRequestID > focusBefore)
+        #expect(world.client.actions.isEmpty)
+
+        // Restore-from-backup works with empty name without touching nameFailure or calling actions.
+        world.fixture.model.openRestoreInBrowser()
+        let restoreDeadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while world.fixture.browser.opened.isEmpty, ContinuousClock.now < restoreDeadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(world.fixture.browser.opened.first?.fragment == "restore")
+        #expect(world.client.actions.isEmpty)
+
+        // Root change resets ownerNameInput, ownerNameTouched, and nameFailure.
+        world.fixture.model.updateOwnerNameInput("Grace")
+        world.fixture.model.nameFailure = "stale"
+        world.fixture.model.journalRoot = world.root.deletingLastPathComponent().appendingPathComponent("other-journal", isDirectory: true)
+        #expect(world.fixture.model.ownerNameInput == "")
+        #expect(!world.fixture.model.ownerNameTouched)
+        #expect(world.fixture.model.nameFailure == nil)
+
+        // Switching journals (via leaveUnsavedSetup) also resets ownerNameInput, ownerNameTouched, and nameFailure.
+        let switcher = try makeSetupWorld(configureRoot: false, done: true, probes: [.complete])
+        defer { switcher.refresh.release() }
+        switcher.fixture.model.updateOwnerNameInput("Ada")
+        switcher.fixture.model.nameFailure = "stale"
+        let otherRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent("journal-switch-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: otherRoot, withIntermediateDirectories: true)
+        await switcher.fixture.model.switchToJournal(otherRoot)
+        #expect(switcher.fixture.model.ownerNameInput == "")
+        #expect(!switcher.fixture.model.ownerNameTouched)
+        #expect(switcher.fixture.model.nameFailure == nil)
+    }
+
+    @Test func ownerNameSavesBeforeMarkRoutesErrorsToNameFailureAndHandlesConflictAndLockedResume() async throws {
+        // Server saveName rejection routes to nameFailure (not markFailure) and does not commit mark.
+        let rejected = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { rejected.refresh.release() }
+        try seedContinuation(rejected.fixture.continuation, root: rejected.root)
+        let emptyState = setupState(
+            root: rejected.root,
+            identity: .init(name: "", suggestedName: nil, confirmed: false, hasValidName: false),
+            remainingRequiredSteps: ["name", "mark", "thinking"]
+        )
+        rejected.client.setGets([emptyState])
+        await rejected.fixture.model.reconcileActivation()
+        rejected.fixture.model.updateOwnerNameInput("Owner")
+        rejected.client.setError(.server(.init(
+            error: "bad request",
+            reasonCode: "owner_name_placeholder",
+            detail: "enter a name you go by."
+        )))
+        let focusBefore = rejected.fixture.model.nameFocusRequestID
+        await rejected.fixture.model.commitDisplayedMark()
+        #expect(rejected.fixture.model.nameFailure == "enter a name you go by.")
+        #expect(rejected.fixture.model.markFailure == nil)
+        #expect(rejected.fixture.model.nameFocusRequestID > focusBefore)
+        #expect(rejected.client.actions == [.saveName("Owner")])
+
+        // Non-server transport failure on saveName surfaces readableMessage(for:) instead of errorInvalid.
+        let transportErr = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { transportErr.refresh.release() }
+        try seedContinuation(transportErr.fixture.continuation, root: transportErr.root)
+        let transportStart = setupState(
+            root: transportErr.root,
+            identity: .init(name: "", suggestedName: nil, confirmed: false, hasValidName: false),
+            remainingRequiredSteps: ["name", "mark", "thinking"]
+        )
+        transportErr.client.setGets([transportStart])
+        await transportErr.fixture.model.reconcileActivation()
+        transportErr.fixture.model.updateOwnerNameInput("Ada")
+        transportErr.client.setError(.transport("connection refused"))
+        await transportErr.fixture.model.commitDisplayedMark()
+        #expect(transportErr.fixture.model.nameFailure != nil)
+        #expect(transportErr.fixture.model.nameFailure != transportErr.fixture.model.setupCopy?.name?.errorInvalid)
+        #expect(transportErr.fixture.model.markFailure == nil)
+
+        // Valid submit calls saveName before commitMark and transitions to thinking.
+        let happy = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { happy.refresh.release() }
+        try seedContinuation(happy.fixture.continuation, root: happy.root)
+        let proposedUnconfirmed = setupState(
+            root: happy.root,
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: false, hasValidName: true),
+            remainingRequiredSteps: ["mark", "thinking"]
+        )
+        let proposedConfirmed = setupState(
+            root: happy.root,
+            identity: .init(name: "Grace", suggestedName: "Grace", confirmed: true, hasValidName: true),
+            remainingRequiredSteps: ["mark", "thinking"]
+        )
+        let lockedConfirmed = setupState(
+            root: happy.root,
+            markState: "locked",
+            identity: .init(name: "Grace", suggestedName: "Grace", confirmed: true, hasValidName: true),
+            remainingRequiredSteps: ["thinking"]
+        )
+        happy.client.setGets([proposedUnconfirmed])
+        happy.client.setPerforms([proposedConfirmed, lockedConfirmed])
+        await happy.fixture.model.reconcileActivation()
+        happy.fixture.model.updateOwnerNameInput("  Grace  ")
+        await happy.fixture.model.commitDisplayedMark()
+        #expect(happy.client.actions == [.saveName("Grace"), .commitMark(proposalID: "proposal-1")])
+        #expect(happy.fixture.model.route == .ritual(.thinking))
+        #expect(happy.fixture.model.nameFailure == nil)
+
+        // Proposal conflict after saveName preserves saved name across refreshed mark proposal.
+        let conflict = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { conflict.refresh.release() }
+        try seedContinuation(conflict.fixture.continuation, root: conflict.root)
+        let cStart = setupState(
+            root: conflict.root,
+            identity: .init(name: "", suggestedName: nil, confirmed: false, hasValidName: false),
+            remainingRequiredSteps: ["name", "mark", "thinking"]
+        )
+        let cAfterName = setupState(
+            root: conflict.root,
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: true, hasValidName: true),
+            remainingRequiredSteps: ["mark", "thinking"]
+        )
+        let cRefreshed = setupState(
+            root: conflict.root,
+            proposalID: "proposal-2",
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: true, hasValidName: true),
+            remainingRequiredSteps: ["mark", "thinking"]
+        )
+        conflict.client.setGets([cStart, cRefreshed])
+        conflict.client.setPerforms([cAfterName])
+        conflict.client.setHook { action in
+            if case .commitMark = action {
+                conflict.client.setError(.server(.init(
+                    error: "conflict",
+                    reasonCode: "proposal_conflict",
+                    detail: "stale"
+                )))
+            }
+        }
+        await conflict.fixture.model.reconcileActivation()
+        conflict.fixture.model.updateOwnerNameInput("Ada")
+        await conflict.fixture.model.commitDisplayedMark()
+        #expect(conflict.client.actions == [.saveName("Ada"), .commitMark(proposalID: "proposal-1")])
+        #expect(conflict.fixture.model.route == .ritual(.mark))
+        #expect(conflict.fixture.model.displayedProposalID == "proposal-2")
+        #expect(conflict.fixture.model.ownerNameInput == "Ada")
+        #expect(conflict.fixture.model.nameFailure == nil)
+
+        // Locked mark + unconfirmed name stays on .mark and calls ONLY saveName to advance to .thinking.
+        let resume = try makeSetupWorld(configureRoot: true, probes: [.incomplete])
+        defer { resume.refresh.release() }
+        try seedContinuation(resume.fixture.continuation, root: resume.root)
+        let lockedUnconfirmed = setupState(
+            root: resume.root,
+            markState: "locked",
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: false, hasValidName: true),
+            remainingRequiredSteps: ["thinking"]
+        )
+        let lockedNowConfirmed = setupState(
+            root: resume.root,
+            markState: "locked",
+            identity: .init(name: "Ada", suggestedName: "Ada", confirmed: true, hasValidName: true),
+            remainingRequiredSteps: ["thinking"]
+        )
+        resume.client.setGets([lockedUnconfirmed])
+        resume.client.setPerforms([lockedNowConfirmed])
+        await resume.fixture.model.reconcileActivation()
+        #expect(resume.fixture.model.route == .ritual(.mark))
+        #expect(resume.fixture.model.isLockedMarkNameResume)
+        #expect(resume.fixture.model.canCommitDisplayedMark)
+        await resume.fixture.model.commitDisplayedMark()
+        #expect(resume.client.actions == [.saveName("Ada")])
+        #expect(resume.fixture.model.route == .ritual(.thinking))
+    }
 }
 
 @MainActor
@@ -2137,11 +2343,15 @@ private func setupState(
     thinkingTotal: UInt64? = nil,
     fitBand: String? = nil,
     recommendedChoice: String? = nil,
-    fitSummary: String? = nil
+    fitSummary: String? = nil,
+    identity: JournalSetupState.Identity? = nil,
+    remainingRequiredSteps: [String]? = nil
 ) -> JournalSetupState {
     JournalSetupState(
         journalPath: root.standardizedFileURL.path,
         done: done,
+        identity: identity,
+        remainingRequiredSteps: remainingRequiredSteps,
         mark: .init(
             render: .uiTestSample,
             state: JournalMarkWireState(rawValue: markState) ?? .proposed,

@@ -31,6 +31,7 @@ struct JournalIdentityResolver: JournalIdentityResolving {
 }
 
 enum JournalSetupAction: Equatable, Sendable {
+    case saveName(String)
     case regenerateMark
     case commitMark(proposalID: String)
     case saveThinking(choice: String)
@@ -41,6 +42,8 @@ enum JournalSetupAction: Equatable, Sendable {
 
     fileprivate var body: ActionBody {
         switch self {
+        case .saveName(let name):
+            return ActionBody(action: "save_name", name: name)
         case .regenerateMark:
             return ActionBody(action: "regenerate_mark")
         case .commitMark(let proposalID):
@@ -110,9 +113,32 @@ struct JournalSetupState: Decodable, Equatable, Sendable {
     var schema: String
     var journalPath: String
     var done: Bool
+    var identity: Identity?
+    var remainingRequiredSteps: [String]?
     var mark: Mark
     var thinking: Thinking
     var downloads: Downloads
+
+    struct Identity: Decodable, Equatable, Sendable {
+        var name: String
+        var suggestedName: String?
+        var confirmed: Bool
+        var hasValidName: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case name
+            case suggestedName = "suggested_name"
+            case confirmed
+            case hasValidName = "has_valid_name"
+        }
+
+        init(name: String, suggestedName: String? = nil, confirmed: Bool, hasValidName: Bool) {
+            self.name = name
+            self.suggestedName = suggestedName
+            self.confirmed = confirmed
+            self.hasValidName = hasValidName
+        }
+    }
 
     struct Mark: Decodable, Equatable, Sendable {
         var render: JournalMark?
@@ -219,6 +245,8 @@ struct JournalSetupState: Decodable, Equatable, Sendable {
         case schema
         case journalPath = "journal_path"
         case done
+        case identity
+        case remainingRequiredSteps = "remaining_required_steps"
         case mark
         case thinking
         case downloads
@@ -228,6 +256,8 @@ struct JournalSetupState: Decodable, Equatable, Sendable {
         schema: String = "solstone.setup-state.v1",
         journalPath: String,
         done: Bool,
+        identity: Identity? = nil,
+        remainingRequiredSteps: [String]? = nil,
         mark: Mark,
         thinking: Thinking,
         downloads: Downloads
@@ -235,6 +265,8 @@ struct JournalSetupState: Decodable, Equatable, Sendable {
         self.schema = schema
         self.journalPath = journalPath
         self.done = done
+        self.identity = identity
+        self.remainingRequiredSteps = remainingRequiredSteps
         self.mark = mark
         self.thinking = thinking
         self.downloads = downloads
@@ -347,6 +379,7 @@ struct JournalSetupClient: JournalSetupClienting, Sendable {
 
 private struct ActionBody: Encodable {
     var action: String
+    var name: String?
     var proposalID: String?
     var choice: String?
     var attemptID: String?
@@ -354,6 +387,7 @@ private struct ActionBody: Encodable {
 
     enum CodingKeys: String, CodingKey {
         case action
+        case name
         case proposalID = "proposal_id"
         case choice
         case attemptID = "attempt_id"

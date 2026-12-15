@@ -440,7 +440,7 @@ class AudioQualification(serving.Qualification):
                    fixture_manifest=json.loads((pathlib.Path(self.args.fixtures)/'manifest.json').read_text()))
         mark = self.owner('GET', '/init/mark')
         if not mark['locked']: self.owner('POST', '/init/mark/lock', {'proposal_id': mark['proposal_id']})
-        self.owner('POST', '/init/finalize', {})
+        self.owner('POST', '/init/finalize', {'name': 'Synthetic Android audio', 'timezone': 'America/Denver'})
         self.owner('POST', '/app/network/local-network/open', {})
         pair = self.owner('POST', '/app/network/pair-start', {'device_label': self.marker, 'role': ''})
         self.network('pair', link=pair['pair_link'], label=self.marker,

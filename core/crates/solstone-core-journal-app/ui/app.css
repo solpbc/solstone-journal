@@ -701,10 +701,40 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
   overflow-wrap: anywhere;
   flex: 1 1 220px;
 }
+#firstrun[data-phase] .setup-card > button.setup-restore-link,
 #firstrun[data-phase] .setup-restore-link {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   font-size: 13.5px;
   text-align: center;
+  align-self: center;
+}
+#firstrun[data-phase] .setup-mark-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+#firstrun[data-phase] .setup-mark-band .mark-card {
+  margin-bottom: 0;
+}
+#firstrun[data-phase] .setup-name-band {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 6px;
+}
+#firstrun[data-phase] .setup-name-band input {
+  width: 100%;
+  min-height: 40px;
+}
+#firstrun[data-phase] .setup-name-band input.input-error {
+  border-color: var(--danger, #b42318);
+}
+#firstrun[data-phase] .setup-name-band p {
+  margin: 0;
+  font-size: 13px;
 }
 #firstrun[data-phase] .setup-restore-waiting {
   margin-top: var(--space-1);

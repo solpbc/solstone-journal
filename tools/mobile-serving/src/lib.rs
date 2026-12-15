@@ -1113,7 +1113,7 @@ mod tests {
             "POST",
             "/init/finalize",
             "application/json",
-            "{}",
+            r#"{"name":"Ada"}"#,
         );
         assert_eq!(head.status, 200, "{}", String::from_utf8_lossy(&bytes));
         let (head, bytes) = owner_bytes(
@@ -1396,7 +1396,7 @@ mod tests {
             "POST",
             "/init/finalize",
             "application/json",
-            "{}",
+            r#"{"name":"Ada"}"#,
         );
         assert_eq!(head.status, 200, "{}", String::from_utf8_lossy(&bytes));
     }
@@ -1709,7 +1709,7 @@ mod tests {
         );
         assert_eq!(
             server
-                .request_owner("POST", "/init/finalize", "{}")
+                .request_owner("POST", "/init/finalize", r#"{"name":"Ada"}"#)
                 .unwrap()
                 .status,
             200
@@ -1900,7 +1900,7 @@ mod tests {
             "POST",
             "/init/finalize",
             "application/json",
-            "{}",
+            r#"{"name":"Ada"}"#,
         );
         assert_eq!(head.status, 409, "{}", String::from_utf8_lossy(&bytes));
         assert!(!config.exists());
@@ -2164,7 +2164,7 @@ mod tests {
             200
         );
         let finalized = server
-            .request_owner("POST", "/init/finalize", "{}")
+            .request_owner("POST", "/init/finalize", r#"{"name":"Ada"}"#)
             .unwrap();
         assert_eq!(finalized.status, 200, "{}", finalized.body);
         assert_eq!(server.status()["door_address"], address.to_string());

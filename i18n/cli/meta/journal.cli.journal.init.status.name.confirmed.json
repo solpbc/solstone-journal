@@ -1,0 +1,21 @@
+{
+  "description": "Status line showing the confirmed owner name during setup.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "33769c11b2027c01f8e83e5a91e9a25cf185792db83e126381fafca8bd744096",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}
