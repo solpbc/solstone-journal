@@ -716,3 +716,47 @@ fn empty_legacy_confirmation_is_never_first_upgrade() {
     .unwrap();
     assert!(Manifest::read(JOURNAL, &prepared).is_err());
 }
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+#[test]
+fn issuance_floor_has_no_authority_and_survives_lost_replies() {
+    use admission::pairing::exclude;
+    for fault in [Publication::Unpublished, Publication::Uncertain] {
+        for step in 1..=4 {
+            for survives in [false, true] {
+                let mut s = Memory::ready();
+                s.fail(step, fault);
+                let sent = exclude(&mut s, A, X, 3, &|| true);
+                assert_eq!(sent.is_ok(), step == 4);
+                drop(sent);
+                s.crash(survives);
+                let landed =
+                    step >= 3 || (step == 2 && fault == Publication::Uncertain && survives);
+                inspect(&mut s, 4, |home, _| {
+                    assert_eq!(home.permits_legacy(X), !landed);
+                    assert!(home.permits_legacy(Y));
+                    assert!(!home.keys.contains_key(&A));
+                    assert!(matches!(
+                        home.lookup(A, ProofKind::Traffic, 4),
+                        Lookup::Unknown
+                    ));
+                    Ok(())
+                })
+                .unwrap();
+            }
+        }
+    }
+    let mut s = Memory::ready();
+    migrate(&mut s, A, X, keys(9), 2).unwrap();
+    promote(&mut s, A, 3).unwrap();
+    let view = start_view(&mut s, 4).unwrap();
+    assert!(matches!(
+        exclude(&mut s, A, Y, 5, &|| true),
+        Err(Denied::Collision)
+    ));
+    assert!(view.has_key(A));
+    assert!(exclude(&mut s, B, Y, 6, &|| false).is_err());
+    assert!(view.has_key(A));
+    assert!(exclude(&mut s, B, Y, 7, &|| true).is_ok());
+    assert!(view.has_key(A) && !view.has_key(B));
+}

@@ -13,6 +13,11 @@ use tokio::sync::oneshot;
     any(feature = "test-hooks", all(test, feature = "full-tests"))
 ))]
 mod movement;
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub mod pairing;
 
 type Decision<S> = std::result::Result<Reply<S>, HomeError>;
 type Approval<T> = std::result::Result<T, Refusal>;

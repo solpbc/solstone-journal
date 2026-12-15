@@ -10,7 +10,7 @@ use spl_core::movement::Receipt;
 use tokio::io::{AsyncRead, AsyncWrite};
 
 // A valid cached request and digest alone do not establish the issuer.
-fn verify_issuer(issuer: &[u8], leaf: &[u8]) -> Result<()> {
+pub(super) fn verify_issuer(issuer: &[u8], leaf: &[u8]) -> Result<()> {
     let ([], ca) = x509_parser::parse_x509_certificate(issuer).map_err(|_| BAD)? else {
         return Err(BAD);
     };

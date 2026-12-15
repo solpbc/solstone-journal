@@ -1,0 +1,306 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+#![cfg(all(test, feature = "full-tests"))]
+
+use super::*;
+use solstone_core_sol_link::generations::{
+    AdmissionLedger, publication::admission::pairing::Direct,
+};
+use spl_core::{
+    frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame},
+    pairing::{Pending as Hello, Secret, Version},
+};
+use tokio::net::TcpListener;
+
+const W: [u8; 16] = [33; 16];
+const KEY: [u8; 32] = [89; 32];
+
+fn lock(config: &DoorConnectionConfig) -> AdmissionLedger<'_> {
+    let service = config.dual.proofs.as_ref().unwrap();
+    service
+        .files
+        .admission_ledger(config.dual.target.begin().unwrap())
+        .unwrap()
+}
+
+async fn serve(listener: TcpListener, config: &DoorConnectionConfig, case: &str) -> bool {
+    let service = config.dual.proofs.as_ref().unwrap();
+    let window = Direct::open(&service.view, W, Secret::new(KEY));
+    let (io, _) = listener.accept().await.unwrap();
+    let spl_home::SelectedTls::Pair(leg) = config
+        .dual
+        .transport
+        .select(io, || None, Instant::now() + LIMIT)
+        .await
+        .unwrap()
+    else {
+        panic!()
+    };
+    let claim = window.claim(leg).unwrap();
+    let challenge = lock(config)
+        .pair_challenge(&service.view, claim, &|| true)
+        .unwrap();
+    let Ok(request) = challenge.request().await else {
+        assert!(matches!(case, "wrong" | "early"));
+        return false;
+    };
+    let began = std::cell::Cell::new(false);
+    let active = || case != "stale" || !began.replace(true);
+    let Ok(offer) = lock(config).issue_pair(&service.view, request, &active) else {
+        assert!(matches!(case, "stale" | "bad-csr" | "wrong-key"));
+        return false;
+    };
+    if case == "cancel-offer" {
+        // Close after the durable exclusion but before sending the leaf.
+        window.close();
+    }
+    offer.verify().await.is_ok()
+}
+
+async fn send(peer: &mut Client, id: u32, open: bool, close: bool, path: &str, body: &[u8]) {
+    let msg = spl_core::http::build_request("POST", path, &[], body);
+    for (i, part) in [&msg[..11], &msg[11..]].iter().enumerate() {
+        let mut flags = FLAG_DATA;
+        if i == 0 && open {
+            flags |= FLAG_OPEN;
+        }
+        if i == 1 && close {
+            flags |= FLAG_CLOSE;
+        }
+        let wire = Frame::new(id, flags, part.to_vec()).encode().unwrap();
+        peer.write_all(&wire).await.unwrap();
+    }
+    peer.flush().await.unwrap();
+}
+
+async fn response(peer: &mut Client, two: bool) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    loop {
+        let id = peer.read_u32().await.unwrap();
+        assert_eq!(id, 1);
+        let flags = peer.read_u8().await.unwrap();
+        let mut len = [0; 4];
+        peer.read_exact(&mut len[1..]).await.unwrap();
+        let size = u32::from_be_bytes(len) as usize;
+        assert!(size <= 65536);
+        let start = bytes.len();
+        bytes.resize(start + size, 0);
+        peer.read_exact(&mut bytes[start..]).await.unwrap();
+        if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+            let head = std::str::from_utf8(&bytes[..end]).unwrap();
+            assert!(head.starts_with("HTTP/1.1 200 OK\r\n"));
+            let len: usize = head
+                .lines()
+                .find_map(|line| line.strip_prefix("Content-Length: "))
+                .unwrap()
+                .parse()
+                .unwrap();
+            if bytes.len() == end + 4 + len {
+                assert_eq!(flags & FLAG_CLOSE != 0, two);
+                return bytes[end + 4..].to_vec();
+            }
+        }
+    }
+}
+
+fn fixture_jid(f: &Fixture) -> [u8; 16] {
+    let jid = f.instance_id.replace('-', "");
+    std::array::from_fn(|i| u8::from_str_radix(&jid[2 * i..2 * i + 2], 16).unwrap())
+}
+
+async fn handshake(addr: SocketAddr, f: &Fixture) -> (Client, spl_core::pairing::Transcript) {
+    let mut peer = tls(TcpStream::connect(addr).await.unwrap(), device(&[SPL])).await;
+    let cb = peer
+        .get_ref()
+        .1
+        .export_keying_material([0; 32], b"EXPORTER-Channel-Binding", Some(&[]))
+        .unwrap();
+    let (pending, hello) =
+        Hello::begin(Version::Direct, W, Arc::new(Secret::new(KEY)), cb).unwrap();
+    peer.write_all(&hello).await.unwrap();
+    peer.flush().await.unwrap();
+    let mut head = [0; 3];
+    peer.read_exact(&mut head).await.unwrap();
+    let mut wire = vec![0; 35 + usize::from(u16::from_be_bytes([head[1], head[2]]))];
+    wire[..3].copy_from_slice(&head);
+    peer.read_exact(&mut wire[3..]).await.unwrap();
+    let home = pending.verify_home(&wire).unwrap();
+    assert!(home.ca == f.ca_der() && home.bundle.is_empty());
+    (peer, home.transcript)
+}
+
+type Observation = ([u8; 16], Option<[u8; 32]>);
+async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observation> {
+    use rustls::pki_types::pem::PemObject;
+    let (mut peer, transcript) = handshake(addr, f).await;
+    let id = transcript.id();
+    let key = if case == "wrong-key" {
+        rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P384_SHA384).unwrap()
+    } else {
+        rcgen::KeyPair::generate().unwrap()
+    };
+    let csr = rcgen::CertificateParams::new(vec!["unwanted.example".to_owned()])
+        .unwrap()
+        .serialize_request(&key)
+        .unwrap();
+    let mut pem = csr.pem().unwrap();
+    if case == "bad-csr" {
+        pem.replace_range(40..44, "AAAA");
+    }
+    let data =
+        serde_json::json!({"csr":pem,"device_label":"Bench","client_label":42,"platform":"linux"})
+            .to_string();
+    let two = case == "two";
+    let path = if case == "wrong" {
+        "/app/network/pair?token=x"
+    } else {
+        "/app/network/pair"
+    };
+    if case == "early" {
+        let mut msg = spl_core::http::build_request("POST", path, &[], data.as_bytes());
+        msg.extend(spl_core::http::build_request(
+            "POST",
+            "/app/network/pair/commit",
+            &[],
+            &[0; 33],
+        ));
+        peer.write_all(&Frame::new(1, FLAG_OPEN | FLAG_DATA, msg).encode().unwrap())
+            .await
+            .unwrap();
+        peer.flush().await.unwrap();
+        closed(&mut peer).await;
+        return None;
+    }
+    send(&mut peer, 1, true, two, path, data.as_bytes()).await;
+    if matches!(case, "cancel-offer" | "stale") {
+        closed(&mut peer).await;
+        return Some((id, None));
+    }
+    if matches!(case, "wrong" | "bad-csr" | "wrong-key") {
+        closed(&mut peer).await;
+        return None;
+    }
+    let body = response(&mut peer, two).await;
+    let obj: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(obj.as_object().unwrap().len(), 2);
+    let leaf =
+        CertificateDer::from_pem_slice(obj["client_cert"].as_str().unwrap().as_bytes()).unwrap();
+    assert!(obj["cid"] == format!("sha256:{}", spl_core::ca::sha256_hex(&leaf)));
+    let ([], issuer) = x509_parser::parse_x509_certificate(f.ca_der()).unwrap() else {
+        panic!()
+    };
+    let ([], cert) = x509_parser::parse_x509_certificate(&leaf).unwrap() else {
+        panic!()
+    };
+    cert.verify_signature(Some(issuer.public_key())).unwrap();
+    assert_eq!(cert.issuer(), issuer.subject());
+    assert_eq!(cert.public_key().raw, key.public_key_der());
+    assert!(cert.subject_alternative_name().unwrap().is_none());
+    assert!(
+        cert.extended_key_usage()
+            .unwrap()
+            .unwrap()
+            .value
+            .client_auth
+    );
+    assert_eq!(cert.subject().to_string(), "CN=Bench");
+    let jid = fixture_jid(f);
+    let staged = transcript
+        .stage(jid, csr.der(), &leaf, |label, context| {
+            peer.get_ref()
+                .1
+                .export_keying_material([0; 32], label, Some(context))
+                .ok()
+        })
+        .unwrap();
+    if case != "lost" {
+        send(
+            &mut peer,
+            if two { 3 } else { 1 },
+            two,
+            true,
+            "/app/network/pair/commit",
+            &staged.commit,
+        )
+        .await;
+        closed(&mut peer).await;
+    }
+    Some((id, Some(spl_core::ca::sha256(&leaf))))
+}
+
+#[tokio::test]
+async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let mut issued = Vec::new();
+    for case in [
+        "wrong",
+        "early",
+        "bad-csr",
+        "wrong-key",
+        "stale",
+        "cancel-offer",
+        "lost",
+        "two",
+        "one",
+    ] {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (verified, result) = timeout(LIMIT, async {
+            tokio::join!(serve(listener, &config, case), pair_client(addr, &f, case))
+        })
+        .await
+        .unwrap();
+        assert_eq!(verified, matches!(case, "two" | "one"), "{case}");
+        if let Some((id, observed)) = result {
+            let stored = config
+                .dual
+                .proofs
+                .as_ref()
+                .unwrap()
+                .files
+                .with_lock(false, |s| {
+                    publication::inspect(s, now(), |home, _| Ok(home.issued_for_test(id)))
+                })
+                .unwrap()
+                .unwrap();
+            if case == "stale" {
+                assert!(stored.is_none());
+                continue;
+            }
+            let cid = stored.unwrap();
+            if case != "cancel-offer" {
+                assert!(observed == Some(cid));
+            }
+            assert!(!lock(&config).permits(cid).unwrap());
+            issued.push((id, cid));
+        }
+    }
+    ping(&mut legacy(&f, &d, 1).await).await;
+    d.shutdown_and_wait().await;
+    drop(config);
+    let jid = fixture_jid(&f);
+    let files = HomeFiles::open(&f.root, account.path(), jid).unwrap();
+    files
+        .with_lock(false, |s| {
+            publication::inspect(s, now(), |home, t| {
+                assert!(home.permits_legacy(spl_core::ca::sha256(f.client_der(1))));
+                assert_eq!(issued.len(), 4);
+                for (id, cid) in issued {
+                    assert!(home.issued_for_test(id) == Some(cid));
+                    assert!(!home.permits_legacy(cid));
+                    assert!(matches!(
+                        home.lookup(id, ProofKind::Traffic, t),
+                        spl_core::proof::Lookup::Unknown
+                    ));
+                }
+                Ok(())
+            })
+        })
+        .unwrap()
+        .unwrap();
+}

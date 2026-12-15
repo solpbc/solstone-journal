@@ -217,6 +217,17 @@ pub(crate) fn move_signer(ca: &LocalCa) -> Option<spl_home::JournalSigner> {
     any(feature = "test-hooks", all(test, feature = "full-tests"))
 ))]
 pub(crate) fn move_leaf(ca: &LocalCa, raw: &[u8]) -> Option<Vec<u8>> {
+    let leaf = pair_leaf(ca, raw, "solstone link")?;
+    #[cfg(all(test, feature = "full-tests"))]
+    MOVE_SIGNATURES.with(|n| n.set(n.get() + 1));
+    Some(leaf)
+}
+
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub(crate) fn pair_leaf(ca: &LocalCa, raw: &[u8], label: &str) -> Option<Vec<u8>> {
     use x509_parser::certification_request::X509CertificationRequest;
     let ([], parsed) = X509CertificationRequest::from_der(raw).ok()? else {
         return None;
@@ -261,10 +272,7 @@ pub(crate) fn move_leaf(ca: &LocalCa, raw: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     csr.params = CertificateParams::default();
-    sanitize_client_certificate_params(&mut csr.params, "solstone link", OffsetDateTime::now_utc())
-        .ok()?;
-    #[cfg(all(test, feature = "full-tests"))]
-    MOVE_SIGNATURES.with(|n| n.set(n.get() + 1));
+    sanitize_client_certificate_params(&mut csr.params, label, OffsetDateTime::now_utc()).ok()?;
     let cert = csr.signed_by(&ca.certificate, &ca.key).ok()?;
     let bytes = cert.der().as_ref();
     (leaf_spki_from_der(bytes)?.as_slice() == spki.raw).then(|| bytes.to_vec())

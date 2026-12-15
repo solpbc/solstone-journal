@@ -164,6 +164,8 @@ async fn verdict(peer: &mut Client, pending: Pending, expected: u8) {
         closed(peer).await;
     }
 }
+#[path = "pair_issue_tests.rs"]
+mod pair_issue_tests;
 #[path = "successor_tests.rs"]
 mod successor_tests;
 
