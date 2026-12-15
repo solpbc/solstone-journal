@@ -61,6 +61,8 @@ pub fn declaration_keys_for_ingest_source(source: &str) -> Option<&'static [&'st
         // Watched-folder photos also ingest under `source: "photos"`, while
         // desktop folder clients declare `"folder"`, not `"photos"`.
         "photos" => Some(&["photos", "folder", "folders"]),
+        "codex" => Some(&["codex"]),
+        "claude_code" => Some(&["claude_code"]),
         "obsidian" => Some(&["obsidian"]),
         "screenshots" => Some(&["screenshots"]),
         "calendar" => Some(&["calendar"]),

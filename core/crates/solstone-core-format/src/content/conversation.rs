@@ -103,11 +103,16 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
     let stream = relative.split('/').nth(1)?;
     // An import can keep unrelated Markdown beside its dialogue. Only the
     // generic text importer's historical Markdown has that file identity.
-    let native_chat = matches!(stream, "import.chatgpt" | "import.claude" | "import.gemini");
+    let native_chat = matches!(
+        name,
+        "claude_code_transcript.jsonl" | "codex_transcript.jsonl"
+    ) || matches!(stream, "import.chatgpt" | "import.claude" | "import.gemini");
     let email_stream = stream == "import.email";
     let registered = match name {
         "imported_audio.jsonl" => native_chat,
-        "conversation_transcript.jsonl" => {
+        "claude_code_transcript.jsonl"
+        | "codex_transcript.jsonl"
+        | "conversation_transcript.jsonl" => {
             segment_file_offers(&rel, SegmentReader::Dashboard, FileFacts::default())
                 .iter()
                 .any(|offer| offer.format == FileFormat::Content(Family::AiChat))
@@ -159,6 +164,8 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
         shared_at: instant("shared_at"),
         untimed,
         source: match relative.split('/').nth(1) {
+            _ if name == "codex_transcript.jsonl" => Some("Codex"),
+            _ if name == "claude_code_transcript.jsonl" => Some("Claude Code"),
             Some("import.chatgpt") => Some("ChatGPT"),
             Some("import.claude") => Some("Claude"),
             Some("import.gemini") => Some("Gemini"),
@@ -195,7 +202,10 @@ pub fn message_fields(
 ) -> Option<Value> {
     let text = row.get("text")?.as_str().filter(|text| !text.is_empty())?;
     let mut fields = serde_json::json!({"file":file, "turn_id":turn_id(file,index,text)});
-    let native = matches!(stream, "import.claude" | "import.gemini" | "import.chatgpt");
+    let native = matches!(
+        file,
+        "claude_code_transcript.jsonl" | "codex_transcript.jsonl"
+    ) || matches!(stream, "import.claude" | "import.gemini" | "import.chatgpt");
     if let Some(author) = row
         .get("speaker")
         .and_then(Value::as_str)
@@ -525,9 +535,11 @@ pub fn unresolved_markdown(relative: &str) -> bool {
 /// Current conversation files and the historical chat export audio spelling.
 /// Other imported audio keeps its ordinary recording behavior.
 pub fn is_conversation_jsonl(stream: &str, name: &str) -> bool {
-    name == "conversation_transcript.jsonl"
-        || (name == "imported_audio.jsonl"
-            && matches!(stream, "import.claude" | "import.gemini" | "import.chatgpt"))
+    matches!(
+        name,
+        "claude_code_transcript.jsonl" | "codex_transcript.jsonl" | "conversation_transcript.jsonl"
+    ) || (name == "imported_audio.jsonl"
+        && matches!(stream, "import.claude" | "import.gemini" | "import.chatgpt"))
 }
 
 /// Resolve a conversation already offered by the segment reader. The caller
@@ -556,7 +568,10 @@ pub fn file_medium_with_header(
     let name = parts.next()?;
     let _segment = parts.next()?;
     let stream = parts.next().unwrap_or_default();
-    let native_chat = matches!(stream, "import.chatgpt" | "import.claude" | "import.gemini");
+    let native_chat = matches!(
+        name,
+        "claude_code_transcript.jsonl" | "codex_transcript.jsonl"
+    ) || matches!(stream, "import.chatgpt" | "import.claude" | "import.gemini");
     if !is_conversation_jsonl(stream, name) {
         return None;
     }

@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! The source lock serializes receipts across devices. Only the filtered wire
+//! type is accepted. Neither the envelope nor the input file is a transcript.
+use super::*;
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+use solstone_core_import::{
+    ManifestWriteRequest, SourceHash, allocate_import_id, validate_timestamp, write_manifest,
+};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Batch {
+    v: u8,
+    source: String,
+    import: Option<String>,
+    turns: Vec<Turn>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Turn {
+    id: String,
+    thread: String,
+    ms: i64,
+    input: String,
+    reply: Option<String>,
+}
+
+pub(super) fn handles(source: &str) -> bool {
+    matches!(source, "claude_code" | "codex")
+}
+fn key(id: &str) -> bool {
+    id.len() == 64
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+pub(super) fn validate(
+    source: &str,
+    day: &str,
+    segment: &str,
+    files: &[IncomingFile],
+) -> Result<(), (ReasonCode, String)> {
+    let invalid = || {
+        (
+            ReasonCode::EnvelopeInvalid,
+            "invalid agent session batch".to_owned(),
+        )
+    };
+    if !handles(source) {
+        return if files.iter().any(|f| {
+            f.submitted.starts_with("agent_") && f.submitted.ends_with(".json")
+                || matches!(
+                    f.submitted.as_str(),
+                    "codex_transcript.jsonl" | "claude_code_transcript.jsonl"
+                )
+        }) {
+            Err(invalid())
+        } else {
+            Ok(())
+        };
+    }
+    let [f] = files else { return Err(invalid()) };
+    if f.submitted != format!("agent_{day}-{segment}-{:x}.json", Sha256::digest(&f.bytes)) {
+        return Err(invalid());
+    }
+    let b: Batch = serde_json::from_slice(&f.bytes).map_err(|_| invalid())?;
+    let mut ids = HashSet::new();
+    if b.v != 1
+        || b.source != source
+        || b.import.as_ref().is_some_and(|k| !key(k))
+        || !(1..=100).contains(&b.turns.len())
+        || b.turns.iter().any(|t| {
+            !key(&t.id)
+                || !key(&t.thread)
+                || !ids.insert(&t.id)
+                || t.input.trim().is_empty()
+                || t.ms < 0
+                || t.ms > now_ms() + 86_400_000
+        })
+    {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+type ResultOf<T> = Result<T, Box<dyn std::error::Error>>;
+fn render(batch: &Batch, import_id: Option<&str>) -> ResultOf<Vec<u8>> {
+    let time = |t: &Turn| jiff::Timestamp::from_millisecond(t.ms).map(|ts| ts.to_string());
+    let mut header = json!({"source":batch.source,"first_sent_at":time(&batch.turns[0])?,
+        "last_sent_at":time(batch.turns.last().ok_or("empty")?)?});
+    if let Some(id) = import_id {
+        header["imported"] = json!({"id":id,"source":batch.source});
+    }
+    let mut out = serde_json::to_vec(&header)?;
+    out.push(b'\n');
+    for t in &batch.turns {
+        let at = time(t)?;
+        for (owner, text) in [(false, t.reply.as_ref()), (true, Some(&t.input))] {
+            let Some(text) = text else { continue };
+            let speaker = if owner { "You" } else { "Assistant" };
+            let mut row = json!({"start":(t.ms%300000) as f64/1000.0,
+                "text":text,"speaker":speaker,"is_owner":owner,"source":batch.source,
+                "conversation_id":t.thread,"message_id":format!("{}-{speaker}",t.id),
+                "source_ms":t.ms});
+            // Context is attached to the prompt. The answer's own send time is unknown.
+            if owner {
+                row["sent_at"] = json!(at)
+            }
+            serde_json::to_writer(&mut out, &row)?;
+            out.push(b'\n');
+        }
+    }
+    Ok(out)
+}
+
+pub(super) fn receive(state: &IngestState, cid: &str, envelope: Envelope) -> IngestCompletion {
+    save(state, cid, envelope).unwrap_or_else(|_| {
+        let code = ReasonCode::JournalWriteFailed;
+        IngestCompletion::rejected(
+            code,
+            outcome_error(
+                "retryable",
+                code,
+                StatusCode::SERVICE_UNAVAILABLE,
+                "cannot record agent session",
+            ),
+        )
+    })
+}
+
+fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<IngestCompletion> {
+    let root = &state.journal_root;
+    let mut batch: Batch = serde_json::from_slice(&envelope.files[0].bytes)?;
+    let dir = root.join("config/agent-sessions");
+    solstone_core_journal_io::create_directory_with_mode(&dir, 0o700)?;
+    let mut db = Connection::open(dir.join(format!("{}.sqlite3", batch.source)))?;
+    db.execute_batch("CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS jobs(job TEXT PRIMARY KEY, stamp TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS members(path TEXT PRIMARY KEY, job TEXT NOT NULL, entries INTEGER NOT NULL);")?;
+    let mut fresh = Vec::new();
+    {
+        let mut seen = db.prepare("SELECT 1 FROM received WHERE id=?1")?;
+        for t in batch.turns {
+            if !seen.exists([&t.id])? {
+                fresh.push(t)
+            }
+        }
+    }
+    if fresh.is_empty() {
+        let body = json!({"status":"duplicate","existing_segment":envelope.segment,"file_descriptors":[],"meta":envelope.meta});
+        return Ok(IngestCompletion::accepted(
+            envelope.day,
+            envelope.segment,
+            Json(body).into_response(),
+        ));
+    }
+    batch.turns = fresh;
+    batch.turns.sort_by_key(|t| t.ms);
+    // Reserve the import stamp before apply, so a failed acknowledgement
+    // produces identical bytes on retry even when the wall clock advances.
+    let stamp = if let Some(job) = &batch.import {
+        let old: Option<String> = db
+            .query_row("SELECT stamp FROM jobs WHERE job=?1", [job], |r| r.get(0))
+            .optional()?;
+        Some(if let Some(s) = old {
+            s
+        } else {
+            let ts = validate_timestamp(&format!("{}_{}", envelope.day, &envelope.segment[..6]))?;
+            let s = allocate_import_id(root, &ts)?.import_id.as_str().to_owned();
+            db.execute("INSERT INTO jobs VALUES(?1,?2)", params![job, s])?;
+            s
+        })
+    } else {
+        None
+    };
+    let file = format!("{}_transcript.jsonl", batch.source);
+    envelope.files = vec![IncomingFile {
+        submitted: file.clone(),
+        bytes: render(&batch, stamp.as_deref())?,
+        descriptor_extra: Map::new(),
+    }];
+    let result = write_envelope_inner(state, cid, envelope, None);
+    let IngestActivity::Accepted(accepted) = &result.activity else {
+        return Ok(result);
+    };
+    let stream =
+        solstone_core_segment::lookup_stream(root, cid, &batch.source)?.ok_or("missing stream")?;
+    let relative = format!("{}/{}/{}/{}", accepted.day, stream, accepted.name, file);
+    solstone_core_indexer_todo::enqueue_path(root, Path::new(&relative))?;
+    let tx = db.transaction()?;
+    for t in &batch.turns {
+        tx.execute("INSERT INTO received VALUES(?1)", [&t.id])?;
+    }
+    if let (Some(job), Some(id)) = (&batch.import, &stamp) {
+        tx.execute(
+            "INSERT OR IGNORE INTO members VALUES(?1,?2,?3)",
+            params![relative, job, i64::try_from(batch.turns.len())?],
+        )?;
+        let mut files = Vec::new();
+        let mut days = Vec::new();
+        let mut count = 0;
+        let mut query =
+            tx.prepare("SELECT path,entries FROM members WHERE job=?1 ORDER BY path")?;
+        let mut rows = query.query([job])?;
+        while let Some(row) = rows.next()? {
+            let path: String = row.get(0)?;
+            days.push(path[..8].to_owned());
+            files.push(format!("chronicle/{path}"));
+            count += u64::try_from(row.get::<_, i64>(1)?)?;
+        }
+        days.dedup();
+        write_manifest(&ManifestWriteRequest {
+            journal_root: root,
+            import_id: id,
+            source_type: &batch.source,
+            source_hash: &SourceHash::new(job.clone()),
+            entry_count: count,
+            days_affected: &days,
+            files_created: &files,
+            imported_via: "device",
+            link_id: None,
+            observer_handle: None,
+            raw_retention: None,
+            span: None,
+        })?;
+    }
+    tx.commit()?;
+    Ok(result)
+}

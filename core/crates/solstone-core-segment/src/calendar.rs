@@ -24,6 +24,8 @@ use crate::stream_record::{read_typed_stream_record, stream_record_path};
 /// (`WorkBand::Import`) and settle immediately without writing an import
 /// manifest (`imports/*/imported.json`).
 pub const SYNCING_SOURCES: &[&str] = &[
+    "codex",
+    "claude_code",
     CALENDAR_SOURCE,
     FOLDER_SOURCE,
     OBSIDIAN_SOURCE,

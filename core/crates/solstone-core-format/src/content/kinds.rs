@@ -748,7 +748,9 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
         return AdmittedCategory::Body;
     }
     if path.ends_with(".jsonl") {
-        if path.contains("/import.email/") && path.ends_with("/conversation_transcript.jsonl") {
+        if file_spec(path.strip_prefix("chronicle/").unwrap_or(path))
+            .is_some_and(|spec| spec.kind == KindAssignment::Settled(Kind::Messages))
+        {
             return AdmittedCategory::Messages;
         }
         return AdmittedCategory::Transcripts;
@@ -970,6 +972,22 @@ mod tests {
         );
         let chat_path = "20261118/import.chatgpt/101600_300/conversation_transcript.jsonl";
         assert_eq!(agent_indexed_permission(None, chat_path), None);
+        for stream in ["import.chatgpt", "import.claude", "import.gemini", "laptop"] {
+            let files = if stream == "laptop" {
+                ["claude_code_transcript.jsonl", "codex_transcript.jsonl"]
+            } else {
+                ["conversation_transcript.jsonl", "imported_audio.jsonl"]
+            };
+            for name in files {
+                let path = format!("20260804/{stream}/120000_300/{name}");
+                assert_eq!(segment_file_permission(&path), AdmittedCategory::Messages);
+                assert_eq!(
+                    segment_file_permission(&format!("chronicle/{path}")),
+                    AdmittedCategory::Messages
+                );
+                assert_eq!(agent_indexed_permission(None, &path), None);
+            }
+        }
     }
 
     #[test]

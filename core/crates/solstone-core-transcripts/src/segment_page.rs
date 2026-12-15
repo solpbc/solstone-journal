@@ -1153,6 +1153,8 @@ fn source_channel(
         }
         Some(ConversationMedium::Written) => {
             return match stream {
+                _ if name == "claude_code_transcript.jsonl" => "Claude Code",
+                _ if name == "codex_transcript.jsonl" => "Codex",
                 Some("import.chatgpt") => "ChatGPT Conversation",
                 Some("import.claude") => "Claude Conversation",
                 Some("import.gemini") => "Gemini Conversation",
@@ -2174,6 +2176,13 @@ mod tests {
         use solstone_core_format::content::AdmittedCategory::{Messages, Notes, Transcripts};
 
         for (stream, name, reason, grants) in [
+            ("laptop", "codex_transcript.jsonl", None, vec![Messages]),
+            (
+                "laptop",
+                "claude_code_transcript.jsonl",
+                None,
+                vec![Messages],
+            ),
             (
                 "import.chatgpt",
                 "conversation_transcript.jsonl",

@@ -898,5 +898,15 @@
     "path": "20260107/device_glow/120000_3/glow.json",
     "pattern": "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/*/*/glow.json",
     "condition": "Path"
+  },
+  {
+    "path": "20260107/laptop_codex/120000_300/codex_transcript.jsonl",
+    "pattern": "*/*/*/codex_transcript.jsonl",
+    "condition": "Path"
+  },
+  {
+    "path": "20260107/laptop_claude_code/120000_300/claude_code_transcript.jsonl",
+    "pattern": "*/*/*/claude_code_transcript.jsonl",
+    "condition": "Path"
   }
 ]

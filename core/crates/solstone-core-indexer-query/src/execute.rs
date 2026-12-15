@@ -4313,7 +4313,7 @@ impl QueryConnection {
         let (extra_columns, joins) = self.hit_projection()?;
         let stamp = self.display_stamp_expression(display)?;
         let marked = if passages && plan.has_live_match_expression {
-            "CASE WHEN path GLOB '*/conversation_transcript.jsonl' OR path GLOB '*/imported_audio.jsonl' THEN highlight(chunks,0,char(1),char(1)) END"
+            "CASE WHEN path GLOB '*/conversation_transcript.jsonl' OR path GLOB '*/imported_audio.jsonl' OR path GLOB '*/codex_transcript.jsonl' OR path GLOB '*/claude_code_transcript.jsonl' THEN highlight(chunks,0,char(1),char(1)) END"
         } else {
             "NULL"
         };

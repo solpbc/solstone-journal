@@ -6834,6 +6834,7 @@ dependencies = [
  "image",
  "jiff 1.0.0",
  "log",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha2 0.10.9",

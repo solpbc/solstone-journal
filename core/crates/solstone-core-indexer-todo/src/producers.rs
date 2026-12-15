@@ -19,7 +19,7 @@ pub const PRODUCERS: &[(Family, &str)] = &[
     (Family::Experience, "facets store publication"),
     (Family::ActionLog, "facet and journal action logs"),
     (Family::StructuredImport, "import publication"),
-    (Family::AiChat, "import publication"),
+    (Family::AiChat, "import publication and device ingest"),
     (Family::Browser, "ingest retained text publication"),
     (Family::DayAccumulator, "talent day accumulator"),
     (Family::FacetEntity, "facets store publication"),

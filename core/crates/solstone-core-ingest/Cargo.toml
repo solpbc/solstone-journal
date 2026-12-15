@@ -14,6 +14,7 @@ glow-dev = ["dep:base64","solstone-core-format/glow-dev"]
 full-tests = []
 
 [dependencies]
+rusqlite.workspace = true
 base64 = { version = "0.22.1", optional = true }
 solstone-core-format.workspace = true
 solstone-core-indexer-todo.workspace = true

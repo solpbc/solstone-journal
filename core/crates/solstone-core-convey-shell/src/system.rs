@@ -16,6 +16,7 @@ use solstone_core_home::readers::get_capture_health;
 const CAPABILITIES: &[&str] = &[
     "attached_note_import",
     "calendar_notes",
+    "agent_sessions_v1",
     "folder",
     "obsidian_notes",
     // Library photos through the ordinary upload. Listed even while the photos
@@ -1026,6 +1027,7 @@ mod tests {
             for capability in [
                 "attached_note_import",
                 "calendar_notes",
+                "agent_sessions_v1",
                 "obsidian_notes",
                 "photos_library_ingest",
                 "resumable_import_uploads",

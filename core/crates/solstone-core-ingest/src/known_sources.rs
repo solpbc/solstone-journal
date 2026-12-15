@@ -132,8 +132,9 @@ fn history(
                 }
             }
             "watch-audio" => "watch",
-            "folder" | "obsidian" | "calendar" | "screenshots" | "audio" | "screen"
-            | "location" | "camera" | "safari" | "terminal" | "browsers" | "watch" => name,
+            "codex" | "claude_code" | "folder" | "obsidian" | "calendar" | "screenshots"
+            | "audio" | "screen" | "location" | "camera" | "safari" | "terminal" | "browsers"
+            | "watch" => name,
             _ => continue,
         };
         observed(&mut history, (kind.into(), None), stamp);

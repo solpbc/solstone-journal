@@ -24,10 +24,18 @@ pub(super) fn render_for_locale(rel: &str, records: &[JsonObject], locale: &str)
         };
     }
 
-    let source_key = rel
-        .split('/')
-        .find_map(|part| part.strip_prefix("import."))
-        .map(str::to_lowercase)
+    let coding = match rel.rsplit('/').next().unwrap_or_default() {
+        "codex_transcript.jsonl" => Some("codex"),
+        "claude_code_transcript.jsonl" => Some("claude_code"),
+        _ => None,
+    };
+    let source_key = coding
+        .map(str::to_owned)
+        .or_else(|| {
+            rel.split('/')
+                .find_map(|part| part.strip_prefix("import."))
+                .map(str::to_lowercase)
+        })
         .unwrap_or_else(|| "ai_chat".to_string());
     let metadata = records
         .first()
@@ -48,7 +56,7 @@ pub(super) fn render_for_locale(rel: &str, records: &[JsonObject], locale: &str)
 
     ProducedChunks {
         chunks,
-        agent_override: Some(format!("import.{source_key}")),
+        agent_override: Some(coding.map_or_else(|| format!("import.{source_key}"), str::to_owned)),
         header: Some(ai_chat_header(&source_key, metadata)),
         error: None,
         warnings: Vec::new(),
@@ -277,6 +285,8 @@ fn indexed_turn_text_for_locale(record: &JsonObject, locale: &str) -> Option<Str
 
 fn ai_chat_header(source_key: &str, metadata: Option<&JsonObject>) -> String {
     let source = match source_key {
+        "codex" => "Codex".to_owned(),
+        "claude_code" => "Claude Code".to_owned(),
         "chatgpt" => "ChatGPT".to_string(),
         "claude" => "Claude".to_string(),
         "gemini" => "Gemini".to_string(),

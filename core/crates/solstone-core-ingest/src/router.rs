@@ -603,6 +603,8 @@ async fn bounded_part(
     Ok(bytes)
 }
 
+mod agent_sessions;
+
 #[derive(Debug)]
 struct Envelope {
     day: String,
@@ -780,6 +782,7 @@ fn parse_envelope_body(
             descriptor_extra: entry,
         });
     }
+    agent_sessions::validate(&source, &day, &segment, &files)?;
     crate::photos::reserve_library_photo(&source, &files)?;
     for file in &files {
         if file.submitted.starts_with("browser_") && file.submitted.ends_with(".jsonl") {
@@ -998,7 +1001,9 @@ fn write_envelope(state: &IngestState, cid: &str, mut envelope: Envelope) -> Res
         }
     };
     let source = Some(envelope.source.clone());
-    let completion = if envelope.note_changes.is_some() {
+    let completion = if agent_sessions::handles(&envelope.source) {
+        agent_sessions::receive(state, cid, envelope)
+    } else if envelope.note_changes.is_some() {
         write_note_changes(state, cid, envelope)
     } else if envelope.screenshot.is_some() {
         write_screenshot(state, cid, envelope)
@@ -5045,6 +5050,85 @@ mod tests {
             .1["reason_code"],
             "multipart_part_too_large"
         );
+    }
+
+    #[tokio::test]
+    async fn coding_sessions_are_filtered_messages_with_stable_receipts() {
+        use sha2::{Digest, Sha256};
+        let dir = root();
+        let app = router(dir.path());
+        let batch: Value = serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
+        let send = async |batch: &Value, source: &str| {
+            let bytes = serde_json::to_vec(batch).unwrap();
+            let name = format!(
+                "agent_20260804-120000_300-{:x}.json",
+                Sha256::digest(&bytes)
+            );
+            call_upload(&app,json!({"day":"20260804","segment":"120000_300","source":source,"files":[{"submitted":name}]}),&name,&bytes).await
+        };
+        let mut raw = batch.clone();
+        raw["turns"][0]["tools"] = json!("excluded");
+        assert!(send(&raw, "codex").await.0.is_client_error());
+        assert!(send(&batch, "browser").await.0.is_client_error());
+        let (status, body) = send(&batch, "codex").await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(send(&batch, "codex").await.1["status"], "duplicate");
+        let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "codex")
+            .unwrap()
+            .unwrap();
+        let path = format!("20260804/{stream}/120000_300/codex_transcript.jsonl");
+        let rows = |name: &str| {
+            std::fs::read_to_string(dir.path().join("chronicle").join(name))
+                .unwrap()
+                .lines()
+                .map(|s| serde_json::from_str::<Value>(s).unwrap())
+                .collect::<Vec<_>>()
+        };
+        let saved = rows(&path);
+        use solstone_core_indexer_query::{Order, OwnerBoundary, SearchRequest, search};
+        let drain =
+            || solstone_core_indexer_store::todo::drain(dir.path(), Default::default()).unwrap();
+        let find = || {
+            search(
+                dir.path(),
+                OwnerBoundary,
+                &SearchRequest::new("continue", Order::Relevance),
+                jiff::civil::date(2026, 8, 4),
+            )
+            .unwrap()
+        };
+        assert_eq!(drain().failed, 0);
+        assert!(find().results.iter().any(|hit| hit.metadata.path == path));
+        assert_eq!(saved.len(), 3);
+        assert_eq!(saved[1]["text"], "first answer");
+        assert_eq!(saved[1]["is_owner"], false);
+        assert_eq!(saved[2]["is_owner"], true);
+        assert_eq!(saved[2]["text"], "continue");
+        assert_eq!(saved[2]["source_ms"], batch["turns"][0]["ms"]);
+        let id = saved[0]["imported"]["id"].as_str().unwrap();
+        let mut next = batch.clone();
+        next["import"] = Value::Null;
+        next["turns"][0]["id"] = json!("d".repeat(64));
+        let (status, body) = send(&next, "codex").await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let synced = path.replace("120000_300", body["segment"].as_str().unwrap());
+        assert_ne!(synced, path);
+        assert_eq!(drain().failed, 0);
+        assert!(find().results.iter().any(|hit| hit.metadata.path == synced));
+        assert!(rows(&synced)[0].get("imported").is_none());
+        let manifest: Value = serde_json::from_slice(
+            &std::fs::read(dir.path().join(format!("imports/{id}/manifest.json"))).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            manifest["files_created"],
+            json!([format!("chronicle/{path}")])
+        );
+        let removed = dir.path().join("chronicle").join(path);
+        std::fs::remove_file(&removed).unwrap();
+        assert_eq!(send(&batch, "codex").await.1["status"], "duplicate");
+        assert!(!removed.exists());
+        assert_eq!(rows(&synced).len(), 3);
     }
 
     async fn upload_terminal_sessions(app: &axum::Router, sessions: usize) -> (StatusCode, Value) {

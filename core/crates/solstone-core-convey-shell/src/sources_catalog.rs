@@ -44,7 +44,7 @@ const CATALOG_VERSION: u32 = 1;
 const OWN_CAPTURE_SOURCES: [&str; 3] = ["", "mobile", "mobile-segment"];
 
 /// Canonical display ordering for active device source slugs.
-const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 13] = [
+const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 15] = [
     "audio",
     "screen",
     "location",
@@ -54,6 +54,8 @@ const CANONICAL_DEVICE_SOURCE_ORDER: [&str; 13] = [
     "watch",
     "terminal",
     "browsers",
+    "codex",
+    "claude_code",
     "obsidian",
     "screenshots",
     "folders",
@@ -170,6 +172,24 @@ const DEVICE_SOURCES: &[DeviceSourceSpec] = &[
         synonyms: &[
             "chrome", "safari", "firefox", "edge", "arc", "brave", "web", "pages",
         ],
+    },
+    DeviceSourceSpec {
+        slug: "codex",
+        name_key: "Codex",
+        desc_key: "journal.window.sources.catalog.category.ai.chats",
+        icon: "terminal",
+        platforms: &["macos", "windows", "linux"],
+        scope_key: "journal.window.sources.catalog.scope.desktop",
+        synonyms: &["ai", "chat", "code"],
+    },
+    DeviceSourceSpec {
+        slug: "claude_code",
+        name_key: "Claude Code",
+        desc_key: "journal.window.sources.catalog.category.ai.chats",
+        icon: "terminal",
+        platforms: &["macos", "windows", "linux"],
+        scope_key: "journal.window.sources.catalog.scope.desktop",
+        synonyms: &["ai", "chat", "code"],
     },
     DeviceSourceSpec {
         slug: "obsidian",
@@ -756,7 +776,7 @@ fn build_device_sources(
         let active_on = active_by_source.get(spec.slug).cloned().unwrap_or_default();
         json!({
             "slug": spec.slug,
-            "name": text(locale, spec.name_key),
+            "name": match spec.slug {"codex"|"claude_code"=>spec.name_key.to_owned(),_=>text(locale, spec.name_key)},
             "description": text(locale, spec.desc_key),
             "icon": spec.icon,
             "platforms": spec.platforms,

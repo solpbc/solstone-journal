@@ -254,7 +254,10 @@ pub fn segment_file_offers(
     if reader == SegmentReader::Dashboard
         && matches!(
             name,
-            "conversation_transcript.jsonl" | "folder_transcript.jsonl"
+            "claude_code_transcript.jsonl"
+                | "codex_transcript.jsonl"
+                | "conversation_transcript.jsonl"
+                | "folder_transcript.jsonl"
         )
         && let Some(row) = actual
         && row.format == FileFormat::Content(Family::AiChat)

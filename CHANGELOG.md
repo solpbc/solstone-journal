@@ -6,6 +6,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. the messages permission covers these chats and earlier imports from ChatGPT, Claude and Gemini.
+
 - your journal could miss people and projects in longer glows. it also spent extra time trying to describe the same front camera pictures over and over.
 - confirmation dialogs on the entities and imports views (such as merging an entity) now open visibly instead of staying hidden and leaving the page unresponsive.
 - on tablets, the speakers view now fits within the screen beside the navigation rail instead of pushing cards, sample links, and inline voice player controls past the right edge.
