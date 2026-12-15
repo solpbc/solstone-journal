@@ -112,6 +112,7 @@ final class JournalAppModel {
         terminationPrepared = true
         startupTask?.cancel()
         activationTasks.forEach { $0.cancel() }
+        windowModel.cancelBackgroundWork()
         await firstRunModel.prepareForTermination()
         await supervisor.terminate(reason: "ordinary-quit")
     }

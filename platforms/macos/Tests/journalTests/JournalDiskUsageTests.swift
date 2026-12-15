@@ -23,6 +23,47 @@ struct JournalDiskUsageTests {
         #expect(bytes == 18)
     }
 
+    @Test func calculateBytesDistinguishesEmptyDirectoryFromMissingOrCancelled() async throws {
+        let empty = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: empty) }
+        #expect(await JournalDiskUsage.calculateBytes(under: empty) == 0)
+
+        let missing = empty.appendingPathComponent("does-not-exist", isDirectory: true)
+        #expect(await JournalDiskUsage.calculateBytes(under: missing) == nil)
+
+        let preCancelled = Task<Int64?, Never> {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await JournalDiskUsage.calculateBytes(under: empty)
+        }
+        #expect(await preCancelled.value == nil)
+    }
+
+    @Test func calculateBytesStopsEarlyOnMidWalkCancellation() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        for index in 0..<20 {
+            try Data(repeating: 0x01, count: 5).write(to: root.appendingPathComponent("file-\(index).txt"))
+        }
+
+        // Negative twin: uncancelled walk sums all 20 files.
+        #expect(await JournalDiskUsage.calculateBytes(under: root) == 100)
+
+        let visits = VisitCounter()
+        let taskHolder = TaskBox()
+        let task = Task<Int64?, Never> {
+            await JournalDiskUsage.calculateBytes(under: root) { _ in
+                if visits.increment() == 1 {
+                    taskHolder.cancel()
+                }
+            }
+        }
+        taskHolder.set(task)
+
+        let result = await task.value
+        #expect(result == nil)
+        #expect(visits.value < 20)
+    }
+
     @Test func windowModelCachesDiskUsageUntilInvalidatedOrExpired() async throws {
         let root = try makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -56,11 +97,353 @@ struct JournalDiskUsageTests {
         #expect(await counter.count == 3)
     }
 
+    @Test func openingJournalPaneReusesCacheWithinDurationAndRefreshesAfterExpiryOrClockStepBack() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = root
+        let clock = DateBox(Date(timeIntervalSince1970: 100))
+        let counter = DiskCounter()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { _ in await counter.next() },
+            now: { clock.value },
+            diskCacheDuration: 30
+        )
+
+        await model.openPane(.journal)?.value
+        #expect(model.diskUsageBytes == 10)
+        #expect(await counter.count == 1)
+
+        clock.value = Date(timeIntervalSince1970: 110)
+        await model.openPane(.journal)?.value
+        #expect(model.diskUsageBytes == 10)
+        #expect(await counter.count == 1)
+
+        // Backward wall-clock step expires cache rather than pinning stale bytes.
+        clock.value = Date(timeIntervalSince1970: 50)
+        await model.openPane(.journal)?.value
+        #expect(model.diskUsageBytes == 20)
+        #expect(await counter.count == 2)
+
+        // Forward TTL expiry refreshes.
+        clock.value = Date(timeIntervalSince1970: 81)
+        await model.openPane(.journal)?.value
+        #expect(model.diskUsageBytes == 30)
+        #expect(await counter.count == 3)
+    }
+
+    @Test func concurrentDiskUsageLoadsShareSingleInFlightWalk() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = root
+        let gate = PausedDiskFetch()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { url in await gate.fetch(url) }
+        )
+
+        let first = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 1)
+        let second = Task { await model.loadDiskUsageIfNeeded() }
+        await Task.yield()
+
+        #expect(await gate.callCount == 1)
+        #expect(model.diskUsageBytes == nil)
+
+        await gate.resume(callNumber: 1, with: 42)
+        await first.value
+        await second.value
+
+        #expect(await gate.callCount == 1)
+        #expect(model.diskUsageBytes == 42)
+    }
+
+    @Test func rootSwitchDuringFirstWalkCancelsOldWalkAndPreservesNewInFlightDeduplication() async throws {
+        let rootA = try makeTemporaryDirectory()
+        let rootB = try makeTemporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: rootA)
+            try? FileManager.default.removeItem(at: rootB)
+        }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = rootA
+        let gate = PausedDiskFetch()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { url in await gate.fetch(url) }
+        )
+
+        let walkA = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 1)
+
+        // Switch root while the first walk (diskUsageCache == nil) is still suspended.
+        config.journalRoot = rootB
+        let walkB1 = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilCancelled(callNumber: 1)
+        await gate.waitUntilStarted(callNumber: 2)
+
+        // Release cancelled walk A with stale bytes while walk B is still suspended.
+        await gate.resume(callNumber: 1, with: 111)
+        await walkA.value
+        #expect(model.diskUsageBytes == nil)
+
+        // A second concurrent caller for rootB must still deduplicate onto walkB1 (proving walkA's defer did not clear walkB1's handle).
+        let walkB2 = Task { await model.loadDiskUsageIfNeeded() }
+        await Task.yield()
+        #expect(await gate.callCount == 2)
+
+        await gate.resume(callNumber: 2, with: 222)
+        await walkB1.value
+        await walkB2.value
+
+        #expect(await gate.callCount == 2)
+        #expect(model.diskUsageBytes == 222)
+    }
+
+    @Test func nilRootCancelsInFlightWalkAndBlocksStaleCommitEvenIfSameRootRestored() async throws {
+        let rootA = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: rootA) }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = rootA
+        let gate = PausedDiskFetch()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { url in await gate.fetch(url) }
+        )
+
+        // Seed a committed non-nil value first, then invalidate to start a second suspended walk.
+        let initial = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 1)
+        await gate.resume(callNumber: 1, with: 555)
+        await initial.value
+        #expect(model.diskUsageBytes == 555)
+
+        model.invalidateDiskUsage()
+        let walk2 = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 2)
+
+        config.journalRoot = nil
+        await model.loadDiskUsageIfNeeded()
+        await gate.waitUntilCancelled(callNumber: 2)
+        #expect(model.diskUsageBytes == nil)
+
+        // Restore the same root before walk2 resolves; stale bytes must still be discarded.
+        config.journalRoot = rootA
+        await gate.resume(callNumber: 2, with: 777)
+        await walk2.value
+        #expect(model.diskUsageBytes == nil)
+    }
+
+    @Test func invalidateDuringWalkCancelsItAndNilResultClearsDisplayedBytesWithoutCaching() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = root
+        let gate = PausedDiskFetch()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { url in await gate.fetch(url) }
+        )
+
+        // Seed a committed value so we verify a subsequent uncancelled nil clears stale bytes.
+        let seed = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 1)
+        await gate.resume(callNumber: 1, with: 900)
+        await seed.value
+        #expect(model.diskUsageBytes == 900)
+
+        model.invalidateDiskUsage()
+        let walk2 = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 2)
+
+        model.invalidateDiskUsage()
+        await gate.waitUntilCancelled(callNumber: 2)
+
+        // Walk 3 returns nil (e.g. unreadable root); must clear stale displayed bytes and not cache nil.
+        let walk3 = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 3)
+        await gate.resume(callNumber: 2, with: 100)
+        await walk2.value
+        await gate.resume(callNumber: 3, with: nil)
+        await walk3.value
+        #expect(model.diskUsageBytes == nil)
+
+        // Walk 4 must re-fetch immediately since nil was not cached.
+        let walk4 = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 4)
+        await gate.resume(callNumber: 4, with: 300)
+        await walk4.value
+        #expect(model.diskUsageBytes == 300)
+    }
+
+    @Test func applyFirstRunLandingClearsAndCancelsDiskUsageEvenAtSamePath() async throws {
+        let root = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let defaults = makeDefaults()
+        defer { defaults.clear() }
+        let config = JournalAppConfig(defaults: defaults.defaults, loginItemManager: DiskFakeLoginItemManager())
+        config.journalRoot = root
+        let clock = DateBox(Date(timeIntervalSince1970: 0))
+        let gate = PausedDiskFetch()
+        let model = JournalWindowModel(
+            config: config,
+            supervisor: JournalSupervisor(),
+            fetchDiskUsage: { url in await gate.fetch(url) },
+            now: { clock.value },
+            diskCacheDuration: 30
+        )
+
+        // 1. Cached bytes at same path are cleared and forced to re-fetch after landing.
+        let first = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 1)
+        await gate.resume(callNumber: 1, with: 500)
+        await first.value
+        #expect(model.diskUsageBytes == 500)
+
+        // 2. Start an in-flight walk (after TTL expiry) and verify applyFirstRunLanding cancels it,
+        // clears displayed bytes, and discards its stale return value.
+        clock.value = Date(timeIntervalSince1970: 31)
+        let inFlight = Task { await model.loadDiskUsageIfNeeded() }
+        await gate.waitUntilStarted(callNumber: 2)
+
+        model.applyFirstRunLanding()
+        await gate.waitUntilCancelled(callNumber: 2)
+        #expect(model.diskUsageBytes == nil)
+
+        await gate.resume(callNumber: 2, with: 999)
+        await inFlight.value
+        #expect(model.diskUsageBytes == nil)
+
+        // 3. Same path within 30 s must re-fetch fresh bytes after landing.
+        let afterLanding = model.openPane(.journal)
+        await gate.waitUntilStarted(callNumber: 3)
+        await gate.resume(callNumber: 3, with: 50)
+        await afterLanding?.value
+        #expect(model.diskUsageBytes == 50)
+        #expect(await gate.callCount == 3)
+    }
+
     private func makeTemporaryDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("journal-disk-tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
+    }
+}
+
+private final class VisitCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    var value: Int { lock.withLock { count } }
+
+    func increment() -> Int {
+        lock.withLock {
+            count += 1
+            return count
+        }
+    }
+}
+
+private final class TaskBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: Task<Int64?, Never>?
+    private var shouldCancel = false
+
+    func set(_ task: Task<Int64?, Never>) {
+        let cancelNow: Bool = lock.withLock {
+            self.task = task
+            return shouldCancel
+        }
+        if cancelNow { task.cancel() }
+    }
+
+    func cancel() {
+        let target: Task<Int64?, Never>? = lock.withLock {
+            shouldCancel = true
+            return task
+        }
+        target?.cancel()
+    }
+}
+
+private actor PausedDiskFetch {
+    private var calls = 0
+    private var startWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var cancelWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var cancelledCalls: Set<Int> = []
+    private var continuations: [Int: CheckedContinuation<Int64?, Never>] = [:]
+    private var queuedResults: [Int: Int64?] = [:]
+
+    var callCount: Int { calls }
+
+    func fetch(_ url: URL) async -> Int64? {
+        calls += 1
+        let id = calls
+        startWaiters.removeValue(forKey: id)?.resume()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                if let queued = queuedResults.removeValue(forKey: id) {
+                    continuation.resume(returning: queued)
+                } else {
+                    continuations[id] = continuation
+                }
+            }
+        } onCancel: {
+            Task { await self.markCancelled(id) }
+        }
+    }
+
+    private func markCancelled(_ id: Int) {
+        cancelledCalls.insert(id)
+        cancelWaiters.removeValue(forKey: id)?.resume()
+    }
+
+    func waitUntilStarted(callNumber: Int) async {
+        if calls >= callNumber { return }
+        await withCheckedContinuation { continuation in
+            if calls >= callNumber {
+                continuation.resume()
+            } else {
+                startWaiters[callNumber] = continuation
+            }
+        }
+    }
+
+    func waitUntilCancelled(callNumber: Int) async {
+        if cancelledCalls.contains(callNumber) { return }
+        await withCheckedContinuation { continuation in
+            if cancelledCalls.contains(callNumber) {
+                continuation.resume()
+            } else {
+                cancelWaiters[callNumber] = continuation
+            }
+        }
+    }
+
+    func resume(callNumber: Int, with result: Int64?) {
+        if let continuation = continuations.removeValue(forKey: callNumber) {
+            continuation.resume(returning: result)
+        } else {
+            queuedResults[callNumber] = result
+        }
     }
 }
 

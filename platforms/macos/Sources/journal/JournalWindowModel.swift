@@ -136,7 +136,7 @@ enum JournalHealthDisplay: String, CaseIterable, Sendable {
 final class JournalWindowModel {
     typealias IdentityFetch = @Sendable (String) async -> JournalIdentityRead
     typealias IdentityRetryPause = @Sendable () async throws -> Void
-    typealias DiskUsageFetch = @Sendable (URL) async -> Int64
+    typealias DiskUsageFetch = @Sendable (URL) async -> Int64?
     typealias HealthFetch = @Sendable (URL, [String: String]?) async -> JournalHealthCheckResult
     typealias VersionFetch = @Sendable (URL, [String: String]?) async -> String?
     typealias VersionExecutableURLProvider = @Sendable () -> URL?
@@ -173,10 +173,24 @@ final class JournalWindowModel {
     var healthDisplay: JournalHealthDisplay = .unknown
     var journalVersion = "unknown"
 
+    private struct DiskUsageCache {
+        let rootPath: String
+        let bytes: Int64
+        let loadedAt: Date
+    }
+
+    private struct DiskUsageInFlight {
+        let rootPath: String
+        let generation: UInt64
+        let task: Task<Void, Never>
+    }
+
     @ObservationIgnored private var identityFetchTask: Task<Void, Never>?
     private var identityFetchCompleted = false
     private var identityLandingGeneration = 0
-    private var diskUsageLoadedAt: Date?
+    @ObservationIgnored private var diskUsageCache: DiskUsageCache?
+    @ObservationIgnored private var diskUsageInFlight: DiskUsageInFlight?
+    @ObservationIgnored private var diskUsageGeneration: UInt64 = 0
 
     init(
         config: JournalAppConfig,
@@ -390,19 +404,28 @@ final class JournalWindowModel {
         identityRead = isConfigured ? nil : .uncommitted
         devicesModel.markPresentation = markPresentation
         devicesModel.resetLocalNetworkState()
+        invalidateDiskUsage(clearingDisplayedBytes: true)
+    }
+
+    func cancelBackgroundWork() {
+        cancelDiskUsageLoad()
     }
 
     func handlePaneOpen(_ pane: JournalPane) {
+        _ = openPane(pane)
+    }
+
+    @discardableResult
+    func openPane(_ pane: JournalPane) -> Task<Void, Never>? {
         switch pane {
         case .journal:
-            invalidateDiskUsage()
-            Task { await loadDiskUsageIfNeeded() }
+            return Task { await loadDiskUsageIfNeeded() }
         case .runState:
-            Task { await refreshRunState() }
+            return Task { await refreshRunState() }
         case .devices:
-            Task { await devicesModel.loadDevices() }
+            return Task { await devicesModel.loadDevices() }
         case .home, .backup, .startup, .updates:
-            break
+            return nil
         }
     }
 
@@ -478,18 +501,75 @@ final class JournalWindowModel {
 
     func loadDiskUsageIfNeeded() async {
         guard let root = config.journalRoot else {
+            invalidateDiskUsage(clearingDisplayedBytes: true)
+            return
+        }
+        let rootPath = root.standardizedFileURL.path
+
+        if let cache = diskUsageCache, cache.rootPath != rootPath {
+            diskUsageCache = nil
             diskUsageBytes = nil
+        }
+        if let inFlight = diskUsageInFlight, inFlight.rootPath != rootPath {
+            cancelDiskUsageLoad()
+            diskUsageBytes = nil
+        }
+
+        if let cache = diskUsageCache, cache.rootPath == rootPath {
+            let elapsed = now().timeIntervalSince(cache.loadedAt)
+            if elapsed >= 0 && elapsed < diskCacheDuration {
+                if diskUsageBytes != cache.bytes {
+                    diskUsageBytes = cache.bytes
+                }
+                return
+            }
+            diskUsageCache = nil
+        }
+
+        if let inFlight = diskUsageInFlight, inFlight.rootPath == rootPath {
+            await inFlight.task.value
             return
         }
-        if let diskUsageLoadedAt, now().timeIntervalSince(diskUsageLoadedAt) < diskCacheDuration {
-            return
+
+        diskUsageGeneration &+= 1
+        let generation = diskUsageGeneration
+        let fetchDiskUsage = self.fetchDiskUsage
+        let task = Task { @MainActor in
+            defer {
+                if self.diskUsageInFlight?.generation == generation {
+                    self.diskUsageInFlight = nil
+                }
+            }
+            let bytes = await fetchDiskUsage(root)
+            guard !Task.isCancelled,
+                  generation == self.diskUsageGeneration,
+                  self.config.journalRoot?.standardizedFileURL.path == rootPath else {
+                return
+            }
+            guard let bytes else {
+                self.diskUsageBytes = nil
+                self.diskUsageCache = nil
+                return
+            }
+            self.diskUsageBytes = bytes
+            self.diskUsageCache = DiskUsageCache(rootPath: rootPath, bytes: bytes, loadedAt: self.now())
         }
-        diskUsageBytes = await fetchDiskUsage(root)
-        diskUsageLoadedAt = now()
+        diskUsageInFlight = DiskUsageInFlight(rootPath: rootPath, generation: generation, task: task)
+        await task.value
     }
 
-    func invalidateDiskUsage() {
-        diskUsageLoadedAt = nil
+    func invalidateDiskUsage(clearingDisplayedBytes: Bool = false) {
+        cancelDiskUsageLoad()
+        diskUsageCache = nil
+        if clearingDisplayedBytes {
+            diskUsageBytes = nil
+        }
+    }
+
+    private func cancelDiskUsageLoad() {
+        diskUsageGeneration &+= 1
+        diskUsageInFlight?.task.cancel()
+        diskUsageInFlight = nil
     }
 
     func refreshRunState() async {
