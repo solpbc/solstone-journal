@@ -1704,6 +1704,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const principal = await open({ is_principal: true, blocked: false });
     principal.byId('journal-tab-manage').click();
     await settle();
+    assert.ok(!principal.visible('journal-lifecycle-section'), 'principal omits lifecycle hide/delete section');
+    assert.ok(!principal.visible('journal-lifecycle-hide-card'), 'principal omits hide card');
     assert.ok(!principal.visible('journal-lifecycle-delete-card'), 'principal omits delete card');
     assert.strictEqual(principal.byId('journal-detail-block-btn').disabled, true, 'principal cannot be hidden');
   });
@@ -2174,6 +2176,73 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const p = await boot(env, '/app/entities/?tab=voice#p3', { answers });
     assert.strictEqual(p.byId('journal-tab-voice').getAttribute('aria-selected'), 'true', 'voice tab is selected from ?tab=voice');
     assert.strictEqual(p.calls.filter((c) => c.url.includes('/voice-samples')).length, 1, 'voice samples load immediately for ?tab=voice');
+  });
+
+  await test('unhide failure surfaces inline in the hidden banner, hide triggers one summary read, and hidden folder suppresses tidy-up', async () => {
+    const serve = journal(copy);
+    let failUnhide = true;
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.blocked = true;
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/unblock' && opts?.method === 'POST') {
+        if (failUnhide) return { error: 'network_error', detail: 'failed' };
+        return { unblocked: true };
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/block' && opts?.method === 'POST') {
+        return { facets_detached: 0 };
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    const heroBtn = p.byId('journal-hero-unhide-btn');
+    assert.ok(heroBtn, 'hidden hero banner renders unhide button');
+    heroBtn.click();
+    await settle();
+    const heroErr = p.byId('journal-hero-unhide-error');
+    assert.ok(heroErr && heroErr.style.display !== 'none' && heroErr.textContent.trim().length > 0, 'failed unhide shows error inline inside the visible hidden banner');
+    assert.strictEqual(heroBtn.disabled, false, 'hero unhide button re-enables after failure');
+
+    // Hidden folder suppresses tidy-up band and hides unused facet-dot legend when no rows carry facets.
+    const hiddenPage = await boot(env, '/app/entities/?folder=hidden', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/entities/api/journal/summary') {
+          return {
+            items: [{ id: 'h1', name: 'Hidden Row', type: 'Person', blocked: true, facets: [], total_observation_count: 0 }],
+            total: 1,
+            entity_total: 1,
+            offset: 0,
+            folder_counts: { all: 1, people: 1, companies: 0, projects: 0, tools: 0, other: 0, hidden: 1 },
+            facet_counts: {},
+          };
+        }
+        return serve(url, opts);
+      },
+    });
+    assert.strictEqual(hiddenPage.byId('journal-tidy-band').hidden, true, 'hidden folder suppresses tidy-up cards');
+    assert.strictEqual(hiddenPage.byId('journal-entity-legend').hidden, true, 'hidden folder hides facet-dot legend when no row has facet dots');
+
+    // Hiding an entity from detail issues a single summary read (not duplicate parallel reads).
+    const active = await boot(env, '/app/entities/#p3', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/entities/api/journal/entity/p3/block' && opts?.method === 'POST') {
+          return { facets_detached: 0 };
+        }
+        return serve(url, opts);
+      },
+    });
+    active.byId('journal-tab-manage').click();
+    await settle();
+    const beforeReads = active.reads('/app/entities/api/journal/summary').length;
+    active.byId('journal-detail-block-btn').click();
+    await settle();
+    const afterReads = active.reads('/app/entities/api/journal/summary').length;
+    assert.strictEqual(afterReads - beforeReads, 1, 'hiding an entity reloads the summary once');
   });
 
   return cases;

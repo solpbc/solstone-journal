@@ -98,6 +98,10 @@ class Element {
     return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
   }
 
+  removeAttribute(name) {
+    delete this.attributes[name];
+  }
+
   addEventListener(name, listener) {
     (this.listeners[name] ||= []).push(listener);
   }
@@ -114,6 +118,7 @@ class Element {
 
   matches(selector) {
     if (selector.startsWith('#')) return this.id === selector.slice(1);
+    if (selector.startsWith('.')) return this.className.split(/\s+/).includes(selector.slice(1));
     if (selector === '[role="option"]') return this.attributes.role === 'option';
     return false;
   }
@@ -1433,9 +1438,17 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   const options = control.querySelectorAll('[role="option"]');
   check(options.length === 3, 'scope menu includes whole journal and every roster facet');
   check(
-    JSON.stringify(options.map((option) => [option.children[0].textContent, option.children[1]?.textContent || '']))
+    JSON.stringify(options.map((option) => [
+      option.children[0].textContent,
+      option.querySelector('.entities-scope-option-count')?.textContent || '',
+    ]))
       === JSON.stringify([['your whole journal', ''], ['Work', '1'], ['Personal', '0']]),
     'scope control shows counts from the journal summary and includes zero-entity facets',
+  );
+  check(
+    JSON.stringify(options.map((option) => Boolean(option.querySelector('.entities-scope-option-check'))))
+      === JSON.stringify([true, false, false]),
+    'scope control marks only the currently selected scope with a checkmark',
   );
 
   setLocation(window, '/app/entities/?facet=work');

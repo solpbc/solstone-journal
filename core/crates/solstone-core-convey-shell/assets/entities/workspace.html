@@ -526,6 +526,8 @@
 
 .form-group input,
 .form-group select {
+  min-height: 44px;
+  box-sizing: border-box;
   padding: 0.5em 0.75em;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
@@ -1143,12 +1145,14 @@ tr:hover .entity-delete-btn {
 .entities-scope-option {
   display: flex;
   width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   border: 0;
   border-radius: 0.5rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.75rem;
   color: var(--ink);
   background: transparent;
   font: inherit;
@@ -1163,10 +1167,27 @@ tr:hover .entity-delete-btn {
   min-width: 0;
 }
 
+.entities-scope-option-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.entities-scope-option-check {
+  color: var(--orange-text-aa);
+  font-weight: 700;
+  font-size: 0.95em;
+}
+
 .entities-scope-option:hover,
 .entities-scope-option:focus-visible,
 .entities-scope-option[aria-selected="true"] {
   background: var(--cream-bright);
+}
+
+.entities-scope-option[aria-selected="true"] {
+  font-weight: 600;
 }
 
 .entities-scope-option-count {
@@ -1212,8 +1233,8 @@ tr:hover .entity-delete-btn {
 @media (max-width: 700px) {
   .entities-scope-layer:not([hidden]) {
     position: fixed;
-    z-index: 220;
-    inset: 0 0 var(--app-dock-height, 0px);
+    z-index: var(--z-modals, 200);
+    inset: 0;
     display: flex;
     align-items: flex-end;
   }
@@ -1223,7 +1244,7 @@ tr:hover .entity-delete-btn {
     inset: 0;
     display: block;
     border: 0;
-    background: color-mix(in srgb, var(--surface-dark) 45%, transparent);
+    background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
   }
 
   .entities-scope-menu {
@@ -1231,12 +1252,23 @@ tr:hover .entity-delete-btn {
     z-index: 1;
     top: auto;
     width: 100%;
-    max-height: 70vh;
+    max-height: 75vh;
     margin: 0;
+    padding: 0.75rem 0.65rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
     border-right: 0;
     border-bottom: 0;
     border-left: 0;
     border-radius: 1rem 1rem 0 0;
+  }
+
+  .entities-scope-menu::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 0.6rem;
+    border-radius: 999px;
+    background: var(--hairline-2);
   }
 }
 
@@ -2118,6 +2150,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   .workspace-content .note-menu-btn {
     min-width: 44px;
     justify-content: center;
+  }
+  .workspace-content .journal-row {
+    min-height: 44px;
+    box-sizing: border-box;
   }
   .workspace-content .journal-row-tick input[type="checkbox"] {
     width: 20px;
@@ -3204,13 +3240,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     font-size: 21px;
   }
   .entity-detail-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    overflow-x: visible;
     margin: 14px -16px -16px;
-    padding: 0 28px 0 10px;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    padding: 0 10px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   #journal-detail-voice-samples .voice-sample-progress {
     padding-left: 0;
@@ -3456,7 +3491,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
             <div id="journal-detail-history"></div>
           </details>
 
-          <div class="entity-action-section entity-detach-section entity-tab-card">
+          <div class="entity-action-section entity-detach-section entity-tab-card" id="journal-lifecycle-section">
             <h4 class="entity-lifecycle-heading" id="journal-lifecycle-heading">{{journal.window.entities.curation.lifecycle.heading}}</h4>
             <div id="block-action-error" class="error-message" style="display: none;"></div>
             <div class="entity-lifecycle-grid" id="journal-lifecycle-grid">
@@ -6344,6 +6379,9 @@ function closeScopeMenu({restoreFocus = false} = {}) {
   const layer = document.getElementById('entities-scope-layer');
   if (!control || !trigger || !layer || layer.hidden) return;
   layer.hidden = true;
+  layer.removeAttribute('role');
+  layer.removeAttribute('aria-modal');
+  layer.removeAttribute('aria-label');
   trigger.setAttribute('aria-expanded', 'false');
   if (scopeOutsideClick) {
     scopeOutsideClick();
@@ -6369,6 +6407,16 @@ function openScopeMenu() {
   const layer = document.getElementById('entities-scope-layer');
   const listbox = document.getElementById('entities-scope-menu');
   if (!control || !trigger || !layer || !listbox || !layer.hidden) return;
+  const isSheet = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 700px)').matches;
+  if (isSheet) {
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
+    layer.setAttribute('aria-label', ENT_COPY.ENT_SCOPE_WHOLE_JOURNAL || '');
+  } else {
+    layer.removeAttribute('role');
+    layer.removeAttribute('aria-modal');
+    layer.removeAttribute('aria-label');
+  }
   layer.hidden = false;
   trigger.setAttribute('aria-expanded', 'true');
   scopeOutsideClick = ctx.on(document, 'pointerdown', (event) => {
@@ -6441,11 +6489,24 @@ function renderScopeControl() {
       label.textContent = title;
     }
     option.appendChild(label);
-    if (count !== null) {
-      const countLabel = document.createElement('span');
-      countLabel.className = 'entities-scope-option-count';
-      countLabel.textContent = String(count);
-      option.appendChild(countLabel);
+    const isSelected = name === currentFacet;
+    if (count !== null || isSelected) {
+      const right = document.createElement('span');
+      right.className = 'entities-scope-option-right';
+      if (count !== null) {
+        const countLabel = document.createElement('span');
+        countLabel.className = 'entities-scope-option-count';
+        countLabel.textContent = String(count);
+        right.appendChild(countLabel);
+      }
+      if (isSelected) {
+        const check = document.createElement('span');
+        check.className = 'entities-scope-option-check';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = '\u2713';
+        right.appendChild(check);
+      }
+      option.appendChild(right);
     }
     option.addEventListener('click', () => selectEntityScope(name));
     option.addEventListener('keydown', (event) => {
@@ -7128,6 +7189,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   }
 
   // Update action buttons and side-by-side Hide vs Delete lifecycle cards
+  const lifecycleSection = document.getElementById('journal-lifecycle-section');
+  const hideCard = document.getElementById('journal-lifecycle-hide-card');
   const blockBtn = document.getElementById('journal-detail-block-btn');
   const hideHelp = document.getElementById('journal-detail-hide-help');
   if (hideHelp) renderEntityActionHelp(hideHelp, 'journal.window.entities.hide.detail.action.help');
@@ -7135,8 +7198,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   const deleteCard = document.getElementById('journal-lifecycle-delete-card');
   const deleteCardDesc = document.getElementById('journal-lifecycle-delete-desc');
 
-  if (isPrincipal) {
-    // Principal cannot be hidden; it has no delete at all.
+  if (isPrincipal && !isBlocked) {
+    // Owner's own person entry cannot be hidden or deleted; omit the option.
     blockBtn.disabled = true;
     blockBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.hide.button');
     blockBtn.title = window.JournalI18n.render('journal.window.entities.tooltip.cannot.hide.yourself');
@@ -7154,6 +7217,9 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
     blockBtn.title = '';
     blockBtn.onclick = blockJournalEntity;
   }
+  if (hideCard) {
+    hideCard.hidden = isPrincipal && !isBlocked;
+  }
   if (hideCardDesc) {
     hideCardDesc.textContent = entityWindowText(
       isBlocked
@@ -7164,6 +7230,9 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   }
   if (deleteCard) {
     deleteCard.hidden = isPrincipal;
+  }
+  if (lifecycleSection) {
+    lifecycleSection.hidden = isPrincipal && !isBlocked;
   }
   if (deleteCardDesc) {
     deleteCardDesc.textContent = entityWindowText('journal.window.entities.curation.lifecycle.delete.desc', {
@@ -7684,10 +7753,16 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
       const sub = document.createElement('p');
       sub.className = 'entity-hero-banner-sub';
       sub.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.hidden.body');
-      txt.append(title, sub);
+      const bannerErr = document.createElement('p');
+      bannerErr.id = 'journal-hero-unhide-error';
+      bannerErr.className = 'error-message';
+      bannerErr.setAttribute('role', 'alert');
+      bannerErr.style.display = 'none';
+      txt.append(title, sub, bannerErr);
       const actions = document.createElement('div');
       actions.className = 'entity-hero-banner-actions';
       const unhideBtn = document.createElement('button');
+      unhideBtn.id = 'journal-hero-unhide-btn';
       unhideBtn.type = 'button';
       unhideBtn.className = 'btn btn-primary';
       unhideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.unhide.button');
@@ -8440,8 +8515,9 @@ function blockJournalEntity() {
       throw new Error(data.detail || data.error);
     }
     hideInlineError('block-action-error');
-    // Navigate back to list and reload
-    navigateToList();
+    // Navigate back to list without kicking off a duplicate summary load;
+    // refreshEntitiesAfterMutation() issues the single fresh list read.
+    navigateToList({ skipFetch: true });
     refreshEntitiesAfterMutation();
     showHiddenReceipt(entityId);
   })
@@ -8486,10 +8562,19 @@ function showHiddenReceipt(entityId) {
 function unblockJournalEntity() {
   const entityId = currentDetailEntity?.id;
   if (!entityId) return;
+  const entityName = currentDetailEntity?.name || entityId;
 
-  const btn = document.getElementById('journal-detail-block-btn');
-  btn.disabled = true;
-  btn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.unhiding');
+  const btns = [
+    document.getElementById('journal-detail-block-btn'),
+    document.getElementById('journal-hero-unhide-btn'),
+  ].filter(Boolean);
+  const unhidingLabel = window.JournalI18n.render('journal.window.entities.visible.text.unhiding');
+  btns.forEach(b => {
+    b.disabled = true;
+    b.textContent = unhidingLabel;
+  });
+  hideInlineError('block-action-error');
+  hideInlineError('journal-hero-unhide-error');
 
   fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/unblock`, {
     method: 'POST'
@@ -8500,15 +8585,28 @@ function unblockJournalEntity() {
       throw new Error(data.detail || data.error);
     }
     hideInlineError('block-action-error');
+    hideInlineError('journal-hero-unhide-error');
+    window.AppServices?.notifications?.show({
+      app: 'entities',
+      icon: 'eye',
+      title: window.JournalI18n.render('journal.window.entities.unhide.done', [['entity_name', String(entityName)]]),
+      dismissible: true,
+      autoDismiss: 5000,
+    });
     // Refresh the detail view
     showJournalDetailView(entityId);
     refreshEntitiesAfterMutation();  // Refresh list in background
   })
   .catch(error => {
     console.error('Error unhiding entity:', error);
-    showInlineError('block-action-error', window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.unhide.entity'));
-    btn.disabled = false;
-    btn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.unhide');
+    const msg = window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.unhide.entity');
+    showInlineError('block-action-error', msg);
+    showInlineError('journal-hero-unhide-error', msg);
+    const unhideLabel = window.JournalI18n.render('journal.window.entities.visible.text.unhide');
+    btns.forEach(b => {
+      b.disabled = false;
+      b.textContent = unhideLabel;
+    });
   });
 }
 
@@ -10577,6 +10675,11 @@ function renderJournalEntities() {
     ? window.JournalI18n.render('journal.window.entities.list.page.range', [['first', String(groupedCount(start + 1))], ['last', String(groupedCount(start + items.length))], ['total', String(groupedCount(total))]])
     : '';
   items.forEach(entity => container.append(createJournalEntityRow(entity)));
+  const legendEl = document.getElementById('journal-entity-legend');
+  if (legendEl) {
+    const hasFacetDots = items.some(entity => Array.isArray(entity.facets) && entity.facets.length > 0);
+    legendEl.hidden = !hasFacetDots;
+  }
   const pager = document.getElementById('journal-list-pager');
   pager.replaceChildren();
   if (total > JOURNAL_ENTITY_PAGE_SIZE) {
@@ -11452,7 +11555,7 @@ function renderTidyBand() {
   if (!band) return;
   band.replaceChildren();
   const data = tidyState.data;
-  if (!data || journalFolder === 'ids' || journalFolder === 'duplicates') {
+  if (!data || journalFolder === 'ids' || journalFolder === 'duplicates' || journalFolder === 'hidden') {
     band.hidden = true;
     return;
   }

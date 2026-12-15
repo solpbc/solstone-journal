@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation toast title shown after unhiding an entity from its detail banner or manage panel.",
+  "context": "Journal window, entities view. Short receipt title confirming the named entity is visible again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a84cb033f08729150d0eee75963bcb68daedbc1dbb7434b3768ef85f97b3625f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

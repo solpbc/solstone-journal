@@ -2502,19 +2502,32 @@
       grid.innerHTML = '';
       labels.innerHTML = '';
 
-      for (let h = timelineStart / 60; h <= timelineEnd / 60; h++) {
+      const startHour = timelineStart / 60;
+      const endHour = timelineEnd / 60;
+      const hourPx = endHour > startHour ? (y(timelineStart + 60) - y(timelineStart)) : 0;
+      // On compressed mobile rails the bottom "midnight" label shifts upward by its
+      // own height so it stays inside the rail; stepping every 2 hours (and skipping
+      // the penultimate hour when tight) keeps every label readable without colliding.
+      const labelStep = hourPx > 0 && hourPx < 22 ? 2 : 1;
+      const skipPenultimate = hourPx > 0 && hourPx < 26;
+
+      for (let h = startHour; h <= endHour; h++) {
         const hourLine = document.createElement('div');
         hourLine.className = 'tr-grid-hour';
         hourLine.style.top = y(h * 60) + 'px';
         grid.appendChild(hourLine);
 
-        const lab = document.createElement('div');
-        lab.className = 'tr-label';
-        lab.style.top = y(h * 60) + 'px';
-        lab.textContent = clockLabel(h * 60);
-        labels.appendChild(lab);
+        const isBoundary = h === startHour || h === endHour;
+        const isPenultimate = h === endHour - 1 && endHour - startHour >= 2;
+        if (isBoundary || (!((skipPenultimate && isPenultimate)) && (h - startHour) % labelStep === 0)) {
+          const lab = document.createElement('div');
+          lab.className = 'tr-label';
+          lab.style.top = y(h * 60) + 'px';
+          lab.textContent = clockLabel(h * 60);
+          labels.appendChild(lab);
+        }
 
-        if (h < timelineEnd / 60) {
+        if (h < endHour) {
           [15, 30, 45].forEach(m => {
             const q = document.createElement('div');
             q.className = 'tr-grid-quarter';

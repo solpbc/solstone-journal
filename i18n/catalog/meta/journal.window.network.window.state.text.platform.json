@@ -1,0 +1,16 @@
+{
+  "description": "Field label for a paired device's operating system platform in the network device details card.",
+  "context": "Journal window, network view. Paired device details row label alongside app and app version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "abd27f581e2d3a9ff49d68b518ca62d8948fb43fbbab2710c3c045a2383ebb5f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -302,6 +302,35 @@ async function issueReadCases() {
   assert(pairedHtml.includes('href="/app/health/#registeredClientsCard"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/sources/"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/transcripts/"'), pairedHtml);
+  assert(
+    pairedHtml.indexOf('Watch') < pairedHtml.indexOf('MacBook')
+      && pairedHtml.indexOf('MacBook') < pairedHtml.indexOf('iPhone'),
+    'failing devices sort before active devices, and active before quiet',
+  );
+
+  const recencySortedHtml = renderVitalsHtml({
+    ...ordinary,
+    segment_count: 3,
+    capture_health: {
+      status: 'active',
+      registry: 'ok',
+      clients: [
+        { name: 'Older Quiet', status: 'stale', failing: false, capture_elapsed_ms: 86400000 },
+        { name: 'Older Active', status: 'active', failing: false, capture_elapsed_ms: 300000 },
+        { name: 'Recent Quiet', status: 'stale', failing: false, capture_elapsed_ms: 7200000 },
+        { name: 'Newest Active', status: 'active', failing: false, capture_elapsed_ms: 30000 },
+        { name: 'Failing Unit', status: 'degraded', failing: true, capture_elapsed_ms: 600000 },
+      ],
+      unassessed: [],
+    },
+  });
+  const orderedNames = ['Failing Unit', 'Newest Active', 'Older Active', 'Recent Quiet', 'Older Quiet'];
+  for (let i = 1; i < orderedNames.length; i += 1) {
+    assert(
+      recencySortedHtml.indexOf(orderedNames[i - 1]) < recencySortedHtml.indexOf(orderedNames[i]),
+      `expected ${orderedNames[i - 1]} before ${orderedNames[i]} in device strip`,
+    );
+  }
 
   // Per-source needs_attention chip when top-level failing === false, and Day-0 declared_quiet chip without "awaiting first upload"
   const perSourceAndDeclaredQuietHtml = renderVitalsHtml({

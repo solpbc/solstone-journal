@@ -1,0 +1,16 @@
+{
+  "description": "Short status label shown next to the stats refresh button when a manual refresh finds no newer stats snapshot.",
+  "context": "Journal window, stats view. Brief confirmation beside the refresh button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "469930eeb07f9b3cf860edf5367530714e9903a5efaeb8e9aebacb3c67da9df8",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

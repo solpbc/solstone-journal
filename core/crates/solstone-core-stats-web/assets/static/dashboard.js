@@ -83,14 +83,14 @@
     container.appendChild(wrapper);
   }
 
-  // Format byte counts with binary (GiB/MiB/KiB) suffixes, matching
-  // Backup/Settings' units for the same on-disk figure (G2-12).
+  // Format byte counts with TB/GB/MB/KB suffixes, matching Settings and Backup's
+  // 1024-based units for the same on-disk figure.
   function fmtBytes(num) {
     const value = Number(num);
-    if (value >= 1099511627776) return (value / 1099511627776).toFixed(1) + ' TiB';
-    if (value >= 1073741824) return (value / 1073741824).toFixed(1) + ' GiB';
-    if (value >= 1048576) return (value / 1048576).toFixed(1) + ' MiB';
-    if (value >= 1024) return (value / 1024).toFixed(1) + ' KiB';
+    if (value >= 1099511627776) return (value / 1099511627776).toFixed(1) + ' TB';
+    if (value >= 1073741824) return (value / 1073741824).toFixed(1) + ' GB';
+    if (value >= 1048576) return (value / 1048576).toFixed(1) + ' MB';
+    if (value >= 1024) return (value / 1024).toFixed(1) + ' KB';
     return String(Math.round(value)) + ' B';
   }
 
@@ -190,7 +190,8 @@
   // Create a progress card
   function progressCard(title, processed, repairable) {
     const total = processed + repairable;
-    const pct = total > 0 ? Math.round((processed / total) * 100) : 100;
+    const rawPct = total > 0 ? Math.round((processed / total) * 100) : 100;
+    const pct = repairable > 0 ? Math.min(99, rawPct) : rawPct;
     return el('div', {className: 'progress-card'}, [
       el('h3', {}, [title]),
       // These are all-time totals, not the 30-day backlog window above —
@@ -1221,11 +1222,20 @@
     // Drawn into the freshness line by the first answer that has one, as the
     // page always has: not while it loads or when the read fails first.
     const refreshButton = el('button', {type: 'button', className: 'stats-refresh', 'data-stats-action': 'refresh'}, [window.JournalI18n.render('journal.window.stats.refresh')]);
+    const refreshStatus = el('span', {className: 'stats-freshness-status', role: 'status', 'aria-live': 'polite'});
     freshnessEl.replaceChildren(freshnessText);
 
     let reported = false;
     let drawn = null;
     let loading = null;
+    let lastGeneratedAt = null;
+    let checkedTimer = null;
+    if (typeof ctx.onDispose === 'function') {
+      ctx.onDispose(() => {
+        if (checkedTimer) clearTimeout(checkedTimer);
+        checkedTimer = null;
+      });
+    }
     // Reprocess writes by day: 'busy' while out, 'queued' once taken; and
     // the line that says what happened. A redraw draws them again.
     const writes = new Map();
@@ -1247,7 +1257,7 @@
           ? window.JournalI18n.render('journal.window.stats.freshness', [['age', String(relativeTime(Date.now() - new Date(generatedAt).getTime()))]])
           : '';
         if (freshnessText.textContent !== text) freshnessText.textContent = text;
-        if (!refreshButton.isConnected) freshnessEl.append(refreshButton);
+        if (!refreshButton.isConnected) freshnessEl.append(refreshButton, refreshStatus);
       },
       rollup(byDay) { card.rollup(byDay); }
     };
@@ -1354,6 +1364,14 @@
 
     function load(pressed) {
       if (loading) return loading;
+      const manualRefresh = pressed === refreshButton;
+      if (manualRefresh) {
+        if (checkedTimer) {
+          clearTimeout(checkedTimer);
+          checkedTimer = null;
+        }
+        refreshStatus.textContent = '';
+      }
       if (pressed) window.SolFocus.setBusy(pressed, true);
       const done = () => {
         loading = null;
@@ -1376,10 +1394,20 @@
           // into the view on the page.
           done();
           if (!data) return;
+          const prevGeneratedAt = lastGeneratedAt;
+          const nextGeneratedAt = data.stats?.generated_at ?? null;
+          lastGeneratedAt = nextGeneratedAt;
           const error = document.getElementById('stats-read-error');
           const fromError = error && error.contains(document.activeElement);
           if (error) error.remove();
           draw(data);
+          if (manualRefresh && prevGeneratedAt && nextGeneratedAt === prevGeneratedAt) {
+            refreshStatus.textContent = window.JournalI18n.render('journal.window.stats.refresh.checked');
+            checkedTimer = setTimeout(() => {
+              if (!ctx.disposed) refreshStatus.textContent = '';
+              checkedTimer = null;
+            }, 8000);
+          }
           if (fromError) {
             // The error is gone; "refresh" took its place, else the heading.
             window.SolFocus.refocus(document, true, [refreshButton, root.querySelector('h1')]);

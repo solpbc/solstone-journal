@@ -1455,6 +1455,7 @@
       host: options.host,
       apiBase,
       day: parseDayString(options.initialDay),
+      allowFuture: Boolean(options.allowFuture),
       onSelect: options.onSelect,
       abort: new AbortController()
     };
@@ -1466,8 +1467,19 @@
       `<button type="button" data-date-nav-next aria-label="${window.JournalI18n.renderHtml('journal.window.shared.date.nav.accessible.name.next.day')}">›</button>` +
       '</div>';
     const label = local.host.querySelector('[data-date-nav-label]');
+    const prevButton = local.host.querySelector('[data-date-nav-prev]');
+    const nextButton = local.host.querySelector('[data-date-nav-next]');
+    const nextIsBlocked = () => !local.allowFuture && isFutureDay(addDays(local.day, 1));
     const render = () => {
       label.textContent = controlLabel(local.day);
+      if (nextButton) {
+        const wasFocused = document.activeElement === nextButton;
+        const blocked = nextIsBlocked();
+        nextButton.disabled = blocked;
+        if (blocked && wasFocused && prevButton && typeof prevButton.focus === 'function') {
+          prevButton.focus();
+        }
+      }
       if (window.JournalClock) {
         window.JournalClock.placeNote(label, { inside: false });
       }
@@ -1494,7 +1506,10 @@
       local.onSelect(normalized);
     };
     local.host.querySelector('[data-date-nav-prev]').addEventListener('click', () => select(addDays(local.day, -1)), { signal: local.abort.signal });
-    local.host.querySelector('[data-date-nav-next]').addEventListener('click', () => select(addDays(local.day, 1)), { signal: local.abort.signal });
+    nextButton.addEventListener('click', () => {
+      if (nextIsBlocked()) return;
+      select(addDays(local.day, 1));
+    }, { signal: local.abort.signal });
     render();
     return { setDay, unmount: () => { local.abort.abort(); local.host.replaceChildren(); } };
   }

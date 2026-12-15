@@ -3351,21 +3351,21 @@ journal.window.home.held.segment.safety.check = segment processing is on hold fo
 journal.window.home.held.weekly.safety.check = weekly reflection is on hold for a safety check.
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] based on { $processed_segments } of { $batch_segments } processed segment and { $processed_activities } of { $batch_activities } { $activity_quantity ->
-        [one] activity entry
-       *[other] activity entries
-    } in this batch.
-   *[other] based on { $processed_segments } of { $batch_segments } processed segments and { $processed_activities } of { $batch_activities } { $activity_quantity ->
-        [one] activity entry
-       *[other] activity entries
-    } in this batch.
+    [one] covers { $processed_segments } of { $batch_segments } entry and { $processed_activities } of { $batch_activities } { $activity_quantity ->
+        [one] activity
+       *[other] activities
+    } from this update.
+   *[other] covers { $processed_segments } of { $batch_segments } entries and { $processed_activities } of { $batch_activities } { $activity_quantity ->
+        [one] activity
+       *[other] activities
+    } from this update.
 }
 
-journal.window.home.narrative.coverage.clock = this is processing time, not when the activity happened.
+journal.window.home.narrative.coverage.clock = this is when your journal processed them, not when they happened.
 
 journal.window.home.narrative.coverage.overlap = entries may overlap; this isn't a whole-day summary.
 
-journal.window.home.narrative.coverage.started = processing window starts at { $start_time }.
+journal.window.home.narrative.coverage.started = includes entries processed since { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = updated at { $updated_at }
 
@@ -12720,6 +12720,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = another journal
 
+journal.window.network.window.state.text.app = app
+
 journal.window.network.window.state.text.app.version = app version
 
 journal.window.network.window.state.text.device.type = device type
@@ -12727,6 +12729,8 @@ journal.window.network.window.state.text.device.type = device type
 journal.window.network.window.state.text.failed.to.unpair = Failed to unpair
 
 journal.window.network.window.state.text.nothing.yet = nothing yet
+
+journal.window.network.window.state.text.platform = platform
 
 journal.window.network.window.state.text.reported.name = reported name
 
@@ -17126,6 +17130,8 @@ journal.window.stats.pending.stats = your stats aren't ready yet. check back in 
 journal.window.stats.progress.audio = audio processing
 
 journal.window.stats.refresh = refresh
+
+journal.window.stats.refresh.checked = checked just now
 
 journal.window.stats.repair.detail = this counts every step of processing, not just the audio backlog above.
 
@@ -32078,6 +32084,8 @@ journal.window.entities.trust.merge.preview.item.activities = { $activities_quan
     }
 
 journal.window.entities.trust.merge.preview.no.counts = no notes, voice samples, speaker labels, or activities to update.
+
+journal.window.entities.unhide.done = unhid { $entity_name }.
 
 journal.window.backup.capacity.gb = { $amount } { $unit }
 

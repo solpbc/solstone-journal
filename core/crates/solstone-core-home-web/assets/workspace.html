@@ -648,6 +648,13 @@ a.pulse-device-chip--failing {
 
 .pulse-account .pulse-activity { text-decoration: none; }
 .pulse-account .pulse-activity:hover .pulse-activity-text { text-decoration: underline; }
+.pulse-activity-code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--cream);
+  padding: 0.08em 0.35em;
+  border-radius: 4px;
+}
 .pulse-account .pulse-today-link { margin-top: 0.75rem; }
 
 .pulse-account [data-account-part="activities"] {
@@ -840,8 +847,37 @@ a.pulse-device-chip--failing {
 
 .pulse-narrative-meta {
   margin-top: 0.5rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
+}
+
+.pulse-narrative-meta > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  list-style: none;
+}
+
+.pulse-narrative-meta > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pulse-narrative-meta > summary::before {
+  content: '\25B8';
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.pulse-narrative-meta[open] > summary::before {
+  content: '\25BE';
+}
+
+.pulse-narrative-meta > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .pulse-narrative-empty {

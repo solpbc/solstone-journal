@@ -1,0 +1,16 @@
+{
+  "description": "Field label for the client app name in the network device details card.",
+  "context": "Journal window, network view. Paired device details row label alongside platform and app version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "530055a2893c092c7c52ebbbd7b67336e606f3417933c9fb4084fc4065bae499",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

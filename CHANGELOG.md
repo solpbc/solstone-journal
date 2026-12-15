@@ -77,6 +77,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today and week views, the connections card gives names room so badges no longer overlap them, and badges are larger and easier to read. links beside text stay underlined, and the week view has desktop card margins and a link back to today.
 - on the settings view, storage, "leave out other voices", and trash no longer scan until you open those sections. vision category instructions edit in a multiline box and only save when changed, and network errors show plain wording instead of raw browser messages. transcription, profile, storage, and vision settings use plainer wording and consistent GB units, the facet detail view's back link and delete button stand out clearly, and switching sections resets scroll to the top.
 - on the sources view, desktop layouts now center within a readable width instead of stretching edge to edge. large counts in the export, experiences, and more views now format with commas.
+- on the entities view, your own person card no longer offers a hide option. unhiding from the hidden banner now shows errors right in the banner and confirms when it succeeds, hiding refreshes the list cleanly, and its confirmation notice shows the hide icon.
+- on the entities view, the hidden folder no longer shows unrelated tidy-up cards. on phones, entity rows, facet-picker rows, and manage fields are easier to tap, the facet picker dims the bottom bar and marks the current facet with a checkmark, and detail tabs wrap without clipping.
+- on the items view, device screenshot cards now skip the "text recognized from your screens" line when picking titles and previews, and quick-imported audio recordings appear under transcripts instead of notes.
+- on the stats view, the audio processing bar no longer rounds up to 100% while items are still pending, the token-activity next-day arrow disables on today, the "exact model ids" toggle shows an arrow, storage sizes use GB, MB, and KB consistently with settings and backup, and tapping refresh shows "checked just now" when stats are already up to date.
+- on the settings view, phones now show a settings heading and full-width labeled section picker at the top, and the guide's link to held-back errors in status is titled "quiet notifications" so it stays distinct from the notifications tab.
+- on the today view, devices with turned-away uploads and active devices now sort ahead of older quiet devices, "what this summary covers" is easier to tap with plainer wording, and names wrapped in backticks in activity lines format cleanly instead of showing raw backticks.
+- on the transcripts view on phones, the hour labels at the bottom of the day timeline stay clear of "midnight" without overlapping.
+- on the tiles and network views, tile sizes use KB and MB, technical details tuck into an expandable section, and network device details display readable app names.
 
 ## [2.0.109] - 2026-12-13
 

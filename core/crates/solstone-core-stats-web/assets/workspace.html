@@ -90,6 +90,15 @@ h1 {
   opacity: 0.8;
 }
 
+.stats-freshness-status {
+  color: var(--ink-soft);
+  margin-left: 0.5em;
+}
+
+.stats-freshness-status:empty {
+  display: none;
+}
+
 /* Stats grid */
 .stats-grid {
   display: grid;
@@ -821,9 +830,15 @@ h1 {
   min-width: var(--touch-min, 44px);
 }
 
-#statsDateNav [data-date-nav-prev]:hover,
-#statsDateNav [data-date-nav-next]:hover {
+#statsDateNav [data-date-nav-prev]:hover:not(:disabled),
+#statsDateNav [data-date-nav-next]:hover:not(:disabled) {
   border-color: var(--orange-ink);
+}
+
+#statsDateNav [data-date-nav-prev]:disabled,
+#statsDateNav [data-date-nav-next]:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .token-rollup {
@@ -953,8 +968,31 @@ h1 {
   cursor: pointer;
   font-size: 0.9em;
   min-height: 44px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 0.4em;
+  list-style: none;
+}
+
+.token-table-summary summary::-webkit-details-marker {
+  display: none;
+}
+
+.token-table-summary summary::before {
+  content: '\25B8';
+  color: var(--ink-faint);
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.token-table-summary details[open] summary::before {
+  content: '\25BE';
+}
+
+.token-table-summary summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .token-table-note {

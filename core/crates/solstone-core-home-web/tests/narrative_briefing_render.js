@@ -284,7 +284,13 @@ assert(renderNarrativeHtml({...scopeBase, narrative_window: {segments: -1}}).inc
 assert(!renderNarrativeHtml({...scopeBase, narrative_source: 'flow'}).includes('data-narrative-scope'));
 
 const firstBatch = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, since_ms: 0, gaps: []}});
-assert(!firstBatch.includes('processing window starts'));
+const clockSentence = window.JournalI18n.render('journal.window.home.narrative.coverage.clock');
+assert(!firstBatch.includes(clockSentence), firstBatch);
+const prevFormat = window.JournalFormat;
+window.JournalFormat = { timestamp: (iso) => iso };
+const laterBatch = renderNarrativeHtml({...scopeBase, narrative_window: {segments: 1, activities: 0, input_segments: 1, input_activities: 0, since_ms: 1700000000000, gaps: []}});
+window.JournalFormat = prevFormat;
+assert(laterBatch.includes(clockSentence), laterBatch);
 
 const markdownCalls = [];
 window.AppServices = {

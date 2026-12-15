@@ -126,6 +126,21 @@
         .replace(/'/g, '&#39;');
     }
 
+    function renderInlineBackticks(value) {
+      const raw = String(value ?? '');
+      let out = '';
+      let last = 0;
+      const re = /`([^`\n]+)`/g;
+      let match;
+      while ((match = re.exec(raw)) !== null) {
+        out += esc(raw.slice(last, match.index));
+        out += '<code class="pulse-activity-code">' + esc(match[1]) + '</code>';
+        last = re.lastIndex;
+      }
+      out += esc(raw.slice(last));
+      return out;
+    }
+
     function markdown(raw) {
       if (window.AppServices && typeof window.AppServices.renderMarkdown === 'function') {
         return window.AppServices.renderMarkdown(raw || '');
@@ -821,24 +836,34 @@
           + '</div>';
       }
       const fallbackDevice = window.JournalI18n.render('journal.window.health.status.an.unnamed.device');
-      const chips = [];
+      const failingChips = [];
+      const activeChips = [];
+      const quietChips = [];
       const awaitingChips = [];
-      clients.forEach(function (client) {
+      clients.forEach(function (client, index) {
         const label = String(client.name || '').trim() || fallbackDevice;
         if (client.failing === true || clientHasSourceAttention(client)) {
-          chips.push('<a class="pulse-device-chip pulse-device-chip--failing" data-device-chip="failing" href="/app/health/#registeredClientsCard">'
-            + window.JournalI18n.renderHtml('journal.window.home.status.device.turned.away', [['device', label]])
-            + '</a>');
+          failingChips.push({
+            elapsed: clientElapsedMs(client),
+            index,
+            html: '<a class="pulse-device-chip pulse-device-chip--failing" data-device-chip="failing" href="/app/health/#registeredClientsCard">'
+              + window.JournalI18n.renderHtml('journal.window.home.status.device.turned.away', [['device', label]])
+              + '</a>',
+          });
           return;
         }
         const elapsed = clientElapsedMs(client);
         if (client.status === 'active') {
-          chips.push('<span class="pulse-device-chip pulse-device-chip--active" data-device-chip="active">'
-            + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
-              ['device', label],
-              ['relative', formatAgoMs(elapsed === null ? 0 : elapsed)],
-            ])
-            + '</span>');
+          activeChips.push({
+            elapsed: elapsed === null ? 0 : elapsed,
+            index,
+            html: '<span class="pulse-device-chip pulse-device-chip--active" data-device-chip="active">'
+              + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
+                ['device', label],
+                ['relative', formatAgoMs(elapsed === null ? 0 : elapsed)],
+              ])
+              + '</span>',
+          });
           return;
         }
         if (elapsed === null) {
@@ -847,22 +872,41 @@
             + '</span>');
           return;
         }
-        chips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
-          + window.JournalI18n.renderHtml('journal.window.home.status.device.quiet', [
-            ['device', label],
-            ['age', formatQuietDuration(elapsed)],
-          ])
-          + '</span>');
+        quietChips.push({
+          elapsed,
+          index,
+          html: '<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
+            + window.JournalI18n.renderHtml('journal.window.home.status.device.quiet', [
+              ['device', label],
+              ['age', formatQuietDuration(elapsed)],
+            ])
+            + '</span>',
+        });
       });
-      declaredQuietUnassessed.forEach(function (entry) {
+      declaredQuietUnassessed.forEach(function (entry, index) {
         const label = String(entry.name || '').trim() || fallbackDevice;
-        chips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
-          + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
-            ['device', label],
-            ['relative', window.JournalI18n.render('journal.window.health.status.quiet')],
-          ])
-          + '</span>');
+        quietChips.push({
+          elapsed: Number.POSITIVE_INFINITY,
+          index: clients.length + index,
+          html: '<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="quiet">'
+            + window.JournalI18n.renderHtml('journal.window.home.status.device.active', [
+              ['device', label],
+              ['relative', window.JournalI18n.render('journal.window.health.status.quiet')],
+            ])
+            + '</span>',
+        });
       });
+      const byMostRecent = function (a, b) {
+        const ae = a.elapsed === null || a.elapsed === undefined ? Number.POSITIVE_INFINITY : a.elapsed;
+        const be = b.elapsed === null || b.elapsed === undefined ? Number.POSITIVE_INFINITY : b.elapsed;
+        return ae !== be ? ae - be : a.index - b.index;
+      };
+      activeChips.sort(byMostRecent);
+      quietChips.sort(byMostRecent);
+      const chips = []
+        .concat(failingChips.map(function (c) { return c.html; }))
+        .concat(activeChips.map(function (c) { return c.html; }))
+        .concat(quietChips.map(function (c) { return c.html; }));
       awaitingUnassessed.forEach(function (entry) {
         const label = String(entry.name || '').trim() || fallbackDevice;
         awaitingChips.push('<span class="pulse-device-chip pulse-device-chip--quiet" data-device-chip="awaiting">'
@@ -1927,7 +1971,7 @@
           html += '<a class="pulse-activity" href="' + href + '">'
             + '<span class="pulse-activity-time">' + esc(activity.display_time ? window.JournalFormat.time(activity.display_time) : '') + '</span>'
             + mark
-            + '<span class="pulse-activity-text">' + esc(description)
+            + '<span class="pulse-activity-text">' + renderInlineBackticks(description)
             + (source ? '<span class="pulse-activity-source">' + esc(source) + '</span>' : '')
             + '</span>'
             + '</a>';
@@ -2478,7 +2522,7 @@
         return '<a class="pulse-activity" href="' + href + '">'
           + '<span class="pulse-activity-time">' + esc(time) + '</span>'
           + mark
-          + '<span class="pulse-activity-text">' + esc(label) + '</span>'
+          + '<span class="pulse-activity-text">' + renderInlineBackticks(label) + '</span>'
           + '</a>';
       }).join('');
       return '<div class="pulse-yesterday-section-head">'

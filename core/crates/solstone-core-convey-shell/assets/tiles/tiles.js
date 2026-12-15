@@ -175,10 +175,13 @@
     if (!Number.isFinite(n) || n < 0) return '0 B';
     if (n < 1024) return `${Math.round(n)} B`;
     if (n < 1024 * 1024) {
-      const kib = n / 1024;
-      return `${kib < 10 ? kib.toFixed(1) : Math.round(kib)} KiB`;
+      const kb = n / 1024;
+      return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
     }
-    return `${(n / (1024 * 1024)).toFixed(1)} MiB`;
+    if (n < 1024 * 1024 * 1024) {
+      return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    return `${(n / (1024 * 1024 * 1024)).toFixed(1)} GB`;
   }
 
   function sanitizeAsciiFilename(name) {
@@ -1138,12 +1141,10 @@
           }
           const kv = el(doc, 'div', 'tiles-detail-kv');
           const addSep = () => {
-            const sep = el(doc, 'span', 'tiles-detail-sep', '·');
+            const sep = el(doc, 'span', 'tiles-detail-sep', '\u00b7');
             sep.setAttribute('aria-hidden', 'true');
             kv.appendChild(sep);
           };
-          kv.appendChild(el(doc, 'span', null, t('journal.window.tiles.detail.version', [['cid', shortCid(pkg.manifest_cid)]])));
-          addSep();
           kv.appendChild(el(doc, 'span', null, formatBytes(pkg.total_bytes)));
           if (tile.origin && tile.origin.kind === 'atproto_record' && tile.origin.uri) {
             addSep();
@@ -1154,6 +1155,17 @@
           const roNote = el(doc, 'div', null, t('journal.window.tiles.detail.readonly'));
           roNote.setAttribute('data-i18n-key', 'journal.window.tiles.detail.readonly');
           det.appendChild(roNote);
+
+          if (pkg.manifest_cid) {
+            const techFold = el(doc, 'details', 'tiles-fold tiles-tech-fold');
+            const techSummary = el(doc, 'summary', null, t('journal.window.shell.technical.details'));
+            techSummary.setAttribute('data-i18n-key', 'journal.window.shell.technical.details');
+            techFold.appendChild(techSummary);
+            const techBody = el(doc, 'div', 'tiles-fold-body');
+            techBody.appendChild(el(doc, 'span', null, t('journal.window.tiles.detail.version', [['cid', shortCid(pkg.manifest_cid)]])));
+            techFold.appendChild(techBody);
+            det.appendChild(techFold);
+          }
 
           const dActions = el(doc, 'div', 'tiles-detail-actions');
           const dLeft = el(doc, 'div', 'tiles-detail-actions-left');

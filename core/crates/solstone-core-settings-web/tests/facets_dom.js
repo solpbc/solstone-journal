@@ -1246,8 +1246,8 @@ async function testCase(name, fn) {
     const harness = createHarness();
     const notifRow = harness.document
       .querySelectorAll('.sapp')
-      .find((row) => row.querySelector('.sapp-title')?.textContent === 'notifications');
-    assert.ok(notifRow, 'notifications guide row exists');
+      .find((row) => row.getAttribute('href') === '/app/health/#quiet-notifs-section');
+    assert.ok(notifRow, 'quiet notifications guide row exists');
     assert.strictEqual(notifRow.tagName, 'A', 'row is a link like its sibling guide rows');
     assert.strictEqual(notifRow.getAttribute('href'), '/app/health/#quiet-notifs-section');
     assert.ok(notifRow.querySelector('.sapp-open'), 'row carries the same "open ›" affordance as its siblings');
@@ -1276,8 +1276,8 @@ async function testCase(name, fn) {
     const guideSection = harness.document.getElementById('section-guide');
     const notifRow = guideSection
       .querySelectorAll('.sapp')
-      .find((row) => row.querySelector('.sapp-title')?.textContent === 'notifications');
-    assert.ok(notifRow, 'notifications guide row still exists');
+      .find((row) => row.getAttribute('href') === '/app/health/#quiet-notifs-section');
+    assert.ok(notifRow, 'quiet notifications guide row still exists');
     assert.strictEqual(
       notifRow.getAttribute('href'),
       '/app/health/#quiet-notifs-section',

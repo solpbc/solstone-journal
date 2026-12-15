@@ -2411,6 +2411,74 @@ fn photo_title_from_caption(markdown: &str) -> Option<String> {
     None
 }
 
+fn is_screen_ocr_notice_line(trimmed: &str, locale: &str) -> bool {
+    let stripped = trimmed.trim_start_matches('>').trim();
+    if stripped.is_empty() {
+        return false;
+    }
+    let lower = stripped.to_ascii_lowercase();
+    if lower.starts_with("text recognized from your screens.") {
+        return true;
+    }
+    let localized =
+        solstone_core_cli_copy::render_for(locale, "journal.cli.describe.stored.note.ocr", &[]);
+    let localized_trimmed = localized.trim();
+    !localized_trimmed.is_empty() && stripped == localized_trimmed
+}
+
+fn is_screen_ocr_timed_heading(trimmed: &str) -> bool {
+    let Some(rest) = trimmed.strip_prefix('#') else {
+        return false;
+    };
+    let heading = rest.trim_start_matches('#').trim();
+    let bytes = heading.as_bytes();
+    // Matches clock headings like "0:00", "12:04", "0:00 — browser", "12:04 - app".
+    let digit_prefix = bytes.iter().take_while(|b| b.is_ascii_digit()).count();
+    (1..=2).contains(&digit_prefix)
+        && bytes.get(digit_prefix) == Some(&b':')
+        && bytes
+            .get(digit_prefix + 1..digit_prefix + 3)
+            .is_some_and(|m| m.iter().all(u8::is_ascii_digit))
+}
+
+fn clean_screen_text_for_preview(markdown: &str, locale: &str) -> String {
+    let mut kept = Vec::new();
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if is_screen_ocr_notice_line(trimmed, locale) {
+            continue;
+        }
+        kept.push(line);
+    }
+    kept.join("\n")
+}
+
+fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String> {
+    let cleaned = clean_screen_text_for_preview(markdown, locale);
+    for line in cleaned.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed == "---" || is_screen_ocr_timed_heading(trimmed) {
+            continue;
+        }
+        let text = trimmed.trim_start_matches(['#', '>', '-', '*']).trim();
+        if text.is_empty() || is_synthetic_photo_heading(text) {
+            continue;
+        }
+        let max_chars = 68;
+        if text.chars().count() <= max_chars {
+            return Some(text.to_owned());
+        }
+        let cut: String = text.chars().take(max_chars).collect();
+        let bounded = cut
+            .rfind(char::is_whitespace)
+            .filter(|&i| i >= 24)
+            .map(|i| cut[..i].trim_end())
+            .unwrap_or(cut.trim_end());
+        return Some(format!("{bounded}…"));
+    }
+    None
+}
+
 fn first_heading_or_line(markdown: &str) -> Option<String> {
     for line in markdown.lines() {
         let trimmed = line.trim();
@@ -2450,6 +2518,7 @@ fn extract_snippet(markdown: &str) -> String {
             || trimmed.starts_with("**Format:**")
             || trimmed.starts_with("**Pages:**")
             || trimmed == "---"
+            || is_screen_ocr_notice_line(trimmed, "en-US")
         {
             continue;
         }
@@ -2520,6 +2589,16 @@ fn is_image_file(name: &str) -> bool {
             .rsplit('.')
             .next()
             .is_some_and(|ext| IMAGE_EXTENSIONS.contains(&ext))
+}
+
+fn has_audio_file(seg_dir: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(seg_dir) else {
+        return false;
+    };
+    entries.flatten().any(|entry| {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        is_audio_file(&name) && is_regular_file(&entry.path())
+    })
 }
 
 fn find_audio_file(seg_dir: &Path, day: &str, stream: &str, seg_key: &str) -> Option<String> {
@@ -2810,6 +2889,21 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
         }
         return None;
     }
+    if stream == "import.quick" {
+        if is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE)) {
+            return Some("documents");
+        }
+        if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE)) {
+            return Some("notes");
+        }
+        if is_regular_file(&seg_dir.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME))
+            || find_jsonl_transcript_file(seg_dir).is_some()
+            || has_audio_file(seg_dir)
+        {
+            return Some("transcripts");
+        }
+        return None;
+    }
     if matches!(
         stream,
         "import.obsidian"
@@ -2821,7 +2915,6 @@ fn classify_import_segment_kind(stream: &str, seg_dir: &Path) -> Option<&'static
             | "import.day_one"
             | "import.daylio"
             | "import.kindle"
-            | "import.quick"
     ) {
         if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
             || is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE))
@@ -3826,8 +3919,9 @@ fn extract_device_screenshot_items(
         let Some(caption) = caption_raw else {
             return Vec::new();
         };
-        let title =
-            first_heading_or_line(&caption).unwrap_or_else(|| format!("{source_label} · {time}"));
+        let cleaned_caption = clean_screen_text_for_preview(&caption, locale);
+        let title = screenshot_title_from_caption(&caption, locale)
+            .unwrap_or_else(|| format!("{source_label} · {time}"));
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -3853,20 +3947,23 @@ fn extract_device_screenshot_items(
             format_label: None,
             pages: None,
             size_bytes: None,
-            snippet: extract_snippet(&caption),
+            snippet: extract_snippet(&cleaned_caption),
             media_url: None,
             audio_url: None,
             day_href: day_href_for(day, stream, seg_key, Some("screen")),
         }];
     }
 
+    let cleaned_caption = caption_raw
+        .as_deref()
+        .map(|raw| clean_screen_text_for_preview(raw, locale));
     images
         .into_iter()
         .map(|img_name| {
             let title = caption_raw
                 .as_deref()
-                .and_then(first_heading_or_line)
-                .unwrap_or_else(|| img_name.clone());
+                .and_then(|raw| screenshot_title_from_caption(raw, locale))
+                .unwrap_or_else(|| format!("{source_label} · {time}"));
             let id = ItemId {
                 day: day.to_owned(),
                 stream: stream.to_owned(),
@@ -3892,7 +3989,7 @@ fn extract_device_screenshot_items(
                 format_label: img_name.rsplit('.').next().map(str::to_uppercase),
                 pages: None,
                 size_bytes: list_file_size(seg_dir, &img_name, detail),
-                snippet: caption_raw
+                snippet: cleaned_caption
                     .as_deref()
                     .map(extract_snippet)
                     .unwrap_or_default(),
@@ -6079,5 +6176,133 @@ mod tests {
         assert_eq!(recovered["scopes"]["imports"].as_array().unwrap().len(), 1);
         assert_eq!(recovered["items"][0]["source_id"], import_id);
         assert!(cache.lock().unwrap().days.contains_key("20261201"));
+    }
+
+    #[test]
+    fn device_screenshots_strip_ocr_notice_and_quick_audio_routes_to_transcripts() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let today = "20261215";
+
+        // Device screenshot with OCR provenance notice + timed heading + recognized content.
+        let shot_seg = root.join("chronicle/20261215/screenshots/120400_300");
+        fs::create_dir_all(shot_seg.join("talents")).unwrap();
+        fs::write(shot_seg.join("frame_001.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+        fs::write(
+            shot_seg.join("talents/screen_text.md"),
+            "text recognized from your screens. it may contain recognition errors. this says what was visible, not what you read, typed or did. masking passwords and other secrets is best effort; your redaction rules do not apply.\n\n## 0:00 — browser\n- Quarterly budget review notes\n- Line two\n",
+        )
+        .unwrap();
+
+        // Device screenshot whose OCR file contains only the notice and a timed heading.
+        let notice_only_seg = root.join("chronicle/20261215/screenshots/121000_300");
+        fs::create_dir_all(notice_only_seg.join("talents")).unwrap();
+        fs::write(notice_only_seg.join("frame_002.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+        fs::write(
+            notice_only_seg.join("talents/screen_text.md"),
+            "> text recognized from your screens. it may contain recognition errors.\n\n## 0:00 — terminal\n",
+        )
+        .unwrap();
+
+        // Quick-imported audio recording (JSONL transcript + .m4a file) must route to transcripts.
+        let quick_audio = root.join("chronicle/20261215/import.quick/193106_300");
+        fs::create_dir_all(&quick_audio).unwrap();
+        fs::write(quick_audio.join("memo.m4a"), b"fake-m4a").unwrap();
+        fs::write(
+            quick_audio.join("transcript.jsonl"),
+            "{\"title\":\"Voice memo\"}\n{\"ts\":\"19:31:06\",\"text\":\"Checking quick import routing.\"}\n",
+        )
+        .unwrap();
+
+        // Quick-imported note (`note_transcript.md`) stays in notes.
+        let quick_note = root.join("chronicle/20261215/import.quick/194000_300");
+        fs::create_dir_all(&quick_note).unwrap();
+        fs::write(
+            quick_note.join(NOTE_TRANSCRIPT_FILE),
+            "# Quick note\n\nBody text here.\n",
+        )
+        .unwrap();
+
+        let shots = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("screenshots"),
+            None,
+            None,
+            50,
+            0,
+            "en",
+        );
+        let shot_items = shots["items"].as_array().unwrap();
+        assert_eq!(shot_items.len(), 2);
+        let with_text = shot_items
+            .iter()
+            .find(|item| item["segment"] == "120400_300")
+            .unwrap();
+        assert_eq!(with_text["title"], "Quarterly budget review notes");
+        assert!(
+            !with_text["snippet"]
+                .as_str()
+                .unwrap()
+                .contains("text recognized from your screens")
+        );
+
+        let notice_only = shot_items
+            .iter()
+            .find(|item| item["segment"] == "121000_300")
+            .unwrap();
+        assert!(
+            !notice_only["title"]
+                .as_str()
+                .unwrap()
+                .to_ascii_lowercase()
+                .contains("text recognized")
+        );
+        assert!(notice_only["title"].as_str().unwrap().contains("12:10"));
+
+        let transcripts = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            50,
+            0,
+            "en",
+        );
+        let tr_items = transcripts["items"].as_array().unwrap();
+        assert!(
+            tr_items.iter().any(|item| item["stream"] == "import.quick"
+                && item["segment"] == "193106_300"
+                && item["sub"] == "audio"),
+            "quick-imported audio recording routes to transcripts/audio: {tr_items:?}"
+        );
+
+        let notes = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("notes"),
+            None,
+            None,
+            50,
+            0,
+            "en",
+        );
+        let note_items = notes["items"].as_array().unwrap();
+        assert!(
+            note_items
+                .iter()
+                .any(|item| item["stream"] == "import.quick" && item["segment"] == "194000_300"),
+            "quick-imported note stays in notes"
+        );
+        assert!(
+            !note_items
+                .iter()
+                .any(|item| item["segment"] == "193106_300"),
+            "quick-imported audio recording does not land in notes"
+        );
     }
 }

@@ -2596,13 +2596,54 @@ systemctl --user start solstone-linux</code></div>
       },
     });
 
+    const PLATFORM_LABELS = {
+      ios: 'ios',
+      ipados: 'ipados',
+      macos: 'macos',
+      android: 'android',
+      linux: 'linux',
+      windows: 'windows',
+    };
+
+    const APP_LABELS = {
+      'app.solstone.swift': 'solstone',
+      'app.solstone.ios': 'solstone',
+      'app.solstone.observer': 'solstone',
+      'app.solstone.android': 'solstone',
+      'app.solstone.windows': 'solstone',
+      'solstone-ios': 'solstone',
+      'solstone-macos': 'solstone',
+      'solstone-linux': 'solstone',
+      'solstone-android': 'solstone',
+      'solstone-windows': 'solstone',
+      'app.solstone.journal': 'solstone journal',
+      'app.solstone.development.journal': 'solstone journal',
+      'solstone-journal': 'solstone journal',
+    };
+
+    function formatReportedPlatform(value) {
+      if (typeof value !== 'string' || !value) return value;
+      const key = value.trim().toLowerCase();
+      return Object.hasOwn(PLATFORM_LABELS, key) ? PLATFORM_LABELS[key] : value;
+    }
+
+    function formatReportedApp(value) {
+      if (typeof value !== 'string' || !value) return value;
+      const key = value.trim().toLowerCase();
+      return Object.hasOwn(APP_LABELS, key) ? APP_LABELS[key] : value;
+    }
+
     function clientLabelHTML(client) {
       const state = clientLabels.editor(client.cid);
       if (!state) return '';
       const cid = escapeHtml(client.cid);
-      const facts = [[window.JournalI18n.render('journal.window.network.window.state.text.reported.name'), client.reported?.name], ['platform', client.reported?.platform],
-        [window.JournalI18n.render('journal.window.network.window.state.text.device.type'), client.reported?.device_type], ['app', client.reported?.app_id],
-        [window.JournalI18n.render('journal.window.network.window.state.text.app.version'), client.reported?.app_version]].filter(([, value]) => typeof value === 'string' && value);
+      const facts = [
+        [window.JournalI18n.render('journal.window.network.window.state.text.reported.name'), client.reported?.name],
+        [window.JournalI18n.render('journal.window.network.window.state.text.platform'), formatReportedPlatform(client.reported?.platform)],
+        [window.JournalI18n.render('journal.window.network.window.state.text.device.type'), client.reported?.device_type],
+        [window.JournalI18n.render('journal.window.network.window.state.text.app'), formatReportedApp(client.reported?.app_id)],
+        [window.JournalI18n.render('journal.window.network.window.state.text.app.version'), client.reported?.app_version],
+      ].filter(([, value]) => typeof value === 'string' && value);
       const reported = facts.length ? `<dl>${facts.map(([label, value]) =>
         `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`
         : `<p>${window.JournalI18n.renderHtml('journal.window.network.visible.text.device.details.haven.t.been.shared')}</p>`;

@@ -1336,7 +1336,8 @@ window.AppServices = {
       'refresh-cw': window.ConveyIcons.svg('refresh-cw'),
       'check': window.ConveyIcons.svg('check'),
       'mic-vocal': window.ConveyIcons.svg('mic-vocal'),
-      'eye': window.ConveyIcons.svg('eye')
+      'eye': window.ConveyIcons.svg('eye'),
+      'eye-off': window.ConveyIcons.svg('eye-off')
     }),
     _legacyIconNameByGlyph: Object.freeze({
       '🗑️': 'trash-2',

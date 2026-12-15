@@ -1199,13 +1199,16 @@ module.exports = async function statsContractCases(crateDir) {
     // busy cleared (2 attributes) and the freshness text written (1)
     assert.ok(moved <= 3, `only the button's busy and the freshness text change (${moved})`);
     assert.ok(focusOn(p) === 'BUTTON:refresh' && p.doc.activeElement === refresh, 'focus stays');
-    // And the same answer again, read as it was: nothing at all but busy.
+    // And the same answer again on a manual refresh: nothing redrawn — only busy clears
+    // and the freshness status notes that it was just checked.
     p.press(refresh);
     await settle();
     const again = p.mutations();
     answerHeld(p, isStats, Object.assign(statsAnswer({ generated_at: '2026-11-14T11:00:00Z', journal_status: { verdict: '1 day needs a hand. 1 more day is still catching up.', freshness: 'stale', copy: {} } }), { file_mtime: 1763118000 }));
     await settle();
-    assert.ok(p.mutations() - again <= 2, `only busy clears (${p.mutations() - again})`);
+    assert.ok(p.q('.stat-card') === grid, 'unchanged manual refresh does not redraw cards');
+    assert.ok(p.mutations() - again <= 3, `only busy clears and the checked note writes (${p.mutations() - again})`);
+    assert.ok((p.q('.stats-freshness-status')?.textContent || '').trim().length > 0, 'checked status shows when snapshot did not advance');
   });
 
   await test('the read error\'s "try again" is busy, not disabled; success lands on "refresh", failure on the new "try again"', async () => {
@@ -1285,6 +1288,27 @@ module.exports = async function statsContractCases(crateDir) {
     rail.focus();
     await settle();
     assert.ok(focusOn(p) === 'A:home', 'the rail keeps focus');
+  });
+
+  await test('progress bar caps at 99% while pending remain, next-day disables on today, and unchanged refresh confirms check', async () => {
+    const nearComplete = statsAnswer();
+    nearComplete.stats.totals.transcript_sessions = 147154;
+    nearComplete.stats.totals.pending_segments = 151;
+    nearComplete.stats.totals.day_bytes = 10 * 1073741824;
+    const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': nearComplete }) });
+    const fill = p.q('.progress-fill');
+    assert.strictEqual(fill.textContent, '99%', 'pending items cap progress bar below 100%');
+    const diskText = p.qa('.stat-value').map(n => n.textContent).join(' ');
+    assert.ok(diskText.includes('GB') && !diskText.includes('GiB'), `stats disk unit uses GB (${diskText})`);
+    const nextBtn = p.q('#statsDateNav [data-date-nav-next]');
+    assert.strictEqual(nextBtn.disabled, true, 'next-day button is disabled on today');
+    p.press(p.q('#statsDateNav [data-date-nav-prev]'));
+    await settle();
+    assert.strictEqual(nextBtn.disabled, false, 'next-day button re-enables on past days');
+    p.press(p.find('button', 'refresh'));
+    await settle();
+    const status = p.q('.stats-freshness-status');
+    assert.ok(status && status.textContent.trim().length > 0, 'unchanged manual refresh announces check status');
   });
 
   return cases;

@@ -7282,6 +7282,8 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e6d657267652e7377617
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e74727573742e73756767657374696f6e2e64657461696c73 = { $source_name } → { $target_name } · { $facet_name }
 
+m6a6f75726e616c2e77696e646f772e656e7469746965732e756e686964652e646f6e65 = unhid { $entity_name }.
+
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6174746163682e746f = associer à
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6174746163682e746f2e6661636574 = associer à une facette
@@ -12491,28 +12493,21 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e706169722e612e646
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e7472792e616761696e2e6f6e2e7468652e7468696e6b696e672e70616765 = réessayer sur la page de réflexion →
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e62617463682e636f756e7473 = { $i18nCategory ->
-    [one] d’après { $processed_segments } sur { $batch_segments } segment traité et { $processed_activities } sur { $batch_activities } { $i18nCategory-activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-       *[other] entrées d’activité
-    } dans ce lot.
-    [many] d’après { $processed_segments } sur { $batch_segments } de segments traités et { $processed_activities } sur { $batch_activities } { $i18nCategory-activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-       *[other] entrées d’activité
-    } dans ce lot.
-   *[other] d’après { $processed_segments } sur { $batch_segments } segments traités et { $processed_activities } sur { $batch_activities } { $i18nCategory-activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-       *[other] entrées d’activité
-    } dans ce lot.
+    [one] covers { $processed_segments } of { $batch_segments } entry and { $processed_activities } of { $batch_activities } { $i18nCategory-activity_quantity ->
+        [one] activity
+       *[other] activities
+    } from this update.
+   *[other] covers { $processed_segments } of { $batch_segments } entries and { $processed_activities } of { $batch_activities } { $i18nCategory-activity_quantity ->
+        [one] activity
+       *[other] activities
+    } from this update.
 }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e636c6f636b = c’est l’heure du traitement, pas celle de l’activité.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e636c6f636b = this is when your journal processed them, not when they happened.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e6f7665726c6170 = les entrées peuvent se chevaucher ; ce résumé ne couvre pas toute la journée.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = la période de traitement commence à { $start_time }.
+m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e636f7665726167652e73746172746564 = includes entries processed since { $start_time }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6e61727261746976652e757064617465642e74696d657374616d70 = mis à jour à { $updated_at }
 
@@ -18546,6 +18541,8 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e6578706c616e6174696
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e616e6f746865722e6a6f75726e616c = un autre journal
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e617070 = app
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e6170702e76657273696f6e = version de l’app
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e6465766963652e74797065 = type d’appareil
@@ -18553,6 +18550,8 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e7465787
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e6661696c65642e746f2e756e70616972 = Impossible de dissocier
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e6e6f7468696e672e796574 = rien pour l’instant
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e706c6174666f726d = platform
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e77696e646f772e73746174652e746578742e7265706f727465642e6e616d65 = nom indiqué
 
@@ -29843,6 +29842,8 @@ m6a6f75726e616c2e77696e646f772e73746174732e70726f67726573732e636f756e742e70726f6
 m6a6f75726e616c2e77696e646f772e73746174732e726561642e6661696c7572652e7265747279 = impossible de charger les statistiques. réessaie pour actualiser cette vue. { $retry_start }réessayer{ $retry_end }
 
 m6a6f75726e616c2e77696e646f772e73746174732e72656672657368 = actualiser
+
+m6a6f75726e616c2e77696e646f772e73746174732e726566726573682e636865636b6564 = checked just now
 
 m6a6f75726e616c2e77696e646f772e73746174732e7265706169722e64657461696c = le total comprend toutes les étapes du traitement, au-delà de l’audio en attente ci-dessus.
 

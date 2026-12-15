@@ -105,13 +105,33 @@
 /* Mobile nav dropdown */
 .settings-nav-mobile {
   display: none;
-  margin-bottom: 1em;
+  width: 100%;
+  margin-bottom: 0.5em;
+}
+
+.settings-mobile-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display, 700);
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.settings-nav-mobile-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .settings-nav-select {
   width: 100%;
-  padding: 0.75em 1em;
+  min-height: 44px;
+  padding: 0.65em 1em;
   font-size: 1em;
+  color: var(--ink);
   border: 1px solid var(--hairline-2);
   border-radius: 8px;
   background: var(--paper);
@@ -2956,6 +2976,7 @@ button:focus:not(:focus-visible) {
 @media (max-width: 768px) {
   .settings-wrap {
     flex-direction: column;
+    align-items: stretch;
     gap: 1em;
   }
 
@@ -2965,6 +2986,7 @@ button:focus:not(:focus-visible) {
 
   .settings-nav-mobile {
     display: block;
+    width: 100%;
   }
 
   .settings-wrap.facet-detail-open .settings-nav-mobile,
@@ -3433,6 +3455,8 @@ button:focus:not(:focus-visible) {
 <div class="settings-wrap" id="settings-index-view" hidden>
   <!-- Mobile nav dropdown -->
   <div class="settings-nav-mobile">
+    <h1 class="settings-mobile-title">{{journal.window.view.settings.label}}</h1>
+    <label class="settings-nav-mobile-label" for="navSelect">{{journal.window.settings.accessible.name.settings.section}}</label>
     <select class="settings-nav-select" id="navSelect" aria-label="{{journal.window.settings.accessible.name.settings.section}}">
       <optgroup label="{{journal.window.settings.group.label.overview}}">
         <option value="guide" selected>{{journal.window.settings.option.label.guide}}</option>
@@ -3579,7 +3603,7 @@ button:focus:not(:focus-visible) {
       <a class="sapp" href="/app/health/#quiet-notifs-section" style="margin-top: 1.5rem;">
         <span class="sapp-ic">◔</span>
         <span class="sapp-b">
-          <span class="sapp-title">{{journal.window.settings.visible.text.notifications}}</span>
+          <span class="sapp-title">{{journal.window.shell.notifications.quiet}}</span>
           <span class="sapp-desc">{{journal.window.settings.visible.text.background.errors.that.weren.t.shown}}</span>
         </span>
         <span class="sapp-open">{{journal.window.settings.visible.text.see.in.status}}</span>

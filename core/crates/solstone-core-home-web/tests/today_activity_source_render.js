@@ -121,3 +121,17 @@ const multiFacetHtml = renderWithMarks({
 });
 const multiRow = multiFacetHtml.split('<a class="pulse-activity"')[1].split('</a>')[0];
 assert(multiRow.includes('data-mark="briefcase"'), 'multi-facet activity rows show the facet mark');
+
+// Inline backticks in activity descriptions render as escaped inline <code> spans.
+const backtickHtml = renderTodayHtml({
+  activities: [{
+    id: 'bt1',
+    day: '20260602',
+    facet: 'work',
+    display_time: '2026-06-02T12:00:00+00:00',
+    description: 'Checked `svc:alpha` and `<script>` tags',
+  }],
+});
+assert(backtickHtml.includes('<code class="pulse-activity-code">svc:alpha</code>'), backtickHtml);
+assert(backtickHtml.includes('<code class="pulse-activity-code">&lt;script&gt;</code>'), backtickHtml);
+assert(!backtickHtml.includes('<script>'), backtickHtml);
