@@ -9,6 +9,8 @@ use ring::rand::{SecureRandom, SystemRandom};
 use rustls::pki_types::CertificateSigningRequestDer;
 use x509_parser::{certification_request::X509CertificationRequest, prelude::FromDer};
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod projection;
 pub mod publication;
 pub mod restore_import;
 #[cfg(unix)]

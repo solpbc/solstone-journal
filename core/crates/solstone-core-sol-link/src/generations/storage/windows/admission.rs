@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::super::restore_import::ledger::seed_inventory;
+use super::super::{
+    projection,
+    publication::admission::{Candidate, Committed, PairProjection},
+    restore_import::ledger::seed_inventory,
+};
 use super::*;
 use io::whole_journal_restore::{TargetUse, whole_journal_restore_blocks};
 use io::windows_sync_dir::read_single_link_file;
@@ -72,6 +76,67 @@ impl AdmissionLedger<'_> {
             return Err(BAD);
         }
         Ok((self.files, identity))
+    }
+
+    fn project(
+        &self,
+        committed: bool,
+        plan: impl FnOnce(Option<&[u8]>) -> Result<Option<Vec<u8>>>,
+    ) -> Result<()> {
+        if !self.current() || !io::preflight_ntfs_ledger(&self.link, &self.lock) {
+            return Err(BAD);
+        }
+        let read = || read_single_link_file(&self.link, OsStr::new(LEDGER)).map_err(|_| BAD);
+        let held = read()?;
+        let replacement = plan(held.as_ref().map(|r| r.bytes()))?;
+        if committed {
+            io::checkpoint_ntfs_ledger(
+                &self.link,
+                &self.lock,
+                held.as_ref(),
+                replacement.as_deref(),
+                &|| self.current().then_some(()).ok_or_else(String::new),
+            )
+            .map_err(|_| BAD)?;
+        } else if let Some(held) = held {
+            let _verified = held.verify_and_hold(&self.link).map_err(|_| BAD)?;
+            return self.current().then_some(()).ok_or(BAD);
+        } else if read()?.is_some() {
+            return Err(BAD);
+        }
+        self.current().then_some(()).ok_or(BAD)
+    }
+
+    pub fn check_successor(&self, c: Candidate) -> Result<()> {
+        self.project(false, |bytes| {
+            projection::successor(self.files.jid, bytes.ok_or(BAD)?, c)
+        })
+    }
+
+    pub fn project_successor(&self, committed: &Committed) -> Result<()> {
+        if !committed.bound_to(self.files.view_roots()) {
+            return Err(BAD);
+        }
+        self.project(true, |bytes| {
+            projection::successor(self.files.jid, bytes.ok_or(BAD)?, committed.candidate)
+        })
+    }
+
+    pub fn pairing(&self, pair: PairProjection<'_>) -> Result<()> {
+        let (files, identity) = self.move_context()?;
+        self.project(pair.committed, |bytes| {
+            projection::pair(
+                files.jid,
+                files.view_roots(),
+                identity.instance_id(),
+                bytes,
+                &pair,
+            )
+        })?;
+        if pair.committed && !self.permits(pair.candidate.identity.cid)? {
+            return Err(BAD);
+        }
+        Ok(())
     }
 
     /// Membership is necessary for a live device and never overrides retirement.

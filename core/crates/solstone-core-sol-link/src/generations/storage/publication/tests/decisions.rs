@@ -879,3 +879,116 @@ async fn lost_leg_after_authorization_cannot_promote() {
     assert!(policy.registered.is_empty());
     assert_eq!(store.writes, before);
 }
+
+#[cfg(all(windows, feature = "full-tests", feature = "test-hooks"))]
+pub(in crate::generations::storage) async fn windows_traffic<'a>(
+    files: &HomeFiles,
+    acquire: impl FnOnce() -> crate::generations::AdmissionLedger<'a>,
+    view: &ProofView,
+    id: Id,
+    parents: &Parents,
+    fault: Option<&'static str>,
+    status: u8,
+) {
+    use crate::generations::AdmissionLedger;
+    use solstone_core_journal_io::atomic::run_with_windows_detailed_atomic_faults as faults;
+
+    struct Project<'a> {
+        ledger: AdmissionLedger<'a>,
+        fault: Option<&'static str>,
+        sender: Option<oneshot::Sender<()>>,
+        fenced: bool,
+    }
+    impl Project<'_> {
+        fn project(
+            &mut self,
+            op: impl FnOnce(&AdmissionLedger<'_>) -> Result<()>,
+        ) -> std::result::Result<(), Refusal> {
+            let result = if let Some(point) = self.fault.take() {
+                let (res, seen, _) = faults([(point, 1, 5)], || op(&self.ledger));
+                assert!(seen.contains(&point) && res.is_err());
+                res
+            } else {
+                op(&self.ledger)
+            };
+            result.map_err(|_| Refusal::Unavailable)
+        }
+    }
+    impl AdmissionGuard for Project<'_> {
+        fn authorize(&mut self, c: Candidate) -> std::result::Result<(), Refusal> {
+            if c.predecessor.is_some() {
+                self.ledger
+                    .check_successor(c)
+                    .map_err(|_| Refusal::Unavailable)
+            } else {
+                match self.ledger.permits(c.identity.cid) {
+                    Ok(true) => Ok(()),
+                    Ok(false) => Err(Refusal::Unknown),
+                    Err(_) => Err(Refusal::Unavailable),
+                }
+            }
+        }
+        fn pairing(
+            &mut self,
+            pair: admission::PairProjection<'_>,
+        ) -> std::result::Result<(), Refusal> {
+            if pair.committed() {
+                self.project(|ledger| ledger.pairing(pair))
+            } else {
+                self.ledger.pairing(pair).map_err(|_| Refusal::Unavailable)
+            }
+        }
+        fn still_current(&self) -> bool {
+            self.ledger.current()
+        }
+        fn fence(&mut self, _: Candidate) {
+            self.fenced = true;
+        }
+        fn retries_projection(&self) -> bool {
+            true
+        }
+        fn register(
+            &mut self,
+            d: &Committed,
+        ) -> std::result::Result<oneshot::Receiver<()>, Refusal> {
+            if d.candidate.predecessor.is_some() {
+                self.project(|ledger| ledger.project_successor(d))?;
+            }
+            assert!(self.ledger.permits(d.candidate.identity.cid).unwrap());
+            let (tx, rx) = oneshot::channel();
+            self.sender = Some(tx);
+            Ok(rx)
+        }
+    }
+    let (leg, peer) = attempt(id, Traffic, parents, false).await;
+    let (answer, _sender) = {
+        let mut policy = Project {
+            ledger: acquire(),
+            fault,
+            sender: None,
+            fenced: false,
+        };
+        let answer = files
+            .with_lock(false, |store| {
+                locked(store, view, leg, MuxLimits::default(), &mut policy, || {
+                    Ok(10)
+                })
+            })
+            .unwrap()
+            .unwrap();
+        assert!(policy.fault.is_none());
+        assert_eq!(policy.sender.is_some(), status == 0);
+        assert_eq!(policy.fenced, fault.is_some());
+        (answer, policy.sender)
+    };
+    peer.check(
+        answer,
+        status,
+        if status == 0 {
+            Outcome::Traffic(id)
+        } else {
+            Outcome::Retry
+        },
+    )
+    .await;
+}

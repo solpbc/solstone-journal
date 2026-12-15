@@ -91,8 +91,24 @@ pub(crate) fn local_ntfs(parent: &WindowsFlatDirectory) -> bool {
     Volume::query(parent, parent.handle()).proven()
 }
 
+enum Parent<'a> {
+    Private(&'a PrivateDirectory),
+    Ledger(&'a WindowsFlatDirectory, &'a crate::BoundParentLock),
+}
+
+impl std::ops::Deref for Parent<'_> {
+    type Target = WindowsFlatDirectory;
+
+    fn deref(&self) -> &Self::Target {
+        match self {
+            Self::Private(dir) => dir,
+            Self::Ledger(dir, _) => dir,
+        }
+    }
+}
+
 struct Record<'a> {
-    parent: &'a PrivateDirectory,
+    parent: Parent<'a>,
     name: &'a OsStr,
     authority: &'a dyn Fn() -> Result<(), String>,
 }
@@ -101,12 +117,28 @@ impl Record<'_> {
     fn authorize(&self) -> Option<()> {
         check_portable_component(self.name.to_str()?).ok()?;
         (self.authority)().ok()?;
-        private_parent(self.parent).then_some(())?;
+        match self.parent {
+            Parent::Private(parent) => private_parent(parent).then_some(())?,
+            Parent::Ledger(parent, lock) => {
+                parent.revalidate_bound().ok()?;
+                if !local_ntfs(parent) || !super::current_parent(parent) {
+                    return None;
+                }
+                lock.revalidate_bound(parent, OsStr::new("authorized_clients.json.lock"))
+                    .ok()?;
+            }
+        }
         Some(())
     }
 
     fn identify(&self, file: &OwnedHandle) -> Option<WindowsFileIdentity> {
-        private_file(file.as_raw_handle()).then_some(())?;
+        match self.parent {
+            Parent::Private(_) => private_file(file.as_raw_handle()).then_some(())?,
+            Parent::Ledger(..) => {
+                (crate::windows_identity::file_link_count(file.as_raw_handle()).ok()? == 1)
+                    .then_some(())?;
+            }
+        }
         validate_windows_regular_handle(file.as_raw_handle(), self.parent.diagnostic_path()).ok()
     }
 
@@ -131,7 +163,7 @@ impl Record<'_> {
         contents: &[u8],
     ) -> Option<()> {
         self.authorize()?;
-        if self.identify(handle)? != expected || !Volume::query(self.parent, handle).proven() {
+        if self.identify(handle)? != expected || !Volume::query(&self.parent, handle).proven() {
             return None;
         }
         let mut file = File::from(handle.try_clone().ok()?);
@@ -186,12 +218,22 @@ pub fn replace_ntfs_observed(
     authority: &dyn Fn() -> Result<(), String>,
     old_target: &dyn Fn() -> Result<(), String>,
 ) -> Result<WindowsFileIdentity, NtfsPublicationError> {
-    use NtfsPublicationError::{Uncertain, Unpublished};
     let record = Record {
-        parent,
+        parent: Parent::Private(parent),
         name,
         authority,
     };
+    replace(&record, contents, old_target)
+}
+
+fn replace(
+    record: &Record<'_>,
+    contents: &[u8],
+    old_target: &dyn Fn() -> Result<(), String>,
+) -> Result<WindowsFileIdentity, NtfsPublicationError> {
+    use NtfsPublicationError::{Uncertain, Unpublished};
+    let parent = &record.parent;
+    let name = record.name;
     record.authorize().ok_or(Unpublished)?;
     let before = record.current().ok_or(Unpublished)?;
     let mut origin = None;
@@ -222,6 +264,60 @@ pub fn replace_ntfs_observed(
     Ok(expected)
 }
 
+/// Prove the ledger can use the NTFS barrier before retiring a predecessor.
+pub fn preflight_ntfs_ledger(parent: &WindowsFlatDirectory, lock: &crate::BoundParentLock) -> bool {
+    Record {
+        parent: Parent::Ledger(parent, lock),
+        name: OsStr::new("authorized_clients.json"),
+        authority: &|| Ok(()),
+    }
+    .authorize()
+    .is_some()
+}
+
+/// Publish or reconfirm only the public certificate ledger. Its parent
+/// predates private device storage. New files still use a private stage.
+pub fn checkpoint_ntfs_ledger(
+    parent: &WindowsFlatDirectory,
+    lock: &crate::BoundParentLock,
+    previous: Option<&crate::windows_sync_dir::RetainedRead>,
+    replacement: Option<&[u8]>,
+    authority: &dyn Fn() -> Result<(), String>,
+) -> Result<(), NtfsPublicationError> {
+    use NtfsPublicationError::{Uncertain, Unpublished};
+    let name = OsStr::new("authorized_clients.json");
+    let record = Record {
+        parent: Parent::Ledger(parent, lock),
+        name,
+        authority,
+    };
+    let old_target = || match previous {
+        Some(read) => {
+            let file = read.verify_and_hold(parent).map_err(|_| String::new())?;
+            let id = crate::windows_identity::file_identity(file.as_raw_handle())
+                .map_err(|_| String::new())?;
+            (record.current() == Some(Some(id)))
+                .then_some(())
+                .ok_or_else(String::new)
+        }
+        None => (record.current() == Some(None))
+            .then_some(())
+            .ok_or_else(String::new),
+    };
+    if let Some(bytes) = replacement {
+        replace(&record, bytes, &old_target)?;
+    } else {
+        let read = previous.ok_or(Unpublished)?;
+        record.authorize().ok_or(Unpublished)?;
+        let guard = read.verify_and_hold(parent).map_err(|_| Unpublished)?;
+        let id = crate::windows_identity::file_identity(guard.as_raw_handle())
+            .map_err(|_| Unpublished)?;
+        drop(guard);
+        record.confirm(id, read.bytes()).ok_or(Uncertain)?;
+    }
+    Ok(())
+}
+
 /// Re-establish the same barrier on recovery while holding the same custody
 /// and exclusion. The caller supplies the identity and bytes just observed.
 pub fn confirm_ntfs_record(
@@ -232,7 +328,7 @@ pub fn confirm_ntfs_record(
     authority: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), NtfsPublicationError> {
     Record {
-        parent,
+        parent: Parent::Private(parent),
         name,
         authority,
     }
@@ -269,7 +365,7 @@ pub fn remove_ntfs_stage(
         return Err(refuse);
     }
     let record = Record {
-        parent,
+        parent: Parent::Private(parent),
         name,
         authority,
     };
@@ -393,6 +489,94 @@ mod tests {
         bytes: &[u8],
     ) -> Result<(), NtfsPublicationError> {
         confirm_ntfs_record(parent, name(), expected, bytes, &|| Ok(()))
+    }
+
+    fn ledger_lock(parent: &WindowsFlatDirectory) -> crate::BoundParentLock {
+        crate::locking::acquire_existing_parent_lock_bound(
+            parent,
+            OsStr::new("authorized_clients.json.lock"),
+            std::time::Duration::from_secs(1),
+            std::time::Duration::from_millis(10),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn ledger_requires_same_lock_target_authority_and_single_link() {
+        use crate::windows_sync_dir::read_single_link_file;
+        let (_temp, parent, wrong, dir) = bound_parent_fixture();
+        let lock = ledger_lock(&parent);
+        let ledger = OsStr::new("authorized_clients.json");
+        let path = dir.join(ledger);
+        let read = |name| read_single_link_file(&parent, name).unwrap().unwrap();
+        let publish = |old| checkpoint_ntfs_ledger(&parent, &lock, old, Some(b"new"), &|| Ok(()));
+        assert_eq!(
+            checkpoint_ntfs_ledger(&parent, &wrong, None, Some(b"new"), &|| Ok(())),
+            Err(Unpublished)
+        );
+        assert!(!path.exists());
+        fs::write(&path, b"old").unwrap();
+        fs::write(dir.join("other"), b"old").unwrap();
+        let old = read(ledger);
+        let other = read(OsStr::new("other"));
+        assert_eq!(publish(None), Err(Unpublished));
+        assert_eq!(publish(Some(&other)), Err(Unpublished));
+        assert_eq!(
+            checkpoint_ntfs_ledger(&parent, &lock, Some(&other), None, &|| Ok(())),
+            Err(Uncertain)
+        );
+        let calls = std::cell::Cell::new(0);
+        assert_eq!(
+            checkpoint_ntfs_ledger(&parent, &lock, Some(&old), Some(b"new"), &|| {
+                calls.set(calls.get() + 1);
+                (calls.get() == 1).then_some(()).ok_or_else(String::new)
+            }),
+            Err(Unpublished)
+        );
+        assert!(calls.get() > 1);
+        let alias = dir.join("alias");
+        fs::hard_link(&path, &alias).unwrap();
+        assert_eq!(publish(Some(&old)), Err(Unpublished));
+        fs::remove_file(alias).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"old");
+        let previous = read(ledger);
+        publish(Some(&previous)).unwrap();
+        assert_eq!(publish(Some(&previous)), Err(Unpublished));
+        assert_eq!(fs::read(&path).unwrap(), b"new");
+    }
+
+    #[test]
+    fn ledger_refuses_unproven_volume() {
+        let (_temp, parent, _outer, dir) = bound_parent_fixture();
+        let lock = ledger_lock(&parent);
+        let volume = Volume::query(&parent, parent.handle());
+        assert!(volume.proven());
+        TEST_VOLUME.set(Some(Volume {
+            ntfs: false,
+            ..volume
+        }));
+        assert!(!preflight_ntfs_ledger(&parent, &lock));
+        let result = checkpoint_ntfs_ledger(&parent, &lock, None, Some(b"new"), &|| Ok(()));
+        TEST_VOLUME.set(None);
+        assert_eq!(result, Err(Unpublished));
+        assert!(!dir.join("authorized_clients.json").exists());
+        if let Some(root) = std::env::var_os("SOLSTONE_JOURNAL_WIN_REFS_ROOT") {
+            let temp = tempfile::tempdir_in(root).unwrap();
+            let home = crate::JournalRoot::open(temp.path()).unwrap();
+            let link = crate::windows_sync_dir::create_or_open_windows_flat_directory_bound(
+                &home,
+                OsStr::new("link"),
+                home.canonical_path(),
+            )
+            .unwrap();
+            let lock = ledger_lock(&link);
+            assert!(!local_ntfs(&link));
+            assert_eq!(
+                checkpoint_ntfs_ledger(&link, &lock, None, Some(b"new"), &|| Ok(())),
+                Err(Unpublished)
+            );
+            assert!(!temp.path().join("link/authorized_clients.json").exists());
+        }
     }
 
     #[test]

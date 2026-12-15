@@ -4,32 +4,24 @@
 //! Project one committed successor onto the authorized certificate ledger.
 //! The promoted relation is durable before this projection can change.
 
-use super::super::super::restore_import::ledger::move_fingerprint;
 use super::*;
-use crate::generations::publication::admission::{Candidate, Committed, Status};
-use spl_core::proof::ProofKind;
+use crate::generations::{
+    publication::admission::{Candidate, Committed},
+    storage::projection,
+};
 
 impl AdmissionLedger<'_> {
     fn successor_row(
         &self,
         c: Candidate,
     ) -> Result<(FlatDirectory, Option<Held>, Option<Vec<u8>>)> {
-        let old = c.predecessor.ok_or(BAD)?.cid;
-        let new = c.identity.cid;
-        if old == new || !self.current() || io::read_only_locks_enabled() {
+        if !self.current() || io::read_only_locks_enabled() {
             return Err(BAD);
         }
         let link = self.files.check_identity()?;
         let held = Held::capture(&link, LEDGER)?;
         let bytes = &held.as_ref().ok_or(BAD)?.observed.bytes;
-        let ids = seed_inventory(self.files.jid, bytes)?;
-        let replace = match (c.status, c.kind, ids.contains(&old), ids.contains(&new)) {
-            (Status::Moving | Status::Active, ProofKind::Traffic, true, false) => {
-                Some(move_fingerprint(self.files.jid, bytes, old, new)?)
-            }
-            (Status::Active, _, false, true) => None,
-            _ => return Err(BAD),
-        };
+        let replace = projection::successor(self.files.jid, bytes, c)?;
         Held::verify(&held, &link, LEDGER)?;
         Ok((link, held, replace))
     }

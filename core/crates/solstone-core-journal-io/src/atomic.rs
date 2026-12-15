@@ -703,8 +703,8 @@ mod windows_atomic;
 pub(crate) use windows_atomic::checkpoint as private_checkpoint;
 #[cfg(windows)]
 pub use windows_atomic::{
-    NtfsPublicationError, confirm_ntfs_record, publish_ntfs_record, remove_ntfs_stage,
-    replace_ntfs_observed,
+    NtfsPublicationError, checkpoint_ntfs_ledger, confirm_ntfs_record, preflight_ntfs_ledger,
+    publish_ntfs_record, remove_ntfs_stage, replace_ntfs_observed,
 };
 #[cfg(windows)]
 pub(crate) use windows_atomic::{current_parent, local_ntfs, namespace_change_message};
