@@ -169,7 +169,6 @@ impl<'b> ChoiceAccess<'b> {
         })
     }
 
-    #[cfg(windows)]
     pub(super) fn checked_entries(
         &self,
         guard: &AuthorizationGuard,
@@ -178,7 +177,6 @@ impl<'b> ChoiceAccess<'b> {
         guard.entries(&file.bytes).map_err(|_| OFF)
     }
 
-    #[cfg(windows)]
     pub(super) fn retire_choice(
         &self,
         guard: &AuthorizationGuard,

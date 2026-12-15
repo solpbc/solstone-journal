@@ -17,8 +17,6 @@ use nix::unistd::fsync;
 #[path = "device_migration_windows.rs"]
 mod windows;
 use std::cell::RefCell;
-#[cfg(windows)]
-pub(super) use windows::ChoiceLock;
 
 const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
@@ -72,6 +70,14 @@ enum Target {
 }
 
 impl ChoiceAccess<'_> {
+    pub fn wait_for_retired_writers(
+        &self,
+        cid: &str,
+        deadline: std::time::Instant,
+    ) -> Result<bool, MigrationError> {
+        Ok(self.live.wait_writers(digest(cid)?, deadline))
+    }
+
     fn fence(&self, cid: Cid) {
         let affected = Removal {
             certificates: [cid].into(),
@@ -358,4 +364,62 @@ pub(super) fn validate_choice(
         }
     }
     Ok(())
+}
+
+pub(super) enum ChoiceLock<'a> {
+    Legacy(solstone_core_journal_io::FileLock),
+    Attached(&'a ChoiceAccess<'a>, crate::ledger::AuthorizationGuard),
+}
+
+impl<'a> ChoiceLock<'a> {
+    pub(super) fn acquire(
+        journal: &Path,
+        access: Option<&'a ChoiceAccess<'a>>,
+    ) -> Result<Self, MigrationError> {
+        let Some(a) = access else {
+            return hold_lock(authorization_path(journal), LockOptions::default())
+                .map(Self::Legacy)
+                .map_err(|_| OFF);
+        };
+        if a.link.target.root().canonical_path() != journal {
+            return Err(OFF);
+        }
+        let guard =
+            crate::ledger::AuthorizationGuard::acquire_checked(a.link.target, a.link.active)
+                .map_err(|_| OFF)?;
+        Ok(Self::Attached(a, guard))
+    }
+
+    pub(super) fn entries(&self, path: &Path) -> Result<Vec<ClientEntry>, MigrationError> {
+        match self {
+            Self::Legacy(_) => present_entries(path),
+            Self::Attached(a, g) => a.checked_entries(g),
+        }
+    }
+
+    pub(super) fn check(&self) -> Result<(), MigrationError> {
+        if let Self::Attached(a, g) = self {
+            if !(a.link.active)() || !a.link.files.owns_journal(&a.link.target.root()) {
+                return Err(OFF);
+            }
+            g.check().map_err(|_| OFF)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn retire(
+        &self,
+        journal: &Path,
+        cid: &String,
+        present: bool,
+    ) -> Result<(), MigrationError> {
+        match self {
+            Self::Legacy(lock) if present => AuthorizationLedger::new(journal)
+                .remove_locked(lock, cid)
+                .map(|_| ())
+                .map_err(|_| OFF),
+            Self::Legacy(_) => Ok(()),
+            Self::Attached(a, g) => a.retire_choice(g, cid),
+        }
+    }
 }

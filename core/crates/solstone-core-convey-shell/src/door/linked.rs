@@ -130,14 +130,18 @@ impl AdmissionGuard for Policy<'_> {
         self.guard.current() && (self.active)()
     }
 
-    fn authorize(&mut self, c: Candidate) -> Result<(), Refusal> {
+    fn authorize(
+        &mut self,
+        c: Candidate,
+        transfers: &std::collections::BTreeMap<Cid, Cid>,
+    ) -> Result<(), Refusal> {
         if c.kind == ProofKind::Move && c.status != Status::Active {
             return Err(Refusal::Unavailable);
         }
         if c.predecessor.is_some() {
             self.guard
                 .ledger
-                .check_successor(c)
+                .check_successor(c, transfers)
                 .map_err(|_| Refusal::Unavailable)?;
         } else {
             if c.status == Status::Moving {
@@ -491,17 +495,25 @@ impl RekeyContext {
         let Some((config, work)) = &self.0 else {
             return crate::device_migration::decide_and_resume(root, cid, body);
         };
-        let (decision, drain) = {
-            let off = MigrationError {
-                reason: MigrationReasonCode::MigrationStateUnavailable,
-            };
+        let root = root.to_owned();
+        let cid = cid.to_owned();
+        let body = body.to_vec();
+        let (config_for_choice, work) = (config.clone(), work.clone());
+        let off = MigrationError {
+            reason: MigrationReasonCode::MigrationStateUnavailable,
+        };
+        let (decision, drain) = tokio::task::spawn_blocking(move || {
+            let config = &config_for_choice;
             let population = config.dual.population.upgrade().ok_or(off)?;
             let _stable = population.installation.try_read().map_err(|_| off)?;
             if !config.dual.current(&population) || !work.live() {
                 return Err(off);
             }
             let Some(service) = config.dual.proofs.as_ref() else {
-                return crate::device_migration::decide_and_resume(root, cid, body);
+                return Ok::<_, MigrationError>((
+                    crate::device_migration::decide_and_resume(&root, &cid, &body),
+                    None,
+                ));
             };
             let _writer = work.writer().ok_or(off)?;
             let target = config.dual.target.begin().map_err(|_| off)?;
@@ -517,9 +529,11 @@ impl RekeyContext {
                 live: &config.dual.live,
                 drain: Default::default(),
             };
-            let result = crate::device_migration::decide_linked(root, cid, body, Some(&access));
-            (result, access.drain.into_inner())
-        };
+            let result = crate::device_migration::decide_linked(&root, &cid, &body, Some(&access));
+            Ok((result, access.drain.into_inner()))
+        })
+        .await
+        .map_err(|_| off)??;
         if let Some(drain) = drain {
             let service = config.dual.proofs.as_ref().expect("attached service");
             #[cfg(test)]

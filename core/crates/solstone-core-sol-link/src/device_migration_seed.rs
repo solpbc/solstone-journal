@@ -271,3 +271,36 @@ pub(crate) fn pending_rekeys(
     revalidate(link)?;
     Ok(edges)
 }
+
+// An unresolved choice must remain retryable by its original caller.
+// The admission sidecar excludes a new choice until promotion completes.
+pub(crate) fn can_promote(
+    target: &TargetUse,
+    predecessor: Cid,
+    transfers: &std::collections::BTreeMap<Cid, Cid>,
+) -> bool {
+    let Ok(records) = checked_records(target) else {
+        return false;
+    };
+    let mut expected: std::collections::BTreeSet<_> = transfers
+        .iter()
+        .filter_map(|(&old, &child)| (child == predecessor).then_some(old))
+        .collect();
+    for d in &records.decisions {
+        let Some(chooser) = certificate_digest(&d.caller_cid) else {
+            return false;
+        };
+        if chooser != predecessor {
+            continue;
+        }
+        if d.checkpoint != DecisionCheckpoint::Complete
+            || choice_guard::validate_choice(d, &records.operations).is_err()
+        {
+            return false;
+        }
+        if let Some(old) = d.replaced_cid.as_deref().and_then(certificate_digest) {
+            expected.remove(&old);
+        }
+    }
+    expected.is_empty()
+}

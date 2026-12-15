@@ -149,7 +149,11 @@ struct Policy {
 }
 
 impl AdmissionGuard for Policy {
-    fn authorize(&mut self, c: Candidate) -> std::result::Result<(), Refusal> {
+    fn authorize(
+        &mut self,
+        c: Candidate,
+        _: &std::collections::BTreeMap<Cid, Cid>,
+    ) -> std::result::Result<(), Refusal> {
         self.checked.push(c);
         if self.unavailable {
             Err(Refusal::Unavailable)
@@ -554,7 +558,11 @@ pub(in crate::generations::storage) async fn file_decision(
         sender: &'a mut Option<oneshot::Sender<()>>,
     }
     impl AdmissionGuard for Guard<'_> {
-        fn authorize(&mut self, c: Candidate) -> std::result::Result<(), Refusal> {
+        fn authorize(
+            &mut self,
+            c: Candidate,
+            _: &std::collections::BTreeMap<Cid, Cid>,
+        ) -> std::result::Result<(), Refusal> {
             (self.check)();
             assert!(c.identity == Identity { id: A, cid: X } && c.status == Status::Migrating);
             Ok(())
@@ -915,10 +923,14 @@ pub(in crate::generations::storage) async fn windows_traffic<'a>(
         }
     }
     impl AdmissionGuard for Project<'_> {
-        fn authorize(&mut self, c: Candidate) -> std::result::Result<(), Refusal> {
+        fn authorize(
+            &mut self,
+            c: Candidate,
+            transfers: &std::collections::BTreeMap<Cid, Cid>,
+        ) -> std::result::Result<(), Refusal> {
             if c.predecessor.is_some() {
                 self.ledger
-                    .check_successor(c)
+                    .check_successor(c, transfers)
                     .map_err(|_| Refusal::Unavailable)
             } else {
                 match self.ledger.permits(c.identity.cid) {

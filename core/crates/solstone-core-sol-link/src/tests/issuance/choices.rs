@@ -291,11 +291,7 @@ fn prepared_choice_requires_live_target_or_proven_retirement() {
             )
             .unwrap_err()
             .status_code(),
-            if cfg!(windows) && wrong_home {
-                503
-            } else {
-                403
-            }
+            if wrong_home { 503 } else { 403 }
         );
         h.files
             .with_lock(false, |s| {
@@ -834,7 +830,6 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
     let root = h.target.root();
     let path = root.canonical_path();
     let file = path.join("link/devices.json");
-    #[cfg(windows)]
     let keep = {
         let ledger = authorization_path(path);
         let mut rows: Vec<Value> = serde_json::from_slice(&fs::read(&ledger).unwrap()).unwrap();
@@ -849,9 +844,6 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
     };
     fs::write(&file, b"{").unwrap();
     let result = h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access);
-    #[cfg(unix)]
-    result.unwrap();
-    #[cfg(windows)]
     {
         assert_eq!(result.unwrap_err().status_code(), 503);
         assert!(
@@ -861,12 +853,35 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
         );
     }
     assert_eq!(h.rows(), 1);
+    assert!(
+        read_migration_records(path).unwrap().decisions[0].checkpoint
+            == DecisionCheckpoint::Prepared
+    );
+    assert_eq!(fs::read(&file).unwrap(), b"{");
     let row = json!({"last_seen_at":"2026-09-06T15:17:10Z"});
     let saved = json!({(h.issuer.clone()):row,(child.clone()):row,(OTHER):row});
     fs::write(&file, serde_json::to_vec(&saved).unwrap()).unwrap();
-    #[cfg(windows)]
     h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access)
         .unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),
+        json!({(child.clone()):row,(OTHER):row})
+    );
+    let transfers = [(dig(&h.issuer), dig(&child))].into();
+    assert!(!can_promote(&h.target, dig(&child), &transfers));
+    record_push_result_checked(path, &child, FIRST, true, Some(&access)).unwrap();
+    assert!(can_promote(&h.target, dig(&child), &transfers));
+    let file_path = path
+        .join("link")
+        .join(RECORD_DIR)
+        .join(DECISION_DIR)
+        .join(format!("{FIRST}.json"));
+    let exact = fs::read(&file_path).unwrap();
+    fs::remove_file(&file_path).unwrap();
+    assert!(!can_promote(&h.target, dig(&child), &transfers));
+    let restored: DecisionRecord = serde_json::from_slice(&exact).unwrap();
+    write_decision(path, &restored).unwrap();
+    assert!(can_promote(&h.target, dig(&child), &transfers));
     assert!(remove(&access, path, &child).unwrap());
     assert_eq!(
         serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),

@@ -86,7 +86,11 @@ impl PairProjection<'_> {
 pub trait AdmissionGuard {
     /// Check the current ledger, pending owner action and eligibility.
     /// An already-active successor may still require ledger reconciliation.
-    fn authorize(&mut self, candidate: Candidate) -> Approval<()>;
+    fn authorize(
+        &mut self,
+        candidate: Candidate,
+        transfers: &std::collections::BTreeMap<Cid, Cid>,
+    ) -> Approval<()>;
 
     /// Preflight a staged pairing, then project only after durable promotion.
     fn pairing(&mut self, _pair: PairProjection<'_>) -> Approval<()> {
@@ -280,7 +284,7 @@ pub(super) fn locked<S>(
                     committed: false,
                 }
                 .apply(guard),
-                None => guard.authorize(candidate),
+                None => guard.authorize(candidate, &home.history.successors),
             };
             // Check again after authorization. An expiry observed while waiting
             // wins even if the OS clock was subsequently set back.

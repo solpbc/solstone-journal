@@ -1753,79 +1753,90 @@ async fn restart_after_purge_keeps_removal_and_cleans_residual_photo_authority()
     next.shutdown_and_wait().await;
 }
 
+fn interrupt_transfer(
+    f: &Fixture,
+    d: &DoorLifecycle,
+    old: &str,
+    child: &str,
+    keyed: bool,
+) -> String {
+    use solstone_core_segment::{read_continuity, resolve_stream, with_takeover_stream_boundary};
+    use solstone_core_sol_link::device_migration::{
+        ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
+    };
+    let stream = resolve_stream(
+        &f.root,
+        "20261212",
+        "120000_60",
+        "camera",
+        old,
+        "",
+        Default::default(),
+    )
+    .unwrap()
+    .stream;
+    {
+        let service = d.loopback_carriers.proofs().unwrap();
+        let live = d.loopback_carriers.live();
+        let target = d.target_use.begin().unwrap();
+        let access = ChoiceAccess {
+            link: RekeyAccess {
+                files: &service.files,
+                view: &service.view,
+                target: &target,
+                active: &|| true,
+            },
+            keyed,
+            live: &live,
+            drain: Default::default(),
+        };
+        let raw=json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090","choice":"replace_device","replaces_cid":old}).to_string();
+        let off = MigrationError {
+            reason: MigrationReasonCode::MigrationStateUnavailable,
+        };
+        let mut interrupted = false;
+        let result = decide_checked(
+            &f.root,
+            child,
+            raw.as_bytes(),
+            &mut |new, previous, _, apply| {
+                with_takeover_stream_boundary(&f.root, new, previous, |g| {
+                    let plan = g.plan(new, previous);
+                    assert_eq!(plan.sources[0].stream.as_ref(), Some(&stream));
+                    Ok(apply(serde_json::to_value(plan).unwrap(), &mut |_| {
+                        interrupted = true;
+                        Err(off)
+                    }))
+                })
+                .unwrap()
+            },
+            Some(&access),
+        );
+        assert_eq!(result, Err(off));
+        assert!(interrupted);
+        assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+    }
+    stream
+}
+
 #[tokio::test]
 async fn offline_restart_finishes_the_original_stream_with_or_without_the_chooser() {
     for removed in [true, false] {
-        use solstone_core_segment::{
-            read_continuity, resolve_stream, with_takeover_stream_boundary,
-        };
-        use solstone_core_sol_link::device_migration::{
-            ChoiceAccess, MigrationError, MigrationReasonCode, RekeyAccess, decide_checked,
-        };
+        use solstone_core_segment::{read_continuity, resolve_stream};
         let f = Fixture::established(3);
         let d = removal_door(&f);
         let host = desktop::attach(&f, &d);
         let old = target(&f, 0);
         let child = target(&f, 1);
-        let stream = resolve_stream(
-            &f.root,
-            "20261212",
-            "120000_60",
-            "camera",
-            &old,
-            "",
-            Default::default(),
-        )
-        .unwrap()
-        .stream;
-        {
+        let stream = interrupt_transfer(&f, &d, &old, &child, false);
+        if removed {
             let service = d.loopback_carriers.proofs().unwrap();
-            let live = d.loopback_carriers.live();
-            let target = d.target_use.begin().unwrap();
-            let access = ChoiceAccess {
-                link: RekeyAccess {
-                    files: &service.files,
-                    view: &service.view,
-                    target: &target,
-                    active: &|| true,
-                },
-                keyed: false,
-                live: &live,
-                drain: Default::default(),
-            };
-            let raw=json!({"protocol_version":1,"operation_id":"123e4567-e89b-42d3-a456-426614174090","choice":"replace_device","replaces_cid":old}).to_string();
-            let off = MigrationError {
-                reason: MigrationReasonCode::MigrationStateUnavailable,
-            };
-            let mut interrupted = false;
-            let result = decide_checked(
-                &f.root,
-                &child,
-                raw.as_bytes(),
-                &mut |new, previous, _, apply| {
-                    with_takeover_stream_boundary(&f.root, new, previous, |g| {
-                        let plan = g.plan(new, previous);
-                        assert_eq!(plan.sources[0].stream.as_ref(), Some(&stream));
-                        Ok(apply(serde_json::to_value(plan).unwrap(), &mut |_| {
-                            interrupted = true;
-                            Err(off)
-                        }))
-                    })
-                    .unwrap()
-                },
-                Some(&access),
-            );
-            assert_eq!(result, Err(off));
-            assert!(interrupted);
-            if removed {
-                let cid = spl_core::ca::sha256(f.client_der(1));
-                service
-                    .files
-                    .with_lock(false, |s| publication::revoke(s, cid, now()))
-                    .unwrap()
-                    .unwrap();
-            }
-            assert!(read_continuity(&f.root).unwrap().streams.is_empty());
+            let cid = spl_core::ca::sha256(f.client_der(1));
+            service
+                .files
+                .with_lock(false, |s| publication::revoke(s, cid, now()))
+                .unwrap()
+                .unwrap();
         }
         d.shutdown_and_wait().await;
         drop(d);

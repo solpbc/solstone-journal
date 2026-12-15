@@ -328,3 +328,141 @@ async fn remove_original(f: &Fixture, d: &Arc<DoorLifecycle>, first: &Device, cu
             .any(|r| r["fingerprint"] == current.cid || r["fingerprint"] == first.cid)
     );
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn successor_waits_for_interrupted_transfer_and_final_cleanup() {
+    let f = Fixture::established(3);
+    let d = removal_door(&f);
+    let host = desktop::attach(&f, &d);
+    assert!(d.ensure_started().await);
+    let caller = Device::first(&f);
+    let choose = async || {
+        let mut peer = open(&d).await;
+        let pending = submit(&mut peer, ID, ProofKind::Traffic, false).await;
+        verdict(&mut peer, pending, 0).await;
+        peer
+    };
+    let mut peer = choose().await;
+    let successor = caller.successor(&d, &f).await;
+    let old = target(&f, 1);
+    let mut control = legacy(&f, &d, 2).await;
+    ping(&mut control).await;
+    let path = f.root.join("link/authorized_clients.json");
+    let mut rows: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    let sibling = rows
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["fingerprint"] == target(&f, 2))
+        .unwrap();
+    sibling["unknown"] = json!({"future":41});
+    let before = sibling.clone();
+    std::fs::write(&path, rows.to_string()).unwrap();
+    let stream = interrupt_transfer(&f, &d, &old, &caller.cid, true);
+    let decision = f
+        .root
+        .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
+    let exact = std::fs::read(&decision).unwrap();
+    let frozen: serde_json::Value = serde_json::from_slice(&exact).unwrap();
+    std::fs::remove_file(&decision).unwrap();
+    successor.refused(&d, ProofKind::Traffic, 3).await;
+    std::fs::write(&decision, exact).unwrap();
+    successor.refused(&d, ProofKind::Traffic, 3).await;
+    ping(&mut control).await;
+    let writer = {
+        let (lease, _) = d
+            .loopback_carriers
+            .live()
+            .generation(publication::admission::Identity {
+                id: [22; 16],
+                cid: spl_core::ca::sha256(f.client_der(1)),
+            })
+            .unwrap();
+        lease.work().writer().unwrap()
+    };
+    std::fs::create_dir_all(f.root.join("health")).unwrap();
+    let notices = f.root.join("health/owner-notices.json");
+    std::fs::write(&notices, b"{").unwrap();
+    choose_device(&mut peer, &old).await;
+    assert!(
+        timeout(Duration::from_millis(100), peer.read_u8())
+            .await
+            .is_err()
+    );
+    ping(&mut control).await;
+    drop(writer);
+    choice_response(&mut peer, 503).await;
+    assert!(AuthorizationLedger::new(&f.root).get(&old).is_none());
+    let after: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert!(after.as_array().unwrap().contains(&before));
+    successor.refused(&d, ProofKind::Traffic, 3).await;
+    let key = solstone_core_ingest::ingest_rejected_notice_key(&old);
+    let saved = json!({"version":1,"active":{(key):{"since":"t"},"other":{"since":"t"}}});
+    std::fs::write(&notices, saved.to_string()).unwrap();
+    let mut retry = choose().await;
+    choose_device(&mut retry, &old).await;
+    assert_eq!(choice_response(&mut retry, 200).await, frozen["response"]);
+    let done: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&decision).unwrap()).unwrap();
+    assert_eq!(done["checkpoint"], "complete");
+    for name in ["caller_cid", "response", "continuity_plan"] {
+        assert_eq!(done[name], frozen[name]);
+    }
+    let saved: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&notices).unwrap()).unwrap();
+    assert_eq!(saved["active"], json!({"other":{"since":"t"}}));
+    assert_eq!(
+        solstone_core_segment::read_continuity(&f.root)
+            .unwrap()
+            .streams[&stream]
+            .writers,
+        [old, caller.cid.clone()]
+    );
+    let mut moved = open(&d).await;
+    let pending = successor.prove(&mut moved, ProofKind::Traffic).await;
+    let mut reply = [0; 34];
+    timeout(LIMIT, moved.read_exact(&mut reply))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(pending.finish(&reply) == Outcome::Traffic(successor.id));
+    ping(&mut control).await;
+    d.shutdown_and_wait().await;
+    host.boot().unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn pending_successor_survives_restart_during_transfer() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let host = desktop::attach(&f, &d);
+    assert!(d.ensure_started().await);
+    let caller = Device::first(&f);
+    drop(caller.connect(&d).await);
+    let next = caller.successor(&d, &f).await;
+    let old = target(&f, 1);
+    interrupt_transfer(&f, &d, &old, &caller.cid, true);
+    next.refused(&d, ProofKind::Traffic, 3).await;
+    let file = f
+        .root
+        .join("link/device-migrations/decisions/123e4567-e89b-42d3-a456-426614174090.json");
+    let read =
+        || serde_json::from_slice::<serde_json::Value>(&std::fs::read(&file).unwrap()).unwrap();
+    let prepared = read();
+    assert_eq!(prepared["checkpoint"], "prepared");
+    d.shutdown_and_wait().await;
+    drop(d);
+    let restarted = identity_door(&f);
+    restarted.loopback_carriers.attach(host.boot().unwrap());
+    assert!(restarted.ensure_started().await);
+    let done = read();
+    assert_eq!(done["checkpoint"], "complete");
+    for name in ["caller_cid", "response", "continuity_plan"] {
+        assert_eq!(done[name], prepared[name]);
+    }
+    assert!(AuthorizationLedger::new(&f.root).get(&old).is_none());
+    drop(next.connect(&restarted).await);
+    caller.refused(&restarted, ProofKind::Traffic, 1).await;
+    restarted.shutdown_and_wait().await;
+}

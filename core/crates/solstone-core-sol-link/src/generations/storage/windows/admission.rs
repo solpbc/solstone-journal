@@ -7,6 +7,7 @@ use super::super::{
     restore_import::ledger::seed_inventory,
 };
 use super::*;
+use crate::generations::Cid;
 use io::whole_journal_restore::{TargetUse, whole_journal_restore_blocks};
 use io::windows_sync_dir::read_single_link_file;
 
@@ -125,7 +126,20 @@ impl AdmissionLedger<'_> {
         self.current().then_some(()).ok_or(BAD)
     }
 
-    pub fn check_successor(&self, c: Candidate) -> Result<()> {
+    pub fn check_successor(
+        &self,
+        c: Candidate,
+        transfers: &std::collections::BTreeMap<Cid, Cid>,
+    ) -> Result<()> {
+        if c.status == crate::generations::publication::admission::Status::Moving
+            && !crate::device_migration::can_promote(
+                &self.target,
+                c.predecessor.ok_or(BAD)?.cid,
+                transfers,
+            )
+        {
+            return Err(BAD);
+        }
         self.project(false, |bytes| {
             projection::successor(self.files.jid, bytes.ok_or(BAD)?, c)
         })

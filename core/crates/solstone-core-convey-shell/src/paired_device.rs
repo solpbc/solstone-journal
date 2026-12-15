@@ -35,10 +35,7 @@ pub(crate) fn remove_paired_device(
     Ok(outcome)
 }
 
-#[cfg(all(
-    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos", windows)
-))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool) -> bool {
     use solstone_core_photos_library as photos;
     use solstone_core_push as push;

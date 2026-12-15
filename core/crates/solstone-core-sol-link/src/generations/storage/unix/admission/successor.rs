@@ -5,6 +5,7 @@
 //! The promoted relation is durable before this projection can change.
 
 use super::*;
+use crate::generations::Cid;
 use crate::generations::{
     publication::admission::{Candidate, Committed},
     storage::projection,
@@ -27,7 +28,20 @@ impl AdmissionLedger<'_> {
     }
 
     /// Check the complete source row before retiring any generation.
-    pub fn check_successor(&self, c: Candidate) -> Result<()> {
+    pub fn check_successor(
+        &self,
+        c: Candidate,
+        transfers: &std::collections::BTreeMap<Cid, Cid>,
+    ) -> Result<()> {
+        if c.status == crate::generations::publication::admission::Status::Moving
+            && !crate::device_migration::can_promote(
+                &self.target,
+                c.predecessor.ok_or(BAD)?.cid,
+                transfers,
+            )
+        {
+            return Err(BAD);
+        }
         self.successor_row(c).map(|_| ())
     }
 

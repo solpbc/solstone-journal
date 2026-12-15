@@ -84,16 +84,19 @@ pub(crate) fn decide_linked(
     else {
         return Ok(view);
     };
-    crate::paired_device::end_device_notices(journal, &retired_cid);
+
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-    let succeeded = if access.is_some() {
-        solstone_core_push::revoke_cid_registrations(journal, &retired_cid)
+    let succeeded = if let Some(access) = access {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let current =
+            || (access.link.active)() && access.link.files.owns_journal(&access.link.target.root());
+        access.wait_for_retired_writers(&retired_cid, deadline)?
+            && crate::paired_device::cleanup_revoked(journal, &retired_cid, &current)
     } else {
-        solstone_core_push::remove_cid_registrations(journal, &retired_cid)
-    }
-    .is_ok();
+        legacy_cleanup(journal, &retired_cid)
+    };
     #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
-    let succeeded = solstone_core_push::remove_cid_registrations(journal, &retired_cid).is_ok();
+    let succeeded = legacy_cleanup(journal, &retired_cid);
     record_push_result_checked(
         journal,
         caller_cid,
@@ -102,6 +105,11 @@ pub(crate) fn decide_linked(
         #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         access,
     )
+}
+
+fn legacy_cleanup(journal: &Path, retired: &str) -> bool {
+    crate::paired_device::end_device_notices(journal, retired);
+    solstone_core_push::remove_cid_registrations(journal, retired).is_ok()
 }
 
 fn unavailable() -> MigrationError {

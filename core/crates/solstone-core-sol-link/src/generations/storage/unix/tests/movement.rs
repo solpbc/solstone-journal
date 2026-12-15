@@ -442,7 +442,8 @@ fn visible_projection_needs_a_durable_checkpoint_on_every_retry() {
     let path = run.f.journal.join("link/authorized_clients.json");
     run.files
         .with_lock(false, |store| {
-            lock.check_successor(candidate).unwrap();
+            lock.check_successor(candidate, &Default::default())
+                .unwrap();
             tx::promote(store, id, 11).unwrap();
             assert!(lock.project_with(candidate, |_| Err(BAD)).is_err());
             assert!(lock.permits(cid).unwrap() && !lock.permits(X).unwrap());
