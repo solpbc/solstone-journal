@@ -296,7 +296,9 @@ impl Generations {
                 _,
             ) => Lookup::Unknown,
             (phase, _)
-                if phase.expired(now) || (kind == ProofKind::Move && phase != Phase::Active) =>
+                if phase.expired(now)
+                    || (kind == ProofKind::Move
+                        && (phase != Phase::Active || self.staged.contains_key(&id))) =>
             {
                 Lookup::Unknown
             }
@@ -311,7 +313,11 @@ impl Generations {
 
     fn active(&self, id: Id) -> Result<&Parents> {
         match (self.history.rows.get(&id), self.keys.get(&id)) {
-            (Some(row), Some(Secret::Live(keys, None))) if row.phase == Phase::Active => Ok(keys),
+            (Some(row), Some(Secret::Live(keys, None)))
+                if row.phase == Phase::Active && !self.staged.contains_key(&id) =>
+            {
+                Ok(keys)
+            }
             _ => Err(Denied::Ineligible),
         }
     }
@@ -405,14 +411,20 @@ impl Generations {
 
     /// Call only after verifying fresh traffic AUTH under the same lock.
     pub fn promote(&mut self, id: Id, now: u64) -> Result<Promotion> {
+        if self.staged.contains_key(&id) {
+            return Err(Denied::Ineligible);
+        }
+        self.promote_locked(id, now)
+    }
+
+    fn promote_locked(&mut self, id: Id, now: u64) -> Result<Promotion> {
         let row = self.history.rows.get(&id).ok_or(Denied::Ineligible)?;
         if row.phase.expired(now) || !matches!(self.keys.get(&id), Some(Secret::Live(..))) {
             return Err(Denied::Ineligible);
         }
         let effect = match row.phase {
             Phase::Active => return Ok(Promotion::Existing),
-            // Staged pairings need the locked ledger projection first.
-            Phase::Provisional(_) if !self.staged.contains_key(&id) => Promotion::Paired(row.cid),
+            Phase::Provisional(_) => Promotion::Paired(row.cid),
             Phase::Migrating => Promotion::Enforced(row.cid),
             Phase::Moving(_) => {
                 let parent = row.origin.as_ref().ok_or(Denied::Unavailable)?.parent;

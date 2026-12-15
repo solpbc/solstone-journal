@@ -11,7 +11,7 @@ use solstone_core_sol_link::generations::{
     carriers::{Drain, Lease},
     publication::{
         self, ProofView,
-        admission::{AdmissionGuard, Candidate, Committed, Status},
+        admission::{AdmissionGuard, Candidate, Committed, PairProjection, Status},
     },
 };
 use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
@@ -25,6 +25,8 @@ pub(super) struct Service {
     pub(super) locking: tokio::sync::Notify,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) lose_registration: AtomicBool,
+    #[cfg(all(test, feature = "full-tests", unix))]
+    pub(super) interrupt_pair: std::sync::atomic::AtomicU8,
     #[cfg(all(test, feature = "full-tests", unix))]
     pub(super) registered: tokio::sync::Notify,
     pub(super) draining: tokio::sync::Notify,
@@ -140,6 +142,31 @@ impl AdmissionGuard for Policy<'_> {
                     .move_signer()
                     .map_err(|_| Refusal::Unavailable)?,
             );
+        }
+        Ok(())
+    }
+
+    fn pairing(&mut self, pair: PairProjection<'_>) -> Result<(), Refusal> {
+        if !self.still_current() {
+            return Err(Refusal::Unavailable);
+        }
+        #[cfg(all(test, feature = "full-tests", unix))]
+        let interrupt = if pair.committed() {
+            self.guard.service.interrupt_pair.swap(0, Ordering::AcqRel)
+        } else {
+            0
+        };
+        #[cfg(all(test, feature = "full-tests", unix))]
+        if interrupt == 1 {
+            return Err(Refusal::Unavailable);
+        }
+        self.guard
+            .ledger
+            .pairing(pair)
+            .map_err(|_| Refusal::Unavailable)?;
+        #[cfg(all(test, feature = "full-tests", unix))]
+        if interrupt == 2 {
+            return Err(Refusal::Unavailable);
         }
         Ok(())
     }

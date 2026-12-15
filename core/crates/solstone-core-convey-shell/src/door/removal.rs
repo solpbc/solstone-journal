@@ -318,6 +318,7 @@ pub(super) fn service(
         stopped: Default::default(),
         locking: Default::default(),
         lose_registration: Default::default(),
+        interrupt_pair: Default::default(),
         registered: Default::default(),
         draining: Default::default(),
         choice_drain_limit: std::time::Duration::from_secs(10),

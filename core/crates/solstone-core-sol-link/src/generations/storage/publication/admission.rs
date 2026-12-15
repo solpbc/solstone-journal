@@ -58,12 +58,44 @@ impl Committed {
     }
 }
 
+/// A verified traffic proof for one staged pairing, borrowed only under
+/// both locks. A preflight cannot publish a row.
+pub struct PairProjection<'a> {
+    pub(in crate::generations::storage) candidate: Candidate,
+    pub(in crate::generations::storage) stage: &'a Staging,
+    pub(in crate::generations::storage) roots:
+        Option<[solstone_core_journal_io::ObjectIdentity; 2]>,
+    pub(in crate::generations::storage) committed: bool,
+}
+
+impl PairProjection<'_> {
+    pub fn committed(&self) -> bool {
+        self.committed
+    }
+
+    fn apply(self, guard: &mut impl AdmissionGuard) -> Approval<()> {
+        if self.roots.is_none()
+            || self.candidate.kind != ProofKind::Traffic
+            || self.candidate.predecessor.is_some()
+            || !self.stage.role.is_empty()
+        {
+            return Err(Refusal::Unavailable);
+        }
+        guard.pairing(self)
+    }
+}
+
 /// The caller holds authorization and restore exclusion for this lifetime.
 /// Never perform network IO or reacquire the generation lock here.
 pub trait AdmissionGuard {
     /// Check the current ledger, pending owner action and eligibility.
     /// An already-active successor may still require ledger reconciliation.
     fn authorize(&mut self, candidate: Candidate) -> Approval<()>;
+
+    /// Preflight a staged pairing, then project only after durable promotion.
+    fn pairing(&mut self, _pair: PairProjection<'_>) -> Approval<()> {
+        Err(Refusal::Unavailable)
+    }
 
     /// Check the leg again after any blocking authorization or cleanup.
     fn still_current(&self) -> bool;
@@ -243,10 +275,20 @@ pub(super) fn locked<S>(
         },
         limits,
         |_, _| {
-            let allowed = guard.authorize(candidate);
+            let pairing = home.staged.contains_key(&id);
+            let allowed = match home.staged.get(&id) {
+                Some(stage) => PairProjection {
+                    candidate,
+                    stage,
+                    roots,
+                    committed: false,
+                }
+                .apply(guard),
+                None => guard.authorize(candidate),
+            };
             // Check again after authorization. An expiry observed while waiting
             // wins even if the OS clock was subsequently set back.
-            let (history, now) = at_decision(store, history, &mut home, id, &mut time)
+            let (mut history, now) = at_decision(store, history, &mut home, id, &mut time)
                 .inspect_err(|_| {
                     refresh = false;
                 })?;
@@ -262,17 +304,36 @@ pub(super) fn locked<S>(
             // if the leg is lost. The caller can still drop the reply.
             let transition = match kind {
                 ProofKind::Move => Promotion::Existing,
-                ProofKind::Traffic => home.promote(id, now).map_err(|e| match e {
+                ProofKind::Traffic => home.promote_locked(id, now).map_err(|e| match e {
                     Denied::Ineligible => Refusal::Unknown,
                     _ => Refusal::Unavailable,
                 })?,
             };
-            if transition != Promotion::Existing
-                && publish(store, Some(history), &home, now).is_err()
-            {
+            let mut failed = |_| {
                 refresh = false;
                 guard.fence(candidate);
-                return Err(Refusal::Unavailable);
+                Refusal::Unavailable
+            };
+            if transition != Promotion::Existing {
+                history = publish(store, Some(history), &home, now).map_err(&mut failed)?;
+            }
+            if let Some(stage) = home.staged.get(&id) {
+                // A failed projection leaves durable Active + staging.
+                // A retry still has to authenticate and check that exact row.
+                PairProjection {
+                    candidate,
+                    stage,
+                    roots,
+                    committed: true,
+                }
+                .apply(guard)
+                .inspect_err(|_| guard.fence(candidate))?;
+                home.staged.remove(&id);
+                if publish(store, Some(history), &home, now).is_err() {
+                    refresh = false;
+                    guard.fence(candidate);
+                    return Err(Refusal::Unavailable);
+                }
             }
             guard
                 .register(&Committed {
@@ -283,7 +344,8 @@ pub(super) fn locked<S>(
                 .inspect_err(|_| {
                     // Publication succeeded. A screen allows another proof to
                     // reach the locked ledger check, never an unlocked grant.
-                    refresh = candidate.predecessor.is_some() && guard.retries_projection();
+                    refresh =
+                        (pairing || candidate.predecessor.is_some()) && guard.retries_projection();
                     guard.fence(candidate);
                 })
         },

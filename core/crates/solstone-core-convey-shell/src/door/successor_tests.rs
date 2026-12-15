@@ -5,10 +5,10 @@ use super::*;
 use spl_core::movement::{MoveRequest, Moved};
 use std::os::unix::fs::MetadataExt;
 
-struct Device {
-    id: [u8; 16],
-    parents: Parents,
-    cid: String,
+pub(super) struct Device {
+    pub(super) id: [u8; 16],
+    pub(super) parents: Parents,
+    pub(super) cid: String,
 }
 
 impl Device {
@@ -76,7 +76,7 @@ impl Device {
             cid: format!("sha256:{}", spl_core::ca::sha256_hex(moved.leaf())),
         }
     }
-    async fn refused(&self, d: &DoorLifecycle, kind: ProofKind, status: u8) {
+    pub(super) async fn refused(&self, d: &DoorLifecycle, kind: ProofKind, status: u8) {
         let mut peer = open(d).await;
         let pending = self.prove(&mut peer, kind).await;
         let mut reply = [0; 34];
@@ -117,7 +117,7 @@ impl Device {
         assert!(res.body == format!("ViaSpl {}", self.cid).as_bytes());
         peer
     }
-    async fn connect(&self, d: &DoorLifecycle) -> Client {
+    pub(super) async fn connect(&self, d: &DoorLifecycle) -> Client {
         let mut peer = open(d).await;
         let pending = self.prove(&mut peer, ProofKind::Traffic).await;
         self.finish(peer, pending).await

@@ -112,8 +112,23 @@ pub(super) struct Staging {
 }
 
 impl Staging {
-    fn valid(&self, until: u64) -> bool {
-        self.at.checked_add(PROVISIONAL) == Some(until)
+    fn timestamp(&self) -> Option<String> {
+        time::OffsetDateTime::from_unix_timestamp(self.at.try_into().ok()?)
+            .ok()?
+            .format(&time::format_description::well_known::Rfc3339)
+            .ok()
+    }
+
+    fn valid(&self, phase: Phase, wall: u64) -> bool {
+        let timely = match phase {
+            Phase::Provisional(until) => {
+                wall >= self.at && self.at.checked_add(PROVISIONAL) == Some(until)
+            }
+            Phase::Active => self.at.checked_add(PROVISIONAL).is_some(),
+            _ => false,
+        };
+        timely
+            && self.timestamp().is_some()
             && self.role.is_empty()
             && self
                 .platform
@@ -231,7 +246,9 @@ impl Entry {
                 staging,
             } => {
                 let row = history.rows.get(&id).ok_or(BAD)?;
-                if (staging.is_some() && !matches!(phase, Phase::Provisional(_)))
+                if (staging.is_some()
+                    && (row.origin.is_some()
+                        || !matches!(phase, Phase::Provisional(_) | Phase::Active)))
                     || row.phase != phase
                     || row.cid != cid
                     || row.floor != floor
@@ -388,13 +405,13 @@ impl Generations {
         let mut invalid = Vec::new();
         for (id, entry) in file.entries {
             if let Entry::Live {
-                phase: Phase::Provisional(until),
+                phase,
                 staging: Some(value),
                 ..
             } = &entry
             {
                 match serde_json::from_value::<Staging>(value.clone()) {
-                    Ok(stage) if stage.valid(*until) && now >= stage.at => {
+                    Ok(stage) if stage.valid(*phase, now) => {
                         state.staged.insert(id, stage);
                     }
                     _ => invalid.push(id),
@@ -417,7 +434,7 @@ impl Generations {
         self.history
             .rows
             .get_mut(&id)
-            .expect("validated provisional")
+            .expect("validated pairing")
             .phase = Phase::Unknown;
         self.staged.remove(&id);
         self.keys.remove(&id);

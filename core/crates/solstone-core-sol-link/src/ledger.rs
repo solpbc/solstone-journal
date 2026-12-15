@@ -1126,6 +1126,19 @@ fn pairing_from_entry(entry: &ClientEntry) -> PairingIdentityFields {
     PairingIdentityFields::from_object(value.as_object().expect("client JSON is an object"))
 }
 
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub(crate) fn paired_row(bytes: &[u8], mut entry: ClientEntry) -> Option<Value> {
+    let clients = parse_authorized(Path::new("authorized_clients.json"), bytes).ok()??;
+    entry.label_ordinal = match clients.get(&entry.fingerprint) {
+        Some(existing) => existing.label_ordinal,
+        None => allocate_label_ordinal(&clients, entry.base_label(), &entry.fingerprint),
+    };
+    Some(client_to_json(&entry))
+}
+
 fn client_to_json(entry: &ClientEntry) -> Value {
     let mut object = Map::from_iter([
         ("fingerprint".to_owned(), json!(entry.fingerprint)),

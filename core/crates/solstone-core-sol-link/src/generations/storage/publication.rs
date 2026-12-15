@@ -210,10 +210,11 @@ fn purge_staging(
 ) -> bool {
     let mut changed = false;
     for &(id, row) in &history.rows {
-        if matches!(row.phase, Phase::Provisional(_))
-            && (clock.fenced.contains(&id)
-                || home.history.rows[&id].phase == Phase::Unknown
-                || home.staged.get(&id).is_some_and(|stage| wall < stage.at))
+        if (row.phase == Phase::Active && home.history.rows[&id].phase == Phase::Unknown)
+            || (matches!(row.phase, Phase::Provisional(_))
+                && (clock.fenced.contains(&id)
+                    || home.history.rows[&id].phase == Phase::Unknown
+                    || home.staged.get(&id).is_some_and(|stage| wall < stage.at)))
         {
             clock.fenced.insert(id);
             home.discard(id);

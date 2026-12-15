@@ -77,6 +77,7 @@ fn install_with_limit(
         stopped: Default::default(),
         locking: Default::default(),
         lose_registration: Default::default(),
+        interrupt_pair: Default::default(),
         registered: Default::default(),
         draining: Default::default(),
         choice_drain_limit,
@@ -1378,7 +1379,30 @@ async fn old_network_carrier_cannot_remove_after_service_attachment() {
     let before = std::fs::read(f.root.join("link/authorized_clients.json")).unwrap();
     let cid = target(&f, 0);
     delete_device(&mut stale, &cid).await;
-    closed(&mut stale).await;
+    // Dropping a refused HomeStream queues a cancellation. The driver may
+    // flush that reset before it observes carrier shutdown. Never allow
+    // application data, an unrelated frame or an open carrier.
+    let cancel = spl_core::frame::Frame::reset(1, spl_core::frame::RESET_CANCEL)
+        .encode()
+        .unwrap();
+    let mut bytes = Vec::new();
+    let end = timeout(
+        Duration::from_secs(2),
+        (&mut stale)
+            .take((cancel.len() + 1) as u64)
+            .read_to_end(&mut bytes),
+    )
+    .await
+    .unwrap();
+    if let Err(e) = end {
+        assert!(matches!(
+            e.kind(),
+            std::io::ErrorKind::UnexpectedEof
+                | std::io::ErrorKind::ConnectionReset
+                | std::io::ErrorKind::ConnectionAborted
+        ));
+    }
+    assert!(bytes.is_empty() || bytes == cancel);
     assert_eq!(
         std::fs::read(f.root.join("link/authorized_clients.json")).unwrap(),
         before

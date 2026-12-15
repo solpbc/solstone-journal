@@ -192,6 +192,12 @@ fn decode(jid: Id, bytes: &[u8]) -> Result<Generations> {
     for (id, entry) in file.entries {
         home.unused(id).map_err(|_| BAD)?;
         match &entry {
+            // A committed but incomplete projection is never a backup cut.
+            Entry::Live {
+                phase: Phase::Active,
+                staging: Some(_),
+                ..
+            } => return Err(BAD),
             Entry::Live {
                 cid,
                 floor,

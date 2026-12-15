@@ -182,6 +182,45 @@ pub(in crate::generations::storage) fn move_fingerprint(
     encode(&raw)
 }
 
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+pub(in crate::generations::storage) fn pair_row(
+    jid: Id,
+    ledger: Option<&[u8]>,
+    cid: Cid,
+    entry: crate::ledger::ClientEntry,
+    repair: bool,
+) -> Result<Option<Vec<u8>>> {
+    let bytes = ledger.unwrap_or(b"[]");
+    let ids = seed_inventory(jid, bytes)?;
+    let rows = inventory(jid, Some(bytes))?;
+    let value = crate::ledger::paired_row(bytes, entry).ok_or(BAD)?;
+    if ids.contains(&cid) {
+        let row = rows
+            .raw
+            .iter()
+            .find(|(key, _)| *key == Some(cid))
+            .ok_or(BAD)?
+            .1;
+        if !repair
+            || serde_json::from_str::<serde_json::Value>(row.get()).map_err(|_| BAD)? != value
+        {
+            return Err(BAD);
+        }
+        return Ok(None);
+    }
+    let added = serde_json::value::to_raw_value(&value).map_err(|_| BAD)?;
+    let mut raw: Vec<_> = rows.raw.iter().map(|(_, r)| *r).collect();
+    raw.push(&added);
+    let changed = encode(&raw)?;
+    if !seed_inventory(jid, &changed)?.contains(&cid) {
+        return Err(BAD);
+    }
+    Ok(Some(changed))
+}
+
 fn inventory(jid: Id, ledger: Option<&[u8]>) -> Result<Inventory<'_>> {
     let raw: Vec<&RawValue> = match ledger {
         None => Vec::new(),

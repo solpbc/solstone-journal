@@ -133,42 +133,55 @@ fn original_deadline_and_rewind_survive_reopen() {
 
 #[test]
 fn damaged_staging_does_not_override_record_integrity() {
-    let mut s = staged();
-    let mut file: KeyFile = parse(s.protected.visible.as_ref().unwrap()).unwrap();
-    for (id, entry) in &mut file.entries {
-        if *id == A {
-            let Entry::Live {
-                staging: Some(value),
-                ..
-            } = entry
-            else {
-                panic!()
-            };
-            value["role"] = "invalid".into();
+    for committed in [false, true] {
+        let mut s = staged();
+        if committed {
+            change(&mut s, 11, |home, now| home.promote_locked(A, now)).unwrap();
         }
+        let mut file: KeyFile = parse(s.protected.visible.as_ref().unwrap()).unwrap();
+        for (id, entry) in &mut file.entries {
+            if *id == A {
+                let Entry::Live {
+                    staging: Some(value),
+                    ..
+                } = entry
+                else {
+                    panic!()
+                };
+                if committed {
+                    value["at"] = (1_u64 << 63).into();
+                } else {
+                    value["role"] = "invalid".into();
+                }
+            }
+        }
+        let protected = encode(&file).unwrap();
+        s.protected.write(&protected, Publication::Durable);
+        let writes = s.writes;
+        assert!(inspect(&mut s, 12, |_, _| Ok(())).is_err());
+        assert_eq!(s.writes, writes);
+        let Manifest::Committed(mut h) =
+            Manifest::read(JOURNAL, s.history.visible.as_ref().unwrap()).unwrap()
+        else {
+            panic!()
+        };
+        h.digest = sha256(&protected);
+        s.history.write(
+            &Manifest::Committed(h).bytes().unwrap(),
+            Publication::Durable,
+        );
+        s.assert_survivor(false);
+        assert!(!contains_names(&s.protected));
+        s.crash(false);
+        s.assert_survivor(false);
+        inspect(&mut s, 102, |home, _| {
+            assert!(matches!(
+                home.lookup(A, ProofKind::Move, 102),
+                Lookup::Unknown
+            ));
+            assert!(home.keys.contains_key(&B));
+            Ok(())
+        })
+        .unwrap();
     }
-    let protected = encode(&file).unwrap();
-    s.protected.write(&protected, Publication::Durable);
-    let writes = s.writes;
-    assert!(inspect(&mut s, 12, |_, _| Ok(())).is_err());
-    assert_eq!(s.writes, writes);
-    let Manifest::Committed(mut h) =
-        Manifest::read(JOURNAL, s.history.visible.as_ref().unwrap()).unwrap()
-    else {
-        panic!()
-    };
-    h.digest = sha256(&protected);
-    s.history.write(
-        &Manifest::Committed(h).bytes().unwrap(),
-        Publication::Durable,
-    );
-    s.assert_survivor(false);
-    assert!(!contains_names(&s.protected));
-    s.crash(false);
-    s.assert_survivor(false);
-    inspect(&mut s, 102, |home, _| {
-        assert!(home.keys.contains_key(&B));
-        Ok(())
-    })
-    .unwrap();
 }

@@ -156,3 +156,83 @@ fn dropped_generations_cannot_return_as_legacy_after_expiry_or_move() {
             .is_ok()
     );
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_partly_projected_pairing_is_not_a_backup_even_with_the_ordinary_row() {
+    let mut home = active();
+    let ticket = home.issue(B, Y).unwrap();
+    home.commit(ticket, keys(24), 15).unwrap();
+    home.staged.insert(
+        B,
+        Staging {
+            label: "Bench".into(),
+            client_label: None,
+            platform: None,
+            role: String::new(),
+            at: 15,
+        },
+    );
+    let ledger = writer(&[X, Y]);
+    let provisional = home.records().unwrap().protected;
+    assert!(prepare(&home, &provisional, Some(&writer(&[X]))).is_ok());
+    assert!(home.promote_locked(B, 16) == Ok(Promotion::Paired(Y)));
+    let partial = home.records().unwrap().protected;
+    let consistent = encode(&Consistency::new(JOURNAL, &partial, Some(&ledger))).unwrap();
+    assert!(prepare(&home, &partial, Some(&ledger)).is_err());
+    assert!(
+        selection(&partial, Some(&ledger), &consistent)
+            .verify(&|_| true)
+            .is_err()
+    );
+    home.staged.remove(&B);
+    let protected = home.records().unwrap().protected;
+    let record = prepare(&home, &protected, Some(&ledger)).unwrap();
+    assert!(
+        selection(&protected, Some(&ledger), &record)
+            .verify(&|_| true)
+            .is_ok()
+    );
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn ordinary_row_cannot_admit_malformed_staging_after_recovery() {
+    use crate::generations::tests::{A, check};
+    use spl_core::proof::{Outcome, ProofKind};
+    let mut home = active();
+    let ticket = home.issue(B, Y).unwrap();
+    home.commit(ticket, keys(24), 15).unwrap();
+    home.staged.insert(
+        B,
+        Staging {
+            label: "Bench".into(),
+            client_label: None,
+            platform: None,
+            role: String::new(),
+            at: 15,
+        },
+    );
+    home.promote_locked(B, 16).unwrap();
+    let ledger = writer(&[X, Y]);
+    assert!(seed_inventory(JOURNAL, &ledger).unwrap().contains(&Y));
+    let mut resumed = Generations::load_records(JOURNAL, &home.records().unwrap(), 10).unwrap();
+    assert!(resumed.staged.contains_key(&B));
+    resumed.staged.get_mut(&B).unwrap().at = 1_u64 << 63;
+    let recovered = Generations::load_records(JOURNAL, &resumed.records().unwrap(), 18).unwrap();
+    let clean = recovered.records().unwrap();
+    let reopened = Generations::load_records(JOURNAL, &clean, 19).unwrap();
+    assert!(reopened.staged.is_empty() && !reopened.permits_legacy(Y));
+    for kind in [ProofKind::Traffic, ProofKind::Move] {
+        check(&reopened, B, &keys(24), kind, 19, Outcome::Retry);
+    }
+    check(
+        &reopened,
+        A,
+        &keys(8),
+        ProofKind::Traffic,
+        19,
+        Outcome::Traffic(A),
+    );
+    assert!(prepare(&reopened, &clean.protected, Some(&ledger)).is_err());
+}

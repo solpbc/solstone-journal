@@ -85,3 +85,9 @@ impl AdmissionLedger<'_> {
     any(feature = "test-hooks", all(test, feature = "full-tests"))
 ))]
 mod successor;
+
+#[cfg(all(
+    any(target_os = "linux", target_os = "macos"),
+    any(feature = "test-hooks", all(test, feature = "full-tests"))
+))]
+mod pairing;

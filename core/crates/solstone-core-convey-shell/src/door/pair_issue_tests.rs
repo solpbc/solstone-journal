@@ -411,3 +411,140 @@ async fn commit_is_durable_before_ack_without_ordinary_access() {
         .unwrap()
         .unwrap();
 }
+
+async fn staged_device(f: &Fixture, d: &DoorLifecycle) -> successor_tests::Device {
+    let config = active_config(d);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (ok, observed) = timeout(LIMIT, async {
+        tokio::join!(
+            serve(listener, &config, "two-ack"),
+            pair_client(addr, f, "two-ack")
+        )
+    })
+    .await
+    .unwrap();
+    assert!(ok);
+    let (id, material) = observed.unwrap();
+    let (cid, parents) = material.unwrap();
+    assert!(!lock(&config).permits(cid).unwrap());
+    let digest = cid.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    successor_tests::Device {
+        id,
+        parents,
+        cid: format!("sha256:{digest}"),
+    }
+}
+
+#[tokio::test]
+async fn first_traffic_projects_one_ordinary_row_and_preserves_siblings() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let path = f.root.join("link/authorized_clients.json");
+    let mut rows: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    rows[0]["device_label"] = json!("Bench");
+    rows[0]["future"] = json!({"untouched":[123]});
+    std::fs::write(&path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let device = staged_device(&f, &d).await;
+    let mut ledger = AuthorizationLedger::new(&f.root);
+    assert!(ledger.get(&device.cid).is_none());
+    ping(&mut device.connect(&d).await).await;
+    let entry = ledger.get(&device.cid).unwrap();
+    assert_eq!(entry.device_label, "Bench");
+    assert_eq!(entry.label_ordinal, 2);
+    assert!(entry.client_label.is_empty());
+    assert_eq!(entry.platform.unwrap().as_wire(), "linux");
+    let current = std::fs::read(&path).unwrap();
+    let after: serde_json::Value = serde_json::from_slice(&current).unwrap();
+    assert_eq!(
+        after.as_array().unwrap().len(),
+        rows.as_array().unwrap().len() + 1
+    );
+    assert_eq!(after[0], rows[0]);
+    ping(&mut device.connect(&d).await).await;
+    assert!(std::fs::read(&path).unwrap() == current);
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn interrupted_pairing_retries_only_this_committed_generation() {
+    for step in [1, 2, 3] {
+        for action in ["retry", "restart", "remove"] {
+            let f = Fixture::established(2);
+            let mut d = identity_door(&f);
+            let account = install(&f, &d, Seed::Migration);
+            assert!(d.ensure_started().await);
+            let pair = staged_device(&f, &d).await;
+            let service = d.loopback_carriers.proofs().unwrap();
+            if step == 3 {
+                service.lose_registration.store(true, Ordering::Release);
+            } else {
+                service.interrupt_pair.store(step, Ordering::Release);
+            }
+            pair.refused(&d, ProofKind::Traffic, 3).await;
+            let mut ledger = AuthorizationLedger::new(&f.root);
+            assert_eq!(ledger.get(&pair.cid).is_some(), step != 1);
+            if step == 2 {
+                pair.refused(&d, ProofKind::Move, 2).await;
+            }
+            if action == "restart" {
+                d.shutdown_and_wait().await;
+                d = identity_door(&f);
+                let files = HomeFiles::open(&f.root, account.path(), fixture_jid(&f)).unwrap();
+                let view = files
+                    .with_lock(false, |s| publication::start_view(s, now() + 1000).unwrap())
+                    .unwrap();
+                d.loopback_carriers
+                    .attach(crate::door::removal::service(files, view));
+                assert!(d.ensure_started().await);
+            }
+            if action == "remove" {
+                let request = json!({"fingerprint":pair.cid}).to_string();
+                let status = owner_remove(&f, &d, "/app/link/unpair", &request, "POST").await;
+                // The legacy unpair response reports whether an ordinary
+                // row was removed. The proof below checks actual revocation.
+                assert_eq!(status, if step == 1 { 400 } else { 200 });
+                pair.refused(&d, ProofKind::Traffic, 1).await;
+                assert!(ledger.get(&pair.cid).is_none());
+            } else {
+                ping(&mut legacy(&f, &d, 1).await).await;
+                ping(&mut pair.connect(&d).await).await;
+                assert!(ledger.get(&pair.cid).is_some());
+            }
+            d.shutdown_and_wait().await;
+        }
+    }
+}
+
+#[tokio::test]
+async fn first_traffic_can_create_the_ledger_but_cannot_rewrite_it() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let path = f.root.join("link/authorized_clients.json");
+    std::fs::remove_file(&path).unwrap();
+    let pair = staged_device(&f, &d).await;
+    assert!(!path.exists());
+    std::fs::write(&path, b"{").unwrap();
+    private_ledger(&f);
+    pair.refused(&d, ProofKind::Traffic, 3).await;
+    assert_eq!(std::fs::read(&path).unwrap(), b"{");
+    std::fs::remove_file(&path).unwrap();
+    ping(&mut pair.connect(&d).await).await;
+    let mut ledger = AuthorizationLedger::new(&f.root);
+    assert_eq!(ledger.snapshot().len(), 1);
+    assert!(ledger.get(&pair.cid).is_some());
+    let second = staged_device(&f, &d).await;
+    let mut rows: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    rows[0]["fingerprint"] = json!(second.cid);
+    let collision = serde_json::to_vec(&rows).unwrap();
+    std::fs::write(&path, &collision).unwrap();
+    second.refused(&d, ProofKind::Traffic, 3).await;
+    assert!(std::fs::read(&path).unwrap() == collision);
+    d.shutdown_and_wait().await;
+}

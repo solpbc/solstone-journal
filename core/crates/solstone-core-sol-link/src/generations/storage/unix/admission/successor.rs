@@ -52,7 +52,17 @@ impl AdmissionLedger<'_> {
         candidate: Candidate,
         checkpoint: impl FnOnce(&FlatDirectory) -> Result<()>,
     ) -> Result<()> {
-        let (link, mut held, replace) = self.successor_row(candidate)?;
+        let (link, held, replace) = self.successor_row(candidate)?;
+        self.publish_ledger(link, held, replace, checkpoint)
+    }
+
+    pub(super) fn publish_ledger(
+        &self,
+        link: FlatDirectory,
+        mut held: Option<Held>,
+        replace: Option<Vec<u8>>,
+        checkpoint: impl FnOnce(&FlatDirectory) -> Result<()>,
+    ) -> Result<()> {
         let current = || {
             if !self.current()
                 || io::read_only_locks_enabled()

@@ -95,7 +95,7 @@ pub(in crate::generations::storage::publication) fn stage_pair(
     };
     let now = store.clock().observe(wall);
     stage.at = now;
-    if now != wall || home.commit(ticket, parents, now).is_err() {
+    if now != wall || stage.timestamp().is_none() || home.commit(ticket, parents, now).is_err() {
         store.clock().refresh(home);
         return Persistence::NoWrite;
     }
