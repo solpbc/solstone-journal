@@ -39,6 +39,8 @@ pub(crate) struct Segment {
 
 type DayCounts = BTreeMap<String, usize>;
 
+const SPEAKERS_SCAN_WORKERS: usize = 4;
+
 pub async fn index(
     locale: Option<axum::Extension<ResponseLocale>>,
     Extension(root): Extension<Arc<JournalRoot>>,
@@ -262,22 +264,26 @@ fn parse_nonnegative(value: Option<&str>, default: usize) -> Option<usize> {
     Some(usize::try_from(parsed).unwrap_or(usize::MAX))
 }
 
-fn speaker_segment_counts(
+pub(crate) fn speaker_segment_counts(
     root: &Path,
     month: Option<&str>,
 ) -> Result<BTreeMap<String, usize>, CatalogBuildError> {
-    let mut counts = BTreeMap::new();
-    for day in day_dirs(root)? {
-        if month.is_some_and(|month| !day.starts_with(month)) {
-            continue;
-        }
-        let count = iter_segments(root, &day)?
+    let days: Vec<String> = day_dirs(root)?
+        .into_iter()
+        .filter(|day| month.is_none_or(|month| day.starts_with(month)))
+        .collect();
+    let count_day = |day: &str| -> Result<usize, CatalogBuildError> {
+        Ok(iter_segments(root, day)?
             .into_iter()
             .filter(|segment| {
                 parse_segment(&segment.time_key).is_some()
-                    && !audio_embedding_sources(&segment.path).is_empty()
+                    && has_audio_embedding_source(&segment.path)
             })
-            .count();
+            .count())
+    };
+    let day_counts = map_days_bounded(&days, count_day)?;
+    let mut counts = BTreeMap::new();
+    for (day, count) in days.into_iter().zip(day_counts) {
         if count > 0 {
             counts.insert(day, count);
         }
@@ -285,15 +291,16 @@ fn speaker_segment_counts(
     Ok(counts)
 }
 
-fn speaker_grid_counts(root: &Path) -> Result<(DayCounts, DayCounts), CatalogBuildError> {
+pub(crate) fn speaker_grid_counts(
+    root: &Path,
+) -> Result<(DayCounts, DayCounts), CatalogBuildError> {
     let admitted_speaker_ids = admitted_speaker_ids(&load_all_journal_entities(root));
-    let mut days = BTreeMap::new();
-    let mut activity = BTreeMap::new();
-    for day in day_dirs(root)? {
+    let days = day_dirs(root)?;
+    let scan_day = |day: &str| -> Result<(usize, usize), CatalogBuildError> {
         let mut activity_count = 0;
         let mut needs_review_count = 0;
-        for segment in iter_segments(root, &day)? {
-            if audio_embedding_sources(&segment.path).is_empty() {
+        for segment in iter_segments(root, day)? {
+            if !has_audio_embedding_source(&segment.path) {
                 continue;
             }
             activity_count += 1;
@@ -304,14 +311,72 @@ fn speaker_grid_counts(root: &Path) -> Result<(DayCounts, DayCounts), CatalogBui
                 needs_review_count += 1;
             }
         }
+        Ok((activity_count, needs_review_count))
+    };
+    let results = map_days_bounded(&days, scan_day)?;
+    let mut review_days = BTreeMap::new();
+    let mut activity = BTreeMap::new();
+    for (day, (activity_count, needs_review_count)) in days.into_iter().zip(results) {
         if activity_count > 0 {
             activity.insert(day.clone(), activity_count);
         }
         if needs_review_count > 0 {
-            days.insert(day, needs_review_count);
+            review_days.insert(day, needs_review_count);
         }
     }
-    Ok((days, activity))
+    Ok((review_days, activity))
+}
+
+fn map_days_bounded<T, F>(days: &[String], work: F) -> Result<Vec<T>, CatalogBuildError>
+where
+    T: Send,
+    F: Fn(&str) -> Result<T, CatalogBuildError> + Sync,
+{
+    if days.len() <= SPEAKERS_SCAN_WORKERS {
+        let mut out = Vec::with_capacity(days.len());
+        for day in days {
+            out.push(work(day)?);
+        }
+        return Ok(out);
+    }
+    type DayResult<T> = Result<T, CatalogBuildError>;
+    let worker_count = SPEAKERS_SCAN_WORKERS.min(days.len());
+    let next_idx = std::sync::atomic::AtomicUsize::new(0);
+    let worker_outputs: Vec<Vec<(usize, DayResult<T>)>> = std::thread::scope(|scope| {
+        let mut handles = Vec::with_capacity(worker_count);
+        for _ in 0..worker_count {
+            handles.push(scope.spawn(|| {
+                let mut local = Vec::new();
+                loop {
+                    let idx = next_idx.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if idx >= days.len() {
+                        break;
+                    }
+                    local.push((idx, work(&days[idx])));
+                }
+                local
+            }));
+        }
+        let mut results = Vec::with_capacity(worker_count);
+        for handle in handles {
+            match handle.join() {
+                Ok(local) => results.push(local),
+                Err(payload) => std::panic::resume_unwind(payload),
+            }
+        }
+        results
+    });
+    let mut ordered: Vec<Option<DayResult<T>>> = (0..days.len()).map(|_| None).collect();
+    for local in worker_outputs {
+        for (idx, result) in local {
+            ordered[idx] = Some(result);
+        }
+    }
+    let mut out = Vec::with_capacity(days.len());
+    for slot in ordered {
+        out.push(slot.expect("every day index scanned")?);
+    }
+    Ok(out)
 }
 
 pub(crate) fn scan_segment_embeddings(
@@ -416,6 +481,29 @@ pub(crate) fn parse_segment(key: &str) -> Option<(String, String, u64)> {
     ))
 }
 
+pub(crate) fn has_audio_embedding_source(path: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(path) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let file_name = entry.file_name();
+        let Some(name) = file_name.to_str() else {
+            continue;
+        };
+        let Some(stem) = name.strip_suffix(".npz") else {
+            continue;
+        };
+        if (stem == "audio"
+            || stem.ends_with("_audio")
+            || solstone_core_format::audio_archive::is_audio_archive_part_stem(stem))
+            && entry.path().is_file()
+        {
+            return true;
+        }
+    }
+    false
+}
+
 pub(crate) fn audio_embedding_sources(path: &Path) -> Vec<String> {
     let mut sources = fs::read_dir(path)
         .ok()
@@ -458,32 +546,34 @@ pub(crate) fn load_speaker_labels(path: &Path) -> Option<Value> {
 /// Resolve the same source and owner answers the transcript page shows. Keep
 /// unresolvable machine rows anonymous, so counts include the source's lines.
 pub(crate) fn effective_speaker_labels(path: &Path, requested: Option<&str>) -> Option<Value> {
+    if !solstone_core_transcripts::segment_may_have_who_spoke(path) {
+        return None;
+    }
     let (source, _) = solstone_core_transcripts::speaker_label_source(path);
     let who = solstone_core_transcripts::load_who_spoke(path, source.as_deref(), None);
     if !who.present() {
         return None;
     }
-    let raw = load_speaker_labels(path);
     if who.labels == solstone_core_transcripts::JournalLabels::Damaged && who.rows.is_empty() {
         // A present empty document and a wholly unreadable file have distinct
         // review states. Neither carries an admissible identity.
-        return raw.map(|_| json!({}));
+        return load_speaker_labels(path).map(|_| json!({}));
     }
-    let mut payload = raw.unwrap_or_else(|| json!({}));
-    let rows = if source.is_some()
+    if source.is_some()
         && requested.is_none_or(|requested| Some(requested) == source.as_deref())
         && who.owner_unreadable.is_none()
     {
-        who.rows.into_iter().map(Value::Object).collect()
-    } else {
-        payload
-            .get("labels")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .map(|row| json!({"sentence_id":row.get("sentence_id")}))
-            .collect()
-    };
+        let rows: Vec<Value> = who.rows.into_iter().map(Value::Object).collect();
+        return Some(json!({ "labels": rows }));
+    }
+    let mut payload = load_speaker_labels(path).unwrap_or_else(|| json!({}));
+    let rows = payload
+        .get("labels")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|row| json!({"sentence_id":row.get("sentence_id")}))
+        .collect();
     payload["labels"] = Value::Array(rows);
     Some(payload)
 }

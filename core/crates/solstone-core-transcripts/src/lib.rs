@@ -44,7 +44,7 @@ pub use speaker_coordinates::{
 pub use speech_view::speech_view;
 pub use who_spoke::{
     JournalLabels, OWNER_ANSWER_METHOD, OwnerAnswer, UnreadableAnswers, WhoSpoke, label_namings,
-    label_source_matches, load_who_spoke, retired_machine_source,
+    label_source_matches, load_who_spoke, retired_machine_source, segment_may_have_who_spoke,
 };
 
 pub use segment_page::{

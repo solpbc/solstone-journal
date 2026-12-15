@@ -280,10 +280,11 @@ pub use name_admission::{
 pub use observation::{FileObservation, FlatDirectoryEntry, NativeMtime, UnmatchedEntryPolicy};
 pub use path_ownership::{PathGateGuard, current_thread_holds_lock, hold_path_gate};
 pub use paths::{
-    DEFAULT_STREAM, DirEntry, DirEntryKind, PathOrDay, RecordIdentity, Segment, SegmentLayout,
-    SegmentLocatorIdentity, StreamLocation, check_record_identities, check_unique_record_keys,
-    contained_path, create_directory_with_mode, day_dirs, day_path, ensure_directory, is_day_key,
-    iter_segments, iter_segments_skipping_unreadable_streams, iter_segments_with_stream_filter,
+    ContainedChildFile, DEFAULT_STREAM, DirEntry, DirEntryKind, PathOrDay, RecordIdentity, Segment,
+    SegmentLayout, SegmentLocatorIdentity, StreamLocation, check_record_identities,
+    check_unique_record_keys, contained_path, create_directory_with_mode, day_dirs, day_path,
+    ensure_directory, inspect_contained_child_file, is_day_key, iter_segments,
+    iter_segments_skipping_unreadable_streams, iter_segments_with_stream_filter,
     iter_stream_segments, list_dir_entries, list_dir_entries_bounded, path_lexists,
     realpath_non_strict, resolve_configured_journal, resolve_journal_path, same_directory,
     segment_key_os, segment_origin, segment_path, utf8_identities,
@@ -310,9 +311,9 @@ pub use staged::{
     publish_staged_dir_exclusive,
 };
 pub use strict_segment::{
-    ExactLookupError, StrictCreateError, create_segment_parent_strict, create_segment_strict,
-    preflight_segment_admission, resolve_segment_exact, resolve_segment_locator_exact,
-    resolve_stream_exact,
+    ExactLookupError, StrictCreateError, StrictDayResolver, create_segment_parent_strict,
+    create_segment_strict, preflight_segment_admission, resolve_segment_exact,
+    resolve_segment_locator_exact, resolve_stream_exact,
 };
 #[cfg(windows)]
 pub use windows_disk_space::{

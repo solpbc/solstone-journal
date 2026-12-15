@@ -66,9 +66,16 @@ pub fn observe_entity_identity(
     entity_dir: &str,
 ) -> Result<IdentityObservation, EntityStoreError> {
     let path = identity_path(journal_root, entity_dir)?;
+    observe_entity_identity_at(&path, entity_dir)
+}
+
+pub(super) fn observe_entity_identity_at(
+    path: &Path,
+    entity_dir: &str,
+) -> Result<IdentityObservation, EntityStoreError> {
     #[cfg(any(test, feature = "test-hooks"))]
     super::test_counters::test_instrumentation::increment_identity_read();
-    Ok(match observe_json_durable(ArtifactId::Entity, &path) {
+    Ok(match observe_json_durable(ArtifactId::Entity, path) {
         DurableObservation::Present(Value::Null) => IdentityObservation::Absent,
         DurableObservation::Present(value) => match identity_snapshot(entity_dir, value)? {
             Some(snapshot) => IdentityObservation::Present(snapshot),
@@ -90,6 +97,18 @@ pub fn read_entity_identity(
     entity_dir: &str,
 ) -> Result<Option<IdentitySnapshot>, EntityStoreError> {
     Ok(match observe_entity_identity(journal_root, entity_dir)? {
+        IdentityObservation::Present(snapshot) => Some(snapshot),
+        IdentityObservation::Absent
+        | IdentityObservation::Malformed(_)
+        | IdentityObservation::Unreadable(_) => None,
+    })
+}
+
+pub(super) fn read_entity_identity_at(
+    path: &Path,
+    entity_dir: &str,
+) -> Result<Option<IdentitySnapshot>, EntityStoreError> {
+    Ok(match observe_entity_identity_at(path, entity_dir)? {
         IdentityObservation::Present(snapshot) => Some(snapshot),
         IdentityObservation::Absent
         | IdentityObservation::Malformed(_)

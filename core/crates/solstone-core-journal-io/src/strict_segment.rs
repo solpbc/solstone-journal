@@ -3,6 +3,7 @@
 
 //! Strict segment create and exact lookup against the journal root.
 
+use std::collections::HashMap;
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -251,6 +252,115 @@ pub fn resolve_segment_locator_exact(
     }
 }
 
+/// Reusable per-day strict segment resolver that validates `chronicle/<day>`
+/// and each named stream directory once while applying the same no-follow and
+/// containment checks as [`resolve_segment_locator_exact`] to every segment.
+pub struct StrictDayResolver<'a> {
+    journal_root: &'a Path,
+    canonical_root: PathBuf,
+    day_dir: PathBuf,
+    verified_streams: HashMap<String, PathBuf>,
+}
+
+impl<'a> StrictDayResolver<'a> {
+    /// Open a strict resolver for `chronicle/<day>`, returning `Ok(None)` when
+    /// `chronicle` or `day` does not exist.
+    pub fn open(journal_root: &'a Path, day: &str) -> Result<Option<Self>, ExactLookupError> {
+        check_lookup_component(day).map_err(|reason| ExactLookupError::InvalidComponent {
+            candidate: day.to_owned(),
+            reason,
+        })?;
+        let mut canonical_root = None;
+        let Some(chronicle_dir) = descend_step(
+            journal_root,
+            &mut canonical_root,
+            journal_root,
+            CHRONICLE_DIR,
+            true,
+        )?
+        else {
+            return Ok(None);
+        };
+        let Some(day_dir) = descend_step(
+            journal_root,
+            &mut canonical_root,
+            &chronicle_dir,
+            day,
+            false,
+        )?
+        else {
+            return Ok(None);
+        };
+        let canonical_root = match canonical_root {
+            Some(root) => root,
+            None => realpath_non_strict(journal_root).map_err(lookup_from_path_error)?,
+        };
+        Ok(Some(Self {
+            journal_root,
+            canonical_root,
+            day_dir,
+            verified_streams: HashMap::new(),
+        }))
+    }
+
+    /// Resolve one segment within this day using the same contract as
+    /// [`resolve_segment_locator_exact`].
+    pub fn resolve_segment(
+        &mut self,
+        stream: &str,
+        segment: &str,
+        layout: SegmentLayout,
+    ) -> Result<Option<PathBuf>, ExactLookupError> {
+        let parent = match layout {
+            SegmentLayout::Direct => {
+                if stream != DEFAULT_STREAM {
+                    return Err(ExactLookupError::LayoutMismatch {
+                        stream: stream.to_string(),
+                    });
+                }
+                check_lookup_component(segment).map_err(|reason| {
+                    ExactLookupError::InvalidComponent {
+                        candidate: segment.to_owned(),
+                        reason,
+                    }
+                })?;
+                &self.day_dir
+            }
+            SegmentLayout::Named => {
+                check_lookup_component(stream).map_err(|reason| {
+                    ExactLookupError::InvalidComponent {
+                        candidate: stream.to_owned(),
+                        reason,
+                    }
+                })?;
+                check_lookup_component(segment).map_err(|reason| {
+                    ExactLookupError::InvalidComponent {
+                        candidate: segment.to_owned(),
+                        reason,
+                    }
+                })?;
+                if !self.verified_streams.contains_key(stream) {
+                    let mut canonical = Some(self.canonical_root.clone());
+                    let Some(stream_dir) = descend_step(
+                        self.journal_root,
+                        &mut canonical,
+                        &self.day_dir,
+                        stream,
+                        false,
+                    )?
+                    else {
+                        return Ok(None);
+                    };
+                    self.verified_streams.insert(stream.to_owned(), stream_dir);
+                }
+                &self.verified_streams[stream]
+            }
+        };
+        let mut canonical = Some(self.canonical_root.clone());
+        descend_step(self.journal_root, &mut canonical, parent, segment, false)
+    }
+}
+
 fn admit_segment(
     journal_root: &Path,
     day: &str,
@@ -285,6 +395,74 @@ fn admit_segment(
     })
 }
 
+fn is_plain_contained_step(component: &str, metadata: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        !component.contains(['\\', ':'])
+            && metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (component, metadata);
+        true
+    }
+}
+
+fn descend_step(
+    journal_root: &Path,
+    canonical_root: &mut Option<PathBuf>,
+    parent: &Path,
+    component: &str,
+    verify_canonical: bool,
+) -> Result<Option<PathBuf>, ExactLookupError> {
+    let child = parent.join(component);
+    let metadata = match fs::symlink_metadata(&child) {
+        Ok(metadata) => metadata,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(source) => {
+            return Err(ExactLookupError::Io {
+                path: child,
+                source,
+            });
+        }
+    };
+    let kind = classify_no_follow(metadata.file_type());
+    if kind == ConflictKind::Directory {
+        if verify_canonical || !is_plain_contained_step(component, &metadata) {
+            ensure_contained_lookup_against(journal_root, canonical_root, &child)?;
+        }
+        return Ok(Some(child));
+    }
+    // A resolvable symlink whose target leaves the journal is an escape.
+    // Dangling and contained symlinks, files, and FIFOs are WrongKind.
+    // Genuine realpath I/O (ELOOP, EACCES, ...) must surface as Io, not
+    // WrongKind. A dangling symlink lexists, so canonicalize of the link
+    // itself fails with NotFound; that is still WrongKind.
+    if kind == ConflictKind::Symlink {
+        let root = resolve_canonical_root(journal_root, canonical_root)?;
+        match realpath_non_strict(&child) {
+            Ok(resolved) if !resolved.starts_with(root) => {
+                return Err(ExactLookupError::Containment(PathEscapeError {
+                    path: resolved,
+                    rel: child.strip_prefix(journal_root).map_or_else(
+                        |_| child.display().to_string(),
+                        |rel| rel.display().to_string(),
+                    ),
+                }));
+            }
+            Ok(_) => {}
+            Err(PathError::Io { source, .. }) if source.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(lookup_from_path_error(error)),
+        }
+    }
+    Err(ExactLookupError::WrongKind {
+        path: child,
+        kind: kind.as_wrong_kind().unwrap_or(NoFollowEntryKind::Other),
+    })
+}
+
 fn descend(journal_root: &Path, components: &[&str]) -> Result<Option<PathBuf>, ExactLookupError> {
     for component in components {
         check_lookup_component(component).map_err(|reason| ExactLookupError::InvalidComponent {
@@ -292,65 +470,48 @@ fn descend(journal_root: &Path, components: &[&str]) -> Result<Option<PathBuf>, 
             reason,
         })?;
     }
+    let mut canonical_root = None;
     let mut current = journal_root.to_path_buf();
     let mut levels = Vec::with_capacity(components.len() + 1);
     levels.push(CHRONICLE_DIR);
     levels.extend(components.iter().copied());
-    for component in levels {
-        let child = current.join(component);
-        let metadata = match fs::symlink_metadata(&child) {
-            Ok(metadata) => metadata,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-            Err(source) => {
-                return Err(ExactLookupError::Io {
-                    path: child,
-                    source,
-                });
-            }
+    for (index, component) in levels.into_iter().enumerate() {
+        let Some(next) = descend_step(
+            journal_root,
+            &mut canonical_root,
+            &current,
+            component,
+            index == 0,
+        )?
+        else {
+            return Ok(None);
         };
-        let kind = classify_no_follow(metadata.file_type());
-        if kind == ConflictKind::Directory {
-            ensure_contained_lookup(journal_root, &child)?;
-            current = child;
-            continue;
-        }
-        // A resolvable symlink whose target leaves the journal is an escape.
-        // Dangling and contained symlinks, files, and FIFOs are WrongKind.
-        // Genuine realpath I/O (ELOOP, EACCES, ...) must surface as Io, not
-        // WrongKind. A dangling symlink lexists, so canonicalize of the link
-        // itself fails with NotFound; that is still WrongKind.
-        if kind == ConflictKind::Symlink {
-            let root = realpath_non_strict(journal_root).map_err(lookup_from_path_error)?;
-            match realpath_non_strict(&child) {
-                Ok(resolved) if !resolved.starts_with(&root) => {
-                    return Err(ExactLookupError::Containment(PathEscapeError {
-                        path: resolved,
-                        rel: child.strip_prefix(journal_root).map_or_else(
-                            |_| child.display().to_string(),
-                            |rel| rel.display().to_string(),
-                        ),
-                    }));
-                }
-                Ok(_) => {}
-                Err(PathError::Io { source, .. }) if source.kind() == io::ErrorKind::NotFound => {}
-                Err(error) => return Err(lookup_from_path_error(error)),
-            }
-        }
-        return Err(ExactLookupError::WrongKind {
-            path: child,
-            kind: kind.as_wrong_kind().unwrap_or(NoFollowEntryKind::Other),
-        });
+        current = next;
     }
     Ok(Some(current))
 }
 
-fn ensure_contained(journal_root: &Path, candidate: &Path) -> Result<(), NameAdmissionError> {
-    let root = realpath_non_strict(journal_root).map_err(from_path_error)?;
-    let resolved = realpath_non_strict(candidate).map_err(from_path_error)?;
-    if resolved.starts_with(&root) {
+fn resolve_canonical_root<'a>(
+    journal_root: &Path,
+    canonical_root: &'a mut Option<PathBuf>,
+) -> Result<&'a Path, ExactLookupError> {
+    if canonical_root.is_none() {
+        *canonical_root = Some(realpath_non_strict(journal_root).map_err(lookup_from_path_error)?);
+    }
+    Ok(canonical_root.as_deref().expect("initialized above"))
+}
+
+fn ensure_contained_lookup_against(
+    journal_root: &Path,
+    canonical_root: &mut Option<PathBuf>,
+    candidate: &Path,
+) -> Result<(), ExactLookupError> {
+    let root = resolve_canonical_root(journal_root, canonical_root)?;
+    let resolved = realpath_non_strict(candidate).map_err(lookup_from_path_error)?;
+    if resolved.starts_with(root) {
         Ok(())
     } else {
-        Err(NameAdmissionError::Containment(PathEscapeError {
+        Err(ExactLookupError::Containment(PathEscapeError {
             path: resolved,
             rel: candidate.strip_prefix(journal_root).map_or_else(
                 |_| candidate.display().to_string(),
@@ -360,13 +521,13 @@ fn ensure_contained(journal_root: &Path, candidate: &Path) -> Result<(), NameAdm
     }
 }
 
-fn ensure_contained_lookup(journal_root: &Path, candidate: &Path) -> Result<(), ExactLookupError> {
-    let root = realpath_non_strict(journal_root).map_err(lookup_from_path_error)?;
-    let resolved = realpath_non_strict(candidate).map_err(lookup_from_path_error)?;
+fn ensure_contained(journal_root: &Path, candidate: &Path) -> Result<(), NameAdmissionError> {
+    let root = realpath_non_strict(journal_root).map_err(from_path_error)?;
+    let resolved = realpath_non_strict(candidate).map_err(from_path_error)?;
     if resolved.starts_with(&root) {
         Ok(())
     } else {
-        Err(ExactLookupError::Containment(PathEscapeError {
+        Err(NameAdmissionError::Containment(PathEscapeError {
             path: resolved,
             rel: candidate.strip_prefix(journal_root).map_or_else(
                 |_| candidate.display().to_string(),
@@ -1171,6 +1332,117 @@ mod unix_tests {
             other => panic!("{other:?}"),
         }
         assert!(!outside.join(STREAM).exists());
+    }
+
+    #[test]
+    fn strict_day_resolver_matches_exact_lookup_including_escapes_and_symlink_root() {
+        use super::StrictDayResolver;
+        use std::os::unix::fs::symlink;
+
+        let temporary = TempDir::new();
+        let real_journal = temporary.path().join("real-journal");
+        let linked_journal = temporary.path().join("linked-journal");
+        let outside = temporary.path().join("outside");
+        fs::create_dir_all(real_journal.join("chronicle").join(DAY).join(SEGMENT)).unwrap();
+        fs::create_dir_all(
+            real_journal
+                .join("chronicle")
+                .join(DAY)
+                .join(STREAM)
+                .join(SEGMENT),
+        )
+        .unwrap();
+        fs::create_dir(&outside).unwrap();
+        symlink(&real_journal, &linked_journal).unwrap();
+        symlink(
+            &outside,
+            real_journal
+                .join("chronicle")
+                .join(DAY)
+                .join(STREAM)
+                .join("000500_300"),
+        )
+        .unwrap();
+        symlink(
+            &outside,
+            real_journal.join("chronicle").join(DAY).join("escaped_s"),
+        )
+        .unwrap();
+        fs::write(
+            real_journal
+                .join("chronicle")
+                .join(DAY)
+                .join(STREAM)
+                .join("file_seg"),
+            b"x",
+        )
+        .unwrap();
+
+        let mut resolver = StrictDayResolver::open(&linked_journal, DAY)
+            .unwrap()
+            .expect("day present");
+        let direct = resolver
+            .resolve_segment(DEFAULT_STREAM, SEGMENT, SegmentLayout::Direct)
+            .unwrap()
+            .expect("direct segment");
+        assert_eq!(
+            Some(direct.clone()),
+            resolve_segment_locator_exact(
+                &linked_journal,
+                DAY,
+                DEFAULT_STREAM,
+                SEGMENT,
+                SegmentLayout::Direct,
+            )
+            .unwrap()
+        );
+        assert!(
+            direct.starts_with(&linked_journal),
+            "must preserve lexical journal_root prefix"
+        );
+
+        let named = resolver
+            .resolve_segment(STREAM, SEGMENT, SegmentLayout::Named)
+            .unwrap()
+            .expect("named segment");
+        assert_eq!(
+            Some(named),
+            resolve_segment_locator_exact(
+                &linked_journal,
+                DAY,
+                STREAM,
+                SEGMENT,
+                SegmentLayout::Named,
+            )
+            .unwrap()
+        );
+
+        assert_eq!(
+            resolver
+                .resolve_segment(STREAM, "999999_60", SegmentLayout::Named)
+                .unwrap(),
+            None
+        );
+        assert!(matches!(
+            resolver.resolve_segment(STREAM, "000500_300", SegmentLayout::Named),
+            Err(ExactLookupError::Containment(_))
+        ));
+        assert!(matches!(
+            resolver.resolve_segment("escaped_s", SEGMENT, SegmentLayout::Named),
+            Err(ExactLookupError::Containment(_))
+        ));
+        assert!(matches!(
+            resolver.resolve_segment(STREAM, "file_seg", SegmentLayout::Named),
+            Err(ExactLookupError::WrongKind { .. })
+        ));
+        assert!(matches!(
+            resolver.resolve_segment(STREAM, SEGMENT, SegmentLayout::Direct),
+            Err(ExactLookupError::LayoutMismatch { .. })
+        ));
+        assert!(matches!(
+            resolver.resolve_segment(STREAM, "a/b", SegmentLayout::Named),
+            Err(ExactLookupError::InvalidComponent { .. })
+        ));
     }
 
     fn mkfifo(path: &Path) {

@@ -6,10 +6,13 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries};
+use solstone_core_journal_io::{
+    ContainedChildFile, DirEntryKind, contained_path, inspect_contained_child_file,
+    list_dir_entries, resolve_journal_path,
+};
 
 use super::error::EntityStoreError;
-use super::identity::{IdentitySnapshot, read_entity_identity};
+use super::identity::{IdentitySnapshot, read_entity_identity, read_entity_identity_at};
 
 /// In-memory lookup from effective identity id to its entity directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,6 +163,24 @@ pub(super) fn identity_groups(
     identity_groups_in(journal_root, solstone_core_cli_copy::ENGLISH)
 }
 
+fn read_contained_entity_identity(
+    journal_root: &Path,
+    entities_dir: &Path,
+    entity_dir: &str,
+) -> Result<Option<IdentitySnapshot>, EntityStoreError> {
+    let rel = format!("entities/{entity_dir}/entity.json");
+    resolve_journal_path(journal_root, &rel)?;
+    match inspect_contained_child_file(entities_dir, entity_dir, "entity.json") {
+        ContainedChildFile::Present(candidate) => read_entity_identity_at(&candidate, entity_dir),
+        ContainedChildFile::Absent => {
+            #[cfg(any(test, feature = "test-hooks"))]
+            super::test_counters::test_instrumentation::increment_identity_read();
+            Ok(None)
+        }
+        ContainedChildFile::Fallback => read_entity_identity(journal_root, entity_dir),
+    }
+}
+
 pub(super) fn identity_groups_in(
     journal_root: &Path,
     diagnostic_locale: &str,
@@ -174,7 +195,7 @@ pub(super) fn identity_groups_in(
             continue;
         }
         let entity_dir = entry.name.to_string_lossy().into_owned();
-        match read_entity_identity(journal_root, &entity_dir) {
+        match read_contained_entity_identity(journal_root, &entities_dir, &entity_dir) {
             Ok(Some(identity)) => groups
                 .entry(identity.entity_id().to_owned())
                 .or_default()
@@ -204,5 +225,49 @@ fn source(identity: &IdentitySnapshot) -> IdentitySource {
         IdentitySource::Written
     } else {
         IdentitySource::DirectoryFallback
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::disallowed_methods)]
+
+    use std::fs;
+
+    use super::*;
+
+    #[test]
+    fn identity_groups_fast_path_counts_reads_and_rejects_symlink_escape() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("journal");
+        fs::create_dir_all(root.join("entities/alice")).unwrap();
+        fs::write(
+            root.join("entities/alice/entity.json"),
+            r#"{"id":"alice","name":"Alice","type":"Person"}"#,
+        )
+        .unwrap();
+        // Folder without entity.json must still count as an identity read.
+        fs::create_dir_all(root.join("entities/empty")).unwrap();
+
+        #[cfg(unix)]
+        {
+            let outside = tmp.path().join("outside.json");
+            fs::write(&outside, r#"{"id":"escaped","name":"Escaped"}"#).unwrap();
+            fs::create_dir_all(root.join("entities/escaped")).unwrap();
+            std::os::unix::fs::symlink(&outside, root.join("entities/escaped/entity.json"))
+                .unwrap();
+        }
+
+        let before_reads = crate::store::test_counters::test_instrumentation::identity_read_count();
+        let map = read_identity_map(&root).unwrap();
+        let after_reads = crate::store::test_counters::test_instrumentation::identity_read_count();
+        assert_eq!(map.resolved.get("alice").map(String::as_str), Some("alice"));
+        assert!(!map.resolved.contains_key("escaped"));
+        assert_eq!(after_reads - before_reads, 2);
+        #[cfg(unix)]
+        assert!(
+            map.losers.iter().any(|loser| loser.entity_dir == "escaped"),
+            "symlinked entity.json outside journal must be rejected as malformed loser"
+        );
     }
 }

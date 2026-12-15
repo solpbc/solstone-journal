@@ -567,6 +567,82 @@ pub fn contained_path(root: &Path, rel: &str) -> Result<PathBuf, PathError> {
     }
 }
 
+/// Result of inspecting a direct `<child_dir>/<file_name>` beneath an already
+/// canonical, contained parent directory without re-canonicalizing the parent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ContainedChildFile {
+    /// Non-symlink, non-reparse regular file at this canonical path.
+    Present(PathBuf),
+    /// File does not exist (`NotFound`) inside a non-symlink, non-reparse directory.
+    Absent,
+    /// Symlink, Windows reparse point, non-regular entry, or I/O error: fall back
+    /// to [`contained_path`].
+    Fallback,
+}
+
+fn is_plain_contained_dir_meta(meta: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        meta.file_type().is_dir() && (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) == 0
+    }
+    #[cfg(not(windows))]
+    {
+        meta.file_type().is_dir()
+    }
+}
+
+fn is_plain_contained_file_meta(meta: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        meta.file_type().is_file() && (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) == 0
+    }
+    #[cfg(not(windows))]
+    {
+        meta.file_type().is_file()
+    }
+}
+
+/// Inspect `<contained_parent>/<child_dir>/<file_name>` using no-follow metadata
+/// when `contained_parent` is already canonical and contained under the journal root.
+pub fn inspect_contained_child_file(
+    contained_parent: &Path,
+    child_dir: &str,
+    file_name: &str,
+) -> ContainedChildFile {
+    if child_dir.is_empty()
+        || child_dir == "."
+        || child_dir == ".."
+        || child_dir.contains(['/', '\\', '\0'])
+        || file_name.is_empty()
+        || file_name == "."
+        || file_name == ".."
+        || file_name.contains(['/', '\\', '\0'])
+    {
+        return ContainedChildFile::Fallback;
+    }
+    #[cfg(windows)]
+    if child_dir.contains(':') || file_name.contains(':') {
+        return ContainedChildFile::Fallback;
+    }
+    let folder = contained_parent.join(child_dir);
+    let Ok(folder_meta) = fs::symlink_metadata(&folder) else {
+        return ContainedChildFile::Fallback;
+    };
+    if !is_plain_contained_dir_meta(&folder_meta) {
+        return ContainedChildFile::Fallback;
+    }
+    let candidate = folder.join(file_name);
+    match fs::symlink_metadata(&candidate) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => ContainedChildFile::Absent,
+        Ok(meta) if is_plain_contained_file_meta(&meta) => ContainedChildFile::Present(candidate),
+        _ => ContainedChildFile::Fallback,
+    }
+}
+
 /// Return the requested day directory, creating it by default.
 pub fn day_path(journal: &Path, day: &str, create: bool) -> Result<PathBuf, PathError> {
     if !is_day_key(day) {
@@ -1526,5 +1602,78 @@ mod trash_resolution_tests {
         }
         assert!(resolve_journal_path(journal, "chronicle/.trash").is_ok());
         assert!(resolve_journal_path(journal, "config/journal.json").is_ok());
+    }
+
+    #[test]
+    fn inspect_contained_child_file_covers_present_absent_and_fallback_branches() {
+        use super::{ContainedChildFile, inspect_contained_child_file};
+        use crate::test_support::TempDir;
+        use std::fs;
+
+        let temp = TempDir::new();
+        let parent = temp.path().join("entities");
+        fs::create_dir_all(parent.join("alice")).unwrap();
+        let alice_file = parent.join("alice/entity.json");
+        fs::write(&alice_file, b"{}").unwrap();
+        assert_eq!(
+            inspect_contained_child_file(&parent, "alice", "entity.json"),
+            ContainedChildFile::Present(alice_file)
+        );
+
+        fs::create_dir_all(parent.join("empty")).unwrap();
+        assert_eq!(
+            inspect_contained_child_file(&parent, "empty", "entity.json"),
+            ContainedChildFile::Absent
+        );
+
+        // Directory standing in for file_name must fall back.
+        fs::create_dir_all(parent.join("dirfile/entity.json")).unwrap();
+        assert_eq!(
+            inspect_contained_child_file(&parent, "dirfile", "entity.json"),
+            ContainedChildFile::Fallback
+        );
+
+        // Invalid traversal/separator names must fall back.
+        for (dir, file) in [
+            ("", "entity.json"),
+            (".", "entity.json"),
+            ("..", "entity.json"),
+            ("a/b", "entity.json"),
+            (r"a\b", "entity.json"),
+            ("alice", ""),
+            ("alice", ".."),
+            ("alice", "a/b"),
+            ("alice", r"a\b"),
+        ] {
+            assert_eq!(
+                inspect_contained_child_file(&parent, dir, file),
+                ContainedChildFile::Fallback,
+                "({dir:?}, {file:?})"
+            );
+        }
+
+        #[cfg(unix)]
+        {
+            let outside_dir = temp.path().join("outside_dir");
+            fs::create_dir_all(&outside_dir).unwrap();
+            let outside_file = outside_dir.join("entity.json");
+            fs::write(&outside_file, b"{}").unwrap();
+
+            // Symlinked child_dir must fall back.
+            std::os::unix::fs::symlink(&outside_dir, parent.join("link_dir")).unwrap();
+            assert_eq!(
+                inspect_contained_child_file(&parent, "link_dir", "entity.json"),
+                ContainedChildFile::Fallback
+            );
+
+            // Symlinked file_name must fall back.
+            fs::create_dir_all(parent.join("link_file")).unwrap();
+            std::os::unix::fs::symlink(&outside_file, parent.join("link_file/entity.json"))
+                .unwrap();
+            assert_eq!(
+                inspect_contained_child_file(&parent, "link_file", "entity.json"),
+                ContainedChildFile::Fallback
+            );
+        }
     }
 }

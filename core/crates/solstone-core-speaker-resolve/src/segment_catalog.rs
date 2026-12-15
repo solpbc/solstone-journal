@@ -10,9 +10,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 pub use solstone_core_journal_io::ExactLookupError;
 use solstone_core_journal_io::{
-    PathError, PathOrDay, SegmentIdentityError, SegmentLayout, day_dirs as journal_day_dirs,
-    iter_segments, resolve_segment_locator_exact,
+    PathError, PathOrDay, SegmentIdentityError, SegmentLayout, StrictDayResolver,
+    day_dirs as journal_day_dirs, iter_segments, resolve_segment_locator_exact,
 };
+
+const CATALOG_WORKERS: usize = 4;
 
 /// One cataloged chronicle segment with a resolver-validated path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,6 +147,19 @@ pub fn catalog_day(
 ) -> Result<Vec<CatalogedSegment>, CatalogBuildError> {
     let discovered =
         iter_segments(journal_root, PathOrDay::Day(day)).map_err(CatalogBuildError::Walk)?;
+    if discovered.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut resolver = match StrictDayResolver::open(journal_root, day) {
+        Ok(Some(resolver)) => resolver,
+        Ok(None) => {
+            return Err(CatalogBuildError::PathMismatch {
+                discovered: discovered[0].path().to_path_buf(),
+                resolved: PathBuf::new(),
+            });
+        }
+        Err(error) => return Err(CatalogBuildError::Lookup(error)),
+    };
     let mut cataloged = Vec::with_capacity(discovered.len());
     for segment in discovered {
         let identity = match segment.locator_identity() {
@@ -157,22 +172,17 @@ pub fn catalog_day(
                 return Err(CatalogBuildError::Identity(error));
             }
         };
-        let resolved = match resolve_exact(
-            journal_root,
-            day,
-            identity.stream,
-            identity.name,
-            identity.layout,
-        ) {
-            Ok(Some(path)) => path,
-            Ok(None) => {
-                return Err(CatalogBuildError::PathMismatch {
-                    discovered: segment.path().to_path_buf(),
-                    resolved: PathBuf::new(),
-                });
-            }
-            Err(error) => return Err(CatalogBuildError::Lookup(error)),
-        };
+        let resolved =
+            match resolver.resolve_segment(identity.stream, identity.name, identity.layout) {
+                Ok(Some(path)) => path,
+                Ok(None) => {
+                    return Err(CatalogBuildError::PathMismatch {
+                        discovered: segment.path().to_path_buf(),
+                        resolved: PathBuf::new(),
+                    });
+                }
+                Err(error) => return Err(CatalogBuildError::Lookup(error)),
+            };
         if resolved != *segment.path() {
             return Err(CatalogBuildError::PathMismatch {
                 discovered: segment.path().to_path_buf(),
@@ -191,16 +201,67 @@ pub fn catalog_day(
     Ok(cataloged)
 }
 
+/// Catalog every representable segment across the pre-listed `days` in order.
+///
+/// One bad day fails the whole build, reporting the earliest failing day in
+/// `days` order deterministically.
+pub fn catalog_journal_for_days(
+    journal_root: &Path,
+    days: &[String],
+) -> Result<Vec<CatalogedSegment>, CatalogBuildError> {
+    if days.len() <= CATALOG_WORKERS {
+        let mut cataloged = Vec::new();
+        for day in days {
+            cataloged.extend(catalog_day(journal_root, day)?);
+        }
+        return Ok(cataloged);
+    }
+    type DayResult = Result<Vec<CatalogedSegment>, CatalogBuildError>;
+    let worker_count = CATALOG_WORKERS.min(days.len());
+    let next_idx = std::sync::atomic::AtomicUsize::new(0);
+    let worker_outputs: Vec<Vec<(usize, DayResult)>> = std::thread::scope(|scope| {
+        let mut handles = Vec::with_capacity(worker_count);
+        for _ in 0..worker_count {
+            handles.push(scope.spawn(|| {
+                let mut local = Vec::new();
+                loop {
+                    let idx = next_idx.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if idx >= days.len() {
+                        break;
+                    }
+                    local.push((idx, catalog_day(journal_root, &days[idx])));
+                }
+                local
+            }));
+        }
+        let mut results = Vec::with_capacity(worker_count);
+        for handle in handles {
+            match handle.join() {
+                Ok(local) => results.push(local),
+                Err(payload) => std::panic::resume_unwind(payload),
+            }
+        }
+        results
+    });
+    let mut ordered: Vec<Option<DayResult>> = (0..days.len()).map(|_| None).collect();
+    for local in worker_outputs {
+        for (idx, result) in local {
+            ordered[idx] = Some(result);
+        }
+    }
+    let mut cataloged = Vec::new();
+    for slot in ordered {
+        cataloged.extend(slot.expect("every day index cataloged")?);
+    }
+    Ok(cataloged)
+}
+
 /// Catalog every representable segment in the journal.
 ///
 /// Missing chronicle is `Ok(vec![])`. One bad day fails the whole build.
 pub fn catalog_journal(journal_root: &Path) -> Result<Vec<CatalogedSegment>, CatalogBuildError> {
     let days = catalog_days(journal_root)?;
-    let mut cataloged = Vec::new();
-    for day in days {
-        cataloged.extend(catalog_day(journal_root, &day)?);
-    }
-    Ok(cataloged)
+    catalog_journal_for_days(journal_root, &days)
 }
 
 /// Return every valid chronicle day, including days with no segments.

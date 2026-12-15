@@ -21,16 +21,23 @@ use solstone_core_journal_io::SegmentLayout;
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    audio_embedding_sources, is_day, label_has_admitted_speaker, live_entities,
+    has_audio_embedding_source, is_day, label_has_admitted_speaker, live_entities,
     scan_segment_embeddings,
 };
-use crate::speakers_quality::label_has_ineligible_speaker;
+use crate::speakers_quality::{
+    Counters as QualityCounters, QUALITY_WINDOW_DAYS, count_segment_quality_with_effective,
+    label_has_ineligible_speaker, quality_status_with_preloaded,
+};
 use crate::speakers_review::is_admissible_speaker_entity;
 use crate::speakers_source::is_safe_source_component;
 use crate::window_catalog;
 use solstone_core_speaker_resolve::segment_catalog::{
-    CatalogedSegment, SegmentLookup, catalog_journal, decode_stream_layout, lookup_segment,
+    CatalogedSegment, SegmentLookup, catalog_days, catalog_journal, catalog_journal_for_days,
+    decode_stream_layout, lookup_segment,
 };
+
+const STATUS_SCAN_WORKERS: usize = 4;
+const STATUS_SCAN_CHUNK_SIZE: usize = 32;
 
 #[derive(Debug, Deserialize)]
 pub struct LimitQuery {
@@ -235,88 +242,317 @@ pub async fn status(
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
-    spawn_blocking_response(OwnerReadRole::SpeakersStatus, move || {
-        let owner_id =
-            match solstone_core_speaker_resolve::owner_admission::admitted_owner_id(&root.0) {
-                solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => id,
-                solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Invalid => {
-                    return err(
-                        locale,
-                        "speaker_owner_identity_invalid",
-                        "journal.window.speakers.error.status.owner.identity.invalid",
-                        "configured owner identity is not admitted",
-                        StatusCode::CONFLICT,
-                    );
-                }
-            };
-        let entities = journal_entities(&root.0);
-        let admitted_speaker_ids = entities
-            .iter()
-            .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
-            .map(|(entity_id, _)| entity_id.clone())
-            .collect::<BTreeSet<_>>();
-        let voiceprint = solstone_core_speaker_resolve::owner_voice::voiceprint_state(&root.0);
-        let segments = match catalog_journal(&root.0) {
-            Ok(segments) => segments,
-            Err(error) => {
-                return err(
-                    locale,
-                    "speaker_command_failed",
-                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-                    &error.to_string(),
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                );
-            }
-        };
-        let owner = match owner_section(locale, &root.0, &voiceprint, &owner_id) {
-            Ok(owner) => owner,
-            Err(detail) => {
-                return err(
-                    locale,
-                    "speaker_command_failed",
-                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-                    &detail,
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                );
-            }
-        };
-        let speakers = match speakers_section(&root.0, &entities, &admitted_speaker_ids) {
-            Ok(speakers) => speakers,
-            Err(detail) => {
-                return err(
-                    locale,
-                    "speaker_command_failed",
-                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-                    &detail.to_string(),
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                );
-            }
-        };
-        let quality = match crate::speakers_quality::quality_status(&root.0) {
-            Ok(value) => value,
-            Err(error) => {
-                return err(
-                    locale,
-                    "speaker_command_failed",
-                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-                    &format!("{error:?}"),
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                );
-            }
-        };
-        Json(json!({
-            "embeddings": embeddings_section(&segments),
-            "owner": owner,
-            "speakers": speakers,
-            "pool": pool_section(&root.0),
-            "clusters": clusters_section(&root.0),
-            "imports": imports_section(&segments),
-            "attribution": attribution_section(&segments, &admitted_speaker_ids),
-            "quality": quality,
-        }))
-        .into_response()
-    })
+    spawn_blocking_response(
+        OwnerReadRole::SpeakersStatus,
+        move || match build_status_response(locale, &root.0) {
+            Ok(body) => Json(body).into_response(),
+            Err(response) => *response,
+        },
+    )
     .await
+}
+
+fn build_status_response(locale: &str, root: &Path) -> Result<Value, Box<Response>> {
+    let live = live_entities(root);
+    let owner_id = match solstone_core_speaker_resolve::owner_admission::admitted_owner_among(
+        live.iter().map(|(_, entity)| entity),
+    ) {
+        solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => id,
+        solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Invalid => {
+            return Err(Box::new(err(
+                locale,
+                "speaker_owner_identity_invalid",
+                "journal.window.speakers.error.status.owner.identity.invalid",
+                "configured owner identity is not admitted",
+                StatusCode::CONFLICT,
+            )));
+        }
+    };
+    let entities: BTreeMap<String, FiledEntity> = live
+        .into_iter()
+        .map(|(folder, entity)| {
+            (
+                entity.id,
+                FiledEntity {
+                    folder,
+                    value: entity.value,
+                },
+            )
+        })
+        .collect();
+    let owner_folder = entities
+        .get(&owner_id)
+        .map(|entry| entry.folder.as_str())
+        .unwrap_or(owner_id.as_str());
+    let admitted_speaker_ids = entities
+        .iter()
+        .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
+        .map(|(entity_id, _)| entity_id.clone())
+        .collect::<BTreeSet<_>>();
+    let voiceprint = solstone_core_speaker_resolve::owner_voice::voiceprint_state(root);
+    let all_days = catalog_days(root).map_err(|error| {
+        Box::new(err(
+            locale,
+            "speaker_command_failed",
+            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+            &error.to_string(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ))
+    })?;
+    let window_start = all_days.len().saturating_sub(QUALITY_WINDOW_DAYS);
+    let window_days: BTreeSet<&str> = all_days[window_start..]
+        .iter()
+        .map(String::as_str)
+        .collect();
+    let quality_window_count = window_days.len();
+    let segments = catalog_journal_for_days(root, &all_days).map_err(|error| {
+        Box::new(err(
+            locale,
+            "speaker_command_failed",
+            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+            &error.to_string(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ))
+    })?;
+    let owner = owner_section(locale, root, &voiceprint, owner_folder).map_err(|detail| {
+        Box::new(err(
+            locale,
+            "speaker_command_failed",
+            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+            &detail,
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ))
+    })?;
+    let speakers = speakers_section(root, &entities, &admitted_speaker_ids).map_err(|detail| {
+        Box::new(err(
+            locale,
+            "speaker_command_failed",
+            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+            &detail.to_string(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ))
+    })?;
+    let scan = scan_status_segments(&segments, &admitted_speaker_ids, &window_days);
+    let quality = quality_status_with_preloaded(
+        root,
+        Some((&owner_id, owner_folder)),
+        Some(&voiceprint),
+        quality_window_count,
+        scan.quality_counters,
+    )
+    .map_err(|error| {
+        Box::new(err(
+            locale,
+            "speaker_command_failed",
+            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+            &format!("{error:?}"),
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ))
+    })?;
+    let range = scan
+        .embedding_days
+        .first()
+        .zip(scan.embedding_days.last())
+        .map(|(first, last)| json!([first, last]));
+    Ok(json!({
+        "embeddings": {
+            "segments": scan.embedding_segments,
+            "streams": scan.embedding_streams,
+            "days": scan.embedding_days.len(),
+            "date_range": range,
+        },
+        "owner": owner,
+        "speakers": speakers,
+        "pool": pool_section(root),
+        "clusters": clusters_section(root),
+        "imports": {
+            "meetings_files": scan.meetings_files,
+            "screen_files": scan.screen_files,
+        },
+        "attribution": {
+            "files": scan.attribution_files,
+            "labels": scan.attribution_labels,
+            "by_confidence": scan.attribution_confidence,
+            "by_method": scan.attribution_method,
+        },
+        "quality": quality,
+    }))
+}
+
+#[derive(Default)]
+struct StatusSegmentScan {
+    embedding_segments: usize,
+    embedding_streams: BTreeMap<String, usize>,
+    embedding_days: BTreeSet<String>,
+    meetings_files: usize,
+    screen_files: usize,
+    attribution_files: usize,
+    attribution_labels: usize,
+    attribution_confidence: BTreeMap<String, usize>,
+    attribution_method: BTreeMap<String, usize>,
+    quality_counters: QualityCounters,
+}
+
+impl StatusSegmentScan {
+    fn visit(
+        &mut self,
+        segment: &CatalogedSegment,
+        admitted_speaker_ids: &BTreeSet<String>,
+        window_days: &BTreeSet<&str>,
+    ) {
+        let has_audio = has_audio_embedding_source(&segment.path);
+        if has_audio {
+            self.embedding_segments += 1;
+            self.embedding_days.insert(segment.day.clone());
+            *self
+                .embedding_streams
+                .entry(segment.stream.clone())
+                .or_default() += 1;
+        }
+        if segment.path.join("meetings.md").exists() {
+            self.meetings_files += 1;
+        }
+        if segment.path.join("talents/screen.json").exists() {
+            self.screen_files += 1;
+        }
+        let effective = crate::speakers_calendar::effective_speaker_labels(&segment.path, None);
+        if let Some(rows) = effective
+            .as_ref()
+            .and_then(|value| value.get("labels").and_then(Value::as_array))
+        {
+            self.attribution_files += 1;
+            for row in rows {
+                self.attribution_labels += 1;
+                let ineligible = label_has_ineligible_speaker(row, admitted_speaker_ids);
+                *self
+                    .attribution_confidence
+                    .entry(
+                        (!ineligible)
+                            .then(|| row.get("confidence"))
+                            .flatten()
+                            .and_then(Value::as_str)
+                            .unwrap_or("unknown")
+                            .to_owned(),
+                    )
+                    .or_default() += 1;
+                *self
+                    .attribution_method
+                    .entry(
+                        (!ineligible)
+                            .then(|| row.get("method"))
+                            .flatten()
+                            .and_then(Value::as_str)
+                            .unwrap_or("unknown")
+                            .to_owned(),
+                    )
+                    .or_default() += 1;
+            }
+        }
+        if has_audio && window_days.contains(segment.day.as_str()) {
+            count_segment_quality_with_effective(
+                &segment.path,
+                effective.as_ref(),
+                &mut self.quality_counters,
+                admitted_speaker_ids,
+            );
+        }
+    }
+
+    fn merge(&mut self, other: Self) {
+        let Self {
+            embedding_segments,
+            embedding_streams,
+            embedding_days,
+            meetings_files,
+            screen_files,
+            attribution_files,
+            attribution_labels,
+            attribution_confidence,
+            attribution_method,
+            quality_counters,
+        } = other;
+        self.embedding_segments += embedding_segments;
+        for (stream, count) in embedding_streams {
+            *self.embedding_streams.entry(stream).or_default() += count;
+        }
+        self.embedding_days.extend(embedding_days);
+        self.meetings_files += meetings_files;
+        self.screen_files += screen_files;
+        self.attribution_files += attribution_files;
+        self.attribution_labels += attribution_labels;
+        for (key, count) in attribution_confidence {
+            *self.attribution_confidence.entry(key).or_default() += count;
+        }
+        for (key, count) in attribution_method {
+            *self.attribution_method.entry(key).or_default() += count;
+        }
+        self.quality_counters.merge(quality_counters);
+    }
+}
+
+fn scan_status_segments(
+    segments: &[CatalogedSegment],
+    admitted_speaker_ids: &BTreeSet<String>,
+    window_days: &BTreeSet<&str>,
+) -> StatusSegmentScan {
+    if segments.len() <= STATUS_SCAN_CHUNK_SIZE {
+        let mut acc = StatusSegmentScan::default();
+        for segment in segments {
+            acc.visit(segment, admitted_speaker_ids, window_days);
+        }
+        return acc;
+    }
+    let chunk_count = segments.len().div_ceil(STATUS_SCAN_CHUNK_SIZE);
+    let worker_count = STATUS_SCAN_WORKERS.min(chunk_count);
+    let next_chunk = std::sync::atomic::AtomicUsize::new(0);
+    let partials: Vec<StatusSegmentScan> = std::thread::scope(|scope| {
+        let mut handles = Vec::with_capacity(worker_count);
+        for _ in 0..worker_count {
+            handles.push(scope.spawn(|| {
+                let mut local = StatusSegmentScan::default();
+                loop {
+                    let chunk = next_chunk.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let start = chunk.saturating_mul(STATUS_SCAN_CHUNK_SIZE);
+                    if start >= segments.len() {
+                        break;
+                    }
+                    let end = (start + STATUS_SCAN_CHUNK_SIZE).min(segments.len());
+                    for segment in &segments[start..end] {
+                        local.visit(segment, admitted_speaker_ids, window_days);
+                    }
+                }
+                local
+            }));
+        }
+        let mut out = Vec::with_capacity(worker_count);
+        for handle in handles {
+            match handle.join() {
+                Ok(local) => out.push(local),
+                Err(payload) => std::panic::resume_unwind(payload),
+            }
+        }
+        out
+    });
+    let mut merged = StatusSegmentScan::default();
+    for partial in partials {
+        merged.merge(partial);
+    }
+    merged
+}
+
+#[cfg(test)]
+fn attribution_section(
+    segments: &[CatalogedSegment],
+    admitted_speaker_ids: &BTreeSet<String>,
+) -> Value {
+    let empty_window = BTreeSet::new();
+    let scan = scan_status_segments(segments, admitted_speaker_ids, &empty_window);
+    json!({
+        "files": scan.attribution_files,
+        "labels": scan.attribution_labels,
+        "by_confidence": scan.attribution_confidence,
+        "by_method": scan.attribution_method,
+    })
 }
 
 pub async fn suggest(
@@ -468,30 +704,11 @@ fn journal_entities(root: &Path) -> BTreeMap<String, FiledEntity> {
         .collect()
 }
 
-fn embeddings_section(segments: &[CatalogedSegment]) -> Value {
-    let mut streams = BTreeMap::<String, usize>::new();
-    let mut days = BTreeSet::new();
-    let mut total = 0usize;
-    for segment in segments {
-        if audio_embedding_sources(&segment.path).is_empty() {
-            continue;
-        }
-        total += 1;
-        days.insert(segment.day.clone());
-        *streams.entry(segment.stream.clone()).or_default() += 1;
-    }
-    let range = days
-        .first()
-        .zip(days.last())
-        .map(|(first, last)| json!([first, last]));
-    json!({"segments":total,"streams":streams,"days":days.len(),"date_range":range})
-}
-
 fn owner_section(
     locale: &str,
     root: &Path,
     voiceprint: &BTreeMap<String, Value>,
-    owner_id: &str,
+    owner_folder: &str,
 ) -> Result<Value, String> {
     let status = voiceprint
         .get("status")
@@ -546,12 +763,15 @@ fn owner_section(
             );
         }
     }
-    let centroid =
-        match solstone_core_speaker_resolve::owner_centroid::owner_centroid_file(root, owner_id) {
-            Ok(path) => crate::speakers_npz::owner_centroid_summary(&path)
-                .map_err(|error| error.to_string())?,
-            Err(_) => None,
-        };
+    let centroid = match solstone_core_speaker_resolve::owner_centroid::owner_centroid_file_in(
+        root,
+        owner_folder,
+    ) {
+        Ok(path) => {
+            crate::speakers_npz::owner_centroid_summary(&path).map_err(|error| error.to_string())?
+        }
+        Err(_) => None,
+    };
     result.insert("centroid_saved".to_owned(), Value::Bool(centroid.is_some()));
     if status_text == "confirmed"
         && let Some(centroid) = centroid
@@ -608,9 +828,12 @@ fn speakers_section(
 }
 
 fn pool_section(root: &Path) -> Value {
-    let candidates = read_json(&root.join("awareness/speaker_candidates.json"))
-        .and_then(|value| value.get("candidates").and_then(Value::as_array).cloned())
-        .unwrap_or_default();
+    let data = read_json(&root.join("awareness/speaker_candidates.json"));
+    let candidates = data
+        .as_ref()
+        .and_then(|value| value.get("candidates").and_then(Value::as_array))
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
     let mut statuses = BTreeMap::<String, usize>::new();
     let dense = candidates
         .iter()
@@ -622,7 +845,7 @@ fn pool_section(root: &Path) -> Value {
                 >= 3
         })
         .count();
-    for candidate in &candidates {
+    for candidate in candidates {
         *statuses
             .entry(
                 candidate
@@ -633,7 +856,11 @@ fn pool_section(root: &Path) -> Value {
             )
             .or_default() += 1;
     }
-    json!({"candidate_count":candidates.len(),"dense_count":dense,"status_breakdown":statuses,"consolidation_summary":read_json(&root.join("awareness/speaker_candidates.json")).and_then(|value| value.get("consolidation_summary").cloned()).unwrap_or(Value::Null)})
+    let consolidation_summary = data
+        .as_ref()
+        .and_then(|value| value.get("consolidation_summary").cloned())
+        .unwrap_or(Value::Null);
+    json!({"candidate_count":candidates.len(),"dense_count":dense,"status_breakdown":statuses,"consolidation_summary":consolidation_summary})
 }
 
 fn clusters_section(root: &Path) -> Value {
@@ -646,53 +873,6 @@ fn clusters_section(root: &Path) -> Value {
         .cloned()
         .unwrap_or_default();
     json!({"cached_at":data.get("version").cloned().unwrap_or(Value::Null),"count":clusters.len(),"clusters":clusters})
-}
-
-fn imports_section(segments: &[CatalogedSegment]) -> Value {
-    json!({"meetings_files":segments.iter().filter(|segment| segment.path.join("meetings.md").exists()).count(),"screen_files":segments.iter().filter(|segment| segment.path.join("talents/screen.json").exists()).count()})
-}
-
-fn attribution_section(
-    segments: &[CatalogedSegment],
-    admitted_speaker_ids: &BTreeSet<String>,
-) -> Value {
-    let mut files = 0usize;
-    let mut labels = 0usize;
-    let mut confidence = BTreeMap::<String, usize>::new();
-    let mut method = BTreeMap::<String, usize>::new();
-    for segment in segments {
-        let Some(rows) = crate::speakers_calendar::effective_speaker_labels(&segment.path, None)
-            .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
-        else {
-            continue;
-        };
-        files += 1;
-        for row in rows {
-            labels += 1;
-            let ineligible = label_has_ineligible_speaker(&row, admitted_speaker_ids);
-            *confidence
-                .entry(
-                    (!ineligible)
-                        .then(|| row.get("confidence"))
-                        .flatten()
-                        .and_then(Value::as_str)
-                        .unwrap_or("unknown")
-                        .to_owned(),
-                )
-                .or_default() += 1;
-            *method
-                .entry(
-                    (!ineligible)
-                        .then(|| row.get("method"))
-                        .flatten()
-                        .and_then(Value::as_str)
-                        .unwrap_or("unknown")
-                        .to_owned(),
-                )
-                .or_default() += 1;
-        }
-    }
-    json!({"files":files,"labels":labels,"by_confidence":confidence,"by_method":method})
 }
 
 fn import_linkable(root: &Path, segments: &[CatalogedSegment]) -> Vec<Value> {
@@ -1287,5 +1467,142 @@ mod tests {
                 "Low confidence review: 20260808/120000_1 — 12 of 20 labels are medium/unresolved",
             )
         );
+    }
+
+    #[test]
+    fn status_fused_scan_preserves_empty_day_quality_window_and_matches_standalone_quality() {
+        use sha2::{Digest, Sha256};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("entities/owner_dir")).unwrap();
+        fs::write(
+            root.join("entities/owner_dir/entity.json"),
+            r#"{"id":"owner_id","name":"Owner","type":"Person","is_principal":true}"#,
+        )
+        .unwrap();
+        fs::create_dir_all(root.join("awareness")).unwrap();
+        fs::write(
+            root.join("awareness/speaker_candidates.json"),
+            r#"{"candidates":[{"status":"open","n_intervals":4}],"consolidation_summary":{"merged":1}}"#,
+        )
+        .unwrap();
+
+        // 35 days: days 1..=30 each have 3 segments across two streams (90 total,
+        // exceeding STATUS_SCAN_CHUNK_SIZE=32 so multiple scoped workers merge partials),
+        // with demotions, corrections, unreadable labels, meetings.md, and screen.json.
+        // Days 31..=35 are 0-segment days inside the newest 30-day window so
+        // quality_window_count MUST stay 30 and days 1..=5 MUST fall outside it.
+        let transcript = "{\"start\":0,\"text\":\"hello\"}\n";
+        let transcript_sha = format!("{:x}", Sha256::digest(transcript.as_bytes()));
+        for d in 1..=35u32 {
+            let day = if d <= 30 {
+                format!("202611{d:02}")
+            } else {
+                format!("202612{:02}", d - 30)
+            };
+            let day_dir = root.join("chronicle").join(&day);
+            fs::create_dir_all(&day_dir).unwrap();
+            if d <= 30 {
+                let seg_a = day_dir.join("090000_300");
+                fs::create_dir_all(seg_a.join("talents")).unwrap();
+                fs::write(seg_a.join("audio.npz"), b"not-zip").unwrap();
+                fs::write(seg_a.join("audio.jsonl"), transcript).unwrap();
+                fs::write(
+                    seg_a.join("talents/speaker_labels.json"),
+                    json!({
+                        "source": "audio",
+                        "source_sha256": transcript_sha,
+                        "attribution_policy": 2,
+                        "labels": [
+                            {
+                                "sentence_id": 1,
+                                "speaker": "owner_id",
+                                "confidence": "high",
+                                "method": "acoustic"
+                            },
+                            {
+                                "sentence_id": 2,
+                                "speaker": "owner_id",
+                                "confidence": "high",
+                                "method": "acoustic",
+                                "owner_margin_declined": true
+                            }
+                        ]
+                    })
+                    .to_string(),
+                )
+                .unwrap();
+                fs::write(
+                    seg_a.join("talents/speaker_corrections.json"),
+                    r#"{"corrections":[{"sentence_id":1}]}"#,
+                )
+                .unwrap();
+
+                let seg_b = day_dir.join("phone/100000_300");
+                fs::create_dir_all(seg_b.join("talents")).unwrap();
+                fs::write(seg_b.join("audio.npz"), b"not-zip").unwrap();
+                fs::write(seg_b.join("audio.jsonl"), transcript).unwrap();
+                fs::write(
+                    seg_b.join("talents/speaker_labels.json"),
+                    json!({
+                        "source": "audio",
+                        "source_sha256": transcript_sha,
+                        "attribution_policy": 2,
+                        "labels": [{
+                            "sentence_id": 1,
+                            "speaker": "owner_id",
+                            "confidence": "medium",
+                            "method": "acoustic",
+                            "acoustic_margin_declined": true
+                        }]
+                    })
+                    .to_string(),
+                )
+                .unwrap();
+                fs::write(seg_b.join("meetings.md"), "Meeting notes\n").unwrap();
+
+                let seg_c = day_dir.join("phone/110000_300");
+                fs::create_dir_all(seg_c.join("talents")).unwrap();
+                fs::write(seg_c.join("audio.npz"), b"not-zip").unwrap();
+                fs::write(seg_c.join("talents/speaker_labels.json"), "{corrupt").unwrap();
+                fs::write(seg_c.join("talents/screen.json"), "{}").unwrap();
+            }
+        }
+
+        let status = super::build_status_response(crate::window_catalog::ENGLISH, root)
+            .expect("status builds");
+        let standalone_quality = serde_json::to_value(
+            crate::speakers_quality::quality_status(root).expect("quality builds"),
+        )
+        .unwrap();
+        assert_eq!(status["quality"], standalone_quality);
+        assert_eq!(status["quality"]["quality_window_count"], 30);
+        // Days 6..=30 (25 days) fall in the 30-day window; days 31..=35 are empty.
+        assert_eq!(status["quality"]["tier_histogram"]["high_statements"], 25);
+        assert_eq!(status["quality"]["tier_histogram"]["medium_statements"], 25);
+        assert_eq!(
+            status["quality"]["demotions_by_class"]["owner_margin_declined"]["total_statements"],
+            25
+        );
+        assert_eq!(
+            status["quality"]["demotions_by_class"]["acoustic_margin_declined"]["total_statements"],
+            25
+        );
+        assert_eq!(status["quality"]["corrections_window_count"], 25);
+        assert_eq!(
+            status["quality"]["unreadable_files"]["speaker_labels_window_count"],
+            25
+        );
+        assert_eq!(status["embeddings"]["segments"], 90);
+        assert_eq!(status["embeddings"]["streams"]["_default"], 30);
+        assert_eq!(status["embeddings"]["streams"]["phone"], 60);
+        assert_eq!(status["imports"]["meetings_files"], 30);
+        assert_eq!(status["imports"]["screen_files"], 30);
+        assert_eq!(status["attribution"]["files"], 60);
+        assert_eq!(status["attribution"]["labels"], 90);
+        assert_eq!(status["pool"]["candidate_count"], 1);
+        assert_eq!(status["pool"]["dense_count"], 1);
+        assert_eq!(status["pool"]["consolidation_summary"]["merged"], 1);
     }
 }

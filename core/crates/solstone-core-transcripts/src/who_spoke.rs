@@ -34,6 +34,55 @@ use crate::{line_coordinate, next_statement_ordinal};
 /// The method an owner's answer reads with in a who-spoke row.
 pub const OWNER_ANSWER_METHOD: &str = "user_labeled";
 
+/// Upper bound on process-local transcript/derivation digest caches before half-eviction.
+const DIGEST_CACHE_CAP: usize = 32_768;
+
+fn evict_half<K, V>(cache: &mut std::collections::HashMap<K, V>) {
+    let mut keep = false;
+    cache.retain(|_, _| {
+        keep = !keep;
+        keep
+    });
+}
+
+fn is_plain_dir(meta: &std::fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+        meta.file_type().is_dir() && (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) == 0
+    }
+    #[cfg(not(windows))]
+    {
+        meta.file_type().is_dir()
+    }
+}
+
+/// Whether `segment_dir/talents` may hold speaker labels or owner line answers.
+///
+/// Returns `false` only when `talents/` is provably absent (`NotFound`), or is
+/// a non-symlink/non-reparse directory in which both `speaker_labels.json` and
+/// `owner_line_labels.json` return `NotFound`. Any symlink, reparse point,
+/// non-directory `talents`, or non-`NotFound` I/O error returns `true` so
+/// [`load_who_spoke`] handles and surfaces it.
+pub fn segment_may_have_who_spoke(segment_dir: &Path) -> bool {
+    let talents = segment_dir.join("talents");
+    match std::fs::symlink_metadata(&talents) {
+        Err(error) if error.kind() == ErrorKind::NotFound => return false,
+        Ok(meta) if is_plain_dir(&meta) => {}
+        _ => return true,
+    }
+    let labels_absent = matches!(
+        std::fs::symlink_metadata(talents.join("speaker_labels.json")),
+        Err(error) if error.kind() == ErrorKind::NotFound
+    );
+    let owner_absent = matches!(
+        std::fs::symlink_metadata(owner_line_labels_path(segment_dir)),
+        Err(error) if error.kind() == ErrorKind::NotFound
+    );
+    !(labels_absent && owner_absent)
+}
+
 /// What the segment's own `speaker_labels.json` held for this read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum JournalLabels {
@@ -385,8 +434,8 @@ pub(super) fn derivation_version(dir: &Path) -> Result<Option<String>, ()> {
         })
     });
     if reusable && let Ok(mut cache) = CACHE.lock() {
-        if cache.len() >= 2048 {
-            cache.clear();
+        if cache.len() >= DIGEST_CACHE_CAP {
+            evict_half(&mut cache);
         }
         cache.insert(dir.to_owned(), (signature, result.clone()));
     }
@@ -497,6 +546,11 @@ fn transcript_bytes_match(bytes: &[u8], expected: &str) -> bool {
     expected.len() == 64 && format!("{:x}", Sha256::digest(bytes)) == expected
 }
 
+#[cfg(all(test, unix))]
+thread_local! {
+    static SOURCE_DIGEST_CACHE_MISSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Bind machine attribution to the exact transcript consumed by the resolver.
 /// Metadata selects a local digest cache entry only. Persisted proof is portable.
 fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
@@ -539,6 +593,8 @@ fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
     {
         return digest == expected;
     }
+    #[cfg(all(test, unix))]
+    SOURCE_DIGEST_CACHE_MISSES.with(|c| c.set(c.get() + 1));
     let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&path, 32 * 1024 * 1024)
     else {
         return false;
@@ -552,8 +608,8 @@ fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
     if let Some(stamp) = stamp
         && let Ok(mut cache) = CACHE.lock()
     {
-        if cache.len() >= 2048 {
-            cache.clear();
+        if cache.len() >= DIGEST_CACHE_CAP {
+            evict_half(&mut cache);
         }
         cache.insert(path, (stamp, digest));
     }
@@ -1224,5 +1280,91 @@ mod tests {
 
         fs::remove_file(owner_line_labels_path(&dir)).unwrap();
         assert!(!load_who_spoke(&dir, Some("audio"), None).present());
+    }
+
+    #[test]
+    fn segment_may_have_who_spoke_fast_path_matches_presence_and_preserves_errors() {
+        let root = tempfile::tempdir().unwrap();
+        let seg = root.path().join("chronicle/20261201/090000_300");
+        fs::create_dir_all(&seg).unwrap();
+
+        // Missing talents/ -> false.
+        assert!(!segment_may_have_who_spoke(&seg));
+
+        // Empty talents/ -> false.
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        assert!(!segment_may_have_who_spoke(&seg));
+
+        // Present speaker_labels.json -> true.
+        fs::write(seg.join("talents/speaker_labels.json"), b"{}").unwrap();
+        assert!(segment_may_have_who_spoke(&seg));
+        fs::remove_file(seg.join("talents/speaker_labels.json")).unwrap();
+        assert!(!segment_may_have_who_spoke(&seg));
+
+        // Present owner_line_labels.json -> true.
+        fs::write(owner_line_labels_path(&seg), b"{}").unwrap();
+        assert!(segment_may_have_who_spoke(&seg));
+        fs::remove_file(owner_line_labels_path(&seg)).unwrap();
+        assert!(!segment_may_have_who_spoke(&seg));
+
+        // Non-directory talents file -> true (defers to full loader).
+        let file_seg = root.path().join("chronicle/20261201/090500_300");
+        fs::create_dir_all(&file_seg).unwrap();
+        fs::write(file_seg.join("talents"), b"not a dir").unwrap();
+        assert!(segment_may_have_who_spoke(&file_seg));
+
+        // Symlink talents -> true (defers to full loader).
+        #[cfg(unix)]
+        {
+            let link_seg = root.path().join("chronicle/20261201/091000_300");
+            let outside = root.path().join("outside_talents");
+            fs::create_dir_all(&link_seg).unwrap();
+            fs::create_dir_all(&outside).unwrap();
+            std::os::unix::fs::symlink(&outside, link_seg.join("talents")).unwrap();
+            assert!(segment_may_have_who_spoke(&link_seg));
+        }
+    }
+
+    #[test]
+    fn source_digest_cache_hits_and_half_eviction_retains_entries() {
+        use sha2::{Digest, Sha256};
+        use std::collections::HashMap;
+
+        let mut map: HashMap<usize, usize> = (0..100).map(|i| (i, i)).collect();
+        evict_half(&mut map);
+        assert_eq!(map.len(), 50);
+
+        let root = tempfile::tempdir().unwrap();
+        let seg = root.path().join("seg");
+        fs::create_dir_all(&seg).unwrap();
+        let body = b"{\"start\":0,\"text\":\"hello\"}\n";
+        let expected = format!("{:x}", Sha256::digest(body));
+        fs::write(seg.join("audio.jsonl"), body).unwrap();
+
+        // On Windows, `cacheable_file_version` intentionally withholds caching
+        // for newly written files during its 2 s quiet window (`QUIET_TICKS`)
+        // to avoid same-tick in-place rewrite aliasing. Assert exact cache-miss
+        // deltas on Unix while verifying content matching & invalidation on all
+        // platforms.
+        #[cfg(unix)]
+        let misses = || SOURCE_DIGEST_CACHE_MISSES.with(std::cell::Cell::get);
+        #[cfg(unix)]
+        let before = misses();
+        assert!(source_bytes_match(&seg, "audio", &expected));
+        #[cfg(unix)]
+        assert_eq!(misses() - before, 1, "first lookup must miss cache");
+        assert!(source_bytes_match(&seg, "audio", &expected));
+        #[cfg(unix)]
+        assert_eq!(misses() - before, 1, "second lookup must hit cache");
+
+        let updated = b"{\"start\":0,\"text\":\"changed line\"}\n";
+        let updated_hash = format!("{:x}", Sha256::digest(updated));
+        fs::write(seg.join("audio.jsonl"), updated).unwrap();
+        assert!(!source_bytes_match(&seg, "audio", &expected));
+        #[cfg(unix)]
+        assert_eq!(misses() - before, 2, "modified file must invalidate cache");
+        assert!(source_bytes_match(&seg, "audio", &updated_hash));
+        #[cfg(unix)]
+        assert_eq!(misses() - before, 2, "updated digest must hit cache");
     }
 }

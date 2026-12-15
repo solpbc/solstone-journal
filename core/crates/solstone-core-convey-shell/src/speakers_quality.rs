@@ -18,15 +18,15 @@ use solstone_core_journal_io::{DEFAULT_STREAM, SegmentLayout};
 
 use crate::JournalRoot;
 use crate::speakers_calendar::{
-    admitted_speaker_ids, audio_embedding_sources, day_dirs, iter_segments,
-    label_has_admitted_speaker, load_all_journal_entities,
+    admitted_speaker_ids, day_dirs, has_audio_embedding_source, iter_segments,
+    label_has_admitted_speaker, live_entities,
 };
 use crate::speakers_npz::{load_voiceprints, owner_centroid_summary};
 use solstone_core_speaker_resolve::segment_catalog::{
     CatalogBuildError, SegmentLookup, decode_stream_layout_value, lookup_segment,
 };
 
-const QUALITY_WINDOW_DAYS: usize = 30;
+pub(crate) const QUALITY_WINDOW_DAYS: usize = 30;
 
 pub async fn quality(
     locale: Option<axum::Extension<ResponseLocale>>,
@@ -71,9 +71,18 @@ pub(crate) fn quality_status(root: &Path) -> Result<QualityStatus, QualityError>
     // The label counts don't depend on who the owner is. While the owner
     // hasn't added their name they are still true, and only the owner's own
     // voice has nothing to report yet.
-    let principal_id = match solstone_core_speaker_resolve::owner_admission::admitted_owner_id(root)
-    {
-        solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => Some(id),
+    let live = live_entities(root);
+    let principal = match solstone_core_speaker_resolve::owner_admission::admitted_owner_among(
+        live.iter().map(|(_, entity)| entity),
+    ) {
+        solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => {
+            let folder = live
+                .iter()
+                .find(|(_, entity)| entity.id == id)
+                .map(|(folder, _)| folder.clone())
+                .unwrap_or_else(|| id.clone());
+            Some((id, folder))
+        }
         solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Invalid
             if crate::speakers_owner::owner_identity_needed(root) =>
         {
@@ -83,22 +92,47 @@ pub(crate) fn quality_status(root: &Path) -> Result<QualityStatus, QualityError>
             return Err(QualityError::IdentityInvalid);
         }
     };
-    let admitted_speaker_ids = admitted_speaker_ids(&load_all_journal_entities(root));
+    let entities: Vec<(String, Value)> = live
+        .into_iter()
+        .map(|(_, entity)| (entity.id, entity.value))
+        .collect();
+    let admitted_speaker_ids = admitted_speaker_ids(&entities);
     let mut window_days = day_dirs(root).map_err(QualityError::Catalog)?;
     window_days.sort_by(|left, right| right.cmp(left));
     window_days.truncate(QUALITY_WINDOW_DAYS);
     let mut counters = Counters::default();
     for day in &window_days {
         for segment in iter_segments(root, day).map_err(QualityError::Catalog)? {
-            if audio_embedding_sources(&segment.path).is_empty() {
+            if !has_audio_embedding_source(&segment.path) {
                 continue;
             }
             count_segment_quality(&segment.path, &mut counters, &admitted_speaker_ids);
         }
     }
+    let voiceprint = principal
+        .as_ref()
+        .map(|_| solstone_core_speaker_resolve::owner_voice::voiceprint_state(root));
+    quality_status_with_preloaded(
+        root,
+        principal
+            .as_ref()
+            .map(|(id, folder)| (id.as_str(), folder.as_str())),
+        voiceprint.as_ref(),
+        window_days.len(),
+        counters,
+    )
+}
+
+pub(crate) fn quality_status_with_preloaded(
+    root: &Path,
+    principal: Option<(&str, &str)>,
+    voiceprint: Option<&BTreeMap<String, Value>>,
+    quality_window_count: usize,
+    counters: Counters,
+) -> Result<QualityStatus, QualityError> {
     Ok(QualityStatus {
         quality_window_days: QUALITY_WINDOW_DAYS,
-        quality_window_count: window_days.len(),
+        quality_window_count,
         quality_window_error_count: counters.unreadable_files.total_window_count,
         attribution_states: serde_json::json!({
             "matched":counters.tier_histogram.high_statements,
@@ -110,21 +144,84 @@ pub(crate) fn quality_status(root: &Path) -> Result<QualityStatus, QualityError>
         corrections_window_count: counters.corrections_window_count,
         unreadable_files: counters.unreadable_files,
         empty_labels_without_skipped_segments: counters.empty_labels_without_skipped_segments,
-        owner_voice: match principal_id {
-            Some(principal_id) => owner_voice_state(root, &principal_id)
-                .map_err(|error| QualityError::Archive(error.to_string()))?,
+        owner_voice: match principal {
+            Some((principal_id, owner_folder)) => {
+                owner_voice_state_in(root, principal_id, owner_folder, voiceprint)
+                    .map_err(|error| QualityError::Archive(error.to_string()))?
+            }
             None => OwnerVoice::identity_needed(),
         },
     })
 }
 
 #[derive(Default)]
-struct Counters {
+pub(crate) struct Counters {
     tier_histogram: TierHistogram,
     demotions_by_class: DemotionsByClass,
     corrections_window_count: usize,
     unreadable_files: UnreadableFiles,
     empty_labels_without_skipped_segments: usize,
+}
+
+impl Counters {
+    pub(crate) fn merge(&mut self, other: Self) {
+        let Self {
+            tier_histogram:
+                TierHistogram {
+                    high_statements,
+                    medium_statements,
+                    margin_declined_statements,
+                    unlabeled_sentence_statements,
+                    skipped_stub_segments,
+                    no_labels_file_segments,
+                },
+            demotions_by_class:
+                DemotionsByClass {
+                    owner_margin_declined,
+                    acoustic_margin_declined,
+                },
+            corrections_window_count,
+            unreadable_files:
+                UnreadableFiles {
+                    speaker_labels_window_count,
+                    speaker_corrections_window_count,
+                    total_window_count,
+                },
+            empty_labels_without_skipped_segments,
+        } = other;
+        self.tier_histogram.high_statements += high_statements;
+        self.tier_histogram.medium_statements += medium_statements;
+        self.tier_histogram.margin_declined_statements += margin_declined_statements;
+        self.tier_histogram.unlabeled_sentence_statements += unlabeled_sentence_statements;
+        self.tier_histogram.skipped_stub_segments += skipped_stub_segments;
+        self.tier_histogram.no_labels_file_segments += no_labels_file_segments;
+        merge_demotions(
+            &mut self.demotions_by_class.owner_margin_declined,
+            owner_margin_declined,
+        );
+        merge_demotions(
+            &mut self.demotions_by_class.acoustic_margin_declined,
+            acoustic_margin_declined,
+        );
+        self.corrections_window_count += corrections_window_count;
+        self.unreadable_files.speaker_labels_window_count += speaker_labels_window_count;
+        self.unreadable_files.speaker_corrections_window_count += speaker_corrections_window_count;
+        self.unreadable_files.total_window_count += total_window_count;
+        self.empty_labels_without_skipped_segments += empty_labels_without_skipped_segments;
+    }
+}
+
+fn merge_demotions(dst: &mut DemotionCounts, src: DemotionCounts) {
+    let DemotionCounts {
+        high_statements,
+        medium_statements,
+        none_statements,
+        total_statements,
+    } = src;
+    dst.high_statements += high_statements;
+    dst.medium_statements += medium_statements;
+    dst.none_statements += none_statements;
+    dst.total_statements += total_statements;
 }
 
 #[derive(Default, Serialize)]
@@ -204,8 +301,23 @@ fn count_segment_quality(
     counters: &mut Counters,
     admitted_speaker_ids: &BTreeSet<String>,
 ) {
+    let effective = crate::speakers_calendar::effective_speaker_labels(segment, None);
+    count_segment_quality_with_effective(
+        segment,
+        effective.as_ref(),
+        counters,
+        admitted_speaker_ids,
+    );
+}
+
+pub(crate) fn count_segment_quality_with_effective(
+    segment: &Path,
+    effective: Option<&Value>,
+    counters: &mut Counters,
+    admitted_speaker_ids: &BTreeSet<String>,
+) {
     count_label_file(segment, counters);
-    if let Some(effective) = crate::speakers_calendar::effective_speaker_labels(segment, None)
+    if let Some(effective) = effective
         && let Some(rows) = effective.get("labels").and_then(Value::as_array)
     {
         for row in rows {
@@ -372,19 +484,37 @@ pub(crate) fn principal_folder(root: &Path, principal_id: &str) -> String {
         .unwrap_or_else(|| principal_id.to_owned())
 }
 
+#[cfg(test)]
 fn owner_voice_state(
     root: &Path,
     principal_id: &str,
 ) -> Result<OwnerVoice, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    let voiceprint = solstone_core_speaker_resolve::owner_voice::voiceprint_state(root);
+    let folder = principal_folder(root, principal_id);
+    owner_voice_state_in(root, principal_id, &folder, None)
+}
+
+fn owner_voice_state_in(
+    root: &Path,
+    principal_id: &str,
+    owner_folder: &str,
+    preloaded_voiceprint: Option<&BTreeMap<String, Value>>,
+) -> Result<OwnerVoice, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
+    let owned_voiceprint;
+    let voiceprint = match preloaded_voiceprint {
+        Some(vp) => vp,
+        None => {
+            owned_voiceprint = solstone_core_speaker_resolve::owner_voice::voiceprint_state(root);
+            &owned_voiceprint
+        }
+    };
     let status = voiceprint
         .get("status")
         .and_then(Value::as_str)
         .map(str::to_owned)
         .unwrap_or_else(|| "none".to_owned());
-    let manual_stats = manual_owner_tag_stats(root, principal_id)?;
+    let manual_stats = manual_owner_tag_stats_in(root, principal_id, owner_folder)?;
     if let Ok(path) =
-        solstone_core_speaker_resolve::owner_centroid::owner_centroid_file(root, principal_id)
+        solstone_core_speaker_resolve::owner_centroid::owner_centroid_file_in(root, owner_folder)
         && let Some(centroid) = owner_centroid_summary(&path)?
     {
         return Ok(OwnerVoice {
@@ -431,10 +561,16 @@ pub(crate) fn manual_owner_tag_stats(
     root: &Path,
     principal_id: &str,
 ) -> Result<ManualOwnerTagStats, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    let Some(path) =
-        solstone_core_entity::entity_voiceprints_path(root, &principal_folder(root, principal_id))
-            .ok()
-    else {
+    let folder = principal_folder(root, principal_id);
+    manual_owner_tag_stats_in(root, principal_id, &folder)
+}
+
+pub(crate) fn manual_owner_tag_stats_in(
+    root: &Path,
+    principal_id: &str,
+    owner_folder: &str,
+) -> Result<ManualOwnerTagStats, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
+    let Some(path) = solstone_core_entity::entity_voiceprints_path(root, owner_folder).ok() else {
         return Ok(ManualOwnerTagStats {
             manual_tags_count: 0,
             streams_represented: 0,
