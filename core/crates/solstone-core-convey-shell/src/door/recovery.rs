@@ -161,20 +161,35 @@ impl DoorLifecycle {
 
     pub(crate) async fn pause_for_recovery(&self, journal: &std::path::Path) -> Result<(), String> {
         self.check_recovery_root(journal)?;
-        let _rebinding = self.rebinding.lock().await;
-        self.recovery_paused.store(true, Ordering::Release);
+        let retire = async {
+            let _rebinding = self.rebinding.lock().await;
+            if self.is_stopped() {
+                return Err("paired door has stopped".into());
+            }
+            self.recovery_paused.store(true, Ordering::Release);
+            #[cfg(all(
+                any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+                any(target_os = "linux", target_os = "macos", windows)
+            ))]
+            self.loopback_carriers.request_stop();
+            self.parts.relay_admissions.clear_door_port();
+            self.retire_listener().await;
+            self.loopback_carriers.stop_and_join().await;
+            self.check_recovery_root(journal)
+        };
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
             any(target_os = "linux", target_os = "macos", windows)
         ))]
-        self.loopback_carriers.request_stop();
-        let previous = self.running.lock().expect("door lifecycle lock").take();
-        if let Some(previous) = previous {
-            previous.retire().await;
-        }
-        self.loopback_carriers.stop_and_join().await;
-        self.parts.relay_admissions.clear_door_port();
-        self.check_recovery_root(journal)
+        tokio::time::timeout(crate::CONVEY_RUNTIME_SHUTDOWN_TIMEOUT, retire)
+            .await
+            .map_err(|_| "paired door has not drained")??;
+        #[cfg(not(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        )))]
+        retire.await?;
+        Ok(())
     }
 
     pub(crate) async fn resume_after_recovery(
@@ -254,12 +269,13 @@ impl DoorLifecycle {
     pub(crate) async fn shutdown_and_wait(&self) {
         self.shutdown();
         let _rebinding = self.rebinding.lock().await;
-        let previous = self.running.lock().expect("door lifecycle lock").take();
-        if let Some(previous) = previous {
-            previous.retire().await;
-        }
+        self.retire_listener().await;
         self.loopback_carriers.stop_and_join().await;
-        self.parts.relay_admissions.clear_door_port();
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        self.loopback_carriers.release();
     }
 }
 

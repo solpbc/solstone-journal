@@ -45,17 +45,22 @@ impl Entry {
 struct Jobs {
     active: Mutex<usize>,
     ended: Condvar,
+    idle: tokio::sync::Notify,
 }
 
 #[must_use]
-pub struct Writer(Arc<Jobs>);
+pub struct Writer {
+    jobs: Arc<Jobs>,
+    _owner: Arc<()>,
+}
 
 impl Drop for Writer {
     fn drop(&mut self) {
-        let mut active = self.0.active.lock().unwrap_or_else(|e| e.into_inner());
+        let mut active = self.jobs.active.lock().unwrap_or_else(|e| e.into_inner());
         *active -= 1;
         if *active == 0 {
-            self.0.ended.notify_all();
+            self.jobs.ended.notify_all();
+            self.jobs.idle.notify_waiters();
         }
     }
 }
@@ -67,6 +72,8 @@ struct Book {
     next: u64,
     entries: BTreeMap<u64, Entry>,
     writers: BTreeMap<Cid, Weak<Jobs>>,
+    unpaired: Arc<Jobs>,
+    owner: Arc<()>,
 }
 
 /// Keep one across network rebinds. Use a fresh registry after replacement.
@@ -85,6 +92,7 @@ pub struct Lease {
 
 #[derive(Clone)]
 pub struct Work {
+    owner: Weak<()>,
     writers: Arc<Jobs>,
     connected: Arc<AtomicBool>,
     live: Arc<AtomicBool>,
@@ -98,8 +106,12 @@ impl Work {
         if !self.live() {
             return None;
         }
+        let owner = self.owner.upgrade()?;
         *count = count.checked_add(1)?;
-        Some(Writer(self.writers.clone()))
+        Some(Writer {
+            jobs: self.writers.clone(),
+            _owner: owner,
+        })
     }
 
     pub fn live(&self) -> bool {
@@ -173,6 +185,33 @@ impl Selection<'_> {
 }
 
 impl Registry {
+    pub fn owned_by(owner: Arc<()>) -> Self {
+        Self(Arc::new(Mutex::new(Book {
+            owner,
+            ..Book::default()
+        })))
+    }
+
+    // Stop first. No writer can enter after cancellation, even from a
+    // queued worker attached to a carrier that has already disconnected.
+    pub async fn stop_and_drain(&self) {
+        self.stop().wait().await;
+        let groups = {
+            let book = self.0.lock().unwrap_or_else(|p| p.into_inner());
+            book.writers
+                .values()
+                .filter_map(Weak::upgrade)
+                .chain(std::iter::once(book.unpaired.clone()))
+                .collect::<Vec<_>>()
+        };
+        for jobs in groups {
+            let idle = jobs.idle.notified();
+            if *jobs.active.lock().unwrap_or_else(|p| p.into_inner()) != 0 {
+                idle.await;
+            }
+        }
+    }
+
     /// Caller just checked the accepted legacy leaf and authorization,
     /// or the legacy pairing window for a carrier without a client leaf.
     pub fn legacy(&self, cid: Option<Cid>, stop: LegacyStop) -> Option<Lease> {
@@ -202,7 +241,7 @@ impl Registry {
                 *entry = Arc::downgrade(&lock);
                 lock
             })
-            .unwrap_or_default();
+            .unwrap_or_else(|| book.unpaired.clone());
         let slot = book.next;
         book.next = slot.checked_add(1)?;
         let live = Arc::new(AtomicBool::new(true));
@@ -224,6 +263,7 @@ impl Registry {
             book: self.0.clone(),
             slot,
             work: Work {
+                owner: Arc::downgrade(&book.owner),
                 writers,
                 connected: Arc::new(AtomicBool::new(true)),
                 live,

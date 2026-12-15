@@ -553,3 +553,174 @@ fn first_managed_install_rejects_unverified_or_interrupted_inputs() {
     );
     assert!(fs::read(&config).unwrap() == interrupted);
 }
+
+pub(super) fn managed_host(f: &Fixture, door: &DoorLifecycle) -> Host {
+    use solstone_core_setup::wrapper::{WrapperCommand, render_wrapper, wrapper_paths};
+    let mut host = Host::new(f);
+    stage(&mut host, f);
+    let wrapper = wrapper_paths(host.home.path()).solstone;
+    let exe = host.desktop.exe_dir.join("solstone");
+    fs::write(&exe, b"fixture").unwrap();
+    private(wrapper.parent().unwrap());
+    fs::write(
+        &wrapper,
+        render_wrapper(WrapperCommand::Solstone, &f.root, &exe, &host.desktop.guard).unwrap(),
+    )
+    .unwrap();
+
+    set_fixture(&host, door);
+    host
+}
+
+fn set_fixture(host: &Host, door: &DoorLifecycle) {
+    assert!(
+        door.loopback_carriers
+            .managed_fixture
+            .set((host.desktop.clone(), host.home.path().to_owned()))
+            .is_ok()
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn managed_population_excludes_competing_roots_and_views_through_stop() {
+    use publication::admission::Identity;
+    let f = Fixture::established(2);
+    let first = identity_door(&f);
+    let host = managed_host(&f, &first);
+    first.adopt(DoorLifecycle::reserve_root(&f.root, 0).unwrap());
+    assert!(first.ensure_started().await);
+    let port = local(&first).port();
+    let relay = &first.parts.relay_admissions;
+    let before = relay.door_availability().unwrap();
+    assert!(DoorLifecycle::reserve_root(&f.root.join("."), 0).is_err());
+    assert!(DoorLifecycle::reserve_root(host.home.path(), port).is_ok());
+    let contender = identity_door(&f);
+    set_fixture(&host, &contender);
+    assert!(!contender.ensure_started().await);
+    assert_eq!(relay.door_availability(), Some(before));
+    let mut peer = accepted(open(&first).await, &f, Carrier::ViaSpl).await;
+    ping(&mut peer).await;
+    ping(&mut legacy(&f, &first, 1).await).await;
+    let network = first
+        .running
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .network_carriers
+        .as_ref()
+        .unwrap()
+        .clone();
+    let (release, hold_worker) = std::sync::mpsc::channel();
+    let (entered, wait) = tokio::sync::oneshot::channel();
+    network.spawn(move |scope| {
+        Box::pin(async move {
+            scope.workers.spawn_blocking(move || {
+                entered.send(()).unwrap();
+                hold_worker.recv_timeout(Duration::from_secs(10)).unwrap();
+            });
+            std::future::pending().await
+        })
+    });
+    wait.await.unwrap();
+    {
+        let mut rebinding = Box::pin(first.rebind());
+        assert!(
+            timeout(Duration::from_millis(70), &mut rebinding)
+                .await
+                .is_err()
+        );
+        assert!(first.rebinding.try_lock().is_err());
+        let error = timeout(Duration::from_secs(4), first.pause_for_recovery(&f.root))
+            .await
+            .expect("recovery must also bound the wait behind rebind")
+            .unwrap_err();
+        assert_eq!(error, "paired door has not drained");
+    }
+    for _ in 0..2 {
+        assert!(
+            timeout(Duration::from_millis(70), first.pause_for_recovery(&f.root))
+                .await
+                .is_err()
+        );
+    }
+    release.send(()).unwrap();
+    first.pause_for_recovery(&f.root).await.unwrap();
+    first.resume_after_recovery(&f.root).await.unwrap();
+    let hold = || {
+        let (lease, _) = first
+            .loopback_carriers
+            .live()
+            .generation(Identity {
+                id: ID,
+                cid: spl_core::ca::sha256(f.client_der(0)),
+            })
+            .unwrap();
+        lease.work().writer().unwrap()
+    };
+    let writer = hold();
+    assert!(
+        timeout(Duration::from_millis(70), first.pause_for_recovery(&f.root))
+            .await
+            .is_err()
+    );
+    assert!(
+        timeout(Duration::from_millis(70), first.pause_for_recovery(&f.root))
+            .await
+            .is_err()
+    );
+    assert!(first.loopback_carriers.resume().is_err());
+    drop(writer);
+    first.pause_for_recovery(&f.root).await.unwrap();
+    first.resume_after_recovery(&f.root).await.unwrap();
+    let wrapper = solstone_core_setup::wrapper::wrapper_paths(host.home.path()).solstone;
+    let original = fs::read(&wrapper).unwrap();
+    let writer = hold();
+    fs::write(&wrapper, b"invalid").unwrap();
+    assert!(!first.rebind().await);
+    assert!(first.loopback_carriers.needs_drain());
+    fs::write(&wrapper, original).unwrap();
+    drop(writer);
+    assert!(first.rebind().await);
+    let writer = hold();
+    assert!(
+        timeout(Duration::from_millis(70), first.shutdown_and_wait())
+            .await
+            .is_err()
+    );
+    assert!(
+        timeout(Duration::from_millis(70), first.shutdown_and_wait())
+            .await
+            .is_err()
+    );
+    assert!(DoorLifecycle::reserve_root(&f.root, 0).is_err());
+    assert!(!contender.ensure_started().await);
+    let installation = first.loopback_carriers.installation.clone();
+    let (release, held) = std::sync::mpsc::channel();
+    let (entered, wait) = tokio::sync::oneshot::channel();
+    let job = tokio::task::spawn_blocking(move || {
+        let _cleanup = installation.read().unwrap();
+        entered.send(()).unwrap();
+        held.recv_timeout(Duration::from_secs(10)).unwrap();
+    });
+    wait.await.unwrap();
+    drop(writer);
+    assert!(
+        timeout(Duration::from_millis(70), first.shutdown_and_wait())
+            .await
+            .is_err()
+    );
+    release.send(()).unwrap();
+    job.await.unwrap();
+    first.shutdown_and_wait().await;
+    let replacement = DoorLifecycle::new(first.parts.to_options());
+    replacement.adopt(DoorLifecycle::reserve_root(&f.root, 0).unwrap());
+    set_fixture(&host, &replacement);
+    assert!(replacement.ensure_started().await);
+    let new = relay.door_availability().unwrap();
+    first.shutdown();
+    first.shutdown_and_wait().await;
+    assert_eq!(relay.door_availability(), Some(new));
+    ping(&mut legacy(&f, &replacement, 1).await).await;
+    replacement.shutdown_and_wait().await;
+}

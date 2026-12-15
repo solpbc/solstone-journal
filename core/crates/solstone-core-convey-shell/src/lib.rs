@@ -760,6 +760,11 @@ async fn bind_embedded_router(
         .retained_root()
         .map_err(ConveyServeError::EmbeddedRoot)?;
     let calendar_root = Arc::clone(&binding);
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    let population = door::DoorLifecycle::reserve_root(&journal_root, address.port())?;
     let relay_admissions = relay_admission::admission_registry_for(&journal_root);
     relay_admissions.clear();
     if !solstone_core_journal_io::whole_journal_restore::whole_journal_restore_blocks(&journal_root)
@@ -840,6 +845,11 @@ async fn bind_embedded_router(
         },
         backup_deps.target_use_owner(),
     );
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    door.adopt(population);
     let pause_door = Arc::clone(&door);
     let resume_door = Arc::clone(&door);
     let pause_runtime = tokio::runtime::Handle::current();
@@ -1083,6 +1093,12 @@ pub async fn bind_with_authorization(
 ) -> Result<ConveyServeHandle, ConveyServeError> {
     use solstone_core_convey_http::listener::bind_loopback;
 
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    let population =
+        door::DoorLifecycle::reserve_root(&options.journal_root, options.loopback_port)?;
     let relay_admissions = relay_admission::admission_registry_for(&options.journal_root);
     relay_admissions.clear();
     pair_window_manager::cleanup_relay_windows_on_startup(
@@ -1149,6 +1165,11 @@ pub async fn bind_with_authorization(
         authorization_sender,
         relay_admissions,
     });
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    door.adopt(population);
     let loopback_router = options
         .router
         .clone()
@@ -1566,6 +1587,26 @@ fn run_convey_bound(
     }
     if let Some(parent) = hosted_parent {
         stop_runtime.wait_for_hosted_stop(&parent);
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        let drained = {
+            handle.shutdown();
+            runtime.block_on(async {
+                tokio::time::timeout(
+                    CONVEY_RUNTIME_SHUTDOWN_TIMEOUT,
+                    handle.door.shutdown_and_wait(),
+                )
+                .await
+                .is_ok()
+            })
+        };
+        #[cfg(not(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        )))]
+        let drained = true;
         return finish_convey_shutdown(
             || {
                 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -1597,12 +1638,15 @@ fn run_convey_bound(
                     });
                 parent
                     .finish_parent_loss(HostedServiceShutdownEvidence {
-                        listener_stopped: true,
-                        service_runner_stopped: true,
+                        listener_stopped: drained,
+                        service_runner_stopped: drained,
                         operational_artifacts_cleaned: artifact_cleanup.is_ok(),
                     })
                     .map_err(|error| format!("convey: parent-loss coordination failed: {error}"))?;
                 artifact_cleanup?;
+                if !drained {
+                    return Err("paired door has not drained".into());
+                }
                 Ok(())
             },
         );

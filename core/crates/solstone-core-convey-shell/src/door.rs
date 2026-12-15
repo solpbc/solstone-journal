@@ -270,11 +270,14 @@ impl DoorStart {
     }
 }
 
+type Retirement = Pin<Box<dyn Future<Output = ()> + Send>>;
+
 /// Starts the paired-device door at process boot and again after first-run
 /// finalize. Python starts the listener from `/init/finalize`; native used to
 /// try only at serve() and then leave a withheld door down for the life of
 /// the process.
 pub(super) struct DoorLifecycle {
+    retiring: AsyncMutex<Option<Retirement>>,
     parts: DoorStartParts,
     running: Mutex<Option<DoorStart>>,
     stopped: AtomicBool,
@@ -332,6 +335,24 @@ impl DoorStartParts {
 }
 
 impl DoorLifecycle {
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    pub(super) fn reserve_root(
+        root: &std::path::Path,
+        port: u16,
+    ) -> Result<Arc<()>, crate::ConveyServeError> {
+        recovery::Carriers::reserve_root(root, port)
+    }
+    #[cfg(all(
+        any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    pub(super) fn adopt(&self, owner: Arc<()>) {
+        self.loopback_carriers.adopt(owner);
+    }
+
     pub(super) fn new(options: DoorStartOptions) -> Arc<Self> {
         let target_use = solstone_core_journal_io::whole_journal_restore::TargetUseOwner::new(
             &options.journal_root,
@@ -348,6 +369,7 @@ impl DoorLifecycle {
             // A route holds a weak reference so the lifecycle never owns itself.
             options.router = options.router.layer(Extension(door.clone()));
             Self {
+                retiring: Default::default(),
                 parts: DoorStartParts::from_options(options),
                 running: Mutex::new(None),
                 stopped: AtomicBool::new(false),
@@ -359,6 +381,39 @@ impl DoorLifecycle {
                 local_network_change: AsyncMutex::new(()),
             }
         })
+    }
+
+    // Calls are serialized by rebinding. Keep the join itself across
+    // cancellation, including the old listener's network workers.
+    async fn finish_retiring(&self, next: Option<DoorStart>) {
+        let mut pending = self.retiring.lock().await;
+        if let Some(wait) = pending.as_mut() {
+            wait.await;
+            *pending = None;
+        }
+        if let Some(listener) = next {
+            let wait = pending.insert(Box::pin(listener.retire()));
+            wait.await;
+            *pending = None;
+        }
+    }
+
+    async fn retire_listener(&self) {
+        self.finish_retiring(None).await;
+        let previous = self.running.lock().expect("door lifecycle lock").take();
+        self.finish_retiring(previous).await;
+    }
+
+    async fn finish_rebind_drain(&self) -> bool {
+        self.finish_retiring(None).await;
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        if self.loopback_carriers.needs_drain() {
+            return !self.is_stopped() && self.loopback_carriers.drain_for_rebind().await;
+        }
+        true
     }
 
     pub(crate) fn journal_root(&self) -> &std::path::Path {
@@ -406,11 +461,11 @@ impl DoorLifecycle {
         let Ok(_target_use) = self.target_use.begin() else {
             return false;
         };
-        let previous = self.running.lock().expect("door lifecycle lock").take();
-        if let Some(previous) = previous {
-            previous.retire().await;
-        }
+        self.retire_listener().await;
         self.parts.relay_admissions.clear_door_port();
+        if !self.finish_rebind_drain().await {
+            return false;
+        }
         let started =
             start_with_carriers(self.parts.to_options(), Arc::clone(&self.loopback_carriers)).await;
         let ok = self.install_started(started).await;
@@ -448,6 +503,9 @@ impl DoorLifecycle {
         if self.is_bound() {
             return !self.stopped.load(Ordering::Acquire);
         }
+        if !self.finish_rebind_drain().await {
+            return false;
+        }
         let started =
             start_with_carriers(self.parts.to_options(), Arc::clone(&self.loopback_carriers)).await;
         self.install_started(started).await
@@ -461,9 +519,9 @@ impl DoorLifecycle {
         if matches!(started.outcome, DoorOutcome::Withheld(_)) && self.loopback_carriers.managed() {
             // Existing loopback peers may span a successful rebind only.
             // Close their proof view and drain before retrying with a fresh one.
-            self.loopback_carriers.stop_and_join().await;
-            if !self.is_stopped() && self.loopback_carriers.resume().is_err() {
-                self.recovery_paused.store(true, Ordering::Release);
+            self.loopback_carriers.request_stop();
+            if !self.is_stopped() {
+                self.loopback_carriers.drain_for_rebind().await;
             }
         }
         let (ok, retired) = {
@@ -493,9 +551,7 @@ impl DoorLifecycle {
                 }
             }
         };
-        if let Some(retired) = retired {
-            retired.retire().await;
-        }
+        self.finish_retiring(retired).await;
         ok
     }
 
@@ -591,9 +647,11 @@ impl DoorLifecycle {
     }
 
     pub(super) fn shutdown(&self) {
-        self.stopped.store(true, Ordering::Release);
-        self.loopback_carriers.request_stop();
         let running = self.running.lock().expect("door lifecycle lock");
+        if self.stopped.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        self.loopback_carriers.request_stop();
         if let Some(current) = running.as_ref() {
             current.abort();
         }

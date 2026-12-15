@@ -1103,6 +1103,11 @@ async fn corrupt_push_state_withholds_success_and_retry_finishes_with_no_row() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 5)]
 async fn detached_photo_status_cannot_repopulate_removed_rows() {
+    for recover in [false, true] {
+        held_photo_status(recover).await;
+    }
+}
+async fn held_photo_status(recover: bool) {
     use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_OPEN, Frame};
     let f = Fixture::established(2);
     let (started, wait) = tokio::sync::oneshot::channel();
@@ -1118,7 +1123,7 @@ async fn detached_photo_status_cannot_repopulate_removed_rows() {
     .into_inner()
     .layer(Extension(pause));
     let d = door_with_router(&f, LIMIT, app);
-    let _account = install(&f, &d, Seed::Migration);
+    let _host = desktop::managed_host(&f, &d);
     assert!(d.ensure_started().await);
     let mut phone = legacy(&f, &d, 0).await;
     let mut remover = legacy(&f, &d, 1).await;
@@ -1138,14 +1143,33 @@ async fn detached_photo_status_cannot_repopulate_removed_rows() {
     phone.flush().await.unwrap();
     timeout(LIMIT, wait).await.unwrap().unwrap();
     let id = target(&f, 0);
-    delete_device(&mut remover, &id).await;
-    closed(&mut phone).await;
-    assert!(
-        timeout(Duration::from_millis(70), remover.read_u8())
-            .await
-            .is_err()
-    );
-    release.send(()).unwrap();
+    if recover {
+        assert!(
+            timeout(Duration::from_millis(70), d.pause_for_recovery(&f.root))
+                .await
+                .is_err()
+        );
+        closed(&mut phone).await;
+        assert!(
+            timeout(Duration::from_millis(70), d.pause_for_recovery(&f.root))
+                .await
+                .is_err()
+        );
+        release.send(()).unwrap();
+        d.pause_for_recovery(&f.root).await.unwrap();
+        d.resume_after_recovery(&f.root).await.unwrap();
+        remover = legacy(&f, &d, 1).await;
+        delete_device(&mut remover, &id).await;
+    } else {
+        delete_device(&mut remover, &id).await;
+        closed(&mut phone).await;
+        assert!(
+            timeout(Duration::from_millis(70), remover.read_u8())
+                .await
+                .is_err()
+        );
+        release.send(()).unwrap();
+    }
     assert_eq!(choice_response(&mut remover, 200).await["unpaired"], id);
     for name in [
         "config/photos/capable_devices.json",

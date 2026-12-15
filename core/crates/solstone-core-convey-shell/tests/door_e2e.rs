@@ -4635,6 +4635,42 @@ fn production_pairing_paths_do_not_create_ca_material() {
     assert!(!signing.contains("generate_ca"));
 }
 
+#[cfg(all(
+    feature = "spl2",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+#[tokio::test]
+async fn managed_bind_reserves_the_root_before_loopback_and_releases_after_join() {
+    use solstone_core_sol_link::pairing::nonces::{NonceStore, relay_pairing_nonce_open};
+    let fixture = Fixture::established(1);
+    let occupied = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = occupied.local_addr().unwrap().port();
+    let start = |port| {
+        let mut opts = options(&fixture, router(fixture.root.clone()), 0);
+        opts.loopback_port = port;
+        serve(opts)
+    };
+    let first = solstone_core_convey_shell::bind_embedded_device_door(
+        fixture.root.clone(),
+        std::net::SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0),
+        None,
+    )
+    .await
+    .unwrap();
+    let windows = NonceStore::new(&fixture.root);
+    windows
+        .add_relay("window".into(), "phone".into(), "".into(), pairing_now())
+        .unwrap();
+    for attempt in [port, 0] {
+        assert!(start(attempt).await.is_err());
+        assert!(relay_pairing_nonce_open(&windows, "window", pairing_now()));
+    }
+    first.shutdown_and_wait().await;
+    assert!(start(port).await.is_err());
+    assert!(!relay_pairing_nonce_open(&windows, "window", pairing_now()));
+    start(0).await.unwrap().shutdown();
+}
+
 #[tokio::test]
 async fn ac11_tls12_only_client_is_refused() {
     let fixture = Fixture::established(1);

@@ -26,7 +26,30 @@ impl Scope {
     }
 }
 
+#[derive(Ord, PartialOrd, Eq, PartialEq)]
+enum Claim {
+    Root(std::path::PathBuf),
+    Journal(String),
+}
+
+fn reserve(key: Claim, owner: &Arc<()>) -> Result<(), ()> {
+    use std::collections::BTreeMap;
+    use std::sync::{LazyLock, Weak};
+    static CLAIMS: LazyLock<Mutex<BTreeMap<Claim, Weak<()>>>> = LazyLock::new(Default::default);
+    let mut claims = CLAIMS.lock().map_err(|_| ())?;
+    claims.retain(|_, old| old.strong_count() != 0);
+    let prior = claims.entry(key).or_default();
+    let next = Arc::downgrade(owner);
+    if prior.strong_count() != 0 && !prior.ptr_eq(&next) {
+        return Err(());
+    }
+    *prior = next;
+    Ok(())
+}
+
 struct State {
+    owner: Option<Arc<()>>,
+    drained: bool,
     proofs: Option<Arc<crate::door::linked::Service>>,
     stopped: bool,
     live: Arc<crate::door::Registry>,
@@ -41,7 +64,7 @@ pub(in crate::door) struct Carriers {
         std::sync::OnceLock<(crate::door::installed::Desktop, std::path::PathBuf)>,
     // Keep installation exclusive with removal, including a request
     // on a network carrier accepted by a previous listener.
-    pub(in crate::door) installation: std::sync::RwLock<()>,
+    pub(in crate::door) installation: Arc<std::sync::RwLock<()>>,
     pub(in crate::door) connection: Mutex<std::sync::Weak<crate::door::DoorConnectionConfig>>,
     // The loopback population spans ordinary rebinds and recovery.
     // Only reuse the generic leaf while serving the same home.
@@ -61,6 +84,7 @@ impl Drop for State {
 impl Carriers {
     pub(in crate::door) fn new() -> Self {
         let (stop, _) = watch::channel(false);
+        let owner = Arc::new(());
         Self {
             #[cfg(test)]
             managed_fixture: Default::default(),
@@ -71,12 +95,33 @@ impl Carriers {
             state: Mutex::new(State {
                 stopped: false,
                 proofs: None,
-                live: Default::default(),
+                live: Arc::new(crate::door::Registry::owned_by(owner.clone())),
+                owner: Some(owner),
+                drained: false,
                 tasks: Vec::new(),
                 reaper: None,
                 pairing: None,
             }),
         }
+    }
+
+    pub(crate) fn reserve_root(
+        root: &std::path::Path,
+        port: u16,
+    ) -> Result<Arc<()>, crate::ConveyServeError> {
+        let owner = Arc::new(());
+        let key = Claim::Root(root.canonicalize().unwrap_or_else(|_| root.to_owned()));
+        reserve(key, &owner).map_err(|_| crate::ConveyServeError::LoopbackBind {
+            port,
+            source: std::io::ErrorKind::AddrInUse.into(),
+        })?;
+        Ok(owner)
+    }
+
+    pub(crate) fn adopt(&self, owner: Arc<()>) {
+        let mut state = self.state.lock().expect("new population");
+        state.live = Arc::new(crate::door::Registry::owned_by(owner.clone()));
+        state.owner = Some(owner);
     }
 
     pub(in crate::door) fn managed(&self) -> bool {
@@ -103,6 +148,16 @@ impl Carriers {
             crate::door::installed::Desktop::current().map_err(|_| ())?,
             std::path::PathBuf::from(std::env::var_os("HOME").ok_or(())?),
         );
+        {
+            let state = self.state.lock().map_err(|_| ())?;
+            if state.stopped {
+                return Err(());
+            }
+            reserve(
+                Claim::Journal(jid.to_ascii_lowercase()),
+                state.owner.as_ref().ok_or(())?,
+            )?;
+        }
         let previous = self.proofs();
         let live = || !*self.stop.borrow();
         let service = desktop
@@ -260,6 +315,44 @@ impl Carriers {
         for task in tasks {
             let _ = task.await;
         }
+        // A previous waiter may have been dropped with the join handles.
+        // Each task retains its stop receiver through scope.finish().
+        self.stop.closed().await;
+        let live = self.live();
+        live.stop_and_drain().await;
+        // Committed removal can outlive its cancelling stream. It holds
+        // installation shared through cleanup, outside the retired cid.
+        let installation = self.installation.clone();
+        if installation.try_write().is_err() {
+            let _ = tokio::task::spawn_blocking(move || {
+                drop(installation.write().unwrap_or_else(|p| p.into_inner()));
+            })
+            .await;
+        }
+        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        if state.stopped && Arc::ptr_eq(&state.live, &live) {
+            state.drained = true;
+        }
+    }
+
+    pub(in crate::door) fn needs_drain(&self) -> bool {
+        *self.stop.borrow()
+    }
+
+    pub(in crate::door) async fn drain_for_rebind(&self) -> bool {
+        tokio::time::timeout(crate::CONVEY_RUNTIME_SHUTDOWN_TIMEOUT, self.stop_and_join())
+            .await
+            .is_ok()
+            && self.resume().is_ok()
+    }
+
+    pub(in crate::door) fn release(&self) {
+        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        if state.drained && state.owner.take().is_some() {
+            state.proofs = None;
+            state.live = Default::default();
+            drop(state.live.stop());
+        }
     }
 
     pub(in crate::door) fn resume(&self) -> Result<(), String> {
@@ -267,14 +360,16 @@ impl Carriers {
             .state
             .lock()
             .map_err(|_| "paired door is unavailable")?;
-        if !state.tasks.is_empty() {
+        if !state.drained || !state.tasks.is_empty() {
             return Err("paired door has not drained".into());
         }
         if self.managed() {
             state.proofs = None;
         }
         state.pairing = None;
-        state.live = Default::default();
+        let owner = state.owner.clone().ok_or("paired door has stopped")?;
+        state.live = Arc::new(crate::door::Registry::owned_by(owner));
+        state.drained = false;
         state.stopped = false;
         self.stop.send_replace(false);
         Ok(())
