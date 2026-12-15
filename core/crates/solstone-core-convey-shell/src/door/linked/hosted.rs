@@ -193,6 +193,82 @@ impl Relay for Hosted {
     }
 }
 
+#[cfg(target_os = "linux")]
+impl DoorLifecycle {
+    // Only merge into the account-checked Unix socket. The application
+    // supplies the identity it showed, never an address or a port.
+    pub(crate) fn local_invitation_routes(self: &Arc<Self>) -> Router {
+        use axum::{
+            extract::DefaultBodyLimit,
+            http::{StatusCode, header},
+            response::IntoResponse,
+            routing::post,
+        };
+        let door = self.clone();
+        Router::new().route(
+            "/app/network/spl-local",
+            post(move |expected: String| async move {
+                let Some(result) = door.local_invitation(&expected).await else {
+                    return StatusCode::SERVICE_UNAVAILABLE.into_response();
+                };
+                let Ok((jid, fragment)) = result else {
+                    return StatusCode::CONFLICT.into_response();
+                };
+                (
+                    [(header::CACHE_CONTROL, "no-store")],
+                    axum::Json(serde_json::json!({
+                        "jid":jid, "fragment":fragment.expose()
+                    })),
+                )
+                    .into_response()
+            })
+            .layer(DefaultBodyLimit::max(64)),
+        )
+    }
+
+    async fn local_invitation(&self, expected: &str) -> Option<Result<(String, Fragment), ()>> {
+        let _serial = self.rebinding.lock().await;
+        let config = self.loopback_carriers.connection.lock().ok()?.upgrade()?;
+        let service = config.dual.proofs.as_ref()?;
+        let addr = self.bound_addr()?;
+        let available = config.relay_admissions.door_availability()?;
+        let _target = config.dual.target.begin().ok()?;
+        let jid = config
+            .server_identity
+            .lock()
+            .ok()?
+            .identity
+            .instance_id()
+            .to_owned();
+        let root = io::JournalRoot::open(&config.journal_root).ok()?;
+        if addr.port() != available.port()
+            || !(addr.ip().is_loopback() || addr.ip().is_unspecified())
+            || !config.relay_admissions.is_current(available)
+            || !config.dual.current(&self.loopback_carriers)
+            || !service.matches(&root, &jid)
+        {
+            return None;
+        }
+        if jid != expected {
+            return Some(Err(()));
+        }
+        let mut id = [0; 16];
+        getrandom::fill(&mut id).ok()?;
+        let mut secret = Zeroizing::new([0; 32]);
+        getrandom::fill(&mut *secret).ok()?;
+        let fragment = encode(
+            &Route::Direct {
+                addresses: vec![Ipv4Addr::LOCALHOST],
+                port: addr.port(),
+            },
+            id,
+            &secret,
+        )?;
+        service.open_direct(id, Secret::new(*secret))?;
+        Some(Ok((jid, fragment)))
+    }
+}
+
 impl DoorLifecycle {
     pub(in crate::door) async fn invitation(
         &self,

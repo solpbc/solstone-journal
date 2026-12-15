@@ -991,3 +991,60 @@ async fn over_tunnel(
         .1
         .unwrap()
 }
+
+#[cfg(target_os = "linux")]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn local_invitation_requires_current_identity_and_keeps_network_closed() {
+    use spl_core::pairlink::v2::{Route, parse};
+    use tower::ServiceExt;
+    let f = Fixture::established(2);
+    crate::local_network::save(&f.root, false).unwrap();
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Empty);
+    let request = |expected: &str| {
+        Request::post("/app/network/spl-local")
+            .body(Body::from(expected.to_owned()))
+            .unwrap()
+    };
+    let ask = |expected: &str| d.local_invitation_routes().oneshot(request(expected));
+    assert_eq!(
+        ask(&f.instance_id).await.unwrap().status(),
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+    assert!(d.ensure_started().await);
+    assert_eq!(d.listening_on_network(), Some(false));
+    assert!(
+        d.invitation(Some(vec![Ipv4Addr::LOCALHOST]))
+            .await
+            .is_none()
+    );
+    let response = ask(&f.instance_id).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()["cache-control"], "no-store");
+    let bytes = axum::body::to_bytes(response.into_body(), 1024)
+        .await
+        .unwrap();
+    let reply: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(reply["jid"], f.instance_id);
+    let link = parse(reply["fragment"].as_str().unwrap()).unwrap();
+    assert!(
+        matches!(link.route(),Route::Direct{addresses,port} if addresses==&[Ipv4Addr::LOCALHOST] && *port==local(&d).port())
+    );
+    assert_eq!(
+        ask("01984d90-3210-7143-b97e-201a446a1661")
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::CONFLICT
+    );
+    // A stale offer must not replace the first window.
+    routed_client(local(&d), &f, "one-ack", Some(&link))
+        .await
+        .unwrap();
+    assert_eq!(d.listening_on_network(), Some(false));
+    d.shutdown_and_wait().await;
+    assert_eq!(
+        ask(&f.instance_id).await.unwrap().status(),
+        StatusCode::SERVICE_UNAVAILABLE
+    );
+}
