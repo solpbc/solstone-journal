@@ -1,0 +1,16 @@
+{
+  "description": "Steady-state boundary note explaining Outlook deletion sync behavior.",
+  "context": "Journal window, /app/sources/email steady screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2986a1b49d5cf9fdf229cf0a2842794d17508dd6ab2dd985d3835092382682ec",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

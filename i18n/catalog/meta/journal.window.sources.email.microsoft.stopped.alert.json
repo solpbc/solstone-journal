@@ -1,0 +1,16 @@
+{
+  "description": "Alert on /app/sources/email when Microsoft stopped the sign-in and offer is on.",
+  "context": "Journal window, /app/sources/email needs attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3cccb56ccff4512d057abbfde71bbf3965f0ad806d3611e6341cc2e5ad27d291",
+  "max_length": 460,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

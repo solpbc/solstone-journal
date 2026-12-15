@@ -165,22 +165,32 @@ function harness(manifestDir, handler, opts = {}) {
   const ready = [];
   const win = {
     document: doc,
-    location: { pathname: '/app/sources/email', href: 'http://journal.test/app/sources/email' },
+    location: opts.location || { pathname: '/app/sources/email', href: 'http://journal.test/app/sources/email', protocol: 'http:', hostname: 'journal.test' },
     logError: () => {},
   };
+  win.top = win;
+  if (opts.winExtras) Object.assign(win, opts.winExtras);
+  if (opts.navigator) win.navigator = opts.navigator;
   if (opts.oauthBroker) win.solstoneOAuthBroker = opts.oauthBroker;
   const ctx = journalContext({
-    window: win, document: doc, location: win.location,
+    window: win, document: doc, location: win.location, navigator: win.navigator,
+    AbortController: globalThis.AbortController,
+    URL: globalThis.URL,
+    setTimeout: globalThis.setTimeout,
+    clearTimeout: globalThis.clearTimeout,
     Map, Set, Promise, Intl, Date, Math, Number, String, Object, Array, Boolean, JSON, Error, RegExp, encodeURIComponent, decodeURIComponent,
   });
   ctx.globalThis = win;
+  if (opts.useRealBroker) {
+    vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/static/oauth-broker.js'), 'utf8'), ctx);
+  }
   vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/email_source.js'), 'utf8'), ctx);
 
   const viewCtx = {
     disposed: false,
     route: { pathname: '/app/sources/email' },
-    now: () => NOW,
+    now: typeof opts.now === 'function' ? opts.now : () => NOW,
     timeZone: ZONE,
     ready: (s) => ready.push(s),
     on(target, type, fn) {
@@ -1427,6 +1437,1204 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       assert.ok(disc.className.includes('pri'), reason + ' promotes disconnect to primary');
       hDead.handle.dispose();
     }
+  });
+
+  await test('Sign in with Microsoft stays dark when microsoft_sign_in_offered is false', async () => {
+    const copy = journalContext({}).JournalI18n;
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            gmail_sign_in_offered: true, microsoft_sign_in_offered: false,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/discover' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            kind: 'microsoft_work', provider_id: 'microsoft',
+            provider_name: 'Microsoft 365', unsupported_reason: 'microsoft_work_unsupported',
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-provider="microsoft"]'), null, 'Outlook picker hidden when offer is off');
+    h.root.querySelector('[data-provider="imap"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    const emailInput = h.root.querySelector('#email-address');
+    emailInput.value = 'maya@contoso-work.example';
+    emailInput.fire({ type: 'input', target: emailInput });
+    h.root.querySelector('[data-email-action="discover"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(
+      h.root.textContent.includes(copy.render('journal.window.sources.email.discover.unsupported.microsoft')),
+      'offer-off keeps baseline Microsoft unsupported notice'
+    );
+    h.handle.dispose();
+  });
+
+  await test('Sign in with Microsoft connect surface, custody tiers, no password route, and personal vs work discovery', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let discoverKind = 'microsoft_personal';
+    const h = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+            sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/discover' && method === 'POST') {
+        if (discoverKind === 'microsoft_personal') {
+          return {
+            status: 200,
+            body: {
+              kind: 'microsoft_personal', provider_id: 'microsoft',
+              provider_name: 'Microsoft Outlook', unsupported_reason: null,
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            kind: 'microsoft_work', provider_id: 'microsoft',
+            provider_name: 'Microsoft 365', unsupported_reason: 'microsoft_work_unsupported',
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    // 3-provider picker + personal Outlook panel has trust surface, fold, code entry, and zero password form.
+    const msProv = h.root.querySelector('[data-provider="microsoft"]');
+    assert.notStrictEqual(msProv, null, 'Outlook option rendered when offer is on');
+    msProv.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.trust.surface')));
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.services')));
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.storage.memory')));
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.reassure.memory')));
+    assert.notStrictEqual(h.root.querySelector('[data-email-action="microsoft-connect"]'), null);
+    assert.notStrictEqual(h.root.querySelector('[data-email-action="microsoft-code-connect"]'), null);
+    assert.strictEqual(h.root.querySelector('#email-app-password'), null, 'no password input on Outlook connect');
+    assert.strictEqual(h.root.querySelector('[data-gmail-password-route="true"]'), null, 'no password fold on Outlook connect');
+
+    // IMAP discovery: work Microsoft 365 stays at work unsupported notice; personal Outlook offers switch button.
+    h.root.querySelector('[data-provider="imap"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    discoverKind = 'microsoft_work';
+    const emailInput = h.root.querySelector('#email-address');
+    emailInput.value = 'maya@contoso-work.example';
+    emailInput.fire({ type: 'input', target: emailInput });
+    h.root.querySelector('[data-email-action="discover"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.discover.unsupported.microsoft.work')));
+    assert.strictEqual(h.root.querySelector('[data-email-action="switch-to-microsoft"]'), null);
+
+    discoverKind = 'microsoft_personal';
+    emailInput.value = 'maya.chen@hotmail.com';
+    emailInput.fire({ type: 'input', target: emailInput });
+    h.root.querySelector('[data-email-action="discover"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    const switchBtn = h.root.querySelector('[data-email-action="switch-to-microsoft"]');
+    assert.notStrictEqual(switchBtn, null, 'personal Outlook discovery offers switch button');
+    switchBtn.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('[data-microsoft-trust="true"]'), null, 'switch button opens Outlook setup');
+    h.handle.dispose();
+  });
+
+  await test('Sign in with Microsoft short-code flow: display, honest clipboard copy, advancing-clock countdown, expiry recovery, and completion', async () => {
+    const copy = journalContext({}).JournalI18n;
+    let startCount = 0;
+    let statusCalls = 0;
+    let clockMs = NOW;
+    const startBodies = [];
+    const copiedValues = [];
+    let rejectClipboard = true;
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+            sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        startCount += 1;
+        startBodies.push(body);
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-dc-' + startCount,
+            mode: 'device_code',
+            user_code: startCount === 1 ? 'C9M4K2P7' : 'H7T3N8W5',
+            verification_uri: 'https://www.microsoft.com/link',
+            verification_uri_complete: null,
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-dc-1' && method === 'GET') {
+        statusCalls += 1;
+        if (statusCalls === 1) {
+          return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 900 } };
+        }
+        if (statusCalls === 2) {
+          return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 420 } };
+        }
+        if (statusCalls === 3) {
+          return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 45 } };
+        }
+        return { status: 200, body: { state: 'failed', reason_code: 'expired' } };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-dc-2' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'completed',
+            snapshot: {
+              source: 'email', state: 'setting_up', phase: 'scanning',
+              provider: 'microsoft', auth_mode: 'microsoft_graph',
+              account: 'maya.chen@outlook.com', connected: true, syncing: true,
+              microsoft_sign_in_offered: true,
+              scan: { checked: 10, total: 50, sent_found: 4 },
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { cancelled: true } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      now: () => clockMs,
+      navigator: {
+        clipboard: {
+          async writeText(val) {
+            if (rejectClipboard) throw new Error('clipboard denied');
+            copiedValues.push(val);
+          },
+        },
+      },
+    });
+    await settle();
+    h.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    h.root.querySelector('[data-email-action="microsoft-code-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+
+    assert.strictEqual(startBodies[0].mode, 'device_code');
+    assert.strictEqual(startBodies[0].purpose, 'connect');
+    assert.strictEqual(startBodies[0].replace_existing, false);
+    const pill = h.root.querySelector('[data-email-action="microsoft-code-copy"]');
+    assert.notStrictEqual(pill, null);
+    assert.strictEqual(pill.textContent, 'C9M4 K2P7', 'code renders spaced');
+    assert.strictEqual(pill.getAttribute('data-device-code'), 'C9M4K2P7', 'clean code stored for copy');
+    const openLink = h.root.querySelector('[data-email-action="microsoft-code-open"]');
+    assert.strictEqual(openLink.getAttribute('href'), 'https://www.microsoft.com/link');
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.code.expires', [['quantity', 15], ['count', '15']])));
+
+    // Advance real wall clock +8 min in lockstep with server expires_in_remaining=420 -> DOM updates to 7 min in place!
+    const statusTextBefore = h.root.querySelector('[data-code-status-text="true"]');
+    assert.notStrictEqual(statusTextBefore, null);
+    clockMs += 480 * 1000;
+    for (const [id, entry] of [...h.timers.entries()]) { h.timers.delete(id); entry.fn(); }
+    await settle();
+    assert.strictEqual(
+      h.root.querySelector('[data-code-status-text="true"]'),
+      statusTextBefore,
+      'countdown updates in place without wiping DOM or closing modals'
+    );
+    assert.ok(
+      statusTextBefore.textContent.includes(copy.render('journal.window.sources.email.microsoft.code.expires', [['quantity', 7], ['count', '7']])),
+      'countdown updates in DOM when wall clock advances in lockstep with server remaining time'
+    );
+
+    // Advance wall clock to final 45s -> DOM updates to expires.soon!
+    clockMs += 375 * 1000;
+    for (const [id, entry] of [...h.timers.entries()]) { h.timers.delete(id); entry.fn(); }
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.code.expires.soon')));
+
+    // Clipboard rejection does not falsely claim copied.
+    h.root.querySelector('[data-email-action="microsoft-code-copy-btn"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(
+      h.root.querySelector('[data-email-action="microsoft-code-copy-btn"]').textContent,
+      copy.render('journal.window.sources.email.microsoft.code.copy'),
+      'rejected clipboard does not claim copied'
+    );
+
+    // Succeeding clipboard writes clean unspaced code and flips button + polite live region in place without wiping focus.
+    rejectClipboard = false;
+    const copyBtnBefore = h.root.querySelector('[data-email-action="microsoft-code-copy-btn"]');
+    copyBtnBefore.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.deepStrictEqual(copiedValues, ['C9M4K2P7'], 'clipboard wrote clean unspaced code');
+    assert.strictEqual(
+      h.root.querySelector('[data-email-action="microsoft-code-copy-btn"]'),
+      copyBtnBefore,
+      'copy receipt updates in place without re-rendering DOM and dropping focus'
+    );
+    assert.strictEqual(
+      copyBtnBefore.textContent,
+      copy.render('journal.window.sources.email.microsoft.code.copied')
+    );
+    const copyLive = h.root.querySelector('[data-code-copy-live="true"]');
+    assert.notStrictEqual(copyLive, null);
+    assert.strictEqual(copyLive.getAttribute('aria-live'), 'polite');
+    assert.strictEqual(copyLive.textContent, copy.render('journal.window.sources.email.microsoft.code.copied'));
+
+    // Advance poll timer -> code expires -> 1-click get a new code completes into scanning.
+    for (const [id, entry] of [...h.timers.entries()]) { h.timers.delete(id); entry.fn(); }
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.code.expired')));
+    const newCodeBtn = h.root.querySelector('[data-email-action="microsoft-code-new"]');
+    assert.notStrictEqual(newCodeBtn, null);
+    newCodeBtn.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(startCount, 2);
+    assert.ok(h.root.textContent.includes('maya.chen@outlook.com'));
+    h.handle.dispose();
+  });
+
+  await test('One-mailbox switch confirmation gates replace_existing and no_mailbox retries with prompt_select_account', async () => {
+    const copy = journalContext({}).JournalI18n;
+    const startBodies = [];
+    let attemptSeq = 0;
+    const h = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+            connected: true, syncing: false,
+            gmail_sign_in_offered: true, microsoft_sign_in_offered: true,
+            accounting: { sent_total: 20, in_journal: 12, removed_by_owner: 0, outside_choice: 8, left_out: { total: 0 } },
+            choice: { range: '6m', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: null, last_checked_at: null },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        attemptSeq += 1;
+        startBodies.push(body);
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-sw-' + attemptSeq,
+            mode: 'device_code',
+            user_code: 'P8K2M4N6',
+            verification_uri: 'https://www.microsoft.com/link',
+            verification_uri_complete: null,
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/sync' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            started: true,
+            status: {
+              source: 'email', state: 'connected', phase: 'steady',
+              provider: 'gmail', auth_mode: 'gmail_api', account: 'maya.chen@gmail.com',
+              connected: true, syncing: true, microsoft_sign_in_offered: true,
+              accounting: { in_journal: 42 },
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-sw-1' && method === 'GET') {
+        return {
+          status: 200,
+          body: { state: 'failed', reason_code: 'no_mailbox', actual_account: 'maya.xbox@gmail.com' },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-sw-2' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'completed',
+            snapshot: {
+              source: 'email', state: 'connected', phase: 'steady',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: false, microsoft_sign_in_offered: true,
+              accounting: { in_journal: 42 },
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { cancelled: true } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+
+    // Trigger check-now on steady Gmail first to populate state.noticeText.
+    h.root.querySelector('[data-email-action="check-now"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(
+      h.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')),
+      'Gmail check-now banner rendered before switch'
+    );
+
+    // Open switch mode from steady Gmail -> verify state-neutral banner -> click short code -> modal gates start.
+    const switchAction = h.root.querySelector('[data-email-action="open-switch"]');
+    assert.notStrictEqual(switchAction, null, 'switch mailbox action shown on steady Gmail when Outlook offered');
+    switchAction.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.switch.banner', [['account', 'maya.chen@gmail.com']])));
+
+    h.root.querySelector('[data-email-action="microsoft-code-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(startBodies.length, 0, 'start not posted before modal confirmation');
+    const modal = h.root.querySelector('[data-modal="switch-to-microsoft"]');
+    assert.notStrictEqual(modal, null, 'Tier 2 switch confirmation modal opens');
+    assert.ok(modal.textContent.includes(copy.render('journal.window.sources.email.microsoft.switch.modal.title', [['current', 'maya.chen@gmail.com']])));
+    assert.ok(modal.textContent.includes(copy.render('journal.window.sources.email.microsoft.switch.modal.change', [['current', 'maya.chen@gmail.com']])));
+
+    // Confirm modal -> sends replace_existing: true -> hits no_mailbox -> retry sends prompt_select_account: true.
+    modal.querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(startBodies.length, 1);
+    assert.strictEqual(startBodies[0].replace_existing, true);
+    assert.ok(
+      h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.error.no.mailbox.account', [['account', 'maya.xbox@gmail.com']])),
+      'no_mailbox error names actual account'
+    );
+
+    h.root.querySelector('[data-email-action="microsoft-code-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    h.root.querySelector('[data-modal="switch-to-microsoft"]').querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(startBodies.length, 2);
+    assert.strictEqual(startBodies[1].prompt_select_account, true, 'retry after no_mailbox passes prompt_select_account');
+    assert.ok(h.root.textContent.includes('maya.chen@outlook.com'), 'completed switch renders new Outlook mailbox');
+    assert.ok(
+      !h.root.textContent.includes(copy.render('journal.window.sources.email.steady.check.started')),
+      'prior Gmail noticeText is cleared after in-place switch completes'
+    );
+    h.handle.dispose();
+  });
+
+  await test('Microsoft stopped/needed recovery, wrong-account error, steady Outlook, and disconnect consent link', async () => {
+    const copy = journalContext({}).JournalI18n;
+
+    // 1. microsoft_sign_in_stopped with offer ON -> no password fallback, no check-now, account_mismatch handled.
+    const hStop = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, attention_reason: 'microsoft_sign_in_stopped',
+            microsoft_sign_in_offered: true,
+            sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+            accounting: { sent_total: 10, in_journal: 8, removed_by_owner: 0, outside_choice: 2, left_out: { total: 0 } },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-rec-1', mode: 'device_code', user_code: 'Q2W3E4R5',
+            verification_uri: 'https://www.microsoft.com/link', expires_in: 900, interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-rec-1' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'failed', reason_code: 'account_mismatch',
+            expected_account: 'maya.chen@outlook.com', actual_account: 'other@outlook.com',
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hStop.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.stopped.alert')));
+    assert.strictEqual(hStop.root.querySelector('[data-email-action="check-now"]'), null, 'check now hidden on stopped');
+    assert.strictEqual(hStop.root.querySelector('#email-new-password'), null, 'no password fallback on Outlook stopped');
+    hStop.root.querySelector('[data-email-action="microsoft-code-reconnect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.ok(hStop.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.reconnect.error.account', [
+      ['actual', 'other@outlook.com'], ['expected', 'maya.chen@outlook.com'],
+    ])));
+    hStop.handle.dispose();
+
+    // 2. microsoft_sign_in_needed on memory_only host uses memory alert (never blames Microsoft).
+    const hNeed = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, attention_reason: 'microsoft_sign_in_needed',
+            microsoft_sign_in_offered: true,
+            sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hNeed.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.needed.memory.alert')));
+    hNeed.handle.dispose();
+
+    // 3. Steady Outlook -> disconnect modal carries Microsoft consent link -> disconnected card carries consent link.
+    const hSteady = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, microsoft_sign_in_offered: true,
+            accounting: { sent_total: 20, in_journal: 14, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+            choice: { range: '6m', types: ['replies'], attachments: 'names', keep_originals: false },
+            sync: { last_added_at: null, last_checked_at: null },
+            runs: [],
+          },
+        };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return {
+          status: 200,
+          body: {
+            status: {
+              source: 'email', state: 'off', phase: 'disconnected',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: false, syncing: false, microsoft_sign_in_offered: true,
+              accounting: { sent_total: 20, in_journal: 14, removed_by_owner: 0, outside_choice: 6, left_out: { total: 0 } },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    assert.ok(hSteady.root.textContent.includes(copy.render('journal.window.sources.email.steady.fact.connected.microsoft')));
+    assert.ok(hSteady.root.textContent.includes(copy.render('journal.window.sources.email.steady.fact.connected.microsoft.sub')));
+    assert.ok(hSteady.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.steady.boundary1')));
+    assert.strictEqual(hSteady.root.querySelector('[data-email-action="toggle-password"]'), null, 'no password button on Outlook steady');
+
+    hSteady.root.querySelector('[data-email-action="disconnect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    const discModal = hSteady.root.querySelector('[data-modal="disconnect-microsoft"]');
+    assert.notStrictEqual(discModal, null);
+    assert.strictEqual(
+      discModal.querySelector('[data-microsoft-consent-link="true"]').getAttribute('href'),
+      'https://account.live.com/consent/Manage'
+    );
+    discModal.querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(hSteady.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.disconnected.revoke.note')));
+    assert.strictEqual(
+      hSteady.root.querySelector('[data-microsoft-consent-link="true"]').getAttribute('href'),
+      'https://account.live.com/consent/Manage'
+    );
+    assert.strictEqual(
+      hSteady.root.querySelector('[data-email-action="reconnect"]').textContent,
+      copy.render('journal.window.sources.email.microsoft.disconnected.reconnect')
+    );
+    hSteady.handle.dispose();
+  });
+
+  await test('Real oauth-broker.js handles Microsoft 409 switch guard, typed start errors, wait-to-code race, and no-password attention guards', async () => {
+    const copy = journalContext({}).JournalI18n;
+
+    // 1. Real oauth-broker.js on remote origin (Strategy 4 Device Code):
+    //    (a) typed `network` start error aborts cleanly with exactly 1 POST;
+    //    (b) `409 mailbox_switch_confirmation_required` aborts cleanly with 1 POST and keeps modal open;
+    //    (c) `microsoft_sign_in_unavailable` renders once;
+    //    (d) Strategy 4 `onDeviceCode` + `waitForCompletion` completes into scanning!
+    const startCalls = [];
+    let nextStart = 'network';
+    const hReal = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+            sign_in_custody: { tier: 'os_store', mechanism: 'keychain' },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        startCalls.push(body);
+        if (nextStart === 'network') {
+          nextStart = '409';
+          return { status: 502, body: { reason_code: 'network' } };
+        }
+        if (nextStart === '409') {
+          nextStart = 'ok';
+          return {
+            status: 409,
+            body: {
+              reason_code: 'mailbox_switch_confirmation_required',
+              current_provider: 'gmail',
+              current_account: 'maya.chen@gmail.com',
+              current_auth_mode: 'gmail_api',
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-s4-1',
+            mode: 'device_code',
+            user_code: 'W3K9P2L4',
+            verification_uri: 'https://www.microsoft.com/link',
+            verification_uri_complete: null,
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-s4-1' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'completed',
+            snapshot: {
+              source: 'email', state: 'setting_up', phase: 'scanning',
+              provider: 'microsoft', auth_mode: 'microsoft_graph',
+              account: 'maya.chen@outlook.com', connected: true, syncing: true,
+              microsoft_sign_in_offered: true,
+              scan: { checked: 1, total: 5, sent_found: 1 },
+            },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { cancelled: true } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      useRealBroker: true,
+      location: { pathname: '/app/sources/email', href: 'https://journal.example/app/sources/email', protocol: 'https:', hostname: 'journal.example' },
+    });
+    await settle();
+    hReal.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(hReal.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.storage.osstore')));
+
+    // (a) Real broker handles typed `network` start error in 1 POST without falling through.
+    hReal.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(startCalls.length, 1, 'real broker stops after typed network start error');
+    assert.ok(hReal.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.error.network')));
+
+    // (b) Real broker handles 409 switch guard in 1 POST, modal stays open, confirm completes!
+    hReal.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(startCalls.length, 2, 'real broker stops after 409 without redundant starts');
+    const modal = hReal.root.querySelector('[data-modal="switch-to-microsoft"]');
+    assert.notStrictEqual(modal, null, '409 switch modal stays open after real broker exits');
+    modal.querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(startCalls.length, 3);
+    assert.strictEqual(startCalls[2].replace_existing, true);
+    assert.ok(hReal.root.textContent.includes('maya.chen@outlook.com'), 'completed into scanning after 409 confirm');
+    hReal.handle.dispose();
+
+    // (c) Direct Strategy 4 completion + single unavailable banner through real oauth-broker.js.
+    let s4Calls = 0;
+    let s4FailFirst = true;
+    const hS4 = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        s4Calls += 1;
+        if (s4FailFirst) {
+          s4FailFirst = false;
+          return { status: 403, body: { reason_code: 'microsoft_sign_in_unavailable' } };
+        }
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-s4-direct',
+            mode: 'device_code',
+            user_code: 'K4L8M2N6',
+            verification_uri: 'https://www.microsoft.com/link',
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-s4-direct' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'completed',
+            snapshot: {
+              source: 'email', state: 'setting_up', phase: 'scanning',
+              provider: 'microsoft', auth_mode: 'microsoft_graph',
+              account: 'maya.s4@outlook.com', connected: true, syncing: true,
+              microsoft_sign_in_offered: true,
+              scan: { checked: 2, total: 6, sent_found: 1 },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      useRealBroker: true,
+      location: { pathname: '/app/sources/email', href: 'https://journal.example/app/sources/email', protocol: 'https:', hostname: 'journal.example' },
+    });
+    await settle();
+    hS4.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hS4.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(s4Calls, 1, 'real broker stops after unavailable in 1 POST');
+    const unavailCopy = copy.render('journal.window.sources.email.microsoft.error.unavailable');
+    assert.strictEqual(hS4.root.textContent.split(unavailCopy).length - 1, 1, 'unavailable renders once without duplicate banner');
+    hS4.handle.dispose();
+
+    // Direct real-broker Strategy 4 onDeviceCode + waitForCompletion happy path.
+    const hS4Ok = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-s4-happy',
+            mode: 'device_code',
+            user_code: 'K4L8M2N6',
+            verification_uri: 'https://www.microsoft.com/link',
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-s4-happy' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            state: 'completed',
+            snapshot: {
+              source: 'email', state: 'setting_up', phase: 'scanning',
+              provider: 'microsoft', auth_mode: 'microsoft_graph',
+              account: 'maya.s4@outlook.com', connected: true, syncing: true,
+              microsoft_sign_in_offered: true,
+              scan: { checked: 2, total: 6, sent_found: 1 },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      useRealBroker: true,
+      location: { pathname: '/app/sources/email', href: 'https://journal.example/app/sources/email', protocol: 'https:', hostname: 'journal.example' },
+    });
+    await settle();
+    hS4Ok.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hS4Ok.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.ok(hS4Ok.root.textContent.includes('maya.s4@outlook.com'), 'real broker Strategy 4 completes end-to-end');
+    hS4Ok.handle.dispose();
+
+    // (d) Disconnecting during an active Microsoft reconnect cancels poller and leaves reconnect Outlook enabled.
+    let cancelCalls = 0;
+    const hDiscActive = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'needs_attention', phase: 'needs_attention',
+            provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, attention_reason: 'microsoft_sign_in_stopped',
+            microsoft_sign_in_offered: true,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-rec-active', mode: 'device_code', user_code: 'Z9X8C7V6',
+            verification_uri: 'https://www.microsoft.com/link', expires_in: 900, interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-rec-active' && method === 'GET') {
+        return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 890 } };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        cancelCalls += 1;
+        return { status: 200, body: { state: 'cancelled' } };
+      }
+      if (url === '/app/sources/api/email' && method === 'DELETE') {
+        return {
+          status: 200,
+          body: {
+            status: {
+              source: 'email', state: 'off', phase: 'disconnected',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: false, syncing: false, microsoft_sign_in_offered: true,
+              accounting: { sent_total: 10, in_journal: 5, removed_by_owner: 0, outside_choice: 5, left_out: { total: 0 } },
+            },
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    hDiscActive.root.querySelector('[data-email-action="microsoft-code-reconnect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(hDiscActive.timers.size, 1, 'reconnect poll active');
+    hDiscActive.root.querySelector('[data-email-action="disconnect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hDiscActive.root.querySelector('[data-modal="disconnect-microsoft"]').querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(cancelCalls, 1, 'disconnect cancels active Microsoft reconnect attempt');
+    assert.strictEqual(hDiscActive.timers.size, 0, 'no background poll timer left after disconnect');
+    hDiscActive.root.querySelector('[data-email-action="reconnect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    const connectBtn = hDiscActive.root.querySelector('[data-email-action="microsoft-connect"]');
+    assert.notStrictEqual(connectBtn, null);
+    assert.strictEqual(Boolean(connectBtn.disabled), false, 'sign in with Microsoft is enabled after disconnecting an active reconnect');
+    hDiscActive.handle.dispose();
+
+    // 2. Switching from active browser/paste waiting (`microsoft-wait-to-code`) keeps the new short code intact.
+    const waitStarts = [];
+    const hSwitchCode = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', connected: false, syncing: false,
+            microsoft_sign_in_offered: true,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        waitStarts.push(body);
+        if (body.mode === 'browser') {
+          return {
+            status: 200,
+            body: {
+              attempt_id: 'ms-br-1',
+              mode: 'browser',
+              authorize_url: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?state=1',
+              expected_state: '1',
+              redirect_uri: 'http://localhost:50000/auth/callback',
+              expires_in: 600,
+            },
+          };
+        }
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-dc-after-wait',
+            mode: 'device_code',
+            user_code: 'N2M4P6Q8',
+            verification_uri: 'https://www.microsoft.com/link',
+            expires_in: 900,
+            interval: 5,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-br-1' && method === 'GET') {
+        return { status: 200, body: { state: 'pending', mode: 'browser', expires_in_remaining: 590 } };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-dc-after-wait' && method === 'GET') {
+        return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 880 } };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { state: 'cancelled' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      oauthBroker: {
+        async run(opts) {
+          const started = await opts.start({ redirectUri: null });
+          const paste = await opts.onPasteFallback(started);
+          return { ok: false, strategy: 'paste_url', outcome: paste && paste.outcome };
+        },
+        cancelActive() {},
+      },
+    });
+    await settle();
+    hSwitchCode.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hSwitchCode.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    const toCodeBtn = hSwitchCode.root.querySelector('[data-email-action="microsoft-wait-to-code"]');
+    assert.notStrictEqual(toCodeBtn, null, 'browser waiting renders switch-to-short-code link');
+    toCodeBtn.fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(waitStarts.length, 2);
+    assert.strictEqual(waitStarts[1].mode, 'device_code');
+    assert.notStrictEqual(
+      hSwitchCode.root.querySelector('[data-microsoft-device-code="true"]'),
+      null,
+      'superseded browser sign-in cancellation does not wipe active short-code card'
+    );
+    hSwitchCode.handle.dispose();
+
+    // 3. Microsoft mailbox in needs_attention with null or auth_failed never renders password fallback.
+    for (const reason of [null, 'auth_failed']) {
+      const hNoPw = harness(manifestDir, async ({ url, method }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'needs_attention', phase: 'needs_attention',
+              provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+              connected: true, syncing: false, attention_reason: reason,
+              microsoft_sign_in_offered: true,
+            },
+          };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      });
+      await settle();
+      assert.strictEqual(hNoPw.root.querySelector('#email-new-password'), null, 'no password box for Microsoft reason=' + reason);
+      assert.notStrictEqual(hNoPw.root.querySelector('[data-email-action="open-switch"]'), null, 'switch mailbox available on attention');
+      hNoPw.handle.dispose();
+    }
+
+    // 4. Steady Microsoft mailbox without auth_mode never renders update-password;
+    // switchMode hides Gmail/IMAP provider radios and sets prompt_select_account when switching from Outlook.
+    const msSwitchStarts = [];
+    const hMsSteady = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'connected', phase: 'steady',
+            provider: 'microsoft', auth_mode: null, account: 'maya.chen@outlook.com',
+            connected: true, syncing: false, microsoft_sign_in_offered: true,
+            accounting: { in_journal: 5 },
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        msSwitchStarts.push(body);
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-sw-out-1', mode: 'browser',
+            authorize_url: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?state=s',
+            expected_state: 's', redirect_uri: 'http://localhost:50000/auth/callback', expires_in: 600,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        return { status: 200, body: { state: 'cancelled' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      oauthBroker: {
+        async run(opts) {
+          await opts.start({ redirectUri: 'http://localhost:50000/auth/callback' });
+          return { ok: false, strategy: 'native_broker', outcome: 'cancelled', reason: null };
+        },
+        cancelActive() {},
+      },
+    });
+    await settle();
+    assert.strictEqual(hMsSteady.root.querySelector('[data-email-action="toggle-password"]'), null, 'steady Microsoft never renders update-password');
+    hMsSteady.root.querySelector('[data-email-action="open-switch"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(hMsSteady.root.querySelector('[data-provider="gmail"]'), null, 'switchMode hides Gmail provider radio');
+    assert.strictEqual(hMsSteady.root.querySelector('[data-provider="imap"]'), null, 'switchMode hides IMAP provider radio');
+    assert.strictEqual(hMsSteady.root.querySelector('[data-email-action="gmail-connect"]'), null, 'switchMode cannot trigger unconfirmed Gmail connect');
+    hMsSteady.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(msSwitchStarts.length, 0, 'no start before switch modal confirmation');
+    hMsSteady.root.querySelector('[data-modal="switch-to-microsoft"]').querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(msSwitchStarts.length, 1);
+    assert.strictEqual(msSwitchStarts[0].replace_existing, true);
+    assert.strictEqual(msSwitchStarts[0].prompt_select_account, true, 'switching from Outlook prompts account picker');
+    hMsSteady.handle.dispose();
+
+    // 5. Native-broker cancellation (even with a diagnostic reason) releases server attempt lock
+    //    via POST /microsoft/cancel and surfaces no error banner.
+    const nativeCancels = [];
+    const hNativeCancel = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: { source: 'email', state: 'not_connected', phase: 'not_connected', microsoft_sign_in_offered: true },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-native-1', mode: 'browser',
+            authorize_url: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?state=n',
+            expected_state: 'n', redirect_uri: 'solstone://oauth/callback', expires_in: 600,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        nativeCancels.push(body);
+        return { status: 200, body: { state: 'cancelled' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      oauthBroker: {
+        async run(opts) {
+          await opts.start({ redirectUri: 'solstone://oauth/callback' });
+          return { ok: false, strategy: 'native_broker', outcome: 'cancelled', reason: 'user_cancelled' };
+        },
+        cancelActive() {},
+      },
+    });
+    await settle();
+    hNativeCancel.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hNativeCancel.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.deepStrictEqual(nativeCancels, [{ attempt_id: 'ms-native-1' }], 'native_broker cancel releases server attempt');
+    assert.strictEqual(hNativeCancel.root.querySelector('.ss-alert.err'), null, 'owner cancel renders no error banner');
+    hNativeCancel.handle.dispose();
+
+    // 6. Native-broker timeout releases server attempt lock and surfaces expired copy (not exchange_failed).
+    const timeoutCancels = [];
+    const hNativeTimeout = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: { source: 'email', state: 'not_connected', phase: 'not_connected', microsoft_sign_in_offered: true },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-native-to-1', mode: 'browser',
+            authorize_url: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?state=t',
+            expected_state: 't', redirect_uri: 'solstone://oauth/callback', expires_in: 600,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/cancel' && method === 'POST') {
+        timeoutCancels.push(body);
+        return { status: 200, body: { state: 'cancelled' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      oauthBroker: {
+        async run(opts) {
+          await opts.start({ redirectUri: 'solstone://oauth/callback' });
+          return { ok: false, strategy: 'native_broker', outcome: 'timeout', reason: null };
+        },
+        cancelActive() {},
+      },
+    });
+    await settle();
+    hNativeTimeout.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hNativeTimeout.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.deepStrictEqual(timeoutCancels, [{ attempt_id: 'ms-native-to-1' }], 'native_broker timeout releases server attempt');
+    assert.ok(
+      hNativeTimeout.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.error.expired')),
+      'native_broker timeout surfaces expired error copy'
+    );
+    hNativeTimeout.handle.dispose();
+
+    // 7. Terminal paste-back error survives an in-flight /status poll resolving afterward.
+    let resolveInFlightPoll = null;
+    const hPasteRace = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: { source: 'email', state: 'not_connected', phase: 'not_connected', microsoft_sign_in_offered: true },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        return {
+          status: 200,
+          body: {
+            attempt_id: 'ms-paste-race-1', mode: 'browser',
+            authorize_url: 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?state=r',
+            expected_state: 'r', redirect_uri: 'http://localhost:50000/auth/callback', expires_in: 600,
+          },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-paste-race-1' && method === 'GET') {
+        return new Promise((resolve) => { resolveInFlightPoll = resolve; });
+      }
+      if (url === '/app/sources/api/email/microsoft/finish/ms-paste-race-1' && method === 'POST') {
+        return { status: 400, body: { reason_code: 'no_mailbox' } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      oauthBroker: {
+        async run(opts) {
+          const started = await opts.start({ redirectUri: null });
+          const res = await opts.waitForCompletion({ attemptId: started.attemptId, strategy: 'journal_loopback' });
+          return { ok: Boolean(res && res.ok), strategy: 'journal_loopback', result: res };
+        },
+        cancelActive() {},
+      },
+    });
+    await settle();
+    hPasteRace.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hPasteRace.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.strictEqual(typeof resolveInFlightPoll, 'function', 'status poll is in flight while paste form is available');
+    const pasteInput = hPasteRace.root.querySelector('#email-oauth-callback-url');
+    pasteInput.value = 'http://localhost:50000/auth/callback?code=abc&state=r';
+    pasteInput.fire({ type: 'input', target: pasteInput });
+    hPasteRace.root.querySelector('[data-email-action="oauth-paste-submit"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    assert.ok(
+      hPasteRace.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.error.no.mailbox')),
+      'terminal paste-back error renders immediately'
+    );
+    // Now resolve the trailing in-flight /status poll — it must NOT wipe state.oauthError.
+    resolveInFlightPoll({ status: 200, body: { state: 'pending', mode: 'browser', expires_in_remaining: 580 } });
+    await settle();
+    assert.ok(
+      hPasteRace.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.error.no.mailbox')),
+      'trailing in-flight status poll does not erase terminal paste-back error'
+    );
+    hPasteRace.handle.dispose();
+
+    // 8. Real oauth-broker.js Step 1 invalid_redirect_uri falls through to Step 4 device_code.
+    const fallbackStarts = [];
+    const hFallback = harness(manifestDir, async ({ url, method, body }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: { source: 'email', state: 'not_connected', phase: 'not_connected', microsoft_sign_in_offered: true },
+        };
+      }
+      if (url === '/app/sources/api/email/microsoft/start' && method === 'POST') {
+        fallbackStarts.push(body);
+        if (body.mode === 'browser' && body.broker_redirect_uri) {
+          return { status: 400, body: { reason_code: 'invalid_redirect_uri' } };
+        }
+        if (body.mode === 'device_code') {
+          return {
+            status: 200,
+            body: {
+              attempt_id: 'ms-fb-dc-1', mode: 'device_code', user_code: 'B2C3D4E5',
+              verification_uri: 'https://www.microsoft.com/link', expires_in: 900, interval: 5,
+            },
+          };
+        }
+        return { status: 400, body: { reason_code: 'exchange_failed' } };
+      }
+      if (url === '/app/sources/api/email/microsoft/status/ms-fb-dc-1' && method === 'GET') {
+        return { status: 200, body: { state: 'pending', mode: 'device_code', expires_in_remaining: 895 } };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    }, {
+      useRealBroker: true,
+      winExtras: {
+        solstoneAuthContract: {
+          version: 2,
+          capability: 'solstoneNativeAuth',
+          prepare: 'prepare',
+          prepared: 'prepared',
+          authorize: 'authorize',
+          result: 'result',
+          cancel: 'cancel',
+          unsupported: 'unsupported',
+        },
+        solstoneNativeAuth: {
+          version: 2,
+          types: ['prepare', 'authorize', 'cancel'],
+          async send(msg) {
+            if (msg.type === 'prepare') {
+              return {
+                id: msg.id,
+                type: 'prepared',
+                outcome: 'ready',
+                mode: 'custom_scheme',
+                session_id: 'sess-1',
+                redirect_uri: 'solstone://oauth/callback',
+              };
+            }
+            return { id: msg.id, type: 'cancelled' };
+          },
+        },
+      },
+    });
+    await settle();
+    hFallback.root.querySelector('[data-provider="microsoft"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    hFallback.root.querySelector('[data-email-action="microsoft-connect"]').fire({ type: 'click', preventDefault() {} });
+    await settle();
+    await settle();
+    assert.strictEqual(fallbackStarts.length, 2, 'Step 1 invalid_redirect_uri advances to Step 4 device_code');
+    assert.strictEqual(fallbackStarts[0].mode, 'browser');
+    assert.strictEqual(fallbackStarts[0].broker_redirect_uri, 'solstone://oauth/callback');
+    assert.strictEqual(fallbackStarts[1].mode, 'device_code');
+    assert.notStrictEqual(
+      hFallback.root.querySelector('[data-microsoft-device-code="true"]'),
+      null,
+      'short-code card renders after native_broker invalid_redirect_uri fallback'
+    );
+    hFallback.handle.dispose();
   });
 
   return cases;

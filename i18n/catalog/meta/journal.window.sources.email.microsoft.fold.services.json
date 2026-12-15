@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet describing how brought-in mail follows each optional solstone service when turned on.",
+  "context": "Journal window, /app/sources/email connect screen, how this works fold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c606388b58858f99a7430e8970e70bd7697a57c085797265fa6b6d02659af33",
+  "max_length": 820,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

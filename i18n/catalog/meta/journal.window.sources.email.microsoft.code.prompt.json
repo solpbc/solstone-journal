@@ -1,0 +1,16 @@
+{
+  "description": "Prompt above the inline short-code bar telling the owner where to enter the code.",
+  "context": "Journal window, /app/sources/email short-code sign-in box.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1686f7cdac47ce9dddb3cb949e3dcbe06a7495ea09944d7c8bce050b04d06901",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

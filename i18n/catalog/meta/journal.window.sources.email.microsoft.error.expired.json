@@ -1,0 +1,16 @@
+{
+  "description": "Error when a browser Microsoft sign-in attempt expires.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2b52921e955f1cba214cc3435d07e1ea75ab33e0aadf734a57f8214cab67c5c4",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

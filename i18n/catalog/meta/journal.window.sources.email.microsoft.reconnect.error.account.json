@@ -1,0 +1,25 @@
+{
+  "description": "Reconnect error when the owner signed in to a different Microsoft account.",
+  "context": "Journal window, /app/sources/email needs attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "actual",
+      "type": "string"
+    },
+    {
+      "name": "expected",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "14d484c80378fe8db9389f52eb3dd5e9f07cbc006f64987fefe7bb16959678eb",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Primary button on the disconnected screen to reconnect an Outlook mailbox.",
+  "context": "Journal window, /app/sources/email disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3ac9364b6315065abe20f00cb20ebf48271b274c95c097c54a40e24a2ed7c1d7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

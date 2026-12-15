@@ -1,0 +1,21 @@
+{
+  "description": "Button returning to the current mailbox without switching.",
+  "context": "Journal window, /app/sources/email switch mode banner and switch confirmation modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6b727ec344518a9b86addedf4cb5f1bc819106ffe13c403eefb14f19b05e0050",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

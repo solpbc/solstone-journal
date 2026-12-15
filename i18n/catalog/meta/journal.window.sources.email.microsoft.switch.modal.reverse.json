@@ -1,0 +1,21 @@
+{
+  "description": "Third paragraph of switch confirmation modal explaining reversibility and no-loss on cancel.",
+  "context": "Journal window, /app/sources/email switch confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "023db1fb56f46bc994d1a5ec2330664a8571a9a991b2afaf7a2aa27e23443019",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

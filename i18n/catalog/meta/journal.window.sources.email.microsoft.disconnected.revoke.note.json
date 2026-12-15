@@ -1,0 +1,16 @@
+{
+  "description": "Note on the disconnected Outlook card pointing owners to withdraw permission at Microsoft.",
+  "context": "Journal window, /app/sources/email disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c08fc8a23a18d9761d4f09c14bc8e967797e20c69723579eb37ce396c43963c",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

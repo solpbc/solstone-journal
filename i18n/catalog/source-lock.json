@@ -583234,6 +583234,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.connect.provider.note.microsoft",
+      "source": "97678a86db817fbb0d8a40cc7d75da1ec1fcf35a237413024191478aed0c6c30",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.connect.reassurance",
       "source": "8e0d15f5c60a108aba8b2e72dcb75a7a3a6ff8720c713b55f2ff863ce658fb14",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -586272,6 +586279,20 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.discover.microsoft.notice",
+      "source": "8d0a92ac106604fa15c88956443c831a982d8d650ad7b08440e99d6c6c1c9304",
+      "contract": "0e067db86e539bce46880e3066a2e327ff87942068d35577f7046c5561002ae5",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.discover.microsoft.switch",
+      "source": "e199928e2a75d46bf2d1e47f3b1ed4738769de5b62e4f1832629bc96c1f74a13",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.discover.primary.username.note",
       "source": "71194fb90fe8113a69dc2e9123aeed0e4eea8e7ea78d07c2c6c951efc71563cd",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -586456,6 +586477,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.email.discover.unsupported.microsoft.work",
+      "source": "48c42ece670c85bb0fd26fd08a9bdb39ecd0846971d32711ff1ffcd09e68980d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.email.discover.unsupported.rediffmail",
@@ -595579,6 +595607,482 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.microsoft.code.copied",
+      "source": "67f81d3c65b9266a733b33fe06fe735f692604bb5d79bc206e555902e6dd785e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.copy",
+      "source": "0128881eaa02703cc2f718d983baaced970be56c54b5e5352ef2ec2f0814bdcd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.entry",
+      "source": "bd06013fb27b220f075a1ff52b358eb66be3121011d600f8f248bb1166498929",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.expired",
+      "source": "778d695a2090483999acd6773c619685a59cfaa18ebb4595337e7748d04d441a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.expires",
+      "source": "cce2cde9b260bcf748afac199619a6656814656330d9975c031d4ee00cd7eb7e",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.expires.soon",
+      "source": "e69bd2172b2f129a44b74b7a72a82cda7901a3908a22ef8aa4dbf1f2dfdbd1c7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.new",
+      "source": "f62c8d1ab02a423acb9bc10947cef8eb47a865f59818e3496f908f4a45a6f97d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.open",
+      "source": "0bef1c616996a6b83fc1bbd2a33a06d75cc84a11fc3367db0cfa00ca6c3f23a7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.prompt",
+      "source": "1686f7cdac47ce9dddb3cb949e3dcbe06a7495ea09944d7c8bce050b04d06901",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.starting",
+      "source": "6657fb2e324d26f4c13a5d8f49528a78119775987fe917b786b6a2f671e741f6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.code.waiting",
+      "source": "276093188628e6eafa93107630ec8a5e458d563d7dfc09b73161b41d5bfefc1e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.consent.manage.link",
+      "source": "b8fb79219cf6b8073af92fccfc85732596d0639fefbeec682684614a2a25943c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnect.modal.body",
+      "source": "0482802f9bf5cc31c1d671d5f8e0c37d4c40fa41d0bbbb7aa0c02908d654d1f5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnect.modal.title",
+      "source": "97ff9e4bb09167b56eed983ed51bb7d6a6eb3b88c34ebfe1fe85eed361597954",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnected.note",
+      "source": "ac8c034e630c9cfb2e568e1e26f906652eb69c3c3a1e793b743071239a5327a5",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnected.note.none",
+      "source": "7c76ad7499f16fb55c32cf9ee9c4c0f9a7a131fd2cef2e6cde88ad1ce4c03244",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnected.reconnect",
+      "source": "3ac9364b6315065abe20f00cb20ebf48271b274c95c097c54a40e24a2ed7c1d7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.disconnected.revoke.note",
+      "source": "0c08fc8a23a18d9761d4f09c14bc8e967797e20c69723579eb37ce396c43963c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.denied",
+      "source": "788a107b8db2a609a1348975e2fdc0e0bc23546344e9a4e147f48c9a156e584b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.exchange",
+      "source": "03f31e410d925747802e0902763c3e39e8ec404a23670c45ba1967af545b6bd9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.expired",
+      "source": "2b52921e955f1cba214cc3435d07e1ea75ab33e0aadf734a57f8214cab67c5c4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.network",
+      "source": "46f65c653769afe79817feb7dadfdc02a72a5693011a21c02b1a9720a5bf3984",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.no.mailbox",
+      "source": "6e1a158ff51c1837b58125fb3d92353c7b7e383cc2fed71b6b750fcc39cf5f09",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.no.mailbox.account",
+      "source": "dfa8c2995fa43ed243efc8b3bd3b68b8c66b2117bf6cd64750bc6b9748d09c5a",
+      "contract": "0ada387bd1b75ecf4753d1dc7d6149f7df06e41fe1cf308e797a271ac02b5f8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.scope",
+      "source": "a4907763b5950d8ff7963225aeb7b0b664a80ffc2c696d0a75014200531976dc",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.unavailable",
+      "source": "63108f48e42ce04e9dc7f775a80cc614ae31446500e9c89787b0cefee0359a51",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.error.unreachable",
+      "source": "043095010ccebab7a86fcac3e6a628eec053862a93f6d26c1013b37a3c9e6ad3",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.index",
+      "source": "62ae95caf1f0cfc1649ff7e9cfa95574d35d926dcd0311ed2a05d3f9d1f9ea9b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.provider",
+      "source": "9e534fb9d15298d1806fed75955c9884b03370a060743f935bfe04eb72061404",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.revoke",
+      "source": "f583748e7d47129853d7feb512cb42544f5eaf5f213cdc789f2584c0095d83a1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.scan",
+      "source": "04e2be76b67c92221414ffa0a3775fb4615eaed5560e2c73cd20bb3d6c634ebb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.services",
+      "source": "7c606388b58858f99a7430e8970e70bd7697a57c085797265fa6b6d02659af33",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.storage.hardware",
+      "source": "2d39774f913e98fbe1f0de924f3608b7586a1b59ace16e3010899b107ab11310",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.storage.memory",
+      "source": "61cacadae9847fd552439bbe57c67822da3629898529729d21ee5bffed749d59",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.fold.storage.osstore",
+      "source": "c5da5d7a3478206fe532e8a00337af4b33b032489e0b045431f2bd05527d8a60",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.alert",
+      "source": "d26c3a0b275e4ee9dc470925b908cc5fc026a0e87df169f6081b1432783b756a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.alert.nooffer",
+      "source": "bcb5f82a1c5185e824c04839eca2c52569f4ca8de309a6c52bd1390dbf9475cd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.memory.alert",
+      "source": "889c75208dc04e4cb3c748c613eb0952104c7e7c406207d9b40369ed45dfc39d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.memory.alert.nooffer",
+      "source": "600f83df16244e539455958092ddb072965a9b2f48e4b4a149801840e3cf4914",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.memory.row",
+      "source": "9bc473634106a3a51785542b3c6f8e26ced92d61613b061f3f6d64aa3cd6ef6b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.memory.row.nooffer",
+      "source": "d05387ab983454b28982d0bd8209d6c12fcd1ae98c15f34bb724520b25e04c17",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.row",
+      "source": "59e5f52a84344f2c373362ab9a8a78f356b77aa6d56125ac312d0e379344d629",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.needed.row.nooffer",
+      "source": "9b8614eba7935a04a37ee52b588239c97d49eb7bd052a55c8080963c1e4e49ab",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.paste.placeholder",
+      "source": "008714c98022511f7a855cbd21a513cf68e072e0fbec992cc57b95886cb7f7b6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.reassure",
+      "source": "8e103864c0435d96064299d3265fd141bce61ac9fefe6c451d4050e3aa5a0ef9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.reassure.memory",
+      "source": "5dd7ef5ba65380d2273ceaa5a721da501bec064f912372e95a795d06c51c2b2c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.reconnect.error.account",
+      "source": "14d484c80378fe8db9389f52eb3dd5e9f07cbc006f64987fefe7bb16959678eb",
+      "contract": "48261faa3d3da598eb714274caa3d4574c5b55f7b5e889cb0d5e67fe95d032bd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.row.attention.general",
+      "source": "465c637ab94eeb8f819ae1540c8be6ebcb5d08fab215d466dc0101b2055a3c41",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.row.attention.unreachable",
+      "source": "203695943f83261519f8152be64db441c4d3f2e24c5b9379ac53ea531b6f6d5c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.runs.modal.body",
+      "source": "5caa34ffef548c4ff017aab7a1ed3f99d4c2182870f70337f3843d0eb47c94c8",
+      "contract": "df11b22e1dd276325a0fb111eb2877b47f358e85bc74d13fd69d951afaf45a0e",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.sign.in",
+      "source": "0c6d3d23d1ea2cc9d269b25ba0ef4cc88344777de28d408111db4fe4352988a9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.signin.starting",
+      "source": "bfd7d034ea399447a6b1cb9a401b97a4967f27beb26ae99b1b99159eac27ab6a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.steady.boundary1",
+      "source": "2986a1b49d5cf9fdf229cf0a2842794d17508dd6ab2dd985d3835092382682ec",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.steady.check.started",
+      "source": "e07ca745892b09f23e760387932efe1dddf39d2f477f3bce93c5fb6e58e48265",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.alert",
+      "source": "3cccb56ccff4512d057abbfde71bbf3965f0ad806d3611e6341cc2e5ad27d291",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.alert.nooffer",
+      "source": "ae5e9d1630a61ca85da7c360dd2a23d3f8fac6455f5cba18cddfa2e8c89b1762",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.hint",
+      "source": "30888dc12e913071cee696ff6ec4069e68ee2420b022908e9b0cd5fbc9a03f33",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.row",
+      "source": "096ed3cadb54415f320b6e3b239e0c7d9d4ada902697e574f8d92c475f6089bf",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.row.nooffer",
+      "source": "396a0c93b504ba71779e63f5e0934c941063d7b9dfe6e5c2ae82bb06cb15cd47",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.stopped.signin",
+      "source": "644a191346efb1e03b480c3ff342877096d3250aa8d145aa473361daf2d15652",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.disconnected.note",
+      "source": "2045b4bc42129abbf0bc66c94b6e1fca998c83e348df7affe7aaf58d66848daa",
+      "contract": "0ada387bd1b75ecf4753d1dc7d6149f7df06e41fe1cf308e797a271ac02b5f8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.modal.change",
+      "source": "620d2b40c12ac2123820e80686e68510a27198969feef2e01c2571f273cb22b6",
+      "contract": "4f3c2b2fab7a81d6c71ba92ca35688382c60d2a14edb8b15989f459865d88043",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.modal.confirm",
+      "source": "039a231099b62cc7015b501505c2781c6f77cbca4a30657904d316c02c50578c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.modal.keep",
+      "source": "52ed9de815bf9dcbf57e024fc58812dd50846b6988a5aae66caedbbda3aba2c3",
+      "contract": "4f3c2b2fab7a81d6c71ba92ca35688382c60d2a14edb8b15989f459865d88043",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.modal.reverse",
+      "source": "023db1fb56f46bc994d1a5ec2330664a8571a9a991b2afaf7a2aa27e23443019",
+      "contract": "4f3c2b2fab7a81d6c71ba92ca35688382c60d2a14edb8b15989f459865d88043",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.switch.modal.title",
+      "source": "950303efd39573a2bf89753e7baadef78023377661f8a638ec21e19740a50a90",
+      "contract": "4f3c2b2fab7a81d6c71ba92ca35688382c60d2a14edb8b15989f459865d88043",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.trust.surface",
+      "source": "2a596c0090e5a923d23507776e39279ea43feaebb93b751ec728f65691a12ce7",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.microsoft.waiting.code.switch",
+      "source": "171719d41ea547123e88f784c63068935d6e099c40fe29188bbda50e8a097d49",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.oauth.attention.alert",
       "source": "2088eb58dfeb4be58d48006bde7572cb1757c18b4be1d447499f6abfbb76c2d7",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -597251,6 +597755,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.email.provider.microsoft",
+      "source": "5642add4b81b0b48a4ec41b97749fa1a07822a3e86d6fc15cf1c141d88f01bce",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.provider.microsoft.kind",
+      "source": "3ea66259b36de51b0c367091a04dabdf16492572e1cbf7cd8deee8d14804cc60",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.email.reason.auto",
@@ -600236,6 +600754,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.steady.action.switch",
+      "source": "667a9cfd3fb293185aa63747df0653079984b1d938419ebaaf64a45a2dcd2da5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.steady.boundary.fold.body",
       "source": "b6e555500c3cec58c013b47dda69cbadc0fed56628d6b22ae0c4825bcd66ef33",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -600854,6 +601379,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.email.steady.fact.connected.microsoft",
+      "source": "0c6d3d23d1ea2cc9d269b25ba0ef4cc88344777de28d408111db4fe4352988a9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.steady.fact.connected.microsoft.sub",
+      "source": "8a794df46da2915a04cbf44afe07a5b04d7510654db6ad8951804360b8a67a71",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.email.steady.fact.connected.password",
@@ -602094,6 +602633,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.email.switch.banner",
+      "source": "fb2558550551261658cf8f3c8991c8f70c6aa96d86648e09d279f1d54ab73379",
+      "contract": "0ada387bd1b75ecf4753d1dc7d6149f7df06e41fe1cf308e797a271ac02b5f8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.switch.banner.back",
+      "source": "6b727ec344518a9b86addedf4cb5f1bc819106ffe13c403eefb14f19b05e0050",
+      "contract": "0ada387bd1b75ecf4753d1dc7d6149f7df06e41fe1cf308e797a271ac02b5f8d",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.email.title",

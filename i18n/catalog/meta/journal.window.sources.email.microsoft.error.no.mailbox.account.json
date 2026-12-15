@@ -1,0 +1,21 @@
+{
+  "description": "Error when a specific Microsoft account has no Outlook.com mailbox.",
+  "context": "Journal window, /app/sources/email connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfa8c2995fa43ed243efc8b3bd3b68b8c66b2117bf6cd64750bc6b9748d09c5a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

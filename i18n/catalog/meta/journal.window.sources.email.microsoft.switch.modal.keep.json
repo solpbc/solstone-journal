@@ -1,0 +1,21 @@
+{
+  "description": "First paragraph of switch confirmation modal reassuring that synced mail stays.",
+  "context": "Journal window, /app/sources/email switch confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "52ed9de815bf9dcbf57e024fc58812dd50846b6988a5aae66caedbbda3aba2c3",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Error when a Microsoft account has no Outlook.com mailbox and no address was returned.",
+  "context": "Journal window, /app/sources/email connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6e1a158ff51c1837b58125fb3d92353c7b7e383cc2fed71b6b750fcc39cf5f09",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

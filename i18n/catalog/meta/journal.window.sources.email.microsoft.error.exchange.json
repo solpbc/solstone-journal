@@ -1,0 +1,16 @@
+{
+  "description": "Generic sign-in exchange failure for Microsoft sign-in.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "03f31e410d925747802e0902763c3e39e8ec404a23670c45ba1967af545b6bd9",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

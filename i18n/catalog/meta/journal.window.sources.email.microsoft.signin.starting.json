@@ -1,0 +1,16 @@
+{
+  "description": "Busy button label while starting Microsoft sign-in.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfd7d034ea399447a6b1cb9a401b97a4967f27beb26ae99b1b99159eac27ab6a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

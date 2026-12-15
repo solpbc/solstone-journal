@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder showing the loopback callback address format for Microsoft manual paste fallback.",
+  "context": "Journal window, /app/sources/email Microsoft OAuth waiting box paste input.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "008714c98022511f7a855cbd21a513cf68e072e0fbec992cc57b95886cb7f7b6",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

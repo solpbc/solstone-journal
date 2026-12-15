@@ -1,0 +1,16 @@
+{
+  "description": "Provider picker option label for personal Microsoft Outlook mailboxes.",
+  "context": "Journal window, /app/sources/email connect screen provider picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5642add4b81b0b48a4ec41b97749fa1a07822a3e86d6fc15cf1c141d88f01bce",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

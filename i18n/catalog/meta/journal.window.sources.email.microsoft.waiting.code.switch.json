@@ -1,0 +1,16 @@
+{
+  "description": "Fallback link inside browser waiting box switching from browser sign-in to a short code.",
+  "context": "Journal window, /app/sources/email Microsoft OAuth waiting box.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "171719d41ea547123e88f784c63068935d6e099c40fe29188bbda50e8a097d49",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Note on /app/sources/email when Outlook is disconnected and messages remain in the journal.",
+  "context": "Journal window, /app/sources/email disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "ac8c034e630c9cfb2e568e1e26f906652eb69c3c3a1e793b743071239a5327a5",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

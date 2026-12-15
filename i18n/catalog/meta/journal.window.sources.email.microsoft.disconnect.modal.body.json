@@ -1,0 +1,16 @@
+{
+  "description": "Body of the disconnect confirmation modal for an Outlook mailbox.",
+  "context": "Journal window, /app/sources/email disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0482802f9bf5cc31c1d671d5f8e0c37d4c40fa41d0bbbb7aa0c02908d654d1f5",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

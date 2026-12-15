@@ -1,0 +1,16 @@
+{
+  "description": "Primary recovery button reconnecting a Microsoft mailbox.",
+  "context": "Journal window, /app/sources/email needs attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "644a191346efb1e03b480c3ff342877096d3250aa8d145aa473361daf2d15652",
+  "max_length": 70,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

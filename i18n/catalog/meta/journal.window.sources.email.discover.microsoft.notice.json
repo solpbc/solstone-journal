@@ -1,0 +1,21 @@
+{
+  "description": "IMAP discovery redirect notice for personal Outlook, Hotmail, Live, and MSN addresses.",
+  "context": "Journal window, /app/sources/email IMAP discovery card when Outlook sign-in is offered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8d0a92ac106604fa15c88956443c831a982d8d650ad7b08440e99d6c6c1c9304",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

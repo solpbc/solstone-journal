@@ -1,0 +1,30 @@
+{
+  "description": "Relative minute countdown before the Microsoft sign-in code expires.",
+  "context": "Journal window, /app/sources/email short-code sign-in footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "cce2cde9b260bcf748afac199619a6656814656330d9975c031d4ee00cd7eb7e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet explaining local header index, Outlook deletion sync, and preservation on disconnect.",
+  "context": "Journal window, /app/sources/email connect screen, how this works fold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62ae95caf1f0cfc1649ff7e9cfa95574d35d926dcd0311ed2a05d3f9d1f9ea9b",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

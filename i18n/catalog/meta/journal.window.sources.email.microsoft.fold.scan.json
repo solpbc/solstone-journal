@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet explaining headers-first scanning before choice.",
+  "context": "Journal window, /app/sources/email connect screen, how this works fold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "04e2be76b67c92221414ffa0a3775fb4615eaed5560e2c73cd20bb3d6c634ebb",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

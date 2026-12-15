@@ -1,0 +1,16 @@
+{
+  "description": "Point-of-use disclosure above Sign in with Microsoft naming read-only access, direct sync, and how brought-in mail is used by kind.",
+  "context": "Journal window, /app/sources/email connect screen above the Sign in with Microsoft button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a596c0090e5a923d23507776e39279ea43feaebb93b751ec728f65691a12ce7",
+  "max_length": 700,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

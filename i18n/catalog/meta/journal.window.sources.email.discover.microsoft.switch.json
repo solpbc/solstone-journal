@@ -1,0 +1,16 @@
+{
+  "description": "Button switching from IMAP discovery to the Outlook sign-in tab.",
+  "context": "Journal window, /app/sources/email IMAP discovery card for personal Microsoft mailboxes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e199928e2a75d46bf2d1e47f3b1ed4738769de5b62e4f1832629bc96c1f74a13",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

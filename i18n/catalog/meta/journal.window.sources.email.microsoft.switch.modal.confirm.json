@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button on the one-mailbox switch modal that begins Microsoft sign-in.",
+  "context": "Journal window, /app/sources/email switch confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "039a231099b62cc7015b501505c2781c6f77cbca4a30657904d316c02c50578c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

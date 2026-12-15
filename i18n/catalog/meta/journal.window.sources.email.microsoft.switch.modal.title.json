@@ -1,0 +1,21 @@
+{
+  "description": "Title of the one-mailbox switch confirmation modal.",
+  "context": "Journal window, /app/sources/email switch confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "950303efd39573a2bf89753e7baadef78023377661f8a638ec21e19740a50a90",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

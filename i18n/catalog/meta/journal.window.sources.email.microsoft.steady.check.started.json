@@ -1,0 +1,16 @@
+{
+  "description": "Inline confirmation notice when manual sync starts for an Outlook mailbox.",
+  "context": "Journal window, /app/sources/email steady screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e07ca745892b09f23e760387932efe1dddf39d2f477f3bce93c5fb6e58e48265",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

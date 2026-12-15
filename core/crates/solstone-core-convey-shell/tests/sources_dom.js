@@ -2304,6 +2304,68 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
   assert.ok(waitingBand.className.includes('is-active-only'), 'active-upload-only waiting strip uses neutral style');
 });
 
+test('sources email row renders Microsoft stopped, needed, and unreachable attention copy by offer and custody tier', () => {
+  const i18n = journalContext({}).JournalI18n;
+  const t = (key, args) => i18n.render(key, args || []);
+  const cases = [
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'microsoft_sign_in_stopped', microsoft_sign_in_offered: true,
+      },
+      key: 'journal.window.sources.email.microsoft.stopped.row',
+    },
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'microsoft_sign_in_stopped', microsoft_sign_in_offered: false,
+      },
+      key: 'journal.window.sources.email.microsoft.stopped.row.nooffer',
+    },
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'microsoft_sign_in_needed', microsoft_sign_in_offered: true,
+        sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+      },
+      key: 'journal.window.sources.email.microsoft.needed.row',
+    },
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'microsoft_sign_in_needed', microsoft_sign_in_offered: true,
+        sign_in_custody: { tier: 'memory_only', mechanism: 'ram' },
+      },
+      key: 'journal.window.sources.email.microsoft.needed.memory.row',
+    },
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: 'microsoft', auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'unreachable', microsoft_sign_in_offered: true,
+      },
+      key: 'journal.window.sources.email.microsoft.row.attention.unreachable',
+    },
+    {
+      body: {
+        source: 'email', state: 'needs_attention', phase: 'needs_attention',
+        provider: null, auth_mode: 'microsoft_graph', account: 'maya.chen@outlook.com',
+        attention_reason: 'password_rejected', microsoft_sign_in_offered: true,
+      },
+      key: 'journal.window.sources.email.microsoft.row.attention.general',
+    },
+  ];
+  for (const c of cases) {
+    const root = render({ clients: ok([]), email: { status: 200, body: c.body } });
+    const row = root.querySelector('[data-sync="email"]');
+    assert.ok(row.textContent.includes(t(c.key)), 'expected ' + c.key);
+  }
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

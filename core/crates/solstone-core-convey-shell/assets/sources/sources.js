@@ -474,14 +474,18 @@
 
   function emailAttentionText(data) {
     const reason = (data && data.attention_reason) || 'password_rejected';
-    const isImapProvider = String((data && data.provider) || 'gmail').toLowerCase() === 'imap';
-    const isOAuthAccount = String((data && data.auth_mode) || '').toLowerCase() === 'oauth';
+    const provider = String((data && data.provider) || 'gmail').toLowerCase();
+    const isImapProvider = provider === 'imap';
+    const authMode = String((data && data.auth_mode) || '').toLowerCase();
+    const isMicrosoftProvider = provider === 'microsoft' || authMode === 'microsoft_graph';
+    const isOAuthAccount = authMode === 'oauth';
     const isOAuthReason = isOAuthAccount
       && (reason === 'auth_oauth_required'
         || reason === 'oauth_required'
         || reason === 'auth_failed'
         || reason === 'password_rejected');
     const isPasswordReason = !isOAuthAccount
+      && !isMicrosoftProvider
       && (reason === 'password_rejected'
         || reason === 'auth_failed'
         || reason === 'auth_app_password_required'
@@ -489,7 +493,23 @@
         || reason === 'auth_password_expired'
         || reason === 'password_expired');
     const gmailOffered = Boolean(data && data.gmail_sign_in_offered === true);
+    const microsoftOffered = Boolean(data && data.microsoft_sign_in_offered === true);
     const memoryOnly = Boolean(data && data.sign_in_custody && data.sign_in_custody.tier === 'memory_only');
+    if (reason === 'microsoft_sign_in_stopped') {
+      return microsoftOffered
+        ? t('journal.window.sources.email.microsoft.stopped.row')
+        : t('journal.window.sources.email.microsoft.stopped.row.nooffer');
+    }
+    if (reason === 'microsoft_sign_in_needed') {
+      if (memoryOnly) {
+        return microsoftOffered
+          ? t('journal.window.sources.email.microsoft.needed.memory.row')
+          : t('journal.window.sources.email.microsoft.needed.memory.row.nooffer');
+      }
+      return microsoftOffered
+        ? t('journal.window.sources.email.microsoft.needed.row')
+        : t('journal.window.sources.email.microsoft.needed.row.nooffer');
+    }
     if (reason === 'gmail_sign_in_stopped') {
       return gmailOffered
         ? t('journal.window.sources.email.gmail.stopped.row')
@@ -516,6 +536,9 @@
         : t('journal.window.sources.email.row.attention.imap');
     }
     if (reason === 'unreachable') {
+      if (isMicrosoftProvider) {
+        return t('journal.window.sources.email.microsoft.row.attention.unreachable');
+      }
       return isImapProvider
         ? t('journal.window.sources.email.imap.row.attention.unreachable')
         : t('journal.window.sources.email.row.attention.unreachable');
@@ -531,6 +554,9 @@
       return isImapProvider
         ? t('journal.window.sources.email.imap.row.attention.password')
         : t('journal.window.sources.email.row.attention.password');
+    }
+    if (isMicrosoftProvider) {
+      return t('journal.window.sources.email.microsoft.row.attention.general');
     }
     return isImapProvider
       ? t('journal.window.sources.email.imap.row.attention.general')

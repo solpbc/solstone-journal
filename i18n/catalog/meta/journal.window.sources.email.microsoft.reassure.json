@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance note under Sign in with Microsoft on persistent custody hosts.",
+  "context": "Journal window, /app/sources/email connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8e103864c0435d96064299d3265fd141bce61ac9fefe6c451d4050e3aa5a0ef9",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

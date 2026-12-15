@@ -1,0 +1,21 @@
+{
+  "description": "Orientation banner shown at the top of the connect screen while switching mailboxes.",
+  "context": "Journal window, /app/sources/email switch mode banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fb2558550551261658cf8f3c8991c8f70c6aa96d86648e09d279f1d54ab73379",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

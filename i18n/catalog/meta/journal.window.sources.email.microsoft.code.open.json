@@ -1,0 +1,16 @@
+{
+  "description": "External link button opening Microsoft device code verification page.",
+  "context": "Journal window, /app/sources/email short-code sign-in bar.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0bef1c616996a6b83fc1bbd2a33a06d75cc84a11fc3367db0cfa00ca6c3f23a7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

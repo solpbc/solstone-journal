@@ -1,0 +1,16 @@
+{
+  "description": "Calm helper note under sign in with Microsoft again.",
+  "context": "Journal window, /app/sources/email needs attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "30888dc12e913071cee696ff6ec4069e68ee2420b022908e9b0cd5fbc9a03f33",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

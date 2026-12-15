@@ -1,0 +1,16 @@
+{
+  "description": "Sources list email row sub-line when Outlook cannot be reached.",
+  "context": "Journal window, /app/sources/ email row in needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "203695943f83261519f8152be64db441c4d3f2e24c5b9379ac53ea531b6f6d5c",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

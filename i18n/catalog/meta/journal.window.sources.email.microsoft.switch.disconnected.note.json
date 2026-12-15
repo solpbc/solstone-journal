@@ -1,0 +1,21 @@
+{
+  "description": "Inline warning when choosing Outlook after a different mailbox was disconnected with saved choice on disk.",
+  "context": "Journal window, /app/sources/email connect screen in reconnect mode.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2045b4bc42129abbf0bc66c94b6e1fca998c83e348df7affe7aaf58d66848daa",
+  "max_length": 380,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

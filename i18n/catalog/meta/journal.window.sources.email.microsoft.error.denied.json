@@ -1,0 +1,16 @@
+{
+  "description": "Error when the owner cancels sign-in on Microsoft.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "788a107b8db2a609a1348975e2fdc0e0bc23546344e9a4e147f48c9a156e584b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

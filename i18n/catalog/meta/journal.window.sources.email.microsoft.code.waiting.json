@@ -1,0 +1,16 @@
+{
+  "description": "Live polling status while waiting for the owner to finish short-code sign-in.",
+  "context": "Journal window, /app/sources/email short-code sign-in footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "276093188628e6eafa93107630ec8a5e458d563d7dfc09b73161b41d5bfefc1e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

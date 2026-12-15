@@ -1,0 +1,16 @@
+{
+  "description": "Error shown inside the short-code card when the 15-minute code expires.",
+  "context": "Journal window, /app/sources/email short-code sign-in card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "778d695a2090483999acd6773c619685a59cfaa18ebb4595337e7748d04d441a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

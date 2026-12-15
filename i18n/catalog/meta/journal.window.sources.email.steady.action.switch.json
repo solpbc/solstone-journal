@@ -1,0 +1,16 @@
+{
+  "description": "Secondary button letting an owner with a configured mailbox switch to another mailbox.",
+  "context": "Journal window, /app/sources/email steady and needs-attention action rows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "667a9cfd3fb293185aa63747df0653079984b1d938419ebaaf64a45a2dcd2da5",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

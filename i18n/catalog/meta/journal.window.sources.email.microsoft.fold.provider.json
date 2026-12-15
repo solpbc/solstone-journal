@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet noting external model provider terms when an outside provider is chosen.",
+  "context": "Journal window, /app/sources/email connect screen, how this works fold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9e534fb9d15298d1806fed75955c9884b03370a060743f935bfe04eb72061404",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

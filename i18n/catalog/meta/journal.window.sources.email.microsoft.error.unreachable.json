@@ -1,0 +1,16 @@
+{
+  "description": "Alert on /app/sources/email when Outlook cannot be reached during sync.",
+  "context": "Journal window, /app/sources/email needs attention screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "043095010ccebab7a86fcac3e6a628eec053862a93f6d26c1013b37a3c9e6ad3",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

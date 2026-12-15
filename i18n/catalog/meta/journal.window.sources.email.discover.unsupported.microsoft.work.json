@@ -1,0 +1,16 @@
+{
+  "description": "Unsupported notice for Microsoft 365 work and school mailboxes when personal Outlook sign-in is offered.",
+  "context": "Journal window, /app/sources/email IMAP discovery warning card for Microsoft 365 MX domains.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "48c42ece670c85bb0fd26fd08a9bdb39ecd0846971d32711ff1ffcd09e68980d",
+  "max_length": 380,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

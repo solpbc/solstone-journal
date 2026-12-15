@@ -1,0 +1,16 @@
+{
+  "description": "Note on /app/sources/email when Outlook is disconnected with no messages in the journal.",
+  "context": "Journal window, /app/sources/email disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c76ad7499f16fb55c32cf9ee9c4c0f9a7a131fd2cef2e6cde88ad1ce4c03244",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

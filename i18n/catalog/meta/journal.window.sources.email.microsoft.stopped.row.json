@@ -1,0 +1,16 @@
+{
+  "description": "Sources list email row sub-line when Microsoft stopped sign-in and offer is on.",
+  "context": "Journal window, /app/sources/ email row in needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "096ed3cadb54415f320b6e3b239e0c7d9d4ada902697e574f8d92c475f6089bf",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

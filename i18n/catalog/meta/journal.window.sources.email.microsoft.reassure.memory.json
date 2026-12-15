@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance note under Sign in with Microsoft on memory-only hosts.",
+  "context": "Journal window, /app/sources/email connect screen, memory_only custody tier.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5dd7ef5ba65380d2273ceaa5a721da501bec064f912372e95a795d06c51c2b2c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

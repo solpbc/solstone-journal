@@ -1,0 +1,16 @@
+{
+  "description": "Network failure reaching Microsoft during sign-in.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46f65c653769afe79817feb7dadfdc02a72a5693011a21c02b1a9720a5bf3984",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

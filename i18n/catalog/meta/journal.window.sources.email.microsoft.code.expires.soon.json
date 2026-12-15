@@ -1,0 +1,16 @@
+{
+  "description": "Relative expiry label shown during the final minute of a Microsoft sign-in code.",
+  "context": "Journal window, /app/sources/email short-code sign-in footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e69bd2172b2f129a44b74b7a72a82cda7901a3908a22ef8aa4dbf1f2dfdbd1c7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

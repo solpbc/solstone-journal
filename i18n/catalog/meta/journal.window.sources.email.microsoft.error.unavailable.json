@@ -1,0 +1,16 @@
+{
+  "description": "Defensive error if Microsoft sign-in is unavailable on the host.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "63108f48e42ce04e9dc7f775a80cc614ae31446500e9c89787b0cefee0359a51",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

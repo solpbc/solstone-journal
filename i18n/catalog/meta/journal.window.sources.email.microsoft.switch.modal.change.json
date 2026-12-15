@@ -1,0 +1,21 @@
+{
+  "description": "Second paragraph of switch confirmation modal naming what drops on the prior mailbox.",
+  "context": "Journal window, /app/sources/email switch confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "620d2b40c12ac2123820e80686e68510a27198969feef2e01c2571f273cb22b6",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

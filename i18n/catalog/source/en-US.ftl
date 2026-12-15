@@ -26010,6 +26010,173 @@ journal.window.sources.email.gmail.needed.memory.alert.nooffer = this journal ne
 
 journal.window.sources.email.gmail.needed.memory.password.intro = an app password is saved in your journal's settings, so it keeps working after a restart. your messages and choice stay as they are.
 
+journal.window.sources.email.provider.microsoft = Outlook
+
+journal.window.sources.email.provider.microsoft.kind = Outlook.com, Hotmail, Live, MSN
+
+journal.window.sources.email.connect.provider.note.microsoft = choose Gmail, personal Outlook, or IMAP for any provider that supports IMAP with a password or app password.
+
+journal.window.sources.email.discover.microsoft.notice = { $provider } uses the Outlook sign-in setup.
+
+journal.window.sources.email.discover.microsoft.switch = use Outlook setup
+
+journal.window.sources.email.discover.unsupported.microsoft.work = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
+
+journal.window.sources.email.microsoft.trust.surface = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. your journal uses mail you bring in for search, organizing and summaries with the model you chose (confidential processing included if it's on), agents only where you give them messages, and any solstone services you turn on.
+
+journal.window.sources.email.microsoft.fold.scan = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
+
+journal.window.sources.email.microsoft.fold.index = your journal keeps a local header index so scans stay fast. deleting an email in Outlook removes it from your journal as your mailbox syncs; if you disconnect or sign-in stops, messages already in your journal stay.
+
+journal.window.sources.email.microsoft.fold.services = if you turn on optional services operated by sol pbc, mail you bring in follows each service's rules. encrypted backup keeps an encrypted copy only you can read. confidential processing uses confidential hardware sol pbc operates; the service retains no content, no human reviews it, and nothing is used to train. private network connects your devices and your journal over a blind relay. solstone.me is an address and blind relay for agents you give access to in the agents app.
+
+journal.window.sources.email.microsoft.fold.provider = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
+
+journal.window.sources.email.microsoft.fold.storage.hardware = your Microsoft sign-in is sealed with a key built into the computer running your journal, so it opens only there, and it's left out of backups. if you move or restore your journal, you'll sign in again without losing mail already in your journal.
+
+journal.window.sources.email.microsoft.fold.storage.osstore = your Microsoft sign-in is saved with your operating system's protection for your account, and it's left out of backups. if you move or restore your journal, you may need to sign in again; mail already in your journal stays.
+
+journal.window.sources.email.microsoft.fold.storage.memory = on the computer running your journal, it keeps your Microsoft sign-in only while it's running and never writes it to disk, so you'll sign in again after each restart, updates included. mail already in your journal stays.
+
+journal.window.sources.email.microsoft.fold.revoke = disconnecting removes your saved Microsoft sign-in and stops syncing. you can also remove solstone any time in your Microsoft account's app permissions (account.live.com/consent/Manage).
+
+journal.window.sources.email.microsoft.sign.in = sign in with Microsoft
+
+journal.window.sources.email.microsoft.signin.starting = opening Microsoft sign-in...
+
+journal.window.sources.email.microsoft.reassure = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in.
+
+journal.window.sources.email.microsoft.reassure.memory = for personal Outlook.com, Hotmail, Live, and MSN mailboxes. opens Microsoft in your browser; nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
+
+journal.window.sources.email.microsoft.code.entry = signing in on another device? use a short code
+
+journal.window.sources.email.microsoft.waiting.code.switch = didn't redirect back? use a short code instead
+
+journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
+
+journal.window.sources.email.microsoft.code.starting = getting a sign-in code from Microsoft...
+
+journal.window.sources.email.microsoft.code.prompt = enter this code at microsoft.com/link on any device, then sign in to your personal Microsoft account.
+
+journal.window.sources.email.microsoft.code.copy = copy code
+
+journal.window.sources.email.microsoft.code.copied = copied
+
+journal.window.sources.email.microsoft.code.open = open microsoft.com/link
+
+journal.window.sources.email.microsoft.code.expires = { $quantity ->
+        [one] expires in 1 min
+       *[other] expires in { $count } min
+    }
+
+journal.window.sources.email.microsoft.code.expires.soon = expires in under 1 min
+
+journal.window.sources.email.microsoft.code.waiting = waiting for Microsoft sign-in...
+
+journal.window.sources.email.microsoft.code.expired = that sign-in code expired before sign-in finished. get a new code to try again.
+
+journal.window.sources.email.microsoft.code.new = get a new code
+
+journal.window.sources.email.steady.action.switch = switch mailbox
+
+journal.window.sources.email.switch.banner = current mailbox: { $account }. switching replaces it only after you finish connecting a new mailbox.
+
+journal.window.sources.email.switch.banner.back = keep { $account }
+
+journal.window.sources.email.microsoft.switch.disconnected.note = connecting Outlook replaces the saved choice and header index for { $account }. messages already in your journal stay; if you reconnect { $account } later, your journal will scan and let you choose again.
+
+journal.window.sources.email.microsoft.switch.modal.title = switch from { $current } to Outlook?
+
+journal.window.sources.email.microsoft.switch.modal.keep = messages already in your journal from { $current } stay.
+
+journal.window.sources.email.microsoft.switch.modal.change = your journal follows one mailbox at a time. connecting Outlook stops syncing { $current } and drops its saved sign-in, header index, and saved choice.
+
+journal.window.sources.email.microsoft.switch.modal.reverse = going back to { $current } later means connecting it, scanning headers, and choosing what comes in again. if you cancel Microsoft sign-in, { $current } stays as it is.
+
+journal.window.sources.email.microsoft.switch.modal.confirm = continue to Microsoft sign-in
+
+journal.window.sources.email.microsoft.stopped.row = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft stopped this sign-in. nothing new is coming in; messages already in your journal stay.
+
+journal.window.sources.email.microsoft.needed.row = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay. sign in again.
+
+journal.window.sources.email.microsoft.needed.row.nooffer = this journal needs a fresh Microsoft sign-in. nothing new is coming in; messages already in your journal stay.
+
+journal.window.sources.email.microsoft.needed.memory.row = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay. sign in again.
+
+journal.window.sources.email.microsoft.needed.memory.row.nooffer = this journal needs a fresh Microsoft sign-in after each restart of your journal. nothing new is coming in; messages already in your journal stay.
+
+journal.window.sources.email.microsoft.row.attention.unreachable = couldn't reach Outlook right now. nothing new is coming in.
+
+journal.window.sources.email.microsoft.row.attention.general = Outlook needs attention before syncing can resume. nothing new is coming in.
+
+journal.window.sources.email.microsoft.stopped.alert = Microsoft stopped this sign-in, so nothing new is coming in. this can happen if you removed solstone in your Microsoft account, changed your Microsoft password, or if Microsoft stopped allowing sign-in for solstone. messages already in your journal stay.
+
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft stopped this sign-in, so nothing new is coming in. messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+
+journal.window.sources.email.microsoft.needed.alert = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay.
+
+journal.window.sources.email.microsoft.needed.alert.nooffer = this journal needs a fresh Microsoft sign-in. this can happen after moving or restoring your journal, or if the computer running your journal reset the protection your sign-in was saved under. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+
+journal.window.sources.email.microsoft.needed.memory.alert = this journal needs a fresh Microsoft sign-in. on the computer running your journal, it keeps your Microsoft sign-in only while it's running, so you sign in again after each restart, updates included. nothing new is coming in; messages already in your journal stay.
+
+journal.window.sources.email.microsoft.needed.memory.alert.nooffer = this journal kept your Microsoft sign-in only while it was running, and the sign-in ended when your journal restarted. nothing new is coming in; messages already in your journal stay. Microsoft sign-in isn't available in this version of your journal; you can keep what's in your journal or disconnect to connect another mailbox.
+
+journal.window.sources.email.microsoft.stopped.signin = sign in with Microsoft again
+
+journal.window.sources.email.microsoft.stopped.hint = your messages and choice stay as they are once you sign in again.
+
+journal.window.sources.email.microsoft.disconnect.modal.title = disconnect Outlook?
+
+journal.window.sources.email.microsoft.disconnect.modal.body = this removes your saved Microsoft sign-in and stops syncing new email. messages already in your journal stay. to remove solstone's permission at Microsoft too, open your Microsoft app permissions.
+
+journal.window.sources.email.microsoft.consent.manage.link = open Microsoft app permissions
+
+journal.window.sources.email.microsoft.disconnected.note = { $quantity ->
+        [one] Outlook is disconnected. 1 message already in your journal stays.
+       *[other] Outlook is disconnected. { $count } messages already in your journal stay.
+    }
+
+journal.window.sources.email.microsoft.disconnected.note.none = Outlook is disconnected.
+
+journal.window.sources.email.microsoft.disconnected.revoke.note = your saved Microsoft sign-in has been removed from your journal. to withdraw permission at Microsoft too, remove solstone in your Microsoft app permissions.
+
+journal.window.sources.email.microsoft.disconnected.reconnect = reconnect Outlook
+
+journal.window.sources.email.microsoft.error.no.mailbox = this Microsoft account doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } doesn't have an Outlook.com mailbox. sign in with a personal Outlook.com, Hotmail, Live, or MSN account that has mail.
+
+journal.window.sources.email.microsoft.reconnect.error.account = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or switch mailboxes to connect a different one.
+
+journal.window.sources.email.microsoft.error.denied = sign-in was cancelled in Microsoft. try again when you're ready.
+
+journal.window.sources.email.microsoft.error.expired = that Microsoft sign-in attempt expired. try signing in again.
+
+journal.window.sources.email.microsoft.error.scope = Microsoft returned a different permission than read-only mail, so your journal didn't keep the sign-in. try again and allow reading your mail.
+
+journal.window.sources.email.microsoft.error.exchange = couldn't finish signing in with Microsoft. try again.
+
+journal.window.sources.email.microsoft.error.network = couldn't reach Microsoft right now. check your journal's internet connection and try again.
+
+journal.window.sources.email.microsoft.error.unavailable = this journal isn't keeping a Microsoft sign-in right now.
+
+journal.window.sources.email.microsoft.error.unreachable = couldn't reach Outlook right now. check your journal's internet connection and try again.
+
+journal.window.sources.email.steady.fact.connected.microsoft = sign in with Microsoft
+
+journal.window.sources.email.steady.fact.connected.microsoft.sub = read-only mail permission
+
+journal.window.sources.email.microsoft.steady.boundary1 = deleting an email in Outlook that's already in your journal removes it as your mailbox syncs without using journal trash. restore it in Outlook while Outlook still has it to bring it back.
+
+journal.window.sources.email.microsoft.steady.check.started = checking Outlook for new messages.
+
+journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
+        [one] this moves 1 email message from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+       *[other] this moves { $count } email messages from the { $date } sync into your journal's trash. nothing in Outlook changes. messages wait in trash until they're erased, and you can recover them until then. deleted messages do not come back on a later sync.
+    }
+
 journal.window.sources.email.imap.row.attention.needed = this journal needs a fresh mail sign-in. nothing new is coming in.
 
 journal.window.sources.email.imap.row.attention.needed.memory = this journal needs a fresh mail sign-in after each restart of your journal. nothing new is coming in.

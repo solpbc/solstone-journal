@@ -1,0 +1,16 @@
+{
+  "description": "External link label pointing to account.live.com/consent/Manage.",
+  "context": "Journal window, /app/sources/email disconnect modal and disconnected screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b8fb79219cf6b8073af92fccfc85732596d0639fefbeec682684614a2a25943c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

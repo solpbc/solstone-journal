@@ -1,0 +1,16 @@
+{
+  "description": "Secondary link starting RFC 8628 short-code sign-in directly.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bd06013fb27b220f075a1ff52b358eb66be3121011d600f8f248bb1166498929",
+  "max_length": 110,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

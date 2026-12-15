@@ -1,0 +1,16 @@
+{
+  "description": "Connected-with fact sub-line on steady screen for an Outlook mailbox.",
+  "context": "Journal window, /app/sources/email steady facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a794df46da2915a04cbf44afe07a5b04d7510654db6ad8951804360b8a67a71",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

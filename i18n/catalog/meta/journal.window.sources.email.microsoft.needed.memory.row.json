@@ -1,0 +1,16 @@
+{
+  "description": "Sources list email row sub-line when journal needs a fresh Microsoft sign-in on a memory-only host and offer is on.",
+  "context": "Journal window, /app/sources/ email row in needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9bc473634106a3a51785542b3c6f8e26ced92d61613b061f3f6d64aa3cd6ef6b",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

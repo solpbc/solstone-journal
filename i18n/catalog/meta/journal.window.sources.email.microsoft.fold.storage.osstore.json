@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet for operating-system sign-in storage.",
+  "context": "Journal window, /app/sources/email how this works fold, os_store custody tier.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5da5d7a3478206fe532e8a00337af4b33b032489e0b045431f2bd05527d8a60",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Helper note below the three-provider mail picker when Outlook sign-in is offered.",
+  "context": "Journal window, /app/sources/email connect screen below Gmail/Outlook/IMAP options.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "97678a86db817fbb0d8a40cc7d75da1ec1fcf35a237413024191478aed0c6c30",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

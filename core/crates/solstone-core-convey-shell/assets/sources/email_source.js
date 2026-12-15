@@ -19,6 +19,10 @@
   const GMAIL_STATUS_API = '/app/sources/api/email/gmail/status/';
   const GMAIL_FINISH_API = '/app/sources/api/email/gmail/finish/';
   const GMAIL_CANCEL_API = '/app/sources/api/email/gmail/cancel';
+  const MICROSOFT_START_API = '/app/sources/api/email/microsoft/start';
+  const MICROSOFT_STATUS_API = '/app/sources/api/email/microsoft/status/';
+  const MICROSOFT_FINISH_API = '/app/sources/api/email/microsoft/finish/';
+  const MICROSOFT_CANCEL_API = '/app/sources/api/email/microsoft/cancel';
   const OAUTH_ENDPOINTS = Object.freeze({
     start: OAUTH_START_API,
     status: OAUTH_STATUS_API,
@@ -31,6 +35,12 @@
     finish: GMAIL_FINISH_API,
     cancel: GMAIL_CANCEL_API,
   });
+  const MICROSOFT_ENDPOINTS = Object.freeze({
+    start: MICROSOFT_START_API,
+    status: MICROSOFT_STATUS_API,
+    finish: MICROSOFT_FINISH_API,
+    cancel: MICROSOFT_CANCEL_API,
+  });
   const CHOICE_PREVIEW_API = '/app/sources/api/email/choice-preview';
   const CONNECT_API = '/app/sources/api/email/connect';
   const SCAN_RESUME_API = '/app/sources/api/email/scan/resume';
@@ -42,6 +52,8 @@
   const HEALTH_HREF = '/app/health/';
   const TRASH_HREF = '/app/settings/#trash';
   const GOOGLE_APP_PASSWORDS_URL = 'https://myaccount.google.com/apppasswords';
+  const MICROSOFT_CONSENT_MANAGE_URL = 'https://account.live.com/consent/Manage';
+  const MICROSOFT_DEVICE_VERIFY_URL = 'https://www.microsoft.com/link';
   const POLL_MS = 2000;
   const OAUTH_POLL_MS = 1200;
   const EMAIL_BROKER_PREFERENCES = Object.freeze([
@@ -52,8 +64,15 @@
   const GMAIL_BROKER_PREFERENCES = Object.freeze([
     Object.freeze({ mode: 'loopback', host: '127.0.0.1', path: '/callback', port: 0 }),
   ]);
-  // The name the Google sign-in waiting line gives the provider.
+  // Microsoft accepts localhost ephemeral loopback and the native mobile custom scheme,
+  // and falls through to RFC 8628 device code when neither broker applies.
+  const MICROSOFT_BROKER_PREFERENCES = Object.freeze([
+    Object.freeze({ mode: 'loopback', host: 'localhost', path: '/auth/callback', port: 0 }),
+    Object.freeze({ mode: 'custom_scheme', uri: 'solstone://oauth/callback' }),
+  ]);
+  // The name the sign-in waiting line gives each provider.
   const GOOGLE_PROVIDER_NAME = 'Google';
+  const MICROSOFT_PROVIDER_NAME = 'Microsoft';
 
   const RANGE_ORDER = ['30d', '6m', '1y', 'all', 'none'];
   const TYPE_ORDER = ['replies', 'new_messages', 'forwards'];
@@ -201,6 +220,10 @@
     return String(provider || '').toLowerCase() === 'imap';
   }
 
+  function isMicrosoftProvider(provider) {
+    return String(provider || '').toLowerCase() === 'microsoft';
+  }
+
   function isSafeHttpsUrl(raw) {
     return typeof raw === 'string' && raw.startsWith('https://');
   }
@@ -213,12 +236,24 @@
     return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'gmail_api');
   }
 
+  function isMicrosoftGraphStatus(snap) {
+    return Boolean(snap && String(snap.auth_mode || '').toLowerCase() === 'microsoft_graph');
+  }
+
   function gmailSignInOffered(snap) {
     return Boolean(snap && snap.gmail_sign_in_offered === true);
   }
 
+  function microsoftSignInOffered(snap) {
+    return Boolean(snap && snap.microsoft_sign_in_offered === true);
+  }
+
   function isGmailMailbox(snap) {
     return Boolean(snap && String(snap.provider || '').toLowerCase() === 'gmail');
+  }
+
+  function isMicrosoftMailbox(snap) {
+    return Boolean(snap && (isMicrosoftProvider(snap.provider) || isMicrosoftGraphStatus(snap)));
   }
 
   function isPasswordAuth(snap) {
@@ -245,6 +280,15 @@
     }
   }
 
+  function microsoftStorageKey(snap) {
+    switch (signInTier(snap)) {
+      case 'hardware': return 'journal.window.sources.email.microsoft.fold.storage.hardware';
+      case 'os_store': return 'journal.window.sources.email.microsoft.fold.storage.osstore';
+      case 'memory_only': return 'journal.window.sources.email.microsoft.fold.storage.memory';
+      default: return '';
+    }
+  }
+
   function gmailNeededAlertKey(snap) {
     const offered = gmailSignInOffered(snap);
     if (isMemoryOnlyCustody(snap)) {
@@ -255,6 +299,88 @@
     return offered
       ? 'journal.window.sources.email.gmail.needed.alert'
       : 'journal.window.sources.email.gmail.needed.alert.nooffer';
+  }
+
+  function microsoftNeededAlertKey(snap) {
+    const offered = microsoftSignInOffered(snap);
+    if (isMemoryOnlyCustody(snap)) {
+      return offered
+        ? 'journal.window.sources.email.microsoft.needed.memory.alert'
+        : 'journal.window.sources.email.microsoft.needed.memory.alert.nooffer';
+    }
+    return offered
+      ? 'journal.window.sources.email.microsoft.needed.alert'
+      : 'journal.window.sources.email.microsoft.needed.alert.nooffer';
+  }
+
+  // Format short codes spaced for visual scanning; clipboard copies clean.
+  function formatDeviceCodeDisplay(raw) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    if (trimmed.indexOf(' ') !== -1) return trimmed;
+    if (trimmed.indexOf('-') !== -1) return trimmed.replace(/-/g, ' ');
+    if (trimmed.length >= 6 && trimmed.length <= 10) {
+      const mid = Math.ceil(trimmed.length / 2);
+      return trimmed.slice(0, mid) + ' ' + trimmed.slice(mid);
+    }
+    return trimmed;
+  }
+
+  function cleanDeviceCodeForCopy(raw) {
+    return String(raw || '').replace(/\s+/g, '').trim();
+  }
+
+  function detailExpectedAccount(detail) {
+    if (!detail || typeof detail !== 'object') return '';
+    if (typeof detail.expected_account === 'string' && detail.expected_account) return detail.expected_account;
+    if (typeof detail.expected === 'string' && detail.expected) return detail.expected;
+    return '';
+  }
+
+  function detailActualAccount(detail) {
+    if (!detail || typeof detail !== 'object') return '';
+    if (typeof detail.actual_account === 'string' && detail.actual_account) return detail.actual_account;
+    if (typeof detail.actual === 'string' && detail.actual) return detail.actual;
+    return '';
+  }
+
+  // Sign in with Microsoft failures, worded for connect or reconnect with no
+  // password fallback.
+  function mapMicrosoftSignInError(purpose, code, detail, isDeviceCode) {
+    if (code === 'cancelled') return '';
+    const expected = detailExpectedAccount(detail);
+    const actual = detailActualAccount(detail);
+    switch (code) {
+      case 'account_mismatch':
+        return purpose === 'reconnect' && expected && actual
+          ? t('journal.window.sources.email.microsoft.reconnect.error.account', [['actual', actual], ['expected', expected]])
+          : t('journal.window.sources.email.microsoft.error.exchange');
+      case 'no_mailbox':
+        return actual
+          ? t('journal.window.sources.email.microsoft.error.no.mailbox.account', [['account', actual]])
+          : t('journal.window.sources.email.microsoft.error.no.mailbox');
+      case 'access_denied':
+      case 'denied':
+        return t('journal.window.sources.email.microsoft.error.denied');
+      case 'expired':
+      case 'timeout':
+        return t(isDeviceCode
+          ? 'journal.window.sources.email.microsoft.code.expired'
+          : 'journal.window.sources.email.microsoft.error.expired');
+      case 'callback_invalid':
+        return t('journal.window.sources.email.oauth.error.callback');
+      case 'scope_mismatch':
+        return t('journal.window.sources.email.microsoft.error.scope');
+      case 'microsoft_sign_in_unavailable':
+        return t('journal.window.sources.email.microsoft.error.unavailable');
+      case 'network':
+      case 'unreachable':
+        return t('journal.window.sources.email.microsoft.error.network');
+      case 'busy':
+        return t('journal.window.sources.email.error.busy');
+      default:
+        return t('journal.window.sources.email.microsoft.error.exchange');
+    }
   }
 
   // Sign in with Google failures, worded for where the owner started it:
@@ -306,11 +432,16 @@
   function isTerminalSignInCode(code) {
     return code === 'expired'
       || code === 'denied'
+      || code === 'access_denied'
       || code === 'exchange_failed'
       || code === 'imap_failed'
       || code === 'account_mismatch'
+      || code === 'no_mailbox'
+      || code === 'scope_mismatch'
+      || code === 'network'
       || code === 'gmail_scope_refused'
-      || code === 'gmail_sign_in_unavailable';
+      || code === 'gmail_sign_in_unavailable'
+      || code === 'microsoft_sign_in_unavailable';
   }
 
   function oauthProviderDisplayName(providerId, host) {
@@ -352,8 +483,12 @@
     }
   }
 
-  function mapUnsupportedReason(reason) {
+  function mapUnsupportedReason(reason, snap) {
     switch (reason) {
+      case 'microsoft_work_unsupported':
+        return t(microsoftSignInOffered(snap)
+          ? 'journal.window.sources.email.discover.unsupported.microsoft.work'
+          : 'journal.window.sources.email.discover.unsupported.microsoft');
       case 'microsoft_oauth_required': return t('journal.window.sources.email.discover.unsupported.microsoft');
       case 'spectrum_legacy_tls': return t('journal.window.sources.email.discover.unsupported.spectrum');
       case 'rogers_no_app_passwords': return t('journal.window.sources.email.discover.unsupported.rogers');
@@ -389,28 +524,44 @@
     }
   }
 
-  function mapErrorCode(code, imapMode) {
+  function mapErrorCode(code, providerMode) {
+    const isMs = providerMode === 'microsoft';
+    const imapMode = providerMode === true;
     switch (code) {
       case 'auth_failed':
       case 'password_rejected':
+        if (isMs) {
+          return t('journal.window.sources.email.microsoft.stopped.alert');
+        }
         return imapMode
           ? t('journal.window.sources.email.error.imap.auth')
           : t('journal.window.sources.email.error.auth');
       case 'auth_app_password_required':
       case 'app_password_required':
-        return t('journal.window.sources.email.error.app.password.required');
+        return isMs
+          ? t('journal.window.sources.email.microsoft.stopped.alert')
+          : t('journal.window.sources.email.error.app.password.required');
       case 'auth_web_login_required':
       case 'web_login_required':
-        return t('journal.window.sources.email.error.web.login.required');
+        return isMs
+          ? t('journal.window.sources.email.microsoft.stopped.alert')
+          : t('journal.window.sources.email.error.web.login.required');
       case 'auth_password_expired':
       case 'password_expired':
-        return t('journal.window.sources.email.error.password.expired');
+        return isMs
+          ? t('journal.window.sources.email.microsoft.stopped.alert')
+          : t('journal.window.sources.email.error.password.expired');
       case 'auth_oauth_required':
       case 'oauth_required':
-        return t('journal.window.sources.email.error.oauth.required');
+        return isMs
+          ? t('journal.window.sources.email.microsoft.stopped.alert')
+          : t('journal.window.sources.email.error.oauth.required');
       case 'all_mail_hidden':
-        return t('journal.window.sources.email.error.imap');
+        return isMs
+          ? t('journal.window.sources.email.error.action')
+          : t('journal.window.sources.email.error.imap');
       case 'imap_disabled':
+        if (isMs) return t('journal.window.sources.email.error.action');
         return imapMode
           ? t('journal.window.sources.email.error.imap.disabled')
           : t('journal.window.sources.email.error.imap');
@@ -421,6 +572,9 @@
       case 'tls_failed':
         return t('journal.window.sources.email.error.tls.failed');
       case 'unreachable':
+        if (isMs) {
+          return t('journal.window.sources.email.microsoft.error.unreachable');
+        }
         return imapMode
           ? t('journal.window.sources.email.error.imap.unreachable')
           : t('journal.window.sources.email.error.unreachable');
@@ -430,6 +584,10 @@
         return t('journal.window.sources.email.error.storage');
       case 'gmail_sign_in_stopped':
         return t('journal.window.sources.email.gmail.stopped.alert');
+      case 'microsoft_sign_in_stopped':
+        return t('journal.window.sources.email.microsoft.stopped.alert');
+      case 'microsoft_sign_in_needed':
+        return t('journal.window.sources.email.microsoft.needed.alert');
       case 'invalid_input':
         return t('journal.window.sources.email.error.invalid.input');
       case 'busy':
@@ -459,6 +617,9 @@
     if (!provider || String(provider).toLowerCase() === 'gmail') {
       return t('journal.window.sources.email.provider.gmail');
     }
+    if (isMicrosoftProvider(provider)) {
+      return t('journal.window.sources.email.provider.microsoft');
+    }
     if (isImapProvider(provider)) {
       return t('journal.window.sources.email.provider.imap');
     }
@@ -469,6 +630,9 @@
     if (!snap || !snap.account) return '';
     if (isImapProvider(snap.provider) && snap.host) {
       return snap.account + ' \u00b7 ' + snap.host;
+    }
+    if (isMicrosoftMailbox(snap)) {
+      return snap.account + ' \u00b7 ' + t('journal.window.sources.email.provider.microsoft');
     }
     return snap.account + ' \u00b7 ' + providerLabel(snap.provider);
   }
@@ -507,12 +671,14 @@
       aliasesInput: '',
       pendingCertFingerprint: '',
       reconnectMode: false,
+      switchMode: false,
       // Discovery & open-OAuth state
       discovering: false,
       discovery: null,
       discoveryError: '',
       promptPrimaryUsername: false,
       oauthBusy: false,
+      oauthCodeStarting: false,
       oauthAttemptId: '',
       oauthAuthorizeUrl: '',
       oauthProviderName: '',
@@ -520,16 +686,22 @@
       oauthPasteMode: false,
       oauthPasteInput: '',
       oauthPasteResolver: null,
+      oauthDeviceCode: null,
       oauthError: '',
       oauthPollTimer: 0,
       oauthAbortController: null,
+      oauthSeq: 0,
       // Which browser sign-in the oauth* fields belong to: an open-provider
-      // sign-in (`oauth`) or Sign in with Google (`gmail`), and for Google
-      // whether it connects, switches or reconnects the mailbox.
+      // sign-in (`oauth`), Sign in with Google (`gmail`), or Sign in with
+      // Microsoft (`microsoft`).
       oauthKind: 'oauth',
       gmailPurpose: '',
       gmailUnavailable: false,
       gmailPasswordFoldOpen: false,
+      microsoftPurpose: '',
+      microsoftUnavailable: false,
+      microsoftPromptSelectAccount: false,
+      microsoftReplaceExisting: false,
       // Password replacement (steady or needs_attention)
       replacePwOpen: false,
       newPasswordInput: '',
@@ -570,9 +742,18 @@
       }
     }
 
-    function resetOAuthUi(keepError) {
+    function clearDeviceCodeCopiedTimer() {
+      if (state.oauthDeviceCode && state.oauthDeviceCode.copiedTimer) {
+        ctx.clearTimeout(state.oauthDeviceCode.copiedTimer);
+        state.oauthDeviceCode.copiedTimer = 0;
+      }
+    }
+
+    function resetOAuthUi(keepError, keepExpiredCode) {
       clearOAuthPoll();
+      clearDeviceCodeCopiedTimer();
       state.oauthBusy = false;
+      state.oauthCodeStarting = false;
       state.oauthAttemptId = '';
       state.oauthAuthorizeUrl = '';
       state.oauthWaiting = false;
@@ -580,6 +761,9 @@
       state.oauthPasteInput = '';
       state.oauthPasteResolver = null;
       state.oauthAbortController = null;
+      if (!keepExpiredCode) {
+        state.oauthDeviceCode = null;
+      }
       if (!keepError) state.oauthError = '';
     }
 
@@ -647,7 +831,11 @@
         state.emailInput = snap.account;
       }
       if (snap && snap.provider && !prevPhase) {
-        state.selectedProvider = isImapProvider(snap.provider) ? 'imap' : 'gmail';
+        if (isMicrosoftMailbox(snap) && microsoftSignInOffered(snap)) {
+          state.selectedProvider = 'microsoft';
+        } else {
+          state.selectedProvider = isImapProvider(snap.provider) ? 'imap' : 'gmail';
+        }
       }
       if (snap && isImapProvider(snap.provider) && !state.hostInput) {
         if (snap.host) state.hostInput = snap.host;
@@ -666,14 +854,17 @@
         state.keepOriginals = false;
         state.widenMode = false;
         state.reconnectMode = false;
+        state.switchMode = false;
         fetchPreview();
-      } else if (snap && snap.phase === 'steady' && prevPhase !== 'steady') {
+      } else if (snap && (snap.phase === 'steady' || snap.phase === 'scanning') && prevPhase !== snap.phase) {
         state.widenMode = false;
         state.reconnectMode = false;
+        state.switchMode = false;
       }
       if (!fromPoll && snap && snap.state === 'needs_attention') {
         state.widenMode = false;
         state.reconnectMode = false;
+        state.switchMode = false;
       }
       paint();
       schedulePollIfNeeded();
@@ -775,16 +966,32 @@
     }
 
     function signInEndpoints() {
+      if (state.oauthKind === 'microsoft') return MICROSOFT_ENDPOINTS;
       return state.oauthKind === 'gmail' ? GMAIL_ENDPOINTS : OAUTH_ENDPOINTS;
     }
 
-    // True while this kind (and, for Google, this purpose) owns the oauth* fields.
+    // True while this kind (and, for Google or Microsoft, this purpose) owns
+    // the oauth* fields.
     function signInOwns(kind, purpose) {
       if (state.oauthKind !== kind) return false;
-      return kind !== 'gmail' || state.gmailPurpose === purpose;
+      if (kind === 'gmail') return state.gmailPurpose === purpose;
+      if (kind === 'microsoft') return state.microsoftPurpose === purpose;
+      return true;
     }
 
-    function signInFailed(code, detail) {
+    function signInFailed(code, detail, isDeviceCode) {
+      if (state.oauthKind === 'microsoft') {
+        if (code === 'no_mailbox' || code === 'account_mismatch') {
+          state.microsoftPromptSelectAccount = true;
+        }
+        if (code === 'microsoft_sign_in_unavailable') {
+          state.microsoftUnavailable = true;
+          state.oauthError = '';
+          return;
+        }
+        state.oauthError = mapMicrosoftSignInError(state.microsoftPurpose, code, detail, isDeviceCode);
+        return;
+      }
       if (state.oauthKind === 'gmail' && code === 'gmail_sign_in_unavailable' && state.gmailPurpose !== 'switch') {
         state.gmailUnavailable = true;
         state.oauthError = '';
@@ -796,6 +1003,7 @@
     }
 
     function cancelEmailOAuth(silent) {
+      state.oauthSeq += 1;
       clearOAuthPoll();
       const ctrl = state.oauthAbortController;
       if (ctrl && typeof ctrl.abort === 'function') {
@@ -811,10 +1019,30 @@
         Promise.resolve(broker.cancelActive()).catch(() => {});
       }
       if (state.oauthAttemptId) {
-        apiRequest(signInEndpoints().cancel, 'POST', {}).catch(() => {});
+        const cancelPayload = state.oauthKind === 'microsoft'
+          ? { attempt_id: state.oauthAttemptId }
+          : {};
+        apiRequest(signInEndpoints().cancel, 'POST', cancelPayload).catch(() => {});
       }
       resetOAuthUi(false);
       if (!silent) paint();
+    }
+
+    function deviceCodeRemainingSeconds(dc) {
+      if (!dc || typeof dc.expiresAt !== 'number' || !Number.isFinite(dc.expiresAt)) return 0;
+      return Math.max(0, Math.floor((dc.expiresAt - nowFn()) / 1000));
+    }
+
+    function deviceCodeExpiryText(dc) {
+      const secs = deviceCodeRemainingSeconds(dc);
+      if (secs < 60) {
+        return t('journal.window.sources.email.microsoft.code.expires.soon');
+      }
+      const mins = Math.max(1, Math.ceil(secs / 60));
+      return t('journal.window.sources.email.microsoft.code.expires', [
+        ['quantity', mins],
+        ['count', frame.formatCount(mins)],
+      ]);
     }
 
     function pollEmailOAuthStatus(attemptId) {
@@ -831,34 +1059,74 @@
             return;
           }
           if (res && res.ok && res.body) {
-            if (res.body.state === 'signed_in') {
-              resolve({ ok: true, status: res.body.status || null });
+            if (res.body.state === 'signed_in' || res.body.state === 'completed') {
+              resolve({ ok: true, status: res.body.snapshot || res.body.status || null });
+              return;
+            }
+            if (res.body.state === 'cancelled') {
+              resolve({ ok: false, reason: 'cancelled' });
               return;
             }
             if (res.body.state === 'failed' || res.body.state === 'expired') {
-              resolve({ ok: false, reason: res.body.reason || res.body.state, detail: res.body });
+              resolve({
+                ok: false,
+                reason: res.body.reason_code || res.body.reason || res.body.code || res.body.state,
+                detail: res.body,
+              });
               return;
             }
+            if (res.body.state === 'pending' && state.oauthDeviceCode) {
+              if (typeof res.body.expires_in_remaining === 'number') {
+                state.oauthDeviceCode.expiresAt = nowFn() + (res.body.expires_in_remaining * 1000);
+              }
+              const nextLabel = deviceCodeExpiryText(state.oauthDeviceCode);
+              if (nextLabel !== state.oauthDeviceCode.renderedExpiryText) {
+                state.oauthDeviceCode.renderedExpiryText = nextLabel;
+                const statusText = root.querySelector('[data-code-status-text="true"]');
+                if (statusText) {
+                  statusText.textContent = t('journal.window.sources.email.microsoft.code.waiting') + ' \u00b7 ' + nextLabel;
+                }
+              }
+            }
           }
-          if (res && (res.status === 403 || res.status === 404)) {
-            resolve({ ok: false, reason: (res.body && (res.body.code || res.body.reason)) || 'denied', detail: res.body || null });
+          if (res && (res.status === 400 || res.status === 403 || res.status === 404 || res.status === 409 || res.status === 422)) {
+            resolve({
+              ok: false,
+              reason: (res.body && (res.body.reason_code || res.body.code || res.body.reason)) || 'denied',
+              detail: res.body || null,
+            });
             return;
           }
+          const pollDelay = state.oauthDeviceCode && state.oauthDeviceCode.interval
+            ? Math.max(OAUTH_POLL_MS, Number(state.oauthDeviceCode.interval) * 1000)
+            : OAUTH_POLL_MS;
           state.oauthPollTimer = ctx.setTimeout(() => {
             state.oauthPollTimer = 0;
             tick();
-          }, OAUTH_POLL_MS);
+          }, pollDelay);
         };
         tick();
       });
     }
 
     function finishSignIn(status) {
+      const kind = state.oauthKind;
+      state.oauthSeq += 1;
       resetOAuthUi(false);
       state.discovery = null;
       state.reconnectMode = false;
-      if (state.oauthKind === 'gmail') {
+      state.switchMode = false;
+      state.noticeText = '';
+      state.runReceipt = null;
+      state.preview = null;
+      state.previewError = '';
+      if (kind === 'gmail') {
         state.gmailUnavailable = false;
+        state.errorMsg = '';
+      } else if (kind === 'microsoft') {
+        state.microsoftUnavailable = false;
+        state.microsoftPromptSelectAccount = false;
+        state.microsoftReplaceExisting = false;
         state.errorMsg = '';
       }
       applyStatus(status, false);
@@ -878,35 +1146,132 @@
       }
       // Loopback wait screen with manual paste fallback
       const attemptId = state.oauthAttemptId;
+      const seq = state.oauthSeq;
       state.oauthBusy = true;
       state.oauthError = '';
       paint();
       const res = await apiRequest(signInEndpoints().finish + encodeURIComponent(attemptId), 'POST', {
         callback_url: rawUrl,
       });
-      if (ended() || !res) return;
-      if (res.ok && res.body && res.body.status) {
-        finishSignIn(res.body.status);
+      if (ended() || !res || seq !== state.oauthSeq) return;
+      const finishedSnap = res.body && (res.body.snapshot || res.body.status);
+      if (res.ok && finishedSnap) {
+        finishSignIn(finishedSnap);
         return;
       }
       state.oauthBusy = false;
-      const code = res.body && typeof res.body.code === 'string' ? res.body.code : 'callback_invalid';
+      const code = (res.body && (res.body.reason_code || res.body.code)) || 'callback_invalid';
       if (isTerminalSignInCode(code)) {
+        state.oauthSeq += 1;
         resetOAuthUi(true);
       }
-      signInFailed(code, res.body);
+      signInFailed(code, res.body, false);
       paint();
     }
 
-    // One browser sign-in at a time: an open provider's OAuth (`oauth`) or
-    // Sign in with Google (`gmail`). Native broker where the app offers one,
-    // else the journal's own wait with a paste fallback.
+    function updateDeviceCodeCopiedUi() {
+      const copied = Boolean(state.oauthDeviceCode && state.oauthDeviceCode.copied);
+      const copyBtn = root.querySelector('[data-email-action="microsoft-code-copy-btn"]');
+      if (copyBtn) {
+        copyBtn.textContent = t(copied
+          ? 'journal.window.sources.email.microsoft.code.copied'
+          : 'journal.window.sources.email.microsoft.code.copy');
+      }
+      const live = root.querySelector('[data-code-copy-live="true"]');
+      if (live) {
+        live.textContent = copied ? t('journal.window.sources.email.microsoft.code.copied') : '';
+      }
+    }
+
+    function selectDeviceCodePill() {
+      const pill = root.querySelector('[data-email-action="microsoft-code-copy"]');
+      if (!pill || typeof global.getSelection !== 'function' || typeof doc.createRange !== 'function') return;
+      try {
+        const range = doc.createRange();
+        range.selectNodeContents(pill);
+        const sel = global.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      } catch (_) {}
+    }
+
+    function copyDeviceCode() {
+      if (!state.oauthDeviceCode || !state.oauthDeviceCode.userCode) return;
+      if (!global.navigator || !global.navigator.clipboard || typeof global.navigator.clipboard.writeText !== 'function') {
+        selectDeviceCodePill();
+        return;
+      }
+      const clean = cleanDeviceCodeForCopy(state.oauthDeviceCode.userCode);
+      const seq = state.oauthSeq;
+      Promise.resolve(global.navigator.clipboard.writeText(clean)).then(() => {
+        if (ended() || seq !== state.oauthSeq || !state.oauthDeviceCode) return;
+        if (cleanDeviceCodeForCopy(state.oauthDeviceCode.userCode) !== clean) return;
+        clearDeviceCodeCopiedTimer();
+        state.oauthDeviceCode.copied = true;
+        updateDeviceCodeCopiedUi();
+        state.oauthDeviceCode.copiedTimer = ctx.setTimeout(() => {
+          if (state.oauthDeviceCode) {
+            state.oauthDeviceCode.copied = false;
+            state.oauthDeviceCode.copiedTimer = 0;
+            updateDeviceCodeCopiedUi();
+          }
+        }, 2000);
+      }).catch(() => {
+        selectDeviceCodePill();
+      });
+    }
+
+    function handleMicrosoftStartFailure(purpose, mode, res) {
+      const code = (res && res.body && (res.body.reason_code || res.body.code)) || 'exchange_failed';
+      if (code === 'mailbox_switch_confirmation_required') {
+        resetOAuthUi(false);
+        const current = (res.body && typeof res.body.current_account === 'string' && res.body.current_account)
+          || (state.status && state.status.account)
+          || '';
+        paint();
+        askMicrosoftSwitchConfirm(mode, current);
+        return true;
+      }
+      return false;
+    }
+
+    function buildMicrosoftStartPayload(purpose, mode, brokerRedirectUri, opts) {
+      const snap = state.status || {};
+      const payload = {
+        purpose,
+        mode,
+        replace_existing: Boolean(opts && opts.replaceExisting),
+      };
+      if (brokerRedirectUri) payload.broker_redirect_uri = brokerRedirectUri;
+      if (purpose === 'reconnect' && snap.account) {
+        payload.login_hint = String(snap.account);
+      }
+      if (
+        state.microsoftPromptSelectAccount
+        || (opts && opts.promptSelectAccount)
+        || (payload.replace_existing && isMicrosoftMailbox(snap))
+      ) {
+        payload.prompt_select_account = true;
+      }
+      return payload;
+    }
+
+    // One browser sign-in at a time: an open provider's OAuth (`oauth`),
+    // Sign in with Google (`gmail`), or Sign in with Microsoft (`microsoft`,
+    // with automatic RFC 8628 device-code fallback via Strategy 4).
     async function runBrowserSignIn(opts) {
       cancelEmailOAuth(true);
+      const seq = ++state.oauthSeq;
       state.oauthKind = opts.kind;
       state.gmailPurpose = opts.kind === 'gmail' ? opts.purpose : '';
+      state.microsoftPurpose = opts.kind === 'microsoft' ? opts.purpose : '';
+      if (opts.kind === 'microsoft') {
+        state.microsoftReplaceExisting = Boolean(opts.replaceExisting);
+      }
       const endpoints = signInEndpoints();
-      const fallbackCode = opts.kind === 'gmail' ? 'exchange_failed' : 'oauth_unavailable';
+      const fallbackCode = (opts.kind === 'gmail' || opts.kind === 'microsoft') ? 'exchange_failed' : 'oauth_unavailable';
 
       const controller = typeof global.AbortController === 'function' ? new global.AbortController() : null;
       state.oauthAbortController = controller;
@@ -916,12 +1281,36 @@
       state.oauthProviderName = opts.providerName;
       paint();
 
+      let switchPrompted = false;
+      let terminalStartError = null;
+      const abortRun = () => {
+        if (controller && typeof controller.abort === 'function') {
+          try { controller.abort(); } catch (_) {}
+        }
+      };
+
       const startAttempt = async (brokerRedirectUri) => {
+        if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
+          return { available: false, reason: 'cancelled' };
+        }
         const res = await apiRequest(endpoints.start, 'POST', opts.buildPayload(brokerRedirectUri));
-        if (ended() || !res) return { available: false, reason: 'cancelled' };
+        if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
+        if (opts.kind === 'microsoft' && !res.ok) {
+          const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
+          if (code === 'mailbox_switch_confirmation_required') {
+            switchPrompted = true;
+            abortRun();
+            handleMicrosoftStartFailure(opts.purpose, 'browser', res);
+            return { available: false, reason: 'switch_prompted' };
+          }
+        }
         if (!res.ok || !res.body || !res.body.attempt_id || !res.body.authorize_url) {
-          const code = res.body && typeof res.body.code === 'string' ? res.body.code : fallbackCode;
-          signInFailed(code, res.body);
+          const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
+          if (brokerRedirectUri && code === 'invalid_redirect_uri') {
+            return { available: false, reason: code };
+          }
+          terminalStartError = { code, detail: res.body, isDeviceCode: false };
+          abortRun();
           return { available: false, reason: code };
         }
         state.oauthAttemptId = res.body.attempt_id;
@@ -935,28 +1324,82 @@
         };
       };
 
+      const startDeviceCodeAttempt = opts.allowDeviceCode ? async () => {
+        if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
+          return { available: false, reason: 'cancelled' };
+        }
+        state.oauthCodeStarting = true;
+        paint();
+        const res = await apiRequest(endpoints.start, 'POST', opts.buildDeviceCodePayload());
+        if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
+        state.oauthCodeStarting = false;
+        if (opts.kind === 'microsoft' && !res.ok) {
+          const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
+          if (code === 'mailbox_switch_confirmation_required') {
+            switchPrompted = true;
+            abortRun();
+            handleMicrosoftStartFailure(opts.purpose, 'device_code', res);
+            return { available: false, reason: 'switch_prompted' };
+          }
+        }
+        if (!res.ok || !res.body || !res.body.attempt_id || !res.body.user_code) {
+          const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
+          terminalStartError = { code, detail: res.body, isDeviceCode: true };
+          abortRun();
+          return { available: false, reason: code };
+        }
+        state.oauthAttemptId = res.body.attempt_id;
+        return {
+          available: true,
+          attemptId: res.body.attempt_id,
+          userCode: res.body.user_code,
+          verificationUri: res.body.verification_uri || MICROSOFT_DEVICE_VERIFY_URL,
+          verificationUriComplete: res.body.verification_uri_complete || null,
+          expiresIn: Number(res.body.expires_in || 900),
+          interval: Number(res.body.interval || 5),
+        };
+      } : null;
+
+      const releaseServerAttempt = (attemptId) => {
+        if (!attemptId) return;
+        apiRequest(
+          endpoints.cancel,
+          'POST',
+          opts.kind === 'microsoft' ? { attempt_id: attemptId } : {}
+        ).catch(() => {});
+      };
+
       const broker = global.solstoneOAuthBroker;
       if (broker && typeof broker.run === 'function') {
         let out;
+        let finishReached = false;
         try {
-          out = await broker.run({
+          const runOpts = {
             preferences: opts.preferences,
             signal: controller ? controller.signal : undefined,
-            allowDeviceCode: false,
+            allowDeviceCode: Boolean(opts.allowDeviceCode),
             start: async ({ redirectUri }) => startAttempt(redirectUri || null),
-            finish: async ({ attemptId, callbackUrl }) => apiRequest(
-              endpoints.finish + encodeURIComponent(attemptId),
-              'POST',
-              { callback_url: callbackUrl }
-            ),
-            waitForCompletion: async ({ attemptId }) => {
+            finish: async ({ attemptId, callbackUrl }) => {
+              finishReached = true;
+              return apiRequest(
+                endpoints.finish + encodeURIComponent(attemptId),
+                'POST',
+                { callback_url: callbackUrl }
+              );
+            },
+            waitForCompletion: async ({ attemptId, strategy }) => {
+              if (ended() || seq !== state.oauthSeq) return { ok: false, reason: 'cancelled' };
               state.oauthWaiting = true;
-              state.oauthPasteMode = false;
+              if (strategy !== 'device_code') state.oauthPasteMode = false;
               state.oauthBusy = false;
               paint();
               return pollEmailOAuthStatus(attemptId);
             },
             onPasteFallback: ({ attemptId, authorizeUrl }) => new Promise((resolve) => {
+              if (ended() || seq !== state.oauthSeq) {
+                resolve({ outcome: 'cancelled' });
+                return;
+              }
               state.oauthAttemptId = attemptId || state.oauthAttemptId;
               state.oauthAuthorizeUrl = authorizeUrl || state.oauthAuthorizeUrl;
               state.oauthWaiting = true;
@@ -965,36 +1408,96 @@
               state.oauthPasteResolver = resolve;
               paint();
             }),
-          });
+          };
+          if (startDeviceCodeAttempt) {
+            runOpts.startDeviceCode = startDeviceCodeAttempt;
+            runOpts.onDeviceCode = async (dc) => {
+              if (ended() || seq !== state.oauthSeq) return { outcome: 'cancelled' };
+              const expiresIn = Number(dc.expiresIn || 900);
+              state.oauthAttemptId = dc.attemptId || state.oauthAttemptId;
+              state.oauthDeviceCode = {
+                userCode: dc.userCode || '',
+                verificationUri: dc.verificationUri || MICROSOFT_DEVICE_VERIFY_URL,
+                verificationUriComplete: dc.verificationUriComplete || null,
+                expiresIn,
+                expiresAt: nowFn() + (expiresIn * 1000),
+                interval: Number(dc.interval || 5),
+                expired: false,
+                copied: false,
+                copiedTimer: 0,
+              };
+              state.oauthWaiting = true;
+              state.oauthPasteMode = false;
+              state.oauthBusy = false;
+              paint();
+              return { shown: true };
+            };
+          }
+          out = await broker.run(runOpts);
         } catch (_) {
-          if (ended()) return;
+          if (ended() || seq !== state.oauthSeq) return;
+          if (switchPrompted) return;
+          const attemptId = state.oauthAttemptId;
           resetOAuthUi(true);
-          signInFailed(fallbackCode, null);
+          if (attemptId && !finishReached) releaseServerAttempt(attemptId);
+          if (terminalStartError) {
+            signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
+          } else {
+            signInFailed(fallbackCode, null, false);
+          }
           paint();
           return;
         }
-        if (ended()) return;
-        const directStatus = out && out.ok && out.result && out.result.ok && out.result.body && out.result.body.status;
+        if (ended() || seq !== state.oauthSeq) return;
+        if (switchPrompted) return;
+        if (terminalStartError) {
+          resetOAuthUi(true);
+          signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
+          paint();
+          return;
+        }
+        const directBody = out && out.ok && out.result && out.result.ok && out.result.body;
+        const directStatus = directBody && (directBody.snapshot || directBody.status);
         const polledStatus = out && out.ok && out.result && out.result.ok && out.result.status;
         if (directStatus || polledStatus) {
           finishSignIn(directStatus || polledStatus);
           return;
         }
-        const errCode = (out && out.result && out.result.body && out.result.body.code)
-          || (out && out.result && out.result.reason)
-          || (out && out.reason)
-          || (out && out.outcome)
-          || (state.oauthError ? '' : 'exchange_failed');
-        if (errCode === 'cancelled') {
-          resetOAuthUi(false);
-          paint();
+        const errCode = (out && out.outcome === 'cancelled')
+          ? 'cancelled'
+          : ((out && out.result && out.result.body && (out.result.body.reason_code || out.result.body.code))
+            || (out && out.result && out.result.reason)
+            || (out && out.reason)
+            || (out && out.outcome)
+            || (state.oauthError ? '' : 'exchange_failed'));
+        if (errCode === 'cancelled' || errCode === 'switch_prompted') {
+          if (errCode === 'cancelled') {
+            const attemptId = state.oauthAttemptId;
+            const alreadyCancelledOnServer = Boolean(out && out.result && out.result.reason === 'cancelled');
+            resetOAuthUi(false);
+            if (attemptId && !alreadyCancelledOnServer) {
+              releaseServerAttempt(attemptId);
+            }
+            paint();
+          }
           return;
         }
         const detail = (out && out.result && (out.result.body || out.result.detail)) || null;
+        const wasDeviceCode = Boolean(state.oauthDeviceCode) || (out && out.strategy === 'device_code');
+        if (wasDeviceCode && errCode === 'expired' && state.oauthDeviceCode) {
+          const expiredCode = Object.assign({}, state.oauthDeviceCode, { expired: true, copied: false, copiedTimer: 0 });
+          resetOAuthUi(false, true);
+          state.oauthDeviceCode = expiredCode;
+          state.oauthWaiting = true;
+          paint();
+          return;
+        }
         const prevErr = state.oauthError;
+        const nativeAttemptId = (out && out.strategy === 'native_broker' && !finishReached) ? state.oauthAttemptId : '';
         resetOAuthUi(true);
+        if (nativeAttemptId) releaseServerAttempt(nativeAttemptId);
         if (errCode) {
-          signInFailed(errCode, detail);
+          signInFailed(errCode, detail, wasDeviceCode);
         } else {
           state.oauthError = prevErr;
         }
@@ -1004,9 +1507,13 @@
 
       // Direct fallback when window.solstoneOAuthBroker is absent
       const started = await startAttempt(null);
-      if (ended()) return;
+      if (ended() || seq !== state.oauthSeq) return;
+      if (switchPrompted) return;
       if (!started.available) {
         resetOAuthUi(true);
+        if (terminalStartError) {
+          signInFailed(terminalStartError.code, terminalStartError.detail, terminalStartError.isDeviceCode);
+        }
         paint();
         return;
       }
@@ -1018,7 +1525,7 @@
       state.oauthBusy = false;
       paint();
       const waited = await pollEmailOAuthStatus(started.attemptId);
-      if (ended() || !state.oauthWaiting || state.oauthAttemptId !== started.attemptId) return;
+      if (ended() || seq !== state.oauthSeq || !state.oauthWaiting || state.oauthAttemptId !== started.attemptId) return;
       if (waited && waited.ok && waited.status) {
         finishSignIn(waited.status);
         return;
@@ -1029,13 +1536,159 @@
         return;
       }
       resetOAuthUi(true);
-      signInFailed((waited && waited.reason) || 'expired', waited && waited.detail);
+      signInFailed((waited && waited.reason) || 'expired', waited && waited.detail, false);
       paint();
+    }
+
+    // Direct RFC 8628 short-code sign-in for Microsoft (another device,
+    // headless journal, retry after expiry, or switch from browser wait).
+    async function startMicrosoftDeviceCodeSignIn(purpose, opts) {
+      cancelEmailOAuth(true);
+      const seq = ++state.oauthSeq;
+      state.oauthKind = 'microsoft';
+      state.microsoftPurpose = purpose;
+      state.microsoftReplaceExisting = Boolean(opts && opts.replaceExisting);
+      state.oauthBusy = true;
+      state.oauthCodeStarting = true;
+      state.oauthError = '';
+      state.errorMsg = '';
+      state.oauthProviderName = MICROSOFT_PROVIDER_NAME;
+      paint();
+
+      const res = await apiRequest(
+        MICROSOFT_ENDPOINTS.start,
+        'POST',
+        buildMicrosoftStartPayload(purpose, 'device_code', null, opts)
+      );
+      if (ended() || !res || seq !== state.oauthSeq) return;
+      state.oauthCodeStarting = false;
+      if (!res.ok && handleMicrosoftStartFailure(purpose, 'device_code', res)) return;
+      if (!res.ok || !res.body || !res.body.attempt_id || !res.body.user_code) {
+        const code = (res.body && (res.body.reason_code || res.body.code)) || 'exchange_failed';
+        resetOAuthUi(true);
+        signInFailed(code, res.body, true);
+        paint();
+        return;
+      }
+
+      const attemptId = res.body.attempt_id;
+      const expiresIn = Number(res.body.expires_in || 900);
+      state.oauthAttemptId = attemptId;
+      state.oauthDeviceCode = {
+        userCode: res.body.user_code,
+        verificationUri: res.body.verification_uri || MICROSOFT_DEVICE_VERIFY_URL,
+        verificationUriComplete: res.body.verification_uri_complete || null,
+        expiresIn,
+        expiresAt: nowFn() + (expiresIn * 1000),
+        interval: Number(res.body.interval || 5),
+        expired: false,
+        copied: false,
+        copiedTimer: 0,
+      };
+      state.oauthWaiting = true;
+      state.oauthPasteMode = false;
+      state.oauthBusy = false;
+      paint();
+
+      const waited = await pollEmailOAuthStatus(attemptId);
+      if (ended() || seq !== state.oauthSeq || !state.oauthWaiting || state.oauthAttemptId !== attemptId) return;
+      if (waited && waited.ok && waited.status) {
+        finishSignIn(waited.status);
+        return;
+      }
+      if (waited && waited.reason === 'cancelled') {
+        resetOAuthUi(false);
+        paint();
+        return;
+      }
+      const reason = (waited && waited.reason) || 'expired';
+      if (reason === 'expired' && state.oauthDeviceCode) {
+        const expiredCode = Object.assign({}, state.oauthDeviceCode, { expired: true, copied: false, copiedTimer: 0 });
+        resetOAuthUi(false, true);
+        state.oauthDeviceCode = expiredCode;
+        state.oauthWaiting = true;
+        paint();
+        return;
+      }
+      resetOAuthUi(true);
+      signInFailed(reason, waited && waited.detail, true);
+      paint();
+    }
+
+    function startMicrosoftSignIn(purpose, opts) {
+      if (opts && opts.mode === 'device_code') {
+        return startMicrosoftDeviceCodeSignIn(purpose, opts);
+      }
+      return runBrowserSignIn({
+        kind: 'microsoft',
+        purpose,
+        replaceExisting: Boolean(opts && opts.replaceExisting),
+        providerName: MICROSOFT_PROVIDER_NAME,
+        preferences: MICROSOFT_BROKER_PREFERENCES,
+        allowDeviceCode: true,
+        buildPayload: (brokerRedirectUri) => buildMicrosoftStartPayload(purpose, 'browser', brokerRedirectUri, opts),
+        buildDeviceCodePayload: () => buildMicrosoftStartPayload(purpose, 'device_code', null, opts),
+      });
+    }
+
+    function enterSwitchMode() {
+      cancelEmailOAuth(true);
+      state.switchMode = true;
+      state.replacePwOpen = false;
+      state.selectedProvider = 'microsoft';
+      state.emailInput = '';
+      state.passwordInput = '';
+      state.showPassword = false;
+      state.hostInput = '';
+      state.portInput = '993';
+      state.portTouched = false;
+      state.tlsModeInput = 'implicit_tls';
+      state.usernameInput = '';
+      state.sentFolderInput = '';
+      state.aliasesInput = '';
+      state.advancedOpen = false;
+      state.discovery = null;
+      state.discoveryError = '';
+      state.promptPrimaryUsername = false;
+      state.pendingCertFingerprint = '';
+      state.errorMsg = '';
+      state.oauthError = '';
+      paint();
+    }
+
+    function askMicrosoftSwitchConfirm(mode, overrideAccount) {
+      closeModal();
+      const snap = state.status || {};
+      const current = overrideAccount || String(snap.account || '');
+      const keepP = frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.switch.modal.keep', [
+        ['current', current],
+      ]));
+      const changeP = frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.switch.modal.change', [
+        ['current', current],
+      ]));
+      const reverseP = frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.switch.modal.reverse', [
+        ['current', current],
+      ]));
+      state.activeModal = frame.openConfirmModal(doc, ctx, root, {
+        id: 'switch-to-microsoft',
+        title: t('journal.window.sources.email.microsoft.switch.modal.title', [['current', current]]),
+        bodyNodes: [keepP, changeP, reverseP],
+        cancelLabel: t('journal.window.sources.email.switch.banner.back', [['account', current]]),
+        confirmLabel: t('journal.window.sources.email.microsoft.switch.modal.confirm'),
+        danger: false,
+        onCancel: () => { state.activeModal = null; },
+        onConfirm: (close) => {
+          close(false);
+          state.activeModal = null;
+          startMicrosoftSignIn('connect', { mode: mode || 'browser', replaceExisting: true });
+        },
+      });
     }
 
     // purpose: `connect` a new mailbox, `switch` an app-password mailbox, or
     // `reconnect` one whose Google sign-in stopped or is needed again.
     function startGmailSignIn(purpose) {
+      if (purpose === 'connect' && state.switchMode) return;
       const snap = state.status || {};
       const email = purpose === 'connect' ? '' : String(snap.account || '');
       return runBrowserSignIn({
@@ -1053,6 +1706,7 @@
     }
 
     async function startEmailOAuth(target) {
+      if (state.switchMode) return;
       if (!target || !target.email || !target.issuer || !target.host) return;
       return runBrowserSignIn({
         kind: 'oauth',
@@ -1079,6 +1733,7 @@
     }
 
     async function submitConnect(pinnedFingerprint) {
+      if (state.switchMode) return;
       const imapMode = state.selectedProvider === 'imap';
       const email = state.emailInput.trim();
       const pw = imapMode ? state.passwordInput : state.passwordInput.trim();
@@ -1153,6 +1808,8 @@
         state.showPassword = false;
         state.pendingCertFingerprint = '';
         state.reconnectMode = false;
+        state.switchMode = false;
+        state.microsoftReplaceExisting = false;
         state.errorMsg = '';
         applyStatus(res.body.status, false);
         return;
@@ -1182,7 +1839,9 @@
     }
 
     async function cancelScan() {
-      const imapMode = isImapProvider(state.status && state.status.provider);
+      const providerMode = isMicrosoftMailbox(state.status)
+        ? 'microsoft'
+        : isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -1192,13 +1851,15 @@
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
       }
     }
 
     async function resumeScan() {
-      const imapMode = isImapProvider(state.status && state.status.provider);
+      const providerMode = isMicrosoftMailbox(state.status)
+        ? 'microsoft'
+        : isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -1208,14 +1869,16 @@
       if (res.ok && res.body && res.body.status) {
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
       }
     }
 
     async function submitChoice() {
       if (state.selectedTypes.length === 0) return;
-      const imapMode = isImapProvider(state.status && state.status.provider);
+      const providerMode = isMicrosoftMailbox(state.status)
+        ? 'microsoft'
+        : isImapProvider(state.status && state.status.provider);
       state.busy = true;
       state.errorMsg = '';
       paint();
@@ -1233,13 +1896,15 @@
         state.noticeText = '';
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
         paint();
       }
     }
 
     async function triggerSync() {
-      const imapMode = isImapProvider(state.status && state.status.provider);
+      const snap = state.status || {};
+      const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
       state.busy = true;
       state.errorMsg = '';
       state.noticeText = '';
@@ -1249,12 +1914,14 @@
       state.busy = false;
       if (res.ok && res.body && res.body.status) {
         state.noticeTone = 'ok';
-        state.noticeText = t(imapMode
-          ? 'journal.window.sources.email.imap.steady.check.started'
-          : 'journal.window.sources.email.steady.check.started');
+        state.noticeText = t(msMode
+          ? 'journal.window.sources.email.microsoft.steady.check.started'
+          : (imapMode
+            ? 'journal.window.sources.email.imap.steady.check.started'
+            : 'journal.window.sources.email.steady.check.started'));
         applyStatus(res.body.status, false);
       } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
+        state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
         paint();
       }
     }
@@ -1303,24 +1970,34 @@
 
     function askDisconnect() {
       closeModal();
-      const imapMode = isImapProvider(state.status && state.status.provider);
-      const oauthMode = isOAuthStatus(state.status);
+      const snap = state.status || {};
+      const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
+      const oauthMode = isOAuthStatus(snap);
+      let titleKey;
       let bodyKey;
-      if (isGmailApiStatus(state.status)) {
+      if (msMode) {
+        titleKey = 'journal.window.sources.email.microsoft.disconnect.modal.title';
+        bodyKey = 'journal.window.sources.email.microsoft.disconnect.modal.body';
+      } else if (isGmailApiStatus(snap)) {
+        titleKey = 'journal.window.sources.email.disconnect.modal.title';
         bodyKey = 'journal.window.sources.email.gmail.disconnect.modal.body';
       } else if (oauthMode) {
+        titleKey = imapMode
+          ? 'journal.window.sources.email.imap.disconnect.modal.title'
+          : 'journal.window.sources.email.disconnect.modal.title';
         bodyKey = 'journal.window.sources.email.oauth.disconnect.modal.body';
       } else {
+        titleKey = imapMode
+          ? 'journal.window.sources.email.imap.disconnect.modal.title'
+          : 'journal.window.sources.email.disconnect.modal.title';
         bodyKey = imapMode
           ? 'journal.window.sources.email.imap.disconnect.modal.body'
           : 'journal.window.sources.email.disconnect.modal.body';
       }
-      state.activeModal = frame.openConfirmModal(doc, ctx, root, {
-        id: 'disconnect-gmail',
-        title: t(imapMode
-          ? 'journal.window.sources.email.imap.disconnect.modal.title'
-          : 'journal.window.sources.email.disconnect.modal.title'),
-        body: t(bodyKey),
+      const modalOpts = {
+        id: msMode ? 'disconnect-microsoft' : 'disconnect-gmail',
+        title: t(titleKey),
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.selective.action.disconnect'),
         danger: true,
@@ -1331,22 +2008,42 @@
           close(false);
           state.activeModal = null;
           if (res.ok && res.body && res.body.status) {
+            cancelEmailOAuth(true);
             state.widenMode = false;
             state.replacePwOpen = false;
             state.reconnectMode = false;
+            state.switchMode = false;
+            state.microsoftReplaceExisting = false;
             state.errorMsg = '';
             state.noticeText = '';
             applyStatus(res.body.status, false);
           } else {
-            state.errorMsg = mapErrorCode(res.body && res.body.code, imapMode);
+            state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
             paint();
           }
         },
-      });
+      };
+      if (msMode) {
+        const bodyP = frame.text(doc, 'p', null, t(bodyKey));
+        const linkP = frame.el(doc, 'p', null);
+        linkP.appendChild(frame.link(
+          doc,
+          'ss-inline-link',
+          t('journal.window.sources.email.microsoft.consent.manage.link'),
+          MICROSOFT_CONSENT_MANAGE_URL,
+          { target: '_blank', rel: 'noopener noreferrer', 'data-microsoft-consent-link': 'true' }
+        ));
+        modalOpts.bodyNodes = [bodyP, linkP];
+      } else {
+        modalOpts.body = t(bodyKey);
+      }
+      state.activeModal = frame.openConfirmModal(doc, ctx, root, modalOpts);
     }
 
     async function askTrashRun(run) {
-      const imapMode = isImapProvider(state.status && state.status.provider);
+      const snap = state.status || {};
+      const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
       state.errorMsg = '';
       const previewRes = await apiRequest(EMAIL_API + '/runs/' + encodeURIComponent(run.id) + '/delete', 'GET');
       if (ended() || !previewRes) return;
@@ -1364,9 +2061,11 @@
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-run',
         title: t('journal.window.sources.email.runs.modal.title'),
-        body: t(imapMode
-          ? 'journal.window.sources.email.imap.runs.modal.body'
-          : 'journal.window.sources.email.runs.modal.body', [
+        body: t(msMode
+          ? 'journal.window.sources.email.microsoft.runs.modal.body'
+          : (imapMode
+            ? 'journal.window.sources.email.imap.runs.modal.body'
+            : 'journal.window.sources.email.runs.modal.body'), [
           ['quantity', msgCount],
           ['count', countStr],
           ['date', dateStr],
@@ -1792,8 +2491,118 @@
 
     // ---- Screen renderers ----
 
+    function renderMicrosoftDeviceCodePanel(parent, purpose) {
+      const dc = state.oauthDeviceCode;
+      if (!dc) return;
+      const box = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-microsoft-device-code': 'true' });
+      if (dc.expired) {
+        box.appendChild(frame.renderNotice(doc, {
+          tone: 'err',
+          text: t('journal.window.sources.email.microsoft.code.expired'),
+        }));
+        const act = frame.el(doc, 'div', 'ss-act-row');
+        const newBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.microsoft.code.new'), {
+          type: 'button',
+          'data-email-action': 'microsoft-code-new',
+        });
+        newBtn.addEventListener('click', () => {
+          startMicrosoftSignIn(purpose, {
+            mode: 'device_code',
+            replaceExisting: state.microsoftReplaceExisting || (purpose === 'connect' && state.switchMode),
+          });
+        });
+        act.appendChild(newBtn);
+        const cancelBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.oauth.cancel'), {
+          type: 'button',
+          'data-email-action': 'oauth-cancel',
+        });
+        cancelBtn.addEventListener('click', () => cancelEmailOAuth(false));
+        act.appendChild(cancelBtn);
+        box.appendChild(act);
+        parent.appendChild(box);
+        return;
+      }
+
+      box.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.code.prompt')));
+      const bar = frame.el(doc, 'div', 'ss-code-bar');
+      const pill = frame.text(doc, 'span', 'ss-code-pill', formatDeviceCodeDisplay(dc.userCode), {
+        role: 'button',
+        tabindex: '0',
+        'data-email-action': 'microsoft-code-copy',
+        'data-device-code': cleanDeviceCodeForCopy(dc.userCode),
+      });
+      pill.addEventListener('click', copyDeviceCode);
+      pill.addEventListener('keydown', (e) => {
+        if (e && (e.key === 'Enter' || e.key === ' ')) {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          copyDeviceCode();
+        }
+      });
+      bar.appendChild(pill);
+
+      const barActs = frame.el(doc, 'div', 'ss-code-bar-actions');
+      const copyBtn = frame.text(
+        doc,
+        'button',
+        'ss-btn',
+        t(dc.copied
+          ? 'journal.window.sources.email.microsoft.code.copied'
+          : 'journal.window.sources.email.microsoft.code.copy'),
+        { type: 'button', 'data-email-action': 'microsoft-code-copy-btn' }
+      );
+      copyBtn.addEventListener('click', copyDeviceCode);
+      barActs.appendChild(copyBtn);
+      barActs.appendChild(frame.text(
+        doc,
+        'span',
+        'sr-only',
+        dc.copied ? t('journal.window.sources.email.microsoft.code.copied') : '',
+        { 'aria-live': 'polite', 'data-code-copy-live': 'true' }
+      ));
+
+      const openHref = isSafeHttpsUrl(dc.verificationUriComplete)
+        ? dc.verificationUriComplete
+        : (isSafeHttpsUrl(dc.verificationUri) ? dc.verificationUri : MICROSOFT_DEVICE_VERIFY_URL);
+      barActs.appendChild(frame.link(
+        doc,
+        'ss-btn pri',
+        t('journal.window.sources.email.microsoft.code.open'),
+        openHref,
+        { target: '_blank', rel: 'noopener noreferrer', 'data-email-action': 'microsoft-code-open' }
+      ));
+      bar.appendChild(barActs);
+      box.appendChild(bar);
+
+      const foot = frame.el(doc, 'div', 'ss-code-foot');
+      const statusSpan = frame.el(doc, 'span', 'ss-code-status', { 'aria-live': 'polite' });
+      statusSpan.appendChild(frame.el(doc, 'span', 'ss-code-dot', { 'aria-hidden': 'true' }));
+      const expiryText = deviceCodeExpiryText(dc);
+      dc.renderedExpiryText = expiryText;
+      statusSpan.appendChild(frame.text(
+        doc,
+        'span',
+        null,
+        t('journal.window.sources.email.microsoft.code.waiting') + ' \u00b7 ' + expiryText,
+        { 'data-code-status-text': 'true' }
+      ));
+      foot.appendChild(statusSpan);
+
+      const cancelBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.oauth.cancel'), {
+        type: 'button',
+        'data-email-action': 'oauth-cancel',
+      });
+      cancelBtn.addEventListener('click', () => cancelEmailOAuth(false));
+      foot.appendChild(cancelBtn);
+      box.appendChild(foot);
+      parent.appendChild(box);
+    }
+
     function renderOAuthWaitingPanel(parent, kind, purpose) {
       if (!state.oauthWaiting || !signInOwns(kind, purpose)) return;
+      if (kind === 'microsoft' && state.oauthDeviceCode) {
+        renderMicrosoftDeviceCodePanel(parent, purpose);
+        return;
+      }
       const box = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-oauth-waiting': 'true' });
       box.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.oauth.waiting', [
         ['provider', state.oauthProviderName || t('journal.window.sources.email.provider.imap')],
@@ -1817,19 +2626,41 @@
       row.appendChild(cancelBtn);
       box.appendChild(row);
 
+      if (kind === 'microsoft') {
+        const switchCodeRow = frame.el(doc, 'div', null);
+        const switchCodeBtn = frame.text(
+          doc,
+          'button',
+          'ss-link-btn',
+          t('journal.window.sources.email.microsoft.waiting.code.switch'),
+          { type: 'button', 'data-email-action': 'microsoft-wait-to-code' }
+        );
+        switchCodeBtn.addEventListener('click', () => {
+          startMicrosoftSignIn(purpose, {
+            mode: 'device_code',
+            replaceExisting: state.microsoftReplaceExisting || (purpose === 'connect' && state.switchMode),
+          });
+        });
+        switchCodeRow.appendChild(switchCodeBtn);
+        box.appendChild(switchCodeRow);
+      }
+
       const renderPasteForm = (container) => {
         container.appendChild(frame.text(doc, 'label', 'ss-field-lbl', t('journal.window.sources.email.oauth.paste.label'), {
           for: 'email-oauth-callback-url',
         }));
         const wrap = frame.el(doc, 'div', 'ss-pw-wrap');
+        const placeholderKey = kind === 'microsoft'
+          ? 'journal.window.sources.email.microsoft.paste.placeholder'
+          : (kind === 'gmail'
+            ? 'journal.window.sources.email.gmail.paste.placeholder'
+            : 'journal.window.sources.email.oauth.paste.placeholder');
         const input = frame.el(doc, 'input', 'ss-input', {
           id: 'email-oauth-callback-url',
           type: 'text',
           autocomplete: 'off',
           spellcheck: 'false',
-          placeholder: t(kind === 'gmail'
-            ? 'journal.window.sources.email.gmail.paste.placeholder'
-            : 'journal.window.sources.email.oauth.paste.placeholder'),
+          placeholder: t(placeholderKey),
         });
         input.value = state.oauthPasteInput;
         input.addEventListener('input', (e) => {
@@ -1910,6 +2741,158 @@
       parent.appendChild(act);
       renderOAuthWaitingPanel(parent, 'gmail', purpose);
       return waiting;
+    }
+
+    // `how this works and how to revoke it` for Sign in with Microsoft.
+    function renderMicrosoftTrustFold(parent, snap) {
+      const fold = frame.el(doc, 'details', 'ss-fold', { 'data-microsoft-trust-fold': 'true' });
+      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.email.connect.trust.summary')));
+      const foldBody = frame.el(doc, 'div', 'ss-fold-body');
+      const bullets = frame.el(doc, 'ul', 'ss-trust-bullets');
+      [
+        'journal.window.sources.email.microsoft.fold.scan',
+        'journal.window.sources.email.connect.trust.bullet2',
+        'journal.window.sources.email.microsoft.fold.index',
+        'journal.window.sources.email.microsoft.fold.services',
+        'journal.window.sources.email.microsoft.fold.provider',
+        microsoftStorageKey(snap),
+        'journal.window.sources.email.microsoft.fold.revoke',
+      ].filter(Boolean).forEach((k) => bullets.appendChild(frame.text(doc, 'li', null, t(k))));
+      foldBody.appendChild(bullets);
+      fold.appendChild(foldBody);
+      parent.appendChild(fold);
+    }
+
+    function beginMicrosoftSignIn(purpose, mode) {
+      if (purpose === 'connect' && state.switchMode) {
+        askMicrosoftSwitchConfirm(mode);
+        return;
+      }
+      startMicrosoftSignIn(purpose, { mode });
+    }
+
+    // Error, sign-in button, browser/short-code waiting box, and direct
+    // short-code entry for Sign in with Microsoft.
+    function renderMicrosoftSignInAction(parent, purpose, labelKey, primary) {
+      const owned = signInOwns('microsoft', purpose);
+      if (owned && state.oauthError) {
+        parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
+      }
+      const waiting = owned && state.oauthWaiting;
+      if (!waiting) {
+        const act = frame.el(doc, 'div', 'ss-act-row');
+        const busyText = owned && state.oauthCodeStarting
+          ? t('journal.window.sources.email.microsoft.code.starting')
+          : t('journal.window.sources.email.microsoft.signin.starting');
+        const btn = frame.text(
+          doc,
+          'button',
+          primary ? 'ss-btn pri' : 'ss-btn',
+          (owned && state.oauthBusy) ? busyText : t(labelKey),
+          { type: 'button', 'data-email-action': 'microsoft-' + purpose }
+        );
+        const blocked = state.oauthBusy || state.oauthWaiting || state.busy || state.microsoftUnavailable;
+        if (blocked) {
+          btn.disabled = true;
+          btn.setAttribute('disabled', 'disabled');
+        }
+        btn.addEventListener('click', () => { beginMicrosoftSignIn(purpose, 'browser'); });
+        act.appendChild(btn);
+
+        if (purpose === 'connect' && state.switchMode && state.status && state.status.account) {
+          const keepBtn = frame.text(
+            doc,
+            'button',
+            'ss-btn',
+            t('journal.window.sources.email.switch.banner.back', [['account', String(state.status.account)]]),
+            { type: 'button', 'data-email-action': 'switch-cancel-inline' }
+          );
+          keepBtn.addEventListener('click', () => {
+            cancelEmailOAuth(true);
+            state.switchMode = false;
+            paint();
+          });
+          act.appendChild(keepBtn);
+        }
+        parent.appendChild(act);
+      }
+
+      renderOAuthWaitingPanel(parent, 'microsoft', purpose);
+      return waiting;
+    }
+
+    function renderMicrosoftCodeEntryLink(parent, purpose) {
+      const row = frame.el(doc, 'div', null);
+      const linkBtn = frame.text(
+        doc,
+        'button',
+        'ss-link-btn',
+        t('journal.window.sources.email.microsoft.code.entry'),
+        { type: 'button', 'data-email-action': 'microsoft-code-' + purpose }
+      );
+      if (state.oauthBusy || state.oauthWaiting || state.busy || state.microsoftUnavailable) {
+        linkBtn.disabled = true;
+        linkBtn.setAttribute('disabled', 'disabled');
+      }
+      linkBtn.addEventListener('click', () => { beginMicrosoftSignIn(purpose, 'device_code'); });
+      row.appendChild(linkBtn);
+      parent.appendChild(row);
+    }
+
+    // `needs attention` for a Microsoft Graph mailbox: Microsoft stopped the
+    // sign-in (`microsoft_sign_in_stopped`) or this journal needs a fresh one
+    // (`microsoft_sign_in_needed`). No password fallback; `check now` stays hidden.
+    function renderMicrosoftRecovery(body, reason) {
+      const snap = state.status || {};
+      const offered = microsoftSignInOffered(snap);
+      const needed = reason === 'microsoft_sign_in_needed';
+      let alertKey;
+      if (needed) {
+        alertKey = microsoftNeededAlertKey(snap);
+      } else {
+        alertKey = offered
+          ? 'journal.window.sources.email.microsoft.stopped.alert'
+          : 'journal.window.sources.email.microsoft.stopped.alert.nooffer';
+      }
+      body.appendChild(frame.renderNotice(doc, { tone: 'warn', text: t(alertKey) }));
+
+      if (offered) {
+        if (state.microsoftUnavailable) {
+          body.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.microsoft.error.unavailable'),
+          }));
+        }
+        const waiting = renderMicrosoftSignInAction(
+          body,
+          'reconnect',
+          'journal.window.sources.email.microsoft.stopped.signin',
+          true
+        );
+        if (!waiting) {
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.microsoft.stopped.hint')));
+          renderMicrosoftCodeEntryLink(body, 'reconnect');
+        }
+      }
+
+      const actions = frame.el(doc, 'div', 'ss-act-row');
+      if (offered) {
+        const switchBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.steady.action.switch'), {
+          type: 'button',
+          'data-email-action': 'open-switch',
+        });
+        switchBtn.addEventListener('click', () => {
+          enterSwitchMode();
+        });
+        actions.appendChild(switchBtn);
+      }
+      const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
+        type: 'button',
+        'data-email-action': 'disconnect',
+      });
+      discBtn.addEventListener('click', askDisconnect);
+      actions.appendChild(discBtn);
+      body.appendChild(actions);
     }
 
     // `needs attention` for a Gmail API mailbox: Google stopped the sign-in
@@ -2006,6 +2989,16 @@
       body.appendChild(band);
 
       const actions = frame.el(doc, 'div', 'ss-act-row');
+      if (microsoftSignInOffered(snap)) {
+        const switchBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.steady.action.switch'), {
+          type: 'button',
+          'data-email-action': 'open-switch',
+        });
+        switchBtn.addEventListener('click', () => {
+          enterSwitchMode();
+        });
+        actions.appendChild(switchBtn);
+      }
       const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
         type: 'button',
         'data-email-action': 'disconnect',
@@ -2023,7 +3016,13 @@
       const d = state.discovery;
       if (!d) return;
 
-      const isWarn = d.kind === 'forwarder' || d.kind === 'unsupported' || d.kind === 'microsoft';
+      const msOffered = microsoftSignInOffered(state.status);
+      const isPersonalMicrosoftRedirect = d.kind === 'microsoft_personal' && msOffered && !d.unsupported_reason;
+      const isWarn = d.kind === 'forwarder'
+        || d.kind === 'unsupported'
+        || d.kind === 'microsoft'
+        || d.kind === 'microsoft_work'
+        || (d.kind === 'microsoft_personal' && !isPersonalMicrosoftRedirect);
       const card = frame.el(doc, 'section', isWarn ? 'ss-disc-card warn' : 'ss-disc-card', {
         'data-discovery-card': d.kind,
         'data-discovery-provider': d.provider_id || '',
@@ -2040,7 +3039,33 @@
           'data-email-action': 'switch-to-gmail',
         });
         switchBtn.addEventListener('click', () => {
+          cancelEmailOAuth(true);
           state.selectedProvider = 'gmail';
+          state.discovery = null;
+          state.discoveryError = '';
+          state.promptPrimaryUsername = false;
+          state.errorMsg = '';
+          paint();
+        });
+        act.appendChild(switchBtn);
+        card.appendChild(act);
+        parent.appendChild(card);
+        return;
+      }
+
+      if (isPersonalMicrosoftRedirect) {
+        card.appendChild(frame.text(doc, 'h2', null, d.provider_name || t('journal.window.sources.email.provider.microsoft')));
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.discover.microsoft.notice', [
+          ['provider', d.provider_name || t('journal.window.sources.email.provider.microsoft')],
+        ])));
+        const act = frame.el(doc, 'div', 'ss-act-row');
+        const switchBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.discover.microsoft.switch'), {
+          type: 'button',
+          'data-email-action': 'switch-to-microsoft',
+        });
+        switchBtn.addEventListener('click', () => {
+          cancelEmailOAuth(true);
+          state.selectedProvider = 'microsoft';
           state.discovery = null;
           state.discoveryError = '';
           state.promptPrimaryUsername = false;
@@ -2062,9 +3087,12 @@
         return;
       }
 
-      if (d.kind === 'unsupported' || d.kind === 'microsoft') {
+      if (d.kind === 'unsupported' || d.kind === 'microsoft' || d.kind === 'microsoft_work' || d.kind === 'microsoft_personal') {
         card.appendChild(frame.text(doc, 'h2', null, d.provider_name || d.domain));
-        card.appendChild(frame.text(doc, 'p', null, mapUnsupportedReason(d.unsupported_reason)));
+        const fallbackReason = d.kind === 'unsupported'
+          ? ''
+          : (d.kind === 'microsoft_work' ? 'microsoft_work_unsupported' : 'microsoft_oauth_required');
+        card.appendChild(frame.text(doc, 'p', null, mapUnsupportedReason(d.unsupported_reason || fallbackReason, state.status)));
         parent.appendChild(card);
         return;
       }
@@ -2188,30 +3216,70 @@
     }
 
     function renderConnectScreen(body) {
-      const imapMode = state.selectedProvider === 'imap';
+      const snap = state.status || {};
+      const msOffered = microsoftSignInOffered(snap);
+      if (state.selectedProvider === 'microsoft' && !msOffered) {
+        state.selectedProvider = 'gmail';
+      }
+      const msMode = msOffered && (state.switchMode || state.selectedProvider === 'microsoft');
+      const imapMode = !msMode && state.selectedProvider === 'imap';
       // Sign in with Google sits above a collapsed app-password route; with no
       // offer, the app-password screen stands alone as before.
-      const gmailOffered = !imapMode && gmailSignInOffered(state.status);
+      const gmailOffered = !imapMode && !msMode && gmailSignInOffered(snap);
 
-      // Provider picker: Gmail (guided) + IMAP (any IMAP server)
+      if (state.switchMode && snap.account) {
+        const banner = frame.el(doc, 'div', 'ss-switch-banner', { 'data-switch-banner': 'true' });
+        banner.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.switch.banner', [
+          ['account', String(snap.account)],
+        ])));
+        const keepBtn = frame.text(
+          doc,
+          'button',
+          'ss-link-btn',
+          t('journal.window.sources.email.switch.banner.back', [['account', String(snap.account)]]),
+          { type: 'button', 'data-email-action': 'switch-cancel' }
+        );
+        keepBtn.addEventListener('click', () => {
+          cancelEmailOAuth(true);
+          state.switchMode = false;
+          paint();
+        });
+        banner.appendChild(keepBtn);
+        body.appendChild(banner);
+      }
+
+      // Provider picker: Gmail + optional personal Outlook + IMAP.
+      // Hidden during in-place switchMode, which routes directly to the
+      // confirmed Outlook switch flow (non-Outlook mailbox changes go through
+      // disconnect first).
+      if (!state.switchMode) {
       const provGrp = frame.el(doc, 'div', 'ss-field-grp');
       provGrp.appendChild(frame.text(doc, 'span', 'ss-field-lbl', t('journal.window.sources.email.connect.provider.label')));
       const provRow = frame.el(doc, 'div', 'ss-prov-row');
 
-      [
+      const providerOptions = [
         {
           id: 'gmail',
           name: t('journal.window.sources.email.provider.gmail'),
-          sub: t(gmailSignInOffered(state.status)
+          sub: t(gmailSignInOffered(snap)
             ? 'journal.window.sources.email.provider.auth.kind.offer'
             : 'journal.window.sources.email.provider.auth.kind'),
         },
-        {
-          id: 'imap',
-          name: t('journal.window.sources.email.provider.imap'),
-          sub: t('journal.window.sources.email.provider.imap.kind'),
-        },
-      ].forEach((opt) => {
+      ];
+      if (msOffered) {
+        providerOptions.push({
+          id: 'microsoft',
+          name: t('journal.window.sources.email.provider.microsoft'),
+          sub: t('journal.window.sources.email.provider.microsoft.kind'),
+        });
+      }
+      providerOptions.push({
+        id: 'imap',
+        name: t('journal.window.sources.email.provider.imap'),
+        sub: t('journal.window.sources.email.provider.imap.kind'),
+      });
+
+      providerOptions.forEach((opt) => {
         const selected = state.selectedProvider === opt.id;
         const btn = frame.el(doc, 'button', selected ? 'ss-prov-opt sel' : 'ss-prov-opt', {
           type: 'button',
@@ -2236,8 +3304,40 @@
         provRow.appendChild(btn);
       });
       provGrp.appendChild(provRow);
-      provGrp.appendChild(frame.text(doc, 'p', 'ss-prov-note', t('journal.window.sources.email.connect.provider.note')));
+      provGrp.appendChild(frame.text(doc, 'p', 'ss-prov-note', t(msOffered
+        ? 'journal.window.sources.email.connect.provider.note.microsoft'
+        : 'journal.window.sources.email.connect.provider.note')));
       body.appendChild(provGrp);
+      }
+
+      if (msMode) {
+        if (snap.phase === 'disconnected' && state.reconnectMode && snap.account && !isMicrosoftMailbox(snap)) {
+          body.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.microsoft.switch.disconnected.note', [
+              ['account', String(snap.account)],
+            ]),
+          }));
+        }
+        const msTrust = frame.el(doc, 'section', 'ss-trust-block', { 'data-microsoft-trust': 'true' });
+        msTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.microsoft.trust.surface')));
+        renderMicrosoftTrustFold(msTrust, snap);
+        body.appendChild(msTrust);
+        if (state.microsoftUnavailable) {
+          body.appendChild(frame.renderNotice(doc, {
+            tone: 'warn',
+            text: t('journal.window.sources.email.microsoft.error.unavailable'),
+          }));
+        }
+        const waiting = renderMicrosoftSignInAction(body, 'connect', 'journal.window.sources.email.microsoft.sign.in', true);
+        if (!waiting) {
+          body.appendChild(frame.text(doc, 'p', 'ss-act-hint', t(isMemoryOnlyCustody(snap)
+            ? 'journal.window.sources.email.microsoft.reassure.memory'
+            : 'journal.window.sources.email.microsoft.reassure')));
+          renderMicrosoftCodeEntryLink(body, 'connect');
+        }
+        return;
+      }
 
       let routeParent = body;
       if (gmailOffered) {
@@ -2851,7 +3951,14 @@
       const nowMs = nowFn();
 
       const facts = [];
-      if (isGmailMailbox(snap) && (isPasswordAuth(snap) || isGmailApiStatus(snap))) {
+      if (isMicrosoftMailbox(snap)) {
+        facts.push({
+          key: 'connected_with',
+          label: t('journal.window.sources.email.steady.fact.connected'),
+          value: t('journal.window.sources.email.steady.fact.connected.microsoft'),
+          sub: t('journal.window.sources.email.steady.fact.connected.microsoft.sub'),
+        });
+      } else if (isGmailMailbox(snap) && (isPasswordAuth(snap) || isGmailApiStatus(snap))) {
         const viaGoogle = isGmailApiStatus(snap);
         facts.push({
           key: 'connected_with',
@@ -2956,10 +4063,13 @@
 
       // Quiet boundary notes
       const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
       const notes = frame.el(doc, 'div', 'ss-boundary-notes');
-      notes.appendChild(frame.text(doc, 'span', null, t(imapMode
-        ? 'journal.window.sources.email.imap.steady.boundary1'
-        : 'journal.window.sources.email.steady.boundary1')));
+      notes.appendChild(frame.text(doc, 'span', null, t(msMode
+        ? 'journal.window.sources.email.microsoft.steady.boundary1'
+        : (imapMode
+          ? 'journal.window.sources.email.imap.steady.boundary1'
+          : 'journal.window.sources.email.steady.boundary1'))));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary2')));
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.steady.boundary3')));
       const fold = frame.el(doc, 'details', 'ss-boundary-fold');
@@ -2997,7 +4107,7 @@
       checkBtn.addEventListener('click', triggerSync);
       actions.appendChild(checkBtn);
 
-      if (!isOAuthStatus(snap) && !isGmailApiStatus(snap)) {
+      if (!isOAuthStatus(snap) && !isGmailApiStatus(snap) && !isMicrosoftMailbox(snap)) {
         const pwBtn = frame.text(doc, 'button', 'ss-btn', t('journal.window.sources.email.steady.action.password'), {
           type: 'button',
           'data-email-action': 'toggle-password',
@@ -3008,6 +4118,17 @@
           paint();
         });
         actions.appendChild(pwBtn);
+      }
+
+      if (microsoftSignInOffered(snap)) {
+        const switchBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.steady.action.switch'), {
+          type: 'button',
+          'data-email-action': 'open-switch',
+        });
+        switchBtn.addEventListener('click', () => {
+          enterSwitchMode();
+        });
+        actions.appendChild(switchBtn);
       }
 
       const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
@@ -3102,8 +4223,20 @@
     function renderNeedsAttentionScreen(body) {
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
       const oauthMode = isOAuthStatus(snap);
-      const reason = snap.attention_reason || 'password_rejected';
+      const reason = snap.attention_reason || (msMode ? 'general' : 'password_rejected');
+      const appendSwitchMailboxBtn = (actionsEl) => {
+        if (!microsoftSignInOffered(snap)) return;
+        const switchBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.steady.action.switch'), {
+          type: 'button',
+          'data-email-action': 'open-switch',
+        });
+        switchBtn.addEventListener('click', () => {
+          enterSwitchMode();
+        });
+        actionsEl.appendChild(switchBtn);
+      };
       const isOAuthReconnect = oauthMode && Boolean(snap.oauth_issuer) && (
         reason === 'auth_oauth_required'
         || reason === 'oauth_required'
@@ -3158,6 +4291,7 @@
           });
           actions.appendChild(signInBtn);
         }
+        appendSwitchMailboxBtn(actions);
         const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
           type: 'button',
           'data-email-action': 'disconnect',
@@ -3168,12 +4302,18 @@
         return;
       }
 
+      if (reason === 'microsoft_sign_in_stopped' || reason === 'microsoft_sign_in_needed'
+          || (msMode && (reason === 'auth_failed' || reason === 'password_rejected' || reason === 'auth_oauth_required' || reason === 'oauth_required'))) {
+        renderMicrosoftRecovery(body, reason === 'microsoft_sign_in_needed' ? 'microsoft_sign_in_needed' : 'microsoft_sign_in_stopped');
+        return;
+      }
+
       if (reason === 'gmail_sign_in_stopped' || reason === 'gmail_sign_in_needed') {
         renderGmailRecovery(body, reason);
         return;
       }
 
-      const isPassword = !oauthMode && (reason === 'password_rejected'
+      const isPassword = !oauthMode && !msMode && (reason === 'password_rejected'
         || reason === 'auth_failed'
         || reason === 'auth_app_password_required'
         || reason === 'app_password_required'
@@ -3220,6 +4360,7 @@
         if (state.busy) { saveBtn.disabled = true; saveBtn.setAttribute('disabled', 'disabled'); }
         saveBtn.addEventListener('click', submitNewPassword);
         actions.appendChild(saveBtn);
+        appendSwitchMailboxBtn(actions);
 
         const discBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.selective.action.disconnect'), {
           type: 'button',
@@ -3235,7 +4376,7 @@
       // distinct recovery notice + honest primary action (no retry theater when retry cannot fix it).
       body.appendChild(frame.renderNotice(doc, {
         tone: 'err',
-        text: mapErrorCode(reason, imapMode),
+        text: mapErrorCode(reason, msMode ? 'microsoft' : imapMode),
       }));
       if (state.errorMsg) {
         body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
@@ -3253,6 +4394,7 @@
         retryBtn.addEventListener('click', triggerSync);
         actions.appendChild(retryBtn);
       }
+      appendSwitchMailboxBtn(actions);
 
       const discBtn = frame.text(
         doc,
@@ -3272,28 +4414,61 @@
     function renderDisconnectedScreen(body) {
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
+      const msMode = isMicrosoftMailbox(snap);
+      const msOffered = microsoftSignInOffered(snap);
       const acc = snap.accounting || {};
       const inJournal = Number(acc.in_journal || 0);
-      const note = inJournal > 0
-        ? t(imapMode
-          ? 'journal.window.sources.email.imap.disconnected.note'
-          : 'journal.window.sources.email.disconnected.note', [
-          ['quantity', inJournal],
-          ['count', frame.formatCount(inJournal)],
-        ])
-        : t(imapMode
-          ? 'journal.window.sources.email.imap.disconnected.note.none'
-          : 'journal.window.sources.email.disconnected.note.none');
+      let note;
+      if (msMode) {
+        note = inJournal > 0
+          ? t('journal.window.sources.email.microsoft.disconnected.note', [
+            ['quantity', inJournal],
+            ['count', frame.formatCount(inJournal)],
+          ])
+          : t('journal.window.sources.email.microsoft.disconnected.note.none');
+      } else {
+        note = inJournal > 0
+          ? t(imapMode
+            ? 'journal.window.sources.email.imap.disconnected.note'
+            : 'journal.window.sources.email.disconnected.note', [
+            ['quantity', inJournal],
+            ['count', frame.formatCount(inJournal)],
+          ])
+          : t(imapMode
+            ? 'journal.window.sources.email.imap.disconnected.note.none'
+            : 'journal.window.sources.email.disconnected.note.none');
+      }
       body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', note));
+      if (msMode) {
+        const revokeCard = frame.el(doc, 'section', 'ss-disc-card', { 'data-microsoft-revoke-card': 'true' });
+        revokeCard.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.microsoft.disconnected.revoke.note')));
+        revokeCard.appendChild(frame.link(
+          doc,
+          'ss-inline-link',
+          t('journal.window.sources.email.microsoft.consent.manage.link'),
+          MICROSOFT_CONSENT_MANAGE_URL,
+          { target: '_blank', rel: 'noopener noreferrer', 'data-microsoft-consent-link': 'true' }
+        ));
+        body.appendChild(revokeCard);
+      }
       const actions = frame.el(doc, 'div', 'ss-act-row');
-      const reconnectBtn = frame.text(doc, 'button', 'ss-btn pri', t(imapMode
-        ? 'journal.window.sources.email.imap.disconnected.reconnect'
-        : 'journal.window.sources.email.disconnected.reconnect'), {
+      const reconnectLabelKey = msMode
+        ? (msOffered
+          ? 'journal.window.sources.email.microsoft.disconnected.reconnect'
+          : 'journal.window.sources.email.imap.disconnected.reconnect')
+        : (imapMode
+          ? 'journal.window.sources.email.imap.disconnected.reconnect'
+          : 'journal.window.sources.email.disconnected.reconnect');
+      const reconnectBtn = frame.text(doc, 'button', 'ss-btn pri', t(reconnectLabelKey), {
         type: 'button',
         'data-email-action': 'reconnect',
       });
       reconnectBtn.addEventListener('click', () => {
-        state.selectedProvider = imapMode ? 'imap' : 'gmail';
+        if (msMode && msOffered) {
+          state.selectedProvider = 'microsoft';
+        } else {
+          state.selectedProvider = imapMode ? 'imap' : 'gmail';
+        }
         if (imapMode) {
           if (snap.host) state.hostInput = snap.host;
           if (snap.tls_mode) state.tlsModeInput = snap.tls_mode;
@@ -3344,14 +4519,19 @@
 
       if (!state.status) return;
       const snap = state.status;
+      if (state.switchMode && !microsoftSignInOffered(snap)) {
+        state.switchMode = false;
+      }
       const phase = snap.phase;
-      const showConnect = phase === 'not_connected' || (phase === 'disconnected' && state.reconnectMode);
+      const showConnect = phase === 'not_connected'
+        || (phase === 'disconnected' && state.reconnectMode)
+        || state.switchMode;
 
       const shell = frame.renderDetailShell(doc, {
         title: t('journal.window.sources.email.title'),
-        subtitle: showConnect ? '' : accountSubtitle(snap),
-        state: showConnect ? 'ready_to_set_up' : snap.state,
-        lede: showConnect ? t('journal.window.sources.email.connect.lede') : '',
+        subtitle: (showConnect && !state.switchMode) ? '' : accountSubtitle(snap),
+        state: (showConnect && !state.switchMode) ? 'ready_to_set_up' : snap.state,
+        lede: (showConnect && !state.switchMode) ? t('journal.window.sources.email.connect.lede') : '',
       });
 
       if (showConnect) {

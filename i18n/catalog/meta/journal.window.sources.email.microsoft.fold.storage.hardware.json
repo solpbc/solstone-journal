@@ -1,0 +1,16 @@
+{
+  "description": "Outlook disclosure bullet for hardware-sealed sign-in storage.",
+  "context": "Journal window, /app/sources/email how this works fold, hardware custody tier.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d39774f913e98fbe1f0de924f3608b7586a1b59ace16e3010899b107ab11310",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

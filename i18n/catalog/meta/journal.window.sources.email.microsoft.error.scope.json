@@ -1,0 +1,16 @@
+{
+  "description": "Error when Microsoft did not grant the expected read-only mail permission.",
+  "context": "Journal window, /app/sources/email connect and recovery screens.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a4907763b5950d8ff7963225aeb7b0b664a80ffc2c696d0a75014200531976dc",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Provider picker sub-label naming the supported personal Microsoft mailbox domains.",
+  "context": "Journal window, /app/sources/email connect screen provider picker under Outlook.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3ea66259b36de51b0c367091a04dabdf16492572e1cbf7cd8deee8d14804cc60",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

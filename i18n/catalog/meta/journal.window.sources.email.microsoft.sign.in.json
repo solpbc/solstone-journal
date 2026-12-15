@@ -1,0 +1,16 @@
+{
+  "description": "Primary button starting read-only Sign in with Microsoft.",
+  "context": "Journal window, /app/sources/email connect screen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c6d3d23d1ea2cc9d269b25ba0ef4cc88344777de28d408111db4fe4352988a9",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

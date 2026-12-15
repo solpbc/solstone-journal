@@ -1,0 +1,16 @@
+{
+  "description": "Loading status while requesting a Microsoft device sign-in code.",
+  "context": "Journal window, /app/sources/email short-code sign-in box.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6657fb2e324d26f4c13a5d8f49528a78119775987fe917b786b6a2f671e741f6",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

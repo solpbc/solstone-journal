@@ -1,0 +1,16 @@
+{
+  "description": "Fallback sources list email row sub-line for an Outlook mailbox needing attention.",
+  "context": "Journal window, /app/sources/ email row in needs attention.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "465c637ab94eeb8f819ae1540c8be6ebcb5d08fab215d466dc0101b2055a3c41",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
