@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - first-run setup now prefills your name from your mac beside your journal mark so you can confirm or edit it, and asks for your name when none is available.
 
+### Fixed
+
+- opening run state in the journal app could report your journal's status as unknown while it was running, and waited several seconds before showing the journal version. run state now gives the status check enough time to finish and shows the journal version right away.
+
 ## [2.0.109 (build 161)] - 2026-12-13
 
 ### Changed

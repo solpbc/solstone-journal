@@ -586,6 +586,285 @@ struct JournalWindowModelTests {
         #expect(model.launchAtLoginEnabled)
     }
 
+    @Test func refreshRunStateRunsHealthAndVersionConcurrentlyAndPublishesEachOnCompletion() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let supervisor = try makeSupervisor()
+        _ = await supervisor.start(journalRoot: try #require(fixture.config.journalRoot))
+        let executableURL = URL(fileURLWithPath: "/Applications/Journal.app/Contents/MacOS/journal")
+
+        // Direction 1: both start concurrently; version finishes while health is still suspended.
+        let health1 = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version1 = PausedRunStateProbe<String?>()
+        let model1 = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health1.run() },
+            fetchVersion: { _, _ in await version1.run() },
+            versionExecutableURL: { executableURL }
+        )
+        let refresh1 = Task { await model1.refreshRunState() }
+        await health1.waitUntilStarted(callNumber: 1)
+        await version1.waitUntilStarted(callNumber: 1)
+        #expect(model1.journalVersion == "unknown")
+        #expect(model1.healthDisplay == .unknown)
+
+        await version1.resume(callNumber: 1, with: "2.0.107")
+        while model1.journalVersion != "2.0.107" { await Task.yield() }
+        #expect(model1.journalVersion == "2.0.107")
+        #expect(model1.healthDisplay == .unknown)
+
+        await health1.resume(callNumber: 1, with: .healthy)
+        await refresh1.value
+        #expect(model1.healthDisplay == .healthy)
+
+        // Direction 2 (reverse twin): health finishes while version is still suspended.
+        let health2 = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version2 = PausedRunStateProbe<String?>()
+        let model2 = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health2.run() },
+            fetchVersion: { _, _ in await version2.run() },
+            versionExecutableURL: { executableURL }
+        )
+        let refresh2 = Task { await model2.refreshRunState() }
+        await health2.waitUntilStarted(callNumber: 1)
+        await version2.waitUntilStarted(callNumber: 1)
+
+        await health2.resume(callNumber: 1, with: .healthy)
+        while model2.healthDisplay != .healthy { await Task.yield() }
+        #expect(model2.healthDisplay == .healthy)
+        #expect(model2.journalVersion == "unknown")
+
+        await version2.resume(callNumber: 1, with: "2.0.108")
+        await refresh2.value
+        #expect(model2.journalVersion == "2.0.108")
+    }
+
+    @Test func refreshRunStateSupersedesAcrossThreeGenerationsAndCancelsBothProbes() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let supervisor = try makeSupervisor()
+        _ = await supervisor.start(journalRoot: try #require(fixture.config.journalRoot))
+        let executableURL = URL(fileURLWithPath: "/Applications/Journal.app/Contents/MacOS/journal")
+        let health = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version = PausedRunStateProbe<String?>()
+        let model = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health.run() },
+            fetchVersion: { _, _ in await version.run() },
+            versionExecutableURL: { executableURL }
+        )
+
+        // Gen 1 suspends both probes.
+        let gen1 = Task { await model.refreshRunState() }
+        await health.waitUntilStarted(callNumber: 1)
+        await version.waitUntilStarted(callNumber: 1)
+
+        // Gen 2 supersedes and cancels BOTH gen 1 probes.
+        let gen2 = Task { await model.refreshRunState() }
+        await health.waitUntilCancelled(callNumber: 1)
+        await version.waitUntilCancelled(callNumber: 1)
+        await health.waitUntilStarted(callNumber: 2)
+        await version.waitUntilStarted(callNumber: 2)
+
+        // Gen 1 resolves with stale values and exits while gen 2 is still suspended;
+        // gen 1's defer must NOT overwrite state or clear gen 2's runStateTask handle.
+        await health.resume(callNumber: 1, with: .stopped(JournalDiagnostic(commandLabel: "health")))
+        await version.resume(callNumber: 1, with: "1.0.0")
+        await gen1.value
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "unknown")
+
+        // Gen 3 must still cancel BOTH gen 2 probes.
+        let gen3 = Task { await model.refreshRunState() }
+        await health.waitUntilCancelled(callNumber: 2)
+        await version.waitUntilCancelled(callNumber: 2)
+        await health.waitUntilStarted(callNumber: 3)
+        await version.waitUntilStarted(callNumber: 3)
+
+        await health.resume(callNumber: 2, with: .stopped(JournalDiagnostic(commandLabel: "health")))
+        await version.resume(callNumber: 2, with: "2.0.0")
+        await gen2.value
+
+        await health.resume(callNumber: 3, with: .healthy)
+        await version.resume(callNumber: 3, with: "3.0.0")
+        await gen3.value
+
+        #expect(model.healthDisplay == .healthy)
+        #expect(model.journalVersion == "3.0.0")
+    }
+
+    @Test func refreshRunStateDirectCancellationPreservesStateAndPreCancelledCallerLeavesLiveRefreshAlone() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let supervisor = try makeSupervisor()
+        _ = await supervisor.start(journalRoot: try #require(fixture.config.journalRoot))
+        let executableURL = URL(fileURLWithPath: "/Applications/Journal.app/Contents/MacOS/journal")
+        let health = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version = PausedRunStateProbe<String?>()
+        let model = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health.run() },
+            fetchVersion: { _, _ in await version.run() },
+            versionExecutableURL: { executableURL }
+        )
+
+        // Seed valid state first.
+        let seed = Task { await model.refreshRunState() }
+        await health.waitUntilStarted(callNumber: 1)
+        await version.waitUntilStarted(callNumber: 1)
+        await health.resume(callNumber: 1, with: .healthy)
+        await version.resume(callNumber: 1, with: "2.0.107")
+        await seed.value
+        #expect(model.healthDisplay == .healthy)
+        #expect(model.journalVersion == "2.0.107")
+
+        // Direct outer cancellation cancels both probes; even when cancelled probes return
+        // .unknown / nil (matching JournalHealthCheck's contract), committed state stays intact.
+        let direct = Task { await model.refreshRunState() }
+        await health.waitUntilStarted(callNumber: 2)
+        await version.waitUntilStarted(callNumber: 2)
+        direct.cancel()
+        await health.waitUntilCancelled(callNumber: 2)
+        await version.waitUntilCancelled(callNumber: 2)
+        await health.resume(callNumber: 2, with: .unknown(JournalDiagnostic(commandLabel: "health")))
+        await version.resume(callNumber: 2, with: nil)
+        await direct.value
+        #expect(model.healthDisplay == .healthy)
+        #expect(model.journalVersion == "2.0.107")
+
+        // An already-cancelled caller must not abort a live refresh or overwrite state.
+        let live = Task { await model.refreshRunState() }
+        await health.waitUntilStarted(callNumber: 3)
+        await version.waitUntilStarted(callNumber: 3)
+
+        let preCancelled = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await model.refreshRunState()
+        }
+        await preCancelled.value
+
+        #expect(await health.isCancelled(callNumber: 3) == false)
+        #expect(await version.isCancelled(callNumber: 3) == false)
+        await health.resume(callNumber: 3, with: .healthy)
+        await version.resume(callNumber: 3, with: "2.0.109")
+        await live.value
+        #expect(model.healthDisplay == .healthy)
+        #expect(model.journalVersion == "2.0.109")
+    }
+
+    @Test func synchronousCancellationImmediatelyAfterOpenPanePreventsProbesFromStarting() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let supervisor = try makeSupervisor()
+        _ = await supervisor.start(journalRoot: try #require(fixture.config.journalRoot))
+        let executableURL = URL(fileURLWithPath: "/Applications/Journal.app/Contents/MacOS/journal")
+        let health = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version = PausedRunStateProbe<String?>()
+        let model = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health.run() },
+            fetchVersion: { _, _ in await version.run() },
+            versionExecutableURL: { executableURL }
+        )
+
+        // Rapid synchronous pane switch with zero yields must cancel before either probe starts.
+        let switchTask = model.openPane(.runState)
+        model.openPane(.home)
+        await switchTask?.value
+        #expect(await health.callCount == 0)
+        #expect(await version.callCount == 0)
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "unknown")
+
+        // Synchronous termination cleanup right after openPane(.runState) must also prevent spawns.
+        let quitTask = model.openPane(.runState)
+        model.cancelBackgroundWork()
+        await quitTask?.value
+        #expect(await health.callCount == 0)
+        #expect(await version.callCount == 0)
+    }
+
+    @Test func switchingAwayFromRunStateOrStoppingCancelsInFlightRunStateRefresh() async throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let pausingRunner = PausingStopChildRunner()
+        let supervisor = JournalSupervisor(
+            gate: MockSingleSupervisorGate(),
+            materializer: MockRuntimeMaterializer(result: .success(try makeRuntime())),
+            runner: pausingRunner,
+            readinessGate: MockJournalReadinessGate(result: .ready)
+        )
+        _ = configureInMemoryReceiptContext(supervisor)
+        _ = await supervisor.start(journalRoot: try #require(fixture.config.journalRoot))
+        let executableURL = URL(fileURLWithPath: "/Applications/Journal.app/Contents/MacOS/journal")
+        let health = PausedRunStateProbe<JournalHealthCheckResult>()
+        let version = PausedRunStateProbe<String?>()
+        let model = makeModel(
+            config: fixture.config,
+            supervisor: supervisor,
+            fetchHealth: { _, _ in await health.run() },
+            fetchVersion: { _, _ in await version.run() },
+            versionExecutableURL: { executableURL }
+        )
+
+        // Leaving Run State cancels both in-flight probes and ignores late values.
+        let runTask = model.openPane(.runState)
+        await health.waitUntilStarted(callNumber: 1)
+        await version.waitUntilStarted(callNumber: 1)
+        model.openPane(.home)
+        await health.waitUntilCancelled(callNumber: 1)
+        await version.waitUntilCancelled(callNumber: 1)
+        await health.resume(callNumber: 1, with: .healthy)
+        await version.resume(callNumber: 1, with: "2.0.107")
+        await runTask?.value
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "unknown")
+
+        // cancelBackgroundWork (used on termination) also cancels an in-flight Run State refresh.
+        let runTask2 = model.openPane(.runState)
+        await health.waitUntilStarted(callNumber: 2)
+        await version.waitUntilStarted(callNumber: 2)
+        model.cancelBackgroundWork()
+        await health.waitUntilCancelled(callNumber: 2)
+        await version.waitUntilCancelled(callNumber: 2)
+        await health.resume(callNumber: 2, with: .healthy)
+        await version.resume(callNumber: 2, with: "2.0.108")
+        await runTask2?.value
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "unknown")
+
+        // stopJournal cancels an in-flight Run State refresh BEFORE supervisor.stop() finishes
+        // (pausingRunner holds stop() suspended so post-stop refresh cannot mask a missing cancel).
+        let runTask3 = model.openPane(.runState)
+        await health.waitUntilStarted(callNumber: 3)
+        await version.waitUntilStarted(callNumber: 3)
+        model.stopJournal()
+        await pausingRunner.waitUntilStopEntered()
+        await health.waitUntilCancelled(callNumber: 3)
+        await version.waitUntilCancelled(callNumber: 3)
+        await health.resume(callNumber: 3, with: .healthy)
+        await version.resume(callNumber: 3, with: "2.0.109")
+        await runTask3?.value
+        #expect(await health.callCount == 3)
+        #expect(await version.callCount == 3)
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "unknown")
+
+        // Once stop() finishes, the post-stop refresh runs and publishes the version.
+        await pausingRunner.resumeStop()
+        await version.waitUntilStarted(callNumber: 4)
+        await version.resume(callNumber: 4, with: "2.0.110")
+        while model.journalVersion != "2.0.110" { await Task.yield() }
+        #expect(model.healthDisplay == .unknown)
+        #expect(model.journalVersion == "2.0.110")
+    }
+
     private func makeConfiguredFixture() throws -> AppFixture {
         let fixture = makeUnconfiguredFixture()
         let root = FileManager.default.temporaryDirectory
@@ -717,6 +996,129 @@ private actor PausedIdentityFetch {
     func resume(with read: JournalIdentityRead) {
         result?.resume(returning: read)
         result = nil
+    }
+}
+
+private actor PausedRunStateProbe<Value: Sendable> {
+    private var calls = 0
+    private var startWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var cancelWaiters: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var cancelledCalls: Set<Int> = []
+    private var continuations: [Int: CheckedContinuation<Value, Never>] = [:]
+    private var queuedResults: [Int: Value] = [:]
+
+    var callCount: Int { calls }
+
+    func run() async -> Value {
+        calls += 1
+        let id = calls
+        startWaiters.removeValue(forKey: id)?.resume()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                if let queued = queuedResults.removeValue(forKey: id) {
+                    continuation.resume(returning: queued)
+                } else {
+                    continuations[id] = continuation
+                }
+            }
+        } onCancel: {
+            Task { await self.markCancelled(id) }
+        }
+    }
+
+    private func markCancelled(_ id: Int) {
+        cancelledCalls.insert(id)
+        cancelWaiters.removeValue(forKey: id)?.resume()
+    }
+
+    func isCancelled(callNumber: Int) -> Bool {
+        cancelledCalls.contains(callNumber)
+    }
+
+    func waitUntilStarted(callNumber: Int) async {
+        if calls >= callNumber { return }
+        await withCheckedContinuation { continuation in
+            if calls >= callNumber {
+                continuation.resume()
+            } else {
+                startWaiters[callNumber] = continuation
+            }
+        }
+    }
+
+    func waitUntilCancelled(callNumber: Int) async {
+        if cancelledCalls.contains(callNumber) { return }
+        await withCheckedContinuation { continuation in
+            if cancelledCalls.contains(callNumber) {
+                continuation.resume()
+            } else {
+                cancelWaiters[callNumber] = continuation
+            }
+        }
+    }
+
+    func resume(callNumber: Int, with value: Value) {
+        if let continuation = continuations.removeValue(forKey: callNumber) {
+            continuation.resume(returning: value)
+        } else {
+            queuedResults[callNumber] = value
+        }
+    }
+}
+
+private final class PausingStopChildRunner: SupervisedChildRunning, @unchecked Sendable {
+    private let inner = MockSupervisedChildRunner()
+    private let stopGate = StopGate()
+
+    func start(
+        runtime: MaterializedRuntime,
+        journalRoot: URL,
+        port: Int,
+        receiptContext: JournalRuntimeEntryReceiptContext
+    ) async throws {
+        try await inner.start(runtime: runtime, journalRoot: journalRoot, port: port, receiptContext: receiptContext)
+    }
+
+    func restart() async throws { try await inner.restart() }
+
+    func stop() async {
+        await stopGate.enterAndWait()
+        await inner.stop()
+    }
+
+    func stopForTermination() async { await inner.stopForTermination() }
+    func currentRuntimeKey() async -> String? { await inner.currentRuntimeKey() }
+    func currentIdentity() async -> SupervisedChildIdentity? { await inner.currentIdentity() }
+    func terminalReason() async -> JournalDiagnostic? { await inner.terminalReason() }
+    func markReady(identity: SupervisedChildIdentity) async -> Bool { await inner.markReady(identity: identity) }
+
+    func waitUntilStopEntered() async { await stopGate.waitUntilEntered() }
+    func resumeStop() async { await stopGate.resume() }
+}
+
+private actor StopGate {
+    private var entered = false
+    private var resumed = false
+    private var enterWaiter: CheckedContinuation<Void, Never>?
+    private var stopWaiter: CheckedContinuation<Void, Never>?
+
+    func enterAndWait() async {
+        entered = true
+        enterWaiter?.resume()
+        enterWaiter = nil
+        if resumed { return }
+        await withCheckedContinuation { stopWaiter = $0 }
+    }
+
+    func waitUntilEntered() async {
+        if entered { return }
+        await withCheckedContinuation { enterWaiter = $0 }
+    }
+
+    func resume() {
+        resumed = true
+        stopWaiter?.resume()
+        stopWaiter = nil
     }
 }
 

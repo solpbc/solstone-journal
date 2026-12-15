@@ -185,12 +185,19 @@ final class JournalWindowModel {
         let task: Task<Void, Never>
     }
 
+    private enum RunStateProbeUpdate: Sendable {
+        case health(JournalHealthCheckResult)
+        case version(String?)
+    }
+
     @ObservationIgnored private var identityFetchTask: Task<Void, Never>?
     private var identityFetchCompleted = false
     private var identityLandingGeneration = 0
     @ObservationIgnored private var diskUsageCache: DiskUsageCache?
     @ObservationIgnored private var diskUsageInFlight: DiskUsageInFlight?
     @ObservationIgnored private var diskUsageGeneration: UInt64 = 0
+    @ObservationIgnored private var runStateTask: Task<Void, Never>?
+    @ObservationIgnored private var runStateGeneration: UInt64 = 0
 
     init(
         config: JournalAppConfig,
@@ -409,6 +416,7 @@ final class JournalWindowModel {
 
     func cancelBackgroundWork() {
         cancelDiskUsageLoad()
+        cancelRunStateRefresh()
     }
 
     func handlePaneOpen(_ pane: JournalPane) {
@@ -417,11 +425,14 @@ final class JournalWindowModel {
 
     @discardableResult
     func openPane(_ pane: JournalPane) -> Task<Void, Never>? {
+        if pane != .runState {
+            cancelRunStateRefresh()
+        }
         switch pane {
         case .journal:
             return Task { await loadDiskUsageIfNeeded() }
         case .runState:
-            return Task { await refreshRunState() }
+            return startRunStateRefresh()
         case .devices:
             return Task { await devicesModel.loadDevices() }
         case .home, .backup, .startup, .updates:
@@ -479,6 +490,7 @@ final class JournalWindowModel {
 
     func startJournal() {
         guard let root = config.journalRoot else { return }
+        cancelRunStateRefresh()
         Task {
             _ = await supervisor.start(journalRoot: root)
             await refreshRunState()
@@ -486,6 +498,7 @@ final class JournalWindowModel {
     }
 
     func stopJournal() {
+        cancelRunStateRefresh()
         Task {
             _ = await supervisor.stop()
             await refreshRunState()
@@ -493,6 +506,7 @@ final class JournalWindowModel {
     }
 
     func restartJournal() {
+        cancelRunStateRefresh()
         Task {
             _ = await supervisor.restart()
             await refreshRunState()
@@ -572,26 +586,84 @@ final class JournalWindowModel {
         diskUsageInFlight = nil
     }
 
-    func refreshRunState() async {
-        if let binary = supervisor.journalBinaryURL {
-            let environment = supervisor.journalRuntimeEnvironment
-            switch await fetchHealth(binary, environment) {
-            case .healthy:
-                healthDisplay = .healthy
-            case .stopped:
-                healthDisplay = .stopped
-            case .unknown:
-                healthDisplay = .unknown
-            }
-        } else {
-            healthDisplay = .unknown
-        }
+    func cancelRunStateRefresh() {
+        runStateGeneration &+= 1
+        runStateTask?.cancel()
+        runStateTask = nil
+    }
 
-        if let executableURL = versionExecutableURL() {
-            let commandURL = JournalCommandLine.commandLineURL(executableURL: executableURL)
-            journalVersion = await fetchVersion(commandURL, nil) ?? "unknown"
-        } else {
-            journalVersion = "unknown"
+    func refreshRunState() async {
+        guard !Task.isCancelled else { return }
+        let task = startRunStateRefresh()
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
         }
+    }
+
+    private func startRunStateRefresh() -> Task<Void, Never> {
+        runStateGeneration &+= 1
+        let generation = runStateGeneration
+        runStateTask?.cancel()
+
+        let healthBinary = supervisor.journalBinaryURL
+        let healthEnvironment = supervisor.journalRuntimeEnvironment
+        let versionCommandURL = versionExecutableURL().map {
+            JournalCommandLine.commandLineURL(executableURL: $0)
+        }
+        let fetchHealth = self.fetchHealth
+        let fetchVersion = self.fetchVersion
+
+        let task = Task { @MainActor in
+            defer {
+                if self.runStateGeneration == generation {
+                    self.runStateTask = nil
+                }
+            }
+            guard !Task.isCancelled, self.runStateGeneration == generation else { return }
+
+            if healthBinary == nil {
+                self.healthDisplay = .unknown
+            }
+            if versionCommandURL == nil {
+                self.journalVersion = "unknown"
+            }
+            guard healthBinary != nil || versionCommandURL != nil else { return }
+
+            await withTaskGroup(of: RunStateProbeUpdate.self) { group in
+                if let healthBinary {
+                    group.addTask {
+                        .health(await fetchHealth(healthBinary, healthEnvironment))
+                    }
+                }
+                if let versionCommandURL {
+                    group.addTask {
+                        .version(await fetchVersion(versionCommandURL, nil))
+                    }
+                }
+                for await update in group {
+                    guard !Task.isCancelled, self.runStateGeneration == generation else {
+                        group.cancelAll()
+                        break
+                    }
+                    switch update {
+                    case .health(let result):
+                        switch result {
+                        case .healthy:
+                            self.healthDisplay = .healthy
+                        case .stopped:
+                            self.healthDisplay = .stopped
+                        case .unknown:
+                            self.healthDisplay = .unknown
+                        }
+                    case .version(let version):
+                        self.journalVersion = version ?? "unknown"
+                    }
+                }
+            }
+        }
+        runStateTask = task
+        return task
     }
 }
