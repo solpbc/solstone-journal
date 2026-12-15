@@ -31561,7 +31561,7 @@ journal.window.notifications.door.unknown = recent notifications
 
 journal.window.notifications.page.title = notifications
 
-journal.window.notifications.page.lede = saved in your journal. reading one here clears its alert on your connected devices.
+journal.window.notifications.page.lede = saved in your journal. reading one here closes its alert in browsers where you turned alerts on.
 
 journal.window.notifications.filter.all = all
 
