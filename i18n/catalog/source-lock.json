@@ -591020,7 +591020,7 @@
     },
     {
       "id": "journal.window.sources.email.gmail.disconnect.modal.body",
-      "source": "6dc7b7ee6986e8779ae2daf562461f67f18bea2cf01e1424248b75b6387b2b21",
+      "source": "144dc1bd786bfc39d7f69d4ee9298f8c7bca6999d73e77319196d0d76551d8ef",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -591578,7 +591578,7 @@
     },
     {
       "id": "journal.window.sources.email.gmail.fold.revoke",
-      "source": "60fdae46a74a62176247787ff5d9fbc91671a97e8eeab06c1abd5228f2d57d10",
+      "source": "3aac2f36fb1683232a49451827a8f5118d246a0b1d8a5eff7ee06e765e44ab0a",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -593437,6 +593437,13 @@
       ]
     },
     {
+      "id": "journal.window.sources.email.gmail.recover.warning",
+      "source": "43823cc3f74d23f8345861dc31a1cb17446bb3aaee4cc184231665aa119989c6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.email.gmail.sign.in",
       "source": "2f2aafdbd4ae07e30aea7d7ebecaa8bb0d6f56d196e5e8acadda84a609caf55a",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -593559,6 +593566,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.sources.email.gmail.signin.warning",
+      "source": "4b0b2572b6e940770f9f248b6d3d5e780c887cc8ea4e8497107ccc10d1a2c196",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.sources.email.gmail.signout.warning",
+      "source": "8f4cbb0f002dbc6adcce3f5dc1a3dc00185233aaf89f04684221267f014029d9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.sources.email.gmail.stopped.alert",

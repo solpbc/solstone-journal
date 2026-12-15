@@ -24993,7 +24993,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫైళ్లకు వాటి నుండి చదివినది మాత్రమే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = ఇది మీ సేవ్ చేసిన Google సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్ ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = Googleలో సైన్-ఇన్ రద్దయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
 
@@ -25011,7 +25011,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Google ఖాతాలో మూడో పక్ష యాక్సెస్ సెట్టింగ్‌లలో కూడా solstoneను ఎప్పుడైనా తీసివేయవచ్చు. మీ Google పాస్‌వర్డ్ మార్చినా ఈ సైన్-ఇన్ ఆగుతుంది.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను సరిచూస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
 
@@ -25071,9 +25071,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7761726e696e67 = switching to an app password removes your saved Google sign-in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = Googleతో సైన్ ఇన్ చేయండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = Google సైన్-ఇన్ తెరుచుకుంటోంది...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google ఈ సైన్-ఇన్‌ను ఆపింది. కొత్తవి ఏవీ రావడం లేదు. మీరు Google పాస్‌వర్డ్ మార్చినా, Googleలో యాక్సెస్ తీసివేసినా, లేదా solstoneకు Google సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 

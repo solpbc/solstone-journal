@@ -52,6 +52,7 @@ use crate::store::{self, ImapConnectionConfig};
 pub const GMAIL_READONLY_SCOPE: &str = "https://www.googleapis.com/auth/gmail.readonly";
 pub const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 pub const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
+pub const REVOKE_URL: &str = "https://oauth2.googleapis.com/revoke";
 pub const GMAIL_API_ORIGIN: &str = "https://gmail.googleapis.com";
 pub const ALL_MAIL_NAME: &str = "[Gmail]/All Mail";
 
@@ -81,6 +82,35 @@ impl std::fmt::Debug for StoredGmailTokens {
             .field("has_refresh", &self.refresh_token.is_some())
             .field("expires_at_ms", &self.expires_at_ms)
             .finish()
+    }
+}
+
+impl StoredGmailTokens {
+    /// Withdraw the account's grant for this project, including other journals.
+    pub fn withdraw(&self, http: &(impl OAuthHttpClient + ?Sized)) {
+        withdraw(http, self.refresh_token.as_deref(), &self.access_token);
+    }
+}
+
+fn withdraw(http: &(impl OAuthHttpClient + ?Sized), refresh: Option<&str>, access: &str) {
+    let token = refresh.filter(|s| !s.is_empty()).unwrap_or(access);
+    if token.is_empty() {
+        return;
+    }
+    let fields = BTreeMap::from([("token".to_owned(), token.to_owned())]);
+    let request = HttpRequest::post(
+        REVOKE_URL,
+        "application/x-www-form-urlencoded",
+        encode_form(&fields).into_bytes(),
+    )
+    .with_timeout(Duration::from_secs(5));
+    match send_allowed(http, &mut WireAudit::default(), request) {
+        Ok(response) if response.status == 200 => {}
+        Ok(response) => log::warn!(
+            "Google did not confirm withdrawal (HTTP {})",
+            response.status
+        ),
+        Err(_) => log::warn!("could not confirm withdrawal of Google mail access"),
     }
 }
 
@@ -119,6 +149,19 @@ impl CustodyGmailTokenStore {
             root: root.to_path_buf(),
         }
     }
+}
+
+/// Forget the local sign-in even if Google is offline or the key is gone.
+pub(crate) fn sign_out(root: &Path, http: &dyn OAuthHttpClient) -> Result<()> {
+    let store = CustodyGmailTokenStore::new(root);
+    let previous = store.load();
+    let cleared = store.clear();
+    match previous {
+        Ok(Some(tokens)) => tokens.withdraw(http),
+        Ok(None) | Err(EmailError::GmailSignInNeeded) => {}
+        Err(_) => log::warn!("could not open the Google mail sign-in for withdrawal"),
+    }
+    cleared
 }
 
 impl GmailTokenStore for CustodyGmailTokenStore {
@@ -364,6 +407,9 @@ pub fn classify_request(method: &str, url: &str) -> Result<&'static str> {
         return Err(EmailError::ReadOnlyGuard("refused request host".into()));
     }
     let method = method.to_ascii_uppercase();
+    if method == "POST" && url == REVOKE_URL {
+        return Ok("POST revoke");
+    }
     if method == "POST" && url_main == TOKEN_URL {
         return Ok("POST token");
     }
@@ -426,20 +472,6 @@ pub fn is_view_only_scope(scope: &str) -> bool {
     scopes.len() == 1 && scopes[0] == GMAIL_READONLY_SCOPE
 }
 
-/// Accept a grant only when its scope is exactly `gmail.readonly`, then store it.
-pub fn accept_granted_tokens<S: GmailTokenStore>(
-    store: &S,
-    tokens: &StoredGmailTokens,
-    scope: &str,
-) -> Result<()> {
-    if !is_view_only_scope(scope) {
-        return Err(EmailError::ReadOnlyGuard(
-            "google granted a scope other than view-only mail".into(),
-        ));
-    }
-    store.store(tokens)
-}
-
 /// Loopback sign-in. The journal exchanges the code itself. Nothing is kept if `store` refuses.
 pub fn sign_in_loopback<H: OAuthHttpClient, S: GmailTokenStore>(
     http: &H,
@@ -483,15 +515,25 @@ pub fn sign_in_loopback<H: OAuthHttpClient, S: GmailTokenStore>(
     };
     let mut audit = WireAudit::default();
     let exchanged = exchange_code(http, &mut audit, client, redirect, &code, &verifier)?;
-    let email = fetch_profile_address(http, &mut audit, &exchanged.access_token)?;
-    let stored = StoredGmailTokens {
-        access_token: exchanged.access_token,
-        refresh_token: exchanged.refresh_token,
-        expires_at_ms: exchanged.expires_at_ms,
-        account: email.clone(),
+    let checked = exchanged.check(http, &mut audit)?;
+    let previous = match store.load() {
+        Ok(old) => old,
+        Err(EmailError::GmailSignInNeeded) => None,
+        Err(err) => {
+            checked.withdraw(http);
+            return Err(err);
+        }
     };
-    accept_granted_tokens(store, &stored, &exchanged.scope)?;
-    Ok(email)
+    if let Err(err) = store.store(&checked) {
+        checked.withdraw(http);
+        return Err(err);
+    }
+    if let Some(old) = previous
+        && !old.account.eq_ignore_ascii_case(&checked.account)
+    {
+        old.withdraw(http);
+    }
+    Ok(checked.account)
 }
 
 pub(crate) struct ExchangedTokens {
@@ -499,6 +541,30 @@ pub(crate) struct ExchangedTokens {
     pub(crate) refresh_token: Option<String>,
     pub(crate) expires_at_ms: Option<i64>,
     pub(crate) scope: String,
+}
+
+impl ExchangedTokens {
+    pub(crate) fn check(
+        self,
+        http: &(impl OAuthHttpClient + ?Sized),
+        audit: &mut WireAudit,
+    ) -> Result<StoredGmailTokens> {
+        let profile = if is_view_only_scope(&self.scope) {
+            fetch_profile_address(http, audit, &self.access_token)
+        } else {
+            Err(EmailError::ReadOnlyGuard(
+                "google granted a scope other than view-only mail".into(),
+            ))
+        };
+        let account = profile
+            .inspect_err(|_| withdraw(http, self.refresh_token.as_deref(), &self.access_token))?;
+        Ok(StoredGmailTokens {
+            access_token: self.access_token,
+            refresh_token: self.refresh_token,
+            expires_at_ms: self.expires_at_ms,
+            account,
+        })
+    }
 }
 
 pub(crate) fn exchange_code<H: OAuthHttpClient + ?Sized>(
@@ -511,7 +577,13 @@ pub(crate) fn exchange_code<H: OAuthHttpClient + ?Sized>(
 ) -> Result<ExchangedTokens> {
     let request = token_exchange_request(client, redirect, code, verifier);
     let response = send_allowed(http, audit, request)?;
-    parse_token_response(&response)
+    parse_token_response(&response).inspect_err(|_| {
+        if response.status == 200
+            && let Ok(body) = serde_json::from_slice::<Value>(&response.body)
+        {
+            withdraw(http, body.get("refresh_token").and_then(Value::as_str), "");
+        }
+    })
 }
 
 fn parse_token_response(response: &HttpResponse) -> Result<ExchangedTokens> {
@@ -886,6 +958,9 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         client: GoogleClient,
     ) -> Result<Self> {
         let loaded = store.load()?.ok_or(EmailError::GmailSignInNeeded)?;
+        if !loaded.account.eq_ignore_ascii_case(account) {
+            return Err(EmailError::Busy);
+        }
         Ok(Self {
             http,
             store,
@@ -903,6 +978,19 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         })
     }
 
+    // A reader can open before acquiring the sync lock. Never reuse a
+    // superseded sign-in or write a refresh over its replacement.
+    fn check_current(&self) -> Result<()> {
+        let held = self.store.load()?.ok_or(EmailError::Busy)?;
+        if !held.account.eq_ignore_ascii_case(&self.account)
+            || held.access_token != self.access_token
+            || held.refresh_token != self.refresh_token
+        {
+            return Err(EmailError::Busy);
+        }
+        Ok(())
+    }
+
     fn ensure_token(&mut self) -> Result<()> {
         let now = Timestamp::now().as_millisecond();
         let fresh = self
@@ -914,6 +1002,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         let Some(refresh) = self.refresh_token.clone() else {
             return Err(EmailError::GmailSignInNeeded);
         };
+        self.check_current()?;
         let request = token_refresh_request(&self.client, &refresh);
         let response = send_allowed(&self.http, &mut self.audit, request)?;
         let exchanged = parse_token_response(&response)?;
@@ -1291,6 +1380,7 @@ impl<H: OAuthHttpClient + 'static, S: GmailTokenStore + 'static> ImapSource
     for GmailApiSource<H, S>
 {
     fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+        self.check_current()?;
         Ok(vec![self.refresh_all_mail()?])
     }
 
@@ -2115,29 +2205,60 @@ mod tests {
     }
 
     #[test]
-    fn extra_scope_is_refused_before_it_is_stored() {
-        let store = MemoryGmailTokenStore::new(None);
-        let tokens = StoredGmailTokens {
-            access_token: "access".into(),
-            refresh_token: None,
-            expires_at_ms: None,
-            account: "maya@example.com".into(),
-        };
-        assert!(accept_granted_tokens(&store, &tokens, GMAIL_READONLY_SCOPE).is_ok());
-        assert!(accept_granted_tokens(&store, &tokens, "openid email").is_err());
-        assert!(
-            accept_granted_tokens(
-                &store,
-                &tokens,
-                "https://www.googleapis.com/auth/gmail.readonly https://mail.google.com/"
-            )
-            .is_err()
+    fn withdrawal_is_an_exact_form_post_with_an_access_token_fallback() {
+        use solstone_core_oauth::ssrf::SsrfFetchError;
+        struct Recorder(Mutex<Vec<Vec<u8>>>);
+        impl OAuthHttpClient for Recorder {
+            fn send(
+                &self,
+                request: &HttpRequest,
+            ) -> std::result::Result<HttpResponse, SsrfFetchError> {
+                assert_eq!(request.method.as_str(), "POST");
+                assert_eq!(request.url, REVOKE_URL);
+                assert_eq!(request.timeout, Duration::from_secs(5));
+                self.0.lock().unwrap().push(request.body.clone().unwrap());
+                Ok(HttpResponse {
+                    status: 400,
+                    headers: vec![],
+                    body: vec![],
+                })
+            }
+        }
+        let http = Recorder(Mutex::default());
+        withdraw(&http, Some("r+&="), "access");
+        withdraw(&http, None, "access");
+        withdraw(&http, None, "");
+        assert_eq!(
+            http.0.into_inner().unwrap(),
+            [b"token=r%2B%26%3D".to_vec(), b"token=access".to_vec()]
         );
+        assert!(classify_request("GET", REVOKE_URL).is_err());
+        for suffix in ["/", "?token=x", "#x"] {
+            assert!(classify_request("POST", &format!("{REVOKE_URL}{suffix}")).is_err());
+        }
+    }
+
+    #[test]
+    fn a_replaced_reader_cannot_refresh_or_list() {
+        let mut reader = open_fixture(Path::new("."), "maya@example.com", vec![]).unwrap();
+        let mut replacement = reader.store.load().unwrap().unwrap();
+        replacement.refresh_token = Some("new".into());
+        reader.store.store(&replacement).unwrap();
+        reader.expires_at_ms = None;
+        assert!(matches!(reader.ensure_token(), Err(EmailError::Busy)));
+        assert!(matches!(reader.list_mailboxes(), Err(EmailError::Busy)));
+        assert!(reader.http.urls.lock().unwrap().is_empty());
     }
 
     #[test]
     fn stopped_sign_in_names_its_attention_reason() {
-        let err = EmailError::GmailSignInStopped;
+        let Err(err) = parse_token_response(&HttpResponse {
+            status: 400,
+            headers: vec![],
+            body: br#"{"error":"invalid_grant"}"#.to_vec(),
+        }) else {
+            panic!("accepted a revoked grant")
+        };
         assert_eq!(err.code(), "gmail_sign_in_stopped");
         assert_eq!(err.attention_reason(), Some("gmail_sign_in_stopped"));
         assert!(!err.is_transient());

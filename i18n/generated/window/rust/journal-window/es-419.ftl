@@ -26382,7 +26382,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = de los archivos que ya están en tu diario solo se conserva lo que se leyó.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu acceso guardado a Google y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = se canceló el inicio de sesión en Google. vuelve a intentarlo o usa una contraseña de aplicación de Google abajo.
 
@@ -26400,7 +26400,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = si elegiste un proveedor de modelos externo para tu diario, sus términos se aplican a lo que tu diario le envía.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = al desconectar, se quita tu acceso guardado a Google y se detiene la sincronización. también puedes quitar solstone cuando quieras desde la configuración de acceso de terceros de tu cuenta de Google. si cambias tu contraseña de Google, este acceso también deja de funcionar.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = tu diario revisa tu buzón mediante la interfaz de correo de Google. primero indexa los encabezados y guarda solo los mensajes que elijas. no se agrega nada a tu diario hasta que elijas.
 
@@ -26460,9 +26460,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = conectar con contraseña de aplicación
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7761726e696e67 = switching to an app password removes your saved Google sign-in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = iniciar sesión con Google
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = abriendo la página de inicio de sesión de Google…
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google interrumpió este acceso, así que no se recibe nada nuevo. puede ocurrir si cambiaste tu contraseña de Google, quitaste el acceso en Google o Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
 

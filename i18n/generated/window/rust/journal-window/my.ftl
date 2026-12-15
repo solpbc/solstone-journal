@@ -23782,7 +23782,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = ဂျာနယ်ထဲ ရှိပြီးသား ဖိုင်များအတွက် ဖိုင်မှ ဖတ်ခဲ့သည်ကိုသာ သိမ်းထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = ၎င်းက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
 
@@ -23800,7 +23800,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင် solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင်လည်း ဤလက်မှတ်ထိုးဝင်မှု ရပ်မည်။
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = ဂျာနယ်က Google ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာတိုက်ပုံးကို စစ်ပြီး စာခေါင်းစီးများကို အရင် အညွှန်းလုပ်သည်။ ရွေးထားသည့်စာများကိုသာ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ မည်သည့်အရာမျှ မရောက်ပါ။
 
@@ -23860,9 +23860,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7761726e696e67 = switching to an app password removes your saved Google sign-in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = Google ဖြင့် လက်မှတ်ထိုးဝင်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = Google လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google က ဤလက်မှတ်ထိုးဝင်မှုကို ရပ်လိုက်သဖြင့် စာအသစ် မဝင်ပါ။ Google စကားဝှက် ပြောင်းလျှင်၊ Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားလျှင် သို့မဟုတ် Google က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 

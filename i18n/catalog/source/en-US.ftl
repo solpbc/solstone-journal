@@ -25910,7 +25910,7 @@ journal.window.sources.email.gmail.fold.storage.memory = on the computer running
 
 journal.window.sources.email.gmail.fold.provider = if you chose an outside model provider for your journal, that provider's terms apply to what your journal sends it.
 
-journal.window.sources.email.gmail.fold.revoke = disconnecting removes your saved Google sign-in and stops syncing. you can also remove solstone any time in your Google account's third-party access settings; changing your Google password stops this sign-in too.
+journal.window.sources.email.gmail.fold.revoke = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
@@ -25962,7 +25962,10 @@ journal.window.sources.email.gmail.switch.error.failed = couldn't finish switchi
 
 journal.window.sources.email.gmail.switch.receipt = switched to sign in with Google. your app password was removed from your journal, and your mail and choice stayed as they were. you can delete the old app password in Google if you no longer need it.
 
-journal.window.sources.email.gmail.disconnect.modal.body = this removes your saved Google sign-in and stops syncing new email. messages already in your journal stay.
+journal.window.sources.email.gmail.signout.warning = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
+journal.window.sources.email.gmail.recover.warning = switching to an app password removes your saved Google sign-in.
+journal.window.sources.email.gmail.signin.warning = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+journal.window.sources.email.gmail.disconnect.modal.body = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 journal.window.sources.email.gmail.stopped.row = Google stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
 

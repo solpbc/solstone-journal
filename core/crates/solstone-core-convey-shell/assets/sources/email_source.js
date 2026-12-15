@@ -1231,7 +1231,7 @@
           || (state.status && state.status.account)
           || '';
         paint();
-        askMicrosoftSwitchConfirm(mode, current);
+        askMicrosoftSwitchConfirm(mode, current, res.body.current_auth_mode);
         return true;
       }
       return false;
@@ -1656,7 +1656,7 @@
       paint();
     }
 
-    function askMicrosoftSwitchConfirm(mode, overrideAccount) {
+    function askMicrosoftSwitchConfirm(mode, overrideAccount, overrideAuthMode) {
       closeModal();
       const snap = state.status || {};
       const current = overrideAccount || String(snap.account || '');
@@ -1672,7 +1672,10 @@
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'switch-to-microsoft',
         title: t('journal.window.sources.email.microsoft.switch.modal.title', [['current', current]]),
-        bodyNodes: [keepP, changeP, reverseP],
+        bodyNodes: [keepP, changeP, reverseP,
+          (overrideAuthMode ? overrideAuthMode === 'gmail_api' : isGmailApiStatus(snap))
+            ? gmailSignoutWarning() : null,
+        ],
         cancelLabel: t('journal.window.sources.email.switch.banner.back', [['account', current]]),
         confirmLabel: t('journal.window.sources.email.microsoft.switch.modal.confirm'),
         danger: false,
@@ -1968,6 +1971,10 @@
       }
     }
 
+    function gmailSignoutWarning() {
+      return frame.text(doc, 'p', 'ss-act-hint', t('journal.window.sources.email.gmail.signout.warning'));
+    }
+
     function askDisconnect() {
       closeModal();
       const snap = state.status || {};
@@ -2034,6 +2041,8 @@
           { target: '_blank', rel: 'noopener noreferrer', 'data-microsoft-consent-link': 'true' }
         ));
         modalOpts.bodyNodes = [bodyP, linkP];
+      } else if (isGmailApiStatus(snap)) {
+        modalOpts.bodyNodes = [frame.text(doc, 'p', null, t(bodyKey)), gmailSignoutWarning()];
       } else {
         modalOpts.body = t(bodyKey);
       }
@@ -2736,6 +2745,10 @@
         btn.disabled = true;
         btn.setAttribute('disabled', 'disabled');
       }
+      const hintId = 'gmail-signin-warning-' + purpose;
+      parent.appendChild(frame.text(doc, 'p', 'ss-act-hint',
+        t('journal.window.sources.email.gmail.signin.warning'), { id: hintId }));
+      btn.setAttribute('aria-describedby', hintId);
       btn.addEventListener('click', () => { startGmailSignIn(purpose); });
       act.appendChild(btn);
       parent.appendChild(act);
@@ -2983,6 +2996,11 @@
         { type: 'button', 'data-email-action': 'save-password' }
       );
       if (state.busy) { saveBtn.disabled = true; saveBtn.setAttribute('disabled', 'disabled'); }
+      const warning = frame.el(doc, 'div', null, { id: 'gmail-recovery-warning' });
+      warning.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.gmail.recover.warning')));
+      warning.appendChild(gmailSignoutWarning());
+      band.appendChild(warning);
+      saveBtn.setAttribute('aria-describedby', 'gmail-recovery-warning');
       saveBtn.addEventListener('click', () => { submitNewPassword({ gmailRecovery: true }); });
       pwActs.appendChild(saveBtn);
       band.appendChild(pwActs);
@@ -3232,6 +3250,7 @@
         banner.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.email.switch.banner', [
           ['account', String(snap.account)],
         ])));
+        if (isGmailApiStatus(snap)) banner.appendChild(gmailSignoutWarning());
         const keepBtn = frame.text(
           doc,
           'button',

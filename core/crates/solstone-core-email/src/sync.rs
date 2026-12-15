@@ -15,6 +15,8 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 
+use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
+
 use crate::cache::HeaderCache;
 use crate::choice::AttachmentScope;
 use crate::choice::{
@@ -422,8 +424,32 @@ pub fn connect_and_verify_config(
     source: &mut dyn ImapSource,
     now: Timestamp,
 ) -> Result<Vec<MailboxInfo>> {
+    connect_and_verify_config_with_google(root, config, source, now, &SsrfHttpsClient::new())
+}
+
+pub fn connect_and_verify_config_with_google(
+    root: &Path,
+    config: &ImapConnectionConfig,
+    source: &mut dyn ImapSource,
+    now: Timestamp,
+    google: &dyn OAuthHttpClient,
+) -> Result<Vec<MailboxInfo>> {
     let _lock = store::hold_sync_lock(root)?;
     let mailboxes = source.list_mailboxes()?;
+    connect_and_verify_config_locked(root, config, &mailboxes, now, google, || {})?;
+    Ok(mailboxes)
+}
+
+/// The caller holds the sync lock. Once the credentials change, later
+/// metadata errors must not put an old grant back under the new address.
+pub fn connect_and_verify_config_locked(
+    root: &Path,
+    config: &ImapConnectionConfig,
+    mailboxes: &[MailboxInfo],
+    now: Timestamp,
+    google: &dyn OAuthHttpClient,
+    on_saved: impl FnOnce(),
+) -> Result<()> {
     if mailboxes.is_empty() {
         return Err(if config.is_gmail() {
             EmailError::AllMailHidden
@@ -443,6 +469,14 @@ pub fn connect_and_verify_config(
                     .is_some_and(|h| h.eq_ignore_ascii_case(&config.host)))
     });
 
+    let choice_lock = if same_account {
+        None
+    } else {
+        Some(store::hold_choice_lock(root)?)
+    };
+    store::write_credentials(root, Some(&config.to_credentials()))?;
+    on_saved();
+
     if !same_account {
         // Switching accounts resets the rebuildable header cache, pending
         // decisions, and choice, while leaving previously landed exchanges intact.
@@ -451,22 +485,22 @@ pub fn connect_and_verify_config(
             let _ = std::fs::remove_file(&cache_path);
         }
         let _ = std::fs::remove_file(store::config_dir(root).join("decisions.jsonl"));
-        {
-            let _choice_lock = store::hold_choice_lock(root)?;
-            let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
-        }
+        let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
         store::clear_deletion_guard(root);
     }
+    drop(choice_lock);
 
     if !config.auth_mode.is_oauth() && crate::oauth::has_oauth_tokens(root) {
         let _ = crate::oauth::sign_out(root);
     }
     if !config.auth_mode.is_gmail_api() {
-        crate::sign_in::remove_gmail(root)?;
+        crate::gmail::sign_out(root, google)?;
     }
-
-    let creds = config.to_credentials();
-    store::write_credentials(root, Some(&creds))?;
+    if !same_account && store::read_choice(root)?.is_some() {
+        return Err(EmailError::Storage(
+            "could not clear the previous mailbox choice".into(),
+        ));
+    }
 
     let mut aliases = prev_account
         .as_ref()
@@ -543,7 +577,7 @@ pub fn connect_and_verify_config(
         "scanning".to_owned()
     };
     store::write_state(root, &state)?;
-    Ok(mailboxes)
+    Ok(())
 }
 
 /// Replace the stored password after verifying it against a read-only IMAP
@@ -554,6 +588,16 @@ pub fn update_password(
     source: &mut dyn ImapSource,
 ) -> Result<MailboxInfo> {
     let _lock = store::hold_sync_lock(root)?;
+    update_password_locked(root, new_password, source, &SsrfHttpsClient::new())
+}
+
+/// The caller holds the sync lock from choosing the account through verification.
+pub fn update_password_locked(
+    root: &Path,
+    new_password: &str,
+    source: &mut dyn ImapSource,
+    google: &dyn OAuthHttpClient,
+) -> Result<MailboxInfo> {
     let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
     let normalized = store::normalize_password_for_provider(&account.provider, new_password)?;
     let mailboxes = source.list_mailboxes()?;
@@ -584,7 +628,7 @@ pub fn update_password(
         let _ = crate::oauth::sign_out(root);
     }
     // A stopped Google sign-in recovered with an app password reads over IMAP from now on.
-    crate::sign_in::remove_gmail(root)?;
+    crate::gmail::sign_out(root, google)?;
 
     let mut state = store::read_state(root)?;
     state.attention_reason = None;
@@ -604,17 +648,24 @@ pub fn update_password(
     Ok(mb)
 }
 
-/// Disconnect Gmail: remove the app password and mark state disconnected.
+/// Disconnect email, withdrawing a readable Google sign-in when present.
 /// All exchanges already in the journal and the landed/tombstone ledger stay.
 pub fn disconnect(root: &Path, now: Timestamp) -> Result<()> {
+    disconnect_with_google(root, now, &SsrfHttpsClient::new())
+}
+
+pub fn disconnect_with_google(
+    root: &Path,
+    now: Timestamp,
+    google: &dyn OAuthHttpClient,
+) -> Result<()> {
     store::request_cancel(root)?;
+    let _lock = store::hold_sync_lock(root)?;
     store::write_credentials(root, None)?;
     if crate::oauth::has_oauth_tokens(root) {
         let _ = crate::oauth::sign_out(root);
     }
-    crate::sign_in::remove_gmail(root)?;
-    let _lock = store::hold_sync_lock(root)?;
-    store::write_credentials(root, None)?;
+    crate::gmail::sign_out(root, google)?;
     store::clear_transient_bodies(root);
     store::clear_cancel(root);
     store::clear_deletion_guard(root);

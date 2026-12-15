@@ -1,0 +1,16 @@
+{
+  "description": "Effect on other journals before disconnecting or switching mailboxes or sign-in methods.",
+  "context": "Journal window, /app/sources/email, Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8f4cbb0f002dbc6adcce3f5dc1a3dc00185233aaf89f04684221267f014029d9",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Effect of a refused Google sign-in before starting authorization.",
+  "context": "Journal window, /app/sources/email, Sign in with Google.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b0b2572b6e940770f9f248b6d3d5e780c887cc8ea4e8497107ccc10d1a2c196",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

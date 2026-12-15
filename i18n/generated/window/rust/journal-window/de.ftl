@@ -24993,7 +24993,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = bei Dateien, die schon in deinem Journal sind, bleibt nur erhalten, was daraus gelesen wurde.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = dadurch wird deine gespeicherte Google-Anmeldung entfernt und der Abgleich neuer E-Mails gestoppt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
 
@@ -25011,7 +25011,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = wenn du die Verbindung trennst, wird deine gespeicherte Google-Anmeldung entfernt und der Abgleich stoppt. Du kannst solstone jederzeit auch in den Einstellungen für Drittanbieterzugriff deines Google-Kontos entfernen. Wenn du dein Google-Passwort änderst, endet diese Anmeldung ebenfalls.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. Es speichert nur die Nachrichten, die du auswählst. Vor deiner Auswahl gelangt nichts in dein Journal.
 
@@ -25071,9 +25071,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = mit App-Passwort verbinden
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7761726e696e67 = switching to an app password removes your saved Google sign-in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = mit Google anmelden
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = Google-Anmeldung wird geöffnet...
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google hat diese Anmeldung beendet. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dein Google-Passwort geändert, den Zugriff bei Google entfernt oder Google die Anmeldung für solstone nicht mehr zugelassen hat. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 

@@ -516,6 +516,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     // Disconnect modal -> disconnected state -> reconnect prefills account
     h.root.querySelector('[data-email-action="disconnect"]').click();
     assert.ok(h.root.textContent.includes('disconnect Gmail?'));
+    assert.ok(!h.root.textContent.includes(journalContext({}).JournalI18n.render('journal.window.sources.email.gmail.signout.warning')));
     h.root.querySelector('[data-modal-confirm]').click();
     await settle();
     assert.ok(h.root.textContent.includes('Gmail is disconnected. 1,740 messages already in your journal stay.'));
@@ -1306,6 +1307,17 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         copy.render('journal.window.sources.email.gmail.recover.scope'),
         tc.label + ': scope key follows intro',
       );
+      const warning = copy.render('journal.window.sources.email.gmail.signout.warning');
+      assert.ok(band.textContent.includes(copy.render('journal.window.sources.email.gmail.recover.warning')));
+      assert.ok(band.textContent.indexOf(warning) >= 0);
+      assert.ok(band.textContent.indexOf(warning) < band.textContent.indexOf(copy.render('journal.window.sources.email.gmail.recover.submit')));
+      const before = h.requests.length;
+      h.root.querySelector('[data-email-action="disconnect"]').click();
+      const modal = h.root.querySelector('[data-modal="disconnect-gmail"]');
+      assert.ok(modal.textContent.includes(warning));
+      modal.querySelector('[data-modal-cancel]').click();
+      await settle();
+      assert.strictEqual(h.requests.length, before);
       h.handle.dispose();
     }
 
@@ -1324,6 +1336,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       throw new Error('unexpected ' + method + ' ' + url);
     });
     await settle();
+    assert.ok(connect.root.textContent.includes(copy.render('journal.window.sources.email.gmail.signin.warning')));
     const googleFold = connect.root.querySelector('[data-gmail-trust-fold]');
     assert.notStrictEqual(googleFold, null, 'Google trust fold rendered');
     assert.ok(
@@ -1812,6 +1825,9 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(startBodies.length, 0, 'start not posted before modal confirmation');
     const modal = h.root.querySelector('[data-modal="switch-to-microsoft"]');
     assert.notStrictEqual(modal, null, 'Tier 2 switch confirmation modal opens');
+    const warning = copy.render('journal.window.sources.email.gmail.signout.warning');
+    assert.ok(h.root.querySelector('[data-switch-banner]').textContent.includes(warning));
+    assert.ok(modal.textContent.includes(warning));
     assert.ok(modal.textContent.includes(copy.render('journal.window.sources.email.microsoft.switch.modal.title', [['current', 'maya.chen@gmail.com']])));
     assert.ok(modal.textContent.includes(copy.render('journal.window.sources.email.microsoft.switch.modal.change', [['current', 'maya.chen@gmail.com']])));
 
@@ -2066,6 +2082,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(startCalls.length, 2, 'real broker stops after 409 without redundant starts');
     const modal = hReal.root.querySelector('[data-modal="switch-to-microsoft"]');
     assert.notStrictEqual(modal, null, '409 switch modal stays open after real broker exits');
+    assert.ok(modal.textContent.includes(copy.render('journal.window.sources.email.gmail.signout.warning')));
     modal.querySelector('[data-modal-confirm="true"]').fire({ type: 'click', preventDefault() {} });
     await settle();
     await settle();

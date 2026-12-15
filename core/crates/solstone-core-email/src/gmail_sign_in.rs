@@ -28,10 +28,7 @@ use solstone_core_oauth::store::now_unix_secs;
 use solstone_core_oauth::{code_challenge_s256, random_token};
 
 use crate::error::{EmailError, Result};
-use crate::gmail::{
-    GoogleClient, StoredGmailTokens, authorization_url, exchange_code, fetch_profile_address,
-    is_view_only_scope,
-};
+use crate::gmail::{GoogleClient, StoredGmailTokens, authorization_url, exchange_code};
 use crate::imap::WireAudit;
 use crate::oauth::EmailOAuthAttemptState;
 
@@ -77,7 +74,8 @@ impl GmailSignInPurpose {
 pub struct GmailSignInAttempt {
     pub attempt_id: String,
     pub purpose: GmailSignInPurpose,
-    /// The Google account the owner must choose (`switch` and `reconnect`).
+    /// For switch and reconnect, the required Google account. For connect,
+    /// the mailbox being replaced, if any, so a late callback cannot displace a new one.
     pub expected_account: Option<String>,
     pub authorize_url: String,
     pub expected_state: String,
@@ -633,7 +631,12 @@ fn prepare_for_owner_at(
     let expected_state = random_token(16).map_err(start_failed)?;
     let attempt_id = random_token(16).map_err(start_failed)?;
     let expected_account = expected_account.map(str::to_owned);
-    let hint = expected_account.as_deref().or(login_hint);
+    // For Connect this is the mailbox being replaced, not the one to sign in to.
+    let hint = if purpose == GmailSignInPurpose::Connect {
+        login_hint
+    } else {
+        expected_account.as_deref().or(login_hint)
+    };
     let authorize_url = authorization_url(
         &client.id,
         redirect_uri,
@@ -761,14 +764,14 @@ pub fn receive_and_exchange<H: OAuthHttpClient + ?Sized>(
             ));
         }
     };
-    if !is_view_only_scope(&exchanged.scope) {
-        return refuse(GmailSignInFailure::with_code(
-            GmailSignInOutcome::ScopeRefused,
-            "gmail_scope_refused",
-        ));
-    }
-    let account = match fetch_profile_address(http, &mut audit, &exchanged.access_token) {
-        Ok(account) => account,
+    let tokens = match exchanged.check(http, &mut audit) {
+        Ok(tokens) => tokens,
+        Err(EmailError::ReadOnlyGuard(_)) => {
+            return refuse(GmailSignInFailure::with_code(
+                GmailSignInOutcome::ScopeRefused,
+                "gmail_scope_refused",
+            ));
+        }
         Err(err) => {
             return refuse(GmailSignInFailure::with_code(
                 GmailSignInOutcome::ExchangeFailed,
@@ -776,20 +779,20 @@ pub fn receive_and_exchange<H: OAuthHttpClient + ?Sized>(
             ));
         }
     };
-    if let Some(expected) = attempt.expected_account.as_deref()
-        && !expected.eq_ignore_ascii_case(&account)
+    if attempt.purpose != GmailSignInPurpose::Connect
+        && let Some(expected) = attempt.expected_account.as_deref()
+        && !expected.eq_ignore_ascii_case(&tokens.account)
     {
-        return refuse(GmailSignInFailure::account_mismatch(expected, &account));
+        tokens.withdraw(http);
+        return refuse(GmailSignInFailure::account_mismatch(
+            expected,
+            &tokens.account,
+        ));
     }
     respond_to_callback_stream_with_copy(stream.as_mut(), true, copy);
     Ok(GrantedGmailSignIn {
-        account: account.clone(),
-        tokens: StoredGmailTokens {
-            access_token: exchanged.access_token,
-            refresh_token: exchanged.refresh_token,
-            expires_at_ms: exchanged.expires_at_ms,
-            account,
-        },
+        account: tokens.account.clone(),
+        tokens,
     })
 }
 
@@ -911,6 +914,7 @@ mod tests {
         .unwrap();
         assert_eq!(granted.tokens.refresh_token.as_deref(), Some("refresh-1"));
         assert_eq!(granted.account, "Maya@Example.com");
+        assert_eq!(http.requests.lock().unwrap().len(), 2);
     }
 
     #[test]
@@ -930,11 +934,36 @@ mod tests {
         assert_eq!(failure.code(), "account_mismatch");
         assert_eq!(failure.expected.as_deref(), Some("maya@example.com"));
         assert_eq!(failure.actual.as_deref(), Some("someone@example.com"));
+        assert_eq!(
+            http.requests.lock().unwrap().last().unwrap(),
+            "POST https://oauth2.googleapis.com/revoke"
+        );
         let status = GmailSignInStatus::ended(&failure);
         let json = serde_json::to_value(&status).unwrap();
         assert_eq!(json["state"], "failed");
         assert_eq!(json["error_code"], "account_mismatch");
         assert_eq!(json["actual"], "someone@example.com");
+    }
+
+    #[test]
+    fn an_unusable_profile_releases_the_grant() {
+        let attempt = attempt(None);
+        let http = google(crate::gmail::GMAIL_READONLY_SCOPE, "");
+        assert!(
+            receive_and_exchange(
+                &http,
+                &client(),
+                &attempt,
+                Some(&pasted(&attempt)),
+                Duration::from_secs(1),
+                &CallbackCopy::english()
+            )
+            .is_err()
+        );
+        assert_eq!(
+            http.requests.lock().unwrap().last().unwrap(),
+            "POST https://oauth2.googleapis.com/revoke"
+        );
     }
 
     #[test]
@@ -956,7 +985,13 @@ mod tests {
         assert_eq!(failure.outcome, GmailSignInOutcome::ScopeRefused);
         assert_eq!(failure.code(), "gmail_scope_refused");
         // Refused before the profile was read.
-        assert_eq!(http.requests.lock().unwrap().len(), 1);
+        assert_eq!(
+            *http.requests.lock().unwrap(),
+            [
+                "POST https://oauth2.googleapis.com/token",
+                "POST https://oauth2.googleapis.com/revoke",
+            ]
+        );
     }
 
     #[test]

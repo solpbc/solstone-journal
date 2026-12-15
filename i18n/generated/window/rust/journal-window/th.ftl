@@ -23782,7 +23782,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f7269676
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572 = สำหรับไฟล์ที่อยู่ใน journal ของคุณแล้ว จะเก็บเฉพาะสิ่งที่อ่านจากไฟล์
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e6572726f722e64656e696564 = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
 
@@ -23800,7 +23800,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e70726f7669646572 = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = การตัดการเชื่อมต่อจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์ คุณยังนำ solstone ออกได้ทุกเมื่อในการตั้งค่าการเข้าถึงของบุคคลที่สามในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะหยุดการลงชื่อเข้าใช้นี้ด้วย
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7265766f6b65 = disconnecting stops email sync here and removes your saved Google sign-in. when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account. you can also remove solstone in your Google account's third-party access settings.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e666f6c642e7363616e = journal ของคุณตรวจกล่องจดหมายผ่านอินเทอร์เฟซอีเมลของ Google เพื่อทำดัชนีส่วนหัวก่อน และเก็บเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
 
@@ -23860,9 +23860,15 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7375626d6974 = เชื่อมต่อด้วยรหัสผ่านแอป
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7265636f7665722e7761726e696e67 = switching to an app password removes your saved Google sign-in.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e2e696e = ลงชื่อเข้าใช้ด้วย Google
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7374617274696e67 = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e696e2e7761726e696e67 = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณเปลี่ยนรหัสผ่าน Google นำสิทธิ์เข้าถึงออกใน Google หรือ Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 

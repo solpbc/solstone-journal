@@ -4637,6 +4637,28 @@ fn switching_password_to_gmail_sign_in_keeps_choice_and_does_not_duplicate() {
     assert_eq!(std::fs::read(&choice_path).unwrap(), choice_before);
 }
 
+#[derive(Default)]
+struct OfflineGoogle(std::sync::atomic::AtomicUsize);
+
+impl solstone_core_oauth::ssrf::OAuthHttpClient for OfflineGoogle {
+    fn send(
+        &self,
+        request: &solstone_core_oauth::ssrf::HttpRequest,
+    ) -> std::result::Result<
+        solstone_core_oauth::ssrf::HttpResponse,
+        solstone_core_oauth::ssrf::SsrfFetchError,
+    > {
+        assert_eq!(request.url, crate::gmail::REVOKE_URL);
+        assert_eq!(request.method.as_str(), "POST");
+        assert_eq!(
+            request.body.as_deref(),
+            Some(b"token=fixture-refresh".as_slice())
+        );
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Err(solstone_core_oauth::ssrf::SsrfFetchError::Connect)
+    }
+}
+
 fn keep_gmail_sign_in(root: &std::path::Path) {
     use crate::gmail::GmailTokenStore;
     crate::gmail::CustodyGmailTokenStore::new(root)
@@ -4752,7 +4774,11 @@ fn an_app_password_replaces_a_stopped_google_sign_in_and_reads_over_imap() {
     let (stream, handle) = mock_server(parity_mail().imap).spawn();
     let mut client =
         ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
-    sync::update_password(root, "abcd 1234 efgh 5678", &mut client).unwrap();
+    let google = OfflineGoogle::default();
+    let lock = store::hold_sync_lock(root).unwrap();
+    sync::update_password_locked(root, "abcd 1234 efgh 5678", &mut client, &google).unwrap();
+    drop(lock);
+    assert_eq!(google.0.into_inner(), 1);
     client.logout().unwrap();
     let _ = handle.join();
 
@@ -4773,7 +4799,25 @@ fn disconnecting_a_gmail_api_mailbox_forgets_its_google_sign_in() {
     scan_api(root, parity_mail().api);
     keep_gmail_sign_in(root);
     assert!(gmail_sign_in_held(root));
-    sync::disconnect(root, now_ts()).unwrap();
+    let now = now_ts();
+    let zone = denver_tz();
+    sync::save_choice(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        now,
+        &zone,
+    )
+    .unwrap();
+    let mut reader =
+        crate::gmail::open_fixture(root, "maya@example.com", parity_mail().api).unwrap();
+    sync::run_sync(root, &mut reader, now, &zone, SyncOptions::default()).unwrap();
+    let before = landed_reply(root);
+    let google = OfflineGoogle::default();
+    sync::disconnect_with_google(root, now_ts(), &google).unwrap();
+    sync::disconnect_with_google(root, now_ts(), &google).unwrap();
+    assert_eq!(landed_reply(root), before);
+    assert_eq!(google.0.into_inner(), 1);
     assert!(!gmail_sign_in_held(root));
     assert!(!root.join(crate::sign_in::GMAIL_SIGN_IN_REL).exists());
     assert!(store::read_credentials(root).unwrap().is_none());
@@ -4785,7 +4829,17 @@ fn connecting_with_an_app_password_forgets_a_google_sign_in() {
     let root = dir.path();
     scan_api(root, parity_mail().api);
     keep_gmail_sign_in(root);
-    scan_imap(root, parity_mail().imap);
+    let google = OfflineGoogle::default();
+    let cfg = store::ImapConnectionConfig::gmail("other@example.com", "abcd1234efgh5678").unwrap();
+    let mut server = mock_server(parity_mail().imap);
+    server.expected_user = cfg.account.clone();
+    let (stream, handle) = server.spawn();
+    let mut client = ImapClient::from_stream(stream, &cfg.account, &cfg.password).unwrap();
+    sync::connect_and_verify_config_with_google(root, &cfg, &mut client, now_ts(), &google)
+        .unwrap();
+    client.logout().unwrap();
+    let _ = handle.join();
+    assert_eq!(google.0.into_inner(), 1);
     assert!(!gmail_sign_in_held(root));
     let creds = store::read_credentials(root).unwrap().unwrap();
     assert!(creds.auth_mode.is_password());

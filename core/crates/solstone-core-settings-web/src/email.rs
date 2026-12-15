@@ -442,7 +442,9 @@ fn expected_gmail_account(
     purpose: GmailSignInPurpose,
 ) -> Result<Option<String>, EmailError> {
     if purpose == GmailSignInPurpose::Connect {
-        return Ok(None);
+        // Snapshot the mailbox before leaving for Google. Connect may choose
+        // a different address, but must not replace a later connection.
+        return Ok(store::read_credentials(root)?.map(|c| c.account));
     }
     let creds = store::read_credentials(root)?
         .filter(|creds| creds.provider.eq_ignore_ascii_case(PROVIDER_GMAIL))
@@ -674,51 +676,93 @@ fn finish_gmail_attempt_and_verify(
         timeout,
         copy,
     )?;
-    keep_gmail_sign_in(svc, attempt.purpose, granted)
+    install_gmail_sign_in(
+        svc,
+        attempt.purpose,
+        attempt.expected_account.as_deref(),
+        granted,
+    )
 }
 
-/// Keep a checked Google sign-in and read the mailbox through it. Any
-/// failure here forgets the new sign-in and leaves the mailbox as it was: an
-/// app password, its choice and its exchanges stay.
-fn keep_gmail_sign_in(
+/// The reader opens from custody, so a grant is provisional until the
+/// mailbox verifies and its credentials have been saved under the sync lock.
+fn install_gmail_sign_in(
     svc: &EmailService,
     purpose: GmailSignInPurpose,
+    original: Option<&str>,
     granted: GrantedGmailSignIn,
 ) -> Result<(bool, Value), GmailSignInFailure> {
     let storage =
         |err: EmailError| GmailSignInFailure::with_code(GmailSignInOutcome::Storage, err.code());
-    // The mailbox may have changed while the owner was at Google.
-    if let Some(expected) = expected_gmail_account(&svc.root, purpose).map_err(|err| {
-        GmailSignInFailure::with_code(GmailSignInOutcome::VerifyFailed, err.code())
-    })? && !expected.eq_ignore_ascii_case(&granted.account)
-    {
-        return Err(GmailSignInFailure::account_mismatch(
-            &expected,
-            &granted.account,
-        ));
-    }
-    let meta = store::read_account(&svc.root).map_err(storage)?;
-    let mut cfg = ImapConnectionConfig::gmail_api(&granted.account).map_err(storage)?;
-    if let Some(meta) = meta.filter(|m| m.account.eq_ignore_ascii_case(&granted.account)) {
-        cfg.sent_folder_override = meta.sent_folder_override;
-        cfg.extra_owner_aliases = meta.extra_owner_aliases;
-    }
-    CustodyGmailTokenStore::new(&svc.root)
-        .store(&granted.tokens)
-        .map_err(storage)?;
-    let forget = |err: EmailError| {
-        if let Err(clear) = solstone_core_email::sign_in::remove_gmail(&svc.root) {
-            log::warn!("could not forget an unverified Google sign-in: {clear}");
-        }
+    let verify = |err: EmailError| {
         GmailSignInFailure::with_code(GmailSignInOutcome::VerifyFailed, err.code())
     };
-    let mut source = (svc.opener)(&cfg).map_err(forget)?;
-    if let Err(err) =
-        sync::connect_and_verify_config(&svc.root, &cfg, source.as_mut(), Timestamp::now())
-    {
-        let _ = source.logout();
-        return Err(forget(err));
+    let http = svc.google.http.as_ref();
+    let mut saved = false;
+    let result = (|| {
+        let _lock = store::hold_sync_lock(&svc.root).map_err(storage)?;
+        let current = expected_gmail_account(&svc.root, purpose).map_err(verify)?;
+        if purpose == GmailSignInPurpose::Connect {
+            if current.as_deref() != original {
+                return Err(GmailSignInFailure::new(GmailSignInOutcome::Busy));
+            }
+        } else if let Some(expected) = current
+            && !expected.eq_ignore_ascii_case(&granted.account)
+        {
+            return Err(GmailSignInFailure::account_mismatch(
+                &expected,
+                &granted.account,
+            ));
+        }
+        let meta = store::read_account(&svc.root).map_err(storage)?;
+        let mut cfg = ImapConnectionConfig::gmail_api(&granted.account).map_err(storage)?;
+        if let Some(meta) = meta.filter(|m| m.account.eq_ignore_ascii_case(&granted.account)) {
+            cfg.sent_folder_override = meta.sent_folder_override;
+            cfg.extra_owner_aliases = meta.extra_owner_aliases;
+        }
+        let custody = CustodyGmailTokenStore::new(&svc.root);
+        let previous = match custody.load() {
+            Ok(tokens) => tokens,
+            Err(EmailError::GmailSignInNeeded) => None,
+            Err(err) => return Err(storage(err)),
+        };
+        // Revocation covers this project for the whole account, including
+        // any new sign-in to that same account.
+        let replaced = previous.filter(|old| !old.account.eq_ignore_ascii_case(&granted.account));
+        custody.store(&granted.tokens).map_err(storage)?;
+        let verified = (svc.opener)(&cfg).and_then(|mut source| {
+            source
+                .list_mailboxes()
+                .and_then(|mailboxes| {
+                    sync::connect_and_verify_config_locked(
+                        &svc.root,
+                        &cfg,
+                        &mailboxes,
+                        Timestamp::now(),
+                        http,
+                        || saved = true,
+                    )
+                })
+                .inspect_err(|_| {
+                    let _ = source.logout();
+                })?;
+            Ok(source)
+        });
+        if saved {
+            if let Some(old) = replaced {
+                old.withdraw(http);
+            }
+        } else if let Some(old) = replaced {
+            custody.store(&old).map_err(storage)?;
+        } else {
+            custody.clear().map_err(storage)?;
+        }
+        Ok((verified.map_err(verify)?, cfg))
+    })();
+    if !saved {
+        granted.tokens.withdraw(http);
     }
+    let (source, cfg) = result?;
     if purpose == GmailSignInPurpose::Switch {
         record_switch_receipt(&svc.root);
     }
@@ -1728,9 +1772,13 @@ fn finish_oauth_attempt_and_verify(
             return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
         }
     };
-    if let Err(err) =
-        sync::connect_and_verify_config(&svc.root, &cfg, source.as_mut(), Timestamp::now())
-    {
+    if let Err(err) = sync::connect_and_verify_config_with_google(
+        &svc.root,
+        &cfg,
+        source.as_mut(),
+        Timestamp::now(),
+        svc.google.http.as_ref(),
+    ) {
         let _ = source.logout();
         let _ = email_oauth::sign_out(&svc.root);
         return Err((EmailOAuthOutcome::ImapFailed, Some(err.code().to_owned())));
@@ -1989,9 +2037,13 @@ async fn connect_email(svc: EmailService, body: Bytes) -> Response {
     let svc_bg = svc.clone();
     let result = tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let mut source = (svc_bg.opener)(&cfg)?;
-        if let Err(err) =
-            sync::connect_and_verify_config(&svc_bg.root, &cfg, source.as_mut(), Timestamp::now())
-        {
+        if let Err(err) = sync::connect_and_verify_config_with_google(
+            &svc_bg.root,
+            &cfg,
+            source.as_mut(),
+            Timestamp::now(),
+            svc_bg.google.http.as_ref(),
+        ) {
             let _ = source.logout();
             return Err(err);
         }
@@ -2253,6 +2305,7 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
 
     let svc_bg = svc.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
+        let lock = store::hold_sync_lock(&svc_bg.root)?;
         let meta = store::read_account(&svc_bg.root)?;
         let creds = store::read_credentials(&svc_bg.root)?;
         let mut cfg = if let Some(ref c) = creds {
@@ -2291,10 +2344,16 @@ async fn replace_password(svc: EmailService, body: Bytes) -> Response {
         cfg.oauth_issuer = None;
 
         let mut source = (svc_bg.opener)(&cfg)?;
-        if let Err(err) = sync::update_password(&svc_bg.root, &norm_password, source.as_mut()) {
+        if let Err(err) = sync::update_password_locked(
+            &svc_bg.root,
+            &norm_password,
+            source.as_mut(),
+            svc_bg.google.http.as_ref(),
+        ) {
             let _ = source.logout();
             return Err(err);
         }
+        drop(lock);
         let has_choice = store::read_choice(&svc_bg.root)?.is_some();
         if has_choice {
             update_email_schedule(&svc_bg.root, true)?;
@@ -2326,7 +2385,7 @@ async fn disconnect_email(svc: EmailService) -> Response {
         let _ = store::request_cancel(&svc_bg.root);
         update_email_schedule(&svc_bg.root, false)?;
         svc_bg.resync_requested.store(false, Ordering::SeqCst);
-        sync::disconnect(&svc_bg.root, Timestamp::now())?;
+        sync::disconnect_with_google(&svc_bg.root, Timestamp::now(), svc_bg.google.http.as_ref())?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
             "success": true,
@@ -3986,6 +4045,7 @@ mod tests {
 
     /// Google's token endpoint and Gmail profile, scripted.
     struct ScriptedGoogle {
+        withdrawals: Arc<Mutex<Vec<String>>>,
         account: String,
     }
 
@@ -3997,6 +4057,13 @@ mod tests {
             solstone_core_oauth::ssrf::HttpResponse,
             solstone_core_oauth::ssrf::SsrfFetchError,
         > {
+            if request.url == solstone_core_email::gmail::REVOKE_URL {
+                assert_eq!(request.method.as_str(), "POST");
+                self.withdrawals
+                    .lock()
+                    .unwrap()
+                    .push(String::from_utf8(request.body.clone().unwrap()).unwrap());
+            }
             let body = if request
                 .url
                 .starts_with(solstone_core_email::gmail::TOKEN_URL)
@@ -4027,6 +4094,7 @@ mod tests {
     }
 
     struct GoogleMailbox {
+        withdrawals: Arc<Mutex<Vec<String>>>,
         root: tempfile::TempDir,
         svc: EmailService,
         router: Router,
@@ -4095,9 +4163,11 @@ mod tests {
                 state: Arc::clone(&opener_state),
             }))
         });
+        let withdrawals = Arc::default();
         let svc = EmailService::with_opener(root.path().to_path_buf(), opener).with_google(
             google_client(),
             Arc::new(ScriptedGoogle {
+                withdrawals: Arc::clone(&withdrawals),
                 account: GOOGLE_ACCOUNT.into(),
             }),
         );
@@ -4108,6 +4178,7 @@ mod tests {
         );
         GoogleMailbox {
             root,
+            withdrawals,
             svc,
             router,
             shared,
@@ -4174,6 +4245,15 @@ mod tests {
         fn choice_bytes(&self) -> Vec<u8> {
             std::fs::read(store::config_dir(self.path()).join("choice.json")).unwrap()
         }
+    }
+
+    fn keep_gmail_sign_in(
+        svc: &EmailService,
+        purpose: GmailSignInPurpose,
+        granted: GrantedGmailSignIn,
+    ) -> Result<(bool, Value), GmailSignInFailure> {
+        let original = expected_gmail_account(&svc.root, purpose).unwrap();
+        install_gmail_sign_in(svc, purpose, original.as_deref(), granted)
     }
 
     fn granted(account: &str) -> GrantedGmailSignIn {
@@ -4260,6 +4340,7 @@ mod tests {
             snapshot_value(&mailbox.svc).unwrap()["gmail_switch_receipt"],
             false
         );
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
     }
 
     #[tokio::test]
@@ -4279,6 +4360,79 @@ mod tests {
         assert!(creds.auth_mode.is_password());
         assert!(!creds.app_password.is_empty());
         assert!(!mailbox.sign_in_held());
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
+    }
+
+    #[tokio::test]
+    async fn replacing_a_google_mailbox_releases_only_the_discarded_grant() {
+        let mailbox = google_mailbox();
+        let purpose = GmailSignInPurpose::Connect;
+        keep_gmail_sign_in(&mailbox.svc, purpose, granted(GOOGLE_ACCOUNT)).unwrap();
+        wait_until_idle(&mailbox.svc).await;
+        let custody = CustodyGmailTokenStore::new(mailbox.path());
+        let other = || {
+            let mut grant = granted("second@example.test");
+            grant.tokens.refresh_token = Some("second".into());
+            grant
+        };
+        let stale = install_gmail_sign_in(&mailbox.svc, purpose, None, other()).unwrap_err();
+        assert_eq!(stale.outcome, GmailSignInOutcome::Busy);
+        mailbox.shared.lock().unwrap().all_mail_hidden = true;
+        let failed = keep_gmail_sign_in(&mailbox.svc, purpose, other()).unwrap_err();
+        assert_eq!(failed.code(), "all_mail_hidden");
+        assert_eq!(custody.load().unwrap().unwrap().account, GOOGLE_ACCOUNT);
+        assert_eq!(
+            store::read_credentials(mailbox.path())
+                .unwrap()
+                .unwrap()
+                .account,
+            GOOGLE_ACCOUNT
+        );
+        assert_eq!(
+            *mailbox.withdrawals.lock().unwrap(),
+            ["token=second", "token=second"]
+        );
+        mailbox.shared.lock().unwrap().all_mail_hidden = false;
+        keep_gmail_sign_in(&mailbox.svc, purpose, other()).unwrap();
+        wait_until_idle(&mailbox.svc).await;
+        assert_eq!(
+            custody.load().unwrap().unwrap().account,
+            "second@example.test"
+        );
+        assert_eq!(
+            *mailbox.withdrawals.lock().unwrap(),
+            ["token=second", "token=second", "token=refresh-1"]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_late_state_error_does_not_withdraw_the_mailbox_already_saved() {
+        let mailbox = google_mailbox();
+        let purpose = GmailSignInPurpose::Connect;
+        keep_gmail_sign_in(&mailbox.svc, purpose, granted(GOOGLE_ACCOUNT)).unwrap();
+        wait_until_idle(&mailbox.svc).await;
+        let path = mailbox.path().join("config/email/state.json");
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(path).unwrap();
+        let mut next = granted("second@example.test");
+        next.tokens.refresh_token = Some("second".into());
+        assert!(keep_gmail_sign_in(&mailbox.svc, purpose, next).is_err());
+        assert_eq!(
+            store::read_credentials(mailbox.path())
+                .unwrap()
+                .unwrap()
+                .account,
+            "second@example.test"
+        );
+        assert_eq!(
+            CustodyGmailTokenStore::new(mailbox.path())
+                .load()
+                .unwrap()
+                .unwrap()
+                .account,
+            "second@example.test"
+        );
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
     }
 
     #[tokio::test]
@@ -4322,6 +4476,7 @@ mod tests {
         assert!(status["attention_reason"].is_null());
         assert_eq!(status["gmail_switch_receipt"], false);
         assert!(mailbox.sign_in_held());
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
     }
 
     #[tokio::test]
@@ -4348,6 +4503,15 @@ mod tests {
                 .as_deref(),
             Some("gmail_sign_in_needed")
         );
+        let (st, _) = mailbox
+            .send(
+                Request::delete("/app/sources/api/email")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(mailbox.withdrawals.lock().unwrap().is_empty());
     }
 
     #[tokio::test]
@@ -4382,6 +4546,7 @@ mod tests {
         assert!(!mailbox.path().join("config/gmail-sign-in.json").exists());
         assert!(body["status"]["attention_reason"].is_null());
         assert_eq!(body["status"]["auth_mode"], "password");
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
     }
 
     #[tokio::test]
@@ -4405,6 +4570,7 @@ mod tests {
         assert_eq!(st, StatusCode::OK);
         assert!(!mailbox.sign_in_held());
         assert!(!mailbox.path().join("config/gmail-sign-in.json").exists());
+        assert_eq!(*mailbox.withdrawals.lock().unwrap(), ["token=refresh-1"]);
     }
 
     #[tokio::test]

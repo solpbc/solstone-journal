@@ -290,6 +290,12 @@ impl ImapConnectionConfig {
     /// Reconstruct a validated connection config from stored credentials and
     /// optional account metadata.
     pub fn from_credentials(creds: &Credentials, meta: Option<&AccountMeta>) -> Result<Self> {
+        if let Some(meta) = meta
+            && (!meta.account.eq_ignore_ascii_case(&creds.account)
+                || !meta.provider.eq_ignore_ascii_case(&creds.provider))
+        {
+            return Err(EmailError::Storage("mailbox change is incomplete".into()));
+        }
         let provider = normalize_provider(&creds.provider)?;
         let account = normalize_email_address(&creds.account)?;
         let username = match creds.username.as_deref() {
