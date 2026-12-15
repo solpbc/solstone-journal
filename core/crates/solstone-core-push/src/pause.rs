@@ -569,7 +569,7 @@ pub(crate) fn remove_cid_locked(journal: &Path, cid: &str) -> Result<(), crate::
     Ok(())
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn revoke_locked(journal: &Path, cid: &str) -> Result<(), crate::PushStoreError> {
     let path = pause_path(journal);
     crate::store::check_cleanup_entry(&path, false)?;

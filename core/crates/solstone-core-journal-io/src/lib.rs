@@ -145,8 +145,9 @@ pub use atomic::{
 };
 #[cfg(windows)]
 pub use atomic::{
-    NtfsPublicationError, checkpoint_ntfs_ledger, checkpoint_ntfs_operation, confirm_ntfs_record,
-    preflight_ntfs_ledger, publish_ntfs_record, remove_ntfs_stage, replace_ntfs_observed,
+    NtfsPublicationError, checkpoint_ntfs_ledger, checkpoint_ntfs_operation,
+    confirm_ntfs_observation, confirm_ntfs_record, preflight_ntfs_ledger, publish_ntfs_record,
+    remove_ntfs_stage, replace_ntfs_observed,
 };
 #[cfg(all(windows, feature = "test-hooks"))]
 pub use atomic::{

@@ -32,12 +32,12 @@ impl Generations {
         self.history.removed.contains(&cid)
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn revoked_certificates(&self) -> Removal {
         self.affected(self.history.removed.clone())
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn successions(&self) -> impl Iterator<Item = (Cid, Cid)> + '_ {
         self.history
             .successors
@@ -45,7 +45,7 @@ impl Generations {
             .map(|(&parent, &child)| (parent, child))
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn issued_children(&self) -> impl Iterator<Item = (Cid, (Cid, bool))> + '_ {
         self.history
             .rekeys
@@ -53,7 +53,7 @@ impl Generations {
             .map(|(&child, edge)| (child, (edge.issuer, edge.pending)))
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn moved_parents(&self) -> impl Iterator<Item = Cid> + '_ {
         self.history.rows.values().filter_map(|r| {
             r.origin

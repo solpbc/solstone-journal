@@ -109,7 +109,10 @@ fn prepared_choice_losing_to_enforcement_releases_ingest_on_retry() {
     let v = h.view();
     let child = h.run(Some(&v)).unwrap().response.cid;
     let raw = body(Choice::SameDevice, FIRST, None);
+    #[cfg(unix)]
     h.files.fail_history.store(true, Ordering::Release);
+    #[cfg(windows)]
+    fail(Event::Barrier);
     assert_eq!(
         h.choose(&child, &raw, &h.access(&v, &live, false))
             .unwrap_err()
@@ -117,6 +120,12 @@ fn prepared_choice_losing_to_enforcement_releases_ingest_on_retry() {
         503
     );
     assert!(ingest_blocked(h.journal.path(), &child).unwrap());
+    #[cfg(windows)]
+    let lost = read_migration_records(h.journal.path())
+        .unwrap()
+        .decisions
+        .pop()
+        .unwrap();
     let v = h.view();
     h.enforce(&h.issuer);
     let access = h.access(&v, &live, false);
@@ -145,6 +154,24 @@ fn prepared_choice_losing_to_enforcement_releases_ingest_on_retry() {
             .decisions
             .is_empty()
     );
+    #[cfg(windows)]
+    let v = {
+        write_decision(h.journal.path(), &lost).unwrap();
+        let v = reopen(&h).unwrap();
+        assert!(!ingest_blocked(h.journal.path(), &child).unwrap());
+        assert!(!ingest_blocked(h.journal.path(), &h.issuer).unwrap());
+        assert!(
+            h.files
+                .with_lock(false, |s| publication::inspect_legacy(s, &v, 11, |home| {
+                    home.may_choose(dig(&h.issuer), true)
+                }))
+                .unwrap()
+                .unwrap()
+        );
+        v
+    };
+    #[cfg(windows)]
+    let access = h.access(&v, &live, false);
     h.choose(&child, &body(Choice::NewDevice, SECOND, None), &access)
         .unwrap();
 }
@@ -264,7 +291,11 @@ fn prepared_choice_requires_live_target_or_proven_retirement() {
             )
             .unwrap_err()
             .status_code(),
-            403
+            if cfg!(windows) && wrong_home {
+                503
+            } else {
+                403
+            }
         );
         h.files
             .with_lock(false, |s| {
@@ -279,6 +310,7 @@ fn prepared_choice_requires_live_target_or_proven_retirement() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn visible_prepare_needs_a_fresh_barrier_and_failed_write_spares_target() {
     let h = Home::new();
@@ -415,7 +447,10 @@ fn missing_retired_row_does_not_skip_frozen_label_or_promote_an_orphan() {
         "Issuer"
     );
     assert_eq!(fs::read(&orphan).unwrap(), b"{");
+    #[cfg(unix)]
     std::os::unix::fs::symlink(&orphan, dir.join(".tmp_link.tmp")).unwrap();
+    #[cfg(windows)]
+    fs::hard_link(&orphan, dir.join(".tmp_link.tmp")).unwrap();
     assert!(seed::checked_records(&h.target).is_err());
     assert_eq!(ingest_blocked(path, &child).unwrap_err().status_code(), 503);
 }
@@ -799,13 +834,39 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
     let root = h.target.root();
     let path = root.canonical_path();
     let file = path.join("link/devices.json");
+    #[cfg(windows)]
+    let keep = {
+        let ledger = authorization_path(path);
+        let mut rows: Vec<Value> = serde_json::from_slice(&fs::read(&ledger).unwrap()).unwrap();
+        let current = rows
+            .iter_mut()
+            .find(|row| row["fingerprint"] == child)
+            .unwrap();
+        current["future"] = json!({"nested":["preserved"]});
+        let keep = serde_json::to_string(current).unwrap();
+        fs::write(ledger, serde_json::to_vec(&rows).unwrap()).unwrap();
+        keep
+    };
     fs::write(&file, b"{").unwrap();
-    h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access)
-        .unwrap();
+    let result = h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access);
+    #[cfg(unix)]
+    result.unwrap();
+    #[cfg(windows)]
+    {
+        assert_eq!(result.unwrap_err().status_code(), 503);
+        assert!(
+            fs::read_to_string(authorization_path(path))
+                .unwrap()
+                .contains(&keep)
+        );
+    }
     assert_eq!(h.rows(), 1);
     let row = json!({"last_seen_at":"2026-09-06T15:17:10Z"});
     let saved = json!({(h.issuer.clone()):row,(child.clone()):row,(OTHER):row});
     fs::write(&file, serde_json::to_vec(&saved).unwrap()).unwrap();
+    #[cfg(windows)]
+    h.choose(&child, &body(Choice::SameDevice, FIRST, None), &access)
+        .unwrap();
     assert!(remove(&access, path, &child).unwrap());
     assert_eq!(
         serde_json::from_slice::<Value>(&fs::read(&file).unwrap()).unwrap(),
@@ -813,7 +874,7 @@ fn removal_retries_predecessor_metadata_after_a_failed_choice_cleanup() {
     );
 }
 
-#[cfg(feature = "test-hooks")]
+#[cfg(all(unix, feature = "test-hooks"))]
 #[test]
 fn ledger_directory_failure_after_revoke_requires_retry_and_keeps_unrelated_bytes() {
     use solstone_core_journal_io::{
@@ -1078,6 +1139,7 @@ fn preupgrade_push_retry_after_chooser_removal_never_invents_succession() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn dangling_activity_metadata_requires_repair_after_revocation() {
     let h = Home::new();
@@ -1113,6 +1175,7 @@ fn reopen(h: &Home) -> Result<ProofView, MigrationError> {
     )
 }
 
+#[cfg(unix)]
 #[test]
 fn reopen_cleans_only_the_recovered_removal_across_both_protected_survivors() {
     for survived in [true, false] {
@@ -1303,9 +1366,19 @@ fn startup_rejects_unknown_bindings_and_failed_final_checks() {
         .is_err()
     );
     reopen(&h).unwrap();
-    fs::remove_file(journal.join("link/spl2/credentials")).unwrap();
+    #[cfg(unix)]
+    let keys = journal.join("link/spl2/credentials");
+    #[cfg(windows)]
+    let keys = fs::read_dir(h._account.path())
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path()
+        .join("credentials");
+    fs::remove_file(&keys).unwrap();
     assert!(reopen(&h).is_err());
-    assert!(!journal.join("link/spl2/credentials").exists());
+    assert!(!keys.exists());
 }
 
 #[test]
@@ -1577,4 +1650,273 @@ fn offline_cleanup_never_creates_a_sidecar_in_a_replacement_link() {
     fs::remove_dir(&dir).unwrap();
     fs::rename(saved, dir).unwrap();
     reopen(&h).unwrap();
+}
+
+#[cfg(all(windows, feature = "test-hooks"))]
+#[test]
+fn windows_choice_and_push_retry_reconfirm_the_visible_files() {
+    use solstone_core_journal_io::{
+        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
+        windows_file_identity,
+    };
+    let h = Home::new();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let raw = body(Choice::SameDevice, FIRST, None);
+    let failed = |file: &Path| {
+        let file = fs::File::open(file).unwrap();
+        assert_eq!(
+            take_failed_ntfs_flush(),
+            Some(windows_file_identity(&file).unwrap())
+        );
+    };
+    let intent = path
+        .join("link/device-migrations/decisions")
+        .join(format!("{FIRST}.json"));
+    let (result, _, _) = faults([("observed-writable", 1, 5)], || {
+        h.choose(&child, &raw, &access)
+    });
+    assert_eq!(result.unwrap_err().status_code(), 503);
+    failed(&intent);
+    assert_eq!(h.rows(), 2);
+    assert!(access.drain.borrow().is_none());
+    let expected = h.choose(&child, &raw, &access).unwrap();
+    let registry = path.join("config/push-registry.json");
+    let sibling = br#"{"devices":[{"cid":"sibling"}]}"#;
+    fs::write(&registry, sibling).unwrap();
+    let finish = || record_push_result_checked(path, &child, FIRST, true, Some(&access));
+    for _ in 0..2 {
+        let (result, _, _) = faults([("observed-writable", 1, 5)], finish);
+        assert_eq!(result.unwrap_err().status_code(), 503);
+        failed(&registry);
+        assert_eq!(
+            pending_push_cid_checked(path, &child, FIRST, Some(&access))
+                .unwrap()
+                .as_ref(),
+            Some(&h.issuer)
+        );
+    }
+    assert_eq!(finish().unwrap(), expected);
+    assert_eq!(fs::read(registry).unwrap(), sibling);
+    assert!(
+        pending_push_cid_checked(path, &child, FIRST, Some(&access))
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[cfg(all(windows, feature = "test-hooks"))]
+#[test]
+fn windows_removal_survives_failed_ledger_flush_and_startup_repairs() {
+    use solstone_core_journal_io::{
+        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
+        windows_file_identity,
+    };
+    let h = Home::new();
+    let live = Registry::default();
+    let view = h.view();
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let access = h.access(&view, &live, false);
+    let (result, _, _) = faults([("ledger-writable", 1, 5)], || {
+        remove(&access, path, &child)
+    });
+    assert!(result.is_err());
+    assert_eq!(
+        take_failed_ntfs_flush(),
+        Some(windows_file_identity(&fs::File::open(authorization_path(path)).unwrap()).unwrap())
+    );
+    let current = reopen(&h).unwrap();
+    assert_eq!(h.rows(), 1);
+    assert!(AuthorizationLedger::new(path).is_authorized(&h.issuer));
+    assert_eq!(h.run(Some(&current)).unwrap_err().status_code(), 403);
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_decision_case_does_not_change_a_prior_choice() {
+    let h = Home::new();
+    let live = Registry::default();
+    let view = h.view();
+    let access = h.access(&view, &live, false);
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let raw = body(Choice::NewDevice, FIRST, None);
+    let expected = h.choose(&child, &raw, &access).unwrap();
+    assert_eq!(
+        h.choose(
+            &child,
+            &body(
+                Choice::ReplaceDevice,
+                &FIRST.to_ascii_uppercase(),
+                Some(&h.issuer)
+            ),
+            &access
+        )
+        .unwrap_err()
+        .reason,
+        Code::MigrationOperationConflict
+    );
+    assert_eq!(h.choose(&child, &raw, &access).unwrap(), expected);
+    assert_eq!(h.rows(), 2);
+}
+
+#[cfg(all(windows, feature = "test-hooks"))]
+#[test]
+fn windows_restart_rechecks_push_after_standalone_removal() {
+    use solstone_core_journal_io::{
+        atomic::{run_with_windows_detailed_atomic_faults as faults, take_failed_ntfs_flush},
+        windows_file_identity,
+    };
+    let h = Home::new();
+    let live = Registry::default();
+    let view = h.view();
+    let child = h.run(Some(&view)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let registry = path.join("config/push-registry.json");
+    let sibling = br#"{"devices":[{"cid":"sibling"}]}"#;
+    fs::write(&registry, sibling).unwrap();
+    let id = windows_file_identity(&fs::File::open(&registry).unwrap()).unwrap();
+    let fault = [("push-writable", 1, 5)];
+    let (result, _, _) = faults(fault, || {
+        remove(&h.access(&view, &live, false), path, &child)
+    });
+    assert_eq!(result.unwrap_err().status_code(), 503);
+    assert_eq!(take_failed_ntfs_flush(), Some(id));
+    assert_eq!(h.rows(), 1);
+    let (result, _, _) = faults(fault, || reopen(&h));
+    assert!(result.is_err());
+    assert_eq!(take_failed_ntfs_flush(), Some(id));
+    let current = reopen(&h).unwrap();
+    assert_eq!(h.run(Some(&current)).unwrap_err().status_code(), 403);
+    assert!(AuthorizationLedger::new(path).is_authorized(&h.issuer));
+    assert_eq!(fs::read(registry).unwrap(), sibling);
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_moved_predecessor_loses_only_its_own_pending_choice() {
+    use spl_core::movement::MoveRequest;
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let mut ledger = AuthorizationLedger::new(path);
+    for cid in [OLD, OTHER] {
+        let mut row = ledger.get(&h.issuer).unwrap();
+        row.fingerprint = cid.into();
+        ledger.add(row).unwrap();
+    }
+    let access = h.access(&v, &live, false);
+    for (caller, bytes) in [
+        (child.as_str(), body(Choice::SameDevice, FIRST, None)),
+        (OTHER, body(Choice::ReplaceDevice, SECOND, Some(OLD))),
+    ] {
+        fail(Event::Barrier);
+        assert_eq!(
+            h.choose(caller, &bytes, &access).unwrap_err().status_code(),
+            503
+        );
+        assert!(ingest_blocked(path, caller).unwrap());
+    }
+    h.enforce(&h.issuer);
+    let pem = csr().1;
+    let leaf = sign_csr(&generate_ca().unwrap(), &pem, "Phone").unwrap();
+    let leaf = parse_x509_pem(leaf.pem().as_bytes()).unwrap().1.contents;
+    let der = parse_x509_pem(pem.as_bytes()).unwrap().1.contents;
+    let wire = MoveRequest::encode(&[14; 16], &[47; 32], &der).unwrap();
+    let request = MoveRequest::decode(&wire).unwrap();
+    h.files
+        .with_lock(false, |store| {
+            publication::stage_move(store, [1; 16], request, [2; 16], [32; 32], &leaf, 12).unwrap();
+            publication::promote(store, [2; 16], 13).unwrap();
+        })
+        .unwrap();
+    reopen(&h).unwrap();
+    assert!(!ingest_blocked(path, &child).unwrap());
+    assert!(!ingest_blocked(path, &h.issuer).unwrap());
+    assert!(ingest_blocked(path, OTHER).unwrap());
+    assert!(ingest_blocked(path, OLD).unwrap());
+    let kept = read_migration_records(path).unwrap().decisions;
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].decision_id, SECOND);
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_new_device_requires_the_held_ledger_even_on_replay() {
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    let access = h.access(&v, &live, false);
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let alias = path.join("alias.json");
+    let raw = body(Choice::NewDevice, FIRST, None);
+    let refuse = || {
+        fs::hard_link(authorization_path(path), &alias).unwrap();
+        assert_eq!(
+            h.choose(&child, &raw, &access).unwrap_err().status_code(),
+            503
+        );
+        fs::remove_file(&alias).unwrap();
+    };
+    refuse();
+    assert!(read_migration_records(path).unwrap().decisions.is_empty());
+    h.files
+        .with_lock(false, |s| {
+            publication::inspect_legacy(s, &v, 12, |home| {
+                assert!(home.issuance_pending(dig(&child)));
+            })
+        })
+        .unwrap()
+        .unwrap();
+    let response = h.choose(&child, &raw, &access).unwrap();
+    refuse();
+    assert_eq!(h.choose(&child, &raw, &access).unwrap(), response);
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_push_requires_the_current_service_until_completion() {
+    use std::sync::atomic::AtomicBool;
+    let h = Home::new();
+    let v = h.view();
+    let live = Registry::default();
+    let child = h.run(Some(&v)).unwrap().response.cid;
+    let active = Arc::new(AtomicBool::new(true));
+    let current = || active.load(Ordering::Acquire);
+    let mut access = h.access(&v, &live, false);
+    access.link.active = &current;
+    let root = h.target.root();
+    let path = root.canonical_path();
+    let expected = h
+        .choose(&child, &body(Choice::SameDevice, FIRST, None), &access)
+        .unwrap();
+    let stop = active.clone();
+    on(Event::Push, move || {
+        stop.store(false, Ordering::Release);
+        Ok(())
+    });
+    assert!(record_push_result_checked(path, &child, FIRST, true, Some(&access)).is_err());
+    assert!(pending_push_cid_checked(path, &child, FIRST, Some(&access)).is_err());
+    assert_eq!(
+        read_migration_records(path).unwrap().decisions[0].checkpoint,
+        DecisionCheckpoint::AuthRetired
+    );
+    let view = reopen(&h).unwrap();
+    let fresh = h.access(&view, &live, false);
+    assert_eq!(
+        record_push_result_checked(path, &child, FIRST, true, Some(&fresh)).unwrap(),
+        expected
+    );
+    assert!(record_push_result_checked(path, &child, FIRST, true, Some(&access)).is_err());
 }

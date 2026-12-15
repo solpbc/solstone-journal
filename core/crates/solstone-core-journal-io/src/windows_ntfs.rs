@@ -93,6 +93,7 @@ pub(crate) fn local_ntfs(parent: &WindowsFlatDirectory) -> bool {
 
 enum Parent<'a> {
     Private(&'a PrivateDirectory),
+    Observed(&'a WindowsFlatDirectory),
     Ledger(&'a WindowsFlatDirectory, &'a crate::BoundParentLock),
     Operation(
         &'a WindowsFlatDirectory,
@@ -107,7 +108,7 @@ impl std::ops::Deref for Parent<'_> {
     fn deref(&self) -> &Self::Target {
         match self {
             Self::Private(dir) => dir,
-            Self::Ledger(dir, _) | Self::Operation(dir, ..) => dir,
+            Self::Observed(dir) | Self::Ledger(dir, _) | Self::Operation(dir, ..) => dir,
         }
     }
 }
@@ -124,6 +125,11 @@ impl Record<'_> {
         (self.authority)().ok()?;
         match self.parent {
             Parent::Private(parent) => private_parent(parent).then_some(())?,
+            Parent::Observed(parent) => {
+                if !parent.is_local_ntfs() || !super::current_parent(parent) {
+                    return None;
+                }
+            }
             Parent::Operation(parent, link, lock) => {
                 if !preflight_ntfs_ledger(link, lock) {
                     return None;
@@ -155,7 +161,7 @@ impl Record<'_> {
     fn identify(&self, file: &OwnedHandle) -> Option<WindowsFileIdentity> {
         match self.parent {
             Parent::Private(_) => private_file(file.as_raw_handle()).then_some(())?,
-            Parent::Ledger(..) | Parent::Operation(..) => {
+            Parent::Observed(_) | Parent::Ledger(..) | Parent::Operation(..) => {
                 (crate::windows_identity::file_link_count(file.as_raw_handle()).ok()? == 1)
                     .then_some(())?;
             }
@@ -209,6 +215,11 @@ impl Record<'_> {
             || match self.parent {
                 Parent::Ledger(..) => checkpoint("ledger-writable").is_err(),
                 Parent::Operation(..) => checkpoint("operation-writable").is_err(),
+                Parent::Observed(_) => {
+                    checkpoint("observed-writable").is_err()
+                        || (self.name == OsStr::new("push-registry.json")
+                            && checkpoint("push-writable").is_err())
+                }
                 Parent::Private(_) => false,
             } {
             access & !GENERIC_WRITE
@@ -288,6 +299,20 @@ fn replace(
     }
     record.confirm(expected, contents).ok_or(Uncertain)?;
     Ok(expected)
+}
+
+/// Reconfirm a retained, single-link observation without creating or replacing a file.
+pub fn confirm_ntfs_observation(
+    parent: &WindowsFlatDirectory,
+    read: &crate::windows_sync_dir::RetainedRead,
+    authority: &dyn Fn() -> Result<(), String>,
+) -> Result<(), NtfsPublicationError> {
+    let record = Record {
+        parent: Parent::Observed(parent),
+        name: &read.observation().entry.name,
+        authority,
+    };
+    checkpoint_public(record, Some(read), None)
 }
 
 /// Prove the ledger can use the NTFS barrier before retiring a predecessor.

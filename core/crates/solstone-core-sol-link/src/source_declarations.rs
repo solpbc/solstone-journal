@@ -141,7 +141,7 @@ pub(crate) fn remove_locked(root: &Path, cid: &str) -> Result<(), DeclarationErr
     remove_from(root, cid, read(root)?)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn retire_locked(root: &Path, cid: &str) -> Result<(), DeclarationError> {
     let rows = match fs::read(root.join(FILE)) {
         Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| DeclarationError::Unavailable)?,

@@ -35,7 +35,7 @@ pub use history::{
     remember_quiet, sync_external_change, valid_hex_id, withdraw_describe_episodes,
 };
 pub use router::api_router;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub use store::revoke_cid_registrations;
 pub use store::{PushStoreError, remove_cid_registrations};
 

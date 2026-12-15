@@ -17,6 +17,12 @@ use std::os::unix::fs::MetadataExt;
 pub(super) struct FileObservation(pub(super) io::windows_sync_dir::RetainedRead);
 
 #[cfg(windows)]
+impl PartialEq for FileObservation {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.identity() == other.0.identity() && self.0.observation() == other.0.observation()
+    }
+}
+#[cfg(windows)]
 impl std::ops::Deref for FileObservation {
     type Target = io::FileObservation;
     fn deref(&self) -> &Self::Target {

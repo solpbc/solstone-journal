@@ -131,7 +131,7 @@ pub(crate) fn seed_inventory(jid: Id, bytes: &[u8]) -> Result<BTreeSet<Cid>> {
     Ok(ids)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn omit_retired(
     jid: Id,
     bytes: &[u8],

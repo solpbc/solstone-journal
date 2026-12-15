@@ -169,10 +169,29 @@ impl<'b> ChoiceAccess<'b> {
         })
     }
 
+    #[cfg(windows)]
+    pub(super) fn checked_entries(
+        &self,
+        guard: &AuthorizationGuard,
+    ) -> Result<Vec<ClientEntry>, MigrationError> {
+        let file = self.snapshot(guard)?.ok_or(OFF)?;
+        guard.entries(&file.bytes).map_err(|_| OFF)
+    }
+
+    #[cfg(windows)]
+    pub(super) fn retire_choice(
+        &self,
+        guard: &AuthorizationGuard,
+        old: &String,
+    ) -> Result<(), MigrationError> {
+        self.retire_rows(guard, std::slice::from_ref(old), RetirementGate::Committed)
+            .map(|_| ())
+    }
+
     fn snapshot(
         &self,
         guard: &AuthorizationGuard,
-    ) -> Result<Option<io::FileObservation>, MigrationError> {
+    ) -> Result<Option<seed::FileObservation>, MigrationError> {
         guard.check().map_err(|_| OFF)?;
         if !self.link.files.owns_journal(&self.link.target.root()) {
             return Err(OFF);
@@ -206,6 +225,7 @@ impl<'b> ChoiceAccess<'b> {
                 .omit_retired(&file.bytes, &retired)
                 .map_err(|_| OFF)?
         {
+            #[cfg(unix)]
             let checkpoint = || {
                 if gate.valid() && self.snapshot(guard).is_ok_and(|current| current == prior) {
                     Ok(())
@@ -213,19 +233,42 @@ impl<'b> ChoiceAccess<'b> {
                     Err(String::new())
                 }
             };
-            let Ok(io::BoundAtomicOutcome::Published { observation }) =
-                io::atomic_replace_bound_checked(
-                    guard.link(),
-                    OsStr::new("authorized_clients.json"),
-                    &bytes,
-                    0o600,
-                    &checkpoint,
-                )
-            else {
-                return Err(OFF);
-            };
-            if observation.bytes != bytes || self.snapshot(guard)?.as_ref() != Some(&observation) {
-                return Err(OFF);
+            #[cfg(windows)]
+            io::checkpoint_ntfs_ledger(
+                guard.link(),
+                guard.held(),
+                Some(&file.0),
+                Some(&bytes),
+                &|| {
+                    if gate.valid()
+                        && guard.check().is_ok()
+                        && self.link.files.owns_journal(&self.link.target.root())
+                    {
+                        Ok(())
+                    } else {
+                        Err(String::new())
+                    }
+                },
+            )
+            .map_err(|_| OFF)?;
+            #[cfg(unix)]
+            {
+                let Ok(io::BoundAtomicOutcome::Published { observation }) =
+                    io::atomic_replace_bound_checked(
+                        guard.link(),
+                        OsStr::new("authorized_clients.json"),
+                        &bytes,
+                        0o600,
+                        &checkpoint,
+                    )
+                else {
+                    return Err(OFF);
+                };
+                if observation.bytes != bytes
+                    || self.snapshot(guard)?.as_ref() != Some(&observation)
+                {
+                    return Err(OFF);
+                }
             }
             changed = true;
         }
@@ -351,7 +394,7 @@ impl<'b> ChoiceAccess<'b> {
         // A prior unlink may have been visible without a successful flush.
         let directory = format!("link/{RECORD_DIR}/{DECISION_DIR}");
         if journal.join(&directory).try_exists().map_err(|_| OFF)? {
-            #[cfg(all(test, unix))]
+            #[cfg(test)]
             tests::issuance::event(tests::issuance::Event::Discard)?;
             solstone_core_journal_io::sync_dir(journal, &directory).map_err(|_| OFF)?;
         }
@@ -383,7 +426,11 @@ impl Revocation<'_, '_> {
                 return Err(OFF);
             }
             self.gate.check()?;
-            complete &= cleanup(cid).is_ok();
+            let cleaned = cleanup(cid).is_ok();
+            #[cfg(windows)]
+            let cleaned =
+                cleaned && self.gate.valid() && access.confirm_directory("config").is_ok();
+            complete &= cleaned;
         }
         for decision in &self.decisions {
             self.gate.check()?;

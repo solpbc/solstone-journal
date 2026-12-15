@@ -78,7 +78,7 @@ impl Generations {
         }
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn affected_successions(
         &self,
         set: &Removal,
@@ -93,12 +93,12 @@ impl Generations {
             .collect()
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn issuance_pending(&self, child: Cid) -> bool {
         self.history.rekeys.get(&child).is_some_and(|r| r.pending)
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn replaced_by(&self, cid: Cid, chooser: Cid) -> bool {
         self.history.successors.get(&cid) == Some(&chooser)
     }

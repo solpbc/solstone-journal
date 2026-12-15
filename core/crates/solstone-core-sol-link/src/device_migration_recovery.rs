@@ -243,7 +243,7 @@ pub fn recover_retirements(
     cleanup: impl FnMut(&str) -> Result<(), MigrationError>,
 ) -> Result<ProofView, MigrationError> {
     let root = target.root();
-    let open_link = || io::FlatDirectory::open(&root, Path::new("link")).map_err(|_| OFF);
+    let open_link = || crate::ledger::authorization_guard::open_link(&root).map_err(|_| OFF);
     let original = open_link()?;
     let current = || {
         authorized()
@@ -276,6 +276,39 @@ pub fn recover_retirements(
         live: &live,
         drain: Default::default(),
     };
+    #[cfg(windows)]
+    {
+        // An unlinked intent can reappear after a crash. An enforced
+        // target cannot be replaced by a pending legacy choice.
+        let records = decision_records(journal, Some(&access))?;
+        for d in &records.decisions {
+            if d.checkpoint != DecisionCheckpoint::Prepared {
+                continue;
+            }
+            let Some(target) = d.replaced_cid.as_deref() else {
+                continue;
+            };
+            let target = digest(target)?;
+            let chooser = digest(&d.caller_cid)?;
+            let blocked = files
+                .with_lock(false, |s| {
+                    publication::inspect_legacy(s, &view, now, |home| {
+                        (home.may_choose(target, true) || home.moved_parents().any(|p| p == target))
+                            && !home.replaced_by(target, chooser)
+                    })
+                })
+                .map_err(|_| OFF)?
+                .map_err(|_| OFF)?;
+            if blocked {
+                choice_guard::validate_choice(d, &records.operations)?;
+                guard.check().map_err(|_| OFF)?;
+                if !current() {
+                    return Err(OFF);
+                }
+                choice_guard::discard(journal, d)?;
+            }
+        }
+    }
     let before = access.snapshot(&guard)?;
     let retired = Retired::read(files, &view)?;
     let work = retired.verify(&access, &guard, false)?;

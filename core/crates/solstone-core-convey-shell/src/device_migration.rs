@@ -12,7 +12,7 @@ use solstone_core_sol_link::device_migration::{
     decide_checked, pending_push_cid_checked, record_push_result_checked,
 };
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 use solstone_core_sol_link::device_migration::ChoiceAccess;
 
 pub(crate) fn decide_and_resume(
@@ -24,7 +24,7 @@ pub(crate) fn decide_and_resume(
         journal,
         caller_cid,
         raw_body,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         None,
     )
 }
@@ -33,7 +33,9 @@ pub(crate) fn decide_linked(
     journal: &Path,
     caller_cid: &str,
     raw_body: &[u8],
-    #[cfg(any(target_os = "linux", target_os = "macos"))] access: Option<&ChoiceAccess<'_>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))] access: Option<
+        &ChoiceAccess<'_>,
+    >,
 ) -> Result<DecisionResponse, MigrationError> {
     let mut boundary = |adopted: &str,
                         retired: &str,
@@ -49,7 +51,7 @@ pub(crate) fn decide_linked(
             let mut publish = |value: &Value| {
                 let plan = serde_json::from_value::<TakeoverPlan>(value.clone())
                     .map_err(|_| unavailable())?;
-                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
                 if access.is_some() {
                     if plan.adopted_cid != adopted || plan.retired_cid != retired {
                         return Err(unavailable());
@@ -68,7 +70,7 @@ pub(crate) fn decide_linked(
         caller_cid,
         raw_body,
         &mut boundary,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         access,
     )?;
     let request: DecisionRequest = serde_json::from_slice(raw_body).map_err(|_| unavailable())?;
@@ -76,28 +78,28 @@ pub(crate) fn decide_linked(
         journal,
         caller_cid,
         &request.operation_id,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         access,
     )?
     else {
         return Ok(view);
     };
     crate::paired_device::end_device_notices(journal, &retired_cid);
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let succeeded = if access.is_some() {
         solstone_core_push::revoke_cid_registrations(journal, &retired_cid)
     } else {
         solstone_core_push::remove_cid_registrations(journal, &retired_cid)
     }
     .is_ok();
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     let succeeded = solstone_core_push::remove_cid_registrations(journal, &retired_cid).is_ok();
     record_push_result_checked(
         journal,
         caller_cid,
         &request.operation_id,
         succeeded,
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         access,
     )
 }
@@ -264,7 +266,7 @@ mod tests {
         const CID_B: &str =
             "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         fn winning_plan(
             root: &std::path::Path,
             id: &str,
@@ -278,8 +280,10 @@ mod tests {
                 },
                 generations::{HomeFiles, carriers::Registry, publication},
             };
+            #[cfg(unix)]
             use std::os::unix::fs::PermissionsExt;
             let account = tempfile::tempdir().unwrap();
+            #[cfg(unix)]
             for path in [account.path(), root, &root.join("link")] {
                 fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
             }
@@ -472,7 +476,7 @@ mod tests {
             replacement_with_custody(false).await;
         }
 
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         #[tokio::test]
         async fn interrupted_winner_controls_the_actual_ancestor_and_next_upload() {
             replacement_with_custody(true).await;
@@ -613,11 +617,11 @@ mod tests {
             })
             .unwrap();
             let decision_resp = if attached {
-                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
                 {
                     winning_plan(root, &instance, &body_b)
                 }
-                #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+                #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
                 unreachable!()
             } else {
                 decide_and_resume(root, CID_B, &body_b).unwrap()

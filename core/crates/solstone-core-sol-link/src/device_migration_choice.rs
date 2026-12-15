@@ -11,8 +11,14 @@ use crate::generations::{
     carriers::{Drain, Registry},
     publication,
 };
+#[cfg(unix)]
 use nix::unistd::fsync;
+#[cfg(windows)]
+#[path = "device_migration_windows.rs"]
+mod windows;
 use std::cell::RefCell;
+#[cfg(windows)]
+pub(super) use windows::ChoiceLock;
 
 const OFF: MigrationError = MigrationError {
     reason: Code::MigrationStateUnavailable,
@@ -223,6 +229,7 @@ pub(super) fn exclusive(
     Ok(())
 }
 
+#[cfg(unix)]
 impl ChoiceAccess<'_> {
     // The writers sync file contents before rename. Confirm the containing
     // directory and its binding here, even when replay skipped a no-op write.

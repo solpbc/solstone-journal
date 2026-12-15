@@ -581,7 +581,7 @@ pub fn legacy_issue(
     change(store, now, |home, _| home.legacy_issue(issuer, child))
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn guarded_choice(
     store: &mut impl LockedRecords,
     view: &ProofView,

@@ -31,6 +31,14 @@ impl HomeFiles {
         seed_inventory(self.jid, bytes).map(|_| ())
     }
 
+    pub(crate) fn omit_retired(
+        &self,
+        bytes: &[u8],
+        retired: &std::collections::BTreeSet<[u8; 32]>,
+    ) -> Result<Option<Vec<u8>>> {
+        super::super::restore_import::ledger::omit_retired(self.jid, bytes, retired)
+    }
+
     fn ledger_binding(&self, target: &TargetUse, link: &WindowsFlatDirectory) -> Result<()> {
         let root = target.root();
         if io::read_only_locks_enabled()

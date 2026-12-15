@@ -1023,7 +1023,7 @@ fn handle_deregister_capabilities(
     write_registry()
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// Confirm removal of both registry and capability rows, including
 /// standalone grants left behind by an earlier interrupted removal.
 pub fn revoke_cid_registrations(journal_root: &Path, cid: &str) -> Result<(), PushStoreError> {
@@ -1063,7 +1063,7 @@ pub fn revoke_cid_registrations(journal_root: &Path, cid: &str) -> Result<(), Pu
     crate::pause::revoke_locked(journal_root, cid)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn check_cleanup_entry(path: &Path, directory: bool) -> Result<(), PushStoreError> {
     match (fs::symlink_metadata(path), directory) {
         (Ok(m), true) if m.is_dir() => Ok(()),
@@ -1170,7 +1170,7 @@ pub(crate) enum StoredDevice {
 }
 
 impl StoredDevice {
-    #[cfg(any(test, target_os = "linux", target_os = "macos"))]
+    #[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
     pub(crate) fn cid(&self) -> &str {
         match self {
             Self::Ios { cid, .. } => cid,
@@ -1927,7 +1927,7 @@ mod tests {
         assert_eq!(grants_after_remove[0].cid, CID_B);
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_revoke_repairs_orphan_grants_without_losing_other_devices() {
         use crate::capability::{

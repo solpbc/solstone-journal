@@ -135,7 +135,6 @@ impl AuthorizationGuard {
 
     // Revocation has already fenced this set. Retry each metadata
     // cleanup even when an earlier attempt removed the ledger rows.
-    #[cfg(unix)]
     pub(crate) fn retire_metadata(
         &self,
         cids: &[String],
@@ -144,6 +143,10 @@ impl AuthorizationGuard {
         self.check()?;
         let root = self.root.canonical_path();
         let devices = root.join("link/devices.json");
+        #[cfg(windows)]
+        io::windows_sync_dir::read_single_link_file(&self.link, OsStr::new("devices.json"))
+            .map_err(|_| ())?;
+        #[cfg(unix)]
         if let Some(entry) = self
             .link
             .observe(OsStr::new("devices.json"))

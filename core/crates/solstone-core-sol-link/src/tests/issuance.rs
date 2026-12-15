@@ -18,17 +18,11 @@ pub(in super::super) enum Event {
     BeforeAdd,
     AfterAdd,
     Confirmed,
-    #[cfg(unix)]
     Barrier,
-    #[cfg(unix)]
     Discard,
-    #[cfg(unix)]
     Independent,
-    #[cfg(unix)]
     Streams,
-    #[cfg(unix)]
     Ledger,
-    #[cfg(unix)]
     Push,
 }
 
@@ -651,7 +645,6 @@ fn partial_candidate_is_ignored_but_invalid_published_record_blocks_repair() {
     assert_eq!(h.rows(), 2);
 }
 
-#[cfg(unix)]
 mod choices;
 #[cfg(windows)]
 mod windows;

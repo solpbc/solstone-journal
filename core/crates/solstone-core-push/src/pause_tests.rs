@@ -2013,7 +2013,7 @@ fn paired_alerts_validates_registry_timestamps_and_pause_file_invariants() {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[test]
 fn strict_revocation_retries_pause_cleanup_after_registry_removal() {
     let root = journal();
