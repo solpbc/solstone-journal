@@ -88,9 +88,18 @@ pub use selection::{
     select_candidates,
 };
 
+#[cfg(windows)]
+type Cleanup<'a> = &'a solstone_core_journal_io::windows_sync_dir::CleanupRoot<'a>;
+#[cfg(not(windows))]
+type Cleanup<'a> = &'a ();
+
 // A dangling link or failed stat is not evidence of completed cleanup.
 fn cleanup_entry(path: &std::path::Path, directory: bool) -> Result<bool, String> {
     match std::fs::symlink_metadata(path) {
+        #[cfg(windows)]
+        Ok(meta) if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 => {
+            Err("linked photos metadata".into())
+        }
         Ok(meta) if (directory && meta.is_dir()) || (!directory && meta.is_file()) => Ok(true),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
         Err(e) => Err(e.to_string()),
@@ -105,9 +114,17 @@ fn sync_cleanup_dir(journal: &std::path::Path, relative: &str) -> Result<(), Str
     Ok(())
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// Finish device metadata cleanup after authorization retirement and writer drain.
-pub fn revoke_device(journal: &std::path::Path, cid: &str) -> Result<(), String> {
+pub fn revoke_device(
+    journal: &std::path::Path,
+    cid: &str,
+    #[cfg(windows)] cleanup: Cleanup<'_>,
+) -> Result<(), String> {
+    #[cfg(not(windows))]
+    let cleanup = &();
+    #[cfg(windows)]
+    cleanup.check()?;
     for dir in [
         "config",
         "config/photos",
@@ -119,8 +136,10 @@ pub fn revoke_device(journal: &std::path::Path, cid: &str) -> Result<(), String>
     cleanup_entry(&journal.join("config/photos/capable_devices.json"), false)?;
     remove_capable_device(journal, cid)?;
     sync_cleanup_dir(journal, "config/photos")?;
-    holding::remove_holding_device(journal, cid, true)?;
-    collections::remove_collections(journal, cid, true)?;
+    #[cfg(windows)]
+    cleanup.confirm(&journal.join("config/photos/capable_devices.json"))?;
+    holding::remove_holding_device(journal, cid, Some(cleanup))?;
+    collections::remove_collections(journal, cid, Some(cleanup))?;
     sync_cleanup_dir(journal, COLLECTIONS_DIR_REL)
 }
 
@@ -152,6 +171,13 @@ mod tests {
     use super::*;
     use crate::geo::GeoResolver;
 
+    #[cfg(windows)]
+    fn revoke_device(journal: &Path, cid: &str) -> Result<(), String> {
+        let root =
+            solstone_core_journal_io::windows_sync_dir::CleanupRoot::open(journal, &|| true)?;
+        super::revoke_device(journal, cid, &root)
+    }
+
     #[cfg(feature = "full-tests")]
     mod contention;
     mod delta_generation;
@@ -167,7 +193,7 @@ mod tests {
         SmartAlbumCatalogEntry,
     };
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_revocation_retries_unfinished_scans_and_corrupt_collection_state() {
         let directory = tempfile::tempdir().unwrap();
@@ -227,7 +253,7 @@ mod tests {
         assert!(read(&devices)["devices"].get(removed).is_none());
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_revocation_repairs_selection_and_keeps_folder_retry_evidence() {
         let dir = tempfile::tempdir().unwrap();
@@ -295,7 +321,10 @@ mod tests {
         ));
         let batch = source.join("scan/batch-000000.json");
         fs::create_dir_all(batch.parent().unwrap()).unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink(&selection, &batch).unwrap();
+        #[cfg(windows)]
+        fs::write(&batch, b"{").unwrap();
         assert!(revoke_device(root, cid).is_err());
         assert!(source.join("state.json").is_file());
         fs::remove_file(batch).unwrap();
@@ -308,7 +337,7 @@ mod tests {
         assert!(!source.exists());
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_revocation_checks_collection_identity_and_releases_only_owned_work() {
         use serde_json::{Value, json};

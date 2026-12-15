@@ -179,7 +179,7 @@ pub(crate) fn remember_clear(
         happened: false,
         unavailable: true,
     };
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if strict && crate::store::check_cleanup_entry(&super::history_path(journal), false).is_err() {
         return unavailable;
     }

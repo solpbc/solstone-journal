@@ -1066,6 +1066,13 @@ pub fn revoke_cid_registrations(journal_root: &Path, cid: &str) -> Result<(), Pu
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn check_cleanup_entry(path: &Path, directory: bool) -> Result<(), PushStoreError> {
     match (fs::symlink_metadata(path), directory) {
+        #[cfg(windows)]
+        (Ok(m), _) if std::os::windows::fs::MetadataExt::file_attributes(&m) & 0x400 != 0 => {
+            Err(PushStoreError::InvalidRegistry {
+                path: path.to_owned(),
+                detail: "linked cleanup entry",
+            })
+        }
         (Ok(m), true) if m.is_dir() => Ok(()),
         (Ok(m), false) if m.is_file() => Ok(()),
         (Ok(_), _) => Err(PushStoreError::InvalidRegistry {

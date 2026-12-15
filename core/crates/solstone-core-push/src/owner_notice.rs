@@ -97,7 +97,7 @@ pub fn clear(
     clear_with_transport(journal, portal, key, text, now, &UreqRelay::default())
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 /// End a removed device's notice without delivery. A failed clear must be
 /// retried, including when only the history row survives a previous attempt.
 #[must_use]
@@ -389,7 +389,7 @@ mod tests {
         }
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_removal_resolves_history_and_retries_damaged_episode_state() {
         let dir = TempDir::new().unwrap();
@@ -415,7 +415,10 @@ mod tests {
             assert_eq!(fs::read(&path).unwrap(), invalid);
         }
         fs::remove_file(&path).unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink("missing", &path).unwrap();
+        #[cfg(windows)]
+        fs::write(&path, b"").unwrap();
         assert_eq!(clear_after_removal(root, "ingest_rejected:a"), None);
         fs::remove_file(&path).unwrap();
         fs::write(&path, state).unwrap();
@@ -464,7 +467,7 @@ mod tests {
         assert!(rows.iter().all(|item| item["state"] == "resolved"));
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     #[test]
     fn strict_removal_clears_even_without_a_history_row() {
         let dir = TempDir::new().unwrap();

@@ -2417,9 +2417,14 @@ fn migrate_legacy_flat_scan_if_needed(
     state: &HoldingState,
     devices: &DevicesFile,
 ) -> Result<(), String> {
-    if !has_legacy_flat_scan(journal) {
-        return Ok(());
+    if has_legacy_flat_scan(journal) {
+        migrate_flat(journal, state, devices)?;
+        remove_legacy_flat_scan_files(journal);
     }
+    Ok(())
+}
+
+fn migrate_flat(journal: &Path, state: &HoldingState, devices: &DevicesFile) -> Result<(), String> {
     let scan_dir = holding_root(journal).join("scan");
     if has_partial_legacy_flat_scan(journal, state) {
         let Some(owner) = state
@@ -2427,12 +2432,10 @@ fn migrate_legacy_flat_scan_if_needed(
             .then_some(state.scan_owner.as_ref())
             .flatten()
         else {
-            remove_legacy_flat_scan_files(journal);
             return Ok(());
         };
         let target_staging = device_staging_dir(journal, &owner.cid);
         if target_staging.is_dir() && target_staging.join("meta.json").is_file() {
-            remove_legacy_flat_scan_files(journal);
             return Ok(());
         }
         let tmp = device_staging_dir(journal, &format!("migrate-partial-{}", owner.cid));
@@ -2483,7 +2486,6 @@ fn migrate_legacy_flat_scan_if_needed(
             let _ = fs::remove_dir_all(&target_staging);
         }
         fs::rename(&tmp, &target_staging).map_err(|e| e.to_string())?;
-        remove_legacy_flat_scan_files(journal);
         return Ok(());
     }
 
@@ -2491,7 +2493,6 @@ fn migrate_legacy_flat_scan_if_needed(
     let target_dir = device_scan_dir(journal, &owner_cid);
     if target_dir.is_dir() && target_dir.join("meta.json").is_file() {
         // Already migrated; drop stale flat copies if a prior crash left them behind.
-        remove_legacy_flat_scan_files(journal);
         return Ok(());
     }
     let staging = device_staging_dir(journal, &format!("migrate-{owner_cid}"));
@@ -2547,7 +2548,6 @@ fn migrate_legacy_flat_scan_if_needed(
         let _ = fs::remove_dir_all(&target_dir);
     }
     fs::rename(&staging, &target_dir).map_err(|e| e.to_string())?;
-    remove_legacy_flat_scan_files(journal);
     Ok(())
 }
 
@@ -3608,14 +3608,15 @@ fn rebuild_with_inventory(
 /// and top-level `attention_reason` stay accurate. Never unlinks `.lock` files or deletes
 /// landed `chronicle/` photos / durable `config/photos/received/` suppression.
 pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool, String> {
-    remove_holding_device(journal, cid, false)
+    remove_holding_device(journal, cid, None)
 }
 
 pub(crate) fn remove_holding_device(
     journal: &Path,
     cid: &str,
-    strict: bool,
+    cleanup: Option<crate::Cleanup<'_>>,
 ) -> Result<bool, String> {
+    let strict = cleanup.is_some();
     let present = |path: &Path| {
         if strict {
             crate::cleanup_entry(path, true)
@@ -3641,8 +3642,8 @@ pub(crate) fn remove_holding_device(
     }
     let mut state = load_holding_state(journal)?;
     let mut devices = load_devices(journal)?;
-    if strict {
-        reconcile_flat_scan(journal, &state, &devices)?;
+    if let Some(guard) = cleanup {
+        reconcile_flat_scan(journal, &state, &devices, guard)?;
     } else {
         migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     }
@@ -3694,7 +3695,7 @@ pub(crate) fn remove_holding_device(
     }
     if !touched {
         if strict {
-            sync_removal(journal)?;
+            sync_removal(journal, cleanup.expect("strict cleanup"))?;
         }
         return Ok(false);
     }
@@ -3725,6 +3726,10 @@ pub(crate) fn remove_holding_device(
         // Keep the retry marker even when a single orphaned scan or
         // lease is the only evidence that selection needs rebuilding.
         crate::sync_cleanup_dir(journal, HOLDING_DIR_REL)?;
+        #[cfg(windows)]
+        cleanup
+            .expect("strict cleanup")
+            .require(&holding_root(journal).join("state.json"))?;
         for path in pending {
             fs::remove_dir_all(path).map_err(|e| e.to_string())?;
         }
@@ -3807,7 +3812,7 @@ pub(crate) fn remove_holding_device(
         save_holding_state(journal, &state)?;
     }
     if strict {
-        sync_removal(journal)?;
+        sync_removal(journal, cleanup.expect("strict cleanup"))?;
     }
     Ok(true)
 }
@@ -3818,6 +3823,7 @@ fn reconcile_flat_scan(
     journal: &Path,
     state: &HoldingState,
     devices: &DevicesFile,
+    _cleanup: crate::Cleanup<'_>,
 ) -> Result<(), String> {
     let flat = holding_root(journal).join("scan");
     let (batches, catalog) = checked_scan_files(&flat)?;
@@ -3838,20 +3844,46 @@ fn reconcile_flat_scan(
         recover_scan_destination(&dir, &device_old_dir(journal, &owner))?;
         Some((owner, dir))
     };
+    let existing = match &destination {
+        Some((_, dir)) => crate::cleanup_entry(dir, true)?,
+        None => false,
+    };
+    if !existing {
+        migrate_flat(journal, state, devices)?;
+    }
     if let Some((cid, dir)) = destination
-        && crate::cleanup_entry(&dir, true)?
+        && (existing || cfg!(windows))
     {
         let meta = checked_scan_meta(&dir)?;
         if meta.cid != cid {
             return Err("inconsistent flat scan destination".into());
         }
-        let (paths, _) = checked_scan_files(&dir)?;
+        let (paths, _catalog_present) = checked_scan_files(&dir)?;
+        #[cfg(windows)]
+        {
+            if catalog && !_catalog_present {
+                return Err("missing migrated catalog".into());
+            }
+            for batch in batches {
+                if !crate::cleanup_entry(
+                    &dir.join(batch.file_name().ok_or("invalid scan batch")?),
+                    false,
+                )? {
+                    return Err("missing migrated scan batch".into());
+                }
+            }
+            _cleanup.require(&dir.join("meta.json"))?;
+            for path in &paths {
+                _cleanup.require(path)?;
+            }
+            if _catalog_present {
+                _cleanup.require(&dir.join("smart_albums.json"))?;
+            }
+        }
         parse_scan_batches(paths)?;
         read_json_optional::<Vec<SmartAlbumCatalogEntry>>(&dir.join("smart_albums.json"))?;
-        remove_legacy_flat_scan_files(journal);
-    } else {
-        migrate_legacy_flat_scan_if_needed(journal, state, devices)?;
     }
+    remove_legacy_flat_scan_files(journal);
     // Migration can leave flat copies on an unlink error. Keep attribution
     // intact until every such copy is gone.
     let (batches, catalog) = checked_scan_files(&flat)?;
@@ -3967,7 +3999,21 @@ fn checked_survivors(
     Ok(scans.into_values().collect())
 }
 
-fn sync_removal(journal: &Path) -> Result<(), String> {
+fn sync_removal(journal: &Path, _cleanup: crate::Cleanup<'_>) -> Result<(), String> {
+    #[cfg(windows)]
+    for name in [
+        "state.json",
+        "devices.json",
+        "wanted/state.json",
+        "selection/summary.json",
+        "selection/decisions.json",
+        "selection/left_out.json",
+        "selection/moments.json",
+        "selection/routine_places.json",
+        "selection/aliases.json",
+    ] {
+        _cleanup.confirm(&holding_root(journal).join(name))?;
+    }
     for sub in ["scan/devices", "scan", "selection", "wanted"] {
         crate::sync_cleanup_dir(journal, &format!("{HOLDING_DIR_REL}/{sub}"))?;
     }

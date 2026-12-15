@@ -887,6 +887,116 @@ fn single_link(file: &File, path: &Path) -> Result<(), FlatDirectoryError> {
     Ok(())
 }
 
+/// Retained root for file confirmations during device cleanup. The caller
+/// owns restore exclusion and rechecks its service authority throughout.
+pub struct CleanupRoot<'a> {
+    root: crate::JournalRoot,
+    requested: &'a Path,
+    current: &'a dyn Fn() -> bool,
+}
+
+impl<'a> CleanupRoot<'a> {
+    pub fn open(journal: &'a Path, current: &'a dyn Fn() -> bool) -> Result<Self, String> {
+        let root = crate::JournalRoot::open(journal).map_err(|e| e.to_string())?;
+        let held = Self {
+            root,
+            requested: journal,
+            current,
+        };
+        // A normal, bound child shares the retained root's volume.
+        // Refuse unsupported storage before the first mutation.
+        held.parent(&journal.join("config"))?
+            .ok_or("missing cleanup directory")?;
+        held.check()?;
+        Ok(held)
+    }
+
+    pub fn check(&self) -> Result<(), String> {
+        if !(self.current)() || crate::read_only_locks_enabled() {
+            return Err("cleanup unavailable".into());
+        }
+        self.root
+            .revalidate_canonical_binding()
+            .map_err(|e| e.to_string())
+    }
+
+    fn parent(&self, path: &Path) -> Result<Option<WindowsFlatDirectory>, String> {
+        use std::path::Component;
+        self.check()?;
+        let parts = path
+            .strip_prefix(self.requested)
+            .map_err(|e| e.to_string())?;
+        let mut parent = None::<WindowsFlatDirectory>;
+        for component in parts.components() {
+            let Component::Normal(name) = component else {
+                return Err("invalid cleanup path".into());
+            };
+            let next = match parent {
+                None => {
+                    open_windows_flat_directory_bound(&self.root, name, self.root.canonical_path())
+                }
+                Some(ref dir) => dir.open_child_bound(name),
+            }
+            .map_err(|e| e.to_string())?;
+            let Some(dir) = next else { return Ok(None) };
+            if !dir.is_local_ntfs() {
+                return Err("unsupported cleanup directory".into());
+            }
+            parent = Some(dir);
+        }
+        Ok(parent)
+    }
+
+    /// Return false only for an absent name. Even an unchanged file must
+    /// be confirmed again when recovering a previous incomplete cleanup.
+    pub fn confirm(&self, path: &Path) -> Result<bool, String> {
+        let relative = path
+            .strip_prefix(self.requested)
+            .map_err(|e| e.to_string())?;
+        let name = relative.file_name().ok_or("invalid cleanup path")?;
+        let parent = path.parent().ok_or("invalid cleanup path")?;
+        if parent == self.requested {
+            return Err("invalid cleanup directory".into());
+        }
+        let Some(dir) = self.parent(parent)? else {
+            if self.parent(parent)?.is_some() {
+                return Err("cleanup directory changed".into());
+            }
+            self.check()?;
+            return Ok(false);
+        };
+        let verify = || {
+            if self
+                .parent(parent)?
+                .is_some_and(|other| other.identity() == dir.identity())
+            {
+                Ok(())
+            } else {
+                Err("cleanup directory changed".into())
+            }
+        };
+        let read = || read_single_link_file(&dir, name).map_err(|e| e.to_string());
+        if let Some(file) = read()? {
+            crate::confirm_ntfs_observation(&dir, &file, &verify)
+                .map_err(|_| "cleanup confirmation failed")?;
+            Ok(true)
+        } else {
+            verify()?;
+            if read()?.is_some() {
+                return Err("cleanup file changed".into());
+            }
+            verify()?;
+            Ok(false)
+        }
+    }
+
+    pub fn require(&self, path: &Path) -> Result<(), String> {
+        self.confirm(path)?
+            .then_some(())
+            .ok_or_else(|| "missing cleanup file".into())
+    }
+}
+
 /// Read a single-link leaf and retain its full identity for verification.
 pub fn read_single_link_file(
     directory: &WindowsFlatDirectory,

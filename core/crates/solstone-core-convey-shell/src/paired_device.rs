@@ -37,7 +37,7 @@ pub(crate) fn remove_paired_device(
 
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", all(windows, test))
 ))]
 pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool) -> bool {
     use solstone_core_photos_library as photos;
@@ -45,11 +45,22 @@ pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool
     if !current() {
         return false;
     }
+    #[cfg(windows)]
+    let Ok(guard) = solstone_core_journal_io::windows_sync_dir::CleanupRoot::open(root, current)
+    else {
+        return false;
+    };
     let mut ok = push::revoke_cid_registrations(root, cid).is_ok();
     if !current() {
         return false;
     }
-    ok &= photos::revoke_device(root, cid).is_ok();
+    ok &= photos::revoke_device(
+        root,
+        cid,
+        #[cfg(windows)]
+        &guard,
+    )
+    .is_ok();
     if !current() {
         return false;
     }
@@ -58,8 +69,23 @@ pub(crate) fn cleanup_revoked(root: &Path, cid: &str, current: &dyn Fn() -> bool
         &solstone_core_ingest::ingest_rejected_notice_key(cid),
     )
     .is_some();
+    #[cfg(windows)]
+    for name in [
+        "config/push-registry.json",
+        "config/push-capabilities.json",
+        "config/push-alert-pause.json",
+        "health/owner-notices.json",
+        "health/notifications.json",
+    ] {
+        ok &= guard.confirm(&root.join(name)).is_ok();
+    }
+    #[cfg(unix)]
     for dir in ["config", "health"] {
         ok &= solstone_core_journal_io::sync_dir(root, dir).is_ok();
+    }
+    #[cfg(windows)]
+    {
+        ok &= guard.check().is_ok();
     }
     ok
 }
@@ -88,20 +114,27 @@ mod tests {
     const CID: &str = "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
     fn raise(journal: &Path) -> bool {
+        raise_at(journal, CID, OffsetDateTime::UNIX_EPOCH)
+    }
+
+    fn raise_at(journal: &Path, cid: &str, now: OffsetDateTime) -> bool {
         let envelope = CallosumEnvelope {
             tract: "owner_notice".to_owned(),
             event: "raise".to_owned(),
             ts: None,
             extra: json!({
-                "key": solstone_core_ingest::ingest_rejected_notice_key(CID),
+                "key": solstone_core_ingest::ingest_rejected_notice_key(cid),
                 "title": "uploads turned away",
             })
             .as_object()
             .cloned()
             .unwrap(),
         };
-        crate::owner_notices::handle(journal, "", &envelope, OffsetDateTime::UNIX_EPOCH).is_some()
+        crate::owner_notices::handle(journal, "", &envelope, now).is_some()
     }
+
+    #[cfg(all(windows, feature = "full-tests"))]
+    mod retirement;
 
     #[test]
     fn unpairing_a_device_ends_its_upload_notice() {
@@ -126,16 +159,12 @@ mod tests {
         assert!(raise(journal.path()), "the episode ended with the pairing");
     }
 
-    #[test]
-    fn unpairing_a_device_prunes_photos_library_holding_record() {
+    fn prepare_scanners(root: &Path, cid_keep: &str) {
         use solstone_core_photos_library::types::{
             AssetAlbumRef, SMART_CAPTURED_BY_ME, SMART_RECENTLY_SAVED, SMART_RECENTS, ScanAssetRow,
             SmartAlbumCatalogEntry,
         };
 
-        let journal = tempfile::tempdir().unwrap();
-        let root = journal.path();
-        let cid_keep = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
         let mut ledger = AuthorizationLedger::new(root);
         for (cid, label, inst) in [(cid_keep, "Phone", "i-1"), (CID, "Mac", "m-1")] {
             ledger
@@ -214,7 +243,14 @@ mod tests {
         )
         .unwrap();
         assert!(solstone_core_photos_library::device_scan_dir(root, CID).is_dir());
+    }
 
+    #[test]
+    fn unpairing_a_device_prunes_photos_library_holding_record() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let cid_keep = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
+        prepare_scanners(root, cid_keep);
         remove_paired_device(root, CID).unwrap();
 
         assert!(!solstone_core_photos_library::device_scan_dir(root, CID).exists());
