@@ -4868,7 +4868,7 @@ journal.window.sources.email.gmail.reassure = abre Google en tu navegador. no se
 
 journal.window.sources.email.gmail.reassure.memory = abre Google en tu navegador. no se sincroniza nada hasta que revises lo que se encontró y elijas qué agregar. tendrás que volver a iniciar sesión cada vez que tu diario se reinicie.
 
-journal.window.sources.email.gmail.trust.surface = tu diario solo le pide a Google permiso para ver tus mensajes y tu configuración de correo. nunca envía, cambia ni elimina nada en Gmail. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización. tu diario resume el correo que agregas con el modelo que elegiste.
+journal.window.sources.email.gmail.trust.surface = tu diario solo le pide a Google permiso para ver tus mensajes y tu configuración de correo. nunca envía, cambia ni elimina nada en Gmail. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
 journal.window.sources.email.gmail.fold.scan = tu diario revisa tu buzón mediante la interfaz de correo de Google. primero indexa los encabezados y guarda solo los mensajes que elijas. no se agrega nada a tu diario hasta que elijas.
 
@@ -4920,7 +4920,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = permiso de corre
 
 journal.window.sources.email.gmail.switch.heading = cambiar al inicio de sesión con Google
 
-journal.window.sources.email.gmail.switch.body = cambia { $account } de una contraseña de aplicación al inicio de sesión con Google de solo lectura. tu diario quita la contraseña de aplicación guardada. los mensajes que ya están en tu diario y tu selección se quedan como están. tu diario resume el correo que agregas con el modelo que elegiste.
+journal.window.sources.email.gmail.switch.body = cambia { $account } de una contraseña de aplicación al inicio de sesión con Google de solo lectura. tu diario quita la contraseña de aplicación guardada. los mensajes que ya están en tu diario y tu selección se quedan como están.
 
 journal.window.sources.email.gmail.switch.action = cambiar al inicio de sesión con Google
 
@@ -4936,17 +4936,17 @@ journal.window.sources.email.gmail.switch.receipt = se cambió al inicio de sesi
 
 journal.window.sources.email.gmail.disconnect.modal.body = esto quita tu acceso guardado a Google y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.gmail.stopped.row = Google interrumpió este acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
+journal.window.sources.email.gmail.stopped.row = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google interrumpió este acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
+journal.window.sources.email.gmail.stopped.row.nooffer = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
 
-journal.window.sources.email.gmail.stopped.alert = Google interrumpió este acceso, así que no se recibe nada nuevo. puede ocurrir si cambiaste tu contraseña de Google, quitaste el acceso en Google o Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
+journal.window.sources.email.gmail.stopped.alert = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. puede ocurrir si desconectaste esta cuenta de Google en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google, o si Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google interrumpió este acceso, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
+journal.window.sources.email.gmail.stopped.alert.nooffer = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
 
 journal.window.sources.email.gmail.stopped.signin = volver a iniciar sesión con Google
 
-journal.window.sources.email.gmail.stopped.hint = prueba esto primero si cambiaste tu contraseña de Google o quitaste el acceso en Google.
+journal.window.sources.email.gmail.stopped.hint = prueba esto primero si desconectaste esta cuenta en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = iniciaste sesión con { $actual } en lugar de { $expected }. inicia sesión con { $expected } para reanudar la sincronización de este buzón o desconéctalo primero para conectar uno distinto.
 
@@ -5049,6 +5049,8 @@ journal.window.sources.email.connect.provider.label = proveedor de correo
 journal.window.sources.email.connect.provider.note = elige Gmail para configurar Google paso a paso o IMAP para cualquier proveedor que admita IMAP con una contraseña o contraseña de aplicación.
 
 journal.window.sources.email.connect.trust.surface = una contraseña de aplicación de Google da acceso completo a tu cuenta de Google, incluso para enviar y eliminar correo. tu diario solo lee el correo. nunca lo envía ni lo marca como leído, etiqueta, mueve o elimina. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
+
+journal.window.sources.email.connect.use.surface = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. un agente puede leer tus mensajes solo si le permites leer mensajes, y lo que tu diario lee de un adjunto, solo con el permiso de su propio tipo, como documentos. un agente al que le permites leer resúmenes también ve lo que esos resúmenes citan. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
 
 journal.window.sources.email.connect.trust.summary = cómo funciona y cómo revocarla
 

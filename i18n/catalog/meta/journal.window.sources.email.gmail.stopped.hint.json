@@ -1,12 +1,12 @@
 {
-  "description": "Hint under the sign in again button.",
+  "description": "Hint under the sign in with Google again button, naming the causes a fresh sign-in fixes.",
   "context": "Journal window, /app/sources/email needs attention.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "bd7f552b93b79ff1181fb60d948590cc6e44e2460925e35b0af8d22969ea641a",
+  "source_revision": "9bc7a476fea0260cdf64172d6b1b60945f34753f8891b89861be105e6a789b40",
   "max_length": 190,
   "risk": "routine",
   "auto_merge": true,

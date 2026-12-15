@@ -26152,6 +26152,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = un mot de passe d’application Google donne un accès complet à ton compte Google, dont l’envoi et la suppression d’e-mails. ton journal les lit seulement. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, sans intervention de sol pbc dans la connexion ni la synchronisation.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. un agent ne peut lire tes messages que si tu l’autorises à lire les messages, et ce que ton journal lit dans une pièce jointe, il ne peut le lire qu’avec l’autorisation propre au type de cette pièce jointe, par exemple les documents. un agent que tu autorises à lire les résumés voit aussi ce que ces résumés citent. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = cela retire ton mot de passe d’application et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = déconnecter Gmail ?
@@ -26496,21 +26498,21 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Cela peut arriver si tu as changé ton mot de passe Google, retiré l’accès dans Google ou si Google a cessé d’autoriser la connexion pour solstone. Les messages déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. cela peut arriver si tu as déconnecté ce compte Google dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google, ou si Google a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà dans ton journal y restent. Connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = essaie d’abord cette option si tu as changé ton mot de passe Google ou retiré l’accès dans Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = essaie d’abord cette option si tu as déconnecté ce compte dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà présents restent. Reconnecte-toi ou utilise un mot de passe d’application.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f772e6e6f6f66666572 = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà présents restent. Connecte-toi avec un mot de passe d’application.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f772e6e6f6f66666572 = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e7369676e696e = se reconnecter avec Google
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e616374696f6e = passer à la connexion avec Google
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels. ton journal résume les e-mails que tu fais entrer, avec le modèle que tu as choisi.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = la connexion s’est faite avec { $actual } au lieu de { $expected }. ton mot de passe d’application reste actif. connecte-toi avec { $expected } pour faire le changement pour cette boîte, ou déconnecte-la d’abord pour en connecter une autre.
 
@@ -26524,7 +26526,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e72656365697074 = connexion avec Google activée. ton mot de passe d’application a été retiré de ton journal. tes e-mails et ton choix restent tels quels. tu peux supprimer l’ancien mot de passe d’application dans Google si tu n’en as plus besoin.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e74727573742e73757266616365 = ton journal demande à Google seulement de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime rien dans Gmail. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation. il résume les e-mails que tu fais entrer, avec le modèle que tu as choisi.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e74727573742e73757266616365 = ton journal demande à Google seulement de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime rien dans Gmail. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e616c657274 = ton serveur de messagerie n’accepte plus ce mot de passe. modifie-le ou crée-en un dans les paramètres de ton fournisseur, puis enregistre-le ici pour reprendre la synchronisation. les messages déjà dans ton journal y restent.
 

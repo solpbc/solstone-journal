@@ -25929,7 +25929,7 @@ journal.window.sources.email.gmail.reassure = opens Google in your browser. noth
 
 journal.window.sources.email.gmail.reassure.memory = opens Google in your browser. nothing syncs until you review what was found and choose what comes in. you'll sign in again after each restart of your journal.
 
-journal.window.sources.email.gmail.trust.surface = your journal asks Google only to view your email messages and settings, and never sends, changes, or deletes anything in Gmail. your journal connects straight to Google, with sol pbc out of the sign-in and sync. your journal summarizes the mail you bring in using the model you chose.
+journal.window.sources.email.gmail.trust.surface = your journal asks Google only to view your email messages and settings, and never sends, changes, or deletes anything in Gmail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
 journal.window.sources.email.gmail.fold.scan = your journal checks your mailbox through Google's mail interface to index headers first, and saves only the messages you choose. nothing lands in your journal until you choose.
 
@@ -25981,7 +25981,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = view-only mail p
 
 journal.window.sources.email.gmail.switch.heading = switch to sign in with Google
 
-journal.window.sources.email.gmail.switch.body = switch { $account } from an app password to view-only Google sign-in. your journal removes the saved app password, and messages already in your journal and your current choice stay as they are. your journal summarizes the mail you bring in using the model you chose.
+journal.window.sources.email.gmail.switch.body = switch { $account } from an app password to view-only Google sign-in. your journal removes the saved app password, and messages already in your journal and your current choice stay as they are.
 
 journal.window.sources.email.gmail.switch.action = switch to sign in with Google
 
@@ -26000,17 +26000,17 @@ journal.window.sources.email.gmail.recover.warning = switching to an app passwor
 journal.window.sources.email.gmail.signin.warning = if Google gives your journal access but your journal can't use the sign-in, it asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for the account you choose.
 journal.window.sources.email.gmail.disconnect.modal.body = messages already in your journal stay. disconnecting stops email sync here and removes your saved Google sign-in.
 
-journal.window.sources.email.gmail.stopped.row = Google stopped this sign-in. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
+journal.window.sources.email.gmail.stopped.row = this Google sign-in stopped working. nothing new is coming in; messages already in your journal stay. sign in again or use an app password.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google stopped this sign-in. nothing new is coming in; messages already in your journal stay. connect with an app password.
+journal.window.sources.email.gmail.stopped.row.nooffer = this Google sign-in stopped working. nothing new is coming in; messages already in your journal stay. connect with an app password.
 
-journal.window.sources.email.gmail.stopped.alert = Google stopped this sign-in, so nothing new is coming in. this can happen if you changed your Google password, removed access in Google, or if Google stopped allowing sign-in for solstone. messages already in your journal stay.
+journal.window.sources.email.gmail.stopped.alert = this Google sign-in stopped working, so nothing new is coming in. this can happen if you disconnected this Google account in another journal, changed your Google password, or removed access in Google, or if Google stopped allowing sign-in for solstone. messages already in your journal stay.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google stopped this sign-in, so nothing new is coming in. messages already in your journal stay. connect with a Google app password below to resume syncing.
+journal.window.sources.email.gmail.stopped.alert.nooffer = this Google sign-in stopped working, so nothing new is coming in. messages already in your journal stay. connect with a Google app password below to resume syncing.
 
 journal.window.sources.email.gmail.stopped.signin = sign in with Google again
 
-journal.window.sources.email.gmail.stopped.hint = try this first if you changed your Google password or removed access in Google.
+journal.window.sources.email.gmail.stopped.hint = try this first if you disconnected this account in another journal, changed your Google password, or removed access in Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = you signed in to { $actual } instead of { $expected }. sign in with { $expected } to resume this mailbox, or disconnect first to connect a different mailbox.
 
@@ -26280,6 +26280,8 @@ journal.window.sources.email.connect.provider.label = mail provider
 journal.window.sources.email.connect.provider.note = choose Gmail for guided Google setup, or IMAP for any provider that supports IMAP with a password or app password.
 
 journal.window.sources.email.connect.trust.surface = a Google app password gives full access to your Google account, including sending and deleting mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
+
+journal.window.sources.email.connect.use.surface = your journal uses the mail you bring in for search, and organizes and summarizes it with the model you chose. an agent can read your messages only if you let it read messages, and what your journal reads from an attachment only with the permission for its own kind, such as documents. an agent you let read summaries also sees what those summaries quote. optional services you turn on for your whole journal treat email like everything else in it.
 
 journal.window.sources.email.connect.trust.summary = how this works and how to revoke it
 

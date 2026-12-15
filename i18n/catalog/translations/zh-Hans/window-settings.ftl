@@ -4336,6 +4336,8 @@ journal.window.sources.email.connect.trust.bullet3 = 你的 journal 在本机保
 
 journal.window.sources.email.connect.trust.bullet4 = 你可以随时在你的 Google 账户中撤销此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。
 
+journal.window.sources.email.connect.use.surface = 你的 journal 会把你导入的邮件用于搜索，并用你选择的模型整理和总结这些邮件。只有在你允许智能体读取消息时，它才能读取你的消息；journal 从附件中读取的内容，也只有获得该附件所属类别的权限（例如文档）时才能读取。你允许读取摘要的智能体，也能看到这些摘要引用的内容。你为整个 journal 开启的可选服务，会像对待 journal 中其他内容一样对待邮件。
+
 journal.window.sources.email.connect.trust.summary = 它的工作方式以及如何撤销
 
 journal.window.sources.email.connect.trust.surface = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
@@ -4666,21 +4668,21 @@ journal.window.sources.email.gmail.sign.in = 使用 Google 登录
 
 journal.window.sources.email.gmail.signin.starting = 正在打开 Google 登录…
 
-journal.window.sources.email.gmail.stopped.alert = Google 已停止此登录，因此目前没有新邮件进来。如果你更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.gmail.stopped.alert = 此 Google 登录已失效，因此目前没有新邮件进来。如果你在另一个 journal 中断开了这个 Google 账户、更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google 已停止此登录，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。在下方使用 Google 应用专用密码连接以恢复同步。
+journal.window.sources.email.gmail.stopped.alert.nooffer = 此 Google 登录已失效，因此目前没有新邮件进来。已在你的 journal 中的邮件会保留。在下方使用 Google 应用专用密码连接以恢复同步。
 
-journal.window.sources.email.gmail.stopped.hint = 如果你更改了 Google 密码或在 Google 中移除了访问权限，先尝试此项。
+journal.window.sources.email.gmail.stopped.hint = 如果你在另一个 journal 中断开了这个账户、更改了 Google 密码或在 Google 中移除了访问权限，先尝试此项。
 
-journal.window.sources.email.gmail.stopped.row = Google 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
+journal.window.sources.email.gmail.stopped.row = 此 Google 登录已失效。目前没有新邮件进来；已在你的 journal 中的邮件会保留。再次登录或使用应用专用密码。
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google 已停止此登录。目前没有新邮件进来；已在你的 journal 中的邮件会保留。使用应用专用密码连接。
+journal.window.sources.email.gmail.stopped.row.nooffer = 此 Google 登录已失效。目前没有新邮件进来；已在你的 journal 中的邮件会保留。使用应用专用密码连接。
 
 journal.window.sources.email.gmail.stopped.signin = 再次使用 Google 登录
 
 journal.window.sources.email.gmail.switch.action = 切换为使用 Google 登录
 
-journal.window.sources.email.gmail.switch.body = 将 { $account } 从应用专用密码切换为仅查看邮件的 Google 登录。你的 journal 会移除已保存的应用专用密码，已在你的 journal 中的邮件和当前选择保持不变。你的 journal 会使用你选择的模型为你导入的邮件生成摘要。
+journal.window.sources.email.gmail.switch.body = 将 { $account } 从应用专用密码切换为仅查看邮件的 Google 登录。你的 journal 会移除已保存的应用专用密码，已在你的 journal 中的邮件和当前选择保持不变。
 
 journal.window.sources.email.gmail.switch.error.account = 你登录的是 { $actual }，而不是 { $expected }。你的应用专用密码仍然有效。使用 { $expected } 登录以切换此邮箱，或先断开连接再连接另一个邮箱。
 
@@ -4694,7 +4696,7 @@ journal.window.sources.email.gmail.switch.heading = 切换为使用 Google 登�
 
 journal.window.sources.email.gmail.switch.receipt = 已切换为使用 Google 登录。已从你的 journal 中移除应用专用密码，你的邮件和选择保持不变。如果不再需要，你可以在 Google 中删除旧的应用专用密码。
 
-journal.window.sources.email.gmail.trust.surface = 你的 journal 只向 Google 申请查看邮件和设置的权限，不会在 Gmail 中发送、更改或删除任何内容。它直接连接 Google，sol pbc 不参与登录或同步。journal 会用你选择的模型总结你导入的邮件。
+journal.window.sources.email.gmail.trust.surface = 你的 journal 只向 Google 申请查看邮件和设置的权限，不会在 Gmail 中发送、更改或删除任何内容。它直接连接 Google，sol pbc 不参与登录或同步。
 
 journal.window.sources.email.imap.attention.password.alert = 你的邮件服务器已停止接受此密码。在你的邮件提供商设置中更新或创建新密码，并保存在这里以恢复同步；已在你的 journal 中的邮件会保留。
 

@@ -1349,7 +1349,59 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       passwordRoute.textContent.includes(copy.render('journal.window.sources.email.gmail.password.fold.index')),
       'app password fallback fold includes gmail.password.fold.index key',
     );
+    const uses = connect.root.querySelectorAll('[data-email-use]');
+    assert.strictEqual(uses.length, 1, 'statement of use renders once on the Google sign-in page');
+    assert.strictEqual(uses[0].textContent, copy.render('journal.window.sources.email.connect.use.surface'));
+    assert.notStrictEqual(connect.root.querySelector('[data-gmail-trust]').querySelector('[data-email-use]'), null,
+      'statement of use sits with the Google sign-in statement');
+    assert.strictEqual(passwordRoute.querySelector('[data-email-use]'), null,
+      'app password fold does not repeat the statement of use');
     connect.handle.dispose();
+
+    const passwordOnly = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+            provider: 'gmail', gmail_sign_in_offered: false,
+            connected: false, syncing: false,
+          },
+        };
+      }
+      throw new Error('unexpected ' + method + ' ' + url);
+    });
+    await settle();
+    const passwordUses = passwordOnly.root.querySelectorAll('[data-email-use]');
+    assert.strictEqual(passwordUses.length, 1, 'statement of use renders once on the app password page');
+    assert.strictEqual(passwordUses[0].textContent, copy.render('journal.window.sources.email.connect.use.surface'));
+    passwordOnly.root.querySelector('[data-provider="imap"]').click();
+    await settle();
+    assert.notStrictEqual(passwordOnly.root.querySelector('#email-imap-host'), null, 'IMAP route rendered');
+    assert.strictEqual(passwordOnly.root.querySelectorAll('[data-email-use]').length, 1,
+      'statement of use renders once on the IMAP page');
+    passwordOnly.handle.dispose();
+
+    const switchable = harness(manifestDir, async ({ url, method }) => {
+      if (url === '/app/sources/api/email' && method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            source: 'email', state: 'on', phase: 'steady', provider: 'gmail', auth_mode: 'password',
+            account: 'maya@gmail.com', gmail_sign_in_offered: true,
+            sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+            connected: true, syncing: false,
+          },
+        };
+      }
+      return { status: 200, body: {} };
+    });
+    await settle();
+    const switchCard = switchable.root.querySelector('[data-gmail-switch-card]');
+    assert.notStrictEqual(switchCard, null, 'switch to Google sign-in card rendered');
+    assert.strictEqual(switchCard.querySelectorAll('[data-email-use]').length, 1,
+      'switch card carries the statement of use before Google sign-in');
+    switchable.handle.dispose();
   });
 
   await test('pollEmailOAuthStatus stops polling on HTTP 403 and 404 without scheduling another timer', async () => {

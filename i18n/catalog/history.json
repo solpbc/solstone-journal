@@ -191316,6 +191316,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.email.connect.use.surface",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365",
+      "namespace": "journal.window.sources.email.connect.use",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.email.disconnect.modal.body",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479",
       "namespace": "journal.window.sources.email.disconnect.modal",

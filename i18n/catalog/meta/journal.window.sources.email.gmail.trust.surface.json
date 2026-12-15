@@ -1,12 +1,12 @@
 {
-  "description": "Surface claim of the Sign in with Google trust disclosure: view-only permission, direct connection, and model summarization.",
+  "description": "Surface claim of the Sign in with Google trust disclosure: view-only permission and direct connection. The statement of what the journal does with mail follows as its own paragraph.",
   "context": "Journal window, /app/sources/email connect screen, above the Sign in with Google button.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "8efc80a83a60c3f2210c3b576d42af2a573153f03aade8ce4cff07954049fdab",
+  "source_revision": "27016e4556f30316c7c6b3eb2dd135076e8e7c2b7e591fae682bd820383428f5",
   "max_length": 400,
   "risk": "routine",
   "auto_merge": true,

@@ -26152,6 +26152,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = una contraseña de aplicación de Google da acceso completo a tu cuenta de Google, incluso para enviar y eliminar correo. tu diario solo lee el correo. nunca lo envía ni lo marca como leído, etiqueta, mueve o elimina. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. un agente puede leer tus mensajes solo si le permites leer mensajes, y lo que tu diario lee de un adjunto, solo con el permiso de su propio tipo, como documentos. un agente al que le permites leer resúmenes también ve lo que esos resúmenes citan. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = esto quita tu contraseña de aplicación y deja de sincronizar correo nuevo. los mensajes que ya están en tu diario se quedan.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e7469746c65 = ¿desconectar Gmail?
@@ -26496,21 +26498,21 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7369676e6f75742e7761726e696e67 = when it can, your journal asks Google to remove access. if Google does, it also signs out your other journals where you used Sign in with Google for this account.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = Google interrumpió este acceso, así que no se recibe nada nuevo. puede ocurrir si cambiaste tu contraseña de Google, quitaste el acceso en Google o Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c657274 = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. puede ocurrir si desconectaste esta cuenta de Google en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google, o si Google dejó de permitir que solstone iniciara sesión. los mensajes que ya están en tu diario se quedan.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = Google interrumpió este acceso, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e616c6572742e6e6f6f66666572 = este inicio de sesión de Google dejó de funcionar, así que no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación de Google abajo para reanudar la sincronización.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = prueba esto primero si cambiaste tu contraseña de Google o quitaste el acceso en Google.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e68696e74 = prueba esto primero si desconectaste esta cuenta en otro diario, cambiaste tu contraseña de Google o quitaste el acceso en Google.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = Google interrumpió este acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f77 = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. vuelve a iniciar sesión o usa una contraseña de aplicación.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f772e6e6f6f66666572 = Google interrumpió este acceso. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e726f772e6e6f6f66666572 = este inicio de sesión de Google dejó de funcionar. no se recibe nada nuevo. los mensajes que ya están en tu diario se quedan. conéctate con una contraseña de aplicación.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e73746f707065642e7369676e696e = volver a iniciar sesión con Google
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e616374696f6e = cambiar al inicio de sesión con Google
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = cambia { $account } de una contraseña de aplicación al inicio de sesión con Google de solo lectura. tu diario quita la contraseña de aplicación guardada. los mensajes que ya están en tu diario y tu selección se quedan como están. tu diario resume el correo que agregas con el modelo que elegiste.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e626f6479 = cambia { $account } de una contraseña de aplicación al inicio de sesión con Google de solo lectura. tu diario quita la contraseña de aplicación guardada. los mensajes que ya están en tu diario y tu selección se quedan como están.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e6572726f722e6163636f756e74 = iniciaste sesión con { $actual } en lugar de { $expected }. tu contraseña de aplicación sigue activa. inicia sesión con { $expected } para cambiar este buzón o desconéctalo primero para conectar uno distinto.
 
@@ -26524,7 +26526,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e737769746
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e7377697463682e72656365697074 = se cambió al inicio de sesión con Google. se quitó la contraseña de aplicación de tu diario y tu correo y tu selección quedaron como estaban. puedes eliminar la contraseña de aplicación anterior en Google si ya no la necesitas.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e74727573742e73757266616365 = tu diario solo le pide a Google permiso para ver tus mensajes y tu configuración de correo. nunca envía, cambia ni elimina nada en Gmail. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización. tu diario resume el correo que agregas con el modelo que elegiste.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e676d61696c2e74727573742e73757266616365 = tu diario solo le pide a Google permiso para ver tus mensajes y tu configuración de correo. nunca envía, cambia ni elimina nada en Gmail. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e696d61702e617474656e74696f6e2e70617373776f72642e616c657274 = tu servidor de correo dejó de aceptar esta contraseña. actualiza o crea una nueva en la configuración de tu proveedor de correo y guárdala aquí para reanudar la sincronización. los mensajes que ya están en tu diario se quedan.
 

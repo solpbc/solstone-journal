@@ -4725,6 +4725,8 @@ journal.window.sources.email.connect.trust.bullet3 = ton journal conserve un ind
 
 journal.window.sources.email.connect.trust.bullet4 = tu peux révoquer ce mot de passe d’application à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
+journal.window.sources.email.connect.use.surface = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. un agent ne peut lire tes messages que si tu l’autorises à lire les messages, et ce que ton journal lit dans une pièce jointe, il ne peut le lire qu’avec l’autorisation propre au type de cette pièce jointe, par exemple les documents. un agent que tu autorises à lire les résumés voit aussi ce que ces résumés citent. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
+
 journal.window.sources.email.connect.trust.summary = comment ça marche et comment révoquer le mot de passe
 
 journal.window.sources.email.connect.trust.surface = un mot de passe d’application Google donne un accès complet à ton compte Google, dont l’envoi et la suppression d’e-mails. ton journal les lit seulement. il n’en envoie pas, ne les marque pas comme lus, ne les étiquette pas, ne les déplace pas et ne les supprime pas. il se connecte directement à Google, sans intervention de sol pbc dans la connexion ni la synchronisation.
@@ -5059,21 +5061,21 @@ journal.window.sources.email.gmail.sign.in = se connecter avec Google
 
 journal.window.sources.email.gmail.signin.starting = ouverture de la connexion Google...
 
-journal.window.sources.email.gmail.stopped.alert = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Cela peut arriver si tu as changé ton mot de passe Google, retiré l’accès dans Google ou si Google a cessé d’autoriser la connexion pour solstone. Les messages déjà dans ton journal y restent.
+journal.window.sources.email.gmail.stopped.alert = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. cela peut arriver si tu as déconnecté ce compte Google dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google, ou si Google a cessé d’autoriser la connexion pour solstone. les messages déjà dans ton journal y restent.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà dans ton journal y restent. Connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
+journal.window.sources.email.gmail.stopped.alert.nooffer = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà dans ton journal y restent. connecte-toi ci-dessous avec un mot de passe d’application Google pour reprendre la synchronisation.
 
-journal.window.sources.email.gmail.stopped.hint = essaie d’abord cette option si tu as changé ton mot de passe Google ou retiré l’accès dans Google.
+journal.window.sources.email.gmail.stopped.hint = essaie d’abord cette option si tu as déconnecté ce compte dans un autre journal, changé ton mot de passe Google ou retiré l’accès dans Google.
 
-journal.window.sources.email.gmail.stopped.row = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà présents restent. Reconnecte-toi ou utilise un mot de passe d’application.
+journal.window.sources.email.gmail.stopped.row = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà présents restent. reconnecte-toi ou utilise un mot de passe d’application.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google a mis fin à cette connexion. Aucun nouveau message n’arrive. Les messages déjà présents restent. Connecte-toi avec un mot de passe d’application.
+journal.window.sources.email.gmail.stopped.row.nooffer = cette connexion Google ne fonctionne plus. aucun nouveau message n’arrive. les messages déjà présents restent. connecte-toi avec un mot de passe d’application.
 
 journal.window.sources.email.gmail.stopped.signin = se reconnecter avec Google
 
 journal.window.sources.email.gmail.switch.action = passer à la connexion avec Google
 
-journal.window.sources.email.gmail.switch.body = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels. ton journal résume les e-mails que tu fais entrer, avec le modèle que tu as choisi.
+journal.window.sources.email.gmail.switch.body = pour { $account }, passe du mot de passe d’application à la connexion Google en lecture seule. ton journal retire le mot de passe enregistré. les messages déjà dans ton journal et ton choix actuel restent tels quels.
 
 journal.window.sources.email.gmail.switch.error.account = la connexion s’est faite avec { $actual } au lieu de { $expected }. ton mot de passe d’application reste actif. connecte-toi avec { $expected } pour faire le changement pour cette boîte, ou déconnecte-la d’abord pour en connecter une autre.
 
@@ -5087,7 +5089,7 @@ journal.window.sources.email.gmail.switch.heading = passer à la connexion avec 
 
 journal.window.sources.email.gmail.switch.receipt = connexion avec Google activée. ton mot de passe d’application a été retiré de ton journal. tes e-mails et ton choix restent tels quels. tu peux supprimer l’ancien mot de passe d’application dans Google si tu n’en as plus besoin.
 
-journal.window.sources.email.gmail.trust.surface = ton journal demande à Google seulement de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime rien dans Gmail. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation. il résume les e-mails que tu fais entrer, avec le modèle que tu as choisi.
+journal.window.sources.email.gmail.trust.surface = ton journal demande à Google seulement de consulter tes messages et paramètres de messagerie. il n’envoie, ne modifie ni ne supprime rien dans Gmail. il se connecte directement à Google, avec sol pbc hors de la connexion et de la synchronisation.
 
 journal.window.sources.email.imap.attention.password.alert = ton serveur de messagerie n’accepte plus ce mot de passe. modifie-le ou crée-en un dans les paramètres de ton fournisseur, puis enregistre-le ici pour reprendre la synchronisation. les messages déjà dans ton journal y restent.
 

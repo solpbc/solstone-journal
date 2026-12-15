@@ -5073,6 +5073,8 @@ journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen 
 
 journal.window.sources.email.connect.trust.bullet4 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
+journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Ein Agent kann deine Nachrichten nur lesen, wenn du ihm erlaubst, Nachrichten zu lesen, und was dein Journal aus einem Anhang liest, nur mit der Berechtigung für dessen eigene Art, etwa Dokumente. Ein Agent, dem du erlaubst, Zusammenfassungen zu lesen, sieht auch, was diese Zusammenfassungen zitieren. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
+
 journal.window.sources.email.connect.trust.summary = wie das funktioniert und wie du den Zugriff widerrufst
 
 journal.window.sources.email.connect.trust.surface = ein Google-App-Passwort gibt vollen Zugriff auf dein Google-Konto, auch zum Senden und Löschen von E-Mails. Dein Journal liest nur. Es sendet, verschiebt und löscht nie E-Mails, markiert sie nie als gelesen und versieht sie nie mit Labels. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
@@ -5407,21 +5409,21 @@ journal.window.sources.email.gmail.sign.in = mit Google anmelden
 
 journal.window.sources.email.gmail.signin.starting = Google-Anmeldung wird geöffnet...
 
-journal.window.sources.email.gmail.stopped.alert = Google hat diese Anmeldung beendet. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dein Google-Passwort geändert, den Zugriff bei Google entfernt oder Google die Anmeldung für solstone nicht mehr zugelassen hat. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dieses Google-Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast oder wenn Google die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google hat diese Anmeldung beendet. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
+journal.window.sources.email.gmail.stopped.alert.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach unten mit einem Google-App-Passwort, um den Abgleich fortzusetzen.
 
-journal.window.sources.email.gmail.stopped.hint = versuch das zuerst, wenn du dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast.
+journal.window.sources.email.gmail.stopped.hint = versuch das zuerst, wenn du dieses Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast.
 
-journal.window.sources.email.gmail.stopped.row = Google hat diese Anmeldung beendet. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
+journal.window.sources.email.gmail.stopped.row = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Melde dich erneut an oder verwende ein App-Passwort.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google hat diese Anmeldung beendet. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
+journal.window.sources.email.gmail.stopped.row.nooffer = diese Google-Anmeldung funktioniert nicht mehr. Es kommt nichts Neues hinzu. Nachrichten, die schon in deinem Journal sind, bleiben dort. Verbinde das Postfach mit einem App-Passwort.
 
 journal.window.sources.email.gmail.stopped.signin = erneut mit Google anmelden
 
 journal.window.sources.email.gmail.switch.action = zu "mit Google anmelden" wechseln
 
-journal.window.sources.email.gmail.switch.body = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. Dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert. Dein Journal fasst übernommene E-Mails mit dem Modell zusammen, das du gewählt hast.
+journal.window.sources.email.gmail.switch.body = stelle { $account } von einem App-Passwort auf eine Google-Anmeldung mit reinem Lesezugriff um. Dein Journal entfernt das gespeicherte App-Passwort. Nachrichten, die schon in deinem Journal sind, und deine aktuelle Auswahl bleiben unverändert.
 
 journal.window.sources.email.gmail.switch.error.account = du hast dich bei { $actual } statt bei { $expected } angemeldet. Dein App-Passwort ist noch aktiv. Melde dich mit { $expected } an, um dieses Postfach umzustellen, oder trenne zuerst die Verbindung, um ein anderes Postfach zu verbinden.
 
@@ -5435,7 +5437,7 @@ journal.window.sources.email.gmail.switch.heading = zu "mit Google anmelden" wec
 
 journal.window.sources.email.gmail.switch.receipt = zu "mit Google anmelden" gewechselt. Dein App-Passwort wurde aus deinem Journal entfernt. Deine E-Mails und deine Auswahl blieben unverändert. Du kannst das alte App-Passwort bei Google löschen, wenn du es nicht mehr brauchst.
 
-journal.window.sources.email.gmail.trust.surface = dein Journal bittet Google nur um Lesezugriff auf deine E-Mails und Einstellungen. Es sendet, ändert oder löscht nie etwas in Gmail. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt. Dein Journal fasst die übernommenen E-Mails mit dem Modell zusammen, das du gewählt hast.
+journal.window.sources.email.gmail.trust.surface = dein Journal bittet Google nur um Lesezugriff auf deine E-Mails und Einstellungen. Es sendet, ändert oder löscht nie etwas in Gmail. Es verbindet sich direkt mit Google. sol pbc ist an Anmeldung und Abgleich nicht beteiligt.
 
 journal.window.sources.email.imap.attention.password.alert = dein E-Mail-Server akzeptiert dieses Passwort nicht mehr. aktualisiere das Passwort in den Einstellungen deines E-Mail-Anbieters oder erstelle dort ein neues. speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 

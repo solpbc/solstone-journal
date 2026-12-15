@@ -1,12 +1,12 @@
 {
-  "description": "Alert when Google stopped the mailbox sign-in, with Sign in with Google not offered.",
+  "description": "Alert when the owner's Google sign-in stopped working and Sign in with Google is not offered; points to the app password below.",
   "context": "Journal window, /app/sources/email needs attention.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "c1612aa23e50266874f00f4de3a3ab4b1cfe069daaa96a7f71d48be1c361f631",
+  "source_revision": "63b45888cb4a74cd45e2b376eebaef023a72c70b99d6f54457e9ebb5bf112f7e",
   "max_length": 270,
   "risk": "routine",
   "auto_merge": true,

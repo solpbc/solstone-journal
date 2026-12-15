@@ -4187,6 +4187,8 @@ journal.window.sources.email.connect.trust.bullet3 = journal ของคุณ�
 
 journal.window.sources.email.connect.trust.bullet4 = คุณเพิกถอนรหัสผ่านแอปนี้ได้ทุกเมื่อในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปทั้งหมดโดยอัตโนมัติ
 
+journal.window.sources.email.connect.use.surface = journal ของคุณใช้อีเมลที่คุณนำเข้าเพื่อการค้นหา และจัดระเบียบและสรุปด้วยโมเดลที่คุณเลือก เอเจนต์จะอ่านข้อความของคุณได้ก็ต่อเมื่อคุณอนุญาตให้อ่านข้อความ และสิ่งที่ journal อ่านจากไฟล์แนบจะอ่านได้ด้วยสิทธิ์ของประเภทไฟล์นั้นเท่านั้น เช่น เอกสาร เอเจนต์ที่คุณอนุญาตให้อ่านสรุปจะเห็นสิ่งที่สรุปเหล่านั้นยกมาด้วย บริการเสริมที่คุณเปิดสำหรับทั้ง journal จะจัดการอีเมลเหมือนกับทุกอย่างใน journal
+
 journal.window.sources.email.connect.trust.summary = วิธีการทำงานและวิธีเพิกถอน
 
 journal.window.sources.email.connect.trust.surface = รหัสผ่านแอป Google ให้สิทธิ์เข้าถึงบัญชี Google ของคุณทั้งหมด รวมถึงส่งและลบอีเมล journal ของคุณอ่านอย่างเดียว จะไม่ส่ง ทำเครื่องหมายว่าอ่านแล้ว ติดป้ายกำกับ ย้าย หรือลบอีเมล journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
@@ -4513,21 +4515,21 @@ journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใ�
 
 journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
 
-journal.window.sources.email.gmail.stopped.alert = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณเปลี่ยนรหัสผ่าน Google นำสิทธิ์เข้าถึงออกใน Google หรือ Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.gmail.stopped.alert = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณตัดการเชื่อมต่อบัญชี Google นี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google หรือหาก Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google หยุดการลงชื่อเข้าใช้นี้ จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างเพื่อซิงก์ต่อ
+journal.window.sources.email.gmail.stopped.alert.nooffer = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป Google ด้านล่างเพื่อซิงก์ต่อ
 
-journal.window.sources.email.gmail.stopped.hint = ลองวิธีนี้ก่อนหากคุณเปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google
+journal.window.sources.email.gmail.stopped.hint = ลองวิธีนี้ก่อนหากคุณตัดการเชื่อมต่อบัญชีนี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google
 
-journal.window.sources.email.gmail.stopped.row = Google หยุดการลงชื่อเข้าใช้นี้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
+journal.window.sources.email.gmail.stopped.row = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ลงชื่อเข้าใช้อีกครั้งหรือใช้รหัสผ่านแอป
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google หยุดการลงชื่อเข้าใช้นี้ ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
+journal.window.sources.email.gmail.stopped.row.nooffer = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อด้วยรหัสผ่านแอป
 
 journal.window.sources.email.gmail.stopped.signin = ลงชื่อเข้าใช้ด้วย Google อีกครั้ง
 
 journal.window.sources.email.gmail.switch.action = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google
 
-journal.window.sources.email.gmail.switch.body = เปลี่ยน { $account } จากรหัสผ่านแอปเป็นการลงชื่อเข้าใช้ Google แบบดูอย่างเดียว journal ของคุณจะลบรหัสผ่านแอปที่บันทึกไว้ ข้อความที่อยู่ใน journal แล้วและตัวเลือกปัจจุบันจะคงเดิม journal ของคุณจะสรุปอีเมลที่นำเข้าด้วยโมเดลที่คุณเลือก
+journal.window.sources.email.gmail.switch.body = เปลี่ยน { $account } จากรหัสผ่านแอปเป็นการลงชื่อเข้าใช้ Google แบบดูอย่างเดียว journal ของคุณจะลบรหัสผ่านแอปที่บันทึกไว้ ข้อความที่อยู่ใน journal แล้วและตัวเลือกปัจจุบันจะคงเดิม
 
 journal.window.sources.email.gmail.switch.error.account = คุณลงชื่อเข้าใช้ { $actual } แทน { $expected } รหัสผ่านแอปยังใช้ได้ ลงชื่อเข้าใช้ด้วย { $expected } เพื่อเปลี่ยนวิธีเชื่อมต่อกล่องจดหมายนี้ หรือตัดการเชื่อมต่อก่อนหากจะเชื่อมต่อกล่องจดหมายอื่น
 
@@ -4541,7 +4543,7 @@ journal.window.sources.email.gmail.switch.heading = เปลี่ยนเป�
 
 journal.window.sources.email.gmail.switch.receipt = เปลี่ยนเป็นลงชื่อเข้าใช้ด้วย Google แล้ว รหัสผ่านแอปถูกลบออกจาก journal ของคุณ อีเมลและตัวเลือกของคุณคงเดิม คุณลบรหัสผ่านแอปเก่าใน Google ได้หากไม่ต้องการใช้แล้ว
 
-journal.window.sources.email.gmail.trust.surface = journal ของคุณขอจาก Google เฉพาะสิทธิ์ดูข้อความอีเมลและการตั้งค่า และจะไม่ส่ง เปลี่ยนแปลง หรือลบอะไรใน Gmail journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์ journal ของคุณสรุปอีเมลที่นำเข้าด้วยโมเดลที่คุณเลือก
+journal.window.sources.email.gmail.trust.surface = journal ของคุณขอจาก Google เฉพาะสิทธิ์ดูข้อความอีเมลและการตั้งค่า และจะไม่ส่ง เปลี่ยนแปลง หรือลบอะไรใน Gmail journal เชื่อมต่อกับ Google โดยตรง sol pbc ไม่มีส่วนในการลงชื่อเข้าใช้หรือซิงก์
 
 journal.window.sources.email.imap.attention.password.alert = เซิร์ฟเวอร์อีเมลไม่ยอมรับรหัสผ่านนี้แล้ว อัปเดตหรือสร้างรหัสผ่านใหม่ในการตั้งค่าของผู้ให้บริการอีเมล แล้วบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 

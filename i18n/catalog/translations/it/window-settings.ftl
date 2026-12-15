@@ -4868,7 +4868,7 @@ journal.window.sources.email.gmail.reassure = apre Google nel browser. non si si
 
 journal.window.sources.email.gmail.reassure.memory = apre Google nel browser. non si sincronizza nulla finché non rivedi ciò che è stato trovato e scegli cosa importare. accedi di nuovo dopo ogni riavvio del diario.
 
-journal.window.sources.email.gmail.trust.surface = il diario chiede a Google solo di vedere messaggi e impostazioni della posta. non invia, modifica né elimina mai nulla in Gmail. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione. il diario riassume le email importate con il modello che hai scelto.
+journal.window.sources.email.gmail.trust.surface = il diario chiede a Google solo di vedere messaggi e impostazioni della posta. non invia, modifica né elimina mai nulla in Gmail. il diario si connette direttamente a Google, senza sol pbc nell'accesso o nella sincronizzazione.
 
 journal.window.sources.email.gmail.fold.scan = il diario controlla la casella tramite l'interfaccia di posta di Google per indicizzare prima le intestazioni. salva solo i messaggi che scegli. non arriva nulla nel diario finché non scegli.
 
@@ -4920,7 +4920,7 @@ journal.window.sources.email.steady.fact.connected.google.sub = autorizzazione d
 
 journal.window.sources.email.gmail.switch.heading = passa all'accesso con Google
 
-journal.window.sources.email.gmail.switch.body = passa per { $account } dalla password per le app all'accesso Google in sola lettura. il diario rimuove la password per le app salvata. i messaggi già nel diario e la scelta attuale restano come sono. il diario riassume le email importate con il modello che hai scelto.
+journal.window.sources.email.gmail.switch.body = passa per { $account } dalla password per le app all'accesso Google in sola lettura. il diario rimuove la password per le app salvata. i messaggi già nel diario e la scelta attuale restano come sono.
 
 journal.window.sources.email.gmail.switch.action = passa all'accesso con Google
 
@@ -4936,17 +4936,17 @@ journal.window.sources.email.gmail.switch.receipt = passaggio all'accesso con Go
 
 journal.window.sources.email.gmail.disconnect.modal.body = rimuove l'accesso Google salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
 
-journal.window.sources.email.gmail.stopped.row = Google ha interrotto questo accesso. non arriva nulla di nuovo e i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
+journal.window.sources.email.gmail.stopped.row = questo accesso Google non funziona più. non arriva nulla di nuovo e i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google ha interrotto questo accesso. non arriva nulla di nuovo e i messaggi già nel diario restano. connetti con una password per le app.
+journal.window.sources.email.gmail.stopped.row.nooffer = questo accesso Google non funziona più. non arriva nulla di nuovo e i messaggi già nel diario restano. connetti con una password per le app.
 
-journal.window.sources.email.gmail.stopped.alert = Google ha interrotto questo accesso, quindi non arriva nulla di nuovo. può succedere se hai cambiato la password Google, rimosso l'accesso in Google o se Google non consente più l'accesso a solstone. i messaggi già nel diario restano.
+journal.window.sources.email.gmail.stopped.alert = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. può succedere se hai disconnesso questo account Google in un altro diario, cambiato la password Google o rimosso l'accesso in Google, o se Google non consente più l'accesso a solstone. i messaggi già nel diario restano.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google ha interrotto questo accesso, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
+journal.window.sources.email.gmail.stopped.alert.nooffer = questo accesso Google non funziona più, quindi non arriva nulla di nuovo. i messaggi già nel diario restano. connetti con una password Google per le app qui sotto per riprendere la sincronizzazione.
 
 journal.window.sources.email.gmail.stopped.signin = accedi di nuovo con Google
 
-journal.window.sources.email.gmail.stopped.hint = prova prima questo se hai cambiato la password Google o rimosso l'accesso in Google.
+journal.window.sources.email.gmail.stopped.hint = prova prima questo se hai disconnesso questo account in un altro diario, cambiato la password Google o rimosso l'accesso in Google.
 
 journal.window.sources.email.gmail.reconnect.error.account = hai effettuato l'accesso con { $actual } invece di { $expected }. accedi con { $expected } per riprendere questa casella o disconnetti prima per connetterne un'altra.
 
@@ -5049,6 +5049,8 @@ journal.window.sources.email.connect.provider.label = fornitore di posta
 journal.window.sources.email.connect.provider.note = scegli Gmail per la configurazione guidata di Google, oppure IMAP per altri fornitori che supportano IMAP con una password o una password per le app.
 
 journal.window.sources.email.connect.trust.surface = una password Google per le app dà accesso completo all'account Google, compresi invio ed eliminazione di email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. si connette direttamente a Google. sol pbc non partecipa all'accesso né alla sincronizzazione.
+
+journal.window.sources.email.connect.use.surface = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. un agente può leggere i tuoi messaggi solo se gli permetti di leggere i messaggi, e ciò che il diario legge da un allegato solo con il permesso del suo tipo, come documenti. un agente a cui permetti di leggere i riepiloghi vede anche ciò che quei riepiloghi citano. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
 journal.window.sources.email.connect.trust.summary = come funziona e come revocare l'accesso
 

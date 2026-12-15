@@ -4511,6 +4511,8 @@ journal.window.sources.email.connect.trust.bullet3 = आपका जर्न�
 
 journal.window.sources.email.connect.trust.bullet4 = अपने Google खाते में इस ऐप पासवर्ड को कभी भी रद्द कर सकते हैं। Google का पासवर्ड बदलने से सभी ऐप पासवर्ड अपने आप रद्द हो जाते हैं।
 
+journal.window.sources.email.connect.use.surface = आपका जर्नल आपके लाए गए ईमेल को खोज के लिए इस्तेमाल करता है, और आपके चुने मॉडल से उन्हें व्यवस्थित करता है और उनका सार बनाता है। कोई एजेंट आपके संदेश तभी पढ़ सकता है जब आप उसे संदेश पढ़ने की अनुमति दें, और जर्नल किसी अटैचमेंट से जो पढ़ता है, उसे वह सिर्फ़ उस अटैचमेंट की अपनी किस्म की अनुमति से पढ़ सकता है, जैसे दस्तावेज़। जिस एजेंट को आप सार पढ़ने की अनुमति देते हैं, वह यह भी देखता है कि वे सार क्या उद्धृत करते हैं। पूरे जर्नल के लिए आप जो वैकल्पिक सेवाएँ चालू करते हैं, वे ईमेल को जर्नल की बाकी सब चीज़ों की तरह ही मानती हैं।
+
 journal.window.sources.email.connect.trust.summary = यह कैसे काम करता है और इसे कैसे रद्द करें
 
 journal.window.sources.email.connect.trust.surface = Google का ऐप पासवर्ड आपके Google खाते की पूरी पहुँच देता है, जिसमें ईमेल भेजना और मिटाना भी शामिल है। आपका जर्नल सिर्फ़ पढ़ता है। वह कभी ईमेल भेजता, पढ़ा हुआ चिह्नित करता, लेबल लगाता, ले जाता या मिटाता नहीं है। जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
@@ -4845,21 +4847,21 @@ journal.window.sources.email.gmail.sign.in = Google से साइन इन �
 
 journal.window.sources.email.gmail.signin.starting = Google साइन-इन खुल रहा है…
 
-journal.window.sources.email.gmail.stopped.alert = Google ने यह साइन-इन बंद किया, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा हो सकता है अगर आपने Google पासवर्ड बदला हो, Google में पहुँच हटाई हो या Google ने solstone को साइन इन करने देना बंद किया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.stopped.alert = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा हो सकता है अगर आपने किसी दूसरे जर्नल में इस Google खाते का कनेक्शन हटाया हो, Google पासवर्ड बदला हो या Google में पहुँच हटाई हो, या Google ने solstone को साइन इन करने देना बंद किया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = Google ने यह साइन-इन बंद किया, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। सिंक फिर शुरू करने के लिए नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.stopped.alert.nooffer = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। सिंक फिर शुरू करने के लिए नीचे Google के ऐप पासवर्ड से कनेक्ट करें।
 
-journal.window.sources.email.gmail.stopped.hint = अगर आपने Google का पासवर्ड बदला या Google में पहुँच हटाई, तो पहले यह आज़माएँ।
+journal.window.sources.email.gmail.stopped.hint = अगर आपने किसी दूसरे जर्नल में इस खाते का कनेक्शन हटाया, Google का पासवर्ड बदला या Google में पहुँच हटाई, तो पहले यह आज़माएँ।
 
-journal.window.sources.email.gmail.stopped.row = Google ने यह साइन-इन बंद किया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
+journal.window.sources.email.gmail.stopped.row = यह Google साइन-इन अब काम नहीं कर रहा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। फिर साइन इन करें या ऐप पासवर्ड इस्तेमाल करें।
 
-journal.window.sources.email.gmail.stopped.row.nooffer = Google ने यह साइन-इन बंद किया। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। ऐप पासवर्ड से कनेक्ट करें।
+journal.window.sources.email.gmail.stopped.row.nooffer = यह Google साइन-इन अब काम नहीं कर रहा। नया कुछ नहीं आ रहा है। जर्नल में पहले से मौजूद संदेश बने रहते हैं। ऐप पासवर्ड से कनेक्ट करें।
 
 journal.window.sources.email.gmail.stopped.signin = Google से फिर साइन इन करें
 
 journal.window.sources.email.gmail.switch.action = Google से साइन इन पर जाएँ
 
-journal.window.sources.email.gmail.switch.body = { $account } के लिए ऐप पासवर्ड की जगह सिर्फ़ देखने की अनुमति वाले Google साइन-इन पर जाएँ। जर्नल सहेजा हुआ ऐप पासवर्ड हटा देता है। मौजूदा संदेश और आपका विकल्प जस के तस रहते हैं। आपके लाए ईमेल का सार जर्नल आपके चुने मॉडल से बनाता है।
+journal.window.sources.email.gmail.switch.body = { $account } के लिए ऐप पासवर्ड की जगह सिर्फ़ देखने की अनुमति वाले Google साइन-इन पर जाएँ। जर्नल सहेजा हुआ ऐप पासवर्ड हटा देता है। मौजूदा संदेश और आपका विकल्प जस के तस रहते हैं।
 
 journal.window.sources.email.gmail.switch.error.account = आपने { $expected } की जगह { $actual } से साइन इन किया। आपका ऐप पासवर्ड अभी भी चालू है। इस मेलबॉक्स का तरीका बदलने के लिए { $expected } से साइन इन करें। दूसरा मेलबॉक्स जोड़ने के लिए पहले कनेक्शन हटाएँ।
 
@@ -4873,7 +4875,7 @@ journal.window.sources.email.gmail.switch.heading = Google से साइन �
 
 journal.window.sources.email.gmail.switch.receipt = Google साइन-इन पर बदलाव पूरा हुआ। आपका ऐप पासवर्ड जर्नल से हट गया और आपके ईमेल और आपका विकल्प जस के तस रहे। अगर पुराने ऐप पासवर्ड की ज़रूरत नहीं है, तो उसे Google में मिटा सकते हैं।
 
-journal.window.sources.email.gmail.trust.surface = आपका जर्नल Google से सिर्फ़ ईमेल संदेश और सेटिंग्स देखने की अनुमति माँगता है। वह Gmail में कभी कुछ भेजता, बदलता या मिटाता नहीं है। आपका जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है। जर्नल आपके चुने मॉडल से उन ईमेल का सार बनाता है जिन्हें आप लाते हैं।
+journal.window.sources.email.gmail.trust.surface = आपका जर्नल Google से सिर्फ़ ईमेल संदेश और सेटिंग्स देखने की अनुमति माँगता है। वह Gmail में कभी कुछ भेजता, बदलता या मिटाता नहीं है। आपका जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
 
 journal.window.sources.email.imap.attention.password.alert = आपका मेल सर्वर अब यह पासवर्ड स्वीकार नहीं करता। सिंक फिर शुरू करने के लिए अपने मेल प्रदाता की सेटिंग्स में पासवर्ड अपडेट करें या नया बनाएँ और यहाँ सहेजें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 

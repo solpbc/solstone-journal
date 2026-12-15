@@ -1,12 +1,12 @@
 {
-  "description": "Sources row status when Google stopped the mailbox sign-in, with Sign in with Google offered.",
+  "description": "Sources row status when the owner's Google sign-in stopped working (Google refused it; the journal cannot tell why), with Sign in with Google offered. Does not say Google acted against the owner.",
   "context": "Journal window, /app/sources/ email row, needs attention.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1d1dd9f01b1458f5e852a5ed314e9357519d5ff426a54a32c8229e92f390507a",
+  "source_revision": "55edd3ab4d29135703e3526e131cb9a5e9b3f939c38a1231aec5858afbe35161",
   "max_length": 250,
   "risk": "routine",
   "auto_merge": true,

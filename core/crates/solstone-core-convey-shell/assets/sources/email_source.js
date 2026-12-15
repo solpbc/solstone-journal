@@ -3363,6 +3363,7 @@
         // Two-tier Trust Claim Disclosure for Sign in with Google
         const googleTrust = frame.el(doc, 'section', 'ss-trust-block', { 'data-gmail-trust': 'true' });
         googleTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.gmail.trust.surface')));
+        googleTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.connect.use.surface'), { 'data-email-use': 'true' }));
         renderGoogleTrustFold(googleTrust, state.status);
         body.appendChild(googleTrust);
         if (state.gmailUnavailable) {
@@ -3396,6 +3397,11 @@
       trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t(imapMode
         ? 'journal.window.sources.email.connect.imap.trust.surface'
         : 'journal.window.sources.email.connect.trust.surface')));
+      // What the journal does with mail, said once per page: under the Google
+      // sign-in statement when that route is offered, otherwise here.
+      if (!gmailOffered) {
+        trust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.connect.use.surface'), { 'data-email-use': 'true' }));
+      }
       const trustFold = frame.el(doc, 'details', 'ss-fold');
       trustFold.appendChild(frame.text(doc, 'summary', null, t(gmailOffered
         ? 'journal.window.sources.email.gmail.password.fold.summary'
@@ -4203,6 +4209,7 @@
         card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.gmail.switch.body', [
           ['account', String(snap.account || '')],
         ])));
+        card.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.email.connect.use.surface'), { 'data-email-use': 'true' }));
         renderGoogleTrustFold(card, snap);
         renderGmailSignInAction(card, 'switch', 'journal.window.sources.email.gmail.switch.action', false);
         body.appendChild(card);
