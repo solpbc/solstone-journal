@@ -1098,10 +1098,31 @@ impl Kind for Imports<'_> {
         } else if let Unit::Import { source, .. } = &item.unit
             && matches!(source.as_str(), "codex" | "claude_code")
         {
-            Some(
-                solstone_core_segment::hold_source_mutation(journal, source)
-                    .map_err(|_| SOURCE_IMPORTING.to_owned())?,
-            )
+            let lock = solstone_core_segment::hold_source_mutation(journal, source)
+                .map_err(|_| SOURCE_IMPORTING.to_owned())?;
+            // A batch can be on disk but awaiting its index or publication
+            // receipt. Its membership must settle before moving the import.
+            let path = journal
+                .join("config/agent-sessions")
+                .join(format!("{source}.sqlite3"));
+            if path.try_exists().map_err(|_| PART_UNREADABLE.to_owned())? {
+                let db = rusqlite::Connection::open_with_flags(
+                    path,
+                    rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+                )
+                .map_err(|_| PART_UNREADABLE.to_owned())?;
+                let busy: bool = db
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM pending JOIN jobs USING(job) WHERE stamp=?1)",
+                        [id.as_deref()],
+                        |r| r.get(0),
+                    )
+                    .map_err(|_| PART_UNREADABLE.to_owned())?;
+                if busy {
+                    return Err(SOURCE_IMPORTING.to_owned());
+                }
+            }
+            Some(lock)
         } else if let Some(source) = body_source_of(&item.unit) {
             crate::body_trash::hold_source_lock(journal, source)
                 .map_err(|_| SOURCE_IMPORTING.to_owned())?

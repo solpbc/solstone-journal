@@ -151,7 +151,7 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
     solstone_core_journal_io::create_directory_with_mode(&dir, 0o700)?;
     let mut db = Connection::open(dir.join(format!("{}.sqlite3", batch.source)))?;
     db.execute_batch("PRAGMA secure_delete=ON;
-        CREATE TABLE IF NOT EXISTS pending(singleton INTEGER PRIMARY KEY CHECK(singleton=1),cid TEXT,day TEXT,segment TEXT,batch BLOB);
+        CREATE TABLE IF NOT EXISTS pending(singleton INTEGER PRIMARY KEY CHECK(singleton=1),cid TEXT,day TEXT,segment TEXT,batch BLOB,job TEXT,rendered BLOB);
         CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS jobs(job TEXT PRIMARY KEY, stamp TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS members(path TEXT PRIMARY KEY, job TEXT NOT NULL, entries INTEGER NOT NULL);")?;
@@ -238,12 +238,13 @@ fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<Inge
     }
     envelope.segment = selected.ok_or("coding window full")?;
     db.execute(
-        "INSERT INTO pending VALUES(1,?1,?2,?3,?4)",
+        "INSERT INTO pending VALUES(1,?1,?2,?3,?4,?5,NULL)",
         params![
             cid,
             envelope.day,
             envelope.segment,
-            serde_json::to_vec(&batch)?
+            serde_json::to_vec(&batch)?,
+            batch.import
         ],
     )?;
     apply(state, cid, envelope, batch, &mut db)
@@ -311,9 +312,17 @@ fn apply(
         ));
     }
     let file = format!("{}_transcript.jsonl", batch.source);
+    let stored: Option<Vec<u8>> = db.query_row("SELECT rendered FROM pending", [], |r| r.get(0))?;
+    let bytes = if let Some(bytes) = stored {
+        bytes
+    } else {
+        let bytes = render(&batch, stamp.as_deref(), root)?;
+        db.execute("UPDATE pending SET rendered=?1", [&bytes])?;
+        bytes
+    };
     envelope.files = vec![IncomingFile {
         submitted: file.clone(),
-        bytes: render(&batch, stamp.as_deref(), root)?,
+        bytes,
         descriptor_extra: Map::new(),
     }];
     let result = write_envelope_inner(state, cid, envelope, None);

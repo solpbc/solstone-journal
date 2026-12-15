@@ -5262,6 +5262,64 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn coding_import_cannot_be_trashed_between_write_and_publication() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_removals::{Action, Page, Surface};
+        let dir = root();
+        let app = router(dir.path());
+        let mut batch: Value =
+            serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
+        let send = async |batch: &Value| {
+            let bytes = serde_json::to_vec(batch).unwrap();
+            let name = format!(
+                "agent_20260804-120000_300-{:x}.json",
+                Sha256::digest(&bytes)
+            );
+            call_upload(&app,json!({"day":"20260804","segment":"120000_300","source":"codex","files":[{"submitted":name}]}),&name,&bytes).await
+        };
+        assert_eq!(send(&batch).await.0, StatusCode::OK);
+        let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "codex")
+            .unwrap()
+            .unwrap();
+        let base = dir.path().join("chronicle/20260804").join(stream);
+        let file = "codex_transcript.jsonl";
+        let data = std::fs::read_to_string(base.join("120000_300").join(file)).unwrap();
+        let header: Value = serde_json::from_str(data.lines().next().unwrap()).unwrap();
+        let trash = || {
+            solstone_core_import::import_trash::Imports::new(
+                &solstone_core_retention::NoIndex,
+                &solstone_core_retention::made_from::NothingMade,
+            )
+            .trash(
+                dir.path(),
+                header["imported"]["id"].as_str().unwrap(),
+                Action::ImportDelete,
+                Surface::Web { page: Page::Import },
+            )
+        };
+        let todo = dir.path().join("indexer/todo");
+        let held = dir.path().join("indexer/held");
+        std::fs::rename(&todo, &held).unwrap();
+        std::fs::write(&todo, b"blocked").unwrap();
+        batch["turns"][0]["id"] = json!("3".repeat(64));
+        assert!(send(&batch).await.0.is_server_error());
+        assert!(base.join("120000_301").join(file).is_file());
+        assert!(trash().is_err());
+        std::fs::remove_file(&todo).unwrap();
+        std::fs::rename(held, todo).unwrap();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            br#"{"timezone":"Pacific/Auckland"}"#,
+        )
+        .unwrap();
+        assert_eq!(send(&batch).await.0, StatusCode::OK);
+        trash().unwrap();
+        assert_eq!(send(&batch).await.1["status"], "duplicate");
+        for key in ["120000_300", "120000_301"] {
+            assert!(!base.join(key).join(file).exists());
+        }
+    }
     async fn upload_terminal_sessions(app: &axum::Router, sessions: usize) -> (StatusCode, Value) {
         let mut names = vec!["112409_desktop_activity.jsonl".to_owned()];
         names.extend((0..sessions).map(|index| format!("tmux_session{index}_screen.jsonl")));
