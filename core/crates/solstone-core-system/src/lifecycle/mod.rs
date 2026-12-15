@@ -282,6 +282,8 @@ pub struct SupervisorLifecycle {
     identity: state::SupervisorIdentityArtifacts,
     #[cfg(windows)]
     identity: windows::WindowsSupervisorIdentityArtifacts,
+    #[cfg(windows)]
+    startup_open: std::sync::atomic::AtomicBool,
     retained_self_heartbeat: Option<FileObservation>,
     retained_readiness: Option<FileObservation>,
     last_completed_sync_result: Option<SyncCheckResult>,
@@ -527,6 +529,28 @@ impl SupervisorLifecycle {
         ))
     }
 
+    /// Validate the original Windows singleton before the first readiness
+    /// attempt. Clearing readiness during shutdown cannot reopen startup.
+    #[cfg(windows)]
+    pub fn holds_startup_for(&self, root: &JournalRoot) -> bool {
+        self.startup_open.load(std::sync::atomic::Ordering::Acquire)
+            && self._journal_root.identity() == root.identity()
+            && self._journal_root.revalidate_canonical_binding().is_ok()
+            && root.revalidate_canonical_binding().is_ok()
+            && solstone_core_journal_io::open_windows_flat_directory_bound(
+                root,
+                OsStr::new("health"),
+                root.canonical_path(),
+            )
+            .is_ok_and(|dir| {
+                dir.is_some_and(|health| {
+                    self._lease
+                        .revalidate_bound(&health, OsStr::new("supervisor.lock"))
+                        .is_ok()
+                })
+            })
+    }
+
     pub fn signal_ready(
         &mut self,
         ready_at: f64,
@@ -543,6 +567,8 @@ impl SupervisorLifecycle {
         #[cfg(windows)]
         {
             let mut store = windows::filesystem_store(&self._journal_root);
+            self.startup_open
+                .store(false, std::sync::atomic::Ordering::Release);
             let observation =
                 windows::write_readiness_with_store(&mut store, &self.identity, ready_at, extra)?;
             self.retained_readiness = Some(observation);
@@ -584,6 +610,9 @@ impl SupervisorLifecycle {
     /// Refuse a boot that published its heartbeat but did not publish
     /// readiness. Every cleanup is attempted; the earliest failure wins.
     pub fn abort_before_ready(&self) -> Result<(), LifecycleError> {
+        #[cfg(windows)]
+        self.startup_open
+            .store(false, std::sync::atomic::Ordering::Release);
         #[cfg(unix)]
         {
             let heartbeat = match state::clear_self_heartbeat(
@@ -780,6 +809,9 @@ impl SupervisorLifecycle {
         regime: ShutdownRegime,
         sync_conflict: bool,
     ) -> ShutdownOutcome {
+        #[cfg(windows)]
+        self.startup_open
+            .store(false, std::sync::atomic::Ordering::Release);
         #[cfg(windows)]
         {
             let mut store = windows::filesystem_store(&self._journal_root);

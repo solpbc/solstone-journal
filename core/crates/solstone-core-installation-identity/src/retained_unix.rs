@@ -92,5 +92,10 @@ pub fn with_unix_installation_binding<T>(
         )
     }
     #[cfg(target_os = "macos")]
-    with_exclusive_binding(owner, root_token, run)
+    with_exclusive_binding(
+        owner,
+        root_token,
+        || Ok(()),
+        |b, p, n, l, m, ()| run(b, p, n, l, m),
+    )
 }

@@ -1110,19 +1110,26 @@ fn load_installation_binding_exclusive(
     owner: &OwnerBase,
     root_token: &RootToken,
 ) -> Result<InstallationBinding, IdentityError> {
-    with_exclusive_binding(owner, root_token, |binding, _, _, _, _| Ok(binding))
+    with_exclusive_binding(
+        owner,
+        root_token,
+        || Ok(()),
+        |binding, _, _, _, _, ()| Ok(binding),
+    )
 }
 
 #[cfg(not(target_os = "linux"))]
-fn with_exclusive_binding<T>(
+fn with_exclusive_binding<T, S>(
     owner: &OwnerBase,
     root_token: &RootToken,
+    capture: impl FnOnce() -> Result<S, IdentityError>,
     inspect: impl FnOnce(
         InstallationBinding,
         &SecureDir,
         &SecureDir,
         &IdentityLock,
         &IdentityLock,
+        S,
     ) -> Result<T, IdentityError>,
 ) -> Result<T, IdentityError> {
     let namespace_name = namespace_name(owner.platform(), root_token);
@@ -1152,15 +1159,30 @@ fn with_exclusive_binding<T>(
             "record does not bind the requested root",
         ));
     }
+    // Registry enumeration reads the marker. Snapshot under owner exclusion
+    // before Windows locks the marker against reads from other handles.
+    let saved = capture()?;
     let marker_lock = lock_existing_marker(&namespace)?;
     hit(FaultPoint::LoadLocksHeld)?;
     let binding = InstallationBinding::from_record(namespace_name, &record);
-    let result = inspect(binding, &provider, &namespace, &owner_lock, &marker_lock);
+    let result = inspect(
+        binding,
+        &provider,
+        &namespace,
+        &owner_lock,
+        &marker_lock,
+        saved,
+    );
     drop(marker_lock);
     drop(owner_lock);
     drop(owner_admission);
     result
 }
+
+#[cfg(windows)]
+mod retained_windows;
+#[cfg(windows)]
+pub use retained_windows::with_windows_installation_binding;
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod retained_unix;
@@ -6911,6 +6933,66 @@ mod windows_tests {
             .expect("contender acquired after load");
         contender.join().expect("contender thread");
         clear_fault_control_for_test();
+    }
+
+    #[test]
+    fn windows_retained_binding_rechecks_record_on_return() {
+        let _serial = serial();
+        clear_fault_control_for_test();
+        let fixture = TestRoot::new();
+        let install = r"C:\solstone\retained";
+        let request = fixture.request(install, r"C:\solstone\journal");
+        let expected = admit_setup(request).unwrap().binding().clone();
+        let token = fixture.root_token(install);
+        let record = fixture.namespace_path(install).join("record");
+        let displaced = fixture.root.join("displaced");
+        let result = with_windows_installation_binding(&fixture.owner, &token, |_, _, current| {
+            assert!(current());
+            fs::rename(&record, &displaced).unwrap();
+            fs::copy(&displaced, &record).unwrap();
+            assert!(!current());
+        });
+        assert!(result.is_err());
+        assert_eq!(
+            load_installation_binding(&fixture.owner, &token).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn windows_retained_binding_excludes_setup_until_either_return() {
+        let _serial = serial();
+        clear_fault_control_for_test();
+        for accept in [false, true] {
+            let fixture = TestRoot::new();
+            let install = r"C:\solstone\retained";
+            let request = fixture.request(install, r"C:\solstone\journal");
+            let expected = admit_setup(request.clone()).unwrap().binding().clone();
+            let key = provider_key(&fixture.owner);
+            let (tx, rx) = mpsc::channel();
+            let mut child = None;
+            let result = with_windows_installation_binding(
+                &fixture.owner,
+                &fixture.root_token(install),
+                |binding, census, current| {
+                    assert_eq!(census.records.len(), 1);
+                    assert_eq!(binding, &expected);
+                    assert!(current());
+                    child = Some(thread::spawn(move || {
+                        let admission = admit_setup(request).unwrap();
+                        tx.send(admission.binding().clone()).unwrap();
+                    }));
+                    wait_for_owner_coordinator_waiters(key, 1);
+                    assert!(matches!(rx.try_recv(), Err(mpsc::TryRecvError::Empty)));
+                    assert!(current());
+                    accept
+                },
+            )
+            .unwrap();
+            assert_eq!(result, accept);
+            assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), expected);
+            child.unwrap().join().unwrap();
+        }
     }
 
     #[test]
