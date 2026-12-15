@@ -27,6 +27,16 @@ fn lock(config: &DoorConnectionConfig) -> AdmissionLedger<'_> {
 async fn serve(listener: TcpListener, config: &DoorConnectionConfig, case: &str) -> bool {
     let service = config.dual.proofs.as_ref().unwrap();
     let window = Direct::open(&service.view, W, Secret::new(KEY));
+    exchange(listener, config, case, &window).await
+}
+
+async fn exchange(
+    listener: TcpListener,
+    config: &DoorConnectionConfig,
+    case: &str,
+    window: &Direct,
+) -> bool {
+    let service = config.dual.proofs.as_ref().unwrap();
     let (io, _) = listener.accept().await.unwrap();
     let spl_home::SelectedTls::Pair(leg) = config
         .dual
@@ -55,7 +65,30 @@ async fn serve(listener: TcpListener, config: &DoorConnectionConfig, case: &str)
         // Close after the durable exclusion but before sending the leaf.
         window.close();
     }
-    offer.verify().await.is_ok()
+    let Ok(pending) = offer.verify().await else {
+        return false;
+    };
+    if matches!(case, "one" | "two") {
+        return true;
+    }
+    let began = std::cell::Cell::new(false);
+    let active = || {
+        if began.replace(true) {
+            if case == "close-window" {
+                window.close();
+            }
+            return case != "cancel-commit";
+        }
+        true
+    };
+    let Ok(stored) = lock(config).commit_pair(&service.view, pending, &active) else {
+        assert!(matches!(case, "cancel-commit" | "close-window"));
+        return false;
+    };
+    if case != "lost-ack" {
+        stored.acknowledge().await.unwrap();
+    }
+    true
 }
 
 async fn send(peer: &mut Client, id: u32, open: bool, close: bool, path: &str, body: &[u8]) {
@@ -130,7 +163,7 @@ async fn handshake(addr: SocketAddr, f: &Fixture) -> (Client, spl_core::pairing:
     (peer, home.transcript)
 }
 
-type Observation = ([u8; 16], Option<[u8; 32]>);
+type Observation = ([u8; 16], Option<([u8; 32], spl_core::generation::Parents)>);
 async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observation> {
     use rustls::pki_types::pem::PemObject;
     let (mut peer, transcript) = handshake(addr, f).await;
@@ -151,7 +184,7 @@ async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observ
     let data =
         serde_json::json!({"csr":pem,"device_label":"Bench","client_label":42,"platform":"linux"})
             .to_string();
-    let two = case == "two";
+    let two = matches!(case, "two" | "two-ack");
     let path = if case == "wrong" {
         "/app/network/pair?token=x"
     } else {
@@ -224,9 +257,21 @@ async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observ
             &staged.commit,
         )
         .await;
+        if matches!(case, "one-ack" | "two-ack") {
+            let expected = Frame::new(
+                if two { 3 } else { 1 },
+                FLAG_DATA | FLAG_CLOSE,
+                b"HTTP/1.1 204 No Content\r\n\r\n".to_vec(),
+            )
+            .encode()
+            .unwrap();
+            let mut actual = vec![0; expected.len()];
+            peer.read_exact(&mut actual).await.unwrap();
+            assert_eq!(actual, expected);
+        }
         closed(&mut peer).await;
     }
-    Some((id, Some(spl_core::ca::sha256(&leaf))))
+    Some((id, Some((spl_core::ca::sha256(&leaf), staged.parents))))
 }
 
 #[tokio::test]
@@ -274,7 +319,7 @@ async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
             }
             let cid = stored.unwrap();
             if case != "cancel-offer" {
-                assert!(observed == Some(cid));
+                assert!(observed.is_some_and(|(actual, _)| actual == cid));
             }
             assert!(!lock(&config).permits(cid).unwrap());
             issued.push((id, cid));
@@ -297,6 +342,68 @@ async fn issuance_excludes_immediately_and_hands_off_only_a_verified_commit() {
                         home.lookup(id, ProofKind::Traffic, t),
                         spl_core::proof::Lookup::Unknown
                     ));
+                }
+                Ok(())
+            })
+        })
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test]
+async fn commit_is_durable_before_ack_without_ordinary_access() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let config = active_config(&d);
+    let view = &config.dual.proofs.as_ref().unwrap().view;
+    let mut pairs = Vec::new();
+    for case in ["one-ack", "two-ack", "lost-ack", "close-window"] {
+        let window = Direct::open(view, W, Secret::new(KEY));
+        let deadline = window.deadline();
+        for step in ["cancel-commit", case] {
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let addr = listener.local_addr().unwrap();
+            let (ok, observed) = timeout(LIMIT, async {
+                tokio::join!(
+                    exchange(listener, &config, step, &window),
+                    pair_client(addr, &f, step)
+                )
+            })
+            .await
+            .unwrap();
+            assert_eq!(ok, step == case && step != "close-window");
+            assert_eq!(window.deadline(), deadline);
+            let (id, material) = observed.unwrap();
+            let (cid, parents) = material.unwrap();
+            assert!(!lock(&config).permits(cid).unwrap());
+            pairs.push((id, cid, parents, ok));
+        }
+    }
+    ping(&mut legacy(&f, &d, 1).await).await;
+    d.shutdown_and_wait().await;
+    drop(config);
+    let files = HomeFiles::open(&f.root, account.path(), fixture_jid(&f)).unwrap();
+    files
+        .with_lock(false, |s| {
+            publication::inspect(s, now(), |home, t| {
+                for (id, cid, parents, ok) in pairs {
+                    assert!(!home.permits_legacy(cid));
+                    assert!(matches!(
+                        home.lookup(id, ProofKind::Move, t),
+                        spl_core::proof::Lookup::Unknown
+                    ));
+                    if ok {
+                        let spl_core::proof::Lookup::Live { dev, mig, .. } =
+                            home.lookup(id, ProofKind::Traffic, t)
+                        else {
+                            panic!()
+                        };
+                        assert!(dev == &parents.dev && mig == &parents.mig);
+                    } else {
+                        assert!(home.issued_for_test(id) == Some(cid));
+                    }
                 }
                 Ok(())
             })

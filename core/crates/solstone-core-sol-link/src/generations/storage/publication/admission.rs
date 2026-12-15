@@ -146,10 +146,10 @@ fn at_decision(
     // Each pass that repeats has permanently expired at least one row.
     // Resample after disk IO before applying any further transition.
     loop {
-        let now = store
-            .clock()
-            .observe(time().map_err(|_| Refusal::Unavailable)?);
-        if !fence_expired(store.clock(), &history, now) {
+        let wall = time().map_err(|_| Refusal::Unavailable)?;
+        let now = store.clock().observe(wall);
+        let cleanup = fence_expired(store.clock(), &history, now);
+        if !purge_staging(store.clock(), &history, home, wall) && !cleanup {
             return Ok((history, now));
         }
         home.expire(now);
@@ -182,7 +182,7 @@ pub(super) fn locked<S>(
     let jid = store.jid();
     // A new service or journal may have replaced the original view
     // while the caller waited for the outer guard.
-    let now = store.clock().observe(now);
+    store.clock().observe(now);
     let roots = store.view_roots();
     if store.clock().binding != roots {
         return refuse(leg, limits, Refusal::Unavailable);
@@ -251,7 +251,7 @@ pub(super) fn locked<S>(
                     refresh = false;
                 })?;
             // A known expiry wins over an unrelated ledger outage.
-            if record.phase.expired(now) {
+            if record.phase.expired(now) || home.history.rows[&id].phase == Phase::Unknown {
                 return Err(Refusal::Unknown);
             }
             allowed?;

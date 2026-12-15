@@ -200,6 +200,29 @@ fn fence_expired(clock: &mut HomeClock, history: &HistoryFile, now: u64) -> bool
     cleanup
 }
 
+// The high-water mark must not conceal a wall-clock rewind before
+// pairing. Keep a failed cleanup fenced across retries in this process.
+fn purge_staging(
+    clock: &mut HomeClock,
+    history: &HistoryFile,
+    home: &mut Generations,
+    wall: u64,
+) -> bool {
+    let mut changed = false;
+    for &(id, row) in &history.rows {
+        if matches!(row.phase, Phase::Provisional(_))
+            && (clock.fenced.contains(&id)
+                || home.history.rows[&id].phase == Phase::Unknown
+                || home.staged.get(&id).is_some_and(|stage| wall < stage.at))
+        {
+            clock.fenced.insert(id);
+            home.discard(id);
+            changed = true;
+        }
+    }
+    changed
+}
+
 fn recover(
     store: &mut impl LockedRecords,
     now: u64,
@@ -211,6 +234,7 @@ fn recover(
     if clock.binding != roots {
         clock.latest.state().1 = Default::default();
     }
+    let wall = now;
     let now = store.clock().observe(now);
     let jid = store.jid();
     let manifest = store
@@ -229,6 +253,19 @@ fn recover(
     }) = &manifest
     {
         fence_expired(store.clock(), previous, proposed.observed);
+        // A rewind or invalid staging can retire a pairing before its
+        // deadline. The durable prepare is enough to remember that decision
+        // even if the old protected file survived and the clock recovered.
+        let discarded: BTreeSet<Id> = proposed
+            .rows
+            .iter()
+            .filter_map(|(id, row)| (row.phase == Phase::Unknown).then_some(*id))
+            .collect();
+        for (id, row) in &previous.rows {
+            if matches!(row.phase, Phase::Provisional(_)) && discarded.contains(id) {
+                store.clock().fenced.insert(*id);
+            }
+        }
     }
     let protected = store.protected()?;
     let (mut h, protected, prepared) = match (manifest, protected) {
@@ -298,8 +335,9 @@ fn recover(
         history: h.checked_bytes()?,
         protected,
     };
-    let observed = store.clock().observe(h.observed);
-    let mut home = Generations::load_records(jid, &records, observed)?;
+    store.clock().observe(h.observed);
+    let mut home = Generations::load_records(jid, &records, wall)?;
+    purge_staging(store.clock(), &h, &mut home, wall);
     // A visible commit can still be the result of an uncertain final rename.
     if let Err(error) = store.barrier() {
         let now = store.clock().latest();
@@ -313,7 +351,7 @@ fn recover(
         // least one expired row or finishes the single outstanding prepare.
         let now = store.clock().latest();
         let cleanup = fence_expired(store.clock(), &h, now);
-        if cleanup {
+        if purge_staging(store.clock(), &h, &mut home, wall) || cleanup {
             home.expire(now);
             h = publish(store, Some(h), &home, now).map_err(|_| BAD)?;
         } else if prepared {

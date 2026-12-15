@@ -32,6 +32,16 @@ fn fresh_requires_a_decision_on_the_exact_consistent_set() {
     old.migrate(B, Y, keys(45)).unwrap();
     let t = old.issue(C, Z).unwrap();
     old.commit(t, keys(51), 1).unwrap();
+    old.staged.insert(
+        C,
+        Staging {
+            label: "Provisional".into(),
+            role: String::new(),
+            at: 1,
+            client_label: None,
+            platform: None,
+        },
+    );
     let bytes = old.records().unwrap().protected;
     let w = [20; 32];
     let ledger = [row(X), row(Y), row(Z), row(w)];
@@ -49,6 +59,10 @@ fn fresh_requires_a_decision_on_the_exact_consistent_set() {
     let all = review().apply(&s, Some(&[X, Y, w]), 12).unwrap();
     assert_eq!(all.authorized, BTreeSet::from([X, Y, w]));
     let mut home = Generations::load_records(JOURNAL, &all.records, 12).unwrap();
+    assert!(
+        home.staged.is_empty()
+            && !String::from_utf8_lossy(&all.records.protected).contains("Provisional")
+    );
     assert!(!home.permits_legacy(X) && !home.permits_legacy(Z));
     assert!(home.permits_legacy(Y) && home.permits_legacy(w));
     check(

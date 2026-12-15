@@ -77,6 +77,8 @@ enum Entry {
         dev: [u8; 32],
         mig: [u8; 32],
         replay: Option<PendingMove>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        staging: Option<serde_json::Value>,
     },
     Tombstone {
         reason: Retirement,
@@ -95,6 +97,32 @@ struct PendingMove {
     parent: Id,
     request: Vec<u8>,
     response: Vec<u8>,
+}
+
+// Only the protected half carries names. Decode them separately so a
+// malformed hint cannot prevent retiring an otherwise intact generation.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Staging {
+    label: String,
+    platform: Option<String>,
+    client_label: Option<String>,
+    role: String,
+    at: u64,
+}
+
+impl Staging {
+    fn valid(&self, until: u64) -> bool {
+        self.at.checked_add(PROVISIONAL) == Some(until)
+            && self.role.is_empty()
+            && self
+                .platform
+                .as_deref()
+                .is_none_or(|v| crate::pairing_identity::Platform::from_wire(v).is_some())
+            && self.client_label.as_ref().is_none_or(|v| {
+                (1..=crate::pairing_identity::MAX_CLIENT_LABEL_BYTES).contains(&v.len())
+            })
+    }
 }
 
 /// Keep both files owner-only. Only protected bytes belong under link/.
@@ -141,7 +169,12 @@ impl HistoryFile {
 }
 
 impl Entry {
-    fn from_secret(history: &Lineage, id: Id, secret: &Secret) -> Result<Self> {
+    fn from_secret(
+        history: &Lineage,
+        id: Id,
+        secret: &Secret,
+        staging: Option<&Staging>,
+    ) -> Result<Self> {
         match secret {
             Secret::Live(keys, receipt) => {
                 let row = history.rows.get(&id).ok_or(BAD)?;
@@ -163,6 +196,10 @@ impl Entry {
                     dev: keys.dev,
                     mig: keys.mig,
                     replay,
+                    staging: staging
+                        .map(serde_json::to_value)
+                        .transpose()
+                        .map_err(|_| BAD)?,
                 })
             }
             Secret::Retired(keys) => {
@@ -191,9 +228,11 @@ impl Entry {
                 dev,
                 mig,
                 replay,
+                staging,
             } => {
                 let row = history.rows.get(&id).ok_or(BAD)?;
-                if row.phase != phase
+                if (staging.is_some() && !matches!(phase, Phase::Provisional(_)))
+                    || row.phase != phase
                     || row.cid != cid
                     || row.floor != floor
                     || !matches!(
@@ -265,7 +304,10 @@ impl Generations {
         SystemRandom::new().fill(&mut revision).map_err(|_| BAD)?;
         let mut entries = Vec::with_capacity(self.keys.len());
         for (&id, secret) in &self.keys {
-            entries.push((id, Entry::from_secret(&self.history, id, secret)?));
+            entries.push((
+                id,
+                Entry::from_secret(&self.history, id, secret, self.staged.get(&id))?,
+            ));
         }
         let protected = encode(&KeyFile {
             version: VERSION,
@@ -343,15 +385,42 @@ impl Generations {
                 return Err(BAD);
             }
         }
+        let mut invalid = Vec::new();
         for (id, entry) in file.entries {
+            if let Entry::Live {
+                phase: Phase::Provisional(until),
+                staging: Some(value),
+                ..
+            } = &entry
+            {
+                match serde_json::from_value::<Staging>(value.clone()) {
+                    Ok(stage) if stage.valid(*until) && now >= stage.at => {
+                        state.staged.insert(id, stage);
+                    }
+                    _ => invalid.push(id),
+                }
+            }
             let secret = entry.into_secret(id, &state.history)?;
             if state.keys.insert(id, secret).is_some() {
                 return Err(BAD);
             }
         }
         state.validate()?;
+        for id in invalid {
+            state.discard(id);
+        }
         state.expire(now.max(history.observed));
         Ok(state)
+    }
+
+    fn discard(&mut self, id: Id) {
+        self.history
+            .rows
+            .get_mut(&id)
+            .expect("validated provisional")
+            .phase = Phase::Unknown;
+        self.staged.remove(&id);
+        self.keys.remove(&id);
     }
 
     fn validate(&self) -> Result<()> {

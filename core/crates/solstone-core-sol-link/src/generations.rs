@@ -128,6 +128,7 @@ pub struct Generations {
     jid: Id,
     history: Lineage,
     keys: BTreeMap<Id, Secret>,
+    staged: BTreeMap<Id, storage::Staging>,
 }
 
 impl fmt::Debug for Generations {
@@ -179,6 +180,7 @@ impl Generations {
             jid,
             history: Lineage::default(),
             keys: BTreeMap::new(),
+            staged: BTreeMap::new(),
         }
     }
 
@@ -409,7 +411,8 @@ impl Generations {
         }
         let effect = match row.phase {
             Phase::Active => return Ok(Promotion::Existing),
-            Phase::Provisional(_) => Promotion::Paired(row.cid),
+            // Staged pairings need the locked ledger projection first.
+            Phase::Provisional(_) if !self.staged.contains_key(&id) => Promotion::Paired(row.cid),
             Phase::Migrating => Promotion::Enforced(row.cid),
             Phase::Moving(_) => {
                 let parent = row.origin.as_ref().ok_or(Denied::Unavailable)?.parent;
@@ -471,6 +474,7 @@ impl Generations {
         }
         self.expire(now);
         for (id, secret) in prepared {
+            self.staged.remove(&id);
             self.keys.insert(id, secret);
             self.history
                 .rows
@@ -501,6 +505,7 @@ impl Generations {
         for (id, row) in &mut self.history.rows {
             if row.phase.expired(now) {
                 row.phase = Phase::Unknown;
+                self.staged.remove(id);
                 self.keys.remove(id);
             } else if let Phase::Retired(reason, at) = row.phase
                 && now.saturating_sub(at) >= RETENTION

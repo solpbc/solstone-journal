@@ -108,6 +108,7 @@ impl HomeClock {
         // Keep only proof-bearing rows. Forget duplicate metadata and
         // receipts immediately, including the operation and CSR.
         home.expire(state.0);
+        home.staged.clear();
         home.history.confirmed = None;
         home.history
             .detached

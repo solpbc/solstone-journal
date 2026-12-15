@@ -275,6 +275,7 @@ fn reject_inconsistent_lineage() {
                 dev: [1; 32],
                 mig: [2; 32],
                 replay: None,
+                staging: None,
             },
         ));
     });

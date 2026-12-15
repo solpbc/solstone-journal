@@ -16,7 +16,9 @@ use tokio::{
     time::Instant,
 };
 
+pub(in crate::generations::storage::publication) mod persist;
 mod wire;
+pub use persist::Stored;
 
 type Service = Weak<Mutex<Option<Generations>>>;
 
@@ -88,11 +90,11 @@ pub struct Offer<S> {
 
 /// The raw acknowledgement capability cannot leave this module.
 pub struct Pending<S> {
-    _verified: VerifiedCommit<S>,
-    _ticket: Issued,
-    _binding: Binding,
-    _label: String,
-    _hints: CeremonyPairingIdentity,
+    verified: VerifiedCommit<S>,
+    ticket: Issued,
+    binding: Binding,
+    label: String,
+    hints: CeremonyPairingIdentity,
 }
 
 impl<S: AsyncRead + AsyncWrite + Unpin> Challenge<S> {
@@ -129,11 +131,11 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Offer<S> {
             .map_err(|_| BAD)?;
         let verified = commit.request(wire::commit).await.map_err(|_| BAD)?;
         Ok(Pending {
-            _verified: verified,
-            _ticket: self.ticket,
-            _binding: binding,
-            _label: input.label,
-            _hints: input.hints,
+            verified,
+            ticket: self.ticket,
+            binding,
+            label: input.label,
+            hints: input.hints,
         })
     }
 }

@@ -760,3 +760,6 @@ fn issuance_floor_has_no_authority_and_survives_lost_replies() {
     assert!(exclude(&mut s, B, Y, 7, &|| true).is_ok());
     assert!(view.has_key(A) && !view.has_key(B));
 }
+
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+mod provisional;

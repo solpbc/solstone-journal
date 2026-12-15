@@ -66,6 +66,7 @@ impl Staged {
                 other => other,
             };
         }
+        home.staged.clear();
         home.keys.retain(|_, s| matches!(s, Secret::Retired(_)));
         home.validate()?;
         let records = at_time(&home, observed)?;
