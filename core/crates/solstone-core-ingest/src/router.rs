@@ -5267,6 +5267,7 @@ mod tests {
         use sha2::{Digest, Sha256};
         use solstone_core_removals::{Action, Page, Surface};
         let dir = root();
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
         let set_zone = |zone: &str| {
             use solstone_core_journal_config::{owner_zone, zone_name};
             std::fs::write(
