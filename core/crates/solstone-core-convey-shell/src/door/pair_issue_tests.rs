@@ -167,6 +167,11 @@ type Observation = ([u8; 16], Option<([u8; 32], spl_core::generation::Parents)>)
 async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observation> {
     use rustls::pki_types::pem::PemObject;
     let (mut peer, transcript) = handshake(addr, f).await;
+    if case == "delayed" {
+        tokio::time::pause();
+        tokio::time::advance(Duration::from_secs(12)).await;
+        tokio::time::resume();
+    }
     let id = transcript.id();
     let key = if case == "wrong-key" {
         rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P384_SHA384).unwrap()
@@ -257,7 +262,7 @@ async fn pair_client(addr: SocketAddr, f: &Fixture, case: &str) -> Option<Observ
             &staged.commit,
         )
         .await;
-        if matches!(case, "one-ack" | "two-ack") {
+        if matches!(case, "one-ack" | "two-ack" | "delayed") {
             let expected = Frame::new(
                 if two { 3 } else { 1 },
                 FLAG_DATA | FLAG_CLOSE,
@@ -414,17 +419,16 @@ async fn commit_is_durable_before_ack_without_ordinary_access() {
 
 async fn staged_device(f: &Fixture, d: &DoorLifecycle) -> successor_tests::Device {
     let config = active_config(d);
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    let (ok, observed) = timeout(LIMIT, async {
-        tokio::join!(
-            serve(listener, &config, "two-ack"),
-            pair_client(addr, f, "two-ack")
-        )
-    })
-    .await
-    .unwrap();
-    assert!(ok);
+    config
+        .dual
+        .proofs
+        .as_ref()
+        .unwrap()
+        .open_direct(W, Secret::new(KEY))
+        .unwrap();
+    let observed = timeout(LIMIT, pair_client(local(d), f, "two-ack"))
+        .await
+        .unwrap();
     let (id, material) = observed.unwrap();
     let (cid, parents) = material.unwrap();
     assert!(!lock(&config).permits(cid).unwrap());
@@ -547,4 +551,171 @@ async fn first_traffic_can_create_the_ledger_but_cannot_rewrite_it() {
     second.refused(&d, ProofKind::Traffic, 3).await;
     assert!(std::fs::read(&path).unwrap() == collision);
     d.shutdown_and_wait().await;
+}
+async fn refused_hello(d: &DoorLifecycle) {
+    let mut peer = tls(TcpStream::connect(local(d)).await.unwrap(), device(&[SPL])).await;
+    let cb = peer
+        .get_ref()
+        .1
+        .export_keying_material([0; 32], b"EXPORTER-Channel-Binding", Some(&[]))
+        .unwrap();
+    let (_, hello) = Hello::begin(Version::Direct, W, Arc::new(Secret::new(KEY)), cb).unwrap();
+    peer.write_all(&hello).await.unwrap();
+    peer.flush().await.unwrap();
+    closed(&mut peer).await;
+}
+
+#[tokio::test]
+async fn listener_shares_one_direct_window_and_never_admits_pair_as_traffic() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let service = d.loopback_carriers.proofs().unwrap();
+    refused_hello(&d).await;
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    let (mut held, _) = handshake(local(&d), &f).await;
+    assert!(d.rebind().await);
+    refused_hello(&d).await;
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    closed(&mut held).await;
+    assert!(pair_client(local(&d), &f, "wrong").await.is_none());
+    let (lost, _) = pair_client(local(&d), &f, "lost").await.unwrap();
+    timeout(LIMIT, service.direct.abandoned.notified())
+        .await
+        .unwrap();
+    let (id, material) = pair_client(local(&d), &f, "one-ack").await.unwrap();
+    assert_ne!(lost, id);
+    let (cid, _) = material.unwrap();
+    assert!(!lock(&active_config(&d)).permits(cid).unwrap());
+    refused_hello(&d).await;
+    let device = staged_device(&f, &d).await;
+    assert_ne!(device.id, id);
+    refused_hello(&d).await;
+    ping(&mut device.connect(&d).await).await;
+    ping(&mut legacy(&f, &d, 1).await).await;
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    let (mut held, _) = handshake(local(&d), &f).await;
+    d.shutdown_and_wait().await;
+    closed(&mut held).await;
+    assert!(service.open_direct(W, Secret::new(KEY)).is_none());
+}
+
+#[tokio::test]
+async fn direct_close_serializes_with_the_commit_decision_on_the_pinned_transport() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let service = d.loopback_carriers.proofs().unwrap();
+    for inside in [false, true] {
+        service.open_direct(W, Secret::new(KEY)).unwrap();
+        let (notify, ready) = tokio::sync::oneshot::channel();
+        let (release, hold) = std::sync::mpsc::channel();
+        *service.direct.hold.lock().unwrap() = Some((inside, (notify, hold)));
+        let close = async {
+            timeout(LIMIT, ready).await.unwrap().unwrap();
+            if inside {
+                assert!(service.direct.busy());
+                let other = service.clone();
+                let stop = tokio::task::spawn_blocking(move || other.direct.close());
+                timeout(LIMIT, service.direct.waiting.notified())
+                    .await
+                    .unwrap();
+                assert!(!stop.is_finished());
+                release.send(()).unwrap();
+                stop.await.unwrap();
+            } else {
+                service.direct.close();
+                release.send(()).unwrap();
+            }
+        };
+        let case = if inside { "one-ack" } else { "close-window" };
+        let (result, ()) = tokio::join!(pair_client(local(&d), &f, case), close);
+        let (id, material) = result.unwrap();
+        let (cid, _) = material.unwrap();
+        assert!(service.direct.idle());
+        assert!(!lock(&active_config(&d)).permits(cid).unwrap());
+        service
+            .files
+            .with_lock(false, |store| {
+                publication::inspect(store, now(), |home, t| {
+                    assert_eq!(
+                        matches!(
+                            home.lookup(id, ProofKind::Traffic, t),
+                            spl_core::proof::Lookup::Live { .. }
+                        ),
+                        inside
+                    );
+                    assert_eq!(home.issued_for_test(id).is_some(), !inside);
+                    Ok(())
+                })
+            })
+            .unwrap()
+            .unwrap();
+    }
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn direct_window_owns_the_clock_after_hello_and_expires_while_idle() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let service = d.loopback_carriers.proofs().unwrap();
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    tokio::time::pause();
+    tokio::time::advance(Duration::from_secs(200)).await;
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    tokio::time::advance(Duration::from_secs(110)).await;
+    tokio::time::resume();
+    pair_client(local(&d), &f, "delayed").await.unwrap();
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    tokio::time::pause();
+    tokio::time::advance(Duration::from_secs(301)).await;
+    tokio::time::resume();
+    timeout(LIMIT, service.direct.expired.notified())
+        .await
+        .unwrap();
+    assert!(service.direct.idle());
+    refused_hello(&d).await;
+    d.shutdown_and_wait().await;
+}
+
+#[tokio::test]
+async fn replacement_refuses_queued_issuance_before_it_can_exclude_a_leaf() {
+    let f = Fixture::established(2);
+    let d = identity_door(&f);
+    let _account = install(&f, &d, Seed::Migration);
+    assert!(d.ensure_started().await);
+    let service = d.loopback_carriers.proofs().unwrap();
+    service.open_direct(W, Secret::new(KEY)).unwrap();
+    let (notify, ready) = tokio::sync::oneshot::channel();
+    let (release, hold) = std::sync::mpsc::channel();
+    *service.direct.queued_issue.lock().unwrap() = Some((notify, hold));
+    let replace = async {
+        timeout(LIMIT, ready).await.unwrap().unwrap();
+        service.open_direct(W, Secret::new(KEY)).unwrap();
+        release.send(()).unwrap();
+    };
+    let (result, ()) = tokio::join!(pair_client(local(&d), &f, "stale"), replace);
+    let (id, material) = result.unwrap();
+    assert!(material.is_none());
+    pair_client(local(&d), &f, "two-ack").await.unwrap();
+    d.shutdown_and_wait().await;
+    service
+        .files
+        .with_lock(false, |store| {
+            publication::inspect(store, now(), |home, t| {
+                assert!(home.issued_for_test(id).is_none());
+                assert!(matches!(
+                    home.lookup(id, ProofKind::Traffic, t),
+                    spl_core::proof::Lookup::Unknown
+                ));
+                Ok(())
+            })
+        })
+        .unwrap()
+        .unwrap();
 }

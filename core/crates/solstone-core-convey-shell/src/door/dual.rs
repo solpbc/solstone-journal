@@ -129,7 +129,8 @@ pub(super) async fn serve_carrier(
     (slot, relay_admission): (Arc<preauth::Slot>, Option<RelayAdmissionClaim>),
     scope: &mut recovery::Scope,
 ) {
-    let carrier_peer = carrier_peer_label(peer, relay_admission.is_some());
+    let direct = relay_admission.is_none();
+    let carrier_peer = carrier_peer_label(peer, !direct);
     let identity: IdentityCell = Arc::new(Mutex::new(None));
     let mut pairing_admission = None;
     let selected = config
@@ -239,7 +240,12 @@ pub(super) async fn serve_carrier(
                 _lease,
             )
         }
-        Ok(spl_home::SelectedTls::Pair(_)) => return,
+        Ok(spl_home::SelectedTls::Pair(leg)) => {
+            if direct {
+                let _ = linked::pair(config, &slot, scope, leg).await;
+            }
+            return;
+        }
         Err(error) => {
             log::warn!("paired-device carrier TLS/mux failed peer={carrier_peer}: {error}");
             return;

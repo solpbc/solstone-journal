@@ -313,6 +313,7 @@ pub(super) fn service(
     view: solstone_core_sol_link::generations::publication::ProofView,
 ) -> Arc<linked::Service> {
     Arc::new(linked::Service {
+        direct: Default::default(),
         files,
         view,
         stopped: Default::default(),

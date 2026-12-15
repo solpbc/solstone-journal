@@ -17,7 +17,11 @@ use solstone_core_sol_link::generations::{
 use spl_home::{Admission, ProofKind, ProofRefusal as Refusal};
 use tokio::sync::oneshot;
 
+mod direct;
+pub(super) use direct::pair;
+
 pub(super) struct Service {
+    pub(super) direct: direct::Windows,
     pub(super) files: HomeFiles,
     pub(super) view: ProofView,
     pub(super) stopped: AtomicBool,
@@ -42,6 +46,7 @@ type Hold = (oneshot::Sender<()>, std::sync::mpsc::Receiver<()>);
 impl Service {
     pub(super) fn stop(&self) {
         self.stopped.store(true, Ordering::Release);
+        self.direct.close();
     }
 
     pub(super) fn matches(&self, root: &io::JournalRoot, jid: &str) -> bool {
@@ -235,21 +240,30 @@ async fn blocking<T: Send + 'static>(
     slot: &Arc<preauth::Slot>,
     run: impl FnOnce(&dyn Fn() -> bool) -> Option<T> + Send + 'static,
 ) -> Option<T> {
+    blocking_until(scope, slot, slot.end, run).await
+}
+
+async fn blocking_until<T: Send + 'static>(
+    scope: &mut recovery::Scope,
+    slot: &Arc<preauth::Slot>,
+    end: tokio::time::Instant,
+    run: impl FnOnce(&dyn Fn() -> bool) -> Option<T> + Send + 'static,
+) -> Option<T> {
     let (send, recv) = oneshot::channel();
     let held = slot.clone();
     let stopping = scope.stopping.clone();
     let stopped = move || stopping.as_ref().is_some_and(|s| *s.borrow());
     let retiring = stopped.clone();
     scope.workers.spawn_blocking(move || {
-        let active = || !send.is_closed() && !retiring() && tokio::time::Instant::now() < held.end;
+        let active = || !send.is_closed() && !retiring() && tokio::time::Instant::now() < end;
         if active() {
             let result = run(&active);
             let _ = send.send(result);
         }
         drop(held);
     });
-    let result = tokio::time::timeout_at(slot.end, recv).await.ok()?.ok()?;
-    if stopped() || tokio::time::Instant::now() >= slot.end {
+    let result = tokio::time::timeout_at(end, recv).await.ok()?.ok()?;
+    if stopped() || tokio::time::Instant::now() >= end {
         return None;
     }
     result

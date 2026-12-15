@@ -96,7 +96,11 @@ impl Carriers {
         let _install = self.installation.write().unwrap();
         let mut state = self.state.lock().unwrap();
         assert!(state.tasks.is_empty());
-        state.proofs = Some(service);
+        let old = state.proofs.replace(service);
+        drop(state);
+        if let Some(old) = old {
+            old.stop();
+        }
     }
 
     pub(in crate::door) fn transport_for(&self, jid: &str) -> Option<spl_home::InnerTls> {

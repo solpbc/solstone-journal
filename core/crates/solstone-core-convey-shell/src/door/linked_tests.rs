@@ -72,6 +72,7 @@ fn install_with_limit(
         })
         .unwrap();
     d.loopback_carriers.attach(Arc::new(linked::Service {
+        direct: Default::default(),
         files,
         view,
         stopped: Default::default(),
