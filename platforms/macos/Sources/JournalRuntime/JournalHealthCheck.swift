@@ -119,15 +119,82 @@ public struct DoctorReport: Decodable, Equatable, Sendable {
     }
 }
 
+private enum CancellableTimeoutOutcome<T: Sendable>: Sendable {
+    case value(T)
+    case timedOut
+}
+
+/// Separate from `SolstoneCore.withTimeout` on purpose: `SolstoneCore.withTimeout` returns
+/// without waiting for uncooperative operations and does not propagate outer task cancellation,
+/// whereas subprocess probes need outer cancellation forwarded and child teardown drained before returning.
+internal func withCancellableTimeout<T: Sendable>(
+    seconds: Double,
+    sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+    operation: @escaping @Sendable () async throws -> T
+) async throws -> T {
+    try Task.checkCancellation()
+    do {
+        let outcome = try await withThrowingTaskGroup(of: CancellableTimeoutOutcome<T>.self) { group in
+            group.addTask {
+                .value(try await operation())
+            }
+            group.addTask {
+                try await sleep(.seconds(seconds))
+                try Task.checkCancellation()
+                return .timedOut
+            }
+            guard let first = try await group.next() else {
+                throw CancellationError()
+            }
+            group.cancelAll()
+            while (try? await group.next()) != nil {}
+            return first
+        }
+        try Task.checkCancellation()
+        switch outcome {
+        case .value(let value):
+            return value
+        case .timedOut:
+            throw TimeoutError(seconds: seconds)
+        }
+    } catch {
+        if Task.isCancelled {
+            throw CancellationError()
+        }
+        throw error
+    }
+}
+
 public enum JournalHealthCheck {
+    /// Clears `solstone journal health`'s 10 s supervisor-status receive budget plus local readiness checks.
+    public static let defaultRunTimeout: TimeInterval = 12.0
+    public static let defaultDoctorTimeout: TimeInterval = 10.0
+
     public static func run(
         journalBinary: URL,
         runner: SubprocessRunning = SubprocessRunner(),
-        environment: [String: String]? = nil
+        environment: [String: String]? = nil,
+        timeout: TimeInterval = defaultRunTimeout
+    ) async -> JournalHealthCheckResult {
+        await run(
+            journalBinary: journalBinary,
+            runner: runner,
+            environment: environment,
+            timeout: timeout,
+            sleep: { try await Task.sleep(for: $0) }
+        )
+    }
+
+    internal static func run(
+        journalBinary: URL,
+        runner: SubprocessRunning,
+        environment: [String: String]? = nil,
+        timeout: TimeInterval = defaultRunTimeout,
+        sleep: @escaping @Sendable (Duration) async throws -> Void
     ) async -> JournalHealthCheckResult {
         let output = LockedHealthOutput()
         do {
-            let result = try await withTimeout(seconds: 5.0) {
+            let result = try await withCancellableTimeout(seconds: timeout, sleep: sleep) {
                 try await runner.run(
                     executable: journalBinary,
                     arguments: ["journal", "health"],
@@ -187,7 +254,8 @@ public enum JournalHealthCheck {
     public static func doctor(
         journalBinary: URL,
         runner: SubprocessRunning = SubprocessRunner(),
-        fileExists: @Sendable (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) }
+        fileExists: @Sendable (String) -> Bool = { FileManager.default.isExecutableFile(atPath: $0) },
+        timeout: TimeInterval = defaultDoctorTimeout
     ) async -> JournalDoctorResult {
         guard fileExists(journalBinary.path) else {
             return .setupNeeded
@@ -196,7 +264,7 @@ public enum JournalHealthCheck {
         let output = LockedSplitHealthOutput()
         let result: SubprocessResult
         do {
-            result = try await withTimeout(seconds: 10.0) {
+            result = try await withCancellableTimeout(seconds: timeout) {
                 try await runner.run(
                     executable: journalBinary,
                     arguments: ["journal", "doctor", "--json"],

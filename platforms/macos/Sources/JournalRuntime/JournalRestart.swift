@@ -224,7 +224,7 @@ public struct JournalRestartRunner: @unchecked Sendable {
 
         do {
             let reprobe = self.reprobe
-            let outcome = try await withTimeout(seconds: 10.0) {
+            let outcome = try await withCancellableTimeout(seconds: JournalHealthCheck.defaultRunTimeout + 3.0) {
                 await reprobe()
             }
             guard outcome == .reachable else {

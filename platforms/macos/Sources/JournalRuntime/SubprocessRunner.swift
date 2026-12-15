@@ -80,127 +80,304 @@ public final class SubprocessRunner: SubprocessRunning {
         stderrHandler: @escaping @Sendable (Data) -> Void
     ) async throws -> SubprocessResult {
         try Task.checkCancellation()
-        return try await withCheckedThrowingContinuation { continuation in
-            let process = Process()
-            process.executableURL = executable
-            process.currentDirectoryURL = currentDirectoryURL
-            process.arguments = arguments
-            // Explicit inheritance: when caller passes nil, fall back to the .app's
-            // own environment. process.environment = nil documents as "inherit" but
-            // in Foundation.Process under some launch contexts an empty/minimal env
-            // is delivered to the subprocess instead. Pass the calling process's env
-            // explicitly to guarantee PATH and friends survive into the subprocess.
-            // (Verified 2026-05-12 during solstone-macos installer cold smoke —
-            // journal doctor checks for npx/ioreg/lsof failed because PATH arrived
-            // empty in the subprocess despite the parent .app having a rich PATH.)
-            process.environment = environment ?? ProcessInfo.processInfo.environment
+        let timeoutHandle = SubprocessTimeoutHandle()
+        let cancellationBox = SubprocessCancellationBox(
+            gracePeriod: timeoutGracePeriod,
+            pidExists: pidExists,
+            terminate: terminate,
+            onCancel: { [timeoutHandle] in timeoutHandle.cancel() }
+        )
 
-            let stdoutPipe = Pipe()
-            let stderrPipe = Pipe()
-            process.standardOutput = stdoutPipe
-            process.standardError = stderrPipe
-
-            let stdoutDrain = DrainBuffer(
-                fileDescriptor: stdoutPipe.fileHandleForReading.fileDescriptor,
-                chunkHandler: stdoutHandler
-            )
-            let stderrDrain = DrainBuffer(
-                fileDescriptor: stderrPipe.fileHandleForReading.fileDescriptor,
-                chunkHandler: stderrHandler
-            )
-
-            let processToken = UUID()
-            let timeoutHandle = SubprocessTimeoutHandle()
-            let completion = SubprocessCompletion(
-                continuation: continuation,
-                cleanup: { [registry, processToken, timeoutHandle] in
-                    timeoutHandle.cancel()
-                    registry.deregister(processToken)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard cancellationBox.prepareStart() else {
+                    continuation.resume(throwing: CancellationError())
+                    return
                 }
-            )
 
-            let queue = DispatchQueue(label: "app.solstone.observer.subprocess.\(UUID().uuidString)")
-            let stdoutSource = DispatchSource.makeReadSource(
-                fileDescriptor: stdoutDrain.fileDescriptor,
-                queue: queue
-            )
-            let stderrSource = DispatchSource.makeReadSource(
-                fileDescriptor: stderrDrain.fileDescriptor,
-                queue: queue
-            )
+                let process = Process()
+                process.executableURL = executable
+                process.currentDirectoryURL = currentDirectoryURL
+                process.arguments = arguments
+                // Explicit inheritance: when caller passes nil, fall back to the .app's
+                // own environment. process.environment = nil documents as "inherit" but
+                // in Foundation.Process under some launch contexts an empty/minimal env
+                // is delivered to the subprocess instead. Pass the calling process's env
+                // explicitly to guarantee PATH and friends survive into the subprocess.
+                // (Verified 2026-05-12 during solstone-macos installer cold smoke —
+                // journal doctor checks for npx/ioreg/lsof failed because PATH arrived
+                // empty in the subprocess despite the parent .app having a rich PATH.)
+                process.environment = environment ?? ProcessInfo.processInfo.environment
 
-            stdoutSource.setEventHandler { [stdoutDrain, completion] in
-                if stdoutDrain.drainAvailable() {
-                    stdoutSource.cancel()
-                    Task {
-                        await completion.markStdoutEOF()
-                    }
-                }
-            }
-            stderrSource.setEventHandler { [stderrDrain, completion] in
-                if stderrDrain.drainAvailable() {
-                    stderrSource.cancel()
-                    Task {
-                        await completion.markStderrEOF()
-                    }
-                }
-            }
+                let stdoutPipe = Pipe()
+                let stderrPipe = Pipe()
+                process.standardOutput = stdoutPipe
+                process.standardError = stderrPipe
 
-            process.terminationHandler = { proc in
-                timeoutHandle.cancel()
-                let result = SubprocessResult(
-                    exitCode: proc.terminationStatus,
-                    terminationReason: proc.terminationReason
+                let stdoutDrain = DrainBuffer(
+                    fileDescriptor: stdoutPipe.fileHandleForReading.fileDescriptor,
+                    chunkHandler: stdoutHandler
                 )
-                if stdoutDrain.drainAvailable() {
-                    Task {
-                        await completion.markStdoutEOF()
-                    }
-                }
-                if stderrDrain.drainAvailable() {
-                    Task {
-                        await completion.markStderrEOF()
-                    }
-                }
-                Task {
-                    await completion.setResult(result)
-                }
-                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + .milliseconds(500)) {
-                    Task {
-                        await completion.forceResume(result)
-                    }
-                    stdoutSource.cancel()
-                    stderrSource.cancel()
-                }
-            }
+                let stderrDrain = DrainBuffer(
+                    fileDescriptor: stderrPipe.fileHandleForReading.fileDescriptor,
+                    chunkHandler: stderrHandler
+                )
 
-            do {
-                registry.register(process, token: processToken)
-                try process.run()
-                if Task.isCancelled { registry.cancelAll() }
-                if let timeout {
-                    timeoutHandle.schedule(
-                        timeout: timeout,
-                        gracePeriod: timeoutGracePeriod,
-                        pid: process.processIdentifier,
-                        pidExists: pidExists,
-                        terminate: terminate
+                let processToken = UUID()
+                let sources = LockedReadSources()
+                let completion = SubprocessCompletion(
+                    continuation: continuation,
+                    isCancelled: { [cancellationBox] in cancellationBox.wasCancelled },
+                    cleanup: { [registry, processToken, timeoutHandle, cancellationBox, sources, stdoutPipe, stderrPipe] in
+                        timeoutHandle.cancel()
+                        cancellationBox.markFinished()
+                        sources.cancelAll()
+                        registry.deregister(processToken)
+                        withExtendedLifetime((stdoutPipe, stderrPipe)) {}
+                    }
+                )
+
+                process.terminationHandler = { proc in
+                    timeoutHandle.cancel()
+                    cancellationBox.markFinished()
+                    let result = SubprocessResult(
+                        exitCode: proc.terminationStatus,
+                        terminationReason: proc.terminationReason
                     )
+                    if stdoutDrain.drainAvailable() {
+                        Task {
+                            await completion.markStdoutEOF()
+                        }
+                    }
+                    if stderrDrain.drainAvailable() {
+                        Task {
+                            await completion.markStderrEOF()
+                        }
+                    }
+                    Task {
+                        await completion.setResult(result)
+                    }
+                    DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + .milliseconds(500)) {
+                        Task {
+                            await completion.forceResume(result)
+                        }
+                        sources.cancelAll()
+                    }
                 }
-                stdoutSource.resume()
-                stderrSource.resume()
-            } catch {
-                stdoutSource.cancel()
-                stderrSource.cancel()
-                timeoutHandle.cancel()
-                registry.deregister(processToken)
-                continuation.resume(throwing: error)
+
+                do {
+                    registry.register(process, token: processToken)
+                    try process.run()
+                    let pid = process.processIdentifier
+                    cancellationBox.markStarted(pid: pid)
+                    if let timeout, !cancellationBox.wasCancelled {
+                        timeoutHandle.schedule(timeout: timeout) { [cancellationBox] in
+                            cancellationBox.triggerTimeout()
+                        }
+                    }
+
+                    let queue = DispatchQueue(label: "app.solstone.observer.subprocess.\(UUID().uuidString)")
+                    sources.installAndResume {
+                        let stdoutSource = DispatchSource.makeReadSource(
+                            fileDescriptor: stdoutDrain.fileDescriptor,
+                            queue: queue
+                        )
+                        let stderrSource = DispatchSource.makeReadSource(
+                            fileDescriptor: stderrDrain.fileDescriptor,
+                            queue: queue
+                        )
+                        stdoutSource.setEventHandler { [stdoutDrain, completion] in
+                            if stdoutDrain.drainAvailable() {
+                                stdoutSource.cancel()
+                                Task {
+                                    await completion.markStdoutEOF()
+                                }
+                            }
+                        }
+                        stderrSource.setEventHandler { [stderrDrain, completion] in
+                            if stderrDrain.drainAvailable() {
+                                stderrSource.cancel()
+                                Task {
+                                    await completion.markStderrEOF()
+                                }
+                            }
+                        }
+                        return (stdoutSource, stderrSource)
+                    }
+                } catch {
+                    timeoutHandle.cancel()
+                    cancellationBox.markFinished()
+                    registry.deregister(processToken)
+                    continuation.resume(throwing: error)
+                }
             }
+        } onCancel: {
+            cancellationBox.cancel()
         }
     }
 
     public func cancelAll() {
         registry.cancelAll()
+    }
+}
+
+internal final class SubprocessCancellationBox: @unchecked Sendable {
+    private enum State {
+        case idle
+        case starting
+        case running(pid: pid_t)
+        case timedOutRunning(pid: pid_t, escalationTask: Task<Void, Never>)
+        case cancelledBeforeStart
+        case cancelledWhileStarting
+        case cancelledRunning(pid: pid_t, escalationTask: Task<Void, Never>)
+        case finished(wasCancelled: Bool)
+    }
+
+    private let lock = NSLock()
+    private var state: State = .idle
+    private let gracePeriod: Duration
+    private let pidExists: @Sendable (pid_t) -> Bool
+    private let terminate: @Sendable (pid_t, Int32) -> Int32
+    private let onCancel: @Sendable () -> Void
+
+    init(
+        gracePeriod: Duration,
+        pidExists: @escaping @Sendable (pid_t) -> Bool,
+        terminate: @escaping @Sendable (pid_t, Int32) -> Int32,
+        onCancel: @escaping @Sendable () -> Void = {}
+    ) {
+        self.gracePeriod = gracePeriod
+        self.pidExists = pidExists
+        self.terminate = terminate
+        self.onCancel = onCancel
+    }
+
+    var wasCancelled: Bool {
+        lock.withLock {
+            switch state {
+            case .idle, .starting, .running, .timedOutRunning:
+                return false
+            case .cancelledBeforeStart, .cancelledWhileStarting, .cancelledRunning:
+                return true
+            case .finished(let cancelled):
+                return cancelled
+            }
+        }
+    }
+
+    func prepareStart() -> Bool {
+        lock.withLock {
+            switch state {
+            case .idle:
+                state = .starting
+                return true
+            case .cancelledBeforeStart:
+                state = .finished(wasCancelled: true)
+                return false
+            case .starting, .running, .timedOutRunning, .cancelledWhileStarting, .cancelledRunning, .finished:
+                return false
+            }
+        }
+    }
+
+    func markStarted(pid: pid_t) {
+        var shouldInvokeOnCancel = false
+        lock.withLock {
+            switch state {
+            case .starting:
+                state = .running(pid: pid)
+            case .cancelledWhileStarting:
+                shouldInvokeOnCancel = true
+                let escalation = startEscalationLocked(pid: pid)
+                state = .cancelledRunning(pid: pid, escalationTask: escalation)
+            case .idle, .running, .timedOutRunning, .cancelledBeforeStart, .cancelledRunning, .finished:
+                break
+            }
+        }
+        if shouldInvokeOnCancel {
+            onCancel()
+        }
+    }
+
+    func triggerTimeout() {
+        lock.withLock {
+            guard case .running(let pid) = state else { return }
+            let escalation = startEscalationLocked(pid: pid)
+            state = .timedOutRunning(pid: pid, escalationTask: escalation)
+        }
+    }
+
+    func cancel() {
+        var shouldInvokeOnCancel = false
+        lock.withLock {
+            switch state {
+            case .idle:
+                state = .cancelledBeforeStart
+                shouldInvokeOnCancel = true
+            case .starting:
+                state = .cancelledWhileStarting
+                shouldInvokeOnCancel = true
+            case .running(let pid):
+                shouldInvokeOnCancel = true
+                let escalation = startEscalationLocked(pid: pid)
+                state = .cancelledRunning(pid: pid, escalationTask: escalation)
+            case .timedOutRunning(let pid, let escalation):
+                // Escalation is already in flight; preserve the existing grace timer without re-sending SIGTERM.
+                shouldInvokeOnCancel = true
+                state = .cancelledRunning(pid: pid, escalationTask: escalation)
+            case .cancelledBeforeStart, .cancelledWhileStarting, .cancelledRunning, .finished:
+                break
+            }
+        }
+        if shouldInvokeOnCancel {
+            onCancel()
+        }
+    }
+
+    func markFinished() {
+        let taskToCancel: Task<Void, Never>? = lock.withLock {
+            switch state {
+            case .idle, .starting, .running:
+                state = .finished(wasCancelled: false)
+                return nil
+            case .timedOutRunning(_, let escalation):
+                state = .finished(wasCancelled: false)
+                return escalation
+            case .cancelledBeforeStart, .cancelledWhileStarting:
+                state = .finished(wasCancelled: true)
+                return nil
+            case .cancelledRunning(_, let escalation):
+                state = .finished(wasCancelled: true)
+                return escalation
+            case .finished:
+                return nil
+            }
+        }
+        taskToCancel?.cancel()
+    }
+
+    private func startEscalationLocked(pid: pid_t) -> Task<Void, Never> {
+        _ = terminate(pid, SIGTERM)
+        let gracePeriod = self.gracePeriod
+        let pidExists = self.pidExists
+        let terminate = self.terminate
+        return Task.detached { [weak self] in
+            try? await Task.sleep(for: gracePeriod)
+            guard !Task.isCancelled, let self else { return }
+            self.lock.withLock {
+                let activePID: pid_t
+                switch self.state {
+                case .timedOutRunning(let p, _), .cancelledRunning(let p, _):
+                    activePID = p
+                default:
+                    return
+                }
+                guard activePID == pid else { return }
+                if pidExists(pid) {
+                    _ = terminate(pid, SIGKILL)
+                }
+            }
+        }
     }
 }
 
@@ -211,21 +388,36 @@ internal final class SubprocessTimeoutHandle: @unchecked Sendable {
 
     func schedule(
         timeout: Duration,
+        onTimeout: @escaping @Sendable () -> Void
+    ) {
+        let newTask = Task.detached { [weak self] in
+            try? await Task.sleep(for: timeout)
+            guard !Task.isCancelled, self?.isCancelled == false else { return }
+            onTimeout()
+        }
+        install(newTask)
+    }
+
+    func schedule(
+        timeout: Duration,
         gracePeriod: Duration,
         pid: pid_t,
         pidExists: @escaping @Sendable (pid_t) -> Bool,
         terminate: @escaping @Sendable (pid_t, Int32) -> Int32
     ) {
-        let newTask = Task.detached { [weak self] in
-            try? await Task.sleep(for: timeout)
-            guard !Task.isCancelled, self?.isCancelled == false else { return }
-            _ = terminate(pid, SIGTERM)
-            try? await Task.sleep(for: gracePeriod)
-            guard !Task.isCancelled, self?.isCancelled == false else { return }
-            if pidExists(pid) {
-                _ = terminate(pid, SIGKILL)
-            }
+        let box = SubprocessCancellationBox(
+            gracePeriod: gracePeriod,
+            pidExists: pidExists,
+            terminate: terminate
+        )
+        _ = box.prepareStart()
+        box.markStarted(pid: pid)
+        schedule(timeout: timeout) {
+            box.triggerTimeout()
         }
+    }
+
+    private func install(_ newTask: Task<Void, Never>) {
         var shouldCancel = false
         lock.lock()
         if cancelled {
@@ -252,6 +444,34 @@ internal final class SubprocessTimeoutHandle: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return cancelled
+    }
+}
+
+private final class LockedReadSources: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+    private var sources: [any DispatchSourceRead] = []
+
+    func installAndResume(_ make: () -> (any DispatchSourceRead, any DispatchSourceRead)) {
+        lock.withLock {
+            guard !cancelled else { return }
+            let (stdoutSource, stderrSource) = make()
+            sources = [stdoutSource, stderrSource]
+            stdoutSource.resume()
+            stderrSource.resume()
+        }
+    }
+
+    func cancelAll() {
+        let toCancel: [any DispatchSourceRead] = lock.withLock {
+            cancelled = true
+            let current = sources
+            sources = []
+            return current
+        }
+        for source in toCancel {
+            source.cancel()
+        }
     }
 }
 
@@ -371,13 +591,16 @@ private actor SubprocessCompletion {
     private var result: SubprocessResult?
     private var didResume = false
     private let continuation: CheckedContinuation<SubprocessResult, Error>
+    private let isCancelled: @Sendable () -> Bool
     private let cleanup: @Sendable () -> Void
 
     init(
         continuation: CheckedContinuation<SubprocessResult, Error>,
+        isCancelled: @escaping @Sendable () -> Bool,
         cleanup: @escaping @Sendable () -> Void
     ) {
         self.continuation = continuation
+        self.isCancelled = isCancelled
         self.cleanup = cleanup
     }
 
@@ -401,13 +624,21 @@ private actor SubprocessCompletion {
         didResume = true
         let resultToResume = result ?? fallback
         cleanup()
-        continuation.resume(returning: resultToResume)
+        if isCancelled() {
+            continuation.resume(throwing: CancellationError())
+        } else {
+            continuation.resume(returning: resultToResume)
+        }
     }
 
     private func resumeIfReady() {
         guard !didResume, stdoutEOF, stderrEOF, let result else { return }
         didResume = true
         cleanup()
-        continuation.resume(returning: result)
+        if isCancelled() {
+            continuation.resume(throwing: CancellationError())
+        } else {
+            continuation.resume(returning: result)
+        }
     }
 }

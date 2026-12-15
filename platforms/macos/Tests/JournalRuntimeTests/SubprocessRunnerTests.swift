@@ -128,6 +128,251 @@ struct SubprocessRunnerTests {
 
         #expect(signals.values.isEmpty)
     }
+
+    @Test func cancellationBoxStateMachineCoversPreCancelStartRaceAndPostFinish() async throws {
+        // 1. Cancel before prepareStart prevents spawn without signaling.
+        let preSignals = LockedSignals()
+        let preBox = SubprocessCancellationBox(
+            gracePeriod: .milliseconds(10),
+            pidExists: { _ in true },
+            terminate: { _, sig in preSignals.append(sig); return 0 }
+        )
+        preBox.cancel()
+        #expect(preBox.prepareStart() == false)
+        #expect(preBox.wasCancelled)
+        #expect(preSignals.values.isEmpty)
+
+        // 2. Cancel between prepareStart and markStarted escalates on markStarted.
+        let midSignals = LockedSignals()
+        let sigkillSent = AsyncSignal()
+        let midBox = SubprocessCancellationBox(
+            gracePeriod: .milliseconds(15),
+            pidExists: { _ in true },
+            terminate: { _, sig in
+                midSignals.append(sig)
+                if sig == SIGKILL { sigkillSent.signal() }
+                return 0
+            }
+        )
+        #expect(midBox.prepareStart() == true)
+        midBox.cancel()
+        #expect(midSignals.values.isEmpty)
+        midBox.markStarted(pid: 4242)
+        await sigkillSent.wait()
+        #expect(midSignals.values == [SIGTERM, SIGKILL])
+        midBox.markFinished()
+        #expect(midBox.wasCancelled)
+
+        // 2b. Cancel after triggerTimeout reuses existing escalation without sending a second SIGTERM.
+        let overlapSignals = LockedSignals()
+        let overlapSigkill = AsyncSignal()
+        let overlapBox = SubprocessCancellationBox(
+            gracePeriod: .milliseconds(25),
+            pidExists: { _ in true },
+            terminate: { _, sig in
+                overlapSignals.append(sig)
+                if sig == SIGKILL { overlapSigkill.signal() }
+                return 0
+            }
+        )
+        #expect(overlapBox.prepareStart() == true)
+        overlapBox.markStarted(pid: 6161)
+        overlapBox.triggerTimeout()
+        overlapBox.cancel()
+        await overlapSigkill.wait()
+        #expect(overlapSignals.values == [SIGTERM, SIGKILL])
+        overlapBox.markFinished()
+        #expect(overlapBox.wasCancelled)
+
+        // 3. markFinished before markStarted under cancellation never signals or schedules SIGKILL.
+        let fastSignals = LockedSignals()
+        let fastBox = SubprocessCancellationBox(
+            gracePeriod: .milliseconds(10),
+            pidExists: { _ in true },
+            terminate: { _, sig in fastSignals.append(sig); return 0 }
+        )
+        #expect(fastBox.prepareStart() == true)
+        fastBox.cancel()
+        fastBox.markFinished()
+        fastBox.markStarted(pid: 9999)
+        try await Task.sleep(for: .milliseconds(40))
+        #expect(fastSignals.values.isEmpty)
+        #expect(fastBox.wasCancelled)
+
+        // 4. Cancel after natural markFinished is a no-op and preserves wasCancelled == false.
+        let postSignals = LockedSignals()
+        let postBox = SubprocessCancellationBox(
+            gracePeriod: .milliseconds(10),
+            pidExists: { _ in true },
+            terminate: { _, sig in postSignals.append(sig); return 0 }
+        )
+        #expect(postBox.prepareStart() == true)
+        postBox.markStarted(pid: 5555)
+        postBox.markFinished()
+        postBox.cancel()
+        try await Task.sleep(for: .milliseconds(40))
+        #expect(postSignals.values.isEmpty)
+        #expect(!postBox.wasCancelled)
+    }
+
+    @Test func taskCancellationEscalatesToSigkillWithoutAffectingSiblingProcess() async throws {
+        let signals = LockedSignals()
+        let targetPID = LockedPID()
+        let runner = SubprocessRunner(
+            pidExists: { pid in
+                if Darwin.kill(pid, 0) == 0 { return true }
+                return errno == EPERM
+            },
+            terminate: { pid, signal in
+                if pid == targetPID.value {
+                    signals.append(signal)
+                }
+                return Darwin.kill(pid, signal)
+            },
+            timeoutGracePeriod: .milliseconds(50)
+        )
+
+        let targetReady = AsyncSignal()
+        let siblingReady = AsyncSignal()
+
+        let targetTask = Task {
+            try await runner.run(
+                executable: URL(fileURLWithPath: "/bin/bash"),
+                arguments: ["-c", "trap '' TERM; echo $$; exec /bin/sleep 30"],
+                environment: nil,
+                stdoutHandler: { data in
+                    if let text = String(data: data, encoding: .utf8),
+                       let line = text.split(separator: "\n").first,
+                       let pid = Int32(line.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                        targetPID.set(pid)
+                        targetReady.signal()
+                    }
+                },
+                stderrHandler: { _ in }
+            )
+        }
+
+        let siblingTask = Task {
+            try await runner.run(
+                executable: URL(fileURLWithPath: "/bin/bash"),
+                arguments: ["-c", "echo sibling; /bin/sleep 0.6"],
+                environment: nil,
+                stdoutHandler: { data in
+                    if String(data: data, encoding: .utf8)?.contains("sibling") == true {
+                        siblingReady.signal()
+                    }
+                },
+                stderrHandler: { _ in }
+            )
+        }
+
+        await targetReady.wait()
+        await siblingReady.wait()
+
+        let start = Date()
+        targetTask.cancel()
+
+        var threwCancellation = false
+        do {
+            _ = try await targetTask.value
+        } catch is CancellationError {
+            threwCancellation = true
+        }
+        let elapsed = Date().timeIntervalSince(start)
+        let pid = try #require(targetPID.value)
+
+        #expect(threwCancellation)
+        #expect(elapsed < 5.0)
+        #expect(signals.values == [SIGTERM, SIGKILL])
+        #expect(Darwin.kill(pid, 0) != 0 && errno == ESRCH)
+
+        let siblingResult = try await siblingTask.value
+        #expect(siblingResult.exitCode == 0)
+        #expect(siblingResult.terminationReason == .exit)
+    }
+
+    @Test func taskCancellationThrowsCancellationErrorThroughForceResume() async throws {
+        let runner = SubprocessRunner(timeoutGracePeriod: .milliseconds(50))
+        let ready = AsyncSignal()
+        let holderPID = LockedPID()
+        defer {
+            if let pid = holderPID.value {
+                _ = Darwin.kill(pid, SIGKILL)
+            }
+        }
+
+        // Background sleep holds stdout open for 3 s (well past the 500 ms forceResume timer)
+        // so only forceResume can resume the continuation within < 2.0 s.
+        let task = Task {
+            try await runner.run(
+                executable: URL(fileURLWithPath: "/bin/bash"),
+                arguments: ["-c", "/bin/sleep 3 & echo ready:$!; exec /bin/sleep 30"],
+                environment: nil,
+                stdoutHandler: { data in
+                    if let text = String(data: data, encoding: .utf8),
+                       let range = text.range(of: "ready:") {
+                        let tail = text[range.upperBound...].split(separator: "\n").first ?? ""
+                        if let pid = pid_t(tail.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                            holderPID.set(pid)
+                        }
+                        ready.signal()
+                    }
+                },
+                stderrHandler: { _ in }
+            )
+        }
+
+        await ready.wait()
+        let start = Date()
+        task.cancel()
+
+        var threwCancellation = false
+        do {
+            _ = try await task.value
+        } catch is CancellationError {
+            threwCancellation = true
+        }
+        let elapsed = Date().timeIntervalSince(start)
+        #expect(threwCancellation)
+        #expect(elapsed < 2.0)
+    }
+}
+
+private final class LockedPID: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: pid_t?
+
+    var value: pid_t? { lock.withLock { stored } }
+
+    func set(_ pid: pid_t) { lock.withLock { stored = pid } }
+}
+
+private final class AsyncSignal: @unchecked Sendable {
+    private let lock = NSLock()
+    private var signalled = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func signal() {
+        let pending: [CheckedContinuation<Void, Never>] = lock.withLock {
+            guard !signalled else { return [] }
+            signalled = true
+            let current = waiters
+            waiters = []
+            return current
+        }
+        for waiter in pending { waiter.resume() }
+    }
+
+    func wait() async {
+        await withCheckedContinuation { continuation in
+            let alreadySignalled: Bool = lock.withLock {
+                if signalled { return true }
+                waiters.append(continuation)
+                return false
+            }
+            if alreadySignalled { continuation.resume() }
+        }
+    }
 }
 
 private final class LockedData: @unchecked Sendable {
