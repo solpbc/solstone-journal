@@ -118,6 +118,7 @@ pub struct PromoteRequest {
     /// refusal, which is a blocker to raise rather than a mode to select.
     pub apple: Option<Apple>,
     pub inventory: crate::inventory::Inventory,
+    pub build_inputs: Vec<crate::produce::build_inputs::PublicInput>,
     pub fail_evidence_install: bool,
     pub archives: Vec<(String, Vec<u8>)>,
     #[cfg(test)]
@@ -396,6 +397,13 @@ pub fn promote(request: &PromoteRequest) -> Result<PathBuf, PromoteError> {
         let _ = fs::remove_dir_all(&evidence_partial);
     }
     fs::create_dir_all(&evidence_partial).map_err(|error| PromoteError::new(error.to_string()))?;
+    crate::produce::build_inputs::write_evidence(
+        &evidence_partial,
+        &request.version,
+        &request.arch,
+        &request.build_inputs,
+    )
+    .map_err(PromoteError::new)?;
     let comp_name =
         crate::component_evidence::components_file_name(&request.version, &request.arch);
     let prov_name =
@@ -906,6 +914,7 @@ mod tests {
             fail_after: None,
             apple: None,
             inventory: test_inventory(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,
@@ -975,6 +984,7 @@ mod tests {
             fail_after: None,
             apple: None,
             inventory: test_inventory(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,
@@ -1077,6 +1087,7 @@ mod tests {
             fail_after: None,
             apple: None,
             inventory: test_inventory(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,
@@ -1323,6 +1334,7 @@ mod tests {
             fail_after: None,
             apple: None,
             inventory: test_inventory(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,
@@ -1454,6 +1466,7 @@ mod tests {
             fail_after: None,
             apple: None,
             inventory: test_inventory(),
+            build_inputs: Vec::new(),
             fail_evidence_install: false,
             archives: Vec::new(),
             stage_mutator: None,
@@ -1530,6 +1543,7 @@ mod tests {
                 fail_after,
                 apple: None,
                 inventory: test_inventory(),
+                build_inputs: Vec::new(),
                 fail_evidence_install: false,
                 archives: Vec::new(),
                 stage_mutator: None,

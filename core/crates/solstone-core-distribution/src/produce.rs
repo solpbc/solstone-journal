@@ -42,6 +42,7 @@ use crate::select::{self, ArtifactId, Selection};
 use crate::stage;
 
 pub mod build_features;
+pub mod build_inputs;
 pub mod ffmpeg_bindings;
 pub mod ffmpeg_provenance;
 pub mod host_paths;
@@ -109,6 +110,7 @@ impl From<io::Error> for ProduceError {
 }
 
 pub struct ProduceArgs {
+    pub build_inputs: Option<PathBuf>,
     pub target_id: String,
     pub dest: PathBuf,
     pub start: PathBuf,
@@ -424,6 +426,8 @@ pub(crate) fn require_same_source_commit(
 }
 
 pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
+    let inputs =
+        build_inputs::BuildInputs::load(args.build_inputs.as_deref()).map_err(ProduceError::new)?;
     let inventory_path =
         crate::inventory::repository_inventory_path(&args.start).ok_or_else(|| {
             ProduceError::new(format!(
@@ -629,6 +633,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
             merge_artifacts(
                 &mut artifacts,
                 build_lane(BuildLane {
+                    inputs: &inputs,
                     checkout: &checkout,
                     target_dir: &target_dir,
                     zig_dir: None,
@@ -676,6 +681,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
                 &commit,
             )?;
             return finish_produce(FinishProduce {
+                inputs: &inputs,
                 args: &args,
                 inventory: &inventory,
                 inventory_path: &inventory_path,
@@ -782,6 +788,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         merge_artifacts(
             &mut artifacts,
             build_lane(BuildLane {
+                inputs: &inputs,
                 checkout: &checkout,
                 target_dir: &target_dir,
                 zig_dir: Some(zig_dir),
@@ -801,6 +808,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         merge_artifacts(
             &mut artifacts,
             build_lane(BuildLane {
+                inputs: &inputs,
                 checkout: &checkout,
                 target_dir: &target_dir,
                 zig_dir: Some(zig_dir),
@@ -854,6 +862,7 @@ pub fn run(args: ProduceArgs) -> Result<ProduceReport, ProduceError> {
         );
 
         finish_produce(FinishProduce {
+            inputs: &inputs,
             args: &args,
             inventory: &inventory,
             inventory_path: &inventory_path,
@@ -956,6 +965,7 @@ fn apple_lane_env(target: &Target, onnx_dir: &Path) -> BTreeMap<String, String> 
 }
 
 struct FinishProduce<'a> {
+    inputs: &'a build_inputs::BuildInputs,
     args: &'a ProduceArgs,
     inventory: &'a Inventory,
     inventory_path: &'a Path,
@@ -1036,6 +1046,7 @@ struct FfmpegRun<'a> {
 /// produce is refused on this platform.
 fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceError> {
     let FinishProduce {
+        inputs,
         args,
         inventory,
         inventory_path,
@@ -1305,6 +1316,13 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
     }
 
     let tree = tree_from_stage(&stage)?;
+    inputs
+        .verify(
+            tree.iter()
+                .find(|(dest, _, _)| dest == "bin/solstone-core")
+                .map(|(_, bytes, _)| bytes.as_slice()),
+        )
+        .map_err(ProduceError::new)?;
     let observed_lock = lock_digest(&checkout.join("core/Cargo.lock"))
         .map_err(|error| ProduceError::new(error.to_string()))?;
     let observed_commit = git_stdout(checkout, &["rev-parse", "HEAD"])?;
@@ -1339,6 +1357,7 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
             .into_iter()
             .map(|item| (item.name, item.bytes))
             .collect(),
+        build_inputs: inputs.rows.clone(),
         fail_evidence_install: false,
         #[cfg(test)]
         stage_mutator: None,
@@ -1544,6 +1563,7 @@ fn validate_macho_identity(
 }
 
 struct BuildLane<'a> {
+    inputs: &'a build_inputs::BuildInputs,
     checkout: &'a Path,
     target_dir: &'a Path,
     /// `None` on the Apple lane, which uses the host toolchain directly.
@@ -1638,7 +1658,8 @@ fn build_lane(lane: BuildLane<'_>) -> Result<BTreeMap<ArtifactId, PathBuf>, Prod
     let mut stdout = String::new();
     for bins in build_features::batches(lane.bins) {
         build_features::check_batch(lane.checkout, lane.triple, &bins)?;
-        let mut command = Command::new("cargo");
+        let mut command = build_inputs::cargo();
+        let product = lane.inputs.apply_to_batch(&mut command, &bins);
         command
             .current_dir(lane.checkout)
             .env("CARGO_TARGET_DIR", lane.target_dir)
@@ -1673,6 +1694,18 @@ fn build_lane(lane: BuildLane<'_>) -> Result<BTreeMap<ArtifactId, PathBuf>, Prod
             )));
         }
         let batch_stdout = String::from_utf8_lossy(&output.stdout);
+        if product {
+            lane.inputs
+                .verify_compilation(
+                    &batch_stdout,
+                    &lane
+                        .target_dir
+                        .join(lane.triple)
+                        .join("release")
+                        .join("deps"),
+                )
+                .map_err(ProduceError::new)?;
+        }
         lane.ffmpeg_invocations.push(ffmpeg_provenance::Invocation {
             triple: lane.triple.to_owned(),
             out_dirs: bind_ffmpeg_build_script_out_dirs(&batch_stdout),
@@ -1710,7 +1743,7 @@ fn build_screen_ocr_helper(
     rustflags: &str,
     epoch: &str,
 ) -> Result<PathBuf, ProduceError> {
-    let mut command = Command::new("cargo");
+    let mut command = build_inputs::cargo();
     command
         .current_dir(checkout)
         .env("CARGO_TARGET_DIR", target_dir)
@@ -4097,6 +4130,7 @@ class = "notice"
     fn windows_produce_run_refuses() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let error = match run(ProduceArgs {
+            build_inputs: None,
             target_id: "windows-x86_64".into(),
             dest: PathBuf::from("/var/tmp/solstone-distribution-windows-produce-dest"),
             start: repo,

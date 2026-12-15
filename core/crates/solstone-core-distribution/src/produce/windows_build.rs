@@ -16,10 +16,11 @@ use crate::provenance::Provenance;
 use crate::select::ArtifactId;
 
 const LOG_LIMIT: u64 = 128 * 1024 * 1024;
-const PE_LIMIT: u64 = 512 * 1024 * 1024;
+pub(crate) const PE_LIMIT: u64 = 512 * 1024 * 1024;
 
 #[derive(Debug, serde::Serialize)]
 pub struct WindowsCargoEvidence {
+    pub build_inputs: Vec<super::build_inputs::PublicInput>,
     pub source: Provenance,
     pub target: String,
     pub argv: Vec<String>,
@@ -97,6 +98,7 @@ pub fn build_windows_product(
         log_directory,
         ffmpeg_archive,
         WindowsArchitecture::X86_64,
+        &super::build_inputs::BuildInputs::default(),
     )
 }
 
@@ -106,6 +108,7 @@ pub fn build_windows_product_for_architecture(
     log_directory: &Path,
     ffmpeg_archive: &Path,
     architecture: WindowsArchitecture,
+    inputs: &super::build_inputs::BuildInputs,
 ) -> Result<BuiltWindowsProduct, String> {
     let triple = architecture.rust_triple();
     if !cfg!(windows) {
@@ -129,7 +132,8 @@ pub fn build_windows_product_for_architecture(
     let argv = cargo_argv(inventory, architecture)?;
     let stdout_path = log_directory.join("cargo.stdout");
     let stderr_path = log_directory.join("cargo.stderr");
-    let mut command = Command::new("cargo");
+    let mut command = super::build_inputs::cargo();
+    inputs.apply(&mut command);
     command
         .current_dir(checkout)
         .args(&argv)
@@ -175,6 +179,7 @@ pub fn build_windows_product_for_architecture(
     let stderr = read_bounded(&stderr_path, LOG_LIMIT)?;
     let text = std::str::from_utf8(&stdout).map_err(|e| format!("Cargo JSON is not UTF-8: {e}"))?;
     require_finished_cargo(text)?;
+    inputs.verify_compilation(text, &target_dir.join(triple).join("release").join("deps"))?;
     let mut artifacts = super::bind_cargo_json(text, triple).map_err(|e| e.to_string())?;
     let screen_ocr = if screen_ocr_helper_selected(inventory, architecture) {
         let helper =
@@ -293,7 +298,14 @@ pub fn build_windows_product_for_architecture(
     release_root
         .revalidate_canonical_binding()
         .map_err(|e| format!("release output binding changed: {e}"))?;
+    inputs.verify(
+        bytes
+            .iter()
+            .find(|(id, _)| id.bin == "solstone-core")
+            .map(|(_, data)| data.as_slice()),
+    )?;
     let evidence = WindowsCargoEvidence {
+        build_inputs: inputs.rows.clone(),
         source,
         target: triple.into(),
         argv,
@@ -356,7 +368,7 @@ fn build_screen_ocr_helper(
     let argv = screen_ocr_cargo_argv(architecture);
     let stdout_path = log_directory.join("screen-ocr-cargo.stdout");
     let stderr_path = log_directory.join("screen-ocr-cargo.stderr");
-    let mut command = Command::new("cargo");
+    let mut command = super::build_inputs::cargo();
     command
         .current_dir(checkout)
         .args(&argv)
