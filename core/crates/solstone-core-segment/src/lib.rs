@@ -21,6 +21,42 @@
 mod body_only;
 pub mod face_backfill;
 pub mod glow;
+
+#[cfg(unix)]
+use solstone_core_journal_io::{
+    FlatDirectory as InventoryDir, list_flat_directory_checked as list_checked,
+};
+#[cfg(windows)]
+use solstone_core_journal_io::{
+    WindowsFlatDirectory as InventoryDir, list_windows_flat_directory_checked as list_checked,
+};
+
+/// Keep the ordinary segment budget while allowing many small Glow samples.
+/// At ten voice chunks and two frames per second, even four files per
+/// sample fit over an hour. Every name still passes through the same checks.
+pub fn list_segment_inventory(
+    directory: &InventoryDir,
+    strict: impl Fn(&std::ffi::OsStr) -> bool,
+    unmatched: solstone_core_journal_io::UnmatchedEntryPolicy,
+) -> Result<Vec<solstone_core_journal_io::FlatDirectoryEntry>, String> {
+    let ordinary = std::cell::Cell::new(0);
+    let entries = list_checked(
+        directory,
+        262_144,
+        |name| {
+            if !glow::is_media_entry(name) {
+                ordinary.set(ordinary.get() + 1);
+            }
+            strict(name)
+        },
+        unmatched,
+    )
+    .map_err(|error| error.to_string())?;
+    entries
+        .filter(|_| ordinary.get() <= 1024)
+        .ok_or_else(|| "segment inventory exceeds budget".to_owned())
+}
+
 /// Digest of exact screen frame rows, excluding the mutable retry header.
 pub fn screen_body_digest(screen: &std::path::Path) -> std::io::Result<String> {
     use sha2::{Digest, Sha256};

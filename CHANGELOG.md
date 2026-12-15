@@ -6,6 +6,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- your journal could miss people and projects in longer glows. it also spent extra time trying to describe the same front camera pictures over and over.
 - confirmation dialogs on the entities and imports views (such as merging an entity) now open visibly instead of staying hidden and leaving the page unresponsive.
 - on tablets, the speakers view now fits within the screen beside the navigation rail instead of pushing cards, sample links, and inline voice player controls past the right edge.
 - on the year view, tapping a day now separates the date label from "open →", wraps inside its pill without spilling onto the grid, and stays inside the screen near the right edge.

@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [features]
+glow-dev = ["solstone-core-segment/glow-dev"]
 full-tests = []
 
 # No unit tests live in this target, so the unit gate builds no harness for it.
@@ -44,6 +45,7 @@ solstone-core-time.workspace = true
 toml_edit = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]
+solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 solstone-core-local = { workspace = true, features = ["test-hooks"] }
 temp-env = "0.3.6"
 tempfile = "3.24.0"

@@ -116,13 +116,38 @@ pub fn is_input(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
         return false;
     };
-    let Some((stem, ext)) = name.rsplit_once('.') else {
-        return false;
-    };
-    matches!(ext, "gwav" | "gframe")
-        && stem
-            .strip_prefix("glow-")
-            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    matches!(numbered_extension(name), Some("gwav" | "gframe"))
+}
+
+fn numbered_extension(name: &str) -> Option<&str> {
+    let (stem, ext) = name.split_once('.')?;
+    let index = stem.strip_prefix("glow-")?;
+    (!index.is_empty() && index.bytes().all(|b| b.is_ascii_digit())).then_some(ext)
+}
+
+pub(super) fn is_media_entry(name: &std::ffi::OsStr) -> bool {
+    matches!(
+        name.to_str().and_then(numbered_extension),
+        Some("gwav" | "gframe" | "gtext" | "gtext.lock" | "gfaces" | "gnpz")
+    )
+}
+
+#[cfg(feature = "test-fixtures")]
+#[allow(clippy::disallowed_methods)] // Synthetic files in a temporary directory.
+pub fn populate_media_entries(dir: &Path) {
+    for i in 0..1263 {
+        let voice = i < 1147;
+        let raw = if voice { "gwav" } else { "gframe" };
+        for ext in [raw, "gtext", "gtext.lock"] {
+            fs::write(dir.join(format!("glow-{i}.{ext}")), []).unwrap();
+        }
+        if !voice {
+            fs::write(dir.join(format!("glow-{i}.gfaces")), []).unwrap();
+        }
+    }
+    for file in ["glow.json", "events.jsonl"] {
+        fs::write(dir.join(file), []).unwrap();
+    }
 }
 
 pub fn input(path: &Path) -> Option<Media> {
@@ -323,4 +348,42 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
             })
             .collect(),
     )
+}
+
+#[cfg(feature = "test-fixtures")]
+#[allow(clippy::disallowed_methods)] // Synthetic files in a temporary directory.
+pub fn fixture_camera(root: &Path, lens: &str, bytes: &[u8]) -> PathBuf {
+    use serde_json::json;
+    let day = "20260101";
+    let stream = "phone_glow_2";
+    let key = "120000_60";
+    let id = "00000000-0000-4000-8000-000000000001";
+    let dir = root.join("chronicle").join(day).join(stream).join(key);
+    let receipts = root.join("config/glow/received");
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(&receipts).unwrap();
+    let file = "glow-0.gframe";
+    let manifest = json!({
+        "id":id, "source":"glow", "owner":true, "opened_at":"2026-01-01T12:00:00Z",
+        "duration_ms":60000, "text":"", "typing_ms":[],
+        "media":[{"file":file, "kind":lens, "at_ms":250}]
+    })
+    .to_string();
+    fs::write(dir.join(file), bytes).unwrap();
+    fs::write(dir.join("glow.json"), &manifest).unwrap();
+    let event = json!({
+        "record_type":"device_ingest","source":"glow","stream":stream,"segment":key,"day":day,"cid":"phone",
+        "files":[{"written":"glow.json","size":manifest.len(),"sha256":hash(manifest.as_bytes())},
+                 {"written":file,"size":bytes.len(),"sha256":hash(bytes)}]
+    });
+    fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+    fs::write(
+        receipts.join(id),
+        json!({
+            "done":true,"day":day,"stream":stream,"key":key,"cid":"phone"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    dir.join(file)
 }

@@ -35,6 +35,7 @@ path = "tests/segment_supervisor_loopback.rs"
 required-features = ["full-tests"]
 
 [features]
+glow-dev = ["solstone-core-format/glow-dev"]
 full-tests = []
 test-hooks = []
 # Shared test fixtures, such as a capture beside a body window. No hooks.

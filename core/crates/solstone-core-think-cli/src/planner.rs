@@ -895,11 +895,38 @@ fn raw_retries(
             }
         }
     }
-    for entry in std::fs::read_dir(directory).map_err(|e| e.to_string())? {
+    // Only front frames have a new reading policy. Consult the manifest
+    // once rather than opening a voice transcript for every audio chunk.
+    let front_outputs = std::cell::OnceCell::new();
+    for entry in std::fs::read_dir(&directory).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
-        if path.extension().and_then(|p| p.to_str()) != Some("jsonl") {
-            continue;
-        }
+        let front = match path.extension().and_then(|p| p.to_str()) {
+            Some("jsonl") => false,
+            Some("gtext") if solstone_core_segment::glow::ENABLED => {
+                let outputs = front_outputs.get_or_init(|| {
+                    solstone_core_segment::glow::load(&directory)
+                        .into_iter()
+                        .flat_map(|glow| glow.media)
+                        .filter(|item| item.kind == "front")
+                        .map(|item| solstone_core_segment::glow::output(directory.join(item.file)))
+                        .collect::<BTreeSet<_>>()
+                });
+                if !outputs.contains(&path) {
+                    continue;
+                }
+                // The reading can outlive its original after retention.
+                let regular = |p: &std::path::Path| match std::fs::symlink_metadata(p) {
+                    Ok(meta) => Ok(meta.is_file()),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+                    Err(error) => Err(format!("{}: {error}", p.display())),
+                };
+                if !regular(&path)? || !regular(&path.with_extension("gframe"))? {
+                    continue;
+                }
+                true
+            }
+            _ => continue,
+        };
         let evidence = match work_retry::raw::inspect_output(journal, &path) {
             Ok(Some(evidence)) => evidence,
             Ok(None) => continue,
@@ -917,7 +944,11 @@ fn raw_retries(
             work_retry::request_with_id_checked(journal, &evidence.unit, &intent.id, checkpoint)?;
         }
         let record = work_retry::read(journal, &id)?.ok_or("missing native hold")?;
-        let grant = record.permission(&evidence.input, work_retry::DECLARED_FIXES);
+        let grant = if front {
+            record.front_frame_permission(&evidence.input)
+        } else {
+            record.permission(&evidence.input, work_retry::DECLARED_FIXES)
+        };
         let imported = retry_imported(&record.unit, imports);
         let explicit = retry_band(grant.as_ref().map(|a| a.cause.as_str()), imported);
         let p = priority(day, Some(&segment.key), today, explicit);
@@ -4822,6 +4853,129 @@ mod tests {
                 std::fs::read(directory.join("audio.wav")).unwrap(),
                 b"retained audio"
             );
+        }
+    }
+
+    #[cfg(feature = "glow-dev")]
+    #[test]
+    fn glow_retries_discover_exhausted_front_only_and_spend_each_fix_once() {
+        use solstone_core_system::work_retry::{self, DECLARED_FIXES};
+        for lens in ["front", "rear"] {
+            let root = fixture("local");
+            let journal = root.path();
+            let frame = solstone_core_segment::glow::fixture_camera(journal, lens, b"photo");
+            let output = frame.with_extension("gtext");
+            std::fs::write(
+                &output,
+                format!(
+                    "{}\n",
+                    serde_json::json!({
+                        "raw":"glow-0.gframe", "_solstone_processing": {
+                            "schema":"solstone.processing.v1", "handler":"depict", "state":"failed",
+                            "reason_code":"analysis_failed", "attempts":3, "input_size":5
+                        }
+                    })
+                ),
+            )
+            .unwrap();
+            let day = "20260101";
+            let (_, _, segments) = solstone_core_system_health::scan_day(
+                &solstone_core_system_health::FilesystemSegmentSource,
+                journal,
+                day,
+                jiff::Timestamp::now(),
+            )
+            .unwrap();
+            let segment = segments
+                .iter()
+                .find(|seg| seg.stream == "phone_glow_2")
+                .unwrap();
+            let discover = || {
+                let mut report = WorkInventory::default();
+                let tasks = raw_retries(
+                    journal,
+                    day,
+                    owner_today(journal),
+                    segment,
+                    None,
+                    &[],
+                    WorkPolicy::read(journal).unwrap(),
+                    &BTreeSet::new(),
+                    &mut false,
+                    &mut BTreeMap::new(),
+                    &mut report,
+                    &|| Ok(()),
+                )
+                .unwrap();
+                assert!(report.unreadable.is_empty(), "{:?}", report.unreadable);
+                tasks
+            };
+            let evidence = work_retry::raw::inspect_output(journal, &output)
+                .unwrap()
+                .unwrap();
+            let id = evidence.unit.id().unwrap();
+            assert!(work_retry::read(journal, &id).unwrap().is_none());
+            assert_eq!(discover().len(), usize::from(lens == "front"));
+            let check = |unit: &Unit, input: &str, reason: &str, eligible: bool| {
+                let id = unit.id().unwrap();
+                work_retry::observe_held(journal, unit, reason, input).unwrap();
+                let permission = || {
+                    work_retry::read(journal, &id)
+                        .unwrap()
+                        .unwrap()
+                        .permission(input, DECLARED_FIXES)
+                };
+                let grant = permission();
+                assert_eq!(grant.is_some(), eligible);
+                if let Some(grant) = grant {
+                    work_retry::consume(journal, unit, &grant, reason, input, DECLARED_FIXES)
+                        .unwrap();
+                    work_retry::finish(journal, unit, &grant, Some(reason)).unwrap();
+                    assert!(permission().is_none());
+                }
+            };
+            check(
+                &evidence.unit,
+                &evidence.input,
+                "analysis_failed",
+                lens == "front",
+            );
+            assert!(discover().is_empty());
+            std::fs::remove_file(&frame).unwrap();
+            assert!(discover().is_empty());
+            for (stream, talent, eligible) in [
+                ("phone_glow_2", "entities:detection", true),
+                ("phone_glow_2", "screen", false),
+                ("notes", "entities:detection", false),
+            ] {
+                check(
+                    &Unit::Segment {
+                        day: day.into(),
+                        stream: stream.into(),
+                        segment: segment.key.clone(),
+                        direct: false,
+                        talent: talent.into(),
+                    },
+                    "same",
+                    "talent_stage_failed",
+                    eligible,
+                );
+            }
+            for (handler, output) in [("depict", "photo.jsonl"), ("transcribe", "glow-1.gtext")] {
+                check(
+                    &Unit::Raw {
+                        day: day.into(),
+                        stream: segment.stream.clone(),
+                        segment: segment.key.clone(),
+                        direct: false,
+                        handler: handler.into(),
+                        output: output.into(),
+                    },
+                    "same",
+                    "analysis_failed",
+                    false,
+                );
+            }
         }
     }
 

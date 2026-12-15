@@ -12,14 +12,10 @@ use std::ffi::OsStr;
 use std::path::{Component, Path};
 
 #[cfg(unix)]
-use solstone_core_journal_io::{
-    FlatDirectory as Directory, list_flat_directory_checked as list_checked,
-    open_flat_directory_bound as open,
-};
+use solstone_core_journal_io::{FlatDirectory as Directory, open_flat_directory_bound as open};
 #[cfg(windows)]
 use solstone_core_journal_io::{
-    WindowsFlatDirectory as Directory, list_windows_flat_directory_checked as list_checked,
-    open_windows_flat_directory_bound as open,
+    WindowsFlatDirectory as Directory, open_windows_flat_directory_bound as open,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -155,39 +151,22 @@ fn checked_absence(
         .strip_prefix(journal)
         .map_err(|e| e.to_string())?;
     let directory = acquire(&root, relative)?;
-    let entries = list_checked(
-        &directory,
-        1024,
-        is_strict_segment_entry,
-        UnmatchedEntryPolicy::InspectToleratingDisappearance,
-    )
-    .map_err(|e| e.to_string())?
-    .ok_or("segment inventory exceeds absence budget")?;
-    let relevant = inspect_segment_entries(entries)?;
+    let inspect = |dir| {
+        inspect_segment_entries(solstone_core_segment::list_segment_inventory(
+            dir,
+            is_strict_segment_entry,
+            UnmatchedEntryPolicy::InspectToleratingDisappearance,
+        )?)
+    };
+    let relevant = inspect(&directory)?;
     let absent = relevant.is_empty();
     after_list();
     let rebound = acquire(&root, relative)?;
     if identity(&rebound) != identity(&directory) {
         return Err("segment inventory changed during absence observation".into());
     }
-    let dir_entries = list_checked(
-        &directory,
-        1024,
-        is_strict_segment_entry,
-        UnmatchedEntryPolicy::InspectToleratingDisappearance,
-    )
-    .map_err(|e| e.to_string())?
-    .ok_or("segment inventory exceeds absence budget")?;
-    let rebound_entries = list_checked(
-        &rebound,
-        1024,
-        is_strict_segment_entry,
-        UnmatchedEntryPolicy::InspectToleratingDisappearance,
-    )
-    .map_err(|e| e.to_string())?
-    .ok_or("segment inventory exceeds absence budget")?;
-    let dir_relevant = inspect_segment_entries(dir_entries)?;
-    let rebound_relevant = inspect_segment_entries(rebound_entries)?;
+    let dir_relevant = inspect(&directory)?;
+    let rebound_relevant = inspect(&rebound)?;
     if dir_relevant != relevant || rebound_relevant != relevant {
         return Err("segment inventory changed during absence observation".into());
     }
@@ -214,6 +193,21 @@ mod tests {
             .unwrap()
             .unwrap();
         (root, segment)
+    }
+
+    #[test]
+    fn glow_inventory_still_checks_percepts_and_ordinary_overflow() {
+        let (root, segment) = fixture();
+        let dir = segment.path();
+        fs::create_dir(dir.join("talents")).unwrap();
+        solstone_core_segment::glow::populate_media_entries(dir);
+        assert_eq!(screen_inputs_absent(root.path(), &segment), Ok(true));
+        fs::write(dir.join("screen.jsonl"), []).unwrap();
+        assert_eq!(screen_inputs_absent(root.path(), &segment), Ok(false));
+        for i in 0..1021 {
+            fs::write(dir.join(format!("pad-{i}")), []).unwrap();
+        }
+        assert!(screen_inputs_absent(root.path(), &segment).is_err());
     }
 
     #[test]

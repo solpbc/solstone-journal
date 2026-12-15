@@ -345,13 +345,11 @@ fn output_absent_with_hooks(
         }
     }
     fn scan_segment_talents(directory: &Directory) -> Result<Option<FlatDirectoryEntry>, String> {
-        let entries = list_matching(directory, 1024, |entry_name| {
-            entry_name
-                .to_str()
-                .is_none_or(|spelling| spelling.to_uppercase() == "TALENTS")
-        })
-        .map_err(|e| e.to_string())?
-        .ok_or("conditional output inventory exceeds budget")?;
+        let entries = solstone_core_segment::list_segment_inventory(
+            directory,
+            |name| name.to_str().is_none_or(|s| s.to_uppercase() == "TALENTS"),
+            solstone_core_journal_io::UnmatchedEntryPolicy::Skip,
+        )?;
         // Native case aliases must never become proof that the canonical owner
         // directory is absent. Refuse noncanonical spellings on every platform.
         let mut canonical = None;
@@ -1521,6 +1519,22 @@ mod tests {
         Segment::resolve_exact(&context.journal, "20260101", stream, "090000_60")
             .unwrap()
             .unwrap()
+    }
+
+    #[test]
+    fn glow_inventory_preserves_prior_detection() {
+        let name = "entities:detection";
+        let (_root, _paths, context, request) = fixture(name, "notes");
+        let segment = resolve_fixture_segment(&context, "notes");
+        solstone_core_segment::glow::populate_media_entries(segment.path());
+        let absent = || output_absent(&context.journal, &segment, &request, name);
+        assert_eq!(absent(), Ok(true));
+        fs::write(
+            segment.path().join("talents/_entities_detection.json"),
+            "{}",
+        )
+        .unwrap();
+        assert_eq!(absent(), Ok(false));
     }
 
     #[test]

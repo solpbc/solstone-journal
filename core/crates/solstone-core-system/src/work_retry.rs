@@ -289,6 +289,10 @@ pub struct Record {
     first_failure_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_retry_ms: Option<i64>,
+    // Only permission checks need the journal to verify a published Glow.
+    // Listing records and updating unrelated fields must not read media.
+    #[serde(skip)]
+    journal: PathBuf,
 }
 
 /// Entries are explicit shipped fixes, not an application-version reset.
@@ -300,6 +304,7 @@ pub struct DeclaredFix {
     /// (for example `"transcribe"`) and permits one re-entry even on a data
     /// verdict when the classifier itself changed.
     pub raw_handler: Option<&'static str>,
+    pub glow_only: bool,
 }
 
 /// A change that fixes a failure class declares it here, keyed on the reason
@@ -315,12 +320,14 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         reason: "incomplete_json_length",
         introduced: "2.0.61",
         raw_handler: None,
+        glow_only: false,
     },
     DeclaredFix {
         id: "spp-proof-before-appraisal",
         reason: "attestation_failed",
         introduced: "2.0.64",
         raw_handler: None,
+        glow_only: false,
     },
     DeclaredFix {
         // Empty and header-only audio stubs previously failed as corrupt_input;
@@ -329,6 +336,7 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         reason: "corrupt_input",
         introduced: "2.0.88",
         raw_handler: Some("transcribe"),
+        glow_only: false,
     },
     DeclaredFix {
         // A crowded segment's entity list had no bound and ran past the talent's
@@ -337,6 +345,7 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         reason: "incomplete_json_length",
         introduced: "2.0.103",
         raw_handler: None,
+        glow_only: false,
     },
     DeclaredFix {
         // A busy calendar screen could list 40 events, about twice what its
@@ -346,6 +355,7 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         reason: "analysis_failed",
         introduced: "2.0.103",
         raw_handler: Some("describe"),
+        glow_only: false,
     },
     DeclaredFix {
         // A text screen reading that ran to its output ceiling was refused and
@@ -355,8 +365,49 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         reason: "analysis_failed",
         introduced: "2.0.103",
         raw_handler: Some("describe"),
+        glow_only: false,
+    },
+    DeclaredFix {
+        id: "glow-segment-inventory",
+        reason: "talent_stage_failed",
+        introduced: "2.0.109",
+        raw_handler: None,
+        glow_only: true,
+    },
+    DeclaredFix {
+        id: "glow-front-observations",
+        reason: "analysis_failed",
+        introduced: "2.0.109",
+        raw_handler: Some("depict"),
+        glow_only: true,
     },
 ];
+
+fn glow_fix_target(journal: &Path, unit: &Unit, reason: &str) -> bool {
+    use solstone_core_segment::glow;
+    if !glow::ENABLED {
+        return false;
+    }
+    match (unit, reason) {
+        (Unit::Segment { talent, .. }, "talent_stage_failed") if talent == "entities:detection" => {
+            unit.segment_directory(journal)
+                .ok()
+                .and_then(|dir| glow::load(&dir))
+                .is_some()
+        }
+        (
+            Unit::Raw {
+                handler, output, ..
+            },
+            "analysis_failed",
+        ) if handler == "depict" && output.ends_with(".gtext") => unit
+            .segment_directory(journal)
+            .ok()
+            .and_then(|dir| glow::input(&dir.join(output).with_extension("gframe")))
+            .is_some_and(|item| item.kind == "front"),
+        _ => false,
+    }
+}
 
 impl DeclaredFix {
     fn applies_to(&self, unit: &Unit, reason: &str) -> bool {
@@ -452,6 +503,26 @@ impl Record {
     /// Read-only eligibility. The owning reader supplies current relevant
     /// inputs; an unreadable input must never be represented as a new digest.
     pub fn permission(&self, input: &str, fixes: &[DeclaredFix]) -> Option<Attempt> {
+        self.permission_with(input, fixes, || {
+            glow_fix_target(&self.journal, &self.unit, &self.reason)
+        })
+    }
+
+    /// The discovery pass already has the published front-frame set. The
+    /// writer still verifies the live source before consuming a grant.
+    pub fn front_frame_permission(&self, input: &str) -> Option<Attempt> {
+        self.permission_with(input, DECLARED_FIXES, || {
+            matches!(&self.unit,
+            Unit::Raw { handler, output, .. } if handler == "depict" && output.ends_with(".gtext"))
+        })
+    }
+
+    fn permission_with(
+        &self,
+        input: &str,
+        fixes: &[DeclaredFix],
+        glow_target: impl Fn() -> bool,
+    ) -> Option<Attempt> {
         if !self.held || input.is_empty() {
             return None;
         }
@@ -469,7 +540,11 @@ impl Record {
         causes.extend(
             fixes
                 .iter()
-                .filter(|fix| fix.applies_to(&self.unit, &self.reason))
+                .filter(|fix| {
+                    fix.applies_to(&self.unit, &self.reason)
+                        && !self.consumed.contains(&format!("fix:{}", fix.id))
+                        && (!fix.glow_only || glow_target())
+                })
                 .map(|fix| format!("fix:{}", fix.id)),
         );
         causes
@@ -529,7 +604,7 @@ pub fn read_typed(journal: &Path, id: &str) -> Result<Option<Record>, ReadFailur
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(ReadFailure::Io(e.to_string())),
     };
-    let record: Record =
+    let mut record: Record =
         serde_json::from_slice(&bytes).map_err(|e| ReadFailure::Io(e.to_string()))?;
     if record.version != 1
         || record.unit.id_typed()? != id
@@ -552,6 +627,7 @@ pub fn read_typed(journal: &Path, id: &str) -> Result<Option<Record>, ReadFailur
     {
         return Err(ReadFailure::Unrecognized);
     }
+    record.journal = journal.to_owned();
     Ok(Some(record))
 }
 
@@ -700,6 +776,7 @@ fn observe_held_checked_in(
                     failure_count: 0,
                     first_failure_ms: None,
                     next_retry_ms: None,
+                    journal: journal.to_owned(),
                 });
             }
             Ok(())
@@ -997,6 +1074,12 @@ fn consume_checked_in(
     checkpoint: &dyn Fn() -> Result<(), String>,
     locale: &str,
 ) -> Result<(), String> {
+    // Read the publication under the caller's execution claim, outside
+    // the journal-wide records lock. Recheck the ledger inside the lock.
+    let glow_target = fixes
+        .iter()
+        .any(|fix| fix.glow_only && fix.applies_to(unit, reason))
+        && glow_fix_target(journal, unit, reason);
     update_checked_in(
         journal,
         unit,
@@ -1012,7 +1095,10 @@ fn consume_checked_in(
             if reason != record.reason
                 || selected.reason != reason
                 || selected.input != input
-                || record.permission(input, fixes).as_ref() != Some(selected)
+                || record
+                    .permission_with(input, fixes, || glow_target)
+                    .as_ref()
+                    != Some(selected)
             {
                 return Err(solstone_core_cli_copy::render_for(
                     locale,
@@ -1030,10 +1116,9 @@ fn consume_checked_in(
             // One attempt satisfies all currently available causes for these
             // inputs. Otherwise an owner ask plus changed input could run twice.
             record_cause(input_cause(input));
-            for fix in fixes
-                .iter()
-                .filter(|fix| fix.applies_to(&record.unit, reason))
-            {
+            for fix in fixes.iter().filter(|fix| {
+                fix.applies_to(&record.unit, reason) && (!fix.glow_only || glow_target)
+            }) {
                 record_cause(format!("fix:{}", fix.id));
             }
             let prior_input = (record.input != input).then(|| record.input.clone());
@@ -1210,6 +1295,7 @@ pub fn record_transient_retry_checked(
                 failure_count: 1,
                 first_failure_ms: Some(now_ms),
                 next_retry_ms: Some(now_ms.saturating_add(backoff)),
+                journal: journal.to_owned(),
             });
             Ok((RecordMutation::Write, false))
         },
@@ -1431,6 +1517,7 @@ pub fn record_floor_outcome_checked(
                     failure_count: 0,
                     first_failure_ms: None,
                     next_retry_ms: None,
+                    journal: journal.to_owned(),
                 });
                 if record.input != input && !record.held {
                     record.failure_count = 0;
@@ -1599,6 +1686,11 @@ mod tests {
             // applies to a record, so fixes sharing a reason would hide each other.
             let root = tempfile::tempdir().unwrap();
             assert!(fix_available(fix), "{} is not available", fix.id);
+            // Glow fixes also require a published segment. The planner
+            // exercises those grants with the feature enabled.
+            if fix.glow_only {
+                continue;
+            }
             let unit = match fix.raw_handler {
                 Some(handler) => Unit::Raw {
                     day: "20261028".into(),
@@ -1772,6 +1864,7 @@ mod tests {
             reason: "corrupt_input",
             introduced: "2.0.0",
             raw_handler: None,
+            glow_only: false,
         }];
         let transcribe_record = read(root.path(), &transcribe.id().unwrap())
             .unwrap()
@@ -1812,6 +1905,7 @@ mod tests {
         reason: "schema_invalid",
         introduced: "2.0.0",
         raw_handler: None,
+        glow_only: false,
     }];
 
     #[test]
@@ -1980,12 +2074,14 @@ mod tests {
             reason: "schema_invalid",
             introduced: "9999.0.0",
             raw_handler: None,
+            glow_only: false,
         }];
         let unrelated = [DeclaredFix {
             id: "other",
             reason: "network",
             introduced: "2.0.0",
             raw_handler: None,
+            glow_only: false,
         }];
         assert!(record.permission("input-a", &future).is_none());
         assert!(record.permission("input-a", &unrelated).is_none());

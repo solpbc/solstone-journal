@@ -29,7 +29,7 @@ use super::{Record, Unit, execution_claims_lock_base, input_cause, read, records
 const CLASS2_MIN_AGE_MS: i64 = 86_400_000;
 const RECORD_BATCH_SIZE: usize = 32;
 const CLAIM_BATCH_SIZE: usize = 64;
-const FLAT_DIR_LIST_BUDGET: usize = 1024;
+const TALENTS_LIST_BUDGET: usize = 1024;
 
 /// Counts collected during one `health/work-retry` cleanup pass.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -548,14 +548,11 @@ fn fire_documents_absent_hook(stage: DocumentsAbsentHookStage) {
 }
 
 fn scan_segment_talents(directory: &BoundDir) -> Result<Option<FlatDirectoryEntry>, String> {
-    let entries: Vec<FlatDirectoryEntry> =
-        list_bound_dir_matching(directory, FLAT_DIR_LIST_BUDGET, |entry_name| {
-            entry_name
-                .to_str()
-                .is_none_or(|spelling| spelling.to_uppercase() == "TALENTS")
-        })
-        .map_err(|error| error.to_string())?
-        .ok_or_else(|| "segment directory inventory exceeds budget".to_owned())?;
+    let entries = solstone_core_segment::list_segment_inventory(
+        directory,
+        |name| name.to_str().is_none_or(|s| s.to_uppercase() == "TALENTS"),
+        solstone_core_journal_io::UnmatchedEntryPolicy::Skip,
+    )?;
 
     let mut canonical = None;
     for entry in entries {
@@ -575,7 +572,7 @@ fn scan_segment_talents(directory: &BoundDir) -> Result<Option<FlatDirectoryEntr
 
 fn scan_prior_documents_outputs(directory: &BoundDir) -> Result<Vec<FlatDirectoryEntry>, String> {
     let entries: Vec<FlatDirectoryEntry> =
-        list_bound_dir_matching(directory, FLAT_DIR_LIST_BUDGET, |entry_name| {
+        list_bound_dir_matching(directory, TALENTS_LIST_BUDGET, |entry_name| {
             entry_name.to_str().is_none_or(is_prior_documents_json_name)
         })
         .map_err(|error| error.to_string())?
@@ -591,8 +588,8 @@ fn scan_prior_documents_outputs(directory: &BoundDir) -> Result<Vec<FlatDirector
 }
 
 /// Confirm prior `documents` JSON output is absent under `root`, mirroring
-/// `conditional_segment::output_absent` (no-follow bound traversal, 1024-entry
-/// cap, UTF-8 checks, non-canonical `TALENTS` refusal, Unicode case-folding on
+/// `conditional_segment::output_absent` (no-follow bound traversal, bounded
+/// segment and talent listings, UTF-8 checks, non-canonical `TALENTS` refusal, Unicode case-folding on
 /// `DOCUMENTS.JSON` / `DOCUMENTS.JSON.*`, ignoring pre-native `documents.md`,
 /// and post-list identity/inventory stability recheck).
 fn documents_output_absent(root: &JournalRoot, unit: &Unit) -> Result<bool, String> {
@@ -757,6 +754,7 @@ mod tests {
             failure_count,
             first_failure_ms,
             next_retry_ms: None,
+            journal: PathBuf::new(),
         }
     }
 
@@ -2140,6 +2138,16 @@ mod tests {
         );
         let record_path = write_record(journal, &record);
         (root, unit, seg_dir, record_path)
+    }
+
+    #[test]
+    fn glow_inventory_preserves_prior_documents() {
+        let (root, unit, dir, _) = class2_fixture("20260120", "phone", "100000_116", false);
+        solstone_core_segment::glow::populate_media_entries(&dir);
+        let journal = JournalRoot::open(root.path()).unwrap();
+        assert_eq!(documents_output_absent(&journal, &unit), Ok(true));
+        fs::write(dir.join("talents/documents.json"), "{}").unwrap();
+        assert_eq!(documents_output_absent(&journal, &unit), Ok(false));
     }
 
     #[test]
