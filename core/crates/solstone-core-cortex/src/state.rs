@@ -246,10 +246,6 @@ impl CortexState {
         self.store.append_active(active, &event)
     }
 
-    pub(crate) fn journal(&self) -> &std::path::Path {
-        self.store.journal()
-    }
-
     fn claim_finalize(&self, use_id: &str) -> Option<FinalizedUse> {
         let mut inner = self.inner.lock().expect("cortex state lock poisoned");
         if !inner.finalizers.remove(use_id) {

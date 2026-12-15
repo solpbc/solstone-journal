@@ -14,7 +14,6 @@ fn main() {
     let executable_dir = PathBuf::from(required("CORTEX_EXECUTABLE_DIR"));
     let talent_root = PathBuf::from(required("CORTEX_TALENT_ROOT"));
     let apps_root = PathBuf::from(required("CORTEX_APPS_ROOT"));
-    let templates_dir = PathBuf::from(required("CORTEX_TEMPLATES_DIR"));
     let journal = PathBuf::from(required("CORTEX_JOURNAL"));
     let request_path = required("CORTEX_REQUEST_PATH");
     let status_path = required("CORTEX_STATUS_PATH");
@@ -41,7 +40,6 @@ fn main() {
         executable_dir,
         &talent_root,
         &apps_root,
-        &templates_dir,
         Work {
             use_id,
             talent_name: name,

@@ -146,16 +146,14 @@ impl Drop for RunningUsesGuard {
     }
 }
 
-fn package_roots(root: &Path) -> (PathBuf, PathBuf, PathBuf) {
+fn package_roots(root: &Path) -> (PathBuf, PathBuf) {
     fs::write(root.join("pyproject.toml"), "[project]\nname = \"test\"\n").expect("pyproject");
     fs::create_dir_all(root.join(".git")).expect("git marker");
     let talent_root = root.join("solstone/talent");
     let apps_root = root.join("solstone/apps");
-    let templates_dir = root.join("solstone/think/templates");
     fs::create_dir_all(&talent_root).expect("talent root");
     fs::create_dir_all(&apps_root).expect("apps root");
-    fs::create_dir_all(&templates_dir).expect("templates root");
-    (talent_root, apps_root, templates_dir)
+    (talent_root, apps_root)
 }
 
 fn install_worker(executable_dir: &Path) {
@@ -224,7 +222,7 @@ fn native_sibling_is_selected_and_lands_finish() {
     let directory = tempdir().unwrap();
     let executable_dir = directory.path().join("bin");
     install_worker(&executable_dir);
-    let (talent_root, apps_root, templates_dir) = package_roots(directory.path());
+    let (talent_root, apps_root) = package_roots(directory.path());
     let marker = directory.path().join("marker");
     let poison_marker = directory.path().join("poison-marker");
     write_poison(&executable_dir, &poison_marker);
@@ -250,16 +248,7 @@ fn native_sibling_is_selected_and_lands_finish() {
     let _guard = RunningUsesGuard {
         state: state.clone(),
     };
-    spawn_one(
-        state,
-        executable_dir,
-        &talent_root,
-        &apps_root,
-        &templates_dir,
-        work,
-        None,
-    )
-    .unwrap();
+    spawn_one(state, executable_dir, &talent_root, &apps_root, work, None).unwrap();
     assert_eq!(poll_file(&marker, Duration::from_secs(2)).trim(), "x");
     assert!(!poison_marker.exists());
     let completed = poll_file(&active.with_file_name("one.jsonl"), Duration::from_secs(2));
@@ -278,7 +267,7 @@ fn run_cwd_case(name: &str, frontmatter: &str) -> (PathBuf, PathBuf, String) {
     fs::create_dir(&journal).unwrap();
     let executable_dir = root.join("bin");
     install_worker(&executable_dir);
-    let (talent_root, apps_root, templates_dir) = package_roots(root);
+    let (talent_root, apps_root) = package_roots(root);
     fs::write(talent_root.join(format!("{name}.md")), frontmatter).unwrap();
     let cwd_receipt = root.join("child-cwd");
     let request_path = root.join("request.json");
@@ -299,7 +288,6 @@ fn run_cwd_case(name: &str, frontmatter: &str) -> (PathBuf, PathBuf, String) {
         .env("CORTEX_EXECUTABLE_DIR", &executable_dir)
         .env("CORTEX_TALENT_ROOT", &talent_root)
         .env("CORTEX_APPS_ROOT", &apps_root)
-        .env("CORTEX_TEMPLATES_DIR", &templates_dir)
         .env("CORTEX_JOURNAL", &journal)
         .env("CORTEX_REQUEST_PATH", &request_path)
         .env("CORTEX_STATUS_PATH", &status_path)
@@ -331,7 +319,7 @@ fn stdin_write_failure_terminates_and_reaps_spawned_child() {
     let directory = tempdir().unwrap();
     let executable_dir = directory.path().join("bin");
     install_worker(&executable_dir);
-    let (talent_root, apps_root, templates_dir) = package_roots(directory.path());
+    let (talent_root, apps_root) = package_roots(directory.path());
     let child_pid = directory.path().join("child-pid");
     let store = CortexStore::new(directory.path().to_path_buf()).unwrap();
     let request: Map<String, Value> = serde_json::from_value(serde_json::json!({
@@ -350,18 +338,7 @@ fn stdin_write_failure_terminates_and_reaps_spawned_child() {
     let _guard = RunningUsesGuard {
         state: state.clone(),
     };
-    assert!(
-        spawn_one(
-            state,
-            executable_dir,
-            &talent_root,
-            &apps_root,
-            &templates_dir,
-            work,
-            None,
-        )
-        .is_err()
-    );
+    assert!(spawn_one(state, executable_dir, &talent_root, &apps_root, work, None).is_err());
     let pid = poll_file(&child_pid, Duration::from_secs(2))
         .trim()
         .parse::<i32>()

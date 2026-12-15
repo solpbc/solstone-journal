@@ -371,9 +371,6 @@ impl CortexStore {
     pub(crate) fn talents(&self) -> &Path {
         &self.talents
     }
-    pub(crate) fn journal(&self) -> &Path {
-        &self.journal
-    }
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]

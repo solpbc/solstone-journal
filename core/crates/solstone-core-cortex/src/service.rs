@@ -298,7 +298,7 @@ pub async fn run_native_service_with_hosted_parent(
         .parent()
         .map(PathBuf::from)
         .ok_or(CortexServiceError::Runtime)?;
-    let (talent_root, apps_root, templates_dir) =
+    let (talent_root, apps_root) =
         package_roots_from_executable_dir(&executable_dir).ok_or_else(|| {
             CortexServiceError::InstallationRoot(
                 solstone_core_journal::describe_installation_root_miss(&executable_dir),
@@ -313,7 +313,6 @@ pub async fn run_native_service_with_hosted_parent(
         executable_dir,
         talent_root,
         apps_root,
-        templates_dir,
         hosted_parent.clone(),
         shutdown_with_hosted_parent(hosted_parent.clone(), Arc::clone(&parent_loss), termination),
     )
@@ -345,23 +344,20 @@ pub async fn run_native_service_with_hosted_parent(
 
 pub(crate) fn package_roots_from_executable_dir(
     executable_dir: &Path,
-) -> Option<(PathBuf, PathBuf, PathBuf)> {
+) -> Option<(PathBuf, PathBuf)> {
     let root =
         solstone_core_journal::resolve_installation_root_from_executable_dir(executable_dir)?;
     let talent_root = root.join("solstone/talent");
     let apps_root = root.join("solstone/apps");
-    let templates_dir = talent_root.parent()?.join("think/templates");
-    Some((talent_root, apps_root, templates_dir))
+    Some((talent_root, apps_root))
 }
 
-#[allow(clippy::too_many_arguments)] // Service paths and hosted-parent ownership are independently injected.
 pub async fn run_until<F>(
     journal: PathBuf,
     connection: CallosumSocketConnection,
     executable_dir: PathBuf,
     talent_root: PathBuf,
     apps_root: PathBuf,
-    templates_dir: PathBuf,
     hosted_parent: Option<Arc<HostedServiceParentRuntime>>,
     shutdown: F,
 ) -> Result<(), CortexServiceError>
@@ -375,7 +371,6 @@ where
             executable_dir,
             talent_root,
             apps_root,
-            templates_dir,
         },
         hosted_parent,
         shutdown,
@@ -403,7 +398,6 @@ struct TalentExecutionPaths {
     executable_dir: PathBuf,
     talent_root: PathBuf,
     apps_root: PathBuf,
-    templates_dir: PathBuf,
 }
 
 struct ServiceDependencies {
@@ -458,7 +452,6 @@ where
             execution_paths.executable_dir,
             execution_paths.talent_root,
             execution_paths.apps_root,
-            execution_paths.templates_dir,
             spawn_rx,
             hosted_parent,
         )
@@ -747,10 +740,9 @@ mod tests {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(&path, relative).unwrap();
         }
-        let (talent, apps, templates) = package_roots_from_executable_dir(&bin).unwrap();
+        let (talent, apps) = package_roots_from_executable_dir(&bin).unwrap();
         assert_eq!(talent, share.join("solstone/talent"));
         assert_eq!(apps, share.join("solstone/apps"));
-        assert_eq!(templates, share.join("solstone/think/templates"));
         std::fs::remove_file(share.join(solstone_core_journal::LAYOUT_BUNDLE_ANCHOR)).unwrap();
         assert!(package_roots_from_executable_dir(&bin).is_none());
         let error = CortexServiceError::InstallationRoot(

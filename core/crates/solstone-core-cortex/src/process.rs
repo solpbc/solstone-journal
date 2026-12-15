@@ -29,7 +29,6 @@ pub(crate) fn spawn_worker(
     executable_dir: PathBuf,
     talent_root: PathBuf,
     apps_root: PathBuf,
-    templates_dir: PathBuf,
     receiver: mpsc::Receiver<Work>,
     hosted_parent: Option<Arc<HostedServiceParentRuntime>>,
 ) {
@@ -44,7 +43,6 @@ pub(crate) fn spawn_worker(
                     executable_dir.clone(),
                     &talent_root,
                     &apps_root,
-                    &templates_dir,
                     work.clone(),
                     hosted_parent.clone(),
                 )
@@ -66,7 +64,6 @@ pub fn spawn_one(
     executable_dir: PathBuf,
     talent_root: &Path,
     apps_root: &Path,
-    templates_dir: &Path,
     work: Work,
     hosted_parent: Option<Arc<HostedServiceParentRuntime>>,
 ) -> Result<(), String> {
@@ -76,15 +73,8 @@ pub fn spawn_one(
         .and_then(Value::as_str)
         .filter(|name| !name.is_empty())
         .ok_or("the request named no kind of run")?;
-    let resolved = solstone_core_talent_cli::resolve_execution_facts(
-        name,
-        talent_root,
-        apps_root,
-        state.journal(),
-        templates_dir,
-        None,
-    )
-    .map_err(|error| format!("its instructions couldn't be read: {error}"))?;
+    let resolved = solstone_core_talent_cli::resolve_execution_facts(name, talent_root, apps_root)
+        .map_err(|error| format!("its instructions couldn't be read: {error}"))?;
     // Cortex owns this request/response lifecycle and spawns the native worker
     // directly; the journal boundary also dispatches the service verb natively.
     let timeout = timeout_for(
@@ -698,7 +688,7 @@ mod tests {
             let completed = work.active.with_file_name("1760000000000.jsonl");
             let gate = delay_finish.then(|| solstone_core_journal_io::hold_path_gate(&work.active));
             state.spawn_begin(&work.use_id);
-            spawn_one(state.clone(), root.into(), root, root, root, work, None).unwrap();
+            spawn_one(state.clone(), root.into(), root, root, work, None).unwrap();
             state.spawn_finished();
             let started = Instant::now();
             if let Some(gate) = gate {

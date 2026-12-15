@@ -53,17 +53,18 @@ pub fn resolve_execution_facts(
     name: &str,
     talent_root: &Path,
     apps_root: &Path,
-    journal_root: &Path,
-    templates_dir: &Path,
-    focused_facet: Option<&str>,
 ) -> Result<Option<ExecutionFacts>, String> {
     let configs = solstone_core_talent_config::discover(talent_root, apps_root)?;
     let Some(config) = configs.iter().find(|config| config.key == name) else {
         return Ok(None);
     };
-    let composed = compose::compose_talent(config, journal_root, templates_dir, focused_facet)?;
+    solstone_core_talent_config::validate_access_tier(config)?;
+    solstone_core_talent_config::validate_cwd(config)?;
     Ok(Some(ExecutionFacts {
-        timeout_seconds: composed.get("timeout_seconds").and_then(Value::as_u64),
+        timeout_seconds: config
+            .metadata
+            .get("timeout_seconds")
+            .and_then(Value::as_u64),
     }))
 }
 
@@ -193,7 +194,6 @@ mod tests {
     #[test]
     fn resolve_execution_facts_returns_declared_timeout() {
         let root = roots();
-        fs::create_dir_all(root.path().join("think/templates")).expect("templates");
         fs::write(
             root.path().join("talent/declared.md"),
             "{\n\"type\": \"generate\", \"max_output_tokens\": 1024,\n\"output\": \"md\",\n\"timeout_seconds\": 42\n}\nbody\n",
@@ -204,14 +204,16 @@ mod tests {
             "{\n\"type\": \"generate\", \"max_output_tokens\": 1024,\n\"output\": \"md\"\n}\nbody\n",
         )
         .expect("defaulted talent");
+        fs::write(
+            root.path().join("talent/non_u64.md"),
+            "{\n\"type\": \"generate\", \"max_output_tokens\": 1024,\n\"output\": \"md\",\n\"timeout_seconds\": \"42\"\n}\nbody\n",
+        )
+        .expect("non-u64 talent");
 
         let declared = resolve_execution_facts(
             "declared",
             &root.path().join("talent"),
             &root.path().join("apps"),
-            root.path(),
-            &root.path().join("think/templates"),
-            None,
         )
         .expect("resolve")
         .expect("declared facts");
@@ -221,27 +223,99 @@ mod tests {
             "defaulted",
             &root.path().join("talent"),
             &root.path().join("apps"),
-            root.path(),
-            &root.path().join("think/templates"),
-            None,
         )
         .expect("resolve")
         .expect("defaulted facts");
         assert_eq!(defaulted.timeout_seconds, None);
+
+        let non_u64 = resolve_execution_facts(
+            "non_u64",
+            &root.path().join("talent"),
+            &root.path().join("apps"),
+        )
+        .expect("resolve")
+        .expect("non-u64 facts");
+        assert_eq!(non_u64.timeout_seconds, None);
+    }
+
+    #[test]
+    fn resolve_execution_facts_skips_prompt_composition_while_validating_config() {
+        let root = roots();
+        fs::create_dir_all(root.path().join("think/templates")).expect("templates");
+        fs::write(
+            root.path().join("talent/uncomposed.md"),
+            "{\n\"type\": \"generate\",\n\"schema\": \"missing.schema.json\",\n\"timeout_seconds\": 42\n}\n$facets\n",
+        )
+        .expect("uncomposed talent");
+        fs::write(
+            root.path().join("talent/retired_tier.md"),
+            "{\n\"type\": \"generate\",\n\"access_tier\": \"full\"\n}\nbody\n",
+        )
+        .expect("retired access_tier talent");
+        fs::write(
+            root.path().join("talent/retired_cwd.md"),
+            "{\n\"type\": \"generate\",\n\"cwd\": \"journal\"\n}\nbody\n",
+        )
+        .expect("retired cwd talent");
+
+        // Negative control: full composition still rejects the missing schema.
+        let configs = solstone_core_talent_config::discover(
+            &root.path().join("talent"),
+            &root.path().join("apps"),
+        )
+        .expect("discover");
+        let uncomposed = configs
+            .iter()
+            .find(|c| c.key == "uncomposed")
+            .expect("uncomposed config");
+        assert!(
+            compose::compose_talent(
+                uncomposed,
+                root.path(),
+                &root.path().join("think/templates"),
+                None
+            )
+            .is_err(),
+            "compose_talent must still fail on missing schema"
+        );
+
+        let facts = resolve_execution_facts(
+            "uncomposed",
+            &root.path().join("talent"),
+            &root.path().join("apps"),
+        )
+        .expect("resolve without composing")
+        .expect("uncomposed facts");
+        assert_eq!(facts.timeout_seconds, Some(42));
+
+        assert!(
+            resolve_execution_facts(
+                "retired_tier",
+                &root.path().join("talent"),
+                &root.path().join("apps"),
+            )
+            .is_err(),
+            "retired access_tier must still fail"
+        );
+        assert!(
+            resolve_execution_facts(
+                "retired_cwd",
+                &root.path().join("talent"),
+                &root.path().join("apps"),
+            )
+            .is_err(),
+            "retired cwd must still fail"
+        );
     }
 
     #[test]
     fn resolve_execution_facts_returns_none_for_unknown_name() {
         let root = roots();
-        fs::create_dir_all(root.path().join("think/templates")).expect("templates");
         assert_eq!(
             resolve_execution_facts(
                 "missing",
                 &root.path().join("talent"),
                 &root.path().join("apps"),
-                root.path(),
-                &root.path().join("think/templates"),
-                None,
             )
             .expect("resolve"),
             None
