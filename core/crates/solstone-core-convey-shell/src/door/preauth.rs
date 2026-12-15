@@ -146,7 +146,7 @@ pub(super) struct Slot {
     _group: Group,
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     pub(super) accepted: Instant,
     pub(super) end: Instant,
@@ -157,7 +157,7 @@ static SHARED: OnceLock<Arc<Budget>> = OnceLock::new();
 #[cfg(all(
     test,
     feature = "full-tests",
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 impl Slot {
     pub(super) fn assert_shared_loopback(&self) {
@@ -221,7 +221,7 @@ impl Attempt {
             Arc::new(Slot {
                 #[cfg(all(
                     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                    any(target_os = "linux", target_os = "macos")
+                    any(target_os = "linux", target_os = "macos", windows)
                 ))]
                 accepted,
                 _active: active,

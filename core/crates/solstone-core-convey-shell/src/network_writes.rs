@@ -1663,12 +1663,12 @@ async fn forget_device(
 
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let guarded = context.as_ref().is_none_or(|ctx| ctx.0.guarded());
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     let guarded = false;
     if let Err(response) = can_forget(&journal.0, &entry, &host_label, locale, guarded) {

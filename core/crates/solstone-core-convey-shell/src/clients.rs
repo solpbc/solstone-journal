@@ -108,7 +108,7 @@ pub(crate) fn router(prefix: &str, pair_windows: Arc<PairWindowManager>) -> Rout
 async fn rekey_device(
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     context: Option<Extension<crate::door::RekeyContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
@@ -155,7 +155,7 @@ async fn rekey_device(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let result = match context {
         Some(Extension(context)) => context.run(&root.0, &cid, &leaf_spki, &body, &issuance),
@@ -163,7 +163,7 @@ async fn rekey_device(
     };
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     let result = solstone_core_sol_link::device_migration::rekey(
         &root.0, &cid, &leaf_spki, &body, &issuance,
@@ -204,7 +204,7 @@ async fn get_migration(
 async fn put_migration(
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     context: Option<Extension<crate::door::RekeyContext>>,
     Extension(root): Extension<Arc<JournalRoot>>,
@@ -222,7 +222,7 @@ async fn put_migration(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let result = match context {
         Some(Extension(context)) => context.choose(&root.0, &cid, _leaf.is_empty(), &body).await,
@@ -230,7 +230,7 @@ async fn put_migration(
     };
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     let result = crate::device_migration::decide_and_resume(&root.0, &cid, &body);
     match result {
@@ -1031,7 +1031,7 @@ mod tests {
                 let app = crate::router(journal.0.path().to_path_buf());
                 #[cfg(all(
                     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                    any(target_os = "linux", target_os = "macos")
+                    any(target_os = "linux", target_os = "macos", windows)
                 ))]
                 let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));
                 let identity = AccessBasis::LinkedDevice {
@@ -1098,7 +1098,7 @@ mod tests {
         let app = crate::router(journal.0.path().to_path_buf());
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         ))]
         let app = app.layer(Extension(crate::door::RekeyContext::uninstalled()));
         let snapshot = PairingSnapshot {

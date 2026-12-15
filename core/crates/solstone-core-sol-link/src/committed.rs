@@ -10,7 +10,7 @@
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub(crate) use windows::load_committed_identity_bound;
+pub use windows::load_committed_identity_bound;
 
 use std::error::Error;
 #[cfg(unix)]

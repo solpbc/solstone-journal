@@ -148,7 +148,7 @@ fn authorized_router_with_router_inner(
         .to_path_buf();
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let router = crate::door::migration_route(router);
     // [check] Axum 0.8.9 `Router::route_layer` runs only for a matching route,

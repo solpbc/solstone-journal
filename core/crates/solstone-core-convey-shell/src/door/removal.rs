@@ -226,7 +226,7 @@ impl RemovalContext {
                 failure = check(&journal, &cid, &locale, rows);
                 if failure.is_some() { Err(OFF) } else { Ok(()) }
             });
-            #[cfg(all(test, feature = "full-tests", unix))]
+            #[cfg(test)]
             if drain.is_some() {
                 bound.service.draining.notify_one();
             }

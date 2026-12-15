@@ -147,7 +147,7 @@ mod devices_source_retired;
 mod door;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub use door::install_managed_link_store;
 #[cfg(feature = "host")]
@@ -866,7 +866,7 @@ async fn bind_embedded_router(
         ));
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let owner_router = owner_router.layer(Extension(door::RemovalContext::owner(&door)));
     // Only the private owner rail receives the retained prefix. Paired device
@@ -1162,7 +1162,7 @@ pub async fn bind_with_authorization(
         ));
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let loopback_router = loopback_router.layer(Extension(door::RemovalContext::owner(&door)));
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -2105,7 +2105,7 @@ fn uninstalled_network_test_router(journal_root: PathBuf) -> Router {
     let app = router(journal_root);
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let app = app.layer(Extension(door::RemovalContext::fixture()));
     app
@@ -2643,12 +2643,12 @@ fn router_with_roots_and_options(
     let relay_admissions = relay_admission::admission_registry_for(&journal_root);
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let relay_access = relay_admissions.access.clone();
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     let relay_access = Arc::new(solstone_core_spl::relay_access::RelayAccessCache::new());
     let pair_windows = Arc::new(pair_window_manager::PairWindowManager::new(

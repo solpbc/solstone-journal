@@ -4,13 +4,13 @@
 use super::{DoorLifecycle, Ordering};
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 #[path = "population.rs"]
 mod population;
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 mod population {
     use std::future::Future;
@@ -102,9 +102,51 @@ mod population {
 pub(super) use population::Carriers;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub(super) use population::Scope;
+
+#[cfg(all(
+    windows,
+    any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
+))]
+fn confirm_port(
+    root: &solstone_core_journal_io::JournalRoot,
+    port: u16,
+    outcome: &solstone_core_journal_config_write::BoundConfigOutcome,
+    check: &dyn Fn() -> Result<(), String>,
+) -> Option<()> {
+    use solstone_core_journal_config_write::{
+        BoundConfigOutcome, DirectoryFlush, MAX_BOUND_CONFIG_BYTES,
+    };
+    use solstone_core_journal_io as io;
+    use std::ffi::OsStr;
+    let config =
+        io::open_windows_flat_directory_bound(root, OsStr::new("config"), root.canonical_path())
+            .ok()??;
+    let current = io::windows_sync_dir::read_single_link_file_bounded(
+        &config,
+        OsStr::new("journal.json"),
+        MAX_BOUND_CONFIG_BYTES,
+    )
+    .ok()??;
+    if let BoundConfigOutcome::Published(record) = outcome
+        && (record.directory_flush != DirectoryFlush::Unavailable
+            || record.durability_uncertainty.is_some()
+            || record.observation_uncertainty.is_some()
+            || record.confirmation_refusal.is_some()
+            || record.published_identity != Some(current.identity().into())
+            || record.candidate_sha256
+                != solstone_core_journal_config::fingerprint_journal_config_bytes(current.bytes()))
+    {
+        return None;
+    }
+    let settings: serde_json::Value = serde_json::from_slice(current.bytes()).ok()?;
+    if settings["pairing"]["direct_port"].as_u64() != Some(u64::from(port)) {
+        return None;
+    }
+    io::confirm_ntfs_observation(&config, &current, check).ok()
+}
 
 impl DoorLifecycle {
     fn check_recovery_root(&self, journal: &std::path::Path) -> Result<(), String> {
@@ -123,7 +165,7 @@ impl DoorLifecycle {
         self.recovery_paused.store(true, Ordering::Release);
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         ))]
         self.loopback_carriers.request_stop();
         let previous = self.running.lock().expect("door lifecycle lock").take();
@@ -139,6 +181,10 @@ impl DoorLifecycle {
         &self,
         journal: &std::path::Path,
     ) -> Result<(), String> {
+        #[cfg(not(all(
+            windows,
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
+        )))]
         use solstone_core_journal_config_write::{BoundConfigOutcome, DirectoryFlush};
         use solstone_core_journal_io::JournalRoot;
         use std::sync::Arc;
@@ -168,6 +214,16 @@ impl DoorLifecycle {
                 &root, port, &check,
             )
             .map_err(|error| error.to_string())?;
+        #[cfg(all(
+            windows,
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
+        ))]
+        confirm_port(&root, port, &transaction.outcome, &check)
+            .ok_or("bound port publication is uncertain")?;
+        #[cfg(not(all(
+            windows,
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2"))
+        )))]
         match transaction.outcome {
             BoundConfigOutcome::Unchanged => {}
             BoundConfigOutcome::Published(publication)
@@ -217,7 +273,7 @@ mod tests {
 
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
     async fn lifecycle_waits_for_in_progress_stream_poll_after_cancelling_carrier() {
@@ -273,7 +329,7 @@ mod tests {
         let (ready, started) = tokio::sync::oneshot::channel();
         #[cfg(not(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         )))]
         carriers.spawn(async move {
             let _guard = guard;
@@ -282,7 +338,7 @@ mod tests {
         });
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         ))]
         carriers.spawn(move |_| {
             Box::pin(async move {

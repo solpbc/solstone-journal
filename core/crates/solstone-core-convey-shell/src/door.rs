@@ -58,66 +58,67 @@ use crate::{DoorOutcome, DoorWithheldReason};
 // The opt-in desktop build and the listener suite share the same transport.
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 use solstone_core_sol_link::generations::carriers::Registry;
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 use spl_home::HomeConnection;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 mod dual;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 mod linked;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 use dual::serve_carrier;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub(crate) use linked::{RekeyContext, migration::route as migration_route};
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
+#[cfg_attr(windows, path = "door/installed_windows.rs")]
 mod installed;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub use installed::install_managed_link_store;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 mod removal;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 pub(crate) use removal::RemovalContext;
 
 // Builds without the dual listener retain the uninstalled writer.
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 #[derive(Clone)]
 pub(crate) struct RemovalContext;
 
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 impl RemovalContext {
     pub(crate) async fn remove(
@@ -143,19 +144,22 @@ impl RemovalContext {
 
 #[cfg(any(
     test,
-    all(feature = "spl2", any(target_os = "linux", target_os = "macos"))
+    all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    )
 ))]
 mod preauth;
 mod recovery;
 #[cfg(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 mod selection;
 #[cfg(all(
     test,
     feature = "full-tests",
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 ))]
 mod selection_tests;
 
@@ -450,6 +454,18 @@ impl DoorLifecycle {
     }
 
     async fn install_started(&self, started: DoorStart) -> bool {
+        #[cfg(all(
+            any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
+            any(target_os = "linux", target_os = "macos", windows)
+        ))]
+        if matches!(started.outcome, DoorOutcome::Withheld(_)) && self.loopback_carriers.managed() {
+            // Existing loopback peers may span a successful rebind only.
+            // Close their proof view and drain before retrying with a fresh one.
+            self.loopback_carriers.stop_and_join().await;
+            if !self.is_stopped() && self.loopback_carriers.resume().is_err() {
+                self.recovery_paused.store(true, Ordering::Release);
+            }
+        }
         let (ok, retired) = {
             let mut running = self.running.lock().expect("door lifecycle lock");
             if self.stopped.load(Ordering::Acquire) || self.recovery_paused.load(Ordering::Acquire)
@@ -549,14 +565,14 @@ impl DoorLifecycle {
 
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     pub(super) async fn stop_pairing_reaper(&self) {
         self.loopback_carriers.stop_pairing_reaper().await;
     }
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     pub(super) async fn stop_pairing_reaper(&self) {
         let task = {
@@ -831,7 +847,7 @@ impl PairingCarrierRegistry {
 struct AcceptedIdentity {
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     digest: [u8; 32],
     cid: LinkedDeviceCid,
@@ -911,7 +927,7 @@ impl ClientCertVerifier for DoorIdentityVerifier {
                     leaf_spki,
                     #[cfg(all(
                         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                        any(target_os = "linux", target_os = "macos")
+                        any(target_os = "linux", target_os = "macos", windows)
                     ))]
                     digest: spl_core::ca::sha256(end_entity.as_ref()),
                 });
@@ -979,7 +995,7 @@ async fn start_with_carriers(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let proofs = {
         if loopback_carriers.managed() {
@@ -1005,7 +1021,7 @@ async fn start_with_carriers(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let transport = if proofs.as_ref().is_some_and(|service| {
         !solstone_core_journal_io::JournalRoot::open(&options.journal_root)
@@ -1017,7 +1033,7 @@ async fn start_with_carriers(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let Some(transport) = transport else {
         log::error!("paired-device door withheld: transport initialization failed");
@@ -1182,7 +1198,7 @@ async fn start_with_carriers(
     );
     #[cfg(not(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     )))]
     let (pairing_registry, pairing_reaper_task) = {
         let registry = Arc::new(PairingCarrierRegistry::new(Arc::new(TokioPairingDelay)));
@@ -1194,14 +1210,14 @@ async fn start_with_carriers(
     };
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     let (pairing_registry, pairing_reaper_task) =
         (loopback_carriers.pairing(&options.journal_root), None);
     let config = Arc::new(DoorConnectionConfig {
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         ))]
         dual: dual::Config {
             #[cfg(test)]
@@ -1233,7 +1249,7 @@ async fn start_with_carriers(
     });
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     {
         *loopback_carriers.connection.lock().unwrap() = Arc::downgrade(&config);
@@ -1261,7 +1277,7 @@ async fn start_with_carriers(
 struct DoorConnectionConfig {
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     dual: dual::Config,
     server_identity: Arc<Mutex<ServerIdentity>>,
@@ -1312,7 +1328,10 @@ impl ServerIdentity {
 
 #[cfg(any(
     test,
-    not(all(feature = "spl2", any(target_os = "linux", target_os = "macos")))
+    not(all(
+        feature = "spl2",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))
 ))]
 async fn server_identity_for_admission(
     identity: Arc<Mutex<ServerIdentity>>,
@@ -1443,7 +1462,7 @@ async fn accept_loop(
         };
         #[cfg(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         ))]
         {
             let accepted = tokio::time::Instant::now();
@@ -1481,7 +1500,7 @@ async fn accept_loop(
         }
         #[cfg(not(all(
             any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-            any(target_os = "linux", target_os = "macos")
+            any(target_os = "linux", target_os = "macos", windows)
         )))]
         {
             let router = router.clone();
@@ -1511,7 +1530,7 @@ fn carrier_peer_label(peer: Option<SocketAddr>, relay_bridged: bool) -> String {
 
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 async fn serve_carrier(
     stream: TcpStream,
@@ -1946,7 +1965,7 @@ fn report_carrier_close(cid: Option<&LinkedDeviceCid>, counts: CarrierCounts) {
 
 #[cfg(not(all(
     any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-    any(target_os = "linux", target_os = "macos")
+    any(target_os = "linux", target_os = "macos", windows)
 )))]
 fn report_carrier_refusals(
     config: &DoorConnectionConfig,
@@ -2236,7 +2255,7 @@ mod tests {
             );
             #[cfg(not(all(
                 any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                any(target_os = "linux", target_os = "macos")
+                any(target_os = "linux", target_os = "macos", windows)
             )))]
             {
                 // Both the selected interface and relay forwarding target are live.
@@ -2249,7 +2268,7 @@ mod tests {
             }
             #[cfg(all(
                 any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                any(target_os = "linux", target_os = "macos")
+                any(target_os = "linux", target_os = "macos", windows)
             ))]
             {
                 let relay =

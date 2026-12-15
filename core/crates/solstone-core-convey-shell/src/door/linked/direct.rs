@@ -45,7 +45,7 @@ impl Windows {
         self.slot.lock().unwrap_or_else(|e| e.into_inner()).take();
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(in crate::door) fn idle(&self) -> bool {
         self.slot.try_lock().is_ok_and(|held| held.is_none())
     }

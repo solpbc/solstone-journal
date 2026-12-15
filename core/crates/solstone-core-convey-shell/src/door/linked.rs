@@ -28,24 +28,24 @@ pub(super) struct Service {
     pub(super) files: HomeFiles,
     pub(super) view: ProofView,
     pub(super) stopped: AtomicBool,
-    #[cfg(all(test, feature = "full-tests", unix))]
+    #[cfg(test)]
     pub(super) locking: tokio::sync::Notify,
-    #[cfg(all(test, feature = "full-tests", unix))]
+    #[cfg(test)]
     pub(super) lose_registration: AtomicBool,
-    #[cfg(all(test, feature = "full-tests", unix))]
+    #[cfg(test)]
     pub(super) interrupt_pair: std::sync::atomic::AtomicU8,
-    #[cfg(all(test, feature = "full-tests", unix))]
+    #[cfg(test)]
     pub(super) registered: tokio::sync::Notify,
     #[cfg(test)]
     pub(super) draining: tokio::sync::Notify,
     pub(super) choice_drain_limit: Duration,
-    #[cfg(all(test, feature = "full-tests", unix))]
+    #[cfg(test)]
     pub(super) hold_legacy: Mutex<Option<Hold>>,
     #[cfg(test)]
     pub(super) hold_move: Mutex<Option<Hold>>,
 }
 
-#[cfg(all(test, feature = "full-tests", unix))]
+#[cfg(test)]
 type Hold = (oneshot::Sender<()>, std::sync::mpsc::Receiver<()>);
 
 impl Service {
@@ -75,7 +75,7 @@ impl<'a> Locked<'a> {
         if io::read_only_locks_enabled() || service.stopped.load(Ordering::Acquire) {
             return None;
         }
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         service.locking.notify_one();
         let ledger = service.files.admission_ledger(target).ok()?;
         let guard = Self {
@@ -160,13 +160,13 @@ impl AdmissionGuard for Policy<'_> {
         if !self.still_current() {
             return Err(Refusal::Unavailable);
         }
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         let interrupt = if pair.committed() {
             self.guard.service.interrupt_pair.swap(0, Ordering::AcqRel)
         } else {
             0
         };
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         if interrupt == 1 {
             return Err(Refusal::Unavailable);
         }
@@ -174,7 +174,7 @@ impl AdmissionGuard for Policy<'_> {
             .ledger
             .pairing(pair)
             .map_err(|_| Refusal::Unavailable)?;
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         if interrupt == 2 {
             return Err(Refusal::Unavailable);
         }
@@ -198,7 +198,7 @@ impl AdmissionGuard for Policy<'_> {
         // Repeat even on an active retry after a lost acknowledgement.
         self.fence(c);
         let cid = text(c.identity.cid)?;
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         if self
             .guard
             .service
@@ -225,7 +225,7 @@ impl AdmissionGuard for Policy<'_> {
             .generation(c.identity)
             .ok_or(Refusal::Unavailable)?;
         self.effects.registered = Some((lease, cid));
-        #[cfg(all(test, feature = "full-tests", unix))]
+        #[cfg(test)]
         self.guard.service.registered.notify_one();
         Ok(cancel)
     }
@@ -302,7 +302,7 @@ pub(super) async fn legacy(
                         }
                         guard.authorize(cid).ok()?;
                     }
-                    #[cfg(all(test, feature = "full-tests", unix))]
+                    #[cfg(test)]
                     if let Some((notify, release)) = service.hold_legacy.lock().unwrap().take() {
                         notify.send(()).unwrap();
                         release.recv_timeout(Duration::from_secs(10)).unwrap();

@@ -38,7 +38,7 @@ struct State {
 pub(in crate::door) struct Carriers {
     #[cfg(test)]
     pub(in crate::door) managed_fixture:
-        std::sync::OnceLock<(crate::door::installed::UnixDesktop, std::path::PathBuf)>,
+        std::sync::OnceLock<(crate::door::installed::Desktop, std::path::PathBuf)>,
     // Keep installation exclusive with removal, including a request
     // on a network carrier accepted by a previous listener.
     pub(in crate::door) installation: std::sync::RwLock<()>,
@@ -92,9 +92,15 @@ impl Carriers {
         let _install = self.installation.write().map_err(|_| ())?;
         #[cfg(test)]
         let (desktop, home) = self.managed_fixture.get().ok_or(())?.clone();
-        #[cfg(not(test))]
+        #[cfg(all(not(test), windows))]
+        let (desktop, home) = {
+            let desktop = crate::door::installed::Desktop::current().map_err(|_| ())?;
+            let home = desktop.profile().map_err(|_| ())?;
+            (desktop, home)
+        };
+        #[cfg(all(not(test), unix))]
         let (desktop, home) = (
-            crate::door::installed::UnixDesktop::current().map_err(|_| ())?,
+            crate::door::installed::Desktop::current().map_err(|_| ())?,
             std::path::PathBuf::from(std::env::var_os("HOME").ok_or(())?),
         );
         let previous = self.proofs();
@@ -128,7 +134,7 @@ impl Carriers {
             .clone()
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(in crate::door) fn attach(&self, service: Arc<crate::door::linked::Service>) {
         let _install = self.installation.write().unwrap();
         let mut state = self.state.lock().unwrap();

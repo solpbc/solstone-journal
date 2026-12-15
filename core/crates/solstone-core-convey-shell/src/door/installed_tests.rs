@@ -316,7 +316,7 @@ async fn managed_listener_verifies_before_bind_and_reopens_only_after_drain() {
     let text = render_wrapper(WrapperCommand::Solstone, &f.root, &exe, &h.desktop.guard).unwrap();
     fs::write(&wrapper, text).unwrap();
     assert!(door.rebind().await);
-    let old = pop.proofs().unwrap();
+    let mut old = pop.proofs().unwrap();
     for missing in [
         wrapper.clone(),
         h.path("spl-witness"),
@@ -344,7 +344,8 @@ async fn managed_listener_verifies_before_bind_and_reopens_only_after_drain() {
         );
         fs::rename(&parked, &missing).unwrap();
         assert!(door.rebind().await);
-        assert!(Arc::ptr_eq(&old, &pop.proofs().unwrap()));
+        assert!(!Arc::ptr_eq(&old, &pop.proofs().unwrap()));
+        old = pop.proofs().unwrap();
     }
     let mut peer = accepted(open(&door).await, &f, Carrier::ViaSpl).await;
     let mut sibling = legacy(&f, &door, 1).await;

@@ -331,9 +331,7 @@ zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 solstone-core-update = { workspace = true }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-zeroize = { version = "1", optional = true }
 solstone-core-setup = { workspace = true, optional = true }
-solstone-core-installation-identity = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 nix = { workspace = true, features = ["signal"] }
@@ -384,7 +382,11 @@ solstone-core-installation-identity.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 
 [target.'cfg(windows)'.dev-dependencies]
+zeroize = "1"
+solstone-core-installation-identity = { workspace = true, features = ["test-hooks"] }
 solstone-core-callosum = { workspace = true, features = ["test-fixtures", "test-hooks"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
+zeroize = { version = "1", optional = true }
+solstone-core-installation-identity = { workspace = true, optional = true }
 solstone-core-local-endpoint.workspace = true

@@ -56,6 +56,6 @@ fn load(root: &JournalRoot) -> Option<CommittedIdentity> {
         .then_some(material)
 }
 
-pub(crate) fn load_committed_identity_bound(root: &JournalRoot) -> io::Result<CommittedIdentity> {
+pub fn load_committed_identity_bound(root: &JournalRoot) -> io::Result<CommittedIdentity> {
     load(root).ok_or_else(|| io::Error::from(io::ErrorKind::InvalidData))
 }

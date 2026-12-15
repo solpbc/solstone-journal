@@ -80,7 +80,7 @@ pub(crate) struct RelayAdmissionRegistry {
     door: Mutex<DoorState>,
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     pub(crate) access: Arc<solstone_core_spl::relay_access::RelayAccessCache>,
     service_epoch: AtomicU64,
@@ -93,7 +93,7 @@ impl RelayAdmissionRegistry {
             door: Mutex::new(DoorState::default()),
             #[cfg(all(
                 any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-                any(target_os = "linux", target_os = "macos")
+                any(target_os = "linux", target_os = "macos", windows)
             ))]
             access: Default::default(),
             service_epoch: AtomicU64::new(0),
@@ -142,7 +142,7 @@ impl RelayAdmissionRegistry {
 
     #[cfg(all(
         any(all(test, feature = "full-tests"), all(not(test), feature = "spl2")),
-        any(target_os = "linux", target_os = "macos")
+        any(target_os = "linux", target_os = "macos", windows)
     ))]
     pub(crate) fn try_while_current<T>(
         &self,

@@ -977,3 +977,7 @@ async fn network_presence_worker_keeps_target_until_recovery_drain() {
         assert_eq!(std::fs::read(devices).unwrap(), b"{}");
     }
 }
+
+#[cfg(windows)]
+#[path = "installed_windows_tests.rs"]
+mod installed_windows_tests;
