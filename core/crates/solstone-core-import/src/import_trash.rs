@@ -1095,6 +1095,13 @@ impl Kind for Imports<'_> {
         // Before the segment holds: an import of the source takes its lock first.
         let source = if matches!(&item.unit, Unit::Import { source, .. } if source == "daylio") {
             Some(solstone_core_retention::recording_trash::hold_daylio_removal(journal, item)?)
+        } else if let Unit::Import { source, .. } = &item.unit
+            && matches!(source.as_str(), "codex" | "claude_code")
+        {
+            Some(
+                solstone_core_segment::hold_source_mutation(journal, source)
+                    .map_err(|_| SOURCE_IMPORTING.to_owned())?,
+            )
         } else if let Some(source) = body_source_of(&item.unit) {
             crate::body_trash::hold_source_lock(journal, source)
                 .map_err(|_| SOURCE_IMPORTING.to_owned())?

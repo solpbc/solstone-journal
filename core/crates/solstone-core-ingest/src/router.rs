@@ -1854,9 +1854,13 @@ fn resolve_and_apply(
     files: &[IngestFile<'_>],
     retry_stale: bool,
 ) -> Result<ApplyPhase, ()> {
-    match resolve_ingest(&state.journal_root, day, stream, requested_segment, files)
-        .map_err(|_| ())?
+    let resolve = if matches!(files,[file] if matches!(file.name.as_str(),"claude_code_transcript.jsonl"|"codex_transcript.jsonl"))
     {
+        solstone_core_ingest_resolve::resolve_reserved
+    } else {
+        resolve_ingest
+    };
+    match resolve(&state.journal_root, day, stream, requested_segment, files).map_err(|_| ())? {
         Resolution::Conflict(plan) => Ok(ApplyPhase::Conflict(plan)),
         Resolution::Failed(plan) => Ok(ApplyPhase::Failed(plan)),
         Resolution::Apply(plan) => {
@@ -5139,6 +5143,14 @@ mod tests {
         .unwrap();
         assert_eq!(send(&batch, "codex").await.1["status"], "duplicate");
         assert!(!removed.exists());
+        let mut late = batch.clone();
+        late["turns"][0]["id"] = json!("1".repeat(64));
+        assert_eq!(send(&late, "codex").await.1["status"], "duplicate");
+        assert!(!dir.path().join(format!("imports/{id}")).exists());
+        let mut live = next.clone();
+        live["turns"][0]["id"] = json!("2".repeat(64));
+        let (code, body) = send(&live, "codex").await;
+        assert_eq!(code, StatusCode::OK, "{body}");
         assert_eq!(rows(&synced).len(), 3);
     }
 
@@ -5184,6 +5196,72 @@ mod tests {
             );
         }
     }
+    #[tokio::test]
+    async fn deleted_coding_segments_cannot_be_recovered_by_delivery() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_removals::{Action, Page, Surface};
+        for interrupted in [false, true] {
+            let dir = root();
+            let app = router(dir.path());
+            let mut batch: Value =
+                serde_json::from_str(include_str!("router/agent-session.json")).unwrap();
+            let send = async |day: &str, batch: &Value| {
+                let bytes = serde_json::to_vec(batch).unwrap();
+                let name = format!("agent_{day}-120000_300-{:x}.json", Sha256::digest(&bytes));
+                call_upload(&app,json!({"day":day,"segment":"120000_300","source":"codex","files":[{"submitted":name}]}),&name,&bytes).await
+            };
+            assert!(send("20261332", &batch).await.0.is_client_error());
+            let todo = dir.path().join("indexer/todo");
+            if interrupted {
+                batch["import"] = Value::Null;
+                std::fs::create_dir_all(todo.parent().unwrap()).unwrap();
+                std::fs::write(&todo, b"blocked").unwrap();
+            }
+            assert_eq!(
+                send("20260804", &batch).await.0.is_server_error(),
+                interrupted
+            );
+            let stream = solstone_core_segment::lookup_stream(dir.path(), CID_A, "codex")
+                .unwrap()
+                .unwrap();
+            let base = dir.path().join("chronicle/20260804").join(stream);
+            let first = base.join("120000_300");
+            let file = "codex_transcript.jsonl";
+            let data = std::fs::read_to_string(first.join(file)).unwrap();
+            let header: Value = serde_json::from_str(data.lines().next().unwrap()).unwrap();
+            // Reproduce the segment removal marker left by the direct trash route.
+            std::fs::remove_dir_all(&first).unwrap();
+            std::fs::create_dir(&first).unwrap();
+            std::fs::write(first.join("tombstone.json"), b"{}").unwrap();
+            if interrupted {
+                std::fs::remove_file(todo).unwrap();
+            }
+            assert_eq!(send("20260804", &batch).await.1["status"], "duplicate");
+            let mut sync = batch.clone();
+            sync["import"] = Value::Null;
+            sync["turns"][0]["id"] = json!("f".repeat(64));
+            let (status, reply) = send("20260804", &sync).await;
+            assert_eq!(status, StatusCode::OK, "{reply}");
+            let second = base.join(reply["segment"].as_str().unwrap());
+            assert_ne!(first, second);
+            if !interrupted {
+                solstone_core_import::import_trash::Imports::new(
+                    &solstone_core_retention::NoIndex,
+                    &solstone_core_retention::made_from::NothingMade,
+                )
+                .trash(
+                    dir.path(),
+                    header["imported"]["id"].as_str().unwrap(),
+                    Action::ImportDelete,
+                    Surface::Web { page: Page::Import },
+                )
+                .unwrap();
+            }
+            assert!(!first.join(file).exists());
+            assert!(second.join(file).is_file());
+        }
+    }
+
     async fn upload_terminal_sessions(app: &axum::Router, sessions: usize) -> (StatusCode, Value) {
         let mut names = vec!["112409_desktop_activity.jsonl".to_owned()];
         names.extend((0..sessions).map(|index| format!("tmux_session{index}_screen.jsonl")));

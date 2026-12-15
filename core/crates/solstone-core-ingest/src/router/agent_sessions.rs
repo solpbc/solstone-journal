@@ -63,6 +63,11 @@ pub(super) fn validate(
             Ok(())
         };
     }
+    if !segment.ends_with("_300")
+        || validate_timestamp(&format!("{day}_{}", &segment[..6])).is_err()
+    {
+        return Err(invalid());
+    }
     let [f] = files else { return Err(invalid()) };
     if f.submitted != format!("agent_{day}-{segment}-{:x}.json", Sha256::digest(&f.bytes)) {
         return Err(invalid());
@@ -139,7 +144,7 @@ pub(super) fn receive(state: &IngestState, cid: &str, envelope: Envelope) -> Ing
     })
 }
 
-fn save(state: &IngestState, cid: &str, envelope: Envelope) -> ResultOf<IngestCompletion> {
+fn save(state: &IngestState, cid: &str, mut envelope: Envelope) -> ResultOf<IngestCompletion> {
     let root = &state.journal_root;
     let mut batch: Batch = serde_json::from_slice(&envelope.files[0].bytes)?;
     let dir = root.join("config/agent-sessions");
@@ -195,6 +200,43 @@ fn save(state: &IngestState, cid: &str, envelope: Envelope) -> ResultOf<IngestCo
     }
     batch.turns = fresh;
     batch.turns.sort_by_key(|t| t.ms);
+    // Reserve an unused window before the write. A removed window still
+    // belongs to its previous batch, including while that batch is in Trash.
+    let stream = bind_ingest_stream(
+        root,
+        &envelope.day,
+        &envelope.segment,
+        cid,
+        &batch.source,
+        &StreamHints {
+            kind: Some(stream_kind(&batch.source)),
+            host: None,
+            platform: None,
+        },
+    )
+    .map_err(|_| "cannot bind coding source")?
+    .stream;
+    let mut selected = None;
+    for candidate in solstone_core_ingest_resolve::segment_key_candidates(&envelope.segment)? {
+        let relative = format!(
+            "{}/{stream}/{candidate}/{}_transcript.jsonl",
+            envelope.day, batch.source
+        );
+        if !root
+            .join("chronicle")
+            .join(&envelope.day)
+            .join(&stream)
+            .join(&candidate)
+            .try_exists()?
+            && !db
+                .prepare("SELECT 1 FROM members WHERE path=?1")?
+                .exists([&relative])?
+        {
+            selected = Some(candidate);
+            break;
+        }
+    }
+    envelope.segment = selected.ok_or("coding window full")?;
     db.execute(
         "INSERT INTO pending VALUES(1,?1,?2,?3,?4)",
         params![
@@ -232,6 +274,42 @@ fn apply(
     } else {
         None
     };
+    let stream =
+        solstone_core_segment::lookup_stream(root, cid, &batch.source)?.ok_or("missing stream")?;
+    let mut discarded =
+        solstone_core_segment::segment_removed(root, &envelope.day, &stream, &envelope.segment);
+    if let (Some(id), Some(job)) = (&stamp, &batch.import) {
+        let path = root.join("imports").join(id).join("import.json");
+        if !path.try_exists()? {
+            discarded = true;
+        } else {
+            let mut metadata = solstone_core_import::read_import_metadata(root, id)?;
+            if metadata.get("agent_job").is_some_and(|v| v != job)
+                || (metadata.contains_key("source_type") && !metadata.contains_key("agent_job"))
+            {
+                discarded = true;
+            } else if !discarded {
+                metadata.insert("source_type".to_owned(), json!(batch.source));
+                metadata.insert("agent_job".to_owned(), json!(job));
+                metadata.insert("imported_via".to_owned(), json!("device"));
+                solstone_core_import::write_import_metadata(root, id, &metadata)?;
+            }
+        }
+    }
+    if discarded {
+        let tx = db.transaction()?;
+        for t in &batch.turns {
+            tx.execute("INSERT OR IGNORE INTO received VALUES(?1)", [&t.id])?;
+        }
+        tx.execute("DELETE FROM pending", [])?;
+        tx.commit()?;
+        let body = json!({"status":"duplicate","existing_segment":envelope.segment,"file_descriptors":[],"meta":envelope.meta});
+        return Ok(IngestCompletion::accepted(
+            envelope.day,
+            envelope.segment,
+            Json(body).into_response(),
+        ));
+    }
     let file = format!("{}_transcript.jsonl", batch.source);
     envelope.files = vec![IncomingFile {
         submitted: file.clone(),
@@ -242,8 +320,6 @@ fn apply(
     let IngestActivity::Accepted(accepted) = &result.activity else {
         return Ok(result);
     };
-    let stream =
-        solstone_core_segment::lookup_stream(root, cid, &batch.source)?.ok_or("missing stream")?;
     let relative = format!("{}/{}/{}/{}", accepted.day, stream, accepted.name, file);
     solstone_core_indexer_todo::enqueue_path(root, Path::new(&relative))?;
     let tx = db.transaction()?;
@@ -309,10 +385,6 @@ fn apply(
                     warnings: Vec::new(),
                 });
         }
-        let mut metadata = solstone_core_import::read_import_metadata(root, id)?;
-        metadata.insert("source_type".to_owned(), json!(batch.source));
-        metadata.insert("imported_via".to_owned(), json!("device"));
-        solstone_core_import::write_import_metadata(root, id, &metadata)?;
         write_manifest(&ManifestWriteRequest {
             journal_root: root,
             import_id: id,

@@ -170,6 +170,29 @@ pub fn resolve_ingest(
     requested_segment: &str,
     files: &[IngestFile<'_>],
 ) -> Result<Resolution, ResolveError> {
+    resolve_candidates(journal_root, day, stream, requested_segment, files, false)
+}
+
+/// Resolve only the exact key a source has durably reserved. A sibling,
+/// including an earlier segment in the trash, belongs to a different batch.
+pub fn resolve_reserved(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    requested_segment: &str,
+    files: &[IngestFile<'_>],
+) -> Result<Resolution, ResolveError> {
+    resolve_candidates(journal_root, day, stream, requested_segment, files, true)
+}
+
+fn resolve_candidates(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    requested_segment: &str,
+    files: &[IngestFile<'_>],
+    reserved: bool,
+) -> Result<Resolution, ResolveError> {
     if files.is_empty() {
         return Err(ResolveError::SegmentInput("ingest files must not be empty"));
     }
@@ -182,6 +205,9 @@ pub fn resolve_ingest(
 
     let stream_dir = stream_directory(journal_root, day, stream)?;
     for candidate in candidate_names(&stream_dir, requested_segment)? {
+        if reserved && candidate != requested_segment {
+            continue;
+        }
         let segment = if candidate == requested_segment {
             requested_handle.clone()
         } else {
@@ -238,6 +264,9 @@ pub fn resolve_ingest(
     }
 
     for candidate in segment_key_candidates(requested_segment)? {
+        if reserved && candidate != requested_segment {
+            break;
+        }
         let segment = if candidate == requested_segment {
             requested_handle.clone()
         } else {
