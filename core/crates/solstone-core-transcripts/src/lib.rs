@@ -245,6 +245,8 @@ pub struct ScreenTranscript {
     /// What each rendered entry was rendered from, in transcript order.
     pub sources: Vec<Option<EntrySource>>,
     pub layout: TranscriptLayout,
+    /// From the admitted rows, never inferred from words in a caption or note.
+    pub glow_channels: BTreeSet<&'static str>,
     /// Permissions for the rendered source material, independent of whether
     /// the renderer retained a copy of the raw producer records.
     pub input_kinds: Option<BTreeSet<AdmittedCategory>>,
@@ -287,6 +289,7 @@ impl ScreenTranscript {
             cuts: Vec::new(),
             sources: Vec::new(),
             layout: TranscriptLayout::default(),
+            glow_channels: BTreeSet::new(),
             input_kinds: None,
         }
     }
@@ -431,6 +434,7 @@ struct Entry {
     segment_start: DateTime,
     segment_end: DateTime,
     prefix: &'static str,
+    glow_channel: Option<&'static str>,
     input_kind: Option<AdmittedCategory>,
     additional_messages: bool,
     content: String,
@@ -1251,6 +1255,7 @@ fn process_segment(
                 stream.clone(),
                 None,
             );
+            item.glow_channel = Some(line.channel);
             if let Some(frame) = line.frame {
                 item.source = Some(EntrySource {
                     conversation_medium: None,
@@ -1949,6 +1954,7 @@ fn process_segment(
                             segment_start: start,
                             segment_end: end,
                             prefix: "agent_output",
+                            glow_channel: None,
                             input_kind: None,
                             additional_messages: false,
                             content: projection.text,
@@ -2729,6 +2735,7 @@ fn entry(
         segment_start: start,
         segment_end: end,
         prefix,
+        glow_channel: None,
         input_kind: match prefix {
             "glow" | "glow_frame" => Some(AdmittedCategory::Glows),
             "transcript" | "spoken" | "conversation" => Some(AdmittedCategory::Transcripts),
@@ -2796,6 +2803,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
     let mut group_lines = Vec::new();
     let mut entry_lines = Vec::new();
     let mut input_kinds = Some(BTreeSet::new());
+    let mut glow_channels = BTreeSet::new();
     for group in groups {
         let first = &group[0];
         group_lines.push(lines.len());
@@ -2848,6 +2856,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
                     input_kinds = None;
                 }
             }
+            glow_channels.extend(entry.glow_channel);
             entry_lines.push(entry_heading_line);
             sources.push(entry.source);
             let (trimmed, trimmed_start) =
@@ -2938,6 +2947,7 @@ fn groups_to_markdown(mut entries: Vec<Entry>) -> ScreenTranscript {
         cuts,
         sources,
         layout,
+        glow_channels,
         input_kinds,
     }
 }

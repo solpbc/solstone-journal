@@ -163,6 +163,7 @@ pub(crate) fn prepare_in(
     let sources = composed.get("sources").and_then(Value::as_object).cloned();
     let mut entry_sources = Vec::new();
     let mut topic_input_kinds = None;
+    let mut glow_channels = std::collections::BTreeSet::new();
     let mut speaker_count = None;
     let mut passage_digest = None;
     let mut entry_layout = solstone_core_transcripts::TranscriptLayout::default();
@@ -192,6 +193,7 @@ pub(crate) fn prepare_in(
         entry_sources = loaded.sources;
         if name == "sense" {
             topic_input_kinds = loaded.input_kinds;
+            glow_channels = loaded.glow_channels;
         }
         entry_layout = loaded.layout;
         if mode == PrepareMode::Preview
@@ -324,7 +326,7 @@ pub(crate) fn prepare_in(
                 None
             }
         });
-        let prompt_context =
+        let mut prompt_context =
             crate::prompt_context::build(&context.journal, &composed, binding.as_ref());
         let focused_facet_owned = composed
             .get("facet")
@@ -344,6 +346,30 @@ pub(crate) fn prepare_in(
                 kinds.len() == 1
                     && kinds.contains(&solstone_core_format::content::AdmittedCategory::Glows)
             });
+        if use_glow_sense {
+            // Naming an absent channel in an instruction can elicit an
+            // invented quotation. Ask only about the evidence actually loaded.
+            let voice = glow_channels.contains("owner spoke");
+            let typed = glow_channels.contains("owner typed");
+            let camera = glow_channels.contains("front") || glow_channels.contains("rear");
+            let mut instructions = Vec::new();
+            if voice {
+                instructions.push("Begin with what the owner said. Preserve names, purpose, numbers and corrections from owner spoke lines. Keep a short statement in full.");
+            }
+            if typed {
+                instructions.push("Preserve the final owner typed message verbatim as writing. A plan or reminder is still pending. Never invent an action or recipient.");
+            }
+            if camera {
+                if !voice && !typed {
+                    instructions.push("This recording consists entirely of camera observations. Use visible items for topics.");
+                }
+                instructions.push("Include the cameras in activity_summary. Describe concrete objects and settings in order, naming the front or rear view for each. These views may occur together. Mention any brief change and return. Never infer travel, possession, purpose, identity, appearance or emotion from a picture.");
+            }
+            prompt_context.insert("glow_summary".into(), instructions.join("\n\n"));
+            prompt_context.insert("glow_quotes".into(),if voice {
+                "For quotes, use only verbatim passages of 3 to 30 words from owner speech, with speaker You. Otherwise use an empty array."
+            } else {"Leave quotes empty."}.into());
+        }
         let use_static_sense = default_sense
             && composed
                 .get("source_counts")
@@ -2018,7 +2044,11 @@ mod tests {
         )
         .unwrap();
         fs::write(talent_root.join("sense.md"),"{\n\"type\":\"generate\",\"output\":\"json\",\"schema\":\"sense.schema.json\",\"load\":{\"transcripts\":true,\"percepts\":true,\"talents\":false}\n}\nRegular.").unwrap();
-        fs::write(templates_dir.join("sense_glow.md"), "Specialized.").unwrap();
+        fs::write(
+            templates_dir.join("sense_glow.md"),
+            "Specialized. $glow_summary",
+        )
+        .unwrap();
         let paths = RuntimePaths {
             talent_root,
             templates_dir,
@@ -2050,6 +2080,7 @@ mod tests {
                 .unwrap()
                 .contains("Specialized.")
         );
+        let camera_only = camera.config["user_instruction"].clone();
         write(1, "transcribe", "Order the blue chairs.");
         use std::io::Write;
         let mut second = fs::OpenOptions::new()
@@ -2063,6 +2094,7 @@ mod tests {
         )
         .unwrap();
         let mut prepared = request();
+        assert_ne!(prepared.config["user_instruction"], camera_only);
         assert!(
             prepared.config["user_instruction"]
                 .as_str()

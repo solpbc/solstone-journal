@@ -28,6 +28,7 @@ pub(crate) struct LoadedTranscript {
     pub memory_incomplete: bool,
     pub sources: Vec<Option<EntrySource>>,
     pub layout: TranscriptLayout,
+    pub glow_channels: BTreeSet<&'static str>,
     pub input_kinds: Option<BTreeSet<solstone_core_format::content::AdmittedCategory>>,
 }
 
@@ -453,6 +454,7 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
         memory_incomplete,
         sources: transcript.sources,
         layout: transcript.layout,
+        glow_channels: transcript.glow_channels,
         input_kinds: transcript.input_kinds,
     })
 }
