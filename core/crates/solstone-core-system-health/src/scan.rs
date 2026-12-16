@@ -487,7 +487,8 @@ pub fn glow_item_data_state(
             if output_stat != OutputStat::Regular {
                 return DataState::FailedFinal;
             }
-            let record = read_processing_record_header(&output);
+            let header = solstone_core_processing_record::read_jsonl_header(&output);
+            let record = header.as_ref().and_then(|h| h.get("_solstone_processing"));
             let valid_state = record.as_ref().and_then(|row| {
                 (row.get("schema").and_then(Value::as_str) == Some(vocab::SCHEMA)
                     && row.get("handler").and_then(Value::as_str) == Some(handler))
@@ -500,7 +501,9 @@ pub fn glow_item_data_state(
                 }
                 Some(vocab::STATE_EMPTY)
                     if handler == vocab::HANDLER_DEPICT
-                        && !solstone_core_segment::glow::expired_skip_matches(&raw) =>
+                        && !header
+                            .as_ref()
+                            .is_some_and(|h| item.expired_skip_matches(h)) =>
                 {
                     DataState::FailedFinal
                 }

@@ -21,6 +21,9 @@ pub struct Media {
     pub kind: String,
     pub at_ms: u64,
     pub samples: Option<u64>,
+    // Only a verified publication may supply this, never the wire manifest.
+    #[serde(skip)]
+    camera_proof: Option<(u64, String)>,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Glow {
@@ -110,8 +113,31 @@ fn publication(dir: &Path) -> Option<(Glow, Value)> {
     }
     Some((glow, event))
 }
+fn file_proofs(event: &Value) -> std::collections::HashMap<&str, &Value> {
+    let Some(files) = event["files"].as_array() else {
+        return std::collections::HashMap::new();
+    };
+    let mut proofs = std::collections::HashMap::new();
+    for proof in files {
+        if let Some(name) = proof["written"].as_str() {
+            proofs.entry(name).or_insert(proof);
+        }
+    }
+    proofs
+}
+
 pub fn load(dir: &Path) -> Option<Glow> {
-    publication(dir).map(|(g, _)| g)
+    let (mut g, event) = publication(dir)?;
+    // Index the event once for the entire view, including the analysis
+    // projection used by health and the transcript page after raw expiry.
+    let proofs = std::cell::OnceCell::new();
+    for item in g.media.iter_mut().filter(|m| m.file.ends_with(".gframe")) {
+        item.camera_proof = proofs
+            .get_or_init(|| file_proofs(&event))
+            .get(item.file.as_str())
+            .and_then(|p| Some((p["size"].as_u64()?, p["sha256"].as_str()?.to_owned())));
+    }
+    Some(g)
 }
 
 pub fn is_input(path: &Path) -> bool {
@@ -182,15 +208,7 @@ pub fn visit_camera_frames(dir: &Path, mut visit: impl FnMut(&Media, Option<&[u8
     let Some((mut g, event)) = publication(dir) else {
         return;
     };
-    let Some(files) = event["files"].as_array() else {
-        return;
-    };
-    let mut proofs = std::collections::HashMap::new();
-    for proof in files {
-        if let Some(name) = proof["written"].as_str() {
-            proofs.entry(name).or_insert(proof);
-        }
-    }
+    let proofs = file_proofs(&event);
     g.media
         .retain(|m| matches!(m.kind.as_str(), "front" | "rear") && m.file.ends_with(".gframe"));
     g.media
@@ -242,32 +260,19 @@ pub fn skip_matches(output: &Path, record: &Value) -> bool {
         && verified_skip(name, &header, &bytes)
 }
 
-/// After raw expiry the published ingest event still witnesses the original.
-pub fn expired_skip_matches(raw: &Path) -> bool {
-    let Some((_, event)) = raw.parent().and_then(publication) else {
-        return false;
-    };
-    let Some(name) = raw.file_name().and_then(|n| n.to_str()) else {
-        return false;
-    };
-    let Some(header) = solstone_core_processing_record::read_jsonl_header(&output(raw)) else {
-        return false;
-    };
-    let record = &header["_solstone_processing"];
-    header["raw"] == name
-        && matches!(
-            record["glow_selection_v1"].as_str(),
-            Some("skip" | "face_only")
-        )
-        && event["files"].as_array().is_some_and(|files| {
-            files.iter().any(|f| {
-                f["written"] == name
-                    && f["size"].is_u64()
-                    && f["size"] == record["input_size"]
-                    && f["sha256"].is_string()
-                    && f["sha256"] == record["input_sha256"]
+impl Media {
+    /// After raw expiry the published ingest event still witnesses the original.
+    pub fn expired_skip_matches(&self, header: &Value) -> bool {
+        let record = &header["_solstone_processing"];
+        header["raw"] == self.file
+            && matches!(
+                record["glow_selection_v1"].as_str(),
+                Some("skip" | "face_only")
+            )
+            && self.camera_proof.as_ref().is_some_and(|(size, digest)| {
+                record["input_size"] == *size && record["input_sha256"] == digest.as_str()
             })
-        })
+    }
 }
 
 pub fn handler(path: &Path) -> Option<&'static str> {
