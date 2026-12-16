@@ -6,15 +6,17 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.111] - 2026-12-16
+
+- your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. an agent can read these chats only when you have turned on its messages permission, the same permission that covers your written chats imported from ChatGPT, Claude and Gemini.
 - your journal can suggest a description from recent activities in a facet. in settings, you can keep that wording or write your own. your journal keeps the words you choose.
 
 - in the speakers view, unnamed voices you hear on more days come first. you can also see which saved voices your journal doesn't use for matching.
-- on a laptop, busy days in the activities view now show titles in rows beside the hour. follow a link to an activity and you'll see it highlighted in your day.
+- on a wide window, busy days in the activities view now show each title in its own row, and following a link to an activity scrolls your day to it.
 - in the experiences view, the story you pick stays beside the list as you scroll. when you return from an activity, you can see which story you came from.
 - follow a link to a recording and the speakers view scrolls to it in the list.
-- the suggestions view now checks recordings as you load more pairs of possible duplicate voices. this cuts the wait when you have many pairs to review.
-- an empty inbox no longer asks you to select a notification.
-- your journal can now include the prompts you typed in Claude Code and Codex and the replies you were answering. the messages permission covers these chats and earlier imports from ChatGPT, Claude and Gemini.
+- the suggestions view now loads faster when you have many pairs of possible duplicate voices to review.
+- the notifications view no longer asks you to select a notification when you have none.
 - your journal could miss people and projects in longer glows. it also spent extra time trying to describe the same front camera pictures over and over.
 
 ### Changed
@@ -27,15 +29,17 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in a large journal, your agent could take several minutes to count activities involving someone or miss them altogether.
 - your journal could miss words you spoke in a glow and break the audio into tiny clips.
 - when you import older records, your journal is less likely to list you as someone else or to add a person twice because of a middle name. your journal now suggests more possible duplicates for review within the same facet.
+- your journal is less likely to add pets or other animals to your people, even when they have human names.
+- your journal no longer adds placeholder names like speaker 1 to your people, and a placeholder you delete stays gone.
 - if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.
 - in a large journal, the speakers view, its calendar grid, and the speakers summary on the more view now load faster instead of timing out.
 - in a large journal, loading the items count on the more view and opening the items view now finish faster instead of timing out, and the counts match.
-- on the entities view, your own person card no longer offers a hide option. unhiding from the hidden banner now shows errors right in the banner and confirms when it succeeds, hiding refreshes the list cleanly, and its confirmation notice shows the hide icon.
-- on the entities view, the hidden folder no longer shows unrelated tidy-up cards. on phones, entity rows, facet-picker rows, and manage fields are easier to tap, the facet picker dims the bottom bar and marks the current facet with a checkmark, and detail tabs wrap without clipping.
+- on the entities view, your own person card no longer offers a hide option. unhiding from the hidden banner now shows errors right in the banner and confirms when it succeeds.
+- on the entities view, the hidden folder no longer shows unrelated tidy-up cards. on phones, entity rows and facet picker rows are easier to tap, and detail tabs wrap without clipping. the facet picker marks the current facet with a checkmark.
 - on the items view, device screenshot cards now skip the "text recognized from your screens" line when picking titles and previews, and quick-imported audio recordings appear under transcripts instead of notes.
-- on the stats view, the audio processing bar no longer rounds up to 100% while items are still pending, the token-activity next-day arrow disables on today, the "exact model ids" toggle shows an arrow, storage sizes use GB, MB, and KB consistently with settings and backup, and tapping refresh shows "checked just now" when stats are already up to date.
+- on the stats view, the audio processing bar no longer rounds up to 100% while items are still pending. the token-activity next-day arrow disables on today, storage sizes use GB, MB, and KB consistently with settings and backup, and tapping refresh shows "checked just now" when stats are already up to date.
 - on the settings view, phones now show a settings heading and full-width labeled section picker at the top, and the guide's link to held-back errors in status is titled "quiet notifications" so it stays distinct from the notifications tab.
-- on the today view, devices with turned-away uploads and active devices now sort ahead of older quiet devices, "what this summary covers" is easier to tap with plainer wording, and names wrapped in backticks in activity lines format cleanly instead of showing raw backticks.
+- on the today view, devices with turned-away uploads and active devices now sort ahead of older quiet devices, "what this summary covers" is easier to tap and reads more plainly, and names in activity lines no longer show backtick marks.
 - on the transcripts view on phones, the hour labels at the bottom of the day timeline stay clear of "midnight" without overlapping.
 - on the tiles and network views, tile sizes use KB and MB, technical details tuck into an expandable section, and network device details display readable app names.
 
