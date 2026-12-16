@@ -7,3 +7,4 @@ social-memory-dev
 tiles-dev
 tiles-mcp-dev
 glow-dev
+sealed-notice-links

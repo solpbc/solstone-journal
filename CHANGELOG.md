@@ -9,6 +9,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
+- on updated iphone, ipad, and android apps, tapping a notification from your journal now opens that exact notification, and reading one closes its matching alert on those paired devices when the app is open and connected.
 
 ## [2.0.111] - 2026-12-16
 
