@@ -595,7 +595,7 @@ async function selectLandingCases(manifestDir) {
   assert.ok(sorts.length >= 2, 'there are sorts to pick between');
 
   // Known voices to sort, so the sort stays shown.
-  const known = { speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 3, segment_count: 2 }] };
+  const known = { speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 2, segment_count: 2, intra_cosine_p25: 0.9, usable: true }] };
   const answers = (url, opts) => (new URL(url, kit.ORIGIN).pathname === '/app/speakers/api/speakers/known' ? known : kit.journal(copy)(url, opts));
 
   // The page as it ships: the shell's focus helpers, on the page's clock, before the view.
@@ -781,8 +781,13 @@ async function selectLandingCases(manifestDir) {
     assert.ok(removeCall, 'confirming posts sample removal');
     const removePayload = typeof removeCall.body === 'string' ? JSON.parse(removeCall.body) : removeCall.body;
     assert.strictEqual(removePayload?.key, 'k2', 'posts the currently viewed sample key');
+    assert.ok(expanded.querySelector('.spk-dots'));
+    known.speakers[0].usable = false;
+    known.speakers[0].embedding_count = 1;
     removeCall.answer({ removed: 1 });
     await kit.settle();
+    assert.ok(!p.q('.spk-known-card .spk-dots'));
+    assert.ok(p.q('.spk-known-card').textContent.includes('not used for voice matching'));
     assert.ok(p.q('.spk-known-card--expanded').textContent.includes('first clip quote'), 'remaining sample stays visible after removal');
   });
 }

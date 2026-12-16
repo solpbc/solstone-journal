@@ -2502,3 +2502,55 @@ async fn owner_set_aside_clears_candidate_and_sets_no_cluster() {
     assert_eq!(awareness["voiceprint"]["status"], "no_cluster");
     assert!(awareness["voiceprint"]["detected_at"].is_null());
 }
+
+#[tokio::test]
+async fn speaker_evidence_regression_known_and_status_follow_current_labels() {
+    for (embedding, automatic) in [(unit(1.0, 0.0), true), (unit(0.0, 1.0), false)] {
+        let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
+        let root = journal.root();
+        solstone_core_entity::save_voiceprints_batch(
+            root, "person",
+            &[solstone_core_entity::VoiceprintItem {
+                embedding,
+                metadata: json!({"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1}),
+            }],
+            &solstone_core_entity::EncoderIdentity {
+                id: "unresolved".to_owned(), sha256: "0".repeat(64), width: 256,
+            },
+        ).unwrap();
+        let app = router(root.to_path_buf());
+        for (policy, method, usable) in [
+            (1, "acoustic", false),
+            (2, "acoustic", automatic),
+            (2, "user_assigned", true),
+            (2, "candidate", false),
+        ] {
+            set_labels(
+                root,
+                json!({"source":SOURCE,"attribution_policy":policy,
+                    "candidate_evidence":[{"entity_id":"person","sources":["speakers"]}],
+                    "labels":[{"sentence_id":1,"method":method,"confidence":"high","speaker":"person","attribution_policy":policy}]
+                }),
+            );
+            for path in [
+                "/app/speakers/api/speakers/known",
+                "/app/speakers/api/status",
+            ] {
+                let (status, data) = get(app.clone(), path).await;
+                assert_eq!(status, StatusCode::OK, "{data}");
+                let speaker = data["speakers"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|s| s["entity_id"] == "person")
+                    .unwrap();
+                assert_eq!(speaker["embedding_count"], 1);
+                assert_eq!(
+                    speaker["usable"], usable,
+                    "{path} policy {policy} {method} automatic={automatic}"
+                );
+            }
+        }
+        assert!(!root.join("awareness/voiceprint_evidence.json").exists());
+    }
+}

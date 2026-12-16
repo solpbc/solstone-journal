@@ -20,6 +20,7 @@ use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_journal_io::{LockOptions, hold_lock};
 
 use crate::speakers_attribution::action;
+use crate::speakers_discovery::{ordered_clusters, ranked_cluster};
 use crate::speakers_dismissals::{
     DiscoveryMember, canonical_members, dismissal_suppressed, fold_dismissal_members, member_set,
 };
@@ -593,7 +594,7 @@ fn scan_result(clusters: Vec<Value>, issues: Vec<Value>) -> Value {
     })
 }
 
-fn serialize_scan_clusters(
+pub(super) fn serialize_scan_clusters(
     root: &Path,
     clusters: &std::collections::BTreeMap<String, Vec<Value>>,
 ) -> Result<Vec<Value>, String> {
@@ -607,30 +608,15 @@ fn serialize_scan_clusters(
         if dismissal_suppressed(&member_set, &dismissals) {
             continue;
         }
-        let segments = member_set
-            .iter()
-            .map(|member| (&member.0, &member.1, &member.2, &member.3))
-            .collect::<BTreeSet<_>>();
-        output.push(json!({
-            "cluster_id": cluster_id,
-            "size": members.len(),
-            "segment_count": segments.len(),
-            // The cache provenance is complete; audio and transcript enrichment remains
-            // the read-cache route's responsibility for this initial scan wiring.
-            "samples": members.iter().take(3).cloned().collect::<Vec<_>>(),
-        }));
+        // The cache read enriches samples with audio and transcript details.
+        output.push(ranked_cluster(
+            cluster_id,
+            &member_set,
+            members.len(),
+            members.iter().take(3).cloned().collect(),
+        ));
     }
-    output.sort_by(|left, right| {
-        right["size"]
-            .as_u64()
-            .cmp(&left["size"].as_u64())
-            .then_with(|| {
-                left["cluster_id"]
-                    .as_i64()
-                    .cmp(&right["cluster_id"].as_i64())
-            })
-    });
-    Ok(output)
+    Ok(ordered_clusters(output))
 }
 
 fn folded_dismissal_members(root: &Path) -> Result<Vec<BTreeSet<DiscoveryMember>>, String> {

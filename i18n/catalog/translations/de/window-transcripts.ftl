@@ -2043,7 +2043,7 @@ journal.window.speakers.copy.overview.known.voices.empty = dein Journal hat noch
 
 journal.window.speakers.copy.overview.known.voices.header = bekannte Stimmen
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = das Wort neben jeder Stimme zeigt, wie sicher sie erkannt wird, nicht wie viel Audio davon vorliegt.
+journal.window.speakers.copy.overview.known.voices.quality.hint = die Punkte zeigen, wie ähnlich die gespeicherten Stimmproben klingen.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = neueste
 
@@ -4718,6 +4718,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.
 
 journal.window.speakers.known.listen = anhören
+
+journal.window.speakers.known.inactive = nicht für den Stimmabgleich verwendet
 
 journal.window.speakers.known.close.player = Player schließen
 

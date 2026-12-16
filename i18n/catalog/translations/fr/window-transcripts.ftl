@@ -2255,7 +2255,7 @@ journal.window.speakers.copy.overview.known.voices.empty = aucune autre voix n�
 
 journal.window.speakers.copy.overview.known.voices.header = voix connues
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = le mot à côté de chaque voix indique le degré de confiance dans sa reconnaissance, pas la quantité qu’il y en a.
+journal.window.speakers.copy.overview.known.voices.quality.hint = les points indiquent à quel point les extraits enregistrés se ressemblent.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = récentes
 
@@ -5161,6 +5161,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = les mots anglais prononcés en { $language } apparaissent en devanagari tels qu’ils se prononcent.
 
 journal.window.speakers.known.listen = écouter
+
+journal.window.speakers.known.inactive = non utilisée pour la reconnaissance vocale
 
 journal.window.speakers.known.close.player = fermer le lecteur
 

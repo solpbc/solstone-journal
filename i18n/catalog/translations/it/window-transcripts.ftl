@@ -1672,7 +1672,7 @@ journal.window.speakers.copy.overview.known.voices.empty = il diario non ha anco
 
 journal.window.speakers.copy.overview.known.voices.header = voci conosciute
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = la parola accanto alla voce indica con quanta certezza viene riconosciuta, non quanto audio c'è.
+journal.window.speakers.copy.overview.known.voices.quality.hint = i punti indicano quanto si somigliano i campioni vocali salvati.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = recente
 
@@ -5164,6 +5164,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
 
 journal.window.speakers.known.listen = ascolta
+
+journal.window.speakers.known.inactive = non usata per il confronto delle voci
 
 journal.window.speakers.known.close.player = chiudi lettore
 

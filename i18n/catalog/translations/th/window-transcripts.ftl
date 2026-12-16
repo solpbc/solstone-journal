@@ -1814,7 +1814,7 @@ journal.window.speakers.copy.overview.known.voices.empty = ยังไม่ไ
 
 journal.window.speakers.copy.overview.known.voices.header = เสียงที่รู้จัก
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = คำที่อยู่ข้างเสียงแต่ละเสียงบอกระดับความมั่นใจในการรู้จำ ไม่ได้บอกปริมาณเสียง
+journal.window.speakers.copy.overview.known.voices.quality.hint = จุดแสดงให้เห็นว่าตัวอย่างเสียงที่บันทึกไว้ฟังดูคล้ายกันแค่ไหน
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = ล่าสุด
 
@@ -4260,6 +4260,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = ภาษา{ 
 journal.window.transcripts.speech.provenance.hindi.script.note = คำภาษาอังกฤษที่พูดในภาษา{ $language }จะปรากฏเป็นอักษรเทวนาครีตามเสียงที่พูด
 
 journal.window.speakers.known.listen = ฟัง
+
+journal.window.speakers.known.inactive = ไม่ได้ใช้เพื่อจับคู่เสียง
 
 journal.window.speakers.known.close.player = ปิดตัวเล่น
 

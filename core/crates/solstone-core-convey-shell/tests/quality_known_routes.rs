@@ -204,6 +204,7 @@ fn assert_known_json(actual: &Value, expected: &Value, path: &str) {
             .as_object()
             .expect("expected speaker is an object")
             .clone();
+        expected.insert("usable".to_owned(), Value::Bool(false));
         let actual_p25 = actual.remove("intra_cosine_p25");
         let expected_p25 = expected.remove("intra_cosine_p25");
         assert_eq!(actual, expected, "{path}");

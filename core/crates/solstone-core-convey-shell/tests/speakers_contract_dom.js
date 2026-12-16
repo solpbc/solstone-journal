@@ -1158,6 +1158,46 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.strictEqual(p.doc.activeElement, p.byId('spkOverviewYourVoiceSection'));
   });
 
+  await test('a statement can open unnamed cluster zero while its disclosure stays closed', async () => {
+    const answers = withVoice({
+      '/app/speakers/api/discovery/cache': { GET: () => ({ status: 'complete', clusters: [
+        { cluster_id: 0, size: 4, segment_count: 3, samples: [] },
+      ] }) },
+      '/app/speakers/api/discovery/resolve-statement': { GET: () => ({ status: 'hit', cluster_id: 0 }) },
+      '/app/speakers/api/discovery/cluster/0/presence': { GET: () => ({ samples: [], candidates: [] }) },
+    });
+    const p = await arrive(`/app/speakers/?voice_day=${DAY}&voice_stream=mic&voice_segment_key=120000_1&voice_source=audio&voice_sentence_id=1`, { answers });
+    const card = p.q('details .spk-discovery-card');
+    assert.ok(card && !card.closest('details').hasAttribute('open'));
+    assert.ok(card.textContent.includes('3 segments'), card.textContent);
+    assert.ok(sheetOpen(p));
+    assert.strictEqual(p.reads('/app/speakers/api/discovery/cluster/0/presence').length, 1);
+  });
+
+  await test('confirming and undoing the owner reloads guest availability', async () => {
+    let confirmed = false;
+    const answers = withVoice({
+      '/app/speakers/api/owner/status': { GET: () => confirmed ? { status: 'confirmed', entity_id: 'owner' }
+        : { status: 'candidate', version: 'test', samples: [{ artifact_eligible: true, audio_url: '/sample' }] } },
+      '/app/speakers/api/owner/confirm': { POST: () => { confirmed = true; return {}; } },
+      '/app/speakers/api/owner/undo': { POST: () => { confirmed = false; return {}; } },
+      '/app/speakers/api/speakers/known': { GET: () => ({ speakers: [
+        { entity_id: 'ada', name: 'Ada', embedding_count: 2, intra_cosine_p25: 0.9, usable: confirmed },
+      ] }) },
+    });
+    const p = await arrive('/app/speakers/', { answers });
+    assert.ok(p.q('.spk-known-card').textContent.includes('not used for voice matching'));
+    p.doc.dispatch(p.q('audio[data-sample-idx]'), { type: 'canplay' });
+    p.byId('spkOwnerConfirm').click();
+    await settle();
+    assert.ok(p.q('.spk-known-card .spk-dots'));
+    p.byId('spkOwnerUndo').click();
+    await settle();
+    p.byId('spkOwnerUndoConfirm').click();
+    await settle();
+    assert.ok(p.q('.spk-known-card').textContent.includes('not used for voice matching'));
+  });
+
   await test('the overview clears a voice handoff from the address with a replace that keeps the entry its own', async () => {
     const p = await arrive('/app/speakers/?voice_cluster_id=c1', { answers: withVoice() });
     assert.ok(sheetOpen(p), 'the handed-off voice opens');

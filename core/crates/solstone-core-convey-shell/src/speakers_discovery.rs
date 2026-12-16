@@ -334,24 +334,48 @@ fn serialize_clusters(
         let dismissals = dismissals.as_ref().expect("dismissals were loaded");
         let candidate = members.iter().map(Member::dismissal_key).collect();
         if !dismissal_suppressed(&candidate, dismissals) {
-            rows.push(serialize_cluster(root, cluster_id, &members));
+            rows.push(ranked_cluster(
+                cluster_id,
+                &candidate,
+                members.len(),
+                cluster_samples(root, &members),
+            ));
         }
     }
-    rows.sort_by(|left, right| {
-        right["size"]
-            .as_u64()
-            .cmp(&left["size"].as_u64())
-            .then_with(|| {
-                left["cluster_id"]
-                    .as_i64()
-                    .cmp(&right["cluster_id"].as_i64())
-            })
-    });
-    Ok(rows)
+    Ok(ordered_clusters(rows))
 }
 
-fn serialize_cluster(root: &Path, cluster_id: i64, members: &[Member]) -> Value {
-    let segments = members.iter().map(Member::segment).collect::<BTreeSet<_>>();
+pub(super) struct RankedCluster {
+    rank: (std::cmp::Reverse<(usize, usize, usize)>, i64),
+    row: Value,
+}
+
+// Several sentences from one recording can outnumber a voice heard on many days.
+// Use the same normalized segment identity as dismissal, including stream layout.
+pub(super) fn ranked_cluster(
+    id: i64,
+    members: &BTreeSet<DiscoveryMember>,
+    size: usize,
+    samples: Vec<Value>,
+) -> RankedCluster {
+    let days = members.iter().map(|m| &m.0).collect::<BTreeSet<_>>().len();
+    let segments = members
+        .iter()
+        .map(|m| (&m.0, &m.1, &m.2, &m.3))
+        .collect::<BTreeSet<_>>()
+        .len();
+    RankedCluster {
+        rank: (std::cmp::Reverse((days, segments, size)), id),
+        row: json!({"cluster_id":id,"size":size,"segment_count":segments,"samples":samples}),
+    }
+}
+
+pub(super) fn ordered_clusters(mut rows: Vec<RankedCluster>) -> Vec<Value> {
+    rows.sort_by_key(|cluster| cluster.rank);
+    rows.into_iter().map(|cluster| cluster.row).collect()
+}
+
+fn cluster_samples(root: &Path, members: &[Member]) -> Vec<Value> {
     let mut samples = samples_by_segment(root, members);
     if samples.len() < 3 {
         for member in members {
@@ -365,12 +389,7 @@ fn serialize_cluster(root: &Path, cluster_id: i64, members: &[Member]) -> Value 
             }
         }
     }
-    json!({
-        "cluster_id": cluster_id,
-        "size": members.len(),
-        "segment_count": segments.len(),
-        "samples": samples,
-    })
+    samples
 }
 
 fn cluster_presence(root: &Path, cluster_id: i64) -> Result<Option<Value>, String> {
@@ -1009,6 +1028,50 @@ mod tests {
     use serde_json::json;
 
     use super::{merged_evidence_ids, segment_evidence};
+
+    #[test]
+    fn speaker_evidence_regression_recurrence_precedes_volume_in_scan_and_cache() {
+        let temporary = tempfile::tempdir().unwrap();
+        let root = temporary.path();
+        let clip = |day, segment, sentence| {
+            json!({
+                "day":day,"stream_layout":"named","stream":"main","segment_key":segment,
+                "source":"audio","sentence_id":sentence
+            })
+        };
+        let a = |sentence| clip("20260101", "120000_1", sentence);
+        let b = |sentence| clip("20260102", "120000_1", sentence);
+        let clusters = json!({
+            "0":[a(1),a(2),a(3),a(4)],
+            "9":[a(5), clip("20260101","130000_1",6)],
+            "2":[a(7),b(8)], "10":[a(9),b(10)],
+            "4":[a(11),b(12),b(13)],
+            "5":[a(14),b(15),clip("20260103","120000_1",16)]
+        });
+        fs::create_dir(root.join("speakers")).unwrap();
+        fs::write(
+            root.join("speakers/cluster-dismissals.jsonl"),
+            json!({"members":clusters["5"]}).to_string(),
+        )
+        .unwrap();
+        let cache = super::serialize_clusters(root, clusters.as_object().unwrap()).unwrap();
+        let scan = crate::speakers_discovery_write::serialize_scan_clusters(
+            root,
+            &serde_json::from_value(clusters).unwrap(),
+        )
+        .unwrap();
+        for rows in [&cache, &scan] {
+            assert_eq!(
+                rows.iter()
+                    .map(|r| r["cluster_id"].as_i64().unwrap())
+                    .collect::<Vec<_>>(),
+                [4, 2, 10, 9, 0]
+            );
+            assert_eq!(rows[0]["segment_count"], 2);
+            assert_eq!(rows[4]["size"], 4);
+        }
+        assert_eq!(scan[0]["samples"][0], a(11));
+    }
 
     #[test]
     fn evidence_naming_a_merged_away_id_counts_for_the_person_it_joined() {
