@@ -5279,6 +5279,10 @@ function runOverview(ctx, page) {
     clearTimeout(relabelPollTimer);
     if (data?.relabel && (data.relabel.state === 'running' || data.relabel.state === 'waiting')) {
       relabelPollTimer = setTimeout(loadOwner, 5000);
+    } else if (relabelPollTimer !== null) {
+      // A relabel can change which saved guest samples have support.
+      relabelPollTimer = null;
+      loadKnown();
     }
   }
 

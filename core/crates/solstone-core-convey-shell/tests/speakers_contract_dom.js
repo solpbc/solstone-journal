@@ -1026,6 +1026,31 @@ module.exports = async function speakersContractCases(manifestDir) {
     };
   }
 
+  for (const end of ['done', 'incomplete']) {
+    await test(`guest matching is refreshed when relabeling ends as ${end}`, async () => {
+      let state = 'waiting';
+      let reads = 0;
+      const answers = withVoice({
+        '/app/speakers/api/owner/status': { GET: () => ({ status: 'confirmed', relabel: { state } }) },
+        '/app/speakers/api/speakers/known': { GET: () => {
+          reads += 1;
+          return { speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 2, intra_cosine_p25: 0.9, usable: state === end }] };
+        } },
+      });
+      const p = await arrive('/app/speakers/', { answers });
+      assert.ok(p.q('.spk-known-card').textContent.includes('not used for voice matching'));
+      state = 'running';
+      p.clock.advance(5000);
+      await settle();
+      assert.strictEqual(reads, 1);
+      state = end;
+      p.clock.advance(5000);
+      await settle();
+      assert.ok(p.q('.spk-known-card .spk-dots'));
+      assert.strictEqual(reads, 2);
+    });
+  }
+
   await test('the overview: the 5 s poll stops when the view goes, and a poll answer that arrives late draws nothing', async () => {
     const p = await boot(env, '/app/speakers/', { answers: relabelling() });
     const first = p.reads('/app/speakers/api/owner/status').length;

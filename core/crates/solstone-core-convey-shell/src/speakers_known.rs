@@ -112,7 +112,10 @@ pub(super) fn guest_usability<'a>(
     };
     let mut cache = owner_id.and_then(|id| {
         let (folder, _) = live.iter().find(|(_, entity)| entity.id == id)?;
-        let owner = load_centroid_of_admitted_owner_in(root, folder).ok()??;
+        let owner = load_centroid_of_admitted_owner_in(root, folder).unwrap_or_else(|error| {
+            log::warn!("could not check saved owner voice for guest matching: {error}");
+            None
+        })?;
         Some(
             VoiceprintCentroidCache::with_evidence(root)
                 .with_directories(
@@ -126,9 +129,18 @@ pub(super) fn guest_usability<'a>(
     let now = jiff::Timestamp::now().as_millisecond();
     move |id| {
         Some(id) != owner_id
-            && cache
-                .as_mut()
-                .is_some_and(|cache| cache.entry_for(root, id, "", now, &mut Vec::new()).usable)
+            && cache.as_mut().is_some_and(|cache| {
+                let mut gaps = Vec::new();
+                let entry = cache.entry_for(root, id, "", now, &mut gaps);
+                for gap in gaps {
+                    log::warn!(
+                        "could not check guest matching: {} {}",
+                        gap.source,
+                        gap.reason
+                    );
+                }
+                entry.usable
+            })
     }
 }
 
