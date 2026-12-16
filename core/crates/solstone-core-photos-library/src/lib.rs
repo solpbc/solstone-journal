@@ -2937,6 +2937,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path();
 
+        // These budgets catch an order-of-magnitude regression (a per-asset read
+        // or a quadratic pass), not a slower host. On a quiet 16-core host the five
+        // dashboard polls take about 0.4 to 0.55 s and the copy 0.2 to 0.75 s, and
+        // the other calls stay under 0.15 s. A loaded CI shard has taken 2.0 s for
+        // the five polls.
+        const SCALE_BUDGET: std::time::Duration = std::time::Duration::from_secs(10);
+
         // Build a purely synthetic 40,000-asset library matching real large-library
         // populations: ~24k eligible own stills, ~14k kept all-time (~1,700 in last
         // year), ~3,800 others' photos corroborated near own moments, ~12.2k left out.
@@ -3100,7 +3107,7 @@ mod tests {
         let choose_t0 = std::time::Instant::now();
         let chosen = choose_range(journal, &RangeSpec::Preset("all".to_owned())).unwrap();
         assert!(
-            choose_t0.elapsed() < std::time::Duration::from_secs(2),
+            choose_t0.elapsed() < SCALE_BUDGET,
             "choose_range(\"all\") at 40k scale took {:?}",
             choose_t0.elapsed()
         );
@@ -3119,7 +3126,7 @@ mod tests {
             assert_eq!(st.progress.waiting_on_phone, 14_000);
         }
         assert!(
-            state_t0.elapsed() < std::time::Duration::from_secs(2),
+            state_t0.elapsed() < SCALE_BUDGET,
             "5x dashboard_state_at at 40k scale took {:?}",
             state_t0.elapsed()
         );
@@ -3128,7 +3135,7 @@ mod tests {
         let lease_t0 = std::time::Instant::now();
         let leased = lease_wanted(journal, "sha256:synthetic-scale-device", 20, Some(300)).unwrap();
         assert!(
-            lease_t0.elapsed() < std::time::Duration::from_secs(2),
+            lease_t0.elapsed() < SCALE_BUDGET,
             "lease_wanted at 40k scale took {:?}",
             lease_t0.elapsed()
         );
@@ -3168,7 +3175,7 @@ mod tests {
         )
         .unwrap();
         assert!(
-            copy_t0.elapsed() < std::time::Duration::from_secs(2),
+            copy_t0.elapsed() < SCALE_BUDGET,
             "ingest_photo_copy via SQLite v2 at 40k scale took {:?}",
             copy_t0.elapsed()
         );
