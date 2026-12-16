@@ -190,6 +190,20 @@ journal.setup.mark.title = die mark deines Journals
 
 journal.setup.mark.try.another = eine andere versuchen
 
+journal.setup.name.error.invalid = gib deinen Namen als reinen Text ein.
+
+journal.setup.name.error.path = gib einen Namen ein, keinen Dateipfad.
+
+journal.setup.name.error.placeholder = gib einen Namen ein, mit dem du angesprochen wirst, keine allgemeine Bezeichnung. dein Journal verwendet ihn, um dich von anderen zu unterscheiden.
+
+journal.setup.name.error.required = gib den Namen ein, den dein Journal verwenden soll.
+
+journal.setup.name.help = dein Journal verwendet diesen Namen in Zusammenfassungen und Transkripten sowie um zu erkennen, welche Stimme deine ist. du kannst ihn jederzeit in den Einstellungen ändern.
+
+journal.setup.name.label = dein Name
+
+journal.setup.name.placeholder = Vorname oder wie du genannt wirst
+
 journal.setup.refusal.action.is.required = Aktion ist erforderlich
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } ist erforderlich
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = korrigiere die Berechtigungen für ~/.l
 journal.setup.wrapper.retire.failed = die Befehlszeilenwerkzeuge der älteren Version ließen sich nicht entfernen: { $error }
 
 journal.setup.wrapper.retry = die Ersteinrichtung versucht es beim nächsten Mal erneut.
+
+journal.window.access.notice.removed.body = hat keinen Zugriff mehr.
+
+journal.window.access.notice.still.body = hat weiterhin Zugriff.
 
 journal.window.body.accessible.name.body.views = Körperansichten
 
@@ -681,6 +699,8 @@ journal.window.body.document.words.source = in den Worten der Quelle: { $words }
 journal.window.body.empty.workouts.import = hier ist noch nichts. hol deine Trainings aus einem Strava-Download auf der { $import_link_start }Seite Import{ $import_link_end } herein.
 
 journal.window.body.empty.workouts.import.resources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health auf der Seite Import oder Daten von Oura über die Befehlszeile dieses Computers hereinholen. { $docs_link_start }über Körper-Importe lesen{ $docs_link_end }.
+
+journal.window.body.empty.workouts.sources = wenn dein Journal auf einem Computer läuft, kannst du auch einen Export von Apple Health in der Ansicht Import hereinholen oder in der Ansicht Quellen { $oura_link_start }Oura{ $oura_link_end } oder { $garmin_link_start }Garmin{ $garmin_link_end } verbinden.
 
 journal.window.body.error.day.detail = Ungültiger Tag
 
@@ -1930,21 +1950,21 @@ journal.window.home.link.label.pair.a.device = Gerät koppeln →
 journal.window.home.link.label.try.again.on.the.thinking.page = auf der Seite Denken erneut versuchen →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] basierend auf { $processed_segments } von { $batch_segments } verarbeitetem Segment und { $processed_activities } von { $batch_activities } { $activity_quantity ->
-        [one] Aktivitätseintrag
-       *[other] Aktivitätseinträgen
-    } in diesem Stapel.
-   *[other] basierend auf { $processed_segments } von { $batch_segments } verarbeiteten Segmenten und { $processed_activities } von { $batch_activities } { $activity_quantity ->
-        [one] Aktivitätseintrag
-       *[other] Aktivitätseinträgen
-    } in diesem Stapel.
-}
+    [one] umfasst { $processed_segments } von { $batch_segments } Eintrag und { $processed_activities } von { $batch_activities } { $activity_quantity ->
+        [one] Aktivität
+       *[other] Aktivitäten
+    } aus dieser Aktualisierung.
+   *[other] umfasst { $processed_segments } von { $batch_segments } Einträgen und { $processed_activities } von { $batch_activities } { $activity_quantity ->
+        [one] Aktivität
+       *[other] Aktivitäten
+    } aus dieser Aktualisierung.
+    }
 
-journal.window.home.narrative.coverage.clock = das ist der Zeitpunkt der Verarbeitung, nicht der Aktivität.
+journal.window.home.narrative.coverage.clock = das ist der Zeitpunkt, zu dem dein Journal sie verarbeitet hat, nicht der, zu dem sie stattgefunden haben.
 
 journal.window.home.narrative.coverage.overlap = Einträge können sich überschneiden; das ist keine Zusammenfassung des ganzen Tages.
 
-journal.window.home.narrative.coverage.started = das Verarbeitungsfenster beginnt um { $start_time }.
+journal.window.home.narrative.coverage.started = enthält Einträge, die seit { $start_time } verarbeitet wurden.
 
 journal.window.home.narrative.updated.timestamp = aktualisiert um { $updated_at }
 
@@ -2758,6 +2778,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = Heute
+
 journal.window.home.week.peek.briefing = aus dem Tagesbriefing für{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = diesen Moment öffnen →
@@ -2872,6 +2894,8 @@ journal.window.items.filter.label = Elemente filtern
 
 journal.window.items.filter.placeholder = nach Titel, Datei oder Vorschau filtern
 
+journal.window.items.import.generic = importierte Dateien
+
 journal.window.items.kind.documents = Dokumente
 
 journal.window.items.kind.notes = Notizen
@@ -2892,6 +2916,8 @@ journal.window.items.notice.degraded = einige Elemente konnten gerade nicht gele
 
 journal.window.items.notice.scope.missing = dieser Ordner oder Import ist nicht mehr aufgeführt.
 
+journal.window.items.photo.untitled = Foto
+
 journal.window.items.reader.ai.description = generierte Beschreibung
 
 journal.window.items.reader.choose = wähle ein Element, um es hier zu lesen.
@@ -2905,6 +2931,8 @@ journal.window.items.reader.merged.fallback = mehrere Elemente aus diesem Eintra
 journal.window.items.reader.no.description = für dieses Bild ist noch keine Beschreibung gespeichert.
 
 journal.window.items.reader.open.day = in Transkripten öffnen
+
+journal.window.items.reader.open.photo.day = diesen Tag öffnen
 
 journal.window.items.reader.screen.text = Bildschirmtext
 
@@ -3446,6 +3474,8 @@ journal.window.search.response.search.failed = dein Journal konnte gerade nicht 
 journal.window.search.response.segment.invalid = ungültiger Segmentschlüssel
 
 journal.window.search.status.details = Details
+
+journal.window.search.status.empty.query = gib ein Wort oder eine Wortgruppe ein, um dein Journal zu durchsuchen.
 
 journal.window.search.status.entry.failed = dieser Eintrag konnte nicht geöffnet werden.{ $slot1 }{ $detail }
 
@@ -4156,6 +4186,33 @@ journal.window.shared.websocket.message.live.updates.connected = Live-Aktualisie
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = wird neu verbunden. manche Funktionen können sich verzögern
 
+journal.window.shared.websocket.modal.action.try.now = jetzt versuchen
+
+journal.window.shared.websocket.modal.action.trying = wird versucht…
+
+journal.window.shared.websocket.modal.helper.long = es wird weiter versucht. prüfe, ob dein Journal läuft und dein Netzwerk verfügbar ist.
+
+journal.window.shared.websocket.modal.offline.helper = es wird automatisch erneut versucht, sobald du wieder online bist.
+
+journal.window.shared.websocket.modal.offline.status = dieses Gerät ist offline
+
+journal.window.shared.websocket.modal.sr.lost = Verbindung unterbrochen. Verbindung zu deinem Journal wird wiederhergestellt.
+
+journal.window.shared.websocket.modal.sr.offline = dieses Gerät ist offline. es wird erneut versucht, sobald du wieder online bist.
+
+journal.window.shared.websocket.modal.sr.reconnected = wieder mit deinem Journal verbunden.
+
+journal.window.shared.websocket.modal.sr.still.trying = es wird weiter versucht, die Verbindung zu deinem Journal wiederherzustellen.
+
+journal.window.shared.websocket.modal.status.trying = wird jetzt versucht · Versuch { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] erneuter Versuch in { $seconds } s · bisher 1 Versuch
+       *[other] erneuter Versuch in { $seconds } s · bisher { $attempts } Versuche
+    }
+
+journal.window.shared.websocket.modal.title = Verbindung zu deinem Journal wird wiederhergestellt
+
 journal.window.shared.websocket.reconnect.failed.history = letzter Verbindungsversuch ist fehlgeschlagen. letzte Versuche: { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = der letzte Verbindungsversuch ist fehlgeschlagen. noch keine Verbindungsversuche aufgezeichnet.
@@ -4380,7 +4437,7 @@ journal.window.view.body.description = Schlaf, Trainings und Herzmesswerte
 
 journal.window.view.body.label = Körper
 
-journal.window.view.body.source = aus dem, was du importierst
+journal.window.view.body.source = aus deinen verbundenen Quellen und Importen
 
 journal.window.view.curation.description = Änderungen, die dein Journal vorschlägt, zum Annehmen oder Überspringen
 
@@ -4460,6 +4517,12 @@ journal.window.view.network.description = koppel ein Telefon oder einen Computer
 journal.window.view.network.label = Netzwerk
 
 journal.window.view.network.source = deine Geräte
+
+journal.window.view.notifications.description = lies Wochenrückblicke, Zugriffshinweise und Warnungen, die in deinem Journal gespeichert sind.
+
+journal.window.view.notifications.label = Benachrichtigungen
+
+journal.window.view.notifications.source = von deinem Journal, auch wenn Mitteilungen aus sind
 
 journal.window.view.search.description = Wörter und Ausdrücke überall in deinem Journal finden
 
@@ -4662,6 +4725,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
     }
 
 journal.window.year.thread.week.range = Woche von { $start_day } bis { $end_day }
+
+journal.window.year.threads.show.more = mehr anzeigen ({ $remaining } übrig)
 
 journal.window.year.type.labels.company.companies = Firmen
 

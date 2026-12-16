@@ -403,7 +403,7 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and =
 
 journal.window.entities.delete.they.erase.unless.you.recover = se borran el { $erase_day } a menos que las recuperes.
 
-journal.window.entities.detail.aliases.other.names = También se conoce como: { $aliases }
+journal.window.entities.detail.aliases.other.names = también se conoce como: { $aliases }
 
 journal.window.entities.detail.facets.count =
     { $facets_quantity ->
@@ -411,6 +411,8 @@ journal.window.entities.detail.facets.count =
         [many] { $facets } facetas
        *[other] { $facets } facetas
     }
+
+journal.window.entities.detail.hero.clue.title = este nombre ayuda a clasificar momentos en { $facet }.
 
 journal.window.entities.detail.id.description = este nombre parece un ID.
 
@@ -773,6 +775,8 @@ journal.window.entities.list.sort.recent = más recientes
 
 journal.window.entities.list.sort.type = por tipo
 
+journal.window.entities.merge.confirm.none = fusionar
+
 journal.window.entities.merge.confirm.selection =
     { $selected_quantity ->
         [one] fusionar { $selected }
@@ -786,6 +790,8 @@ journal.window.entities.merge.keep.done =
         [many] se mantuvieron { $total } pares por separado.
        *[other] se mantuvieron { $total } pares por separado.
     }
+
+journal.window.entities.merge.keep.none = mantener por separado
 
 journal.window.entities.merge.keep.partial =
     { $failed_quantity ->
@@ -878,6 +884,8 @@ journal.window.entities.merge.pair.confirm.heading =
     }
 
 journal.window.entities.merge.preview.direction = { $source_name } se fusiona en { $target_name }
+
+journal.window.entities.merge.preview.failed = no se pudo cargar la vista previa de la fusión. no se modificó nada.
 
 journal.window.entities.merge.progress =
     { $done_quantity ->
@@ -1140,6 +1148,44 @@ journal.window.entities.trust.merge.preview.counts =
         }
     }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+        [one] { $activities } actividad actualizada
+        [many] { $activities } de actividades actualizadas
+       *[other] { $activities } actividades actualizadas
+    }
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+        [one] { $aliases } alias agregado
+        [many] { $aliases } de alias agregados
+       *[other] { $aliases } alias agregados
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+        [one] { $emails } correo electrónico agregado
+        [many] { $emails } de correos electrónicos agregados
+       *[other] { $emails } correos electrónicos agregados
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+        [one] { $notes } nota movida
+        [many] { $notes } de notas movidas
+       *[other] { $notes } notas movidas
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+        [one] { $speaker_labels } etiqueta de hablante actualizada
+        [many] { $speaker_labels } de etiquetas de hablante actualizadas
+       *[other] { $speaker_labels } etiquetas de hablante actualizadas
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+        [one] { $voice_samples } muestra de voz agregada ({ $voice_total } después de fusionar)
+        [many] { $voice_samples } de muestras de voz agregadas ({ $voice_total } después de fusionar)
+       *[other] { $voice_samples } muestras de voz agregadas ({ $voice_total } después de fusionar)
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = no hay notas, muestras de voz, etiquetas de hablante ni actividades para actualizar.
+
 journal.window.entities.trust.merge.preview.photo.conflict = ambas tienen una foto de perfil elegida, así que se conserva la de "{ $target_name }".
 
 journal.window.entities.trust.merge.preview.summary =
@@ -1164,6 +1210,8 @@ journal.window.entities.trust.merge.preview.summary =
 journal.window.entities.trust.merge.swap.direction = conservar "{ $source_name }" como nombre
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = se volvió a mostrar: { $entity_name }.
 
 journal.window.entities.visible.text.detected.entities = entidades detectadas
 
@@ -1405,6 +1453,8 @@ journal.window.facets.curation.facet.create.question = la actividad del diario n
 
 journal.window.facets.curation.facet.create.scope = una faceta nueva empieza vacía y se llena a partir de los días siguientes. las actividades anteriores se quedan donde están. también puedes crearla más adelante en la configuración.
 
+journal.window.facets.curation.facet.dismissed.receipt = se descartó "{ $facet_name }". no se volverá a sugerir.
+
 journal.window.facets.curation.list.items = { $preceding_items } y { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = se combinaron en una sola voz.
@@ -1416,6 +1466,8 @@ journal.window.facets.curation.pair.confirm.body = esto combina las muestras de 
 journal.window.facets.curation.pair.confirm.cancel = dejar por separado
 
 journal.window.facets.curation.pair.confirm.title = ¿combinar estas dos voces?
+
+journal.window.facets.curation.pair.listen = escuchar
 
 journal.window.facets.curation.preview.activities.count =
     { $quantity ->
@@ -1654,6 +1706,8 @@ journal.window.facets.experiences.hold.release.receipt.moment = la reescritura d
 journal.window.facets.experiences.hold.release.receipt.summary = la reescritura del resumen está en cola. se actualiza en segundo plano.
 
 journal.window.facets.experiences.hold.release.receipt.title = la reescritura del título está en cola. se actualiza en segundo plano.
+
+journal.window.facets.experiences.people.empty.detail = una vez que te vincules con alguien o inicies un grupo, lo que compartas con esa persona o ese grupo aparecerá aquí.
 
 journal.window.map.accuracy.download.button = descargar { $size }
 
@@ -1939,6 +1993,16 @@ journal.window.map.entry.open.arrival = hasta { $departure }, no se conoce la ll
 
 journal.window.map.entry.open.departure = desde { $arrival }, sin salida reportada
 
+journal.window.map.entry.photo.margin.inside.place = la ubicación de la foto tiene un margen de { $margin_meters } m, y todo ese margen está dentro de { $place }.
+
+journal.window.map.entry.photo.margin.near.place = { $place } está a { $distance_meters } m de distancia; la ubicación de la foto tiene un margen de { $margin_meters } m.
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m de distancia; la ubicación de la foto tiene un margen de { $margin_meters } m.
+
+journal.window.map.entry.photo.margin.too.wide = la ubicación de la foto tiene un margen de { $margin_meters } m, demasiado amplio para nombrar un edificio o los lugares cercanos.
+
+journal.window.map.entry.photo.within = la ubicación de la foto, con su margen de error, está dentro de { $area }.
+
 journal.window.map.entry.readings.within = cada lectura aquí, con su margen de error, está dentro de { $area }.
 
 journal.window.map.entry.stay.margin.inside.place = estas lecturas, con sus márgenes de error, quedan todas dentro de { $margin_meters } m de su centro, y todo eso está dentro de { $place }.
@@ -1965,15 +2029,15 @@ journal.window.map.entry.transcripts.segments =
        *[other] abrir en transcripciones: { $count } segmentos
     }
 
-journal.window.map.entry.visit.margin.inside.place = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
+journal.window.map.entry.visit.margin.inside.place = tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m, y todo eso está dentro de { $place }.
 
-journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place = { $place } está a { $distance_meters } m; tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu teléfono estimó tu ubicación con un margen de { $margin_meters } m.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) está a { $distance_meters } m; tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.too.wide = tu teléfono estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
+journal.window.map.entry.visit.margin.too.wide = tu dispositivo estimó tu ubicación con un margen de { $margin_meters } m. el margen es demasiado amplio para identificar un edificio o los lugares cercanos.
 
-journal.window.map.entry.visit.within = la posición de tu teléfono, con su margen de error, está dentro de { $area }.
+journal.window.map.entry.visit.within = la posición de tu dispositivo, con su margen de error, está dentro de { $area }.
 
 journal.window.map.month.area.clipped = solo la parte dentro de { $month } cuenta.
 
@@ -2280,7 +2344,13 @@ journal.window.map.place.recorded.nights =
        *[other] en { $count } noches, una visita o estancia aquí cubre al menos dos horas entre las 22:00 y las 06:00.
     }
 
+journal.window.map.place.stays.show.more = mostrar más ({ $remaining } más)
+
 journal.window.map.place.visibility.hidden = · oculto
+
+journal.window.map.time.since = desde { $start }
+
+journal.window.map.time.until = hasta { $end }
 
 journal.window.map.week.readings.without.stops =
     { $quantity ->
@@ -2615,7 +2685,7 @@ journal.window.entities.copy.scope.whole.journal = tu diario completo
 
 journal.window.entities.copy.trust.action.failed = ese cambio de entidad no terminó.
 
-journal.window.entities.copy.trust.heading = confianza en la identidad
+journal.window.entities.copy.trust.heading = fusión y alias
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -2631,7 +2701,7 @@ journal.window.entities.copy.trust.identity.none = sin identidad previa
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · alias: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = no se cargaron los detalles de confianza en la identidad. vuelve a intentarlo.
+journal.window.entities.copy.trust.load.failed = no se pudieron cargar los detalles de fusión. vuelve a intentarlo.
 
 journal.window.entities.copy.trust.merge.action = previsualizar fusión
 
@@ -4403,6 +4473,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = un segme
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = una estancia que calculó tu diario
 
+journal.window.map.window.explanation.a.visit.your.device.reported = una visita de la que informó tu dispositivo
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = una visita que reportó tu teléfono
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ubicación aproximada: cada lectura tiene un margen de unos kilómetros. basta para identificar la localidad, pero no el edificio.
@@ -5092,7 +5164,7 @@ journal.window.facets.experiences.sheet.scope.only = se comparte con { $name }: 
 
 journal.window.facets.experiences.sheet.signin.action = iniciar sesión con Atmosphere
 
-journal.window.facets.experiences.sheet.signin.body = para compartir se usa tu cuenta de Atmosphere. tu diario inicia sesión directamente y guarda el acceso.
+journal.window.facets.experiences.sheet.signin.body = inicia sesión con una cuenta de Bluesky o una cuenta compatible de Atmosphere para compartir experiencias. tu diario inicia sesión directamente y guarda el acceso.
 
 journal.window.facets.experiences.sheet.signin.heading = inicia sesión para compartir
 
@@ -5482,9 +5554,9 @@ journal.window.facets.experiences.signin.paste.submit = terminar de iniciar sesi
 
 journal.window.facets.experiences.signin.waiting = termina de iniciar sesión en la página que se abrió. esta pantalla continúa por sí sola cuando termines.
 
-journal.window.facets.experiences.signin.where.help = opcional. déjalo en blanco para iniciar sesión en { $default_host }, o ingresa tu identificador, el ID de tu cuenta o la dirección de tu propio servidor.
+journal.window.facets.experiences.signin.where.help = opcional. déjalo en blanco para iniciar sesión en { $default_host }, o ingresa tu identificador o la dirección de tu servidor personal.
 
-journal.window.facets.experiences.signin.where.label = tu identificador o servidor de Atmosphere
+journal.window.facets.experiences.signin.where.label = tu identificador o servidor
 
 journal.window.facets.experiences.review.activities = { $quantity ->
     [one] 1 actividad
@@ -5520,7 +5592,7 @@ journal.window.entities.detail.tab.voice = voz
 
 journal.window.entities.detail.tab.manage = administrar
 
-journal.window.entities.detail.hero.clue.badge = pista
+journal.window.entities.detail.hero.clue.badge = pista de faceta
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } está oculto
 

@@ -190,6 +190,20 @@ journal.setup.mark.title = 你的 journal 标记
 
 journal.setup.mark.try.another = 换一个
 
+journal.setup.name.error.invalid = 以纯文本输入你的名字。
+
+journal.setup.name.error.path = 输入名字，而不是文件路径。
+
+journal.setup.name.error.placeholder = 输入你常用的名字，而不是通用标签。你的 journal 会用这个名字把你和其他人区分开。
+
+journal.setup.name.error.required = 输入你希望你的 journal 使用的名字。
+
+journal.setup.name.help = 你的 journal 会在摘要和转写中使用这个名字，并用它来分辨哪个声音是你的。你可以随时在设置里更改。
+
+journal.setup.name.label = 你的名字
+
+journal.setup.name.placeholder = 名字，或你常用的称呼
+
 journal.setup.refusal.action.is.required = 需要操作
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } 为必填
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = 修复 ~/.local/bin 的权限并重新�
 journal.setup.wrapper.retire.failed = 无法移除旧版本的命令行工具：{ $error }
 
 journal.setup.wrapper.retry = 设置会在下次运行时重试。
+
+journal.window.access.notice.removed.body = 这一项不再有访问权限。
+
+journal.window.access.notice.still.body = 这一项仍有访问权限。
 
 journal.window.body.accessible.name.body.views = 身体视图
 
@@ -660,6 +678,8 @@ journal.window.body.document.words.source = 来源原话：{ $words }
 journal.window.body.empty.workouts.import = 这里还没有体能训练。从 Strava 下载文件，在{ $import_link_start }导入页{ $import_link_end }导入你的体能训练。
 
 journal.window.body.empty.workouts.import.resources = 如果你的 journal 在电脑上运行，你也可以在导入页导入 Apple Health 导出文件，或从那台电脑的命令行导入 Oura 数据。{ $docs_link_start }了解身体数据导入{ $docs_link_end }。
+
+journal.window.body.empty.workouts.sources = 如果你的 journal 在电脑上运行，你也可以在导入视图里导入 Apple Health 导出文件，或在来源视图里连接 { $oura_link_start }Oura{ $oura_link_end } 或 { $garmin_link_start }Garmin{ $garmin_link_end }。
 
 journal.window.body.error.day.detail = 无效的日期
 
@@ -1892,17 +1912,16 @@ journal.window.home.link.label.pair.a.device = 配对设备 →
 journal.window.home.link.label.try.again.on.the.thinking.page = 在思考页重试 →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   *[other] 基于本批 { $batch_segments } 段中已处理的 { $processed_segments } 段，以及 { $batch_activities } 个{ $activity_quantity ->
-      *[other] 活动条目
-   }中已处理的 { $processed_activities } 个。
-
+    *[other] 涵盖本次更新中 { $batch_segments } 个条目里的 { $processed_segments } 个，以及 { $batch_activities } 项{ $activity_quantity ->
+        *[other] 活动
+    }里的 { $processed_activities } 项。
 }
 
-journal.window.home.narrative.coverage.clock = 这是处理时间，不是活动发生的时间。
+journal.window.home.narrative.coverage.clock = 这是你的 journal 处理它们的时间，不是它们发生的时间。
 
 journal.window.home.narrative.coverage.overlap = 条目可能重叠；这不是全天摘要。
 
-journal.window.home.narrative.coverage.started = 处理时段从 { $start_time } 开始。
+journal.window.home.narrative.coverage.started = 包含自 { $start_time } 以来处理的条目。
 
 journal.window.home.narrative.updated.timestamp = 更新于 { $updated_at }
 
@@ -2692,6 +2711,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = 今天
+
 journal.window.home.week.peek.briefing = 来自{ $slot1 }{ $day }的每日简报
 
 journal.window.home.week.peek.moment = 打开那个时刻 →
@@ -2804,6 +2825,8 @@ journal.window.items.filter.label = 过滤内容
 
 journal.window.items.filter.placeholder = 按标题、文件或预览过滤
 
+journal.window.items.import.generic = 导入的文件
+
 journal.window.items.kind.documents = 文档
 
 journal.window.items.kind.notes = 笔记
@@ -2824,6 +2847,8 @@ journal.window.items.notice.degraded = 目前无法读取部分内容，因此�
 
 journal.window.items.notice.scope.missing = 那个文件夹或导入已不在列表中。
 
+journal.window.items.photo.untitled = 照片
+
 journal.window.items.reader.ai.description = 生成的描述
 
 journal.window.items.reader.choose = 选择一项内容，在这里阅读。
@@ -2837,6 +2862,8 @@ journal.window.items.reader.merged.fallback = 这个条目里的多项内容无�
 journal.window.items.reader.no.description = 这张图像还没有保存任何描述。
 
 journal.window.items.reader.open.day = 在转写中打开
+
+journal.window.items.reader.open.photo.day = 打开这一天
 
 journal.window.items.reader.screen.text = 屏幕文字
 
@@ -3354,6 +3381,8 @@ journal.window.search.response.search.failed = 现在无法搜索你的 journal�
 journal.window.search.response.segment.invalid = 无效的段标识
 
 journal.window.search.status.details = 详细信息
+
+journal.window.search.status.empty.query = 输入词语或短语来搜索你的 journal。
 
 journal.window.search.status.entry.failed = 无法打开这个条目。{ $slot1 }{ $detail }
 
@@ -4042,6 +4071,32 @@ journal.window.shared.websocket.message.live.updates.connected = 实时更新已
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = 正在重新连接。部分功能可能会延迟
 
+journal.window.shared.websocket.modal.action.try.now = 立即重试
+
+journal.window.shared.websocket.modal.action.trying = 正在重试…
+
+journal.window.shared.websocket.modal.helper.long = 仍在尝试。检查你的 journal 是否正在运行，以及网络是否正常。
+
+journal.window.shared.websocket.modal.offline.helper = 恢复在线后会自动重试。
+
+journal.window.shared.websocket.modal.offline.status = 这台设备已离线
+
+journal.window.shared.websocket.modal.sr.lost = 连接已断开。正在重新连接到你的 journal。
+
+journal.window.shared.websocket.modal.sr.offline = 这台设备已离线。恢复在线后会重试。
+
+journal.window.shared.websocket.modal.sr.reconnected = 已重新连接到你的 journal。
+
+journal.window.shared.websocket.modal.sr.still.trying = 仍在尝试重新连接到你的 journal。
+
+journal.window.shared.websocket.modal.status.trying = 正在尝试 · 第 { $attempt } 次尝试
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+       *[other] { $seconds } 秒后重试 · 已尝试 { $attempts } 次
+    }
+
+journal.window.shared.websocket.modal.title = 正在重新连接到你的 journal
+
 journal.window.shared.websocket.reconnect.failed.history = 上一次重新连接尝试失败。最近的尝试：{ $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = 上一次重新连接失败。还没有重新连接的记录。
@@ -4266,7 +4321,7 @@ journal.window.view.body.description = 睡眠、体能训练和心脏相关读�
 
 journal.window.view.body.label = 身体
 
-journal.window.view.body.source = 来自你导入的内容
+journal.window.view.body.source = 来自你已连接的来源和导入内容
 
 journal.window.view.curation.description = 你的 journal 建议的更改，供你接受或跳过
 
@@ -4345,6 +4400,12 @@ journal.window.view.network.description = 配对手机或电脑，以及你的�
 journal.window.view.network.label = 网络
 
 journal.window.view.network.source = 你的设备
+
+journal.window.view.notifications.description = 阅读保存在你的 journal 里的每周回顾、访问通知和警告。
+
+journal.window.view.notifications.label = 通知
+
+journal.window.view.notifications.source = 来自你的 journal，包括提醒已关闭时
 
 journal.window.view.search.description = 在你的 journal 里的任何地方查找词语和短语
 
@@ -4546,6 +4607,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = { $start_day } 到 { $end_day } 这一周
+
+journal.window.year.threads.show.more = 显示更多（还剩 { $remaining } 项）
 
 journal.window.year.type.labels.company.companies = 公司
 

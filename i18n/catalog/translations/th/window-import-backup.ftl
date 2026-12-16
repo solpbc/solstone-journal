@@ -102,7 +102,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
     *[other] { $count } สัปดาห์ก่อน
     }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -408,6 +412,10 @@ journal.window.backup.copy.offload.disable.note = หยุดแสดงไฟ
 
 journal.window.backup.copy.offload.enable.hint = เลือกปริมาณสื่อเก่าที่จะย้ายออกจากเครื่องนี้ได้หลังตรวจสอบข้อมูลสำรองแล้ว
 
+journal.window.backup.copy.offload.help.budget.gb = พื้นที่สูงสุดบนคอมพิวเตอร์เครื่องนี้สำหรับสื่อต้นฉบับ (เสียง วิดีโอ และเฟรมภาพหน้าจอ) ก่อนที่ไฟล์ต้นฉบับที่เก่ากว่าซึ่งสำรองข้อมูลไว้แล้วจะแสดงในรายการเพื่อนำออก
+
+journal.window.backup.copy.offload.help.floor.gb = พื้นที่ว่างขั้นต่ำที่จะเหลือไว้ในไดรฟ์นี้
+
 journal.window.backup.copy.offload.invalid.limits = ป้อนตัวเลขที่มากกว่า 0 ในแต่ละช่อง แล้วบันทึกอีกครั้ง
 
 journal.window.backup.copy.offload.labels.budget.gb = ขีดจำกัดพื้นที่สำหรับสื่อต้นฉบับ
@@ -441,6 +449,8 @@ journal.window.backup.copy.offload.labels.projected = บนเครื่อ�
 journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากเครื่องนี้
 
 journal.window.backup.copy.offload.labels.raw.media = บนเครื่องนี้
+
+journal.window.backup.copy.offload.labels.under.one.mb = ต่ำกว่า 1 { $slot1 }
 
 journal.window.backup.copy.offload.labels.under.one.mib = ต่ำกว่า 1 { $slot1 }
 
@@ -1261,6 +1271,10 @@ journal.window.export.days.count = { $count ->
        *[other] { $count } วัน
     }
 
+journal.window.export.days.formatted = { $quantity ->
+       *[other] { $count } วัน
+    }
+
 journal.window.export.disambig.backup = การสำรองข้อมูล: ทำสำเนาที่เข้ารหัสต่อเนื่องตามกำหนด ตั้งค่าหรือกู้คืนในหน้าสำรองข้อมูล
 
 journal.window.export.disambig.export = การส่งออก: ไฟล์ ZIP แบบพกพาที่สร้างครั้งเดียวจาก journal นี้ รวมการตั้งค่าและข้อมูลยืนยันตัวตน
@@ -1330,6 +1344,10 @@ journal.window.export.err.source.changed.body = มีบางอย่าง�
 journal.window.export.err.source.changed.title = journal ของคุณเปลี่ยนระหว่างจัดไฟล์
 
 journal.window.export.files.count = { $count ->
+       *[other] ไฟล์ { $count } ไฟล์
+    }
+
+journal.window.export.files.formatted = { $quantity ->
        *[other] ไฟล์ { $count } ไฟล์
     }
 
@@ -2613,7 +2631,7 @@ journal.window.import.journal.archive.confirm.title = รวมไฟล์ส�
 
 journal.window.import.journal.archive.start.merge = เริ่มการรวม
 
-journal.window.import.keep.description = นำเข้าโน้ต เช็กลิสต์ และไฟล์แนบจาก Google Keep
+journal.window.import.keep.description = นำเข้าโน้ต เช็กลิสต์ และไฟล์แนบของ Google Keep รวมถึงบล็อก Blogger จากข้อมูลส่งออกของ Google Takeout
 
 journal.window.import.keep.guide = ใน Google Takeout เลือก Keep แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าโน้ตใดบ้าง และเลือกได้ว่าจะเก็บสำเนาไฟล์แนบหรือไม่
 

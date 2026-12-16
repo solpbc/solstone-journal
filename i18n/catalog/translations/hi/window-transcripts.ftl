@@ -389,6 +389,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = नेटवर्क में प्रबंधित करें →
 
+journal.window.health.glance.devices.not.adding.recently = हाल में डेटा नहीं जोड़ा
+
 journal.window.health.glance.devices.pair.pair.a.device = डिवाइस की जोड़ी बनाएँ →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = नेटवर्क में अपने डिवाइस देखें →
@@ -467,9 +469,9 @@ journal.window.health.history.counts =
     }
 
 journal.window.health.history.held.count = { $quantity ->
-    [one] { $count } आइटम अलग रखा गया
-   *[other] { $count } आइटम अलग रखे गए
-}
+        [one] { $count } पुराना आइटम अलग रखा गया
+       *[other] { $count } पुराने आइटम अलग रखे गए
+    }
 
 journal.window.health.history.rate.hourly = घंटे में लगभग { $rate }
 
@@ -525,7 +527,7 @@ journal.window.health.integrity.details.trigger = विवरण
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = सहेजकर रखी गई यह इंपोर्ट फ़ाइल अब उस चेकसम से मेल नहीं खाती जो इसके आने पर सहेजा गया था। बैकअप से एक कॉपी रीस्टोर करें या मूल फ़ाइल फिर इंपोर्ट करें।
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = यह मूल फ़ाइल अब उस चेकसम से मेल नहीं खाती जो इसके आने पर सहेजा गया था। बैकअप हो तो उससे एक कॉपी रीस्टोर करें, या बदली हुई फ़ाइल को ट्रैश में भेजें। सहेजी गई बातचीत का टेक्स्ट या खंड का टेक्स्ट जस का तस रहेगा।
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = यह मूल फ़ाइल अब उस चेकसम से मेल नहीं खाती जो इसके आने पर सहेजा गया था। बैकअप हो तो उससे एक कॉपी रीस्टोर करें, या बदली हुई फ़ाइल को ट्रैश में भेजें। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा।
 
 journal.window.health.integrity.finding.checksum.mismatch.title = डिस्क पर मूल फ़ाइल बदल गई है
 
@@ -601,11 +603,11 @@ journal.window.health.integrity.finding.low.disk.title = आपके जर्�
 
 journal.window.health.integrity.finding.missing.original.action = गुम के तौर पर दर्ज करें
 
-journal.window.health.integrity.finding.missing.original.body = इस खंड की मूल फ़ाइल डिस्क पर नहीं है और उसे हटाने का कोई रिकॉर्ड नहीं है। सहेजी गई बातचीत का टेक्स्ट या खंड का टेक्स्ट जस का तस रहता है।
+journal.window.health.integrity.finding.missing.original.body = यह मूल फ़ाइल डिस्क पर नहीं है और इसे हटाने का कोई रिकॉर्ड नहीं है। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहता है।
 
 journal.window.health.integrity.finding.missing.original.confirm.action = गुम के तौर पर दर्ज करें
 
-journal.window.health.integrity.finding.missing.original.confirm.body = इससे इस खंड की चेतावनी हटेगी और दर्ज होगा कि मूल फ़ाइल डिस्क पर नहीं है। सहेजी गई बातचीत का टेक्स्ट या खंड का टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइल की गिनती अब भी गुम के तौर पर होगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
+journal.window.health.integrity.finding.missing.original.confirm.body = इससे इस प्रविष्टि की चेतावनी हटेगी और दर्ज होगा कि मूल फ़ाइल डिस्क पर नहीं है। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइल की गिनती अब भी गुम के तौर पर होगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
 
 journal.window.health.integrity.finding.missing.original.confirm.title = क्या इस मूल फ़ाइल को गुम के तौर पर दर्ज करें?
 
@@ -665,7 +667,7 @@ journal.window.health.integrity.finding.trash.original.action = मूल फ़
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ट्रैश में भेजें
 
-journal.window.health.integrity.finding.trash.original.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं। खंड का बाकी हिस्सा जस का तस रहेगा।
+journal.window.health.integrity.finding.trash.original.confirm.body = इससे { $file } ट्रैश में जाएगी। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा।
 
 journal.window.health.integrity.finding.trash.original.confirm.title = क्या मूल फ़ाइल ट्रैश में भेजें?
 
@@ -677,17 +679,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ट्�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" को सेटिंग्स में जोड़ दिया गया।
 
-journal.window.health.integrity.finding.undeclared.facet.body = आपके जर्नल की पहलुओं वाली डायरेक्टरी में "{ $facet }" फ़ोल्डर मौजूद है, लेकिन सेटिंग्स की सूची में नहीं है।
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" आपके जर्नल में मौजूद है, लेकिन आपकी पहलू सेटिंग्स की सूची में नहीं है। इसे जोड़ने पर यह आपके व्यू में वापस आ जाएगा। इसे ट्रैश में भेजने पर यह पहलू और इसके अंदर सहेजा गया सब कुछ ट्रैश में चला जाएगा। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं।
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = इससे "{ $facet }" फ़ोल्डर ट्रैश में जाएगा। वहाँ से इसे पूरी तरह मिटाए जाने की तारीख तक वापस ला सकते हैं।
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = इससे "{ $facet }" पहलू और इसके अंदर सहेजा गया सब कुछ ट्रैश में जाएगा। आपकी दैनिक बातचीत के टेक्स्ट और मूल फ़ाइलें जस की तस रहेंगी, और इसे पूरी तरह मिटाए जाने की तारीख तक ट्रैश से वापस ला सकते हैं।
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = क्या पहलू का "{ $facet }" फ़ोल्डर ट्रैश में भेजें?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = क्या "{ $facet }" को ट्रैश में भेजें?
 
-journal.window.health.integrity.finding.undeclared.facet.title = पहलू का फ़ोल्डर सेटिंग्स की सूची में नहीं है
+journal.window.health.integrity.finding.undeclared.facet.title = आपके जर्नल में ऐसा पहलू मिला जो सूची में नहीं है
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" को ट्रैश में भेज दिया गया।
 
-journal.window.health.integrity.finding.zero.byte.body = डिस्क पर यह मूल फ़ाइल 0 बाइट की है। इसे खोलना या चलाना संभव नहीं है। इसे ट्रैश में भेजने पर खंड का बाकी हिस्सा जस का तस रहेगा।
+journal.window.health.integrity.finding.zero.byte.body = डिस्क पर यह मूल फ़ाइल 0 बाइट की है। इसे खोलना या चलाना संभव नहीं है। इसे ट्रैश में भेजने पर सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा।
 
 journal.window.health.integrity.finding.zero.byte.title = मूल मीडिया फ़ाइल खाली है
 
@@ -753,6 +755,8 @@ journal.window.health.integrity.link.open.storage = स्टोरेज की
 
 journal.window.health.integrity.loading = जर्नल की अखंडता की जाँच जारी है…
 
+journal.window.health.integrity.maintenance.heading = रखरखाव
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
         [one] रखरखाव का { $count } और आइटम दिखाएँ
        *[other] रखरखाव के { $count } और आइटम दिखाएँ
@@ -804,7 +808,7 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = सभी को गुम के तौर पर दर्ज करें
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = इससे ये पुरानी गुम मूल फ़ाइलें दर्ज हो जाएँगी और इस सूची में नहीं दिखेंगी। सहेजी गई बातचीत का टेक्स्ट या खंडों का टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइलें अब भी गुम के तौर पर गिनी जाएँगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
+journal.window.health.integrity.older.missing.bulk.confirm.body = इससे ये पुरानी गुम मूल फ़ाइलें दर्ज हो जाएँगी और इस सूची में नहीं दिखेंगी। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइलें अब भी गुम के तौर पर गिनी जाएँगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
 
 journal.window.health.integrity.older.missing.bulk.confirm.title =
     { $quantity ->
@@ -814,12 +818,11 @@ journal.window.health.integrity.older.missing.bulk.confirm.title =
 
 journal.window.health.integrity.older.missing.bulk.done = पुरानी मूल फ़ाइलें गुम के तौर पर दर्ज कर ली गईं।
 
-journal.window.health.integrity.older.missing.one.confirm.body = इससे यह पुरानी गुम मूल फ़ाइल दर्ज हो जाएगी और इस सूची में नहीं दिखेगी। सहेजी गई बातचीत का टेक्स्ट या खंड का टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइल अब भी गुम के तौर पर गिनी जाएगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
+journal.window.health.integrity.older.missing.one.confirm.body = इससे यह पुरानी गुम मूल फ़ाइल दर्ज हो जाएगी और इस सूची में नहीं दिखेगी। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा। स्टोरेज में फ़ाइल अब भी गुम के तौर पर गिनी जाएगी और मिटाने का कोई रिकॉर्ड नहीं होगा।
 
-journal.window.health.integrity.older.missing.summary =
-    { $quantity ->
-        [one] 1 पुराने खंड की मूल फ़ाइल गुम है। यह उस समय की है जब मिटाने के रिकॉर्ड नहीं रखे जाते थे।
-       *[other] { $count } पुराने खंडों की मूल फ़ाइलें गुम हैं। ये उस समय की हैं जब मिटाने के रिकॉर्ड नहीं रखे जाते थे।
+journal.window.health.integrity.older.missing.summary = { $quantity ->
+        [one] 1 पुरानी प्रविष्टि की मूल फ़ाइल गुम है। यह उस समय की है जब मिटाने के रिकॉर्ड नहीं रखे जाते थे।
+       *[other] { $count } पुरानी प्रविष्टियों की मूल फ़ाइलें गुम हैं। ये उस समय की हैं जब मिटाने के रिकॉर्ड नहीं रखे जाते थे।
     }
 
 journal.window.health.integrity.older.missing.trigger = पुरानी सूची की समीक्षा करें
@@ -1086,6 +1089,10 @@ journal.window.health.service.names.convey.web.interface = वेब इंट�
 journal.window.health.service.names.cortex.model.runtime = मॉडल रनटाइम
 
 journal.window.health.service.names.importer.file.importer = फ़ाइल इंपोर्टर
+
+journal.window.health.service.names.mcp = solstone.me रिले
+
+journal.window.health.service.names.mcp.local.door = सीधे एजेंट कनेक्शन
 
 journal.window.health.service.names.observe.screen.audio = स्क्रीन और ऑडियो
 
@@ -1850,6 +1857,255 @@ journal.window.notes.transcript.removed.words =
 journal.window.notes.transcript.renamed = पहले का नाम: { $path }
 
 journal.window.notes.transcript.source = मूल: { $path }
+
+journal.window.notifications.back = सूचनाएँ
+
+journal.window.notifications.device.mac.update.named.body = इसकी जाँच करने के लिए { $device_name } पर solstone ऐप खोलें। हो सकता है कि इसे अब भी डाउनलोड करने की ज़रूरत हो।
+
+journal.window.notifications.device.mac.update.named.title = { $device_name } पर solstone का अपडेट उपलब्ध था
+
+journal.window.notifications.device.mac.update.unnamed.body = इसकी जाँच करने के लिए उस mac पर solstone ऐप खोलें। हो सकता है कि इसे अब भी डाउनलोड करने की ज़रूरत हो।
+
+journal.window.notifications.device.mac.update.unnamed.title = आपके एक mac पर solstone का अपडेट उपलब्ध था
+
+journal.window.notifications.device.windows.offline.named.body = आपका जर्नल { $device_name } की पहुँच से बाहर था। जब तक वह पहुँच से बाहर रहता है, आइटम उस PC पर सहेजे रहते हैं। कनेक्शन जाँचने के लिए { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } का आपके जर्नल से कनेक्शन नहीं बन सका
+
+journal.window.notifications.device.windows.offline.resolved.named.body = आपका जर्नल { $device_name } की पहुँच से बाहर था, और बाद में फिर पहुँच में आ गया। अगर आप उसका कनेक्शन जाँचना चाहें, तो { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = आपका जर्नल उस PC की पहुँच से बाहर था, और बाद में फिर पहुँच में आ गया। अगर आप उसका कनेक्शन जाँचना चाहें, तो वहाँ solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.offline.unnamed.body = आपका जर्नल उस PC की पहुँच से बाहर था। जब तक वह पहुँच से बाहर रहता है, आइटम उस PC पर सहेजे रहते हैं। कनेक्शन जाँचने के लिए वहाँ solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.offline.unnamed.title = आपके एक windows PC का आपके जर्नल से कनेक्शन नहीं बन सका
+
+journal.window.notifications.device.windows.permission.named.body = { $device_name } पर किसी स्रोत को windows में अनुमति की ज़रूरत थी। उसके स्रोत जाँचने के लिए { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.permission.named.title = { $device_name } पर किसी स्रोत को आपकी अनुमति की ज़रूरत थी
+
+journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } पर किसी स्रोत को windows में अनुमति की ज़रूरत थी, और बाद में यह ठीक हो गया। अगर आप उसके स्रोत जाँचना चाहें, तो { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = उस PC पर किसी स्रोत को windows में अनुमति की ज़रूरत थी, और बाद में यह ठीक हो गया। अगर आप उसके स्रोत जाँचना चाहें, तो उस PC पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.permission.unnamed.body = उस PC पर किसी स्रोत को windows में अनुमति की ज़रूरत थी। उसके स्रोत जाँचने के लिए उस PC पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.permission.unnamed.title = आपके एक windows PC पर किसी स्रोत को आपकी अनुमति की ज़रूरत थी
+
+journal.window.notifications.device.windows.stopped.named.body = { $device_name } पर डेटा लेने में समस्या आई। क्या हुआ, यह जाँचने के लिए { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.stopped.named.title = { $device_name } पर डेटा लेने में समस्या आई
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = { $device_name } पर डेटा लेने में समस्या आई, और बाद में वह ठीक हो गई। अगर आप इसे जाँचना चाहें, तो { $device_name } पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = उस PC पर डेटा लेने में समस्या आई, और बाद में वह ठीक हो गई। अगर आप इसे जाँचना चाहें, तो उस PC पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.stopped.unnamed.body = उस PC पर डेटा लेने में समस्या आई। क्या हुआ, यह जाँचने के लिए उस PC पर solstone ऐप खोलें।
+
+journal.window.notifications.device.windows.stopped.unnamed.title = आपके एक windows PC पर डेटा लेने में समस्या आई
+
+journal.window.notifications.devices.empty = किसी भी डिवाइस पर अलर्ट चालू नहीं हैं
+
+journal.window.notifications.devices.failed = यह डिवाइस सूची लोड नहीं हो सकी
+
+journal.window.notifications.door.count = { $count ->
+    [one] आपके जर्नल में { $count } अपठित
+   *[other] आपके जर्नल में { $count } अपठित
+}
+
+journal.window.notifications.door.cta = सूचनाएँ खोलें
+
+journal.window.notifications.door.unknown = हाल की सूचनाएँ
+
+journal.window.notifications.door.zero = सब पूरा है
+
+journal.window.notifications.empty = अभी कोई सूचना नहीं
+
+journal.window.notifications.failed = यह सूचना खोली नहीं जा सकी
+
+journal.window.notifications.filter.all = सभी
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] अपठित ({ $count })
+   *[other] अपठित ({ $count })
+}
+
+journal.window.notifications.group.earlier = पहले
+
+journal.window.notifications.group.today = आज
+
+journal.window.notifications.group.yesterday = बीता कल
+
+journal.window.notifications.loading = सूचनाएँ लोड हो रही हैं…
+
+journal.window.notifications.locked = यह जर्नल लॉक है
+
+journal.window.notifications.mark.read = पढ़ी गई चिह्नित करें
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] दिख रही { $count } सूचना को पढ़ी गई चिह्नित करें
+   *[other] दिख रही { $count } सूचनाओं को पढ़ी गई चिह्नित करें
+}
+
+journal.window.notifications.mark.unread = अपठित चिह्नित करें
+
+journal.window.notifications.more = पुरानी सूचनाएँ लोड करें
+
+journal.window.notifications.offline = अभी आपके जर्नल से कनेक्शन नहीं बन पा रहा है
+
+journal.window.notifications.old = यह जर्नल अभी तक सूचनाओं का इतिहास नहीं रखता
+
+journal.window.notifications.open = खोलें
+
+journal.window.notifications.open.agents = एजेंट खोलें
+
+journal.window.notifications.open.backup = बैकअप खोलें
+
+journal.window.notifications.open.device = इस डिवाइस की जाँच करें
+
+journal.window.notifications.open.network = नेटवर्क खोलें
+
+journal.window.notifications.open.status = स्थिति खोलें
+
+journal.window.notifications.open.storage = स्टोरेज सेटिंग्स खोलें
+
+journal.window.notifications.open.thinking = विश्लेषण खोलें
+
+journal.window.notifications.page.lede = आपके जर्नल में सहेजी गई हैं। यहाँ किसी सूचना को पढ़ने पर उन ब्राउज़रों में उसका अलर्ट बंद हो जाता है जहाँ आपने अलर्ट चालू किए हैं।
+
+journal.window.notifications.page.title = सूचनाएँ
+
+journal.window.notifications.permission.allow = अलर्ट की अनुमति दें
+
+journal.window.notifications.permission.allowed = अलर्ट की अनुमति है
+
+journal.window.notifications.permission.blocked = अलर्ट ब्लॉक हैं
+
+journal.window.notifications.placeholder.body = कुछ भी तब तक पढ़ा गया के रूप में चिह्नित नहीं होता, जब तक आप उसे न खोलें और वह स्क्रीन पर न दिखे।
+
+journal.window.notifications.placeholder.title = सूचना चुनें
+
+journal.window.notifications.read = पढ़ा गया
+
+journal.window.notifications.registration = ये डिवाइस अलर्ट दिखा सकते हैं। दोनों ही स्थितियों में सूचनाएँ इस सूची में रहती हैं।
+
+journal.window.notifications.rejected = आपके जर्नल ने वह बदलाव सहेजकर नहीं रखा
+
+journal.window.notifications.remote.sync = दूसरे डिवाइस से अपडेट किया गया।
+
+journal.window.notifications.remove = हटाएँ
+
+journal.window.notifications.remove.confirm.body = इससे यह सभी डिवाइसों पर आपके सूचना इतिहास से हट जाती है।
+
+journal.window.notifications.remove.confirm.cancel = रद्द करें
+
+journal.window.notifications.remove.confirm.ok = हटाएँ
+
+journal.window.notifications.remove.confirm.title = क्या इस सूचना को आपकी सूची से हटाएँ?
+
+journal.window.notifications.remove.note = यह इसे सिर्फ़ इस सूची से हटाता है। इससे समस्या दूर नहीं होती।
+
+journal.window.notifications.remove.short = हटाएँ
+
+journal.window.notifications.remove.warning = इससे आपकी सूची से सिर्फ़ सूचना हटती है। ठीक किए जाने तक चेतावनी खुद सक्रिय रहती है।
+
+journal.window.notifications.retry = फिर कोशिश करें
+
+journal.window.notifications.settings.browser.default = जब इस ब्राउज़र में जर्नल का कोई टैब खुला हो, तब सिस्टम बैनर दिखाएँ।
+
+journal.window.notifications.settings.browser.denied = इस ब्राउज़र ने इस पते के लिए सूचनाएँ ब्लॉक कर दी हैं। अपने ब्राउज़र की सेटिंग्स में इस साइट के लिए सूचनाओं की अनुमति दें, फिर इस व्यू को दोबारा लोड करें।
+
+journal.window.notifications.settings.browser.embedded = जब आपका जर्नल solstone ऐप के अंदर खुलता है, तब वही ऐप इस डिवाइस के लिए अलर्ट सँभालता है।
+
+journal.window.notifications.settings.browser.granted = इस ब्राउज़र में अलर्ट चालू हैं।
+
+journal.window.notifications.settings.browser.test = जाँच अलर्ट भेजें
+
+journal.window.notifications.settings.browser.test.failed = जर्नल ने जाँच की पुष्टि नहीं की।
+
+journal.window.notifications.settings.browser.test.saved = सूचना इतिहास में सहेजा गया।
+
+journal.window.notifications.settings.browser.title = इस ब्राउज़र में अलर्ट
+
+journal.window.notifications.settings.browser.turn.on = ब्राउज़र अलर्ट चालू करें
+
+journal.window.notifications.settings.browser.unsupported = इस ब्राउज़र में सिस्टम सूचना बैनर समर्थित नहीं हैं। फिर भी सूचना इतिहास में सब कुछ पढ़ा जा सकता है।
+
+journal.window.notifications.settings.devices.ambiguous = यहाँ से रोका नहीं जा सकता
+
+journal.window.notifications.settings.devices.ambiguous.note = यहाँ इस अलर्ट रजिस्ट्रेशन का मिलान किसी एक डिवाइस से नहीं किया जा सकता। इसके बजाय उस डिवाइस पर अलर्ट बदलें।
+
+journal.window.notifications.settings.devices.empty = अभी तक जोड़ी वाले किसी भी डिवाइस ने अलर्ट के लिए रजिस्टर नहीं किया है। अपने फ़ोन या कंप्यूटर पर solstone ऐप में अलर्ट चालू करें।
+
+journal.window.notifications.settings.devices.failed = जोड़ी वाले डिवाइसों की सूची लोड नहीं हो सकी।
+
+journal.window.notifications.settings.devices.lede = हर डिवाइस के आखिरी बार अलर्ट के लिए रजिस्टर करने का समय। रोकने पर, उस डिवाइस की जोड़ी हटाए बिना उस पर नए अलर्ट बंद हो जाते हैं।
+
+journal.window.notifications.settings.devices.network = नेटवर्क खोलें
+
+journal.window.notifications.settings.devices.pause = अलर्ट रोकें
+
+journal.window.notifications.settings.devices.paused = अलर्ट रुके हैं
+
+journal.window.notifications.settings.devices.paused.note = फिर शुरू करने से सिर्फ़ आपके जर्नल से आने वाले अलर्ट पर लगी रोक हटती है। उस डिवाइस की सेटिंग्स में अलर्ट फिर भी चालू होने चाहिए।
+
+journal.window.notifications.settings.devices.registered = पिछली बार रजिस्टर किया गया: { $time }
+
+journal.window.notifications.settings.devices.resume = अलर्ट फिर शुरू करें
+
+journal.window.notifications.settings.devices.this = यह डिवाइस
+
+journal.window.notifications.settings.devices.title = अलर्ट के लिए रजिस्टर किए गए जोड़ी वाले डिवाइस
+
+journal.window.notifications.settings.devices.unpair = अपने जर्नल से किसी डिवाइस की जोड़ी हटाने के लिए नेटवर्क खोलें।
+
+journal.window.notifications.settings.history.body = अपने जर्नल में सहेजी गई हर सूचना पढ़ें, भले ही अलर्ट बंद हों।
+
+journal.window.notifications.settings.history.title = सूचनाओं का इतिहास
+
+journal.window.notifications.stale = संख्या पुरानी हो सकती है
+
+journal.window.notifications.stale.saved = { $time } की सहेजी गई सूचनाएँ दिखाई जा रही हैं। बिना पढ़ी सूचनाओं की संख्या पुरानी हो सकती है।
+
+journal.window.notifications.state.resolved = हल हो गया
+
+journal.window.notifications.state.withdrawn = वापस ली गई
+
+journal.window.notifications.today = आज
+
+journal.window.notifications.today.count = { $count ->
+    [one] सूचनाएँ · { $count }
+   *[other] सूचनाएँ · { $count }
+}
+
+journal.window.notifications.today.stale = सूचनाएँ · संख्या पुरानी हो सकती है
+
+journal.window.notifications.today.unknown = सूचनाएँ
+
+journal.window.notifications.today.zero = सूचनाएँ
+
+journal.window.notifications.undo.action = पहले जैसा करें
+
+journal.window.notifications.undo.text = { $count ->
+    [one] { $count } को पढ़ा हुआ चिह्नित किया गया। नई आई सूचनाएँ बिना पढ़ी रहती हैं।
+   *[other] { $count } को पढ़ा हुआ चिह्नित किया गया। नई आई सूचनाएँ बिना पढ़ी रहती हैं।
+}
+
+journal.window.notifications.unread = बिना पढ़ी
+
+journal.window.notifications.unread.empty = बिना पढ़ी कोई सूचना नहीं
+
+journal.window.notifications.week.deleted.body = हफ़्ते की वह समीक्षा मिटा दी गई थी, इसलिए इस सूचना से उसका सार हटा दिया गया।
+
+journal.window.notifications.week.deleted.title = यह हफ़्ता अब आपके जर्नल में नहीं है
+
+journal.window.notifications.week.failed.body = जब तक हफ़्ता स्क्रीन पर लोड नहीं होता, यह सूचना बिना पढ़ी रहती है।
+
+journal.window.notifications.week.failed.title = यह हफ़्ता लोड नहीं हो सका
+
+journal.window.notifications.week.loading = आपके जर्नल से यह हफ़्ता लोड हो रहा है…
+
+journal.window.notifications.week.open = आज में खोलें
 
 journal.window.speakers.accessible.name.apply.assignment = तय किया गया वक्ता लागू करें
 
@@ -2732,7 +2988,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = पहले जैसा करने के लिए सहेजी गई कोई आवाज़ नहीं है।
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: अभी कोई नहीं
+journal.window.speakers.quality.buckets.empty = अभी कोई नहीं: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements =
     { $count_quantity ->
@@ -3747,7 +4003,11 @@ journal.window.transcripts.kind.pages = पेज
 
 journal.window.transcripts.kind.photos = फ़ोटो
 
+journal.window.transcripts.legend.failed = प्रोसेसिंग नहीं हो सकी
+
 journal.window.transcripts.link.label.open.full.body.day = शरीर का पूरे दिन का डेटा खोलें
+
+journal.window.transcripts.link.label.open.in.map = मैप में खोलें
 
 journal.window.transcripts.location.only.readings =
     { $readings_quantity ->

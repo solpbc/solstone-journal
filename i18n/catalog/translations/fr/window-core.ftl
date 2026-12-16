@@ -190,6 +190,20 @@ journal.setup.mark.title = la marque de ton journal
 
 journal.setup.mark.try.another = en essayer une autre
 
+journal.setup.name.error.invalid = saisis ton nom en texte brut.
+
+journal.setup.name.error.path = saisis un nom, pas un chemin de fichier.
+
+journal.setup.name.error.placeholder = saisis un nom par lequel on t’appelle, pas un libellé générique. ton journal l’utilise pour te distinguer des autres.
+
+journal.setup.name.error.required = saisis le nom que tu veux que ton journal utilise.
+
+journal.setup.name.help = ton journal utilise ce nom dans les résumés et les transcriptions, et pour savoir quelle voix est la tienne. tu peux le modifier à tout moment dans les paramètres.
+
+journal.setup.name.label = ton nom
+
+journal.setup.name.placeholder = prénom, ou comment on t’appelle
+
 journal.setup.refusal.action.is.required = une action est requise
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } est requis
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = corrige les autorisations de ~/.local/b
 journal.setup.wrapper.retire.failed = impossible de retirer les outils de ligne de commande de l’ancienne version : { $error }
 
 journal.setup.wrapper.retry = la configuration réessaiera à sa prochaine exécution.
+
+journal.window.access.notice.removed.body = cet élément n’a plus accès.
+
+journal.window.access.notice.still.body = cet élément a toujours accès.
 
 journal.window.body.accessible.name.body.views = vues du corps
 
@@ -717,6 +735,8 @@ journal.window.body.document.words.source = selon les mots de la source : { $wo
 journal.window.body.empty.workouts.import = rien pour l’instant. importe tes entraînements depuis un téléchargement Strava sur la { $import_link_start }page d’importation{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health sur la page d’importation, ou des données Oura depuis la ligne de commande de cet ordinateur. { $docs_link_start }en savoir plus sur l’importation de données du corps{ $docs_link_end }.
+
+journal.window.body.empty.workouts.sources = si ton journal fonctionne sur un ordinateur, tu peux aussi importer un export d’Apple Health dans la vue d’importation, ou connecter { $oura_link_start }Oura{ $oura_link_end } ou { $garmin_link_start }Garmin{ $garmin_link_end } dans la vue des sources.
 
 journal.window.body.error.day.detail = Jour non valide
 
@@ -1978,28 +1998,28 @@ journal.window.home.link.label.pair.a.device = associer un appareil →
 journal.window.home.link.label.try.again.on.the.thinking.page = réessayer sur la page de réflexion →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   [one] d’après { $processed_segments } sur { $batch_segments } segment traité et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-        *[other] entrées d’activité
-     } dans ce lot.
-   [many] d’après { $processed_segments } sur { $batch_segments } de segments traités et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-        *[other] entrées d’activité
-     } dans ce lot.
-   *[other] d’après { $processed_segments } sur { $batch_segments } segments traités et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
-        [one] entrée d’activité
-        [many] d’entrées d’activité
-        *[other] entrées d’activité
-     } dans ce lot.
-}
+        [one] couvre { $processed_segments } sur { $batch_segments } entrée et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
+            [one] activité
+            [many] d’activités
+           *[other] activités
+        } de cette mise à jour.
+        [many] couvre { $processed_segments } sur { $batch_segments } d’entrées et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
+            [one] activité
+            [many] d’activités
+           *[other] activités
+        } de cette mise à jour.
+       *[other] couvre { $processed_segments } sur { $batch_segments } entrées et { $processed_activities } sur { $batch_activities } { $activity_quantity ->
+            [one] activité
+            [many] d’activités
+           *[other] activités
+        } de cette mise à jour.
+    }
 
-journal.window.home.narrative.coverage.clock = c’est l’heure du traitement, pas celle de l’activité.
+journal.window.home.narrative.coverage.clock = c’est le moment où ton journal les a traitées, pas celui où elles ont eu lieu.
 
 journal.window.home.narrative.coverage.overlap = les entrées peuvent se chevaucher ; ce résumé ne couvre pas toute la journée.
 
-journal.window.home.narrative.coverage.started = la période de traitement commence à { $start_time }.
+journal.window.home.narrative.coverage.started = inclut les entrées traitées depuis { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = mis à jour à { $updated_at }
 
@@ -2887,6 +2907,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = aujourd’hui
+
 journal.window.home.week.peek.briefing = du résumé quotidien pour{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = ouvrir ce moment →
@@ -3453,6 +3475,8 @@ journal.window.search.response.search.failed = impossible de lancer la recherche
 journal.window.search.response.segment.invalid = clé de segment non valide
 
 journal.window.search.status.details = détails
+
+journal.window.search.status.empty.query = saisis un mot ou une expression à rechercher dans ton journal.
 
 journal.window.search.status.entry.failed = impossible d’ouvrir cette entrée.{ $slot1 }{ $detail }
 
@@ -4220,6 +4244,34 @@ journal.window.shared.websocket.message.live.updates.connected = connexion aux m
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = reconnexion en cours. certaines fonctions peuvent prendre du retard
 
+journal.window.shared.websocket.modal.action.try.now = essayer maintenant
+
+journal.window.shared.websocket.modal.action.trying = tentative en cours…
+
+journal.window.shared.websocket.modal.helper.long = les tentatives continuent. vérifie que ton journal est en cours d’exécution et que ton réseau fonctionne.
+
+journal.window.shared.websocket.modal.offline.helper = une nouvelle tentative aura lieu automatiquement quand tu seras à nouveau en ligne.
+
+journal.window.shared.websocket.modal.offline.status = cet appareil est hors ligne
+
+journal.window.shared.websocket.modal.sr.lost = connexion perdue. reconnexion à ton journal en cours.
+
+journal.window.shared.websocket.modal.sr.offline = cet appareil est hors ligne. une nouvelle tentative aura lieu quand tu seras à nouveau en ligne.
+
+journal.window.shared.websocket.modal.sr.reconnected = connexion à ton journal rétablie.
+
+journal.window.shared.websocket.modal.sr.still.trying = tentatives de reconnexion à ton journal toujours en cours.
+
+journal.window.shared.websocket.modal.status.trying = essai en cours · tentative { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] nouvel essai dans { $seconds } s · { $attempts } tentative jusqu’ici
+        [many] nouvel essai dans { $seconds } s · { $attempts } de tentatives jusqu’ici
+       *[other] nouvel essai dans { $seconds } s · { $attempts } tentatives jusqu’ici
+    }
+
+journal.window.shared.websocket.modal.title = reconnexion à ton journal
+
 journal.window.shared.websocket.reconnect.failed.history = échec de la dernière tentative de reconnexion. tentatives récentes : { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = échec de la dernière tentative de reconnexion. aucune tentative de reconnexion n’a encore été enregistrée.
@@ -4446,7 +4498,7 @@ journal.window.view.body.description = sommeil, entraînements et mesures cardia
 
 journal.window.view.body.label = corps
 
-journal.window.view.body.source = à partir de ce que tu importes
+journal.window.view.body.source = à partir de tes sources connectées et de tes importations
 
 journal.window.view.curation.description = les modifications proposées par ton journal, à accepter ou à ignorer
 
@@ -4527,6 +4579,12 @@ journal.window.view.network.description = associe un téléphone ou un ordinateu
 journal.window.view.network.label = réseau
 
 journal.window.view.network.source = tes appareils
+
+journal.window.view.notifications.description = lis les réflexions hebdomadaires, les avis d’accès et les avertissements enregistrés dans ton journal.
+
+journal.window.view.notifications.label = notifications
+
+journal.window.view.notifications.source = depuis ton journal, y compris quand les alertes sont désactivées
 
 journal.window.view.search.description = trouve des mots et des expressions partout dans ton journal
 
@@ -4742,6 +4800,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 
 journal.window.year.thread.week.range = semaine du { $start_day } au { $end_day }
 
+journal.window.year.threads.show.more = afficher plus (encore { $remaining })
+
 journal.window.year.type.labels.company.companies = entreprises
 
 journal.window.year.type.labels.organization.organizations = organisations
@@ -4808,13 +4868,13 @@ journal.window.tiles.action.remove = retirer
 
 journal.window.tiles.action.retry = réessayer
 
-journal.window.tiles.action.unpin.aria = retirer { $name } de l’accueil dans l’app solstone
+journal.window.tiles.action.unpin.aria = désépingler { $name } de l’accueil dans l’app solstone
 
 journal.window.tiles.action.update.file = mettre à jour depuis un fichier
 
-journal.window.tiles.add.address.helper = colle une adresse at:// pour un élément ing.dasl.masl. ton journal récupère ce paquet exact une seule fois.
+journal.window.tiles.add.address.helper = colle une adresse complète de tuile publique, comme at://handle/ing.dasl.masl/... ton journal récupère ce paquet exact une seule fois.
 
-journal.window.tiles.add.address.invalid = saisis une adresse de tuile publique qui commence par at:// et utilise la collection ing.dasl.masl.
+journal.window.tiles.add.address.invalid = saisis une adresse complète de tuile publique, comme at://handle/ing.dasl.masl/...
 
 journal.window.tiles.add.address.label = adresse de tuile publique
 
@@ -4830,7 +4890,7 @@ journal.window.tiles.add.error.heading = impossible d’ajouter cette tuile.
 
 journal.window.tiles.add.file.button = choisir un fichier .tile
 
-journal.window.tiles.add.file.drop = ou dépose un fichier .tile (CAR) ici (jusqu’à 4 MiB de contenu, envoi de 6 MiB).
+journal.window.tiles.add.file.drop = ou dépose un fichier .tile ici (jusqu’à 4 MiB de contenu, envoi de 6 MiB).
 
 journal.window.tiles.add.file.missing = choisis d’abord un fichier .tile.
 
@@ -4896,7 +4956,7 @@ journal.window.tiles.origin.file = ajoutée depuis un fichier
 
 journal.window.tiles.origin.file.named = ajoutée depuis { $filename }
 
-journal.window.tiles.placeholder.browser.body = tu peux encore voir tes tuiles, les épingler ou les retirer de l’accueil, chercher une mise à jour, ou les retirer depuis ici.
+journal.window.tiles.placeholder.browser.body = tu peux encore voir tes tuiles, les épingler ou les désépingler sur l’accueil, ou les retirer depuis ici.
 
 journal.window.tiles.placeholder.browser.heading = les tuiles s’exécutent dans l’app solstone, pas dans un navigateur web.
 
@@ -4924,7 +4984,7 @@ journal.window.tiles.receipt.opened = ouverture de { $name } dans l’app solsto
 
 journal.window.tiles.receipt.pinned = épinglage de { $name } sur l’accueil dans l’app solstone.
 
-journal.window.tiles.receipt.unpinned = retrait de { $name } de l’accueil.
+journal.window.tiles.receipt.unpinned = tuile { $name } désépinglée de l’accueil.
 
 journal.window.tiles.receipt.up.to.date = { $name } est déjà à jour.
 

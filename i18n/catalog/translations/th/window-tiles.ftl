@@ -60,13 +60,13 @@ journal.window.tiles.action.remove = นำออก
 
 journal.window.tiles.action.retry = ลองอีกครั้ง
 
-journal.window.tiles.action.unpin.aria = นำ { $name } ออกจากหน้าหลักในแอป solstone
+journal.window.tiles.action.unpin.aria = เลิกปักหมุด { $name } จากหน้าหลักในแอป solstone
 
 journal.window.tiles.action.update.file = อัปเดตจากไฟล์
 
-journal.window.tiles.add.address.helper = วางที่อยู่ at:// ของระเบียน ing.dasl.masl journal ของคุณจะดาวน์โหลดแพ็กเกจนั้นครั้งเดียวตรงตามที่อยู่นั้น
+journal.window.tiles.add.address.helper = วางที่อยู่ไทล์สาธารณะแบบเต็ม เช่น at://handle/ing.dasl.masl/... journal ของคุณจะดาวน์โหลดแพ็กเกจนั้นครั้งเดียวตรงตามที่อยู่นั้น
 
-journal.window.tiles.add.address.invalid = ป้อนที่อยู่ไทล์สาธารณะที่ขึ้นต้นด้วย at:// และใช้คอลเลกชัน ing.dasl.masl
+journal.window.tiles.add.address.invalid = ป้อนที่อยู่ไทล์สาธารณะแบบเต็ม เช่น at://handle/ing.dasl.masl/...
 
 journal.window.tiles.add.address.label = ที่อยู่ไทล์สาธารณะ
 
@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = เพิ่มไทล์นี้ไ
 
 journal.window.tiles.add.file.button = เลือกไฟล์ .tile
 
-journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile (CAR) ที่นี่ (เนื้อหาไม่เกิน 4 MiB และอัปโหลดไม่เกิน 6 MiB)
+journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile ที่นี่ (เนื้อหาไม่เกิน 4 MiB และอัปโหลดไม่เกิน 6 MiB)
 
 journal.window.tiles.add.file.missing = เลือกไฟล์ .tile ก่อน
 
@@ -146,7 +146,7 @@ journal.window.tiles.origin.file = เพิ่มจากไฟล์
 
 journal.window.tiles.origin.file.named = เพิ่มจาก { $filename }
 
-journal.window.tiles.placeholder.browser.body = คุณยังดูไทล์ ปักหมุดหรือเลิกปักหมุดที่หน้าหลัก ตรวจหาอัปเดต หรือนำออกได้ที่นี่
+journal.window.tiles.placeholder.browser.body = คุณยังดูไทล์ ปักหมุดหรือเลิกปักหมุดที่หน้าหลัก หรือนำออกได้ที่นี่
 
 journal.window.tiles.placeholder.browser.heading = ไทล์ทำงานในแอป solstone ไม่ใช่ในเว็บเบราว์เซอร์
 
@@ -174,7 +174,7 @@ journal.window.tiles.receipt.opened = เปิด { $name } ในแอป sol
 
 journal.window.tiles.receipt.pinned = ปักหมุด { $name } ที่หน้าหลักในแอป solstone แล้ว
 
-journal.window.tiles.receipt.unpinned = นำ { $name } ออกจากหน้าหลักแล้ว
+journal.window.tiles.receipt.unpinned = เลิกปักหมุด { $name } จากหน้าหลักแล้ว
 
 journal.window.tiles.receipt.up.to.date = { $name } เป็นเวอร์ชันล่าสุดอยู่แล้ว
 

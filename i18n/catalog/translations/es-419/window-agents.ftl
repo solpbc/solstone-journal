@@ -6,11 +6,45 @@ journal.window.agents.activity.entry.used = { $agent_name } usó { $tool_name }
 
 journal.window.agents.activity.entry.used.with.key = { $agent_name }{ $agent_key } usó { $tool_name }
 
+journal.window.agents.activity.reason.read.home = esta conexión no puede leer momentos del hogar.
+
 journal.window.agents.activity.summary.count.partial = { $quantity ->
     [one] al menos { $count }
     [many] al menos { $count }
    *[other] al menos { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = sugerencia de mosaico
+
+journal.window.agents.activity.tool.fetch = lectura de elemento del diario
+
+journal.window.agents.activity.tool.get.activity.sources = lectura de fuentes de actividad
+
+journal.window.agents.activity.tool.get.entity = lectura de persona o tema
+
+journal.window.agents.activity.tool.get.transcript = lectura de transcripción
+
+journal.window.agents.activity.tool.get.week = vista general de la semana
+
+journal.window.agents.activity.tool.list.activities = lista de actividades
+
+journal.window.agents.activity.tool.list.entities = lista de personas y temas
+
+journal.window.agents.activity.tool.list.facets = lista de facetas
+
+journal.window.agents.activity.tool.list.transcripts = lista de transcripciones
+
+journal.window.agents.activity.tool.read.resource = lectura de contenido multimedia
+
+journal.window.agents.activity.tool.read.tiles = lectura de archivos de mosaicos
+
+journal.window.agents.activity.tool.recall.memory = consulta de nota del agente
+
+journal.window.agents.activity.tool.save.memory = guardado de nota del agente
+
+journal.window.agents.activity.tool.search = búsqueda en el diario
+
+journal.window.agents.activity.tool.suggest.correction = sugerencia de corrección
 
 journal.window.agents.byo.dns.address.mismatch.detail = este nombre apunta a{ $slot1 }{ $resolved_addresses }. debe tener un registro A, para tu servidor en{ $slot2 }{ $relay_address }, y ningún otro registro A o AAAA. si tu host de DNS ofrece un proxy o CDN para este nombre, desactívalo.
 
@@ -341,6 +375,10 @@ journal.window.agents.paused.by.owner.details = pausaste{ $slot1 }{ $agent_name 
 
 journal.window.agents.permission.kind.glows.description = palabras dichas en voz alta, pensamientos escritos y descripciones de fotogramas de cámara de tus glows. no se incluyen el audio original ni los fotogramas de cámara originales. los resúmenes y las entidades que se basan en tus glows siguen sus propios permisos, incluso cuando glows está desactivado.
 journal.window.agents.permission.kind.glows.label = glows
+
+journal.window.agents.permission.kind.home.description = llegadas, salidas, zonas con nombre, puertas, cerraduras, timbres, alarmas y cambios de energía de Home Assistant.
+
+journal.window.agents.permission.kind.home.label = hogar
 journal.window.agents.permission.whole.journal.categories = { $categories }{ $slot1 }en tu diario completo
 
 journal.window.agents.status.next.check.at = próxima revisión: { $check_time }.
@@ -957,7 +995,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente 
 
 journal.window.agents.visible.text.only.on.the.device.running.your = solo en el dispositivo que ejecuta tu diario
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = solo se muestran las primeras 100 solicitudes que coinciden. estos recuentos son mínimos.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = se muestran hasta las primeras 100 solicitudes coincidentes ya halladas. los totales reflejan solo esas.
 
 journal.window.agents.visible.text.paused = en pausa
 
@@ -979,7 +1017,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = ya pasó 
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = el navegador de ese dispositivo abre la página de tu diario. puede advertir sobre el certificado, a menos que hayas confiado en la CA de LAN de tu diario ahí.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = el dispositivo que ejecuta tu diario, prendido y en línea cuando tus agentes se conectan; en un teléfono, la app abierta y en primer plano
+journal.window.agents.visible.text.the.device.running.your.journal.on = tu diario en funcionamiento y en línea cuando tus agentes se conectan
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = el último código se ingresó mal demasiadas veces, así que ya no funciona.
 
@@ -1039,7 +1077,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = sea cual sea
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = lo apruebas en el portal de servicios y luego se activa aquí.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = puedes salir de esta página mientras tu diario sigue funcionando. en un teléfono, mantén la app abierta y en primer plano. tu diario se vuelve a conectar a tu servidor después de un cambio de red.
+journal.window.agents.visible.text.you.can.leave.this.page.while = puedes salir de esta página mientras tu diario sigue funcionando. tu diario se vuelve a conectar a tu servidor después de un cambio de red.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = tu navegador abre la página de tu diario.
 
@@ -1055,7 +1093,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = tu diario no
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = tu diario no pudo leer estos recuerdos.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = tu diario hace esto por sí mismo. puedes salir de esta página; en un teléfono, mantén la app abierta y en primer plano.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = tu diario hace esto por sí mismo. puedes salir de esta página.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = tu diario es siempre privado, solo tuyo.
 
@@ -1283,6 +1321,8 @@ journal.window.stats.chart.hours.value = { $hours } h
 
 journal.window.stats.chart.inspection.empty = { $day }: 0
 
+journal.window.stats.chart.other = otras
+
 journal.window.stats.empty.processing.link = { $heading_start }todavía no hay estadísticas. { $heading_end }revisa el estado del procesamiento en { $health_start }estado{ $health_end }.
 
 journal.window.stats.heatmap.cell.inactive = { $day } { $hour } · sin actividad
@@ -1306,6 +1346,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
     }
 
 journal.window.stats.read.failure.retry = no se pudieron cargar las estadísticas. inténtalo de nuevo para actualizar esta vista. { $retry_start }vuelve a intentarlo{ $retry_end }
+
+journal.window.stats.refresh.checked = se revisó justo ahora
 
 journal.window.stats.schema.regeneration.admin = Estas estadísticas se generaron con un formato anterior. Abre la terminal de administración desde el menú del diario de la app del diario, en la mac donde se ejecuta tu diario, y ejecuta { $command } para regenerar.
 
@@ -1516,6 +1558,10 @@ journal.window.thinking.confidential.off.receipt.local = el procesamiento confid
 journal.window.thinking.confidential.off.receipt.pause = el procesamiento confidencial está desactivado. el razonamiento queda en pausa hasta que elijas un modelo.
 
 journal.window.thinking.confidential.open.portal = abrir el portal de servicios
+
+journal.window.thinking.confidential.setup.status.heading = estado
+
+journal.window.thinking.confidential.setup.trust.heading = cómo se manejan tus datos
 
 journal.window.thinking.copy.a.chatgpt.usage.limit.was.reached = se alcanzó un límite de uso de ChatGPT. revisa el uso y los límites de la app en la configuración de ChatGPT.
 
@@ -2023,7 +2069,7 @@ journal.window.thinking.glance.byo.model = usando { $model_name }. la clave que 
 
 journal.window.thinking.glance.byo.provider = tu propia clave · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · confirmado por última vez hace { $elapsed }
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · disponibilidad revisada hace { $elapsed }
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -2401,6 +2447,12 @@ journal.window.thinking.runs.total = { $runs_quantity ->
     [one] { $runs_count } ejecución
     [many] { $runs_count } ejecuciones
    *[other] { $runs_count } ejecuciones
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] el razonamiento todavía tiene 1 día pendiente
+        [many] el razonamiento todavía tiene { $count } de días pendientes
+       *[other] el razonamiento todavía tiene { $count } días pendientes
     }
 
 journal.window.thinking.section.heading.claude = Claude
@@ -2839,7 +2891,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = no 
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = todavía no está configurado en la computadora de tu diario.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = coloca el puntero sobre una barra o selecciona el gráfico y usa las teclas de flecha.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = toca o señala una barra, o selecciona el gráfico y usa las teclas de flecha.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (local)
 
@@ -3121,7 +3173,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = tu proveedor
 
 journal.window.describe.notification.blocked.provider.key.missing = tu proveedor de IA necesita una clave. agrega una en la página de razonamiento
 
-journal.window.describe.notification.blocked.title = las descripciones de pantalla están en espera
+journal.window.describe.notification.blocked.title = las descripciones de pantalla están en pausa
 
 journal.window.sol.link.capability.runtime.unavailable = la app del diario no proporciona este entorno de ejecución local
 

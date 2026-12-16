@@ -426,7 +426,7 @@ journal.window.entities.copy.scope.whole.journal = 你的整个 journal
 
 journal.window.entities.copy.trust.action.failed = 那次实体更改没有完成。
 
-journal.window.entities.copy.trust.heading = 身份可信度
+journal.window.entities.copy.trust.heading = 合并与别名
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -442,7 +442,7 @@ journal.window.entities.copy.trust.identity.none = 没有先前的身份
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · 别名：{ $slot3 }
 
-journal.window.entities.copy.trust.load.failed = 无法加载身份可信度的详细信息。重试。
+journal.window.entities.copy.trust.load.failed = 无法加载合并详细信息。重试。
 
 journal.window.entities.copy.trust.merge.action = 预览合并
 
@@ -721,6 +721,8 @@ journal.window.entities.detail.aliases.other.names = 别名：{ $aliases }
 journal.window.entities.detail.facets.count = { $facets_quantity ->
     *[other] { $facets } 个分面
 }
+
+journal.window.entities.detail.hero.clue.title = 这个名称有助于将时刻归入 { $facet }。
 
 journal.window.entities.detail.id.description = 这个名称看起来像 ID。
 
@@ -1064,6 +1066,8 @@ journal.window.entities.list.sort.recent = 最近
 
 journal.window.entities.list.sort.type = 按类型
 
+journal.window.entities.merge.confirm.none = 合并
+
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     *[other] 合并 { $selected } 个
 }
@@ -1079,6 +1083,8 @@ journal.window.entities.merge.evidence.shared.alias = 共有别名
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] 已将 { $total } 对保持分开。
 }
+
+journal.window.entities.merge.keep.none = 保持分开
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     *[other] 已将 { $processed_quantity ->
@@ -1115,6 +1121,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 journal.window.entities.merge.preview.direction = { $source_name } 合并到 { $target_name }
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } 合并到 { $target_name } · 保留“{ $source_name }”作为另一个名称
+
+journal.window.entities.merge.preview.failed = 无法加载合并预览。未做任何更改。
 
 journal.window.entities.merge.progress = { $done_quantity ->
     *[other] 正在合并… { $done } 个，共 { $total_quantity ->
@@ -1650,6 +1658,32 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
 }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+    *[other] 更新 { $activities } 项活动
+}
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+    *[other] 新增 { $aliases } 个别名
+}
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+       *[other] 新增 { $emails } 个电子邮件地址
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+       *[other] 移动 { $notes } 条笔记
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+       *[other] 更新 { $speaker_labels } 个说话人标签
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+       *[other] 新增 { $voice_samples } 个声音样本（合并后 { $voice_total } 个）
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = 没有需要更新的笔记、声音样本、说话人标签或活动。
+
 journal.window.entities.trust.merge.preview.photo.conflict = 两者都有选定的头像，所以“{ $target_name }”上的那张会留下。
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
@@ -1661,6 +1695,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = 改为保留“{ $source_name }”作为名称
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = 已取消隐藏 { $entity_name }。
 
 journal.window.entities.visible.text.attach.to = 关联到
 
@@ -2359,6 +2395,8 @@ journal.window.facets.curation.facet.create.question = journal 活动不太适�
 
 journal.window.facets.curation.facet.create.scope = 新分面起初是空的，之后会随新的内容陆续填充。过去的活动留在原处。你也可以以后在设置里创建这个分面。
 
+journal.window.facets.curation.facet.dismissed.receipt = 已忽略“{ $facet_name }”。不会再提出这项建议。
+
 journal.window.facets.curation.list.items = { $preceding_items } 和 { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = 已合并为一个声音。
@@ -2370,6 +2408,8 @@ journal.window.facets.curation.pair.confirm.body = 这会将这两个声音的�
 journal.window.facets.curation.pair.confirm.cancel = 保持分开
 
 journal.window.facets.curation.pair.confirm.title = 要合并这两个声音吗？
+
+journal.window.facets.curation.pair.listen = 试听
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = 这是说话人标签，不是名称
 
@@ -3297,6 +3337,8 @@ journal.window.facets.experiences.people.account.signout = 退出登录
 
 journal.window.facets.experiences.people.detail.placeholder = 选择一个人或一个群组，查看你与他们分享的内容。
 
+journal.window.facets.experiences.people.empty.detail = 与他人关联或创建群组后，你分享给他们的内容会显示在这里。
+
 journal.window.facets.experiences.people.empty.groups = 还没有群组。
 
 journal.window.facets.experiences.people.empty.people = 还没有关联任何人。
@@ -3523,7 +3565,7 @@ journal.window.facets.experiences.sheet.scope.only = 发给 { $name }：标题�
 
 journal.window.facets.experiences.sheet.signin.action = 使用 Atmosphere 登录
 
-journal.window.facets.experiences.sheet.signin.body = 分享使用你的 Atmosphere 账户。你的 journal 直接登录该账户，并留着这项登录。
+journal.window.facets.experiences.sheet.signin.body = 使用 Bluesky 或兼容的 Atmosphere 账户登录以分享经历。你的 journal 直接登录该账户，并留着这项登录。
 
 journal.window.facets.experiences.sheet.signin.heading = 登录以分享
 
@@ -3581,9 +3623,9 @@ journal.window.facets.experiences.signin.paste.submit = 完成登录
 
 journal.window.facets.experiences.signin.waiting = 在打开的页面上完成登录。登录完成后，这里会自动继续。
 
-journal.window.facets.experiences.signin.where.help = 可选。留空则在 { $default_host } 登录，或输入你的用户名、你的账户 ID，或你自己的主机地址。
+journal.window.facets.experiences.signin.where.help = 可选。留空则在 { $default_host } 登录，或输入你的用户名或个人服务器地址。
 
-journal.window.facets.experiences.signin.where.label = 你的 Atmosphere 用户名或主机
+journal.window.facets.experiences.signin.where.label = 你的用户名或服务器
 
 journal.window.facets.experiences.social.error = 无法连上你的 Atmosphere 账户。过一会儿再重试。
 
@@ -4024,6 +4066,16 @@ journal.window.map.entry.open.arrival = 直到 { $departure }，到达时间未�
 
 journal.window.map.entry.open.departure = 从 { $arrival } 起，没有报告离开
 
+journal.window.map.entry.photo.margin.inside.place = 照片位置的误差范围在 { $margin_meters } m 以内，而且整个范围都在 { $place } 内。
+
+journal.window.map.entry.photo.margin.near.place = { $place } 相距 { $distance_meters } m；照片位置的误差范围在 { $margin_meters } m 以内。
+
+journal.window.map.entry.photo.margin.near.place.category = { $place }（{ $category }）相距 { $distance_meters } m；照片位置的误差范围在 { $margin_meters } m 以内。
+
+journal.window.map.entry.photo.margin.too.wide = 照片位置的误差范围在 { $margin_meters } m 以内，范围太大，无法指明具体建筑或附近的地点。
+
+journal.window.map.entry.photo.within = 照片的位置及其误差范围都在 { $area } 内。
+
 journal.window.map.entry.precision.approximate = 近似
 
 journal.window.map.entry.readings.within = 这里的每个读数连同其误差范围都在 { $area } 内。
@@ -4056,15 +4108,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
     *[other] 在转写中打开：{ $count } 段
 }
 
-journal.window.map.entry.visit.margin.inside.place = 你的手机给出的位置误差范围为 { $margin_meters } m，整个范围都在 { $place } 内。
+journal.window.map.entry.visit.margin.inside.place = 你的设备给出的位置误差范围为 { $margin_meters } m，整个范围都在 { $place } 内。
 
-journal.window.map.entry.visit.margin.near.place = { $place } 距离 { $distance_meters } m；你的手机给出的位置误差范围为 { $margin_meters } m。
+journal.window.map.entry.visit.margin.near.place = { $place } 距离 { $distance_meters } m；你的设备给出的位置误差范围为 { $margin_meters } m。
 
-journal.window.map.entry.visit.margin.near.place.category = { $place }（{ $category }）距离 { $distance_meters } m；你的手机给出的位置误差范围为 { $margin_meters } m。
+journal.window.map.entry.visit.margin.near.place.category = { $place }（{ $category }）距离 { $distance_meters } m；你的设备给出的位置误差范围为 { $margin_meters } m。
 
-journal.window.map.entry.visit.margin.too.wide = 你的手机给出的位置误差范围为 { $margin_meters } m，范围太大，无法标出建筑或附近的地点。
+journal.window.map.entry.visit.margin.too.wide = 你的设备给出的位置误差范围为 { $margin_meters } m，范围太大，无法标出建筑或附近的地点。
 
-journal.window.map.entry.visit.within = 你的手机的位置连同其误差范围，在 { $area } 内。
+journal.window.map.entry.visit.within = 你的设备的位置连同其误差范围，在 { $area } 内。
 
 journal.window.map.field.label.call.it = 称作
 
@@ -4353,6 +4405,8 @@ journal.window.map.place.recorded.nights = { $quantity ->
     *[other] 在 { $count } 个夜晚，这里的一次经过或停留在 22:00 到 06:00 之间至少覆盖两个小时。
 }
 
+journal.window.map.place.stays.show.more = 显示更多（还剩 { $remaining } 项）
+
 journal.window.map.place.visibility.hidden = · 已隐藏
 
 journal.window.map.response.accuracy.busy = 位置精度已在下载。
@@ -4418,6 +4472,10 @@ journal.window.map.text.loading = 正在加载…
 journal.window.map.text.loading.this.day.s.location = 正在加载这一天的位置…
 
 journal.window.map.text.loading.your.journal.s.location = 正在加载你的 journal 的位置…
+
+journal.window.map.time.since = 从 { $start } 开始
+
+journal.window.map.time.until = 直到 { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = 已隐藏的地点不会显示在地图上。你的 journal 每天写下你去过哪里时会略去该地点，搜索结果、已连接的智能体和活动都不会显示这部分信息。此后生成的每日简报也会略去该地点。
 
@@ -4539,6 +4597,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = 你的 j
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = 你的 journal 推算出的停留
 
+journal.window.map.window.explanation.a.visit.your.device.reported = 你的设备报告的一次经过
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = 你的手机报告的一次经过
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = 大致位置：每个读数只精确到几公里以内，足够标明城镇，不足以标明建筑物。
@@ -4592,7 +4652,7 @@ journal.window.entities.detail.tab.voice = 声音
 
 journal.window.entities.detail.tab.manage = 管理
 
-journal.window.entities.detail.hero.clue.badge = 线索
+journal.window.entities.detail.hero.clue.badge = 分面线索
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } 已隐藏
 

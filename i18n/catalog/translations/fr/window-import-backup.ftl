@@ -150,7 +150,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
     *[other] il y a { $count } semaines
     }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -462,6 +466,10 @@ journal.window.backup.copy.offload.disable.note = les anciens fichiers d’origi
 
 journal.window.backup.copy.offload.enable.hint = choisis quelle quantité d’anciens médias peut quitter cet ordinateur après vérification de la sauvegarde.
 
+journal.window.backup.copy.offload.help.budget.gb = espace maximal sur cet ordinateur pour les médias d’origine (audio, vidéo et images de l’écran) avant que des fichiers d’origine sauvegardés plus anciens figurent dans la liste pour être retirés.
+
+journal.window.backup.copy.offload.help.floor.gb = espace disponible minimal à conserver sur ce disque.
+
 journal.window.backup.copy.offload.invalid.limits = saisis un nombre positif par limite, puis enregistre à nouveau.
 
 journal.window.backup.copy.offload.labels.budget.gb = budget de médias d’origine
@@ -495,6 +503,8 @@ journal.window.backup.copy.offload.labels.projected = sur cet ordinateur après 
 journal.window.backup.copy.offload.labels.proposed = retrait proposé sur cet ordinateur
 
 journal.window.backup.copy.offload.labels.raw.media = sur cet ordinateur
+
+journal.window.backup.copy.offload.labels.under.one.mb = moins de 1 { $slot1 }
 
 journal.window.backup.copy.offload.labels.under.one.mib = moins de 1 { $slot1 }
 
@@ -1327,6 +1337,12 @@ journal.window.export.days.count = { $count ->
     *[other] { $count } jours
     }
 
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } jour
+        [many] { $count } de jours
+       *[other] { $count } jours
+    }
+
 journal.window.export.disambig.backup = sauvegarde : copies chiffrées régulières. configure ou restaure sur la page de sauvegarde.
 
 journal.window.export.disambig.export = exportation : un ZIP portable créé une seule fois à partir de ce journal, avec tes paramètres et tes identifiants.
@@ -1399,6 +1415,12 @@ journal.window.export.files.count = { $count ->
     [one] { $count } fichier
     [many] { $count } de fichiers
     *[other] { $count } fichiers
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+        [one] { $count } fichier
+        [many] { $count } de fichiers
+       *[other] { $count } fichiers
     }
 
 journal.window.export.measure.failed = impossible de finir de mesurer la taille de ton journal. essaie de vérifier à nouveau avant de préparer une copie.
@@ -2805,7 +2827,7 @@ journal.window.import.journal.archive.confirm.title = fusionner cet export dans 
 
 journal.window.import.journal.archive.start.merge = lancer la fusion
 
-journal.window.import.keep.description = importe tes notes, listes de tâches et pièces jointes Google Keep
+journal.window.import.keep.description = importe tes notes, listes de tâches et pièces jointes Google Keep, ainsi que tes blogs Blogger, depuis une exportation Google Takeout
 
 journal.window.import.keep.guide = dans Google Takeout, sélectionne Keep et exporte-le en ZIP. choisis ce ZIP ici. tu peux vérifier les notes à importer et choisir de garder ou non une copie de leurs pièces jointes.
 

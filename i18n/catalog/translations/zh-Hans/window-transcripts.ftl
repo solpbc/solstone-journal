@@ -346,6 +346,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = 在网络中管理 →
 
+journal.window.health.glance.devices.not.adding.recently = 最近未添加内容
+
 journal.window.health.glance.devices.pair.pair.a.device = 配对设备 →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = 在网络中查看你的设备 →
@@ -413,7 +415,7 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 journal.window.health.history.held.count = { $quantity ->
-    *[other] { $count } 项已暂放
+    *[other] 较早的 { $count } 项已暂放
 }
 
 journal.window.health.history.rate.hourly = 大约每小时 { $rate }
@@ -468,7 +470,7 @@ journal.window.health.integrity.details.trigger = 详细信息
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = 这份保留的导入文件与到达时保存的校验和已不一致。从备份恢复一份副本，或重新导入源文件。
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = 这份原始文件与到达时保存的校验和已不一致。如果有备份，可以从中恢复副本。也可以把发生变化的文件移到回收站。已保存的转写或段内文字会保留。
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = 这份原始文件与到达时保存的校验和已不一致。如果有备份，可以从中恢复副本；也可以把发生变化的文件移到回收站，已保存的转写或文字仍保持完好。
 
 journal.window.health.integrity.finding.checksum.mismatch.title = 磁盘上的原始文件已改变
 
@@ -530,11 +532,11 @@ journal.window.health.integrity.finding.low.disk.title = 你的 journal 所在�
 
 journal.window.health.integrity.finding.missing.original.action = 记为缺失
 
-journal.window.health.integrity.finding.missing.original.body = 这段内容的原始文件不在磁盘上，也没有移除记录。已保存的转写或段内文字保持完好。
+journal.window.health.integrity.finding.missing.original.body = 这份原始文件不在磁盘上，也没有移除记录。已保存的转写或文字保持完好。
 
 journal.window.health.integrity.finding.missing.original.confirm.action = 记为缺失
 
-journal.window.health.integrity.finding.missing.original.confirm.body = 这会清除这段内容的提醒，并记下原始文件在磁盘上缺失。已保存的转写或段内文字保持完好。存储状态仍会将该文件记为缺失，且没有删除记录。
+journal.window.health.integrity.finding.missing.original.confirm.body = 这会清除这个条目的提醒，并记下原始文件在磁盘上缺失。已保存的转写或文字保持完好。存储状态仍会将该文件记为缺失，且没有删除记录。
 
 journal.window.health.integrity.finding.missing.original.confirm.title = 把这份原始文件记为缺失？
 
@@ -594,7 +596,7 @@ journal.window.health.integrity.finding.trash.original.action = 把原始文件�
 
 journal.window.health.integrity.finding.trash.original.confirm.action = 移到回收站
 
-journal.window.health.integrity.finding.trash.original.confirm.body = 这会把 { $file } 移到回收站。你可以在文件被抹掉前从回收站恢复。这段内容的其余部分保持完好。
+journal.window.health.integrity.finding.trash.original.confirm.body = 这会把 { $file } 移到回收站，你可以在抹掉日期前从回收站恢复。已保存的转写或文字保持完好。
 
 journal.window.health.integrity.finding.trash.original.confirm.title = 把原始文件移到回收站？
 
@@ -606,17 +608,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = 移到�
 
 journal.window.health.integrity.finding.undeclared.facet.added = 已将“{ $facet }”添加到设置。
 
-journal.window.health.integrity.finding.undeclared.facet.body = 文件夹“{ $facet }”存在于你的 journal 的分面目录中，但未在设置里列出。
+journal.window.health.integrity.finding.undeclared.facet.body = “{ $facet }”在你的 journal 里，但未在你的分面设置里列出。添加后，它会回到你的视图里；移到回收站则会把这个分面和保存在其中的所有内容放进回收站，你可以在抹掉日期前从回收站恢复。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = 这会把“{ $facet }”文件夹移到回收站。你可以在文件夹被抹掉前从回收站恢复。
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = 这会把“{ $facet }”分面和保存在其中的所有内容移到回收站。你的每日转写和原始文件保持完好，你可以在抹掉日期前从回收站恢复。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = 把分面文件夹“{ $facet }”移到回收站？
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = 把“{ $facet }”移到回收站？
 
-journal.window.health.integrity.finding.undeclared.facet.title = 分面文件夹未在设置里列出
+journal.window.health.integrity.finding.undeclared.facet.title = 在你的 journal 里发现未列出的分面
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = 已把“{ $facet }”移到回收站。
 
-journal.window.health.integrity.finding.zero.byte.body = 这份原始文件在磁盘上为 0 字节，无法打开或播放。把它移到回收站后，这个段的其余部分仍保持完好。
+journal.window.health.integrity.finding.zero.byte.body = 这份原始文件在磁盘上为 0 字节，无法打开或播放。把它移到回收站后，已保存的转写或文字仍保持完好。
 
 journal.window.health.integrity.finding.zero.byte.title = 空的原始媒体文件
 
@@ -666,6 +668,8 @@ journal.window.health.integrity.link.open.storage = 打开存储空间设置
 
 journal.window.health.integrity.loading = 正在检查 journal 完整性…
 
+journal.window.health.integrity.maintenance.heading = 维护
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
        *[other] 再显示 { $count } 条维护项
     }
@@ -698,7 +702,7 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = 全部记为缺失
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = 这会将较早的原始文件记为缺失，它们将从此列表中移除。已保存的转写或段内文字保持完好。存储状态仍会将这些文件记为缺失，且没有删除记录。
+journal.window.health.integrity.older.missing.bulk.confirm.body = 这会将这些较早缺失的原始文件记为缺失，它们将不再显示在此列表中。已保存的转写或文字保持完好。存储状态仍会将这些文件记为缺失，且没有删除记录。
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
     *[other] 把这 { $count } 份更早的原始文件全部记为缺失？
@@ -706,10 +710,10 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
 
 journal.window.health.integrity.older.missing.bulk.done = 已记下更早的缺失原始文件。
 
-journal.window.health.integrity.older.missing.one.confirm.body = 这会将这份较早的原始文件记为缺失，它将从此列表中移除。已保存的转写或段内文字保持完好。存储状态仍会将该文件记为缺失，且没有删除记录。
+journal.window.health.integrity.older.missing.one.confirm.body = 这会将这份较早缺失的原始文件记为缺失，它将不再显示在此列表中。已保存的转写或文字保持完好。存储状态仍会将该文件记为缺失，且没有删除记录。
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-    *[other] 有 { $count } 段内容缺少原始文件。文件缺失时还未开始保留删除记录。
+    *[other] 有 { $count } 个较早的条目缺少原始文件。文件缺失时还未开始保留删除记录。
 }
 
 journal.window.health.integrity.older.missing.trigger = 检查更早的列表
@@ -929,6 +933,10 @@ journal.window.health.service.names.convey.web.interface = 网页界面
 journal.window.health.service.names.cortex.model.runtime = 模型运行时
 
 journal.window.health.service.names.importer.file.importer = 文件导入器
+
+journal.window.health.service.names.mcp = solstone.me 中继
+
+journal.window.health.service.names.mcp.local.door = 智能体直接连接
 
 journal.window.health.service.names.observe.screen.audio = 屏幕和音频
 
@@ -1587,6 +1595,250 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = 原名 { $path }
 
 journal.window.notes.transcript.source = 来源：{ $path }
+
+journal.window.notifications.back = 通知
+
+journal.window.notifications.device.mac.update.named.body = 在 { $device_name } 上打开 solstone 应用检查更新。可能还需要下载。
+
+journal.window.notifications.device.mac.update.named.title = { $device_name } 上有可用的 solstone 更新
+
+journal.window.notifications.device.mac.update.unnamed.body = 在那台 mac 上打开 solstone 应用检查更新。可能还需要下载。
+
+journal.window.notifications.device.mac.update.unnamed.title = 你的一台 mac 上有可用的 solstone 更新
+
+journal.window.notifications.device.windows.offline.named.body = { $device_name } 连不上你的 journal。连不上期间，各项内容会继续保存在那台 PC 上。在 { $device_name } 上打开 solstone 应用检查连接。
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } 未能连上你的 journal
+
+journal.window.notifications.device.windows.offline.resolved.named.body = { $device_name } 曾连不上你的 journal，后来又能连上了。如果你想检查连接，可以在 { $device_name } 上打开 solstone 应用。
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = 那台 PC 曾连不上你的 journal，后来又能连上了。如果你想检查连接，可以在那里打开 solstone 应用。
+
+journal.window.notifications.device.windows.offline.unnamed.body = 那台 PC 连不上你的 journal。连不上期间，各项内容会继续保存在那台 PC 上。在那里打开 solstone 应用检查连接。
+
+journal.window.notifications.device.windows.offline.unnamed.title = 你的一台 windows PC 未能连上你的 journal
+
+journal.window.notifications.device.windows.permission.named.body = { $device_name } 上有来源在 windows 中需要权限。在 { $device_name } 上打开 solstone 应用检查来源。
+
+journal.window.notifications.device.windows.permission.named.title = { $device_name } 上有来源需要你授予权限
+
+journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } 上曾有来源在 windows 中需要权限，后来已解决。如果你想检查来源，可以在 { $device_name } 上打开 solstone 应用。
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = 那台 PC 上曾有来源在 windows 中需要权限，后来已解决。如果你想检查来源，可以在那台 PC 上打开 solstone 应用。
+
+journal.window.notifications.device.windows.permission.unnamed.body = 那台 PC 上有来源在 windows 中需要权限。在那台 PC 上打开 solstone 应用检查来源。
+
+journal.window.notifications.device.windows.permission.unnamed.title = 你的一台 windows PC 上有来源需要你授予权限
+
+journal.window.notifications.device.windows.stopped.named.body = { $device_name } 上的接收遇到了问题。在 { $device_name } 上打开 solstone 应用查看发生了什么。
+
+journal.window.notifications.device.windows.stopped.named.title = { $device_name } 上的接收遇到了问题
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = { $device_name } 上的接收曾遇到问题，后来已解决。如果你想检查，可以在 { $device_name } 上打开 solstone 应用。
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = 那台 PC 上的接收曾遇到问题，后来已解决。如果你想检查，可以在那台 PC 上打开 solstone 应用。
+
+journal.window.notifications.device.windows.stopped.unnamed.body = 那台 PC 上的接收遇到了问题。在那台 PC 上打开 solstone 应用查看发生了什么。
+
+journal.window.notifications.device.windows.stopped.unnamed.title = 你的一台 windows PC 上的接收遇到了问题
+
+journal.window.notifications.devices.empty = 没有设备开启提醒
+
+journal.window.notifications.devices.failed = 无法加载这个设备列表
+
+journal.window.notifications.door.count = { $count ->
+   *[other] 你的 journal 里有 { $count } 条未读通知
+}
+
+journal.window.notifications.door.cta = 查看通知
+
+journal.window.notifications.door.unknown = 最近的通知
+
+journal.window.notifications.door.zero = 已全部跟上
+
+journal.window.notifications.empty = 还没有通知
+
+journal.window.notifications.failed = 无法打开这条通知
+
+journal.window.notifications.filter.all = 全部
+
+journal.window.notifications.filter.unread = { $count ->
+   *[other] 未读（{ $count }）
+}
+
+journal.window.notifications.group.earlier = 更早
+
+journal.window.notifications.group.today = 今天
+
+journal.window.notifications.group.yesterday = 昨天
+
+journal.window.notifications.loading = 正在加载通知…
+
+journal.window.notifications.locked = 这个 journal 已锁定
+
+journal.window.notifications.mark.read = 标为已读
+
+journal.window.notifications.mark.shown = { $count ->
+   *[other] 把显示的 { $count } 条标为已读
+}
+
+journal.window.notifications.mark.unread = 标为未读
+
+journal.window.notifications.more = 加载更早的通知
+
+journal.window.notifications.offline = 现在连不上你的 journal
+
+journal.window.notifications.old = 这个 journal 还不保存通知历史
+
+journal.window.notifications.open = 打开
+
+journal.window.notifications.open.agents = 打开“智能体”
+
+journal.window.notifications.open.backup = 打开“备份”
+
+journal.window.notifications.open.device = 查看这台设备
+
+journal.window.notifications.open.network = 打开“网络”
+
+journal.window.notifications.open.status = 打开“状态”
+
+journal.window.notifications.open.storage = 打开存储空间设置
+
+journal.window.notifications.open.thinking = 打开“思考”
+
+journal.window.notifications.page.lede = 保存在你的 journal 里。在这里阅读其中一条，就会在你已打开提醒的浏览器中关闭对应的提醒。
+
+journal.window.notifications.page.title = 通知
+
+journal.window.notifications.permission.allow = 允许提醒
+
+journal.window.notifications.permission.allowed = 已允许提醒
+
+journal.window.notifications.permission.blocked = 已阻止提醒
+
+journal.window.notifications.placeholder.body = 在你打开并在屏幕上显示之前，没有任何通知会标记为已读。
+
+journal.window.notifications.placeholder.title = 选择通知
+
+journal.window.notifications.read = 已读
+
+journal.window.notifications.registration = 这些设备可以显示提醒。无论哪种情况，通知都会保留在这个列表里。
+
+journal.window.notifications.rejected = 你的 journal 没有保存那项更改
+
+journal.window.notifications.remote.sync = 已从另一台设备更新。
+
+journal.window.notifications.remove = 移除
+
+journal.window.notifications.remove.confirm.body = 这样做会将这条通知从你所有设备的通知历史中清除。
+
+journal.window.notifications.remove.confirm.cancel = 取消
+
+journal.window.notifications.remove.confirm.ok = 移除
+
+journal.window.notifications.remove.confirm.title = 要从你的列表中移除这条通知吗？
+
+journal.window.notifications.remove.note = 这样做只会将这条通知从这个列表中移除。问题本身不会因此消除。
+
+journal.window.notifications.remove.short = 移除
+
+journal.window.notifications.remove.warning = 这样做只会从你的列表中移除这条通知。在修复之前，警告本身仍然有效。
+
+journal.window.notifications.retry = 重试
+
+journal.window.notifications.settings.browser.default = 当这个浏览器中有打开的 journal 标签页时，显示系统横幅。
+
+journal.window.notifications.settings.browser.denied = 这个浏览器已阻止这个地址的通知。在你的浏览器设置中允许这个网站的通知，然后重新加载这个视图。
+
+journal.window.notifications.settings.browser.embedded = 当你的 journal 在 solstone 应用内打开时，由该应用处理这台设备的提醒。
+
+journal.window.notifications.settings.browser.granted = 这个浏览器中的提醒已开启。
+
+journal.window.notifications.settings.browser.test = 发送测试提醒
+
+journal.window.notifications.settings.browser.test.failed = journal 没有确认这次测试。
+
+journal.window.notifications.settings.browser.test.saved = 已保存在通知历史中。
+
+journal.window.notifications.settings.browser.title = 这个浏览器中的提醒
+
+journal.window.notifications.settings.browser.turn.on = 打开浏览器提醒
+
+journal.window.notifications.settings.browser.unsupported = 这个浏览器不支持系统通知横幅。你仍然可以在通知历史中阅读所有内容。
+
+journal.window.notifications.settings.devices.ambiguous = 无法从这里暂停
+
+journal.window.notifications.settings.devices.ambiguous.note = 这项提醒注册无法在这里匹配到单一设备。换到那台设备上更改提醒。
+
+journal.window.notifications.settings.devices.empty = 还没有已配对的设备注册提醒。在你手机或电脑上的 solstone 应用中打开提醒。
+
+journal.window.notifications.settings.devices.failed = 无法加载已配对设备列表。
+
+journal.window.notifications.settings.devices.lede = 每台设备上次注册提醒的时间。暂停会停止那台设备上的新提醒，但不会解除配对。
+
+journal.window.notifications.settings.devices.network = 打开“网络”
+
+journal.window.notifications.settings.devices.pause = 暂停提醒
+
+journal.window.notifications.settings.devices.paused = 提醒已暂停
+
+journal.window.notifications.settings.devices.paused.note = 继续提醒只会恢复来自你的 journal 的提醒。该设备的设置里仍需开启提醒。
+
+journal.window.notifications.settings.devices.registered = 上次注册：{ $time }
+
+journal.window.notifications.settings.devices.resume = 继续提醒
+
+journal.window.notifications.settings.devices.this = 这台设备
+
+journal.window.notifications.settings.devices.title = 已注册接收提醒的已配对设备
+
+journal.window.notifications.settings.devices.unpair = 要将设备与你的 journal 解除配对，打开“网络”。
+
+journal.window.notifications.settings.history.body = 即使提醒已关闭，也能阅读保存在你的 journal 里的每条通知。
+
+journal.window.notifications.settings.history.title = 通知历史
+
+journal.window.notifications.stale = 数量可能已过时
+
+journal.window.notifications.stale.saved = 正在显示 { $time } 保存的通知。未读数量可能已过时。
+
+journal.window.notifications.state.resolved = 已解决
+
+journal.window.notifications.state.withdrawn = 已撤回
+
+journal.window.notifications.today = 今天
+
+journal.window.notifications.today.count = { $count ->
+   *[other] 通知 · { $count }
+}
+
+journal.window.notifications.today.stale = 通知 · 数量可能已过时
+
+journal.window.notifications.today.unknown = 通知
+
+journal.window.notifications.today.zero = 通知
+
+journal.window.notifications.undo.action = 撤销
+
+journal.window.notifications.undo.text = { $count ->
+   *[other] 已将 { $count } 条标为已读。新到的通知保持未读。
+}
+
+journal.window.notifications.unread = 未读
+
+journal.window.notifications.unread.empty = 没有未读通知
+
+journal.window.notifications.week.deleted.body = 那份每周回顾已删除，所以摘要已从这条通知中移除。
+
+journal.window.notifications.week.deleted.title = 这一周已不在你的 journal 里
+
+journal.window.notifications.week.failed.body = 在这一周加载到屏幕上之前，这条通知会保持未读。
+
+journal.window.notifications.week.failed.title = 无法加载这一周
+
+journal.window.notifications.week.loading = 正在从你的 journal 加载这一周…
+
+journal.window.notifications.week.open = 在“今天”中打开
 
 journal.window.speakers.accessible.name.apply.assignment = 应用指定
 
@@ -2385,7 +2637,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 没有可撤销的已保存声音。
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }：目前没有
+journal.window.speakers.quality.buckets.empty = 目前没有：{ $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
     *[other] { $count } 句较长发言
@@ -3237,7 +3489,11 @@ journal.window.transcripts.kind.pages = 页面
 
 journal.window.transcripts.kind.photos = 照片
 
+journal.window.transcripts.legend.failed = 无法处理
+
 journal.window.transcripts.link.label.open.full.body.day = 打开当天的完整身体数据
+
+journal.window.transcripts.link.label.open.in.map = 在地图中打开
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
     *[other] 这个段仅保存位置信息：{ $readings } 条读数。

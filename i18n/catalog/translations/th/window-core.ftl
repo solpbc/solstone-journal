@@ -190,6 +190,20 @@ journal.setup.mark.title = เครื่องหมายของ journal �
 
 journal.setup.mark.try.another = ลองแบบอื่น
 
+journal.setup.name.error.invalid = ป้อนชื่อของคุณเป็นข้อความธรรมดา
+
+journal.setup.name.error.path = ป้อนชื่อ ไม่ใช่พาธของไฟล์
+
+journal.setup.name.error.placeholder = ป้อนชื่อที่ใช้เรียกคุณ ไม่ใช่คำเรียกทั่วไป journal ของคุณใช้ชื่อนี้เพื่อแยกแยะคุณจากคนอื่น
+
+journal.setup.name.error.required = ป้อนชื่อที่คุณต้องการให้ journal ของคุณใช้
+
+journal.setup.name.help = journal ของคุณใช้ชื่อนี้ในสรุปและข้อความถอดเสียง และใช้แยกแยะว่าเสียงไหนเป็นของคุณ คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า
+
+journal.setup.name.label = ชื่อของคุณ
+
+journal.setup.name.placeholder = ชื่อต้น หรือชื่อที่ใช้เรียกคุณ
+
 journal.setup.refusal.action.is.required = ต้องระบุ action
 
 journal.setup.refusal.attempt.id.is.required = ต้องระบุ { $attempt_id_value }
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = แก้สิทธิ์ของ ~/
 journal.setup.wrapper.retire.failed = นำเครื่องมือบรรทัดคำสั่งของเวอร์ชันเก่าออกไม่ได้: { $error }
 
 journal.setup.wrapper.retry = ระบบจะลองอีกครั้งเมื่อเรียกใช้การตั้งค่าครั้งถัดไป
+
+journal.window.access.notice.removed.body = รายการนี้ไม่มีสิทธิ์เข้าถึงแล้ว
+
+journal.window.access.notice.still.body = รายการนี้ยังมีสิทธิ์เข้าถึงอยู่
 
 journal.window.body.accessible.name.body.views = มุมมองข้อมูลร่างกาย
 
@@ -609,6 +627,8 @@ journal.window.body.document.words.source = คำจากแหล่งข้
 journal.window.body.empty.workouts.import = ยังไม่มีรายการ นำเข้าการออกกำลังกายของคุณจากไฟล์ที่ดาวน์โหลดจาก Strava ใน{ $import_link_start }หน้านำเข้า{ $import_link_end }
 
 journal.window.body.empty.workouts.import.resources = ถ้า journal ของคุณทำงานบนคอมพิวเตอร์ คุณยังนำเข้าไฟล์ที่ส่งออกจาก Apple Health ในหน้านำเข้า หรือนำเข้าข้อมูล Oura จากบรรทัดคำสั่งบนคอมพิวเตอร์เครื่องนั้นได้ { $docs_link_start }อ่านเรื่องการนำเข้าข้อมูลร่างกาย{ $docs_link_end }
+
+journal.window.body.empty.workouts.sources = ถ้า journal ของคุณทำงานบนคอมพิวเตอร์ คุณยังนำเข้าไฟล์ที่ส่งออกจาก Apple Health ในหน้านำเข้า หรือเชื่อมต่อ { $oura_link_start }Oura{ $oura_link_end } หรือ { $garmin_link_start }Garmin{ $garmin_link_end } ในหน้าแหล่งข้อมูลได้
 
 journal.window.body.error.day.detail = วันที่ไม่ถูกต้อง
 
@@ -1801,16 +1821,16 @@ journal.window.home.link.label.pair.a.device = จับคู่อุปกร
 journal.window.home.link.label.try.again.on.the.thinking.page = ลองอีกครั้งในหน้าการคิด →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   *[other] ชุดนี้อ้างอิงข้อมูลที่ประมวลผลแล้ว { $processed_segments } จาก { $batch_segments } ช่วง และ { $activity_quantity ->
-       *[other] กิจกรรม { $processed_activities } จาก { $batch_activities } รายการ
+       *[other] ครอบคลุม { $processed_segments } จาก { $batch_segments } รายการ และ{ $activity_quantity ->
+           *[other] กิจกรรม { $processed_activities } จาก { $batch_activities } รายการจากการอัปเดตนี้
+        }
     }
-}
 
-journal.window.home.narrative.coverage.clock = นี่คือเวลาประมวลผล ไม่ใช่เวลาที่กิจกรรมเกิดขึ้น
+journal.window.home.narrative.coverage.clock = นี่คือเวลาที่ journal ของคุณประมวลผล ไม่ใช่เวลาที่เกิดขึ้น
 
 journal.window.home.narrative.coverage.overlap = รายการอาจซ้อนกันได้ สรุปนี้ครอบคลุมเพียงบางส่วนของวัน
 
-journal.window.home.narrative.coverage.started = ช่วงเวลาประมวลผลเริ่มที่ { $start_time }
+journal.window.home.narrative.coverage.started = นับรวมรายการที่ประมวลผลตั้งแต่ { $start_time }
 
 journal.window.home.narrative.updated.timestamp = อัปเดตเมื่อ { $updated_at }
 
@@ -2546,6 +2566,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = วันนี้
+
 journal.window.home.week.peek.briefing = จากสรุปรายวันของ{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = เปิดช่วงเวลานั้น →
@@ -2658,6 +2680,8 @@ journal.window.items.filter.label = กรองรายการ
 
 journal.window.items.filter.placeholder = กรองตามชื่อ ไฟล์ หรือตัวอย่าง
 
+journal.window.items.import.generic = ไฟล์ที่นำเข้า
+
 journal.window.items.kind.documents = เอกสาร
 
 journal.window.items.kind.notes = โน้ต
@@ -2678,6 +2702,8 @@ journal.window.items.notice.degraded = อ่านบางรายการ�
 
 journal.window.items.notice.scope.missing = โฟลเดอร์หรือการนำเข้าดังกล่าวไม่ได้แสดงในรายการแล้ว
 
+journal.window.items.photo.untitled = รูปภาพ
+
 journal.window.items.reader.ai.description = คำอธิบายที่สร้างขึ้น
 
 journal.window.items.reader.choose = เลือกรายการเพื่ออ่านที่นี่
@@ -2691,6 +2717,8 @@ journal.window.items.reader.merged.fallback = หลายรายการจ�
 journal.window.items.reader.no.description = ยังไม่มีคำอธิบายที่บันทึกไว้สำหรับรูปภาพนี้
 
 journal.window.items.reader.open.day = เปิดในข้อความถอดเสียง
+
+journal.window.items.reader.open.photo.day = เปิดวันนั้น
 
 journal.window.items.reader.screen.text = ข้อความบนหน้าจอ
 
@@ -3208,6 +3236,8 @@ journal.window.search.response.search.failed = ตอนนี้ค้นหา
 journal.window.search.response.segment.invalid = คีย์ของช่วงไม่ถูกต้อง
 
 journal.window.search.status.details = รายละเอียด
+
+journal.window.search.status.empty.query = พิมพ์คำหรือวลีเพื่อค้นหาใน journal ของคุณ
 
 journal.window.search.status.entry.failed = เปิดรายการนี้ไม่ได้{ $slot1 }{ $detail }
 
@@ -3867,6 +3897,32 @@ journal.window.shared.websocket.message.live.updates.connected = เชื่อ
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = กำลังเชื่อมต่อใหม่ บางฟีเจอร์อาจทำงานล่าช้า
 
+journal.window.shared.websocket.modal.action.try.now = ลองตอนนี้
+
+journal.window.shared.websocket.modal.action.trying = กำลังลอง…
+
+journal.window.shared.websocket.modal.helper.long = ยังคงลองอยู่ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่และเครือข่ายใช้งานได้
+
+journal.window.shared.websocket.modal.offline.helper = จะลองอีกครั้งโดยอัตโนมัติเมื่อกลับมาออนไลน์
+
+journal.window.shared.websocket.modal.offline.status = อุปกรณ์นี้ออฟไลน์อยู่
+
+journal.window.shared.websocket.modal.sr.lost = การเชื่อมต่อขาดหาย กำลังเชื่อมต่อกับ journal ของคุณใหม่
+
+journal.window.shared.websocket.modal.sr.offline = อุปกรณ์นี้ออฟไลน์อยู่ จะลองอีกครั้งเมื่อกลับมาออนไลน์
+
+journal.window.shared.websocket.modal.sr.reconnected = เชื่อมต่อกับ journal ของคุณใหม่แล้ว
+
+journal.window.shared.websocket.modal.sr.still.trying = ยังคงพยายามเชื่อมต่อกับ journal ของคุณใหม่
+
+journal.window.shared.websocket.modal.status.trying = กำลังลองตอนนี้ · ครั้งที่ { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+   *[other] จะลองอีกครั้งในอีก { $seconds } วินาที · ลองไปแล้ว { $attempts } ครั้ง
+    }
+
+journal.window.shared.websocket.modal.title = กำลังเชื่อมต่อกับ journal ของคุณใหม่
+
 journal.window.shared.websocket.reconnect.failed.history = การลองเชื่อมต่อใหม่ครั้งล่าสุดไม่สำเร็จ เวลาที่ลองล่าสุด: { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = การลองเชื่อมต่อใหม่ครั้งล่าสุดไม่สำเร็จ ยังไม่มีบันทึกการลองเชื่อมต่อใหม่
@@ -4089,7 +4145,7 @@ journal.window.view.body.description = การนอนหลับ การ�
 
 journal.window.view.body.label = ร่างกาย
 
-journal.window.view.body.source = จากข้อมูลที่คุณนำเข้า
+journal.window.view.body.source = จากแหล่งข้อมูลที่เชื่อมต่อและข้อมูลที่คุณนำเข้า
 
 journal.window.view.curation.description = การเปลี่ยนแปลงที่ journal ของคุณเสนอให้คุณยอมรับหรือข้าม
 
@@ -4166,6 +4222,12 @@ journal.window.view.network.description = จับคู่โทรศัพ�
 journal.window.view.network.label = เครือข่าย
 
 journal.window.view.network.source = อุปกรณ์ของคุณ
+
+journal.window.view.notifications.description = อ่านบททบทวนประจำสัปดาห์ ข้อความแจ้งการเข้าถึง และคำเตือนที่บันทึกไว้ใน journal ของคุณ
+
+journal.window.view.notifications.label = การแจ้งเตือน
+
+journal.window.view.notifications.source = จาก journal ของคุณ รวมถึงเมื่อปิดการเตือนไว้
 
 journal.window.view.search.description = ค้นหาคำและวลีได้ทุกส่วนของ journal ของคุณ
 
@@ -4360,6 +4422,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = สัปดาห์ตั้งแต่ { $start_day } ถึง { $end_day }
+
+journal.window.year.threads.show.more = แสดงเพิ่มเติม (เหลือ { $remaining } รายการ)
 
 journal.window.year.type.labels.company.companies = บริษัท
 

@@ -676,6 +676,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = un altro diario
 
+journal.window.network.window.state.text.app = app
+
 journal.window.network.window.state.text.app.version = versione dell'app
 
 journal.window.network.window.state.text.device.type = tipo di dispositivo
@@ -683,6 +685,8 @@ journal.window.network.window.state.text.device.type = tipo di dispositivo
 journal.window.network.window.state.text.failed.to.unpair = Non è stato possibile dissociare
 
 journal.window.network.window.state.text.nothing.yet = ancora niente
+
+journal.window.network.window.state.text.platform = piattaforma
 
 journal.window.network.window.state.text.reported.name = nome segnalato
 
@@ -900,6 +904,8 @@ journal.window.settings.button.label.no.icon = nessuna icona
 
 journal.window.settings.button.label.no.icon.dot.only = nessuna icona (solo il punto)
 
+journal.window.settings.button.label.notices = notifiche
+
 journal.window.settings.button.label.preview = mostra l'anteprima
 
 journal.window.settings.button.label.profile = profilo
@@ -938,7 +944,11 @@ journal.window.settings.config.detail.macos.backend = Backend non valido: { $slo
 
 journal.window.settings.config.detail.no.section.specified = Nessuna sezione specificata
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = il tuo nome non deve essere un percorso
+journal.window.settings.config.detail.owner.name.invalid = inserisci il tuo nome come testo semplice.
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = inserisci un nome, non un percorso di file.
+
+journal.window.settings.config.detail.owner.name.placeholder = inserisci un nome con cui ti chiamano, non un'etichetta generica. il tuo diario lo usa per distinguerti dagli altri.
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = i suggerimenti di foto del profilo funzionano solo in un diario su computer
 
@@ -1356,7 +1366,7 @@ journal.window.settings.field.label.aliases = alias
 
 journal.window.settings.field.label.audio.with.no.speech = audio senza parlato
 
-journal.window.settings.field.label.backend = backend
+journal.window.settings.field.label.backend = motore del parlato
 journal.window.settings.field.label.backend.european.baseline = backend per le lingue europee
 
 journal.window.settings.field.label.bio = bio
@@ -1573,6 +1583,8 @@ journal.window.settings.group.label.help = aiuto
 
 journal.window.settings.group.label.identity = identità
 
+journal.window.settings.group.label.notices = notifiche
+
 journal.window.settings.group.label.overview = panoramica
 
 journal.window.settings.group.label.this.computer = questo computer
@@ -1727,7 +1739,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = auto - usa
 
 journal.window.settings.option.label.confidential.processing = elaborazione confidenziale
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - forza l'ambiente di esecuzione del processore
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - solo processore
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - forza l'ambiente di esecuzione { $slot2 }
 
@@ -1752,6 +1764,8 @@ journal.window.settings.option.label.local.model = modello locale
 journal.window.settings.option.label.low = Basso
 
 journal.window.settings.option.label.normal = Normale
+
+journal.window.settings.option.label.notices = notifiche
 
 journal.window.settings.option.label.profile = profilo
 
@@ -1826,6 +1840,8 @@ journal.window.settings.plaud.response.auth = { $provider } non accetta più que
 journal.window.settings.plaud.response.busy = il tuo diario sta già controllando { $provider }. riprova quando finisce.
 
 journal.window.settings.plaud.response.callback.invalid = quello non era l'indirizzo di accesso di { $provider }. copia l'indirizzo completo dalla barra del browser e riprova.
+
+journal.window.settings.plaud.response.credentials.unreadable = il tuo diario non ha potuto leggere il tuo accesso a { $provider } salvato. accedi di nuovo o controlla l'archiviazione del tuo diario.
 
 journal.window.settings.plaud.response.download = non è stato possibile scaricare una registrazione da { $provider }. controlla di nuovo più tardi, oppure il tuo diario riproverà se la sincronizzazione oraria è attiva.
 
@@ -2835,6 +2851,8 @@ journal.window.settings.removal.source.recording.meeting.audio = audio della riu
 
 journal.window.settings.removal.source.text.text = testo
 
+journal.window.settings.request.failed.network = non è stato possibile connettersi al tuo diario in questo momento. controlla che sia in esecuzione e riprova.
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = il campo "days" deve essere un intero positivo
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = il campo "enabled" deve essere booleano
@@ -2943,6 +2961,8 @@ journal.window.settings.section.heading.profile = profilo
 
 journal.window.settings.section.heading.removal.history = cronologia delle rimozioni
 
+journal.window.settings.section.heading.storage = archiviazione
+
 journal.window.settings.section.heading.sync = sincronizzazione
 
 journal.window.settings.section.heading.transcription = trascrizione
@@ -2953,7 +2973,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = attivar
 
 journal.window.settings.section.heading.vision = visione
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = i tuoi contenuti originali (audio, video, fotogrammi)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = contenuti originali (audio, video, fotogrammi)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = non è stato possibile aggiungere una faccetta
 
@@ -3169,6 +3189,8 @@ journal.window.settings.storage.warning.disk = il disco è pieno al{ $slot1 }{ $
 
 journal.window.settings.storage.warning.media = i contenuti multimediali non elaborati occupano{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (soglia:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). puoi modificare le impostazioni di conservazione o scegliere "elenca gli originali da rivedere" per vedere quali contenuti multimediali originali sono pronti per la rimozione.
 
+journal.window.settings.storage.warning.media.gb = i contenuti multimediali non elaborati occupano { $current } GB (soglia: { $threshold } GB). puoi modificare le impostazioni di conservazione o scegliere "elenca gli originali da rivedere" per vedere quali contenuti multimediali originali sono pronti per la rimozione.
+
 journal.window.settings.storage.warning.no.automatic.removal = il tuo diario conserva sempre i contenuti multimediali originali, come da impostazioni. non viene aggiunto nulla all'elenco in automatico.
 
 journal.window.settings.stream.override.description = imposta una modalità di conservazione diversa per ogni flusso.
@@ -3196,6 +3218,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = riconoscimento vocale sul dispositivo tramite l'ausiliario { $slot1 } (mudler/{ $slot2 }), incluso su linux e windows. `{ $slot3 }` scarica il modello del parlato su linux; su windows il modello arriva con il diario.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } è in esecuzione su questo dispositivo con il modello vocale incluso nell'app.
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = in locale su questo computer (linux e windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = in locale su questo dispositivo
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - elaborazione locale
 
@@ -3717,11 +3743,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = l'audio è i
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = sincronizza automaticamente le tue registrazioni da { $slot1 } ogni ora.
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = errori in secondo piano che non sono stati mostrati come notifiche.
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = errori in secondo piano che non sono stati mostrati come notifiche
 
 journal.window.settings.visible.text.backup = backup
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = breve descrizione di te usata nei template di IA
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = breve descrizione di te usata nei riepiloghi e nelle note
 
 journal.window.settings.visible.text.build.the.list.of.original.media = elenca i contenuti multimediali originali pronti per la rimozione in base alle impostazioni di conservazione. non viene rimosso nulla finché non lo approvi nella pagina degli originali.
 
@@ -3975,7 +4001,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = nome pre
 
 journal.window.settings.visible.text.preview = anteprima
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = pronomi da usare nei template (soggetto/oggetto/possessivo/riflessivo)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = pronomi per i riepiloghi e le note (soggetto/oggetto/possessivo/riflessivo)
 
 journal.window.settings.visible.text.raw.media = contenuti multimediali non elaborati
 
@@ -3989,6 +4015,8 @@ journal.window.settings.visible.text.results = risultati
 
 journal.window.settings.visible.text.retry = riprova
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = hardware da usare per la trascrizione locale su questo computer
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = preferenza di ambiente di esecuzione per { $slot1 } su questo host
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferenza di ambiente di esecuzione per l'ausiliario { $slot1 } su questo computer
@@ -3999,9 +4027,9 @@ journal.window.settings.visible.text.see.in.health = vedi nello stato ›
 
 journal.window.settings.visible.text.segments = segmenti
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = impostazioni del backend da parlato a testo e dell'elaborazione.
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = impostazioni di conversione da parlato a testo e di elaborazione.
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = motore da parlato a testo da usare per la trascrizione
+journal.window.settings.visible.text.speech.to.text.engine.to.use = quale motore trasforma il parlato in testo
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = impossibile misurare lo spazio usato. le impostazioni di conservazione restano disponibili.{ $slot1 }
 
@@ -4067,7 +4095,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = il tuo nom
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = le tue riunioni di { $slot1 } compaiono nel diario all'ora in cui si sono svolte, con trascrizioni e note. le nuove riunioni e quelle modificate arrivano entro un'ora.
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = le tue informazioni di identità usate nei template di IA e nella trascrizione.
+journal.window.settings.visible.text.your.identity.information.used.in.ai = le tue informazioni di identità usate nei riepiloghi, nelle note e nella trascrizione.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = il tuo diario conserva la chiave e la usa solo per leggere le tue note da { $slot1 }.
 
@@ -4129,6 +4157,10 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact deve ess
 
 journal.window.settings.vision.detail.unknown.category = Categoria sconosciuta:{ $slot1 }{ $name }
 
+journal.window.sources.bluesky.state.attn.storage = il tuo diario non ha potuto salvare nuovi elementi da { $account }. controlla che il tuo diario abbia spazio libero. gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.state.attn.storage.short = non è stato possibile salvare nuovi elementi da { $account }. controlla che il tuo diario abbia spazio libero.
+
 journal.window.sources.catalog.device.glow.desc = uno spazio privato che apri nell'app di solstone per parlare o scrivere nel tuo diario, e mostrare ciò che hai intorno su telefono o tablet.
 journal.window.sources.catalog.device.glow.name = glow
 journal.window.sources.copy.empty.no.devices.are.paired.yet = nessun dispositivo è ancora abbinato.
@@ -4146,6 +4178,146 @@ journal.window.sources.copy.pair.pair.a.device = abbina un dispositivo
 journal.window.sources.copy.retry.try.again = riprova
 
 journal.window.sources.copy.title.sources = fonti
+
+journal.window.sources.devices.attention = alcuni elementi da questo dispositivo non arrivano nel tuo diario.
+
+journal.window.sources.devices.attention.with.sources = il tuo diario ha difficoltà a ricevere { $sources } da questo dispositivo.
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+        [one] 1 dispositivo in attesa del primo caricamento
+        [many] { $count } di dispositivi in attesa del primo caricamento
+       *[other] { $count } dispositivi in attesa del primo caricamento
+    }
+
+journal.window.sources.email.error.storage = il tuo diario non ha potuto salvare ciò che è arrivato dall'email. controlla che il tuo diario abbia spazio libero, poi riprova. i messaggi già nel tuo diario restano.
+
+journal.window.sources.email.gmail.recover.warning = il passaggio a una password per le app rimuove il tuo accesso con Google salvato.
+
+journal.window.sources.email.gmail.signin.warning = se Google concede al tuo diario l'accesso ma il tuo diario non può usare l'accesso, chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari in cui hai usato Accedi con Google per l'account che scegli.
+
+journal.window.sources.email.gmail.signout.warning = quando può, il tuo diario chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari in cui hai usato Accedi con Google per questo account.
+
+journal.window.sources.email.row.attention.storage = non è stato possibile salvare nuove email. controlla che il tuo diario abbia spazio libero.
+
+journal.window.sources.email.steady.action.switch = cambia casella di posta
+
+journal.window.sources.email.switch.banner = casella di posta attuale: { $account }. il cambio la sostituisce solo dopo che hai finito di connettere una nuova casella di posta.
+
+journal.window.sources.email.switch.banner.back = mantieni { $account }
+
+journal.window.sources.ha.add = connetti un'altra casa
+
+journal.window.sources.ha.address = indirizzo di Home Assistant
+
+journal.window.sources.ha.alone = solo eventi della casa
+
+journal.window.sources.ha.cancel = annulla
+
+journal.window.sources.ha.change = se scegli una persona diversa, il tuo diario inizia a salvare i suoi arrivi e le sue partenze da ora in poi.
+
+journal.window.sources.ha.check = controlla ora
+
+journal.window.sources.ha.checked = ultimo controllo
+
+journal.window.sources.ha.confirm = avvia la sincronizzazione
+
+journal.window.sources.ha.connect = accedi a Home Assistant
+
+journal.window.sources.ha.date = data di inizio (facoltativa)
+
+journal.window.sources.ha.description = porta nel tuo diario arrivi, partenze, cambiamenti di porte e serrature, suonate di campanello, allarmi e cambiamenti di alimentazione.
+
+journal.window.sources.ha.disconnect = disconnetti
+
+journal.window.sources.ha.earliest = primo cambiamento trovato
+
+journal.window.sources.ha.edit = cambia indirizzo o persona
+
+journal.window.sources.ha.empty = ancora nessun momento.
+
+journal.window.sources.ha.error.address = inserisci l'indirizzo di rete domestica di Home Assistant, senza nome di pagina o dati di accesso.
+
+journal.window.sources.ha.error.busy = è in corso un altro controllo o accesso. riprova tra poco.
+
+journal.window.sources.ha.error.cancelled = questo accesso è terminato. ricomincia per connetterti.
+
+journal.window.sources.ha.error.changed = l'indirizzo o l'account è cambiato. controlla l'indirizzo e accedi di nuovo.
+
+journal.window.sources.ha.error.date = scegli oggi o una data precedente.
+
+journal.window.sources.ha.error.gap = un cambiamento in Home Assistant manca dallo Storico. controlla quali dispositivi registra Home Assistant.
+
+journal.window.sources.ha.error.history = controlla che lo Storico sia attivo in Home Assistant.
+
+journal.window.sources.ha.error.large = c'è troppa cronologia da leggere in una volta sola.
+
+journal.window.sources.ha.error.login = accedi di nuovo a Home Assistant per riprendere i controlli.
+
+journal.window.sources.ha.error.response = Home Assistant ha inviato una risposta che il tuo diario non ha potuto leggere. controlla la tua versione di Home Assistant.
+
+journal.window.sources.ha.error.selection = scegli di nuovo la tua persona. il tuo diario può comunque salvare gli eventi della casa.
+
+journal.window.sources.ha.error.storage = il tuo diario non ha potuto leggere o salvare la connessione. controlla lo spazio e i permessi sull'unità del tuo diario.
+
+journal.window.sources.ha.error.tracker = questa persona non ha un tracker. collegane uno in Home Assistant per salvare arrivi e partenze.
+
+journal.window.sources.ha.error.trust = scegli HTTPS o conferma di fidarti di questa rete domestica.
+
+journal.window.sources.ha.error.unsupported = il tuo diario non ha potuto confermare che questo indirizzo supporti l'accesso. controlla l'indirizzo e la tua versione di Home Assistant.
+
+journal.window.sources.ha.example = usa l'indirizzo che apri a casa, inclusi http:// o https:// e la porta. sia questo dispositivo sia il tuo diario devono potersi connettere a quell'indirizzo.
+
+journal.window.sources.ha.finish = completa l'accesso
+
+journal.window.sources.ha.grant = accedi sulla tua rete di casa. Home Assistant dà al tuo diario lo stesso accesso che hai tu, incluso il controllo dei dispositivi. il tuo diario usa questo accesso per leggere Home Assistant, mai per controllare i dispositivi.
+
+journal.window.sources.ha.latest = momento più recente
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = ancora nessuno
+
+journal.window.sources.ha.no.devices = ancora nessun dispositivo supportato. una volta connesso, il tuo diario controlla automaticamente se ci sono nuovi dispositivi.
+
+journal.window.sources.ha.off = disconnesso
+
+journal.window.sources.ha.open = apri Home Assistant
+
+journal.window.sources.ha.paste = se il browser non riesce ad aprire l'ultima pagina, copiane l'indirizzo completo e incollalo qui
+
+journal.window.sources.ha.pause = pausa
+
+journal.window.sources.ha.paused = in pausa
+
+journal.window.sources.ha.person = il tuo diario salva i cambiamenti di posizione di questa persona, incluse le zone con nome. salta la cronologia delle posizioni di tutte le altre persone.
+
+journal.window.sources.ha.range = lascia questo campo vuoto per iniziare con gli ultimi dieci giorni. fa un controllo ogni cinque minuti mentre è in esecuzione. Home Assistant potrebbe conservare meno cronologia.
+
+journal.window.sources.ha.recent = momenti recenti
+
+journal.window.sources.ha.remove = la disconnessione ferma i nuovi controlli e conserva i momenti salvati. per rimuovere un momento, apri il suo giorno e spostalo nel cestino.
+
+journal.window.sources.ha.resume = riprendi
+
+journal.window.sources.ha.retry = riprova
+
+journal.window.sources.ha.revoke = il tuo diario ha rimosso l'accesso salvato. apri il tuo profilo di Home Assistant e revoca l'accesso nella sezione sicurezza.
+
+journal.window.sources.ha.since = controllo da
+
+journal.window.sources.ha.through = controllato fino a
+
+journal.window.sources.ha.trust = mi fido di questa rete di casa. con HTTP, qualcuno che può leggere il traffico potrebbe accedere a mio nome e controllare i miei dispositivi.
+
+journal.window.sources.ha.unavailable = il tuo diario non ha potuto connettersi a Home Assistant. controlla l'indirizzo e la rete di casa.
+
+journal.window.sources.ha.untracked = nessun tracker
+
+journal.window.sources.ha.waiting = completa l'accesso, poi torna qui.
+
+journal.window.sources.ha.who = quale persona sei?
+
+journal.window.sources.ha.working = controllo di Home Assistant in corso…
 
 journal.window.sources.lede.when.your.devices.last.added.something = quando i tuoi dispositivi hanno aggiunto qualcosa al tuo diario l'ultima volta.
 
@@ -4172,6 +4344,10 @@ journal.window.sources.months.label.november = novembre
 journal.window.sources.months.label.october = ottobre
 
 journal.window.sources.months.label.september = settembre
+
+journal.window.sources.oura.attention.auth = Oura non accetta più questo accesso. accedi di nuovo per continuare.
+
+journal.window.sources.oura.attention.membership = Oura dice che questo account non ha un abbonamento attivo, quindi non arriva nulla di nuovo. rinnova il tuo abbonamento in Oura per continuare.
 
 journal.window.sources.source.or.date.unit.label.audio = audio
 
@@ -4894,7 +5070,7 @@ journal.window.sources.email.gmail.fold.storage.memory = sul computer del diario
 
 journal.window.sources.email.gmail.fold.provider = se hai scelto un fornitore esterno per il modello del diario, i suoi termini si applicano a ciò che il diario gli invia.
 
-journal.window.sources.email.gmail.fold.revoke = disconnettere rimuove l'accesso Google salvato e ferma la sincronizzazione. puoi anche rimuovere solstone quando vuoi nelle impostazioni di accesso di terze parti dell'account Google. cambiare la password Google interrompe questo accesso.
+journal.window.sources.email.gmail.fold.revoke = disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato. quando può, il tuo diario chiede a Google di rimuovere l'accesso. se Google lo fa, disconnette anche gli altri tuoi diari dove hai usato Accedi con Google per questo account. puoi anche rimuovere solstone nelle impostazioni di accesso di terze parti dell'account Google.
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
@@ -4946,7 +5122,7 @@ journal.window.sources.email.gmail.switch.error.failed = non è stato possibile 
 
 journal.window.sources.email.gmail.switch.receipt = passaggio all'accesso con Google completato. la password per le app è stata rimossa dal diario. la posta e la scelta sono rimaste come prima. puoi eliminare la vecchia password per le app in Google se non ti serve più.
 
-journal.window.sources.email.gmail.disconnect.modal.body = rimuove l'accesso Google salvato e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
+journal.window.sources.email.gmail.disconnect.modal.body = i messaggi già nel diario restano. disconnettere ferma qui la sincronizzazione email e rimuove l'accesso Google salvato.
 
 journal.window.sources.email.gmail.stopped.row = questo accesso Google non funziona più. non arriva nulla di nuovo e i messaggi già nel diario restano. accedi di nuovo o usa una password per le app.
 
@@ -6691,7 +6867,7 @@ journal.window.sources.discovery.reset = mostra tutto
 
 journal.window.sources.discovery.search.aria = cerca fonti da aggiungere
 
-journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o fonti dei dispositivi…
+journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o dispositivi…
 
 journal.window.sources.folders.browse.link = sfoglia elementi
 

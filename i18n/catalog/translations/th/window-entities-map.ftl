@@ -426,7 +426,7 @@ journal.window.entities.copy.scope.whole.journal = journal ทั้งหมด
 
 journal.window.entities.copy.trust.action.failed = เปลี่ยนแปลงเอนทิตีไม่สำเร็จ
 
-journal.window.entities.copy.trust.heading = ความน่าเชื่อถือของข้อมูลระบุตัว
+journal.window.entities.copy.trust.heading = การรวมและชื่ออื่น
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -442,7 +442,7 @@ journal.window.entities.copy.trust.identity.none = ไม่มีข้อม�
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · ชื่ออื่น: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = โหลดรายละเอียดความน่าเชื่อถือของข้อมูลระบุตัวไม่ได้ ลองอีกครั้ง
+journal.window.entities.copy.trust.load.failed = โหลดรายละเอียดการรวมไม่ได้ ลองอีกครั้ง
 
 journal.window.entities.copy.trust.merge.action = ดูตัวอย่างก่อนรวม
 
@@ -721,6 +721,8 @@ journal.window.entities.detail.aliases.other.names = ชื่ออื่น: {
 journal.window.entities.detail.facets.count = { $facets_quantity ->
     *[other] facet { $facets } รายการ
 }
+
+journal.window.entities.detail.hero.clue.title = ชื่อนี้ช่วยคัดแยกช่วงเวลาเข้าใน { $facet }
 
 journal.window.entities.detail.id.description = ชื่อนี้ดูเหมือน ID
 
@@ -1064,6 +1066,8 @@ journal.window.entities.list.sort.recent = ล่าสุด
 
 journal.window.entities.list.sort.type = ตามชนิด
 
+journal.window.entities.merge.confirm.none = รวม
+
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     *[other] รวม { $selected } รายการ
 }
@@ -1079,6 +1083,8 @@ journal.window.entities.merge.evidence.shared.alias = มีชื่ออื�
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] คงไว้แยกกันแล้ว { $total } คู่
 }
+
+journal.window.entities.merge.keep.none = คงไว้แยกกัน
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     *[other] คงไว้แยกกันแล้ว { $processed_quantity ->
@@ -1115,6 +1121,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 journal.window.entities.merge.preview.direction = รวม { $source_name } เข้าใน { $target_name }
 
 journal.window.entities.merge.preview.direction.keep.aka = รวม { $source_name } เข้าใน { $target_name } · เก็บ "{ $source_name }" เป็นชื่ออื่น
+
+journal.window.entities.merge.preview.failed = โหลดตัวอย่างการรวมไม่ได้ ไม่มีการเปลี่ยนแปลงใด ๆ
 
 journal.window.entities.merge.progress = { $done_quantity ->
     *[other] กำลังรวม… { $done } จาก { $total_quantity ->
@@ -1650,6 +1658,32 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
 }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+       *[other] อัปเดตกิจกรรม { $activities } รายการ
+    }
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+       *[other] เพิ่มชื่ออื่น { $aliases } ชื่อ
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+       *[other] เพิ่มอีเมล { $emails } รายการ
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+       *[other] ย้ายโน้ต { $notes } รายการ
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+       *[other] อัปเดตป้ายกำกับผู้พูด { $speaker_labels } รายการ
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+       *[other] เพิ่มตัวอย่างเสียง { $voice_samples } รายการ (หลังรวมมี { $voice_total } รายการ)
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = ไม่มีโน้ต ตัวอย่างเสียง ป้ายกำกับผู้พูด หรือกิจกรรมที่ต้องอัปเดต
+
 journal.window.entities.trust.merge.preview.photo.conflict = ทั้งคู่มีรูปโปรไฟล์ที่เลือกไว้แล้ว จึงเก็บรูปของ "{ $target_name }" ไว้
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
@@ -1661,6 +1695,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = ใช้ "{ $source_name }" เป็นชื่อแทน
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = เลิกซ่อน { $entity_name } แล้ว
 
 journal.window.entities.visible.text.attach.to = เชื่อมโยงกับ
 
@@ -2359,6 +2395,8 @@ journal.window.facets.curation.facet.create.question = กิจกรรมใ�
 
 journal.window.facets.curation.facet.create.scope = facet ใหม่จะเริ่มจากรายการว่างและเพิ่มข้อมูลจากวันถัด ๆ ไป กิจกรรมที่ผ่านมาอยู่ที่เดิม และคุณยังสร้าง facet นี้ภายหลังได้ในการตั้งค่า
 
+journal.window.facets.curation.facet.dismissed.receipt = ปิดคำแนะนำ "{ $facet_name }" แล้ว จะไม่แนะนำอีก
+
 journal.window.facets.curation.list.items = { $preceding_items } และ { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = รวมเป็นเสียงเดียวแล้ว
@@ -2370,6 +2408,8 @@ journal.window.facets.curation.pair.confirm.body = การดำเนิน�
 journal.window.facets.curation.pair.confirm.cancel = เก็บแยกไว้
 
 journal.window.facets.curation.pair.confirm.title = รวมสองเสียงนี้?
+
+journal.window.facets.curation.pair.listen = ฟัง
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = นี่คือป้ายกำกับผู้พูด ไม่ใช่ชื่อ
 
@@ -3297,6 +3337,8 @@ journal.window.facets.experiences.people.account.signout = ลงชื่ออ
 
 journal.window.facets.experiences.people.detail.placeholder = เลือกบุคคลหรือกลุ่มเพื่อดูสิ่งที่คุณแชร์ด้วย
 
+journal.window.facets.experiences.people.empty.detail = เมื่อคุณเชื่อมโยงกับใครสักคนหรือสร้างกลุ่ม สิ่งที่คุณแชร์กับคนเหล่านั้นจะแสดงที่นี่
+
 journal.window.facets.experiences.people.empty.groups = ยังไม่มีกลุ่ม
 
 journal.window.facets.experiences.people.empty.people = ยังไม่ได้เชื่อมโยงกับใคร
@@ -3523,7 +3565,7 @@ journal.window.facets.experiences.sheet.scope.only = ข้อมูลที่
 
 journal.window.facets.experiences.sheet.signin.action = ลงชื่อเข้าใช้ด้วย Atmosphere
 
-journal.window.facets.experiences.sheet.signin.body = การแชร์ใช้บัญชี Atmosphere ของคุณ journal ของคุณจะลงชื่อเข้าใช้บัญชีโดยตรงและเก็บข้อมูลการลงชื่อเข้าใช้
+journal.window.facets.experiences.sheet.signin.body = ลงชื่อเข้าใช้ด้วยบัญชี Bluesky หรือบัญชี Atmosphere ที่เข้ากันได้เพื่อแชร์ประสบการณ์ journal ของคุณจะลงชื่อเข้าใช้โดยตรงและเก็บข้อมูลการลงชื่อเข้าใช้
 
 journal.window.facets.experiences.sheet.signin.heading = ลงชื่อเข้าใช้เพื่อแชร์
 
@@ -3581,9 +3623,9 @@ journal.window.facets.experiences.signin.paste.submit = ลงชื่อเข
 
 journal.window.facets.experiences.signin.waiting = ลงชื่อเข้าใช้ให้เสร็จในหน้าที่เปิดขึ้น หน้าจอนี้จะดำเนินการต่อเองเมื่อคุณเสร็จ
 
-journal.window.facets.experiences.signin.where.help = ไม่บังคับ เว้นว่างไว้เพื่อลงชื่อเข้าใช้ที่ { $default_host } หรือป้อนแฮนเดิล รหัสบัญชี หรือที่อยู่โฮสต์ของคุณเอง
+journal.window.facets.experiences.signin.where.help = ไม่บังคับ เว้นว่างไว้เพื่อลงชื่อเข้าใช้ที่ { $default_host } หรือป้อนแฮนเดิลหรือที่อยู่เซิร์ฟเวอร์ส่วนตัวของคุณ
 
-journal.window.facets.experiences.signin.where.label = แฮนเดิลหรือโฮสต์ Atmosphere ของคุณ
+journal.window.facets.experiences.signin.where.label = แฮนเดิลหรือเซิร์ฟเวอร์ของคุณ
 
 journal.window.facets.experiences.social.error = เชื่อมต่อกับบัญชี Atmosphere ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
 
@@ -4024,6 +4066,16 @@ journal.window.map.entry.open.arrival = จนถึง { $departure } ไม่
 
 journal.window.map.entry.open.departure = ตั้งแต่ { $arrival } ไม่มีรายงานเวลาออก
 
+journal.window.map.entry.photo.margin.inside.place = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m และระยะทั้งหมดนั้นอยู่ภายใน { $place }
+
+journal.window.map.entry.photo.margin.near.place = { $place } อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) อยู่ห่างออกไป { $distance_meters } m ส่วนตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m
+
+journal.window.map.entry.photo.margin.too.wide = ตำแหน่งของรูปภาพอยู่ในระยะ { $margin_meters } m ซึ่งกว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียงได้
+
+journal.window.map.entry.photo.within = ตำแหน่งของรูปภาพ รวมถึงระยะคลาดเคลื่อน อยู่ภายใน { $area }
+
 journal.window.map.entry.precision.approximate = โดยประมาณ
 
 journal.window.map.entry.readings.within = ค่าที่วัดได้ที่นี่ทุกค่ารวมถึงขอบเขตความคลาดเคลื่อนอยู่ภายใน { $area }
@@ -4056,15 +4108,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
     *[other] เปิดในข้อความถอดเสียง: { $count } ช่วง
 }
 
-journal.window.map.entry.visit.margin.inside.place = โทรศัพท์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m และขอบเขตทั้งหมดนั้นอยู่ใน { $place }
+journal.window.map.entry.visit.margin.inside.place = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m และขอบเขตทั้งหมดนั้นอยู่ใน { $place }
 
-journal.window.map.entry.visit.margin.near.place = { $place } อยู่ห่าง { $distance_meters } m โทรศัพท์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
+journal.window.map.entry.visit.margin.near.place = { $place } อยู่ห่าง { $distance_meters } m อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance_meters } m โทรศัพท์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) อยู่ห่าง { $distance_meters } m อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m
 
-journal.window.map.entry.visit.margin.too.wide = โทรศัพท์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m กว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียง
+journal.window.map.entry.visit.margin.too.wide = อุปกรณ์ของคุณระบุตำแหน่งของคุณในระยะ { $margin_meters } m กว้างเกินกว่าจะระบุชื่ออาคารหรือสถานที่ใกล้เคียง
 
-journal.window.map.entry.visit.within = ตำแหน่งจากโทรศัพท์ของคุณรวมถึงขอบเขตความคลาดเคลื่อนอยู่ใน { $area }
+journal.window.map.entry.visit.within = ตำแหน่งจากอุปกรณ์ของคุณรวมถึงขอบเขตความคลาดเคลื่อนอยู่ใน { $area }
 
 journal.window.map.field.label.call.it = ตั้งชื่อว่า
 
@@ -4353,6 +4405,8 @@ journal.window.map.place.recorded.nights = { $quantity ->
     *[other] มี { $count } คืนที่การแวะหรือแวะพักที่นี่กินเวลาอย่างน้อย 2 ชั่วโมงระหว่าง 22:00 ถึง 06:00
 }
 
+journal.window.map.place.stays.show.more = แสดงเพิ่มเติม (เหลืออีก { $remaining } รายการ)
+
 journal.window.map.place.visibility.hidden = · ซ่อนอยู่
 
 journal.window.map.response.accuracy.busy = กำลังดาวน์โหลดข้อมูลความแม่นยำของตำแหน่งอยู่แล้ว
@@ -4418,6 +4472,10 @@ journal.window.map.text.loading = กำลังโหลด…
 journal.window.map.text.loading.this.day.s.location = กำลังโหลดข้อมูลตำแหน่งของวันนั้น…
 
 journal.window.map.text.loading.your.journal.s.location = กำลังโหลดข้อมูลตำแหน่งของ journal ของคุณ…
+
+journal.window.map.time.since = ตั้งแต่ { $start }
+
+journal.window.map.time.until = จนถึง { $end }
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = สถานที่ที่ซ่อนไว้จะไม่ปรากฏบนแผนที่ และ journal ของคุณจะไม่รวมไว้ในคำบรรยายสถานที่ที่คุณไปในแต่ละวัน ทั้งในการค้นหา สำหรับเอเจนต์ที่เชื่อมต่อ และในกิจกรรม สรุปรายวันใหม่ก็จะไม่รวมสถานที่นั้นด้วย
 
@@ -4539,6 +4597,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = ช่�
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = จุดที่แวะพักที่ journal ของคุณระบุ
 
+journal.window.map.window.explanation.a.visit.your.device.reported = การแวะพักที่อุปกรณ์ของคุณรายงาน
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = การแวะที่โทรศัพท์ของคุณรายงาน
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ตำแหน่งโดยประมาณ: ค่าที่วัดได้แต่ละค่าแม่นยำในระยะไม่กี่กิโลเมตร พอระบุชื่อเมืองแต่ระบุอาคารไม่ได้
@@ -4592,7 +4652,7 @@ journal.window.entities.detail.tab.voice = เสียง
 
 journal.window.entities.detail.tab.manage = จัดการ
 
-journal.window.entities.detail.hero.clue.badge = เบาะแส
+journal.window.entities.detail.hero.clue.badge = เบาะแส facet
 
 journal.window.entities.detail.hero.hidden.title = ซ่อน { $entity_name } อยู่
 

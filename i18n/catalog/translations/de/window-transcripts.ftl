@@ -378,6 +378,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = im Netzwerk verwalten →
 
+journal.window.health.glance.devices.not.adding.recently = in letzter Zeit nichts hinzugefügt
+
 journal.window.health.glance.devices.pair.pair.a.device = Gerät koppeln →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = deine Geräte im Netzwerk ansehen →
@@ -454,8 +456,8 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } Element zurückgestellt
-       *[other] { $count } Elemente zurückgestellt
+        [one] { $count } älteres Element zurückgestellt
+       *[other] { $count } ältere Elemente zurückgestellt
     }
 
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
@@ -511,7 +513,7 @@ journal.window.health.integrity.details.trigger = Details
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = diese behaltene Importdatei stimmt nicht mehr mit der Prüfsumme überein, die bei ihrer Ankunft gespeichert wurde. Stelle eine Kopie aus der Sicherung wieder her oder importiere die Quelldatei erneut.
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = diese Originaldatei stimmt nicht mehr mit der Prüfsumme überein, die bei ihrer Ankunft gespeichert wurde. Stelle eine Kopie aus der Sicherung wieder her, falls du eine hast, oder verschiebe die geänderte Datei in den Papierkorb. Gespeicherte Transkripte und Segmenttext bleiben erhalten.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = diese Originaldatei stimmt nicht mehr mit der Prüfsumme überein, die bei ihrer Ankunft gespeichert wurde. stelle eine Kopie aus der Sicherung wieder her, falls du eine hast, oder verschiebe die geänderte Datei in den Papierkorb. gespeicherte Transkripte oder Texte bleiben dabei erhalten.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = Originaldatei auf dem Laufwerk geändert
 
@@ -587,11 +589,11 @@ journal.window.health.integrity.finding.low.disk.title = am Speicherort deines J
 
 journal.window.health.integrity.finding.missing.original.action = als fehlend vermerken
 
-journal.window.health.integrity.finding.missing.original.body = die Originaldatei dieses Segments liegt nicht auf dem Laufwerk. Es wurde keine Entfernung vermerkt. Gespeicherte Transkripte und Segmenttext bleiben erhalten.
+journal.window.health.integrity.finding.missing.original.body = diese Originaldatei liegt nicht auf dem Laufwerk und es wurde keine Entfernung vermerkt. gespeicherte Transkripte oder Texte bleiben erhalten.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = als fehlend vermerken
 
-journal.window.health.integrity.finding.missing.original.confirm.body = dadurch verschwindet die Meldung für dieses Segment, und die Originaldatei wird als auf dem Laufwerk fehlend vermerkt. Gespeicherte Transkripte und Segmenttext bleiben erhalten. In der Speicherübersicht zählt die Datei weiterhin als fehlend ohne Löschvermerk.
+journal.window.health.integrity.finding.missing.original.confirm.body = dadurch verschwindet die Meldung für diesen Eintrag, und die Originaldatei wird als auf dem Laufwerk fehlend vermerkt. gespeicherte Transkripte oder Texte bleiben erhalten. in der Speicherübersicht zählt die Datei weiterhin als fehlend ohne Löschvermerk.
 
 journal.window.health.integrity.finding.missing.original.confirm.title = dieses Original als fehlend vermerken?
 
@@ -651,7 +653,7 @@ journal.window.health.integrity.finding.trash.original.action = Originaldatei in
 
 journal.window.health.integrity.finding.trash.original.confirm.action = in den Papierkorb verschieben
 
-journal.window.health.integrity.finding.trash.original.confirm.body = { $file } wird in den Papierkorb verschoben. Bis zum Löschdatum kannst du die Datei wiederherstellen. Der Rest des Segments bleibt erhalten.
+journal.window.health.integrity.finding.trash.original.confirm.body = { $file } wird in den Papierkorb verschoben. bis zum Löschdatum kannst du die Datei dort wiederherstellen. gespeicherte Transkripte oder Texte bleiben erhalten.
 
 journal.window.health.integrity.finding.trash.original.confirm.title = Originaldatei in den Papierkorb verschieben?
 
@@ -663,17 +665,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = in den P
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" wurde zu den Einstellungen hinzugefügt.
 
-journal.window.health.integrity.finding.undeclared.facet.body = der Ordner "{ $facet }" ist im Facettenverzeichnis deines Journals vorhanden, aber nicht in den Einstellungen aufgeführt.
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" ist in deinem Journal vorhanden, aber nicht in deinen Facetteneinstellungen aufgeführt. wenn du die Facette hinzufügst, erscheint sie wieder in deinen Ansichten; wenn du sie in den Papierkorb verschiebst, landen diese Facette und alles, was darin gespeichert ist, im Papierkorb, aus dem du sie bis zum Löschdatum wiederherstellen kannst.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = der Ordner "{ $facet }" wird in den Papierkorb verschoben. Bis zum Löschdatum kannst du ihn wiederherstellen.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = dadurch werden die Facette "{ $facet }" und alles, was darin gespeichert ist, in den Papierkorb verschoben. deine täglichen Transkripte und Originaldateien bleiben erhalten, und du kannst die Facette bis zum Löschdatum aus dem Papierkorb wiederherstellen.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = Facettenordner "{ $facet }" in den Papierkorb verschieben?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" in den Papierkorb verschieben?
 
-journal.window.health.integrity.finding.undeclared.facet.title = Facettenordner fehlt in den Einstellungen
+journal.window.health.integrity.finding.undeclared.facet.title = nicht aufgeführte Facette in deinem Journal gefunden
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" wurde in den Papierkorb verschoben.
 
-journal.window.health.integrity.finding.zero.byte.body = diese Originaldatei hat auf dem Laufwerk 0 Byte und lässt sich nicht öffnen oder abspielen. Wenn du sie in den Papierkorb verschiebst, bleibt das restliche Segment erhalten.
+journal.window.health.integrity.finding.zero.byte.body = diese Originaldatei hat auf dem Laufwerk 0 Byte und lässt sich nicht öffnen oder abspielen. wenn du sie in den Papierkorb verschiebst, bleiben gespeicherte Transkripte oder Texte erhalten.
 
 journal.window.health.integrity.finding.zero.byte.title = leere Original-Mediendatei
 
@@ -739,6 +741,8 @@ journal.window.health.integrity.link.open.storage = Speichereinstellungen öffne
 
 journal.window.health.integrity.loading = Journalintegrität wird geprüft…
 
+journal.window.health.integrity.maintenance.heading = Wartung
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
         [one] 1 weiteren Wartungspunkt anzeigen
        *[other] { $count } weitere Wartungspunkte anzeigen
@@ -792,7 +796,7 @@ journal.window.health.integrity.meta.incomplete.unreadable =
 
 journal.window.health.integrity.older.missing.bulk.action = alle als fehlend vermerken
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = dadurch werden diese älteren Originale als fehlend vermerkt und erscheinen nicht mehr in dieser Liste. Gespeicherte Transkripte und Segmenttext bleiben erhalten. In der Speicherübersicht zählen die Dateien weiterhin als fehlend ohne Löschvermerk.
+journal.window.health.integrity.older.missing.bulk.confirm.body = dadurch werden diese älteren Originale als fehlend vermerkt und erscheinen nicht mehr in dieser Liste. gespeicherte Transkripte oder Texte bleiben erhalten. in der Speicherübersicht zählen die Dateien weiterhin als fehlend ohne Löschvermerk.
 
 journal.window.health.integrity.older.missing.bulk.confirm.title =
     { $quantity ->
@@ -802,12 +806,11 @@ journal.window.health.integrity.older.missing.bulk.confirm.title =
 
 journal.window.health.integrity.older.missing.bulk.done = ältere Originale als fehlend vermerkt.
 
-journal.window.health.integrity.older.missing.one.confirm.body = dadurch wird dieses ältere Original als fehlend vermerkt und erscheint nicht mehr in dieser Liste. Gespeicherte Transkripte und Segmenttext bleiben erhalten. In der Speicherübersicht zählt die Datei weiterhin als fehlend ohne Löschvermerk.
+journal.window.health.integrity.older.missing.one.confirm.body = dadurch wird dieses ältere Original als fehlend vermerkt und erscheint nicht mehr in dieser Liste. gespeicherte Transkripte oder Texte bleiben erhalten. in der Speicherübersicht zählt die Datei weiterhin als fehlend ohne Löschvermerk.
 
-journal.window.health.integrity.older.missing.summary =
-    { $quantity ->
-        [one] bei 1 älteren Segment fehlt die Originaldatei aus der Zeit vor der Protokollierung von Löschungen.
-       *[other] bei { $count } älteren Segmenten fehlen Originaldateien aus der Zeit vor der Protokollierung von Löschungen.
+journal.window.health.integrity.older.missing.summary = { $quantity ->
+        [one] bei 1 älteren Eintrag fehlt die Originaldatei aus der Zeit vor der Protokollierung von Löschungen.
+       *[other] bei { $count } älteren Einträgen fehlen Originaldateien aus der Zeit vor der Protokollierung von Löschungen.
     }
 
 journal.window.health.integrity.older.missing.trigger = Liste älterer Originale prüfen
@@ -1070,6 +1073,10 @@ journal.window.health.service.names.convey.web.interface = Weboberfläche
 journal.window.health.service.names.cortex.model.runtime = Laufzeitumgebung des Modells
 
 journal.window.health.service.names.importer.file.importer = Dateiimport
+
+journal.window.health.service.names.mcp = solstone.me-Relay
+
+journal.window.health.service.names.mcp.local.door = direkte Agentenverbindungen
 
 journal.window.health.service.names.observe.screen.audio = Bildschirm und Audio
 
@@ -1813,6 +1820,255 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = umbenannt, vorher: { $path }
 
 journal.window.notes.transcript.source = Quelle: { $path }
+
+journal.window.notifications.back = Benachrichtigungen
+
+journal.window.notifications.device.mac.update.named.body = öffne die solstone-App auf { $device_name }, um nach der Aktualisierung zu suchen. möglicherweise muss sie noch heruntergeladen werden.
+
+journal.window.notifications.device.mac.update.named.title = auf { $device_name } war eine solstone-Aktualisierung verfügbar
+
+journal.window.notifications.device.mac.update.unnamed.body = öffne die solstone-App auf diesem Mac, um nach der Aktualisierung zu suchen. möglicherweise muss sie noch heruntergeladen werden.
+
+journal.window.notifications.device.mac.update.unnamed.title = auf einem deiner Macs war eine solstone-Aktualisierung verfügbar
+
+journal.window.notifications.device.windows.offline.named.body = dein Journal war von { $device_name } aus nicht erreichbar. Elemente bleiben auf diesem PC gespeichert, solange es nicht erreichbar ist. öffne die solstone-App auf { $device_name }, um die Verbindung zu prüfen.
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } konnte dein Journal nicht erreichen
+
+journal.window.notifications.device.windows.offline.resolved.named.body = dein Journal war von { $device_name } aus nicht erreichbar und war später wieder erreichbar. öffne die solstone-App auf { $device_name }, wenn du die Verbindung prüfen möchtest.
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = dein Journal war von diesem PC aus nicht erreichbar und war später wieder erreichbar. öffne die solstone-App dort, wenn du die Verbindung prüfen möchtest.
+
+journal.window.notifications.device.windows.offline.unnamed.body = dein Journal war von diesem PC aus nicht erreichbar. Elemente bleiben auf diesem PC gespeichert, solange es nicht erreichbar ist. öffne die solstone-App dort, um die Verbindung zu prüfen.
+
+journal.window.notifications.device.windows.offline.unnamed.title = einer deiner Windows-PCs konnte dein Journal nicht erreichen
+
+journal.window.notifications.device.windows.permission.named.body = eine Quelle auf { $device_name } benötigte eine Berechtigung in Windows. öffne die solstone-App auf { $device_name }, um die Quellen zu prüfen.
+
+journal.window.notifications.device.windows.permission.named.title = eine Quelle auf { $device_name } benötigte deine Berechtigung
+
+journal.window.notifications.device.windows.permission.resolved.named.body = eine Quelle auf { $device_name } benötigte eine Berechtigung in Windows, und das war später behoben. öffne die solstone-App auf { $device_name }, wenn du die Quellen prüfen möchtest.
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = eine Quelle auf diesem PC benötigte eine Berechtigung in Windows, und das war später behoben. öffne die solstone-App auf diesem PC, wenn du die Quellen prüfen möchtest.
+
+journal.window.notifications.device.windows.permission.unnamed.body = eine Quelle auf diesem PC benötigte eine Berechtigung in Windows. öffne die solstone-App auf diesem PC, um die Quellen zu prüfen.
+
+journal.window.notifications.device.windows.permission.unnamed.title = eine Quelle auf einem deiner Windows-PCs benötigte deine Berechtigung
+
+journal.window.notifications.device.windows.stopped.named.body = bei der Annahme auf { $device_name } gab es ein Problem. öffne die solstone-App auf { $device_name }, um zu prüfen, was passiert ist.
+
+journal.window.notifications.device.windows.stopped.named.title = bei der Annahme auf { $device_name } gab es ein Problem
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = bei der Annahme auf { $device_name } gab es ein Problem, und das war später behoben. öffne die solstone-App auf { $device_name }, wenn du das prüfen möchtest.
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = bei der Annahme auf diesem PC gab es ein Problem, und das war später behoben. öffne die solstone-App auf diesem PC, wenn du das prüfen möchtest.
+
+journal.window.notifications.device.windows.stopped.unnamed.body = bei der Annahme auf diesem PC gab es ein Problem. öffne die solstone-App auf diesem PC, um zu prüfen, was passiert ist.
+
+journal.window.notifications.device.windows.stopped.unnamed.title = bei der Annahme auf einem deiner Windows-PCs gab es ein Problem
+
+journal.window.notifications.devices.empty = für kein Gerät sind Benachrichtigungen eingeschaltet
+
+journal.window.notifications.devices.failed = diese Geräteliste konnte nicht geladen werden
+
+journal.window.notifications.door.count = { $count ->
+    [one] { $count } ungelesen in deinem Journal
+   *[other] { $count } ungelesen in deinem Journal
+}
+
+journal.window.notifications.door.cta = Benachrichtigungen öffnen
+
+journal.window.notifications.door.unknown = letzte Benachrichtigungen
+
+journal.window.notifications.door.zero = alles auf dem neuesten Stand
+
+journal.window.notifications.empty = noch keine Benachrichtigungen
+
+journal.window.notifications.failed = diese Benachrichtigung konnte nicht geöffnet werden
+
+journal.window.notifications.filter.all = alle
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] ungelesen ({ $count })
+   *[other] ungelesen ({ $count })
+}
+
+journal.window.notifications.group.earlier = früher
+
+journal.window.notifications.group.today = heute
+
+journal.window.notifications.group.yesterday = gestern
+
+journal.window.notifications.loading = Benachrichtigungen werden geladen...
+
+journal.window.notifications.locked = dieses Journal ist gesperrt
+
+journal.window.notifications.mark.read = als gelesen markieren
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] { $count } angezeigte als gelesen markieren
+   *[other] { $count } angezeigte als gelesen markieren
+}
+
+journal.window.notifications.mark.unread = als ungelesen markieren
+
+journal.window.notifications.more = ältere Benachrichtigungen laden
+
+journal.window.notifications.offline = dein Journal ist gerade nicht erreichbar
+
+journal.window.notifications.old = dieses Journal führt noch keinen Benachrichtigungsverlauf
+
+journal.window.notifications.open = öffnen
+
+journal.window.notifications.open.agents = Agenten öffnen
+
+journal.window.notifications.open.backup = Sicherung öffnen
+
+journal.window.notifications.open.device = dieses Gerät prüfen
+
+journal.window.notifications.open.network = Netzwerk öffnen
+
+journal.window.notifications.open.status = Status öffnen
+
+journal.window.notifications.open.storage = Speichereinstellungen öffnen
+
+journal.window.notifications.open.thinking = Denken öffnen
+
+journal.window.notifications.page.lede = in deinem Journal gespeichert. wenn du hier eine liest, schließt das die zugehörige Meldung in Browsern, in denen du Meldungen eingeschaltet hast.
+
+journal.window.notifications.page.title = Benachrichtigungen
+
+journal.window.notifications.permission.allow = Meldungen erlauben
+
+journal.window.notifications.permission.allowed = Meldungen erlaubt
+
+journal.window.notifications.permission.blocked = Meldungen blockiert
+
+journal.window.notifications.placeholder.body = nichts wird als gelesen markiert, bis du es öffnest und es auf dem Bildschirm angezeigt wird.
+
+journal.window.notifications.placeholder.title = Benachrichtigung auswählen
+
+journal.window.notifications.read = gelesen
+
+journal.window.notifications.registration = diese Geräte können eine Meldung anzeigen. Benachrichtigungen bleiben so oder so in dieser Liste.
+
+journal.window.notifications.rejected = dein Journal hat diese Änderung nicht behalten
+
+journal.window.notifications.remote.sync = von einem anderen Gerät aktualisiert.
+
+journal.window.notifications.remove = entfernen
+
+journal.window.notifications.remove.confirm.body = das entfernt sie auf allen Geräten aus deinem Benachrichtigungsverlauf.
+
+journal.window.notifications.remove.confirm.cancel = abbrechen
+
+journal.window.notifications.remove.confirm.ok = entfernen
+
+journal.window.notifications.remove.confirm.title = diese Benachrichtigung aus deiner Liste entfernen?
+
+journal.window.notifications.remove.note = das entfernt sie nur aus dieser Liste. dadurch wird das Problem nicht behoben.
+
+journal.window.notifications.remove.short = entfernen
+
+journal.window.notifications.remove.warning = das entfernt nur die Benachrichtigung aus deiner Liste. die Warnung selbst bleibt aktiv, bis das Problem behoben ist.
+
+journal.window.notifications.retry = erneut versuchen
+
+journal.window.notifications.settings.browser.default = Systembanner anzeigen, solange ein Journal-Tab in diesem Browser geöffnet ist.
+
+journal.window.notifications.settings.browser.denied = dieser Browser hat Benachrichtigungen für diese Adresse blockiert. erlaube Benachrichtigungen für diese Website in deinen Browsereinstellungen und lade diese Ansicht dann neu.
+
+journal.window.notifications.settings.browser.embedded = wenn dein Journal in der solstone-App geöffnet wird, übernimmt diese App die Meldungen für dieses Gerät.
+
+journal.window.notifications.settings.browser.granted = Meldungen sind in diesem Browser an.
+
+journal.window.notifications.settings.browser.test = Testmeldung senden
+
+journal.window.notifications.settings.browser.test.failed = das Journal hat den Test nicht bestätigt.
+
+journal.window.notifications.settings.browser.test.saved = im Benachrichtigungsverlauf gespeichert.
+
+journal.window.notifications.settings.browser.title = Meldungen in diesem Browser
+
+journal.window.notifications.settings.browser.turn.on = Browsermeldungen einschalten
+
+journal.window.notifications.settings.browser.unsupported = dieser Browser unterstützt keine Systembanner für Benachrichtigungen. du kannst trotzdem alles im Benachrichtigungsverlauf lesen.
+
+journal.window.notifications.settings.devices.ambiguous = lässt sich von hier aus nicht pausieren
+
+journal.window.notifications.settings.devices.ambiguous.note = diese Registrierung für Meldungen kann hier keinem einzelnen Gerät zugeordnet werden. ändere die Meldungen stattdessen auf dem betreffenden Gerät.
+
+journal.window.notifications.settings.devices.empty = es haben sich noch keine gekoppelten Geräte für Meldungen registriert. schalte Meldungen in der solstone-App auf deinem Telefon oder Computer ein.
+
+journal.window.notifications.settings.devices.failed = die Liste der gekoppelten Geräte konnte nicht geladen werden.
+
+journal.window.notifications.settings.devices.lede = wann sich jedes Gerät zuletzt für Meldungen registriert hat. Pausieren stoppt neue Meldungen auf dem jeweiligen Gerät, ohne es zu entkoppeln.
+
+journal.window.notifications.settings.devices.network = Netzwerk öffnen
+
+journal.window.notifications.settings.devices.pause = Mitteilungen pausieren
+
+journal.window.notifications.settings.devices.paused = Mitteilungen pausiert
+
+journal.window.notifications.settings.devices.paused.note = das Fortsetzen hebt nur die Pause für Mitteilungen von deinem Journal auf. Mitteilungen müssen in den Einstellungen dieses Geräts weiterhin an sein.
+
+journal.window.notifications.settings.devices.registered = zuletzt registriert: { $time }
+
+journal.window.notifications.settings.devices.resume = Mitteilungen fortsetzen
+
+journal.window.notifications.settings.devices.this = dieses Gerät
+
+journal.window.notifications.settings.devices.title = gekoppelte Geräte, die für Mitteilungen registriert sind
+
+journal.window.notifications.settings.devices.unpair = um ein Gerät von deinem Journal zu entkoppeln, öffne Netzwerk.
+
+journal.window.notifications.settings.history.body = lies jede in deinem Journal gespeicherte Benachrichtigung, auch wenn Mitteilungen ausgeschaltet sind.
+
+journal.window.notifications.settings.history.title = Benachrichtigungsverlauf
+
+journal.window.notifications.stale = die Anzahl ist möglicherweise veraltet
+
+journal.window.notifications.stale.saved = es werden gespeicherte Benachrichtigungen angezeigt, Stand: { $time }. die Anzahl ungelesener Benachrichtigungen ist möglicherweise veraltet.
+
+journal.window.notifications.state.resolved = behoben
+
+journal.window.notifications.state.withdrawn = zurückgezogen
+
+journal.window.notifications.today = heute
+
+journal.window.notifications.today.count = { $count ->
+    [one] Benachrichtigungen · { $count }
+   *[other] Benachrichtigungen · { $count }
+}
+
+journal.window.notifications.today.stale = Benachrichtigungen · Anzahl möglicherweise veraltet
+
+journal.window.notifications.today.unknown = Benachrichtigungen
+
+journal.window.notifications.today.zero = Benachrichtigungen
+
+journal.window.notifications.undo.action = rückgängig machen
+
+journal.window.notifications.undo.text = { $count ->
+    [one] { $count } als gelesen markiert. neuere Eingänge bleiben ungelesen.
+   *[other] { $count } als gelesen markiert. neuere Eingänge bleiben ungelesen.
+}
+
+journal.window.notifications.unread = ungelesen
+
+journal.window.notifications.unread.empty = nichts Ungelesenes
+
+journal.window.notifications.week.deleted.body = dieser Wochenrückblick wurde gelöscht, daher wurde seine Zusammenfassung aus dieser Benachrichtigung entfernt.
+
+journal.window.notifications.week.deleted.title = diese Woche ist nicht mehr in deinem Journal
+
+journal.window.notifications.week.failed.body = diese Benachrichtigung bleibt ungelesen, bis die Woche auf dem Bildschirm geladen ist.
+
+journal.window.notifications.week.failed.title = diese Woche konnte nicht geladen werden
+
+journal.window.notifications.week.loading = diese Woche wird aus deinem Journal geladen...
+
+journal.window.notifications.week.open = in Heute öffnen
 
 journal.window.speakers.accessible.name.apply.assignment = Zuordnung anwenden
 
@@ -2673,7 +2929,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = es gibt keine gespeicherte Stimme, die entfernt werden kann.
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: derzeit keine
+journal.window.speakers.quality.buckets.empty = derzeit keine: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } längere Äußerung
@@ -3642,7 +3898,11 @@ journal.window.transcripts.kind.pages = Seiten
 
 journal.window.transcripts.kind.photos = Fotos
 
+journal.window.transcripts.legend.failed = Verarbeitung fehlgeschlagen
+
 journal.window.transcripts.link.label.open.full.body.day = alle Körperdaten des Tages öffnen
+
+journal.window.transcripts.link.label.open.in.map = in der Karte öffnen
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
         [one] dieses Segment enthält nur Ortsdaten: 1 Messwert.
