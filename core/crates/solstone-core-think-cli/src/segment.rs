@@ -4082,21 +4082,28 @@ struct SpanOwnerForms {
 }
 
 impl SpanOwnerForms {
+    fn given_first(folded: &str) -> std::borrow::Cow<'_, str> {
+        if let Some((last, given)) = folded.split_once(',')
+            && !last.trim().is_empty()
+            && !given.trim().is_empty()
+            && !given.contains(',')
+        {
+            return format!("{} {}", given.trim(), last.trim()).into();
+        }
+        folded.into()
+    }
+
     fn add_owner(&mut self, name: &str) {
         let folded = solstone_core_entity_matching::normalize_resolution_query(name);
-        if let Some((first, _, last)) = solstone_core_entity_matching::person_name_parts(&folded) {
+        if let Some((first, _, last)) =
+            solstone_core_entity_matching::person_name_parts(&Self::given_first(&folded))
+        {
             self.names.insert((first.to_owned(), last.to_owned()));
         }
     }
 
     fn is_variant(&self, folded: &str) -> bool {
-        let reordered;
-        let name = if let Some((last, given)) = folded.split_once(',') {
-            reordered = format!("{} {}", given.trim(), last.trim());
-            &reordered
-        } else {
-            folded
-        };
+        let name = Self::given_first(folded);
         // OCR can corrupt the middle word. Never use this relaxed
         // comparison to link two people or to suggest a merge.
         let mut words = name.split_whitespace();
@@ -11250,7 +11257,7 @@ fn person_forms_protect_span_observations_and_keep_known_people() {
     span_write_entity(
         j,
         "owner",
-        json!({"id":"owner","type":"Person","name":"Jordan Hale","aka":["Jo Lake"],"is_principal":true}),
+        json!({"id":"owner","type":"Person","name":"Jordan Hale","aka":["Lake, Jo"],"is_principal":true}),
     );
     span_write_entity(
         j,
@@ -11284,6 +11291,7 @@ fn person_forms_protect_span_observations_and_keep_known_people() {
             "Jordyn Hale",
             "Lake",
             "Jordan A|ce Hale",
+            "Jo Lake",
         ]
         .map(|name| json!({"name":name,"role":"heard","context":format!("{name} spoke {day}")}));
         let act = json!({"id":"speech","facet":"work","stream":"import.email","activity":"conversation","segments":["100000_0"],"participation":parts});
@@ -11303,6 +11311,7 @@ fn person_forms_protect_span_observations_and_keep_known_people() {
             "Robin Hale",
             "Jordan Smith",
             "Jo A8n Lake",
+            "Robin Lake",
         ]
         .map(|name| {
             json!({"name":name, "type":"Person", "centrality":"high",
@@ -11327,7 +11336,8 @@ fn person_forms_protect_span_observations_and_keep_known_people() {
                     "jordyn_hale",
                     "other",
                     "owner",
-                    "robin_hale"
+                    "robin_hale",
+                    "robin_lake"
                 ]
             );
             let notes =
