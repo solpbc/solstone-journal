@@ -129,6 +129,8 @@
     let connectionWasDown = false;
     let listTicket = 0;
     let detailTicket = 0;
+    let detailNeedsView = null;
+    let detailNeedsFocus = null;
     let ownerIntent = null;
     let viewedOpen = null;
     let skipAutoViewId = null;
@@ -719,6 +721,8 @@
       weekDay = null;
       weekSeen = false;
       detailPhase = null;
+      detailNeedsView = null;
+      detailNeedsFocus = null;
       viewedOpen = null;
       writeNote = null;
       pageWin.__solstoneNoticeSelection = null;
@@ -731,8 +735,16 @@
       const stamp = opts && opts.stamp != null ? opts.stamp : navStamp;
       if (closed || stamp !== navStamp || openId !== id) return;
       const ticket = ++detailTicket;
-      const focusMessage = Boolean(opts && opts.focus);
-      const recordView = Boolean(opts && opts.view);
+      const focusMessage = Boolean(
+        (opts && opts.focus)
+        || (detailNeedsFocus && detailNeedsFocus.id === id && detailNeedsFocus.stamp === stamp),
+      );
+      const recordView = Boolean(
+        (opts && opts.view)
+        || (detailNeedsView && detailNeedsView.id === id && detailNeedsView.stamp === stamp),
+      );
+      if (focusMessage) detailNeedsFocus = { id, stamp };
+      if (recordView) detailNeedsView = { id, stamp };
       const refreshing = detailPhase === 'ok' && Boolean(findItem(id)) && !focusMessage && !recordView;
       if (!refreshing) {
         detailPhase = 'loading';
@@ -750,6 +762,8 @@
       if (closed || ticket !== detailTicket || openId !== id || stamp !== navStamp) return;
       if (response && response.status === 404) {
         items = items.filter((row) => row.id !== id);
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         detailPhase = 'missing';
         weekTicket += 1;
         weekPhase = null;
@@ -762,6 +776,8 @@
       }
       const kind = classify(response, body && body.item ? { protocol_version: body.protocol_version } : body);
       if (kind !== 'ok' || !body.item || body.item.id !== id) {
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         detailPhase = 'failed';
         weekTicket += 1;
         weekPhase = null;
@@ -780,12 +796,16 @@
         if (!opts || !opts.retried) {
           return loadDetail(id, { ...opts, retried: true });
         }
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         detailPhase = 'failed';
         paint();
         publishSelection();
         return;
       }
       if (accepted === 'uncertain') {
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         paint();
         publishSelection();
         return;
@@ -796,20 +816,28 @@
         && prior.revision === body.item.revision,
       );
       if (weekPhase) {
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         paint();
         publishSelection();
         return;
       }
       const incomingDay = weekDayOf(findItem(id));
       if (incomingDay) {
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         await loadWeek(id, stamp, incomingDay, mismatched || (accepted !== 'applied' && !heldSameItem));
         return;
       }
       if (accepted !== 'applied' && !heldSameItem) {
+        detailNeedsView = null;
+        detailNeedsFocus = null;
         paint();
         publishSelection();
         return;
       }
+      detailNeedsView = null;
+      detailNeedsFocus = null;
       paint();
       const message = root.querySelector('.notices-message');
       if (focusMessage && message && typeof message.focus === 'function') message.focus();
@@ -901,6 +929,7 @@
       if (!item) return;
       if (op === 'read' && readFlag === false) {
         skipAutoViewId = item.id;
+        if (detailNeedsView && detailNeedsView.id === item.id) detailNeedsView = null;
         const heldView = noticeStore.pending();
         if (heldView && heldView.id === item.id && heldView.op === 'view') noticeStore.setPending(null);
       } else if (op === 'read' && skipAutoViewId === item.id) {
@@ -1086,6 +1115,8 @@
       writeNote = null;
       openId = id;
       if (!fromPath && history.push) history.push('/app/notifications/' + id);
+      detailNeedsView = null;
+      detailNeedsFocus = null;
       viewedOpen = null;
       weekPhase = null;
       weekModel = null;
@@ -1352,6 +1383,8 @@
       weekDay = null;
       weekSeen = false;
       detailPhase = null;
+      detailNeedsView = null;
+      detailNeedsFocus = null;
       viewedOpen = null;
       pageWin.__solstoneNoticeSelection = null;
       if (!fromPop && rowId && history.push) history.push('/app/notifications/');

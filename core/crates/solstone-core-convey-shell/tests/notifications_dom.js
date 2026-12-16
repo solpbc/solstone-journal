@@ -902,6 +902,155 @@ async function main() {
     assert.strictEqual(uEnv.root.querySelector(`.notices-row[data-id="${ID1}"]`).getAttribute('data-unread'), 'true');
   });
 
+  await runner.test('cold /app/notifications/<id> preserves auto-view and focus when onConnection or onChanged supersedes an in-flight detail load, clears after settle, and honors mark-unread and leave', async () => {
+    // (a) Real embedded-host race: off-page cold load (`items: []` so mount `ready`'s focusNow cannot mask
+    // detailNeedsFocus), WebSocket starts disconnected, host flips visible while detail load #1 is in flight,
+    // then WebSocket finishes connecting and fires onConnection({ connected: true }) superseding ticket #1.
+    const detailGate1 = deferred();
+    const detailGate2 = deferred();
+    let detailGate3 = null;
+    let detailCalls = 0;
+    const viewCalls = [];
+    const appEvents = makeAppEvents({ initialConnected: false });
+    const env = mountNotifications({
+      pathname: `/app/notifications/${ID1}`,
+      appEvents,
+      host: { v: 1, visible: false, intent: null, id: null },
+      fetch: async (url, init) => {
+        if (url.startsWith('/api/notifications?')) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, total: 1, items: [] });
+        }
+        if (url === `/api/notifications/${ID1}`) {
+          const call = ++detailCalls;
+          if (call === 1) await detailGate1.promise;
+          else if (call === 2) await detailGate2.promise;
+          else if (detailGate3) await detailGate3.promise;
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, item: makeItem(ID1) });
+        }
+        if (url === `/api/notifications/${ID1}/view`) {
+          viewCalls.push(url);
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 2, unread_total: 0, item: makeItem(ID1, { read: true, attention_revision: 2 }) });
+        }
+        if (url === `/api/notifications/${ID1}/read`) {
+          const body = JSON.parse(init.body);
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 3, unread_total: body.read ? 0 : 1, item: makeItem(ID1, { read: body.read, attention_revision: 3 }) });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    await flush();
+    // Host reports uncovered/visible while detail load #1 is still in flight.
+    env.window.__solstoneNoticeHost = { v: 1, visible: true, intent: null, id: null };
+    env.window.dispatchEvent('solstone:notice-host');
+    await flush();
+    // WebSocket finishes initial connect -> onConnection({ connected: true }) fires loadDetail(..., { focus: false, view: false }).
+    appEvents.setConnected(true);
+    await flush();
+    assert.strictEqual(detailCalls, 2, 'initial WebSocket connect issued catchup detail load');
+    // Resolve ticket #1 first and flush independently before ticket #2 settles (proves #1 is discarded and #2 carries view+focus).
+    detailGate1.resolve();
+    await flush();
+    assert.strictEqual(viewCalls.length, 0, 'superseded ticket #1 does not post /view');
+    assert.strictEqual(env.root.querySelector('.notices-message'), null, 'off-page message not rendered before ticket #2 settles');
+    detailGate2.resolve();
+    await flush();
+    assert.strictEqual(viewCalls.length, 1, 'superseded cold detail load still posts /view once');
+    assert.strictEqual(env.document.activeElement, env.root.querySelector('.notices-message'), 'superseded cold detail load still focuses message');
+
+    // Post-settle clears: a subsequent background onChanged refresh stays `refreshing = true`,
+    // keeps `__solstoneVisibleNoticeId() === ID1` while in flight, and does not steal focus back to `.notices-message`.
+    const readBtn = env.root.querySelector('[data-action="read"]');
+    readBtn.focus();
+    assert.strictEqual(env.document.activeElement, readBtn, 'focus moved onto read toggle before background refresh');
+    detailGate3 = deferred();
+    appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 2 });
+    await flush();
+    assert.strictEqual(detailCalls, 3, 'background onChanged started detail refresh');
+    assert.strictEqual(env.window.__solstoneVisibleNoticeId(), ID1, 'background refresh keeps visible notice id live instead of dropping to loading');
+    detailGate3.resolve();
+    detailGate3 = null;
+    await flush();
+    assert.strictEqual(env.document.activeElement, readBtn, 'background refresh after settle does not hijack focus back to .notices-message');
+
+    // Marking unread sets skipAutoViewId so a subsequent onChanged refresh does NOT auto-view again.
+    readBtn.click();
+    await flush();
+    appEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 4 });
+    await flush();
+    assert.strictEqual(viewCalls.length, 1, 'mark-unread suppresses auto-view across later onChanged refresh');
+
+    // (b) Live SSE onChanged arriving while initial off-page loadDetail(..., { view: true }) is in flight also preserves /view and focus.
+    const sseGate1 = deferred();
+    const sseGate2 = deferred();
+    let sseDetailCalls = 0;
+    const sseViewCalls = [];
+    const sseEvents = makeAppEvents({ initialConnected: true });
+    const envSse = mountNotifications({
+      pathname: `/app/notifications/${ID1}`,
+      appEvents: sseEvents,
+      host: { v: 1, visible: true, intent: null, id: null },
+      fetch: async (url) => {
+        if (url.startsWith('/api/notifications?')) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, total: 1, items: [] });
+        }
+        if (url === `/api/notifications/${ID1}`) {
+          const call = ++sseDetailCalls;
+          if (call === 1) await sseGate1.promise;
+          else if (call === 2) await sseGate2.promise;
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, item: makeItem(ID1) });
+        }
+        if (url === `/api/notifications/${ID1}/view`) {
+          sseViewCalls.push(url);
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 2, unread_total: 0, item: makeItem(ID1, { read: true, attention_revision: 2 }) });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    await flush();
+    sseEvents.emit('notifications', { tract: 'notifications', event: 'changed', generation: 'g1', revision: 1 });
+    await flush();
+    assert.strictEqual(sseDetailCalls, 2, 'onChanged superseded in-flight detail load');
+    sseGate1.resolve();
+    await flush();
+    assert.strictEqual(sseViewCalls.length, 0, 'superseded SSE ticket #1 does not post /view');
+    sseGate2.resolve();
+    await flush();
+    assert.strictEqual(sseViewCalls.length, 1, 'SSE-superseded cold detail load still posts /view');
+    assert.strictEqual(envSse.document.activeElement, envSse.root.querySelector('.notices-message'), 'SSE-superseded cold detail load still focuses message');
+
+    // (c) Leaving back to list before in-flight loadDetail finishes clears pending view/focus so ID1 is never viewed.
+    const leaveGate = deferred();
+    const leaveViewCalls = [];
+    const leaveEvents = makeAppEvents({ initialConnected: false });
+    const envLeave = mountNotifications({
+      pathname: `/app/notifications/${ID1}`,
+      clientWidth: 390,
+      appEvents: leaveEvents,
+      host: { v: 1, visible: true, intent: null, id: null },
+      fetch: async (url) => {
+        if (url.startsWith('/api/notifications?')) {
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, total: 1, items: [makeItem(ID1)] });
+        }
+        if (url === `/api/notifications/${ID1}`) {
+          await leaveGate.promise;
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 1, unread_total: 1, item: makeItem(ID1) });
+        }
+        if (url === `/api/notifications/${ID1}/view`) {
+          leaveViewCalls.push(url);
+          return jsonResponse(200, { protocol_version: 1, generation: 'g1', revision: 2, unread_total: 0, item: makeItem(ID1, { read: true }) });
+        }
+        return jsonResponse(404, {});
+      },
+    });
+    await flush();
+    envLeave.root.querySelector('[data-action="back"]').click();
+    await flush();
+    leaveEvents.setConnected(true);
+    leaveGate.resolve();
+    await flush();
+    assert.strictEqual(leaveViewCalls.length, 0, 'leaving before detail settles never posts /view');
+  });
+
   runner.finish();
 }
 
