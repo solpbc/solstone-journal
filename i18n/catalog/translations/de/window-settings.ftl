@@ -5085,7 +5085,7 @@ journal.window.sources.email.connect.trust.bullet3 = dein Journal behält einen 
 
 journal.window.sources.email.connect.trust.bullet4 = du kannst dieses App-Passwort jederzeit in deinem Google-Konto widerrufen. Wenn du dein Google-Passwort änderst, werden alle App-Passwörter automatisch widerrufen.
 
-journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Ein Agent kann deine Nachrichten nur lesen, wenn du ihm erlaubst, Nachrichten zu lesen, und was dein Journal aus einem Anhang liest, nur mit der Berechtigung für dessen eigene Art, etwa Dokumente. Ein Agent, dem du erlaubst, Zusammenfassungen zu lesen, sieht auch, was diese Zusammenfassungen zitieren. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
+journal.window.sources.email.connect.use.surface = dein Journal nutzt die E-Mails, die du übernimmst, für die Suche und ordnet und fasst sie mit dem Modell zusammen, das du gewählt hast. Agenten können sie nur dort lesen, wo du ihnen Zugriff gibst. Optionale Dienste, die du für dein ganzes Journal einschaltest, behandeln E-Mails wie alles andere darin.
 
 journal.window.sources.email.connect.trust.summary = wie das funktioniert und wie du den Zugriff widerrufst
 

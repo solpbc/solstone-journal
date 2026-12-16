@@ -4737,7 +4737,7 @@ journal.window.sources.email.connect.trust.bullet3 = ton journal conserve un ind
 
 journal.window.sources.email.connect.trust.bullet4 = tu peux révoquer ce mot de passe d’application à tout moment dans ton compte Google. changer ton mot de passe Google révoque automatiquement tous les mots de passe d’application.
 
-journal.window.sources.email.connect.use.surface = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. un agent ne peut lire tes messages que si tu l’autorises à lire les messages, et ce que ton journal lit dans une pièce jointe, il ne peut le lire qu’avec l’autorisation propre au type de cette pièce jointe, par exemple les documents. un agent que tu autorises à lire les résumés voit aussi ce que ces résumés citent. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
+journal.window.sources.email.connect.use.surface = ton journal utilise les e-mails que tu fais entrer pour la recherche, et les organise et les résume avec le modèle que tu as choisi. les agents ne peuvent les lire que là où tu leur donnes accès. les services facultatifs que tu actives pour tout ton journal traitent les e-mails comme tout le reste de son contenu.
 
 journal.window.sources.email.connect.trust.summary = comment ça marche et comment révoquer le mot de passe
 

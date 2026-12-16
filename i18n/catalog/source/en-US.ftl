@@ -26070,7 +26070,7 @@ journal.window.sources.email.discover.microsoft.switch = use Outlook setup
 
 journal.window.sources.email.discover.unsupported.microsoft.work = Microsoft 365 work and school mailboxes aren't supported here yet. Microsoft retired IMAP passwords for them, and Outlook sign-in here works only with personal Outlook.com, Hotmail, Live, and MSN accounts.
 
-journal.window.sources.email.microsoft.trust.surface = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. your journal uses mail you bring in for search, organizing and summaries with the model you chose (confidential processing included if it's on), agents only where you give them messages, and any solstone services you turn on.
+journal.window.sources.email.microsoft.trust.surface = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
 
 journal.window.sources.email.microsoft.fold.scan = your journal reads headers first through Microsoft's mail interface, then reads and saves only the messages you choose. nothing lands in your journal until you choose.
 
@@ -26293,7 +26293,7 @@ journal.window.sources.email.connect.provider.note = choose Gmail for guided Goo
 
 journal.window.sources.email.connect.trust.surface = a Google app password gives full access to your Google account, including sending and deleting mail. your journal only reads and never sends, marks read, labels, moves, or deletes mail. your journal connects straight to Google, with sol pbc out of the sign-in and sync.
 
-journal.window.sources.email.connect.use.surface = your journal uses the mail you bring in for search, and organizes and summarizes it with the model you chose. an agent can read your messages only if you let it read messages, and what your journal reads from an attachment only with the permission for its own kind, such as documents. an agent you let read summaries also sees what those summaries quote. optional services you turn on for your whole journal treat email like everything else in it.
+journal.window.sources.email.connect.use.surface = your journal uses the mail you bring in for search, and organizes and summarizes it with the model you chose. agents can read it only where you give them access. optional services you turn on for your whole journal treat email like everything else in it.
 
 journal.window.sources.email.connect.trust.summary = how this works and how to revoke it
 

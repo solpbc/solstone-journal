@@ -1,12 +1,12 @@
 {
-  "description": "Statement of what the journal does with mail it brings in: search; organizing and summaries with the owner's chosen model; agents only with the messages permission (attachment text follows its own kind's permission, such as documents; an agent allowed summaries sees what they quote); optional services the owner turns on for the whole journal. 'messages', 'summaries' and 'documents' are the agent permission names shown in the agents app; translate them as those labels are translated.",
-  "context": "Journal window, /app/sources/email connect screen, the second paragraph of the trust block under Sign in with Google, a Google app password or another provider's IMAP setup. Shown once per page.",
+  "description": "Statement of what the journal does with mail the owner brings in: search; organizing and summaries with the owner's chosen model; agents only where the owner gives them access (keep general, naming no specific agent permission kinds); optional services the owner turns on for the whole journal.",
+  "context": "Journal window, /app/sources/email connect screen, the second paragraph of the trust block under Sign in with Google, Sign in with Microsoft, a Google app password, or another provider's IMAP setup, and on the switch-to-Google sign-in card. Shown once per page.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1aedfe361429832c940beaaa48a54cf6f9824fd27d7b22c358fc56e51326784d",
+  "source_revision": "5b248a58c4bbb462b41ee399bacdfef601e5ce8cc8ad792711908e1cbeeae222",
   "max_length": 640,
   "risk": "routine",
   "auto_merge": true,

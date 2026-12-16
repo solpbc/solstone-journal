@@ -4348,7 +4348,7 @@ journal.window.sources.email.connect.trust.bullet3 = 你的 journal 在本机保
 
 journal.window.sources.email.connect.trust.bullet4 = 你可以随时在你的 Google 账户中撤销此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。
 
-journal.window.sources.email.connect.use.surface = 你的 journal 会把你导入的邮件用于搜索，并用你选择的模型整理和总结这些邮件。只有在你允许智能体读取消息时，它才能读取你的消息；journal 从附件中读取的内容，也只有获得该附件所属类别的权限（例如文档）时才能读取。你允许读取摘要的智能体，也能看到这些摘要引用的内容。你为整个 journal 开启的可选服务，会像对待 journal 中其他内容一样对待邮件。
+journal.window.sources.email.connect.use.surface = 你的 journal 会把你导入的邮件用于搜索，并用你选择的模型整理和总结这些邮件。智能体只能在你授予访问权限的范围内读取这些邮件。你为整个 journal 开启的可选服务，会像对待 journal 中其他内容一样对待邮件。
 
 journal.window.sources.email.connect.trust.summary = 它的工作方式以及如何撤销
 

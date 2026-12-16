@@ -1586,7 +1586,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.notStrictEqual(msProv, null, 'Outlook option rendered when offer is on');
     msProv.fire({ type: 'click', preventDefault() {} });
     await settle();
-    assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.trust.surface')));
+    const msTrust = h.root.querySelector('[data-microsoft-trust="true"]');
+    assert.notStrictEqual(msTrust, null, 'Microsoft trust block rendered');
+    assert.ok(msTrust.textContent.includes(copy.render('journal.window.sources.email.microsoft.trust.surface')));
+    const msUses = h.root.querySelectorAll('[data-email-use]');
+    assert.strictEqual(msUses.length, 1, 'statement of use renders once on the Outlook connect page');
+    assert.strictEqual(msUses[0].textContent, copy.render('journal.window.sources.email.connect.use.surface'));
+    assert.notStrictEqual(msTrust.querySelector('[data-email-use]'), null,
+      'statement of use sits inside the Microsoft trust block');
     assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.services')));
     assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.fold.storage.memory')));
     assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.microsoft.reassure.memory')));
@@ -1871,6 +1878,9 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     switchAction.fire({ type: 'click', preventDefault() {} });
     await settle();
     assert.ok(h.root.textContent.includes(copy.render('journal.window.sources.email.switch.banner', [['account', 'maya.chen@gmail.com']])));
+    const switchUses = h.root.querySelectorAll('[data-email-use]');
+    assert.strictEqual(switchUses.length, 1, 'statement of use renders once on the Outlook switch screen');
+    assert.strictEqual(switchUses[0].textContent, copy.render('journal.window.sources.email.connect.use.surface'));
 
     h.root.querySelector('[data-email-action="microsoft-code-connect"]').fire({ type: 'click', preventDefault() {} });
     await settle();

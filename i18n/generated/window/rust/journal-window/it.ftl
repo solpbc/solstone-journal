@@ -26164,7 +26164,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = una password Google per le app dà accesso completo all'account Google, compresi invio ed eliminazione di email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. si connette direttamente a Google. sol pbc non partecipa all'accesso né alla sincronizzazione.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. un agente può leggere i tuoi messaggi solo se gli permetti di leggere i messaggi, e ciò che il diario legge da un allegato solo con il permesso del suo tipo, come documenti. un agente a cui permetti di leggere i riepiloghi vede anche ciò che quei riepiloghi citano. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = rimuove la password per le app e ferma la sincronizzazione delle nuove email. i messaggi già nel diario restano.
 
@@ -26725,7 +26725,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. your journal uses mail you bring in for search, organizing and summaries with the model you chose (confidential processing included if it's on), agents only where you give them messages, and any solstone services you turn on.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
 

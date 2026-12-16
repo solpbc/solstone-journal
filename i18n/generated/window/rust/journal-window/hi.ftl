@@ -24786,7 +24786,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = Google का ऐप पासवर्ड आपके Google खाते की पूरी पहुँच देता है, जिसमें ईमेल भेजना और मिटाना भी शामिल है। आपका जर्नल सिर्फ़ पढ़ता है। वह कभी ईमेल भेजता, पढ़ा हुआ चिह्नित करता, लेबल लगाता, ले जाता या मिटाता नहीं है। जर्नल सीधे Google से जुड़ता है। sol pbc साइन इन या सिंक में शामिल नहीं है।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = आपका जर्नल आपके लाए गए ईमेल को खोज के लिए इस्तेमाल करता है, और आपके चुने मॉडल से उन्हें व्यवस्थित करता है और उनका सार बनाता है। कोई एजेंट आपके संदेश तभी पढ़ सकता है जब आप उसे संदेश पढ़ने की अनुमति दें, और जर्नल किसी अटैचमेंट से जो पढ़ता है, उसे वह सिर्फ़ उस अटैचमेंट की अपनी किस्म की अनुमति से पढ़ सकता है, जैसे दस्तावेज़। जिस एजेंट को आप सार पढ़ने की अनुमति देते हैं, वह यह भी देखता है कि वे सार क्या उद्धृत करते हैं। पूरे जर्नल के लिए आप जो वैकल्पिक सेवाएँ चालू करते हैं, वे ईमेल को जर्नल की बाकी सब चीज़ों की तरह ही मानती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = आपका जर्नल आपके लाए गए ईमेल को खोज के लिए इस्तेमाल करता है, और आपके चुने मॉडल से उन्हें व्यवस्थित करता है और उनका सार बनाता है। एजेंट इन ईमेल को सिर्फ़ वहीं पढ़ सकते हैं जहाँ आप उन्हें पहुँच देते हैं। पूरे जर्नल के लिए आप जो वैकल्पिक सेवाएँ चालू करते हैं, वे ईमेल को जर्नल की बाकी सब चीज़ों की तरह ही मानती हैं।
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = इससे आपका ऐप पासवर्ड हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -25341,7 +25341,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. your journal uses mail you bring in for search, organizing and summaries with the model you chose (confidential processing included if it's on), agents only where you give them messages, and any solstone services you turn on.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
 

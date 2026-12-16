@@ -5062,7 +5062,7 @@ journal.window.sources.email.connect.provider.note = elige Gmail para configurar
 
 journal.window.sources.email.connect.trust.surface = una contraseña de aplicación de Google da acceso completo a tu cuenta de Google, incluso para enviar y eliminar correo. tu diario solo lee el correo. nunca lo envía ni lo marca como leído, etiqueta, mueve o elimina. tu diario se conecta directamente con Google. sol pbc no interviene en el inicio de sesión ni en la sincronización.
 
-journal.window.sources.email.connect.use.surface = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. un agente puede leer tus mensajes solo si le permites leer mensajes, y lo que tu diario lee de un adjunto, solo con el permiso de su propio tipo, como documentos. un agente al que le permites leer resúmenes también ve lo que esos resúmenes citan. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
+journal.window.sources.email.connect.use.surface = tu diario usa el correo que agregas para la búsqueda, y lo organiza y resume con el modelo que elegiste. los agentes solo pueden leerlo donde les des acceso. los servicios opcionales que activas para todo tu diario tratan el correo como todo lo demás que contiene.
 
 journal.window.sources.email.connect.trust.summary = cómo funciona y cómo revocarla
 

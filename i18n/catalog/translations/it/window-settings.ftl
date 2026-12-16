@@ -5062,7 +5062,7 @@ journal.window.sources.email.connect.provider.note = scegli Gmail per la configu
 
 journal.window.sources.email.connect.trust.surface = una password Google per le app dà accesso completo all'account Google, compresi invio ed eliminazione di email. il diario legge soltanto: non invia, non segna come lette, non etichetta, non sposta e non elimina mai le email. si connette direttamente a Google. sol pbc non partecipa all'accesso né alla sincronizzazione.
 
-journal.window.sources.email.connect.use.surface = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. un agente può leggere i tuoi messaggi solo se gli permetti di leggere i messaggi, e ciò che il diario legge da un allegato solo con il permesso del suo tipo, come documenti. un agente a cui permetti di leggere i riepiloghi vede anche ciò che quei riepiloghi citano. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
+journal.window.sources.email.connect.use.surface = il diario usa le email che importi per la ricerca, e le organizza e riassume con il modello che hai scelto. gli agenti possono leggerle solo dove dai loro accesso. i servizi facoltativi che attivi per tutto il diario trattano le email come tutto il resto che contiene.
 
 journal.window.sources.email.connect.trust.summary = come funziona e come revocare l'accesso
 

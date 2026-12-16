@@ -3340,6 +3340,7 @@
         }
         const msTrust = frame.el(doc, 'section', 'ss-trust-block', { 'data-microsoft-trust': 'true' });
         msTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.microsoft.trust.surface')));
+        msTrust.appendChild(frame.text(doc, 'p', 'ss-trust-surface', t('journal.window.sources.email.connect.use.surface'), { 'data-email-use': 'true' }));
         renderMicrosoftTrustFold(msTrust, snap);
         body.appendChild(msTrust);
         if (state.microsoftUnavailable) {

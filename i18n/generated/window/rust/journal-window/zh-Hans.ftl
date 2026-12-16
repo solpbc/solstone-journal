@@ -23584,7 +23584,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e74727573742e73757266616365 = Google 应用专用密码会授予对你 Google 账户的完整访问权限，包括发送和删除邮件。你的 journal 只读取邮件，从不发送、标记已读、添加标签、移动或删除邮件。你的 journal 直接连接 Google，sol pbc 不参与登录和同步。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = 你的 journal 会把你导入的邮件用于搜索，并用你选择的模型整理和总结这些邮件。只有在你允许智能体读取消息时，它才能读取你的消息；journal 从附件中读取的内容，也只有获得该附件所属类别的权限（例如文档）时才能读取。你允许读取摘要的智能体，也能看到这些摘要引用的内容。你为整个 journal 开启的可选服务，会像对待 journal 中其他内容一样对待邮件。
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e636f6e6e6563742e7573652e73757266616365 = 你的 journal 会把你导入的邮件用于搜索，并用你选择的模型整理和总结这些邮件。智能体只能在你授予访问权限的范围内读取这些邮件。你为整个 journal 开启的可选服务，会像对待 journal 中其他内容一样对待邮件。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f6e6e6563742e6d6f64616c2e626f6479 = 这会移除你的应用专用密码并停止同步新邮件。已在你的 journal 中的邮件会保留。
 
@@ -24133,7 +24133,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e7377697463682e6d6f64616c2e7469746c65 = switch from { $current } to Outlook?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync. your journal uses mail you bring in for search, organizing and summaries with the model you chose (confidential processing included if it's on), agents only where you give them messages, and any solstone services you turn on.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e74727573742e73757266616365 = your journal asks Microsoft only to read your mail, and never sends, changes, or deletes anything in Outlook. your journal connects straight to Microsoft, with sol pbc out of the sign-in and sync.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e6d6963726f736f66742e77616974696e672e636f64652e737769746368 = didn't redirect back? use a short code instead
 
