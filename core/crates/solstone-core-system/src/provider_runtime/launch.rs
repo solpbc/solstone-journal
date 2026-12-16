@@ -107,6 +107,7 @@ pub enum LocalLaunchConfig {
         vram_before_mib: Option<u64>,
         platform: Platform,
         package_root: Option<PathBuf>,
+        nvidia_probe: Option<NvidiaProbe>,
     },
     Mlx {
         common: LocalLaunchCommon,
@@ -206,6 +207,7 @@ impl LocalLaunchConfig {
                 vram_before_mib,
                 platform,
                 package_root: _,
+                nvidia_probe: _,
             } => PlanInput {
                 schema: PLAN_INPUT_SCHEMA.into(),
                 platform: *platform,
@@ -1081,6 +1083,7 @@ fn observe_truth_with_mlx_inner(
             vram_before_mib: None,
             platform: Platform::Windows,
             package_root: Some(pkg.package_root),
+            nvidia_probe: None,
         };
         shared.record_launch_request(Some(fingerprint.clone()), launch);
         return truth(
@@ -1211,6 +1214,7 @@ fn observe_truth_with_mlx_inner(
                 vram_before_mib: None,
                 platform: Platform::Linux,
                 package_root: None,
+                nvidia_probe: Some(probe),
             }
         }
         _ => {
@@ -1523,54 +1527,54 @@ fn verify_launch_artifacts(
     plan: &solstone_core_local::plan::LaunchPlan,
     launch: &LocalLaunchConfig,
 ) -> bool {
-    if plan.backend == PlanBackend::Mlx {
-        #[cfg(all(test, feature = "full-tests"))]
-        if let LocalLaunchConfig::Mlx {
-            fixture_pins: Some(pins),
-            ..
-        } = launch
-        {
-            let Some(binary) = plan.binary_path.as_deref() else {
-                return false;
-            };
+    let (backend, nvidia_probe) = match (plan.backend, launch) {
+        (PlanBackend::Mlx, LocalLaunchConfig::Mlx { .. }) => {
+            #[cfg(all(test, feature = "full-tests"))]
+            if let LocalLaunchConfig::Mlx {
+                fixture_pins: Some(pins),
+                ..
+            } = launch
+            {
+                let Some(binary) = plan.binary_path.as_deref() else {
+                    return false;
+                };
+                return mlx_readiness_matches_plan(
+                    &mlx_candidate::inspect_fixture(
+                        std::path::Path::new(binary),
+                        std::path::Path::new(&plan.model_path),
+                        pins,
+                        true,
+                    ),
+                    plan,
+                );
+            }
             return mlx_readiness_matches_plan(
-                &mlx_candidate::inspect_fixture(
-                    std::path::Path::new(binary),
-                    std::path::Path::new(&plan.model_path),
-                    pins,
-                    true,
-                ),
+                &mlx_candidate::inspect_verified_default(journal),
                 plan,
             );
         }
-        return mlx_readiness_matches_plan(&mlx_candidate::inspect_verified_default(journal), plan);
-    }
-    let mut input = Map::from_iter([
+        (PlanBackend::Cuda, LocalLaunchConfig::Cuda { nvidia_probe, .. }) => ("cuda", nvidia_probe),
+        (
+            PlanBackend::Vulkan,
+            LocalLaunchConfig::Vulkan {
+                nvidia_probe: Some(nvidia_probe),
+                ..
+            },
+        ) => ("vulkan", nvidia_probe),
+        _ => return false,
+    };
+    let Ok(probe) = serde_json::to_value(nvidia_probe) else {
+        return false;
+    };
+    let input = Map::from_iter([
         (
             "journal".into(),
             Value::String(journal.display().to_string()),
         ),
         ("model_id".into(), Value::String(plan.model_id.clone())),
+        ("nvidia_probe".into(), probe),
     ]);
-    let readiness = match plan.backend {
-        PlanBackend::Metal => return false,
-        PlanBackend::Mlx => unreachable!("MLX was verified above"),
-        PlanBackend::Cuda | PlanBackend::Vulkan => {
-            if let LocalLaunchConfig::Cuda { nvidia_probe, .. } = launch {
-                let Ok(probe) = serde_json::to_value(nvidia_probe) else {
-                    return false;
-                };
-                input.insert("nvidia_probe".into(), probe);
-            }
-            inspect_local(input)
-        }
-    };
-    let backend = match plan.backend {
-        PlanBackend::Cuda => "cuda",
-        PlanBackend::Vulkan => "vulkan",
-        PlanBackend::Metal => "metal",
-        PlanBackend::Mlx => "mlx",
-    };
+    let readiness = inspect_local(input);
     readiness["ready"] == true
         && readiness["host"]["backend"] == backend
         && readiness["target"]["target_fingerprint_sha256"]
@@ -2579,6 +2583,7 @@ mod tests {
             selected_vram_mib: 24_000,
             vram_before_mib: None,
             platform: Platform::Windows,
+            nvidia_probe: None,
         };
         let fence = ProviderFence {
             incarnation: "inc1".into(),
@@ -4602,5 +4607,225 @@ mod tests {
         );
         assert_eq!(outcome.status, LaunchOutcomeStatus::HostBlocked);
         assert_eq!(spawn_count.load(std::sync::atomic::Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn linux_vulkan_truth_preserves_nvidia_probe_for_launch_verification() {
+        let rejection_probe = solstone_core_local::nvidia::NvidiaProbe {
+            schema: "solstone-local-nvidia-probe-v1".into(),
+            detected: true,
+            gpu_index: Some(0),
+            gpu_name: Some("Tesla V100".into()),
+            compute_cap: Some("7.0".into()),
+            arch: Some("sm_70".into()),
+            driver_cuda_major: Some(12),
+            vram_mib: Some(16_384),
+            unified_memory_mib: None,
+            probe_error: None,
+        };
+
+        for expected_probe in [
+            solstone_core_local::nvidia::NvidiaProbe::absent(),
+            rejection_probe,
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            write_linux_runtime_tree_in_module(root.path());
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            std::fs::write(
+                root.path().join("config/journal.json"),
+                json!({"providers": {"active": {"provider": "local"}}}).to_string(),
+            )
+            .unwrap();
+
+            let shared = LocalRuntimeShared::default();
+            let config = LocalTruthConfig {
+                journal_path: root.path().to_path_buf(),
+                platform: LocalHost::Linux,
+                arch: "x86_64",
+                nvidia_probe: Some(expected_probe.clone()),
+                vulkan: crate::vulkan_observe::VulkanObservation {
+                    devices: vec![solstone_core_local::VulkanDevice {
+                        index: 0,
+                        name: "fixture-discrete".into(),
+                        device_type: Some(2),
+                        vram_mib: 16_384,
+                    }],
+                    succeeded: true,
+                },
+                windows_package: None,
+            };
+
+            let obs = observe_truth(&shared, &config, None);
+            assert_eq!(obs.phase, RuntimePhase::Starting);
+            let launch = shared
+                .launch_request_for(&obs.desired_fingerprint)
+                .expect("linux vulkan launch request");
+            match &launch {
+                LocalLaunchConfig::Vulkan {
+                    platform,
+                    nvidia_probe,
+                    ..
+                } => {
+                    assert_eq!(*platform, Platform::Linux);
+                    assert_eq!(nvidia_probe.as_ref(), Some(&expected_probe));
+                }
+                _ => panic!("expected linux vulkan launch config"),
+            }
+
+            let state = ProviderRuntimeState::new(ProviderName::Local);
+            let plan_input = launch
+                .assemble_plan_input(&state, 8080)
+                .expect("desktop executable plan");
+            let plan = match solstone_core_local::plan(plan_input) {
+                solstone_core_local::PlanOutcome::Launch(plan) => plan,
+                solstone_core_local::PlanOutcome::Rejected { reason } => {
+                    panic!("plan rejected: {reason}")
+                }
+            };
+            assert!(
+                verify_launch_artifacts(root.path(), &plan, &launch),
+                "linux vulkan launch verification must honor the preserved nvidia probe"
+            );
+        }
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn verify_launch_artifacts_enforces_vulkan_probe_variant_and_integrity() {
+        let root = tempfile::tempdir().unwrap();
+        write_linux_runtime_tree_in_module(root.path());
+        std::fs::create_dir_all(root.path().join("config")).unwrap();
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            json!({"providers": {"active": {"provider": "local"}}}).to_string(),
+        )
+        .unwrap();
+
+        let shared = LocalRuntimeShared::default();
+        let config = LocalTruthConfig {
+            journal_path: root.path().to_path_buf(),
+            platform: LocalHost::Linux,
+            arch: "x86_64",
+            nvidia_probe: Some(solstone_core_local::nvidia::NvidiaProbe::absent()),
+            vulkan: crate::vulkan_observe::VulkanObservation {
+                devices: vec![solstone_core_local::VulkanDevice {
+                    index: 0,
+                    name: "fixture-discrete".into(),
+                    device_type: Some(2),
+                    vram_mib: 16_384,
+                }],
+                succeeded: true,
+            },
+            windows_package: None,
+        };
+
+        let obs = observe_truth(&shared, &config, None);
+        assert_eq!(obs.phase, RuntimePhase::Starting);
+        let launch = shared
+            .launch_request_for(&obs.desired_fingerprint)
+            .expect("linux vulkan launch request");
+        let state = ProviderRuntimeState::new(ProviderName::Local);
+        let plan_input = launch
+            .assemble_plan_input(&state, 8080)
+            .expect("desktop executable plan");
+        let plan = match solstone_core_local::plan(plan_input) {
+            solstone_core_local::PlanOutcome::Launch(plan) => plan,
+            solstone_core_local::PlanOutcome::Rejected { reason } => {
+                panic!("plan rejected: {reason}")
+            }
+        };
+        assert!(verify_launch_artifacts(root.path(), &plan, &launch));
+
+        // 1. A CUDA-qualifying probe inside a Vulkan launch config must fail closed
+        // even on hosts without NVIDIA hardware (proves probe forwarding).
+        let qualifying_cuda_probe = solstone_core_local::nvidia::NvidiaProbe {
+            schema: "solstone-local-nvidia-probe-v1".into(),
+            detected: true,
+            gpu_index: Some(0),
+            gpu_name: Some("RTX 4090".into()),
+            compute_cap: Some("8.9".into()),
+            arch: Some("sm_89".into()),
+            driver_cuda_major: Some(13),
+            vram_mib: Some(24_576),
+            unified_memory_mib: None,
+            probe_error: None,
+        };
+        let mut cuda_probe_vulkan = launch.clone();
+        if let LocalLaunchConfig::Vulkan {
+            ref mut nvidia_probe,
+            ..
+        } = cuda_probe_vulkan
+        {
+            *nvidia_probe = Some(qualifying_cuda_probe);
+        }
+        assert!(
+            !verify_launch_artifacts(root.path(), &plan, &cuda_probe_vulkan),
+            "qualifying CUDA probe must not verify a Vulkan plan"
+        );
+
+        // 2. A missing probe on Linux Vulkan must fail closed instead of live-probing.
+        let mut missing_probe_vulkan = launch.clone();
+        if let LocalLaunchConfig::Vulkan {
+            ref mut nvidia_probe,
+            ..
+        } = missing_probe_vulkan
+        {
+            *nvidia_probe = None;
+        }
+        assert!(
+            !verify_launch_artifacts(root.path(), &plan, &missing_probe_vulkan),
+            "missing nvidia_probe on Linux Vulkan must fail closed"
+        );
+
+        // 3. Plan/launch variant mismatch must fail closed even when the mismatched
+        // Cuda variant carries a non-CUDA probe that inspect_local would accept for Vulkan.
+        let mismatched_cuda_launch = LocalLaunchConfig::Cuda {
+            common: launch.common().clone(),
+            binary_path: plan.binary_path.clone(),
+            lib_dir: None,
+            nvidia_probe: solstone_core_local::nvidia::NvidiaProbe::absent(),
+            cuda_embedded_arch_set: CUDA_EMBEDDED_ARCH_SET
+                .iter()
+                .map(|value| (*value).into())
+                .collect(),
+            cuda_min_driver_version: CUDA_MIN_DRIVER_VERSION,
+            cuda_artifact_trust: ArtifactTrust::Trusted,
+            cuda_persisted_installed_cuda_target: false,
+        };
+        assert!(
+            !verify_launch_artifacts(root.path(), &plan, &mismatched_cuda_launch),
+            "Vulkan plan paired with Cuda launch config must fail closed"
+        );
+
+        let mut mlx_plan = (*plan).clone();
+        mlx_plan.backend = PlanBackend::Mlx;
+        assert!(
+            !verify_launch_artifacts(root.path(), &mlx_plan, &launch),
+            "Mlx plan paired with Vulkan launch config must fail closed"
+        );
+
+        // 4. Same-size corruption of the installed binary and model must each fail closed.
+        let binary_path = PathBuf::from(plan.binary_path.as_deref().expect("binary path"));
+        let original_binary = std::fs::read(&binary_path).expect("read original binary");
+        let corrupted_binary = b"#!/bin/sh\nexit 1\n";
+        assert_eq!(original_binary.len(), corrupted_binary.len());
+        std::fs::write(&binary_path, corrupted_binary).expect("corrupt binary");
+        assert!(
+            !verify_launch_artifacts(root.path(), &plan, &launch),
+            "same-size binary corruption must fail SHA-256 launch verification"
+        );
+        std::fs::write(&binary_path, &original_binary).expect("restore binary");
+        assert!(verify_launch_artifacts(root.path(), &plan, &launch));
+
+        let model_path = PathBuf::from(&plan.model_path);
+        let original_model = std::fs::read(&model_path).expect("read original model");
+        let corrupted_model = b"modex";
+        assert_eq!(original_model.len(), corrupted_model.len());
+        std::fs::write(&model_path, corrupted_model).expect("corrupt model");
+        assert!(
+            !verify_launch_artifacts(root.path(), &plan, &launch),
+            "same-size model corruption must fail SHA-256 launch verification"
+        );
     }
 }

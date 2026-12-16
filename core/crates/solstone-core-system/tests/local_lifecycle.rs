@@ -278,6 +278,7 @@ fn each_backend_plan_rejection_maps_to_launch_failed() {
             selected_vram_mib: 16_000,
             vram_before_mib: None,
             platform: solstone_core_local::plan::Platform::Linux,
+            nvidia_probe: None,
         },
         LocalLaunchConfig::Mlx {
             common: common(""),
