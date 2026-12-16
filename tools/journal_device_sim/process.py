@@ -732,6 +732,7 @@ class LinkBridge:
             self._label,
             "--port",
             "0",
+            "--open",
         ]
         if self._carrier == "direct":
             command.append("--direct")

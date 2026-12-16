@@ -550,6 +550,8 @@ class LinkBridgeTests(unittest.TestCase):
                     if sys.argv[1:3] == ["link", "serve"]:
                         if os.environ.get("SOLSTONE_CONVEY_PORT") != "6200":
                             raise SystemExit(10)
+                        if "--open" not in sys.argv:
+                            raise SystemExit(16)
                         if sys.argv[sys.argv.index("--port") + 1] != "0":
                             raise SystemExit(9)
                         if "--direct" not in sys.argv:
@@ -638,6 +640,8 @@ class LinkBridgeTests(unittest.TestCase):
                     if sys.argv[1:3] == ["link", "join"]:
                         raise SystemExit(11)
                     if sys.argv[1:3] == ["link", "serve"]:
+                        if "--open" not in sys.argv:
+                            raise SystemExit(16)
                         if "--direct" in sys.argv:
                             raise SystemExit(12)
                         if "--relay-only" not in sys.argv:
