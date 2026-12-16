@@ -178,6 +178,9 @@ fn refused(code: &str) -> String {
 fn voice_target(journal: &Path, id: &str) -> Result<(String, Option<u64>), String> {
     use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
     use solstone_core_entity as entity;
+    use solstone_core_journal_io::{
+        ContainedChildFile, contained_path, inspect_contained_child_file,
+    };
     if id.trim().is_empty()
         || id.trim() != id
         || id.contains(['/', '\\'])
@@ -211,8 +214,15 @@ fn voice_target(journal: &Path, id: &str) -> Result<(String, Option<u64>), Strin
         .and_then(|s| s.to_str())
         .ok_or_else(|| refused("invalid_voice"))?;
     let relative = format!("entities/{dir}/{name}");
-    let size = match std::fs::symlink_metadata(&path) {
-        Ok(metadata) if metadata.is_file() => {
+    // Trash resolves the recorded parent and moves its leaf without following
+    // it. The entity reader derives the archive from the resolved identity.
+    // A linked identity must never make these two operations disagree.
+    let entities = contained_path(journal, "entities").map_err(busy)?;
+    if path != entities.join(dir).join(name) {
+        return Err(refused("entity_changed"));
+    }
+    let size = match inspect_contained_child_file(&entities, dir, name) {
+        ContainedChildFile::Present(file) => {
             let archive = entity::try_load_entity_voiceprints_in_dir(journal, dir)
                 .map_err(|_| refused("invalid_voice"))?
                 .ok_or_else(|| refused("entity_changed"))?;
@@ -224,11 +234,10 @@ fn voice_target(journal: &Path, id: &str) -> Result<(String, Option<u64>), Strin
                 let row = serde_json::from_str(raw).map_err(|_| refused("invalid_voice"))?;
                 entity::voiceprint_key_from_metadata(&row).map_err(|_| refused("invalid_voice"))?;
             }
-            Some(metadata.len())
+            Some(std::fs::metadata(file).map_err(busy)?.len())
         }
-        Ok(_) => return Err(refused("invalid_voice")),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
-        Err(error) => return Err(busy(error)),
+        ContainedChildFile::Absent => None,
+        ContainedChildFile::Fallback => return Err(refused("invalid_voice")),
     };
     Ok((relative, size))
 }
@@ -674,6 +683,34 @@ impl Kind for Speakers<'_> {
         change: Change,
         files: &[String],
     ) -> Result<(), String> {
+        // Remove samples from deleted recordings before any notification
+        // can fail. A retry after the rename must not follow a reassigned id.
+        if change == Change::Attached {
+            match item.label.as_deref() {
+                Some(id) => match voice_target(journal, id) {
+                    Ok((path, Some(_))) if item.paths.as_slice() == [path.as_str()] => {
+                        solstone_core_entity::prune_removed_recording_voiceprints(
+                            journal,
+                            Some(id),
+                        )
+                        .map_err(|error| error.to_string())?;
+                    }
+                    Err(reason) if refusal_code(&reason).as_deref() == Some("busy") => {
+                        return Err(reason);
+                    }
+                    // The archive is no longer here as this person's voice.
+                    // Finish the notifications for the original path only.
+                    _ => {}
+                },
+                None => {
+                    if let Err(error) =
+                        solstone_core_entity::prune_removed_recording_voiceprints(journal, None)
+                    {
+                        log::warn!("trash: voices weren't checked for removed recordings: {error}");
+                    }
+                }
+            }
+        }
         crate::discovery_scan::clear_discovery_cache(journal, &|| Ok(()))
             .map_err(|error| format!("the voice groups weren't cleared: {error}"))?;
         match change {
@@ -685,18 +722,6 @@ impl Kind for Speakers<'_> {
             Change::Attached => self.index.paths_returned(files),
         }
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
-        if change == Change::Attached {
-            // Voices drawn from recordings removed while it waited go.
-            if let Err(error) = solstone_core_entity::prune_removed_recording_voiceprints(
-                journal,
-                item.label.as_deref(),
-            ) {
-                if item.label.is_some() {
-                    return Err(error.to_string());
-                }
-                log::warn!("trash: voices weren't checked for removed recordings: {error}");
-            }
-        }
         Ok(())
     }
 }

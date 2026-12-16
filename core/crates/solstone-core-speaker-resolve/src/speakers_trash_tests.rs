@@ -849,3 +849,64 @@ fn one_voice_requires_a_unique_nonprincipal_and_regular_archive() {
     recover(path, &id).unwrap();
     assert_eq!(read(path, SAVED), before);
 }
+
+#[cfg(unix)]
+#[test]
+fn one_voice_rejects_an_identity_link_to_another_folder() {
+    let root = with_voice();
+    let path = root.path();
+    let original = read(path, SAVED);
+    write(path, "elsewhere/entity.json", ALICE);
+    write(path, "elsewhere/voiceprints.npz", &original);
+    fs::remove_file(path.join(IDENTITY)).unwrap();
+    std::os::unix::fs::symlink(path.join("elsewhere/entity.json"), path.join(IDENTITY)).unwrap();
+    for commit in [false, true] {
+        assert!(reset_voice(path, surface(), "alice", commit).is_err());
+    }
+    assert_eq!(read(path, SAVED), original);
+    assert_eq!(read(path, "elsewhere/voiceprints.npz"), original);
+}
+
+#[test]
+fn one_voice_prunes_before_notification_and_retry_never_follows_a_moved_id() {
+    struct StopOnReturn;
+    impl IndexNotify for StopOnReturn {
+        fn paths_removed(&self, _: &[RemovedPath]) -> Result<PruneCounts, NotifyError> {
+            Ok(PruneCounts::default())
+        }
+        fn paths_returned(&self, _: &[String]) -> Result<(), NotifyError> {
+            Err(NotifyError {
+                reason: "stopped".into(),
+            })
+        }
+    }
+    let root = with_voice();
+    let path = root.path();
+    let original = read(path, SAVED);
+    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+    fs::remove_dir_all(path.join(NAMED)).unwrap();
+    write(path, &format!("{NAMED}/tombstone.json"), b"{}");
+    let result = solstone_core_trash::attach(
+        path,
+        &[&Speakers::new(&StopOnReturn)],
+        &id,
+        Action::Recover,
+        surface(),
+    );
+    assert!(matches!(result, Err(TrashError::Io(_))));
+    let pruned = read(path, SAVED);
+    assert_eq!(
+        solstone_core_entity::read_voiceprints_npz(&pruned)
+            .unwrap()
+            .rows,
+        1
+    );
+    write(path, IDENTITY, br#"{"id":"different","name":"different"}"#);
+    write(path, "entities/other/entity.json", ALICE);
+    write(path, "entities/other/voiceprints.npz", &original);
+    let swept =
+        solstone_core_trash::sweep(path, &[&Speakers::new(&NoIndex)], jiff::Timestamp::now());
+    assert_eq!(swept.resumed, 1, "{swept:?}");
+    assert_eq!(read(path, SAVED), pruned);
+    assert_eq!(read(path, "entities/other/voiceprints.npz"), original);
+}
