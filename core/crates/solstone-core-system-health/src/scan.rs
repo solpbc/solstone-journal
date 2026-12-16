@@ -352,6 +352,14 @@ fn resolve_glow_item_with_regular_raw(
     } else {
         None
     };
+    if handler == vocab::HANDLER_DEPICT
+        && record.as_ref().is_some_and(|r| {
+            r["state"] == vocab::STATE_EMPTY
+                && !solstone_core_segment::glow::skip_matches(output, r)
+        })
+    {
+        return DataState::FailedFinal;
+    }
     if evaluate_terminal_proof(record.as_ref(), handler, raw_len) == TerminalProofOutcome::Held {
         if record
             .as_ref()
@@ -489,6 +497,12 @@ pub fn glow_item_data_state(
             match valid_state {
                 Some(vocab::STATE_ANALYZED) if gtext_has_nonempty_text(&output) => {
                     DataState::Analyzed
+                }
+                Some(vocab::STATE_EMPTY)
+                    if handler == vocab::HANDLER_DEPICT
+                        && !solstone_core_segment::glow::expired_skip_matches(&raw) =>
+                {
+                    DataState::FailedFinal
                 }
                 Some(vocab::STATE_EMPTY) => DataState::Empty,
                 _ => DataState::FailedFinal,
@@ -2135,6 +2149,35 @@ mod tests {
                 .contains_key("desktop_activity")
         );
         assert!(segments_multi[0].data_state.0.contains_key("screen"));
+    }
+
+    #[test]
+    fn glow_expired_skip_remains_bound_to_one_frame() {
+        use sha2::{Digest, Sha256};
+        use solstone_core_segment::glow;
+        if !glow::ENABLED {
+            return;
+        }
+        let root = tempfile::tempdir().unwrap();
+        let path = glow::fixture_camera(root.path(), "front", b"abc");
+        let dir = path.parent().unwrap();
+        let manifest = glow::load(dir).unwrap();
+        let state = || glow_data_state(dir, &manifest, Timestamp::now());
+        let write = |digest: &[u8]| {
+            let header = serde_json::json!({"raw":"glow-0.gframe","_solstone_processing":{
+                "state":"empty","schema":vocab::SCHEMA,"handler":"depict","input_size":3,
+                "glow_selection_v1":"skip","input_sha256":format!("{:x}",Sha256::digest(digest))
+            }});
+            fs::write(glow::output(&path), format!("{header}\n")).unwrap();
+        };
+        write(b"abc");
+        assert_eq!(state(), DataState::Empty);
+        fs::write(&path, b"xyz").unwrap();
+        assert_eq!(state(), DataState::FailedFinal);
+        fs::remove_file(&path).unwrap();
+        assert_eq!(state(), DataState::Empty);
+        write(b"xyz");
+        assert_eq!(state(), DataState::FailedFinal);
     }
 
     #[test]

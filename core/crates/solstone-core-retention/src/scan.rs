@@ -107,6 +107,20 @@ fn sidecar_facts(rows: &[LeadingRow], marker_key: Option<&str>) -> SidecarFacts 
     }
 }
 
+fn verify_camera_skip(dir: &Path, name: &ContentName, sidecar: &mut SidecarFacts) {
+    if name.as_str().ends_with(".gframe")
+        && sidecar.record.as_ref().is_some_and(|r| {
+            r["state"] == vocab::STATE_EMPTY
+                && !solstone_core_segment::glow::skip_matches(
+                    &dir.join(name.as_str()).with_extension("gtext"),
+                    r,
+                )
+        })
+    {
+        *sidecar = SidecarFacts::default();
+    }
+}
+
 /// Read every media file in a segment directory, with its sidecar's facts.
 ///
 /// Emits one entry per file the classifier calls owner media. ⛔ Symlinks and
@@ -141,10 +155,11 @@ pub fn scan_segment(
             .expected_handler(&name)
             .and_then(analysis_row_key)
             .map(str::to_owned);
-        let sidecar = match sidecar_name(&name) {
+        let mut sidecar = match sidecar_name(&name) {
             Some(sidecar) => read_sidecar(&segment.join(sidecar), marker.as_deref()),
             None => SidecarFacts::default(),
         };
+        verify_camera_skip(segment, &name, &mut sidecar);
         found.push(FoundContent {
             name,
             size,
@@ -359,10 +374,11 @@ pub fn scan_segment_checked(
             return Err(invalid_observation());
         }
         let marker = registry.expected_handler(&name).and_then(analysis_row_key);
-        let sidecar = match sidecar_name(&name) {
+        let mut sidecar = match sidecar_name(&name) {
             Some(sidecar) => checked_sidecar(&segment.join(sidecar), marker)?,
             None => SidecarFacts::default(),
         };
+        verify_camera_skip(segment, &name, &mut sidecar);
         found.push(FoundContent {
             name,
             size: metadata.len(),
@@ -384,7 +400,7 @@ pub fn scan_segment_checked(
 /// The caller supplies the complete-listing limit and holds any required writer
 /// and segment exclusion. Overflow, source changes and binding uncertainty
 /// refuse the whole observation. Long sidecars need only a stable READ_BOUND
-/// prefix; raw files are opened with a zero-byte prefix and are never hashed.
+/// prefix. Only a skipped Glow frame requires its bounded original for proof.
 ///
 /// This point-in-time evidence does not grant P or release authority. A caller
 /// joining a separate raw digest must compare fresh zero-prefix entries before
@@ -435,7 +451,37 @@ pub fn scan_segment_bound(
                     if prefix.entry != **listed {
                         return Err(invalid_observation());
                     }
-                    checked_sidecar_facts(&prefix.bytes, marker, None)?
+                    let mut facts = checked_sidecar_facts(&prefix.bytes, marker, None)?;
+                    if name.as_str().ends_with(".gframe")
+                        && facts
+                            .record
+                            .as_ref()
+                            .is_some_and(|r| r["state"] == vocab::STATE_EMPTY)
+                    {
+                        if entry.size > 2_097_152 {
+                            return Err(invalid_observation());
+                        }
+                        let source = segment
+                            .read_prefix(&entry.name, entry.size as usize)?
+                            .ok_or_else(invalid_observation)?;
+                        if source.entry != *entry {
+                            return Err(invalid_observation());
+                        }
+                        let header = prefix
+                            .bytes
+                            .split(|b| *b == b'\n')
+                            .next()
+                            .and_then(|line| serde_json::from_slice(line).ok())
+                            .ok_or_else(invalid_observation)?;
+                        if !solstone_core_segment::glow::verified_skip(
+                            name.as_str(),
+                            &header,
+                            &source.bytes,
+                        ) {
+                            facts = SidecarFacts::default();
+                        }
+                    }
+                    facts
                 }
                 None => SidecarFacts::default(),
             },
@@ -479,4 +525,60 @@ pub fn scan_segment_bound(
         found,
         bound_entries,
     })
+}
+
+#[test]
+#[allow(clippy::disallowed_methods, clippy::expect_used)] // Synthetic media and proofs.
+fn glow_release_rechecks_name_and_bytes_after_selection() {
+    use crate::content::{ClosedHandlerSet, JournalMedia};
+    use crate::eligibility::{FileVerdict, resolve_file};
+    use sha2::{Digest, Sha256};
+    if !solstone_core_segment::glow::ENABLED {
+        return;
+    }
+    let temp = tempfile::tempdir().expect("synthetic camera fixture");
+    let dir = temp.path();
+    let raw = dir.join("glow-0.gframe");
+    let write = |name: &str| {
+        let header = serde_json::json!({"raw":name,"_solstone_processing":{
+            "state":"empty","schema":vocab::SCHEMA,"handler":"depict","reason_code":"ok",
+            "glow_selection_v1":"skip","input_size":3,"input_sha256":format!("{:x}",Sha256::digest(b"abc"))
+        }});
+        std::fs::write(raw.with_extension("gtext"), format!("{header}\n"))
+            .expect("synthetic camera fixture");
+    };
+    let check = |expected| {
+        let checked = scan_segment_checked(dir, &ClosedHandlerSet, &JournalMedia)
+            .expect("synthetic camera fixture");
+        for found in [
+            scan_segment(dir, &ClosedHandlerSet, &JournalMedia),
+            checked.found,
+        ] {
+            assert_eq!(found.len(), 1);
+            let f = found.first().expect("one input");
+            assert_eq!(
+                matches!(
+                    resolve_file(
+                        &ClosedHandlerSet,
+                        "20260101",
+                        "phone",
+                        "120000_60",
+                        &f.name,
+                        f.size,
+                        &f.sidecar
+                    ),
+                    FileVerdict::Releasable(_)
+                ),
+                expected
+            );
+        }
+    };
+    std::fs::write(&raw, b"abc").expect("synthetic camera fixture");
+    write("glow-0.gframe");
+    check(true);
+    std::fs::write(&raw, b"xyz").expect("synthetic camera fixture");
+    check(false);
+    std::fs::write(&raw, b"abc").expect("synthetic camera fixture");
+    write("glow-1.gframe");
+    check(false);
 }

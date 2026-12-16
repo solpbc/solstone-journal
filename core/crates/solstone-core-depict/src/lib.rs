@@ -7,6 +7,7 @@
 //! table.
 
 mod glow_faces;
+pub mod glow_frames;
 pub mod screen_ocr_helper;
 
 use std::env;
@@ -749,9 +750,6 @@ fn run_depict(
             return Ok(RunOutcome::Skipped);
         }
     }
-    if let Some(frame) = &camera {
-        glow_faces::read(image_path, frame.kind == "front").map_err(DepictError::Output)?;
-    }
     let publication = FailurePublication {
         locale,
         output_path: &output_path,
@@ -759,6 +757,28 @@ fn run_depict(
         claims: &claims,
         input: &input,
     };
+    if let Some(frame) = &camera {
+        let result = glow_faces::query(image_path, checkpoint).and_then(|reading| {
+            if let Some(reading) = reading {
+                let _guard = input
+                    .commit_checked(&claims, checkpoint)
+                    .map_err(|e| e.to_string())?;
+                reading.record(image_path, frame.kind == "front")?;
+            }
+            Ok(())
+        });
+        if let Err(error) = result {
+            return publish_failed_analysis(
+                &publication,
+                DepictError::Output(error),
+                vocab::REASON_ANALYSIS_FAILED,
+                redo,
+                hooks,
+                checkpoint,
+                attempt,
+            );
+        }
+    }
     // A missing read has no bytes to size a processing record against.
     let source = fs::read(image_path).map_err(|error| DepictError::Image(error.to_string()))?;
     let image = match image::load_from_memory(&source) {

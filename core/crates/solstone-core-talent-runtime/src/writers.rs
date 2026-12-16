@@ -157,6 +157,14 @@ pub(crate) fn write_output_if_configured_cancellable(
         .flatten()
         .map(|mut sense| {
             use solstone_core_format::content::topics::{SENSE_INPUT_KINDS, kind_words};
+            if let Some(segment) = prepared
+                .config
+                .get("output_path")
+                .and_then(Value::as_str)
+                .and_then(|path| Path::new(path).parent()?.parent())
+            {
+                solstone_core_transcripts::ground_glow_quotes(segment, &mut sense);
+            }
             crate::sense_redaction::scrub_object(&mut sense);
             sense.remove(SENSE_INPUT_KINDS);
             if let Some(kinds) = &prepared.topic_input_kinds {

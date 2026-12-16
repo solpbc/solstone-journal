@@ -82,6 +82,7 @@ pub trait SenseExecutor: Send + Sync {
 }
 
 struct Job {
+    camera: Option<Arc<solstone_core_depict::glow_frames::Plan>>,
     item: WorkItem,
     spec: HandlerSpec,
     config: Map<String, Value>,
@@ -787,6 +788,7 @@ impl SenseDispatcher {
         {
             segment.hold_note = Some("no_engine");
         }
+        let mut camera = None;
         for (path, spec) in admitted {
             let handler = spec.name;
             let inherited = match inherited_priority_text(&self.batch.child_environment.environment)
@@ -864,6 +866,9 @@ impl SenseDispatcher {
             let queued = if let Some(queue) = self.queues.get(handler) {
                 let mut queue = queue.lock().expect("sense handler queue");
                 queue.enqueue(Job {
+                    camera: (handler == "depict"
+                        && path.extension().is_some_and(|e| e == "gframe"))
+                    .then(|| Arc::clone(camera.get_or_insert_with(Arc::default))),
                     item,
                     spec,
                     config: config.clone(),
@@ -1407,13 +1412,7 @@ fn run_job(
     let segment_context = job.item.context.clone();
     let key = segment_context.key.clone();
     let file = job.item.file_path.clone();
-    if (crate::registry::is_library_photo_raw(&file)
-        && file
-            .parent()
-            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome))
-        || (crate::registry::is_email_attachment_raw(&file)
-            && solstone_core_format::content::segment_items::raw_attachment_is_complete(&file))
-    {
+    let finish = || {
         let marked = complete(
             state,
             outbound,
@@ -1429,6 +1428,15 @@ fn run_job(
         } else {
             worker_context.tally.failure();
         }
+    };
+    if (crate::registry::is_library_photo_raw(&file)
+        && file
+            .parent()
+            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome))
+        || (crate::registry::is_email_attachment_raw(&file)
+            && solstone_core_format::content::segment_items::raw_attachment_is_complete(&file))
+    {
+        finish();
         return;
     }
     let email_att_was_blocking = crate::registry::is_email_attachment_raw(&file)
@@ -1473,6 +1481,12 @@ fn run_job(
             }
         }
         let job = job_slot.expect("job was not preempted");
+        if job.camera.as_ref().is_some_and(|plan| {
+            plan.finish_if_skipped(&file, &|| admission_stopping() || executor.cancelled())
+        }) {
+            finish();
+            return;
+        }
         let before = record_before(&file);
         let cancel =
             std::sync::atomic::AtomicBool::new(state.lock().expect("sense state").stopping);
@@ -1706,6 +1720,14 @@ fn run_job(
         }
     }
     let job = job_slot.expect("job was not preempted");
+    if job
+        .camera
+        .as_ref()
+        .is_some_and(|plan| plan.finish_if_skipped(&file, &admission_stopping))
+    {
+        finish();
+        return;
+    }
     let before = record_before(&file);
     let mut companions = PhotoCompanions::reserve(queue, &job);
     // The child only reads the grant. Unlinking it asks the child to return at
@@ -3787,6 +3809,7 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
 
     fn test_job(handler: &'static str, file: &Path, priority: WorkPriority) -> Job {
         Job {
+            camera: None,
             item: WorkItem {
                 context: SegmentContext {
                     key: SegmentKey {

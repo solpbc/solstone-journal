@@ -428,7 +428,7 @@ fn read_sense_evidence(segment_dir: &Path, segment: &str, gaps: &mut Vec<Copy>) 
         }
         serde_json::from_slice(&bytes).map_err(|error| failure(error.to_string()))
     };
-    let sense = match read() {
+    let mut sense = match read() {
         Ok(Value::Object(sense)) => sense,
         Ok(_) => {
             gaps.push(Copy::InvalidSense {
@@ -441,6 +441,7 @@ fn read_sense_evidence(segment_dir: &Path, segment: &str, gaps: &mut Vec<Copy>) 
             return Value::Null;
         }
     };
+    solstone_core_transcripts::ground_glow_quotes(segment_dir, &mut sense);
     let quotes: Vec<_> = sense
         .get("quotes")
         .and_then(Value::as_array)

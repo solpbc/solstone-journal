@@ -90,6 +90,40 @@ pub struct Sources {
 /// The speaker heard on a transcript line when the journal owner's voice is recognized.
 pub const OWNER_VOICE: &str = "You";
 
+/// Only the recorded voice can supply a spoken quotation. Use the transcript's
+/// spelling and speaker even when a model copies a label from a camera frame.
+/// Also applied when recovering an older Sense result or using it for evidence.
+pub fn ground_glow_quotes(dir: &Path, sense: &mut Map<String, Value>) {
+    let Some(quotes) = sense.get_mut("quotes").and_then(Value::as_array_mut) else {
+        return;
+    };
+    if quotes.is_empty() || !dir.join("glow.json").try_exists().unwrap_or(true) {
+        return;
+    }
+    let lines = solstone_core_segment::glow::lines(dir).unwrap_or_default();
+    let normalize = |w: &str| {
+        w.trim_matches(|c: char| !c.is_alphanumeric())
+            .to_lowercase()
+    };
+    // A quote must fit inside one statement. Never stitch across a pause,
+    // typing break, or a switch between separate speech runs.
+    let speech = lines
+        .iter()
+        .filter(|line| line.channel == "owner spoke")
+        .map(|line| {
+            let words = line.text.split_whitespace().collect::<Vec<_>>();
+            let tokens = words.iter().map(|w| normalize(w)).collect::<Vec<_>>();
+            (words, tokens)
+        })
+        .collect::<Vec<_>>();
+    *quotes=quotes.iter().filter_map(|q|{
+        let quoted=q.get("text")?.as_str()?.split_whitespace().map(normalize).collect::<Vec<_>>();
+        if !(3..=30).contains(&quoted.len()) || quoted.iter().all(String::is_empty){return None;}
+        let (words,index)=speech.iter().find_map(|(words,tokens)|tokens.windows(quoted.len()).position(|w|w==quoted).map(|i|(words,i)))?;
+        Some(serde_json::json!({"speaker":OWNER_VOICE,"text":words[index..index+quoted.len()].join(" ")}))
+    }).take(8).collect();
+}
+
 /// Who a voice-identified transcript line is attributed to. Only acoustic
 /// evidence or the owner's own assignment names a speaker; a name the
 /// journal inferred from what was said leaves the line anonymous.

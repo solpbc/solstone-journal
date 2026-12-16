@@ -332,11 +332,19 @@ pub(crate) fn prepare_in(
             .or(import_facet.as_deref())
             .map(str::to_owned);
         let focused_facet = focused_facet_owned.as_deref();
-        let use_static_sense = name == "sense"
+        let default_sense = name == "sense"
             && !request_has_schema
             && talent_overrides(&context.journal)
                 .as_ref()
-                .is_none_or(|overrides| !overrides.contains_key("sense"))
+                .is_none_or(|overrides| !overrides.contains_key("sense"));
+        let use_glow_sense = default_sense
+            && composed.get("segment").is_some_and(is_truthy)
+            && !composed.get("span").is_some_and(is_truthy)
+            && topic_input_kinds.as_ref().is_some_and(|kinds| {
+                kinds.len() == 1
+                    && kinds.contains(&solstone_core_format::content::AdmittedCategory::Glows)
+            });
+        let use_static_sense = default_sense
             && composed
                 .get("source_counts")
                 .and_then(|c| c.get("percepts"))
@@ -352,9 +360,7 @@ pub(crate) fn prepare_in(
             && paths.templates_dir.join("sense_static.md").is_file()
             && paths.talent_root.join("sense_static.schema.json").is_file();
 
-        let instruction = if use_static_sense {
-            let static_body = fs::read_to_string(paths.templates_dir.join("sense_static.md"))
-                .map_err(|e| PrepareFailure::Refusal(e.to_string()))?;
+        if use_static_sense {
             let static_schema = solstone_core_talent_cli::compose_talent_schema_in(
                 locale,
                 &name,
@@ -368,9 +374,18 @@ pub(crate) fn prepare_in(
             if !request_has_max_tokens {
                 composed.insert("max_output_tokens".to_owned(), Value::from(2048_u64));
             }
+        }
+        let instruction = if use_static_sense || use_glow_sense {
+            let template = if use_glow_sense {
+                "sense_glow.md"
+            } else {
+                "sense_static.md"
+            };
+            let body = fs::read_to_string(paths.templates_dir.join(template))
+                .map_err(|e| PrepareFailure::Refusal(e.to_string()))?;
             solstone_core_talent_cli::compose_prompt_body_with_facets_in(
                 locale,
-                &static_body,
+                &body,
                 &context.journal,
                 &paths.templates_dir,
                 focused_facet,
@@ -1979,6 +1994,106 @@ mod tests {
                 "{stream}: {instruction}"
             );
         }
+    }
+
+    #[test]
+    #[cfg(feature = "glow-dev")]
+    fn glow_uses_one_segment_instruction_and_only_stores_spoken_quotes() {
+        use solstone_core_segment::glow;
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path().join("journal");
+        let dir = glow::fixture_frames(
+            &journal,
+            &[("rear", 500, b"camera"), ("voice", 0, b"voice")],
+        );
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let templates_dir = root.path().join("templates");
+        fs::create_dir_all(&templates_dir).unwrap();
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        let talent_root = root.path().join("talent");
+        fs::create_dir_all(&talent_root).unwrap();
+        fs::copy(
+            payload.join("talent/sense.schema.json"),
+            talent_root.join("sense.schema.json"),
+        )
+        .unwrap();
+        fs::write(talent_root.join("sense.md"),"{\n\"type\":\"generate\",\"output\":\"json\",\"schema\":\"sense.schema.json\",\"load\":{\"transcripts\":true,\"percepts\":true,\"talents\":false}\n}\nRegular.").unwrap();
+        fs::write(templates_dir.join("sense_glow.md"), "Specialized.").unwrap();
+        let paths = RuntimePaths {
+            talent_root,
+            templates_dir,
+            apps_root: root.path().join("apps"),
+        };
+        let ctx = ExecutionContext { journal };
+        let request = || {
+            prepare(json!({"name":"sense","day":"20260101","segment":"120000_60","stream":"phone_glow_2"}).as_object().unwrap().clone(),&paths,&ctx,PrepareMode::Preview).unwrap()
+        };
+        assert_eq!(request().config["skip_reason"], "no_input");
+        let write = |i, handler: &str, text: &str| {
+            let ext = if handler == "transcribe" {
+                "gwav"
+            } else {
+                "gframe"
+            };
+            let h = json!({"raw":format!("glow-{i}.{ext}"),"_solstone_processing":{"state":"analyzed","handler":handler}});
+            fs::write(
+                dir.join(format!("glow-{i}.gtext")),
+                format!("{h}\n{}\n", json!({"text":text})),
+            )
+            .unwrap();
+        };
+        write(0, "depict", "Buy more umbrellas");
+        let camera = request();
+        assert!(
+            camera.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("Specialized.")
+        );
+        write(1, "transcribe", "Order the blue chairs.");
+        use std::io::Write;
+        let mut second = fs::OpenOptions::new()
+            .append(true)
+            .open(dir.join("glow-1.gtext"))
+            .unwrap();
+        writeln!(
+            second,
+            "{}",
+            json!({"text":"Tomorrow morning at nine.","start":"00:00:40"})
+        )
+        .unwrap();
+        let mut prepared = request();
+        assert!(
+            prepared.config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("Specialized.")
+        );
+        let transcript = prepared.config["transcript"].as_str().unwrap();
+        assert!(
+            transcript.contains("Buy more umbrellas")
+                && transcript.contains("Order the blue chairs.")
+        );
+        let output = dir.join("talents/sense.json");
+        prepared.config.insert("output_path".into(), json!(output));
+        let result = json!({"quotes":[{"speaker":"You","text":"Buy more umbrellas"},{"speaker":"You","text":"blue chairs tomorrow morning"},{"speaker":"Other","text":"Order the blue chairs"}]});
+        crate::writers::write_output_if_configured(&prepared, &ctx, &result.to_string()).unwrap();
+        let saved: Value = serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
+        assert_eq!(
+            saved["quotes"],
+            json!([{"speaker":"You","text":"Order the blue chairs."}])
+        );
+        fs::write(
+            ctx.journal.join("config/journal.json"),
+            r#"{"talent_overrides":{"sense":{"max_output_tokens":800}}}"#,
+        )
+        .unwrap();
+        assert!(
+            request().config["user_instruction"]
+                .as_str()
+                .unwrap()
+                .contains("Regular.")
+        );
     }
 
     #[test]

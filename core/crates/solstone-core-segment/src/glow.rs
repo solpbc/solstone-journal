@@ -176,6 +176,100 @@ pub fn original(path: &Path) -> Option<(Media, Vec<u8>)> {
     let bytes = runs::read_member(path, proof)?;
     Some((item, bytes))
 }
+/// Visit the entire publication even when repair has only one pending file.
+/// A missing or invalid member breaks continuity. No raw bytes leave this pass.
+pub fn visit_camera_frames(dir: &Path, mut visit: impl FnMut(&Media, Option<&[u8]>) -> bool) {
+    let Some((mut g, event)) = publication(dir) else {
+        return;
+    };
+    let Some(files) = event["files"].as_array() else {
+        return;
+    };
+    let mut proofs = std::collections::HashMap::new();
+    for proof in files {
+        if let Some(name) = proof["written"].as_str() {
+            proofs.entry(name).or_insert(proof);
+        }
+    }
+    g.media
+        .retain(|m| matches!(m.kind.as_str(), "front" | "rear") && m.file.ends_with(".gframe"));
+    g.media
+        .sort_by(|a, b| a.kind.cmp(&b.kind).then(a.at_ms.cmp(&b.at_ms)));
+    for media in &g.media {
+        let bytes = proofs
+            .get(media.file.as_str())
+            .and_then(|p| runs::read_member(&dir.join(&media.file), p));
+        if !visit(media, bytes.as_deref()) {
+            break;
+        }
+    }
+}
+
+/// A camera skip is evidence about one specific original. Unlike an analyzed
+/// row there is no text to witness its processing. Recheck after publication
+/// as well as under the writer's claim, before reporting empty or releasing.
+pub fn verified_skip(raw_name: &str, header: &Value, bytes: &[u8]) -> bool {
+    let record = &header["_solstone_processing"];
+    header["raw"] == raw_name
+        && record["state"] == "empty"
+        && matches!(
+            record["glow_selection_v1"].as_str(),
+            Some("skip" | "face_only")
+        )
+        && record["input_size"] == bytes.len() as u64
+        && record["input_sha256"] == hash(bytes)
+}
+
+pub fn skip_matches(output: &Path, record: &Value) -> bool {
+    use std::io::Read;
+    let raw = output.with_extension("gframe");
+    let Some(name) = raw.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    if !fs::symlink_metadata(&raw).is_ok_and(|m| m.is_file() && m.len() <= 2_097_152)
+        || !fs::symlink_metadata(output).is_ok_and(|m| m.is_file())
+    {
+        return false;
+    }
+    let Some(header) = solstone_core_processing_record::read_jsonl_header(output) else {
+        return false;
+    };
+    let mut bytes = Vec::new();
+    header.get("_solstone_processing") == Some(record)
+        && fs::File::open(&raw)
+            .and_then(|f| f.take(2_097_153).read_to_end(&mut bytes))
+            .is_ok()
+        && verified_skip(name, &header, &bytes)
+}
+
+/// After raw expiry the published ingest event still witnesses the original.
+pub fn expired_skip_matches(raw: &Path) -> bool {
+    let Some((_, event)) = raw.parent().and_then(publication) else {
+        return false;
+    };
+    let Some(name) = raw.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    let Some(header) = solstone_core_processing_record::read_jsonl_header(&output(raw)) else {
+        return false;
+    };
+    let record = &header["_solstone_processing"];
+    header["raw"] == name
+        && matches!(
+            record["glow_selection_v1"].as_str(),
+            Some("skip" | "face_only")
+        )
+        && event["files"].as_array().is_some_and(|files| {
+            files.iter().any(|f| {
+                f["written"] == name
+                    && f["size"].is_u64()
+                    && f["size"] == record["input_size"]
+                    && f["sha256"].is_string()
+                    && f["sha256"] == record["input_sha256"]
+            })
+        })
+}
+
 pub fn handler(path: &Path) -> Option<&'static str> {
     if path.extension().is_some_and(|ext| ext == "gwav") {
         let manifest = load(path.parent()?)?;
@@ -392,6 +486,12 @@ pub fn chunks(dir: &Path) -> Option<Vec<solstone_core_format::content::IndexChun
 #[cfg(feature = "test-fixtures")]
 #[allow(clippy::disallowed_methods)] // Synthetic files in a temporary directory.
 pub fn fixture_camera(root: &Path, lens: &str, bytes: &[u8]) -> PathBuf {
+    fixture_frames(root, &[(lens, 250, bytes)]).join("glow-0.gframe")
+}
+
+#[cfg(feature = "test-fixtures")]
+#[allow(clippy::disallowed_methods)] // Synthetic files in a temporary directory.
+pub fn fixture_frames(root: &Path, frames: &[(&str, u64, &[u8])]) -> PathBuf {
     use serde_json::json;
     let day = "20260101";
     let stream = "phone_glow_2";
@@ -401,19 +501,28 @@ pub fn fixture_camera(root: &Path, lens: &str, bytes: &[u8]) -> PathBuf {
     let receipts = root.join("config/glow/received");
     fs::create_dir_all(&dir).unwrap();
     fs::create_dir_all(&receipts).unwrap();
-    let file = "glow-0.gframe";
+    let mut files = Vec::new();
+    let mut media = Vec::new();
+    for (i, (kind, at_ms, bytes)) in frames.iter().enumerate() {
+        let ext = if *kind == "voice" { "gwav" } else { "gframe" };
+        let name = format!("glow-{i}.{ext}");
+        fs::write(dir.join(&name), bytes).unwrap();
+        media.push(json!({"file":name,"kind":kind,"at_ms":at_ms}));
+        files.push(json!({"written":name,"size":bytes.len(),"sha256":hash(bytes)}));
+    }
     let manifest = json!({
         "id":id, "source":"glow", "owner":true, "opened_at":"2026-01-01T12:00:00Z",
         "duration_ms":60000, "text":"", "typing_ms":[],
-        "media":[{"file":file, "kind":lens, "at_ms":250}]
+        "media":media
     })
     .to_string();
-    fs::write(dir.join(file), bytes).unwrap();
+    files.push(
+        json!({"written":"glow.json","size":manifest.len(),"sha256":hash(manifest.as_bytes())}),
+    );
     fs::write(dir.join("glow.json"), &manifest).unwrap();
     let event = json!({
         "record_type":"device_ingest","source":"glow","stream":stream,"segment":key,"day":day,"cid":"phone",
-        "files":[{"written":"glow.json","size":manifest.len(),"sha256":hash(manifest.as_bytes())},
-                 {"written":file,"size":bytes.len(),"sha256":hash(bytes)}]
+        "files":files
     });
     fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
     fs::write(
@@ -424,5 +533,5 @@ pub fn fixture_camera(root: &Path, lens: &str, bytes: &[u8]) -> PathBuf {
         .to_string(),
     )
     .unwrap();
-    dir.join(file)
+    dir
 }

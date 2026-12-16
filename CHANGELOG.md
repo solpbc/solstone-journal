@@ -19,6 +19,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when you open a camera during a glow, your journal now picks pictures that show changes in the scene. it brings those views together with what you said or typed.
+
 - when you connect email on the sources view, your journal now says what it does with the mail you bring in: search, plus organizing and summaries with the model you chose, when an agent can read it, and how optional services treat it.
 - when the connection to your journal drops, the journal dashboard now dims behind a centered reconnecting dialog instead of showing a corner notice over the page. it keeps trying automatically with live attempt status and a "try now" button, and clears as soon as your journal is back.
 

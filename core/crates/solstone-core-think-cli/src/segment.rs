@@ -6146,7 +6146,8 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
     if (context.cancel_checkpoint)() {
         return Err("thinking cancelled".into());
     }
-    let sense = normalize_sense_subjects(sense);
+    let mut sense = normalize_sense_subjects(sense);
+    solstone_core_transcripts::ground_glow_quotes(segment, &mut sense);
     let sense = &sense;
     // Source-derived, not measured: sense_splitter.py:13-68 writes these
     // durable projections after both actual and no-input Sense completion.
