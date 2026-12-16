@@ -750,13 +750,9 @@ fn one_voice_survives_interrupted_detach_and_recovery_without_widening() {
     }
 }
 
-#[test]
-fn one_voice_cannot_restore_a_line_corrected_while_away() {
-    let root = with_voice();
-    let path = root.path();
-    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+fn recovery_intent(path: &Path, id: &str) -> Item {
     // Simulate a crash after the intent was published but before the move.
-    let mut item = solstone_core_trash::item(path, &id).unwrap().unwrap();
+    let mut item = solstone_core_trash::item(path, id).unwrap().unwrap();
     item.state = State::Attaching;
     item.pending = Some(solstone_core_trash::Pending {
         action: Action::Recover,
@@ -767,11 +763,55 @@ fn one_voice_cannot_restore_a_line_corrected_while_away() {
     });
     fs::write(
         path.join(solstone_core_trash::TRASH_DIR)
-            .join(&id)
+            .join(id)
             .join("item.json"),
         serde_json::to_vec(&item).unwrap(),
     )
     .unwrap();
+    item
+}
+
+#[test]
+fn one_voice_retries_a_failed_read_after_the_archive_is_back() {
+    let root = with_voice();
+    let path = root.path();
+    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+    fs::remove_dir_all(path.join(NAMED)).unwrap();
+    write(path, &format!("{NAMED}/tombstone.json"), b"{}");
+    recovery_intent(path, &id);
+    fs::rename(
+        solstone_core_trash::held_file(path, &id, SAVED).unwrap(),
+        path.join(SAVED),
+    )
+    .unwrap();
+    let owner = read(path, "entities/owner/entity.json");
+    write(path, "entities/owner/entity.json", b"{}");
+    assert!(recover(path, &id).is_err());
+    write(path, "entities/owner/entity.json", &owner);
+    let original = read(path, SAVED);
+    write(path, SAVED, b"unreadable");
+    assert!(recover(path, &id).is_err());
+    assert_eq!(
+        solstone_core_trash::item(path, &id).unwrap().unwrap().state,
+        State::Attaching
+    );
+    write(path, SAVED, &original);
+    recover(path, &id).unwrap();
+    assert_eq!(
+        solstone_core_entity::read_voiceprints_npz(&read(path, SAVED))
+            .unwrap()
+            .rows,
+        1
+    );
+    assert!(solstone_core_trash::item(path, &id).unwrap().is_none());
+}
+
+#[test]
+fn one_voice_cannot_restore_a_line_corrected_while_away() {
+    let root = with_voice();
+    let path = root.path();
+    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+    let item = recovery_intent(path, &id);
     solstone_core_speaker_id::corrections::append_correction(
         &path.join(NAMED),
         json!({"sentence_id":1,"timestamp":jiff::Timestamp::now().as_millisecond()})

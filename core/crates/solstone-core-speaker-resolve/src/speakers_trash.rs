@@ -287,6 +287,38 @@ fn check_reset(journal: &Path, item: &Item, id: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// A retry may find that the original archive or its person has moved on.
+/// Only a confirmed absence or changed binding lets us skip pruning. A read
+/// failure must keep the recovery pending for another sweep.
+fn prune_returned_voice(journal: &Path, item: &Item, id: &str) -> Result<(), String> {
+    let [path] = item.paths.as_slice() else {
+        return Err(refused("invalid_voice"));
+    };
+    match std::fs::symlink_metadata(journal.join(path)) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(busy(error)),
+        Ok(_) => {}
+    }
+    let dir = path
+        .strip_prefix("entities/")
+        .and_then(|rest| rest.split_once('/'))
+        .map(|(dir, _)| dir)
+        .ok_or_else(|| refused("invalid_voice"))?;
+    let identity = solstone_core_entity::read_entity_identity(journal, dir)
+        .map_err(busy)?
+        .ok_or_else(|| refused("entity_changed"))?;
+    if identity.entity_id() != id {
+        return Ok(());
+    }
+    let (bound, _) = voice_target(journal, id)?;
+    if bound != *path {
+        return Err(refused("entity_changed"));
+    }
+    solstone_core_entity::prune_removed_recording_voiceprints(journal, Some(id))
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
 /// Move every voice file to the trash, telling the journal's own search, and
 /// erase it at once when the owner asks.
 pub fn wipe(journal: &Path, surface: Surface, erase: bool) -> Result<Wiped, TrashError> {
@@ -687,21 +719,7 @@ impl Kind for Speakers<'_> {
         // can fail. A retry after the rename must not follow a reassigned id.
         if change == Change::Attached {
             match item.label.as_deref() {
-                Some(id) => match voice_target(journal, id) {
-                    Ok((path, Some(_))) if item.paths.as_slice() == [path.as_str()] => {
-                        solstone_core_entity::prune_removed_recording_voiceprints(
-                            journal,
-                            Some(id),
-                        )
-                        .map_err(|error| error.to_string())?;
-                    }
-                    Err(reason) if refusal_code(&reason).as_deref() == Some("busy") => {
-                        return Err(reason);
-                    }
-                    // The archive is no longer here as this person's voice.
-                    // Finish the notifications for the original path only.
-                    _ => {}
-                },
+                Some(id) => prune_returned_voice(journal, item, id)?,
                 None => {
                     if let Err(error) =
                         solstone_core_entity::prune_removed_recording_voiceprints(journal, None)
