@@ -347,7 +347,8 @@ fn discovery_compares_only_names_that_share_a_word() {
         json!({"type": "Project"}),
     );
 
-    let saved = saved_entities(root).unwrap();
+    let (saved, complete) = saved_entities(root).unwrap();
+    assert!(complete);
     assert_eq!(saved.len(), 302);
     let (pairs, compared) = find_pairs(&saved);
     let pairs = pairs
@@ -366,4 +367,88 @@ fn discovery_compares_only_names_that_share_a_word() {
     // "member" is on every name, so it groups nothing; only the numbers
     // sharing a leading four digits and the one real pair are compared.
     assert!(compared < 50, "{compared}");
+}
+
+#[test]
+fn person_forms_reach_review_with_a_shared_or_single_facet() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    save(root, "li", "Ada Li", &["work"], json!({}));
+    save(root, "middle", "Ada Jane Li", &["work"], json!({}));
+    save(root, "detached_name", "Noel Diaz", &[], json!({}));
+    save(root, "noel", "Noel A. Diaz", &["home"], json!({}));
+    save(root, "twin_a", "Kim Cho", &["home"], json!({}));
+    save(root, "twin_b", "Kim Cho", &["home"], json!({}));
+    save(root, "first", "Ada", &[], json!({}));
+    save(root, "reversed", "Li Ada", &["work"], json!({}));
+    save(
+        root,
+        "project",
+        "Ada Jane Li",
+        &["work"],
+        json!({"type":"Project"}),
+    );
+    save(
+        root,
+        "other",
+        "Ada June Li",
+        &["work"],
+        json!({"emails":["other@example.com"]}),
+    );
+    save(
+        root,
+        "sam",
+        "Sam Lowe",
+        &[],
+        json!({"emails":["a@example.com"]}),
+    );
+    save(
+        root,
+        "sam_two",
+        "Sam Drew Lowe",
+        &["home"],
+        json!({"emails":["b@example.com"]}),
+    );
+    for (id, name) in [
+        ("one", "Ari West"),
+        ("two", "Ari S West"),
+        ("three", "Ari T West"),
+        ("four", "Ari U West"),
+    ] {
+        save(root, id, name, &["work"], json!({}));
+    }
+    let first = record_duplicate_candidates(root, DAY).unwrap();
+    assert_eq!(
+        suggested(root),
+        BTreeSet::from([
+            "work:li>middle:name-variant".to_owned(),
+            "work:li>other:name-variant".to_owned(),
+            "home:detached_name>noel:name-variant".to_owned(),
+            "home:twin_b>twin_a:name-variant".to_owned(),
+        ])
+    );
+    assert_eq!(first.recorded, 4);
+    assert!(rows(root).iter().all(|row| row["status"] == "open"));
+    assert_eq!(record_duplicate_candidates(root, DAY).unwrap().recorded, 0);
+}
+
+#[test]
+fn person_forms_with_incomplete_links_keep_existing_email_suggestions() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    save(root, "ada", "Ada Li", &["work"], json!({}));
+    save(root, "long", "Ada Jane Li", &["work"], json!({}));
+    fs::write(root.join("facets/work/entities/long/entity.json"), b"{").unwrap();
+    for id in ["one", "two"] {
+        save(
+            root,
+            id,
+            id,
+            &["work"],
+            json!({"emails":["shared@example.com"]}),
+        );
+    }
+    assert!(!saved_entities(root).unwrap().1);
+    assert_eq!(record_duplicate_candidates(root, DAY).unwrap().recorded, 1);
+    assert_eq!(rows(root)[0]["evidence"]["basis"], SAME_EMAIL);
 }

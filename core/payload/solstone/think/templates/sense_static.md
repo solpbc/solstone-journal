@@ -37,6 +37,7 @@ Classify into the owner's configured facets (`minItems: 1`). **List each facet s
 
 ### entities
 Extract named `Person`, `Company`, `Project`, and `Tool` entities grounded in the segment (`$preferred` is the journal owner; **NEVER list `$preferred` or `$name` as an entity**, including when a chat, email, or interface marks the owner's own messages with a self-label).
+- Only include named humans as people. Omit pets and other animals from entities even when they have human names. An age or physical description alone never names a person. Keep named children and people caring for animals.
 - Prefer full natural names; when a given name or surname matches a known entity in `$facets` above, use that entity; otherwise skip ambiguous bare first names. For `Person`, skip pronouns (in any language — first, second, or third person), family or relationship words without a proper name (such as a spouse, parent, child, sibling, friend, or doctor), and job titles, offices, or role words standing in for someone unless the segment gives their actual proper name. Skip URLs, file paths, branch names, and raw ticket IDs. AI assistants (ChatGPT, Claude, Gemini) are `Tool`, never `Person`.
 - `role`: `"mentioned"` (default for written/static items; `"attendee"` is only for live calls).
 - `context`: 1 concrete phrase of what it did or how it was involved **in this segment** (not a generic bio).

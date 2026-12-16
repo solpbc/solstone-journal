@@ -4072,6 +4072,52 @@ const HEADER_SCAN_CONTEXT: &str = "Corresponded in message.";
 /// everything, and what it could not.
 const SPAN_FAILED: &str = solstone_core_system::backfill_span_state::FAILED_KEY;
 
+/// A surname or a rearranged owner name is too weak to promote or to
+/// identify the owner. Only an existing, unambiguous person can use it.
+#[derive(Default)]
+struct SpanOwnerForms {
+    collided_ids: BTreeSet<String>,
+    names: BTreeSet<(String, String)>,
+    others: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl SpanOwnerForms {
+    fn add_owner(&mut self, name: &str) {
+        let folded = solstone_core_entity_matching::normalize_resolution_query(name);
+        if let Some((first, _, last)) = solstone_core_entity_matching::person_name_parts(&folded) {
+            self.names.insert((first.to_owned(), last.to_owned()));
+        }
+    }
+
+    fn is_variant(&self, folded: &str) -> bool {
+        let reordered;
+        let name = if let Some((last, given)) = folded.split_once(',') {
+            reordered = format!("{} {}", given.trim(), last.trim());
+            &reordered
+        } else {
+            folded
+        };
+        // OCR can corrupt the middle word. Never use this relaxed
+        // comparison to link two people or to suggest a merge.
+        let mut words = name.split_whitespace();
+        match (words.next(), words.next(), words.next(), words.next()) {
+            (Some(last), None, _, _) => self.names.iter().any(|(_, b)| b == last),
+            (Some(first), Some(last), None, _) | (Some(first), _, Some(last), None) => {
+                self.names.iter().any(|(a, b)| a == first && b == last)
+            }
+            _ => false,
+        }
+    }
+
+    fn known_as(&self, folded: &str, id: &str) -> bool {
+        !self.collided_ids.contains(id)
+            && self
+                .others
+                .get(folded)
+                .is_some_and(|ids| ids.len() == 1 && ids.contains(id))
+    }
+}
+
 /// Read the span and write what it earns, returning what could not be written.
 fn consolidate_span_days(
     journal: &std::path::Path,
@@ -4104,6 +4150,7 @@ fn consolidate_span_days(
         Err(error) => failures.push(format!("facet candidates: {error}")),
     }
 
+    let mut owner_forms = SpanOwnerForms::default();
     let mut owner_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
     // Read owner configs and entities/*/entity.json once across the entire
     // consolidation pass; without owner/blocked exclusions nobody can be
@@ -4120,6 +4167,7 @@ fn consolidate_span_days(
                 }
             };
         for name in owner_names {
+            owner_forms.add_owner(&name);
             owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
                 id: None,
                 name,
@@ -4152,7 +4200,35 @@ fn consolidate_span_days(
         }
         match solstone_core_entity::every_journal_entity_with_resolved_identities(journal) {
             Ok((entities, resolved_identities)) => {
+                // The flat list includes losers. An alias on one of them
+                // cannot corroborate a match to the winner with the same ID.
+                if entities.len() != resolved_identities.len() {
+                    let mut seen = BTreeSet::new();
+                    for entity in &entities {
+                        if !seen.insert(&entity.id) {
+                            owner_forms.collided_ids.insert(entity.id.clone());
+                        }
+                    }
+                }
                 for entity in entities {
+                    if solstone_core_entity::is_admissible_person(&entity) {
+                        let person = entity.resolution_entity();
+                        for form in std::iter::once(&person.name).chain(&person.aka) {
+                            if entity.is_principal() {
+                                owner_forms.add_owner(form);
+                            } else {
+                                owner_forms
+                                    .others
+                                    .entry(
+                                        solstone_core_entity_matching::normalize_resolution_query(
+                                            form,
+                                        ),
+                                    )
+                                    .or_default()
+                                    .insert(entity.id.clone());
+                            }
+                        }
+                    }
                     if entity.is_principal() || entity.is_blocked() {
                         let res = entity.resolution_entity();
                         let name = if res.name.is_empty() {
@@ -4478,6 +4554,25 @@ fn consolidate_span_days(
                     {
                         continue;
                     }
+                    // An address can veto an observation on an owner-like
+                    // spelling. Never group by it or add it to the identity.
+                    let email = if owner_forms.is_variant(&name_key) {
+                        let ActiveLookup::Unique(target) = active_index.lookup(name) else {
+                            continue;
+                        };
+                        if !owner_forms.known_as(&name_key, &target.entity_id)
+                            || email.as_ref().is_some_and(|address| {
+                                !claimed_by_entity
+                                    .get(&target.entity_id)
+                                    .is_some_and(|held| held.contains(address))
+                            })
+                        {
+                            continue;
+                        }
+                        None
+                    } else {
+                        email
+                    };
                     let person_key = match &email {
                         Some(address) => format!("<{address}>"),
                         None => name_key,
@@ -4647,7 +4742,17 @@ fn consolidate_span_days(
                 _ => false,
             };
 
-            let (target, fresh_identity) = match active_index.lookup(&canonical_name) {
+            let lookup = active_index.lookup(&canonical_name);
+            if cand.entity_type == "Person" {
+                let key =
+                    solstone_core_entity_matching::normalize_resolution_query(&canonical_name);
+                if owner_forms.is_variant(&key)
+                    && !matches!(&lookup, ActiveLookup::Unique(t) if owner_forms.known_as(&key, &t.entity_id))
+                {
+                    continue;
+                }
+            }
+            let (target, fresh_identity) = match lookup {
                 ActiveLookup::Ambiguous => continue,
                 ActiveLookup::Unique(target) => {
                     if target.entity_type != cand.entity_type {
@@ -11124,6 +11229,189 @@ mod transient_detection_retry_tests {
             !journal.join("facets/work/entities/speaker_1").exists()
                 && !journal.join("facets/work/entities/speaker_1_2").exists(),
             "deleted speaker_1 must never re-link into work facet"
+        );
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn person_forms_protect_span_observations_and_keep_known_people() {
+    use serde_json::json;
+    let root = span_journal();
+    let j = root.path();
+    span_write_entity(
+        j,
+        "owner",
+        json!({"id":"owner","type":"Person","name":"Jordan Hale","aka":["Jo Lake"],"is_principal":true}),
+    );
+    span_write_entity(
+        j,
+        "friend",
+        json!({"id":"friend","type":"Person","name":"Jean Song","aka":["Lake"]}),
+    );
+    span_write_link(j, "work", "friend", json!({"entity_id":"friend"}));
+    span_write_entity(
+        j,
+        "hale",
+        json!({"id":"hale","type":"Person","name":"Cam Wood"}),
+    );
+    span_write_link(j, "work", "hale", json!({"entity_id":"hale"}));
+    span_write_entity(
+        j,
+        "other",
+        json!({"id":"other","type":"Person","name":"Eve Lee","aka":["Hale"]}),
+    );
+    for day in ["20210510", "20210512", "20210514"] {
+        span_email(
+            j,
+            day,
+            "100000_0",
+            "a",
+            "Jordan Ace Hale",
+            "inferred@example.com",
+        );
+        let parts = [
+            "Hale",
+            "HALE, Jordan",
+            "Jordyn Hale",
+            "Lake",
+            "Jordan A|ce Hale",
+        ]
+        .map(|name| json!({"name":name,"role":"heard","context":format!("{name} spoke {day}")}));
+        let act = json!({"id":"speech","facet":"work","stream":"import.email","activity":"conversation","segments":["100000_0"],"participation":parts});
+        use std::io::Write;
+        writeln!(
+            std::fs::OpenOptions::new()
+                .append(true)
+                .open(j.join(format!("facets/work/activities/{day}.jsonl")))
+                .unwrap(),
+            "{act}"
+        )
+        .unwrap();
+        let rows = [
+            "Hale, Jordan",
+            "Jo Ann Lake",
+            "Jordana Hale",
+            "Robin Hale",
+            "Jordan Smith",
+            "Jo A8n Lake",
+        ]
+        .map(|name| {
+            json!({"name":name, "type":"Person", "centrality":"high",
+                "description":format!("{name} visited {day}"),
+                "segments":["import.email/100000_0"]})
+            .to_string()
+        });
+        std::fs::write(
+            j.join(format!("facets/work/entities/{day}.jsonl")),
+            rows.join("\n") + "\n",
+        )
+        .unwrap();
+        if day != "20210510" {
+            consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+            assert_eq!(
+                span_entity_ids(j),
+                vec![
+                    "friend",
+                    "hale",
+                    "jordan_smith",
+                    "jordana_hale",
+                    "jordyn_hale",
+                    "other",
+                    "owner",
+                    "robin_hale"
+                ]
+            );
+            let notes =
+                std::fs::read_to_string(j.join("facets/work/entities/friend/observations.jsonl"))
+                    .unwrap();
+            assert!(notes.contains(&format!("Lake spoke {day}")));
+            assert!(
+                !j.join("facets/work/entities/hale/observations.jsonl")
+                    .exists()
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn person_forms_do_not_enrich_a_possible_middle_name_match() {
+    use serde_json::json;
+    let root = span_journal();
+    let j = root.path();
+    for (id, name, aka) in [
+        ("short", "Dana Lee", "Dee Lee"),
+        ("long", "Sara Joy Wu", "Sara Wu Lee"),
+    ] {
+        span_write_entity(
+            j,
+            id,
+            json!({"id":id,"type":"Person","name":name,"aka":[aka]}),
+        );
+    }
+    span_write_link(j, "work", "short", json!({"entity_id":"short"}));
+    for day in ["20210510", "20210512"] {
+        for (seg, name, email) in [
+            ("100000_0", "Dee Ann Lee", "dee@example.com"),
+            ("110000_0", "Sara Wu", "sara@example.com"),
+            ("120000_0", "Dana Marie Lee", "dana@example.com"),
+        ] {
+            span_email(j, day, seg, seg, name, email);
+        }
+    }
+    consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(j), vec!["long", "short"]);
+    assert!(!j.join("facets/work/entities/long").exists());
+    assert!(span_notes(j).is_empty());
+    assert_eq!(span_people(j)[0].2, Value::Null);
+}
+
+#[cfg(test)]
+#[test]
+fn person_forms_reject_conflicting_addresses_and_collided_ids() {
+    use serde_json::json;
+    let root = span_journal();
+    let j = root.path();
+    for (dir, value) in [
+        (
+            "owner",
+            json!({"id":"owner","name":"Jordan Hale","aka":["Jo Lake"],"is_principal":true,"type":"Person"}),
+        ),
+        (
+            "hale",
+            json!({"id":"hale","name":"Cam Wood","type":"Person"}),
+        ),
+        (
+            "zzz",
+            json!({"id":"hale","name":"Alex Grey","aka":["Hale"],"type":"Person"}),
+        ),
+        (
+            "friend",
+            json!({"id":"friend","name":"Jean Song","aka":["Lake"],"emails":["held@example.com"],"type":"Person"}),
+        ),
+    ] {
+        span_write_entity(j, dir, value);
+    }
+    for id in ["hale", "friend"] {
+        span_write_link(j, "work", id, json!({"entity_id":id}));
+    }
+    for day in ["20210510", "20210512"] {
+        span_email(j, day, "100000_0", "a", "Lake", "someone@example.com");
+        let detection = json!({"name":"Hale", "type":"Person", "centrality":"high",
+            "description":"Hale spoke", "segments":["import.email/100000_0"]});
+        std::fs::write(
+            j.join(format!("facets/work/entities/{day}.jsonl")),
+            format!("{detection}\n"),
+        )
+        .unwrap();
+    }
+    consolidate_historical_backfill_span(j, SPAN_NOW).unwrap();
+    for id in ["friend", "hale"] {
+        assert!(
+            !j.join(format!("facets/work/entities/{id}/observations.jsonl"))
+                .exists(),
+            "{id}"
         );
     }
 }

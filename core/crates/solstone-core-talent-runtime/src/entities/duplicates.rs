@@ -6,7 +6,7 @@
 //! The daily review compares the names one facet detected over its window.
 //! This pass looks across the whole registry for what that review can't see:
 //! two saved entities that hold one email address or one alias, and two saved
-//! entities whose names are variants of each other but share no facet. It only
+//! entities whose names differ by a middle name or vary across facets. It only
 //! suggests. Each pair becomes an open row in the duplicate review and the
 //! owner decides; nothing is merged here.
 //!
@@ -72,8 +72,11 @@ pub fn record_duplicate_candidates(
     journal: &Path,
     day: &str,
 ) -> Result<DuplicateDiscovery, String> {
-    let saved = saved_entities(journal)?;
-    let (pairs, compared) = find_pairs(&saved);
+    let (saved, links_complete) = saved_entities(journal)?;
+    let (mut pairs, compared) = find_pairs(&saved);
+    if links_complete {
+        add_person_pairs(&saved, &mut pairs);
+    }
     let found = pairs.len();
     log::debug!(
         "entity duplicates: {} saved entities, {compared} name comparisons",
@@ -115,12 +118,18 @@ pub fn record_duplicate_candidates(
     Ok(DuplicateDiscovery { found, recorded })
 }
 
-fn saved_entities(journal: &Path) -> Result<Vec<Saved>, String> {
+fn saved_entities(journal: &Path) -> Result<(Vec<Saved>, bool), String> {
     let mut facets: HashMap<String, BTreeSet<String>> = HashMap::new();
-    for link in solstone_core_facets::plan_facet_entity_relationships(journal)
-        .map_err(|error| error.to_string())?
-        .relationships
-    {
+    let plan = solstone_core_facets::plan_facet_entity_relationships(journal)
+        .map_err(|error| error.to_string())?;
+    let links_complete = plan.damaged_paths.is_empty();
+    if !links_complete {
+        log::warn!(
+            "entity duplicates: skipping additional person comparisons ({} damaged facet paths)",
+            plan.damaged_paths.len()
+        );
+    }
+    for link in plan.relationships {
         if !link.is_detached {
             facets
                 .entry(link.entity_id)
@@ -140,7 +149,7 @@ fn saved_entities(journal: &Path) -> Result<Vec<Saved>, String> {
             .map(str::to_owned)
             .collect()
     };
-    Ok(solstone_core_entity::load_all_journal_entities(journal)
+    let saved = solstone_core_entity::load_all_journal_entities(journal)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|entity| !entity.is_principal() && !entity.is_blocked())
@@ -158,7 +167,8 @@ fn saved_entities(journal: &Path) -> Result<Vec<Saved>, String> {
                 id: entity.id.clone(),
             })
         })
-        .collect())
+        .collect();
+    Ok((saved, links_complete))
 }
 
 type Pairs = BTreeMap<(usize, usize), (&'static str, String)>;
@@ -261,6 +271,57 @@ fn find_pairs(saved: &[Saved]) -> (Pairs, usize) {
         }
     }
     (pairs, compared.len())
+}
+
+fn add_person_pairs(saved: &[Saved], pairs: &mut Pairs) {
+    // The broader comparison needs separate facets. Identical
+    // personal names, or one added middle word, also warrant review
+    // within a facet or when only one person has a facet.
+    let mut people = HashMap::new();
+    for (index, entity) in saved.iter().enumerate() {
+        if entity.entity_type != "Person"
+            || solstone_core_entity::is_placeholder_name_or_slug(&entity.name)
+            || solstone_core_entity::is_non_entity_person_label(&entity.name)
+        {
+            continue;
+        }
+        let folded = normalize_resolution_query(&entity.name);
+        if let Some((first, middle, last)) =
+            solstone_core_entity_matching::person_name_parts(&folded)
+        {
+            people
+                .entry((first.to_owned(), last.to_owned()))
+                .or_insert_with(Vec::new)
+                .push((index, middle.map(str::to_owned)));
+        }
+    }
+    for holders in people.values() {
+        if holders.len() > MAX_HOLDERS {
+            continue;
+        }
+        for (pos, (left, a)) in holders.iter().enumerate() {
+            for (right, b) in &holders[pos + 1..] {
+                if a.is_some() && b.is_some() && a != b {
+                    continue;
+                }
+                let (x, y) = (&saved[*left], &saved[*right]);
+                if (x.facets.is_empty() && y.facets.is_empty())
+                    || (!x.emails.is_empty()
+                        && !y.emails.is_empty()
+                        && !x.emails.iter().any(|email| {
+                            y.emails
+                                .iter()
+                                .any(|other| email.eq_ignore_ascii_case(other))
+                        }))
+                {
+                    continue;
+                }
+                pairs
+                    .entry((*left, *right))
+                    .or_insert((NAME_VARIANT, String::new()));
+            }
+        }
+    }
 }
 
 /// The distinct entity pairs among one value's holders, each with the value as

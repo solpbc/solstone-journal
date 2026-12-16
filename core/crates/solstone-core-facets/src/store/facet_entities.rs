@@ -691,7 +691,7 @@ fn create_facet_entity_if_absent_inner(
     hook();
     let slug = entity_slug(name);
     let NameClaim::Unclaimed { deleted_slug } =
-        classify_name_claim(journal_root, entity_type, name, &slug)?
+        classify_name_claim(journal_root, entity_type, name, &slug, false)?
     else {
         return Ok(FacetEntityCreateOutcome::Exists);
     };
@@ -769,7 +769,7 @@ fn create_or_attach_facet_entity_inner(
     }
 
     let slug = entity_slug(name);
-    match classify_name_claim(journal_root, entity_type, name, &slug)? {
+    match classify_name_claim(journal_root, entity_type, name, &slug, true)? {
         NameClaim::Unavailable => Ok(FacetEntityEnsureOutcome::Declined),
         NameClaim::MatchedWinner {
             entity_id,
@@ -878,6 +878,7 @@ fn classify_name_claim(
     entity_type: &str,
     name: &str,
     slug: &str,
+    check_middle_name: bool,
 ) -> Result<NameClaim, FacetEntityWriteError> {
     let query_norm = normalize_resolution_query(name);
     let query_is_email = name.contains('@');
@@ -922,6 +923,11 @@ fn classify_name_claim(
 
     let groups = read_identity_group_map(journal_root)?;
     let mut matches = Vec::new();
+    let parts = solstone_core_entity_matching::person_name_parts;
+    let person = (check_middle_name && entity_type == "Person")
+        .then(|| parts(&query_norm))
+        .flatten();
+    let mut possible_duplicate = false;
     for directories in groups.groups.values() {
         let group_collided = directories.len() > 1;
         for (index, entity_dir) in directories.iter().enumerate() {
@@ -949,6 +955,18 @@ fn classify_name_claim(
                     }))
                 || (!slug.is_empty() && entity_id == slug);
 
+            // An exact claim anywhere wins. A middle word alone cannot
+            // justify either attaching to a person or creating another.
+            if let Some((first, middle, last)) = person
+                && identity.value().get("type").and_then(Value::as_str) == Some("Person")
+                && std::iter::once(&display_name).chain(&aliases).any(|form| {
+                    parts(&normalize_resolution_query(form)).is_some_and(|(a, b, c)| {
+                        first == a && last == c && middle.is_some() != b.is_some()
+                    })
+                })
+            {
+                possible_duplicate = true;
+            }
             if matched {
                 matches.push(ClaimMatch {
                     entity_id: entity_id.to_owned(),
@@ -994,6 +1012,9 @@ fn classify_name_claim(
         });
     }
 
+    if possible_duplicate {
+        return Ok(NameClaim::Unavailable);
+    }
     let mut deleted_slug = false;
     if !slug.is_empty() {
         let retired = solstone_core_entity::retired_state(journal_root, slug)

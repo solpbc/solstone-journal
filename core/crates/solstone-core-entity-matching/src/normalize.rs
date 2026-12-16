@@ -18,6 +18,34 @@ pub fn matchable_resolution_query(query: &str) -> String {
     collapse_python_whitespace(&normalized)
 }
 
+/// Split a normalized personal name for conservative comparisons. Matching
+/// outer words are a reason to check a pair, never proof of identity.
+pub fn person_name_parts(normalized: &str) -> Option<(&str, Option<&str>, &str)> {
+    let mut words = normalized.split_whitespace();
+    let first = words.next()?;
+    let second = words.next()?;
+    let (middle, last) = match words.next() {
+        Some(last) => (Some(second), last),
+        None => (None, second),
+    };
+    let letters = |word: &str| {
+        word.chars()
+            .all(|c| c.is_alphabetic() || matches!(c, '-' | '’' | '\''))
+    };
+    if words.next().is_some()
+        || [first, last]
+            .iter()
+            .any(|s| !letters(s) || s.chars().filter(|c| c.is_alphabetic()).count() < 2)
+        || middle.is_some_and(|s| {
+            let word = s.strip_suffix('.').unwrap_or(s);
+            !letters(word) || !word.chars().any(char::is_alphabetic)
+        })
+    {
+        return None;
+    }
+    Some((first, middle, last))
+}
+
 fn collapse_python_whitespace(value: &str) -> String {
     let mut output = String::with_capacity(value.len());
     let mut pending_space = false;

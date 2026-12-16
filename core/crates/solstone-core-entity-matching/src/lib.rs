@@ -15,5 +15,5 @@ pub use matcher::{
     prefix_token_match, single_token_first_word_match, token_sort, token_sort_ratio,
     token_subset_match,
 };
-pub use normalize::{matchable_resolution_query, normalize_resolution_query};
+pub use normalize::{matchable_resolution_query, normalize_resolution_query, person_name_parts};
 pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug};
