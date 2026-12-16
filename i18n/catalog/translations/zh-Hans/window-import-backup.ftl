@@ -102,7 +102,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
        *[other] { $count } 周前
     }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -408,6 +412,10 @@ journal.window.backup.copy.offload.disable.note = 停止列出可供移除的较
 
 journal.window.backup.copy.offload.enable.hint = 选择在备份验证之后，有多少较早的媒体可以离开这台电脑。
 
+journal.window.backup.copy.offload.help.budget.gb = 在较早的已备份原始文件列入待移除列表前，这台电脑上用于原始媒体（音频、视频和屏幕帧）的最大空间。
+
+journal.window.backup.copy.offload.help.floor.gb = 这个磁盘上要保留的最小可用空间。
+
 journal.window.backup.copy.offload.invalid.limits = 为每个上限输入一个正数，然后再次保存。
 
 journal.window.backup.copy.offload.labels.budget.gb = 原始媒体上限
@@ -441,6 +449,8 @@ journal.window.backup.copy.offload.labels.projected = 移除后本机用量
 journal.window.backup.copy.offload.labels.proposed = 建议从这台电脑移出
 
 journal.window.backup.copy.offload.labels.raw.media = 在这台电脑上
+
+journal.window.backup.copy.offload.labels.under.one.mb = 不到 1 { $slot1 }
 
 journal.window.backup.copy.offload.labels.under.one.mib = 不到 1 { $slot1 }
 
@@ -1261,6 +1271,10 @@ journal.window.export.days.count = { $count ->
    *[other] { $count } 天
     }
 
+journal.window.export.days.formatted = { $quantity ->
+       *[other] { $count } 天
+    }
+
 journal.window.export.disambig.backup = 备份：按计划持续进行的加密副本。在备份页设置或恢复。
 
 journal.window.export.disambig.export = 导出：这个 journal 的一次性可转移的 ZIP 文件，包括你的设置和凭据。
@@ -1331,6 +1345,10 @@ journal.window.export.err.source.changed.title = 打包时你的 journal 有变�
 
 journal.window.export.files.count = { $count ->
    *[other] { $count } 个文件
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+       *[other] { $count } 个文件
     }
 
 journal.window.export.measure.failed = 未能完成统计你的 journal 所占空间。准备副本之前再次检查。
@@ -2613,7 +2631,7 @@ journal.window.import.journal.archive.confirm.title = 把这份导出合并到�
 
 journal.window.import.journal.archive.start.merge = 开始合并
 
-journal.window.import.keep.description = 导入你的 Google Keep 笔记、清单和附件
+journal.window.import.keep.description = 从 Google Takeout 导出数据中导入你的 Google Keep 笔记、清单、附件和 Blogger 博客
 
 journal.window.import.keep.guide = 在 Google Takeout 中选择 Keep 并导出为 ZIP，然后在这里选择该 ZIP 文件。你可以检查将导入哪些笔记，并选择是否保留附件的副本。
 

@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = การเชื่อ�
 
 journal.window.agents.activity.reason.read.facets = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านสรุป
 
+journal.window.agents.activity.reason.read.home = การเชื่อมต่อนี้อ่านช่วงเวลาเกี่ยวกับบ้านไม่ได้
+
 journal.window.agents.activity.reason.read.messages = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านข้อความ
 
 journal.window.agents.activity.reason.read.notes = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านโน้ต
@@ -139,6 +141,38 @@ journal.window.agents.activity.reason.whole.place = การกรองตา�
 journal.window.agents.activity.summary.count.partial = { $quantity ->
     *[other] อย่างน้อย { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = การเสนอไทล์
+
+journal.window.agents.activity.tool.fetch = การอ่านรายการใน journal
+
+journal.window.agents.activity.tool.get.activity.sources = การอ่านแหล่งข้อมูลของกิจกรรม
+
+journal.window.agents.activity.tool.get.entity = การอ่านบุคคลหรือหัวข้อ
+
+journal.window.agents.activity.tool.get.transcript = การอ่านข้อความถอดเสียง
+
+journal.window.agents.activity.tool.get.week = ภาพรวมสัปดาห์
+
+journal.window.agents.activity.tool.list.activities = รายการกิจกรรม
+
+journal.window.agents.activity.tool.list.entities = รายการบุคคลและหัวข้อ
+
+journal.window.agents.activity.tool.list.facets = รายการ facet
+
+journal.window.agents.activity.tool.list.transcripts = รายการข้อความถอดเสียง
+
+journal.window.agents.activity.tool.read.resource = การอ่านสื่อ
+
+journal.window.agents.activity.tool.read.tiles = การอ่านไฟล์ของไทล์
+
+journal.window.agents.activity.tool.recall.memory = การย้อนดูโน้ตของเอเจนต์
+
+journal.window.agents.activity.tool.save.memory = การบันทึกโน้ตของเอเจนต์
+
+journal.window.agents.activity.tool.search = การค้นหาใน journal
+
+journal.window.agents.activity.tool.suggest.correction = การเสนอการแก้ไข
 
 journal.window.agents.button.label.apply = นำไปใช้
 
@@ -693,6 +727,10 @@ journal.window.agents.permission.kind.facets.label = สรุป
 
 journal.window.agents.permission.kind.glows.description = คำพูด ความคิดที่พิมพ์ไว้ และคำอธิบายเฟรมจากกล้องใน glow ของคุณ ไม่รวมเสียงต้นฉบับและเฟรมจากกล้อง สรุปและเอนทิตีที่ใช้ข้อมูลจาก glow ของคุณจะเป็นไปตามสิทธิ์ของแต่ละประเภท แม้ glow จะปิดอยู่
 journal.window.agents.permission.kind.glows.label = glow
+
+journal.window.agents.permission.kind.home.description = การมาถึง การออกไป โซนที่ตั้งชื่อไว้ ประตู ตัวล็อก กริ่งประตู สัญญาณเตือน และการเปลี่ยนแปลงสถานะไฟฟ้าจาก Home Assistant
+
+journal.window.agents.permission.kind.home.label = บ้าน
 journal.window.agents.permission.kind.messages.description = ข้อความที่เขียนและส่งในแชตและแชต AI ที่นำเข้า รวมถึงอีเมลที่คุณเลือกเก็บและรายละเอียดจากข้อความเหล่านั้น ที่นี่แสดงเฉพาะชื่อไฟล์แนบอีเมล ไม่รวมเนื้อหา หาก journal แยกไม่ได้ว่าบทสนทนาเป็นการพูดหรือการเขียน เอเจนต์ต้องมีสิทธิ์ทั้งข้อความถอดเสียงและข้อความจึงจะอ่านได้
 
 journal.window.agents.permission.kind.messages.label = ข้อความ
@@ -1095,7 +1133,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = เฉพาะ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = เฉพาะบนอุปกรณ์ที่เปิด journal ของคุณ
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = แสดงเฉพาะคำขอ 100 รายการแรกที่ตรงกัน จำนวนเหล่านี้เป็นจำนวนขั้นต่ำ
+journal.window.agents.visible.text.only.the.first.matching.requests.are = แสดงคำขอที่ตรงกันสูงสุด 100 รายการแรกที่พบจนถึงตอนนี้ ยอดรวมนับเฉพาะคำขอที่แสดง
 
 journal.window.agents.visible.text.paused = พักอยู่
 
@@ -1117,7 +1155,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = ใบร
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = เบราว์เซอร์บนอุปกรณ์นั้นจะเปิดหน้าของ journal อาจมีคำเตือนเรื่องใบรับรองหากยังไม่ได้ตั้งให้เครื่องนั้นเชื่อถือ CA สำหรับ LAN ของ journal
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = อุปกรณ์ที่เปิด journal ต้องเปิดอยู่และออนไลน์เมื่อเอเจนต์เชื่อมต่อ บนโทรศัพท์ ให้เปิดแอปค้างไว้เบื้องหน้า
+journal.window.agents.visible.text.the.device.running.your.journal.on = journal ของคุณต้องทำงานอยู่และออนไลน์เมื่อเอเจนต์เชื่อมต่อ
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = ป้อนรหัสล่าสุดผิดหลายครั้งเกินไป รหัสนั้นจึงใช้ไม่ได้แล้ว
 
@@ -1177,7 +1215,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ไม่ว
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = อนุมัติในหน้าบริการ แล้วระบบจะเปิดใช้ที่นี่
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = คุณออกจากหน้านี้ได้ตราบใดที่ journal ยังทำงานอยู่ บนโทรศัพท์ ให้เปิดแอปค้างไว้เบื้องหน้า journal จะเชื่อมต่อเซิร์ฟเวอร์อีกครั้งหลังเปลี่ยนเครือข่าย
+journal.window.agents.visible.text.you.can.leave.this.page.while = คุณออกจากหน้านี้ได้ตราบใดที่ journal ยังทำงานอยู่ journal จะเชื่อมต่อเซิร์ฟเวอร์ของคุณอีกครั้งหลังเปลี่ยนเครือข่าย
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = เบราว์เซอร์จะเปิดหน้าของ journal ของคุณ
 
@@ -1193,7 +1231,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = journal อ�
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = journal ของคุณอ่านความทรงจำเหล่านี้ไม่ได้
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = journal ของคุณทำสิ่งนี้เอง คุณออกจากหน้านี้ได้ บนโทรศัพท์ให้เปิดแอปค้างไว้เบื้องหน้า
+journal.window.agents.visible.text.your.journal.does.this.itself.you = journal ของคุณทำสิ่งนี้เอง คุณออกจากหน้านี้ได้
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = journal ของคุณเป็นส่วนตัวเสมอและเป็นของคุณคนเดียว
 
@@ -1429,7 +1467,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = ผู้ใ
 
 journal.window.describe.notification.blocked.provider.key.missing = ผู้ให้บริการ AI ของคุณต้องใช้คีย์ เพิ่มคีย์ในหน้าการคิด
 
-journal.window.describe.notification.blocked.title = คำอธิบายหน้าจอกำลังรอ
+journal.window.describe.notification.blocked.title = คำอธิบายหน้าจอพักอยู่
 
 journal.window.mcp.owner.diagnostic.activity.path = อ่านบันทึกกิจกรรมไม่ได้: { $error }
 
@@ -2083,6 +2121,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = journal อื่น
 
+journal.window.network.window.state.text.app = แอป
+
 journal.window.network.window.state.text.app.version = เวอร์ชันแอป
 
 journal.window.network.window.state.text.device.type = ประเภทอุปกรณ์
@@ -2090,6 +2130,8 @@ journal.window.network.window.state.text.device.type = ประเภทอุ�
 journal.window.network.window.state.text.failed.to.unpair = เลิกจับคู่ไม่สำเร็จ
 
 journal.window.network.window.state.text.nothing.yet = ยังไม่มีอะไร
+
+journal.window.network.window.state.text.platform = แพลตฟอร์ม
 
 journal.window.network.window.state.text.reported.name = ชื่อที่อุปกรณ์รายงาน
 
@@ -2331,6 +2373,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = วัน
 
+journal.window.stats.chart.other = อื่น ๆ
+
 journal.window.stats.empty.processing.link = { $heading_start }ยังไม่มีสถิติ { $heading_end }ตรวจสอบการประมวลผลใน { $health_start }สถานะระบบ{ $health_end }
 
 journal.window.stats.empty.processing.status.link = { $heading_start }ยังไม่มีสถิติ { $heading_end }ตรวจสอบการประมวลผลใน { $health_start }สถานะ{ $health_end }
@@ -2386,6 +2430,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = โหลดสถิติไม่ได้ ลองอีกครั้งเพื่อรีเฟรชหน้านี้ { $retry_start }ลองอีกครั้ง{ $retry_end }
 
 journal.window.stats.refresh = รีเฟรช
+
+journal.window.stats.refresh.checked = ตรวจสอบแล้วเมื่อสักครู่
 
 journal.window.stats.repair.detail = จำนวนนี้รวมทุกขั้นตอนการประมวลผล ไม่ใช่แค่งานเสียงที่ค้างอยู่ด้านบน
 
@@ -2744,6 +2790,10 @@ journal.window.thinking.confidential.off.receipt.local = ปิด confidential 
 journal.window.thinking.confidential.off.receipt.pause = ปิด confidential processing แล้ว พักการคิดจนกว่าคุณจะเลือกโมเดล
 
 journal.window.thinking.confidential.open.portal = เปิดหน้าบริการ
+
+journal.window.thinking.confidential.setup.status.heading = สถานะ
+
+journal.window.thinking.confidential.setup.trust.heading = วิธีจัดการข้อมูลของคุณ
 
 journal.window.thinking.confidential.status.unreachable = เชื่อมต่อไม่ได้
 
@@ -3257,7 +3307,7 @@ journal.window.thinking.glance.byo.model = ใช้ { $model_name } คีย�
 
 journal.window.thinking.glance.byo.provider = คีย์ของคุณเอง · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · ยืนยันล่าสุดเมื่อ { $elapsed } ที่แล้ว
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · ตรวจสอบความพร้อมเมื่อ { $elapsed } ที่แล้ว
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -3621,6 +3671,10 @@ journal.window.thinking.runs.talent.exact.id = ID แบบเต็ม: { $tale
 
 journal.window.thinking.runs.total = { $runs_quantity ->
     *[other] { $runs_count } รอบ
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+   *[other] การคิดยังตามไม่ทันอยู่ { $count } วัน
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = journal จะประมวลผลเฉพาะในช่วงนี้ขณะที่ mac ไม่ได้พักเครื่อง เปิดการตั้งค่าระบบ เลือก "พลังงาน" แล้วเปิด "ป้องกันไม่ให้พักเครื่องโดยอัตโนมัติเมื่อจอภาพปิดอยู่" journal จะพักงานของโมเดลระหว่างที่เครื่องตื่นขึ้นเบื้องหลังช่วงสั้น ๆ
@@ -4135,7 +4189,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = ไ
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = ยังไม่ได้ตั้งค่าบนเครื่องที่เปิด journal ของคุณ
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = ชี้ที่แท่ง หรือเลือกแผนภูมิแล้วใช้ปุ่มลูกศร
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = แตะหรือชี้ที่แท่ง หรือเลือกแผนภูมิแล้วใช้ปุ่มลูกศร
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (บนเครื่อง)
 

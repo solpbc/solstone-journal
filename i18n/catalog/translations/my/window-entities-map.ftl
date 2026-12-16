@@ -426,7 +426,7 @@ journal.window.entities.copy.scope.whole.journal = သင့်ဂျာနယ�
 
 journal.window.entities.copy.trust.action.failed = မှတ်သားထားသည့် အရာကို ပြောင်းခြင်း မပြီးပါ။
 
-journal.window.entities.copy.trust.heading = အထောက်အထား ယုံကြည်ရမှု
+journal.window.entities.copy.trust.heading = ပေါင်းစည်းမှုနှင့် အခြားခေါ်အမည်များ
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -442,7 +442,7 @@ journal.window.entities.copy.trust.identity.none = ယခင်အထောက�
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · အခြားခေါ်အမည် — { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = အထောက်အထား ယုံကြည်ရမှု အသေးစိတ်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
+journal.window.entities.copy.trust.load.failed = ပေါင်းစည်းမှု အသေးစိတ်ကို ဖွင့်မရပါ။ ထပ်စမ်းပါ။
 
 journal.window.entities.copy.trust.merge.action = ပေါင်းစည်းမည့်ပုံ အစမ်းကြည့်
 
@@ -716,11 +716,13 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 
 journal.window.entities.delete.they.erase.unless.you.recover = ပြန်လည်မရယူလျှင် { $erase_day } တွင် အပြီးဖျက်မည်။
 
-journal.window.entities.detail.aliases.other.names = အခြားခေါ်အမည် — { $aliases }
+journal.window.entities.detail.aliases.other.names = အခြားခေါ်အမည်: { $aliases }
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
     *[other] ကဏ္ဍ { $facets } ခု
     }
+
+journal.window.entities.detail.hero.clue.title = ဤအမည်က အခိုက်အတန့်များကို { $facet } ထဲ ခွဲထည့်ရန် ကူညီပေးသည်။
 
 journal.window.entities.detail.id.description = ဤအမည်က ID တစ်ခုနှင့် တူသည်။
 
@@ -1064,6 +1066,8 @@ journal.window.entities.list.sort.recent = လတ်တလော
 
 journal.window.entities.list.sort.type = အမျိုးအစားအလိုက်
 
+journal.window.entities.merge.confirm.none = ပေါင်းစည်း
+
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     *[other] { $selected } ခု ပေါင်းစည်း
     }
@@ -1079,6 +1083,8 @@ journal.window.entities.merge.evidence.shared.alias = အခြားခေါ�
 journal.window.entities.merge.keep.done = { $total_quantity ->
     *[other] { $total } တွဲကို သီးခြားစီ ထားပြီး။
     }
+
+journal.window.entities.merge.keep.none = သီးခြားစီ ထား
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     *[other] { $total_quantity ->
@@ -1115,6 +1121,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 journal.window.entities.merge.preview.direction = { $source_name } ကို { $target_name } ထဲ ပေါင်းစည်းမည်
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } ကို { $target_name } ထဲ ပေါင်းစည်းမည် · "{ $source_name }" ကို အခြားခေါ်အမည်အဖြစ် ဆက်ထားမည်
+
+journal.window.entities.merge.preview.failed = ပေါင်းစည်းမှု အစမ်းကြည့်ချက်ကို ဖွင့်၍ မရပါ။ ဘာမှ မပြောင်းလဲခဲ့ပါ။
 
 journal.window.entities.merge.progress = { $done_quantity ->
     *[other] ပေါင်းစည်းနေသည်… { $total_quantity ->
@@ -1650,6 +1658,32 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
         }
     }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+    *[other] လုပ်ဆောင်ချက် { $activities } ခု အပ်ဒိတ်လုပ်မည်
+    }
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+    *[other] အခြားခေါ်အမည် { $aliases } ခု ထည့်မည်
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+       *[other] ထည့်မည့် အီးမေးလ် { $emails } ခု
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+       *[other] ရွှေ့မည့် မှတ်စု { $notes } ခု
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+       *[other] အပ်ဒိတ်လုပ်မည့် ပြောသူအညွှန်း { $speaker_labels } ခု
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+       *[other] ထည့်မည့် အသံနမူနာ { $voice_samples } ခု (ပေါင်းစည်းပြီးနောက် { $voice_total } ခု)
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = အပ်ဒိတ်လုပ်ရန် မှတ်စု၊ အသံနမူနာ၊ ပြောသူအညွှန်း သို့မဟုတ် လုပ်ဆောင်ချက် မရှိပါ။
+
 journal.window.entities.trust.merge.preview.photo.conflict = နှစ်ခုလုံးအတွက် ပရိုဖိုင်ပုံ ရွေးထားသဖြင့် "{ $target_name }" ၏ ပုံကို ဆက်ထားမည်။
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
@@ -1661,6 +1695,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = အမည်အဖြစ် "{ $source_name }" ကို ပြောင်းထား
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = { $entity_name } ကို ပြန်ပြပြီး။
 
 journal.window.entities.visible.text.attach.to = ဆက်စပ်မည့်နေရာ
 
@@ -2359,6 +2395,8 @@ journal.window.facets.curation.facet.create.question = ဂျာနယ်ထဲ�
 
 journal.window.facets.curation.facet.create.scope = ကဏ္ဍအသစ်တွင် အစပိုင်း ဘာမှမရှိဘဲ နောက်ရက်များမှ အကြောင်းအရာများ ဝင်လာမည်။ ယခင်လုပ်ဆောင်ချက်များက မူလနေရာတွင် ဆက်ရှိမည်။ နောက်မှ ဆက်တင်များထဲတွင်လည်း ဖန်တီးနိုင်သည်။
 
+journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" ကို ပယ်လိုက်သည်။ နောက်ထပ် အကြံပြုတော့မည် မဟုတ်ပါ။
+
 journal.window.facets.curation.list.items = { $preceding_items } နှင့် { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = အသံတစ်သံအဖြစ် ပေါင်းစည်းပြီး။
@@ -2370,6 +2408,8 @@ journal.window.facets.curation.pair.confirm.body = သူတို့၏ အသ�
 journal.window.facets.curation.pair.confirm.cancel = သီးခြားစီ ထား
 
 journal.window.facets.curation.pair.confirm.title = ဤအသံနှစ်သံကို ပေါင်းစည်းမည်လား။
+
+journal.window.facets.curation.pair.listen = နားထောင်
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ဤအရာသည် ပြောသူအညွှန်း ဖြစ်သည်၊ အမည်မဟုတ်ပါ
 
@@ -3297,6 +3337,8 @@ journal.window.facets.experiences.people.account.signout = စနစ်မှ �
 
 journal.window.facets.experiences.people.detail.placeholder = မျှဝေထားသည့်အရာများကို ကြည့်ရန် လူတစ်ဦး သို့မဟုတ် အုပ်စုတစ်ခု ရွေးပါ။
 
+journal.window.facets.experiences.people.empty.detail = တစ်စုံတစ်ဦးနှင့် ဆက်စပ်ပြီးပါက သို့မဟုတ် အုပ်စုတစ်ခု စတင်ပြီးပါက ၎င်းတို့နှင့် သင်မျှဝေသည့်အရာများ ဤနေရာတွင် ပေါ်လာမည်။
+
 journal.window.facets.experiences.people.empty.groups = အုပ်စု မရှိသေးပါ။
 
 journal.window.facets.experiences.people.empty.people = မည်သူနှင့်မျှ မဆက်စပ်ရသေးပါ။
@@ -3523,7 +3565,7 @@ journal.window.facets.experiences.sheet.scope.only = { $name } ထံ ခေါ�
 
 journal.window.facets.experiences.sheet.signin.action = Atmosphere ဖြင့် လက်မှတ်ထိုးဝင်
 
-journal.window.facets.experiences.sheet.signin.body = မျှဝေရန် Atmosphere အကောင့်ကို သုံးသည်။ ဂျာနယ်က ထိုအကောင့်သို့ တိုက်ရိုက် လက်မှတ်ထိုးဝင်ပြီး ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို သိမ်းထားမည်။
+journal.window.facets.experiences.sheet.signin.body = အတွေ့အကြုံများ မျှဝေရန် Bluesky သို့မဟုတ် တွဲဖက်သုံးနိုင်သော Atmosphere အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပါ။ ဂျာနယ်က တိုက်ရိုက် လက်မှတ်ထိုးဝင်ပြီး ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို သိမ်းထားမည်။
 
 journal.window.facets.experiences.sheet.signin.heading = မျှဝေရန် လက်မှတ်ထိုးဝင်
 
@@ -3581,9 +3623,9 @@ journal.window.facets.experiences.signin.paste.submit = လက်မှတ်ထ
 
 journal.window.facets.experiences.signin.waiting = ဖွင့်လာသည့် စာမျက်နှာတွင် လက်မှတ်ထိုးဝင်ခြင်းကို အပြီးသတ်ပါ။ ပြီးလျှင် ဤမျက်နှာပြင်က အလိုအလျောက် ဆက်သွားမည်။
 
-journal.window.facets.experiences.signin.where.help = ဖြည့်လိုမှ ဖြည့်ပါ။ { $default_host } တွင် လက်မှတ်ထိုးဝင်ရန် ကွက်လပ်ထားပါ၊ သို့မဟုတ် သုံးစွဲသူလိပ်စာ၊ အကောင့် ID သို့မဟုတ် ကိုယ်ပိုင် လက်ခံစက်လိပ်စာ ထည့်ပါ။
+journal.window.facets.experiences.signin.where.help = ဖြည့်လိုမှ ဖြည့်ပါ။ { $default_host } တွင် လက်မှတ်ထိုးဝင်ရန် ကွက်လပ်ထားပါ၊ သို့မဟုတ် သုံးစွဲသူလိပ်စာဖြစ်စေ၊ ကိုယ်ပိုင် ဆာဗာလိပ်စာဖြစ်စေ ထည့်ပါ။
 
-journal.window.facets.experiences.signin.where.label = သင့် Atmosphere သုံးစွဲသူလိပ်စာ သို့မဟုတ် လက်ခံစက်
+journal.window.facets.experiences.signin.where.label = သင့်သုံးစွဲသူလိပ်စာ သို့မဟုတ် ဆာဗာ
 
 journal.window.facets.experiences.social.error = Atmosphere အကောင့်ကို ချိတ်ဆက်မရပါ။ ခဏနေမှ ထပ်စမ်းပါ။
 
@@ -4024,6 +4066,16 @@ journal.window.map.entry.open.arrival = { $departure } အထိ၊ ရောက
 
 journal.window.map.entry.open.departure = { $arrival } မှစ၍၊ ထွက်ခွာချိန် အချက်အလက် မရပါ
 
+journal.window.map.entry.photo.margin.inside.place = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး ယင်းအပိုင်းအခြားတစ်ခုလုံးသည် { $place } အတွင်း၌ ရှိသည်။
+
+journal.window.map.entry.photo.margin.near.place = { $place } သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ အကွာတွင် ရှိပြီး ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိသည်။
+
+journal.window.map.entry.photo.margin.too.wide = ဓာတ်ပုံ၏ တည်နေရာသည် { $margin_meters } မီတာအတွင်း ရှိပြီး အဆောက်အအုံတစ်ခု သို့မဟုတ် အနီးအနားရှိ နေရာများကို အမည်ဖော်ပြရန် အပိုင်းအခြား ကျယ်လွန်းသည်။
+
+journal.window.map.entry.photo.within = ဓာတ်ပုံ၏ တည်နေရာသည် လွဲချော်နိုင်သည့် အပိုင်းအခြား အပါအဝင် { $area } အတွင်း၌ ရှိသည်။
+
 journal.window.map.entry.precision.approximate = ခန့်မှန်း
 
 journal.window.map.entry.readings.within = ဤနေရာတွင်ရှိသည့် တိုင်းတာချက်တိုင်းသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
@@ -4056,15 +4108,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
     *[other] အသံမှ ကူးထားသည့်စာထဲ ဖွင့် — အပိုင်း { $count } ပိုင်း
     }
 
-journal.window.map.entry.visit.margin.inside.place = ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
+journal.window.map.entry.visit.margin.inside.place = စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ ထိုဧရိယာတစ်ခုလုံးက { $place } ထဲတွင် ရှိသည်။
 
-journal.window.map.entry.visit.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.margin.near.place = { $place } သည် { $distance_meters } မီတာ ကွာဝေးသည်။ စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) သည် { $distance_meters } မီတာ ကွာဝေးသည်။ စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။
 
-journal.window.map.entry.visit.margin.too.wide = ဖုန်းက { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
+journal.window.map.entry.visit.margin.too.wide = စက်က { $margin_meters } မီတာအတွင်းတွင် ရှိခဲ့သည်ဟု ခန့်မှန်းသည်။ အကွာအဝေး ကျယ်လွန်းသဖြင့် အဆောက်အအုံ သို့မဟုတ် အနီးအနားနေရာများကို အမည်မဖော်ပြနိုင်ပါ။
 
-journal.window.map.entry.visit.within = ဖုန်း၏ တည်နေရာသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
+journal.window.map.entry.visit.within = စက်၏ တည်နေရာသည် ဖြစ်နိုင်သည့် အမှားအကွာအဝေးအပါအဝင် { $area } အတွင်းတွင် ရှိသည်။
 
 journal.window.map.field.label.call.it = ခေါ်မည့်အမည်
 
@@ -4353,6 +4405,8 @@ journal.window.map.place.recorded.nights = { $quantity ->
     *[other] ဤနေရာကို သွားရောက်ခဲ့ခြင်း သို့မဟုတ် ခဏနေခဲ့ခြင်းက 22:00 နှင့် 06:00 ကြား အနည်းဆုံး 2 နာရီ ကြာခဲ့သည်မှာ { $count } ည ရှိသည်။
     }
 
+journal.window.map.place.stays.show.more = နောက်ထပ် ပြ ({ $remaining } ခု ကျန်)
+
 journal.window.map.place.visibility.hidden = · ဖျောက်ထားသည်
 
 journal.window.map.response.accuracy.busy = တည်နေရာတိကျမှုကို ဒေါင်းလုဒ်လုပ်နေပြီး ဖြစ်သည်။
@@ -4418,6 +4472,10 @@ journal.window.map.text.loading = ဖွင့်နေသည်…
 journal.window.map.text.loading.this.day.s.location = ဤရက်၏ တည်နေရာကို ဖွင့်နေသည်…
 
 journal.window.map.text.loading.your.journal.s.location = ဂျာနယ်၏ တည်နေရာအချက်အလက်ကို ဖွင့်နေသည်…
+
+journal.window.map.time.since = { $start } မှစ၍
+
+journal.window.map.time.until = { $end } အထိ
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = ဖျောက်ထားသည့် နေရာကို မြေပုံတွင် မပြပါ။ ရှာဖွေမှု၊ ချိတ်ဆက်ထားသော အေးဂျင့်များနှင့် လုပ်ဆောင်ချက်များအတွက် ဂျာနယ်က ရေးသည့် နေ့စဉ် တည်နေရာ ဖော်ပြချက်များတွင်လည်း ချန်ထားသည်။ နေ့စဉ်အနှစ်ချုပ် အသစ်များတွင်လည်း ချန်ထားသည်။
 
@@ -4539,6 +4597,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = ဂျ�
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = ဂျာနယ်က တွက်ထုတ်ထားသည့် ခဏနေခဲ့ရာ
 
+journal.window.map.window.explanation.a.visit.your.device.reported = သင့်စက်က တင်ပြထားသည့် သွားရောက်ခဲ့မှု
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = ဖုန်းက ပေးပို့သည့် သွားရောက်မှု
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ခန့်မှန်းတည်နေရာ — တိုင်းတာချက်တစ်ခုစီတွင် ကီလိုမီတာ အနည်းငယ်အတွင်းသာ တိကျသည်။ မြို့အမည် ပေးနိုင်ပြီး အဆောက်အအုံအမည် မပေးနိုင်ပါ။
@@ -4592,7 +4652,7 @@ journal.window.entities.detail.tab.voice = အသံ
 
 journal.window.entities.detail.tab.manage = စီမံခန့်ခွဲ
 
-journal.window.entities.detail.hero.clue.badge = သဲလွန်စ
+journal.window.entities.detail.hero.clue.badge = ကဏ္ဍ သဲလွန်စ
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } ကို ဖျောက်ထားသည်
 

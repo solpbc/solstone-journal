@@ -190,6 +190,20 @@ journal.setup.mark.title = आपके जर्नल का निशान
 
 journal.setup.mark.try.another = कोई और आज़माएँ
 
+journal.setup.name.error.invalid = अपना नाम सादे टेक्स्ट में लिखें।
+
+journal.setup.name.error.path = नाम लिखें, फ़ाइल पाथ नहीं।
+
+journal.setup.name.error.placeholder = वह नाम लिखें जिससे आपको बुलाया जाता है, कोई सामान्य लेबल नहीं। आपका जर्नल इसका इस्तेमाल आपको दूसरों से अलग पहचानने के लिए करता है।
+
+journal.setup.name.error.required = वह नाम लिखें जिसका इस्तेमाल आपका जर्नल करे।
+
+journal.setup.name.help = आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।
+
+journal.setup.name.label = आपका नाम
+
+journal.setup.name.placeholder = पहला नाम, या जिस नाम से आपको बुलाया जाता है
+
 journal.setup.refusal.action.is.required = कार्रवाई ज़रूरी है
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } ज़रूरी है
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = ~/.local/bin की अनुमति�
 journal.setup.wrapper.retire.failed = पुराने वर्शन के कमांड लाइन टूल नहीं हट सके: { $error }
 
 journal.setup.wrapper.retry = अगली बार चलने पर सेटअप फिर कोशिश करेगा।
+
+journal.window.access.notice.removed.body = इसके पास अब पहुँच नहीं है।
+
+journal.window.access.notice.still.body = इसके पास अब भी पहुँच है।
 
 journal.window.body.accessible.name.body.views = शरीर का डेटा देखने के तरीके
 
@@ -663,6 +681,8 @@ journal.window.body.document.words.source = डेटा स्रोत के 
 journal.window.body.empty.workouts.import = यहाँ अभी कुछ नहीं है। Strava से डाउनलोड की गई अपनी कसरतें { $import_link_start }इंपोर्ट पेज{ $import_link_end } से यहाँ लाएँ।
 
 journal.window.body.empty.workouts.import.resources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट पेज से Apple Health की एक्सपोर्ट फ़ाइल या उस कंप्यूटर की कमांड लाइन से Oura का डेटा भी ला सकते हैं। { $docs_link_start }शरीर का डेटा इंपोर्ट करने के बारे में पढ़ें{ $docs_link_end }।
+
+journal.window.body.empty.workouts.sources = अगर आपका जर्नल कंप्यूटर पर चलता है, तो इंपोर्ट व्यू से Apple Health की एक्सपोर्ट फ़ाइल भी ला सकते हैं, या डेटा स्रोत व्यू में { $oura_link_start }Oura{ $oura_link_end } या { $garmin_link_start }Garmin{ $garmin_link_end } कनेक्ट कर सकते हैं।
 
 journal.window.body.error.day.detail = अमान्य दिन
 
@@ -1907,21 +1927,21 @@ journal.window.home.link.label.pair.a.device = डिवाइस की जो�
 journal.window.home.link.label.try.again.on.the.thinking.page = विश्लेषण पेज पर फिर कोशिश करें →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] इस बैच में प्रोसेस किए गए कुल { $batch_segments } में से { $processed_segments } खंड और कुल { $batch_activities } में से { $processed_activities } { $activity_quantity ->
-        [one] गतिविधि प्रविष्टि पर आधारित।
-       *[other] गतिविधि प्रविष्टियों पर आधारित।
+    [one] इसमें इस अपडेट की { $batch_segments } प्रविष्टि में से { $processed_segments } और { $batch_activities } { $activity_quantity ->
+        [one] गतिविधि
+       *[other] गतिविधियों
+    } में से { $processed_activities } शामिल हैं।
+   *[other] इसमें इस अपडेट की { $batch_segments } प्रविष्टियों में से { $processed_segments } और { $batch_activities } { $activity_quantity ->
+        [one] गतिविधि
+       *[other] गतिविधियों
+    } में से { $processed_activities } शामिल हैं।
     }
-   *[other] इस बैच में प्रोसेस किए गए कुल { $batch_segments } में से { $processed_segments } खंडों और कुल { $batch_activities } में से { $processed_activities } { $activity_quantity ->
-        [one] गतिविधि प्रविष्टि पर आधारित।
-       *[other] गतिविधि प्रविष्टियों पर आधारित।
-    }
-}
 
-journal.window.home.narrative.coverage.clock = यह प्रोसेसिंग का समय है। यह गतिविधि होने का समय नहीं है।
+journal.window.home.narrative.coverage.clock = यह वह समय है जब आपके जर्नल ने इन्हें प्रोसेस किया, इनके होने का समय नहीं।
 
 journal.window.home.narrative.coverage.overlap = प्रविष्टियों में एक ही समय का कुछ हिस्सा आ सकता है। यह पूरे दिन का सार नहीं है।
 
-journal.window.home.narrative.coverage.started = प्रोसेसिंग की अवधि { $start_time } से शुरू होती है।
+journal.window.home.narrative.coverage.started = इसमें { $start_time } से प्रोसेस की गई प्रविष्टियाँ शामिल हैं।
 
 journal.window.home.narrative.updated.timestamp = { $updated_at } पर अपडेट हुआ
 
@@ -2732,6 +2752,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = आज
+
 journal.window.home.week.peek.briefing = { $day }{ $slot1 }के सुबह के सार से
 
 journal.window.home.week.peek.moment = वह पल खोलें →
@@ -2846,6 +2868,8 @@ journal.window.items.filter.label = आइटम फ़िल्टर करे
 
 journal.window.items.filter.placeholder = शीर्षक, फ़ाइल या प्रीव्यू से फ़िल्टर करें
 
+journal.window.items.import.generic = इंपोर्ट की गई फ़ाइलें
+
 journal.window.items.kind.documents = दस्तावेज़
 
 journal.window.items.kind.notes = नोट
@@ -2866,6 +2890,8 @@ journal.window.items.notice.degraded = अभी कुछ आइटम पढ�
 
 journal.window.items.notice.scope.missing = वह फ़ोल्डर या इंपोर्ट अब सूची में नहीं है।
 
+journal.window.items.photo.untitled = फ़ोटो
+
 journal.window.items.reader.ai.description = मॉडल से बना विवरण
 
 journal.window.items.reader.choose = यहाँ पढ़ने के लिए कोई आइटम चुनें।
@@ -2879,6 +2905,8 @@ journal.window.items.reader.merged.fallback = इस प्रविष्टि
 journal.window.items.reader.no.description = इस इमेज के लिए अभी कोई विवरण सहेजा नहीं गया है।
 
 journal.window.items.reader.open.day = बातचीत के टेक्स्ट में खोलें
+
+journal.window.items.reader.open.photo.day = यह दिन खोलें
 
 journal.window.items.reader.screen.text = स्क्रीन का टेक्स्ट
 
@@ -3418,6 +3446,8 @@ journal.window.search.response.search.failed = अभी आपके जर्�
 journal.window.search.response.segment.invalid = खंड की कुंजी अमान्य है
 
 journal.window.search.status.details = विवरण
+
+journal.window.search.status.empty.query = अपने जर्नल में खोजने के लिए कोई शब्द या वाक्यांश टाइप करें।
 
 journal.window.search.status.entry.failed = यह प्रविष्टि नहीं खुल सकी।{ $slot1 }{ $detail }
 
@@ -4129,6 +4159,33 @@ journal.window.shared.websocket.message.live.updates.connected = लाइव �
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = फिर कनेक्शन बन रहा है। कुछ सुविधाओं में देर हो सकती है
 
+journal.window.shared.websocket.modal.action.try.now = अभी आज़माएँ
+
+journal.window.shared.websocket.modal.action.trying = कोशिश जारी है…
+
+journal.window.shared.websocket.modal.helper.long = कोशिश अब भी जारी है। जाँचें कि आपका जर्नल चल रहा है और आपका नेटवर्क चालू है।
+
+journal.window.shared.websocket.modal.offline.helper = आपके वापस ऑनलाइन होने पर अपने आप फिर कोशिश की जाएगी।
+
+journal.window.shared.websocket.modal.offline.status = यह डिवाइस ऑफ़लाइन है
+
+journal.window.shared.websocket.modal.sr.lost = कनेक्शन टूट गया। आपके जर्नल से कनेक्शन फिर बन रहा है।
+
+journal.window.shared.websocket.modal.sr.offline = यह डिवाइस ऑफ़लाइन है। आपके वापस ऑनलाइन होने पर फिर कोशिश की जाएगी।
+
+journal.window.shared.websocket.modal.sr.reconnected = आपके जर्नल से कनेक्शन फिर बन गया।
+
+journal.window.shared.websocket.modal.sr.still.trying = आपके जर्नल से फिर कनेक्ट करने की कोशिश अब भी जारी है।
+
+journal.window.shared.websocket.modal.status.trying = अभी कोशिश जारी है · कोशिश { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] { $seconds } सेकंड में फिर कोशिश होगी · अब तक 1 कोशिश
+       *[other] { $seconds } सेकंड में फिर कोशिश होगी · अब तक { $attempts } कोशिशें
+    }
+
+journal.window.shared.websocket.modal.title = आपके जर्नल से कनेक्शन फिर बन रहा है
+
 journal.window.shared.websocket.reconnect.failed.history = फिर कनेक्ट करने की पिछली कोशिश विफल हुई। हाल की कोशिशें: { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = फिर कनेक्ट करने की पिछली कोशिश विफल हुई। अभी तक फिर कनेक्ट करने की किसी कोशिश का रिकॉर्ड नहीं है।
@@ -4291,7 +4348,7 @@ journal.window.view.body.description = नींद, कसरतें और �
 
 journal.window.view.body.label = शरीर
 
-journal.window.view.body.source = आपने जो इंपोर्ट किया उससे
+journal.window.view.body.source = आपके जुड़े हुए डेटा स्रोतों और इंपोर्ट से
 
 journal.window.view.curation.description = आपके जर्नल के सुझाए बदलाव, जिन्हें आप स्वीकार कर सकते हैं या छोड़ सकते हैं
 
@@ -4370,6 +4427,12 @@ journal.window.view.network.description = फ़ोन या कंप्यू
 journal.window.view.network.label = नेटवर्क
 
 journal.window.view.network.source = आपके डिवाइस
+
+journal.window.view.notifications.description = अपने जर्नल में सहेजी गई हफ़्ते की समीक्षाएँ, पहुँच की सूचनाएँ और चेतावनियाँ पढ़ें।
+
+journal.window.view.notifications.label = सूचनाएँ
+
+journal.window.view.notifications.source = आपके जर्नल से, अलर्ट बंद होने पर भी
 
 journal.window.view.search.description = अपने पूरे जर्नल में शब्द और वाक्यांश खोजें
 
@@ -4572,6 +4635,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = { $start_day } से { $end_day } तक का हफ़्ता
+
+journal.window.year.threads.show.more = और दिखाएँ ({ $remaining } बाकी)
 
 journal.window.year.type.labels.company.companies = कंपनियाँ
 

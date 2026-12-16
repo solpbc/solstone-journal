@@ -68,13 +68,13 @@ journal.window.tiles.action.remove = हटाएँ
 
 journal.window.tiles.action.retry = फिर कोशिश करें
 
-journal.window.tiles.action.unpin.aria = solstone ऐप में होम से { $name } हटाएँ
+journal.window.tiles.action.unpin.aria = solstone ऐप में होम से { $name } का पिन हटाएँ
 
 journal.window.tiles.action.update.file = फ़ाइल से अपडेट करें
 
-journal.window.tiles.add.address.helper = किसी ing.dasl.masl रिकॉर्ड का at:// पता पेस्ट करें। आपका जर्नल ठीक वही पैकेज एक बार लाता है।
+journal.window.tiles.add.address.helper = at://handle/ing.dasl.masl/... जैसा पूरा सार्वजनिक टाइल पता पेस्ट करें। आपका जर्नल ठीक वही पैकेज एक बार लाता है।
 
-journal.window.tiles.add.address.invalid = at:// से शुरू होने वाला सार्वजनिक टाइल पता डालें, जो ing.dasl.masl संग्रह का हो।
+journal.window.tiles.add.address.invalid = at://handle/ing.dasl.masl/... जैसा पूरा सार्वजनिक टाइल पता डालें।
 
 journal.window.tiles.add.address.label = सार्वजनिक टाइल पता
 
@@ -90,7 +90,7 @@ journal.window.tiles.add.error.heading = यह टाइल जोड़ी न
 
 journal.window.tiles.add.file.button = .tile फ़ाइल चुनें
 
-journal.window.tiles.add.file.drop = या यहाँ .tile (CAR) फ़ाइल छोड़ें (सामग्री 4 MiB तक, अपलोड 6 MiB)।
+journal.window.tiles.add.file.drop = या यहाँ .tile फ़ाइल छोड़ें (सामग्री 4 MiB तक, अपलोड 6 MiB)।
 
 journal.window.tiles.add.file.missing = पहले एक .tile फ़ाइल चुनें।
 
@@ -156,7 +156,7 @@ journal.window.tiles.origin.file = एक फ़ाइल से जोड़ी
 
 journal.window.tiles.origin.file.named = { $filename } से जोड़ी गई
 
-journal.window.tiles.placeholder.browser.body = आप अपनी टाइलें यहाँ देख सकते हैं, होम पर पिन कर सकते हैं या होम से पिन हटा सकते हैं, अपडेट जाँच सकते हैं, या हटा सकते हैं।
+journal.window.tiles.placeholder.browser.body = आप फिर भी अपनी टाइलें देख सकते हैं, होम पर पिन कर सकते हैं या होम से पिन हटा सकते हैं, या यहाँ से हटा सकते हैं।
 
 journal.window.tiles.placeholder.browser.heading = टाइलें वेब ब्राउज़र में नहीं, solstone ऐप में चलती हैं।
 
@@ -184,7 +184,7 @@ journal.window.tiles.receipt.opened = solstone ऐप में { $name } खो
 
 journal.window.tiles.receipt.pinned = solstone ऐप में होम पर { $name } पिन कर दी गई।
 
-journal.window.tiles.receipt.unpinned = होम से { $name } हटा दी गई।
+journal.window.tiles.receipt.unpinned = होम से { $name } का पिन हटा दिया गया।
 
 journal.window.tiles.receipt.up.to.date = { $name } पहले से अपडेट है।
 

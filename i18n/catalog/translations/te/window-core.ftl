@@ -190,6 +190,20 @@ journal.setup.mark.title = మీ జర్నల్ మార్క్
 
 journal.setup.mark.try.another = మరొకటి ప్రయత్నించండి
 
+journal.setup.name.error.invalid = మీ పేరును సాధారణ వచనంగా నమోదు చేయండి.
+
+journal.setup.name.error.path = ఫైల్ పాత్ కాకుండా పేరును నమోదు చేయండి.
+
+journal.setup.name.error.placeholder = సాధారణ లేబుల్ కాకుండా, మిమ్మల్ని పిలిచే పేరును నమోదు చేయండి. ఇతరుల నుండి మిమ్మల్ని వేరుగా గుర్తించడానికి మీ జర్నల్ దాన్ని ఉపయోగిస్తుంది.
+
+journal.setup.name.error.required = మీ జర్నల్ ఉపయోగించాలని మీరు కోరుకునే పేరును నమోదు చేయండి.
+
+journal.setup.name.help = మీ జర్నల్ దీన్ని సారాంశాలలో, ట్రాన్స్క్రిప్ట్‌లలో, అలాగే మీ గొంతు ఏదో గుర్తించడానికి ఉపయోగిస్తుంది. మీరు దీన్ని ఎప్పుడైనా సెట్టింగ్‌లలో మార్చుకోవచ్చు.
+
+journal.setup.name.label = మీ పేరు
+
+journal.setup.name.placeholder = మొదటి పేరు, లేదా మిమ్మల్ని పిలిచే పేరు
+
 journal.setup.refusal.action.is.required = చర్య అవసరం
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } అవసరం
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = ~/.local/bin అనుమతులు �
 journal.setup.wrapper.retire.failed = పాత వెర్షన్ కమాండ్ లైన్ టూల్స్‌ను తీసివేయలేకపోయింది: { $error }
 
 journal.setup.wrapper.retry = సెటప్ తర్వాతిసారి నడిచినప్పుడు మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.access.notice.removed.body = దీనికి ఇక యాక్సెస్ లేదు.
+
+journal.window.access.notice.still.body = దీనికి ఇంకా యాక్సెస్ ఉంది.
 
 journal.window.body.accessible.name.body.views = శరీర వీక్షణలు
 
@@ -683,6 +701,8 @@ journal.window.body.document.words.source = మూలం మాటల్లో: 
 journal.window.body.empty.workouts.import = ఇక్కడ ఇంకా ఏమీ లేదు. Strava డౌన్‌లోడ్ నుండి మీ వ్యాయామాలు { $import_link_start }దిగుమతి పేజీ{ $import_link_end } లో తీసుకురండి.
 
 journal.window.body.empty.workouts.import.resources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి పేజీలో Apple Health ఎగుమతిని లేదా ఆ కంప్యూటర్ కమాండ్ లైన్ నుండి Oura డేటాను కూడా తీసుకురావచ్చు. { $docs_link_start }శరీరం దిగుమతుల గురించి చదవండి{ $docs_link_end }.
+
+journal.window.body.empty.workouts.sources = మీ జర్నల్ కంప్యూటర్‌లో నడిస్తే, దిగుమతి వ్యూలో Apple Health ఎగుమతిని కూడా తీసుకురావచ్చు, లేదా మూలాల వ్యూలో { $oura_link_start }Oura{ $oura_link_end } లేదా { $garmin_link_start }Garmin{ $garmin_link_end } కనెక్ట్ చేయవచ్చు.
 
 journal.window.body.error.day.detail = చెల్లని రోజు
 
@@ -1932,21 +1952,21 @@ journal.window.home.link.label.pair.a.device = పరికరాన్ని �
 journal.window.home.link.label.try.again.on.the.thinking.page = ఆలోచన పేజీలో మళ్ళీ ప్రయత్నించండి →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] ఈ బ్యాచ్‌లో { $processed_segments } / { $batch_segments } ప్రాసెస్ అయిన సెగ్మెంట్ మరియు { $processed_activities } / { $batch_activities } { $activity_quantity ->
-    [one] కార్యకలాప ఎంట్రీ
-    *[other] కార్యకలాప ఎంట్రీలు
-    } ఆధారంగా.
-    *[other] ఈ బ్యాచ్‌లో { $processed_segments } / { $batch_segments } ప్రాసెస్ అయిన సెగ్మెంట్‌లు మరియు { $processed_activities } / { $batch_activities } { $activity_quantity ->
-    [one] కార్యకలాప ఎంట్రీ
-    *[other] కార్యకలాప ఎంట్రీలు
-    } ఆధారంగా.
-}
+        [one] ఈ అప్‌డేట్‌లోని { $batch_segments } ఎంట్రీలో { $processed_segments }, అలాగే { $batch_activities } { $activity_quantity ->
+            [one] కార్యకలాపంలో
+           *[other] కార్యకలాపాలలో
+        } { $processed_activities } ఇందులో ఉన్నాయి.
+       *[other] ఈ అప్‌డేట్‌లోని { $batch_segments } ఎంట్రీలలో { $processed_segments }, అలాగే { $batch_activities } { $activity_quantity ->
+            [one] కార్యకలాపంలో
+           *[other] కార్యకలాపాలలో
+        } { $processed_activities } ఇందులో ఉన్నాయి.
+    }
 
-journal.window.home.narrative.coverage.clock = ఇది ప్రాసెసింగ్ జరిగిన సమయం. కార్యకలాపం జరిగిన సమయం కాదు.
+journal.window.home.narrative.coverage.clock = ఇది మీ జర్నల్ వాటిని ప్రాసెస్ చేసిన సమయం, అవి జరిగిన సమయం కాదు.
 
 journal.window.home.narrative.coverage.overlap = ఎంట్రీలు ఒకే సమయాన్ని చూపవచ్చు. ఇది రోజంతటి సారాంశం కాదు.
 
-journal.window.home.narrative.coverage.started = ప్రాసెసింగ్ సమయ పరిధి { $start_time }కు మొదలవుతుంది.
+journal.window.home.narrative.coverage.started = { $start_time } నుండి ప్రాసెస్ అయిన ఎంట్రీలు ఇందులో చేరి ఉన్నాయి.
 
 journal.window.home.narrative.updated.timestamp = { $updated_at } సమయానికి అప్‌డేట్ అయింది
 
@@ -2760,6 +2780,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = ఈ రోజు
+
 journal.window.home.week.peek.briefing = { $day }{ $slot1 } కోసం రోజు బ్రీఫింగ్ నుండి
 
 journal.window.home.week.peek.moment = ఆ క్షణం తెరవండి →
@@ -2874,6 +2896,8 @@ journal.window.items.filter.label = అంశాలను ఫిల్టర్ 
 
 journal.window.items.filter.placeholder = శీర్షిక, ఫైల్ లేదా ప్రివ్యూ ద్వారా ఫిల్టర్ చేయండి
 
+journal.window.items.import.generic = దిగుమతి చేసిన ఫైళ్లు
+
 journal.window.items.kind.documents = డాక్యుమెంట్‌లు
 
 journal.window.items.kind.notes = నోట్‌లు
@@ -2894,6 +2918,8 @@ journal.window.items.notice.degraded = ప్రస్తుతం కొన్�
 
 journal.window.items.notice.scope.missing = ఆ ఫోల్డర్ లేదా దిగుమతి ఇక జాబితాలో లేదు.
 
+journal.window.items.photo.untitled = ఫోటో
+
 journal.window.items.reader.ai.description = మోడల్ రూపొందించిన వివరణ
 
 journal.window.items.reader.choose = ఇక్కడ చదవడానికి అంశాన్ని ఎంచుకోండి.
@@ -2907,6 +2933,8 @@ journal.window.items.reader.merged.fallback = ఈ ఎంట్రీలోని
 journal.window.items.reader.no.description = ఈ చిత్రానికి ఇంకా ఏ వివరణ సేవ్ కాలేదు.
 
 journal.window.items.reader.open.day = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+
+journal.window.items.reader.open.photo.day = ఆ రోజును తెరవండి
 
 journal.window.items.reader.screen.text = స్క్రీన్ టెక్స్ట్
 
@@ -3450,6 +3478,8 @@ journal.window.search.response.search.failed = ప్రస్తుతం మ�
 journal.window.search.response.segment.invalid = చెల్లని సెగ్మెంట్ కీ
 
 journal.window.search.status.details = వివరాలు
+
+journal.window.search.status.empty.query = మీ జర్నల్‌లో వెతకడానికి పదం లేదా పదబంధం టైప్ చేయండి.
 
 journal.window.search.status.entry.failed = ఈ ఎంట్రీని తెరవలేకపోయాం.{ $slot1 }{ $detail }
 
@@ -4160,6 +4190,33 @@ journal.window.shared.websocket.message.live.updates.connected = లైవ్ �
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = మళ్ళీ కనెక్ట్ అవుతోంది. కొన్ని ఫీచర్‌లు ఆలస్యం కావచ్చు
 
+journal.window.shared.websocket.modal.action.try.now = ఇప్పుడు ప్రయత్నించండి
+
+journal.window.shared.websocket.modal.action.trying = ప్రయత్నిస్తోంది…
+
+journal.window.shared.websocket.modal.helper.long = ఇంకా ప్రయత్నిస్తోంది. మీ జర్నల్ నడుస్తోందో, మీ నెట్‌వర్క్ పనిచేస్తోందో సరిచూడండి.
+
+journal.window.shared.websocket.modal.offline.helper = మీరు తిరిగి ఆన్‌లైన్‌లోకి వచ్చినప్పుడు స్వయంచాలకంగా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.shared.websocket.modal.offline.status = ఈ పరికరం ఆఫ్‌లైన్‌లో ఉంది
+
+journal.window.shared.websocket.modal.sr.lost = కనెక్షన్ తెగిపోయింది. మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అవుతోంది.
+
+journal.window.shared.websocket.modal.sr.offline = ఈ పరికరం ఆఫ్‌లైన్‌లో ఉంది. మీరు తిరిగి ఆన్‌లైన్‌లోకి వచ్చినప్పుడు మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.shared.websocket.modal.sr.reconnected = మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అయింది.
+
+journal.window.shared.websocket.modal.sr.still.trying = మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అవ్వడానికి ఇంకా ప్రయత్నిస్తోంది.
+
+journal.window.shared.websocket.modal.status.trying = ఇప్పుడు ప్రయత్నిస్తోంది · ప్రయత్నం { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] { $seconds } సె తర్వాత మళ్ళీ ప్రయత్నిస్తుంది · ఇంతవరకు 1 ప్రయత్నం
+       *[other] { $seconds } సె తర్వాత మళ్ళీ ప్రయత్నిస్తుంది · ఇంతవరకు { $attempts } ప్రయత్నాలు
+    }
+
+journal.window.shared.websocket.modal.title = మీ జర్నల్‌కు మళ్ళీ కనెక్ట్ అవుతోంది
+
 journal.window.shared.websocket.reconnect.failed.history = మళ్ళీ కనెక్ట్ అయ్యేందుకు చేసిన చివరి ప్రయత్నం విఫలమైంది. ఇటీవలి ప్రయత్నాలు: { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = మళ్ళీ కనెక్ట్ అయ్యేందుకు చేసిన చివరి ప్రయత్నం విఫలమైంది. ఇంకా మళ్ళీ కనెక్ట్ ప్రయత్నాలు నమోదు కాలేదు.
@@ -4322,7 +4379,7 @@ journal.window.view.body.description = నిద్ర, వ్యాయామా
 
 journal.window.view.body.label = శరీరం
 
-journal.window.view.body.source = మీరు దిగుమతి చేసిన దాని నుండి
+journal.window.view.body.source = మీరు కనెక్ట్ చేసిన మూలాలు, మీ దిగుమతుల నుండి
 
 journal.window.view.curation.description = మీ జర్నల్ సూచించే మార్పులను అంగీకరించండి లేదా దాటవేయండి
 
@@ -4402,6 +4459,12 @@ journal.window.view.network.description = ఫోన్ లేదా కంప్
 journal.window.view.network.label = నెట్‌వర్క్
 
 journal.window.view.network.source = మీ పరికరాలు
+
+journal.window.view.notifications.description = మీ జర్నల్‌లో సేవ్ అయిన వారపు సమీక్షలు, యాక్సెస్ నోటీసులు, హెచ్చరికలను చదవండి.
+
+journal.window.view.notifications.label = నోటిఫికేషన్‌లు
+
+journal.window.view.notifications.source = మీ జర్నల్ నుండి, అలర్ట్‌లు ఆఫ్‌లో ఉన్నప్పుడు కూడా
 
 journal.window.view.search.description = మీ జర్నల్‌లో ఎక్కడైనా పదాలు, పదబంధాలు వెతకండి
 
@@ -4604,6 +4667,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = { $start_day } నుంచి { $end_day } వరకు వారం
+
+journal.window.year.threads.show.more = మరిన్ని చూపండి ({ $remaining } మిగిలినవి)
 
 journal.window.year.type.labels.company.companies = సంస్థలు
 

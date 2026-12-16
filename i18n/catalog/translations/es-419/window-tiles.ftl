@@ -68,13 +68,13 @@ journal.window.tiles.action.remove = quitar
 
 journal.window.tiles.action.retry = reintentar
 
-journal.window.tiles.action.unpin.aria = quitar { $name } de inicio en la app de solstone
+journal.window.tiles.action.unpin.aria = desanclar { $name } de inicio en la app de solstone
 
 journal.window.tiles.action.update.file = actualizar desde un archivo
 
-journal.window.tiles.add.address.helper = pega una dirección at:// de un registro ing.dasl.masl. tu diario obtiene ese paquete exacto una sola vez.
+journal.window.tiles.add.address.helper = pega una dirección pública de mosaico completa, como at://handle/ing.dasl.masl/... tu diario obtiene ese paquete exacto una sola vez.
 
-journal.window.tiles.add.address.invalid = escribe una dirección pública de mosaico que empiece con at:// y use la colección ing.dasl.masl.
+journal.window.tiles.add.address.invalid = escribe una dirección pública de mosaico completa, como at://handle/ing.dasl.masl/...
 
 journal.window.tiles.add.address.label = dirección pública del mosaico
 
@@ -90,7 +90,7 @@ journal.window.tiles.add.error.heading = no se pudo agregar este mosaico.
 
 journal.window.tiles.add.file.button = elegir archivo .tile
 
-journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile (CAR) (hasta 4 MiB de contenido y 6 MiB de subida).
+journal.window.tiles.add.file.drop = o suelta aquí un archivo .tile (hasta 4 MiB de contenido y 6 MiB de subida).
 
 journal.window.tiles.add.file.missing = elige primero un archivo .tile.
 
@@ -156,7 +156,7 @@ journal.window.tiles.origin.file = agregado desde un archivo
 
 journal.window.tiles.origin.file.named = agregado desde { $filename }
 
-journal.window.tiles.placeholder.browser.body = aquí todavía puedes ver tus mosaicos, anclarlos o desanclarlos en inicio, buscar actualizaciones o quitarlos.
+journal.window.tiles.placeholder.browser.body = todavía puedes ver tus mosaicos, anclarlos o desanclarlos en inicio, o quitarlos aquí.
 
 journal.window.tiles.placeholder.browser.heading = los mosaicos se ejecutan en la app de solstone, no en un navegador web.
 
@@ -184,7 +184,7 @@ journal.window.tiles.receipt.opened = se abrió { $name } en la app de solstone.
 
 journal.window.tiles.receipt.pinned = se ancló { $name } en inicio en la app de solstone.
 
-journal.window.tiles.receipt.unpinned = se quitó { $name } de inicio.
+journal.window.tiles.receipt.unpinned = se desancló { $name } de inicio.
 
 journal.window.tiles.receipt.up.to.date = { $name } ya está al día.
 

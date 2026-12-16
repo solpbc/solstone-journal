@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = ဤချိတ်ဆက�
 
 journal.window.agents.activity.reason.read.facets = ဤချိတ်ဆက်မှုတွင် အနှစ်ချုပ်များ ဖတ်ခွင့် မရှိပါ
 
+journal.window.agents.activity.reason.read.home = ဤချိတ်ဆက်မှုက အိမ်ဆိုင်ရာ အခိုက်အတန့်များကို မဖတ်နိုင်ပါ။
+
 journal.window.agents.activity.reason.read.messages = ဤချိတ်ဆက်မှုတွင် မက်ဆေ့ချ်များ ဖတ်ခွင့် မရှိပါ
 
 journal.window.agents.activity.reason.read.notes = ဤချိတ်ဆက်မှုတွင် မှတ်စုများ ဖတ်ခွင့် မရှိပါ
@@ -139,6 +141,38 @@ journal.window.agents.activity.reason.whole.place = နေရာဖြင့် 
 journal.window.agents.activity.summary.count.partial = { $quantity ->
        *[other] အနည်းဆုံး { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = tile အကြံပြုချက်
+
+journal.window.agents.activity.tool.fetch = ဂျာနယ်ထဲရှိ အရာ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.get.activity.sources = လုပ်ဆောင်ချက် ရင်းမြစ်များ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.get.entity = လူ သို့မဟုတ် အကြောင်းအရာ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.get.transcript = အသံမှ ကူးထားသည့်စာ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.get.week = တစ်ပတ်တာ အကျဉ်းမြင်ကွင်း
+
+journal.window.agents.activity.tool.list.activities = လုပ်ဆောင်ချက် စာရင်း
+
+journal.window.agents.activity.tool.list.entities = လူများနှင့် အကြောင်းအရာများ စာရင်း
+
+journal.window.agents.activity.tool.list.facets = ကဏ္ဍ စာရင်း
+
+journal.window.agents.activity.tool.list.transcripts = အသံမှ ကူးထားသည့်စာ စာရင်း
+
+journal.window.agents.activity.tool.read.resource = မီဒီယာ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.read.tiles = tile ဖိုင်များ ဖတ်ခြင်း
+
+journal.window.agents.activity.tool.recall.memory = အေးဂျင့် မှတ်စု ပြန်ရှာခြင်း
+
+journal.window.agents.activity.tool.save.memory = အေးဂျင့် မှတ်စု သိမ်းခြင်း
+
+journal.window.agents.activity.tool.search = ဂျာနယ် ရှာဖွေခြင်း
+
+journal.window.agents.activity.tool.suggest.correction = အမှားပြင်ဆင်ရန် အကြံပြုချက်
 
 journal.window.agents.button.label.apply = အသုံးပြု
 
@@ -693,6 +727,10 @@ journal.window.agents.permission.kind.facets.label = အနှစ်ချုပ
 
 journal.window.agents.permission.kind.glows.description = သင့် glows မှ ပြောထားသည့် စကားများ၊ ရိုက်ထည့်ထားသည့် အတွေးများနှင့် ကင်မရာပုံကွက် ဖော်ပြချက်များ။ မူရင်းအသံနှင့် ကင်မရာပုံကွက်များ မပါဝင်ပါ။ သင့် glows ကို အခြေခံထားသည့် အနှစ်ချုပ်များနှင့် မှတ်သားထားသည့် အရာများသည် glows ပိတ်ထားလျှင်ပင် ၎င်းတို့၏ ကိုယ်ပိုင် ခွင့်ပြုချက်များအတိုင်း လိုက်နာသည်။
 journal.window.agents.permission.kind.glows.label = glows
+
+journal.window.agents.permission.kind.home.description = Home Assistant မှ ရောက်ရှိမှုများ၊ ထွက်ခွာမှုများ၊ အမည်ပေးထားသည့် ဇုန်များ၊ တံခါးများ၊ သော့များ၊ လူခေါ်ဘဲလ်များ၊ အချက်ပေးစနစ်များနှင့် ပါဝါ အပြောင်းအလဲများ။
+
+journal.window.agents.permission.kind.home.label = အိမ်
 journal.window.agents.permission.kind.messages.description = ထည့်သွင်းထားသည့် စကားဝိုင်း၊ AI စကားဝိုင်းနှင့် သိမ်းထားရန် ရွေးခဲ့သည့် အီးမေးလ်များမှ ရေးပို့ခဲ့သည့် စာသားနှင့် ထိုစာသားမှ ထုတ်ယူထားသည့် အချက်များ။ အီးမေးလ်တွဲဖိုင်များ၏ အမည်ကိုသာ ပြသည်။ အကြောင်းအရာ မပါပါ။ စကားပြောခဲ့ခြင်းလား၊ စာရေးခဲ့ခြင်းလား ဂျာနယ်က မခွဲနိုင်လျှင် အေးဂျင့်က စကားဝိုင်းကို ဖတ်ရန် အသံမှ ကူးထားသည့်စာနှင့် မက်ဆေ့ချ် နှစ်မျိုးစလုံး ဖတ်ခွင့် လိုသည်။
 
 journal.window.agents.permission.kind.messages.label = မက်ဆေ့ချ်များ
@@ -1095,7 +1133,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = ဂျာနယ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = ဂျာနယ်ဖွင့်ထားသည့် စက်ပေါ်တွင်သာ
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = ကိုက်ညီသည့် ပထမဆုံး တောင်းဆိုချက် 100 ခုသာ ပြသည်။ ပြထားသည့် အရေအတွက်များက အနည်းဆုံးပမာဏများ ဖြစ်သည်။
+journal.window.agents.visible.text.only.the.first.matching.requests.are = ယခုအထိ တွေ့ထားသော ကိုက်ညီသည့် ပထမဆုံး တောင်းဆိုချက် 100 ခုအထိ ပြသည်။ စုစုပေါင်းတွင် ပြထားသမျှသာ ပါသည်။
 
 journal.window.agents.visible.text.paused = ခဏရပ်ထားသည်
 
@@ -1117,7 +1155,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = ဤလိ
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = ထိုစက်ပေါ်ရှိ ဘရောက်ဇာက ဂျာနယ်စာမျက်နှာကို ဖွင့်မည်။ ထိုစက်ပေါ်တွင် ဂျာနယ်၏ LAN CA ကို ယုံကြည်ကြောင်း မသတ်မှတ်ထားလျှင် လက်မှတ်အကြောင်း သတိပေးနိုင်သည်။
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = အေးဂျင့်များ ချိတ်ဆက်ချိန်တွင် ဂျာနယ် ဖွင့်ထားသည့်စက်က ဖွင့်ထားပြီး အွန်လိုင်းဖြစ်ရမည်။ ဖုန်းဆိုလျှင် အက်ပ်ကို ဖွင့်ပြီး ရှေ့တွင် ထားရမည်။
+journal.window.agents.visible.text.the.device.running.your.journal.on = အေးဂျင့်များ ချိတ်ဆက်ချိန်တွင် ဂျာနယ် ဖွင့်ထားပြီး အွန်လိုင်းဖြစ်ရမည်
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = နောက်ဆုံးကုဒ်ကို မှားထည့်မိသည့် အကြိမ် များလွန်းသဖြင့် သုံးမရတော့ပါ။
 
@@ -1177,7 +1215,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = အေးဂ
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = ဝန်ဆောင်မှုစာမျက်နှာတွင် အတည်ပြုပြီးလျှင် ဤနေရာတွင် ပွင့်လာမည်။
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = ဂျာနယ်ကို ဖွင့်ထားရင်း ဤစာမျက်နှာမှ ထွက်နိုင်သည်။ ဖုန်းတွင် အက်ပ်ကို ဖွင့်ပြီး ရှေ့တွင် ထားပါ။ ကွန်ရက်ပြောင်းလျှင် ဂျာနယ်က ဆာဗာကို ပြန်ချိတ်ဆက်မည်။
+journal.window.agents.visible.text.you.can.leave.this.page.while = ဂျာနယ်ကို ဖွင့်ထားရင်း ဤစာမျက်နှာမှ ထွက်နိုင်သည်။ ကွန်ရက်ပြောင်းလျှင် ဂျာနယ်က ဆာဗာကို ပြန်ချိတ်ဆက်မည်။
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = ဘရောက်ဇာက ဂျာနယ်စာမျက်နှာကို ဖွင့်မည်။
 
@@ -1193,7 +1231,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = ဂျာန
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = ဂျာနယ်က ဤအမှတ်တရများကို ဖတ်မရခဲ့ပါ။
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = ဂျာနယ်က အလိုအလျောက် လုပ်ပေးသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။ ဖုန်းတွင် အက်ပ်ကို ဖွင့်ပြီး ရှေ့တွင် ထားပါ။
+journal.window.agents.visible.text.your.journal.does.this.itself.you = ဂျာနယ်က အလိုအလျောက် လုပ်ပေးသည်။ ဤစာမျက်နှာမှ ထွက်နိုင်သည်။
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = သင့်ဂျာနယ်သည် အမြဲ သီးသန့်ဖြစ်ပြီး သင်တစ်ဦးတည်းသာ ပိုင်ဆိုင်ပါသည်။
 
@@ -1429,7 +1467,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = AI ဝန်
 
 journal.window.describe.notification.blocked.provider.key.missing = AI ဝန်ဆောင်မှုပေးသူအတွက် ကီးလိုသည်။ စဉ်းစားမှုစာမျက်နှာတွင် ထည့်ပါ။
 
-journal.window.describe.notification.blocked.title = မျက်နှာပြင် ဖော်ပြချက်များ စောင့်နေသည်
+journal.window.describe.notification.blocked.title = မျက်နှာပြင် ဖော်ပြချက်များ ခဏရပ်ထားသည်
 
 journal.window.mcp.owner.diagnostic.activity.path = လုပ်ဆောင်မှုမှတ်တမ်းကို ဖတ်မရပါ။ { $error }
 
@@ -2083,6 +2121,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = အခြားဂျာနယ်တစ်ခု
 
+journal.window.network.window.state.text.app = အက်ပ်
+
 journal.window.network.window.state.text.app.version = အက်ပ်ဗားရှင်း
 
 journal.window.network.window.state.text.device.type = စက်အမျိုးအစား
@@ -2090,6 +2130,8 @@ journal.window.network.window.state.text.device.type = စက်အမျို�
 journal.window.network.window.state.text.failed.to.unpair = တွဲဖြုတ်၍ မရခဲ့ပါ
 
 journal.window.network.window.state.text.nothing.yet = မည်သည့်အရာမျှ မရှိသေးပါ
+
+journal.window.network.window.state.text.platform = ပလက်ဖောင်း
 
 journal.window.network.window.state.text.reported.name = စက်က ပေးသည့် အမည်
 
@@ -2331,6 +2373,8 @@ journal.window.stats.chart.inspection.empty = { $day }၊ 0
 
 journal.window.stats.chart.inspection.label = ရက်
 
+journal.window.stats.chart.other = အခြား
+
 journal.window.stats.empty.processing.link = { $heading_start }စာရင်းအင်း မရှိသေးပါ။ { $heading_end }စီမံလုပ်ဆောင်မှု အခြေအနေကို { $health_start }စနစ်ကျန်းမာရေး{ $health_end } တွင် စစ်ပါ။
 
 journal.window.stats.empty.processing.status.link = { $heading_start }စာရင်းအင်း မရှိသေးပါ။ { $heading_end }စီမံလုပ်ဆောင်မှုကို { $health_start }အခြေအနေ{ $health_end } တွင် စစ်ပါ။
@@ -2386,6 +2430,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = စာရင်းအင်းကို ဖွင့်မရခဲ့ပါ။ ဤမြင်ကွင်းကို ပြန်ဖွင့်ရန် ထပ်စမ်းပါ။ { $retry_start }ထပ်စမ်းပါ{ $retry_end }
 
 journal.window.stats.refresh = အသစ်ပြန်တင်
+
+journal.window.stats.refresh.checked = ခုနက စစ်ဆေးပြီး
 
 journal.window.stats.repair.detail = စီမံလုပ်ဆောင်မှု အဆင့်တိုင်းကို ရေတွက်သည်။ အပေါ်တွင် ပြထားသည့် စောင့်နေသော အသံများထက် ပိုကျယ်သည်။
 
@@ -2744,6 +2790,10 @@ journal.window.thinking.confidential.off.receipt.local = လျှို့ဝ�
 journal.window.thinking.confidential.off.receipt.pause = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု ပိတ်ထားသည်။ မော်ဒယ်တစ်ခု မရွေးမချင်း စဉ်းစားမှု ရပ်ထားမည်။
 
 journal.window.thinking.confidential.open.portal = ဝန်ဆောင်မှုစာမျက်နှာ ဖွင့်
+
+journal.window.thinking.confidential.setup.status.heading = အခြေအနေ
+
+journal.window.thinking.confidential.setup.trust.heading = သင့်အချက်အလက်ကို ကိုင်တွယ်ပုံ
 
 journal.window.thinking.confidential.status.unreachable = ချိတ်ဆက်၍ မရပါ
 
@@ -3257,7 +3307,7 @@ journal.window.thinking.glance.byo.model = { $model_name } သုံးနေသ
 
 journal.window.thinking.glance.byo.provider = ကိုယ်ပိုင် ကီး · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · လွန်ခဲ့သည့် { $elapsed } က နောက်ဆုံး အတည်ပြုခဲ့သည်
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · လွန်ခဲ့သည့် { $elapsed } က အဆင်သင့်ဖြစ်မှု စစ်ဆေးခဲ့သည်
 
 journal.window.thinking.glance.lane.details = { $lane_label }၊ { $failure_detail }
 
@@ -3621,6 +3671,10 @@ journal.window.thinking.runs.talent.exact.id = ID အတိအကျ { $talent_i
 
 journal.window.thinking.runs.total = { $runs_quantity ->
    *[other] လုပ်ဆောင်မှု { $runs_count } ကြိမ်
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+       *[other] { $count } ရက်အတွက် စဉ်းစားမှု မပြီးသေးပါ
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = mac က အိပ်မနေဘဲ ဖွင့်ထားစဉ် ဤအချိန်ပိုင်းတွင်သာ ဂျာနယ်က စီမံလုပ်ဆောင်သည်။ System Settings ကို ဖွင့်ပြီး Energy ကို ရွေးပါ။ "Prevent automatic sleeping when the display is off" ကို ဖွင့်ပါ။ နောက်ကွယ်တွင် ခဏပြန်နိုးစဉ် ဂျာနယ်က မော်ဒယ်အလုပ်များကို ဆိုင်းထားမည်။
@@ -4135,7 +4189,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = ဤ
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စီစဉ်မသတ်မှတ်ရသေးပါ။
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = တိုင်တစ်ခုကို ညွှန်ပါ သို့မဟုတ် ဇယားကို ရွေးပြီး မြားခလုတ်များ သုံးပါ။
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = တိုင်တစ်ခုကို တို့ပါ၊ ညွှန်ပါ သို့မဟုတ် ဇယားကို ရွေးပြီး မြားခလုတ်များ သုံးပါ။
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (စက်တွင်း)
 

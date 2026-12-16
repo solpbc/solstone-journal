@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = cette connexion n’a pas 
 
 journal.window.agents.activity.reason.read.facets = cette connexion n’a pas l’autorisation de lire les résumés
 
+journal.window.agents.activity.reason.read.home = cette connexion ne peut pas lire les moments du domicile.
+
 journal.window.agents.activity.reason.read.messages = cette connexion n’a pas l’autorisation de lire les messages
 
 journal.window.agents.activity.reason.read.notes = cette connexion n’a pas l’autorisation de lire les notes
@@ -141,6 +143,38 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
     [many] au moins { $count }
    *[other] au moins { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = suggestion de tuile
+
+journal.window.agents.activity.tool.fetch = lecture d’un élément du journal
+
+journal.window.agents.activity.tool.get.activity.sources = lecture des sources d’activité
+
+journal.window.agents.activity.tool.get.entity = lecture d’une personne ou d’un sujet
+
+journal.window.agents.activity.tool.get.transcript = lecture de transcription
+
+journal.window.agents.activity.tool.get.week = vue d’ensemble de la semaine
+
+journal.window.agents.activity.tool.list.activities = liste des activités
+
+journal.window.agents.activity.tool.list.entities = liste des personnes et des sujets
+
+journal.window.agents.activity.tool.list.facets = liste des facettes
+
+journal.window.agents.activity.tool.list.transcripts = liste des transcriptions
+
+journal.window.agents.activity.tool.read.resource = lecture de médias
+
+journal.window.agents.activity.tool.read.tiles = lecture des fichiers de tuiles
+
+journal.window.agents.activity.tool.recall.memory = récupération de note d’agent
+
+journal.window.agents.activity.tool.save.memory = enregistrement de note d’agent
+
+journal.window.agents.activity.tool.search = recherche dans le journal
+
+journal.window.agents.activity.tool.suggest.correction = suggestion de correction
 
 journal.window.agents.button.label.apply = appliquer
 
@@ -739,6 +773,10 @@ journal.window.agents.permission.kind.facets.label = résumés
 
 journal.window.agents.permission.kind.glows.description = mots prononcés, pensées saisies et descriptions d’images de la caméra provenant de tes lueurs. l’audio d’origine et les images de la caméra ne sont pas inclus. les résumés et les entités qui s’appuient sur tes lueurs suivent leurs propres autorisations, même quand "lueurs" est désactivé.
 journal.window.agents.permission.kind.glows.label = lueurs
+
+journal.window.agents.permission.kind.home.description = arrivées, départs, zones nommées, portes, serrures, sonnettes, alarmes et changements d’alimentation électrique provenant de Home Assistant.
+
+journal.window.agents.permission.kind.home.label = domicile
 journal.window.agents.permission.kind.messages.description = mots écrits et envoyés dans les chats et les chats avec une IA que tu as importés, et dans les e-mails que tu as choisi de garder, ainsi que les détails tirés de ces mots. seuls les noms des pièces jointes sont inclus. un agent a besoin des transcriptions et des messages pour lire une conversation si ton journal ignore si elle était orale ou écrite.
 
 journal.window.agents.permission.kind.messages.label = messages
@@ -1143,7 +1181,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = seul un agent s
 
 journal.window.agents.visible.text.only.on.the.device.running.your = uniquement sur l’appareil où tourne ton journal
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = seules les 100 premières requêtes correspondantes s’affichent. les totaux sont des minimums.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = affichage limité aux 100 premières requêtes correspondantes trouvées jusqu’ici. les totaux s’y limitent.
 
 journal.window.agents.visible.text.paused = en pause
 
@@ -1165,7 +1203,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = le délai
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = le navigateur de cet appareil ouvre la page de ton journal. il peut avertir sur le certificat, sauf si tu y as approuvé l’AC du réseau local de ton journal.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = l’appareil où tourne ton journal, allumé et en ligne quand tes agents se connectent ; sur un téléphone, l’app ouverte et au premier plan
+journal.window.agents.visible.text.the.device.running.your.journal.on = ton journal en cours d’exécution et en ligne quand tes agents se connectent
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = le dernier code a été mal saisi trop de fois. il ne fonctionne plus.
 
@@ -1225,7 +1263,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = quel que soi
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = donne ton autorisation dans le portail des services pour que le service s’active ici.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = tu peux quitter cette page tant que ton journal tourne. sur un téléphone, garde l’app ouverte et au premier plan. ton journal se reconnecte à ton serveur après un changement de réseau.
+journal.window.agents.visible.text.you.can.leave.this.page.while = tu peux quitter cette page tant que ton journal tourne. ton journal se reconnecte à ton serveur après un changement de réseau.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = ton navigateur ouvre la page de ton journal.
 
@@ -1241,7 +1279,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = ton journal 
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = ton journal n’a pas pu lire ces souvenirs.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = ton journal le fait tout seul. tu peux quitter cette page ; sur un téléphone, garde l’app ouverte et au premier plan.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = ton journal le fait tout seul. tu peux quitter cette page.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = ton journal est toujours privé, rien qu’à toi.
 
@@ -1489,7 +1527,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = ton fourniss
 
 journal.window.describe.notification.blocked.provider.key.missing = ton fournisseur d’IA exige une clé. ajoute-en une sur la page de réflexion
 
-journal.window.describe.notification.blocked.title = descriptions de l’écran en attente
+journal.window.describe.notification.blocked.title = descriptions de l’écran en pause
 
 journal.window.mcp.owner.diagnostic.activity.path = impossible de lire le log d’activité : { $error }
 
@@ -2155,6 +2193,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = un autre journal
 
+journal.window.network.window.state.text.app = app
+
 journal.window.network.window.state.text.app.version = version de l’app
 
 journal.window.network.window.state.text.device.type = type d’appareil
@@ -2162,6 +2202,8 @@ journal.window.network.window.state.text.device.type = type d’appareil
 journal.window.network.window.state.text.failed.to.unpair = Impossible de dissocier
 
 journal.window.network.window.state.text.nothing.yet = rien pour l’instant
+
+journal.window.network.window.state.text.platform = plateforme
 
 journal.window.network.window.state.text.reported.name = nom indiqué
 
@@ -2415,6 +2457,8 @@ journal.window.stats.chart.inspection.empty = { $day } : 0
 
 journal.window.stats.chart.inspection.label = jour
 
+journal.window.stats.chart.other = autres
+
 journal.window.stats.empty.processing.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie l’état du traitement dans { $health_start }état du système{ $health_end }.
 
 journal.window.stats.empty.processing.status.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie le traitement dans { $health_start }état{ $health_end }.
@@ -2474,6 +2518,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = impossible de charger les statistiques. réessaie pour actualiser cette vue. { $retry_start }réessayer{ $retry_end }
 
 journal.window.stats.refresh = actualiser
+
+journal.window.stats.refresh.checked = vérifié à l’instant
 
 journal.window.stats.repair.detail = le total comprend toutes les étapes du traitement, au-delà de l’audio en attente ci-dessus.
 
@@ -2840,6 +2886,10 @@ journal.window.thinking.confidential.off.receipt.local = le traitement confident
 journal.window.thinking.confidential.off.receipt.pause = le traitement confidentiel est désactivé. la réflexion est en pause jusqu’à ce que tu choisisses un modèle.
 
 journal.window.thinking.confidential.open.portal = ouvrir le portail des services
+
+journal.window.thinking.confidential.setup.status.heading = état
+
+journal.window.thinking.confidential.setup.trust.heading = comment tes données sont traitées
 
 journal.window.thinking.confidential.status.unreachable = injoignable
 
@@ -3353,7 +3403,7 @@ journal.window.thinking.glance.byo.model = utilisation de { $model_name }. la cl
 
 journal.window.thinking.glance.byo.provider = ta propre clé · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · dernière confirmation il y a { $elapsed }
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · état de préparation vérifié il y a { $elapsed }
 
 journal.window.thinking.glance.lane.details = { $lane_label } : { $failure_detail }
 
@@ -3817,6 +3867,12 @@ journal.window.thinking.runs.total = { $runs_quantity ->
     [one] { $runs_count } exécution
     [many] { $runs_count } d’exécutions
    *[other] { $runs_count } exécutions
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] la réflexion n’est pas encore à jour pour { $count } jour
+        [many] la réflexion n’est pas encore à jour pour { $count } de jours
+       *[other] la réflexion n’est pas encore à jour pour { $count } jours
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = ton journal ne traite les données dans cette plage que si ton mac est éveillé. ouvre les Réglages Système, choisis Énergie et active "Empêcher la suspension d’activité automatique lorsque l’écran est éteint". ton journal suspend le travail du modèle pendant les brefs réveils en arrière-plan.
@@ -4331,7 +4387,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = auc
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = pas encore configuré sur l’ordinateur de ton journal.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = survole une barre ou sélectionne le graphique et utilise les touches fléchées.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = touche ou survole une barre, ou sélectionne le graphique et utilise les touches fléchées.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (local)
 

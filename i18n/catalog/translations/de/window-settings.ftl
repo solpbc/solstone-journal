@@ -682,6 +682,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = ein anderes Journal
 
+journal.window.network.window.state.text.app = App
+
 journal.window.network.window.state.text.app.version = App-Version
 
 journal.window.network.window.state.text.device.type = Gerätetyp
@@ -689,6 +691,8 @@ journal.window.network.window.state.text.device.type = Gerätetyp
 journal.window.network.window.state.text.failed.to.unpair = Das Entkoppeln ist nicht gelungen
 
 journal.window.network.window.state.text.nothing.yet = noch nichts
+
+journal.window.network.window.state.text.platform = Plattform
 
 journal.window.network.window.state.text.reported.name = gemeldeter Name
 
@@ -905,6 +909,8 @@ journal.window.settings.button.label.mute = Facette stummschalten
 journal.window.settings.button.label.no.icon = kein Symbol
 
 journal.window.settings.button.label.no.icon.dot.only = kein Symbol (nur der Punkt)
+
+journal.window.settings.button.label.notices = Benachrichtigungen
 
 journal.window.settings.button.label.preview = Vorschau
 
@@ -1250,7 +1256,11 @@ journal.window.settings.config.detail.macos.backend = Ungültiges Backend: { $sl
 
 journal.window.settings.config.detail.no.section.specified = Kein Abschnitt angegeben
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = dein Name darf kein Pfad sein
+journal.window.settings.config.detail.owner.name.invalid = gib deinen Namen als reinen Text ein.
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = gib einen Namen ein, keinen Dateipfad.
+
+journal.window.settings.config.detail.owner.name.placeholder = gib einen Namen ein, den du verwendest, keine allgemeine Bezeichnung. dein Journal nutzt ihn, um dich von anderen zu unterscheiden.
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = Profilbildvorschläge laufen nur in einem Journal auf einem Computer
 
@@ -1682,7 +1692,7 @@ journal.window.settings.field.label.aliases = Aliase
 
 journal.window.settings.field.label.audio.with.no.speech = Audio ohne Gesprochenes
 
-journal.window.settings.field.label.backend = Backend
+journal.window.settings.field.label.backend = Spracherkennungs-Engine
 journal.window.settings.field.label.backend.european.baseline = Backend für europäische Sprachen
 
 journal.window.settings.field.label.bio = Bio
@@ -2070,6 +2080,8 @@ journal.window.settings.group.label.help = Hilfe
 
 journal.window.settings.group.label.identity = Identität
 
+journal.window.settings.group.label.notices = Benachrichtigungen
+
 journal.window.settings.group.label.overview = Überblick
 
 journal.window.settings.group.label.this.computer = dieser Computer
@@ -2251,7 +2263,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = automatisc
 
 journal.window.settings.option.label.confidential.processing = vertrauliche Verarbeitung
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - Prozessorlaufzeitumgebung erzwingen
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - nur Prozessor
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - { $slot2 }-Laufzeitumgebung erzwingen
 
@@ -2276,6 +2288,8 @@ journal.window.settings.option.label.local.model = lokales Modell
 journal.window.settings.option.label.low = Niedrig
 
 journal.window.settings.option.label.normal = Normal
+
+journal.window.settings.option.label.notices = Benachrichtigungen
 
 journal.window.settings.option.label.profile = Profil
 
@@ -2430,6 +2444,8 @@ journal.window.settings.plaud.response.auth = { $provider } akzeptiert diese Anm
 journal.window.settings.plaud.response.busy = dein Journal prüft { $provider } schon. versuch es noch einmal, wenn es fertig ist.
 
 journal.window.settings.plaud.response.callback.invalid = das war nicht die Anmeldeadresse von { $provider }. kopiere die vollständige Adresse aus deiner Browserleiste und versuch es noch einmal.
+
+journal.window.settings.plaud.response.credentials.unreadable = dein Journal konnte deine gespeicherte { $provider }-Anmeldung nicht lesen. melde dich erneut an oder prüfe den Speicher deines Journals.
 
 journal.window.settings.plaud.response.download = das Herunterladen einer Aufnahme von { $provider } ist nicht gelungen. prüfe später erneut, oder dein Journal wird es erneut versuchen, wenn der stündliche Abgleich an ist.
 
@@ -3467,6 +3483,8 @@ journal.window.settings.removal.source.recording.meeting.audio = Besprechungs-Au
 
 journal.window.settings.removal.source.text.text = Text
 
+journal.window.settings.request.failed.network = dein Journal war gerade nicht erreichbar. prüfe, ob es läuft, und versuch es noch einmal.
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = das Feld "days" muss eine positive Ganzzahl sein
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = das Feld "enabled" muss einen booleschen Wert haben
@@ -3572,6 +3590,8 @@ journal.window.settings.section.heading.profile = Profil
 
 journal.window.settings.section.heading.removal.history = Entfernungsverlauf
 
+journal.window.settings.section.heading.storage = Speicher
+
 journal.window.settings.section.heading.sync = Abgleich
 
 journal.window.settings.section.heading.transcription = Transkription
@@ -3582,7 +3602,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = "andere
 
 journal.window.settings.section.heading.vision = Sehen
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = deine Originalmedien (Audio, Video, Bildschirmbilder)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = Originalmedien (Audio, Video, Bildschirmbilder)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = die Facette ließ sich nicht hinzufügen
 
@@ -3835,6 +3855,8 @@ journal.window.settings.storage.warning.disk = die Festplatte ist{ $slot1 }{ $cu
 
 journal.window.settings.storage.warning.media = unverarbeitete Medien belegen{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (Schwellenwert:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
 
+journal.window.settings.storage.warning.media.gb = unverarbeitete Medien belegen { $current } GB (Schwellenwert: { $threshold } GB). du kannst deine Aufbewahrungseinstellungen anpassen oder mit "Originale zur Prüfung auflisten" sehen, welche Originalmedien zum Entfernen bereit sind.
+
 journal.window.settings.storage.warning.no.automatic.removal = dein Journal ist so eingestellt, dass Originalmedien immer aufbewahrt werden, daher wird der Liste automatisch nichts hinzugefügt.
 
 journal.window.settings.stream.override.description = für einzelne Datenströme eine eigene Aufbewahrung festlegen.
@@ -3876,6 +3898,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über das { $slot1 }-Hilfsprogramm (mudler/{ $slot2 }), unter Linux und Windows mitgeliefert. `{ $slot3 }` lädt das Sprachmodell unter Linux herunter; unter Windows kommt es mit dem Journal.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } läuft auf diesem Gerät mit dem Sprachmodell, das in der App enthalten ist.
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal auf diesem Computer (Linux und Windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = lokal auf diesem Gerät
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - lokale Verarbeitung
 
@@ -4333,11 +4359,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = Audio wartet
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = deine Aufnahmen aus { $slot1 } automatisch jede Stunde abgleichen.
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = Hintergrundfehler, die nicht als Benachrichtigungen angezeigt wurden.
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = Hintergrundfehler, die nicht als Benachrichtigungen angezeigt wurden
 
 journal.window.settings.visible.text.backup = Sicherung
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = kurze Beschreibung von dir, verwendet in KI-Vorlagen
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = kurze Beschreibung von dir, verwendet in Zusammenfassungen und Notizen
 
 journal.window.settings.visible.text.build.the.list.of.original.media = listet Originalmedien auf, die nach deinen Aufbewahrungseinstellungen zum Entfernen bereit sind. entfernt wird erst etwas, wenn du es auf der Seite für Originale freigibst.
 
@@ -4609,7 +4635,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = bevorzug
 
 journal.window.settings.visible.text.preview = Vorschau
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = Pronomen zur Verwendung in Vorlagen (Subjekt/Objekt/Possessiv/Reflexiv)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = Pronomen für Zusammenfassungen und Notizen (Subjekt/Objekt/Possessiv/Reflexiv)
 
 journal.window.settings.visible.text.raw.media = unverarbeitete Medien
 
@@ -4623,6 +4649,8 @@ journal.window.settings.visible.text.results = Ergebnisse
 
 journal.window.settings.visible.text.retry = erneut versuchen
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = Hardware für die lokale Transkription auf diesem Computer
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = bevorzugte Laufzeitumgebung für { $slot1 } auf diesem Host
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = bevorzugte Laufzeitumgebung für das { $slot1 }-Hilfsprogramm auf diesem Computer
@@ -4635,9 +4663,9 @@ journal.window.settings.visible.text.see.in.status = unter Status anzeigen ›
 
 journal.window.settings.visible.text.segments = Segmente
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = Backend und Verarbeitungseinstellungen für die Spracherkennung.
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = Einstellungen für Spracherkennung und Verarbeitung.
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = Spracherkennungs-Engine für die Transkription
+journal.window.settings.visible.text.speech.to.text.engine.to.use = welche Engine Gesprochenes in Text umwandelt
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = die Speichernutzung ließ sich nicht messen. deine Aufbewahrungseinstellungen bleiben verfügbar.{ $slot1 }
 
@@ -4707,7 +4735,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = dein volls
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = deine Besprechungen aus { $slot1 } erscheinen mit Transkripten und Notizen zum jeweiligen Termin im Journal. neue und geänderte Besprechungen folgen innerhalb einer Stunde.
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = deine Identitätsangaben, verwendet in KI-Vorlagen und bei der Transkription.
+journal.window.settings.visible.text.your.identity.information.used.in.ai = deine Identitätsangaben, verwendet in Zusammenfassungen, Notizen und bei der Transkription.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = dein Journal behält den Schlüssel und verwendet ihn nur, um deine Notizen aus { $slot1 } zu lesen.
 
@@ -4768,6 +4796,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact muss eine Liste von Zeichenketten sein
 
 journal.window.settings.vision.detail.unknown.category = Unbekannte Kategorie:{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = dein Journal konnte keine neuen Einträge von { $account } speichern. prüfe, ob dein Journal freien Speicherplatz hat. Einträge, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.bluesky.state.attn.storage.short = neue Einträge von { $account } konnten nicht gespeichert werden. prüfe, ob dein Journal freien Speicherplatz hat.
 
 journal.window.sources.catalog.category.ai.chats = KI-Chats
 
@@ -4871,6 +4903,10 @@ journal.window.sources.copy.retry.try.again = erneut versuchen
 
 journal.window.sources.copy.title.sources = Quellen
 
+journal.window.sources.devices.attention = einige Elemente von diesem Gerät kommen nicht in deinem Journal an.
+
+journal.window.sources.devices.attention.with.sources = dein Journal hat Schwierigkeiten, { $sources } von diesem Gerät zu empfangen.
+
 journal.window.sources.devices.heading = Geräte
 
 journal.window.sources.devices.kind.label = { $kind ->
@@ -4898,6 +4934,11 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+        [one] 1 Gerät wartet auf das erste Hochladen
+       *[other] { $count } Geräte warten auf das erste Hochladen
+    }
 
 journal.window.sources.discovery.device.active = verwendet auf { $devices }
 
@@ -4933,7 +4974,7 @@ journal.window.sources.discovery.reset = alles anzeigen
 
 journal.window.sources.discovery.search.aria = Quellen zum Hinzufügen suchen
 
-journal.window.sources.discovery.search.placeholder = Abgleiche, Importer oder Gerätequellen suchen…
+journal.window.sources.discovery.search.placeholder = Abgleiche, Importer oder Geräte suchen…
 
 journal.window.sources.email.attention.password.alert = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -5227,6 +5268,8 @@ journal.window.sources.email.error.preview = Anzahl der Nachrichten konnte nicht
 
 journal.window.sources.email.error.rate.limited = dein E-Mail-Server hat die Anfragen deines Journals vorübergehend begrenzt. warte ein paar Minuten und versuche es erneut.
 
+journal.window.sources.email.error.storage = dein Journal konnte nicht speichern, was aus E-Mails kam. prüfe, ob dein Journal freien Speicherplatz hat, und versuch es dann noch einmal. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
+
 journal.window.sources.email.error.sync.incomplete = die letzten E-Mail-Abgleiche wurden vorzeitig beendet. dein Journal versucht es automatisch wieder. du kannst es auch jetzt erneut versuchen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.email.error.tls.failed = zu diesem E-Mail-Server konnte keine sichere TLS-Verbindung hergestellt werden. prüfe Serveradresse, Port und Verbindungssicherheit und versuche es erneut.
@@ -5339,7 +5382,7 @@ journal.window.sources.email.files.originals.label = auch die Originaldateien be
 
 journal.window.sources.email.files.originals.later = bei Dateien, die schon in deinem Journal sind, bleibt nur erhalten, was daraus gelesen wurde.
 
-journal.window.sources.email.gmail.disconnect.modal.body = dadurch wird deine gespeicherte Google-Anmeldung entfernt und der Abgleich neuer E-Mails gestoppt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
+journal.window.sources.email.gmail.disconnect.modal.body = Nachrichten, die schon in deinem Journal sind, bleiben dort. wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt.
 
 journal.window.sources.email.gmail.error.denied = die Anmeldung wurde bei Google abgebrochen. Versuch es erneut oder verwende unten ein Google-App-Passwort.
 
@@ -5357,7 +5400,7 @@ journal.window.sources.email.gmail.fold.index = dein Journal behält einen lokal
 
 journal.window.sources.email.gmail.fold.provider = wenn du für dein Journal einen externen Modellanbieter gewählt hast, gelten dessen Bedingungen für das, was dein Journal an ihn sendet.
 
-journal.window.sources.email.gmail.fold.revoke = wenn du die Verbindung trennst, wird deine gespeicherte Google-Anmeldung entfernt und der Abgleich stoppt. Du kannst solstone jederzeit auch in den Einstellungen für Drittanbieterzugriff deines Google-Kontos entfernen. Wenn du dein Google-Passwort änderst, endet diese Anmeldung ebenfalls.
+journal.window.sources.email.gmail.fold.revoke = wenn du die Verbindung trennst, wird der E-Mail-Abgleich hier gestoppt und deine gespeicherte Google-Anmeldung entfernt. wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du für dieses Konto die Anmeldung mit Google verwendet hast. du kannst solstone auch in den Einstellungen für Drittanbieterzugriff deines Google-Kontos entfernen.
 
 journal.window.sources.email.gmail.fold.scan = dein Journal prüft dein Postfach über die Mail-Schnittstelle von Google und indiziert zuerst die Kopfzeilen. Es speichert nur die Nachrichten, die du auswählst. Vor deiner Auswahl gelangt nichts in dein Journal.
 
@@ -5417,9 +5460,15 @@ journal.window.sources.email.gmail.recover.scope = ein Google-App-Passwort gibt 
 
 journal.window.sources.email.gmail.recover.submit = mit App-Passwort verbinden
 
+journal.window.sources.email.gmail.recover.warning = der Wechsel zu einem App-Passwort entfernt deine gespeicherte Google-Anmeldung.
+
 journal.window.sources.email.gmail.sign.in = mit Google anmelden
 
 journal.window.sources.email.gmail.signin.starting = Google-Anmeldung wird geöffnet...
+
+journal.window.sources.email.gmail.signin.warning = wenn Google deinem Journal Zugriff gibt, dein Journal die Anmeldung aber nicht verwenden kann, bittet es Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für das Konto verwendet hast, das du auswählst.
+
+journal.window.sources.email.gmail.signout.warning = wenn möglich, bittet dein Journal Google, den Zugriff zu entfernen. wenn Google das tut, werden auch deine anderen Journale abgemeldet, bei denen du Mit Google anmelden für dieses Konto verwendet hast.
 
 journal.window.sources.email.gmail.stopped.alert = diese Google-Anmeldung funktioniert nicht mehr. Deshalb kommt nichts Neues hinzu. Das kann passieren, wenn du dieses Google-Konto in einem anderen Journal getrennt, dein Google-Passwort geändert oder den Zugriff bei Google entfernt hast oder wenn Google die Anmeldung für solstone nicht mehr zulässt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
@@ -5565,6 +5614,8 @@ journal.window.sources.email.row.attention.incomplete = die letzten E-Mail-Abgle
 
 journal.window.sources.email.row.attention.password = Gmail akzeptiert dieses App-Passwort nicht mehr. Es kommt nichts Neues hinzu.
 
+journal.window.sources.email.row.attention.storage = neue E-Mails konnten nicht gespeichert werden. prüfe, ob dein Journal freien Speicherplatz hat.
+
 journal.window.sources.email.row.attention.unreachable = Gmail war gerade nicht erreichbar. Es kommt nichts Neues hinzu.
 
 journal.window.sources.email.row.bringing.in = { $done } von { $total } Nachrichten werden übernommen
@@ -5665,6 +5716,8 @@ journal.window.sources.email.steady.action.check = jetzt prüfen
 
 journal.window.sources.email.steady.action.password = neues Passwort verwenden
 
+journal.window.sources.email.steady.action.switch = Postfach wechseln
+
 journal.window.sources.email.steady.boundary.fold.body = wenn du in deinem Postfach eine E-Mail löschst, auf die du geantwortet hast, bleibt deine Antwort ohne die gelöschte Nachricht erhalten. Anhänge, die nur zu der gelöschten E-Mail gehörten, werden mit ihr entfernt.
 
 journal.window.sources.email.steady.boundary.fold.summary = was mit Antworten und Anhängen passiert
@@ -5724,6 +5777,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = älter als 30 Tag
 journal.window.sources.email.steady.fact.sent = gesendete Nachrichten gefunden
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } bis heute
+
+journal.window.sources.email.switch.banner = aktuelles Postfach: { $account }. beim Wechsel wird es erst ersetzt, nachdem du die Verbindung mit einem neuen Postfach abgeschlossen hast.
+
+journal.window.sources.email.switch.banner.back = { $account } behalten
 
 journal.window.sources.email.title = E-Mail
 
@@ -5819,6 +5876,120 @@ journal.window.sources.granola.row.off = {
 
 journal.window.sources.granola.row.ready = mit einem persönlichen { $granola }-API-Schlüssel verbinden, um Besprechungen in dein Journal zu holen.
 
+journal.window.sources.ha.add = weiteres Zuhause verbinden
+
+journal.window.sources.ha.address = Home Assistant-Adresse
+
+journal.window.sources.ha.alone = nur Haushaltsereignisse
+
+journal.window.sources.ha.cancel = abbrechen
+
+journal.window.sources.ha.change = wenn du eine andere Person auswählst, speichert dein Journal ab jetzt deren Ankommen und Weggehen.
+
+journal.window.sources.ha.check = jetzt prüfen
+
+journal.window.sources.ha.checked = zuletzt geprüft
+
+journal.window.sources.ha.confirm = Abgleich starten
+
+journal.window.sources.ha.connect = bei Home Assistant anmelden
+
+journal.window.sources.ha.date = Startdatum (optional)
+
+journal.window.sources.ha.description = bringe Ankommen, Weggehen, Tür- und Schlossänderungen, Türklingeln, Alarme und Stromänderungen in dein Journal.
+
+journal.window.sources.ha.disconnect = trennen
+
+journal.window.sources.ha.earliest = erste gefundene Änderung
+
+journal.window.sources.ha.edit = Adresse oder Person ändern
+
+journal.window.sources.ha.empty = noch keine Momente.
+
+journal.window.sources.ha.error.address = gib die Heimnetzwerkadresse von Home Assistant ohne Seitennamen oder Anmeldedaten ein.
+
+journal.window.sources.ha.error.busy = eine andere Prüfung oder Anmeldung läuft gerade. versuch es in Kürze noch einmal.
+
+journal.window.sources.ha.error.cancelled = diese Anmeldung ist beendet. starte erneut, um eine Verbindung herzustellen.
+
+journal.window.sources.ha.error.changed = die Adresse oder das Konto hat sich geändert. prüfe die Adresse und melde dich erneut an.
+
+journal.window.sources.ha.error.date = wähle heute oder ein früheres Datum.
+
+journal.window.sources.ha.error.gap = eine Änderung in Home Assistant fehlt im Verlauf. prüfe, welche Geräte Home Assistant aufzeichnet.
+
+journal.window.sources.ha.error.history = prüfe, ob der Verlauf in Home Assistant aktiviert ist.
+
+journal.window.sources.ha.error.large = der Verlauf ist zu umfangreich, um auf einmal gelesen zu werden.
+
+journal.window.sources.ha.error.login = melde dich erneut bei Home Assistant an, um die Prüfungen fortzusetzen.
+
+journal.window.sources.ha.error.response = Home Assistant hat eine Antwort gesendet, die dein Journal nicht lesen konnte. prüfe deine Home Assistant-Version.
+
+journal.window.sources.ha.error.selection = wähle deine Person erneut aus. dein Journal kann weiterhin Haushaltsereignisse speichern.
+
+journal.window.sources.ha.error.storage = dein Journal konnte die Verbindung nicht lesen oder speichern. prüfe den Speicherplatz und die Berechtigungen auf dem Laufwerk deines Journals.
+
+journal.window.sources.ha.error.tracker = diese Person hat keinen Tracker. verknüpfe einen in Home Assistant, um Ankommen und Weggehen zu speichern.
+
+journal.window.sources.ha.error.trust = wähle HTTPS oder bestätige, dass du diesem Heimnetzwerk vertraust.
+
+journal.window.sources.ha.error.unsupported = dein Journal konnte nicht bestätigen, dass diese Adresse die Anmeldung unterstützt. prüfe die Adresse und deine Home Assistant-Version.
+
+journal.window.sources.ha.example = verwende die Adresse, die du zu Hause öffnest, einschließlich http:// oder https:// und des Ports. sowohl dieses Gerät als auch dein Journal müssen sie erreichen können.
+
+journal.window.sources.ha.finish = Anmeldung abschließen
+
+journal.window.sources.ha.grant = melde dich in deinem Heimnetzwerk an. Home Assistant gibt deinem Journal denselben Zugriff, den du hast, einschließlich der Steuerung von Geräten. dein Journal nutzt diesen Zugriff, um Home Assistant zu lesen, niemals um Geräte zu steuern.
+
+journal.window.sources.ha.latest = neuester Moment
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = noch nichts
+
+journal.window.sources.ha.no.devices = noch keine unterstützten Geräte. sobald die Verbindung steht, prüft dein Journal automatisch, ob neue Geräte vorhanden sind.
+
+journal.window.sources.ha.off = getrennt
+
+journal.window.sources.ha.open = Home Assistant öffnen
+
+journal.window.sources.ha.paste = wenn der Browser die letzte Seite nicht öffnen kann, kopiere ihre vollständige Adresse und füge sie hier ein
+
+journal.window.sources.ha.pause = pausieren
+
+journal.window.sources.ha.paused = pausiert
+
+journal.window.sources.ha.person = dein Journal speichert Änderungen am Standort dieser Person, einschließlich benannter Zonen. es überspringt den Standortverlauf aller anderen.
+
+journal.window.sources.ha.range = lass dieses Feld leer, um mit den letzten zehn Tagen zu beginnen. im Betrieb wird alle fünf Minuten geprüft. Home Assistant bewahrt möglicherweise weniger Verlauf auf.
+
+journal.window.sources.ha.recent = letzte Momente
+
+journal.window.sources.ha.remove = durch das Trennen stoppen neue Prüfungen und gespeicherte Momente bleiben erhalten. um einen Moment zu entfernen, öffne seinen Tag und verschiebe ihn in den Papierkorb.
+
+journal.window.sources.ha.resume = fortsetzen
+
+journal.window.sources.ha.retry = erneut versuchen
+
+journal.window.sources.ha.revoke = dein Journal hat die Anmeldung entfernt. öffne dein Home Assistant-Profil und widerrufe den Zugriff unter Sicherheit.
+
+journal.window.sources.ha.since = Prüfung ab
+
+journal.window.sources.ha.through = geprüft bis
+
+journal.window.sources.ha.trust = ich vertraue diesem Heimnetzwerk. bei HTTP könnte jemand, der den Datenverkehr lesen kann, sich als ich anmelden und meine Geräte steuern.
+
+journal.window.sources.ha.unavailable = dein Journal konnte Home Assistant nicht erreichen. prüfe die Adresse und das Heimnetzwerk.
+
+journal.window.sources.ha.untracked = kein Tracker
+
+journal.window.sources.ha.waiting = schließe die Anmeldung ab und komm dann hierher zurück.
+
+journal.window.sources.ha.who = welche Person bist du?
+
+journal.window.sources.ha.working = Home Assistant wird geprüft…
+
 journal.window.sources.lede.when.your.devices.last.added.something = wann deine Geräte zuletzt etwas zu deinem Journal hinzugefügt haben.
 
 journal.window.sources.months.label.april = April
@@ -5844,6 +6015,10 @@ journal.window.sources.months.label.november = November
 journal.window.sources.months.label.october = Oktober
 
 journal.window.sources.months.label.september = September
+
+journal.window.sources.oura.attention.auth = Oura akzeptiert diese Anmeldung nicht mehr. melde dich erneut an, um fortzufahren.
+
+journal.window.sources.oura.attention.membership = Oura meldet, dass dieses Konto keine aktive Mitgliedschaft hat, daher kommt nichts Neues hinzu. verlängere deine Mitgliedschaft in Oura, um fortzufahren.
 
 journal.window.sources.oura.busy = eine andere Oura-Anmeldung ist offen. schließ sie ab oder versuch es in fünf Minuten noch einmal.
 

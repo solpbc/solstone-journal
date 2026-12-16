@@ -60,13 +60,13 @@ journal.window.tiles.action.remove = ဖယ်ရှား
 
 journal.window.tiles.action.retry = ထပ်စမ်းပါ
 
-journal.window.tiles.action.unpin.aria = solstone အက်ပ်၏ ပင်မမှ { $name } ကို ဖယ်ရှား
+journal.window.tiles.action.unpin.aria = solstone အက်ပ်၏ ပင်မမှ { $name } ကို ပြန်ဖြုတ်
 
 journal.window.tiles.action.update.file = ဖိုင်မှ အပ်ဒိတ်လုပ်
 
-journal.window.tiles.add.address.helper = ing.dasl.masl မှတ်တမ်းအတွက် at:// လိပ်စာ ကူးထည့်ပါ။ ဂျာနယ်သည် ထိုအထုပ်အတိုင်း တစ်ကြိမ်သာ ရယူသည်။
+journal.window.tiles.add.address.helper = at://handle/ing.dasl.masl/... ကဲ့သို့ အများသုံး tile လိပ်စာ အပြည့်အစုံ ကူးထည့်ပါ။ ဂျာနယ်သည် ထိုအထုပ်အတိုင်း တစ်ကြိမ်သာ ရယူသည်။
 
-journal.window.tiles.add.address.invalid = at:// ဖြင့် စပြီး ing.dasl.masl စုစည်းမှုကို သုံးသည့် အများသုံး tile လိပ်စာ ထည့်ပါ။
+journal.window.tiles.add.address.invalid = at://handle/ing.dasl.masl/... ကဲ့သို့ အများသုံး tile လိပ်စာ အပြည့်အစုံ ထည့်ပါ။
 
 journal.window.tiles.add.address.label = အများသုံး tile လိပ်စာ
 
@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = ဤ tile ကို ထည့်၍မ�
 
 journal.window.tiles.add.file.button = .tile ဖိုင် ရွေး
 
-journal.window.tiles.add.file.drop = သို့မဟုတ် .tile (CAR) ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MiB အထိ၊ အပ်လုဒ် 6 MiB)။
+journal.window.tiles.add.file.drop = သို့မဟုတ် .tile ဖိုင်ကို ဤနေရာသို့ ချပါ (အကြောင်းအရာ 4 MiB အထိ၊ အပ်လုဒ် 6 MiB)။
 
 journal.window.tiles.add.file.missing = .tile ဖိုင်ကို အရင် ရွေးပါ။
 
@@ -146,7 +146,7 @@ journal.window.tiles.origin.file = ဖိုင်မှ ထည့်ထား�
 
 journal.window.tiles.origin.file.named = { $filename } မှ ထည့်ထားသည်
 
-journal.window.tiles.placeholder.browser.body = tiles ကို ဤနေရာတွင် ဆက်ကြည့်နိုင်ပြီး ပင်မတွင် တွယ်ထားခြင်း၊ ပြန်ဖြုတ်ခြင်း၊ အပ်ဒိတ် စစ်ခြင်း သို့မဟုတ် ဖယ်ရှားခြင်း လုပ်နိုင်သည်။
+journal.window.tiles.placeholder.browser.body = tiles ကို ဆက်ကြည့်နိုင်ပြီး ပင်မတွင် တွယ်ထားခြင်း၊ ပြန်ဖြုတ်ခြင်း သို့မဟုတ် ဤနေရာတွင် ဖယ်ရှားခြင်း လုပ်နိုင်သည်။
 
 journal.window.tiles.placeholder.browser.heading = tiles သည် solstone အက်ပ်တွင် လည်ပတ်ပြီး ဝက်ဘ်ဘရောက်ဇာတွင် မလည်ပတ်ပါ။
 
@@ -174,7 +174,7 @@ journal.window.tiles.receipt.opened = solstone အက်ပ်တွင် { $na
 
 journal.window.tiles.receipt.pinned = solstone အက်ပ်၏ ပင်မတွင် { $name } ကို တွယ်ထားပြီးပါပြီ။
 
-journal.window.tiles.receipt.unpinned = ပင်မမှ { $name } ကို ဖယ်ရှားပြီးပါပြီ။
+journal.window.tiles.receipt.unpinned = ပင်မမှ { $name } ကို ပြန်ဖြုတ်ပြီးပါပြီ။
 
 journal.window.tiles.receipt.up.to.date = { $name } သည် အပ်ဒိတ် နောက်ဆုံးအထိ ဖြစ်ပြီးဖြစ်သည်။
 

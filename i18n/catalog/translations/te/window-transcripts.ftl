@@ -378,6 +378,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = నెట్‌వర్క్‌లో నిర్వహించండి →
 
+journal.window.health.glance.devices.not.adding.recently = ఇటీవల డేటా చేర్చడం లేదు
+
 journal.window.health.glance.devices.pair.pair.a.device = పరికరాన్ని పెయిరింగ్ చేయండి →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = నెట్‌వర్క్‌లో మీ పరికరాలు చూడండి →
@@ -454,8 +456,8 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 journal.window.health.history.held.count = { $quantity ->
-        [one] { $count } అంశం పక్కన పెట్టబడింది
-       *[other] { $count } అంశాలు పక్కన పెట్టబడ్డాయి
+        [one] { $count } పాత అంశం పక్కన పెట్టబడింది
+       *[other] { $count } పాత అంశాలు పక్కన పెట్టబడ్డాయి
     }
 
 journal.window.health.history.rate.hourly = గంటకు దాదాపు { $rate }
@@ -511,7 +513,7 @@ journal.window.health.integrity.details.trigger = వివరాలు
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = ఉంచిన ఈ దిగుమతి ఫైల్, అది వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ నుండి కాపీని రీస్టోర్ చేయండి లేదా మూల ఫైల్‌ను మళ్ళీ దిగుమతి చేయండి.
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = ఈ అసలు ఫైల్ వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి. లేకపోతే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనాన్ని అలాగే ఉంచి, మారిన ఫైల్‌ను ట్రాష్‌కు తరలించండి.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = ఈ అసలు ఫైల్ వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి. లేకపోతే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనాన్ని అలాగే ఉంచి, మారిన ఫైల్‌ను ట్రాష్‌కు తరలించండి.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = అసలు ఫైల్ డిస్క్‌లో మారింది
 
@@ -587,11 +589,11 @@ journal.window.health.integrity.finding.low.disk.title = మీ జర్నల�
 
 journal.window.health.integrity.finding.missing.original.action = లేదని నమోదు చేయండి
 
-journal.window.health.integrity.finding.missing.original.body = ఈ సెగ్మెంట్ అసలు ఫైల్ డిస్క్‌లో లేదు. తీసివేసినట్లు నమోదు కాలేదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు.
+journal.window.health.integrity.finding.missing.original.body = ఈ అసలు ఫైల్ డిస్క్‌లో లేదు. తీసివేసినట్లు నమోదు కాలేదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = లేదని నమోదు చేయండి
 
-journal.window.health.integrity.finding.missing.original.confirm.body = ఇది ఈ సెగ్మెంట్ అలర్ట్‌ను తీసివేసి, అసలు ఫైల్ డిస్క్‌లో లేదని నమోదు చేస్తుంది. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
+journal.window.health.integrity.finding.missing.original.confirm.body = ఇది ఈ ఎంట్రీ అలర్ట్‌ను తీసివేసి, అసలు ఫైల్ డిస్క్‌లో లేదని నమోదు చేస్తుంది. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
 
 journal.window.health.integrity.finding.missing.original.confirm.title = ఈ అసలు ప్రతి లేదని నమోదు చేయాలా?
 
@@ -651,7 +653,7 @@ journal.window.health.integrity.finding.trash.original.action = అసలు ఫ
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ట్రాష్‌కు తరలించండి
 
-journal.window.health.integrity.finding.trash.original.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
+journal.window.health.integrity.finding.trash.original.confirm.body = ఇది { $file } ఫైల్‌ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు.
 
 journal.window.health.integrity.finding.trash.original.confirm.title = అసలు ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
 
@@ -663,17 +665,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ట్�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" సెట్టింగ్‌లకు చేర్చబడింది.
 
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" ఫోల్డర్ మీ జర్నల్‌లోని ఫాసెట్‌ల డైరెక్టరీలో ఉంది. సెట్టింగ్‌ల జాబితాలో లేదు.
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" మీ జర్నల్‌లో ఉంది, కానీ మీ ఫాసెట్ సెట్టింగ్‌ల జాబితాలో లేదు. దాన్ని చేరిస్తే అది మీ వ్యూలలోకి తిరిగి వస్తుంది. దాన్ని ట్రాష్‌కు తరలిస్తే, ఆ ఫాసెట్, దానిలో సేవ్ చేసినవన్నీ ట్రాష్‌లోకి వెళ్తాయి. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = ఇది "{ $facet }" ఫోల్డర్‌ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = ఇది "{ $facet }" ఫాసెట్‌ను, దానిలో సేవ్ చేసిన అన్నింటినీ ట్రాష్‌కు తరలిస్తుంది. మీ రోజువారీ ట్రాన్స్క్రిప్ట్‌లు, అసలు ఫైళ్లు చెక్కుచెదరవు. తుడిచివేసే తేదీ వరకు దాన్ని ట్రాష్ నుండి రీస్టోర్ చేయవచ్చు.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ఫాసెట్ ఫోల్డర్‌ను ట్రాష్‌కు తరలించాలా?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ఫాసెట్‌ను ట్రాష్‌కు తరలించాలా?
 
-journal.window.health.integrity.finding.undeclared.facet.title = ఫాసెట్ ఫోల్డర్ సెట్టింగ్‌ల జాబితాలో లేదు
+journal.window.health.integrity.finding.undeclared.facet.title = జాబితాలో లేని ఫాసెట్ మీ జర్నల్‌లో కనిపించింది
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ట్రాష్‌కు తరలించబడింది.
 
-journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది. దాన్ని తెరవలేరు, ప్లే చేయలేరు. దాన్ని ట్రాష్‌కు తరలిస్తే మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
+journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది. దాన్ని తెరవలేరు, ప్లే చేయలేరు. దాన్ని ట్రాష్‌కు తరలిస్తే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు.
 
 journal.window.health.integrity.finding.zero.byte.title = అసలు మీడియా ఫైల్ ఖాళీగా ఉంది
 
@@ -739,6 +741,8 @@ journal.window.health.integrity.link.open.storage = నిల్వ సెట్
 
 journal.window.health.integrity.loading = జర్నల్ సమగ్రతను సరిచూస్తోంది…
 
+journal.window.health.integrity.maintenance.heading = మెయింటెనెన్స్
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
         [one] మరో 1 మెయింటెనెన్స్ అంశాన్ని చూపండి
        *[other] మరో { $count } మెయింటెనెన్స్ అంశాలను చూపండి
@@ -792,7 +796,7 @@ journal.window.health.integrity.meta.incomplete.unreadable =
 
 journal.window.health.integrity.older.missing.bulk.action = అన్నీ లేవని నమోదు చేయండి
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = లేని ఈ పాత అసలు ప్రతులను నమోదు చేస్తుంది. దీంతో అవి ఈ జాబితాలో ఇక కనిపించవు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు లేదా సెగ్మెంట్ వచనం చెక్కుచెదరవు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా అవి ఇంకా లేనట్టే లెక్కించబడతాయి.
+journal.window.health.integrity.older.missing.bulk.confirm.body = లేని ఈ పాత అసలు ప్రతులను నమోదు చేస్తుంది. దీంతో అవి ఈ జాబితాలో ఇక కనిపించవు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు లేదా వచనం చెక్కుచెదరవు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా అవి ఇంకా లేనట్టే లెక్కించబడతాయి.
 
 journal.window.health.integrity.older.missing.bulk.confirm.title =
     { $quantity ->
@@ -802,12 +806,11 @@ journal.window.health.integrity.older.missing.bulk.confirm.title =
 
 journal.window.health.integrity.older.missing.bulk.done = పాత అసలు ప్రతులు లేవని నమోదు అయింది.
 
-journal.window.health.integrity.older.missing.one.confirm.body = లేని ఈ పాత అసలు ప్రతిని నమోదు చేస్తుంది. దీంతో అది ఈ జాబితాలో ఇక కనిపించదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
+journal.window.health.integrity.older.missing.one.confirm.body = లేని ఈ పాత అసలు ప్రతిని నమోదు చేస్తుంది. దీంతో అది ఈ జాబితాలో ఇక కనిపించదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
 
-journal.window.health.integrity.older.missing.summary =
-    { $quantity ->
-        [one] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న 1 పాత సెగ్మెంట్ అసలు ఫైల్ లేదు.
-       *[other] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న { $count } పాత సెగ్మెంట్‌ల అసలు ఫైళ్లు లేవు.
+journal.window.health.integrity.older.missing.summary = { $quantity ->
+        [one] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న 1 పాత ఎంట్రీ అసలు ఫైల్ లేదు.
+       *[other] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న { $count } పాత ఎంట్రీల అసలు ఫైళ్లు లేవు.
     }
 
 journal.window.health.integrity.older.missing.trigger = పాత జాబితాను సమీక్షించండి
@@ -1070,6 +1073,10 @@ journal.window.health.service.names.convey.web.interface = వెబ్ ఇం�
 journal.window.health.service.names.cortex.model.runtime = మోడల్ రన్‌టైమ్
 
 journal.window.health.service.names.importer.file.importer = ఫైల్ దిగుమతి సాధనం
+
+journal.window.health.service.names.mcp = solstone.me రిలే
+
+journal.window.health.service.names.mcp.local.door = ప్రత్యక్ష ఏజెంట్ కనెక్షన్‌లు
 
 journal.window.health.service.names.observe.screen.audio = స్క్రీన్ & ఆడియో
 
@@ -1811,6 +1818,255 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = { $path } నుండి పేరు మార్చబడింది
 
 journal.window.notes.transcript.source = మూలం: { $path }
+
+journal.window.notifications.back = నోటిఫికేషన్‌లు
+
+journal.window.notifications.device.mac.update.named.body = దాన్ని సరిచూడటానికి { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి. దానికి ఇంకా డౌన్‌లోడ్ అవసరం కావచ్చు.
+
+journal.window.notifications.device.mac.update.named.title = { $device_name } పరికరంలో solstone అప్‌డేట్ అందుబాటులోకి వచ్చింది
+
+journal.window.notifications.device.mac.update.unnamed.body = దాన్ని సరిచూడటానికి ఆ macలో solstone యాప్‌ను తెరవండి. దానికి ఇంకా డౌన్‌లోడ్ అవసరం కావచ్చు.
+
+journal.window.notifications.device.mac.update.unnamed.title = మీ macలలో ఒకదానిలో solstone అప్‌డేట్ అందుబాటులోకి వచ్చింది
+
+journal.window.notifications.device.windows.offline.named.body = { $device_name } నుండి మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాలేదు. జర్నల్‌తో కనెక్ట్ కాలేనప్పుడు అంశాలు ఆ PCలో సేవ్ అయి ఉంటాయి. కనెక్షన్‌ను సరిచూడటానికి { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } మీ జర్నల్‌తో కనెక్ట్ కాలేకపోయింది
+
+journal.window.notifications.device.windows.offline.resolved.named.body = { $device_name } నుండి మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాలేదు, తర్వాత మళ్ళీ కనెక్ట్ అయింది. దాని కనెక్షన్‌ను సరిచూడాలనుకుంటే { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = ఆ PC నుండి మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాలేదు, తర్వాత మళ్ళీ కనెక్ట్ అయింది. దాని కనెక్షన్‌ను సరిచూడాలనుకుంటే అక్కడ solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.offline.unnamed.body = ఆ PC నుండి మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాలేదు. జర్నల్‌తో కనెక్ట్ కాలేనప్పుడు అంశాలు ఆ PCలో సేవ్ అయి ఉంటాయి. కనెక్షన్‌ను సరిచూడటానికి అక్కడ solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.offline.unnamed.title = మీ windows PCలలో ఒకటి మీ జర్నల్‌తో కనెక్ట్ కాలేకపోయింది
+
+journal.window.notifications.device.windows.permission.named.body = { $device_name } పరికరంలో ఒక మూలానికి windowsలో అనుమతి అవసరమైంది. దాని మూలాలను సరిచూడటానికి { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.permission.named.title = { $device_name } పరికరంలో ఒక మూలానికి మీ అనుమతి అవసరమైంది
+
+journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } పరికరంలో ఒక మూలానికి windowsలో అనుమతి అవసరమైంది, తర్వాత అది పరిష్కారమైంది. దాని మూలాలను సరిచూడాలనుకుంటే { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = ఆ PCలో ఒక మూలానికి windowsలో అనుమతి అవసరమైంది, తర్వాత అది పరిష్కారమైంది. దాని మూలాలను సరిచూడాలనుకుంటే ఆ PCలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.permission.unnamed.body = ఆ PCలో ఒక మూలానికి windowsలో అనుమతి అవసరమైంది. దాని మూలాలను సరిచూడటానికి ఆ PCలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.permission.unnamed.title = మీ windows PCలలో ఒకదానిలో ఒక మూలానికి మీ అనుమతి అవసరమైంది
+
+journal.window.notifications.device.windows.stopped.named.body = { $device_name } పరికరంలో స్వీకరణకు సమస్య ఎదురైంది. ఏం జరిగిందో సరిచూడటానికి { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.stopped.named.title = { $device_name } పరికరంలో స్వీకరణకు సమస్య ఎదురైంది
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = { $device_name } పరికరంలో స్వీకరణకు సమస్య ఎదురైంది, తర్వాత అది పరిష్కారమైంది. దాన్ని సరిచూడాలనుకుంటే { $device_name } పరికరంలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = ఆ PCలో స్వీకరణకు సమస్య ఎదురైంది, తర్వాత అది పరిష్కారమైంది. దాన్ని సరిచూడాలనుకుంటే ఆ PCలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.stopped.unnamed.body = ఆ PCలో స్వీకరణకు సమస్య ఎదురైంది. ఏం జరిగిందో సరిచూడటానికి ఆ PCలో solstone యాప్‌ను తెరవండి.
+
+journal.window.notifications.device.windows.stopped.unnamed.title = మీ windows PCలలో ఒకదానిలో స్వీకరణకు సమస్య ఎదురైంది
+
+journal.window.notifications.devices.empty = ఏ పరికరంలోనూ అలర్ట్‌లు ఆన్ చేసి లేవు
+
+journal.window.notifications.devices.failed = ఈ పరికరాల జాబితాను లోడ్ చేయడం సాధ్యం కాలేదు
+
+journal.window.notifications.door.count = { $count ->
+    [one] మీ జర్నల్‌లో { $count } చదవనిది
+   *[other] మీ జర్నల్‌లో { $count } చదవనివి
+}
+
+journal.window.notifications.door.cta = నోటిఫికేషన్‌లు తెరవండి
+
+journal.window.notifications.door.unknown = ఇటీవలి నోటిఫికేషన్‌లు
+
+journal.window.notifications.door.zero = అన్నీ తాజాగా ఉన్నాయి
+
+journal.window.notifications.empty = ఇంకా నోటిఫికేషన్‌లు లేవు
+
+journal.window.notifications.failed = ఈ నోటిఫికేషన్‌ను తెరవడం సాధ్యం కాలేదు
+
+journal.window.notifications.filter.all = అన్నీ
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] చదవనిది ({ $count })
+   *[other] చదవనివి ({ $count })
+}
+
+journal.window.notifications.group.earlier = అంతకు ముందు
+
+journal.window.notifications.group.today = ఈ రోజు
+
+journal.window.notifications.group.yesterday = నిన్న
+
+journal.window.notifications.loading = నోటిఫికేషన్‌లు లోడ్ అవుతున్నాయి...
+
+journal.window.notifications.locked = ఈ జర్నల్ లాక్ అయి ఉంది
+
+journal.window.notifications.mark.read = చదివినట్లు గుర్తించండి
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] కనిపిస్తున్న { $count } నోటిఫికేషన్‌ను చదివినట్లు గుర్తించండి
+   *[other] కనిపిస్తున్న { $count } నోటిఫికేషన్‌లను చదివినట్లు గుర్తించండి
+}
+
+journal.window.notifications.mark.unread = చదవనట్లు గుర్తించండి
+
+journal.window.notifications.more = పాత నోటిఫికేషన్‌లను లోడ్ చేయండి
+
+journal.window.notifications.offline = ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేదు
+
+journal.window.notifications.old = ఈ జర్నల్ ఇంకా నోటిఫికేషన్ చరిత్రను ఉంచుకోదు
+
+journal.window.notifications.open = తెరవండి
+
+journal.window.notifications.open.agents = ఏజెంట్‌లు తెరవండి
+
+journal.window.notifications.open.backup = బ్యాకప్ తెరవండి
+
+journal.window.notifications.open.device = ఈ పరికరాన్ని పరిశీలించండి
+
+journal.window.notifications.open.network = నెట్‌వర్క్ తెరవండి
+
+journal.window.notifications.open.status = స్థితి తెరవండి
+
+journal.window.notifications.open.storage = నిల్వ సెట్టింగ్‌లు తెరవండి
+
+journal.window.notifications.open.thinking = ఆలోచన తెరవండి
+
+journal.window.notifications.page.lede = మీ జర్నల్‌లో సేవ్ అయి ఉంటాయి. ఇక్కడ ఒకదాన్ని చదివితే, మీరు అలర్ట్‌లు ఆన్ చేసిన బ్రౌజర్‌లలో దాని అలర్ట్ మూసుకుపోతుంది.
+
+journal.window.notifications.page.title = నోటిఫికేషన్‌లు
+
+journal.window.notifications.permission.allow = అలర్ట్‌లను అనుమతించండి
+
+journal.window.notifications.permission.allowed = అలర్ట్‌లకు అనుమతి ఉంది
+
+journal.window.notifications.permission.blocked = అలర్ట్‌లు బ్లాక్ అయి ఉన్నాయి
+
+journal.window.notifications.placeholder.body = మీరు తెరిచి, అది స్క్రీన్‌పై కనిపించే వరకు ఏదీ చదివినట్లు గుర్తించబడదు.
+
+journal.window.notifications.placeholder.title = నోటిఫికేషన్‌ను ఎంచుకోండి
+
+journal.window.notifications.read = చదివినది
+
+journal.window.notifications.registration = ఈ పరికరాలు అలర్ట్ చూపగలవు. ఎలా ఉన్నా, నోటిఫికేషన్‌లు ఈ జాబితాలో ఉంటాయి.
+
+journal.window.notifications.rejected = మీ జర్నల్ ఆ మార్పును ఉంచుకోలేదు
+
+journal.window.notifications.remote.sync = మరో పరికరం నుండి అప్‌డేట్ అయింది.
+
+journal.window.notifications.remove = తీసివేయండి
+
+journal.window.notifications.remove.confirm.body = ఇది అన్ని పరికరాలలో మీ నోటిఫికేషన్ చరిత్ర నుండి దాన్ని తీసివేస్తుంది.
+
+journal.window.notifications.remove.confirm.cancel = రద్దు చేయండి
+
+journal.window.notifications.remove.confirm.ok = తీసివేయండి
+
+journal.window.notifications.remove.confirm.title = ఈ నోటిఫికేషన్‌ను మీ జాబితా నుండి తీసివేయాలా?
+
+journal.window.notifications.remove.note = ఇది దాన్ని ఈ జాబితా నుండి మాత్రమే తీసివేస్తుంది. ఇది సమస్యను పరిష్కరించదు.
+
+journal.window.notifications.remove.short = తీసివేయండి
+
+journal.window.notifications.remove.warning = ఇది మీ జాబితా నుండి నోటిఫికేషన్‌ను మాత్రమే తీసివేస్తుంది. సరిచేసే వరకు హెచ్చరిక మాత్రం యాక్టివ్‌గానే ఉంటుంది.
+
+journal.window.notifications.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.notifications.settings.browser.default = ఈ బ్రౌజర్‌లో జర్నల్ ట్యాబ్ తెరిచి ఉన్నప్పుడు సిస్టమ్ బ్యానర్‌లను చూపుతాయి.
+
+journal.window.notifications.settings.browser.denied = ఈ బ్రౌజర్ ఈ చిరునామాకు నోటిఫికేషన్‌లను బ్లాక్ చేసింది. మీ బ్రౌజర్ సెట్టింగ్‌లలో ఈ సైట్‌కు నోటిఫికేషన్‌లను అనుమతించి, ఆ తర్వాత ఈ వ్యూను మళ్ళీ లోడ్ చేయండి.
+
+journal.window.notifications.settings.browser.embedded = మీ జర్నల్ solstone యాప్‌లో తెరుచుకున్నప్పుడు, ఆ యాప్ ఈ పరికరానికి అలర్ట్‌లను నిర్వహిస్తుంది.
+
+journal.window.notifications.settings.browser.granted = ఈ బ్రౌజర్‌లో అలర్ట్‌లు ఆన్‌లో ఉన్నాయి.
+
+journal.window.notifications.settings.browser.test = పరీక్ష అలర్ట్ పంపండి
+
+journal.window.notifications.settings.browser.test.failed = జర్నల్ పరీక్షను నిర్ధారించలేదు.
+
+journal.window.notifications.settings.browser.test.saved = నోటిఫికేషన్ చరిత్రలో సేవ్ అయింది.
+
+journal.window.notifications.settings.browser.title = ఈ బ్రౌజర్‌లో అలర్ట్‌లు
+
+journal.window.notifications.settings.browser.turn.on = బ్రౌజర్ అలర్ట్‌లను ఆన్ చేయండి
+
+journal.window.notifications.settings.browser.unsupported = ఈ బ్రౌజర్ సిస్టమ్ నోటిఫికేషన్ బ్యానర్‌లకు మద్దతు ఇవ్వదు. అయినా మీరు నోటిఫికేషన్ చరిత్రలో అన్నీ చదవగలరు.
+
+journal.window.notifications.settings.devices.ambiguous = ఇక్కడి నుండి పాజ్ చేయడం సాధ్యం కాదు
+
+journal.window.notifications.settings.devices.ambiguous.note = ఇక్కడ ఈ అలర్ట్ రిజిస్ట్రేషన్‌ను ఒక పరికరంతో సరిపోల్చడం సాధ్యం కాదు. బదులుగా ఆ పరికరంలో అలర్ట్‌లను మార్చండి.
+
+journal.window.notifications.settings.devices.empty = పెయిర్ అయిన పరికరాలేవీ ఇంకా అలర్ట్‌ల కోసం రిజిస్టర్ కాలేదు. మీ ఫోన్ లేదా కంప్యూటర్‌లోని solstone యాప్‌లో అలర్ట్‌లను ఆన్ చేయండి.
+
+journal.window.notifications.settings.devices.failed = పెయిర్ అయిన పరికరాల జాబితాను లోడ్ చేయడం సాధ్యం కాలేదు.
+
+journal.window.notifications.settings.devices.lede = ప్రతి పరికరం అలర్ట్‌ల కోసం చివరిసారి రిజిస్టర్ అయిన సమయం. పాజ్ చేస్తే, దాని పెయిరింగ్ తీసివేయకుండానే ఆ పరికరంలో కొత్త అలర్ట్‌లు ఆగుతాయి.
+
+journal.window.notifications.settings.devices.network = నెట్‌వర్క్ తెరవండి
+
+journal.window.notifications.settings.devices.pause = అలర్ట్‌లను పాజ్ చేయండి
+
+journal.window.notifications.settings.devices.paused = అలర్ట్‌లు పాజ్ అయి ఉన్నాయి
+
+journal.window.notifications.settings.devices.paused.note = కొనసాగించడం వల్ల మీ జర్నల్ నుండి వచ్చే అలర్ట్‌ల పాజ్ మాత్రమే తొలగుతుంది. ఆ పరికరం సెట్టింగ్‌లలో కూడా అలర్ట్‌లు ఆన్‌లో ఉండాలి.
+
+journal.window.notifications.settings.devices.registered = చివరిసారి రిజిస్టర్ అయింది { $time }
+
+journal.window.notifications.settings.devices.resume = అలర్ట్‌లను కొనసాగించండి
+
+journal.window.notifications.settings.devices.this = ఈ పరికరం
+
+journal.window.notifications.settings.devices.title = పెయిర్ అయి అలర్ట్‌ల కోసం రిజిస్టర్ అయిన పరికరాలు
+
+journal.window.notifications.settings.devices.unpair = మీ జర్నల్ నుండి పరికరం పెయిరింగ్ తీసివేయడానికి, నెట్‌వర్క్ తెరవండి.
+
+journal.window.notifications.settings.history.body = అలర్ట్‌లు ఆఫ్ చేసి ఉన్నప్పుడు కూడా, మీ జర్నల్‌లో సేవ్ అయిన ప్రతి నోటిఫికేషన్‌ను చదవండి.
+
+journal.window.notifications.settings.history.title = నోటిఫికేషన్ చరిత్ర
+
+journal.window.notifications.stale = సంఖ్య పాతబడి ఉండవచ్చు
+
+journal.window.notifications.stale.saved = { $time } నాటి సేవ్ అయిన నోటిఫికేషన్‌లను చూపిస్తోంది. చదవని వాటి సంఖ్య పాతబడి ఉండవచ్చు.
+
+journal.window.notifications.state.resolved = పరిష్కారమైంది
+
+journal.window.notifications.state.withdrawn = వెనక్కి తీసుకోబడింది
+
+journal.window.notifications.today = ఈ రోజు
+
+journal.window.notifications.today.count = { $count ->
+    [one] నోటిఫికేషన్‌లు · { $count }
+   *[other] నోటిఫికేషన్‌లు · { $count }
+}
+
+journal.window.notifications.today.stale = నోటిఫికేషన్‌లు · సంఖ్య పాతబడి ఉండవచ్చు
+
+journal.window.notifications.today.unknown = నోటిఫికేషన్‌లు
+
+journal.window.notifications.today.zero = నోటిఫికేషన్‌లు
+
+journal.window.notifications.undo.action = అన్‌డూ చేయండి
+
+journal.window.notifications.undo.text = { $count ->
+    [one] { $count } చదివినట్లుగా గుర్తించబడింది. కొత్తగా వచ్చినవి చదవనివిగానే ఉంటాయి.
+   *[other] { $count } చదివినట్లుగా గుర్తించబడ్డాయి. కొత్తగా వచ్చినవి చదవనివిగానే ఉంటాయి.
+}
+
+journal.window.notifications.unread = చదవనివి
+
+journal.window.notifications.unread.empty = చదవనివి ఏవీ లేవు
+
+journal.window.notifications.week.deleted.body = ఆ వారపు సమీక్ష తొలగించబడింది, కాబట్టి ఈ నోటిఫికేషన్ నుండి దాని సారాంశం తీసివేయబడింది.
+
+journal.window.notifications.week.deleted.title = ఈ వారం మీ జర్నల్‌లో ఇక లేదు
+
+journal.window.notifications.week.failed.body = ఆ వారం స్క్రీన్‌పై లోడ్ అయ్యే వరకు ఈ నోటిఫికేషన్ చదవనిదిగానే ఉంటుంది.
+
+journal.window.notifications.week.failed.title = ఈ వారాన్ని లోడ్ చేయలేకపోయింది
+
+journal.window.notifications.week.loading = మీ జర్నల్ నుండి ఈ వారం లోడ్ అవుతోంది...
+
+journal.window.notifications.week.open = ఈ రోజు పేజీలో తెరవండి
 
 journal.window.speakers.accessible.name.apply.assignment = కేటాయింపును అమలు చేయండి
 
@@ -2671,7 +2927,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = తీసివేయడానికి సేవ్ చేసిన గొంతు లేదు.
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: ఇప్పుడు ఏమీ లేదు
+journal.window.speakers.quality.buckets.empty = ఇప్పుడు ఏమీ లేదు: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } పొడవైన మాట
@@ -3640,7 +3896,11 @@ journal.window.transcripts.kind.pages = పేజీలు
 
 journal.window.transcripts.kind.photos = ఫోటోలు
 
+journal.window.transcripts.legend.failed = ప్రాసెస్ చేయలేకపోయింది
+
 journal.window.transcripts.link.label.open.full.body.day = ఆ రోజుకు సంబంధించిన శరీర డేటా అంతా చూడండి
+
+journal.window.transcripts.link.label.open.in.map = మ్యాప్‌లో తెరవండి
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
         [one] ఈ సెగ్మెంట్ లొకేషన్ మాత్రమే ఉంచుతుంది: 1 కొలత.

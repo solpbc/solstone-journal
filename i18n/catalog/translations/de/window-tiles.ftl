@@ -64,13 +64,13 @@ journal.window.tiles.action.remove = entfernen
 
 journal.window.tiles.action.retry = versuch es noch einmal
 
-journal.window.tiles.action.unpin.aria = { $name } in der solstone-App von Start entfernen
+journal.window.tiles.action.unpin.aria = { $name } in der solstone-App von Start lösen
 
 journal.window.tiles.action.update.file = aus Datei aktualisieren
 
-journal.window.tiles.add.address.helper = füge eine at://-Adresse für einen ing.dasl.masl-Datensatz ein. dein Journal ruft genau dieses Paket einmal ab.
+journal.window.tiles.add.address.helper = füge eine vollständige öffentliche Kachel-Adresse wie at://handle/ing.dasl.masl/... ein. dein Journal ruft genau dieses Paket einmal ab.
 
-journal.window.tiles.add.address.invalid = gib eine öffentliche Kachel-Adresse ein, die mit at:// beginnt und die Sammlung ing.dasl.masl nutzt.
+journal.window.tiles.add.address.invalid = gib eine vollständige öffentliche Kachel-Adresse wie at://handle/ing.dasl.masl/... ein.
 
 journal.window.tiles.add.address.label = öffentliche Kachel-Adresse
 
@@ -86,7 +86,7 @@ journal.window.tiles.add.error.heading = diese Kachel konnte nicht hinzugefügt 
 
 journal.window.tiles.add.file.button = .tile-Datei wählen
 
-journal.window.tiles.add.file.drop = oder lege hier eine .tile-Datei (CAR) ab (bis 4 MiB Inhalt, 6 MiB Upload).
+journal.window.tiles.add.file.drop = oder lege hier eine .tile-Datei ab (bis 4 MiB Inhalt, 6 MiB Upload).
 
 journal.window.tiles.add.file.missing = wähle zuerst eine .tile-Datei.
 
@@ -151,7 +151,7 @@ journal.window.tiles.origin.file = aus einer Datei hinzugefügt
 
 journal.window.tiles.origin.file.named = aus { $filename } hinzugefügt
 
-journal.window.tiles.placeholder.browser.body = du siehst deine Kacheln weiter und kannst sie hier auf Start anheften oder davon lösen, nach Aktualisierungen suchen oder entfernen.
+journal.window.tiles.placeholder.browser.body = du siehst deine Kacheln weiter und kannst sie auf Start anheften, davon lösen oder hier entfernen.
 
 journal.window.tiles.placeholder.browser.heading = Kacheln laufen in der solstone-App, nicht in einem Webbrowser.
 
@@ -179,7 +179,7 @@ journal.window.tiles.receipt.opened = { $name } in der solstone-App geöffnet.
 
 journal.window.tiles.receipt.pinned = { $name } auf Start in der solstone-App angeheftet.
 
-journal.window.tiles.receipt.unpinned = { $name } von Start entfernt.
+journal.window.tiles.receipt.unpinned = { $name } von Start gelöst.
 
 journal.window.tiles.receipt.up.to.date = { $name } ist schon auf dem neuesten Stand.
 

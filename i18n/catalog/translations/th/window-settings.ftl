@@ -234,6 +234,8 @@ journal.window.settings.button.label.no.icon = ไม่มีไอคอน
 
 journal.window.settings.button.label.no.icon.dot.only = ไม่มีไอคอน (แสดงเฉพาะจุด)
 
+journal.window.settings.button.label.notices = การแจ้งเตือน
+
 journal.window.settings.button.label.preview = ดูตัวอย่าง
 
 journal.window.settings.button.label.profile = โปรไฟล์
@@ -544,7 +546,11 @@ journal.window.settings.config.detail.macos.backend = แบ็กเอนด�
 
 journal.window.settings.config.detail.no.section.specified = ไม่ได้ระบุส่วน
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = ชื่อเจ้าของต้องไม่ใช่พาธ
+journal.window.settings.config.detail.owner.name.invalid = ป้อนชื่อของคุณเป็นข้อความธรรมดา
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = ป้อนชื่อ ไม่ใช่พาธของไฟล์
+
+journal.window.settings.config.detail.owner.name.placeholder = ป้อนชื่อที่ใช้เรียกคุณ ไม่ใช่ป้ายกำกับทั่วไป journal ของคุณใช้ชื่อนี้เพื่อแยกแยะคุณออกจากคนอื่น
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ระบบแนะนำรูปโปรไฟล์ทำงานเฉพาะใน journal บนคอมพิวเตอร์
 
@@ -976,7 +982,7 @@ journal.window.settings.field.label.aliases = ชื่ออื่น
 
 journal.window.settings.field.label.audio.with.no.speech = เสียงที่ไม่มีคำพูด
 
-journal.window.settings.field.label.backend = แบ็กเอนด์
+journal.window.settings.field.label.backend = ระบบเสียงพูด
 journal.window.settings.field.label.backend.european.baseline = แบ็กเอนด์สำหรับภาษายุโรป
 
 journal.window.settings.field.label.bio = ประวัติโดยย่อ
@@ -1343,6 +1349,8 @@ journal.window.settings.group.label.help = ความช่วยเหลื�
 
 journal.window.settings.group.label.identity = ตัวตน
 
+journal.window.settings.group.label.notices = การแจ้งเตือน
+
 journal.window.settings.group.label.overview = ภาพรวม
 
 journal.window.settings.group.label.this.computer = คอมพิวเตอร์เครื่องนี้
@@ -1509,7 +1517,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = อัต�
 
 journal.window.settings.option.label.confidential.processing = confidential processing
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - บังคับให้ใช้ตัวประมวลผล
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - ตัวประมวลผลเท่านั้น
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - บังคับให้ทำงานบน { $slot2 }
 
@@ -1534,6 +1542,8 @@ journal.window.settings.option.label.local.model = โมเดลบนเค�
 journal.window.settings.option.label.low = ต่ำ
 
 journal.window.settings.option.label.normal = ปกติ
+
+journal.window.settings.option.label.notices = การแจ้งเตือน
 
 journal.window.settings.option.label.profile = โปรไฟล์
 
@@ -1684,6 +1694,8 @@ journal.window.settings.plaud.response.auth = { $provider } ไม่ยอม�
 journal.window.settings.plaud.response.busy = journal ของคุณกำลังตรวจสอบ { $provider } อยู่ ลองอีกครั้งเมื่อเสร็จ
 
 journal.window.settings.plaud.response.callback.invalid = ที่อยู่นั้นไม่ใช่ที่อยู่สำหรับลงชื่อเข้าใช้จาก { $provider } คัดลอกที่อยู่เต็มจากแถบที่อยู่ของเบราว์เซอร์แล้วลองอีกครั้ง
+
+journal.window.settings.plaud.response.credentials.unreadable = journal ของคุณอ่านข้อมูลการลงชื่อเข้าใช้ { $provider } ที่บันทึกไว้ไม่ได้ ลงชื่อเข้าใช้อีกครั้ง หรือตรวจสอบพื้นที่จัดเก็บของ journal
 
 journal.window.settings.plaud.response.download = ดาวน์โหลดไฟล์เสียงจาก { $provider } ไม่ได้ ตรวจสอบอีกครั้งภายหลัง หรือ journal ของคุณจะลองใหม่เองหากเปิดซิงก์ทุกชั่วโมง
 
@@ -2693,6 +2705,8 @@ journal.window.settings.removal.source.recording.meeting.audio = เสียง
 
 journal.window.settings.removal.source.text.text = ข้อความ
 
+journal.window.settings.request.failed.network = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้ ตรวจสอบว่า journal กำลังทำงานอยู่ แล้วลองอีกครั้ง
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = days ต้องเป็นจำนวนเต็มบวก
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled ต้องเป็นค่าบูลีน
@@ -2795,6 +2809,8 @@ journal.window.settings.section.heading.profile = โปรไฟล์
 
 journal.window.settings.section.heading.removal.history = ประวัติการนำออก
 
+journal.window.settings.section.heading.storage = พื้นที่จัดเก็บ
+
 journal.window.settings.section.heading.sync = ซิงก์
 
 journal.window.settings.section.heading.transcription = การถอดเสียง
@@ -2805,7 +2821,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = เป�
 
 journal.window.settings.section.heading.vision = การวิเคราะห์ภาพ
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = สื่อต้นฉบับของคุณ (เสียง วิดีโอ เฟรมภาพหน้าจอ)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = สื่อต้นฉบับ (เสียง วิดีโอ เฟรมภาพหน้าจอ)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = เพิ่ม facet ไม่สำเร็จ
 
@@ -3031,6 +3047,8 @@ journal.window.settings.storage.warning.disk = ใช้พื้นที่ด
 
 journal.window.settings.storage.warning.media = สื่อดิบใช้พื้นที่{ $slot1 }{ $current }{ $slot2 }{ $slot3 } (เกณฑ์:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }) คุณปรับการตั้งค่าการเก็บรักษาหรือเลือก "แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน" เพื่อดูสื่อต้นฉบับที่พร้อมนำออกได้
 
+journal.window.settings.storage.warning.media.gb = สื่อดิบใช้พื้นที่ { $current } GB (เกณฑ์: { $threshold } GB) คุณปรับการตั้งค่าการเก็บรักษาหรือเลือก "แสดงรายการไฟล์ต้นฉบับให้ตรวจทาน" เพื่อดูสื่อต้นฉบับที่พร้อมนำออกได้
+
 journal.window.settings.storage.warning.no.automatic.removal = journal ของคุณตั้งให้เก็บสื่อต้นฉบับไว้เสมอ จึงไม่เพิ่มรายการใดโดยอัตโนมัติ
 
 journal.window.settings.stream.override.description = กำหนดโหมดการเก็บรักษาแยกตามสตรีมข้อมูลแทนค่ากลาง
@@ -3072,6 +3090,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = การรู้จำเสียงพูดบนเครื่องผ่านโปรแกรมช่วย { $slot1 } (mudler/{ $slot2 }) ที่มาพร้อม journal บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดโมเดลคำพูด ส่วนบน windows โมเดลจะมาพร้อม journal
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ทำงานบนอุปกรณ์นี้ด้วยโมเดลคำพูดที่มาพร้อมแอป
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = บนคอมพิวเตอร์เครื่องนี้ (linux และ windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = บนอุปกรณ์นี้
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - ประมวลผลบนเครื่อง
 
@@ -3457,7 +3479,7 @@ journal.window.settings.visible.text.background.errors.that.weren.t.shown = ข�
 
 journal.window.settings.visible.text.backup = สำรองข้อมูล
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = คำอธิบายสั้น ๆ เกี่ยวกับตัวคุณที่ใช้ในเทมเพลต AI
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = คำอธิบายสั้น ๆ เกี่ยวกับตัวคุณที่ใช้ในสรุปและโน้ต
 
 journal.window.settings.visible.text.build.the.list.of.original.media = แสดงรายการสื่อต้นฉบับที่พร้อมนำออกตามการตั้งค่าการเก็บรักษาของคุณ ระบบจะไม่นำอะไรออกจนกว่าคุณจะอนุมัติในหน้าไฟล์ต้นฉบับ
 
@@ -3729,7 +3751,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = ชื�
 
 journal.window.settings.visible.text.preview = ดูตัวอย่าง
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = คำสรรพนามสำหรับใช้ในเทมเพลต (ประธาน/กรรม/แสดงความเป็นเจ้าของ/สะท้อนกลับ)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = คำสรรพนามสำหรับใช้ในสรุปและโน้ต (ประธาน/กรรม/แสดงความเป็นเจ้าของ/สะท้อนกลับ)
 
 journal.window.settings.visible.text.raw.media = สื่อดิบ
 
@@ -3743,6 +3765,8 @@ journal.window.settings.visible.text.results = ผลลัพธ์
 
 journal.window.settings.visible.text.retry = ลองอีกครั้ง
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = ฮาร์ดแวร์ที่ใช้สำหรับการถอดเสียงบนคอมพิวเตอร์เครื่องนี้
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = สภาพแวดล้อมการทำงานที่ต้องการสำหรับ { $slot1 } บนโฮสต์นี้
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = สภาพแวดล้อมการทำงานที่ต้องการสำหรับโปรแกรมช่วย { $slot1 } บนคอมพิวเตอร์เครื่องนี้
@@ -3755,9 +3779,9 @@ journal.window.settings.visible.text.see.in.status = ดูในสถานะ
 
 journal.window.settings.visible.text.segments = ช่วง
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = แบ็กเอนด์แปลงคำพูดเป็นข้อความและการตั้งค่าการประมวลผล
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = การตั้งค่าการแปลงคำพูดเป็นข้อความและการประมวลผล
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = ระบบแปลงคำพูดเป็นข้อความสำหรับถอดเสียง
+journal.window.settings.visible.text.speech.to.text.engine.to.use = ระบบที่ใช้แปลงคำพูดเป็นข้อความ
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = วัดการใช้พื้นที่จัดเก็บไม่ได้ การตั้งค่าการเก็บรักษาของคุณยังใช้ได้{ $slot1 }
 
@@ -3827,7 +3851,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = ชื่�
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = การประชุมของคุณจาก { $slot1 } จะเข้ามาใน journal ของคุณตามเวลาที่เกิดขึ้น พร้อมข้อความถอดเสียงและโน้ต การประชุมใหม่และที่แก้ไขจะตามมาภายในหนึ่งชั่วโมง
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = ข้อมูลตัวตนของคุณที่ใช้ในเทมเพลต AI และการถอดเสียง
+journal.window.settings.visible.text.your.identity.information.used.in.ai = รายละเอียดตัวตนของคุณที่ใช้ในสรุป โน้ต และการถอดเสียง
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = journal ของคุณเก็บคีย์และใช้เพื่ออ่านโน้ตของคุณจาก { $slot1 } เท่านั้น
 
@@ -3888,6 +3912,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ต้องเป็นรายการสตริง
 
 journal.window.settings.vision.detail.unknown.category = ไม่รู้จักหมวดหมู่:{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = journal ของคุณบันทึกรายการใหม่จาก { $account } ไม่ได้ ตรวจสอบว่า journal มีพื้นที่ว่าง รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.state.attn.storage.short = บันทึกรายการใหม่จาก { $account } ไม่ได้ ตรวจสอบว่า journal ของคุณมีพื้นที่ว่าง
 
 journal.window.sources.catalog.category.ai.chats = แชต AI
 
@@ -3991,6 +4019,10 @@ journal.window.sources.copy.retry.try.again = ลองอีกครั้ง
 
 journal.window.sources.copy.title.sources = แหล่งข้อมูล
 
+journal.window.sources.devices.attention = บางรายการจากอุปกรณ์นี้มาไม่ถึง journal ของคุณ
+
+journal.window.sources.devices.attention.with.sources = journal ของคุณมีปัญหาในการรับ { $sources } จากอุปกรณ์นี้
+
 journal.window.sources.devices.heading = อุปกรณ์
 
 journal.window.sources.devices.kind.label = { $kind ->
@@ -4018,6 +4050,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+   *[other] อุปกรณ์ { $count } เครื่องรอการอัปโหลดครั้งแรก
+    }
 
 journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }
 
@@ -4053,7 +4089,7 @@ journal.window.sources.discovery.reset = แสดงทุกอย่าง
 
 journal.window.sources.discovery.search.aria = ค้นหาแหล่งข้อมูลที่จะเพิ่ม
 
-journal.window.sources.discovery.search.placeholder = ค้นหาการซิงก์ ตัวนำเข้า หรือแหล่งข้อมูลอุปกรณ์…
+journal.window.sources.discovery.search.placeholder = ค้นหาการซิงก์ ตัวนำเข้า หรืออุปกรณ์…
 
 journal.window.sources.email.attention.password.alert = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปโดยอัตโนมัติ สร้างรหัสผ่านแอปใหม่ใน Google และบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
@@ -4339,6 +4375,8 @@ journal.window.sources.email.error.preview = อัปเดตจำนวน�
 
 journal.window.sources.email.error.rate.limited = เซิร์ฟเวอร์อีเมลขอให้ journal ของคุณลดความถี่ลง รอสักสองสามนาทีแล้วลองอีกครั้ง
 
+journal.window.sources.email.error.storage = journal ของคุณบันทึกสิ่งที่มาจากอีเมลไม่ได้ ตรวจสอบว่า journal มีพื้นที่ว่าง แล้วลองอีกครั้ง ข้อความที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
 journal.window.sources.email.error.sync.incomplete = การซิงก์อีเมลช่วงหลังหยุดก่อนเสร็จ journal ของคุณจะลองต่อเอง หรือคุณจะลองอีกครั้งตอนนี้ก็ได้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.email.error.tls.failed = เชื่อมต่อ TLS อย่างปลอดภัยกับเซิร์ฟเวอร์อีเมลนี้ไม่ได้ ตรวจสอบที่อยู่เซิร์ฟเวอร์ พอร์ต และความปลอดภัยของการเชื่อมต่อ แล้วลองอีกครั้ง
@@ -4445,7 +4483,7 @@ journal.window.sources.email.files.originals.label = เก็บไฟล์ต
 
 journal.window.sources.email.files.originals.later = สำหรับไฟล์ที่อยู่ใน journal ของคุณแล้ว จะเก็บเฉพาะสิ่งที่อ่านจากไฟล์
 
-journal.window.sources.email.gmail.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.email.gmail.disconnect.modal.body = ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่ การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก
 
 journal.window.sources.email.gmail.error.denied = ยกเลิกการลงชื่อเข้าใช้ใน Google แล้ว ลองอีกครั้ง หรือใช้รหัสผ่านแอป Google ด้านล่าง
 
@@ -4463,7 +4501,7 @@ journal.window.sources.email.gmail.fold.index = journal ของคุณเก
 
 journal.window.sources.email.gmail.fold.provider = หากคุณเลือกผู้ให้บริการโมเดลภายนอกให้ journal ข้อกำหนดของผู้ให้บริการนั้นจะใช้กับสิ่งที่ journal ส่งให้
 
-journal.window.sources.email.gmail.fold.revoke = การตัดการเชื่อมต่อจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์ คุณยังนำ solstone ออกได้ทุกเมื่อในการตั้งค่าการเข้าถึงของบุคคลที่สามในบัญชี Google การเปลี่ยนรหัสผ่าน Google จะหยุดการลงชื่อเข้าใช้นี้ด้วย
+journal.window.sources.email.gmail.fold.revoke = การตัดการเชื่อมต่อจะหยุดซิงก์อีเมลที่นี่และนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ออก เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์เข้าถึงออก หาก Google นำสิทธิ์ออก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีนี้จะลงชื่อออกด้วย คุณยังนำ solstone ออกได้ในการตั้งค่าการเข้าถึงของบุคคลที่สามในบัญชี Google
 
 journal.window.sources.email.gmail.fold.scan = journal ของคุณตรวจกล่องจดหมายผ่านอินเทอร์เฟซอีเมลของ Google เพื่อทำดัชนีส่วนหัวก่อน และเก็บเฉพาะข้อความที่คุณเลือก จะยังไม่มีข้อความเข้า journal ของคุณจนกว่าคุณจะเลือก
 
@@ -4523,9 +4561,15 @@ journal.window.sources.email.gmail.recover.scope = รหัสผ่านแ�
 
 journal.window.sources.email.gmail.recover.submit = เชื่อมต่อด้วยรหัสผ่านแอป
 
+journal.window.sources.email.gmail.recover.warning = การเปลี่ยนไปใช้รหัสผ่านแอปจะนำข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้ของคุณออก
+
 journal.window.sources.email.gmail.sign.in = ลงชื่อเข้าใช้ด้วย Google
 
 journal.window.sources.email.gmail.signin.starting = กำลังเปิดหน้าลงชื่อเข้าใช้ Google…
+
+journal.window.sources.email.gmail.signin.warning = หาก Google ให้สิทธิ์ journal ของคุณเข้าถึง แต่ journal ใช้การลงชื่อเข้าใช้นั้นไม่ได้ journal จะขอให้ Google นำสิทธิ์การเข้าถึงออก หาก Google นำสิทธิ์ออก จะเป็นการลงชื่อออกจาก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีที่คุณเลือกด้วย
+
+journal.window.sources.email.gmail.signout.warning = เมื่อทำได้ journal ของคุณจะขอให้ Google นำสิทธิ์การเข้าถึงออก หาก Google นำสิทธิ์ออก จะเป็นการลงชื่อออกจาก journal อื่นของคุณที่ใช้การลงชื่อเข้าใช้ด้วย Google สำหรับบัญชีนี้ด้วย
 
 journal.window.sources.email.gmail.stopped.alert = การลงชื่อเข้าใช้ Google นี้ใช้งานไม่ได้แล้ว จึงไม่มีข้อความใหม่เข้ามา อาจเกิดขึ้นหากคุณตัดการเชื่อมต่อบัญชี Google นี้ใน journal อื่น เปลี่ยนรหัสผ่าน Google หรือนำสิทธิ์เข้าถึงออกใน Google หรือหาก Google หยุดอนุญาตให้ solstone ลงชื่อเข้าใช้ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
@@ -4667,6 +4711,8 @@ journal.window.sources.email.row.attention.incomplete = การซิงก์
 
 journal.window.sources.email.row.attention.password = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว ตอนนี้ไม่มีข้อความใหม่เข้ามา
 
+journal.window.sources.email.row.attention.storage = บันทึกอีเมลใหม่ไม่ได้ ตรวจสอบว่า journal ของคุณมีพื้นที่ว่าง
+
 journal.window.sources.email.row.attention.unreachable = ตอนนี้เชื่อมต่อกับ Gmail ไม่ได้ จึงไม่มีข้อความใหม่เข้ามา
 
 journal.window.sources.email.row.bringing.in = กำลังนำเข้าข้อความ { $done } จาก { $total } ข้อความ
@@ -4757,6 +4803,8 @@ journal.window.sources.email.steady.action.check = ตรวจสอบตอ�
 
 journal.window.sources.email.steady.action.password = ใช้รหัสผ่านใหม่
 
+journal.window.sources.email.steady.action.switch = สลับกล่องจดหมาย
+
 journal.window.sources.email.steady.boundary.fold.body = หากลบอีเมลที่คุณตอบกลับในกล่องจดหมาย คำตอบของคุณจะยังอยู่โดยไม่มีข้อความที่ลบ ไฟล์แนบที่อยู่เฉพาะในอีเมลที่ลบจะถูกนำออกพร้อมอีเมล
 
 journal.window.sources.email.steady.boundary.fold.summary = จะเกิดอะไรขึ้นกับคำตอบและไฟล์แนบ
@@ -4816,6 +4864,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = เก่าก�
 journal.window.sources.email.steady.fact.sent = ข้อความที่ส่งและพบแล้ว
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } ถึงวันนี้
+
+journal.window.sources.email.switch.banner = กล่องจดหมายปัจจุบัน: { $account } การสลับจะแทนที่กล่องจดหมายนี้หลังจากที่คุณเชื่อมต่อกล่องจดหมายใหม่เสร็จแล้วเท่านั้น
+
+journal.window.sources.email.switch.banner.back = ใช้ { $account } ต่อไป
 
 journal.window.sources.email.title = อีเมล
 
@@ -4901,6 +4953,120 @@ journal.window.sources.granola.row.off = { $quantity ->
 
 journal.window.sources.granola.row.ready = เชื่อมต่อด้วยคีย์ API ส่วนตัวของ { $granola } เพื่อนำการประชุมเข้าสู่ journal ของคุณ
 
+journal.window.sources.ha.add = เชื่อมต่อบ้านอีกหลัง
+
+journal.window.sources.ha.address = ที่อยู่ Home Assistant
+
+journal.window.sources.ha.alone = เฉพาะเหตุการณ์ในบ้าน
+
+journal.window.sources.ha.cancel = ยกเลิก
+
+journal.window.sources.ha.change = หากคุณเลือกบุคคลอื่น journal ของคุณจะเริ่มบันทึกการมาถึงและการออกไปของบุคคลนั้นตั้งแต่นี้เป็นต้นไป
+
+journal.window.sources.ha.check = ตรวจสอบตอนนี้
+
+journal.window.sources.ha.checked = ตรวจสอบล่าสุด
+
+journal.window.sources.ha.confirm = เริ่มซิงก์
+
+journal.window.sources.ha.connect = ลงชื่อเข้าใช้ Home Assistant
+
+journal.window.sources.ha.date = วันที่เริ่มต้น (ไม่บังคับ)
+
+journal.window.sources.ha.description = นำการมาถึง การออกไป การเปลี่ยนแปลงของประตูและตัวล็อก การกดกริ่งประตู สัญญาณเตือน และการเปลี่ยนแปลงของไฟฟ้าเข้ามาใน journal ของคุณ
+
+journal.window.sources.ha.disconnect = ตัดการเชื่อมต่อ
+
+journal.window.sources.ha.earliest = การเปลี่ยนแปลงครั้งแรกที่พบ
+
+journal.window.sources.ha.edit = เปลี่ยนที่อยู่หรือบุคคล
+
+journal.window.sources.ha.empty = ยังไม่มีช่วงเวลา
+
+journal.window.sources.ha.error.address = ป้อนที่อยู่เครือข่ายในบ้านของ Home Assistant โดยไม่มีชื่อหน้าหรือรายละเอียดการลงชื่อเข้าใช้
+
+journal.window.sources.ha.error.busy = มีการตรวจสอบหรือการลงชื่อเข้าใช้อื่นกำลังดำเนินการอยู่ ลองอีกครั้งในอีกสักครู่
+
+journal.window.sources.ha.error.cancelled = การลงชื่อเข้าใช้นี้สิ้นสุดแล้ว เริ่มใหม่อีกครั้งเพื่อเชื่อมต่อ
+
+journal.window.sources.ha.error.changed = ที่อยู่หรือบัญชีเปลี่ยนไป ตรวจสอบที่อยู่และลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.ha.error.date = เลือกวันนี้หรือวันที่ก่อนหน้านี้
+
+journal.window.sources.ha.error.gap = มีการเปลี่ยนแปลงใน Home Assistant ขาดหายไปจากประวัติ ตรวจสอบว่า Home Assistant บันทึกอุปกรณ์ใดบ้าง
+
+journal.window.sources.ha.error.history = ตรวจสอบว่าเปิดใช้งานประวัติใน Home Assistant แล้ว
+
+journal.window.sources.ha.error.large = มีประวัติมากเกินกว่าจะอ่านได้ในครั้งเดียว
+
+journal.window.sources.ha.error.login = ลงชื่อเข้าใช้ Home Assistant อีกครั้งเพื่อกลับมาตรวจสอบต่อ
+
+journal.window.sources.ha.error.response = Home Assistant ส่งการตอบกลับที่ journal ของคุณอ่านไม่ได้ ตรวจสอบเวอร์ชัน Home Assistant ของคุณ
+
+journal.window.sources.ha.error.selection = เลือกบุคคลของคุณอีกครั้ง journal ของคุณยังบันทึกเหตุการณ์ในบ้านได้
+
+journal.window.sources.ha.error.storage = journal ของคุณอ่านหรือบันทึกการเชื่อมต่อไม่ได้ ตรวจสอบพื้นที่ว่างและสิทธิ์บนไดรฟ์ journal ของคุณ
+
+journal.window.sources.ha.error.tracker = บุคคลนี้ไม่มีตัวติดตาม เชื่อมโยงตัวติดตามใน Home Assistant เพื่อบันทึกการมาถึงและการออกไป
+
+journal.window.sources.ha.error.trust = เลือก HTTPS หรือยืนยันว่าคุณเชื่อถือเครือข่ายในบ้านนี้
+
+journal.window.sources.ha.error.unsupported = journal ของคุณยืนยันไม่ได้ว่าที่อยู่นี้รองรับการลงชื่อเข้าใช้ ตรวจสอบที่อยู่และเวอร์ชัน Home Assistant ของคุณ
+
+journal.window.sources.ha.example = ใช้ที่อยู่ที่คุณเปิดที่บ้าน รวมถึง http:// หรือ https:// และพอร์ต ทั้งอุปกรณ์นี้และ journal ของคุณต้องเชื่อมต่อกับที่อยู่นี้ได้
+
+journal.window.sources.ha.finish = ลงชื่อเข้าใช้ให้เสร็จ
+
+journal.window.sources.ha.grant = ลงชื่อเข้าใช้บนเครือข่ายในบ้านของคุณ Home Assistant ให้ journal ของคุณมีสิทธิ์เข้าถึงเหมือนกับที่คุณมี รวมถึงการควบคุมอุปกรณ์ ส่วน journal จะใช้สิทธิ์เข้าถึงนี้เพื่ออ่านข้อมูลจาก Home Assistant โดยไม่ใช้เพื่อควบคุมอุปกรณ์เด็ดขาด
+
+journal.window.sources.ha.latest = ช่วงเวลาล่าสุด
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = ยังไม่มี
+
+journal.window.sources.ha.no.devices = ยังไม่มีอุปกรณ์ที่รองรับ เมื่อเชื่อมต่อแล้ว journal ของคุณจะตรวจสอบหาอุปกรณ์ใหม่โดยอัตโนมัติ
+
+journal.window.sources.ha.off = ตัดการเชื่อมต่อแล้ว
+
+journal.window.sources.ha.open = เปิด Home Assistant
+
+journal.window.sources.ha.paste = หากเบราว์เซอร์เปิดหน้าสุดท้ายไม่ได้ ให้คัดลอกที่อยู่แบบเต็มของหน้านั้นแล้ววางที่นี่
+
+journal.window.sources.ha.pause = พัก
+
+journal.window.sources.ha.paused = พักอยู่
+
+journal.window.sources.ha.person = journal ของคุณบันทึกการเปลี่ยนแปลงตำแหน่งของบุคคลนี้ รวมถึงโซนที่ตั้งชื่อไว้ และข้ามประวัติตำแหน่งของคนอื่นทั้งหมด
+
+journal.window.sources.ha.range = เว้นช่องนี้ว่างไว้เพื่อเริ่มจาก 10 วันที่ผ่านมา journal จะตรวจสอบทุก 5 นาทีขณะทำงาน Home Assistant อาจเก็บประวัติไว้น้อยกว่านั้น
+
+journal.window.sources.ha.recent = ช่วงเวลาเมื่อไม่นานมานี้
+
+journal.window.sources.ha.remove = การตัดการเชื่อมต่อจะหยุดการตรวจสอบครั้งใหม่และยังคงเก็บช่วงเวลาที่บันทึกไว้ หากต้องการนำช่วงเวลาออก ให้เปิดวันของช่วงเวลานั้นแล้วย้ายไปที่ถังขยะ
+
+journal.window.sources.ha.resume = ทำต่อ
+
+journal.window.sources.ha.retry = ลองอีกครั้ง
+
+journal.window.sources.ha.revoke = journal ของคุณนำข้อมูลการลงชื่อเข้าใช้ออกแล้ว เปิดโปรไฟล์ Home Assistant ของคุณแล้วเพิกถอนสิทธิ์เข้าถึงในส่วนความปลอดภัย
+
+journal.window.sources.ha.since = ตรวจสอบตั้งแต่
+
+journal.window.sources.ha.through = ตรวจสอบแล้วจนถึง
+
+journal.window.sources.ha.trust = ฉันเชื่อถือเครือข่ายในบ้านนี้ เมื่อใช้ HTTP ผู้ที่อ่านข้อมูลที่รับส่งได้อาจลงชื่อเข้าใช้ในฐานะฉันและควบคุมอุปกรณ์ของฉันได้
+
+journal.window.sources.ha.unavailable = journal ของคุณเชื่อมต่อกับ Home Assistant ไม่ได้ ตรวจสอบที่อยู่และเครือข่ายในบ้าน
+
+journal.window.sources.ha.untracked = ไม่มีตัวติดตาม
+
+journal.window.sources.ha.waiting = ลงชื่อเข้าใช้ให้เสร็จ แล้วกลับมาที่นี่
+
+journal.window.sources.ha.who = คุณคือคนไหน?
+
+journal.window.sources.ha.working = กำลังตรวจสอบ Home Assistant…
+
 journal.window.sources.lede.when.your.devices.last.added.something = เวลาที่อุปกรณ์ของคุณเพิ่มข้อมูลลงใน journal ของคุณล่าสุด
 
 journal.window.sources.months.label.april = เมษายน
@@ -4926,6 +5092,10 @@ journal.window.sources.months.label.november = พฤศจิกายน
 journal.window.sources.months.label.october = ตุลาคม
 
 journal.window.sources.months.label.september = กันยายน
+
+journal.window.sources.oura.attention.auth = Oura ไม่ยอมรับการลงชื่อเข้าใช้นี้แล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อดำเนินการต่อ
+
+journal.window.sources.oura.attention.membership = Oura แจ้งว่าบัญชีนี้ไม่มีการเป็นสมาชิกที่ใช้งานอยู่ จึงไม่มีข้อมูลใหม่เข้ามา ต่ออายุการเป็นสมาชิกของคุณใน Oura เพื่อดำเนินการต่อ
 
 journal.window.sources.oura.busy = มีการลงชื่อเข้าใช้ Oura อื่นเปิดอยู่ ทำให้เสร็จหรือลองอีกครั้งในอีก 5 นาที
 

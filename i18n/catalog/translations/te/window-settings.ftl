@@ -682,6 +682,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = మరో జర్నల్
 
+journal.window.network.window.state.text.app = యాప్
+
 journal.window.network.window.state.text.app.version = యాప్ వెర్షన్
 
 journal.window.network.window.state.text.device.type = పరికర రకం
@@ -689,6 +691,8 @@ journal.window.network.window.state.text.device.type = పరికర రకం
 journal.window.network.window.state.text.failed.to.unpair = పెయిరింగ్ తీసివేయడం సాధ్యం కాలేదు
 
 journal.window.network.window.state.text.nothing.yet = ఇంకా ఏమీ లేదు
+
+journal.window.network.window.state.text.platform = ప్లాట్‌ఫార్మ్
 
 journal.window.network.window.state.text.reported.name = నివేదించిన పేరు
 
@@ -905,6 +909,8 @@ journal.window.settings.button.label.mute = ఫాసెట్‌ను మ్�
 journal.window.settings.button.label.no.icon = ఐకాన్ లేదు
 
 journal.window.settings.button.label.no.icon.dot.only = ఐకాన్ లేదు (చుక్క మాత్రమే)
+
+journal.window.settings.button.label.notices = నోటిఫికేషన్‌లు
 
 journal.window.settings.button.label.preview = ప్రివ్యూ చూడండి
 
@@ -1250,7 +1256,11 @@ journal.window.settings.config.detail.macos.backend = చెల్లని బ�
 
 journal.window.settings.config.detail.no.section.specified = ఏ సెక్షన్ పేర్కొనబడలేదు
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = మీ పేరు పాత్ అయి ఉండకూడదు
+journal.window.settings.config.detail.owner.name.invalid = మీ పేరును సాధారణ వచనంగా నమోదు చేయండి.
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = పేరు ఇవ్వండి, ఫైల్ పాత్ కాదు.
+
+journal.window.settings.config.detail.owner.name.placeholder = సాధారణ లేబుల్ కాకుండా, మిమ్మల్ని పిలిచే పేరును నమోదు చేయండి. మిమ్మల్ని ఇతరుల నుండి వేరుగా గుర్తించడానికి మీ జర్నల్ దాన్ని ఉపయోగిస్తుంది.
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ప్రొఫైల్ ఫోటో సూచనలు కంప్యూటర్‌లో ఉన్న జర్నల్‌లో మాత్రమే పనిచేస్తాయి
 
@@ -1682,7 +1692,7 @@ journal.window.settings.field.label.aliases = అలియాస్‌లు
 
 journal.window.settings.field.label.audio.with.no.speech = మాట లేని ఆడియో
 
-journal.window.settings.field.label.backend = backend
+journal.window.settings.field.label.backend = మాట ఇంజిన్
 journal.window.settings.field.label.backend.european.baseline = యూరోపియన్ భాషల కోసం backend
 
 journal.window.settings.field.label.bio = బయో
@@ -2070,6 +2080,8 @@ journal.window.settings.group.label.help = సహాయం
 
 journal.window.settings.group.label.identity = గుర్తింపు
 
+journal.window.settings.group.label.notices = నోటిఫికేషన్‌లు
+
 journal.window.settings.group.label.overview = అవలోకనం
 
 journal.window.settings.group.label.this.computer = ఈ కంప్యూటర్
@@ -2251,7 +2263,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = ఆటో 
 
 journal.window.settings.option.label.confidential.processing = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - ప్రాసెసర్ రన్‌టైమ్‌ను ఫోర్స్ చేయడం
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - ప్రాసెసర్ మాత్రమే
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - { $slot2 } రన్‌టైమ్‌ను ఫోర్స్ చేయడం
 
@@ -2276,6 +2288,8 @@ journal.window.settings.option.label.local.model = లోకల్ మోడల�
 journal.window.settings.option.label.low = తక్కువ
 
 journal.window.settings.option.label.normal = సాధారణం
+
+journal.window.settings.option.label.notices = నోటిఫికేషన్‌లు
 
 journal.window.settings.option.label.profile = ప్రొఫైల్
 
@@ -2430,6 +2444,8 @@ journal.window.settings.plaud.response.auth = { $provider } ఈ సైన్-ఇ
 journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.response.callback.invalid = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. మీ బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.plaud.response.credentials.unreadable = సేవ్ చేసిన మీ { $provider } సైన్-ఇన్‌ను మీ జర్నల్ చదవలేకపోయింది. మళ్ళీ సైన్ ఇన్ చేయండి, లేదా మీ జర్నల్ నిల్వను సరిచూడండి.
 
 journal.window.settings.plaud.response.download = { $provider } నుండి ఒక రికార్డింగ్‌ను డౌన్‌లోడ్ చేయలేకపోయింది. తర్వాత మళ్ళీ సరిచూడండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -3483,6 +3499,8 @@ journal.window.settings.removal.source.recording.meeting.audio = సమావే
 
 journal.window.settings.removal.source.text.text = వచనం
 
+journal.window.settings.request.failed.network = ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ అవ్వడం సాధ్యం కాలేదు. అది నడుస్తోందో లేదో సరిచూసి, మళ్ళీ ప్రయత్నించండి.
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = "days" ఫీల్డ్ విలువ ధనాత్మక పూర్ణాంకం అయి ఉండాలి
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = "enabled" ఫీల్డ్ విలువ బూలియన్ అయి ఉండాలి
@@ -3588,6 +3606,8 @@ journal.window.settings.section.heading.profile = ప్రొఫైల్
 
 journal.window.settings.section.heading.removal.history = తీసివేత చరిత్ర
 
+journal.window.settings.section.heading.storage = నిల్వ
+
 journal.window.settings.section.heading.sync = సింక్
 
 journal.window.settings.section.heading.transcription = ట్రాన్స్క్రిప్ట్
@@ -3598,7 +3618,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = "ఇత
 
 journal.window.settings.section.heading.vision = విజన్
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = మీ అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = ఫాసెట్ చేర్చలేకపోయింది
 
@@ -3851,6 +3871,8 @@ journal.window.settings.storage.warning.disk = డిస్క్{ $slot1 }{ $cu
 
 journal.window.settings.storage.warning.media = ప్రాసెస్ చేయని మీడియా{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ఉంది (పరిమితి:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }). నిలుపుదల సెట్టింగ్‌లను మార్చవచ్చు. లేదా ఏ అసలు మీడియాను తీసివేయవచ్చో చూడటానికి "సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి" ఎంచుకోండి.
 
+journal.window.settings.storage.warning.media.gb = ప్రాసెస్ చేయని మీడియా { $current } GB ఉంది (పరిమితి: { $threshold } GB). నిలుపుదల సెట్టింగ్‌లను మార్చవచ్చు. లేదా ఏ అసలు మీడియాను తీసివేయవచ్చో చూడటానికి "సమీక్షించాల్సిన అసలైన వాటిని జాబితా చేయండి" ఎంచుకోండి.
+
 journal.window.settings.storage.warning.no.automatic.removal = మీ జర్నల్ అసలు మీడియాను ఎప్పుడూ ఉంచేలా ఉంది, అందుకే జాబితాకు స్వయంచాలకంగా ఏమీ చేరదు.
 
 journal.window.settings.stream.override.description = విడి ప్రవాహాలకు గ్లోబల్ నిలుపుదల మోడ్‌ను ఓవర్‌రైడ్ చేయండి.
@@ -3892,6 +3914,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux, windows లో బండిల్ చేసిన { $slot1 } సహాయకం (mudler/{ $slot2 }) ద్వారా ఈ పరికరంలో మాట గుర్తింపు. `{ $slot3 }` linux లో మాట మోడల్‌ను డౌన్‌లోడ్ చేస్తుంది; windows లో మోడల్ జర్నల్‌తో వస్తుంది.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } యాప్‌లో చేర్చిన మాట మోడల్‌తో ఈ పరికరంలో నడుస్తుంది.
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = ఈ కంప్యూటర్‌లో లోకల్ (linux మరియు windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = ఈ పరికరంలో లోకల్
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - లోకల్ ప్రాసెస్
 
@@ -4349,11 +4375,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = ఆడియ
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } నుండి మీ రికార్డింగ్‌లు ప్రతి గంట స్వయంచాలకంగా సింక్ అవుతాయి.
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = నోటిఫికేషన్‌లుగా చూపని బ్యాక్‌గ్రౌండ్ లోపాలు.
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = నోటిఫికేషన్‌లుగా చూపని బ్యాక్‌గ్రౌండ్ లోపాలు
 
 journal.window.settings.visible.text.backup = బ్యాకప్
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI టెంప్లేట్‌ల కోసం మీ గురించి చిన్న వివరణ
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = సారాంశాలు, నోట్‌లలో వాడే మీ గురించిన చిన్న వివరణ
 
 journal.window.settings.visible.text.build.the.list.of.original.media = మీ నిలుపుదల సెట్టింగ్‌ల ప్రకారం తీసివేయడానికి సిద్ధంగా ఉన్న అసలు మీడియాను చూపిస్తుంది. అసలు మీడియా పేజీలో మీరు ఆమోదించే వరకు ఏదీ తీసివేయదు.
 
@@ -4625,7 +4651,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = మి�
 
 journal.window.settings.visible.text.preview = ప్రివ్యూ
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = టెంప్లేట్‌లలో వాడే సర్వనామాలు (కర్త/కర్మ/స్వాధీనం/ఆత్మార్థకం)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = సారాంశాలు, నోట్‌లలో వాడే సర్వనామాలు (కర్త/కర్మ/స్వాధీనం/ఆత్మార్థకం)
 
 journal.window.settings.visible.text.raw.media = ప్రాసెస్ చేయని మీడియా
 
@@ -4639,6 +4665,8 @@ journal.window.settings.visible.text.results = ఫలితాలు
 
 journal.window.settings.visible.text.retry = మళ్ళీ ప్రయత్నించండి
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = ఈ కంప్యూటర్‌లో లోకల్ ట్రాన్స్క్రిప్ట్ కోసం ఉపయోగించాల్సిన హార్డ్‌వేర్
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ఈ హోస్ట్‌లో { $slot1 } కోసం రన్‌టైమ్ ప్రాధాన్యం
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ఈ కంప్యూటర్‌లో { $slot1 } సహాయకం కోసం రన్‌టైమ్ ప్రాధాన్యం
@@ -4651,9 +4679,9 @@ journal.window.settings.visible.text.see.in.status = స్థితిలో �
 
 journal.window.settings.visible.text.segments = సెగ్మెంట్‌లు
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = మాట-నుండి-వచనం బ్యాకెండ్, ప్రాసెసింగ్ సెట్టింగ్‌లు.
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = మాట-నుండి-వచనం, ప్రాసెసింగ్ సెట్టింగ్‌లు.
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = ట్రాన్స్క్రిప్ట్ కోసం వాడే మాట-నుండి-వచనం ఇంజిన్
+journal.window.settings.visible.text.speech.to.text.engine.to.use = మాటను వచనంగా మార్చే ఇంజిన్
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = నిల్వ వినియోగాన్ని కొలవలేకపోయింది. మీ నిలుపుదల సెట్టింగ్‌లు ఇంకా అందుబాటులో ఉన్నాయి.{ $slot1 }
 
@@ -4723,7 +4751,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = మీ ప
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = మీ { $slot1 } సమావేశాలు జరిగిన సమయాలకే మీ జర్నల్‌లో కనిపిస్తాయి. వాటితో పాటు ట్రాన్స్క్రిప్ట్‌లు, నోట్‌లు కూడా వస్తాయి. కొత్తవి, సవరించినవి గంటలోపు చేరతాయి.
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = AI టెంప్లేట్‌లు, ట్రాన్స్క్రిప్ట్‌లో వాడే మీ గుర్తింపు సమాచారం.
+journal.window.settings.visible.text.your.identity.information.used.in.ai = సారాంశాలు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లో వాడే మీ గుర్తింపు వివరాలు.
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = మీ జర్నల్ కీని ఉంచుకుంటుంది, { $slot1 } నుండి మీ నోట్‌లను చదవడానికి మాత్రమే దాన్ని వాడుతుంది.
 
@@ -4784,6 +4812,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact�
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact స్ట్రింగ్‌ల జాబితా అయి ఉండాలి
 
 journal.window.settings.vision.detail.unknown.category = తెలియని కేటగిరీ:{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = మీ జర్నల్ { $account } నుండి కొత్త అంశాలను సేవ్ చేయలేకపోయింది. మీ జర్నల్‌లో ఖాళీ చోటు ఉందో సరిచూడండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.state.attn.storage.short = { $account } నుండి కొత్త అంశాలను సేవ్ చేయలేకపోయింది. మీ జర్నల్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
 journal.window.sources.catalog.category.ai.chats = AI చాట్‌లు
 
@@ -4887,11 +4919,20 @@ journal.window.sources.copy.retry.try.again = మళ్ళీ ప్రయత్
 
 journal.window.sources.copy.title.sources = మూలాలు
 
+journal.window.sources.devices.attention = ఈ పరికరం నుండి కొన్ని అంశాలు మీ జర్నల్‌కు చేరడం లేదు.
+
+journal.window.sources.devices.attention.with.sources = ఈ పరికరం నుండి { $sources } స్వీకరించడంలో మీ జర్నల్‌కు సమస్య ఎదురవుతోంది.
+
 journal.window.sources.devices.heading = పరికరాలు
 
 journal.window.sources.devices.lede = ప్రతి పరికరం తాను పంచుకున్న మూలాలను మాత్రమే చూపిస్తుంది.
 
 journal.window.sources.devices.scope.generic = ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+        [one] మొదటి అప్‌లోడ్ కోసం వేచి ఉన్న 1 పరికరం
+       *[other] మొదటి అప్‌లోడ్ కోసం వేచి ఉన్న { $count } పరికరాలు
+    }
 
 journal.window.sources.discovery.device.active = { $devices } లో వాడుకలో ఉంది
 
@@ -5221,6 +5262,8 @@ journal.window.sources.email.error.preview = సందేశాల లెక్�
 
 journal.window.sources.email.error.rate.limited = వేగం తగ్గించమని మీ మెయిల్ సర్వర్ మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాలు వేచి ఉండి మళ్ళీ ప్రయత్నించండి.
 
+journal.window.sources.email.error.storage = ఈమెయిల్ నుండి వచ్చినవాటిని మీ జర్నల్ సేవ్ చేయలేకపోయింది. మీ జర్నల్‌లో ఖాళీ చోటు ఉందో సరిచూసి, ఆ తర్వాత మళ్ళీ ప్రయత్నించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
+
 journal.window.sources.email.error.sync.incomplete = మీ ఇటీవలి ఈమెయిల్ సింక్‌లు పూర్తికాక ముందే ఆగాయి. మీ జర్నల్ దానంతట అదే ప్రయత్నిస్తూనే ఉంటుంది. లేదా ఇప్పుడు మళ్ళీ ప్రయత్నించవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.email.error.tls.failed = ఈ మెయిల్ సర్వర్‌కు సురక్షిత TLS కనెక్షన్ ఏర్పాటు కాలేదు. సర్వర్ చిరునామా, పోర్ట్, కనెక్షన్ భద్రతను సరిచూసి మళ్ళీ ప్రయత్నించండి.
@@ -5330,7 +5373,7 @@ journal.window.sources.email.files.originals.label = అసలు ఫైళ్�
 
 journal.window.sources.email.files.originals.later = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫైళ్లకు వాటి నుండి చదివినది మాత్రమే ఉంటుంది.
 
-journal.window.sources.email.gmail.disconnect.modal.body = ఇది మీ సేవ్ చేసిన Google సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్ ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
+journal.window.sources.email.gmail.disconnect.modal.body = ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి. డిస్‌కనెక్ట్ చేస్తే ఇక్కడ ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది.
 
 journal.window.sources.email.gmail.error.denied = Googleలో సైన్-ఇన్ రద్దయింది. మళ్ళీ ప్రయత్నించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
 
@@ -5348,7 +5391,7 @@ journal.window.sources.email.gmail.fold.index = స్కాన్‌లు వ�
 
 journal.window.sources.email.gmail.fold.provider = మీ జర్నల్‌కు బయటి మోడల్ ప్రొవైడర్‌ను ఎంచుకుంటే, మీ జర్నల్ దానికి పంపేదానికి ఆ ప్రొవైడర్ నిబంధనలు వర్తిస్తాయి.
 
-journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది, సింక్ ఆగుతుంది. మీ Google ఖాతాలో మూడో పక్ష యాక్సెస్ సెట్టింగ్‌లలో కూడా solstoneను ఎప్పుడైనా తీసివేయవచ్చు. మీ Google పాస్‌వర్డ్ మార్చినా ఈ సైన్-ఇన్ ఆగుతుంది.
+journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే ఇక్కడ ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది. వీలైనప్పుడు, యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. Google అలా చేస్తే, ఈ ఖాతాకు Sign in with Google వాడిన మీ ఇతర జర్నల్‌లు కూడా సైన్ అవుట్ అవుతాయి. మీ Google ఖాతా మూడో పక్ష యాక్సెస్ సెట్టింగ్‌లలో కూడా solstoneను తీసివేయవచ్చు.
 
 journal.window.sources.email.gmail.fold.scan = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను సరిచూస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
 
@@ -5408,9 +5451,15 @@ journal.window.sources.email.gmail.recover.scope = Google యాప్ పాస
 
 journal.window.sources.email.gmail.recover.submit = యాప్ పాస్‌వర్డ్‌తో కనెక్ట్ చేయండి
 
+journal.window.sources.email.gmail.recover.warning = యాప్ పాస్‌వర్డ్‌కు మారడం సేవ్ చేసిన మీ Google సైన్-ఇన్‌ను తీసివేస్తుంది.
+
 journal.window.sources.email.gmail.sign.in = Googleతో సైన్ ఇన్ చేయండి
 
 journal.window.sources.email.gmail.signin.starting = Google సైన్-ఇన్ తెరుచుకుంటోంది...
+
+journal.window.sources.email.gmail.signin.warning = Google మీ జర్నల్‌కు యాక్సెస్ ఇచ్చినా మీ జర్నల్ ఆ సైన్-ఇన్‌ను ఉపయోగించలేకపోతే, అది యాక్సెస్ తీసివేయమని Googleను అడుగుతుంది. Google అలా చేస్తే, మీరు ఎంచుకునే ఖాతా కోసం Sign in with Google ఉపయోగించిన మీ ఇతర జర్నల్‌లను కూడా సైన్ అవుట్ చేస్తుంది.
+
+journal.window.sources.email.gmail.signout.warning = సాధ్యమైనప్పుడు, యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. Google అలా చేస్తే, ఈ ఖాతా కోసం Sign in with Google ఉపయోగించిన మీ ఇతర జర్నల్‌లను కూడా సైన్ అవుట్ చేస్తుంది.
 
 journal.window.sources.email.gmail.stopped.alert = ఈ Google సైన్-ఇన్ పని చేయడం ఆగిపోయింది. కొత్తవి ఏవీ రావడం లేదు. మీరు మరో జర్నల్‌లో ఈ Google ఖాతాను డిస్‌కనెక్ట్ చేసినా, Google పాస్‌వర్డ్ మార్చినా, Googleలో యాక్సెస్ తీసివేసినా, లేదా Google solstoneకు సైన్-ఇన్ అనుమతించడం ఆపినా ఇది జరగవచ్చు. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
@@ -5556,6 +5605,8 @@ journal.window.sources.email.row.attention.incomplete = మీ ఇటీవల�
 
 journal.window.sources.email.row.attention.password = Gmail ఈ యాప్ పాస్‌వర్డ్‌ను అంగీకరించడం ఆపింది. కొత్తవి ఏవీ రావడం లేదు.
 
+journal.window.sources.email.row.attention.storage = కొత్త మెయిల్‌ను సేవ్ చేయలేకపోయింది. మీ జర్నల్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
+
 journal.window.sources.email.row.attention.unreachable = ప్రస్తుతం Gmailతో కనెక్ట్ కాలేదు. కొత్తవి ఏవీ రావడం లేదు.
 
 journal.window.sources.email.row.bringing.in = మొత్తం { $total }లో { $done } సందేశాలను తీసుకొస్తోంది
@@ -5656,6 +5707,8 @@ journal.window.sources.email.steady.action.check = ఇప్పుడు సర�
 
 journal.window.sources.email.steady.action.password = కొత్త పాస్‌వర్డ్ వాడండి
 
+journal.window.sources.email.steady.action.switch = మెయిల్‌బాక్స్ మార్చండి
+
 journal.window.sources.email.steady.boundary.fold.body = మీరు జవాబు ఇచ్చిన ఈమెయిల్‌ను మీ మెయిల్‌బాక్స్‌లో తొలగిస్తే, తొలగించిన సందేశం లేకుండానే మీ జవాబు ఉంటుంది. తొలగించిన ఈమెయిల్‌కు మాత్రమే చెందిన జోడింపులు దానితో పాటు తీసివేయబడతాయి.
 
 journal.window.sources.email.steady.boundary.fold.summary = జవాబులు, జోడింపులకు ఏమవుతుంది
@@ -5715,6 +5768,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = గత 30 రో�
 journal.window.sources.email.steady.fact.sent = కనుగొన్న పంపిన సందేశాలు
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } నుండి ఈ రోజు వరకు
+
+journal.window.sources.email.switch.banner = ప్రస్తుత మెయిల్‌బాక్స్: { $account }. మీరు కొత్త మెయిల్‌బాక్స్‌ను కనెక్ట్ చేయడం పూర్తి చేసిన తర్వాత మాత్రమే ఇది భర్తీ అవుతుంది.
+
+journal.window.sources.email.switch.banner.back = { $account } అలాగే ఉంచండి
 
 journal.window.sources.email.title = ఈమెయిల్
 
@@ -5810,6 +5867,120 @@ journal.window.sources.granola.row.off =
 
 journal.window.sources.granola.row.ready = మీ జర్నల్‌లోకి సమావేశాలను తీసుకురావడానికి { $granola } పర్సనల్ API కీతో కనెక్ట్ చేయండి.
 
+journal.window.sources.ha.add = మరో ఇంటిని కనెక్ట్ చేయండి
+
+journal.window.sources.ha.address = Home Assistant చిరునామా
+
+journal.window.sources.ha.alone = ఇంటి ఈవెంట్‌లు మాత్రమే
+
+journal.window.sources.ha.cancel = రద్దు చేయండి
+
+journal.window.sources.ha.change = మీరు వేరే వ్యక్తిని ఎంచుకుంటే, మీ జర్నల్ ఇప్పటి నుండి వారి రాకపోకలను సేవ్ చేయడం మొదలుపెడుతుంది.
+
+journal.window.sources.ha.check = ఇప్పుడు సరిచూడండి
+
+journal.window.sources.ha.checked = చివరిసారి సరిచూసింది
+
+journal.window.sources.ha.confirm = సింక్ చేయడం ప్రారంభించండి
+
+journal.window.sources.ha.connect = Home Assistantలో సైన్ ఇన్ చేయండి
+
+journal.window.sources.ha.date = ప్రారంభ తేదీ (ఐచ్ఛికం)
+
+journal.window.sources.ha.description = రాకపోకలు, తలుపుల, తాళాల మార్పులు, డోర్‌బెల్ మోగడం, అలారాలు, విద్యుత్ మార్పులను మీ జర్నల్‌లోకి తీసుకురండి.
+
+journal.window.sources.ha.disconnect = డిస్‌కనెక్ట్ చేయండి
+
+journal.window.sources.ha.earliest = కనిపించిన మొదటి మార్పు
+
+journal.window.sources.ha.edit = చిరునామా లేదా వ్యక్తిని మార్చండి
+
+journal.window.sources.ha.empty = ఇంకా క్షణాలు లేవు.
+
+journal.window.sources.ha.error.address = పేజీ పేరు లేదా సైన్-ఇన్ వివరాలు లేకుండా Home Assistant ఇంటి నెట్‌వర్క్ చిరునామాను నమోదు చేయండి.
+
+journal.window.sources.ha.error.busy = మరో సరిచూపు లేదా సైన్-ఇన్ జరుగుతోంది. కొద్దిసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.ha.error.cancelled = ఈ సైన్-ఇన్ ముగిసింది. కనెక్ట్ చేయడానికి మళ్ళీ ప్రారంభించండి.
+
+journal.window.sources.ha.error.changed = చిరునామా లేదా ఖాతా మారింది. చిరునామాను సరిచూసి, మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.ha.error.date = ఈ రోజు లేదా అంతకంటే ముందు తేదీని ఎంచుకోండి.
+
+journal.window.sources.ha.error.gap = Home Assistantలోని ఒక మార్పు Historyలో లేదు. Home Assistant ఏ పరికరాలను నమోదు చేస్తుందో సరిచూడండి.
+
+journal.window.sources.ha.error.history = Home Assistantలో History ఎనేబుల్ అయి ఉందో లేదో సరిచూడండి.
+
+journal.window.sources.ha.error.large = ఒకేసారి చదవలేనంత ఎక్కువ చరిత్ర ఉంది.
+
+journal.window.sources.ha.error.login = సరిచూపులను కొనసాగించడానికి Home Assistantలో మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.ha.error.response = మీ జర్నల్ చదవలేని సమాధానాన్ని Home Assistant పంపింది. మీ Home Assistant వెర్షన్‌ను సరిచూడండి.
+
+journal.window.sources.ha.error.selection = మీ వ్యక్తిని మళ్ళీ ఎంచుకోండి. మీ జర్నల్ ఇప్పటికీ ఇంటి ఈవెంట్‌లను సేవ్ చేయగలదు.
+
+journal.window.sources.ha.error.storage = మీ జర్నల్‌కు కనెక్షన్‌ను చదవడం లేదా సేవ్ చేయడం సాధ్యం కాలేదు. మీ జర్నల్ డ్రైవ్‌లోని చోటు, అనుమతులను సరిచూడండి.
+
+journal.window.sources.ha.error.tracker = ఈ వ్యక్తికి ట్రాకర్ లేదు. రాకపోకలను సేవ్ చేయడానికి Home Assistantలో ఒకదాన్ని లింక్ చేయండి.
+
+journal.window.sources.ha.error.trust = HTTPS ఎంచుకోండి లేదా మీరు ఈ ఇంటి నెట్‌వర్క్‌ను నమ్ముతున్నారని నిర్ధారించండి.
+
+journal.window.sources.ha.error.unsupported = ఈ చిరునామా సైన్-ఇన్‌కు మద్దతు ఇస్తుందని మీ జర్నల్ నిర్ధారించలేకపోయింది. చిరునామాను, మీ Home Assistant వెర్షన్‌ను సరిచూడండి.
+
+journal.window.sources.ha.example = మీరు ఇంట్లో తెరిచే చిరునామాను http:// లేదా https:// అలాగే పోర్ట్‌తో సహా ఉపయోగించండి. ఈ పరికరం, మీ జర్నల్ రెండూ దానితో కనెక్ట్ అవ్వగలగాలి.
+
+journal.window.sources.ha.finish = సైన్ ఇన్ పూర్తి చేయండి
+
+journal.window.sources.ha.grant = మీ ఇంటి నెట్‌వర్క్‌లో సైన్ ఇన్ చేయండి. Home Assistant మీ జర్నల్‌కు, పరికరాల నియంత్రణతో సహా మీకు ఉన్న అదే యాక్సెస్‌ను ఇస్తుంది. మీ జర్నల్ ఈ యాక్సెస్‌ను Home Assistantను చదవడానికి ఉపయోగిస్తుంది, పరికరాలను నియంత్రించడానికి ఎప్పుడూ ఉపయోగించదు.
+
+journal.window.sources.ha.latest = తాజా క్షణం
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = ఇంకా ఏమీ లేదు
+
+journal.window.sources.ha.no.devices = మద్దతు ఉన్న పరికరాలు ఇంకా లేవు. కనెక్ట్ అయిన తర్వాత, మీ జర్నల్ కొత్త పరికరాల కోసం స్వయంచాలకంగా సరిచూస్తుంది.
+
+journal.window.sources.ha.off = డిస్‌కనెక్ట్ అయి ఉంది
+
+journal.window.sources.ha.open = Home Assistant తెరవండి
+
+journal.window.sources.ha.paste = బ్రౌజర్ చివరి పేజీని తెరవలేకపోతే, దాని పూర్తి చిరునామాను కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి
+
+journal.window.sources.ha.pause = పాజ్ చేయండి
+
+journal.window.sources.ha.paused = పాజ్ అయి ఉంది
+
+journal.window.sources.ha.person = పేరున్న జోన్‌లతో సహా, ఈ వ్యక్తి లొకేషన్‌లోని మార్పులను మీ జర్నల్ సేవ్ చేస్తుంది. ఇది మిగతా అందరి లొకేషన్ చరిత్రను దాటవేస్తుంది.
+
+journal.window.sources.ha.range = గత పది రోజులతో ప్రారంభించడానికి దీన్ని ఖాళీగా ఉంచండి. ఇది నడుస్తున్నప్పుడు ప్రతి ఐదు నిమిషాలకు సరిచూస్తుంది. Home Assistant తక్కువ చరిత్రను ఉంచవచ్చు.
+
+journal.window.sources.ha.recent = ఇటీవలి క్షణాలు
+
+journal.window.sources.ha.remove = డిస్‌కనెక్ట్ చేయడం కొత్త సరిచూపులను ఆపి, సేవ్ చేసిన క్షణాలను అలాగే ఉంచుతుంది. క్షణాన్ని తీసివేయడానికి, దాని రోజును తెరిచి, దాన్ని ట్రాష్‌కు తరలించండి.
+
+journal.window.sources.ha.resume = కొనసాగించండి
+
+journal.window.sources.ha.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.sources.ha.revoke = మీ జర్నల్ సైన్-ఇన్‌ను తీసివేసింది. మీ Home Assistant ప్రొఫైల్‌ను తెరిచి, భద్రత కింద యాక్సెస్‌ను రివోక్ చేయండి.
+
+journal.window.sources.ha.since = సరిచూపు ప్రారంభం
+
+journal.window.sources.ha.through = ఇప్పటివరకు సరిచూసింది
+
+journal.window.sources.ha.trust = నేను ఈ ఇంటి నెట్‌వర్క్‌ను నమ్ముతున్నాను. HTTPతో, ట్రాఫిక్‌ను చదవగలిగే ఎవరైనా నాలాగా సైన్ ఇన్ చేసి, నా పరికరాలను నియంత్రించవచ్చు.
+
+journal.window.sources.ha.unavailable = మీ జర్నల్ Home Assistantతో కనెక్ట్ కాలేకపోయింది. చిరునామాను, ఇంటి నెట్‌వర్క్‌ను సరిచూడండి.
+
+journal.window.sources.ha.untracked = ట్రాకర్ లేదు
+
+journal.window.sources.ha.waiting = సైన్ ఇన్ పూర్తి చేసి, ఆపై ఇక్కడికి తిరిగి రండి.
+
+journal.window.sources.ha.who = మీరు ఏ వ్యక్తి?
+
+journal.window.sources.ha.working = Home Assistantను సరిచూస్తోంది…
+
 journal.window.sources.lede.when.your.devices.last.added.something = మీ పరికరాలు చివరిసారిగా మీ జర్నల్‌కు ఏదైనా చేర్చిన సమయం.
 
 journal.window.sources.months.label.april = ఏప్రిల్
@@ -5835,6 +6006,10 @@ journal.window.sources.months.label.november = నవంబర్
 journal.window.sources.months.label.october = అక్టోబర్
 
 journal.window.sources.months.label.september = సెప్టెంబర్
+
+journal.window.sources.oura.attention.auth = Oura ఇకపై ఈ సైన్-ఇన్‌ను అంగీకరించడం లేదు. కొనసాగించడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.sources.oura.attention.membership = ఈ ఖాతాకు యాక్టివ్ మెంబర్‌షిప్ లేదని Oura చెబుతోంది, కాబట్టి కొత్తవి ఏవీ రావడం లేదు. కొనసాగించడానికి Ouraలో మీ మెంబర్‌షిప్‌ను రెన్యూ చేయండి.
 
 journal.window.sources.oura.busy = మరో Oura సైన్-ఇన్ తెరిచి ఉంది. దాన్ని పూర్తి చేయండి లేదా ఐదు నిమిషాల్లో మళ్ళీ ప్రయత్నించండి.
 

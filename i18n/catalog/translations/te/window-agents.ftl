@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = ఈ కనెక్షన�
 
 journal.window.agents.activity.reason.read.facets = ఈ కనెక్షన్‌కు సారాంశాలు చదివే అనుమతి లేదు
 
+journal.window.agents.activity.reason.read.home = ఈ కనెక్షన్‌కు ఇంటి క్షణాలను చదివే వీలు లేదు.
+
 journal.window.agents.activity.reason.read.messages = ఈ కనెక్షన్‌కు సందేశాలు చదివే అనుమతి లేదు
 
 journal.window.agents.activity.reason.read.notes = ఈ కనెక్షన్‌కు నోట్‌లు చదివే అనుమతి లేదు
@@ -140,6 +142,38 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
         [one] కనీసం { $count }
        *[other] కనీసం { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = టైల్ సూచన
+
+journal.window.agents.activity.tool.fetch = జర్నల్ అంశం చదవడం
+
+journal.window.agents.activity.tool.get.activity.sources = కార్యకలాప మూలాలు చదవడం
+
+journal.window.agents.activity.tool.get.entity = వ్యక్తి లేదా విషయం చదవడం
+
+journal.window.agents.activity.tool.get.transcript = ట్రాన్స్క్రిప్ట్ చదవడం
+
+journal.window.agents.activity.tool.get.week = వారం అవలోకనం
+
+journal.window.agents.activity.tool.list.activities = కార్యకలాపాల జాబితా
+
+journal.window.agents.activity.tool.list.entities = వ్యక్తుల, విషయాల జాబితా
+
+journal.window.agents.activity.tool.list.facets = ఫాసెట్‌ల జాబితా
+
+journal.window.agents.activity.tool.list.transcripts = ట్రాన్స్క్రిప్ట్‌ల జాబితా
+
+journal.window.agents.activity.tool.read.resource = మీడియా చదవడం
+
+journal.window.agents.activity.tool.read.tiles = టైల్ ఫైల్‌లు చదవడం
+
+journal.window.agents.activity.tool.recall.memory = ఏజెంట్ నోట్ గుర్తు తెచ్చుకోవడం
+
+journal.window.agents.activity.tool.save.memory = ఏజెంట్ నోట్ సేవ్ చేయడం
+
+journal.window.agents.activity.tool.search = జర్నల్‌లో వెతకడం
+
+journal.window.agents.activity.tool.suggest.correction = సవరణ సూచన
 
 journal.window.agents.button.label.apply = అమలు చేయండి
 
@@ -716,6 +750,10 @@ journal.window.agents.permission.kind.facets.label = సారాంశాలు
 
 journal.window.agents.permission.kind.glows.description = మీ గ్లోల నుండి వచ్చిన మాట్లాడిన మాటలు, టైప్ చేసిన ఆలోచనలు, కెమెరా ఫ్రేమ్‌ల వివరణలు. అసలు ఆడియో, కెమెరా ఫ్రేమ్‌లు ఇందులో ఉండవు. గ్లోలు ఆఫ్‌లో ఉన్నా, మీ గ్లోలను ఆధారంగా చేసుకునే సారాంశాలు, ఎంటిటీలు వాటి సొంత అనుమతులను అనుసరిస్తాయి.
 journal.window.agents.permission.kind.glows.label = గ్లోలు
+
+journal.window.agents.permission.kind.home.description = Home Assistant నుండి రాకపోకలు, పేరు పెట్టిన జోన్‌లు, తలుపులు, తాళాలు, డోర్‌బెల్‌లు, అలారాలు, విద్యుత్ మార్పులు.
+
+journal.window.agents.permission.kind.home.label = ఇల్లు
 journal.window.agents.permission.kind.messages.description = దిగుమతి చేసిన చాట్‌లు, AI చాట్‌లు, మీరు ఉంచుకోవాలని ఎంచుకున్న ఇమెయిళ్లలో రాసి పంపిన మాటలు, వాటి నుంచి తీసిన వివరాలు. ఇమెయిల్ అటాచ్‌మెంట్‌ల పేర్లు మాత్రమే ఇక్కడ కనిపిస్తాయి. వాటి కంటెంట్ ఇందులో ఉండదు. సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ గుర్తించలేకపోతే, దాన్ని చదవడానికి ఏజెంట్‌కు ట్రాన్స్క్రిప్ట్‌లు, సందేశాలు రెండింటికీ అనుమతి కావాలి.
 
 journal.window.agents.permission.kind.messages.label = సందేశాలు
@@ -1119,7 +1157,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = మీ జర�
 
 journal.window.agents.visible.text.only.on.the.device.running.your = మీ జర్నల్ నడుస్తున్న పరికరంలో మాత్రమే
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = సరిపోయే మొదటి 100 అభ్యర్థనలు మాత్రమే చూపబడతాయి. ఈ సంఖ్యలు కనిష్ఠాలు.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = సరిపోయే అభ్యర్థనలలో ఇప్పటివరకు దొరికిన మొదటి 100 వరకు చూపుతోంది. మొత్తాలు చూపిన అభ్యర్థనలవి మాత్రమే.
 
 journal.window.agents.visible.text.paused = పాజ్ అయి ఉంది
 
@@ -1141,7 +1179,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = చిర
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = ఆ పరికరంలోని బ్రౌజర్ మీ జర్నల్ పేజీని తెరుస్తుంది. అక్కడ మీ జర్నల్ LAN CA ను నమ్మి ఉంటే తప్ప, అది సర్టిఫికేట్ గురించి హెచ్చరించవచ్చు.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = మీ ఏజెంట్‌లు కనెక్ట్ అయినప్పుడు మీ జర్నల్ నడుస్తున్న పరికరం ఆన్ మరియు ఆన్‌లైన్; ఫోన్‌లో యాప్ తెరిచి, ఫోర్‌గ్రౌండ్‌లో
+journal.window.agents.visible.text.the.device.running.your.journal.on = మీ ఏజెంట్‌లు కనెక్ట్ అయినప్పుడు మీ జర్నల్ నడుస్తూ, ఆన్‌లైన్‌లో ఉండటం
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = చివరి కోడ్ చాలా సార్లు తప్పుగా ఎంటర్ చేయబడింది, కాబట్టి అది ఇక పని చేయదు.
 
@@ -1201,7 +1239,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = ఏజెం
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = మీరు దాన్ని సేవల పోర్టల్‌లో ఆమోదిస్తారు, తర్వాత అది ఇక్కడ ఆన్ అవుతుంది.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = మీ జర్నల్ నడుస్తూ ఉండగా మీరు ఈ పేజీ వదిలి వెళ్ళవచ్చు. ఫోన్‌లో, యాప్‌ను తెరిచి ఫోర్‌గ్రౌండ్‌లో ఉంచండి. నెట్‌వర్క్ మార్పు తర్వాత మీ జర్నల్ మీ సర్వర్‌కు మళ్ళీ కనెక్ట్ అవుతుంది.
+journal.window.agents.visible.text.you.can.leave.this.page.while = మీ జర్నల్ నడుస్తూ ఉండగా మీరు ఈ పేజీ వదిలి వెళ్ళవచ్చు. నెట్‌వర్క్ మార్పు తర్వాత మీ జర్నల్ మీ సర్వర్‌కు మళ్ళీ కనెక్ట్ అవుతుంది.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = మీ బ్రౌజర్ మీ జర్నల్ పేజీని తెరుస్తుంది.
 
@@ -1217,7 +1255,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = మీ జ�
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = మీ జర్నల్ ఈ జ్ఞాపకాలు చదవలేకపోయింది.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = మీ జర్నల్ దీన్ని తనంతట తానే చేస్తుంది. మీరు ఈ పేజీ వదిలి వెళ్ళవచ్చు; ఫోన్‌లో, యాప్‌ను తెరిచి ఫోర్‌గ్రౌండ్‌లో ఉంచండి.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = మీ జర్నల్ దీన్ని తనంతట తానే చేస్తుంది. మీరు ఈ పేజీ వదిలి వెళ్ళవచ్చు.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = మీ జర్నల్ ఎప్పుడూ ప్రైవేట్, మీదే.
 
@@ -1459,7 +1497,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = మీ AI �
 
 journal.window.describe.notification.blocked.provider.key.missing = మీ AI ప్రొవైడర్‌కు కీ కావాలి. ఆలోచన పేజీలో ఒకటి చేర్చండి
 
-journal.window.describe.notification.blocked.title = స్క్రీన్ వివరణలు వేచి ఉన్నాయి
+journal.window.describe.notification.blocked.title = స్క్రీన్ వివరణలు పాజ్ అయి ఉన్నాయి
 
 journal.window.oauth.callback.failure = సైన్-ఇన్ పూర్తి కాలేదు. మీ జర్నల్‌కు తిరిగి వెళ్ళి మళ్ళీ ప్రయత్నించండి
 
@@ -1701,6 +1739,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = రోజు
 
+journal.window.stats.chart.other = ఇతరాలు
+
 journal.window.stats.empty.processing.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }ప్రాసెసింగ్ స్థితి కోసం { $health_start }స్థితి{ $health_end } చూడండి.
 
 journal.window.stats.empty.processing.status.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }{ $health_start }స్థితి{ $health_end }లో ప్రాసెసింగ్‌ను సరిచూడండి.
@@ -1758,6 +1798,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = గణాంకాలను లోడ్ చేయలేకపోయింది. ఈ వ్యూను రిఫ్రెష్ చేయడానికి మళ్ళీ ప్రయత్నించండి. { $retry_start }మళ్ళీ ప్రయత్నించండి{ $retry_end }
 
 journal.window.stats.refresh = రిఫ్రెష్ చేయండి
+
+journal.window.stats.refresh.checked = ఇప్పుడే సరిచూశారు
 
 journal.window.stats.repair.detail = ఇది ఆడియో బ్యాక్‌లాగ్‌తో పాటు ప్రాసెసింగ్‌లోని ప్రతి దశనూ లెక్కిస్తుంది.
 
@@ -2120,6 +2162,10 @@ journal.window.thinking.confidential.off.receipt.local = కాన్ఫిడ�
 journal.window.thinking.confidential.off.receipt.pause = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. మీరు మోడల్‌ను ఎంచుకునే వరకు ఆలోచన పాజ్ అయి ఉంటుంది.
 
 journal.window.thinking.confidential.open.portal = సేవల పోర్టల్ తెరవండి
+
+journal.window.thinking.confidential.setup.status.heading = స్థితి
+
+journal.window.thinking.confidential.setup.trust.heading = మీ డేటాను ఎలా నిర్వహిస్తారు
 
 journal.window.thinking.confidential.status.unreachable = కనెక్ట్ కావడం లేదు
 
@@ -2633,7 +2679,7 @@ journal.window.thinking.glance.byo.model = { $model_name }ను వాడుత
 
 journal.window.thinking.glance.byo.provider = మీ సొంత కీ · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · చివరిసారి నిర్ధారణ జరిగి { $elapsed } అయింది
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · సిద్ధత సరిచూసి { $elapsed } అయింది
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -3041,6 +3087,11 @@ journal.window.thinking.runs.talent.exact.id = ఖచ్చితమైన ఐ�
 journal.window.thinking.runs.total = { $runs_quantity ->
         [one] { $runs_count } రన్
        *[other] { $runs_count } రన్‌లు
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] 1 రోజుకు సంబంధించి ఆలోచన ఇంకా తాజాగా కాలేదు
+       *[other] { $count } రోజులకు సంబంధించి ఆలోచన ఇంకా తాజాగా కాలేదు
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = ఈ సమయ పరిధిలో మీ mac మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది. System Settings తెరిచి, Energy ఎంచుకుని "Prevent automatic sleeping when the display is off" ఆన్ చేయండి. బ్యాక్‌గ్రౌండ్‌లో కొద్దిసేపు మేల్కొన్నప్పుడు మీ జర్నల్ మోడల్ పనిని ఆపి ఉంచుతుంది.
@@ -3555,7 +3606,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = ఈ
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = మీ జర్నల్ కంప్యూటర్‌లో ఇంకా సెటప్ కాలేదు.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = పాయింటర్‌ను బార్‌పై ఉంచండి లేదా చార్ట్‌ను ఎంచుకుని బాణం కీలను వాడండి.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = బార్‌పై ట్యాప్ చేయండి లేదా పాయింటర్ ఉంచండి, లేదా చార్ట్‌ను ఎంచుకుని బాణం కీలను వాడండి.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (లోకల్)
 

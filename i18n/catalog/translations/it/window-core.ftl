@@ -190,6 +190,20 @@ journal.setup.mark.title = la marca del tuo diario
 
 journal.setup.mark.try.another = prova un'altra
 
+journal.setup.name.error.invalid = inserisci il tuo nome come testo semplice.
+
+journal.setup.name.error.path = inserisci un nome, non il percorso di un file.
+
+journal.setup.name.error.placeholder = inserisci un nome con cui ti fai chiamare, non un'etichetta generica. il tuo diario lo usa per distinguerti dagli altri.
+
+journal.setup.name.error.required = inserisci il nome che vuoi far usare al tuo diario.
+
+journal.setup.name.help = il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire quale voce è la tua. puoi cambiarlo in qualsiasi momento nelle impostazioni.
+
+journal.setup.name.label = il tuo nome
+
+journal.setup.name.placeholder = nome, o come ti fai chiamare
+
 journal.setup.refusal.action.is.required = un'azione è richiesta
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } è richiesto
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = correggi i permessi su ~/.local/bin ed 
 journal.setup.wrapper.retire.failed = non è stato possibile rimuovere gli strumenti da riga di comando della versione precedente: { $error }
 
 journal.setup.wrapper.retry = la configurazione iniziale riprova alla prossima esecuzione.
+
+journal.window.access.notice.removed.body = non ha più accesso.
+
+journal.window.access.notice.still.body = ha ancora accesso.
 
 journal.window.body.accessible.name.body.views = viste del corpo
 
@@ -609,6 +627,8 @@ journal.window.body.document.words.source = nelle parole della fonte: { $words }
 journal.window.body.empty.workouts.import = qui non c'è ancora niente. importa gli allenamenti scaricati da Strava dalla { $import_link_start }pagina di importazione{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla pagina di importazione o dati Oura dalla riga di comando di quel computer. { $docs_link_start }leggi come importare i dati del corpo{ $docs_link_end }.
+
+journal.window.body.empty.workouts.sources = se il tuo diario funziona su un computer, puoi anche importare un'esportazione di Apple Health dalla vista di importazione, oppure connettere { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } nella vista delle fonti.
 
 journal.window.body.error.day.detail = Giorno non valido
 
@@ -1766,28 +1786,28 @@ journal.window.home.link.label.pair.a.device = abbina un dispositivo →
 journal.window.home.link.label.try.again.on.the.thinking.page = riprova nella pagina di ragionamento →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] in base a { $processed_segments } di { $batch_segments } segmento elaborato e { $processed_activities } di { $batch_activities } { $activity_quantity ->
-        [one] elemento di attività
-        [many] elementi di attività
-       *[other] elementi di attività
-    } in questo lotto.
-    [many] in base a { $processed_segments } di { $batch_segments } di segmenti elaborati e { $processed_activities } di { $batch_activities } { $activity_quantity ->
-        [one] elemento di attività
-        [many] elementi di attività
-       *[other] elementi di attività
-    } in questo lotto.
-   *[other] in base a { $processed_segments } di { $batch_segments } segmenti elaborati e { $processed_activities } di { $batch_activities } { $activity_quantity ->
-        [one] elemento di attività
-        [many] elementi di attività
-       *[other] elementi di attività
-    } in questo lotto.
-}
+    [one] copre { $processed_segments } di { $batch_segments } elemento e { $processed_activities } di { $batch_activities } { $activity_quantity ->
+        [one] attività
+        [many] di attività
+       *[other] attività
+    } di questo aggiornamento.
+    [many] copre { $processed_segments } di { $batch_segments } di elementi e { $processed_activities } di { $batch_activities } { $activity_quantity ->
+        [one] attività
+        [many] di attività
+       *[other] attività
+    } di questo aggiornamento.
+   *[other] copre { $processed_segments } di { $batch_segments } elementi e { $processed_activities } di { $batch_activities } { $activity_quantity ->
+        [one] attività
+        [many] di attività
+       *[other] attività
+    } di questo aggiornamento.
+    }
 
-journal.window.home.narrative.coverage.clock = è l'ora dell'elaborazione, non quella dell'attività.
+journal.window.home.narrative.coverage.clock = è l'ora in cui il tuo diario li ha elaborati, non quella in cui sono avvenuti.
 
 journal.window.home.narrative.coverage.overlap = gli elementi possono sovrapporsi; questo non è un riepilogo dell'intera giornata.
 
-journal.window.home.narrative.coverage.started = la finestra di elaborazione inizia a { $start_time }.
+journal.window.home.narrative.coverage.started = include gli elementi elaborati a partire da { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = aggiornato a { $updated_at }
 
@@ -2595,6 +2615,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = oggi
+
 journal.window.home.week.peek.briefing = dal riepilogo del giorno per{ $slot1 }{ $day }
 
 journal.window.home.week.peek.moment = apri quel momento →
@@ -2666,6 +2688,12 @@ journal.window.home.window.explanation.yesterday.shows.here.the.morning.after = 
 journal.window.home.window.explanation.your.first.day.shows.here.by = il tuo primo giorno compare qui entro le 10 di mattina, dopo la prima notte del tuo diario.
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = il computer del tuo diario non può eseguire il ragionamento in locale
+
+journal.window.items.import.generic = file importati
+
+journal.window.items.photo.untitled = foto
+
+journal.window.items.reader.open.photo.day = apri questo giorno
 
 journal.window.loading.activities = caricamento delle attività…
 
@@ -3017,6 +3045,8 @@ journal.window.search.response.search.failed = non è stato possibile cercare ne
 journal.window.search.response.segment.invalid = chiave del segmento non valida
 
 journal.window.search.status.details = dettagli
+
+journal.window.search.status.empty.query = digita una parola o una frase per cercare nel tuo diario.
 
 journal.window.search.status.entry.failed = non è stato possibile aprire questo elemento.{ $slot1 }{ $detail }
 
@@ -3778,6 +3808,34 @@ journal.window.shared.websocket.message.live.updates.connected = connessione agl
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = riconnessione in corso. alcune funzioni possono essere in ritardo
 
+journal.window.shared.websocket.modal.action.try.now = prova ora
+
+journal.window.shared.websocket.modal.action.trying = tentativo in corso…
+
+journal.window.shared.websocket.modal.helper.long = tentativi ancora in corso. controlla che il tuo diario sia in esecuzione e che la rete sia attiva.
+
+journal.window.shared.websocket.modal.offline.helper = riproverà automaticamente quando tornerai in linea.
+
+journal.window.shared.websocket.modal.offline.status = questo dispositivo non è in linea
+
+journal.window.shared.websocket.modal.sr.lost = connessione persa. riconnessione al tuo diario in corso.
+
+journal.window.shared.websocket.modal.sr.offline = questo dispositivo non è in linea. riproverà quando tornerai in linea.
+
+journal.window.shared.websocket.modal.sr.reconnected = riconnessione al tuo diario riuscita.
+
+journal.window.shared.websocket.modal.sr.still.trying = tentativi di riconnessione al tuo diario ancora in corso.
+
+journal.window.shared.websocket.modal.status.trying = tentativo in corso ora · tentativo { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] nuovo tentativo tra { $seconds } s · 1 tentativo finora
+        [many] nuovo tentativo tra { $seconds } s · { $attempts } di tentativi finora
+       *[other] nuovo tentativo tra { $seconds } s · { $attempts } tentativi finora
+    }
+
+journal.window.shared.websocket.modal.title = riconnessione al tuo diario in corso
+
 journal.window.shared.websocket.reconnect.failed.history = l'ultimo tentativo di riconnessione non è riuscito. tentativi recenti: { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = l'ultimo tentativo di riconnessione non è riuscito. ancora nessun tentativo di riconnessione registrato.
@@ -3924,7 +3982,7 @@ journal.window.view.body.description = sonno, allenamenti e letture cardiache
 
 journal.window.view.body.label = corpo
 
-journal.window.view.body.source = da ciò che importi
+journal.window.view.body.source = dalle tue fonti connesse e dalle importazioni
 
 journal.window.view.curation.description = modifiche che il tuo diario suggerisce, da accettare o saltare
 
@@ -3981,6 +4039,12 @@ journal.window.view.network.description = abbina telefono o computer e vedi come
 journal.window.view.network.label = rete
 
 journal.window.view.network.source = i tuoi dispositivi
+
+journal.window.view.notifications.description = leggi riflessioni settimanali, notifiche di accesso e avvisi salvati nel tuo diario.
+
+journal.window.view.notifications.label = notifiche
+
+journal.window.view.notifications.source = dal tuo diario, anche quando gli avvisi sono disattivi
 
 journal.window.view.search.description = trova parole e frasi ovunque nel tuo diario
 
@@ -4185,6 +4249,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = settimana dal { $start_day } al { $end_day }
+
+journal.window.year.threads.show.more = mostra altro (ancora { $remaining })
 
 journal.window.year.type.labels.company.companies = aziende
 
@@ -4977,13 +5043,13 @@ journal.window.tiles.action.remove = rimuovi
 
 journal.window.tiles.action.retry = riprova
 
-journal.window.tiles.action.unpin.aria = rimuovi { $name } da inizio nell'app di solstone
+journal.window.tiles.action.unpin.aria = togli { $name } da inizio nell'app di solstone
 
 journal.window.tiles.action.update.file = aggiorna da file
 
-journal.window.tiles.add.address.helper = incolla un indirizzo at:// di un record ing.dasl.masl. il tuo diario scarica quel pacchetto esatto una sola volta.
+journal.window.tiles.add.address.helper = incolla l'indirizzo pubblico completo di un riquadro, come at://handle/ing.dasl.masl/... il tuo diario scarica quel pacchetto esatto una sola volta.
 
-journal.window.tiles.add.address.invalid = inserisci un indirizzo pubblico di riquadro che inizia con at:// e usa la collezione ing.dasl.masl.
+journal.window.tiles.add.address.invalid = inserisci l'indirizzo pubblico completo di un riquadro, come at://handle/ing.dasl.masl/...
 
 journal.window.tiles.add.address.label = indirizzo pubblico del riquadro
 
@@ -4999,7 +5065,7 @@ journal.window.tiles.add.error.heading = non è stato possibile aggiungere quest
 
 journal.window.tiles.add.file.button = scegli file .tile
 
-journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (CAR) (fino a 4 MiB di contenuto, 6 MiB in caricamento).
+journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (fino a 4 MiB di contenuto, 6 MiB in caricamento).
 
 journal.window.tiles.add.file.missing = scegli prima un file .tile.
 
@@ -5065,7 +5131,7 @@ journal.window.tiles.origin.file = aggiunto da un file
 
 journal.window.tiles.origin.file.named = aggiunto da { $filename }
 
-journal.window.tiles.placeholder.browser.body = puoi ancora vedere i tuoi riquadri, fissarli o toglierli da inizio, cercare aggiornamenti o rimuoverli qui.
+journal.window.tiles.placeholder.browser.body = puoi ancora vedere i tuoi riquadri, fissarli o toglierli da inizio oppure rimuoverli qui.
 
 journal.window.tiles.placeholder.browser.heading = i riquadri vengono eseguiti nell'app di solstone, non in un browser web.
 
@@ -5093,7 +5159,7 @@ journal.window.tiles.receipt.opened = aperto { $name } nell'app di solstone.
 
 journal.window.tiles.receipt.pinned = fissato { $name } in inizio nell'app di solstone.
 
-journal.window.tiles.receipt.unpinned = rimosso { $name } da inizio.
+journal.window.tiles.receipt.unpinned = tolto { $name } da inizio.
 
 journal.window.tiles.receipt.up.to.date = { $name } è già aggiornato.
 
