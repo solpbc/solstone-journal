@@ -18,6 +18,7 @@ use crate::candidate_tracker::{
 use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
 use crate::owner_centroid::load_owner_centroid;
 use crate::voiceprint_accumulation::read_overlap_fraction;
+use crate::voiceprint_centroid::VoiceprintCentroidCache;
 use crate::voiceprint_metadata::{
     metadata_key, owner_timezone, provenance_key, segment_start_ts_ms,
 };
@@ -69,8 +70,16 @@ pub fn plan_retroactive_confirm(
         return Ok(matched_empty(candidate, entity_id));
     };
     let timezone = owner_timezone(journal)?;
-    let (existing_keys, existing_count, existing_centroid) =
-        voiceprint_snapshot(journal, entity_id);
+    let archive = load_entity_voiceprints_file(journal, entity_id);
+    let existing_keys = voiceprint_keys(archive.as_ref());
+    let (existing_count, existing_centroid) = archive
+        .as_ref()
+        .map(|archive| {
+            VoiceprintCentroidCache::with_evidence(journal)
+                .excluding_owner_voice(&owner.centroid, owner.threshold)
+                .outlier_basis(journal, entity_id, archive)
+        })
+        .unwrap_or_default();
     let mut keys = existing_keys;
     let mut items = Vec::new();
     for source in &candidate.source_segments {
@@ -200,7 +209,7 @@ pub fn apply_retroactive_confirm_plan(
     if !entity.is_some_and(is_admissible_person) {
         return Err(RetroactiveConfirmError::NonPerson);
     }
-    let existing = voiceprint_snapshot(journal, &plan.entity_id).0;
+    let existing = voiceprint_keys(load_entity_voiceprints_file(journal, &plan.entity_id).as_ref());
     let items = plan
         .items
         .iter()
@@ -230,34 +239,15 @@ fn matched_empty(c: &CandidateProfile, entity: &str) -> RetroactiveConfirmPlan {
         items: vec![],
     }
 }
-fn voiceprint_snapshot(
-    journal: &Path,
-    entity: &str,
-) -> (HashSet<VoiceprintKey>, usize, Option<Vec<f32>>) {
-    let Some(archive) = load_entity_voiceprints_file(journal, entity) else {
-        return (HashSet::new(), 0, None);
-    };
-    let keys = archive
-        .metadata
-        .iter()
+fn voiceprint_keys(
+    archive: Option<&solstone_core_entity::VoiceprintArchive>,
+) -> HashSet<VoiceprintKey> {
+    archive
+        .into_iter()
+        .flat_map(|archive| &archive.metadata)
         .filter_map(|raw| serde_json::from_str::<Value>(raw).ok())
         .filter_map(|value| key_for_metadata(&value))
-        .collect::<HashSet<_>>();
-    let width = archive.envelope.encoder.as_ref().map_or(256, |e| e.width);
-    // Keys cover every row; the count and centre use current recordings only.
-    let rows = archive
-        .embeddings
-        .chunks(width)
-        .zip(archive.metadata.iter())
-        .filter(|(_, raw)| {
-            serde_json::from_str::<Value>(raw).map_or(true, |metadata| {
-                !crate::retired_model::row_from_retired_model(journal, &metadata)
-            })
-        })
-        .filter_map(|(embedding, _)| solstone_core_entity::normalize_embedding(embedding))
-        .collect::<Vec<_>>();
-    let center = centroid(&rows);
-    (keys, rows.len(), center)
+        .collect()
 }
 fn key_for_metadata(value: &Value) -> Option<VoiceprintKey> {
     if let Some(key) = metadata_key(value) {
@@ -275,14 +265,4 @@ fn key_for_metadata(value: &Value) -> Option<VoiceprintKey> {
 }
 fn dot(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(a, b)| a * b).sum()
-}
-fn centroid(rows: &[Vec<f32>]) -> Option<Vec<f32>> {
-    let first = rows.first()?;
-    let mut sum = vec![0.; first.len()];
-    for row in rows {
-        for (a, b) in sum.iter_mut().zip(row) {
-            *a += b
-        }
-    }
-    solstone_core_entity::normalize_embedding(&sum)
 }

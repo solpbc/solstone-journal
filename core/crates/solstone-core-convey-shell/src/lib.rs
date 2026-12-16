@@ -3029,6 +3029,10 @@ fn router_with_roots_and_options(
             post(speakers_cli_maintenance::backfill_last_seen),
         )
         .route(
+            "/app/speakers/api/reset-voice",
+            post(speakers_cli_maintenance::reset_voice),
+        )
+        .route(
             "/app/speakers/api/wipe",
             post(speakers_cli_maintenance::wipe),
         )

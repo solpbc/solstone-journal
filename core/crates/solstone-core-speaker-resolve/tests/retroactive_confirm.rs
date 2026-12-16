@@ -201,45 +201,49 @@ fn ac17_retroactive_plan_outlier_floor_and_threshold() {
     embeddings(t.path());
     let c = candidate();
     let e = encoder();
-    let existing = (0..VP_OUTLIER_MIN_SAMPLES - 1)
-        .map(|id| VoiceprintItem {
-            embedding: vector(1., 0.),
-            metadata: retroactive_voiceprint_metadata(
-                "20260808",
-                solstone_core_journal_io::SegmentLayout::Named,
-                "mic",
-                "prior",
-                "audio",
-                id as i64,
-                1,
-                1,
-            ),
+    let prior = t.path().join("chronicle/20260808/mic/110000_300/talents");
+    fs::create_dir_all(&prior).unwrap();
+    let n = VP_OUTLIER_MIN_SAMPLES;
+    let existing = (0..n)
+        .map(|id| {
+            let mut row = item(id as i64);
+            row.metadata["segment_key"] = json!("110000_300");
+            row.embedding = vector(0., -1.);
+            row
         })
         .collect::<Vec<_>>();
     save_voiceprints_batch(t.path(), "target", &existing, &e).unwrap();
+    let support = |count: usize, method: &str| {
+        let labels = (0..count)
+            .map(|id| {
+                json!({"sentence_id":id,"speaker":"target",
+            "attribution_policy":2,"method":method,"confidence":"high"})
+            })
+            .collect::<Vec<_>>();
+        fs::write(
+            prior.join("speaker_labels.json"),
+            json!({"attribution_policy":2,"source":"audio",
+            "candidate_evidence":[{"entity_id":"target"}],"labels":labels})
+            .to_string(),
+        )
+        .unwrap();
+    };
+    support(n - 1, "acoustic");
     let below = plan_retroactive_confirm(t.path(), &c, &vector(0., 1.), "target", 1).unwrap();
     assert_eq!(below.items.len(), 1);
-    save_voiceprints_batch(
-        t.path(),
-        "target",
-        &[VoiceprintItem {
-            embedding: vector(1., 0.),
-            metadata: retroactive_voiceprint_metadata(
-                "20260808",
-                solstone_core_journal_io::SegmentLayout::Named,
-                "mic",
-                "prior",
-                "audio",
-                99,
-                1,
-                1,
-            ),
-        }],
-        &e,
-    )
-    .unwrap();
+    support(n, "acoustic");
     let at_floor = plan_retroactive_confirm(t.path(), &c, &vector(0., 1.), "target", 1).unwrap();
     assert!(at_floor.items.is_empty());
+    let mut close = existing;
+    for row in &mut close {
+        row.embedding = vector(1., 0.);
+    }
+    fs::remove_file(t.path().join("entities/target/voiceprints.npz")).unwrap();
+    save_voiceprints_batch(t.path(), "target", &close, &e).unwrap();
+    let plan = || plan_retroactive_confirm(t.path(), &c, &vector(0., 1.), "target", 1).unwrap();
+    assert_eq!(plan().items.len(), 1);
+    support(n, "user_assigned");
+    assert!(plan().items.is_empty());
 }
 
 #[test]
@@ -378,9 +382,15 @@ fn retroactive_plan_outlier_gate_ignores_rows_from_retired_model_recordings() {
     z.start_file("statement_ids.npy", o).unwrap();
     z.write_all(&write_npy("<i4", "(1,)", &ints(&[1]))).unwrap();
     fs::write(old.join("audio.npz"), z.finish().unwrap().into_inner()).unwrap();
+    fs::create_dir_all(old.join("talents")).unwrap();
+    fs::write(
+        old.join("talents/speaker_labels.json"),
+        json!({"candidate_evidence":[{"entity_id":"target"}],"labels":[]}).to_string(),
+    )
+    .unwrap();
     let existing = (0..600)
         .map(|id| VoiceprintItem {
-            embedding: vector(1., 0.),
+            embedding: vector(0., -1.),
             metadata: retroactive_voiceprint_metadata(
                 "20260410",
                 solstone_core_journal_io::SegmentLayout::Named,

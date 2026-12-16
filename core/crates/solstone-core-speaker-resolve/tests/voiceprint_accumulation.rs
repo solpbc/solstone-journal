@@ -261,22 +261,35 @@ fn ac5_threshold_is_inclusive_and_ac6_to_ac8_apply_in_order() {
     ));
 }
 
+fn prior_labels(t: &TempDir, day: &str, segment: &str, person: &str) {
+    let dir = t
+        .path()
+        .join(format!("chronicle/{day}/main/{segment}/talents"));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("speaker_labels.json"),
+        json!({"candidate_evidence":[{"entity_id":person}],"labels":[]}).to_string(),
+    )
+    .unwrap();
+}
+
 #[test]
 fn ac9_plain_mean_outlier_and_ac10_ac11_deduplicate_without_a_write() {
     let t = TempDir::new();
     owner(&t);
     entity(&t, "alice", "Person", false);
+    prior_labels(&t, "20260807", "110000_300", "alice");
     let now_ms = 25_920_000_000;
     let candidate = vector(0.42, -1.0);
     let mut rows = (0..4)
         .map(|id| VoiceprintItem {
             embedding: vector(-0.42, 1.0),
-            metadata: json!({"source":"old","sentence_id":id,"stream":"main","added_at":0}),
+            metadata: json!({"day":"20260807","segment_key":"110000_300","source":"old","sentence_id":id,"stream":"main","added_at":0}),
         })
         .collect::<Vec<_>>();
     rows.push(VoiceprintItem {
         embedding: candidate.clone(),
-        metadata: json!({"source":"old","sentence_id":4,"stream":"main","added_at":now_ms}),
+        metadata: json!({"day":"20260807","segment_key":"110000_300","source":"old","sentence_id":4,"stream":"main","added_at":now_ms}),
     });
     save_voiceprints_batch(t.path(), "alice", &rows, &encoder()).unwrap();
     let decay_rows = rows
@@ -609,6 +622,7 @@ fn outlier_gate_ignores_rows_from_retired_model_recordings_and_keeps_them() {
     owner(&t);
     entity(&t, "alice", "Person", false);
     retired_recording(&t, "20260410", "100000_300");
+    prior_labels(&t, "20260410", "100000_300", "alice");
     let old_rows = (0..600)
         .map(|id| VoiceprintItem {
             embedding: axis(2),
@@ -642,6 +656,7 @@ fn outlier_gate_still_refuses_a_true_outlier_among_current_rows() {
     let t = TempDir::new();
     owner(&t);
     entity(&t, "bob", "Person", false);
+    prior_labels(&t, "20260807", "110000_300", "bob");
     let rows = (0..10)
         .map(|id| VoiceprintItem {
             embedding: axis(2),
@@ -693,4 +708,41 @@ fn a_native_high_request_cannot_enroll_an_absent_or_tentative_saved_line() {
         ),
         1
     );
+}
+
+#[test]
+fn unsupported_rows_neither_veto_a_new_voice_nor_dilute_a_supported_one() {
+    for supported in [4, 5] {
+        let t = TempDir::new();
+        owner(&t);
+        entity(&t, "bob", "Person", false);
+        prior_labels(&t, "20260807", "110000_300", "bob");
+        let rows = (0..20)
+            .map(|id| {
+                let live = id < supported;
+                VoiceprintItem {
+                    embedding: if live { axis(2) } else { axis(1) },
+                    metadata: json!({"day":"20260807","stream":"main","stream_layout":"named",
+                    "segment_key":if live {"110000_300"} else {"100000_300"},
+                    "source":"transcript","sentence_id":id}),
+                }
+            })
+            .collect::<Vec<_>>();
+        save_voiceprints_batch(t.path(), "bob", &rows, &encoder()).unwrap();
+        let result = accumulate_voiceprints(&request(
+            &t,
+            vec![label(1, "bob")],
+            vec![embedding(1, if supported == 4 { axis(3) } else { axis(1) })],
+            vec!["bob"],
+        ))
+        .unwrap();
+        assert_eq!(
+            skip(&result, AccumulationSkipReason::Outlier),
+            usize::from(supported == 5)
+        );
+        assert_eq!(
+            load_entity_voiceprints_file(t.path(), "bob").unwrap().rows,
+            if supported == 4 { 21 } else { 20 }
+        );
+    }
 }

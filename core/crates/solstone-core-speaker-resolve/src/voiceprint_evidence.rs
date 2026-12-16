@@ -293,7 +293,7 @@ impl VoiceprintEvidence {
 }
 
 /// The chronicle-relative segment directory and sentence id of one row.
-fn row_segment(metadata: &Value) -> Option<(String, i64)> {
+pub(crate) fn row_segment(metadata: &Value) -> Option<(String, i64)> {
     let day = metadata.get("day")?.as_str()?;
     let segment_key = metadata.get("segment_key")?.as_str()?;
     let sentence_id = metadata.get("sentence_id")?.as_i64()?;

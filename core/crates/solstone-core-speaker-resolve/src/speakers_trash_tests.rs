@@ -674,3 +674,178 @@ fn the_pool_moves_only_once_its_writer_lets_go() {
     assert_eq!(fs::read(held).unwrap(), b"the writer's last");
     assert!(!root.path().join(POOL).exists());
 }
+
+const SAVED: &str = "entities/old-folder/voiceprints.npz";
+const IDENTITY: &str = "entities/old-folder/entity.json";
+const ALICE: &[u8] = br#"{"name":"Alice","type":"Person","id":"alice"}"#;
+
+fn with_voice() -> TempDir {
+    use solstone_core_entity::{EncoderIdentity, VoiceprintItem, save_voiceprints_batch};
+    let root = journal();
+    let path = root.path();
+    write(
+        path,
+        "entities/owner/entity.json",
+        br#"{"name":"Owner","type":"Person","is_principal":true}"#,
+    );
+    write(path, IDENTITY, ALICE);
+    let rows = [("_default","090000_300"), ("mic","100000_300")].map(|(stream, key)| VoiceprintItem {
+        embedding: vec![1.0; 256],
+        metadata: json!({"day":DAY,"segment_key":key,"stream":stream,"source":"audio","sentence_id":1}),
+    });
+    save_voiceprints_batch(
+        path,
+        "alice",
+        &rows,
+        &EncoderIdentity {
+            id: "unresolved".into(),
+            sha256: "0".repeat(64),
+            width: 256,
+        },
+    )
+    .unwrap();
+    root
+}
+
+#[test]
+fn one_voice_survives_interrupted_detach_and_recovery_without_widening() {
+    let root = with_voice();
+    let path = root.path();
+    let before = read(path, SAVED);
+    let others: Vec<_> = wiped_paths()
+        .into_iter()
+        .map(|file| (file.clone(), read(path, &file)))
+        .collect();
+    let index = FailsOnce(Cell::new(true));
+    let wiped = reset_with(path, surface(), "alice", true, &index).unwrap();
+    let id = item_id(&wiped);
+    let item = solstone_core_trash::item(path, &id).unwrap().unwrap();
+    assert_eq!(item.state, State::Detaching);
+    assert_eq!(item.paths, [SAVED]);
+    assert_eq!(item.label.as_deref(), Some("alice"));
+    assert!(!path.join(SAVED).exists());
+    // Even after a newer voice arrives, an unfinished detach cannot
+    // authorize recovery or depend on the old identity to finish indexing.
+    write(path, SAVED, &before);
+    assert!(matches!(recover(path, &id), Err(TrashError::InFlight)));
+    assert_eq!(read(path, SAVED), before);
+    assert_eq!(
+        fs::read(solstone_core_trash::held_file(path, &id, SAVED).unwrap()).unwrap(),
+        before
+    );
+    write(path, IDENTITY, br#"{"id":"different","name":"different"}"#);
+    let swept = solstone_core_trash::sweep(path, &[&Speakers::new(&index)], jiff::Timestamp::now());
+    assert_eq!(swept.resumed, 1, "{swept:?}");
+    assert!(matches!(recover(path, &id), Err(TrashError::Held(_))));
+    write(path, IDENTITY, ALICE);
+    assert_eq!(
+        held(&recover(path, &id).unwrap_err())["code"],
+        "voice_replaced"
+    );
+    fs::remove_file(path.join(SAVED)).unwrap();
+    recover(path, &id).unwrap();
+    assert_eq!(before, read(path, SAVED));
+    for (file, bytes) in others {
+        assert_eq!(bytes, read(path, &file), "{file}");
+    }
+}
+
+#[test]
+fn one_voice_cannot_restore_a_line_corrected_while_away() {
+    let root = with_voice();
+    let path = root.path();
+    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+    // Simulate a crash after the intent was published but before the move.
+    let mut item = solstone_core_trash::item(path, &id).unwrap().unwrap();
+    item.state = State::Attaching;
+    item.pending = Some(solstone_core_trash::Pending {
+        action: Action::Recover,
+        surface: surface(),
+        at: item.trashed_at.clone(),
+        operation: None,
+        backups: false,
+    });
+    fs::write(
+        path.join(solstone_core_trash::TRASH_DIR)
+            .join(&id)
+            .join("item.json"),
+        serde_json::to_vec(&item).unwrap(),
+    )
+    .unwrap();
+    solstone_core_speaker_id::corrections::append_correction(
+        &path.join(NAMED),
+        json!({"sentence_id":1,"timestamp":jiff::Timestamp::now().as_millisecond()})
+            .as_object()
+            .unwrap()
+            .clone(),
+    )
+    .unwrap();
+    assert_eq!(
+        held(&recover(path, &id).unwrap_err())["code"],
+        "voice_corrected"
+    );
+    let waiting = solstone_core_trash::item(path, &id).unwrap().unwrap();
+    assert_eq!(waiting.state, State::Trashed);
+    assert_eq!(waiting.erase_at, item.erase_at);
+    assert!(waiting.pending.is_none());
+    assert!(!path.join(SAVED).exists());
+    assert!(
+        solstone_core_trash::held_file(path, &id, SAVED)
+            .unwrap()
+            .is_file()
+    );
+}
+
+#[test]
+fn one_voice_returns_without_deleted_recordings_and_ignores_other_archives() {
+    let root = with_voice();
+    let path = root.path();
+    let id = item_id(&reset_voice(path, surface(), "alice", true).unwrap());
+    fs::remove_dir_all(path.join(NAMED)).unwrap();
+    write(path, &format!("{NAMED}/tombstone.json"), b"{}");
+    recover(path, &id).unwrap();
+    let archive = solstone_core_entity::try_load_entity_voiceprints_file(path, "alice")
+        .unwrap()
+        .unwrap();
+    assert_eq!(archive.rows, 1);
+    assert!(archive.metadata[0].contains("090000_300"));
+    assert_eq!(read(path, "entities/bob/voiceprints.npz"), b"bob voice");
+}
+
+#[test]
+fn one_voice_requires_a_unique_nonprincipal_and_regular_archive() {
+    let root = with_voice();
+    let path = root.path();
+    let commit = || reset_voice(path, surface(), "alice", true);
+    let before = read(path, SAVED);
+    write(path, "entities/other/entity.json", ALICE);
+    assert!(commit().is_err());
+    fs::remove_dir_all(path.join("entities/other")).unwrap();
+    write(
+        path,
+        IDENTITY,
+        br#"{"id":"alice","name":"Alice","type":"Pet","is_principal":true}"#,
+    );
+    assert!(commit().is_err());
+    write(path, IDENTITY, ALICE);
+    let owner = read(path, "entities/owner/entity.json");
+    write(path, "entities/owner/entity.json", b"{}");
+    assert!(commit().is_err());
+    write(path, "entities/owner/entity.json", &owner);
+    assert_eq!(before, read(path, SAVED));
+    fs::remove_file(path.join(SAVED)).unwrap();
+    fs::create_dir(path.join(SAVED)).unwrap();
+    assert!(commit().is_err());
+    fs::remove_dir(path.join(SAVED)).unwrap();
+    write(path, SAVED, b"unreadable");
+    assert!(commit().is_err());
+    write(path, SAVED, &before);
+    write(
+        path,
+        IDENTITY,
+        br#"{"id":"alice","name":"Alice","type":"Pet"}"#,
+    );
+    let id = item_id(&commit().unwrap());
+    recover(path, &id).unwrap();
+    assert_eq!(read(path, SAVED), before);
+}
