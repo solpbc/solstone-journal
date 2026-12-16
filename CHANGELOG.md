@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when you connect email on the sources view, your journal now says what it does with the mail you bring in: search, plus organizing and summaries with the model you chose, when an agent can read it, and how optional services treat it.
 - when the connection to your journal drops, the journal dashboard now dims behind a centered reconnecting dialog instead of showing a corner notice over the page. it keeps trying automatically with live attempt status and a "try now" button, and clears as soon as your journal is back.
+- in the nine languages the dashboard follows (when it opens from an updated app or `solstone` command that passes your language), the notifications view and Home Assistant in sources now show in your language instead of english, along with parts of the settings, backup, status, entities and map views.
 
 ### Fixed
 
