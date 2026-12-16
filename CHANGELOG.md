@@ -22,6 +22,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in a large journal, your agent could take several minutes to count activities involving someone or miss them altogether.
 - your journal could miss words you spoke in a glow and break the audio into tiny clips.
 - when you import older records, your journal is less likely to list you as someone else or to add a person twice because of a middle name. your journal now suggests more possible duplicates for review within the same facet.
 - if the power went out while your journal was processing a day, it could keep skipping that day after you restarted. your journal can now pick it up again.

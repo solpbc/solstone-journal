@@ -254,7 +254,7 @@ fn search_connection_admitting(
     let cleaned_query = compilation.temporal.remaining_text.clone();
     let calendar_filter =
         if request.calendar_version.is_some() || request.calendar_changed_to.is_some() {
-            let has_calendar_hits = connection.has_calendar_hits_table()?;
+            let has_calendar_hits = connection.has_table("calendar_hits")?;
             Some(CalendarQueryFilter::from_request(
                 request,
                 has_calendar_hits,
@@ -278,6 +278,35 @@ fn search_connection_admitting(
     };
     if order == Order::Recency {
         append_connection_start_after(&mut plan, request.start_after.as_ref());
+    }
+    // A blank browse has no FTS postings. Start with row ids from the
+    // corresponding index, then apply the full predicate to the actual row.
+    if !plan.has_live_match_expression {
+        if calendar_filter.as_ref().is_some_and(|f| !f.reject_all) {
+            plan.where_clause
+                .push_str(" AND chunks.rowid IN (SELECT rowid FROM calendar_hits)");
+        } else if request.activity_records_only
+            && solstone_core_indexer_store::chunk_sources::path_lookup_ready(&connection.connection)
+            && connection.has_table("activity_provenance")?
+            && connection.has_table("activity_membership")?
+        {
+            // A shaped activity need not live under activities/. Keep rows
+            // with missing proofs for live withholding, including older
+            // entries whose membership is unknown and agent is ambiguous.
+            plan.where_clause.push_str(
+                " AND chunks.rowid IN (
+                    SELECT rowid FROM activity_provenance
+                    UNION
+                    SELECT s.rowid FROM chunk_sources s
+                    LEFT JOIN activity_membership m ON m.rowid=s.rowid
+                    WHERE m.is_activity IS NOT 0 AND (
+                        m.is_activity=1 OR s.path GLOB 'facets/*/activities/*.jsonl'
+                        OR EXISTS (SELECT 1 FROM chunks legacy WHERE legacy.rowid=s.rowid
+                                   AND (legacy.agent IS NULL OR legacy.agent='activity'))
+                    )
+                )",
+            );
+        }
     }
     append_excluded_days(&mut plan, &request.exclude_days);
     let results = connection
@@ -2265,18 +2294,8 @@ pub fn read_activity_observation(
         clause = plan.where_clause;
         values.extend(plan.params.into_iter().map(Value::Text));
     }
-    let table_exists = |table: &str| -> Result<bool, IndexAccessError> {
-        reader
-            .connection
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
-                [table],
-                |row| row.get(0),
-            )
-            .map_err(|e| reader.classify(e))
-    };
-    let proof_table = table_exists("activity_provenance")?;
-    let kind_table = table_exists("activity_membership")?;
+    let proof_table = reader.has_table("activity_provenance")?;
+    let kind_table = reader.has_table("activity_membership")?;
     let proof_columns = if proof_table {
         "CASE WHEN p.rowid IS NOT NULL THEN 1 ELSE 0 END,
          CASE WHEN typeof(p.digest)='blob' AND length(p.digest)=32 THEN p.digest ELSE NULL END,
@@ -3011,11 +3030,11 @@ impl QueryConnection {
         Ok((columns.join(", "), joins))
     }
 
-    fn has_calendar_hits_table(&self) -> Result<bool, IndexAccessError> {
+    fn has_table(&self, table: &str) -> Result<bool, IndexAccessError> {
         self.connection
             .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='calendar_hits')",
-                [],
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?)",
+                [table],
                 |row| row.get(0),
             )
             .map_err(|error| self.classify(error))

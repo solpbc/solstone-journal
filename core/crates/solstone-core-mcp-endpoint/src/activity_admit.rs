@@ -50,6 +50,7 @@ pub(crate) fn admit_activity(
     require_binding: bool,
     record_identity: Option<&str>,
     max_bytes: u64,
+    records: &mut ActivityRecords,
 ) -> Result<ActivityAdmit, IndexAccessError> {
     pause_activity_read_seam();
     let read = read_activity_observation(
@@ -113,7 +114,7 @@ pub(crate) fn admit_activity(
         };
         pair
     } else {
-        let Some(pair) = kept_record_and_identity(&text, idx) else {
+        let Some(pair) = records.at(&text, observation.digest, idx) else {
             return Ok(ActivityAdmit::Withheld {
                 cursor_proof: Some(proof),
             });
@@ -181,8 +182,26 @@ pub(crate) fn compute_record_identity(record: &Map<String, Value>, trimmed_line:
     hex_encode(&Sha256::digest(trimmed_line.as_bytes()))
 }
 
-fn kept_record_and_identity(text: &str, idx: i64) -> Option<(Map<String, Value>, String)> {
-    let index = usize::try_from(idx).ok()?;
+type ActivityRecord = (Map<String, Value>, String);
+
+/// Consecutive hits often share a day file. Reuse only its parsing, after
+/// checking the current index observation and hashing the live file again.
+#[derive(Default)]
+pub(crate) struct ActivityRecords {
+    last: Option<([u8; 32], Vec<ActivityRecord>)>,
+}
+
+impl ActivityRecords {
+    fn at(&mut self, text: &str, digest: [u8; 32], idx: i64) -> Option<ActivityRecord> {
+        let index = usize::try_from(idx).ok()?;
+        if self.last.as_ref().is_none_or(|(key, _)| *key != digest) {
+            self.last = Some((digest, kept_records(text)?));
+        }
+        self.last.as_ref()?.1.get(index).cloned()
+    }
+}
+
+fn kept_records(text: &str) -> Option<Vec<ActivityRecord>> {
     let mut kept = Vec::new();
     let mut body = Vec::new();
     for line in text.lines() {
@@ -209,7 +228,7 @@ fn kept_record_and_identity(text: &str, idx: i64) -> Option<(Map<String, Value>,
         }
     }
     kept.extend(body);
-    kept.into_iter().nth(index)
+    Some(kept)
 }
 
 pub(crate) fn record_by_identity(

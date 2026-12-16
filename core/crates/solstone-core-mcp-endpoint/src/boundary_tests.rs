@@ -9913,6 +9913,121 @@ fn restore_mtime(path: &Path, mtime: std::time::SystemTime) {
 }
 
 #[test]
+fn consecutive_activity_hits_recheck_the_live_file() {
+    use crate::activity_admit::{ActivityAdmit, ActivityRecords, admit_activity};
+    use solstone_core_indexer_query::ConnectionBoundary;
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let path = "facets/alpha/activities/20250301.jsonl";
+    let first = r#"{"id":"first","title":"One","story":{"body":"first story"}}"#;
+    let second = r#"{"id":"second","title":"Two","story":{"body":"second story"}}"#;
+    write_activity(root, path, &format!("{first}\n{second}\n"));
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let boundary =
+        ConnectionBoundary::from_category_tokens(["facets"], ConnectionScope::WholeJournal)
+            .unwrap();
+    let db = solstone_core_indexer_store::db::open_index(root).unwrap();
+    let mut records = ActivityRecords::default();
+    let mut read = |idx: i64| {
+        let (row_id, text): (i64, String) = db
+            .query_row(
+                "SELECT rowid, content FROM chunks WHERE path=? AND idx=?",
+                params![path, idx],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        admit_activity(
+            root,
+            &boundary,
+            path,
+            idx,
+            row_id,
+            Some(&text),
+            None,
+            false,
+            None,
+            64 * 1024,
+            &mut records,
+        )
+        .unwrap()
+    };
+    for (idx, id) in [(0, "first"), (1, "second")] {
+        let ActivityAdmit::Admitted(hit) = read(idx) else {
+            panic!("expected activity {idx}");
+        };
+        assert_eq!(hit.record_identity, id);
+    }
+    write_activity(root, path, first);
+    assert!(matches!(read(1), ActivityAdmit::Withheld { .. }));
+}
+
+#[test]
+fn person_summary_reaches_shaped_activities_past_unrelated_rows() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let shaped = "facets/alpha/events/20250301.jsonl";
+    write_activity(
+        root,
+        "facets/alpha/events/shape.json",
+        r#"{"20250301.jsonl":"Activity","20250401.jsonl":"Event"}"#,
+    );
+    write_activity(
+        root,
+        shaped,
+        &json!({
+            "id": "meeting", "title": "Review", "activity": "meeting",
+            "participation": [{"name": "Ada", "role": "attendee"}],
+            "story": {"body": "Review notes"}
+        })
+        .to_string(),
+    );
+    let events = (0..=crate::dispatch::MAX_SEARCH_SUMMARY_EXAMINED_ROWS)
+        .map(|i| format!(r#"{{"title":"Event {i}","summary":"unrelated"}}"#))
+        .collect::<Vec<_>>()
+        .join("\n");
+    write_activity(root, "facets/alpha/events/20250401.jsonl", &events);
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant_chosen_facet(root, FACET_A);
+    let summary = |person: &str| {
+        probe(
+            &journal,
+            "search",
+            json!({"query": "", "person": person, "summary": true}),
+        )
+        .unwrap()
+    };
+    let db = solstone_core_indexer_store::db::open_index(root).unwrap();
+    let count: i64 = db
+        .query_row(
+            "SELECT count(*) FROM chunk_sources WHERE path='facets/alpha/events/20250401.jsonl'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(count > crate::dispatch::MAX_SEARCH_SUMMARY_EXAMINED_ROWS as i64);
+    let found = summary("Ada");
+    assert_eq!(found["total_matches"], 1, "{found}");
+    assert_eq!(found["coverage"]["live_examination_complete"], true);
+    assert_eq!(summary("Bea")["total_matches"], 0);
+
+    // An older entry can lack both proofs despite the tables being present.
+    for table in ["activity_provenance", "activity_membership"] {
+        db.execute(
+            &format!(
+                "DELETE FROM {table} WHERE rowid IN (SELECT rowid FROM chunk_sources WHERE path=?)"
+            ),
+            [shaped],
+        )
+        .unwrap();
+        let withheld = summary("Ada");
+        assert_eq!(withheld["total_matches"], 0);
+        assert_eq!(withheld["coverage"]["live_examination_complete"], false);
+        assert_eq!(withheld["count_is_lower_bound"], true);
+    }
+}
+
+#[test]
 fn shaped_activity_follows_the_indexed_family_under_a_chosen_facet_grant() {
     let journal = tempfile::Builder::new()
         .prefix("shaped-activity-")

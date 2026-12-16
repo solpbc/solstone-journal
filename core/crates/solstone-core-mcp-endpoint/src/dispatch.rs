@@ -2701,6 +2701,7 @@ fn search(
         days: BTreeSet<String>,
         by_month: BTreeMap<String, usize>,
     }
+    let mut activity_records = crate::activity_admit::ActivityRecords::default();
     let mut summary_total: usize = 0;
     let mut summary_undated: usize = 0;
     let mut summary_days: BTreeSet<String> = BTreeSet::new();
@@ -2759,6 +2760,9 @@ fn search(
                 query: resolution.effective_query.clone(),
                 limit: batch,
                 start_after: start_after.clone(),
+                activity_records_only: request.summary
+                    && request.person.is_some()
+                    && request.query.trim().is_empty(),
                 day: request.day.clone(),
                 day_from: request.day_from.clone(),
                 day_to: request.day_to.clone(),
@@ -2899,6 +2903,7 @@ fn search(
                     false,
                     None,
                     MAX_INDEXED_ENTRY_BYTES,
+                    &mut activity_records,
                 ) {
                     Ok(ActivityAdmit::NotActivity(text)) => (text, None, None, None, None),
                     Ok(ActivityAdmit::Admitted(admitted)) => (
@@ -4781,6 +4786,7 @@ fn fetch(
                 true,
                 entry.record_identity.as_deref(),
                 MAX_INDEXED_ENTRY_BYTES,
+                &mut crate::activity_admit::ActivityRecords::default(),
             )
             .map_err(index_error)?
             {

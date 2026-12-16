@@ -323,6 +323,9 @@ pub struct ConnectionSearchRequest {
     /// slot during relevance-ordered search. Defaults to `true`.
     #[serde(default = "default_true")]
     pub collapse_segments: bool,
+    /// A person summary can match only records from activity files.
+    #[serde(skip)]
+    pub activity_records_only: bool,
     /// Optional filter restricting results to one calendar hit version
     /// (`latest` or `recorded`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -354,6 +357,7 @@ impl Default for ConnectionSearchRequest {
             relax: false,
             order: Order::Relevance,
             collapse_segments: true,
+            activity_records_only: false,
             calendar_version: None,
             calendar_changed_to: None,
             exclude_days: Vec::new(),
