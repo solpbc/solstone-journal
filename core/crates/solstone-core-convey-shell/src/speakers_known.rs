@@ -91,17 +91,70 @@ struct Speaker {
     entity_id: String,
     name: String,
     embedding_count: usize,
+    usable: bool,
     segment_count: usize,
     streams: Vec<String>,
     last_seen_ts: Option<i64>,
     intra_cosine_p25: Option<f64>,
 }
 
+// Availability for guest matching across streams. Keep the inventory available
+// for playback and manual naming even when none of its rows can form a voice.
+// This request borrows the resolver's evidence rules without persisting its cache.
+pub(super) fn guest_usability<'a>(
+    root: &'a Path,
+    live: &[(String, solstone_core_entity::JournalEntity)],
+    owner_id: Option<&'a str>,
+) -> impl FnMut(&str) -> bool + use<'a> {
+    use solstone_core_speaker_resolve::{
+        owner_centroid::load_centroid_of_admitted_owner_in,
+        voiceprint_centroid::VoiceprintCentroidCache,
+    };
+    let mut cache = owner_id.and_then(|id| {
+        let (folder, _) = live.iter().find(|(_, entity)| entity.id == id)?;
+        let owner = load_centroid_of_admitted_owner_in(root, folder).unwrap_or_else(|error| {
+            log::warn!("could not check saved owner voice for guest matching: {error}");
+            None
+        })?;
+        Some(
+            VoiceprintCentroidCache::with_evidence(root)
+                .with_directories(
+                    live.iter()
+                        .map(|(dir, entity)| (entity.id.clone(), dir.clone()))
+                        .collect(),
+                )
+                .excluding_owner_voice(&owner.centroid, owner.threshold),
+        )
+    });
+    let now = jiff::Timestamp::now().as_millisecond();
+    move |id| {
+        Some(id) != owner_id
+            && cache.as_mut().is_some_and(|cache| {
+                let mut gaps = Vec::new();
+                let entry = cache.entry_for(root, id, "", now, &mut gaps);
+                for gap in gaps {
+                    log::warn!(
+                        "could not check guest matching: {} {}",
+                        gap.source,
+                        gap.reason
+                    );
+                }
+                entry.usable
+            })
+    }
+}
+
 fn known_speakers(
     root: &Path,
 ) -> Result<Vec<Speaker>, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
-    live_entities(root)
-        .into_iter()
+    use solstone_core_speaker_resolve::owner_admission::{OwnerAdmission, admitted_owner_among};
+    let live = live_entities(root);
+    let owner = match admitted_owner_among(live.iter().map(|(_, entity)| entity)) {
+        OwnerAdmission::Admitted(id) => Some(id),
+        OwnerAdmission::Invalid => None,
+    };
+    let mut usable = guest_usability(root, &live, owner.as_deref());
+    live.into_iter()
         .filter_map(|(dir, entity)| {
             let entity_id = entity.id;
             let entity = entity.value;
@@ -147,6 +200,7 @@ fn known_speakers(
             }
             let name = entity_name(&entity, &entity_id);
             Some(Ok(Speaker {
+                usable: usable(&entity_id),
                 entity_id,
                 name,
                 embedding_count: voiceprints.embeddings.len(),

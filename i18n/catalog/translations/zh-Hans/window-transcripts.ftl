@@ -1814,7 +1814,7 @@ journal.window.speakers.copy.overview.known.voices.empty = 还没有学会识别
 
 journal.window.speakers.copy.overview.known.voices.header = 已知声音
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = 每个声音旁的标签说明识别这个声音有多大把握，与样本多少无关。
+journal.window.speakers.copy.overview.known.voices.quality.hint = 圆点表示已保存的声音样本听起来有多相似。
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = 最近
 
@@ -4260,6 +4260,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language }�
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language }语音中的英语词会按读音以天城文显示。
 
 journal.window.speakers.known.listen = 试听
+
+journal.window.speakers.known.inactive = 未用于声音匹配
 
 journal.window.speakers.known.close.player = 关闭播放器
 

@@ -2083,7 +2083,7 @@ journal.window.speakers.copy.overview.known.voices.empty = जर्नल न�
 
 journal.window.speakers.copy.overview.known.voices.header = पहचानी हुई आवाज़ें
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = हर आवाज़ के बगल का शब्द बताता है कि उसे कितने भरोसे से पहचाना गया है। वह उसकी मात्रा नहीं बताता।
+journal.window.speakers.copy.overview.known.voices.quality.hint = बिंदु दिखाते हैं कि सहेजे गए नमूनों की आवाज़ें कितनी मिलती-जुलती हैं।
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = हाल की
 
@@ -4846,6 +4846,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।
 
 journal.window.speakers.known.listen = सुनें
+
+journal.window.speakers.known.inactive = आवाज़ मिलाने के लिए इस्तेमाल नहीं होती
 
 journal.window.speakers.known.close.player = प्लेयर बंद करें
 

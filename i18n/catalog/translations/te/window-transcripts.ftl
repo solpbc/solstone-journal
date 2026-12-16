@@ -2041,7 +2041,7 @@ journal.window.speakers.copy.overview.known.voices.empty = ఇంకా మర�
 
 journal.window.speakers.copy.overview.known.voices.header = తెలిసిన గొంతులు
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = గొంతు పక్కన ఉన్న పదం గుర్తింపుపై ఎంత నమ్మకం ఉందో చెబుతుంది, ఆడియో ఎంత ఉందో కాదు.
+journal.window.speakers.copy.overview.known.voices.quality.hint = దాచిన స్వర నమూనాలు ఎంత దగ్గరగా వినిపిస్తాయో చుక్కలు చూపుతాయి.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = ఇటీవలి
 
@@ -4716,6 +4716,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } మాటల్లో వినిపించే ఇంగ్లీష్ పదాలు పలికిన విధంగా దేవనాగరిలో కనిపిస్తాయి.
 
 journal.window.speakers.known.listen = వినండి
+
+journal.window.speakers.known.inactive = స్వరాన్ని పోల్చడానికి ఉపయోగించడం లేదు
 
 journal.window.speakers.known.close.player = ప్లేయర్ మూసివేయండి
 

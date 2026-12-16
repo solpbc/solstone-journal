@@ -268,6 +268,7 @@ fn build_status_response(locale: &str, root: &Path) -> Result<Value, Box<Respons
             )));
         }
     };
+    let usable = crate::speakers_known::guest_usability(root, &live, Some(&owner_id));
     let entities: BTreeMap<String, FiledEntity> = live
         .into_iter()
         .map(|(folder, entity)| {
@@ -323,15 +324,16 @@ fn build_status_response(locale: &str, root: &Path) -> Result<Value, Box<Respons
             StatusCode::INTERNAL_SERVER_ERROR,
         ))
     })?;
-    let speakers = speakers_section(root, &entities, &admitted_speaker_ids).map_err(|detail| {
-        Box::new(err(
-            locale,
-            "speaker_command_failed",
-            "journal.window.speakers.error.that.speaker.command.didn.t.finish",
-            &detail.to_string(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ))
-    })?;
+    let speakers =
+        speakers_section(root, &entities, &admitted_speaker_ids, usable).map_err(|detail| {
+            Box::new(err(
+                locale,
+                "speaker_command_failed",
+                "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+                &detail.to_string(),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            ))
+        })?;
     let scan = scan_status_segments(&segments, &admitted_speaker_ids, &window_days);
     let quality = quality_status_with_preloaded(
         root,
@@ -785,6 +787,7 @@ fn speakers_section(
     root: &Path,
     entities: &BTreeMap<String, FiledEntity>,
     admitted_speaker_ids: &BTreeSet<String>,
+    mut usable: impl FnMut(&str) -> bool,
 ) -> Result<Value, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
     let mut speakers = Vec::new();
     for (id, filed) in entities {
@@ -822,7 +825,7 @@ fn speakers_section(
             .iter()
             .filter_map(|row| row.get("last_seen_ts").and_then(Value::as_i64))
             .max();
-        speakers.push(json!({"entity_id":id,"name":entity.get("name").cloned().unwrap_or_else(|| json!(id)),"embedding_count":archive.rows,"segment_count":segments.len(),"streams":streams,"last_seen_ts":last_seen,"intra_cosine_p25":Value::Null}));
+        speakers.push(json!({"entity_id":id,"usable":usable(id),"name":entity.get("name").cloned().unwrap_or_else(|| json!(id)),"embedding_count":archive.rows,"segment_count":segments.len(),"streams":streams,"last_seen_ts":last_seen,"intra_cosine_p25":Value::Null}));
     }
     Ok(Value::Array(speakers))
 }
@@ -1285,7 +1288,7 @@ mod tests {
             .map(|(id, _)| id.clone())
             .collect::<BTreeSet<_>>();
         assert_eq!(admitted.len(), 12);
-        let speakers = speakers_section(root.path(), &entities, &admitted).unwrap();
+        let speakers = speakers_section(root.path(), &entities, &admitted, |_| false).unwrap();
         assert_eq!(speakers.as_array().map(Vec::len), Some(4));
         assert_eq!(entities_dir_listing_count(), 1);
     }
@@ -1306,12 +1309,12 @@ mod tests {
         )]);
         let admitted = BTreeSet::from(["person".to_owned()]);
         assert_eq!(
-            speakers_section(root.path(), &entities, &admitted).unwrap(),
+            speakers_section(root.path(), &entities, &admitted, |_| false).unwrap(),
             json!([])
         );
         fs::write(entity.join("voiceprints.npz"), b"not a zip").unwrap();
         assert_eq!(
-            speakers_section(root.path(), &entities, &admitted).unwrap(),
+            speakers_section(root.path(), &entities, &admitted, |_| false).unwrap(),
             json!([])
         );
         fs::write(
@@ -1319,7 +1322,7 @@ mod tests {
             crate::speakers_npz::tests::colliding("embeddings.npy", b"x"),
         )
         .unwrap();
-        assert!(speakers_section(root.path(), &entities, &admitted).is_err());
+        assert!(speakers_section(root.path(), &entities, &admitted, |_| false).is_err());
     }
 
     #[test]
@@ -1396,7 +1399,7 @@ mod tests {
                 )
             })
             .collect::<BTreeMap<_, _>>();
-        let speakers = speakers_section(&root, &filed, &admitted).unwrap();
+        let speakers = speakers_section(&root, &filed, &admitted, |_| false).unwrap();
         assert_eq!(speakers.as_array().map(Vec::len), Some(1));
         assert_eq!(speakers[0]["entity_id"], "person");
 

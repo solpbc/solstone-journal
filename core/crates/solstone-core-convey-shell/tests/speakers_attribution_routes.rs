@@ -2502,3 +2502,103 @@ async fn owner_set_aside_clears_candidate_and_sets_no_cluster() {
     assert_eq!(awareness["voiceprint"]["status"], "no_cluster");
     assert!(awareness["voiceprint"]["detected_at"].is_null());
 }
+
+#[tokio::test]
+async fn speaker_evidence_regression_known_and_status_follow_current_labels() {
+    for (embedding, automatic) in [(unit(1.0, 0.0), true), (unit(0.0, 1.0), false)] {
+        let journal = build_person_admission_journal(PersonAdmissionMode::Valid);
+        let root = journal.root();
+        solstone_core_entity::save_voiceprints_batch(
+            root, "person",
+            &[solstone_core_entity::VoiceprintItem {
+                embedding,
+                metadata: json!({"day":DAY,"stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1}),
+            }],
+            &solstone_core_entity::EncoderIdentity {
+                id: "unresolved".to_owned(), sha256: "0".repeat(64), width: 256,
+            },
+        ).unwrap();
+        fs::rename(
+            root.join("entities/person"),
+            root.join("entities/guest-folder"),
+        )
+        .unwrap();
+        fs::rename(
+            root.join("entities/owner"),
+            root.join("entities/owner-folder"),
+        )
+        .unwrap();
+        let app = router(root.to_path_buf());
+        for (policy, method, usable) in [
+            (1, "acoustic", false),
+            (2, "acoustic", automatic),
+            (2, "user_assigned", true),
+            (2, "candidate", false),
+        ] {
+            set_labels(
+                root,
+                json!({"source":SOURCE,"attribution_policy":policy,
+                    "candidate_evidence":[{"entity_id":"person","sources":["speakers"]}],
+                    "labels":[{"sentence_id":1,"method":method,"confidence":"high","speaker":"person","attribution_policy":policy}]
+                }),
+            );
+            assert_guest_status(&app, usable).await;
+        }
+        set_labels(
+            root,
+            json!({"labels":[{"sentence_id":1,"method":"user_assigned","speaker":"person"}]}),
+        );
+        assert_guest_status(&app, true).await;
+        fs::remove_file(root.join("entities/owner-folder/owner_centroid.npz")).unwrap();
+        assert_guest_status(&app, false).await;
+        publish_owner_glow(root);
+        assert_guest_status(&app, solstone_core_segment::glow::ENABLED).await;
+        assert!(!root.join("awareness/voiceprint_evidence.json").exists());
+    }
+}
+
+async fn assert_guest_status(app: &axum::Router, usable: bool) {
+    for path in [
+        "/app/speakers/api/speakers/known",
+        "/app/speakers/api/status",
+    ] {
+        let (status, data) = get(app.clone(), path).await;
+        assert_eq!(status, StatusCode::OK, "{data}");
+        let speaker = data["speakers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["entity_id"] == "person")
+            .unwrap();
+        assert_eq!(speaker["embedding_count"], 1);
+        assert_eq!(speaker["usable"], usable, "{path}: {speaker}");
+    }
+}
+
+fn publish_owner_glow(root: &Path) {
+    let id = "12345678-abcd-abcd-abcd-123456789012";
+    let key = "150000_60";
+    let dir = root.join("chronicle").join(DAY).join(STREAM).join(key);
+    let receipts = root.join("config/glow/received");
+    fs::create_dir_all(&dir).unwrap();
+    fs::create_dir_all(&receipts).unwrap();
+    let manifest=json!({"id":id,"owner":true,"source":"glow","opened_at":"2026-08-08T15:00:00Z","duration_ms":1000,
+        "text":"","typing_ms":[],"media":[{"kind":"voice","file":"glow-0.gwav","at_ms":0}]}).to_string();
+    fs::write(dir.join("glow.json"), &manifest).unwrap();
+    fs::write(dir.join("events.jsonl"),json!({"record_type":"device_ingest","source":"glow","day":DAY,
+        "stream":STREAM,"segment":key,"cid":"test","files":[{"written":"glow.json","size":manifest.len(),
+        "sha256":format!("{:x}",Sha256::digest(manifest.as_bytes()))}]}).to_string()).unwrap();
+    fs::write(
+        receipts.join(id),
+        json!({"done":true,"day":DAY,"stream":STREAM,"key":key,"cid":"test"}).to_string(),
+    )
+    .unwrap();
+    let header = json!({"raw":"glow-0.gwav","speaker_evidence_version":"windowed-slots-v1",
+       "speaker_evidence":"single","speaker_evidence_multi_fraction":0.0,"_solstone_processing":{"state":"analyzed"}});
+    fs::write(
+        dir.join("glow-0.gtext"),
+        format!("{header}\n{}", json!({"sentence_id":1})),
+    )
+    .unwrap();
+    write_embeddings(&dir.join("glow-0.gnpz"), &[unit(0., 1.)]);
+}

@@ -1819,7 +1819,7 @@ journal.window.speakers.copy.overview.known.voices.empty = အခြားသူ
 
 journal.window.speakers.copy.overview.known.voices.header = သိထားသည့် အသံများ
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = အသံတစ်ခုစီဘေးရှိ စာသားက ထိုအသံကို မှတ်မိနိုင်မှု မည်မျှ ယုံကြည်ရကြောင်း ပြသည်။ အသံ ပမာဏကို မပြပါ။
+journal.window.speakers.copy.overview.known.voices.quality.hint = သိမ်းထားသော အသံနမူနာများ မည်မျှဆင်တူကြောင်း အစက်များက ပြသည်။
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = လတ်တလော
 
@@ -4265,6 +4265,8 @@ journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။
 
 journal.window.speakers.known.listen = နားထောင်
+
+journal.window.speakers.known.inactive = အသံတိုက်ဆိုင်စစ်ဆေးရန် မသုံးပါ
 
 journal.window.speakers.known.close.player = ဖွင့်စက် ပိတ်
 

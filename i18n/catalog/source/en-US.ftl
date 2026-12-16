@@ -13595,7 +13595,7 @@ journal.window.speakers.copy.overview.known.voices.empty = no one else's voice h
 
 journal.window.speakers.copy.overview.known.voices.header = known voices
 
-journal.window.speakers.copy.overview.known.voices.quality.hint = the word beside each voice shows how confidently it's recognized, not how much of it there is.
+journal.window.speakers.copy.overview.known.voices.quality.hint = the dots show how alike the saved samples sound.
 
 journal.window.speakers.copy.overview.known.voices.sorts.item1 = recent
 
@@ -31033,6 +31033,8 @@ journal.window.entities.voice.audio.unavailable = audio sample unavailable
 journal.window.entities.voice.removed.done = voice sample removed.
 
 journal.window.speakers.known.listen = listen
+
+journal.window.speakers.known.inactive = not used for voice matching
 
 journal.window.speakers.known.close.player = close player
 

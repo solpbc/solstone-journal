@@ -5279,6 +5279,10 @@ function runOverview(ctx, page) {
     clearTimeout(relabelPollTimer);
     if (data?.relabel && (data.relabel.state === 'running' || data.relabel.state === 'waiting')) {
       relabelPollTimer = setTimeout(loadOwner, 5000);
+    } else if (relabelPollTimer !== null) {
+      // A relabel can change which saved guest samples have support.
+      relabelPollTimer = null;
+      loadKnown();
     }
   }
 
@@ -5339,7 +5343,7 @@ function runOverview(ctx, page) {
       </div>
     `;
     document.getElementById('spkBuildOwner')?.addEventListener('click', () => {
-      fetch('/app/speakers/api/owner/build-from-tags', {method: 'POST'}).then(loadOwner);
+      fetch('/app/speakers/api/owner/build-from-tags', {method: 'POST'}).then(refreshOwnerAndKnown);
     });
   }
 
@@ -5479,7 +5483,7 @@ function runOverview(ctx, page) {
           sentence_id: sample.sentence_id,
           audio_sha256: sample.audio_sha256,
         }),
-      }).then(loadOwner);
+      }).then(refreshOwnerAndKnown);
     });
 
     document.getElementById('spkOwnerReject')?.addEventListener('click', () => {
@@ -5488,7 +5492,7 @@ function runOverview(ctx, page) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version }),
-      }).then(loadOwner);
+      }).then(refreshOwnerAndKnown);
     });
 
     document.getElementById('spkOwnerSetAside')?.addEventListener('click', () => {
@@ -5497,7 +5501,7 @@ function runOverview(ctx, page) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version }),
-      }).then(loadOwner);
+      }).then(refreshOwnerAndKnown);
     });
   }
 
@@ -5630,7 +5634,7 @@ function runOverview(ctx, page) {
       fetch('/app/speakers/api/owner/undo', { method: 'POST' })
         .then((response) => {
           if (!response.ok) throw new Error(`undo answered ${response.status}`);
-          loadOwner();
+          refreshOwnerAndKnown();
           loadQuality();
         })
         .catch((err) => {
@@ -5818,6 +5822,11 @@ function runOverview(ctx, page) {
       host.replaceChildren?.();
       host.hidden = true;
     }
+  }
+
+  function refreshOwnerAndKnown() {
+    loadOwner();
+    loadKnown();
   }
 
   function loadOwner() {
@@ -6010,12 +6019,12 @@ function runOverview(ctx, page) {
       entry.items = entry.items.filter((item) => item.key !== sample.key);
       entry.total = Math.max(0, entry.total - 1);
       if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
-      speaker.embedding_count = Math.max(0, Number(speaker.embedding_count || 0) - 1);
+      // Removing even one sample can leave a voice without a match.
+      loadKnown();
       entry.status = window.JournalI18n.render('journal.window.entities.voice.removed.done');
       if (entry.total === 0) {
         knownListenState.expandedId = null;
         knownListenState.cache.delete(speaker.entity_id);
-        loadKnown();
         return;
       }
       if (entry.items.length === 0 && entry.total > 0) {
@@ -6170,7 +6179,8 @@ function runOverview(ctx, page) {
           <h3 class="spk-card-title">${escapeHtml(speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'))}</h3>
           <p class="spk-card-line">${window.JournalI18n.renderHtml(count === 1 ? 'journal.window.speakers.known.count.sample.one' : 'journal.window.speakers.known.count.sample.other', [['count', count.toLocaleString(locale)]])} · ${window.JournalI18n.renderHtml(segCount === 1 ? 'journal.window.speakers.known.count.segment.one' : 'journal.window.speakers.known.count.segment.other', [['count', segCount.toLocaleString(locale)]])}</p>
           <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_CARD_LAST_HEARD_PREFIX)}: ${relativeTime(speaker.last_seen_ts)}</p>
-          ${cohesion(speaker.intra_cosine_p25)}
+          ${speaker.usable === true ? cohesion(speaker.intra_cosine_p25)
+            : `<span class="spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.known.inactive')}</span>`}
         </a><div class="spk-known-footer">
           ${count > 0 ? `<button type="button" class="spk-known-listen-btn${expanded ? ' is-open' : ''}" data-spk-listen="${escapeHtml(speaker.entity_id)}" aria-expanded="${expanded ? 'true' : 'false'}">${escapeHtml(listenLabel)}</button>` : ''}
           <a class="spk-samples-link" href="/app/entities?tab=voice#${encodeURIComponent(speaker.entity_id)}">${escapeHtml(allSamplesLabel)}</a>
@@ -6312,6 +6322,7 @@ function runOverview(ctx, page) {
         // "no one else's voice has been learned yet" state — the app told the
         // owner their known voices were gone. A failed read says so, and the
         // bare fetch above swallowed an HTTP error into that same lie.
+        lastKnownData = null;
         window.logError?.(err, { context: 'speakers-known' });
         knownContainer.innerHTML = window.SurfaceState.error({
           heading: KNOWN_LOAD_ERROR,
@@ -6418,7 +6429,7 @@ function runOverview(ctx, page) {
   }
 
   function openOverviewDiscoveryCluster(clusterId, trigger, options) {
-    const key = String(clusterId || '');
+    const key = String(clusterId ?? '');
     const cluster = discoveryClustersById.get(key);
     if (!cluster) return false;
     openOverviewWhoIsThis(cluster, trigger || null, options);
@@ -6545,20 +6556,17 @@ function runOverview(ctx, page) {
     }
     const renderCluster = (cluster) => `
       <div class="spk-discovery-card" data-cluster-id="${escapeHtml(cluster.cluster_id)}">
-        <h3 class="spk-card-title">${escapeHtml(cluster.suggested_name || window.JournalI18n.render('journal.window.speakers.status.text.not.yet.named'))}</h3>
-        <p class="spk-card-line">${window.JournalI18n.renderHtml('journal.window.speakers.discovery.sample.count', [...speakerCountArgs('count', cluster.size || cluster.count || 0)])}</p>
+        <h3 class="spk-card-title">${escapeHtml(window.JournalI18n.render('journal.window.speakers.status.text.not.yet.named'))}</h3>
+        <p class="spk-card-line">${window.JournalI18n.renderHtml('journal.window.speakers.discovery.sample.count', [...speakerCountArgs('count', cluster.size || cluster.count || 0)])} &middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.segment.count', [...speakerCountArgs('count', cluster.segment_count)])}</p>
         <div class="spk-discovery-actions">
           <button type="button" class="spk-overview-btn spk-who-trigger" aria-haspopup="dialog" aria-expanded="false">${escapeHtml(COPY.SPK_ACTION_WHO_IS_THIS || '')}</button>
         </div>
       </div>
     `;
-    const named = clusters.filter(cluster => String(cluster.suggested_name || '').trim());
-    const unnamed = clusters.filter(cluster => !String(cluster.suggested_name || '').trim());
     const wasOpen = discoveryContainer.querySelector('details')?.open || false;
     // G1-206: paired with the known-voices disclosure above, which holds the
     // voices that already carry a placeholder name.
-    discoveryContainer.innerHTML = named.map(renderCluster).join('') + (unnamed.length
-      ? `<details ${wasOpen ? 'open' : ''}><summary>${window.JournalI18n.renderHtml('journal.window.speakers.discovery.unlabeled.count', [...speakerCountArgs('count', unnamed.length)])}</summary>${unnamed.map(renderCluster).join('')}</details>` : '');
+    discoveryContainer.innerHTML = `<details ${wasOpen ? 'open' : ''}><summary>${window.JournalI18n.renderHtml('journal.window.speakers.discovery.unlabeled.count', [...speakerCountArgs('count', clusters.length)])}</summary>${clusters.map(renderCluster).join('')}</details>`;
     discoveryContainer.querySelectorAll('.spk-discovery-card').forEach((card) => {
       const trigger = card.querySelector('.spk-who-trigger');
       const cluster = discoveryClustersById.get(card.dataset.clusterId);

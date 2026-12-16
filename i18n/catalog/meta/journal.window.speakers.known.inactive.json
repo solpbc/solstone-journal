@@ -1,0 +1,16 @@
+{
+  "description": "Status on a saved voice that cannot be used to match speech.",
+  "context": "Journal window, speakers view. Saved samples remain available for listening.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10dfe4212d2e3ad6547c6e2879e052a601fb51e0bc62a59ef26a67f437b97150",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

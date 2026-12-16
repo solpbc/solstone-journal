@@ -595,8 +595,8 @@ async function selectLandingCases(manifestDir) {
   assert.ok(sorts.length >= 2, 'there are sorts to pick between');
 
   // Known voices to sort, so the sort stays shown.
-  const known = { speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 3, segment_count: 2 }] };
-  const answers = (url, opts) => (new URL(url, kit.ORIGIN).pathname === '/app/speakers/api/speakers/known' ? known : kit.journal(copy)(url, opts));
+  const known = { speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 2, segment_count: 2, intra_cosine_p25: 0.9, usable: true }] };
+  const answers = (url, opts) => (new URL(url, kit.ORIGIN).pathname === '/app/speakers/api/speakers/known' ? structuredClone(known) : kit.journal(copy)(url, opts));
 
   // The page as it ships: the shell's focus helpers, on the page's clock, before the view.
   async function boot(address) {
@@ -734,7 +734,7 @@ async function selectLandingCases(manifestDir) {
     assert.ok(p.doc.activeElement === sortSelect, 'the list drawn again leaves focus on the same sort');
   });
 
-  await pickCase('known voices: listen fetches hydrated samples on demand, steps, and removes via inline confirmation', async () => {
+  async function removeSecondSample(refresh) {
     const p = await boot('/app/speakers/');
     assert.strictEqual(
       p.calls.filter((c) => c.url.includes('/voice-samples')).length,
@@ -781,9 +781,41 @@ async function selectLandingCases(manifestDir) {
     assert.ok(removeCall, 'confirming posts sample removal');
     const removePayload = typeof removeCall.body === 'string' ? JSON.parse(removeCall.body) : removeCall.body;
     assert.strictEqual(removePayload?.key, 'k2', 'posts the currently viewed sample key');
+    assert.ok(expanded.querySelector('.spk-dots'));
+    const isKnown = (call) => call.url.startsWith('/app/speakers/api/speakers/known?');
+    assert.strictEqual(p.calls.filter(isKnown).length, 1);
+    p.holds.push(isKnown);
     removeCall.answer({ removed: 1 });
     await kit.settle();
+    const reads = p.calls.filter(isKnown);
+    assert.strictEqual(reads.length, 2, 'removal refreshes matching even with a sample left');
+    reads[1].answer(refresh || { error: 'read failed' }, refresh ? 200 : 500);
+    await kit.settle();
+    return p;
+  }
+
+  await pickCase('known voices: removing the only matching sample leaves the remaining sample playable', async () => {
+    const p = await removeSecondSample({ speakers: [{ ...known.speakers[0], usable: false, embedding_count: 1 }] });
+    assert.ok(!p.q('.spk-known-card .spk-dots'));
+    assert.ok(p.q('.spk-known-card').textContent.includes('not used for voice matching'));
     assert.ok(p.q('.spk-known-card--expanded').textContent.includes('first clip quote'), 'remaining sample stays visible after removal');
+  });
+
+  await pickCase('known voices: removing a sample keeps the refreshed similarity when matching remains available', async () => {
+    const p = await removeSecondSample({ speakers: [{ ...known.speakers[0], embedding_count: 1, intra_cosine_p25: null }] });
+    assert.ok(p.q('.spk-known-card--expanded').textContent.includes(copy.SPK_OVERVIEW_COHESION_UNMEASURED));
+  });
+
+  await pickCase('known voices: a failed refresh after removal stays visible through filtering', async () => {
+    const p = await removeSecondSample(null);
+    const container = p.byId('spkKnownVoices');
+    assert.ok(container.querySelector('.surface-state--error'));
+    const filter = p.byId('spkKnownFilter');
+    filter.value = 'ada';
+    p.doc.dispatch(filter, { type: 'input' });
+    await kit.settle();
+    assert.ok(container.querySelector('.surface-state--error'));
+    assert.ok(!p.q('.spk-known-card'));
   });
 }
 
