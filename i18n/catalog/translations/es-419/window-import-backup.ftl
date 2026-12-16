@@ -174,7 +174,11 @@ journal.window.backup.age.elapsed.week =
        *[other] hace { $count } semanas
     }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -220,6 +224,12 @@ journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
 journal.window.backup.copy.management.teardown.hosted.done = se desactivó y eliminó la copia de seguridad. administra la copia de seguridad cifrada en el portal de servicios.
+
+journal.window.backup.copy.offload.help.budget.gb = espacio máximo en esta computadora para el contenido multimedia original (audio, video y fotogramas de pantalla) antes de que los originales más antiguos con copia de seguridad se incluyan en la lista para quitarlos.
+
+journal.window.backup.copy.offload.help.floor.gb = espacio libre mínimo que se debe mantener en esta unidad.
+
+journal.window.backup.copy.offload.labels.under.one.mb = menos de 1 { $slot1 }
 
 journal.window.backup.copy.offload.stakes.v2 = el traslado de contenido multimedia verifica tu copia de seguridad y luego muestra los originales anteriores en la página de originales. no se quita nada de esta computadora hasta que lo apruebes ahí. después, tu copia de seguridad cifrada guarda la única copia, que solo se abre con tu clave de recuperación.
 
@@ -477,6 +487,18 @@ journal.window.backup.verification.parts.checked =
     }
 
 journal.window.backup.verification.parts.checked.all = se revisó toda tu copia de seguridad esta semana.
+
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } día
+        [many] { $count } de días
+       *[other] { $count } días
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+        [one] { $count } archivo
+        [many] { $count } de archivos
+       *[other] { $count } archivos
+    }
 
 journal.window.handoff.spl.relay.rejected.with.status = el servidor de retransmisión no pudo terminar de configurar tu red privada (error { $http_status }).
 
@@ -4897,7 +4919,7 @@ journal.window.import.day.one.version = tu diario puede leer exportaciones de { 
 
 journal.window.import.keep.name = Google Takeout
 
-journal.window.import.keep.description = trae tus notas, listas y archivos adjuntos de Google Keep
+journal.window.import.keep.description = trae tus notas, listas y archivos adjuntos de Google Keep y tus blogs de Blogger desde una exportación de Google Takeout
 
 journal.window.import.keep.pick = elige tu archivo ZIP de Google Takeout
 

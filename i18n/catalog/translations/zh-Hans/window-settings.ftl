@@ -234,6 +234,8 @@ journal.window.settings.button.label.no.icon = 无图标
 
 journal.window.settings.button.label.no.icon.dot.only = 无图标（仅圆点）
 
+journal.window.settings.button.label.notices = 通知
+
 journal.window.settings.button.label.preview = 预览
 
 journal.window.settings.button.label.profile = 资料
@@ -561,7 +563,11 @@ journal.window.settings.config.detail.macos.backend = 后端无效：{ $slot1 } 
 
 journal.window.settings.config.detail.no.section.specified = 未指定部分
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = 拥有者名称不能是路径
+journal.window.settings.config.detail.owner.name.invalid = 用纯文本输入你的名字。
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = 输入名称，而不是文件路径。
+
+journal.window.settings.config.detail.owner.name.placeholder = 输入你常用的名字，而不是通用标签。你的 journal 用它来区分你和其他人。
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = 头像建议只在电脑上的 journal 里运行
 
@@ -993,7 +999,7 @@ journal.window.settings.field.label.aliases = 别名
 
 journal.window.settings.field.label.audio.with.no.speech = 没有语音的音频
 
-journal.window.settings.field.label.backend = 后端
+journal.window.settings.field.label.backend = 语音引擎
 journal.window.settings.field.label.backend.european.baseline = 欧洲语言后端
 
 journal.window.settings.field.label.bio = 简介
@@ -1373,6 +1379,8 @@ journal.window.settings.group.label.help = 帮助
 
 journal.window.settings.group.label.identity = 身份
 
+journal.window.settings.group.label.notices = 通知
+
 journal.window.settings.group.label.overview = 概览
 
 journal.window.settings.group.label.this.computer = 这台电脑
@@ -1546,7 +1554,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = 自动 - �
 
 journal.window.settings.option.label.confidential.processing = confidential processing
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - 强制处理器运行时
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - 仅使用处理器
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - 强制 { $slot2 } 运行时
 
@@ -1571,6 +1579,8 @@ journal.window.settings.option.label.local.model = 本地模型
 journal.window.settings.option.label.low = 低
 
 journal.window.settings.option.label.normal = 正常
+
+journal.window.settings.option.label.notices = 通知
 
 journal.window.settings.option.label.profile = 资料
 
@@ -1723,6 +1733,8 @@ journal.window.settings.plaud.response.auth = { $provider } 不再接受已保�
 journal.window.settings.plaud.response.busy = 你的 journal 已在检查 { $provider }。等它结束后再重试。
 
 journal.window.settings.plaud.response.callback.invalid = 那不是来自 { $provider } 的登录地址。从浏览器地址栏复制完整地址后再试一次。
+
+journal.window.settings.plaud.response.credentials.unreadable = 你的 journal 无法读取你保存的 { $provider } 登录信息。重新登录，或检查 journal 的存储空间。
 
 journal.window.settings.plaud.response.download = 未能从 { $provider } 下载一个录音文件。稍后再查，或者在开启每小时同步时，你的 journal 会重试。
 
@@ -2767,6 +2779,8 @@ journal.window.settings.removal.source.recording.meeting.audio = 会议音频
 
 journal.window.settings.removal.source.text.text = 文本
 
+journal.window.settings.request.failed.network = 现在无法连上你的 journal。检查它是否正在运行，然后重试。
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = 天数必须是正整数
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled 必须是布尔值
@@ -2872,6 +2886,8 @@ journal.window.settings.section.heading.profile = 资料
 
 journal.window.settings.section.heading.removal.history = 移除历史
 
+journal.window.settings.section.heading.storage = 存储空间
+
 journal.window.settings.section.heading.sync = 同步
 
 journal.window.settings.section.heading.transcription = 转写
@@ -2882,7 +2898,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = 打开�
 
 journal.window.settings.section.heading.vision = 视觉
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = 你的原始媒体（音频、视频、屏幕帧）
+journal.window.settings.section.heading.your.original.media.audio.video.screen = 原始媒体（音频、视频、屏幕帧）
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = 未能添加分面
 
@@ -3118,6 +3134,8 @@ journal.window.settings.storage.warning.disk = 磁盘已使用{ $slot1 }{ $curre
 
 journal.window.settings.storage.warning.media = 原始媒体占用{ $slot1 }{ $current }{ $slot2 }{ $slot3 }（阈值：{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。你可以调整保留设置，或选择“列出待检查的原始文件”来查看哪些原始媒体可以移除。
 
+journal.window.settings.storage.warning.media.gb = 原始媒体占用 { $current } GB（阈值：{ $threshold } GB）。你可以调整保留设置，或选择“列出待检查的原始文件”来查看哪些原始媒体可以移除。
+
 journal.window.settings.storage.warning.no.automatic.removal = 你的 journal 已设为始终保留原始媒体，因此不会自动向列表中添加任何内容。
 
 journal.window.settings.stream.override.description = 为单个数据流改用其他保留模式。
@@ -3159,6 +3177,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = 在 linux 和 windows 上通过随附的 { $slot1 } 辅助程序（mudler/{ $slot2 }）在本机进行语音识别。在 linux 上运行 `{ $slot3 }` 会下载语音模型；在 windows 上模型随 journal 一同附带。
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = 这台电脑本地（linux 和 windows）
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = 这台设备本地
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - 本地处理
 
@@ -3599,11 +3621,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = 有音频正
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = 每小时自动从 { $slot1 } 同步你的录音文件。
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = 未以通知形式显示的后台错误。
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = 未以通知形式显示的后台错误
 
 journal.window.settings.visible.text.backup = 备份
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = 用于 AI 模板中对你的简短介绍
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = 用于摘要和笔记的简短自我介绍
 
 journal.window.settings.visible.text.build.the.list.of.original.media = 根据保留设置列出可移除的原始媒体。只有你在原始文件页面批准后，才会移除内容。
 
@@ -3875,7 +3897,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = 称呼�
 
 journal.window.settings.visible.text.preview = 预览
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = 模板中使用的代词（主格/宾格/所有格/反身代词）
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = 摘要和笔记中使用的代词（主格/宾格/所有格/反身代词）
 
 journal.window.settings.visible.text.raw.media = 原始媒体
 
@@ -3889,6 +3911,8 @@ journal.window.settings.visible.text.results = 结果
 
 journal.window.settings.visible.text.retry = 重试
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = 这台电脑上用于本地转写的硬件
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = 这台主机上 { $slot1 } 的运行时偏好
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = 这台电脑上 { $slot1 } 辅助程序的运行时偏好
@@ -3901,9 +3925,9 @@ journal.window.settings.visible.text.see.in.status = 在状态中查看 ›
 
 journal.window.settings.visible.text.segments = 段
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = 语音转文本后端与处理设置。
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = 语音转文本与处理设置。
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = 用于转写的语音转文本引擎
+journal.window.settings.visible.text.speech.to.text.engine.to.use = 用于将语音转为文本的引擎
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = 无法测量存储空间用量。你的保留设置仍然可用。{ $slot1 }
 
@@ -3973,7 +3997,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = 你的法�
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = 你的 { $slot1 } 会议会按发生时间进入你的 journal，并附带转写和笔记。新增和编辑过的会议会在一小时内同步进来。
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = 用于 AI 模板和转写的个人身份信息。
+journal.window.settings.visible.text.your.identity.information.used.in.ai = 用于摘要、笔记和转写的个人身份信息。
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = 你的 journal 会保存该密钥，且仅用于从 { $slot1 } 读取你的笔记。
 
@@ -4034,6 +4058,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 必须是字符串列表
 
 journal.window.settings.vision.detail.unknown.category = 未知类别：{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = 你的 journal 无法保存来自 { $account } 的新内容。检查你的 journal 是否有可用空间。已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.state.attn.storage.short = 无法保存来自 { $account } 的新内容。检查你的 journal 是否有可用空间。
 
 journal.window.sources.catalog.category.ai.chats = AI 对话
 
@@ -4137,6 +4165,10 @@ journal.window.sources.copy.retry.try.again = 重试
 
 journal.window.sources.copy.title.sources = 来源
 
+journal.window.sources.devices.attention = 来自这台设备的部分内容未能送到你的 journal。
+
+journal.window.sources.devices.attention.with.sources = 你的 journal 从这台设备接收 { $sources } 时遇到问题。
+
 journal.window.sources.devices.heading = 设备
 
 journal.window.sources.devices.kind.label = { $kind ->
@@ -4164,6 +4196,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 journal.window.sources.devices.scope.generic = 在那台设备上的 solstone 应用中更改分享内容。
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+       *[other] { $count } 台设备等待首次上传
+    }
 
 journal.window.sources.discovery.device.active = 已在 { $devices } 上使用
 
@@ -4199,7 +4235,7 @@ journal.window.sources.discovery.reset = 显示全部
 
 journal.window.sources.discovery.search.aria = 搜索可添加的来源
 
-journal.window.sources.discovery.search.placeholder = 搜索同步、导入器或设备来源…
+journal.window.sources.discovery.search.placeholder = 搜索同步、导入器或设备…
 
 journal.window.sources.email.attention.password.alert = Gmail 已停止接受此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。在 Google 中创建新的应用专用密码并保存在这里以继续同步；已在你的 journal 中的邮件会保留。
 
@@ -4489,6 +4525,8 @@ journal.window.sources.email.error.preview = 无法更新邮件数量。重试�
 
 journal.window.sources.email.error.rate.limited = 你的邮件服务器要求你的 journal 降低频率。等待几分钟后重试。
 
+journal.window.sources.email.error.storage = 你的 journal 无法保存来自电子邮件的内容。检查你的 journal 是否有可用空间，然后重试。已在你的 journal 中的邮件会保留。
+
 journal.window.sources.email.error.sync.incomplete = 最近几次电子邮件同步在完成前停止了。你的 journal 会自行继续尝试，你也可以立即重试；已在你的 journal 中的邮件会保留。
 
 journal.window.sources.email.error.tls.failed = 无法与此邮件服务器建立安全的 TLS 连接。检查服务器地址、端口和连接安全性，然后重试。
@@ -4598,7 +4636,7 @@ journal.window.sources.email.files.originals.label = 同时保留原始文件
 
 journal.window.sources.email.files.originals.later = 已在你的 journal 中的文件仍只保留从中读取的内容。
 
-journal.window.sources.email.gmail.disconnect.modal.body = 这会移除你保存的 Google 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。
+journal.window.sources.email.gmail.disconnect.modal.body = 已在你的 journal 中的邮件会保留。断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。
 
 journal.window.sources.email.gmail.error.denied = 已在 Google 中取消登录。重试，或在下方使用 Google 应用专用密码。
 
@@ -4616,7 +4654,7 @@ journal.window.sources.email.gmail.fold.index = 你的 journal 会保存一份�
 
 journal.window.sources.email.gmail.fold.provider = 如果你为 journal 选择了外部模型提供商，journal 发给该提供商的内容适用其条款。
 
-journal.window.sources.email.gmail.fold.revoke = 断开连接会移除你保存的 Google 登录并停止同步。你也可以随时在 Google 账户的第三方访问设置中移除 solstone；更改你的 Google 密码同样会停止此登录。
+journal.window.sources.email.gmail.fold.revoke = 断开连接会停止这里的邮件同步，并移除你保存的 Google 登录。可行时，你的 journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你为此账户使用 Google 登录的其他 journal 也会退出登录。你也可以在 Google 账户的第三方访问设置中移除 solstone。
 
 journal.window.sources.email.gmail.fold.scan = 你的 journal 通过 Google 的邮件接口检查邮箱，先为邮件头建立索引，再只保存你选择的邮件。在你选择之前，不会有任何内容进入你的 journal。
 
@@ -4676,9 +4714,15 @@ journal.window.sources.email.gmail.recover.scope = Google 应用专用密码会�
 
 journal.window.sources.email.gmail.recover.submit = 使用应用专用密码连接
 
+journal.window.sources.email.gmail.recover.warning = 切换到应用专用密码会移除你已保存的 Google 登录。
+
 journal.window.sources.email.gmail.sign.in = 使用 Google 登录
 
 journal.window.sources.email.gmail.signin.starting = 正在打开 Google 登录…
+
+journal.window.sources.email.gmail.signin.warning = 如果 Google 向你的 journal 授予了访问权限，但你的 journal 无法使用这项登录，journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你的其他对你所选账户采用“使用 Google 登录”的 journal 也会退出登录。
+
+journal.window.sources.email.gmail.signout.warning = 可行时，你的 journal 会请求 Google 移除访问权限。如果 Google 移除了访问权限，你的其他对这个账户采用“使用 Google 登录”的 journal 也会退出登录。
 
 journal.window.sources.email.gmail.stopped.alert = 此 Google 登录已失效，因此目前没有新邮件进来。如果你在另一个 journal 中断开了这个 Google 账户、更改了 Google 密码、在 Google 中移除了访问权限，或 Google 停止允许 solstone 登录，都可能出现此情况。已在你的 journal 中的邮件会保留。
 
@@ -4822,6 +4866,8 @@ journal.window.sources.email.row.attention.incomplete = 最近几次电子邮件
 
 journal.window.sources.email.row.attention.password = Gmail 已停止接受此应用专用密码。目前没有新邮件进来。
 
+journal.window.sources.email.row.attention.storage = 无法保存新邮件。检查你的 journal 是否有可用空间。
+
 journal.window.sources.email.row.attention.unreachable = 现在连不上 Gmail。目前没有新邮件进来。
 
 journal.window.sources.email.row.bringing.in = 正在导入 { $done } / { $total } 封邮件
@@ -4917,6 +4963,8 @@ journal.window.sources.email.steady.action.check = 立即检查
 
 journal.window.sources.email.steady.action.password = 使用新密码
 
+journal.window.sources.email.steady.action.switch = 切换邮箱
+
 journal.window.sources.email.steady.boundary.fold.body = 如果你在邮箱中删除了一封你回复过的邮件，你的回复仍会保留，只是不再附带已删除的那封邮件。仅属于已删除邮件的附件会随之移除。
 
 journal.window.sources.email.steady.boundary.fold.summary = 回复和附件会怎样
@@ -4976,6 +5024,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = 早于过去 30 �
 journal.window.sources.email.steady.fact.sent = 找到的已发送邮件
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } 至今天
+
+journal.window.sources.email.switch.banner = 当前邮箱：{ $account }。只有在你完成连接新邮箱后，切换才会替换当前邮箱。
+
+journal.window.sources.email.switch.banner.back = 保留 { $account }
 
 journal.window.sources.email.title = 电子邮件
 
@@ -5064,6 +5116,120 @@ journal.window.sources.granola.row.off = { $quantity ->
 
 journal.window.sources.granola.row.ready = 用 { $granola } 个人 API 密钥连接，将会议导入你的 journal。
 
+journal.window.sources.ha.add = 连接另一个家
+
+journal.window.sources.ha.address = Home Assistant 地址
+
+journal.window.sources.ha.alone = 仅家中事件
+
+journal.window.sources.ha.cancel = 取消
+
+journal.window.sources.ha.change = 如果你选择其他人员，你的 journal 从现在起会开始保存该人员的到家和离家记录。
+
+journal.window.sources.ha.check = 立即检查
+
+journal.window.sources.ha.checked = 上次检查
+
+journal.window.sources.ha.confirm = 开始同步
+
+journal.window.sources.ha.connect = 登录 Home Assistant
+
+journal.window.sources.ha.date = 开始日期（可选）
+
+journal.window.sources.ha.description = 将到家、离家、门和锁的变化、门铃响起、警报以及电源变化带入你的 journal。
+
+journal.window.sources.ha.disconnect = 断开连接
+
+journal.window.sources.ha.earliest = 找到的最早变化
+
+journal.window.sources.ha.edit = 更改地址或人员
+
+journal.window.sources.ha.empty = 还没有时刻。
+
+journal.window.sources.ha.error.address = 输入 Home Assistant 的家庭网络地址，不要包含页面名称或登录信息。
+
+journal.window.sources.ha.error.busy = 另一次检查或登录正在进行。稍后重试。
+
+journal.window.sources.ha.error.cancelled = 这次登录已结束。重新开始以便连接。
+
+journal.window.sources.ha.error.changed = 地址或账户已更改。检查地址并重新登录。
+
+journal.window.sources.ha.error.date = 选择今天或更早的日期。
+
+journal.window.sources.ha.error.gap = 历史记录里缺少 Home Assistant 中的一项变化。检查 Home Assistant 记录哪些设备。
+
+journal.window.sources.ha.error.history = 检查 Home Assistant 中是否已启用历史记录。
+
+journal.window.sources.ha.error.large = 历史记录太多，无法一次读取。
+
+journal.window.sources.ha.error.login = 重新登录 Home Assistant 以继续检查。
+
+journal.window.sources.ha.error.response = 你的 journal 无法读取 Home Assistant 发来的回复。检查你的 Home Assistant 版本。
+
+journal.window.sources.ha.error.selection = 重新选择你对应的人员。你的 journal 仍可保存家中事件。
+
+journal.window.sources.ha.error.storage = 你的 journal 无法读取或保存此连接。检查你的 journal 所在磁盘的空间和权限。
+
+journal.window.sources.ha.error.tracker = 此人员没有追踪器。在 Home Assistant 中关联一个，以便保存到家和离家记录。
+
+journal.window.sources.ha.error.trust = 选择 HTTPS 或确认你信任这个家庭网络。
+
+journal.window.sources.ha.error.unsupported = 你的 journal 无法确认这个地址是否支持登录。检查地址和你的 Home Assistant 版本。
+
+journal.window.sources.ha.example = 使用你在家里打开的地址，包括 http:// 或 https:// 以及端口。这台设备和你的 journal 都需要能连上它。
+
+journal.window.sources.ha.finish = 完成登录
+
+journal.window.sources.ha.grant = 在你的家庭网络中登录。Home Assistant 会给你的 journal 和你相同的访问权限，包括控制设备。你的 journal 使用这项访问权限读取 Home Assistant，绝不用它控制设备。
+
+journal.window.sources.ha.latest = 最新时刻
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = 还没有
+
+journal.window.sources.ha.no.devices = 还没有受支持的设备。连接后，你的 journal 会自动检查新设备。
+
+journal.window.sources.ha.off = 已断开连接
+
+journal.window.sources.ha.open = 打开 Home Assistant
+
+journal.window.sources.ha.paste = 如果浏览器无法打开最后一个页面，复制它的完整地址并粘贴到这里
+
+journal.window.sources.ha.pause = 暂停
+
+journal.window.sources.ha.paused = 已暂停
+
+journal.window.sources.ha.person = 你的 journal 会保存这个人的位置变化，包括已命名的地点。它会跳过其他所有人的位置历史。
+
+journal.window.sources.ha.range = 此项留空则从过去 10 天开始。运行期间每 5 分钟检查一次。Home Assistant 保留的历史可能更少。
+
+journal.window.sources.ha.recent = 近期时刻
+
+journal.window.sources.ha.remove = 断开连接会停止新的检查，并保留已保存的时刻。要移除某个时刻，打开它所在的那一天，并把它移到回收站。
+
+journal.window.sources.ha.resume = 继续
+
+journal.window.sources.ha.retry = 重试
+
+journal.window.sources.ha.revoke = 你的 journal 已移除这项登录。打开你的 Home Assistant 个人资料，在安全一栏下撤销访问权限。
+
+journal.window.sources.ha.since = 检查起始时间
+
+journal.window.sources.ha.through = 已检查至
+
+journal.window.sources.ha.trust = 我信任这个家庭网络。使用 HTTP 时，能读取流量的人可能以我的身份登录并控制我的设备。
+
+journal.window.sources.ha.unavailable = 你的 journal 无法连上 Home Assistant。检查地址和家庭网络。
+
+journal.window.sources.ha.untracked = 无追踪器
+
+journal.window.sources.ha.waiting = 完成登录，然后回到这里。
+
+journal.window.sources.ha.who = 哪个人是你？
+
+journal.window.sources.ha.working = 正在检查 Home Assistant…
+
 journal.window.sources.lede.when.your.devices.last.added.something = 你的设备上次向你的 journal 添加内容的时间。
 
 journal.window.sources.months.label.april = 4月
@@ -5089,6 +5255,10 @@ journal.window.sources.months.label.november = 11月
 journal.window.sources.months.label.october = 10月
 
 journal.window.sources.months.label.september = 9月
+
+journal.window.sources.oura.attention.auth = Oura 不再接受这项登录。重新登录即可继续。
+
+journal.window.sources.oura.attention.membership = Oura 表示这个账户没有有效的会员资格，因此目前没有新数据进来。在 Oura 中续订会员资格即可继续。
 
 journal.window.sources.oura.busy = 另一个 Oura 登录已打开。先完成它，或五分钟后再试。
 

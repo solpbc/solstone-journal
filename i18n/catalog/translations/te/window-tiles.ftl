@@ -64,13 +64,13 @@ journal.window.tiles.action.remove = తీసివేయండి
 
 journal.window.tiles.action.retry = మళ్ళీ ప్రయత్నించండి
 
-journal.window.tiles.action.unpin.aria = { $name } అనే టైల్‌ను solstone యాప్ హోమ్ నుండి తీసివేయండి
+journal.window.tiles.action.unpin.aria = { $name } అనే టైల్‌ను solstone యాప్ హోమ్ నుండి అన్‌పిన్ చేయండి
 
 journal.window.tiles.action.update.file = ఫైల్ నుండి అప్‌డేట్ చేయండి
 
-journal.window.tiles.add.address.helper = ing.dasl.masl రికార్డు కోసం at:// చిరునామా పేస్ట్ చేయండి. మీ జర్నల్ ఆ ప్యాకేజీని ఒక్కసారి అలాగే తెస్తుంది.
+journal.window.tiles.add.address.helper = at://handle/ing.dasl.masl/... లాంటి పూర్తి పబ్లిక్ టైల్ చిరునామా పేస్ట్ చేయండి. మీ జర్నల్ ఆ ప్యాకేజీని ఒక్కసారి అలాగే తెస్తుంది.
 
-journal.window.tiles.add.address.invalid = at:// తో మొదలై ing.dasl.masl కలెక్షన్ వాడే పబ్లిక్ టైల్ చిరునామా ఇవ్వండి.
+journal.window.tiles.add.address.invalid = at://handle/ing.dasl.masl/... లాంటి పూర్తి పబ్లిక్ టైల్ చిరునామా ఇవ్వండి.
 
 journal.window.tiles.add.address.label = పబ్లిక్ టైల్ చిరునామా
 
@@ -86,7 +86,7 @@ journal.window.tiles.add.error.heading = ఈ టైల్‌ను చేర్�
 
 journal.window.tiles.add.file.button = .tile ఫైల్ ఎంచుకోండి
 
-journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile (CAR) ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MiB వరకు, అప్‌లోడ్ 6 MiB).
+journal.window.tiles.add.file.drop = లేదా ఇక్కడ .tile ఫైల్‌ను డ్రాప్ చేయండి (కంటెంట్ 4 MiB వరకు, అప్‌లోడ్ 6 MiB).
 
 journal.window.tiles.add.file.missing = ముందు .tile ఫైల్ ఎంచుకోండి.
 
@@ -151,7 +151,7 @@ journal.window.tiles.origin.file = ఫైల్ నుండి చేర్చ�
 
 journal.window.tiles.origin.file.named = { $filename } నుండి చేర్చాం
 
-journal.window.tiles.placeholder.browser.body = ఇక్కడ మీ టైల్‌లను చూడవచ్చు, హోమ్‌లో పిన్ చేయవచ్చు లేదా హోమ్ నుండి తీసివేయవచ్చు, అప్‌డేట్‌లు సరిచూడవచ్చు, లేదా టైల్‌ను తీసివేయవచ్చు.
+journal.window.tiles.placeholder.browser.body = మీరు ఇప్పటికీ మీ టైల్‌లను చూడవచ్చు, హోమ్‌లో పిన్ లేదా అన్‌పిన్ చేయవచ్చు, లేదా ఇక్కడ వాటిని తీసివేయవచ్చు.
 
 journal.window.tiles.placeholder.browser.heading = టైల్‌లు solstone యాప్‌లో నడుస్తాయి, వెబ్ బ్రౌజర్‌లో కాదు.
 
@@ -179,7 +179,7 @@ journal.window.tiles.receipt.opened = { $name } అనే టైల్‌ను 
 
 journal.window.tiles.receipt.pinned = { $name } అనే టైల్‌ను solstone యాప్ హోమ్‌లో పిన్ చేశాం.
 
-journal.window.tiles.receipt.unpinned = { $name } అనే టైల్‌ను హోమ్ నుండి తీసేశాం.
+journal.window.tiles.receipt.unpinned = { $name } అనే టైల్ హోమ్ నుండి అన్‌పిన్ అయింది.
 
 journal.window.tiles.receipt.up.to.date = { $name } ఇప్పటికే తాజాగా ఉంది.
 

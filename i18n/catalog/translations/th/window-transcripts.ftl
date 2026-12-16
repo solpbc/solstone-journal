@@ -346,6 +346,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = จัดการใน "เครือข่าย" →
 
+journal.window.health.glance.devices.not.adding.recently = ไม่ได้เพิ่มข้อมูลเมื่อเร็ว ๆ นี้
+
 journal.window.health.glance.devices.pair.pair.a.device = จับคู่อุปกรณ์ →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = ดูอุปกรณ์ของคุณใน "เครือข่าย" →
@@ -413,7 +415,7 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 journal.window.health.history.held.count = { $quantity ->
-       *[other] พักไว้ { $count } รายการ
+       *[other] พักรายการเก่าไว้ { $count } รายการ
     }
 
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
@@ -468,7 +470,7 @@ journal.window.health.integrity.details.trigger = รายละเอียด
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = ไฟล์นำเข้าที่เก็บไว้นี้ไม่ตรงกับเช็กซัมที่บันทึกไว้เมื่อได้รับไฟล์อีกต่อไป กู้คืนสำเนาจากข้อมูลสำรองหรือนำเข้าไฟล์ต้นทางอีกครั้ง
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = ไฟล์ต้นฉบับนี้ไม่ตรงกับเช็กซัมที่บันทึกไว้เมื่อได้รับไฟล์อีกต่อไป กู้คืนสำเนาจากข้อมูลสำรองถ้ามี หรือย้ายไฟล์ที่เปลี่ยนไปไว้ในถังขยะโดยเก็บข้อความถอดเสียงหรือข้อความของช่วงที่บันทึกไว้ให้คงเดิม
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = ไฟล์ต้นฉบับนี้ไม่ตรงกับเช็กซัมที่บันทึกไว้เมื่อได้รับไฟล์อีกต่อไป กู้คืนสำเนาจากข้อมูลสำรองถ้ามี หรือย้ายไฟล์ที่เปลี่ยนไปไว้ในถังขยะโดยเก็บข้อความถอดเสียงหรือข้อความที่บันทึกไว้ให้คงเดิม
 
 journal.window.health.integrity.finding.checksum.mismatch.title = ไฟล์ต้นฉบับเปลี่ยนไปบนดิสก์
 
@@ -530,11 +532,11 @@ journal.window.health.integrity.finding.low.disk.title = พื้นที่�
 
 journal.window.health.integrity.finding.missing.original.action = บันทึกว่าไฟล์หาย
 
-journal.window.health.integrity.finding.missing.original.body = ไฟล์ต้นฉบับของช่วงนี้ไม่อยู่บนดิสก์และไม่มีบันทึกการนำออก ข้อความถอดเสียงหรือข้อความของช่วงที่เก็บไว้จะยังอยู่ครบ
+journal.window.health.integrity.finding.missing.original.body = ไฟล์ต้นฉบับนี้ไม่อยู่บนดิสก์และไม่มีบันทึกการนำออก ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ
 
 journal.window.health.integrity.finding.missing.original.confirm.action = บันทึกว่าไฟล์หาย
 
-journal.window.health.integrity.finding.missing.original.confirm.body = การทำเช่นนี้จะล้างการแจ้งเตือนของช่วงนี้และบันทึกว่าไฟล์ต้นฉบับหายไปจากดิสก์ ข้อความถอดเสียงหรือข้อความของช่วงที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์นี้หายโดยไม่มีบันทึกการลบ
+journal.window.health.integrity.finding.missing.original.confirm.body = การทำเช่นนี้จะล้างการแจ้งเตือนของรายการนี้และบันทึกว่าไฟล์ต้นฉบับหายไปจากดิสก์ ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์นี้หายโดยไม่มีบันทึกการลบ
 
 journal.window.health.integrity.finding.missing.original.confirm.title = บันทึกว่าไฟล์ต้นฉบับนี้หายไหม?
 
@@ -594,7 +596,7 @@ journal.window.health.integrity.finding.trash.original.action = ย้ายไ�
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ย้ายไปถังขยะ
 
-journal.window.health.integrity.finding.trash.original.confirm.body = การทำเช่นนี้จะย้าย { $file } ไปถังขยะ คุณกู้คืนจากที่นั่นได้จนถึงวันที่ลบถาวร ส่วนที่เหลือของช่วงจะยังอยู่ครบ
+journal.window.health.integrity.finding.trash.original.confirm.body = การทำเช่นนี้จะย้าย { $file } ไปถังขยะ คุณกู้คืนจากที่นั่นได้จนถึงวันที่ลบถาวร ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ
 
 journal.window.health.integrity.finding.trash.original.confirm.title = ย้ายไฟล์ต้นฉบับไปถังขยะไหม?
 
@@ -606,17 +608,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ย้�
 
 journal.window.health.integrity.finding.undeclared.facet.added = เพิ่ม "{ $facet }" ในการตั้งค่าแล้ว
 
-journal.window.health.integrity.finding.undeclared.facet.body = มีโฟลเดอร์ "{ $facet }" ในไดเรกทอรี facet ของ journal ของคุณ แต่ไม่มีในรายการการตั้งค่า
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" อยู่ใน journal ของคุณ แต่ไม่มีในรายการการตั้งค่า facet การเพิ่มจะนำ facet นี้กลับมาในมุมมองของคุณ ส่วนการย้ายไปถังขยะจะนำ facet นั้นและทุกอย่างที่บันทึกไว้ข้างในไปไว้ในถังขยะ ซึ่งคุณกู้คืนจากที่นั่นได้จนถึงวันที่ลบถาวร
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = การทำเช่นนี้จะย้ายโฟลเดอร์ "{ $facet }" ไปถังขยะ คุณกู้คืนจากที่นั่นได้จนถึงวันที่ลบถาวร
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = การทำเช่นนี้จะย้าย facet "{ $facet }" และทุกอย่างที่บันทึกไว้ข้างในไปถังขยะ ข้อความถอดเสียงรายวันและไฟล์ต้นฉบับของคุณจะยังอยู่ครบ และคุณกู้คืนจากถังขยะได้จนถึงวันที่ลบถาวร
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = ย้ายโฟลเดอร์ facet "{ $facet }" ไปถังขยะไหม?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = ย้าย "{ $facet }" ไปถังขยะไหม?
 
-journal.window.health.integrity.finding.undeclared.facet.title = โฟลเดอร์ facet ไม่อยู่ในรายการการตั้งค่า
+journal.window.health.integrity.finding.undeclared.facet.title = พบ facet ที่ไม่มีในรายการอยู่ใน journal ของคุณ
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = ย้าย "{ $facet }" ไปถังขยะแล้ว
 
-journal.window.health.integrity.finding.zero.byte.body = ไฟล์ต้นฉบับนี้มีขนาด 0 ไบต์บนดิสก์ จึงเปิดหรือเล่นไม่ได้ การย้ายไปถังขยะจะเก็บส่วนที่เหลือของช่วงไว้ครบ
+journal.window.health.integrity.finding.zero.byte.body = ไฟล์ต้นฉบับนี้มีขนาด 0 ไบต์บนดิสก์ จึงเปิดหรือเล่นไม่ได้ การย้ายไปถังขยะจะเก็บข้อความถอดเสียงหรือข้อความที่บันทึกไว้ให้คงเดิม
 
 journal.window.health.integrity.finding.zero.byte.title = ไฟล์สื่อต้นฉบับว่างเปล่า
 
@@ -666,6 +668,8 @@ journal.window.health.integrity.link.open.storage = เปิดการตั�
 
 journal.window.health.integrity.loading = กำลังตรวจสอบความสมบูรณ์ของ journal…
 
+journal.window.health.integrity.maintenance.heading = การบำรุงรักษา
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
        *[other] แสดงรายการบำรุงรักษาเพิ่มอีก { $count } รายการ
     }
@@ -698,7 +702,7 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = บันทึกว่าไฟล์ทั้งหมดหาย
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = การทำเช่นนี้จะบันทึกว่าไฟล์ต้นฉบับเก่าเหล่านี้หาย จึงจะไม่ปรากฏในรายการนี้อีก ข้อความถอดเสียงหรือข้อความของช่วงที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์เหล่านี้หายโดยไม่มีบันทึกการลบ
+journal.window.health.integrity.older.missing.bulk.confirm.body = การทำเช่นนี้จะบันทึกว่าไฟล์ต้นฉบับเก่าเหล่านี้หาย จึงจะไม่ปรากฏในรายการนี้อีก ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์เหล่านี้หายโดยไม่มีบันทึกการลบ
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
        *[other] บันทึกว่าไฟล์ต้นฉบับเก่าทั้ง { $count } ไฟล์หายไหม?
@@ -706,10 +710,10 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
 
 journal.window.health.integrity.older.missing.bulk.done = บันทึกแล้วว่าไฟล์ต้นฉบับเก่าหาย
 
-journal.window.health.integrity.older.missing.one.confirm.body = การทำเช่นนี้จะบันทึกว่าไฟล์ต้นฉบับเก่านี้หาย จึงจะไม่ปรากฏในรายการนี้อีก ข้อความถอดเสียงหรือข้อความของช่วงที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์นี้หายโดยไม่มีบันทึกการลบ
+journal.window.health.integrity.older.missing.one.confirm.body = การทำเช่นนี้จะบันทึกว่าไฟล์ต้นฉบับเก่านี้หาย จึงจะไม่ปรากฏในรายการนี้อีก ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ พื้นที่จัดเก็บยังนับว่าไฟล์นี้หายโดยไม่มีบันทึกการลบ
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-       *[other] ช่วงเก่า { $count } ช่วงไม่มีไฟล์ต้นฉบับ ซึ่งมาจากช่วงก่อนเริ่มเก็บบันทึกการลบ
+       *[other] รายการเก่า { $count } รายการไม่มีไฟล์ต้นฉบับ ซึ่งมาจากช่วงก่อนเริ่มเก็บบันทึกการลบ
     }
 
 journal.window.health.integrity.older.missing.trigger = ตรวจทานรายการเก่า
@@ -929,6 +933,10 @@ journal.window.health.service.names.convey.web.interface = หน้าจอเ
 journal.window.health.service.names.cortex.model.runtime = รันไทม์ของโมเดล
 
 journal.window.health.service.names.importer.file.importer = ตัวนำเข้าไฟล์
+
+journal.window.health.service.names.mcp = รีเลย์ solstone.me
+
+journal.window.health.service.names.mcp.local.door = การเชื่อมต่อเอเจนต์โดยตรง
 
 journal.window.health.service.names.observe.screen.audio = หน้าจอและเสียง
 
@@ -1587,6 +1595,250 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = เปลี่ยนชื่อจาก { $path }
 
 journal.window.notes.transcript.source = ต้นทาง: { $path }
+
+journal.window.notifications.back = การแจ้งเตือน
+
+journal.window.notifications.device.mac.update.named.body = เปิดแอป solstone บน { $device_name } เพื่อตรวจสอบ อาจยังต้องดาวน์โหลดรายการอัปเดต
+
+journal.window.notifications.device.mac.update.named.title = มีรายการอัปเดต solstone บน { $device_name }
+
+journal.window.notifications.device.mac.update.unnamed.body = เปิดแอป solstone บน mac เครื่องนั้นเพื่อตรวจสอบ อาจยังต้องดาวน์โหลดรายการอัปเดต
+
+journal.window.notifications.device.mac.update.unnamed.title = มีรายการอัปเดต solstone บน mac เครื่องหนึ่งของคุณ
+
+journal.window.notifications.device.windows.offline.named.body = เชื่อมต่อกับ journal ของคุณจาก { $device_name } ไม่ได้ รายการจะยังเก็บไว้ในพีซีเครื่องนั้นระหว่างที่เชื่อมต่อไม่ได้ เปิดแอป solstone บน { $device_name } เพื่อตรวจสอบการเชื่อมต่อ
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } เชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.window.notifications.device.windows.offline.resolved.named.body = ก่อนหน้านี้เชื่อมต่อกับ journal ของคุณจาก { $device_name } ไม่ได้ และกลับมาเชื่อมต่อได้ในภายหลัง เปิดแอป solstone บน { $device_name } หากต้องการตรวจสอบการเชื่อมต่อ
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = ก่อนหน้านี้เชื่อมต่อกับ journal ของคุณจากพีซีเครื่องนั้นไม่ได้ และกลับมาเชื่อมต่อได้ในภายหลัง เปิดแอป solstone บนเครื่องนั้นหากต้องการตรวจสอบการเชื่อมต่อ
+
+journal.window.notifications.device.windows.offline.unnamed.body = เชื่อมต่อกับ journal ของคุณจากพีซีเครื่องนั้นไม่ได้ รายการจะยังเก็บไว้ในพีซีเครื่องนั้นระหว่างที่เชื่อมต่อไม่ได้ เปิดแอป solstone บนเครื่องนั้นเพื่อตรวจสอบการเชื่อมต่อ
+
+journal.window.notifications.device.windows.offline.unnamed.title = พีซี windows เครื่องหนึ่งของคุณเชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.window.notifications.device.windows.permission.named.body = แหล่งข้อมูลบน { $device_name } ต้องการสิทธิ์ใน windows เปิดแอป solstone บน { $device_name } เพื่อตรวจสอบแหล่งข้อมูล
+
+journal.window.notifications.device.windows.permission.named.title = แหล่งข้อมูลบน { $device_name } ต้องการสิทธิ์จากคุณ
+
+journal.window.notifications.device.windows.permission.resolved.named.body = ก่อนหน้านี้แหล่งข้อมูลบน { $device_name } ต้องการสิทธิ์ใน windows และปัญหานั้นคลี่คลายในภายหลัง เปิดแอป solstone บน { $device_name } หากต้องการตรวจสอบแหล่งข้อมูล
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = ก่อนหน้านี้แหล่งข้อมูลบนพีซีเครื่องนั้นต้องการสิทธิ์ใน windows และปัญหานั้นคลี่คลายในภายหลัง เปิดแอป solstone บนพีซีเครื่องนั้นหากต้องการตรวจสอบแหล่งข้อมูล
+
+journal.window.notifications.device.windows.permission.unnamed.body = แหล่งข้อมูลบนพีซีเครื่องนั้นต้องการสิทธิ์ใน windows เปิดแอป solstone บนพีซีเครื่องนั้นเพื่อตรวจสอบแหล่งข้อมูล
+
+journal.window.notifications.device.windows.permission.unnamed.title = แหล่งข้อมูลบนพีซี windows เครื่องหนึ่งของคุณต้องการสิทธิ์จากคุณ
+
+journal.window.notifications.device.windows.stopped.named.body = การรับข้อมูลบน { $device_name } เกิดปัญหา เปิดแอป solstone บน { $device_name } เพื่อตรวจสอบว่าเกิดอะไรขึ้น
+
+journal.window.notifications.device.windows.stopped.named.title = การรับข้อมูลเกิดปัญหาบน { $device_name }
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = ก่อนหน้านี้การรับข้อมูลบน { $device_name } เกิดปัญหา และปัญหานั้นคลี่คลายในภายหลัง เปิดแอป solstone บน { $device_name } หากต้องการตรวจสอบ
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = ก่อนหน้านี้การรับข้อมูลบนพีซีเครื่องนั้นเกิดปัญหา และปัญหานั้นคลี่คลายในภายหลัง เปิดแอป solstone บนพีซีเครื่องนั้นหากต้องการตรวจสอบ
+
+journal.window.notifications.device.windows.stopped.unnamed.body = การรับข้อมูลบนพีซีเครื่องนั้นเกิดปัญหา เปิดแอป solstone บนพีซีเครื่องนั้นเพื่อตรวจสอบว่าเกิดอะไรขึ้น
+
+journal.window.notifications.device.windows.stopped.unnamed.title = การรับข้อมูลเกิดปัญหาบนพีซี windows เครื่องหนึ่งของคุณ
+
+journal.window.notifications.devices.empty = ไม่มีอุปกรณ์ใดเปิดการแจ้งเตือนไว้
+
+journal.window.notifications.devices.failed = โหลดรายการอุปกรณ์นี้ไม่ได้
+
+journal.window.notifications.door.count = { $count ->
+   *[other] ยังไม่ได้อ่าน { $count } รายการใน journal ของคุณ
+}
+
+journal.window.notifications.door.cta = เปิดหน้าการแจ้งเตือน
+
+journal.window.notifications.door.unknown = การแจ้งเตือนล่าสุด
+
+journal.window.notifications.door.zero = ตามทันทั้งหมดแล้ว
+
+journal.window.notifications.empty = ยังไม่มีการแจ้งเตือน
+
+journal.window.notifications.failed = เปิดการแจ้งเตือนนี้ไม่ได้
+
+journal.window.notifications.filter.all = ทั้งหมด
+
+journal.window.notifications.filter.unread = { $count ->
+   *[other] ยังไม่ได้อ่าน ({ $count })
+}
+
+journal.window.notifications.group.earlier = ก่อนหน้านี้
+
+journal.window.notifications.group.today = วันนี้
+
+journal.window.notifications.group.yesterday = เมื่อวาน
+
+journal.window.notifications.loading = กำลังโหลดการแจ้งเตือน...
+
+journal.window.notifications.locked = journal นี้ล็อกอยู่
+
+journal.window.notifications.mark.read = ทำเครื่องหมายว่าอ่านแล้ว
+
+journal.window.notifications.mark.shown = { $count ->
+   *[other] ทำเครื่องหมาย { $count } รายการที่แสดงอยู่ว่าอ่านแล้ว
+}
+
+journal.window.notifications.mark.unread = ทำเครื่องหมายว่ายังไม่ได้อ่าน
+
+journal.window.notifications.more = โหลดการแจ้งเตือนที่เก่ากว่า
+
+journal.window.notifications.offline = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.window.notifications.old = journal นี้ยังไม่เก็บประวัติการแจ้งเตือน
+
+journal.window.notifications.open = เปิด
+
+journal.window.notifications.open.agents = เปิดหน้าเอเจนต์
+
+journal.window.notifications.open.backup = เปิดหน้าข้อมูลสำรอง
+
+journal.window.notifications.open.device = ตรวจดูอุปกรณ์นี้
+
+journal.window.notifications.open.network = เปิดหน้าเครือข่าย
+
+journal.window.notifications.open.status = เปิดหน้าสถานะ
+
+journal.window.notifications.open.storage = เปิดการตั้งค่าพื้นที่จัดเก็บ
+
+journal.window.notifications.open.thinking = เปิดหน้าการคิด
+
+journal.window.notifications.page.lede = บันทึกไว้ใน journal ของคุณ เมื่ออ่านรายการที่นี่ การแจ้งเตือนของรายการนั้นจะปิดลงในเบราว์เซอร์ที่คุณเปิดการแจ้งเตือนไว้
+
+journal.window.notifications.page.title = การแจ้งเตือน
+
+journal.window.notifications.permission.allow = อนุญาตการแจ้งเตือน
+
+journal.window.notifications.permission.allowed = อนุญาตการแจ้งเตือนแล้ว
+
+journal.window.notifications.permission.blocked = การแจ้งเตือนถูกบล็อก
+
+journal.window.notifications.placeholder.body = จะไม่มีการทำเครื่องหมายรายการใดว่าอ่านแล้ว จนกว่าคุณจะเปิดและรายการนั้นแสดงบนหน้าจอ
+
+journal.window.notifications.placeholder.title = เลือกการแจ้งเตือน
+
+journal.window.notifications.read = อ่านแล้ว
+
+journal.window.notifications.registration = อุปกรณ์เหล่านี้แสดงการแจ้งเตือนได้ ไม่ว่าอย่างไร ข้อความแจ้งเตือนก็จะยังคงอยู่ในรายการนี้
+
+journal.window.notifications.rejected = journal ของคุณไม่ได้เก็บการเปลี่ยนแปลงนั้นไว้
+
+journal.window.notifications.remote.sync = อัปเดตจากอุปกรณ์อื่นแล้ว
+
+journal.window.notifications.remove = นำออก
+
+journal.window.notifications.remove.confirm.body = การดำเนินการนี้จะล้างรายการนี้ออกจากประวัติการแจ้งเตือนของคุณบนอุปกรณ์ทุกเครื่อง
+
+journal.window.notifications.remove.confirm.cancel = ยกเลิก
+
+journal.window.notifications.remove.confirm.ok = นำออก
+
+journal.window.notifications.remove.confirm.title = นำการแจ้งเตือนนี้ออกจากรายการของคุณไหม?
+
+journal.window.notifications.remove.note = การดำเนินการนี้จะนำการแจ้งเตือนออกจากรายการนี้เท่านั้น ไม่ได้แก้ไขปัญหา
+
+journal.window.notifications.remove.short = นำออก
+
+journal.window.notifications.remove.warning = การดำเนินการนี้จะนำเฉพาะการแจ้งเตือนออกจากรายการของคุณ ตัวคำเตือนจะยังคงมีผลอยู่จนกว่าจะแก้ไข
+
+journal.window.notifications.retry = ลองอีกครั้ง
+
+journal.window.notifications.settings.browser.default = แสดงแบนเนอร์ของระบบขณะที่แท็บ journal เปิดอยู่ในเบราว์เซอร์นี้
+
+journal.window.notifications.settings.browser.denied = เบราว์เซอร์นี้บล็อกการแจ้งเตือนสำหรับที่อยู่นี้ไว้ อนุญาตการแจ้งเตือนสำหรับเว็บไซต์นี้ในการตั้งค่าเบราว์เซอร์ของคุณ แล้วโหลดมุมมองนี้ใหม่
+
+journal.window.notifications.settings.browser.embedded = เมื่อ journal ของคุณเปิดในแอป solstone แอปนั้นจะจัดการการแจ้งเตือนสำหรับอุปกรณ์นี้
+
+journal.window.notifications.settings.browser.granted = การแจ้งเตือนในเบราว์เซอร์นี้เปิดอยู่
+
+journal.window.notifications.settings.browser.test = ส่งการแจ้งเตือนทดสอบ
+
+journal.window.notifications.settings.browser.test.failed = journal ไม่ได้ยืนยันการทดสอบ
+
+journal.window.notifications.settings.browser.test.saved = บันทึกไว้ในประวัติการแจ้งเตือนแล้ว
+
+journal.window.notifications.settings.browser.title = การแจ้งเตือนในเบราว์เซอร์นี้
+
+journal.window.notifications.settings.browser.turn.on = เปิดการแจ้งเตือนในเบราว์เซอร์
+
+journal.window.notifications.settings.browser.unsupported = เบราว์เซอร์นี้ไม่รองรับแบนเนอร์การแจ้งเตือนของระบบ คุณยังอ่านทุกอย่างได้ในประวัติการแจ้งเตือน
+
+journal.window.notifications.settings.devices.ambiguous = พักจากที่นี่ไม่ได้
+
+journal.window.notifications.settings.devices.ambiguous.note = การลงทะเบียนรับการแจ้งเตือนนี้เทียบให้ตรงกับอุปกรณ์เครื่องเดียวที่นี่ไม่ได้ เปลี่ยนการแจ้งเตือนบนอุปกรณ์นั้นแทน
+
+journal.window.notifications.settings.devices.empty = ยังไม่มีอุปกรณ์ที่จับคู่แล้วลงทะเบียนรับการแจ้งเตือน เปิดการแจ้งเตือนในแอป solstone บนโทรศัพท์หรือคอมพิวเตอร์ของคุณ
+
+journal.window.notifications.settings.devices.failed = โหลดรายการอุปกรณ์ที่จับคู่แล้วไม่ได้
+
+journal.window.notifications.settings.devices.lede = เวลาล่าสุดที่อุปกรณ์แต่ละเครื่องลงทะเบียนรับการแจ้งเตือน การพักจะหยุดการแจ้งเตือนใหม่บนอุปกรณ์นั้นโดยไม่เลิกจับคู่
+
+journal.window.notifications.settings.devices.network = เปิดหน้าเครือข่าย
+
+journal.window.notifications.settings.devices.pause = พักการเตือน
+
+journal.window.notifications.settings.devices.paused = พักการเตือนอยู่
+
+journal.window.notifications.settings.devices.paused.note = การเริ่มเตือนต่อเป็นเพียงการเลิกพักการเตือนจาก journal ของคุณเท่านั้น การเตือนยังต้องเปิดอยู่ในการตั้งค่าของอุปกรณ์นั้น
+
+journal.window.notifications.settings.devices.registered = ลงทะเบียนล่าสุด { $time }
+
+journal.window.notifications.settings.devices.resume = เริ่มการเตือนต่อ
+
+journal.window.notifications.settings.devices.this = อุปกรณ์นี้
+
+journal.window.notifications.settings.devices.title = อุปกรณ์ที่จับคู่แล้วซึ่งลงทะเบียนรับการเตือน
+
+journal.window.notifications.settings.devices.unpair = หากต้องการเลิกจับคู่อุปกรณ์กับ journal ของคุณ ให้เปิดหน้าเครือข่าย
+
+journal.window.notifications.settings.history.body = อ่านการแจ้งเตือนทุกรายการที่บันทึกไว้ใน journal ของคุณ แม้จะปิดการเตือนไว้
+
+journal.window.notifications.settings.history.title = ประวัติการแจ้งเตือน
+
+journal.window.notifications.stale = จำนวนอาจไม่เป็นปัจจุบัน
+
+journal.window.notifications.stale.saved = กำลังแสดงการแจ้งเตือนที่บันทึกไว้เมื่อ { $time } จำนวนที่ยังไม่ได้อ่านอาจไม่เป็นปัจจุบัน
+
+journal.window.notifications.state.resolved = แก้ไขแล้ว
+
+journal.window.notifications.state.withdrawn = ถอนออกแล้ว
+
+journal.window.notifications.today = วันนี้
+
+journal.window.notifications.today.count = { $count ->
+   *[other] การแจ้งเตือน · { $count }
+}
+
+journal.window.notifications.today.stale = การแจ้งเตือน · จำนวนอาจไม่เป็นปัจจุบัน
+
+journal.window.notifications.today.unknown = การแจ้งเตือน
+
+journal.window.notifications.today.zero = การแจ้งเตือน
+
+journal.window.notifications.undo.action = เลิกทำ
+
+journal.window.notifications.undo.text = { $count ->
+   *[other] ทำเครื่องหมายว่าอ่านแล้ว { $count } รายการ รายการที่เข้ามาใหม่กว่าจะยังไม่ได้อ่าน
+}
+
+journal.window.notifications.unread = ยังไม่ได้อ่าน
+
+journal.window.notifications.unread.empty = ไม่มีรายการที่ยังไม่ได้อ่าน
+
+journal.window.notifications.week.deleted.body = บททบทวนประจำสัปดาห์นั้นถูกลบไปแล้ว จึงนำสรุปออกจากการแจ้งเตือนนี้
+
+journal.window.notifications.week.deleted.title = สัปดาห์นี้ไม่อยู่ใน journal ของคุณแล้ว
+
+journal.window.notifications.week.failed.body = การแจ้งเตือนนี้จะยังไม่ได้อ่านจนกว่าสัปดาห์นี้จะโหลดขึ้นบนหน้าจอ
+
+journal.window.notifications.week.failed.title = โหลดสัปดาห์นี้ไม่ได้
+
+journal.window.notifications.week.loading = กำลังโหลดสัปดาห์นี้จาก journal ของคุณ...
+
+journal.window.notifications.week.open = เปิดในหน้าวันนี้
 
 journal.window.speakers.accessible.name.apply.assignment = ใช้การระบุผู้พูด
 
@@ -2385,7 +2637,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ไม่มีเสียงที่บันทึกไว้ให้เลิกทำ
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: ตอนนี้ไม่มี
+journal.window.speakers.quality.buckets.empty = ตอนนี้ไม่มี: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ข้อความยาว ๆ { $count } ข้อความ
@@ -3237,7 +3489,11 @@ journal.window.transcripts.kind.pages = หน้า
 
 journal.window.transcripts.kind.photos = รูปภาพ
 
+journal.window.transcripts.legend.failed = ประมวลผลไม่ได้
+
 journal.window.transcripts.link.label.open.full.body.day = เปิดข้อมูลร่างกายทั้งวัน
+
+journal.window.transcripts.link.label.open.in.map = เปิดในแผนที่
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง: ค่าที่วัดได้ { $readings } ค่า

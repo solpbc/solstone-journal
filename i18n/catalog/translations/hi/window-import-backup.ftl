@@ -126,7 +126,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
    *[other] { $count } हफ़्ते पहले
     }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -436,6 +440,10 @@ journal.window.backup.copy.offload.disable.note = पुरानी मूल �
 
 journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप का सत्यापन होने के बाद कितना पुराना मीडिया इस कंप्यूटर से दूसरी जगह जा सकता है।
 
+journal.window.backup.copy.offload.help.budget.gb = बैकअप हो चुकी पुरानी मूल प्रतियों को हटाने की सूची में रखने से पहले, इस कंप्यूटर पर मूल मीडिया (ऑडियो, वीडियो और स्क्रीन फ़्रेम) के लिए अधिकतम जगह।
+
+journal.window.backup.copy.offload.help.floor.gb = इस ड्राइव पर रखी जाने वाली न्यूनतम खाली जगह।
+
 journal.window.backup.copy.offload.invalid.limits = हर सीमा के लिए शून्य से बड़ी संख्या दर्ज करें, फिर सहेजें।
 
 journal.window.backup.copy.offload.labels.budget.gb = मूल मीडिया की स्टोरेज सीमा
@@ -469,6 +477,8 @@ journal.window.backup.copy.offload.labels.projected = हटाने के ब
 journal.window.backup.copy.offload.labels.proposed = इन्हें इस कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
 
 journal.window.backup.copy.offload.labels.raw.media = इस कंप्यूटर पर
+
+journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } से कम
 
 journal.window.backup.copy.offload.labels.under.one.mib = 1 { $slot1 } से कम
 
@@ -1297,6 +1307,11 @@ journal.window.export.days.count = { $count ->
    *[other] { $count } दिन
     }
 
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } दिन
+       *[other] { $count } दिन
+    }
+
 journal.window.export.disambig.backup = बैकअप: तय समय पर बनती रहने वाली एन्क्रिप्टेड कॉपियाँ। बैकअप पेज पर सेट अप या रीस्टोर करें।
 
 journal.window.export.disambig.export = एक्सपोर्ट: इस जर्नल की एक बार बनाई जाने वाली पोर्टेबल ZIP, जिसमें सेटिंग्स और क्रेडेंशियल भी हैं।
@@ -1368,6 +1383,11 @@ journal.window.export.err.source.changed.title = ZIP बनते समय आ�
 journal.window.export.files.count = { $count ->
     [one] { $count } फ़ाइल
    *[other] { $count } फ़ाइलें
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+        [one] { $count } फ़ाइल
+       *[other] { $count } फ़ाइलें
     }
 
 journal.window.export.measure.failed = जर्नल का आकार मापने का काम पूरा नहीं हो सका। कॉपी तैयार करने से पहले फिर जाँचें।
@@ -2719,7 +2739,7 @@ journal.window.import.journal.archive.confirm.title = यह एक्सपो�
 
 journal.window.import.journal.archive.start.merge = मिलाना शुरू करें
 
-journal.window.import.keep.description = अपने Google Keep के नोट, चेकलिस्ट और अटैचमेंट यहाँ लाएँ
+journal.window.import.keep.description = Google Takeout एक्सपोर्ट से अपने Google Keep के नोट, चेकलिस्ट, अटैचमेंट और Blogger के ब्लॉग यहाँ लाएँ
 
 journal.window.import.keep.guide = Google Takeout में Keep चुनें और उसे ZIP के रूप में एक्सपोर्ट करें। यहाँ वह ZIP चुनें। आप समीक्षा कर सकते हैं कि कौन-से नोट आएँगे और चुन सकते हैं कि उनके अटैचमेंट की प्रतियाँ रखनी हैं या नहीं।
 

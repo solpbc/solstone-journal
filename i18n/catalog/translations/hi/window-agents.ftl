@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = इस कनेक्श�
 
 journal.window.agents.activity.reason.read.facets = इस कनेक्शन को सार पढ़ने की अनुमति नहीं है
 
+journal.window.agents.activity.reason.read.home = यह कनेक्शन घर के पल नहीं पढ़ सकता।
+
 journal.window.agents.activity.reason.read.messages = इस कनेक्शन को संदेश पढ़ने की अनुमति नहीं है
 
 journal.window.agents.activity.reason.read.notes = इस कनेक्शन को नोट पढ़ने की अनुमति नहीं है
@@ -140,6 +142,38 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
         [one] कम से कम { $count }
        *[other] कम से कम { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = टाइल का सुझाव
+
+journal.window.agents.activity.tool.fetch = जर्नल आइटम पढ़ना
+
+journal.window.agents.activity.tool.get.activity.sources = गतिविधि के स्रोत पढ़ना
+
+journal.window.agents.activity.tool.get.entity = व्यक्ति या विषय पढ़ना
+
+journal.window.agents.activity.tool.get.transcript = बातचीत का टेक्स्ट पढ़ना
+
+journal.window.agents.activity.tool.get.week = हफ़्ता एक नज़र में
+
+journal.window.agents.activity.tool.list.activities = गतिविधियों की सूची
+
+journal.window.agents.activity.tool.list.entities = लोगों और विषयों की सूची
+
+journal.window.agents.activity.tool.list.facets = पहलुओं की सूची
+
+journal.window.agents.activity.tool.list.transcripts = बातचीत के टेक्स्ट की सूची
+
+journal.window.agents.activity.tool.read.resource = मीडिया पढ़ना
+
+journal.window.agents.activity.tool.read.tiles = टाइल फ़ाइलें पढ़ना
+
+journal.window.agents.activity.tool.recall.memory = एजेंट नोट फिर ढूँढना
+
+journal.window.agents.activity.tool.save.memory = एजेंट नोट सहेजना
+
+journal.window.agents.activity.tool.search = जर्नल में खोज
+
+journal.window.agents.activity.tool.suggest.correction = सुधार का सुझाव
 
 journal.window.agents.button.label.apply = लागू करें
 
@@ -716,6 +750,10 @@ journal.window.agents.permission.kind.facets.label = सार
 
 journal.window.agents.permission.kind.glows.description = आपके ग्लो के बोले गए शब्द, टाइप किए गए विचार और कैमरा फ़्रेम के विवरण। मूल ऑडियो और कैमरा फ़्रेम शामिल नहीं हैं। जो सार और पहचानी गई इकाइयाँ आपके ग्लो पर आधारित हैं, उन पर उनकी अपनी अनुमतियाँ लागू होती हैं, भले ही ग्लो बंद हो।
 journal.window.agents.permission.kind.glows.label = ग्लो
+
+journal.window.agents.permission.kind.home.description = Home Assistant से मिलने वाली आने, जाने, नाम वाले ज़ोन, दरवाज़ों, तालों, डोरबेल, अलार्म और बिजली में बदलाव की जानकारी।
+
+journal.window.agents.permission.kind.home.label = घर
 journal.window.agents.permission.kind.messages.description = इंपोर्ट की गई चैट और AI चैट में लिखे और भेजे गए शब्द, वे ईमेल जिन्हें आपने रखना चुना, और इन शब्दों से निकले विवरण। ईमेल के अटैचमेंट के सिर्फ़ नाम दिखते हैं, अंदर की सामग्री शामिल नहीं है। अगर जर्नल पहचान नहीं पाए कि कोई बातचीत बोली गई थी या लिखी गई थी, तो उसे पढ़ने के लिए एजेंट को बातचीत का टेक्स्ट और संदेश, दोनों की अनुमति चाहिए।
 
 journal.window.agents.permission.kind.messages.label = संदेश
@@ -1119,7 +1157,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = सिर्फ
 
 journal.window.agents.visible.text.only.on.the.device.running.your = सिर्फ़ आपके जर्नल वाले डिवाइस पर
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = सिर्फ़ पहले 100 मेल खाते अनुरोध दिखते हैं। ये गिनतियाँ कम से कम इतनी हैं।
+journal.window.agents.visible.text.only.the.first.matching.requests.are = अब तक मिले मेल खाते अनुरोधों में से पहले 100 तक दिखते हैं। कुल गिनतियाँ सिर्फ़ दिखाए गए अनुरोधों की हैं।
 
 journal.window.agents.visible.text.paused = रुका है
 
@@ -1141,7 +1179,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = पते
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = उस डिवाइस पर ब्राउज़र आपके जर्नल का पेज खोलता है। अगर वहाँ आपके जर्नल की LAN CA को भरोसेमंद नहीं माना गया है, तो ब्राउज़र प्रमाणपत्र की चेतावनी दिखा सकता है।
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = एजेंट कनेक्ट हों तब आपके जर्नल वाला डिवाइस चालू और ऑनलाइन हो। फ़ोन पर ऐप खुला और सामने दिख रहा हो।
+journal.window.agents.visible.text.the.device.running.your.journal.on = आपके एजेंट कनेक्ट हों तब आपका जर्नल चल रहा हो और ऑनलाइन हो
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = पिछला कोड बहुत बार गलत डाला गया, इसलिए अब वह काम नहीं करता।
 
@@ -1201,7 +1239,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = एजें
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = आप सेवा पोर्टल में मंज़ूरी देते हैं, फिर यह यहाँ चालू होता है।
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = जर्नल चलता रहे तो आप यह पेज छोड़ सकते हैं। फ़ोन पर ऐप खुला रखें और उसे सामने रहने दें। नेटवर्क बदलने के बाद आपका जर्नल आपके सर्वर से फिर कनेक्ट होता है।
+journal.window.agents.visible.text.you.can.leave.this.page.while = आपका जर्नल चलता रहे तो आप यह पेज छोड़ सकते हैं। नेटवर्क बदलने के बाद आपका जर्नल आपके सर्वर से फिर कनेक्ट होता है।
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = आपका ब्राउज़र आपके जर्नल का पेज खोलता है।
 
@@ -1217,7 +1255,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = आपका
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = आपका जर्नल ये यादें नहीं पढ़ सका।
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = आपका जर्नल यह खुद करता है। आप यह पेज छोड़ सकते हैं। फ़ोन पर ऐप खुला रखें और उसे सामने रहने दें।
+journal.window.agents.visible.text.your.journal.does.this.itself.you = आपका जर्नल यह खुद करता है। आप यह पेज छोड़ सकते हैं।
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = आपका जर्नल हमेशा निजी है, सिर्फ़ आपका।
 
@@ -1459,7 +1497,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = आपके
 
 journal.window.describe.notification.blocked.provider.key.missing = आपके AI प्रदाता को कुंजी चाहिए। विश्लेषण पेज पर कुंजी जोड़ें
 
-journal.window.describe.notification.blocked.title = स्क्रीन के विवरण बनना बाकी हैं
+journal.window.describe.notification.blocked.title = स्क्रीन के विवरण रुके हैं
 
 journal.window.mcp.owner.diagnostic.activity.path = गतिविधि लॉग पढ़ा नहीं जा सका: { $error }
 
@@ -2119,6 +2157,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = दूसरा जर्नल
 
+journal.window.network.window.state.text.app = ऐप
+
 journal.window.network.window.state.text.app.version = ऐप का वर्शन
 
 journal.window.network.window.state.text.device.type = डिवाइस का प्रकार
@@ -2126,6 +2166,8 @@ journal.window.network.window.state.text.device.type = डिवाइस का
 journal.window.network.window.state.text.failed.to.unpair = जोड़ी नहीं हटाई जा सकी
 
 journal.window.network.window.state.text.nothing.yet = अभी कुछ नहीं
+
+journal.window.network.window.state.text.platform = प्लेटफ़ॉर्म
 
 journal.window.network.window.state.text.reported.name = डिवाइस का बताया नाम
 
@@ -2373,6 +2415,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = दिन
 
+journal.window.stats.chart.other = अन्य
+
 journal.window.stats.empty.processing.link = { $heading_start }अभी कोई आँकड़े नहीं हैं। { $heading_end }प्रोसेसिंग की स्थिति { $health_start }सिस्टम की स्थिति{ $health_end } में देखें।
 
 journal.window.stats.empty.processing.status.link = { $heading_start }अभी कोई आँकड़े नहीं हैं। { $heading_end }प्रोसेसिंग की जानकारी { $health_start }स्थिति{ $health_end } में देखें।
@@ -2430,6 +2474,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = आँकड़े लोड नहीं हो सके। यह पेज रीफ़्रेश करने के लिए फिर कोशिश करें। { $retry_start }फिर कोशिश करें{ $retry_end }
 
 journal.window.stats.refresh = रीफ़्रेश करें
+
+journal.window.stats.refresh.checked = अभी-अभी जाँचा गया
 
 journal.window.stats.repair.detail = इसमें प्रोसेसिंग के सभी चरण गिने जाते हैं, सिर्फ़ ऊपर का बाकी ऑडियो नहीं।
 
@@ -2792,6 +2838,10 @@ journal.window.thinking.confidential.off.receipt.local = गोपनीय प�
 journal.window.thinking.confidential.off.receipt.pause = गोपनीय प्रोसेसिंग बंद है। मॉडल चुनने तक विश्लेषण रुका है।
 
 journal.window.thinking.confidential.open.portal = सेवा पोर्टल खोलें
+
+journal.window.thinking.confidential.setup.status.heading = स्थिति
+
+journal.window.thinking.confidential.setup.trust.heading = आपका डेटा कैसे हैंडल किया जाता है
 
 journal.window.thinking.confidential.status.unreachable = पहुँच नहीं है
 
@@ -3305,7 +3355,7 @@ journal.window.thinking.glance.byo.model = { $model_name } इस्तेमा
 
 journal.window.thinking.glance.byo.provider = आपकी अपनी कुंजी · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · आखिरी पुष्टि { $elapsed } पहले
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · तैयारी की स्थिति { $elapsed } पहले जाँची गई
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -3713,6 +3763,11 @@ journal.window.thinking.runs.talent.exact.id = सटीक ID: { $talent_id }
 journal.window.thinking.runs.total = { $runs_quantity ->
         [one] { $runs_count } रन
        *[other] { $runs_count } रन
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] 1 दिन का विश्लेषण अभी तक पूरा नहीं हुआ है
+       *[other] { $count } दिनों का विश्लेषण अभी तक पूरा नहीं हुआ है
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = इस तय समय में आपका जर्नल तभी प्रोसेसिंग करता है जब आपका Mac स्लीप में न हो। सिस्टम सेटिंग्ज़ खोलें, "Energy" चुनें और "Prevent automatic sleeping when the display is off" चालू करें। बैकग्राउंड में थोड़ी देर के लिए Mac जागे, तो आपका जर्नल मॉडल का काम रोककर रखता है।
@@ -4227,7 +4282,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = इ
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = आपके जर्नल के कंप्यूटर पर अभी सेट अप नहीं है।
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = किसी बार पर पॉइंटर ले जाएँ या चार्ट चुनकर ऐरो कुंजियाँ इस्तेमाल करें।
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = किसी बार पर टैप करें या पॉइंटर ले जाएँ, या चार्ट चुनकर ऐरो कुंजियाँ इस्तेमाल करें।
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (स्थानीय)
 

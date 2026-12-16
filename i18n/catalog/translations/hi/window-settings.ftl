@@ -234,6 +234,8 @@ journal.window.settings.button.label.no.icon = कोई आइकन नही�
 
 journal.window.settings.button.label.no.icon.dot.only = कोई आइकन नहीं (सिर्फ़ बिंदु)
 
+journal.window.settings.button.label.notices = सूचनाएँ
+
 journal.window.settings.button.label.preview = प्रीव्यू देखें
 
 journal.window.settings.button.label.profile = प्रोफ़ाइल
@@ -578,7 +580,11 @@ journal.window.settings.config.detail.macos.backend = अमान्य बै�
 
 journal.window.settings.config.detail.no.section.specified = कोई अनुभाग नहीं बताया गया
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = मालिक का नाम कोई पाथ नहीं होना चाहिए
+journal.window.settings.config.detail.owner.name.invalid = अपना नाम सादे टेक्स्ट में लिखें।
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = नाम डालें, फ़ाइल पाथ नहीं।
+
+journal.window.settings.config.detail.owner.name.placeholder = वह नाम लिखें जिससे आपको जाना जाता है, कोई सामान्य लेबल नहीं। आपका जर्नल आपको दूसरों से अलग पहचानने के लिए इसका इस्तेमाल करता है।
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = प्रोफ़ाइल फ़ोटो के सुझाव सिर्फ़ कंप्यूटर पर चल रहे जर्नल में काम करते हैं।
 
@@ -1010,7 +1016,7 @@ journal.window.settings.field.label.aliases = दूसरे नाम
 
 journal.window.settings.field.label.audio.with.no.speech = बोली रहित ऑडियो
 
-journal.window.settings.field.label.backend = बैकएंड
+journal.window.settings.field.label.backend = बोली इंजन
 journal.window.settings.field.label.backend.european.baseline = यूरोपीय भाषाओं के लिए बैकएंड
 
 journal.window.settings.field.label.bio = परिचय
@@ -1403,6 +1409,8 @@ journal.window.settings.group.label.help = मदद
 
 journal.window.settings.group.label.identity = पहचान
 
+journal.window.settings.group.label.notices = सूचनाएँ
+
 journal.window.settings.group.label.overview = एक नज़र में
 
 journal.window.settings.group.label.this.computer = यह कंप्यूटर
@@ -1591,7 +1599,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = अपन�
 
 journal.window.settings.option.label.confidential.processing = गोपनीय प्रोसेसिंग
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - प्रोसेसर का रनटाइम ही इस्तेमाल करें
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } - सिर्फ़ प्रोसेसर
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } - { $slot2 } का रनटाइम ही इस्तेमाल करें
 
@@ -1616,6 +1624,8 @@ journal.window.settings.option.label.local.model = स्थानीय मॉ�
 journal.window.settings.option.label.low = कम
 
 journal.window.settings.option.label.normal = सामान्य
+
+journal.window.settings.option.label.notices = सूचनाएँ
 
 journal.window.settings.option.label.profile = प्रोफ़ाइल
 
@@ -1772,6 +1782,8 @@ journal.window.settings.plaud.response.auth = { $provider } अब यह सा
 journal.window.settings.plaud.response.busy = आपका जर्नल पहले से { $provider } की जाँच कर रहा है। जाँच पूरी होने पर फिर कोशिश करें।
 
 journal.window.settings.plaud.response.callback.invalid = वह { $provider } का साइन-इन पता नहीं था। ब्राउज़र की पता पट्टी से पूरा पता कॉपी करें और फिर कोशिश करें।
+
+journal.window.settings.plaud.response.credentials.unreadable = आपका जर्नल आपके सहेजे गए { $provider } साइन-इन को पढ़ नहीं सका। फिर साइन इन करें, या अपने जर्नल का स्टोरेज जाँचें।
 
 journal.window.settings.plaud.response.download = { $provider } से एक रिकॉर्डिंग डाउनलोड नहीं हो सकी। बाद में जाँचें, या हर घंटे का सिंक चालू है तो आपका जर्नल फिर कोशिश करेगा।
 
@@ -2839,6 +2851,8 @@ journal.window.settings.removal.source.recording.meeting.audio = मीटिं
 
 journal.window.settings.removal.source.text.text = टेक्स्ट
 
+journal.window.settings.request.failed.network = अभी आपके जर्नल से कनेक्शन नहीं बन सका। जाँचें कि वह चल रहा है और फिर कोशिश करें।
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = दिनों की संख्या धनात्मक पूर्णांक होनी चाहिए
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled का मान बूलियन होना चाहिए
@@ -2947,6 +2961,8 @@ journal.window.settings.section.heading.profile = प्रोफ़ाइल
 
 journal.window.settings.section.heading.removal.history = हटाई गई चीज़ों का इतिहास
 
+journal.window.settings.section.heading.storage = स्टोरेज
+
 journal.window.settings.section.heading.sync = सिंक
 
 journal.window.settings.section.heading.transcription = बोली को टेक्स्ट में बदलना
@@ -2957,7 +2973,7 @@ journal.window.settings.section.heading.turn.on.leave.out.other.voices = क्�
 
 journal.window.settings.section.heading.vision = दृश्य विश्लेषण
 
-journal.window.settings.section.heading.your.original.media.audio.video.screen = आपका मूल मीडिया (ऑडियो, वीडियो, स्क्रीन फ़्रेम)
+journal.window.settings.section.heading.your.original.media.audio.video.screen = मूल मीडिया (ऑडियो, वीडियो, स्क्रीन फ़्रेम)
 
 journal.window.settings.settings.action.failure.failed.to.add.facet = पहलू नहीं जोड़ा जा सका
 
@@ -3215,6 +3231,8 @@ journal.window.settings.storage.warning.disk = डिस्क{ $slot1 }{ $curre
 
 journal.window.settings.storage.warning.media = मूल मीडिया का आकार{ $slot1 }{ $current }{ $slot2 }{ $slot3 } है (सीमा:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 })। डेटा रखने की सेटिंग्स बदल सकते हैं या हटाने के लिए तैयार मूल मीडिया देखने के लिए "समीक्षा के लिए मूल प्रतियों की सूची बनाएँ" चुनें।
 
+journal.window.settings.storage.warning.media.gb = मूल मीडिया का आकार { $current } GB है (सीमा: { $threshold } GB)। डेटा रखने की सेटिंग्स बदल सकते हैं या हटाने के लिए तैयार मूल मीडिया देखने के लिए "समीक्षा के लिए मूल प्रतियों की सूची बनाएँ" चुनें।
+
 journal.window.settings.storage.warning.no.automatic.removal = आपके जर्नल की सेटिंग में मूल मीडिया हमेशा रखना तय है, इसलिए सूची में अपने आप कुछ भी नहीं जोड़ा जाता।
 
 journal.window.settings.stream.override.description = अलग-अलग डेटा स्ट्रीम के लिए डेटा रखने की साझा सेटिंग बदलें।
@@ -3256,6 +3274,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = { $slot1 } हेल्पर (mudler/{ $slot2 }) के ज़रिए डिवाइस पर बोली की पहचान, जो Linux और Windows पर साथ आता है। `{ $slot3 }` Linux पर बोली का मॉडल डाउनलोड करता है; Windows पर मॉडल जर्नल के साथ आता है।
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ऐप में शामिल बोली मॉडल के साथ इस डिवाइस पर चलता है।
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = इस कंप्यूटर पर स्थानीय (Linux और Windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = इस डिवाइस पर स्थानीय
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - स्थानीय प्रोसेसिंग
 
@@ -3771,11 +3793,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = ऑडिय
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } से अपनी रिकॉर्डिंग हर घंटे अपने आप सिंक करें।
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = बैकग्राउंड की त्रुटियाँ जो सूचनाओं में नहीं दिखीं।
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = बैकग्राउंड की त्रुटियाँ जो सूचना के तौर पर नहीं दिखीं
 
 journal.window.settings.visible.text.backup = बैकअप
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = आपका छोटा परिचय, जिसे AI टेम्पलेट में इस्तेमाल किया जाता है
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = आपका छोटा परिचय, जिसे सार और नोट में इस्तेमाल किया जाता है
 
 journal.window.settings.visible.text.build.the.list.of.original.media = डेटा रखने की आपकी सेटिंग्स के हिसाब से हटाने के लिए तैयार मूल मीडिया की सूची बनती है। मूल प्रतियों वाले पेज पर मंज़ूरी देने तक कुछ नहीं हटता।
 
@@ -4047,7 +4069,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = आप�
 
 journal.window.settings.visible.text.preview = प्रीव्यू
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = टेम्पलेट के लिए सर्वनाम (कर्ता/कर्म/संबंधसूचक/निजवाचक)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = सार और नोट के लिए सर्वनाम (कर्ता/कर्म/संबंधसूचक/निजवाचक)
 
 journal.window.settings.visible.text.raw.media = मूल मीडिया
 
@@ -4061,6 +4083,8 @@ journal.window.settings.visible.text.results = नतीजे
 
 journal.window.settings.visible.text.retry = फिर कोशिश करें
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = इस कंप्यूटर पर स्थानीय तौर पर बोली को टेक्स्ट में बदलने के लिए इस्तेमाल होने वाला हार्डवेयर
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = इस होस्ट पर { $slot1 } के लिए पसंदीदा रनटाइम
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = इस कंप्यूटर पर { $slot1 } हेल्पर के लिए पसंदीदा रनटाइम
@@ -4073,9 +4097,9 @@ journal.window.settings.visible.text.see.in.status = स्थिति मे�
 
 journal.window.settings.visible.text.segments = खंड
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = बोली को टेक्स्ट में बदलने के बैकएंड और प्रोसेसिंग की सेटिंग्स।
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = बोली को टेक्स्ट में बदलने और प्रोसेसिंग की सेटिंग्स।
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = बोली को टेक्स्ट में बदलने के लिए इस्तेमाल होने वाला इंजन
+journal.window.settings.visible.text.speech.to.text.engine.to.use = बोली को टेक्स्ट में बदलने वाला इंजन
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = स्टोरेज का इस्तेमाल मापा नहीं जा सका। डेटा रखने की आपकी सेटिंग्स अब भी उपलब्ध हैं।{ $slot1 }
 
@@ -4145,7 +4169,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = आपक�
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = आपकी { $slot1 } मीटिंग अपने होने के समय पर बातचीत के टेक्स्ट और नोट के साथ जर्नल में आती हैं। नई और बदली गई मीटिंग घंटे भर के अंदर आती हैं।
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = आपकी पहचान की जानकारी AI टेम्पलेट और बोली को टेक्स्ट में बदलने में इस्तेमाल होती है।
+journal.window.settings.visible.text.your.identity.information.used.in.ai = आपकी पहचान का विवरण सार में, नोट में और बोली को टेक्स्ट में बदलने में इस्तेमाल होता है।
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = आपका जर्नल कुंजी रखता है और उसे सिर्फ़ { $slot1 } से आपके नोट पढ़ने के लिए इस्तेमाल करता है।
 
@@ -4206,6 +4230,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact स्ट्रिंग की सूची होनी चाहिए
 
 journal.window.settings.vision.detail.unknown.category = अनजान श्रेणी:{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = आपका जर्नल { $account } से आए नए आइटम नहीं सहेज सका। जाँचें कि आपके जर्नल में खाली जगह है। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.state.attn.storage.short = { $account } से आए नए आइटम नहीं सहेजे जा सके। जाँचें कि आपके जर्नल में खाली जगह है।
 
 journal.window.sources.catalog.category.ai.chats = AI चैट
 
@@ -4309,6 +4337,10 @@ journal.window.sources.copy.retry.try.again = फिर कोशिश कर�
 
 journal.window.sources.copy.title.sources = डेटा स्रोत
 
+journal.window.sources.devices.attention = इस डिवाइस से कुछ आइटम आपके जर्नल तक नहीं पहुँच रहे हैं।
+
+journal.window.sources.devices.attention.with.sources = आपके जर्नल को इस डिवाइस से { $sources } लेने में समस्या आ रही है।
+
 journal.window.sources.devices.heading = डिवाइस
 
 journal.window.sources.devices.lede = हर डिवाइस पर सिर्फ़ वही डेटा स्रोत दिखते हैं जो उसने साझा किए हैं।
@@ -4336,6 +4368,11 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 journal.window.sources.devices.scope.generic = उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+        [one] 1 डिवाइस पहले अपलोड की प्रतीक्षा में
+       *[other] { $count } डिवाइस पहले अपलोड की प्रतीक्षा में
+    }
 
 journal.window.sources.discovery.device.active = { $devices } पर इस्तेमाल में
 
@@ -4371,7 +4408,7 @@ journal.window.sources.discovery.reset = सब दिखाएँ
 
 journal.window.sources.discovery.search.aria = जोड़ने के लिए डेटा स्रोत खोजें
 
-journal.window.sources.discovery.search.placeholder = सिंक, इंपोर्टर या डिवाइस के डेटा स्रोत खोजें…
+journal.window.sources.discovery.search.placeholder = सिंक, इंपोर्टर या डिवाइस खोजें…
 
 journal.window.sources.email.attention.password.alert = Gmail अब यह ऐप पासवर्ड स्वीकार नहीं करता। Google का पासवर्ड बदलने पर ऐप पासवर्ड अपने आप रद्द हो जाते हैं। सिंक फिर शुरू करने के लिए Google में नया ऐप पासवर्ड बनाएँ और यहाँ सहेजें। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -4665,6 +4702,8 @@ journal.window.sources.email.error.preview = संदेशों की गि
 
 journal.window.sources.email.error.rate.limited = मेल सर्वर ने आपके जर्नल से रफ़्तार कम करने को कहा। कुछ मिनट रुककर फिर कोशिश करें।
 
+journal.window.sources.email.error.storage = ईमेल से जो आया, आपका जर्नल उसे नहीं सहेज सका। जाँचें कि आपके जर्नल में खाली जगह है, उसके बाद फिर कोशिश करें। आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+
 journal.window.sources.email.error.sync.incomplete = पिछले ईमेल सिंक पूरे होने से पहले रुक गए। आपका जर्नल अपने आप कोशिश करता रहता है, या आप अभी फिर कोशिश कर सकते हैं। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
 journal.window.sources.email.error.tls.failed = इस मेल सर्वर से सुरक्षित TLS कनेक्शन नहीं बन सका। सर्वर का पता, पोर्ट और कनेक्शन की सुरक्षा जाँचें, फिर कोशिश करें।
@@ -4777,7 +4816,7 @@ journal.window.sources.email.files.originals.label = मूल फ़ाइल�
 
 journal.window.sources.email.files.originals.later = जर्नल में पहले से आई फ़ाइलों से सिर्फ़ पढ़ी हुई सामग्री रखी जाती है।
 
-journal.window.sources.email.gmail.disconnect.modal.body = इससे सहेजा गया Google साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
+journal.window.sources.email.gmail.disconnect.modal.body = आपके जर्नल में पहले से मौजूद संदेश बने रहते हैं। कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और आपका सहेजा गया Google साइन-इन हटता है।
 
 journal.window.sources.email.gmail.error.denied = Google में साइन इन रद्द हो गया। फिर कोशिश करें या नीचे Google का ऐप पासवर्ड इस्तेमाल करें।
 
@@ -4795,7 +4834,7 @@ journal.window.sources.email.gmail.fold.index = आपका जर्नल ह
 
 journal.window.sources.email.gmail.fold.provider = अगर आपने जर्नल के लिए कोई बाहरी मॉडल प्रदाता चुना है, तो आपका जर्नल उसे जो भेजता है उस पर उसकी शर्तें लागू होती हैं।
 
-journal.window.sources.email.gmail.fold.revoke = कनेक्शन हटाने पर सहेजा गया Google साइन-इन हटता है और सिंक रुकता है। Google खाते की तीसरे पक्ष की पहुँच वाली सेटिंग्स में solstone को कभी भी हटा सकते हैं। Google का पासवर्ड बदलने से भी यह साइन-इन बंद होता है।
+journal.window.sources.email.gmail.fold.revoke = कनेक्शन हटाने पर यहाँ ईमेल सिंक रुकता है और सहेजा गया Google साइन-इन हटता है। जब संभव हो, आपका जर्नल Google से पहुँच हटाने को कहता है। Google ऐसा करे, तो आपके वे दूसरे जर्नल भी साइन आउट होते हैं जहाँ आपने इस खाते से Sign in with Google इस्तेमाल किया। Google खाते की तीसरे पक्ष की पहुँच वाली सेटिंग्स में भी solstone हटा सकते हैं।
 
 journal.window.sources.email.gmail.fold.scan = आपका जर्नल Google के मेल इंटरफ़ेस से पहले आपके मेलबॉक्स के हेडर का इंडेक्स बनाता है और सिर्फ़ आपके चुने संदेश सहेजता है। आपके चुनाव से पहले जर्नल में कुछ नहीं आता।
 
@@ -4855,9 +4894,15 @@ journal.window.sources.email.gmail.recover.scope = Google का ऐप पा�
 
 journal.window.sources.email.gmail.recover.submit = ऐप पासवर्ड से कनेक्ट करें
 
+journal.window.sources.email.gmail.recover.warning = ऐप पासवर्ड पर स्विच करने से आपका सहेजा गया Google साइन-इन हटा दिया जाता है।
+
 journal.window.sources.email.gmail.sign.in = Google से साइन इन करें
 
 journal.window.sources.email.gmail.signin.starting = Google साइन-इन खुल रहा है…
+
+journal.window.sources.email.gmail.signin.warning = अगर Google आपके जर्नल को पहुँच देता है लेकिन आपका जर्नल उस साइन-इन का इस्तेमाल नहीं कर पाता, तो वह Google से पहुँच हटाने का अनुरोध करता है। अगर Google ऐसा करता है, तो इससे आपके वे दूसरे जर्नल भी साइन आउट हो जाते हैं जहाँ आपने अपने चुने हुए खाते के लिए Sign in with Google का इस्तेमाल किया था।
+
+journal.window.sources.email.gmail.signout.warning = जब संभव हो, आपका जर्नल Google से पहुँच हटाने का अनुरोध करता है। अगर Google ऐसा करता है, तो इससे आपके वे दूसरे जर्नल भी साइन आउट हो जाते हैं जहाँ आपने इस खाते के लिए Sign in with Google का इस्तेमाल किया था।
 
 journal.window.sources.email.gmail.stopped.alert = यह Google साइन-इन अब काम नहीं कर रहा, इसलिए अब कुछ नया नहीं आ रहा है। ऐसा हो सकता है अगर आपने किसी दूसरे जर्नल में इस Google खाते का कनेक्शन हटाया हो, Google पासवर्ड बदला हो या Google में पहुँच हटाई हो, या Google ने solstone को साइन इन करने देना बंद किया हो। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -5003,6 +5048,8 @@ journal.window.sources.email.row.attention.incomplete = पिछले ईम�
 
 journal.window.sources.email.row.attention.password = Gmail अब यह ऐप पासवर्ड स्वीकार नहीं करता। नया कुछ नहीं आ रहा है।
 
+journal.window.sources.email.row.attention.storage = नए मेल नहीं सहेजे जा सके। जाँचें कि आपके जर्नल में खाली जगह है।
+
 journal.window.sources.email.row.attention.unreachable = Gmail से अभी संपर्क नहीं हो सका। नया कुछ नहीं आ रहा है।
 
 journal.window.sources.email.row.bringing.in = { $total } में से { $done } संदेश आ रहे हैं
@@ -5103,6 +5150,8 @@ journal.window.sources.email.steady.action.check = अभी जाँचें
 
 journal.window.sources.email.steady.action.password = नया पासवर्ड इस्तेमाल करें
 
+journal.window.sources.email.steady.action.switch = मेलबॉक्स बदलें
+
 journal.window.sources.email.steady.boundary.fold.body = अगर आप मेलबॉक्स में ऐसा ईमेल मिटाते हैं जिसका आपने जवाब दिया था, तो आपका जवाब उस मिटाए गए संदेश के बिना बना रहता है। सिर्फ़ उसी मिटाए गए ईमेल से जुड़े अटैचमेंट भी उसके साथ हट जाते हैं।
 
 journal.window.sources.email.steady.boundary.fold.summary = जवाबों और अटैचमेंट का क्या होता है
@@ -5162,6 +5211,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = पिछले 3
 journal.window.sources.email.steady.fact.sent = मिले भेजे गए संदेश
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } से आज तक
+
+journal.window.sources.email.switch.banner = मौजूदा मेलबॉक्स: { $account }। बदलने पर इसकी जगह दूसरा मेलबॉक्स तभी आता है, जब नया मेलबॉक्स कनेक्ट करने का काम पूरा हो जाता है।
+
+journal.window.sources.email.switch.banner.back = { $account } बनाए रखें
 
 journal.window.sources.email.title = ईमेल
 
@@ -5257,6 +5310,120 @@ journal.window.sources.granola.row.off =
 
 journal.window.sources.granola.row.ready = अपने जर्नल में मीटिंग लाने के लिए { $granola } की व्यक्तिगत API कुंजी से कनेक्ट करें।
 
+journal.window.sources.ha.add = एक और घर कनेक्ट करें
+
+journal.window.sources.ha.address = Home Assistant का पता
+
+journal.window.sources.ha.alone = सिर्फ़ घर के इवेंट
+
+journal.window.sources.ha.cancel = रद्द करें
+
+journal.window.sources.ha.change = अगर आप किसी दूसरे व्यक्ति को चुनें, तो आपका जर्नल अब से उनके आने और जाने को सहेजना शुरू कर देता है।
+
+journal.window.sources.ha.check = अभी जाँचें
+
+journal.window.sources.ha.checked = पिछली बार जाँचा गया
+
+journal.window.sources.ha.confirm = सिंक करना शुरू करें
+
+journal.window.sources.ha.connect = Home Assistant में साइन इन करें
+
+journal.window.sources.ha.date = शुरुआती तारीख (वैकल्पिक)
+
+journal.window.sources.ha.description = आना, जाना, दरवाज़े और लॉक के बदलाव, डोरबेल बजना, अलार्म और बिजली के बदलाव अपने जर्नल में लाएँ।
+
+journal.window.sources.ha.disconnect = कनेक्शन तोड़ें
+
+journal.window.sources.ha.earliest = मिला हुआ पहला बदलाव
+
+journal.window.sources.ha.edit = पता या व्यक्ति बदलें
+
+journal.window.sources.ha.empty = अभी तक कोई पल नहीं है।
+
+journal.window.sources.ha.error.address = पेज के नाम या साइन-इन विवरण के बिना, घर के नेटवर्क वाला Home Assistant का पता दर्ज करें।
+
+journal.window.sources.ha.error.busy = कोई और जाँच या साइन-इन जारी है। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.sources.ha.error.cancelled = यह साइन-इन समाप्त हो गया है। कनेक्ट करने के लिए फिर से शुरू करें।
+
+journal.window.sources.ha.error.changed = पता या खाता बदल गया है। पता जाँचें और फिर से साइन इन करें।
+
+journal.window.sources.ha.error.date = आज की या उससे पहले की कोई तारीख चुनें।
+
+journal.window.sources.ha.error.gap = Home Assistant में हुआ एक बदलाव History में मौजूद नहीं है। जाँचें कि Home Assistant किन डिवाइसों का रिकॉर्ड रखता है।
+
+journal.window.sources.ha.error.history = जाँचें कि Home Assistant में History चालू है।
+
+journal.window.sources.ha.error.large = एक बार में पढ़ने के लिए इतिहास बहुत ज़्यादा है।
+
+journal.window.sources.ha.error.login = जाँचें फिर शुरू करने के लिए Home Assistant में दोबारा साइन इन करें।
+
+journal.window.sources.ha.error.response = Home Assistant ने ऐसा जवाब भेजा जिसे आपका जर्नल पढ़ नहीं सका। अपने Home Assistant का वर्शन जाँचें।
+
+journal.window.sources.ha.error.selection = अपना व्यक्ति फिर चुनें। आपका जर्नल अब भी घर के इवेंट सहेज सकता है।
+
+journal.window.sources.ha.error.storage = आपका जर्नल कनेक्शन को पढ़ या सहेज नहीं सका। अपनी जर्नल ड्राइव पर खाली जगह और अनुमतियाँ जाँचें।
+
+journal.window.sources.ha.error.tracker = इस व्यक्ति का कोई ट्रैकर नहीं है। आना और जाना सहेजने के लिए Home Assistant में कोई ट्रैकर लिंक करें।
+
+journal.window.sources.ha.error.trust = HTTPS चुनें या पुष्टि करें कि आपको घर के इस नेटवर्क पर भरोसा है।
+
+journal.window.sources.ha.error.unsupported = आपका जर्नल यह पुष्टि नहीं कर सका कि इस पते पर साइन इन समर्थित है। पता और अपना Home Assistant वर्शन जाँचें।
+
+journal.window.sources.ha.example = घर पर खोले जाने वाले पते का इस्तेमाल करें, जिसमें http:// या https:// और पोर्ट शामिल हों। इस डिवाइस और आपके जर्नल, दोनों का उससे कनेक्शन बन पाना ज़रूरी है।
+
+journal.window.sources.ha.finish = साइन इन पूरा करें
+
+journal.window.sources.ha.grant = अपने घर के नेटवर्क पर साइन इन करें। Home Assistant आपके जर्नल को वही पहुँच देता है जो आपके पास है, जिसमें डिवाइसों का कंट्रोल शामिल है। आपका जर्नल इस पहुँच का इस्तेमाल Home Assistant को पढ़ने के लिए करता है, डिवाइसों को कंट्रोल करने के लिए कभी नहीं।
+
+journal.window.sources.ha.latest = सबसे नया पल
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = अभी कोई नहीं
+
+journal.window.sources.ha.no.devices = अभी कोई समर्थित डिवाइस नहीं है। कनेक्ट होने के बाद, आपका जर्नल अपने आप नए डिवाइसों की जाँच करता है।
+
+journal.window.sources.ha.off = कनेक्शन नहीं है
+
+journal.window.sources.ha.open = Home Assistant खोलें
+
+journal.window.sources.ha.paste = अगर ब्राउज़र आखिरी पेज न खोल पाए, तो उसका पूरा पता कॉपी करें और यहाँ पेस्ट करें
+
+journal.window.sources.ha.pause = रोकें
+
+journal.window.sources.ha.paused = रुका है
+
+journal.window.sources.ha.person = आपका जर्नल इस व्यक्ति के स्थान में होने वाले बदलाव सहेजता है, जिसमें नाम वाले ज़ोन शामिल हैं। यह बाकी सभी के स्थान के इतिहास को छोड़ देता है।
+
+journal.window.sources.ha.range = पिछले दस दिनों से शुरू करने के लिए इसे खाली छोड़ें। चलने के दौरान यह हर पाँच मिनट में जाँच करता है। हो सकता है कि Home Assistant कम इतिहास रखता हो।
+
+journal.window.sources.ha.recent = हाल के पल
+
+journal.window.sources.ha.remove = कनेक्शन तोड़ने से नई जाँचें रुक जाती हैं और सहेजे गए पल बने रहते हैं। किसी पल को हटाने के लिए, उसका दिन खोलें और उसे ट्रैश में भेजें।
+
+journal.window.sources.ha.resume = फिर शुरू करें
+
+journal.window.sources.ha.retry = फिर कोशिश करें
+
+journal.window.sources.ha.revoke = आपके जर्नल ने साइन-इन हटा दिया है। अपनी Home Assistant प्रोफ़ाइल खोलें और सुरक्षा में जाकर पहुँच वापस लें।
+
+journal.window.sources.ha.since = जाँच की शुरुआत
+
+journal.window.sources.ha.through = जहाँ तक जाँच हुई
+
+journal.window.sources.ha.trust = मुझे घर के इस नेटवर्क पर भरोसा है। HTTP के साथ, ट्रैफ़िक पढ़ सकने वाला कोई व्यक्ति मेरे रूप में साइन इन कर सकता है और मेरे डिवाइसों को कंट्रोल कर सकता है।
+
+journal.window.sources.ha.unavailable = आपके जर्नल का Home Assistant से कनेक्शन नहीं बन सका। पता और घर का नेटवर्क जाँचें।
+
+journal.window.sources.ha.untracked = कोई ट्रैकर नहीं
+
+journal.window.sources.ha.waiting = साइन इन पूरा करें, फिर यहाँ वापस आएँ।
+
+journal.window.sources.ha.who = आप कौन-से व्यक्ति हैं?
+
+journal.window.sources.ha.working = Home Assistant की जाँच जारी है…
+
 journal.window.sources.lede.when.your.devices.last.added.something = आपके डिवाइसों ने आपके जर्नल में आखिरी बार कब कुछ जोड़ा।
 
 journal.window.sources.months.label.april = अप्रैल
@@ -5282,6 +5449,10 @@ journal.window.sources.months.label.november = नवंबर
 journal.window.sources.months.label.october = अक्टूबर
 
 journal.window.sources.months.label.september = सितंबर
+
+journal.window.sources.oura.attention.auth = Oura अब इस साइन-इन को स्वीकार नहीं करता। जारी रखने के लिए फिर साइन इन करें।
+
+journal.window.sources.oura.attention.membership = Oura का कहना है कि इस खाते की कोई सक्रिय सदस्यता नहीं है, इसलिए नया कुछ नहीं आ रहा है। जारी रखने के लिए Oura में अपनी सदस्यता का नवीनीकरण करें।
 
 journal.window.sources.oura.busy = Oura का एक और साइन-इन खुला है। उसे पूरा करें या पाँच मिनट में फिर कोशिश करें।
 

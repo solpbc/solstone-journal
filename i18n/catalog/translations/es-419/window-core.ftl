@@ -1,3 +1,21 @@
+journal.setup.name.error.invalid = ingresa tu nombre como texto sin formato.
+
+journal.setup.name.error.path = ingresa un nombre, no una ruta de archivo.
+
+journal.setup.name.error.placeholder = ingresa un nombre por el que te llamen, no una etiqueta genérica. tu diario lo usa para distinguirte de otras personas.
+
+journal.setup.name.error.required = ingresa el nombre que quieres que use tu diario.
+
+journal.setup.name.help = tu diario lo usa en resúmenes y transcripciones, y para saber cuál es tu voz. puedes cambiarlo en cualquier momento en la configuración.
+
+journal.setup.name.label = tu nombre
+
+journal.setup.name.placeholder = nombre de pila o cómo te llaman
+
+journal.window.access.notice.removed.body = ya no tiene acceso.
+
+journal.window.access.notice.still.body = todavía tiene acceso.
+
 journal.window.body.count.day = { $quantity ->
     [one] { $count } día
     [many] { $count } de días
@@ -33,6 +51,8 @@ journal.window.body.day.nearby.with.data = días cercanos con datos: { $nearby_d
 journal.window.body.empty.workouts.import = todavía no hay nada aquí. importa tus entrenamientos desde una descarga de Strava en la { $import_link_start }página de importación{ $import_link_end }.
 
 journal.window.body.empty.workouts.import.resources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la página de importación o datos de Oura desde la línea de comandos de esa computadora. { $docs_link_start }leer sobre la importación de datos del cuerpo{ $docs_link_end }.
+
+journal.window.body.empty.workouts.sources = si tu diario funciona en una computadora, también puedes importar una exportación de Apple Health en la vista de importación, o conectar { $oura_link_start }Oura{ $oura_link_end } o { $garmin_link_start }Garmin{ $garmin_link_end } en la vista de fuentes.
 
 journal.window.body.error.window.span = { $quantity ->
     [one] El intervalo de la ventana debe ser de { $maximum_days } día o menos.
@@ -471,28 +491,28 @@ journal.window.home.languages.unsupported.heading = solstone ahora está en { $l
 journal.window.home.languages.unsupported.tell = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-    [one] a partir de { $processed_segments } de { $batch_segments } segmento procesado y { $processed_activities } de { $batch_activities } { $activity_quantity ->
-        [one] entrada de actividad
-        [many] entradas de actividad
-       *[other] entradas de actividad
-    } en este lote.
-    [many] a partir de { $processed_segments } de { $batch_segments } segmentos procesados y { $processed_activities } de { $batch_activities } { $activity_quantity ->
-        [one] entrada de actividad
-        [many] entradas de actividad
-       *[other] entradas de actividad
-    } en este lote.
-   *[other] a partir de { $processed_segments } de { $batch_segments } segmentos procesados y { $processed_activities } de { $batch_activities } { $activity_quantity ->
-        [one] entrada de actividad
-        [many] entradas de actividad
-       *[other] entradas de actividad
-    } en este lote.
-}
+        [one] cubre { $processed_segments } de { $batch_segments } entrada y { $processed_activities } de { $batch_activities } { $activity_quantity ->
+            [one] actividad
+            [many] de actividades
+           *[other] actividades
+        } de esta actualización.
+        [many] cubre { $processed_segments } de { $batch_segments } de entradas y { $processed_activities } de { $batch_activities } { $activity_quantity ->
+            [one] actividad
+            [many] de actividades
+           *[other] actividades
+        } de esta actualización.
+       *[other] cubre { $processed_segments } de { $batch_segments } entradas y { $processed_activities } de { $batch_activities } { $activity_quantity ->
+            [one] actividad
+            [many] de actividades
+           *[other] actividades
+        } de esta actualización.
+    }
 
-journal.window.home.narrative.coverage.clock = esta es la hora del procesamiento, no la de la actividad.
+journal.window.home.narrative.coverage.clock = esta es la hora en que tu diario las procesó, no cuando ocurrieron.
 
 journal.window.home.narrative.coverage.overlap = las entradas pueden superponerse; esto no es un resumen de todo el día.
 
-journal.window.home.narrative.coverage.started = la ventana de procesamiento empieza a las { $start_time }.
+journal.window.home.narrative.coverage.started = incluye entradas procesadas desde { $start_time }.
 
 journal.window.home.narrative.updated.timestamp = actualizado a las { $updated_at }
 
@@ -952,6 +972,14 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = hoy
+
+journal.window.items.import.generic = archivos importados
+
+journal.window.items.photo.untitled = foto
+
+journal.window.items.reader.open.photo.day = abrir este día
+
 journal.window.more.agents.count = { $quantity ->
     [one] { $count } conectado
     [many] { $count } de conectados
@@ -1026,6 +1054,8 @@ journal.window.search.count.results.shown.for.day = { $match_quantity ->
        *[other] los mejores resultados de este día: { $shown_count } de { $match_count }.
     }
 }
+
+journal.window.search.status.empty.query = escribe una palabra o frase para buscar en tu diario.
 
 journal.window.search.status.entry.failure.details = no se pudo abrir esta entrada. { $detail } { $diagnostic }
 
@@ -1382,6 +1412,34 @@ journal.window.shared.status.pane.version.unknown.up.to.date = versión desconoc
 journal.window.shared.status.pane.version.update.available = v{ $current_version } · { $notice_start }actualización disponible (v{ $available_version }){ $notice_end }
 
 journal.window.shared.status.pane.version.update.installed = v{ $current_version } · la versión v{ $installed_version } ya está instalada y se usará la próxima vez que inicies tu diario
+
+journal.window.shared.websocket.modal.action.try.now = intentar ahora
+
+journal.window.shared.websocket.modal.action.trying = intentando…
+
+journal.window.shared.websocket.modal.helper.long = se sigue intentando. revisa que tu diario esté en ejecución y que tu red esté activa.
+
+journal.window.shared.websocket.modal.offline.helper = se volverá a intentar automáticamente cuando vuelvas a tener conexión.
+
+journal.window.shared.websocket.modal.offline.status = este dispositivo está sin conexión
+
+journal.window.shared.websocket.modal.sr.lost = se perdió la conexión. reconectando con tu diario.
+
+journal.window.shared.websocket.modal.sr.offline = este dispositivo está sin conexión. se volverá a intentar cuando vuelvas a tener conexión.
+
+journal.window.shared.websocket.modal.sr.reconnected = se reconectó con tu diario.
+
+journal.window.shared.websocket.modal.sr.still.trying = se sigue intentando reconectar con tu diario.
+
+journal.window.shared.websocket.modal.status.trying = intentando ahora · intento { $attempt }
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+        [one] se volverá a intentar en { $seconds } s · 1 intento hasta ahora
+        [many] se volverá a intentar en { $seconds } s · { $attempts } de intentos hasta ahora
+       *[other] se volverá a intentar en { $seconds } s · { $attempts } intentos hasta ahora
+    }
+
+journal.window.shared.websocket.modal.title = reconectando con tu diario
 
 journal.window.shared.websocket.reconnect.failed.history = el último intento de reconexión falló. intentos recientes: { $attempt_times }
 
@@ -2887,7 +2945,7 @@ journal.window.view.body.description = sueño, entrenamientos y mediciones card�
 
 journal.window.view.body.label = cuerpo
 
-journal.window.view.body.source = de lo que importas
+journal.window.view.body.source = de tus fuentes conectadas e importaciones
 
 journal.window.view.curation.description = cambios que tu diario sugiere, para que los aceptes o los omitas
 
@@ -2944,6 +3002,12 @@ journal.window.view.network.description = vincula un teléfono o una computadora
 journal.window.view.network.label = red
 
 journal.window.view.network.source = tus dispositivos
+
+journal.window.view.notifications.description = lee reflexiones semanales, avisos de acceso y advertencias guardados en tu diario.
+
+journal.window.view.notifications.label = notificaciones
+
+journal.window.view.notifications.source = desde tu diario, incluso cuando las alertas están desactivadas
 
 journal.window.view.search.description = busca palabras y frases en cualquier parte de tu diario
 
@@ -3148,6 +3212,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
     }
 
 journal.window.year.thread.week.range = semana de { $start_day } a { $end_day }
+
+journal.window.year.threads.show.more = mostrar más ({ $remaining } por mostrar)
 
 journal.window.year.type.labels.company.companies = empresas
 

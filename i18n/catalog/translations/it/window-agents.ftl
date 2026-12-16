@@ -94,6 +94,8 @@ journal.window.agents.activity.reason.read.entities = questa connessione non ha 
 
 journal.window.agents.activity.reason.read.facets = questa connessione non ha il permesso di leggere i riepiloghi
 
+journal.window.agents.activity.reason.read.home = questa connessione non può leggere i momenti di casa.
+
 journal.window.agents.activity.reason.read.messages = questa connessione non ha il permesso di leggere i messaggi
 
 journal.window.agents.activity.reason.read.notes = questa connessione non ha il permesso di leggere le note
@@ -135,6 +137,38 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
     [many] almeno { $count }
    *[other] almeno { $count }
 }
+
+journal.window.agents.activity.tool.edit.tile = suggerimento per un riquadro
+
+journal.window.agents.activity.tool.fetch = lettura di un elemento del diario
+
+journal.window.agents.activity.tool.get.activity.sources = lettura delle fonti delle attività
+
+journal.window.agents.activity.tool.get.entity = lettura di una persona o di un argomento
+
+journal.window.agents.activity.tool.get.transcript = lettura di una trascrizione
+
+journal.window.agents.activity.tool.get.week = panoramica della settimana
+
+journal.window.agents.activity.tool.list.activities = elenco delle attività
+
+journal.window.agents.activity.tool.list.entities = elenco di persone e argomenti
+
+journal.window.agents.activity.tool.list.facets = elenco delle faccette
+
+journal.window.agents.activity.tool.list.transcripts = elenco delle trascrizioni
+
+journal.window.agents.activity.tool.read.resource = lettura di contenuti multimediali
+
+journal.window.agents.activity.tool.read.tiles = lettura dei file dei riquadri
+
+journal.window.agents.activity.tool.recall.memory = recupero di una nota dell'agente
+
+journal.window.agents.activity.tool.save.memory = salvataggio di una nota dell'agente
+
+journal.window.agents.activity.tool.search = ricerca nel diario
+
+journal.window.agents.activity.tool.suggest.correction = suggerimento di correzione
 
 journal.window.agents.button.label.apply = applica
 
@@ -677,6 +711,10 @@ journal.window.agents.permission.kind.facets.label = riepiloghi
 
 journal.window.agents.permission.kind.glows.description = parole pronunciate, pensieri digitati e descrizioni dei fotogrammi della fotocamera dai tuoi glow. l'audio originale e i fotogrammi della fotocamera non sono inclusi. i riepiloghi e le entità che attingono ai tuoi glow seguono i propri permessi, anche quando glow è disattivo.
 journal.window.agents.permission.kind.glows.label = glow
+
+journal.window.agents.permission.kind.home.description = arrivi, partenze, zone con nome, porte, serrature, campanelli, allarmi e variazioni di alimentazione da Home Assistant.
+
+journal.window.agents.permission.kind.home.label = casa
 journal.window.agents.permission.kind.messages.description = parole scritte e inviate in chat e chat di IA importate e nelle email che hai scelto di conservare, con i dettagli che se ne ricavano. degli allegati delle email compaiono solo i nomi, senza il contenuto. se il tuo diario non distingue una conversazione parlata da una scritta, l'agente ha bisogno di trascrizioni e messaggi per leggerla.
 
 journal.window.agents.permission.kind.messages.label = messaggi
@@ -1069,7 +1107,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = solo un agente 
 
 journal.window.agents.visible.text.only.on.the.device.running.your = solo sul dispositivo su cui gira il tuo diario
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = vengono mostrate solo le prime 100 richieste corrispondenti. questi conteggi sono minimi.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = sono mostrate fino alle prime 100 richieste corrispondenti trovate finora. i totali contano solo queste.
 
 journal.window.agents.visible.text.paused = in pausa
 
@@ -1091,7 +1129,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = il certif
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = il browser su quel dispositivo apre la pagina del tuo diario. può avvisare sul certificato, a meno che tu non abbia già reso attendibile la CA LAN del tuo diario lì.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = il dispositivo su cui gira il tuo diario acceso e in linea quando i tuoi agenti si connettono; su un telefono, l'app aperta e in primo piano
+journal.window.agents.visible.text.the.device.running.your.journal.on = il tuo diario in esecuzione e in linea quando i tuoi agenti si connettono
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = l'ultimo codice è stato inserito male troppe volte, quindi non funziona più.
 
@@ -1151,7 +1189,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = qualunque mo
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = lo approvi nel portale dei servizi, poi si attiva qui.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = puoi lasciare questa pagina mentre il tuo diario resta in esecuzione. su un telefono, tieni l'app aperta e in primo piano. il tuo diario si riconnette al tuo server dopo un cambio di rete.
+journal.window.agents.visible.text.you.can.leave.this.page.while = puoi lasciare questa pagina mentre il tuo diario resta in esecuzione. il tuo diario si riconnette al tuo server dopo un cambio di rete.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = il tuo browser apre la pagina del tuo diario.
 
@@ -1167,7 +1205,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = non è stato
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = non è stato possibile leggere questi ricordi.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = il tuo diario lo fa da solo. puoi lasciare questa pagina; su un telefono, tieni l'app aperta e in primo piano.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = il tuo diario lo fa da solo. puoi lasciare questa pagina.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = il tuo diario è sempre privato, solo tuo.
 
@@ -1415,7 +1453,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = il tuo forni
 
 journal.window.describe.notification.blocked.provider.key.missing = al tuo fornitore di IA serve una chiave. aggiungine una sulla pagina di ragionamento
 
-journal.window.describe.notification.blocked.title = le descrizioni dello schermo sono in attesa
+journal.window.describe.notification.blocked.title = le descrizioni dello schermo sono in pausa
 
 journal.window.oauth.callback.failure = l'accesso non è stato completato. torna al tuo diario e riprova
 
@@ -1637,6 +1675,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = giorno
 
+journal.window.stats.chart.other = altro
+
 journal.window.stats.empty.processing.link = { $heading_start }ancora nessuna statistica. { $heading_end }controlla lo stato dell'elaborazione in { $health_start }stato{ $health_end }.
 
 journal.window.stats.facets.accessible = grafico a barre della distribuzione per faccetta negli ultimi 30 giorni
@@ -1694,6 +1734,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = non è stato possibile caricare le statistiche. riprova per aggiornare questa vista. { $retry_start }riprova{ $retry_end }
 
 journal.window.stats.refresh = aggiorna
+
+journal.window.stats.refresh.checked = controllato proprio ora
 
 journal.window.stats.repair.detail = questo conta ogni passo dell'elaborazione, non solo l'arretrato audio sopra.
 
@@ -1976,6 +2018,10 @@ journal.window.thinking.column.heading.thoughts = ragionamenti
 journal.window.thinking.confidential.attestation.checked = l'elaborazione confidenziale è pronta · raggiungibile { $checked_at }
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
+
+journal.window.thinking.confidential.setup.status.heading = stato
+
+journal.window.thinking.confidential.setup.trust.heading = come vengono gestiti i tuoi dati
 
 journal.window.thinking.confidential.status.unreachable = non raggiungibile
 
@@ -2477,7 +2523,7 @@ journal.window.thinking.glance.byo.model = uso di { $model_name }. la chiave che
 
 journal.window.thinking.glance.byo.provider = la tua chiave · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · ultima conferma { $elapsed } fa
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · disponibilità controllata { $elapsed } fa
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -2856,6 +2902,12 @@ journal.window.thinking.runs.total = { $runs_quantity ->
     [many] { $runs_count } di esecuzioni
    *[other] { $runs_count } esecuzioni
 }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] il ragionamento non è ancora in pari con 1 giorno
+        [many] il ragionamento non è ancora in pari con { $count } di giorni
+       *[other] il ragionamento non è ancora in pari con { $count } giorni
+    }
 
 journal.window.thinking.section.heading.claude = Claude
 
@@ -3293,7 +3345,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = nes
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = non ancora configurato sul computer del tuo diario.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = passa su una barra o seleziona il grafico e usa i tasti freccia.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = tocca o passa su una barra, oppure seleziona il grafico e usa i tasti freccia.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (locale)
 

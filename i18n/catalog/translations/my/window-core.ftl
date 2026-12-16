@@ -190,6 +190,20 @@ journal.setup.mark.title = သင့်ဂျာနယ်အမှတ်အသ�
 
 journal.setup.mark.try.another = နောက်တစ်ခု စမ်း
 
+journal.setup.name.error.invalid = သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်ပါ။
+
+journal.setup.name.error.path = ဖိုင်လမ်းကြောင်း မဟုတ်ဘဲ အမည် ထည့်ပါ။
+
+journal.setup.name.error.placeholder = ယေဘုယျအညွှန်း မဟုတ်ဘဲ သင့်ကို ခေါ်လေ့ရှိသည့် အမည်ကို ထည့်ပါ။ သင့်ဂျာနယ်က သင့်ကို အခြားသူများနှင့် ခွဲခြားသိရှိရန် ဤအမည်ကို အသုံးပြုသည်။
+
+journal.setup.name.error.required = သင့်ဂျာနယ်အား အသုံးပြုစေလိုသည့် အမည်ကို ထည့်ပါ။
+
+journal.setup.name.help = သင့်ဂျာနယ်က ဤအမည်ကို အနှစ်ချုပ်များနှင့် အသံမှ ကူးထားသည့်စာများတွင် သုံးပြီး မည်သည့်အသံသည် သင့်အသံဖြစ်ကြောင်း ခွဲခြားသိရှိရန်လည်း အသုံးပြုသည်။ ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။
+
+journal.setup.name.label = သင့်အမည်
+
+journal.setup.name.placeholder = ရှေ့အမည် သို့မဟုတ် သင့်ကို ခေါ်လေ့ရှိသည့် အမည်
+
 journal.setup.refusal.action.is.required = လုပ်ဆောင်ချက် လိုအပ်သည်
 
 journal.setup.refusal.attempt.id.is.required = { $attempt_id_value } လိုအပ်သည်
@@ -323,6 +337,10 @@ journal.setup.wrapper.provision.remedy = ~/.local/bin ၏ ခွင့်ပြ�
 journal.setup.wrapper.retire.failed = ဗားရှင်းဟောင်း၏ ကွန်မန်းလိုင်းကိရိယာများကို ဖယ်ရှားမရပါ။ { $error }
 
 journal.setup.wrapper.retry = နောက်တစ်ကြိမ် လုပ်ဆောင်လျှင် ကနဦးစီစဉ်မှုက ထပ်စမ်းမည်။
+
+journal.window.access.notice.removed.body = ဤအရာတွင် ဝင်ရောက်အသုံးပြုခွင့် မရှိတော့ပါ။
+
+journal.window.access.notice.still.body = ဤအရာတွင် ဝင်ရောက်အသုံးပြုခွင့် ရှိနေသေးသည်။
 
 journal.window.body.accessible.name.body.views = ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ကြည့်ပုံများ
 
@@ -609,6 +627,8 @@ journal.window.body.document.words.source = ရင်းမြစ်၏ မူ�
 journal.window.body.empty.workouts.import = ဘာမှ မရှိသေးပါ။ Strava မှ ဒေါင်းလုဒ်ထားသည့် ကိုယ်လက်လေ့ကျင့်ခန်းများကို { $import_link_start }ထည့်သွင်းရာ စာမျက်နှာ{ $import_link_end }တွင် ထည့်ပါ။
 
 journal.window.body.empty.workouts.import.resources = ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာမှ Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ထိုကွန်ပျူတာ၏ ကွန်မန်းလိုင်းမှ Oura ဒေတာကို ထည့်နိုင်သည်။ { $docs_link_start }ခန္ဓာကိုယ်ဆိုင်ရာ အချက်အလက် ထည့်သွင်းပုံ ဖတ်ပါ{ $docs_link_end }။
+
+journal.window.body.empty.workouts.sources = ဂျာနယ်သည် ကွန်ပျူတာတွင် လည်ပတ်လျှင် ထည့်သွင်းရာ စာမျက်နှာတွင် Apple Health ထုတ်ယူဖိုင်ကိုလည်း ထည့်နိုင်သည်။ သို့မဟုတ် ရင်းမြစ်များ စာမျက်နှာတွင် { $oura_link_start }Oura{ $oura_link_end } သို့မဟုတ် { $garmin_link_start }Garmin{ $garmin_link_end } ကို ချိတ်ဆက်နိုင်သည်။
 
 journal.window.body.error.day.detail = ရက် မမှန်ပါ
 
@@ -1801,16 +1821,16 @@ journal.window.home.link.label.pair.a.device = စက် တွဲချိတ�
 journal.window.home.link.label.try.again.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာတွင် ထပ်စမ်း →
 
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
-   *[other] ဤတစ်စုတွင် စီမံလုပ်ဆောင်ပြီးသည့် အပိုင်း { $batch_segments } ခုအနက် { $processed_segments } ခုနှင့် { $activity_quantity ->
-       *[other] လုပ်ဆောင်ချက် ထည့်သွင်းချက်
-    } { $batch_activities } ခုအနက် { $processed_activities } ခုကို အခြေခံထားသည်။
-}
+   *[other] ဤအပ်ဒိတ်မှ ထည့်သွင်းချက် { $batch_segments } ခုအနက် { $processed_segments } ခုနှင့် { $activity_quantity ->
+       *[other] လုပ်ဆောင်ချက်
+    } { $batch_activities } ခုအနက် { $processed_activities } ခု အကျုံးဝင်သည်။
+    }
 
-journal.window.home.narrative.coverage.clock = ဤသည်မှာ စီမံလုပ်ဆောင်သည့် အချိန်ဖြစ်ပြီး လုပ်ဆောင်ချက် ဖြစ်ပွားချိန်ကို မပြပါ။
+journal.window.home.narrative.coverage.clock = ဤအချိန်သည် ၎င်းတို့ကို သင့်ဂျာနယ်က စီမံလုပ်ဆောင်ခဲ့သည့် အချိန်ဖြစ်ပြီး ဖြစ်ပွားခဲ့သည့် အချိန် မဟုတ်ပါ။
 
 journal.window.home.narrative.coverage.overlap = ထည့်သွင်းချက်များ ထပ်နိုင်သည်။ ဤသည်မှာ တစ်နေ့လုံး၏ အနှစ်ချုပ် မဟုတ်ပါ။
 
-journal.window.home.narrative.coverage.started = စီမံလုပ်ဆောင်သည့် ကာလက { $start_time } တွင် စသည်။
+journal.window.home.narrative.coverage.started = { $start_time } မှစ၍ စီမံလုပ်ဆောင်ပြီးသည့် ထည့်သွင်းချက်များ ပါဝင်သည်။
 
 journal.window.home.narrative.updated.timestamp = { $updated_at } တွင် အပ်ဒိတ်လုပ်ထားသည်
 
@@ -2546,6 +2566,8 @@ journal.window.home.week.navigation.next = { $week } →
 
 journal.window.home.week.navigation.previous = ← { $week }
 
+journal.window.home.week.navigation.today = ယနေ့
+
 journal.window.home.week.peek.briefing = { $day }{ $slot1 }၏ နေ့စဉ် အနှစ်ချုပ်မှ
 
 journal.window.home.week.peek.moment = ထိုဖြစ်ရပ်ကို ဖွင့် →
@@ -2659,6 +2681,8 @@ journal.window.items.filter.label = အရာများ စစ်ထုတ်
 
 journal.window.items.filter.placeholder = ခေါင်းစဉ်၊ ဖိုင် သို့မဟုတ် အကြိုမြင်ကွင်းဖြင့် စစ်ထုတ်
 
+journal.window.items.import.generic = ထည့်သွင်းထားသည့် ဖိုင်များ
+
 journal.window.items.kind.documents = စာရွက်စာတမ်းများ
 
 journal.window.items.kind.notes = မှတ်စုများ
@@ -2679,6 +2703,8 @@ journal.window.items.notice.degraded = အရာအချို့ကို ယ�
 
 journal.window.items.notice.scope.missing = ထိုဖိုင်တွဲ သို့မဟုတ် ထည့်သွင်းမှုသည် စာရင်းတွင် မရှိတော့ပါ။
 
+journal.window.items.photo.untitled = ဓာတ်ပုံ
+
 journal.window.items.reader.ai.description = ဖန်တီးထားသည့် ဖော်ပြချက်
 
 journal.window.items.reader.choose = ဤနေရာတွင် ဖတ်ရန် အရာတစ်ခု ရွေးပါ။
@@ -2692,6 +2718,8 @@ journal.window.items.reader.merged.fallback = ဤမှတ်တမ်းထဲ�
 journal.window.items.reader.no.description = ဤပုံအတွက် ဖော်ပြချက် မသိမ်းထားသေးပါ။
 
 journal.window.items.reader.open.day = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+
+journal.window.items.reader.open.photo.day = ဤနေ့ကို ဖွင့်
 
 journal.window.items.reader.screen.text = မျက်နှာပြင်ပေါ်ရှိ စာသား
 
@@ -3210,6 +3238,8 @@ journal.window.search.response.search.failed = လောလောဆယ် ဂ�
 journal.window.search.response.segment.invalid = အပိုင်းကီး မမှန်ပါ
 
 journal.window.search.status.details = အသေးစိတ်
+
+journal.window.search.status.empty.query = သင့်ဂျာနယ်ထဲတွင် ရှာဖွေရန် စကားလုံး သို့မဟုတ် စကားစု ရိုက်ထည့်ပါ။
 
 journal.window.search.status.entry.failed = ဤထည့်သွင်းချက်ကို ဖွင့်မရပါ။{ $slot1 }{ $detail }
 
@@ -3869,6 +3899,32 @@ journal.window.shared.websocket.message.live.updates.connected = ချက်ခ
 
 journal.window.shared.websocket.message.reconnecting.some.features.may.be.delayed = ပြန်ချိတ်ဆက်နေသည်။ လုပ်ဆောင်ချက် အချို့ နောက်ကျနိုင်သည်
 
+journal.window.shared.websocket.modal.action.try.now = ယခု စမ်းပါ
+
+journal.window.shared.websocket.modal.action.trying = စမ်းနေသည်…
+
+journal.window.shared.websocket.modal.helper.long = ကြိုးစားနေဆဲဖြစ်သည်။ သင့်ဂျာနယ် လည်ပတ်နေပြီး ကွန်ရက် အလုပ်လုပ်နေကြောင်း စစ်ဆေးပါ။
+
+journal.window.shared.websocket.modal.offline.helper = အွန်လိုင်း ပြန်ဖြစ်သည့်အခါ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.shared.websocket.modal.offline.status = ဤစက်သည် အော့ဖ်လိုင်း ဖြစ်နေသည်
+
+journal.window.shared.websocket.modal.sr.lost = ချိတ်ဆက်မှု ပြတ်သွားသည်။ သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်နေသည်။
+
+journal.window.shared.websocket.modal.sr.offline = ဤစက်သည် အော့ဖ်လိုင်း ဖြစ်နေသည်။ အွန်လိုင်း ပြန်ဖြစ်သည့်အခါ ထပ်စမ်းမည်။
+
+journal.window.shared.websocket.modal.sr.reconnected = သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်ပြီးပြီ။
+
+journal.window.shared.websocket.modal.sr.still.trying = သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်ရန် ကြိုးစားနေဆဲဖြစ်သည်။
+
+journal.window.shared.websocket.modal.status.trying = ယခု စမ်းနေသည် · { $attempt } ကြိမ်မြောက်
+
+journal.window.shared.websocket.modal.status.waiting = { $quantity ->
+       *[other] { $seconds } စက္ကန့်အကြာတွင် ထပ်စမ်းမည် · ယခုအထိ { $attempts } ကြိမ် စမ်းပြီး
+    }
+
+journal.window.shared.websocket.modal.title = သင့်ဂျာနယ်နှင့် ပြန်ချိတ်ဆက်နေသည်
+
 journal.window.shared.websocket.reconnect.failed.history = နောက်ဆုံး ပြန်ချိတ်ဆက်မှု မအောင်မြင်ပါ။ လတ်တလော ကြိုးပမ်းခဲ့ချိန်များ — { $attempt_times }
 
 journal.window.shared.websocket.reconnect.failed.no.history = နောက်ဆုံး ပြန်ချိတ်ဆက်မှု မအောင်မြင်ပါ။ ပြန်ချိတ်ဆက်ရန် ကြိုးပမ်းမှု မှတ်တမ်း မရှိသေးပါ။
@@ -4091,7 +4147,7 @@ journal.window.view.body.description = အိပ်စက်မှု၊ ကိ�
 
 journal.window.view.body.label = ခန္ဓာကိုယ်
 
-journal.window.view.body.source = ထည့်သွင်းထားသည့် အရာများမှ
+journal.window.view.body.source = ချိတ်ဆက်ထားသည့် ရင်းမြစ်များနှင့် ထည့်သွင်းထားသည့် အရာများမှ
 
 journal.window.view.curation.description = လက်ခံရန် သို့မဟုတ် ကျော်သွားရန် ဂျာနယ်က အကြံပြုသည့် ပြောင်းလဲမှုများ
 
@@ -4168,6 +4224,12 @@ journal.window.view.network.description = ဖုန်း သို့မဟု�
 journal.window.view.network.label = ကွန်ရက်
 
 journal.window.view.network.source = သင့်စက်များ
+
+journal.window.view.notifications.description = သင့်ဂျာနယ်တွင် သိမ်းထားသည့် အပတ်စဉ် ပြန်လည်သုံးသပ်ချက်များ၊ ဝင်ရောက်အသုံးပြုခွင့် အကြောင်းကြားချက်များနှင့် သတိပေးချက်များကို ဖတ်ရှုပါ။
+
+journal.window.view.notifications.label = အသိပေးချက်များ
+
+journal.window.view.notifications.source = အချက်ပေးချက်များ ပိတ်ထားချိန် အပါအဝင် သင့်ဂျာနယ်မှ
 
 journal.window.view.search.description = ဂျာနယ်ထဲ မည်သည့်နေရာတွင်မဆို စကားလုံးနှင့် စကားစုများကို ရှာပါ
 
@@ -4362,6 +4424,8 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 }
 
 journal.window.year.thread.week.range = { $start_day } မှ { $end_day } အထိ အပတ်
+
+journal.window.year.threads.show.more = နောက်ထပ် ပြ ({ $remaining } ခု ကျန်သည်)
 
 journal.window.year.type.labels.company.companies = ကုမ္ပဏီများ
 

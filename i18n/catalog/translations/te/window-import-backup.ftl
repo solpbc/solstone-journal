@@ -144,7 +144,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
    *[other] { $count } వారాల క్రితం
 }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -454,6 +458,10 @@ journal.window.backup.copy.offload.disable.note = తొలగించడాన
 
 journal.window.backup.copy.offload.enable.hint = బ్యాకప్ ధృవీకరణ తర్వాత ఎంత పాత మీడియా ఈ కంప్యూటర్ నుండి వెళ్ళవచ్చో ఎంచుకోండి.
 
+journal.window.backup.copy.offload.help.budget.gb = బ్యాకప్ అయిన పాత అసలు ప్రతులను తీసివేయడానికి జాబితాలో చేర్చే ముందు, ఈ కంప్యూటర్‌లో అసలు మీడియా (ఆడియో, వీడియో, స్క్రీన్ ఫ్రేమ్‌లు) కోసం ఉండే గరిష్ఠ చోటు.
+
+journal.window.backup.copy.offload.help.floor.gb = ఈ డ్రైవ్‌లో ఉంచాల్సిన కనిష్ఠ ఖాళీ చోటు.
+
 journal.window.backup.copy.offload.invalid.limits = ప్రతి పరిమితికి సున్నా కంటే పెద్ద సంఖ్య ఇవ్వండి, తర్వాత మళ్ళీ సేవ్ చేయండి.
 
 journal.window.backup.copy.offload.labels.budget.gb = అసలు మీడియా బడ్జెట్
@@ -487,6 +495,8 @@ journal.window.backup.copy.offload.labels.projected = తీసివేసి�
 journal.window.backup.copy.offload.labels.proposed = ఈ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
 
 journal.window.backup.copy.offload.labels.raw.media = ఈ కంప్యూటర్‌లో
+
+journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } కంటే తక్కువ
 
 journal.window.backup.copy.offload.labels.under.one.mib = 1 { $slot1 } కంటే తక్కువ
 
@@ -1342,6 +1352,11 @@ journal.window.export.days.count =
        *[other] { $count } రోజులు
     }
 
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } రోజు
+       *[other] { $count } రోజులు
+    }
+
 journal.window.export.disambig.backup = బ్యాకప్: షెడ్యూల్ ప్రకారం తీసుకునే ఎన్‌క్రిప్ట్ చేసిన కాపీలు. బ్యాకప్ పేజీలో సెటప్ చేయండి లేదా రీస్టోర్ చేయండి.
 
 journal.window.export.disambig.export = ఎగుమతి: మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా ఈ జర్నల్ నుంచి ఒకసారి తీసుకునే తరలించగల ZIP.
@@ -1412,6 +1427,11 @@ journal.window.export.err.source.changed.title = ప్యాక్ చేస్
 
 journal.window.export.files.count =
     { $count ->
+        [one] { $count } ఫైల్
+       *[other] { $count } ఫైళ్లు
+    }
+
+journal.window.export.files.formatted = { $quantity ->
         [one] { $count } ఫైల్
        *[other] { $count } ఫైళ్లు
     }
@@ -2796,7 +2816,7 @@ journal.window.import.journal.archive.confirm.title = ఈ ఎగుమతిన�
 
 journal.window.import.journal.archive.start.merge = జత చేయడం ప్రారంభించండి
 
-journal.window.import.keep.description = మీ Google Keep నోట్‌లు, చెక్‌లిస్ట్‌లు, జోడింపులను తీసుకురండి
+journal.window.import.keep.description = Google Takeout ఎగుమతి నుండి మీ Google Keep నోట్‌లు, చెక్‌లిస్ట్‌లు, జోడింపులు, Blogger బ్లాగ్‌లను తీసుకురండి
 
 journal.window.import.keep.guide = Google Takeout లో Keep ను ఎంచుకొని ZIP గా ఎగుమతి చేయండి. ఇక్కడ ఆ ZIP ను ఎంచుకోండి. ఏ నోట్‌లు వస్తాయో మీరు సమీక్షించి, వాటి జోడింపుల కాపీలు ఉంచాలో వద్దో ఎంచుకోవచ్చు.
 

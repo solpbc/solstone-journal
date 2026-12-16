@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = diese Verbindung hat keine
 
 journal.window.agents.activity.reason.read.facets = diese Verbindung hat keine Berechtigung, Zusammenfassungen zu lesen
 
+journal.window.agents.activity.reason.read.home = diese Verbindung kann keine Zuhause-Momente lesen.
+
 journal.window.agents.activity.reason.read.messages = diese Verbindung hat keine Berechtigung, Nachrichten zu lesen
 
 journal.window.agents.activity.reason.read.notes = diese Verbindung hat keine Berechtigung, Notizen zu lesen
@@ -140,6 +142,38 @@ journal.window.agents.activity.summary.count.partial = { $quantity ->
         [one] mindestens { $count }
        *[other] mindestens { $count }
     }
+
+journal.window.agents.activity.tool.edit.tile = Kachelvorschlag
+
+journal.window.agents.activity.tool.fetch = Lesen eines Journal-Elements
+
+journal.window.agents.activity.tool.get.activity.sources = Lesen von Aktivitätsquellen
+
+journal.window.agents.activity.tool.get.entity = Lesen von Person oder Thema
+
+journal.window.agents.activity.tool.get.transcript = Lesen eines Transkripts
+
+journal.window.agents.activity.tool.get.week = Wochenübersicht
+
+journal.window.agents.activity.tool.list.activities = Aktivitätsliste
+
+journal.window.agents.activity.tool.list.entities = Personen- und Themenliste
+
+journal.window.agents.activity.tool.list.facets = Facettenliste
+
+journal.window.agents.activity.tool.list.transcripts = Transkriptliste
+
+journal.window.agents.activity.tool.read.resource = Lesen von Medien
+
+journal.window.agents.activity.tool.read.tiles = Lesen von Kacheldateien
+
+journal.window.agents.activity.tool.recall.memory = Abrufen einer Agentennotiz
+
+journal.window.agents.activity.tool.save.memory = Speichern einer Agentennotiz
+
+journal.window.agents.activity.tool.search = Journal-Suche
+
+journal.window.agents.activity.tool.suggest.correction = Korrekturvorschlag
 
 journal.window.agents.button.label.apply = anwenden
 
@@ -716,6 +750,10 @@ journal.window.agents.permission.kind.facets.label = Zusammenfassungen
 
 journal.window.agents.permission.kind.glows.description = gesprochene Worte, getippte Gedanken und Beschreibungen von Kamerabildern aus deinen Glows. Originalaudio und Kamerabilder sind nicht enthalten. Zusammenfassungen und Entitäten, die auf deine Glows zurückgreifen, folgen ihren eigenen Berechtigungen, auch wenn Glows aus ist.
 journal.window.agents.permission.kind.glows.label = Glows
+
+journal.window.agents.permission.kind.home.description = Ankünfte, Aufbrüche, benannte Zonen, Türen, Schlösser, Türklingeln, Alarme und Stromänderungen aus Home Assistant.
+
+journal.window.agents.permission.kind.home.label = Zuhause
 journal.window.agents.permission.kind.messages.description = geschriebener und gesendeter Text aus importierten Chats und KI-Chats sowie aus E-Mails, die du behalten wolltest, und daraus abgeleitete Details. von E-Mail-Anhängen werden hier nur die Namen angezeigt. ihre Inhalte sind ausgenommen. kann dein Journal nicht erkennen, ob ein Gespräch gesprochen oder geschrieben wurde, braucht ein Agent zum Lesen Zugriff auf Transkripte und Nachrichten.
 
 journal.window.agents.permission.kind.messages.label = Nachrichten
@@ -1119,7 +1157,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = nur ein Agent a
 
 journal.window.agents.visible.text.only.on.the.device.running.your = nur auf dem Gerät, auf dem dein Journal läuft
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = nur die ersten 100 passenden Anfragen werden angezeigt. die tatsächlichen Zahlen können höher sein.
+journal.window.agents.visible.text.only.the.first.matching.requests.are = maximal die ersten 100 bisher gefundenen passenden Anfragen werden angezeigt. Summen zählen nur diese.
 
 journal.window.agents.visible.text.paused = pausiert
 
@@ -1141,7 +1179,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = das Zerti
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = der Browser auf jenem Gerät öffnet die Seite deines Journals. er warnt vielleicht wegen des Zertifikats, außer du hast der LAN-CA deines Journals dort vertraut.
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = das Gerät, auf dem dein Journal läuft, an und online, wenn deine Agenten sich verbinden; auf einem Telefon die App offen und im Vordergrund
+journal.window.agents.visible.text.the.device.running.your.journal.on = dein Journal muss laufen und online sein, wenn deine Agenten sich verbinden
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = der letzte Code wurde zu oft falsch eingegeben, deshalb gilt er nicht mehr.
 
@@ -1201,7 +1239,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = welchen Weg 
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = du genehmigst es im Diensteportal, dann schaltet es sich hier ein.
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = du kannst diese Seite verlassen, während dein Journal weiterläuft. auf einem Telefon lass die App offen im Vordergrund. dein Journal verbindet sich nach einem Netzwerkwechsel wieder mit deinem Server.
+journal.window.agents.visible.text.you.can.leave.this.page.while = du kannst diese Seite verlassen, während dein Journal weiterläuft. dein Journal verbindet sich nach einem Netzwerkwechsel wieder mit deinem Server.
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = dein Browser öffnet die Seite deines Journals.
 
@@ -1217,7 +1255,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = dein Journal
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = dein Journal konnte diese Erinnerungen nicht lesen.
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = dein Journal macht das selbst. du kannst diese Seite verlassen; auf einem Telefon lass die App offen und im Vordergrund.
+journal.window.agents.visible.text.your.journal.does.this.itself.you = dein Journal macht das selbst. du kannst diese Seite verlassen.
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = dein Journal ist immer privat, nur deins.
 
@@ -1459,7 +1497,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = dein KI-Anbi
 
 journal.window.describe.notification.blocked.provider.key.missing = dein KI-Anbieter braucht einen Schlüssel. füg auf der Seite Denken einen hinzu
 
-journal.window.describe.notification.blocked.title = Bildschirmbeschreibungen warten
+journal.window.describe.notification.blocked.title = Bildschirmbeschreibungen sind pausiert
 
 journal.window.oauth.callback.failure = Anmeldung nicht abgeschlossen. zurück zum Journal und erneut versuchen
 
@@ -1701,6 +1739,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = Tag
 
+journal.window.stats.chart.other = Sonstiges
+
 journal.window.stats.empty.processing.link = { $heading_start }noch keine Statistiken. { $heading_end }prüf den Verarbeitungsstatus in { $health_start }Zustand{ $health_end }.
 
 journal.window.stats.empty.processing.status.link = { $heading_start }noch keine Statistiken. { $heading_end }prüfe die Verarbeitung unter { $health_start }Status{ $health_end }.
@@ -1758,6 +1798,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = die Statistiken konnten nicht geladen werden. versuch es noch einmal, um diese Ansicht zu aktualisieren. { $retry_start }erneut versuchen{ $retry_end }
 
 journal.window.stats.refresh = aktualisieren
+
+journal.window.stats.refresh.checked = gerade eben geprüft
 
 journal.window.stats.repair.detail = das zählt jeden Schritt der Verarbeitung, nicht nur den Audio-Rückstand oben.
 
@@ -2120,6 +2162,10 @@ journal.window.thinking.confidential.off.receipt.local = vertrauliche Verarbeitu
 journal.window.thinking.confidential.off.receipt.pause = vertrauliche Verarbeitung ist ausgeschaltet. Das Denken pausiert, bis du ein Modell wählst.
 
 journal.window.thinking.confidential.open.portal = Diensteportal öffnen
+
+journal.window.thinking.confidential.setup.status.heading = Status
+
+journal.window.thinking.confidential.setup.trust.heading = wie mit deinen Daten umgegangen wird
 
 journal.window.thinking.confidential.status.unreachable = nicht erreichbar
 
@@ -2633,7 +2679,7 @@ journal.window.thinking.glance.byo.model = nutzt { $model_name }. der von dir hi
 
 journal.window.thinking.glance.byo.provider = dein eigener Schlüssel · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · zuletzt bestätigt vor { $elapsed }
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · Bereitschaft vor { $elapsed } geprüft
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
@@ -3041,6 +3087,11 @@ journal.window.thinking.runs.talent.exact.id = genaue ID: { $talent_id }
 journal.window.thinking.runs.total = { $runs_quantity ->
         [one] { $runs_count } Lauf
        *[other] { $runs_count } Läufe
+    }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+        [one] Denken ist bei 1 Tag noch nicht auf dem neuesten Stand
+       *[other] Denken ist bei { $count } Tagen noch nicht auf dem neuesten Stand
     }
 
 journal.window.thinking.schedule.awake.mac.desktop = dein Journal verarbeitet in diesem Zeitfenster nur, solange dein Mac wach ist. Öffne die Systemeinstellungen, wähle "Energie" und aktiviere "Kein automatisches Aktivieren des Ruhezustands bei ausgeschaltetem Display". Wenn der Mac im Hintergrund kurz aufwacht, hält dein Journal die Arbeit des Modells zurück.
@@ -3555,7 +3606,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = fü
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = auf dem Computer deines Journals noch nicht eingerichtet.
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = zeig auf einen Balken oder wähle das Diagramm und nutze die Pfeiltasten.
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = tippe oder zeig auf einen Balken oder wähle das Diagramm und nutze die Pfeiltasten.
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B (lokal)
 

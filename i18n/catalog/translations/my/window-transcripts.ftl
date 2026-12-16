@@ -346,6 +346,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = ကွန်ရက်တွင် စီမံ →
 
+journal.window.health.glance.devices.not.adding.recently = လတ်တလော ထည့်နေခြင်း မရှိ
+
 journal.window.health.glance.devices.pair.pair.a.device = စက် တွဲချိတ် →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = ကွန်ရက်တွင် စက်များကို ကြည့် →
@@ -413,7 +415,7 @@ journal.window.health.history.counts = { $recording_quantity ->
     }
 
 journal.window.health.history.held.count = { $quantity ->
-       *[other] အရာ { $count } ခု သီးသန့်ထားသည်
+       *[other] ယခင် အရာ { $count } ခု သီးသန့်ထားသည်
     }
 
 journal.window.health.history.rate.hourly = တစ်နာရီလျှင် { $rate } ခန့်
@@ -468,7 +470,7 @@ journal.window.health.integrity.details.trigger = အသေးစိတ်
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = ဤသိမ်းထားသည့် ထည့်သွင်းဖိုင်သည် လက်ခံရရှိစဉ်က သိမ်းထားသည့် checksum နှင့် မကိုက်ညီတော့ပါ။ အရန်မိတ္တူမှ ပြန်ယူပါ၊ သို့မဟုတ် မူရင်းဖိုင်ကို ပြန်ထည့်သွင်းပါ။
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = ဤမူရင်းဖိုင်သည် လက်ခံရရှိစဉ်က သိမ်းထားသည့် checksum နှင့် မကိုက်ညီတော့ပါ။ အရန်မိတ္တူရှိလျှင် ပြန်ယူပါ၊ သို့မဟုတ် ပြောင်းသွားသည့်ဖိုင်ကို အမှိုက်ပုံးသို့ ရွှေ့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာနှင့် အပိုင်းစာသားတို့ မပြောင်းလဲပါ။
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = ဤမူရင်းဖိုင်သည် လက်ခံရရှိစဉ်က သိမ်းထားသည့် စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ညီတော့ပါ။ အရန်မိတ္တူရှိလျှင် ပြန်ယူပါ၊ သို့မဟုတ် ပြောင်းသွားသည့်ဖိုင်ကို အမှိုက်ပုံးသို့ ရွှေ့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။
 
 journal.window.health.integrity.finding.checksum.mismatch.title = ဒစ်ခ်ပေါ်ရှိ မူရင်းဖိုင် ပြောင်းသွားသည်
 
@@ -530,11 +532,11 @@ journal.window.health.integrity.finding.low.disk.title = ဂျာနယ် ရ�
 
 journal.window.health.integrity.finding.missing.original.action = ပျောက်နေကြောင်း မှတ်သား
 
-journal.window.health.integrity.finding.missing.original.body = ဤအပိုင်း၏ မူရင်းဖိုင် ဒစ်ခ်ပေါ်တွင် မရှိဘဲ ဖယ်ရှားခဲ့ကြောင်း မှတ်တမ်းလည်း မရှိပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။
+journal.window.health.integrity.finding.missing.original.body = ဤမူရင်းဖိုင် ဒစ်ခ်ပေါ်တွင် မရှိဘဲ ဖယ်ရှားခဲ့ကြောင်း မှတ်တမ်းလည်း မရှိပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။
 
 journal.window.health.integrity.finding.missing.original.confirm.action = ပျောက်နေကြောင်း မှတ်သား
 
-journal.window.health.integrity.finding.missing.original.confirm.body = ဤအပိုင်း၏ သတိပေးချက်ကို ရှင်းပြီး မူရင်းဖိုင် ဒစ်ခ်ပေါ်တွင် မရှိကြောင်း မှတ်သားမည်။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
+journal.window.health.integrity.finding.missing.original.confirm.body = ဤထည့်သွင်းချက်၏ သတိပေးချက်ကို ရှင်းပြီး မူရင်းဖိုင် ဒစ်ခ်ပေါ်တွင် မရှိကြောင်း မှတ်သားမည်။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
 
 journal.window.health.integrity.finding.missing.original.confirm.title = ဤမူရင်းဖိုင် ပျောက်နေကြောင်း မှတ်သားမည်လား။
 
@@ -594,7 +596,7 @@ journal.window.health.integrity.finding.trash.original.action = မူရင်�
 
 journal.window.health.integrity.finding.trash.original.confirm.action = အမှိုက်ပုံးသို့ ရွှေ့
 
-journal.window.health.integrity.finding.trash.original.confirm.body = { $file } ကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ အပြီးဖျက်မည့်ရက် မရောက်မီ ပြန်ယူနိုင်သည်။ အပိုင်း၏ ကျန်အရာများ မပြောင်းလဲပါ။
+journal.window.health.integrity.finding.trash.original.confirm.body = { $file } ကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ အပြီးဖျက်မည့်ရက် မရောက်မီ ပြန်ယူနိုင်သည်။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။
 
 journal.window.health.integrity.finding.trash.original.confirm.title = မူရင်းဖိုင်ကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
 
@@ -606,17 +608,17 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = အမ�
 
 journal.window.health.integrity.finding.undeclared.facet.added = ဆက်တင်များတွင် "{ $facet }" ကို ထည့်ပြီးပါပြီ။
 
-journal.window.health.integrity.finding.undeclared.facet.body = ဂျာနယ်၏ ကဏ္ဍ ဖိုင်လမ်းညွှန်တွင် "{ $facet }" ဖိုင်တွဲ ရှိသော်လည်း ဆက်တင်များတွင် စာရင်းမဝင်ပါ။
+journal.window.health.integrity.finding.undeclared.facet.body = သင့်ဂျာနယ်ထဲတွင် "{ $facet }" ရှိသော်လည်း ကဏ္ဍဆက်တင်များတွင် စာရင်းမဝင်ပါ။ ၎င်းကို ထည့်လိုက်လျှင် သင့်မြင်ကွင်းများသို့ ပြန်ရောက်လာမည်။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် ထိုကဏ္ဍနှင့် ၎င်းထဲတွင် သိမ်းထားသမျှကို အမှိုက်ပုံးထဲသို့ ထည့်မည်ဖြစ်ပြီး အပြီးဖျက်မည့်ရက် မရောက်မီ ပြန်ယူနိုင်သည်။
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = "{ $facet }" ဖိုင်တွဲကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ အပြီးဖျက်မည့်ရက် မရောက်မီ ပြန်ယူနိုင်သည်။
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = "{ $facet }" ကဏ္ဍနှင့် ၎င်းထဲတွင် သိမ်းထားသမျှကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ နေ့စဉ် အသံမှ ကူးထားသည့်စာများနှင့် မူရင်းဖိုင်များ မပြောင်းလဲပါ။ အပြီးဖျက်မည့်ရက် မရောက်မီ ၎င်းကို အမှိုက်ပုံးမှ ပြန်ယူနိုင်သည်။
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ကဏ္ဍဖိုင်တွဲကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။
 
-journal.window.health.integrity.finding.undeclared.facet.title = ကဏ္ဍဖိုင်တွဲ ဆက်တင်များတွင် စာရင်းမဝင်ပါ
+journal.window.health.integrity.finding.undeclared.facet.title = သင့်ဂျာနယ်ထဲတွင် စာရင်းမဝင်သည့် ကဏ္ဍ တွေ့ရှိသည်
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ။
 
-journal.window.health.integrity.finding.zero.byte.body = ဤမူရင်းဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်ရှိပြီး ဖွင့်၍ဖြစ်စေ ဖွင့်ပြ၍ဖြစ်စေ မရပါ။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် အပိုင်း၏ ကျန်အရာများ မပြောင်းလဲပါ။
+journal.window.health.integrity.finding.zero.byte.body = ဤမူရင်းဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်ရှိပြီး ဖွင့်၍ဖြစ်စေ ဖွင့်ပြ၍ဖြစ်စေ မရပါ။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိပါက မပြောင်းလဲပါ။
 
 journal.window.health.integrity.finding.zero.byte.title = ဗလာဖြစ်နေသည့် မူရင်း မီဒီယာဖိုင်
 
@@ -666,6 +668,8 @@ journal.window.health.integrity.link.open.storage = သိုလှောင်�
 
 journal.window.health.integrity.loading = ဂျာနယ် ပြည့်စုံမှန်ကန်မှုကို စစ်ဆေးနေသည်…
 
+journal.window.health.integrity.maintenance.heading = ထိန်းသိမ်းမှု
+
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
        *[other] ပြုပြင်ထိန်းသိမ်းရန် နောက်ထပ် အချက် { $count } ခု ပြ
     }
@@ -698,7 +702,7 @@ journal.window.health.integrity.meta.incomplete.unreadable = { $total_quantity -
 
 journal.window.health.integrity.older.missing.bulk.action = အားလုံး ပျောက်နေကြောင်း မှတ်သား
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်များကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်များအဖြစ် ဆက်ရေတွက်မည်။
+journal.window.health.integrity.older.missing.bulk.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်များကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသားများ ရှိလျှင် မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်များအဖြစ် ဆက်ရေတွက်မည်။
 
 journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity ->
        *[other] ယခင် မူရင်းဖိုင် { $count } ခုလုံး ပျောက်နေကြောင်း မှတ်သားမည်လား။
@@ -706,10 +710,10 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
 
 journal.window.health.integrity.older.missing.bulk.done = ယခင် မူရင်းဖိုင်များ ပျောက်နေကြောင်း မှတ်သားပြီးပါပြီ။
 
-journal.window.health.integrity.older.missing.one.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်ကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် အပိုင်းစာသားများ မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
+journal.window.health.integrity.older.missing.one.confirm.body = ယခင် ပျောက်နေသည့် ဤမူရင်းဖိုင်ကို မှတ်သားမည်ဖြစ်၍ ဤစာရင်းတွင် မပြတော့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။ သိုလှောင်မှုတွင်လည်း ဖျက်ထားကြောင်း မှတ်တမ်းမရှိဘဲ ပျောက်နေသည့် ဖိုင်အဖြစ် ဆက်ရေတွက်မည်။
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-       *[other] ဖျက်ထားကြောင်း မှတ်တမ်း မထားမီက အပိုင်း { $count } ပိုင်း၏ မူရင်းဖိုင်များ ပျောက်နေသည်။
+       *[other] ဖျက်ထားကြောင်း မှတ်တမ်း မထားမီက ယခင် ထည့်သွင်းချက် { $count } ခု၏ မူရင်းဖိုင်များ ပျောက်နေသည်။
     }
 
 journal.window.health.integrity.older.missing.trigger = ယခင်စာရင်း ပြန်စစ်
@@ -929,6 +933,10 @@ journal.window.health.service.names.convey.web.interface = ဝဘ်မျက်
 journal.window.health.service.names.cortex.model.runtime = မော်ဒယ် လည်ပတ်စနစ်
 
 journal.window.health.service.names.importer.file.importer = ဖိုင်ထည့်သွင်းကိရိယာ
+
+journal.window.health.service.names.mcp = solstone.me ရီလေး
+
+journal.window.health.service.names.mcp.local.door = အေးဂျင့် တိုက်ရိုက်ချိတ်ဆက်မှုများ
 
 journal.window.health.service.names.observe.screen.audio = မျက်နှာပြင်နှင့် အသံ
 
@@ -1593,6 +1601,250 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = { $path } မှ အမည်ပြောင်းထားသည်
 
 journal.window.notes.transcript.source = ရင်းမြစ်: { $path }
+
+journal.window.notifications.back = အသိပေးချက်များ
+
+journal.window.notifications.device.mac.update.named.body = စစ်ဆေးရန် { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။ ဒေါင်းလုဒ်လုပ်ရန် လိုအပ်နိုင်သေးသည်။
+
+journal.window.notifications.device.mac.update.named.title = { $device_name } တွင် solstone အပ်ဒိတ် ရနိုင်ခဲ့သည်
+
+journal.window.notifications.device.mac.update.unnamed.body = စစ်ဆေးရန် ထို mac တွင် solstone အက်ပ်ကို ဖွင့်ပါ။ ဒေါင်းလုဒ်လုပ်ရန် လိုအပ်နိုင်သေးသည်။
+
+journal.window.notifications.device.mac.update.unnamed.title = သင့် mac တစ်လုံးတွင် solstone အပ်ဒိတ် ရနိုင်ခဲ့သည်
+
+journal.window.notifications.device.windows.offline.named.body = { $device_name } မှ သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ။ ချိတ်ဆက်မရစဉ် အရာများကို ထို PC တွင် ဆက်သိမ်းထားသည်။ ချိတ်ဆက်မှုကို စစ်ဆေးရန် { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } က သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ
+
+journal.window.notifications.device.windows.offline.resolved.named.body = { $device_name } မှ သင့်ဂျာနယ်ကို ချိတ်ဆက်မရဖြစ်ခဲ့ပြီး နောက်ပိုင်းတွင် ပြန်ချိတ်ဆက်နိုင်ခဲ့သည်။ ချိတ်ဆက်မှုကို စစ်ဆေးလိုပါက { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = ထို PC မှ သင့်ဂျာနယ်ကို ချိတ်ဆက်မရဖြစ်ခဲ့ပြီး နောက်ပိုင်းတွင် ပြန်ချိတ်ဆက်နိုင်ခဲ့သည်။ ချိတ်ဆက်မှုကို စစ်ဆေးလိုပါက ထိုစက်တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.offline.unnamed.body = ထို PC မှ သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ။ ချိတ်ဆက်မရစဉ် အရာများကို ထို PC တွင် ဆက်သိမ်းထားသည်။ ချိတ်ဆက်မှုကို စစ်ဆေးရန် ထိုစက်တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.offline.unnamed.title = သင့် windows PC တစ်လုံးက သင့်ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ
+
+journal.window.notifications.device.windows.permission.named.body = { $device_name } ရှိ ရင်းမြစ်တစ်ခုအတွက် windows တွင် ခွင့်ပြုချက် လိုအပ်ခဲ့သည်။ ရင်းမြစ်များကို စစ်ဆေးရန် { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.permission.named.title = { $device_name } ရှိ ရင်းမြစ်တစ်ခုအတွက် သင့်ခွင့်ပြုချက် လိုအပ်ခဲ့သည်
+
+journal.window.notifications.device.windows.permission.resolved.named.body = { $device_name } ရှိ ရင်းမြစ်တစ်ခုအတွက် windows တွင် ခွင့်ပြုချက် လိုအပ်ခဲ့ပြီး နောက်ပိုင်းတွင် အဆင်ပြေသွားခဲ့သည်။ ရင်းမြစ်များကို စစ်ဆေးလိုပါက { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = ထို PC ရှိ ရင်းမြစ်တစ်ခုအတွက် windows တွင် ခွင့်ပြုချက် လိုအပ်ခဲ့ပြီး နောက်ပိုင်းတွင် အဆင်ပြေသွားခဲ့သည်။ ရင်းမြစ်များကို စစ်ဆေးလိုပါက ထို PC တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.permission.unnamed.body = ထို PC ရှိ ရင်းမြစ်တစ်ခုအတွက် windows တွင် ခွင့်ပြုချက် လိုအပ်ခဲ့သည်။ ရင်းမြစ်များကို စစ်ဆေးရန် ထို PC တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.permission.unnamed.title = သင့် windows PC တစ်လုံးရှိ ရင်းမြစ်တစ်ခုအတွက် သင့်ခွင့်ပြုချက် လိုအပ်ခဲ့သည်
+
+journal.window.notifications.device.windows.stopped.named.body = { $device_name } ရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့သည်။ မည်သို့ဖြစ်ခဲ့သည်ကို စစ်ဆေးရန် { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.stopped.named.title = { $device_name } ရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့သည်
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = { $device_name } ရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့ပြီး နောက်ပိုင်းတွင် အဆင်ပြေသွားခဲ့သည်။ စစ်ဆေးလိုပါက { $device_name } တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = ထို PC ရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့ပြီး နောက်ပိုင်းတွင် အဆင်ပြေသွားခဲ့သည်။ စစ်ဆေးလိုပါက ထို PC တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.stopped.unnamed.body = ထို PC ရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့သည်။ မည်သို့ဖြစ်ခဲ့သည်ကို စစ်ဆေးရန် ထို PC တွင် solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.device.windows.stopped.unnamed.title = သင့် windows PC တစ်လုံးရှိ လက်ခံရရှိမှုတွင် ပြဿနာတစ်ခု ဖြစ်ခဲ့သည်
+
+journal.window.notifications.devices.empty = သတိပေးချက်များ ဖွင့်ထားသည့် စက် မရှိပါ
+
+journal.window.notifications.devices.failed = ဤစက်စာရင်းကို ဖွင့်မရပါ
+
+journal.window.notifications.door.count = { $count ->
+   *[other] သင့်ဂျာနယ်ထဲတွင် မဖတ်ရသေးသည့် အသိပေးချက် { $count } ခု
+}
+
+journal.window.notifications.door.cta = အသိပေးချက်များ ဖွင့်
+
+journal.window.notifications.door.unknown = လတ်တလော အသိပေးချက်များ
+
+journal.window.notifications.door.zero = အားလုံး ပြီးပြီ
+
+journal.window.notifications.empty = အသိပေးချက် မရှိသေးပါ
+
+journal.window.notifications.failed = ဤအသိပေးချက်ကို ဖွင့်မရပါ
+
+journal.window.notifications.filter.all = အားလုံး
+
+journal.window.notifications.filter.unread = { $count ->
+   *[other] မဖတ်ရသေး ({ $count })
+}
+
+journal.window.notifications.group.earlier = ယခင်က
+
+journal.window.notifications.group.today = ယနေ့
+
+journal.window.notifications.group.yesterday = မနေ့က
+
+journal.window.notifications.loading = အသိပေးချက်များ ဖွင့်နေသည်...
+
+journal.window.notifications.locked = ဤဂျာနယ်ကို သော့ခတ်ထားသည်
+
+journal.window.notifications.mark.read = ဖတ်ပြီးအဖြစ် မှတ်သား
+
+journal.window.notifications.mark.shown = { $count ->
+   *[other] ပြထားသည့် { $count } ခုကို ဖတ်ပြီးအဖြစ် မှတ်သား
+}
+
+journal.window.notifications.mark.unread = မဖတ်ရသေးအဖြစ် မှတ်သား
+
+journal.window.notifications.more = အသိပေးချက် အဟောင်းများ ဖွင့်
+
+journal.window.notifications.offline = ယခု သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ
+
+journal.window.notifications.old = ဤဂျာနယ်သည် အသိပေးချက် ယခင်မှတ်တမ်းကို မသိမ်းထားသေးပါ
+
+journal.window.notifications.open = ဖွင့်
+
+journal.window.notifications.open.agents = အေးဂျင့်များ ဖွင့်
+
+journal.window.notifications.open.backup = အရန်မိတ္တူ ဖွင့်
+
+journal.window.notifications.open.device = ဤစက်ကို အသေးစိတ်စစ်
+
+journal.window.notifications.open.network = ကွန်ရက် ဖွင့်
+
+journal.window.notifications.open.status = အခြေအနေ ဖွင့်
+
+journal.window.notifications.open.storage = သိုလှောင်မှု ဆက်တင်များ ဖွင့်
+
+journal.window.notifications.open.thinking = စဉ်းစားမှု ဖွင့်
+
+journal.window.notifications.page.lede = သင့်ဂျာနယ်ထဲတွင် သိမ်းထားသည်။ ဤနေရာတွင် တစ်ခုကို ဖတ်လိုက်ပါက သင် အချက်ပေးချက်များ ဖွင့်ထားသည့် ဘရောက်ဇာများတွင် ၎င်း၏ အချက်ပေးချက်ကို ပိတ်ပေးသည်။
+
+journal.window.notifications.page.title = အသိပေးချက်များ
+
+journal.window.notifications.permission.allow = အချက်ပေးချက်များ ခွင့်ပြု
+
+journal.window.notifications.permission.allowed = အချက်ပေးချက်များ ခွင့်ပြုထားသည်
+
+journal.window.notifications.permission.blocked = အချက်ပေးချက်များ ပိတ်ပင်ထားသည်
+
+journal.window.notifications.placeholder.body = သင် ဖွင့်၍ မျက်နှာပြင်ပေါ်တွင် ပေါ်လာခြင်း မရှိမချင်း မည်သည့်အရာကိုမှ ဖတ်ပြီးအဖြစ် မမှတ်သားပါ။
+
+journal.window.notifications.placeholder.title = အသိပေးချက် ရွေးပါ
+
+journal.window.notifications.read = ဖတ်ပြီး
+
+journal.window.notifications.registration = ဤစက်များသည် အချက်ပေးချက် ပြနိုင်သည်။ မည်သို့ပင်ဖြစ်စေ အသိပေးချက်များသည် ဤစာရင်းတွင် ဆက်ရှိနေသည်။
+
+journal.window.notifications.rejected = သင့်ဂျာနယ်က ထိုပြောင်းလဲမှုကို မသိမ်းထားပါ
+
+journal.window.notifications.remote.sync = အခြားစက်မှ အပ်ဒိတ်လုပ်ထားသည်။
+
+journal.window.notifications.remove = ဖယ်ရှား
+
+journal.window.notifications.remove.confirm.body = ဤလုပ်ဆောင်ချက်က စက်အားလုံးရှိ သင့်အသိပေးချက် ယခင်မှတ်တမ်းမှ ၎င်းကို ရှင်းထုတ်သည်။
+
+journal.window.notifications.remove.confirm.cancel = ပယ်ဖျက်
+
+journal.window.notifications.remove.confirm.ok = ဖယ်ရှား
+
+journal.window.notifications.remove.confirm.title = ဤအသိပေးချက်ကို သင့်စာရင်းမှ ဖယ်ရှားမည်လား။
+
+journal.window.notifications.remove.note = ဤလုပ်ဆောင်ချက်က ၎င်းကို ဤစာရင်းမှသာ ဖယ်ရှားသည်။ ပြဿနာကို မဖြေရှင်းပေးပါ။
+
+journal.window.notifications.remove.short = ဖယ်ရှား
+
+journal.window.notifications.remove.warning = ဤလုပ်ဆောင်ချက်က သင့်စာရင်းမှ အသိပေးချက်ကိုသာ ဖယ်ရှားသည်။ သတိပေးချက်ကိုယ်တိုင်သည် မပြုပြင်မချင်း ဆက်လက်အသက်ဝင်နေသည်။
+
+journal.window.notifications.retry = ထပ်စမ်းပါ
+
+journal.window.notifications.settings.browser.default = ဤဘရောက်ဇာတွင် ဂျာနယ်တဘ် ဖွင့်ထားစဉ် စနစ်ဘန်နာများ ပြသည်။
+
+journal.window.notifications.settings.browser.denied = ဤဘရောက်ဇာက ဤလိပ်စာအတွက် အသိပေးချက်များကို ပိတ်ပင်ထားသည်။ သင့်ဘရောက်ဇာ ဆက်တင်များတွင် ဤဆိုက်အတွက် အသိပေးချက်များကို ခွင့်ပြုပြီးနောက် ဤမြင်ကွင်းကို ပြန်ဖွင့်ပါ။
+
+journal.window.notifications.settings.browser.embedded = သင့်ဂျာနယ်ကို solstone အက်ပ်အတွင်း ဖွင့်သည့်အခါ ထိုအက်ပ်က ဤစက်အတွက် အချက်ပေးချက်များကို ကိုင်တွယ်ပေးသည်။
+
+journal.window.notifications.settings.browser.granted = ဤဘရောက်ဇာတွင် အချက်ပေးချက်များ ဖွင့်ထားသည်။
+
+journal.window.notifications.settings.browser.test = စမ်းသပ် အချက်ပေးချက် ပို့
+
+journal.window.notifications.settings.browser.test.failed = ဂျာနယ်က စမ်းသပ်မှုကို အတည်မပြုခဲ့ပါ။
+
+journal.window.notifications.settings.browser.test.saved = အသိပေးချက် ယခင်မှတ်တမ်းတွင် သိမ်းထားသည်။
+
+journal.window.notifications.settings.browser.title = ဤဘရောက်ဇာရှိ အချက်ပေးချက်များ
+
+journal.window.notifications.settings.browser.turn.on = ဘရောက်ဇာ အချက်ပေးချက်များ ဖွင့်
+
+journal.window.notifications.settings.browser.unsupported = ဤဘရောက်ဇာသည် စနစ် အသိပေးချက်ဘန်နာများကို မပံ့ပိုးပါ။ အသိပေးချက် ယခင်မှတ်တမ်းတွင် အားလုံးကို ဖတ်နိုင်ပါသေးသည်။
+
+journal.window.notifications.settings.devices.ambiguous = ဤနေရာမှ ခဏရပ်၍ မရပါ
+
+journal.window.notifications.settings.devices.ambiguous.note = ဤအချက်ပေးချက် မှတ်ပုံတင်မှုကို ဤနေရာတွင် စက်တစ်လုံးတည်းနှင့် တိုက်ဆိုင်တွဲစပ်၍ မရပါ။ ယင်းအစား ထိုစက်တွင် အချက်ပေးချက်များကို ပြောင်းပါ။
+
+journal.window.notifications.settings.devices.empty = တွဲချိတ်ထားသည့် မည်သည့်စက်မှ အချက်ပေးချက်များအတွက် မှတ်ပုံမတင်ရသေးပါ။ သင့်ဖုန်း သို့မဟုတ် ကွန်ပျူတာရှိ solstone အက်ပ်တွင် အချက်ပေးချက်များကို ဖွင့်ပါ။
+
+journal.window.notifications.settings.devices.failed = တွဲချိတ်ထားသည့် စက်စာရင်းကို ဖွင့်၍ မရပါ။
+
+journal.window.notifications.settings.devices.lede = စက်တစ်လုံးချင်းစီ အချက်ပေးချက်များအတွက် နောက်ဆုံး မှတ်ပုံတင်ခဲ့ချိန် ဖြစ်သည်။ ခဏရပ်လိုက်ပါက စက်ကို တွဲမဖြုတ်ဘဲ ထိုစက်တွင် အချက်ပေးချက်အသစ်များကို ရပ်တန့်ပေးသည်။
+
+journal.window.notifications.settings.devices.network = ကွန်ရက် ဖွင့်
+
+journal.window.notifications.settings.devices.pause = အချက်ပေးချက်များ ခဏရပ်
+
+journal.window.notifications.settings.devices.paused = အချက်ပေးချက်များ ခဏရပ်ထားသည်
+
+journal.window.notifications.settings.devices.paused.note = ဆက်လုပ်ခြင်းသည် သင့်ဂျာနယ်မှ အချက်ပေးချက်များကိုသာ ခဏရပ်ထားရာမှ ပြန်ဆက်ပေးသည်။ ထိုစက်၏ ဆက်တင်များတွင် အချက်ပေးချက်များ ဖွင့်ထားရန် လိုအပ်ဆဲဖြစ်သည်။
+
+journal.window.notifications.settings.devices.registered = နောက်ဆုံး မှတ်ပုံတင်ချိန် { $time }
+
+journal.window.notifications.settings.devices.resume = အချက်ပေးချက်များ ဆက်လုပ်
+
+journal.window.notifications.settings.devices.this = ဤစက်
+
+journal.window.notifications.settings.devices.title = အချက်ပေးချက်များအတွက် မှတ်ပုံတင်ထားသော တွဲချိတ်ထားသည့် စက်များ
+
+journal.window.notifications.settings.devices.unpair = စက်ကို သင့်ဂျာနယ်မှ တွဲဖြုတ်ရန် ကွန်ရက်အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.notifications.settings.history.body = အချက်ပေးချက်များ ပိတ်ထားသည့်တိုင် သင့်ဂျာနယ်တွင် သိမ်းထားသော အသိပေးချက်တိုင်းကို ဖတ်ရှုပါ။
+
+journal.window.notifications.settings.history.title = အသိပေးချက် ယခင်မှတ်တမ်း
+
+journal.window.notifications.stale = အရေအတွက်သည် အခြေအနေဟောင်း ဖြစ်နေနိုင်သည်
+
+journal.window.notifications.stale.saved = { $time } မှ သိမ်းထားသည့် အသိပေးချက်များကို ပြသနေသည်။ မဖတ်ရသေးသည့် အရေအတွက်သည် အခြေအနေဟောင်း ဖြစ်နေနိုင်သည်။
+
+journal.window.notifications.state.resolved = ဖြေရှင်းပြီး
+
+journal.window.notifications.state.withdrawn = ပြန်ရုပ်သိမ်းပြီး
+
+journal.window.notifications.today = ယနေ့
+
+journal.window.notifications.today.count = { $count ->
+   *[other] အသိပေးချက်များ · { $count }
+}
+
+journal.window.notifications.today.stale = အသိပေးချက်များ · အရေအတွက် အခြေအနေဟောင်း ဖြစ်နေနိုင်သည်
+
+journal.window.notifications.today.unknown = အသိပေးချက်များ
+
+journal.window.notifications.today.zero = အသိပေးချက်များ
+
+journal.window.notifications.undo.action = ပြန်ရုပ်သိမ်း
+
+journal.window.notifications.undo.text = { $count ->
+   *[other] { $count } ခုကို ဖတ်ပြီးအဖြစ် မှတ်သားလိုက်သည်။ နောက်မှ အသစ်ရောက်လာသောအရာများသည် မဖတ်ရသေးသည့်အတိုင်း ဆက်ရှိနေသည်။
+}
+
+journal.window.notifications.unread = မဖတ်ရသေးပါ
+
+journal.window.notifications.unread.empty = မဖတ်ရသေးသည့်အရာ မရှိပါ
+
+journal.window.notifications.week.deleted.body = ထိုအပတ်စဉ် ပြန်လည်သုံးသပ်ချက်ကို ဖျက်လိုက်သဖြင့် ၎င်း၏ အနှစ်ချုပ်ကို ဤအသိပေးချက်မှ ဖယ်ရှားထားသည်။
+
+journal.window.notifications.week.deleted.title = ဤသီတင်းပတ်သည် သင့်ဂျာနယ်ထဲတွင် မရှိတော့ပါ
+
+journal.window.notifications.week.failed.body = သီတင်းပတ်ကို မျက်နှာပြင်ပေါ်တွင် ဖွင့်ပြီးသည်အထိ ဤအသိပေးချက်သည် မဖတ်ရသေးသည့်အတိုင်း ဆက်ရှိနေသည်။
+
+journal.window.notifications.week.failed.title = ဤသီတင်းပတ်ကို ဖွင့်မရပါ
+
+journal.window.notifications.week.loading = သင့်ဂျာနယ်မှ ဤသီတင်းပတ်ကို ဖွင့်နေသည်...
+
+journal.window.notifications.week.open = ယနေ့တွင် ဖွင့်
 
 journal.window.speakers.accessible.name.apply.assignment = သတ်မှတ်ချက် အသုံးချ
 
@@ -2390,7 +2642,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = ပြန်ဖယ်ရှားရန် သိမ်းထားသည့် အသံ မရှိပါ။
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: ယခု မရှိပါ
+journal.window.speakers.quality.buckets.empty = ယခု မရှိပါ: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
        *[other] ပိုရှည်သော စကား { $count } ခု
@@ -3242,7 +3494,11 @@ journal.window.transcripts.kind.pages = စာမျက်နှာများ
 
 journal.window.transcripts.kind.photos = ဓာတ်ပုံများ
 
+journal.window.transcripts.legend.failed = စီမံလုပ်ဆောင်၍ မရပါ
+
 journal.window.transcripts.link.label.open.full.body.day = တစ်ရက်လုံးစာ ခန္ဓာကိုယ် ဒေတာ ဖွင့်
+
+journal.window.transcripts.link.label.open.in.map = မြေပုံတွင် ဖွင့်
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] ဤအပိုင်းတွင် တည်နေရာသာ ရှိသည်: တိုင်းတာချက် { $readings } ခု။

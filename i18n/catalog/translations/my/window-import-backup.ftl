@@ -102,7 +102,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
    *[other] { $count } ပတ်က
 }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -408,6 +412,10 @@ journal.window.backup.copy.offload.disable.note = ဖယ်ရှားနို
 
 journal.window.backup.copy.offload.enable.hint = အရန်မိတ္တူကို စစ်ပြီးလျှင် ဤကွန်ပျူတာမှ မီဒီယာအဟောင်း မည်မျှ ရွှေ့နိုင်မည်ကို ရွေးပါ။
 
+journal.window.backup.copy.offload.help.budget.gb = အရန်သိမ်းထားသည့် မူရင်းအဟောင်းများကို ဖယ်ရှားရန် စာရင်းမတင်မီ မူရင်းမီဒီယာ (အသံ၊ ဗီဒီယိုနှင့် မျက်နှာပြင်ပုံကွက်များ) အတွက် ဤကွန်ပျူတာပေါ်ရှိ အများဆုံး နေရာပမာဏ။
+
+journal.window.backup.copy.offload.help.floor.gb = ဤဒရိုက်ဗ်တွင် ချန်ထားမည့် အနည်းဆုံး နေရာလွတ်။
+
 journal.window.backup.copy.offload.invalid.limits = ကန့်သတ်ချက်တိုင်းတွင် သုညထက်ကြီးသည့် ကိန်းထည့်ပြီး ပြန်သိမ်းပါ။
 
 journal.window.backup.copy.offload.labels.budget.gb = မူရင်းမီဒီယာအတွက် နေရာကန့်သတ်ချက်
@@ -441,6 +449,8 @@ journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပ�
 journal.window.backup.copy.offload.labels.proposed = ဤကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
 
 journal.window.backup.copy.offload.labels.raw.media = ဤကွန်ပျူတာတွင်
+
+journal.window.backup.copy.offload.labels.under.one.mb = 1 { $slot1 } အောက်
 
 journal.window.backup.copy.offload.labels.under.one.mib = 1 { $slot1 } အောက်
 
@@ -1261,6 +1271,10 @@ journal.window.export.days.count = { $count ->
     *[other] { $count } ရက်
 }
 
+journal.window.export.days.formatted = { $quantity ->
+       *[other] { $count } ရက်
+    }
+
 journal.window.export.disambig.backup = အရန်သိမ်းခြင်း — သတ်မှတ်ချိန်အတိုင်း ကုဒ်ဝှက်ထားသည့် မိတ္တူများ ဆက်သိမ်းသည်။ အရန်မိတ္တူ စာမျက်နှာတွင် ပြင်ဆင်ပါ သို့မဟုတ် ပြန်ယူပါ။
 
 journal.window.export.disambig.export = ထုတ်ယူခြင်း — ဤဂျာနယ်၏ တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင်။ ဆက်တင်များနှင့် အထောက်အထားများ ပါသည်။
@@ -1332,6 +1346,10 @@ journal.window.export.err.source.changed.title = ချုံ့နေစဉ် 
 journal.window.export.files.count = { $count ->
     *[other] ဖိုင် { $count } ဖိုင်
 }
+
+journal.window.export.files.formatted = { $quantity ->
+       *[other] ဖိုင် { $count } ဖိုင်
+    }
 
 journal.window.export.measure.failed = ဂျာနယ်၏ ပမာဏကို အပြီး မတိုင်းနိုင်ခဲ့ပါ။ မိတ္တူ မပြင်ဆင်မီ ပြန်စစ်ပါ။
 
@@ -2622,7 +2640,7 @@ journal.window.import.journal.archive.confirm.title = ထုတ်ယူထာ�
 
 journal.window.import.journal.archive.start.merge = ပေါင်းစည်းမှု စတင်
 
-journal.window.import.keep.description = Google Keep မှတ်စုများ၊ စစ်ဆေးရန်စာရင်းများနှင့် ပူးတွဲဖိုင်များကို ထည့်သွင်းပါ
+journal.window.import.keep.description = Google Takeout ထုတ်ယူမှုမှ Google Keep မှတ်စုများ၊ စစ်ဆေးရန်စာရင်းများ၊ ပူးတွဲဖိုင်များနှင့် Blogger ဘလော့ဂ်များကို ထည့်သွင်းပါ
 
 journal.window.import.keep.guide = Google Takeout တွင် Keep ကို ရွေးပြီး ZIP အဖြစ် ထုတ်ယူပါ။ ထို ZIP ကို ဤနေရာတွင် ရွေးပါ။ မည်သည့်မှတ်စုများ ထည့်ဝင်မည်ကို ပြန်စစ်နိုင်ပြီး ၎င်းတို့၏ ပူးတွဲဖိုင် မိတ္တူများကို သိမ်းထားမည်လား ရွေးနိုင်သည်။
 

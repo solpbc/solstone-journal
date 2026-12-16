@@ -96,6 +96,8 @@ journal.window.agents.activity.reason.read.entities = 这个连接没有读取�
 
 journal.window.agents.activity.reason.read.facets = 这个连接没有读取摘要的权限。
 
+journal.window.agents.activity.reason.read.home = 这个连接不能读取家里的时刻。
+
 journal.window.agents.activity.reason.read.messages = 这个连接没有读取消息的权限。
 
 journal.window.agents.activity.reason.read.notes = 这个连接没有读取笔记的权限。
@@ -139,6 +141,38 @@ journal.window.agents.activity.reason.whole.place = 按地点筛选需要整个 
 journal.window.agents.activity.summary.count.partial = { $quantity ->
     *[other] 至少 { $count }
 }
+
+journal.window.agents.activity.tool.edit.tile = 卡片建议
+
+journal.window.agents.activity.tool.fetch = journal 项读取
+
+journal.window.agents.activity.tool.get.activity.sources = 活动来源读取
+
+journal.window.agents.activity.tool.get.entity = 人或主题读取
+
+journal.window.agents.activity.tool.get.transcript = 转写读取
+
+journal.window.agents.activity.tool.get.week = 周概览
+
+journal.window.agents.activity.tool.list.activities = 活动列表
+
+journal.window.agents.activity.tool.list.entities = 人和主题列表
+
+journal.window.agents.activity.tool.list.facets = 分面列表
+
+journal.window.agents.activity.tool.list.transcripts = 转写列表
+
+journal.window.agents.activity.tool.read.resource = 媒体读取
+
+journal.window.agents.activity.tool.read.tiles = 卡片文件读取
+
+journal.window.agents.activity.tool.recall.memory = 智能体笔记找回
+
+journal.window.agents.activity.tool.save.memory = 智能体笔记保存
+
+journal.window.agents.activity.tool.search = journal 搜索
+
+journal.window.agents.activity.tool.suggest.correction = 更正建议
 
 journal.window.agents.button.label.apply = 应用
 
@@ -693,6 +727,10 @@ journal.window.agents.permission.kind.facets.label = 摘要
 
 journal.window.agents.permission.kind.glows.description = 你的 glow 里的口述文字、键入的想法和相机帧描述。不包含原始音频和相机帧。即使 glow 已关闭，根据你的 glow 生成的摘要和实体仍遵循各自的权限。
 journal.window.agents.permission.kind.glows.label = glow
+
+journal.window.agents.permission.kind.home.description = 来自 Home Assistant 的到达、离开、已命名区域、门、锁、门铃、警报和电源变化。
+
+journal.window.agents.permission.kind.home.label = 家
 journal.window.agents.permission.kind.messages.description = 已导入的聊天和 AI 聊天中写下并发送的文字、你选择保留的电子邮件，以及从这些文字中提取的详细信息。这里只列出邮件附件的名称，不包含附件内容。如果你的 journal 无法判断一段对话来自语音还是文字，智能体需要同时获得转写和消息的读取权限才能读取这段对话。
 
 journal.window.agents.permission.kind.messages.label = 消息
@@ -1095,7 +1133,7 @@ journal.window.agents.visible.text.only.an.agent.on.the.device = 只有运行你
 
 journal.window.agents.visible.text.only.on.the.device.running.your = 只在运行你的 journal 的设备上
 
-journal.window.agents.visible.text.only.the.first.matching.requests.are = 只显示前 100 条符合条件的请求记录。显示的数量是下限。
+journal.window.agents.visible.text.only.the.first.matching.requests.are = 最多显示目前已找到的前 100 条符合条件的请求。总数只反映已显示的请求。
 
 journal.window.agents.visible.text.paused = 已暂停
 
@@ -1117,7 +1155,7 @@ journal.window.agents.visible.text.the.address.s.certificate.is.past = 这个地
 
 journal.window.agents.visible.text.the.browser.on.that.device.opens = 那台设备上的浏览器会打开你的 journal 的页面。除非你已在那里信任你的 journal 的 LAN CA，否则它可能会对证书发出警告。
 
-journal.window.agents.visible.text.the.device.running.your.journal.on = 智能体连接时，运行你的 journal 的设备要开着并在线；在手机上，应用要打开并处于前台
+journal.window.agents.visible.text.the.device.running.your.journal.on = 智能体连接时，你的 journal 要处于运行状态并在线
 
 journal.window.agents.visible.text.the.last.code.was.entered.wrong = 上一个码输错了太多次，所以已经失效。
 
@@ -1177,7 +1215,7 @@ journal.window.agents.visible.text.whichever.way.an.agent.uses.it = 无论智能
 
 journal.window.agents.visible.text.you.approve.it.in.the.services = 你在服务门户里批准它，然后它会在这里打开。
 
-journal.window.agents.visible.text.you.can.leave.this.page.while = 你可以离开这个页面，你的 journal 会继续运行。在手机上，让应用保持打开并留在前台。网络变化后，你的 journal 会重新连上你的服务器。
+journal.window.agents.visible.text.you.can.leave.this.page.while = 你可以离开这个页面，你的 journal 会继续运行。网络变化后，你的 journal 会重新连上你的服务器。
 
 journal.window.agents.visible.text.your.browser.opens.your.journal.s = 你的浏览器会打开你的 journal 的页面。
 
@@ -1193,7 +1231,7 @@ journal.window.agents.visible.text.your.journal.couldn.t.read.its = 你的 journ
 
 journal.window.agents.visible.text.your.journal.couldn.t.read.these = 你的 journal 无法读取这些记忆。
 
-journal.window.agents.visible.text.your.journal.does.this.itself.you = 你的 journal 会自己完成这件事。你可以离开这个页面；在手机上，让应用保持打开并留在前台。
+journal.window.agents.visible.text.your.journal.does.this.itself.you = 你的 journal 会自己完成这件事。你可以离开这个页面。
 
 journal.window.agents.visible.text.your.journal.is.always.private.only = 你的 journal 始终是私密的，而且只属于你。
 
@@ -1429,7 +1467,7 @@ journal.window.describe.notification.blocked.provider.key.invalid = 你的 AI �
 
 journal.window.describe.notification.blocked.provider.key.missing = 你的 AI 提供商需要密钥。在思考页添加密钥。
 
-journal.window.describe.notification.blocked.title = 屏幕描述等待处理
+journal.window.describe.notification.blocked.title = 屏幕描述已暂停
 
 journal.window.mcp.owner.diagnostic.activity.path = 无法读取活动日志：{ $error }
 
@@ -2083,6 +2121,8 @@ journal.window.network.window.explanation.your.private.network.needs.setting.up 
 
 journal.window.network.window.state.text.another.journal = 另一个 journal
 
+journal.window.network.window.state.text.app = 应用
+
 journal.window.network.window.state.text.app.version = 应用版本
 
 journal.window.network.window.state.text.device.type = 设备类型
@@ -2090,6 +2130,8 @@ journal.window.network.window.state.text.device.type = 设备类型
 journal.window.network.window.state.text.failed.to.unpair = 解除配对失败
 
 journal.window.network.window.state.text.nothing.yet = 还没有
+
+journal.window.network.window.state.text.platform = 平台
 
 journal.window.network.window.state.text.reported.name = 报告的名称
 
@@ -2331,6 +2373,8 @@ journal.window.stats.chart.inspection.empty = { $day }：0
 
 journal.window.stats.chart.inspection.label = 日期
 
+journal.window.stats.chart.other = 其他
+
 journal.window.stats.empty.processing.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }运行状况{ $health_end }里查看处理状态。
 
 journal.window.stats.empty.processing.status.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }状态{ $health_end }里查看处理。
@@ -2386,6 +2430,8 @@ journal.window.stats.progress.count.processed = { $quantity ->
 journal.window.stats.read.failure.retry = 无法加载统计。重试以刷新这个视图。 { $retry_start }重试{ $retry_end }
 
 journal.window.stats.refresh = 刷新
+
+journal.window.stats.refresh.checked = 刚刚检查过
 
 journal.window.stats.repair.detail = 这里计算的是处理的每一步，不只是上面的音频积压。
 
@@ -2744,6 +2790,10 @@ journal.window.thinking.confidential.off.receipt.local = confidential processing
 journal.window.thinking.confidential.off.receipt.pause = confidential processing 已关闭。思考已暂停，直到你选择模型。
 
 journal.window.thinking.confidential.open.portal = 打开服务门户
+
+journal.window.thinking.confidential.setup.status.heading = 状态
+
+journal.window.thinking.confidential.setup.trust.heading = 你的数据如何处理
 
 journal.window.thinking.confidential.status.unreachable = 连不上
 
@@ -3257,7 +3307,7 @@ journal.window.thinking.glance.byo.model = 正在使用 { $model_name }。你添
 
 journal.window.thinking.glance.byo.provider = 你自己的密钥 · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · 上次确认于 { $elapsed } 前
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · 就绪情况检查于 { $elapsed } 前
 
 journal.window.thinking.glance.lane.details = { $lane_label }：{ $failure_detail }
 
@@ -3622,6 +3672,10 @@ journal.window.thinking.runs.talent.exact.id = 确切 ID：{ $talent_id }
 journal.window.thinking.runs.total = { $runs_quantity ->
     *[other] { $runs_count } 次运行
 }
+
+journal.window.thinking.runs.updated.days.summary = { $quantity ->
+       *[other] 思考还有 { $count } 天尚未补处理
+    }
 
 journal.window.thinking.schedule.awake.mac.desktop = 只有在这个时间段内且 mac 处于唤醒状态时，你的 journal 才会处理。打开“系统设置”，选择“能源”，再打开“显示器关闭时，防止自动进入睡眠”。mac 在后台短暂唤醒时，你的 journal 会暂缓模型任务。
 
@@ -4135,7 +4189,7 @@ journal.window.thinking.window.explanation.no.detail.was.recorded.for.this = 这
 
 journal.window.thinking.window.explanation.not.set.up.on.your.journal = 尚未在你的 journal 的电脑上设置。
 
-journal.window.thinking.window.explanation.point.at.a.bar.or.select = 将指针移到柱形上，或选中图表后使用方向键。
+journal.window.thinking.window.explanation.point.at.a.bar.or.select = 轻点柱形或将指针移到柱形上，或选中图表后使用方向键。
 
 journal.window.thinking.window.explanation.qwen.b.local = Qwen 3.5 4B（本机）
 

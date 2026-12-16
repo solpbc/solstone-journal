@@ -463,7 +463,7 @@ journal.window.entities.copy.scope.whole.journal = మీ జర్నల్ అ
 
 journal.window.entities.copy.trust.action.failed = ఆ ఎంటిటీ మార్పు పూర్తి కాలేదు.
 
-journal.window.entities.copy.trust.heading = గుర్తింపుపై నమ్మకం
+journal.window.entities.copy.trust.heading = జత, అలియాస్‌లు
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -479,7 +479,7 @@ journal.window.entities.copy.trust.identity.none = ముందటి గుర�
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · ఇలా కూడా: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = గుర్తింపుపై నమ్మకం వివరాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.copy.trust.load.failed = జత వివరాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.entities.copy.trust.merge.action = జత ప్రివ్యూ చూడండి
 
@@ -797,6 +797,8 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
     [one] 1 ఫాసెట్
    *[other] { $facets } ఫాసెట్‌లు
 }
+
+journal.window.entities.detail.hero.clue.title = ఈ పేరు క్షణాలను { $facet } ఫాసెట్‌లోకి వర్గీకరించడానికి సహాయపడుతుంది.
 
 journal.window.entities.detail.id.description = ఈ పేరు ID లాగా కనిపిస్తోంది.
 
@@ -1207,6 +1209,8 @@ journal.window.entities.list.sort.recent = ఇటీవలి
 
 journal.window.entities.list.sort.type = రకం ప్రకారం
 
+journal.window.entities.merge.confirm.none = జత చేయండి
+
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     [one] { $selected } జత చేయండి
    *[other] { $selected } జత చేయండి
@@ -1224,6 +1228,8 @@ journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 జత వేరుగా ఉంచబడింది.
    *[other] { $total } జతలు వేరుగా ఉంచబడ్డాయి.
 }
+
+journal.window.entities.merge.keep.none = వేరుగా ఉంచండి
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     [one] { $total_quantity ->
@@ -1282,6 +1288,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 journal.window.entities.merge.preview.direction = { $source_name } { $target_name } లోకి జత అవుతుంది
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } అనేది { $target_name }లో జత అవుతుంది · "{ $source_name }" మరో పేరుగా ఉంటుంది
+
+journal.window.entities.merge.preview.failed = జత ప్రివ్యూను లోడ్ చేయలేకపోయింది. ఏమీ మారలేదు.
 
 journal.window.entities.merge.progress = { $done_quantity ->
     [one] జత చేస్తోంది… { $total_quantity ->
@@ -1858,6 +1866,38 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
     }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+        [one] { $activities } కార్యకలాపం అప్‌డేట్ అవుతుంది
+       *[other] { $activities } కార్యకలాపాలు అప్‌డేట్ అవుతాయి
+    }
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+        [one] { $aliases } అలియాస్ చేరుతుంది
+       *[other] { $aliases } అలియాస్‌లు చేరతాయి
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+        [one] { $emails } ఈమెయిల్ చేరుతుంది
+       *[other] { $emails } ఈమెయిల్‌లు చేరతాయి
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+        [one] { $notes } నోట్ తరలుతుంది
+       *[other] { $notes } నోట్‌లు తరలుతాయి
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+        [one] { $speaker_labels } మాట్లాడిన వారి లేబుల్ అప్‌డేట్ అవుతుంది
+       *[other] { $speaker_labels } మాట్లాడిన వారి లేబుల్‌లు అప్‌డేట్ అవుతాయి
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+        [one] { $voice_samples } గొంతు నమూనా చేరుతుంది (జత తర్వాత { $voice_total })
+       *[other] { $voice_samples } గొంతు నమూనాలు చేరతాయి (జత తర్వాత { $voice_total })
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = అప్‌డేట్ చేయాల్సిన నోట్‌లు, గొంతు నమూనాలు, మాట్లాడిన వారి లేబుల్‌లు లేదా కార్యకలాపాలు ఏవీ లేవు.
+
 journal.window.entities.trust.merge.preview.photo.conflict = రెండింటికీ ఎంచుకున్న ప్రొఫైల్ చిత్రాలు ఉన్నాయి. అందువల్ల "{ $target_name }"లో ఉన్నదే ఉంటుంది.
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
@@ -1874,6 +1914,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = బదులుగా "{ $source_name }"ను పేరుగా ఉంచండి
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = { $entity_name } ఎంటిటీని మళ్ళీ చూపారు.
 
 journal.window.entities.visible.text.attach.to = జోడించండి
 
@@ -2596,6 +2638,8 @@ journal.window.facets.curation.facet.create.question = ఈ కార్యకల
 
 journal.window.facets.curation.facet.create.scope = కొత్త ఫాసెట్ ఖాళీగా మొదలై భవిష్యత్తు రోజుల నుండి నిండుతుంది. పాత కార్యకలాపాలు ఉన్నచోటే ఉంటాయి. తర్వాత సెట్టింగ్‌లలో కూడా దాన్ని సృష్టించవచ్చు.
 
+journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" ఫాసెట్‌ను వదిలివేశారు. ఇది మళ్ళీ సూచించబడదు.
+
 journal.window.facets.curation.list.items = { $preceding_items } మరియు { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = ఒకే గొంతుగా కలపబడింది.
@@ -2607,6 +2651,8 @@ journal.window.facets.curation.pair.confirm.body = ఇది వారి గొ
 journal.window.facets.curation.pair.confirm.cancel = వేరుగా ఉంచండి
 
 journal.window.facets.curation.pair.confirm.title = ఈ రెండు గొంతులను కలపాలా?
+
+journal.window.facets.curation.pair.listen = వినండి
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ఇది మాట్లాడిన వారి లేబుల్, పేరు కాదు
 
@@ -3575,6 +3621,8 @@ journal.window.facets.experiences.people.account.signout = సైన్ అవ�
 
 journal.window.facets.experiences.people.detail.placeholder = మీరు వారితో పంచుకునేవి చూడటానికి ఒక వ్యక్తి లేదా సమూహాన్ని ఎంచుకోండి.
 
+journal.window.facets.experiences.people.empty.detail = మీరు ఎవరితోనైనా లింక్ అయిన తర్వాత లేదా సమూహాన్ని ప్రారంభించిన తర్వాత, వారితో పంచుకునేవి ఇక్కడ కనిపిస్తాయి.
+
 journal.window.facets.experiences.people.empty.groups = ఇంకా సమూహాలు లేవు.
 
 journal.window.facets.experiences.people.empty.people = ఇంకా ఎవరితోనూ లింక్ కాలేదు.
@@ -3831,7 +3879,7 @@ journal.window.facets.experiences.sheet.scope.only = { $name }కు వెళ�
 
 journal.window.facets.experiences.sheet.signin.action = Atmosphereతో సైన్ ఇన్ చేయండి
 
-journal.window.facets.experiences.sheet.signin.body = పంచుకోవడానికి మీ Atmosphere ఖాతా ఉపయోగపడుతుంది. మీ జర్నల్ నేరుగా దానిలో సైన్ ఇన్ అయి, సైన్-ఇన్‌ను ఉంచుతుంది.
+journal.window.facets.experiences.sheet.signin.body = అనుభవాలను పంచుకోవడానికి Bluesky లేదా అనుకూలమైన Atmosphere ఖాతాతో సైన్ ఇన్ చేయండి. మీ జర్నల్ నేరుగా సైన్ ఇన్ అయి, సైన్-ఇన్‌ను ఉంచుతుంది.
 
 journal.window.facets.experiences.sheet.signin.heading = పంచుకోవడానికి సైన్ ఇన్ చేయండి
 
@@ -3889,9 +3937,9 @@ journal.window.facets.experiences.signin.paste.submit = సైన్ ఇన్ �
 
 journal.window.facets.experiences.signin.waiting = తెరుచుకున్న పేజీలో సైన్ ఇన్ పూర్తి చేయండి. మీరు పూర్తి చేయగానే ఈ స్క్రీన్ దానంతట అదే కొనసాగుతుంది.
 
-journal.window.facets.experiences.signin.where.help = ఐచ్ఛికం. { $default_host }లో సైన్ ఇన్ చేయడానికి ఖాళీగా ఉంచండి లేదా మీ హ్యాండిల్, ఖాతా ఐడి లేదా మీ సొంత హోస్ట్ చిరునామాను ఇవ్వండి.
+journal.window.facets.experiences.signin.where.help = ఐచ్ఛికం. { $default_host } వద్ద సైన్ ఇన్ చేయడానికి ఖాళీగా ఉంచండి, లేదా మీ హ్యాండిల్ లేదా మీ సొంత సర్వర్ చిరునామాను ఇవ్వండి.
 
-journal.window.facets.experiences.signin.where.label = మీ Atmosphere హ్యాండిల్ లేదా హోస్ట్
+journal.window.facets.experiences.signin.where.label = మీ హ్యాండిల్ లేదా సర్వర్
 
 journal.window.facets.experiences.social.error = మీ Atmosphere ఖాతాతో కనెక్ట్ కాలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
@@ -4365,6 +4413,16 @@ journal.window.map.entry.open.arrival = { $departure } వరకు, రాక �
 
 journal.window.map.entry.open.departure = { $arrival } నుండి, బయలుదేరడం నివేదించబడలేదు
 
+journal.window.map.entry.photo.margin.inside.place = ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, ఆ పరిధి అంతా { $place } లోపలే ఉంది.
+
+journal.window.map.entry.photo.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది.
+
+journal.window.map.entry.photo.margin.too.wide = ఫోటో లొకేషన్ { $margin_meters } m పరిధిలో ఉంది, భవనాన్ని లేదా దగ్గరలోని ప్రదేశాలను పేర్కొనడానికి ఇది చాలా పెద్ద పరిధి.
+
+journal.window.map.entry.photo.within = ఫోటో లొకేషన్, దాని లోప పరిధితో సహా, { $area } లోపల ఉంది.
+
 journal.window.map.entry.precision.approximate = ఉజ్జాయింపు
 
 journal.window.map.entry.readings.within = ఇక్కడి ప్రతి కొలత, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
@@ -4400,15 +4458,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
    *[other] ట్రాన్స్క్రిప్ట్‌లలో తెరవండి: { $count } సెగ్మెంట్‌లు
 }
 
-journal.window.map.entry.visit.margin.inside.place = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
+journal.window.map.entry.visit.margin.inside.place = మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది, అదంతా { $place } లోపల ఉంది.
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
+journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m దూరంలో ఉంది; మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది.
 
-journal.window.map.entry.visit.margin.too.wide = మీ ఫోన్ మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
+journal.window.map.entry.visit.margin.too.wide = మీ పరికరం మీ స్థానాన్ని { $margin_meters } m దోష పరిధితో అంచనా వేసింది. భవనాన్ని లేదా దగ్గరి ప్రదేశాలను గుర్తించడానికి ఆ పరిధి చాలా పెద్దది.
 
-journal.window.map.entry.visit.within = మీ ఫోన్ స్థానం, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
+journal.window.map.entry.visit.within = మీ పరికరం స్థానం, దాని దోష పరిధితో సహా, { $area } లోపల ఉంది.
 
 journal.window.map.field.label.call.it = ఈ ప్రదేశానికి పేరు పెట్టండి
 
@@ -4756,6 +4814,8 @@ journal.window.map.place.recorded.nights =
    *[other] { $count } రాత్రుల్లో, 22:00 నుంచి 06:00 మధ్య ఇక్కడ సందర్శన లేదా ఆగిన సమయం కనీసం రెండు గంటలు.
 }
 
+journal.window.map.place.stays.show.more = మరిన్ని చూపండి (ఇంకా { $remaining })
+
 journal.window.map.place.visibility.hidden = · దాచబడింది
 
 journal.window.map.response.accuracy.busy = లొకేషన్ ఖచ్చితత్వం ఇప్పటికే డౌన్‌లోడ్ అవుతోంది.
@@ -4821,6 +4881,10 @@ journal.window.map.text.loading = లోడ్ అవుతోంది…
 journal.window.map.text.loading.this.day.s.location = ఈ రోజు లొకేషన్ లోడ్ అవుతోంది…
 
 journal.window.map.text.loading.your.journal.s.location = మీ జర్నల్ లొకేషన్ లోడ్ అవుతోంది…
+
+journal.window.map.time.since = { $start } నుండి
+
+journal.window.map.time.until = { $end } వరకు
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = దాచిన ప్రదేశం మ్యాప్‌లో కనిపించదు. మీరు ఏ రోజు ఎక్కడ ఉన్నారో జర్నల్ రాసేటప్పుడు ఈ ప్రదేశాన్ని శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు, కార్యకలాపాల్లో మినహాయిస్తుంది. కొత్త రోజువారీ బ్రీఫింగ్‌లలోనూ మినహాయిస్తుంది.
 
@@ -4943,6 +5007,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = మీ �
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = మీ జర్నల్ తేల్చిన ఆగిన చోటు
 
+journal.window.map.window.explanation.a.visit.your.device.reported = మీ పరికరం నివేదించిన సందర్శన
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = మీ ఫోన్ నివేదించిన సందర్శన
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = ఉజ్జాయింపు లొకేషన్: ప్రతి కొలతలో కొన్ని కిలోమీటర్ల తేడా ఉండవచ్చు. పట్టణం గుర్తించడానికి అది చాలు, భవనం గుర్తించడానికి కాదు.
@@ -4996,7 +5062,7 @@ journal.window.entities.detail.tab.voice = గొంతు
 
 journal.window.entities.detail.tab.manage = నిర్వహించు
 
-journal.window.entities.detail.hero.clue.badge = ఆధారం
+journal.window.entities.detail.hero.clue.badge = ఫాసెట్ ఆధారం
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } దాచబడింది
 

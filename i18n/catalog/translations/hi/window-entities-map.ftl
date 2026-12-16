@@ -463,7 +463,7 @@ journal.window.entities.copy.scope.whole.journal = आपका पूरा ज
 
 journal.window.entities.copy.trust.action.failed = पहचानी गई इकाई में बदलाव पूरा नहीं हुआ।
 
-journal.window.entities.copy.trust.heading = पहचान पर भरोसा
+journal.window.entities.copy.trust.heading = मर्ज और दूसरे नाम
 
 journal.window.entities.copy.trust.history.change = { $slot1 } → { $slot2 }
 
@@ -479,7 +479,7 @@ journal.window.entities.copy.trust.identity.none = पहले की कोई
 
 journal.window.entities.copy.trust.identity.summary = { $slot1 } · { $slot2 } · दूसरे नाम: { $slot3 }
 
-journal.window.entities.copy.trust.load.failed = पहचान पर भरोसे का विवरण लोड नहीं हो सका। फिर कोशिश करें।
+journal.window.entities.copy.trust.load.failed = मर्ज का विवरण लोड नहीं हो सका। फिर कोशिश करें।
 
 journal.window.entities.copy.trust.merge.action = मिलाने से पहले देखें
 
@@ -797,6 +797,8 @@ journal.window.entities.detail.facets.count = { $facets_quantity ->
     [one] 1 पहलू
     *[other] { $facets } पहलू
     }
+
+journal.window.entities.detail.hero.clue.title = यह नाम पलों को { $facet } में छाँटकर रखने में मदद करता है।
 
 journal.window.entities.detail.id.description = यह नाम ID जैसा दिखता है।
 
@@ -1203,6 +1205,8 @@ journal.window.entities.list.sort.recent = हाल की
 
 journal.window.entities.list.sort.type = प्रकार से
 
+journal.window.entities.merge.confirm.none = मिलाएँ
+
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
     [one] { $selected } मिलाएँ
     *[other] { $selected } मिलाएँ
@@ -1220,6 +1224,8 @@ journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 जोड़ी अलग रखी गई।
     *[other] { $total } जोड़ियाँ अलग रखी गईं।
     }
+
+journal.window.entities.merge.keep.none = अलग रखें
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
     [one] { $total_quantity ->
@@ -1278,6 +1284,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 journal.window.entities.merge.preview.direction = { $source_name } को { $target_name } में मिलाया जाएगा
 
 journal.window.entities.merge.preview.direction.keep.aka = { $source_name } को { $target_name } में मिलाया जाएगा · "{ $source_name }" दूसरा नाम रहेगा
+
+journal.window.entities.merge.preview.failed = मर्ज का प्रीव्यू लोड नहीं हो सका। कोई बदलाव नहीं किया गया।
 
 journal.window.entities.merge.progress = { $done_quantity ->
     [one] मिलाया जा रहा है… { $total_quantity ->
@@ -1854,6 +1862,38 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
         }
     }
 
+journal.window.entities.trust.merge.preview.item.activities = { $activities_quantity ->
+    [one] { $activities } गतिविधि अपडेट की जाएगी
+    *[other] { $activities } गतिविधियाँ अपडेट की जाएँगी
+    }
+
+journal.window.entities.trust.merge.preview.item.aliases = { $aliases_quantity ->
+    [one] { $aliases } दूसरा नाम जोड़ा जाएगा
+    *[other] { $aliases } दूसरे नाम जोड़े जाएँगे
+    }
+
+journal.window.entities.trust.merge.preview.item.emails = { $emails_quantity ->
+        [one] { $emails } ईमेल जोड़ा गया
+       *[other] { $emails } ईमेल जोड़े गए
+    }
+
+journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
+        [one] { $notes } नोट ले जाया गया
+       *[other] { $notes } नोट ले जाए गए
+    }
+
+journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
+        [one] { $speaker_labels } वक्ता लेबल अपडेट किया गया
+       *[other] { $speaker_labels } वक्ता लेबल अपडेट किए गए
+    }
+
+journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
+        [one] आवाज़ का { $voice_samples } नमूना जोड़ा गया (मिलाने के बाद { $voice_total })
+       *[other] आवाज़ के { $voice_samples } नमूने जोड़े गए (मिलाने के बाद { $voice_total })
+    }
+
+journal.window.entities.trust.merge.preview.no.counts = अपडेट करने के लिए कोई नोट, आवाज़ का नमूना, वक्ता लेबल या गतिविधि नहीं है।
+
 journal.window.entities.trust.merge.preview.photo.conflict = दोनों की प्रोफ़ाइल फ़ोटो चुनी गई हैं, इसलिए "{ $target_name }" की फ़ोटो रहेगी।
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
@@ -1870,6 +1910,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
 journal.window.entities.trust.merge.swap.direction = इसकी जगह "{ $source_name }" को नाम रखें
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
+
+journal.window.entities.unhide.done = { $entity_name } को फिर दिखा दिया गया।
 
 journal.window.entities.visible.text.attach.to = इससे जोड़ें
 
@@ -2590,6 +2632,8 @@ journal.window.facets.curation.facet.create.question = जर्नल की �
 
 journal.window.facets.curation.facet.create.scope = नया पहलू खाली शुरू होता है और आगे के दिनों से भरता है। पिछली गतिविधियाँ अपनी जगह रहेंगी। इसे बाद में सेटिंग में भी बना सकते हैं।
 
+journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" को खारिज कर दिया गया। इसे फिर नहीं सुझाया जाएगा।
+
 journal.window.facets.curation.list.items = { $preceding_items } और { $last_item }
 
 journal.window.facets.curation.pair.combined.receipt = एक आवाज़ में मिला दिया गया।
@@ -2601,6 +2645,8 @@ journal.window.facets.curation.pair.confirm.body = इससे दोनों 
 journal.window.facets.curation.pair.confirm.cancel = अलग रखें
 
 journal.window.facets.curation.pair.confirm.title = इन दोनों आवाज़ों को मिलाएँ?
+
+journal.window.facets.curation.pair.listen = सुनें
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = यह वक्ता का लेबल है, नाम नहीं
 
@@ -3562,6 +3608,8 @@ journal.window.facets.experiences.people.account.signout = साइन आउ�
 
 journal.window.facets.experiences.people.detail.placeholder = आपने किसके साथ क्या साझा किया है, यह देखने के लिए कोई व्यक्ति या समूह चुनें।
 
+journal.window.facets.experiences.people.empty.detail = किसी से जुड़ने या कोई समूह शुरू करने पर, आप उनके साथ जो साझा करें वह यहाँ दिखता है।
+
 journal.window.facets.experiences.people.empty.groups = अभी कोई समूह नहीं है।
 
 journal.window.facets.experiences.people.empty.people = अभी कोई नहीं जुड़ा है।
@@ -3804,7 +3852,7 @@ journal.window.facets.experiences.sheet.scope.only = { $name } के पास 
 
 journal.window.facets.experiences.sheet.signin.action = Atmosphere से साइन इन करें
 
-journal.window.facets.experiences.sheet.signin.body = साझा करने के लिए आपका Atmosphere खाता इस्तेमाल होता है। आपका जर्नल सीधे उसमें साइन इन करता है और साइन-इन जानकारी रखता है।
+journal.window.facets.experiences.sheet.signin.body = अनुभव साझा करने के लिए Bluesky या किसी संगत Atmosphere खाते से साइन इन करें। आपका जर्नल सीधे साइन इन करता है और साइन-इन जानकारी रखता है।
 
 journal.window.facets.experiences.sheet.signin.heading = साझा करने के लिए साइन इन करें
 
@@ -3862,9 +3910,9 @@ journal.window.facets.experiences.signin.paste.submit = साइन इन प�
 
 journal.window.facets.experiences.signin.waiting = जो पेज खुला है उस पर साइन इन पूरा करें। उसके बाद यह स्क्रीन अपने आप आगे बढ़ेगी।
 
-journal.window.facets.experiences.signin.where.help = ज़रूरी नहीं। { $default_host } पर साइन इन करने के लिए खाली छोड़ें या अपना हैंडल, अपना खाता ID या अपने होस्ट का पता भरें।
+journal.window.facets.experiences.signin.where.help = ज़रूरी नहीं। { $default_host } पर साइन इन करने के लिए खाली छोड़ें, या अपना हैंडल या अपने व्यक्तिगत सर्वर का पता भरें।
 
-journal.window.facets.experiences.signin.where.label = आपका Atmosphere हैंडल या होस्ट
+journal.window.facets.experiences.signin.where.label = आपका हैंडल या सर्वर
 
 journal.window.facets.experiences.social.error = आपके Atmosphere खाते तक नहीं पहुँच सके। थोड़ी देर में फिर कोशिश करें।
 
@@ -4325,6 +4373,16 @@ journal.window.map.entry.open.arrival = { $departure } तक, आने का 
 
 journal.window.map.entry.open.departure = { $arrival } से, जाने का समय दर्ज नहीं हुआ
 
+journal.window.map.entry.photo.margin.inside.place = फ़ोटो का स्थान { $margin_meters } m के दायरे में है, और यह पूरा दायरा { $place } के अंदर है।
+
+journal.window.map.entry.photo.margin.near.place = { $place } { $distance_meters } m दूर है; फ़ोटो का स्थान { $margin_meters } m के दायरे में है।
+
+journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है; फ़ोटो का स्थान { $margin_meters } m के दायरे में है।
+
+journal.window.map.entry.photo.margin.too.wide = फ़ोटो का स्थान { $margin_meters } m के दायरे में है, जो इतना बड़ा है कि किसी इमारत या आस-पास की जगहों का नाम नहीं बताया जा सकता।
+
+journal.window.map.entry.photo.within = फ़ोटो का स्थान, अपनी त्रुटि की सीमा सहित, { $area } के अंदर है।
+
 journal.window.map.entry.precision.approximate = अनुमानित
 
 journal.window.map.entry.readings.within = यहाँ की हर रीडिंग अपनी त्रुटि की सीमा समेत { $area } के अंदर आती है।
@@ -4359,15 +4417,15 @@ journal.window.map.entry.transcripts.segments = { $quantity ->
     *[other] बातचीत के टेक्स्ट में खोलें: { $count } खंड
     }
 
-journal.window.map.entry.visit.margin.inside.place = आपके फ़ोन के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह पूरी सीमा { $place } के अंदर है।
+journal.window.map.entry.visit.margin.inside.place = आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह पूरी सीमा { $place } के अंदर है।
 
-journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m दूर है। आपके फ़ोन के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
+journal.window.map.entry.visit.margin.near.place = { $place } { $distance_meters } m दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
 
-journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है। आपके फ़ोन के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
+journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) { $distance_meters } m दूर है। आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था।
 
-journal.window.map.entry.visit.margin.too.wide = आपके फ़ोन के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह सीमा किसी इमारत या आस-पास की जगहों का नाम बताने के लिए बहुत बड़ी है।
+journal.window.map.entry.visit.margin.too.wide = आपके डिवाइस के अनुसार आपका स्थान { $margin_meters } m की सीमा में था। यह सीमा किसी इमारत या आस-पास की जगहों का नाम बताने के लिए बहुत बड़ी है।
 
-journal.window.map.entry.visit.within = आपके फ़ोन का स्थान अपनी त्रुटि की सीमा समेत { $area } के अंदर है।
+journal.window.map.entry.visit.within = आपके डिवाइस का स्थान अपनी त्रुटि की सीमा समेत { $area } के अंदर है।
 
 journal.window.map.field.label.call.it = इसे यह नाम दें
 
@@ -4699,6 +4757,8 @@ journal.window.map.place.recorded.nights = { $quantity ->
     *[other] { $count } रातों में यहाँ आना या ठहरना 22:00 से 06:00 के बीच कम से कम दो घंटे रहा।
     }
 
+journal.window.map.place.stays.show.more = और दिखाएँ ({ $remaining } बाकी)
+
 journal.window.map.place.visibility.hidden = · छिपी हुई
 
 journal.window.map.response.accuracy.busy = स्थान की सटीकता के लिए डाउनलोड पहले से चल रहा है।
@@ -4764,6 +4824,10 @@ journal.window.map.text.loading = लोड हो रहा है…
 journal.window.map.text.loading.this.day.s.location = इस दिन का स्थान डेटा लोड हो रहा है…
 
 journal.window.map.text.loading.your.journal.s.location = आपके जर्नल का स्थान डेटा लोड हो रहा है…
+
+journal.window.map.time.since = { $start } से
+
+journal.window.map.time.until = { $end } तक
 
 journal.window.map.visible.text.a.hidden.place.is.off.the = छिपी जगह नक्शे पर नहीं दिखती। आपका जर्नल हर दिन आप कहाँ थे, इसके बारे में जो लिखता है, उसमें भी यह जगह शामिल नहीं होती। इसलिए वह खोज, जुड़े एजेंटों और गतिविधियों में नहीं आती। नए दैनिक सार में भी वह शामिल नहीं होती।
 
@@ -4886,6 +4950,8 @@ journal.window.map.window.explanation.a.segment.your.journal.couldn.t = एक �
 
 journal.window.map.window.explanation.a.stay.your.journal.worked.out = एक ठहराव जिसे आपके जर्नल ने तय किया
 
+journal.window.map.window.explanation.a.visit.your.device.reported = आपके डिवाइस से मिली किसी जगह जाने की जानकारी
+
 journal.window.map.window.explanation.a.visit.your.phone.reported = किसी जगह जाने की रिपोर्ट आपके फ़ोन से
 
 journal.window.map.window.explanation.approximate.location.each.reading.is.only = अनुमानित स्थान: हर रीडिंग कुछ किलोमीटर तक ही सटीक है। यह कस्बे का नाम बताने के लिए काफ़ी है, इमारत का नाम बताने के लिए नहीं।
@@ -4939,7 +5005,7 @@ journal.window.entities.detail.tab.voice = आवाज़
 
 journal.window.entities.detail.tab.manage = प्रबंधित करें
 
-journal.window.entities.detail.hero.clue.badge = संकेत
+journal.window.entities.detail.hero.clue.badge = पहलू का संकेत
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } छिपा हुआ है
 

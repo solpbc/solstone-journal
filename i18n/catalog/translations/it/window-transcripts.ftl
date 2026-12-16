@@ -394,6 +394,8 @@ journal.window.health.glance.devices.failing = { $quantity ->
 
 journal.window.health.glance.devices.manage.manage.in.network = gestisci nella rete →
 
+journal.window.health.glance.devices.not.adding.recently = senza dati aggiunti di recente
+
 journal.window.health.glance.devices.pair.pair.a.device = abbina un dispositivo →
 
 journal.window.health.glance.devices.see.see.your.devices.in.network = vedi i tuoi dispositivi nella rete →
@@ -465,10 +467,10 @@ journal.window.health.history.counts = { $recording_quantity ->
 }
 
 journal.window.health.history.held.count = { $quantity ->
-    [one] { $count } elemento messo da parte
-    [many] { $count } di elementi messi da parte
-   *[other] { $count } elementi messi da parte
-}
+    [one] { $count } elemento meno recente messo da parte
+    [many] { $count } di elementi meno recenti messi da parte
+   *[other] { $count } elementi meno recenti messi da parte
+    }
 
 journal.window.health.history.rate.hourly = circa { $rate } all'ora
 
@@ -481,6 +483,8 @@ journal.window.health.history.unreadable.count = { $quantity ->
     [many] non è stato possibile controllare { $count } di giorni
    *[other] non è stato possibile controllare { $count } giorni
 }
+
+journal.window.health.integrity.maintenance.heading = manutenzione
 
 journal.window.health.integrity.maintenance.show.more = { $quantity ->
         [one] mostra 1 altro elemento di manutenzione
@@ -745,6 +749,10 @@ journal.window.health.service.names.convey.web.interface = interfaccia web
 journal.window.health.service.names.cortex.model.runtime = ambiente di esecuzione del modello
 
 journal.window.health.service.names.importer.file.importer = importatore di file
+
+journal.window.health.service.names.mcp = relay di solstone.me
+
+journal.window.health.service.names.mcp.local.door = connessioni dirette degli agenti
 
 journal.window.health.service.names.observe.screen.audio = schermo e audio
 
@@ -1441,6 +1449,260 @@ journal.window.notes.transcript.removed.words = { $quantity ->
 journal.window.notes.transcript.renamed = rinominata da { $path }
 
 journal.window.notes.transcript.source = Fonte: { $path }
+
+journal.window.notifications.back = notifiche
+
+journal.window.notifications.device.mac.update.named.body = apri l'app di solstone su { $device_name } per cercarlo. potrebbe essere ancora necessario scaricarlo.
+
+journal.window.notifications.device.mac.update.named.title = era disponibile un aggiornamento di solstone su { $device_name }
+
+journal.window.notifications.device.mac.update.unnamed.body = apri l'app di solstone su quel mac per cercarlo. potrebbe essere ancora necessario scaricarlo.
+
+journal.window.notifications.device.mac.update.unnamed.title = era disponibile un aggiornamento di solstone su uno dei tuoi mac
+
+journal.window.notifications.device.windows.offline.named.body = da { $device_name } non ci si poteva connettere al tuo diario. gli elementi restano salvati su quel PC mentre non ci si può connettere. apri l'app di solstone su { $device_name } per controllare la connessione.
+
+journal.window.notifications.device.windows.offline.named.title = { $device_name } non ha potuto connettersi al tuo diario
+
+journal.window.notifications.device.windows.offline.resolved.named.body = da { $device_name } non ci si poteva connettere al tuo diario e in seguito è stato di nuovo possibile connettersi. apri l'app di solstone su { $device_name } se vuoi controllarne la connessione.
+
+journal.window.notifications.device.windows.offline.resolved.unnamed.body = da quel PC non ci si poteva connettere al tuo diario e in seguito è stato di nuovo possibile connettersi. apri l'app di solstone su quel PC se vuoi controllarne la connessione.
+
+journal.window.notifications.device.windows.offline.unnamed.body = da quel PC non ci si poteva connettere al tuo diario. gli elementi restano salvati su quel PC mentre non ci si può connettere. apri l'app di solstone su quel PC per controllare la connessione.
+
+journal.window.notifications.device.windows.offline.unnamed.title = uno dei tuoi PC windows non ha potuto connettersi al tuo diario
+
+journal.window.notifications.device.windows.permission.named.body = una fonte su { $device_name } aveva bisogno di un permesso in windows. apri l'app di solstone su { $device_name } per controllarne le fonti.
+
+journal.window.notifications.device.windows.permission.named.title = una fonte su { $device_name } aveva bisogno del tuo permesso
+
+journal.window.notifications.device.windows.permission.resolved.named.body = una fonte su { $device_name } aveva bisogno di un permesso in windows e in seguito il problema si è risolto. apri l'app di solstone su { $device_name } se vuoi controllarne le fonti.
+
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = una fonte su quel PC aveva bisogno di un permesso in windows e in seguito il problema si è risolto. apri l'app di solstone su quel PC se vuoi controllarne le fonti.
+
+journal.window.notifications.device.windows.permission.unnamed.body = una fonte su quel PC aveva bisogno di un permesso in windows. apri l'app di solstone su quel PC per controllarne le fonti.
+
+journal.window.notifications.device.windows.permission.unnamed.title = una fonte su uno dei tuoi PC windows aveva bisogno del tuo permesso
+
+journal.window.notifications.device.windows.stopped.named.body = la ricezione su { $device_name } ha riscontrato un problema. apri l'app di solstone su { $device_name } per controllare cosa è successo.
+
+journal.window.notifications.device.windows.stopped.named.title = la ricezione ha riscontrato un problema su { $device_name }
+
+journal.window.notifications.device.windows.stopped.resolved.named.body = la ricezione su { $device_name } ha riscontrato un problema, che in seguito si è risolto. apri l'app di solstone su { $device_name } se vuoi controllarla.
+
+journal.window.notifications.device.windows.stopped.resolved.unnamed.body = la ricezione su quel PC ha riscontrato un problema, che in seguito si è risolto. apri l'app di solstone su quel PC se vuoi controllarla.
+
+journal.window.notifications.device.windows.stopped.unnamed.body = la ricezione su quel PC ha riscontrato un problema. apri l'app di solstone su quel PC per controllare cosa è successo.
+
+journal.window.notifications.device.windows.stopped.unnamed.title = la ricezione ha riscontrato un problema su uno dei tuoi PC windows
+
+journal.window.notifications.devices.empty = nessun dispositivo ha gli avvisi attivi
+
+journal.window.notifications.devices.failed = non è stato possibile caricare questo elenco di dispositivi
+
+journal.window.notifications.door.count = { $count ->
+    [one] { $count } non letta nel tuo diario
+    [many] { $count } non lette nel tuo diario
+   *[other] { $count } non lette nel tuo diario
+}
+
+journal.window.notifications.door.cta = apri le notifiche
+
+journal.window.notifications.door.unknown = notifiche recenti
+
+journal.window.notifications.door.zero = tutto in pari
+
+journal.window.notifications.empty = non ci sono ancora notifiche
+
+journal.window.notifications.failed = non è stato possibile aprire questa notifica
+
+journal.window.notifications.filter.all = tutte
+
+journal.window.notifications.filter.unread = { $count ->
+    [one] non letta ({ $count })
+    [many] non lette ({ $count })
+   *[other] non lette ({ $count })
+}
+
+journal.window.notifications.group.earlier = precedenti
+
+journal.window.notifications.group.today = oggi
+
+journal.window.notifications.group.yesterday = ieri
+
+journal.window.notifications.loading = caricamento delle notifiche in corso...
+
+journal.window.notifications.locked = questo diario è bloccato
+
+journal.window.notifications.mark.read = segna come letta
+
+journal.window.notifications.mark.shown = { $count ->
+    [one] segna { $count } mostrata come letta
+    [many] segna { $count } mostrate come lette
+   *[other] segna { $count } mostrate come lette
+}
+
+journal.window.notifications.mark.unread = segna come non letta
+
+journal.window.notifications.more = carica notifiche più vecchie
+
+journal.window.notifications.offline = non è possibile connettersi al tuo diario in questo momento
+
+journal.window.notifications.old = questo diario non conserva ancora una cronologia delle notifiche
+
+journal.window.notifications.open = apri
+
+journal.window.notifications.open.agents = apri agenti
+
+journal.window.notifications.open.backup = apri backup
+
+journal.window.notifications.open.device = esamina questo dispositivo
+
+journal.window.notifications.open.network = apri rete
+
+journal.window.notifications.open.status = apri stato
+
+journal.window.notifications.open.storage = apri le impostazioni di archiviazione
+
+journal.window.notifications.open.thinking = apri ragionamento
+
+journal.window.notifications.page.lede = salvate nel tuo diario. leggerne una qui chiude il relativo avviso nei browser in cui hai attivato gli avvisi.
+
+journal.window.notifications.page.title = notifiche
+
+journal.window.notifications.permission.allow = consenti avvisi
+
+journal.window.notifications.permission.allowed = avvisi consentiti
+
+journal.window.notifications.permission.blocked = avvisi bloccati
+
+journal.window.notifications.placeholder.body = niente viene segnato come letto finché non lo apri e compare sullo schermo.
+
+journal.window.notifications.placeholder.title = seleziona una notifica
+
+journal.window.notifications.read = letta
+
+journal.window.notifications.registration = questi dispositivi possono mostrare un avviso. le notifiche restano in questo elenco in ogni caso.
+
+journal.window.notifications.rejected = il tuo diario non ha conservato quella modifica
+
+journal.window.notifications.remote.sync = aggiornato da un altro dispositivo.
+
+journal.window.notifications.remove = rimuovi
+
+journal.window.notifications.remove.confirm.body = questo la cancella dalla tua cronologia delle notifiche su tutti i dispositivi.
+
+journal.window.notifications.remove.confirm.cancel = annulla
+
+journal.window.notifications.remove.confirm.ok = rimuovi
+
+journal.window.notifications.remove.confirm.title = rimuovere questa notifica dal tuo elenco?
+
+journal.window.notifications.remove.note = questo la rimuove solo da questo elenco. non risolve il problema.
+
+journal.window.notifications.remove.short = rimuovi
+
+journal.window.notifications.remove.warning = questo rimuove solo la notifica dal tuo elenco. l'avviso stesso resta attivo finché non viene risolto.
+
+journal.window.notifications.retry = riprova
+
+journal.window.notifications.settings.browser.default = mostra banner di sistema mentre una scheda del diario è aperta in questo browser.
+
+journal.window.notifications.settings.browser.denied = questo browser ha bloccato le notifiche per questo indirizzo. consenti le notifiche per questo sito nelle impostazioni del browser, poi ricarica questa vista.
+
+journal.window.notifications.settings.browser.embedded = quando il tuo diario si apre all'interno dell'app di solstone, quell'app gestisce gli avvisi per questo dispositivo.
+
+journal.window.notifications.settings.browser.granted = gli avvisi sono attivi in questo browser.
+
+journal.window.notifications.settings.browser.test = invia avviso di prova
+
+journal.window.notifications.settings.browser.test.failed = il diario non ha confermato il test.
+
+journal.window.notifications.settings.browser.test.saved = salvato nella cronologia delle notifiche.
+
+journal.window.notifications.settings.browser.title = avvisi in questo browser
+
+journal.window.notifications.settings.browser.turn.on = attiva gli avvisi del browser
+
+journal.window.notifications.settings.browser.unsupported = questo browser non supporta i banner di notifica di sistema. puoi comunque leggere tutto nella cronologia delle notifiche.
+
+journal.window.notifications.settings.devices.ambiguous = non è possibile mettere in pausa da qui
+
+journal.window.notifications.settings.devices.ambiguous.note = questa registrazione per gli avvisi non può essere associata a un singolo dispositivo qui. modifica invece gli avvisi su quel dispositivo.
+
+journal.window.notifications.settings.devices.empty = nessun dispositivo abbinato si è ancora registrato per gli avvisi. attiva gli avvisi nell'app di solstone sul tuo telefono o computer.
+
+journal.window.notifications.settings.devices.failed = non è stato possibile caricare l'elenco dei dispositivi abbinati.
+
+journal.window.notifications.settings.devices.lede = ultima volta in cui ogni dispositivo si è registrato per gli avvisi. mettere in pausa interrompe i nuovi avvisi su quel dispositivo senza dissociarlo.
+
+journal.window.notifications.settings.devices.network = apri rete
+
+journal.window.notifications.settings.devices.pause = metti in pausa gli avvisi
+
+journal.window.notifications.settings.devices.paused = avvisi in pausa
+
+journal.window.notifications.settings.devices.paused.note = riprendere toglie la pausa solo agli avvisi dal tuo diario. gli avvisi devono comunque essere attivi nelle impostazioni di quel dispositivo.
+
+journal.window.notifications.settings.devices.registered = ultima registrazione { $time }
+
+journal.window.notifications.settings.devices.resume = riprendi gli avvisi
+
+journal.window.notifications.settings.devices.this = questo dispositivo
+
+journal.window.notifications.settings.devices.title = dispositivi abbinati registrati per gli avvisi
+
+journal.window.notifications.settings.devices.unpair = per dissociare un dispositivo dal tuo diario, apri rete.
+
+journal.window.notifications.settings.history.body = leggi ogni notifica salvata nel tuo diario, anche quando gli avvisi sono disattivati.
+
+journal.window.notifications.settings.history.title = cronologia delle notifiche
+
+journal.window.notifications.stale = il conteggio potrebbe non essere aggiornato
+
+journal.window.notifications.stale.saved = vengono mostrate le notifiche salvate di { $time }. il conteggio delle notifiche non lette potrebbe non essere aggiornato.
+
+journal.window.notifications.state.resolved = risolta
+
+journal.window.notifications.state.withdrawn = ritirata
+
+journal.window.notifications.today = oggi
+
+journal.window.notifications.today.count = { $count ->
+    [one] notifiche · { $count }
+    [many] notifiche · { $count }
+   *[other] notifiche · { $count }
+}
+
+journal.window.notifications.today.stale = notifiche · il conteggio potrebbe non essere aggiornato
+
+journal.window.notifications.today.unknown = notifiche
+
+journal.window.notifications.today.zero = notifiche
+
+journal.window.notifications.undo.action = annulla
+
+journal.window.notifications.undo.text = { $count ->
+    [one] { $count } segnata come letta. quelle arrivate dopo restano non lette.
+    [many] { $count } segnate come lette. quelle arrivate dopo restano non lette.
+   *[other] { $count } segnate come lette. quelle arrivate dopo restano non lette.
+}
+
+journal.window.notifications.unread = non lette
+
+journal.window.notifications.unread.empty = nessuna notifica non letta
+
+journal.window.notifications.week.deleted.body = quella riflessione settimanale è stata eliminata, quindi il suo riepilogo è stato rimosso da questa notifica.
+
+journal.window.notifications.week.deleted.title = questa settimana non è più nel tuo diario
+
+journal.window.notifications.week.failed.body = questa notifica resta non letta finché la settimana non si carica sullo schermo.
+
+journal.window.notifications.week.failed.title = non è stato possibile caricare questa settimana
+
+journal.window.notifications.week.loading = caricamento di questa settimana dal tuo diario in corso...
+
+journal.window.notifications.week.open = apri in oggi
 
 journal.window.speakers.accessible.name.apply.assignment = applica l'assegnazione
 
@@ -2255,7 +2517,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = non c'è una voce salvata da rimuovere.
 
-journal.window.speakers.quality.buckets.empty = { $empty_categories }: niente in questo momento
+journal.window.speakers.quality.buckets.empty = niente in questo momento: { $empty_categories }
 
 journal.window.speakers.quality.progress.statements = { $count_quantity ->
         [one] { $count } frase più lunga
@@ -3169,7 +3431,11 @@ journal.window.transcripts.kind.pages = pagine
 
 journal.window.transcripts.kind.photos = foto
 
+journal.window.transcripts.legend.failed = elaborazione non riuscita
+
 journal.window.transcripts.link.label.open.full.body.day = apri tutti i dati del corpo del giorno
+
+journal.window.transcripts.link.label.open.in.map = apri nella mappa
 
 journal.window.transcripts.location.only.readings = { $readings_quantity ->
 [one] questo segmento tiene solo la posizione: 1 lettura.
@@ -4763,22 +5029,22 @@ journal.window.health.integrity.finding.damaged.transcript.detail = { $path } ·
 
 journal.window.health.integrity.finding.missing.original.title = file originale mancante senza traccia di eliminazione
 
-journal.window.health.integrity.finding.missing.original.body = il file originale del segmento non è sul disco e non risulta rimosso. la trascrizione o il testo salvato del segmento resta intatto.
+journal.window.health.integrity.finding.missing.original.body = il file originale non è sul disco e non risulta rimosso. la trascrizione o il testo salvato resta intatto.
 
 journal.window.health.integrity.finding.missing.original.action = segna come mancante
 
 journal.window.health.integrity.finding.missing.original.confirm.title = vuoi segnare questo originale come mancante?
 
-journal.window.health.integrity.finding.missing.original.confirm.body = questa operazione rimuove l'avviso per il segmento e annota che il file originale non è sul disco. la trascrizione o il testo salvato del segmento resta intatto e lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
+journal.window.health.integrity.finding.missing.original.confirm.body = questa operazione rimuove l'avviso per l'elemento e annota che il file originale non è sul disco. la trascrizione o il testo salvato resta intatto e lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = segna come mancante
 
 journal.window.health.integrity.finding.missing.original.done = originale segnato come mancante.
 
 journal.window.health.integrity.older.missing.summary = { $quantity ->
-    [one] in 1 segmento meno recente manca il file originale, da prima che si tenesse traccia delle eliminazioni.
-    [many] in { $count } di segmenti meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
-   *[other] in { $count } segmenti meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
+    [one] in 1 elemento meno recente manca il file originale, da prima che si tenesse traccia delle eliminazioni.
+    [many] in { $count } di elementi meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
+   *[other] in { $count } elementi meno recenti mancano i file originali, da prima che si tenesse traccia delle eliminazioni.
     }
 
 journal.window.health.integrity.older.missing.trigger = rivedi l'elenco meno recente
@@ -4791,19 +5057,19 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
    *[other] vuoi segnare come mancanti tutti gli originali meno recenti ({ $count })?
     }
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = annota questi originali meno recenti come mancanti, così non compaiono più nell'elenco. le trascrizioni e il testo salvato dei segmenti restano intatti. lo spazio di archiviazione continuerà a indicarli come mancanti senza traccia di eliminazione.
+journal.window.health.integrity.older.missing.bulk.confirm.body = annota questi originali meno recenti come mancanti, così non compaiono più nell'elenco. le trascrizioni o il testo salvato restano intatti. lo spazio di archiviazione continuerà a indicarli come mancanti senza traccia di eliminazione.
 
-journal.window.health.integrity.older.missing.one.confirm.body = annota questo originale meno recente come mancante, così non compare più nell'elenco. la trascrizione o il testo salvato del segmento resta intatto. lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
+journal.window.health.integrity.older.missing.one.confirm.body = annota questo originale meno recente come mancante, così non compare più nell'elenco. la trascrizione o il testo salvato resta intatto. lo spazio di archiviazione continuerà a indicarlo come mancante senza traccia di eliminazione.
 
 journal.window.health.integrity.older.missing.bulk.done = originali meno recenti segnati come mancanti.
 
 journal.window.health.integrity.finding.zero.byte.title = file multimediale originale vuoto
 
-journal.window.health.integrity.finding.zero.byte.body = questo file originale occupa 0 byte sul disco e non si può aprire né riprodurre. spostarlo nel cestino lascia intatto il resto del segmento.
+journal.window.health.integrity.finding.zero.byte.body = questo file originale occupa 0 byte sul disco e non si può aprire né riprodurre. spostarlo nel cestino lascia intatti la trascrizione o il testo salvato.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = file originale cambiato sul disco
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = il file originale non corrisponde più alla somma di controllo salvata all'arrivo. ripristina una copia dal backup se ce l'hai, oppure sposta il file modificato nel cestino lasciando intatti la trascrizione o il testo salvato del segmento.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = il file originale non corrisponde più alla somma di controllo salvata all'arrivo. ripristina una copia dal backup se ce l'hai, oppure sposta il file modificato nel cestino lasciando intatti la trascrizione o il testo salvato.
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = il file importato conservato non corrisponde più alla somma di controllo salvata all'arrivo. ripristina una copia dal backup o importa di nuovo il file di origine.
 
@@ -4811,7 +5077,7 @@ journal.window.health.integrity.finding.trash.original.action = sposta il file o
 
 journal.window.health.integrity.finding.trash.original.confirm.title = vuoi spostare il file originale nel cestino?
 
-journal.window.health.integrity.finding.trash.original.confirm.body = sposta { $file } nel cestino, da dove puoi recuperarlo fino alla data di cancellazione. il resto del segmento resta intatto.
+journal.window.health.integrity.finding.trash.original.confirm.body = sposta { $file } nel cestino, da dove puoi recuperarlo fino alla data di cancellazione. la trascrizione o il testo salvato resta intatto.
 
 journal.window.health.integrity.finding.trash.original.confirm.action = sposta nel cestino
 
@@ -4887,17 +5153,17 @@ journal.window.health.integrity.finding.search.queued = ricostruzione della rice
 
 journal.window.health.integrity.finding.search.running = un aggiornamento della ricerca è già in corso.
 
-journal.window.health.integrity.finding.undeclared.facet.title = cartella di una faccetta non elencata nelle impostazioni
+journal.window.health.integrity.finding.undeclared.facet.title = faccetta non elencata trovata nel tuo diario
 
-journal.window.health.integrity.finding.undeclared.facet.body = la cartella "{ $facet }" si trova nella directory delle faccette del diario, ma non è elencata nelle impostazioni.
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" si trova nel tuo diario, ma non è elencata nelle impostazioni delle faccette. aggiungerla la riporta nelle tue viste; spostarla nel cestino mette quella faccetta e tutto ciò che è salvato al suo interno nel cestino, da dove puoi recuperarla fino alla data di cancellazione.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = aggiungi alle impostazioni
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = sposta nel cestino
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = vuoi spostare la cartella della faccetta "{ $facet }" nel cestino?
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = vuoi spostare "{ $facet }" nel cestino?
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = sposta la cartella "{ $facet }" nel cestino, da dove puoi recuperarla fino alla data di cancellazione.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = sposta la faccetta "{ $facet }" e tutto ciò che è salvato al suo interno nel cestino. le tue trascrizioni giornaliere e i file originali restano intatti e puoi recuperarla dal cestino fino alla data di cancellazione.
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" aggiunta alle impostazioni.
 

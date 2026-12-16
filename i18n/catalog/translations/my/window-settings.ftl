@@ -234,6 +234,8 @@ journal.window.settings.button.label.no.icon = အိုင်ကွန် မ�
 
 journal.window.settings.button.label.no.icon.dot.only = အိုင်ကွန် မထား (အစက်သာပြ)
 
+journal.window.settings.button.label.notices = အသိပေးချက်များ
+
 journal.window.settings.button.label.preview = အစမ်းကြည့်
 
 journal.window.settings.button.label.profile = ပရိုဖိုင်
@@ -544,7 +546,11 @@ journal.window.settings.config.detail.macos.backend = နောက်ခံလ�
 
 journal.window.settings.config.detail.no.section.specified = အပိုင်း မသတ်မှတ်ထားပါ
 
-journal.window.settings.config.detail.owner.name.must.not.be.a = ပိုင်ရှင်အမည်သည် လမ်းကြောင်း မဖြစ်ရပါ။
+journal.window.settings.config.detail.owner.name.invalid = သင့်အမည်ကို ရိုးရိုးစာသားအဖြစ် ထည့်သွင်းပါ။
+
+journal.window.settings.config.detail.owner.name.must.not.be.a = ဖိုင်လမ်းကြောင်း မဟုတ်ဘဲ အမည် ထည့်ပါ။
+
+journal.window.settings.config.detail.owner.name.placeholder = ယေဘုယျ အညွှန်းမဟုတ်ဘဲ သင့်ကို ခေါ်ဝေါ်သည့် အမည်ကို ထည့်သွင်းပါ။ သင့်ဂျာနယ်က သင့်ကို အခြားသူများနှင့် ခွဲခြားသိရှိရန် ၎င်းကို အသုံးပြုသည်။
 
 journal.window.settings.config.detail.photo.suggestions.run.only.in.a = ပရိုဖိုင်ပုံ အကြံပြုချက်များသည် ကွန်ပျူတာပေါ်ရှိ ဂျာနယ်တွင်သာ လည်ပတ်သည်။
 
@@ -976,7 +982,7 @@ journal.window.settings.field.label.aliases = အခြားခေါ်အမ�
 
 journal.window.settings.field.label.audio.with.no.speech = စကားသံမပါသည့် အသံ
 
-journal.window.settings.field.label.backend = နောက်ခံလုပ်ဆောင်စနစ်
+journal.window.settings.field.label.backend = စကားသံစနစ်
 journal.window.settings.field.label.backend.european.baseline = ဥရောပဘာသာစကားများအတွက် နောက်ခံလုပ်ဆောင်စနစ်
 
 journal.window.settings.field.label.bio = ကိုယ်ရေးအကျဉ်း
@@ -1347,6 +1353,8 @@ journal.window.settings.group.label.help = အကူအညီ
 
 journal.window.settings.group.label.identity = အထောက်အထား
 
+journal.window.settings.group.label.notices = အသိပေးချက်များ
+
 journal.window.settings.group.label.overview = အကျဉ်းမြင်ကွင်း
 
 journal.window.settings.group.label.this.computer = ဤကွန်ပျူတာ
@@ -1513,7 +1521,7 @@ journal.window.settings.option.label.auto.use.gpu.if.available.else = အလိ�
 
 journal.window.settings.option.label.confidential.processing = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု
 
-journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } — ပရိုဆက်ဆာ လည်ပတ်ပတ်ဝန်းကျင်ကို သတ်မှတ်သုံး
+journal.window.settings.option.label.cpu.force.processor.runtime = { $slot1 } — ပရိုဆက်ဆာသာ
 
 journal.window.settings.option.label.cuda.force.nvidia.runtime = { $slot1 } — { $slot2 } လည်ပတ်ပတ်ဝန်းကျင်ကို သတ်မှတ်သုံး
 
@@ -1538,6 +1546,8 @@ journal.window.settings.option.label.local.model = စက်တွင်း မ�
 journal.window.settings.option.label.low = နိမ့်
 
 journal.window.settings.option.label.normal = ပုံမှန်
+
+journal.window.settings.option.label.notices = အသိပေးချက်များ
 
 journal.window.settings.option.label.profile = ပရိုဖိုင်
 
@@ -1691,6 +1701,8 @@ journal.window.settings.plaud.response.auth = { $provider } က ဤဝင်ရ�
 journal.window.settings.plaud.response.busy = ဂျာနယ်က { $provider } ကို စစ်ဆေးနေပြီးသား ဖြစ်သည်။ စစ်ဆေးပြီးလျှင် ထပ်စမ်းပါ။
 
 journal.window.settings.plaud.response.callback.invalid = ထိုလိပ်စာသည် { $provider } မှ လက်မှတ်ထိုးဝင်ရန် လိပ်စာ မဟုတ်ပါ။ ဘရောက်ဇာ၏ လိပ်စာဘားမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ထပ်စမ်းပါ။
+
+journal.window.settings.plaud.response.credentials.unreadable = သိမ်းထားသည့် သင့် { $provider } လက်မှတ်ထိုးဝင်မှုကို သင့်ဂျာနယ်က ဖတ်မရပါ။ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ၊ သို့မဟုတ် သင့်ဂျာနယ်၏ သိုလှောင်မှုကို စစ်ဆေးပါ။
 
 journal.window.settings.plaud.response.download = { $provider } မှ အသံဖိုင်တစ်ခု ဒေါင်းလုဒ်လုပ်၍ မရပါ။ နောက်မှ ပြန်စစ်ပါ။ နာရီတိုင်း ထပ်တူညှိမှု ဖွင့်ထားလျှင် ဂျာနယ်က ထပ်စမ်းမည်။
 
@@ -2716,6 +2728,8 @@ journal.window.settings.removal.source.recording.meeting.audio = အစည်း
 
 journal.window.settings.removal.source.text.text = စာသား
 
+journal.window.settings.request.failed.network = ယခု သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ။ ဂျာနယ် လည်ပတ်နေခြင်း ရှိမရှိ စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = days သည် သုညထက်ကြီးသည့် ကိန်းပြည့် ဖြစ်ရမည်။
 
 journal.window.settings.retention.detail.enabled.must.be.a.boolean = enabled သည် boolean ဖြစ်ရမည်။
@@ -2817,6 +2831,8 @@ journal.window.settings.section.heading.local.access = စက်တွင်း 
 journal.window.settings.section.heading.profile = ပရိုဖိုင်
 
 journal.window.settings.section.heading.removal.history = ဖယ်ရှားမှု မှတ်တမ်း
+
+journal.window.settings.section.heading.storage = သိုလှောင်မှု
 
 journal.window.settings.section.heading.sync = ထပ်တူညှိ
 
@@ -3054,6 +3070,8 @@ journal.window.settings.storage.warning.disk = ဒစ်ခ်၏{ $slot1 }{ $cu
 
 journal.window.settings.storage.warning.media = မူရင်းမီဒီယာ ပမာဏမှာ{ $slot1 }{ $current }{ $slot2 }{ $slot3 } ဖြစ်သည် (သတ်မှတ်ချက်၊{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 })။ သိမ်းထားမှု ဆက်တင်ကို ပြောင်းနိုင်သည်။ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို ကြည့်ရန် "ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်" ကိုလည်း ရွေးနိုင်သည်။
 
+journal.window.settings.storage.warning.media.gb = မူရင်းမီဒီယာ ပမာဏမှာ { $current } GB ဖြစ်သည် (သတ်မှတ်ချက်၊ { $threshold } GB)။ သိမ်းထားမှု ဆက်တင်ကို ပြောင်းနိုင်သည်။ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို ကြည့်ရန် "ပြန်စစ်ရန် မူရင်းများ စာရင်းလုပ်" ကိုလည်း ရွေးနိုင်သည်။
+
 journal.window.settings.storage.warning.no.automatic.removal = ဂျာနယ်တွင် မူရင်းမီဒီယာကို အမြဲ သိမ်းထားရန် သတ်မှတ်ထားသဖြင့် စာရင်းထဲသို့ မည်သည့်အရာမျှ အလိုအလျောက် မထည့်ပါ။
 
 journal.window.settings.stream.override.description = စီးကြောင်းတစ်ခုစီအတွက် အများသုံး သိမ်းထားမှုမုဒ်ကို သီးခြား သတ်မှတ်ပါ။
@@ -3095,6 +3113,10 @@ journal.window.settings.transcribe.backend.description.on.device.speech.recognit
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = linux နှင့် windows တွင် အတူပါသည့် { $slot1 } အကူပရိုဂရမ် (mudler/{ $slot2 }) ဖြင့် စက်ပေါ်တွင် စကားသံကို မှတ်မိသည်။ linux တွင် `{ $slot3 }` က စကားသံမော်ဒယ်ကို ဒေါင်းလုဒ်လုပ်သည်။ windows တွင် ဂျာနယ်နှင့်အတူ ပါလာသည်။
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } သည် အက်ပ်တွင် ပါလာသည့် စကားသံမော်ဒယ်ဖြင့် ဤစက်တွင် လည်ပတ်သည်။
+
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = ဤကွန်ပျူတာတွင် စက်တွင်းလုပ်ဆောင်မှု (linux နှင့် windows)
+
+journal.window.settings.transcribe.backend.label.local.on.this.device = ဤစက်တွင်း လုပ်ဆောင်မှု
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
 
@@ -3476,11 +3498,11 @@ journal.window.settings.visible.text.audio.is.waiting.set.up.your = အသံ �
 
 journal.window.settings.visible.text.automatically.sync.and.import.material.from = { $slot1 } မှ အသံဖိုင်များကို နာရီတိုင်း အလိုအလျောက် ထပ်တူညှိသည်။
 
-journal.window.settings.visible.text.background.errors.that.weren.t.shown = အသိပေးချက်အဖြစ် မပြခဲ့သည့် နောက်ကွယ်မှ အမှားများ။
+journal.window.settings.visible.text.background.errors.that.weren.t.shown = အသိပေးချက်အဖြစ် မပြခဲ့သည့် နောက်ကွယ်မှ အမှားများ
 
 journal.window.settings.visible.text.backup = အရန်မိတ္တူ
 
-journal.window.settings.visible.text.brief.description.of.yourself.used.in = AI ပုံစံများတွင် သုံးသည့် ကိုယ်ရေးဖော်ပြချက် အကျဉ်း
+journal.window.settings.visible.text.brief.description.of.yourself.used.in = အနှစ်ချုပ်များနှင့် မှတ်စုများတွင် သုံးသည့် ကိုယ်ရေးဖော်ပြချက် အကျဉ်း
 
 journal.window.settings.visible.text.build.the.list.of.original.media = သိမ်းထားမှု ဆက်တင်များအရ ဖယ်ရှားနိုင်သည့် မူရင်းမီဒီယာကို စာရင်းလုပ်သည်။ မူရင်းများ စာမျက်နှာတွင် ခွင့်မပြုမချင်း မည်သည့်အရာမျှ မဖယ်ရှားပါ။
 
@@ -3752,7 +3774,7 @@ journal.window.settings.visible.text.preferred.name.or.nickname.to.be = ခေ�
 
 journal.window.settings.visible.text.preview = အစမ်းကြည့်
 
-journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = ပုံစံများတွင် သုံးရန် နာမ်စားများ (ကတ္တား/ကံ/ပိုင်ဆိုင်မှု/ကိုယ်တိုင်)
+journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = အနှစ်ချုပ်များနှင့် မှတ်စုများအတွက် နာမ်စားများ (ကတ္တား/ကံ/ပိုင်ဆိုင်မှု/ကိုယ်တိုင်)
 
 journal.window.settings.visible.text.raw.media = မူရင်း မီဒီယာ
 
@@ -3766,6 +3788,8 @@ journal.window.settings.visible.text.results = ရလဒ်များ
 
 journal.window.settings.visible.text.retry = ထပ်စမ်း
 
+journal.window.settings.visible.text.runtime.preference.for.local.helper = ဤကွန်ပျူတာပေါ်တွင် စက်တွင်း အသံကို စာသားပြောင်းခြင်းအတွက် အသုံးပြုမည့် ဟာ့ဒ်ဝဲ
+
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = ဤစက်ပေါ်ရှိ { $slot1 } အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = ဤစက်ပေါ်ရှိ { $slot1 } အကူပရိုဂရမ်အတွက် ဦးစားပေး လည်ပတ်ပတ်ဝန်းကျင်
@@ -3778,9 +3802,9 @@ journal.window.settings.visible.text.see.in.status = အခြေအနေတွ
 
 journal.window.settings.visible.text.segments = အပိုင်းများ
 
-journal.window.settings.visible.text.speech.to.text.backend.and.processing = အသံကို စာသားပြောင်း နောက်ခံလုပ်ဆောင်စနစ်နှင့် စီမံလုပ်ဆောင်မှု ဆက်တင်များ။
+journal.window.settings.visible.text.speech.to.text.backend.and.processing = အသံကို စာသားပြောင်းခြင်းနှင့် စီမံလုပ်ဆောင်မှု ဆက်တင်များ။
 
-journal.window.settings.visible.text.speech.to.text.engine.to.use = အသံကို စာသားပြောင်းရန် သုံးမည့် စနစ်
+journal.window.settings.visible.text.speech.to.text.engine.to.use = စကားသံကို စာသားပြောင်းပေးသည့် စနစ်
 
 journal.window.settings.visible.text.storage.use.couldn.t.be.measured = သိုလှောင်မှု အသုံးပြုထားသည့် ပမာဏကို တိုင်းမရပါ။ သိမ်းထားမှု ဆက်တင်များကို သုံးနိုင်ဆဲ ဖြစ်သည်။{ $slot1 }
 
@@ -3850,7 +3874,7 @@ journal.window.settings.visible.text.your.full.legal.or.formal.name = တရာ�
 
 journal.window.settings.visible.text.your.granola.meetings.come.into.your = { $slot1 } အစည်းအဝေးများသည် အသံမှ ကူးထားသည့်စာနှင့် မှတ်စုများနှင့်အတူ ကျင်းပခဲ့သည့် အချိန်အတိုင်း ဂျာနယ်ထဲ ဝင်သည်။ အသစ်နှင့် တည်းဖြတ်ထားသော အစည်းအဝေးများ တစ်နာရီအတွင်း ဝင်လာမည်။
 
-journal.window.settings.visible.text.your.identity.information.used.in.ai = AI ပုံစံများနှင့် အသံကို စာသားပြောင်းခြင်းတွင် သုံးသည့် ကိုယ်ရေးအချက်အလက်။
+journal.window.settings.visible.text.your.identity.information.used.in.ai = အနှစ်ချုပ်များ၊ မှတ်စုများနှင့် အသံကို စာသားပြောင်းခြင်းတွင် သုံးသည့် ကိုယ်ရေးအချက်အလက်။
 
 journal.window.settings.visible.text.your.journal.keeps.the.key.and = ဂျာနယ်က ကီးကို သိမ်းထားပြီး { $slot1 } မှ မှတ်စုများကို ဖတ်ရန်သာ သုံးသည်။
 
@@ -3911,6 +3935,10 @@ journal.window.settings.vision.detail.redact.may.contain.at.most.rules = redact 
 journal.window.settings.vision.detail.redact.must.be.a.list.of = redact သည် စာသားတန်ဖိုးများ စာရင်း ဖြစ်ရမည်။
 
 journal.window.settings.vision.detail.unknown.category = မသိသော အမျိုးအစား၊{ $slot1 }{ $name }
+
+journal.window.sources.bluesky.state.attn.storage = သင့်ဂျာနယ်သည် { $account } မှ အရာအသစ်များကို သိမ်း၍မရခဲ့ပါ။ သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.state.attn.storage.short = { $account } မှ အရာအသစ်များကို သိမ်း၍မရခဲ့ပါ။ သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.sources.catalog.category.ai.chats = AI စကားပြောစာများ
 
@@ -4014,6 +4042,10 @@ journal.window.sources.copy.retry.try.again = ထပ်စမ်းပါ
 
 journal.window.sources.copy.title.sources = ရင်းမြစ်များ
 
+journal.window.sources.devices.attention = ဤစက်မှ အရာအချို့ သင့်ဂျာနယ်သို့ မရောက်ရှိပါ။
+
+journal.window.sources.devices.attention.with.sources = သင့်ဂျာနယ်သည် ဤစက်မှ { $sources } ကို လက်ခံရာတွင် အခက်အခဲရှိနေသည်။
+
 journal.window.sources.devices.heading = စက်များ
 
 journal.window.sources.devices.kind.label = { $kind ->
@@ -4041,6 +4073,10 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
     }
 
 journal.window.sources.devices.scope.generic = ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+
+journal.window.sources.devices.unused.summary = { $quantity ->
+       *[other] ပထမဆုံး အပ်လုဒ်ကို စောင့်နေသည့် စက် { $count } လုံး
+    }
 
 journal.window.sources.discovery.device.active = { $devices } တွင် သုံးနေသည်
 
@@ -4076,7 +4112,7 @@ journal.window.sources.discovery.reset = အားလုံး ပြ
 
 journal.window.sources.discovery.search.aria = ထည့်ရန် ရင်းမြစ်များ ရှာဖွေ
 
-journal.window.sources.discovery.search.placeholder = ထပ်တူညှိမှု၊ ထည့်သွင်းကိရိယာ သို့မဟုတ် စက်ရင်းမြစ် ရှာရန်…
+journal.window.sources.discovery.search.placeholder = ထပ်တူညှိမှု၊ ထည့်သွင်းကိရိယာ သို့မဟုတ် စက်များ ရှာရန်…
 
 journal.window.sources.email.attention.password.alert = Gmail က ဤအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ Google စကားဝှက် ပြောင်းလျှင် အက်ပ်သုံး စကားဝှက်များကို အလိုအလျောက် ရုပ်သိမ်းသည်။ ထပ်တူညှိမှု ဆက်လုပ်ရန် Google တွင် အက်ပ်သုံး စကားဝှက်အသစ် ဖန်တီးပြီး ဤနေရာတွင် သိမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
@@ -4362,6 +4398,8 @@ journal.window.sources.email.error.preview = စာအရေအတွက်မ�
 
 journal.window.sources.email.error.rate.limited = အီးမေးလ်ဆာဗာက ဂျာနယ်ကို အကြိမ်ရေ လျှော့ရန် တောင်းဆိုသည်။ မိနစ်အနည်းငယ် စောင့်ပြီး ထပ်စမ်းပါ။
 
+journal.window.sources.email.error.storage = သင့်ဂျာနယ်သည် အီးမေးလ်မှ ဝင်လာသည့်အရာကို သိမ်း၍မရခဲ့ပါ။ သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပြီးနောက် ထပ်စမ်းပါ။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+
 journal.window.sources.email.error.sync.incomplete = နောက်ဆုံး အီးမေးလ် ထပ်တူညှိမှုများ မပြီးမီ ရပ်သွားသည်။ ဂျာနယ်က အလိုအလျောက် ထပ်စမ်းမည်။ ယခုလည်း ထပ်စမ်းနိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
 journal.window.sources.email.error.tls.failed = ဤအီးမေးလ်ဆာဗာနှင့် လုံခြုံသော TLS ချိတ်ဆက်မှု မဖွင့်နိုင်ပါ။ ဆာဗာလိပ်စာ၊ ပေါ့တ်နှင့် ချိတ်ဆက်မှု လုံခြုံရေးကို စစ်ပြီး ထပ်စမ်းပါ။
@@ -4468,7 +4506,7 @@ journal.window.sources.email.files.originals.label = မူရင်းဖို
 
 journal.window.sources.email.files.originals.later = ဂျာနယ်ထဲ ရှိပြီးသား ဖိုင်များအတွက် ဖိုင်မှ ဖတ်ခဲ့သည်ကိုသာ သိမ်းထားသည်။
 
-journal.window.sources.email.gmail.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
+journal.window.sources.email.gmail.disconnect.modal.body = ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။ ချိတ်ဆက်မှု ဖြတ်လျှင် ဤနေရာတွင် အီးမေးလ် ထပ်တူညှိမှုကို ရပ်ပြီး သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားသည်။
 
 journal.window.sources.email.gmail.error.denied = Google တွင် လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်ခဲ့သည်။ ထပ်စမ်းပါ သို့မဟုတ် အောက်တွင် Google အက်ပ်သုံး စကားဝှက်ကို သုံးပါ။
 
@@ -4486,7 +4524,7 @@ journal.window.sources.email.gmail.fold.index = စကင်ဖတ်မှု �
 
 journal.window.sources.email.gmail.fold.provider = ဂျာနယ်အတွက် ပြင်ပ မော်ဒယ် ဝန်ဆောင်မှုပေးသူကို ရွေးထားလျှင် ဂျာနယ်က ထိုဝန်ဆောင်မှုပေးသူထံ ပို့သည့် အချက်အလက်အပေါ် ၎င်း၏ စည်းကမ်းချက်များ သက်ရောက်သည်။
 
-journal.window.sources.email.gmail.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး ထပ်တူညှိမှု ရပ်မည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင် solstone ကို အချိန်မရွေး ဖယ်ရှားနိုင်သည်။ Google စကားဝှက် ပြောင်းလျှင်လည်း ဤလက်မှတ်ထိုးဝင်မှု ရပ်မည်။
+journal.window.sources.email.gmail.fold.revoke = ချိတ်ဆက်မှု ဖြတ်လျှင် ဤနေရာတွင် အီးမေးလ် ထပ်တူညှိမှုကို ရပ်ပြီး သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားသည်။ လုပ်ဆောင်နိုင်သည့်အခါ ဂျာနယ်က ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားရန် Google ထံ တောင်းဆိုသည်။ Google က ဖယ်ရှားလျှင် ဤအကောင့်အတွက် Sign in with Google သုံးထားသည့် အခြားဂျာနယ်များကိုလည်း စနစ်မှ ထွက်စေသည်။ Google အကောင့်၏ ပြင်ပအက်ပ် သုံးခွင့် ဆက်တင်များတွင်လည်း solstone ကို ဖယ်ရှားနိုင်သည်။
 
 journal.window.sources.email.gmail.fold.scan = ဂျာနယ်က Google ၏ အီးမေးလ် အင်တာဖေ့စ်မှတစ်ဆင့် စာတိုက်ပုံးကို စစ်ပြီး စာခေါင်းစီးများကို အရင် အညွှန်းလုပ်သည်။ ရွေးထားသည့်စာများကိုသာ သိမ်းသည်။ မရွေးမချင်း ဂျာနယ်ထဲ မည်သည့်အရာမျှ မရောက်ပါ။
 
@@ -4546,9 +4584,15 @@ journal.window.sources.email.gmail.recover.scope = Google အက်ပ်သု�
 
 journal.window.sources.email.gmail.recover.submit = အက်ပ်သုံး စကားဝှက်ဖြင့် ချိတ်ဆက်
 
+journal.window.sources.email.gmail.recover.warning = အက်ပ်သုံး စကားဝှက်သို့ ပြောင်းခြင်းက သိမ်းထားသည့် သင့် Google လက်မှတ်ထိုးဝင်မှုကို ဖယ်ရှားသည်။
+
 journal.window.sources.email.gmail.sign.in = Google ဖြင့် လက်မှတ်ထိုးဝင်
 
 journal.window.sources.email.gmail.signin.starting = Google လက်မှတ်ထိုးဝင်မှု ဖွင့်နေသည်...
+
+journal.window.sources.email.gmail.signin.warning = Google က သင့်ဂျာနယ်အား ဝင်ရောက်အသုံးပြုခွင့် ပေးသော်လည်း သင့်ဂျာနယ်က ၎င်းလက်မှတ်ထိုးဝင်မှုကို မသုံးနိုင်လျှင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားပေးရန် Google အား တောင်းဆိုသည်။ Google က ဖယ်ရှားလိုက်လျှင် သင်ရွေးသည့် အကောင့်အတွက် Sign in with Google သုံးထားသည့် သင့်အခြားဂျာနယ်များကိုလည်း အကောင့်မှ ထွက်စေသည်။
+
+journal.window.sources.email.gmail.signout.warning = သင့်ဂျာနယ်သည် လုပ်ဆောင်နိုင်သည့်အခါ ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားပေးရန် Google အား တောင်းဆိုသည်။ Google က ဖယ်ရှားလိုက်လျှင် ဤအကောင့်အတွက် Sign in with Google သုံးထားသည့် သင့်အခြားဂျာနယ်များကိုလည်း အကောင့်မှ ထွက်စေသည်။
 
 journal.window.sources.email.gmail.stopped.alert = ဤ Google လက်မှတ်ထိုးဝင်မှု အလုပ်မလုပ်တော့သဖြင့် စာအသစ် မဝင်ပါ။ အခြားဂျာနယ်တစ်ခုတွင် ဤ Google အကောင့်နှင့် ချိတ်ဆက်မှု ဖြတ်လျှင်၊ Google စကားဝှက် ပြောင်းလျှင်၊ Google တွင် ဝင်ရောက်အသုံးပြုခွင့် ဖယ်ရှားလျှင် သို့မဟုတ် Google က solstone အတွက် လက်မှတ်ထိုးဝင်မှုကို ခွင့်မပြုတော့လျှင် ဖြစ်နိုင်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
@@ -4690,6 +4734,8 @@ journal.window.sources.email.row.attention.incomplete = နောက်ဆုံ
 
 journal.window.sources.email.row.attention.password = Gmail က ဤအက်ပ်သုံး စကားဝှက်ကို လက်မခံတော့ပါ။ စာအသစ် မဝင်ပါ။
 
+journal.window.sources.email.row.attention.storage = စာအသစ်ကို သိမ်း၍မရခဲ့ပါ။ သင့်ဂျာနယ်တွင် နေရာလွတ် ရှိမရှိ စစ်ဆေးပါ။
+
 journal.window.sources.email.row.attention.unreachable = လောလောဆယ် Gmail ကို ချိတ်ဆက်မရပါ။ စာအသစ် မဝင်ပါ။
 
 journal.window.sources.email.row.bringing.in = စာ { $total } စောင်အနက် { $done } စောင် ထည့်သွင်းနေသည်
@@ -4780,6 +4826,8 @@ journal.window.sources.email.steady.action.check = ယခု စစ်ဆေး�
 
 journal.window.sources.email.steady.action.password = စကားဝှက်အသစ် သုံး
 
+journal.window.sources.email.steady.action.switch = စာတိုက်ပုံး ပြောင်း
+
 journal.window.sources.email.steady.boundary.fold.body = စာတိုက်ပုံးထဲတွင် မိမိပြန်စာပို့ခဲ့သည့် စာကို ဖျက်လျှင် ဖျက်ထားသည့် စာ မပါဘဲ မိမိ၏ ပြန်စာ ဆက်ရှိမည်။ ဖျက်သည့် စာတစ်စောင်တည်းနှင့် သက်ဆိုင်သည့် ပူးတွဲဖိုင်များ အတူ ဖယ်ရှားမည်။
 
 journal.window.sources.email.steady.boundary.fold.summary = ပြန်စာများနှင့် ပူးတွဲဖိုင်များကို မည်သို့ ကိုင်တွယ်သည်
@@ -4839,6 +4887,10 @@ journal.window.sources.email.steady.fact.outside.thirty.days = လွန်ခ�
 journal.window.sources.email.steady.fact.sent = တွေ့ရှိသည့် ပို့ပြီးစာများ
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } မှ ယနေ့အထိ
+
+journal.window.sources.email.switch.banner = လက်ရှိ စာတိုက်ပုံး : { $account }။ စာတိုက်ပုံးအသစ် ချိတ်ဆက်ပြီးမှသာ ၎င်းကို အစားထိုးမည်။
+
+journal.window.sources.email.switch.banner.back = { $account } ကို ဆက်ထား
 
 journal.window.sources.email.title = အီးမေးလ်
 
@@ -4926,6 +4978,120 @@ journal.window.sources.granola.row.off = {
 
 journal.window.sources.granola.row.ready = အစည်းအဝေးများကို ဂျာနယ်ထဲ ထည့်ရန် { $granola } ကိုယ်ပိုင် API ကီးဖြင့် ချိတ်ဆက်ပါ။
 
+journal.window.sources.ha.add = နောက်ထပ် အိမ် ချိတ်ဆက်
+
+journal.window.sources.ha.address = Home Assistant လိပ်စာ
+
+journal.window.sources.ha.alone = အိမ်တွင်း ဖြစ်ရပ်များသာ
+
+journal.window.sources.ha.cancel = ပယ်ဖျက်
+
+journal.window.sources.ha.change = အခြားလူတစ်ဦးကို ရွေးပါက သင့်ဂျာနယ်က ယခုမှစ၍ ထိုသူ၏ ရောက်ရှိမှုနှင့် ထွက်ခွာမှုများကို စတင်သိမ်းထားမည်။
+
+journal.window.sources.ha.check = ယခု စစ်ဆေးပါ
+
+journal.window.sources.ha.checked = နောက်ဆုံး စစ်ဆေးချိန်
+
+journal.window.sources.ha.confirm = စတင် ထပ်တူညှိ
+
+journal.window.sources.ha.connect = Home Assistant သို့ လက်မှတ်ထိုးဝင်
+
+journal.window.sources.ha.date = စတင်ရက်စွဲ (ချန်လှပ်ထားနိုင်သည်)
+
+journal.window.sources.ha.description = ရောက်ရှိမှုများ၊ ထွက်ခွာမှုများ၊ တံခါးနှင့် သော့ ပြောင်းလဲမှုများ၊ တံခါးဘဲလ် မြည်မှုများ၊ အချက်ပေးသံများနှင့် ပါဝါ ပြောင်းလဲမှုများကို သင့်ဂျာနယ်ထဲသို့ ထည့်သွင်းပါ။
+
+journal.window.sources.ha.disconnect = ချိတ်ဆက်မှု ဖြတ်
+
+journal.window.sources.ha.earliest = တွေ့ရှိသည့် ပထမဆုံး ပြောင်းလဲမှု
+
+journal.window.sources.ha.edit = လိပ်စာ သို့မဟုတ် လူ ပြောင်း
+
+journal.window.sources.ha.empty = အခိုက်အတန့် မရှိသေးပါ။
+
+journal.window.sources.ha.error.address = စာမျက်နှာအမည် သို့မဟုတ် လက်မှတ်ထိုးဝင်ရန် အချက်အလက်များ မပါဘဲ Home Assistant ၏ အိမ်သုံးကွန်ရက် လိပ်စာကို ထည့်သွင်းပါ။
+
+journal.window.sources.ha.error.busy = အခြား စစ်ဆေးမှု သို့မဟုတ် လက်မှတ်ထိုးဝင်မှု လုပ်ဆောင်နေသည်။ ခဏအကြာတွင် ထပ်စမ်းပါ။
+
+journal.window.sources.ha.error.cancelled = ဤလက်မှတ်ထိုးဝင်မှု ပြီးဆုံးသွားသည်။ ချိတ်ဆက်ရန် ပြန်စတင်ပါ။
+
+journal.window.sources.ha.error.changed = လိပ်စာ သို့မဟုတ် အကောင့် ပြောင်းလဲသွားသည်။ လိပ်စာကို စစ်ဆေးပြီး ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.ha.error.date = ယနေ့ သို့မဟုတ် ပိုစောသည့် ရက်စွဲကို ရွေးပါ။
+
+journal.window.sources.ha.error.gap = Home Assistant ရှိ ပြောင်းလဲမှုတစ်ခု History တွင် မပါဝင်ပါ။ Home Assistant က မည်သည့်စက်များကို မှတ်တမ်းသွင်းကြောင်း စစ်ဆေးပါ။
+
+journal.window.sources.ha.error.history = Home Assistant တွင် History ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.sources.ha.error.large = တစ်ကြိမ်တည်း ဖတ်ရန် ယခင်မှတ်တမ်း များလွန်းနေသည်။
+
+journal.window.sources.ha.error.login = စစ်ဆေးမှုများ ဆက်လုပ်ရန် Home Assistant သို့ ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.ha.error.response = Home Assistant က ပို့သည့် တုံ့ပြန်ချက်ကို သင့်ဂျာနယ်က ဖတ်၍မရပါ။ သင့် Home Assistant ဗားရှင်းကို စစ်ဆေးပါ။
+
+journal.window.sources.ha.error.selection = လူကို ပြန်ရွေးပါ။ သင့်ဂျာနယ်က အိမ်တွင်း ဖြစ်ရပ်များကို ဆက်သိမ်းထားနိုင်သည်။
+
+journal.window.sources.ha.error.storage = သင့်ဂျာနယ်က ချိတ်ဆက်မှုကို ဖတ်၍ သို့မဟုတ် သိမ်း၍ မရပါ။ သင့်ဂျာနယ် ဒရိုက်ဗ်ရှိ နေရာလွတ်နှင့် ခွင့်ပြုချက်များကို စစ်ဆေးပါ။
+
+journal.window.sources.ha.error.tracker = ဤလူတွင် တည်နေရာပြ ကိရိယာ မရှိပါ။ ရောက်ရှိမှုနှင့် ထွက်ခွာမှုများကို သိမ်းထားရန် Home Assistant တွင် တစ်ခု ဆက်စပ်ပါ။
+
+journal.window.sources.ha.error.trust = HTTPS ကို ရွေးပါ သို့မဟုတ် ဤအိမ်သုံးကွန်ရက်ကို သင် ယုံကြည်ကြောင်း အတည်ပြုပါ။
+
+journal.window.sources.ha.error.unsupported = ဤလိပ်စာက လက်မှတ်ထိုးဝင်ခြင်းကို ပံ့ပိုးကြောင်း သင့်ဂျာနယ်က အတည်ပြု၍ မရပါ။ လိပ်စာနှင့် သင့် Home Assistant ဗားရှင်းကို စစ်ဆေးပါ။
+
+journal.window.sources.ha.example = http:// သို့မဟုတ် https:// နှင့် ပေါ့တ် အပါအဝင် အိမ်တွင် သင်ဖွင့်သည့် လိပ်စာကို သုံးပါ။ ဤစက်နှင့် သင့်ဂျာနယ် နှစ်ခုလုံးက ထိုလိပ်စာကို ချိတ်ဆက်နိုင်ရန် လိုသည်။
+
+journal.window.sources.ha.finish = လက်မှတ်ထိုးဝင်မှု အပြီးသတ်
+
+journal.window.sources.ha.grant = သင့်အိမ်ကွန်ရက်တွင် လက်မှတ်ထိုးဝင်ပါ။ Home Assistant က စက်များ ထိန်းချုပ်ခွင့် အပါအဝင် သင့်တွင်ရှိသည့်အတိုင်း တူညီသော ဝင်ရောက်အသုံးပြုခွင့်ကို သင့်ဂျာနယ်အား ပေးသည်။ သင့်ဂျာနယ်က Home Assistant ကို ဖတ်ရှုရန် ဤဝင်ရောက်အသုံးပြုခွင့်ကို သုံးပြီး စက်များကို ထိန်းချုပ်ရန် မည်သည့်အခါမျှ မသုံးပါ။
+
+journal.window.sources.ha.latest = နောက်ဆုံး အခိုက်အတန့်
+
+journal.window.sources.ha.name = Home Assistant
+
+journal.window.sources.ha.never = မရှိသေးပါ
+
+journal.window.sources.ha.no.devices = ပံ့ပိုးထားသည့် စက်များ မရှိသေးပါ။ ချိတ်ဆက်ပြီးပါက သင့်ဂျာနယ်က စက်အသစ်များ ရှိမရှိ အလိုအလျောက် စစ်ဆေးသည်။
+
+journal.window.sources.ha.off = ချိတ်ဆက်မှု ဖြတ်ထားသည်
+
+journal.window.sources.ha.open = Home Assistant ဖွင့်
+
+journal.window.sources.ha.paste = ဘရောက်ဇာက နောက်ဆုံးစာမျက်နှာကို ဖွင့်၍ မရပါက ထိုစာမျက်နှာ၏ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ဤနေရာတွင် ကူးထည့်ပါ
+
+journal.window.sources.ha.pause = ခဏရပ်
+
+journal.window.sources.ha.paused = ခဏရပ်ထားသည်
+
+journal.window.sources.ha.person = သင့်ဂျာနယ်က အမည်ပေးထားသည့် ဇုန်များ အပါအဝင် ဤသူ၏ တည်နေရာ ပြောင်းလဲမှုများကို သိမ်းထားသည်။ အခြားသူအားလုံး၏ တည်နေရာ ယခင်မှတ်တမ်းကို ကျော်သွားသည်။
+
+journal.window.sources.ha.range = ပြီးခဲ့သည့် 10 ရက်ဖြင့် စတင်ရန် ဤအကွက်ကို အလွတ်ထားပါ။ လည်ပတ်နေစဉ် 5 မိနစ်တိုင်း စစ်ဆေးသည်။ Home Assistant က သိမ်းထားသည့် ယခင်မှတ်တမ်း ပိုနည်းနိုင်သည်။
+
+journal.window.sources.ha.recent = လတ်တလော အခိုက်အတန့်များ
+
+journal.window.sources.ha.remove = ချိတ်ဆက်မှု ဖြတ်ခြင်းက စစ်ဆေးမှုအသစ်များကို ရပ်ပြီး သိမ်းထားသည့် အခိုက်အတန့်များကို ဆက်သိမ်းထားသည်။ အခိုက်အတန့်တစ်ခုကို ဖယ်ရှားရန် သက်ဆိုင်ရာနေ့ကို ဖွင့်ပြီး အမှိုက်ပုံးထဲသို့ ရွှေ့ပါ။
+
+journal.window.sources.ha.resume = ဆက်လုပ်
+
+journal.window.sources.ha.retry = ထပ်စမ်းပါ
+
+journal.window.sources.ha.revoke = သင့်ဂျာနယ်က လက်မှတ်ထိုးဝင်ထားမှုကို ဖယ်ရှားလိုက်သည်။ သင့် Home Assistant ပရိုဖိုင်ကို ဖွင့်ပြီး security အောက်တွင် ဝင်ရောက်အသုံးပြုခွင့်ကို ရုပ်သိမ်းပါ။
+
+journal.window.sources.ha.since = စတင်စစ်ဆေးချိန်
+
+journal.window.sources.ha.through = စစ်ဆေးပြီးချိန်
+
+journal.window.sources.ha.trust = ဤအိမ်ကွန်ရက်ကို ယုံကြည်ပါသည်။ HTTP ဖြင့်ဆိုလျှင် ဒေတာအသွားအလာကို ဖတ်ရှုနိုင်သူ တစ်စုံတစ်ဦးက မိမိအဖြစ် လက်မှတ်ထိုးဝင်ပြီး မိမိ၏ စက်များကို ထိန်းချုပ်နိုင်သည်။
+
+journal.window.sources.ha.unavailable = သင့်ဂျာနယ်က Home Assistant ကို ချိတ်ဆက်မရပါ။ လိပ်စာနှင့် အိမ်ကွန်ရက်ကို စစ်ဆေးပါ။
+
+journal.window.sources.ha.untracked = တည်နေရာပြကိရိယာ မရှိပါ
+
+journal.window.sources.ha.waiting = လက်မှတ်ထိုးဝင်မှုကို အပြီးသတ်ပြီးနောက် ဤနေရာသို့ ပြန်လာပါ။
+
+journal.window.sources.ha.who = သင်က မည်သူဖြစ်ပါသလဲ။
+
+journal.window.sources.ha.working = Home Assistant ကို စစ်ဆေးနေသည်…
+
 journal.window.sources.lede.when.your.devices.last.added.something = စက်များမှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့ချိန်။
 
 journal.window.sources.months.label.april = ဧပြီ
@@ -4951,6 +5117,10 @@ journal.window.sources.months.label.november = နိုဝင်ဘာ
 journal.window.sources.months.label.october = အောက်တိုဘာ
 
 journal.window.sources.months.label.september = စက်တင်ဘာ
+
+journal.window.sources.oura.attention.auth = Oura က ဤလက်မှတ်ထိုးဝင်မှုကို လက်မခံတော့ပါ။ ဆက်လုပ်ရန် ပြန်လည် လက်မှတ်ထိုးဝင်ပါ။
+
+journal.window.sources.oura.attention.membership = ဤအကောင့်တွင် သက်တမ်းရှိ အဖွဲ့ဝင်ဖြစ်မှု မရှိကြောင်း Oura က ဆိုသဖြင့် အရာအသစ် မဝင်ပါ။ ဆက်လုပ်ရန် Oura တွင် သင့်အဖွဲ့ဝင်ဖြစ်မှုကို သက်တမ်းတိုးပါ။
 
 journal.window.sources.oura.busy = အခြား Oura လက်မှတ်ထိုးဝင်မှုတစ်ခု ပွင့်နေသည်။ ၎င်းကို အပြီးသတ်ပါ၊ သို့မဟုတ် 5 မိနစ်ကြာပြီးနောက် ထပ်စမ်းပါ။
 

@@ -150,7 +150,11 @@ journal.window.backup.age.elapsed.week = { $quantity ->
    *[other] { $count } settimane fa
 }
 
+journal.window.backup.capacity.gb = { $amount } { $unit }
+
 journal.window.backup.capacity.gib = { $amount } { $unit }
+
+journal.window.backup.capacity.mb = { $amount } { $unit }
 
 journal.window.backup.capacity.mib = { $amount } { $unit }
 
@@ -432,6 +436,10 @@ journal.window.backup.copy.offload.disable.note = gli originali meno recenti non
 
 journal.window.backup.copy.offload.enable.hint = scegli quanto dei contenuti multimediali più vecchi può lasciare questo computer dopo la verifica del backup.
 
+journal.window.backup.copy.offload.help.budget.gb = spazio massimo su questo computer per i contenuti multimediali originali (audio, video e fotogrammi) prima che gli originali più vecchi di cui è stato fatto il backup vengano elencati per la rimozione.
+
+journal.window.backup.copy.offload.help.floor.gb = spazio libero minimo da mantenere su questa unità.
+
 journal.window.backup.copy.offload.invalid.limits = inserisci un numero positivo per ogni limite, poi salva di nuovo.
 
 journal.window.backup.copy.offload.labels.budget.gb = limite per i contenuti multimediali originali
@@ -465,6 +473,8 @@ journal.window.backup.copy.offload.labels.projected = su questo computer dopo la
 journal.window.backup.copy.offload.labels.proposed = proposta di rimozione da questo computer
 
 journal.window.backup.copy.offload.labels.raw.media = su questo computer
+
+journal.window.backup.copy.offload.labels.under.one.mb = meno di 1 { $slot1 }
 
 journal.window.backup.copy.offload.labels.under.one.mib = meno di 1 { $slot1 }
 
@@ -1199,6 +1209,18 @@ journal.window.backup.visible.text.loading.backup.settings = caricamento delle i
 journal.window.backup.visible.text.older.files.moved.off.this.computer = i file più vecchi sono stati spostati da questo computer. il tuo backup completo include anche i file ancora qui.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = un backup aspetta che questo finisca. puoi lasciare questa pagina.
+
+journal.window.export.days.formatted = { $quantity ->
+        [one] { $count } giorno
+        [many] { $count } di giorni
+       *[other] { $count } giorni
+    }
+
+journal.window.export.files.formatted = { $quantity ->
+        [one] { $count } file
+        [many] { $count } di file
+       *[other] { $count } file
+    }
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me è già attivo
 
@@ -4775,7 +4797,7 @@ journal.window.import.guide.daylio.share = condividi il file con l'app di solsto
 
 journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
 
-journal.window.import.keep.description = importa note, elenchi di controllo e allegati da Google Keep
+journal.window.import.keep.description = importa note, elenchi di controllo, allegati di Google Keep e blog di Blogger da un'esportazione di Google Takeout
 
 journal.window.import.keep.guide = in Google Takeout, seleziona Keep ed esportalo come ZIP. scegli lo ZIP qui. puoi rivedere quali note verranno importate e scegliere se conservare copie dei relativi allegati.
 

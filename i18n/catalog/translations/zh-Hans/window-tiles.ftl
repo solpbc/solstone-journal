@@ -60,13 +60,13 @@ journal.window.tiles.action.remove = 移除
 
 journal.window.tiles.action.retry = 重试
 
-journal.window.tiles.action.unpin.aria = 在 solstone 应用中把 { $name } 从主页移除
+journal.window.tiles.action.unpin.aria = 在 solstone 应用中把 { $name } 从主页取消固定
 
 journal.window.tiles.action.update.file = 从文件更新
 
-journal.window.tiles.add.address.helper = 粘贴一条 ing.dasl.masl 记录的 at:// 地址。你的 journal 会获取那个包，且只获取一次。
+journal.window.tiles.add.address.helper = 粘贴完整的公开卡片地址，例如 at://handle/ing.dasl.masl/...。你的 journal 会获取那个确切的包，且只获取一次。
 
-journal.window.tiles.add.address.invalid = 输入以 at:// 开头、使用 ing.dasl.masl 集合的公开卡片地址。
+journal.window.tiles.add.address.invalid = 输入完整的公开卡片地址，例如 at://handle/ing.dasl.masl/...。
 
 journal.window.tiles.add.address.label = 公开卡片地址
 
@@ -82,7 +82,7 @@ journal.window.tiles.add.error.heading = 无法添加这张卡片。
 
 journal.window.tiles.add.file.button = 选择 .tile 文件
 
-journal.window.tiles.add.file.drop = 或把 .tile（CAR）文件拖到这里（内容最多 4 MiB，上传最多 6 MiB）。
+journal.window.tiles.add.file.drop = 或把 .tile 文件拖到这里（内容最多 4 MiB，上传最多 6 MiB）。
 
 journal.window.tiles.add.file.missing = 先选择一个 .tile 文件。
 
@@ -146,7 +146,7 @@ journal.window.tiles.origin.file = 从文件添加
 
 journal.window.tiles.origin.file.named = 从 { $filename } 添加
 
-journal.window.tiles.placeholder.browser.body = 你仍可以在这里查看卡片、在主页上固定或取消固定、检查更新，或移除它们。
+journal.window.tiles.placeholder.browser.body = 你仍可以在这里查看卡片、在主页上固定或取消固定，或移除它们。
 
 journal.window.tiles.placeholder.browser.heading = 卡片在 solstone 应用中运行，不在网页浏览器中运行。
 
@@ -174,7 +174,7 @@ journal.window.tiles.receipt.opened = 已在 solstone 应用中打开 { $name }�
 
 journal.window.tiles.receipt.pinned = 已在 solstone 应用中把 { $name } 固定到主页。
 
-journal.window.tiles.receipt.unpinned = 已把 { $name } 从主页移除。
+journal.window.tiles.receipt.unpinned = 已把 { $name } 从主页取消固定。
 
 journal.window.tiles.receipt.up.to.date = { $name } 已是最新版本。
 
