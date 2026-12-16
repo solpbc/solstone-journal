@@ -518,7 +518,7 @@ fn setup_evidence_tree(root: &std::path::Path) {
         serde_json::json!({
             "target": compiled_windows_architecture().rust_triple(),
             "source":{"commit":COMMIT,"lock_sha256":LOCK},
-            "build_inputs":[{"name":"SOLSTONE_GMAIL_CLIENT_ID","value":"fixture-id"}]
+            "build_inputs":[{"name":"SOLSTONE_MICROSOFT_CLIENT_ID","value":"fixture-id"}]
         })
         .to_string(),
     )
@@ -671,10 +671,19 @@ fn receipt_alone_cannot_declare_build_inputs() {
     fs::write(&receipt, body.to_string()).unwrap();
     refuse();
     body["source"] = source;
-    body["build_inputs"][0]["name"] = serde_json::json!({"SOLSTONE_GMAIL_CLIENT_ID":null});
+    body["build_inputs"][0]["name"] = serde_json::json!({"SOLSTONE_MICROSOFT_CLIENT_ID":null});
     fs::write(&receipt, body.to_string()).unwrap();
     refuse();
-    body["build_inputs"] = serde_json::json!([["SOLSTONE_GMAIL_CLIENT_ID", "fixture-id"]]);
+    body["build_inputs"] = serde_json::json!([["SOLSTONE_MICROSOFT_CLIENT_ID", "fixture-id"]]);
+    fs::write(&receipt, body.to_string()).unwrap();
+    refuse();
+    // Google client IDs and offer switches are refused in Windows Cargo evidence.
+    body["build_inputs"] =
+        serde_json::json!([{"name": "SOLSTONE_GMAIL_CLIENT_ID", "value": "fixture-id"}]);
+    fs::write(&receipt, body.to_string()).unwrap();
+    refuse();
+    body["build_inputs"] =
+        serde_json::json!([{"name": "SOLSTONE_MICROSOFT_SIGN_IN_OFFERED", "value": "1"}]);
     fs::write(receipt, body.to_string()).unwrap();
     refuse();
 }
@@ -712,7 +721,7 @@ fn windows_component_evidence_happy_path() {
     .unwrap();
     assert_eq!(
         sidecar,
-        serde_json::json!({"product":"solstone-journal","version":workspace_ver,"target":"windows-x86_64","build_inputs":[{"name":"SOLSTONE_GMAIL_CLIENT_ID","value":"fixture-id"}]})
+        serde_json::json!({"product":"solstone-journal","version":workspace_ver,"target":"windows-x86_64","build_inputs":[{"name":"SOLSTONE_MICROSOFT_CLIENT_ID","value":"fixture-id"}]})
     );
 
     let prov_path = out_dir.path().join(

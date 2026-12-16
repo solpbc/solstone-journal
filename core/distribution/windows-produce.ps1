@@ -19,7 +19,9 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedProductCommit,
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{64}$')][string]$ExpectedCargoLockSha256,
     [ValidateSet('windows-x86_64','windows-aarch64')][string]$WindowsTarget='windows-x86_64',
-    [string]$GitRoot='C:\Program Files\Git'
+    [string]$GitRoot='C:\Program Files\Git',
+    [string]$BuildInputs='',
+    [ValidatePattern('^$|^[0-9a-f]{64}$')][string]$BuildInputsSha256=''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -31,6 +33,8 @@ $token=[Guid]::NewGuid().ToString('N')
 $fenceOwned=$false
 $pending=$false
 $exitCode=1
+$effectiveBuildInputsSha256=$null
+$microsoftSignInOffered=$null
 $captures=[Collections.Generic.List[object]]::new()
 $failures=[Collections.Generic.List[string]]::new()
 $rules=[Collections.Generic.List[string]]::new()
@@ -63,6 +67,18 @@ function Require-PlainPath([string]$Path) {
 function Require-File([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "required file absent: $Path" }
     if ((Get-Item -LiteralPath $Path).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "reparse input refused: $Path" }
+}
+function Assert-BuildInputsFile([string]$Path,[string]$ExpectedSha256) {
+    if ($ExpectedSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'lowercase 64-hex build inputs sha256 required' }
+    Require-PlainPath $Path
+    if ($Path.Contains('/')) { throw "forward slash refused in build inputs path: $Path" }
+    foreach ($segment in ($Path -split '\\')) {
+        if ($segment -ceq '.' -or $segment -ceq '..') { throw "relative path segment refused in build inputs path: $Path" }
+    }
+    Require-File $Path
+    $length=(Get-Item -LiteralPath $Path).Length
+    if ($length -lt 1 -or $length -ge 1048576) { throw "build inputs file size out of bounds (1..1048575 bytes): $length" }
+    if ((Digest $Path) -cne $ExpectedSha256) { throw 'build inputs file digest mismatch' }
 }
 function Write-NewText([string]$Path,[string]$Text) {
     $bytes=$utf8.GetBytes($Text)
@@ -185,6 +201,13 @@ $reportRoot=Join-Path $RunRoot 'report'
 $logRoot=Join-Path $reportRoot 'logs'
 New-Item -ItemType Directory -Path $reportRoot,$logRoot -ErrorAction Stop | Out-Null
 try {
+    if ($BuildInputsSha256 -cnotmatch '^$|^[0-9a-f]{64}$') { throw 'lowercase 64-hex BuildInputsSha256 required' }
+    if ([string]::IsNullOrEmpty($BuildInputs) -ne [string]::IsNullOrEmpty($BuildInputsSha256)) { throw 'BuildInputs and BuildInputsSha256 must both be set or both be omitted' }
+    if ($Mode -ceq 'capture-controls' -and -not [string]::IsNullOrEmpty($BuildInputs)) { throw 'BuildInputs is not accepted in capture-controls mode' }
+    if (-not [string]::IsNullOrEmpty($BuildInputs)) {
+        Assert-BuildInputsFile $BuildInputs $BuildInputsSha256
+        $effectiveBuildInputsSha256=$BuildInputsSha256
+    }
     foreach ($name in @('CL','_CL_','LINK','_LINK_','CFLAGS','CXXFLAGS','CPPFLAGS','LDFLAGS','FFMPEG_DIR',
         'CMAKE_TOOLCHAIN_FILE','CMAKE_GENERATOR','CMAKE_PREFIX_PATH','CARGO_TARGET_DIR','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER')) {
         if (-not [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($name))) { throw "inherited build override refused: $name" }
@@ -401,9 +424,21 @@ try {
         if ((Digest $InputPaths) -cne $InputPathsSha256) { throw 'local input path file changed before production' }
         $destination=Join-Path $RunRoot 'payload'
         $cargoLogs=Join-Path $RunRoot 'cargo-product'
-        Invoke-Native 'produce' $recorder @('produce',$WindowsTarget,$destination,'--inputs',$InputPaths,'--logs',$cargoLogs) $ProductRepositoryRoot 7200
+        $produceArgs=@('produce',$WindowsTarget,$destination,'--inputs',$InputPaths,'--logs',$cargoLogs)
+        if (-not [string]::IsNullOrEmpty($BuildInputs)) {
+            Assert-BuildInputsFile $BuildInputs $BuildInputsSha256
+            $produceArgs+=@('--build-inputs',$BuildInputs)
+        }
+        Invoke-Native 'produce' $recorder $produceArgs $ProductRepositoryRoot 7200
         $outcome=Log-Text 'produce' | ConvertFrom-Json
         if ($outcome.target -cne $WindowsTarget -or $outcome.signed -ne $false -or $outcome.durability_proven -ne $false -or $outcome.source.commit -cne $ExpectedProductCommit -or $outcome.source.lock_sha256 -cne $ExpectedCargoLockSha256) { throw 'producer outcome differs from requested unsigned source and target' }
+        if ($null -eq $outcome.PSObject.Properties['build_inputs_sha256'] -or $null -eq $outcome.PSObject.Properties['microsoft_sign_in_offered'] -or $outcome.microsoft_sign_in_offered -isnot [bool]) { throw 'producer outcome missing build inputs fields' }
+        if (-not [string]::IsNullOrEmpty($BuildInputs)) {
+            if ($outcome.build_inputs_sha256 -isnot [string] -or $outcome.build_inputs_sha256 -cne $BuildInputsSha256) { throw 'producer outcome build_inputs_sha256 differs from staged build inputs' }
+        } else {
+            if ($null -ne $outcome.build_inputs_sha256 -or $outcome.microsoft_sign_in_offered -ne $false) { throw 'unconfigured producer outcome reported build inputs or offer switch' }
+        }
+        $microsoftSignInOffered=[bool]$outcome.microsoft_sign_in_offered
         Write-NewJson (Join-Path $reportRoot 'payload.json') $outcome
     }
     Check-Repository $RecorderRepositoryRoot 'recorder-after'
@@ -430,6 +465,7 @@ try {
         fence_retained=$fenceOwned;fence_present=(Test-Path -LiteralPath $fence);fence=$fence;owner_token=$token;firewall_rules_retained=@($rules.ToArray());
         captures=@($captures | ForEach-Object { [ordered]@{pid=$_.pid;started=$_.started;actual_exit_code=$_.exit_code;completed=$_.completed;elapsed_ms=$_.elapsed_ms;error=$_.error} });
         failures=@($failures.ToArray());process_ownership='Unowned';whole_tree_quiescence_proven=$false;input_paths_sha256=$InputPathsSha256;
+        build_inputs_sha256=$effectiveBuildInputsSha256;microsoft_sign_in_offered=$microsoftSignInOffered;
         overall_budget_seconds=$OverallSeconds;invocation_elapsed_ms=$invocationClock.ElapsedMilliseconds;
         product_commit=$ExpectedProductCommit;cargo_lock_sha256=$ExpectedCargoLockSha256;network_scope='offline Cargo and explicit per-program deny rules; no machine-wide network-denial claim'})
     Write-NewText (Join-Path $reportRoot 'exit.txt') $exitCode.ToString()

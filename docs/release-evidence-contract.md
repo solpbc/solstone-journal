@@ -45,19 +45,25 @@ version.
 
 The command `solstone-distribution produce` clears inherited OAuth settings
 before running Cargo. To configure a target, append `--build-inputs FILE`
-with an absolute path to a JSON object. The optional keys are
-`SOLSTONE_GMAIL_CLIENT_ID`, `SOLSTONE_MICROSOFT_CLIENT_ID` and their respective
-`SOLSTONE_GMAIL_SIGN_IN_OFFERED` and `SOLSTONE_MICROSOFT_SIGN_IN_OFFERED`
-boolean switches. Each enabled switch requires its provider's public ID.
-Use 1 to 256 printable ASCII characters without spaces. Never put secrets in
-this file. The producer checks for each configured ID in the built executable.
+with an absolute path to a JSON object smaller than 1 MiB. The release path
+currently accepts only Microsoft's public client ID (`SOLSTONE_MICROSOFT_CLIENT_ID`,
+required when `--build-inputs` is supplied) and the optional boolean switch
+`SOLSTONE_MICROSOFT_SIGN_IN_OFFERED` (defaults to `false`). Google OAuth keys
+(`SOLSTONE_GMAIL_CLIENT_ID`, `SOLSTONE_GMAIL_CLIENT_SECRET`,
+`SOLSTONE_GMAIL_SIGN_IN_OFFERED`), empty objects, unknown keys, and secrets are
+refused without echoing values. Use 1 to 256 printable ASCII characters without
+spaces. Never put secrets in this file. On every product build (configured and
+unconfigured), the producer checks Cargo's email compiler dependencies for the
+exact Microsoft ID and offer-switch state (with zero Google variables set) and
+checks for any configured ID in the built executable.
 
 Keep `solstone-journal-<version>-<target>.build-inputs.json` beside the
 components file in the evidence directory. On Windows,
 `windows-component-evidence` reads the public IDs from the verified payload's
 Cargo receipt. Each sidecar contains `product`, `version`, `target` and
 `build_inputs`, an array of `{name, value}` rows sorted by name, empty if
-no IDs were supplied. Keep sidecars out of the release set and origin uploads.
+no IDs were supplied. Offer switches never appear in `.build-inputs.json` or
+`cargo-evidence.json`. Keep sidecars out of the release set and origin uploads.
 
 Pass one `--build-inputs FILE` per manifest to the pinned adapter. If any
 target embeds an ID, also pass `--declared-build-inputs FILE` with the

@@ -63,7 +63,7 @@ try {
         [void][Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
         if ($errors.Count -ne 0) { throw ($errors | Out-String) }
     }
-    foreach ($name in @('Assert-FirstApplication','Require-PlainPath','Write-NewText','Write-NewJson','Digest','Invoke-Native','Test-ExactSingleTest')) {
+    foreach ($name in @('Assert-FirstApplication','Require-PlainPath','Require-File','Assert-BuildInputsFile','Write-NewText','Write-NewJson','Digest','Invoke-Native','Test-ExactSingleTest')) {
         $functionNodes=@($ast.FindAll({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $name },$true))
         if ($functionNodes.Count -ne 1) { throw "expected one actual driver function: $name" }
         . ([ScriptBlock]::Create($functionNodes[0].Extent.Text))
@@ -92,6 +92,25 @@ try {
         try { Require-PlainPath ('C:\bad'+$suffix+'path') } catch { $refused=$true }
         $pathReports.Add([ordered]@{suffix=$suffix;refused=$refused})
         if (-not $refused) { throw 'unsafe batch path admitted' }
+    }
+    $biGood=Join-Path $FixtureRoot 'build-inputs-valid.json'
+    Write-NewText $biGood '{"SOLSTONE_MICROSOFT_CLIENT_ID":"fixture-id","SOLSTONE_MICROSOFT_SIGN_IN_OFFERED":false}'
+    $biGoodSha=Digest $biGood
+    Assert-BuildInputsFile $biGood $biGoodSha
+    $biBig=Join-Path $FixtureRoot 'build-inputs-1mib.json'
+    [IO.File]::WriteAllBytes($biBig,(New-Object byte[] 1048576))
+    foreach ($badBi in @(
+        @{case='uppercase-sha';path=$biGood;sha=$biGoodSha.ToUpperInvariant()},
+        @{case='wrong-sha';path=$biGood;sha=('0'*64)},
+        @{case='forward-slash';path=($FixtureRoot+'/build-inputs-valid.json');sha=$biGoodSha},
+        @{case='dotdot-segment';path=($FixtureRoot+'\sub\..\build-inputs-valid.json');sha=$biGoodSha},
+        @{case='dot-segment';path=($FixtureRoot+'\.\build-inputs-valid.json');sha=$biGoodSha},
+        @{case='exact-1mib';path=$biBig;sha=(Digest $biBig)}
+    )) {
+        $refused=$false
+        try { Assert-BuildInputsFile $badBi.path $badBi.sha } catch { $refused=$true }
+        $pathReports.Add([ordered]@{build_inputs_case=$badBi.case;refused=$refused})
+        if (-not $refused) { throw "unsafe build inputs case admitted: $($badBi.case)" }
     }
     $quotedRoot=Join-Path $FixtureRoot 'Program Files (x86)'
     New-Item -ItemType Directory -Path $quotedRoot -ErrorAction Stop | Out-Null
@@ -168,11 +187,13 @@ try {
         Write-NewText (Join-Path $fence 'owner.token') $token
         $fixtureFences.Add([ordered]@{path=$fence;token=$token})
         $fenceOwned=$true; $pending=$false; $exitCode=0
+        $effectiveBuildInputsSha256=$null; $microsoftSignInOffered=$null
         $captures=[Collections.Generic.List[object]]::new()
         $failures=[Collections.Generic.List[string]]::new()
         $rules=[Collections.Generic.List[string]]::new()
         $environmentChanges=@{}
         $Mode='fixture-controls'
+        $WindowsTarget='windows-x86_64'
         $OverallSeconds=60
         $invocationClock=[Diagnostics.Stopwatch]::StartNew()
         if ($case.name -ceq 'total-budget-cap') { $invocationClock=[pscustomobject]@{ElapsedMilliseconds=[int64]59000} }
@@ -212,6 +233,10 @@ try {
         }
         if ($case.argument -eq 'success' -or $case.argument -eq 'exit2') {
             if (-not $capture.completed -or [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $logRoot 'produce.stdout'))) -cne 'AP8NCg==') { throw 'original native bytes changed' }
+        }
+        $termExec=[IO.File]::ReadAllText((Join-Path $reportRoot 'execution.json')) | ConvertFrom-Json
+        if ($null -eq $termExec.PSObject.Properties['build_inputs_sha256'] -or $null -ne $termExec.build_inputs_sha256 -or $null -eq $termExec.PSObject.Properties['microsoft_sign_in_offered'] -or $null -ne $termExec.microsoft_sign_in_offered) {
+            throw "fixture terminal execution.json missing null build inputs fields: $($case.name)"
         }
     }
     $controlExit=0

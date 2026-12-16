@@ -125,9 +125,22 @@ pub struct ProduceReport {
     pub onnx_wheel_sha256: String,
     pub artifacts: Vec<PathBuf>,
     pub host_path_files_scanned: usize,
+    pub build_inputs_sha256: Option<String>,
+    pub microsoft_sign_in_offered: bool,
     /// What the successful produce removed from its warm cache. A failure
     /// here leaves a larger cache, never a wrong artifact.
     pub cache_prune: Result<target_cache::Pruned, String>,
+}
+
+pub fn format_build_inputs_report_line(
+    target: &str,
+    build_inputs_sha256: Option<&str>,
+    microsoft_sign_in_offered: bool,
+) -> String {
+    format!(
+        "build_inputs target={target} sha256={} microsoft_sign_in_offered={microsoft_sign_in_offered}",
+        build_inputs_sha256.unwrap_or("none")
+    )
 }
 
 /// Keep the release cache across runs, but place it on the output filesystem.
@@ -1389,6 +1402,8 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         onnx_wheel_sha256: spec.wheel_sha256.to_owned(),
         artifacts: produced_artifacts,
         host_path_files_scanned,
+        build_inputs_sha256: inputs.sha256().map(str::to_owned),
+        microsoft_sign_in_offered: inputs.microsoft_sign_in_offered(),
         cache_prune: Ok(target_cache::Pruned::default()),
     })
 }
@@ -4706,5 +4721,26 @@ zig_gnu = "x86_64-linux-gnu.2.27"
                 "{name} must be a regular file, not a symlink"
             );
         }
+    }
+
+    #[test]
+    fn format_build_inputs_report_line_matches_contract() {
+        let digest = "a".repeat(64);
+        assert_eq!(
+            format_build_inputs_report_line("linux-x86_64", Some(&digest), true),
+            format!(
+                "build_inputs target=linux-x86_64 sha256={digest} microsoft_sign_in_offered=true"
+            )
+        );
+        assert_eq!(
+            format_build_inputs_report_line("macos-arm64", Some(&digest), false),
+            format!(
+                "build_inputs target=macos-arm64 sha256={digest} microsoft_sign_in_offered=false"
+            )
+        );
+        assert_eq!(
+            format_build_inputs_report_line("linux-aarch64", None, false),
+            "build_inputs target=linux-aarch64 sha256=none microsoft_sign_in_offered=false"
+        );
     }
 }

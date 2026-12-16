@@ -531,6 +531,14 @@ fn main() -> ExitCode {
                                 "build_host_paths files_scanned={} refusals=0",
                                 report.host_path_files_scanned
                             );
+                            println!(
+                                "{}",
+                                produce::format_build_inputs_report_line(
+                                    &report.target,
+                                    report.build_inputs_sha256.as_deref(),
+                                    report.microsoft_sign_in_offered
+                                )
+                            );
                             match report.cache_prune {
                                 Ok(pruned) => eprintln!(
                                     "warm cache: removed {} superseded entries ({} bytes)",

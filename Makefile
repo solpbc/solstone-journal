@@ -809,6 +809,8 @@ check-systemd-test:
 # fallthrough must not find the shim.
 SOLSTONE_DISTRIBUTION_TARGETS ?= linux-x86_64 linux-aarch64
 SOLSTONE_DISTRIBUTION_PARALLEL ?= 1
+SOLSTONE_DISTRIBUTION_BUILD_INPUTS ?=
+export SOLSTONE_DISTRIBUTION_BUILD_INPUTS
 check-rust-distribution-under-poison:
 	@test "$$SOLSTONE_CI_POISONED" = 1 || { echo "check-rust-distribution-under-poison is internal; run 'make check-rust-distribution'" >&2; exit 2; }
 	@$(REQUIRE_CARGO)
@@ -852,7 +854,11 @@ check-rust-distribution-under-poison:
 		if [ -n "$${SOLSTONE_DISTRIBUTION_WORK:-}" ] && [ "$$target_count" -gt 1 ]; then \
 			export SOLSTONE_DISTRIBUTION_WORK="$$SOLSTONE_DISTRIBUTION_WORK/$$t"; \
 		fi; \
-		exec "$$dist_bin" produce "$$t" "$$out_root/$$t"; \
+		if [ -n "$${SOLSTONE_DISTRIBUTION_BUILD_INPUTS:-}" ]; then \
+			exec "$$dist_bin" produce "$$t" "$$out_root/$$t" --build-inputs "$$SOLSTONE_DISTRIBUTION_BUILD_INPUTS"; \
+		else \
+			exec "$$dist_bin" produce "$$t" "$$out_root/$$t"; \
+		fi; \
 	); }; \
 	if [ "$(SOLSTONE_DISTRIBUTION_PARALLEL)" = "1" ] && [ "$$target_count" -gt 1 ]; then \
 		cpus=$$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4); \

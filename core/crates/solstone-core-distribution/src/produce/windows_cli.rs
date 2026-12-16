@@ -707,6 +707,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     for path in [&result.destination, &result.inputs, &result.logs] {
         require_absolute(path)?;
     }
+    if let Some(path) = &result.build_inputs {
+        require_absolute(path)?;
+    }
     Ok(result)
 }
 
@@ -819,20 +822,48 @@ pub fn run_cli(
         .map_err(|e| e.to_string())?;
     // Informational command output. The existing unsigned manifest remains the
     // payload identity; this summary never admits a replacement tree or bytes.
+    format_produce_summary(
+        expected,
+        &product.evidence().source,
+        &published.destination,
+        &staged.unsigned_manifest_sha256,
+        published.durability_proven,
+        build_inputs.sha256(),
+        build_inputs.microsoft_sign_in_offered(),
+        &staged.files,
+        &staged.runtime_edges,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn format_produce_summary(
+    expected: WindowsArchitecture,
+    source: &crate::provenance::Provenance,
+    destination: &Path,
+    unsigned_manifest_sha256: &str,
+    durability_proven: bool,
+    build_inputs_sha256: Option<&str>,
+    microsoft_sign_in_offered: bool,
+    files: &[crate::record::FileRecord],
+    runtime_edges: &[crate::windows_pe_closure::RuntimeEdge],
+) -> Result<String, String> {
     serde_json::to_string(&serde_json::json!({
         "target": expected.target_id(),
-        "source": product.evidence().source,
-        "destination": published.destination,
-        "unsigned_manifest_sha256": staged.unsigned_manifest_sha256,
-        "durability_proven": published.durability_proven,
+        "source": source,
+        "destination": destination,
+        "unsigned_manifest_sha256": unsigned_manifest_sha256,
+        "durability_proven": durability_proven,
         "signed": false,
-        "files": staged.files.iter().map(|file| serde_json::json!({
+        "build_inputs_sha256": build_inputs_sha256,
+        "microsoft_sign_in_offered": microsoft_sign_in_offered,
+        "files": files.iter().map(|file| serde_json::json!({
             "path": file.dest, "sha256": file.digest, "mode": file.mode,
         })).collect::<Vec<_>>(),
-        "runtime_edges": staged.runtime_edges.iter().map(|edge| serde_json::json!({
+        "runtime_edges": runtime_edges.iter().map(|edge| serde_json::json!({
             "importer": edge.importer, "kind": edge.kind, "library": edge.library, "member": edge.member,
         })).collect::<Vec<_>>(),
-    })).map_err(|e| e.to_string())
+    }))
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -1440,6 +1471,89 @@ version = "1.2.0"
                 "{field}"
             );
         }
+    }
+
+    #[test]
+    fn parse_args_validates_build_inputs_path_and_summary_emits_build_inputs_fields() {
+        let abs = std::env::current_dir().unwrap();
+        let dest = abs.join("dest").to_string_lossy().into_owned();
+        let inputs = abs.join("inputs.json").to_string_lossy().into_owned();
+        let logs = abs.join("logs").to_string_lossy().into_owned();
+        let bi = abs.join("build-inputs.json").to_string_lossy().into_owned();
+        let parsed = parse_args(&[
+            dest.clone(),
+            "--inputs".into(),
+            inputs.clone(),
+            "--logs".into(),
+            logs.clone(),
+            "--build-inputs".into(),
+            bi.clone(),
+        ])
+        .unwrap();
+        assert_eq!(parsed.build_inputs, Some(PathBuf::from(&bi)));
+
+        let traversal = abs
+            .join("sub")
+            .join("..")
+            .join("build-inputs.json")
+            .to_string_lossy()
+            .into_owned();
+        for bad_bi in ["relative.json", traversal.as_str()] {
+            assert!(
+                parse_args(&[
+                    dest.clone(),
+                    "--inputs".into(),
+                    inputs.clone(),
+                    "--logs".into(),
+                    logs.clone(),
+                    "--build-inputs".into(),
+                    bad_bi.into(),
+                ])
+                .is_err(),
+                "{bad_bi}"
+            );
+        }
+
+        let source = crate::provenance::Provenance {
+            commit: "a".repeat(40),
+            lock_sha256: "b".repeat(64),
+        };
+        let digest = "c".repeat(64);
+        let configured: serde_json::Value = serde_json::from_str(
+            &format_produce_summary(
+                WindowsArchitecture::Aarch64,
+                &source,
+                Path::new(&dest),
+                &"d".repeat(64),
+                false,
+                Some(&digest),
+                true,
+                &[],
+                &[],
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(configured["build_inputs_sha256"], digest);
+        assert_eq!(configured["microsoft_sign_in_offered"], true);
+
+        let unconfigured: serde_json::Value = serde_json::from_str(
+            &format_produce_summary(
+                WindowsArchitecture::X86_64,
+                &source,
+                Path::new(&dest),
+                &"d".repeat(64),
+                false,
+                None,
+                false,
+                &[],
+                &[],
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(unconfigured["build_inputs_sha256"], serde_json::Value::Null);
+        assert_eq!(unconfigured["microsoft_sign_in_offered"], false);
     }
 
     #[cfg(not(windows))]
