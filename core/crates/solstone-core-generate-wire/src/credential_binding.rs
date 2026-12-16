@@ -1640,6 +1640,13 @@ mod loopback {
             .env(JOURNAL_ENV, journal)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        // Windows needs its system directory to initialize native networking
+        // in this otherwise isolated test process.
+        #[cfg(windows)]
+        command.env(
+            "SystemRoot",
+            std::env::var_os("SystemRoot").expect("native SystemRoot"),
+        );
         for (key, value) in extra {
             command.env(key, value);
         }
@@ -2563,8 +2570,25 @@ mod loopback {
         });
         stale_after(&|journal| {
             let renamed = journal.with_extension("renamed");
-            std::fs::rename(journal, &renamed).expect("rename journal");
-            renamed
+            #[cfg(not(windows))]
+            {
+                std::fs::rename(journal, &renamed).expect("rename journal");
+                renamed
+            }
+            #[cfg(windows)]
+            {
+                // As in admitted_root_witness_blocks_rename_until_dropped,
+                // Windows pins the root during the call. Prove that refusal,
+                // then make the in-flight response stale in the retained root.
+                let error = std::fs::rename(journal, &renamed).expect_err("live root");
+                assert!(matches!(error.raw_os_error(), Some(5 | 32)), "{error}");
+                assert!(journal.is_dir() && !renamed.exists());
+                let mut config: Value =
+                    serde_json::from_str(&config_text(journal)).expect("config");
+                config["providers"]["active"]["provider"] = json!("anthropic");
+                write_config(journal, &config);
+                journal.to_path_buf()
+            }
         });
     }
 
