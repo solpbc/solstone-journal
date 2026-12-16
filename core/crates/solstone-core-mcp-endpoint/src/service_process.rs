@@ -6,6 +6,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use solstone_core_journal_config::{
     McpEndpointCapability, mcp_endpoint_capability, read_journal_config,
@@ -111,7 +112,9 @@ pub fn run_native_service_with_hosted_parent(
         .thread_name("mcp-service")
         .build()
         .map_err(|_| McpServiceError::Runtime)?;
-    runtime.block_on(run_native_service_async(journal_root, hosted_parent))
+    let result = runtime.block_on(run_native_service_async(journal_root, hosted_parent));
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    result
 }
 
 async fn run_native_service_async(

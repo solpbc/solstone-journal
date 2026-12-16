@@ -105,11 +105,13 @@ pub fn run_local_door_with_hosted_parent(
         .thread_name("mcp-local-door")
         .build()
         .map_err(|_| McpServiceError::Runtime)?;
-    runtime.block_on(run_local_door_async(
+    let result = runtime.block_on(run_local_door_async(
         journal_root,
         LocalDoorRun::production(),
         hosted_parent,
-    ))
+    ));
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    result
 }
 
 pub async fn run_local_door_async(

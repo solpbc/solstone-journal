@@ -1026,11 +1026,13 @@ pub fn run_lan_door_with_hosted_parent(
         .thread_name("mcp-lan-door")
         .build()
         .map_err(|_| McpServiceError::Runtime)?;
-    runtime.block_on(run_lan_door_hosted_async(
+    let result = runtime.block_on(run_lan_door_hosted_async(
         journal_root,
         LanDoorRun::production(),
         hosted_parent,
-    ))
+    ));
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    result
 }
 
 pub async fn run_lan_door_hosted_async(

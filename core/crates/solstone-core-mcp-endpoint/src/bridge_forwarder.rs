@@ -27,7 +27,7 @@ const DUPLEX_BUFFER_BYTES: usize = 64 * 1024;
 const LOOPBACK_CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const COPY_BUFFER_BYTES: usize = 16 * 1024;
 const CONNECTED_BACKOFF_RESET_AFTER: Duration = Duration::from_secs(60);
-const FORWARDER_SHUTDOWN_BOUND: Duration = Duration::from_secs(2);
+pub(crate) const FORWARDER_SHUTDOWN_BOUND: Duration = Duration::from_secs(2);
 
 pub(crate) struct InProcessListener(mpsc::Receiver<DuplexStream>);
 
@@ -72,6 +72,7 @@ async fn wait_after_failed_connect(
     backoff_cap_seconds: &mut u64,
 ) {
     if let Some((hold, delay)) = crate::bridge_carrier::registration_hold(error) {
+        log::warn!("bridge forwarder: registration held; waiting before reconnect");
         let next_attempt = jiff::Timestamp::now()
             + jiff::SignedDuration::try_from(delay).unwrap_or(jiff::SignedDuration::from_secs(300));
         crate::owner_state::write_mcp_hold_state(journal_root, hold, address, legs, next_attempt);
@@ -82,6 +83,7 @@ async fn wait_after_failed_connect(
             _ = crate::sme_account_replace::wait_out_hold(journal_root, hold, delay) => {}
         }
     } else {
+        log::warn!("bridge forwarder: reconnect attempt failed; backing off");
         wait_for_retry(shutdown, *backoff_cap_seconds).await;
         *backoff_cap_seconds = backoff_cap_seconds.saturating_mul(2).min(60);
     }
@@ -108,13 +110,19 @@ pub(crate) async fn run_bound_session(
             return Ok(());
         }
         let session = match next_session.take() {
-            Some(session) => session,
+            Some(session) => {
+                log::info!("bridge forwarder: initial session connected");
+                session
+            }
             None => {
                 match owner
                     .connect_mcp_bridge_for_tls(tls.as_ref(), shutdown)
                     .await
                 {
-                    Ok(session) => session,
+                    Ok(session) => {
+                        log::info!("bridge forwarder: carrier reconnected");
+                        session
+                    }
                     Err(McpBridgeCarrierError::Cancelled) if shutdown_requested(shutdown) => {
                         return Ok(());
                     }
@@ -138,6 +146,7 @@ pub(crate) async fn run_bound_session(
         if shutdown_requested(shutdown) {
             return Ok(());
         }
+        log::warn!("bridge forwarder: carrier ended unexpectedly; scheduling reconnect");
         if connected_at.elapsed() >= CONNECTED_BACKOFF_RESET_AFTER {
             backoff_cap_seconds = 1;
         }
@@ -190,7 +199,7 @@ async fn forward_generation(
     generation_result.and(session_result)
 }
 
-async fn forward_stream(
+pub(crate) async fn forward_stream(
     mut public: impl AsyncRead + AsyncWrite + Unpin,
     connector: InProcessConnector,
     mut shutdown: watch::Receiver<bool>,
@@ -222,7 +231,7 @@ async fn forward_stream(
     }
 }
 
-async fn join_generation_tasks(tasks: &mut JoinSet<()>) {
+pub(crate) async fn join_generation_tasks(tasks: &mut JoinSet<()>) {
     let deadline = Instant::now() + FORWARDER_SHUTDOWN_BOUND;
     while !tasks.is_empty() {
         if timeout_at(deadline, tasks.join_next()).await.is_err() {

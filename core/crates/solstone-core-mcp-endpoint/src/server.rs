@@ -286,7 +286,6 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
     mut shutdown: watch::Receiver<bool>,
     request_guard: RequestGuard,
 ) -> Result<(), ConnectionError> {
-    let token_store = TokenStore::open(journal_root.as_path());
     let mut http = Http1Connection::new(stream);
     let mut waiting_for_next_request = false;
     loop {
@@ -315,21 +314,25 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
             let _ = http.write_response_for(request.method, &response).await;
             return Ok(());
         }
-        let response = process_request(
-            &request,
-            &token_store,
+        let request_method = request.method;
+        let request_close = request.connection_close;
+        let Some(response) = process_request(
+            request,
             &sessions,
-            journal_root.as_path(),
+            &journal_root,
             source,
-            oauth.as_ref(),
+            &oauth,
             &mut shutdown,
             request_guard.clone(),
         )
-        .await;
-        http.write_response_for(request.method, &response)
+        .await
+        else {
+            return Ok(());
+        };
+        http.write_response_for(request_method, &response)
             .await
             .map_err(|_| ConnectionError::HttpWrite)?;
-        if request.connection_close || response.close {
+        if request_close || response.close {
             return Ok(());
         }
         waiting_for_next_request = true;
@@ -467,17 +470,16 @@ fn cors_route_for_request(
 
 #[allow(clippy::too_many_arguments)]
 async fn process_request(
-    request: &HttpRequest,
-    token_store: &TokenStore,
-    sessions: &SessionTable,
-    journal_root: &Path,
+    request: HttpRequest,
+    sessions: &Arc<SessionTable>,
+    journal_root: &Arc<PathBuf>,
     source: IpAddr,
-    oauth: &OAuthRuntime,
+    oauth: &Arc<OAuthRuntime>,
     shutdown: &mut watch::Receiver<bool>,
     request_guard: RequestGuard,
-) -> HttpResponse {
-    let path = request_path(&request.target);
-    let cors = cors_route_for_request(request, path, &request_guard);
+) -> Option<HttpResponse> {
+    let path = request_path(&request.target).to_owned();
+    let cors = cors_route_for_request(&request, &path, &request_guard);
     if request.method == HttpMethod::Options {
         if let Some((route, origin)) = cors
             && matches!(
@@ -485,43 +487,45 @@ async fn process_request(
                 Ok(Some(requested)) if route.admits_request_method(requested)
             )
         {
-            return HttpResponse::empty(204, "No Content")
-                .with_header("Access-Control-Allow-Origin", origin.to_owned())
-                .with_header(
-                    "Access-Control-Allow-Methods",
-                    route.allow_methods_header().to_owned(),
-                )
-                .with_header(
-                    "Access-Control-Allow-Headers",
-                    CORS_ALLOW_HEADERS.to_owned(),
-                )
-                .with_header(
-                    "Access-Control-Expose-Headers",
-                    CORS_EXPOSE_HEADERS.to_owned(),
-                )
-                .with_header("Access-Control-Max-Age", "600".to_owned())
-                .with_header(
-                    "Vary",
-                    "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
-                        .to_owned(),
-                );
+            return Some(
+                HttpResponse::empty(204, "No Content")
+                    .with_header("Access-Control-Allow-Origin", origin.to_owned())
+                    .with_header(
+                        "Access-Control-Allow-Methods",
+                        route.allow_methods_header().to_owned(),
+                    )
+                    .with_header(
+                        "Access-Control-Allow-Headers",
+                        CORS_ALLOW_HEADERS.to_owned(),
+                    )
+                    .with_header(
+                        "Access-Control-Expose-Headers",
+                        CORS_EXPOSE_HEADERS.to_owned(),
+                    )
+                    .with_header("Access-Control-Max-Age", "600".to_owned())
+                    .with_header(
+                        "Vary",
+                        "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+                            .to_owned(),
+                    ),
+            );
         }
-        return match path {
+        return Some(match path.as_str() {
             "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server" => {
                 method_not_allowed_with_allow("GET")
             }
             "/register" | "/token" => method_not_allowed_with_allow("POST"),
             "/authorize" => method_not_allowed_with_allow("GET, POST"),
             "/mcp" if request.target == "/mcp" => method_not_allowed_with_allow("POST, DELETE"),
-            _ if crate::icons::is_icon_path(path) => method_not_allowed_with_allow("GET, HEAD"),
+            _ if crate::icons::is_icon_path(&path) => method_not_allowed_with_allow("GET, HEAD"),
             _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
-        };
+        });
     }
     if request.method == HttpMethod::Head {
-        if let Some(response) = crate::icons::serve(path) {
-            return response;
+        if let Some(response) = crate::icons::serve(&path) {
+            return Some(response);
         }
-        return match path {
+        return Some(match path.as_str() {
             "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server" => {
                 method_not_allowed_with_allow("GET")
             }
@@ -529,50 +533,88 @@ async fn process_request(
             "/authorize" => method_not_allowed_with_allow("GET, POST"),
             "/mcp" if request.target == "/mcp" => method_not_allowed_with_allow("POST, DELETE"),
             _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
-        };
+        });
     }
     if request.method == HttpMethod::Get
-        && let Some(response) = crate::icons::serve(path)
+        && let Some(response) = crate::icons::serve(&path)
     {
-        return response;
+        return Some(response);
     }
-    let mut response = match (request.method, path) {
+    let mut response = match (request.method, path.as_str()) {
         (HttpMethod::Get, "/.well-known/oauth-protected-resource") => {
-            let origin = match oauth.published_origin(request) {
+            let origin = match oauth.published_origin(&request) {
                 Ok(origin) => origin,
-                Err(response) => return response,
+                Err(response) => return Some(response),
             };
             crate::oauth::metadata::protected_resource(&origin)
         }
         (HttpMethod::Get, "/.well-known/oauth-authorization-server") => {
-            let origin = match oauth.published_origin(request) {
+            let origin = match oauth.published_origin(&request) {
                 Ok(origin) => origin,
-                Err(response) => return response,
+                Err(response) => return Some(response),
             };
             crate::oauth::metadata::authorization_server(&origin)
         }
         (HttpMethod::Post, "/register") => {
-            crate::oauth::dcr::register(request, source, oauth, shutdown).await
+            crate::oauth::dcr::register(&request, source, oauth.as_ref(), shutdown).await
         }
         (HttpMethod::Get, "/authorize") => {
-            crate::oauth::authorize::get_authorize(request, source, oauth, shutdown).await
+            crate::oauth::authorize::get_authorize(&request, source, oauth.as_ref(), shutdown).await
         }
         (HttpMethod::Get, "/authorize/assets/design.css") => crate::oauth::authorize::design_css(),
         (HttpMethod::Get, "/authorize/assets/Comfortaa-Variable.woff2") => {
             crate::oauth::authorize::comfortaa()
         }
         (HttpMethod::Post, "/authorize") => {
-            crate::oauth::authorize::post_authorize(request, source, oauth)
+            crate::oauth::authorize::post_authorize(&request, source, oauth.as_ref())
         }
-        (HttpMethod::Post, "/token") => crate::oauth::token::token(request, oauth),
-        (_, "/mcp") => handle_mcp(
-            request,
-            token_store,
-            sessions,
-            journal_root,
-            oauth,
-            request_guard,
-        ),
+        (HttpMethod::Post, "/token") => crate::oauth::token::token(&request, oauth.as_ref()),
+        (_, "/mcp") => {
+            let blocking_sessions = Arc::clone(sessions);
+            let blocking_root = Arc::clone(journal_root);
+            let blocking_oauth = Arc::clone(oauth);
+            #[cfg(test)]
+            let test_now = crate::oauth::store::current_test_now();
+            let mut blocking = tokio::task::spawn_blocking(move || {
+                #[cfg(test)]
+                let _test_now = crate::oauth::store::ScopedTestNow::enter(test_now);
+                let token_store = TokenStore::open(blocking_root.as_path());
+                handle_mcp(
+                    &request,
+                    &token_store,
+                    &blocking_sessions,
+                    blocking_root.as_path(),
+                    &blocking_oauth,
+                    request_guard,
+                )
+            });
+            loop {
+                if *shutdown.borrow() {
+                    return None;
+                }
+                tokio::select! {
+                    biased;
+                    changed = shutdown.changed() => {
+                        if changed.is_err() || *shutdown.borrow_and_update() {
+                            return None;
+                        }
+                    }
+                    result = &mut blocking => {
+                        if *shutdown.borrow() {
+                            return None;
+                        }
+                        break match result {
+                            Ok(response) => response,
+                            Err(_) => HttpResponse::error(
+                                500,
+                                "Internal Server Error",
+                                "MCP request execution failed",
+                            ),
+                        };
+                    }
+                }
+            }
+        }
         (
             HttpMethod::Post | HttpMethod::Delete,
             "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server",
@@ -580,7 +622,7 @@ async fn process_request(
         (HttpMethod::Get | HttpMethod::Delete, "/register" | "/token") => {
             method_not_allowed_with_allow("POST")
         }
-        (HttpMethod::Post | HttpMethod::Delete, _) if crate::icons::is_icon_path(path) => {
+        (HttpMethod::Post | HttpMethod::Delete, _) if crate::icons::is_icon_path(&path) => {
             method_not_allowed_with_allow("GET, HEAD")
         }
         _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
@@ -594,7 +636,142 @@ async fn process_request(
             )
             .with_header("Vary", "Origin".to_owned());
     }
-    response
+    Some(response)
+}
+
+#[cfg(test)]
+mod mcp_test_hooks {
+    use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Condvar, Mutex, OnceLock};
+
+    pub(super) struct BlockingBarrier {
+        state: Mutex<(usize, bool)>,
+        entered: Condvar,
+        released: Condvar,
+    }
+
+    impl BlockingBarrier {
+        pub(super) fn new() -> Arc<Self> {
+            Arc::new(Self {
+                state: Mutex::new((0, false)),
+                entered: Condvar::new(),
+                released: Condvar::new(),
+            })
+        }
+
+        pub(super) fn enter_and_wait(&self) {
+            let mut guard = self
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            guard.0 += 1;
+            self.entered.notify_all();
+            while !guard.1 {
+                guard = self
+                    .released
+                    .wait(guard)
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+            }
+        }
+
+        pub(super) fn wait_entered_count(
+            &self,
+            target: usize,
+            timeout: std::time::Duration,
+        ) -> bool {
+            let guard = self
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let (guard, _) = self
+                .entered
+                .wait_timeout_while(guard, timeout, |state| state.0 < target)
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            guard.0 >= target
+        }
+
+        pub(super) fn wait_entered(&self, timeout: std::time::Duration) -> bool {
+            self.wait_entered_count(1, timeout)
+        }
+
+        pub(super) fn release(&self) {
+            let mut guard = self
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            guard.1 = true;
+            self.released.notify_all();
+        }
+    }
+
+    #[derive(Clone)]
+    pub(super) enum McpTestHook {
+        Block(Arc<BlockingBarrier>),
+        Panic,
+    }
+
+    fn registry() -> &'static Mutex<HashMap<PathBuf, McpTestHook>> {
+        static HOOKS: OnceLock<Mutex<HashMap<PathBuf, McpTestHook>>> = OnceLock::new();
+        HOOKS.get_or_init(|| Mutex::new(HashMap::new()))
+    }
+
+    pub(super) struct HookGuard {
+        root: PathBuf,
+        barrier: Option<Arc<BlockingBarrier>>,
+    }
+
+    impl Drop for HookGuard {
+        fn drop(&mut self) {
+            if let Ok(mut map) = registry().lock() {
+                map.remove(&self.root);
+            }
+            if let Some(barrier) = &self.barrier {
+                barrier.release();
+            }
+        }
+    }
+
+    pub(super) fn install_block(root: &Path) -> (Arc<BlockingBarrier>, HookGuard) {
+        let barrier = BlockingBarrier::new();
+        let key = root.to_path_buf();
+        registry()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(key.clone(), McpTestHook::Block(Arc::clone(&barrier)));
+        (
+            Arc::clone(&barrier),
+            HookGuard {
+                root: key,
+                barrier: Some(barrier),
+            },
+        )
+    }
+
+    pub(super) fn install_panic(root: &Path) -> HookGuard {
+        let key = root.to_path_buf();
+        registry()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(key.clone(), McpTestHook::Panic);
+        HookGuard {
+            root: key,
+            barrier: None,
+        }
+    }
+
+    pub(super) fn run(root: &Path) {
+        let hook = registry()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(root)
+            .cloned();
+        match hook {
+            Some(McpTestHook::Block(barrier)) => barrier.enter_and_wait(),
+            Some(McpTestHook::Panic) => panic!("injected handle_mcp test panic"),
+            None => {}
+        }
+    }
 }
 
 fn handle_mcp(
@@ -605,6 +782,8 @@ fn handle_mcp(
     oauth: &OAuthRuntime,
     request_guard: RequestGuard,
 ) -> HttpResponse {
+    #[cfg(test)]
+    mcp_test_hooks::run(journal_root);
     let origin = match oauth.published_origin(request) {
         Ok(origin) => origin,
         Err(response) => return response,
@@ -8557,6 +8736,240 @@ mod icon_and_server_info_tests {
                 assert_eq!(icons.len(), 1, "{host} omits non-https icon");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod blocking_tests {
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::sync::watch;
+    use tokio::task::JoinSet;
+    use tokio::time::timeout;
+
+    use super::{RequestGuard, mcp_test_hooks, serve_stream};
+    use crate::bridge_forwarder::{
+        FORWARDER_SHUTDOWN_BOUND, forward_stream, in_process_channel, join_generation_tasks,
+    };
+    use crate::oauth::OAuthRuntime;
+    use crate::session::SessionTable;
+
+    const SOURCE: IpAddr = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10));
+    const TB_ORIGIN: &str = "https://app.thunderbolt.io";
+
+    fn test_oauth(root: &std::path::Path) -> Arc<OAuthRuntime> {
+        Arc::new(OAuthRuntime::new(
+            root,
+            "https://example.solstone.me".to_owned(),
+        ))
+    }
+
+    #[test]
+    fn blocked_mcp_call_does_not_stall_concurrent_requests_forwarder_teardown_or_shutdown() {
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .expect("1-worker runtime");
+
+        runtime.block_on(async {
+            let journal = tempfile::tempdir().expect("tempdir");
+            let root = Arc::new(journal.path().to_path_buf());
+            let oauth = test_oauth(journal.path());
+            let sessions = Arc::new(SessionTable::new());
+
+            let (barrier, _guard) = mcp_test_hooks::install_block(journal.path());
+            let (mut listener, connector) = in_process_channel();
+            let (gen_cancel, gen_shutdown) = watch::channel(false);
+            let (server_shutdown_tx, server_shutdown_rx) = watch::channel(false);
+
+            let (mut public_client, public_server) = tokio::io::duplex(16 * 1024);
+            let mut forward_tasks = JoinSet::new();
+            let fwd_connector = connector.clone();
+            forward_tasks.spawn(async move {
+                forward_stream(public_server, fwd_connector, gen_shutdown).await;
+            });
+
+            let accepted = timeout(Duration::from_secs(2), listener.accept())
+                .await
+                .expect("accept in time")
+                .expect("paired stream");
+            let blocked_server = tokio::spawn(serve_stream(
+                accepted,
+                Arc::clone(&root),
+                Arc::clone(&oauth),
+                Arc::clone(&sessions),
+                SOURCE,
+                server_shutdown_rx.clone(),
+                RequestGuard::None,
+            ));
+
+            let body = r#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#;
+            let mcp_req = format!(
+                "POST /mcp HTTP/1.1\r\nHost: example.solstone.me\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            public_client
+                .write_all(mcp_req.as_bytes())
+                .await
+                .expect("send blocked /mcp");
+
+            // Wait until handle_mcp is deterministically blocked inside spawn_blocking.
+            let barrier_for_wait = Arc::clone(&barrier);
+            let entered = tokio::task::spawn_blocking(move || {
+                barrier_for_wait.wait_entered(Duration::from_secs(2))
+            })
+            .await
+            .expect("barrier wait task");
+            assert!(entered, "handle_mcp must enter the blocking barrier");
+
+            // 1. While handle_mcp is held blocked on this 1-worker runtime, a concurrent
+            //    request on another stream completes promptly.
+            let (mut other_client, other_server) = tokio::io::duplex(16 * 1024);
+            let other_task = tokio::spawn(serve_stream(
+                other_server,
+                Arc::clone(&root),
+                Arc::clone(&oauth),
+                Arc::clone(&sessions),
+                SOURCE,
+                server_shutdown_rx.clone(),
+                RequestGuard::None,
+            ));
+            let meta_req = "GET /.well-known/oauth-protected-resource HTTP/1.1\r\nHost: example.solstone.me\r\nConnection: close\r\n\r\n";
+            other_client
+                .write_all(meta_req.as_bytes())
+                .await
+                .expect("send concurrent request");
+            other_client.shutdown().await.expect("close write");
+            let mut meta_raw = Vec::new();
+            timeout(Duration::from_secs(1), other_client.read_to_end(&mut meta_raw))
+                .await
+                .expect("concurrent request must not stall behind blocked /mcp")
+                .expect("read response");
+            let meta_text = std::str::from_utf8(&meta_raw).expect("utf8");
+            assert!(meta_text.starts_with("HTTP/1.1 200 "));
+            timeout(Duration::from_secs(1), other_task)
+                .await
+                .expect("concurrent server finishes")
+                .expect("join")
+                .expect("ok");
+
+            // 2. While handle_mcp is STILL blocked, bridge_forwarder generation teardown
+            //    completes well under FORWARDER_SHUTDOWN_BOUND.
+            let teardown_started = Instant::now();
+            gen_cancel.send_replace(true);
+            timeout(
+                FORWARDER_SHUTDOWN_BOUND,
+                join_generation_tasks(&mut forward_tasks),
+            )
+            .await
+            .expect("forwarder teardown must not wedge on blocked /mcp");
+            assert!(
+                teardown_started.elapsed() < Duration::from_millis(500),
+                "forwarder teardown took {:?}",
+                teardown_started.elapsed()
+            );
+
+            // 3. Open a direct unsevered duplex blocked inside handle_mcp so shutdown
+            //    directly proves serve_stream exits promptly with zero response bytes written.
+            let (mut shutdown_client, shutdown_server) = tokio::io::duplex(16 * 1024);
+            let shutdown_server_task = tokio::spawn(serve_stream(
+                shutdown_server,
+                Arc::clone(&root),
+                Arc::clone(&oauth),
+                Arc::clone(&sessions),
+                SOURCE,
+                server_shutdown_rx,
+                RequestGuard::None,
+            ));
+            shutdown_client
+                .write_all(mcp_req.as_bytes())
+                .await
+                .expect("send shutdown-probe /mcp");
+            let barrier_for_second = Arc::clone(&barrier);
+            let entered_second = tokio::task::spawn_blocking(move || {
+                barrier_for_second.wait_entered_count(2, Duration::from_secs(2))
+            })
+            .await
+            .expect("second barrier wait task");
+            assert!(
+                entered_second,
+                "second /mcp call must enter the blocking barrier"
+            );
+
+            server_shutdown_tx.send_replace(true);
+            timeout(Duration::from_secs(1), blocked_server)
+                .await
+                .expect("forwarded serve_stream must exit promptly on shutdown")
+                .expect("join")
+                .expect("ok");
+            timeout(Duration::from_secs(1), shutdown_server_task)
+                .await
+                .expect("direct serve_stream must exit promptly on shutdown")
+                .expect("join")
+                .expect("ok");
+            let mut drained = Vec::new();
+            timeout(
+                Duration::from_secs(1),
+                shutdown_client.read_to_end(&mut drained),
+            )
+            .await
+            .expect("unsevered shutdown client observes EOF")
+            .expect("read");
+            assert!(
+                drained.is_empty(),
+                "shutdown during blocked /mcp must write zero response bytes"
+            );
+            // _guard drops here, releasing the barrier so both blocking pool threads exit cleanly.
+        });
+    }
+
+    #[tokio::test]
+    async fn panicking_mcp_blocking_task_returns_500_with_cors_preserved() {
+        let journal = tempfile::tempdir().expect("tempdir");
+        let root = Arc::new(journal.path().to_path_buf());
+        let oauth = test_oauth(journal.path());
+        let sessions = Arc::new(SessionTable::new());
+        let _guard = mcp_test_hooks::install_panic(journal.path());
+
+        let (mut client, server) = tokio::io::duplex(16 * 1024);
+        let (_shutdown_tx, shutdown_rx) = watch::channel(false);
+        let server_task = tokio::spawn(serve_stream(
+            server,
+            root,
+            oauth,
+            sessions,
+            SOURCE,
+            shutdown_rx,
+            RequestGuard::None,
+        ));
+
+        let body = r#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#;
+        let req = format!(
+            "POST /mcp HTTP/1.1\r\nHost: example.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        client.write_all(req.as_bytes()).await.expect("write");
+        client.shutdown().await.expect("shutdown");
+        let mut raw = Vec::new();
+        client.read_to_end(&mut raw).await.expect("read");
+        server_task
+            .await
+            .expect("connection task must not panic")
+            .expect("serve_stream ok");
+
+        let text = std::str::from_utf8(&raw).expect("utf8");
+        assert!(
+            text.starts_with("HTTP/1.1 500 Internal Server Error\r\n"),
+            "expected HTTP 500, got: {text}"
+        );
+        assert!(
+            text.contains(&format!("Access-Control-Allow-Origin: {TB_ORIGIN}\r\n")),
+            "expected CORS header on 500 response, got: {text}"
+        );
     }
 }
 

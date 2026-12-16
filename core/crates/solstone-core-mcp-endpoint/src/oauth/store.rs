@@ -3001,6 +3001,29 @@ thread_local! {
     static TEST_MAX_STATE_BYTES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
+#[cfg(test)]
+pub(crate) fn current_test_now() -> Option<i64> {
+    TEST_NOW.with(std::cell::Cell::get)
+}
+
+#[cfg(test)]
+pub(crate) struct ScopedTestNow(Option<i64>);
+
+#[cfg(test)]
+impl ScopedTestNow {
+    pub(crate) fn enter(timestamp: Option<i64>) -> Self {
+        let previous = TEST_NOW.with(|now| now.replace(timestamp));
+        Self(previous)
+    }
+}
+
+#[cfg(test)]
+impl Drop for ScopedTestNow {
+    fn drop(&mut self) {
+        TEST_NOW.with(|now| now.set(self.0));
+    }
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn set_test_now(timestamp: Option<i64>) {
     TEST_NOW.with(|now| now.set(timestamp));
